@@ -265,6 +265,7 @@ export const BEATS = [
   'fistShake',
   'count',
   'wipeEyes',
+  'cough',
   'watch',
   'rubNeckOnce',
   'beckon',

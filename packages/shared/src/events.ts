@@ -182,6 +182,22 @@ export type SimEvent =
   | E<'emsTransport', { patient: string }>
   /** The ambulance has gone. */
   | E<'emsLeft'>
+  /** Something caught fire, flared up again (somebody threw the wrong bucket) or went out. */
+  | E<'fire', { phase: 'lit' | 'flare' | 'out'; at: Vec3; cause: 'pump' | 'car' | 'bin' | 'piece' }>
+  /** The fire department: here, water on, water off, gone. */
+  | E<'fireCrew', { phase: 'arrived' | 'water' | 'off' | 'left' }>
+  /**
+   * A firefighter yelling. It takes nobody's turn to talk and several go at once: `man` is which one and
+   * `words` what (missing: a plain scream).
+   */
+  | E<'yell', { man: number; at: Vec3; words?: string; dur: number }>
+  /**
+   * Smoke in the lungs: `who` is `officer`, `driver`, `extra1`, a bystander's id or `fire:3` (one of the
+   * crew). It is only a cough: nobody is hurt by it and it takes nobody's turn to talk.
+   */
+  | E<'cough', { who: string; at: Vec3; dur: number; oi?: number }>
+  /** A hose hit somebody: officer `oi`, or firefighter `man`. */
+  | E<'soaked', { man?: number; at: Vec3; dir: Vec3 }>
   | E<'door', { id: string; open: boolean; how?: 'peek' | 'kick' }>
   | E<'doorLocked', { id: string }>
   | E<'roomCleared', { id: string; name: string }>
@@ -488,6 +504,11 @@ export const SIM_EVENT_TYPES = [
   'emsTreat',
   'emsTransport',
   'emsLeft',
+  'fire',
+  'fireCrew',
+  'yell',
+  'cough',
+  'soaked',
   'door',
   'doorLocked',
   'roomCleared',

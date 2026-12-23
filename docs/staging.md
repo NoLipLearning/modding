@@ -244,7 +244,7 @@ word, on top of whatever the body is doing (sitting, standing, cuffed). Anyone o
 - **Hands:** `shrug`, `palm`, `fling`, `chop`, `chops`, `point`, `self`, `thumb` (over the shoulder),
   `outThere`, `wave` (forget it), `stop`, `slap`, `brow`, `give`, `beckon`, `write`, `radio`, `paper`,
   `openUp` (honest), `whoa`, `plead`, `rubHands`, `scratch`, `temple`, `facepalm`, `swear` (hand to God), `sweep` (done), `roll`
-  (and so on), `thisBig`, `pinch` (one little beer), `pointDown`, `clap`, `fistShake`, `count`, `wipeEyes`, `watch`, `rubNeckOnce`.
+  (and so on), `thisBig`, `pinch` (one little beer), `pointDown`, `clap`, `fistShake`, `count`, `wipeEyes`, `watch`, `rubNeckOnce`, `cough` (into the elbow).
 
 Two hand gestures close together run into each other by themselves, and no two are the same size. People standing about do small
 things on their own every few seconds (`fidget` in `gestures.ts`). See them all: `/stage.html?show=beats`, one in time: `&beat=clap`.

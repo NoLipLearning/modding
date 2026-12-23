@@ -73,6 +73,9 @@ Each file was converted to mono AAC (.m4a), trimmed, and normalised to a peak of
 | w_dying_2.m4a        | AI-made sound effect                             | ElevenLabs sound effects (Dec 20, 2026)                            | Made for Eric's account                | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
 | w_gasp_2.m4a         | AI-made sound effect                             | ElevenLabs sound effects (Dec 20, 2026)                            | Made for Eric's account                | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
 | w_scream_1.m4a       | AI-made sound effect                             | ElevenLabs sound effects (Dec 20, 2026)                            | Made for Eric's account                | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| cough_1.m4a          | AI-made sound effect                             | ElevenLabs sound effects (Dec 23, 2026)                            | Made for Eric's account                | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| cough_2.m4a          | AI-made sound effect                             | ElevenLabs sound effects (Dec 23, 2026)                            | Made for Eric's account                | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| cough_3.m4a          | AI-made sound effect                             | ElevenLabs sound effects (Dec 23, 2026)                            | Made for Eric's account                | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
 
 Kenney packs were downloaded from kenney.nl; each pack's License.txt says Creative Commons Zero (CC0).
 The Free Firearm Sound Library (OpenGameArt, CC0) is the source of the gunshots.

@@ -18,6 +18,7 @@ import type { Officer, World } from './types';
 import { damageCivilian } from './civilians/ai';
 import { aggression } from './driver/mood';
 import { shootMedic } from './ems';
+import { shootFireman } from './fireCrew';
 import { reeling } from './fists';
 import { SHOT_YELPS, SPRAY_LINES, painOf, yelp } from './driver/yelps';
 import {
@@ -226,6 +227,7 @@ export function hitCivilian(
     world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead: dmg >= 60, by, weapon });
     return;
   }
+  if (id.startsWith('fire:')) return shootFireman(world, Number(id.slice(5)), zone, dmg, by, weapon);
   if (id.startsWith('medic:')) return shootMedic(world, Number(id.slice(6)), zone, dmg, by, weapon);
   const c = world.civilians.find((x) => x.id === id);
   if (c && c.state !== 'down') damageCivilian(world, c, zone, dmg, by, weapon);

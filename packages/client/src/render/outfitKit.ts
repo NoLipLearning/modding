@@ -137,6 +137,14 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
       // Wristbands only: the race number on the chest read as a white patch on the shirt (Eric, Dec 20).
       for (const h of at.hands) add(cyl(0.045, 0.045, 0.05), 0xf0f0ec, h, 0, 0.05, 0);
       break;
+    case 'turnout': {
+      // The coat's skirt, with a last ring of tape round the hem.
+      const skirt = add(cyl(fx(0.205), fx(0.226), 0.24, 14), c.top, at.hips, 0, -0.06, 0);
+      const tape = add(cyl(fx(0.226), fx(0.229), 0.05, 14), 0xd9ee2a, at.hips, 0, -0.145, 0);
+      skirt.scale.z = tape.scale.z = 0.8;
+      asCloth(skirt);
+      break;
+    }
     case 'robe': {
       // A skirt of towelling round the hips and thighs, not two flat boards (they stood off the legs
       // like a sandwich board from the side).
@@ -230,6 +238,27 @@ function hat(
       band(shell, 0.044, HAT_Y + 0.004, 0.011);
       // The ridge down the middle.
       add(crown(), shell, g, 0, HAT_Y, back).scale.set(0.022, hi + 0.033, d + 0.028);
+      break;
+    }
+    case 'fireHelmet':
+    case 'chiefHelmet': {
+      // The old kind: a high dome with ribs, a brim that runs long down the back, a badge standing up in front.
+      const shell = kind === 'chiefHelmet' ? 0xf0eee6 : 0xe8b81e;
+      const trim = kind === 'chiefHelmet' ? 0xb01c18 : 0x1c1c20;
+      cap(shell, 0.026);
+      for (const a of [0, Math.PI / 4, -Math.PI / 4]) {
+        const rib = add(crown(), shell, g, 0, HAT_Y, back);
+        rib.scale.set(0.016, hi + 0.045, (Math.abs(a) > 0 ? (w + d) / 2 : d) + 0.032);
+        rib.rotation.y = a;
+      }
+      band(trim, 0.03, HAT_Y + 0.016, 0.028);
+      const brim = add(cyl(1, 1, 1, 24), shell, g, 0, HAT_Y - 0.004, back - 0.028);
+      brim.scale.set(w + 0.062, 0.012, d + 0.1);
+      brim.rotation.x = -0.07;
+      const badge = add(box(0.085, 0.1, 0.012), trim, g, 0, HAT_Y + 0.075, back + d + 0.034);
+      badge.rotation.x = -0.16;
+      const one = add(box(0.02, 0.06, 0.008), 0xf6d060, g, 0, HAT_Y + 0.075, back + d + 0.043);
+      one.rotation.x = -0.16;
       break;
     }
     case 'headlamp':

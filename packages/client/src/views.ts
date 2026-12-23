@@ -31,6 +31,8 @@ import { actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
 import { createSpikeStrips, type SpikeStrips } from './render/spikeStrip';
+import { createFireDepartment } from './render/fireDepartment';
+import { CREW_LOOKS } from './render/fireCrewKit';
 import { createLitter } from './render/carryKit';
 import { createCrashFx, type CrashFx } from './render/crashFx';
 import { buildGurney } from './render/ambulance';
@@ -376,6 +378,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
   const litter = createLitter(scene);
+  const fireDept = createFireDepartment(scene);
+  fireDept.setLevel(firstLevel);
   const dogCarry = createDogCarry(scene);
   /** Pedestrians on the patrol map, one body per walker (boxes; cheap enough for a dozen). */
   const walkers: HumanView[] = [];
@@ -503,6 +507,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     setLevel(next) {
       sceneProps.apply(null, [], 0);
       if (next === levelData) return;
+      fireDept.setLevel(next);
       const shadow = level.shadowMapSize;
       // A call site that only parks cars and hangs lamps on the map already on show: keep the
       // town and add just those. Rebuilding everything froze the game for a moment on arrival.
@@ -613,14 +618,24 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       return false;
     },
     prewarmShapes(looks) {
-      // The ambulance crew and the K9 unit may turn up halfway through any call.
-      if ([...looks, ...MEDIC_LOOKS, HANDLER_LOOK].some((l) => prebuild(l))) return true;
+      // The ambulance crew, the K9 unit and the fire department may turn up halfway through any call.
+      if ([...looks, ...MEDIC_LOOKS, HANDLER_LOOK, ...CREW_LOOKS].some((l) => prebuild(l))) return true;
       const made = !!k9Dog;
       bringDog();
       return !made;
     },
     setBig(on) {
-      for (const h of [driver, officer, ...extras, ...civilians, ...mates, ...medics, ...walkers, k9Handler])
+      for (const h of [
+        driver,
+        officer,
+        ...extras,
+        ...civilians,
+        ...mates,
+        ...medics,
+        ...fireDept.crew,
+        ...walkers,
+        k9Handler,
+      ])
         h?.setBig(on);
     },
     prewarmBig(looks) {
@@ -672,6 +687,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     officerFace,
     officerAct(e) {
       attention.note(e);
+      fireDept.note(e);
       if (e.type === 'cmd' || e.type === 'ask' || (e.type === 'speak' && e.who === 'officer'))
         talker = e.oi ?? 0;
       else if (e.type === 'tased') tasedAt[e.si ?? 0] = e.t;
@@ -835,6 +851,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
       crashes.apply(f.crashes);
+      fireDept.apply(f, camera.position);
       const crew = f.ems?.medics ?? [];
       while (medics.length < crew.length) {
         const h = createHumanView(MEDIC_LOOKS[medics.length % MEDIC_LOOKS.length]!, scene);

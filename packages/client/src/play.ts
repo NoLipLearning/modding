@@ -98,6 +98,8 @@ import { resolveKeys } from './keys';
 import { setListener, sfx, sting } from './audio/sfx';
 import { createCarRadio } from './audio/carRadio';
 import { createPieceMusic, musicPiece } from './audio/pieceMusic';
+import { smokeSeen } from './render/smokeEye';
+import { createFireSound, WET_S, yellerName } from './audio/fireSound';
 import { createPieceSounds } from './audio/pieceSounds';
 import { tickAcoustics } from './audio/acoustics';
 import {
@@ -268,6 +270,9 @@ export function createPlay(d: PlayDeps) {
   /** The patrol car's radio station (plan S6): ads are read by the narrator, captioned as the station. */
   const partyMusic = createPieceMusic();
   const pieceSounds = createPieceSounds();
+  const fireSound = createFireSound();
+  /** When the fire department last hosed our own lens. */
+  let wetAt = -99;
   const carRadio = createCarRadio((text) => caption('KPLD 88.1', text, say(text, 'narrator', false)));
   /** How many of the shift's calls had been accepted at the last frame (for the sting). */
   let acceptedSeen = 0;
@@ -837,7 +842,20 @@ export function createPlay(d: PlayDeps) {
     }
     if (e.type === 'officerUp' && e.by === (net ? net.me : 0) && !e.backup && !e.self)
       startGesture('revive', e.t);
+    fireSound.event(e, w.officer.pos, w.incident.id);
     switch (e.type) {
+      case 'soaked':
+        if (e.man === undefined && mine(e)) wetAt = e.t;
+        break;
+      case 'yell':
+        // A word or two of it at a time, and never over what somebody in the call is saying.
+        if (
+          e.words &&
+          !captions.length &&
+          Math.hypot(e.at.x - w.officer.pos.x, e.at.z - w.officer.pos.z) < 25
+        )
+          captions.push({ who: yellerName(e.man), text: e.words, until: e.t + e.dur + 0.3 });
+        break;
       case 'radio':
         // Dispatch said this on the drive over.
         if (e.heard) break;
@@ -1430,6 +1448,7 @@ export function createPlay(d: PlayDeps) {
       hitMarks = [];
       flash = 0;
       trip = 0;
+      wetAt = -99;
       stepPhase = 0;
       testInput = {};
       gore.reset();
@@ -1564,6 +1583,7 @@ export function createPlay(d: PlayDeps) {
         setListener(cam.position, fwd, up);
         partyMusic.update(musicPiece(w.site?.adds?.props), w.pieces, cam.position);
         pieceSounds.update(w.site?.adds?.props, w.pieces, w.t);
+        fireSound.update(f);
         const rd = w.officer.reloadUntil - w.t;
         const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
         chest.pistolState(w.officer.ammo === 0);
@@ -1671,6 +1691,8 @@ export function createPlay(d: PlayDeps) {
             recon: false,
             drops: gore.lens,
             trip,
+            smoke: smokeSeen(w.frames.at(-1), cam),
+            wet: Math.max(0, 1 - Math.max(0, w.t - wetAt) / WET_S),
             fade:
               camOff?.black || sceneDark(w)
                 ? 1

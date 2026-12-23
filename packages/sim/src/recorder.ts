@@ -1,4 +1,5 @@
 import { critterFrame } from './critters';
+import { crewFrame, fireFrame } from './fireCrew';
 import { faceOf } from './faces';
 import { defOf } from './driver/personality';
 import type { StageBody } from './stage';
@@ -289,6 +290,7 @@ export function recordFrame(world: World): void {
             police: c.police,
             ...(c.color !== undefined ? { color: c.color } : {}),
             ...(c.ambulance ? { ambulance: true } : {}),
+            ...(c.engine ? { engine: true as const } : {}),
             ...(c.flats ? { flats: c.flats } : {}),
             ...(c.window !== undefined ? { stopped: true, window: c.window } : {}),
             ...(c.hirail ? { hirail: true } : {}),
@@ -340,6 +342,10 @@ export function recordFrame(world: World): void {
             handler: { pos: { ...world.k9.handler.pos }, yaw: world.k9.handler.yaw },
           },
         }
+      : {}),
+    ...(world.fires?.length ? { fires: fireFrame(world) } : {}),
+    ...(world.fireCrew && world.fireCrew.phase !== 'gone'
+      ? { fireCrew: crewFrame(world.fireCrew, world.t) }
       : {}),
     ...(world.ems && world.ems.medics.length
       ? {

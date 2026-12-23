@@ -64,6 +64,9 @@ import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
 import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
+import { updateFires } from './fires';
+import { updateSmoke } from './smoke';
+import { updateFireCrew } from './fireCrew';
 import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
 import { updateReactions } from './dialogue/beats';
 import { updateInterruptions } from './dialogue/interrupt';
@@ -649,6 +652,9 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateSpikes(world);
   updateTries(world);
   updateWalkers(world);
+  updateFires(world);
+  updateFireCrew(world);
+  updateSmoke(world);
   if (world.opts.patrol) {
     // Nothing to record between calls; keep the last few frames so the view can draw them.
     updateFloor(world);
@@ -818,6 +824,10 @@ export function stateHash(world: World): string {
       : []),
     ...(world.k9
       ? [world.k9.phase, world.k9.dog.mode, world.k9.dog.pos.x, world.k9.dog.pos.z, world.k9.petBy ?? -1]
+      : []),
+    ...(world.fires ?? []).flatMap((f) => [f.x, f.z, f.heat, f.outAt ?? -1]),
+    ...(world.fireCrew
+      ? [world.fireCrew.phase, ...world.fireCrew.men.flatMap((m) => [m.act, m.pos.x, m.pos.z, m.yaw])]
       : []),
     d.ragdoll ? d.ragdoll.pos[6]! : -1,
     d.ragdoll ? d.ragdoll.pos[7]! : -1,

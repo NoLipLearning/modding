@@ -4,6 +4,7 @@ import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
 import { CRASH_HOLDS, headphones } from './crashKit';
 import { FIRE_WEARS } from './fireKit';
+import { airTank, FIRE_HOLDS } from './fireCrewKit';
 import { boxCutter } from './pondKit';
 import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
 import { bikeLock, PUMP_HOLDS } from './pumpCallKit';
@@ -34,6 +35,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .tube(0xb0834e, [0.004, 0.024, 0.08], [-0.022, 0.58, 0.014], [0.1, 0, -0.2], 5)
       .build('hold:tableLeg'),
   ...ODDBALL_HOLDS,
+  ...FIRE_HOLDS,
   glass: () =>
     new PartKit()
       .add(paint(0x86aebc, 0.08), new THREE.CylinderGeometry(0.056, 0.042, 0.23, 12, 1, true), [0, 0.115, 0])
@@ -313,6 +315,7 @@ const WEARS: Record<string, Worn> = {
   bootL: { on: 'footL', make: boot },
   bootR: { on: 'footR', make: boot },
   ...FIRE_WEARS,
+  airTank: { on: 'spine', make: airTank },
   neckBrace: { on: 'neck', make: neckBrace },
   lanyard: { on: 'neck', make: lanyard },
   headphones: { on: 'neck', make: headphones },

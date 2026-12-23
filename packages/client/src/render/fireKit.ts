@@ -50,11 +50,11 @@ function tongue(): THREE.BufferGeometry {
   return g;
 }
 
-type Seat = { x: number; y: number; z: number; h: number };
-type Fire = { group: THREE.Group; draw(t: number, size: number, smoke: number): void };
+export type Seat = { x: number; y: number; z: number; h: number };
+export type FireDraw = { group: THREE.Group; draw(t: number, size: number, smoke: number): void };
 
 /** Tongues burning on these seats, with smoke going up from the middle to `top`. */
-function fire(name: string, seats: Seat[], top: number, puffs: number): Fire {
+export function fire(name: string, seats: Seat[], top: number, puffs: number): FireDraw {
   const { layers, smoke } = materials();
   const group = new THREE.Group();
   group.name = name;
@@ -154,7 +154,7 @@ export const FIRE_WEARS = {
 
 /** How long a ground fire takes to catch, and to die down once it is `out` (seconds). */
 const CATCH_S = 0.35;
-const DIE_S = 2.5;
+export const DIE_S = 2.5;
 
 export const FIRE_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView> = {
   /** Burning petrol on the ground, `w` by `d` metres. Set to `out` it dies down and leaves a scorch mark. */

@@ -150,3 +150,13 @@ costs you time, in the form "do this, because that happened".
 - `npm run line-lengths` puts every voice at one absolute level. Evening voices out only among themselves left civilians 14 dB under the drivers.
 - **Moving someone through an opening: check his limbs against the wall, not the picture from the front.** People are short (hips at 0.5 m), so Owen went
   through the wall under a 0.62 m sill and nobody saw it round the corner (Dec 23). `thirdTime.test.ts` ("out of the window") measures every limb; copy it.
+- The fire department (Dec 23): `sim/src/fires.ts` says what is alight, `fireCrew.ts` is the twelve of them, `render/fireDepartment.ts` draws it; look
+  at `/fire.html?cause=car&day=1` (`&lineup=1` for the crew). A call that lights its own petrol (`groundFire`) must not also catch from the officer's
+  taser: that sent the engine early and it boxed in the truck in the gas station call. Serious calls get no fire crew.
+- Water to reuse (a creek, a burst pipe): `render/water/waterGrid.ts`. `place` it, `add` water, `update` it; it runs downhill, stops at walls and
+  keeps its volume. It is for looking at only: never let a rule read it, or co-op players drift apart.
+- One look for every liquid (Eric, Dec 23): `render/liquid.ts`. Blood set it (solid deep colour, round lumpy edge, no foam or white rim); water is the
+  same recipe in blue. A new liquid is a new colour there, not a new material.
+- See-through smoke lets the ink outlines of everything behind it show. Puffs are solid lumpy clouds that shrink away (`render/smokePuffs.ts`), and the
+  haze between them is laid on in the bodycam pass after the outlines (`smoke()` in `bodycamPass.ts`). `smokeReach` in `sim/src/fires.ts` is how far it
+  goes, for the picture and for who coughs (`sim/src/smoke.ts`).

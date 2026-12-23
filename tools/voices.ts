@@ -49,6 +49,9 @@ import {
   createShift,
   DOZER_LINES,
   FILL_LINES,
+  FIRE_RADIO,
+  FIRE_YELLS,
+  SMOKE_LINES,
   GRAB_GIVE_UP,
   GRAB_LINES,
   TASE_SCREAMS,
@@ -545,6 +548,14 @@ function listLines(): void {
   for (const kinds of [[], ['gun'], ['knife'], ['drugs'], ['knife', 'drugs']] as const)
     add('officer', findsLine(kinds.map((kind) => ({ kind, text: '' }))));
   for (const t of QUIPS) add('civilian', t); // partner Dale talks in the civilian voice on the radio
+  // The fire department, each line one of them's own.
+  for (const y of FIRE_YELLS) add('civilian', y.text, `fire/${y.man}`);
+  // Said in the smoke by whoever is standing in it.
+  for (const t of SMOKE_LINES) {
+    add('driver', t);
+    add('civilian', t);
+  }
+  for (const t of Object.values(FIRE_RADIO)) add('dispatch', t);
   for (const s of SIGHTS)
     for (const [who, t] of s.lines)
       if (who !== 'notice')

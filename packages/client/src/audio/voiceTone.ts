@@ -1,4 +1,5 @@
 import { actorFor, bodySlot, suspectSlot, voiceCast, type Sex } from '@ci/shared';
+import { FIRE_SEX } from '@ci/sim';
 import { voicePick } from './voicePick';
 
 /**
@@ -19,7 +20,12 @@ export function setSlotSex(slot: string, sex: Sex | undefined): void {
 export function clearSlotSexes(): void {
   sexes.clear();
   byPick.clear();
+  FIRE_SEX.forEach((sex, i) => setSlotSex(fireSlot(i), sex));
   setSlotSex('dale', 'm'); // the partner is a man who borrows the bystander's voice
+}
+/** The voice slot of one of the fire department (their number on the crew). */
+export function fireSlot(man: number): string {
+  return 'fire/' + man;
 }
 clearSlotSexes();
 
