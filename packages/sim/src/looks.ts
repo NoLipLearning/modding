@@ -25,6 +25,7 @@ export type Look = {
   glasses?: boolean;
   hairdo?: Hairdo;
   old?: boolean;
+  barefoot?: boolean;
   /** Man or woman (Eric, Dec 20): body shape, voice and grunts. Missing reads as a man. */
   sex?: Sex;
 };

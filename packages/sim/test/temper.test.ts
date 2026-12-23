@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
 import { computeReview, toRecording } from '../src/index';
-import { slur } from '../src/driver/temper';
 import { driverSay } from '../src/driver/actions';
 import { aimAtDriver, makeWorld, run } from './helpers';
 
@@ -55,19 +54,10 @@ describe('temperament: the roll', () => {
 });
 
 describe('temperament: drunk captions', () => {
-  test('slurring is plain and repeatable', () => {
-    expect(slur('Thank you, officer.')).toBe(slur('Thank you, officer.'));
-    expect(slur('Yes, officer!')).toContain('offisher');
-  });
-
-  test('a drunk is captioned slurred, a calm person is not', () => {
-    const d = makeWorld({ temper: 'calm' });
-    driverSay(d, 'Sure, officer. This is fine.', true);
-    expect(say(d)[0]).toBe('Sure, officer. This is fine.');
+  test('a drunk says his words as written: how drunk he sounds is in the words and the voice', () => {
     const w = makeWorld({ temper: 'drunk' });
     driverSay(w, 'Sure, officer. This is fine.', true);
-    expect(say(w)[0]).toContain('offisher');
-    expect(say(w)[0]).not.toBe('Sure, officer. This is fine.');
+    expect(say(w)[0]).toBe('Sure, officer. This is fine.');
   });
 });
 

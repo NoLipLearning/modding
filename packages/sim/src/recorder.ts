@@ -281,6 +281,7 @@ export function recordFrame(world: World): void {
             ...(c.ambulance ? { ambulance: true } : {}),
             ...(c.flats ? { flats: c.flats } : {}),
             ...(c.window !== undefined ? { stopped: true, window: c.window } : {}),
+            ...(c.hirail ? { hirail: true } : {}),
             ...(c.suv ? { suv: true, rear: c.rear ?? 0 } : {}),
             ...(c.trunkAt !== undefined ? { trunkAt: c.trunkAt } : {}),
             ...(c.police && !c.ambulance ? { strips: stripsIn(c) } : {}),

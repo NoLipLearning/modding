@@ -86,13 +86,14 @@ import { BANTER_LINES, CREW_LINES } from '../packages/sim/src/banter';
 import afterCall from '../content/dialogue/afterCall.json' with { type: 'json' };
 import { TOWN_SECRETS } from '../packages/shared/src/secrets';
 
-type Line = { voice: VoiceId; key: string; text: string };
+/** `slots`: who says it, for a line out of a call's scene ("bar-fight/otherMan"); the cast sheet reads it. */
+type Line = { voice: VoiceId; key: string; text: string; slots?: string[] };
 const VOICE_DIR = 'packages/client/public/voice';
 
 const lines = new Map<string, Line>();
 /** The lines found by the job being played right now (saved to the cache when it finishes). */
 let sink: Map<string, Line> | null = null;
-const add = (voice: VoiceId, text: string) => {
+const add = (voice: VoiceId, text: string, slot?: string) => {
   const t = text.trim();
   // Lines with no words, or mostly upper case shouts of a line we already have, share a clip.
   if (!/[a-z]/i.test(t)) return;
@@ -101,7 +102,9 @@ const add = (voice: VoiceId, text: string) => {
   const old = lines.get(id);
   // Keep the mixed-case spelling: it reads better to the voice program than ALL CAPS.
   if (!old || (old.text === old.text.toUpperCase() && t !== t.toUpperCase()))
-    lines.set(id, { voice, key, text: t });
+    lines.set(id, { voice, key, text: t, ...(old?.slots ? { slots: old.slots } : {}) });
+  const line = lines.get(id)!;
+  if (slot && !line.slots?.includes(slot)) line.slots = [...(line.slots ?? []), slot].sort();
   if (sink) {
     const o = sink.get(id);
     if (!o || (o.text === o.text.toUpperCase() && t !== t.toUpperCase()))
@@ -422,6 +425,54 @@ function listLines(): void {
     for (const t of radio) if (t && !t.includes('{')) add('dispatch', t);
     for (const t of strings((inc as { commandText?: unknown }).commandText))
       if (!t.includes('{')) add('officer', t);
+  }
+  // 1e. The conversations written for each call (docs/scenes.md), every branch, with who says each line.
+  for (const inc of incidents) {
+    if (!inc.scenes?.length && !inc.pain) continue;
+    const role = (who: string): [VoiceId, string?] =>
+      who === 'officer'
+        ? ['officer']
+        : who === 'dispatch'
+          ? ['dispatch']
+          : who === 'driver' || /^extra\d$/.test(who)
+            ? ['driver', `${inc.id}/${who}`]
+            : ['civilian', `${inc.id}/${who}`];
+    // A scene or a yelp for one kind of traffic-stop driver is that driver's own ("traffic-stop/driver#nervous").
+    const typed = (when: unknown): string | undefined =>
+      strings(when)
+        .find((c) => c.startsWith('type:'))
+        ?.slice(5);
+    const vars: Record<string, string>[] = [];
+    const level = levels.get(inc.level);
+    if (inc.story && level)
+      for (const record of inc.story.cast?.map((c) => c.id) ?? [undefined])
+        for (let seed = 1; seed <= 24; seed++) {
+          const w = createWorld(level, inc, { seed, driverMode: 'comply', ...(record ? { record } : {}) });
+          if (w.driver.story) vars.push(w.driver.story.vars);
+        }
+    const said = (who: string, words: unknown, type?: string): void => {
+      const [voice, body] = role(who);
+      const slot = who === 'driver' && type ? `${body}#${type}` : body;
+      for (const t of strings(words))
+        if (!t.includes('{')) add(voice, t, slot);
+        else
+          for (const t2 of new Set(vars.map((v) => fillText(t, v))))
+            if (!t2.includes('{')) add(voice, t2, slot);
+    };
+    for (const s of inc.scenes ?? []) {
+      const type = typed(s.if);
+      for (const n of s.nodes) {
+        for (const st of n.steps) if ('say' in st) said(st.who, st.say, type);
+        for (const c of n.fork?.choices ?? []) if (c.say) said('officer', c.say);
+      }
+      const who = s.with ?? 'driver';
+      if (s.away) said(who, s.away.lines, type);
+      if (s.close) said(who, s.close.lines, type);
+      if (s.broken) said(who, Object.values(s.broken), type);
+    }
+    // What they yell when force is used on them.
+    for (const [who, by] of Object.entries(inc.pain ?? {}))
+      said(who.startsWith('type:') ? 'driver' : who, Object.values(by), typed(who));
   }
   // 1d. Fixed lines in the game's code that only come up now and then.
   for (const kinds of [[], ['gun'], ['knife'], ['drugs'], ['knife', 'drugs']] as const)

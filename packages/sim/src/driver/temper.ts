@@ -199,47 +199,31 @@ export function temperTag(world: World, d: Driver): string | undefined {
   return tag;
 }
 
-/** Words and slurs for a drunk, with no dice so it never moves the call. */
-export function slur(text: string): string {
-  let h = 0;
-  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
-  let out = text
-    .replace(/\bofficer\b/gi, (m) => (m[0] === 'O' ? 'Offisher' : 'offisher'))
-    .replace(/\bsir\b/gi, 'shir')
-    .replace(/\bsure\b/gi, 'shure')
-    .replace(/\bthis\b/gi, 'thish')
-    .replace(/\bs(?=[aeiou])/g, 'sh')
-    .replace(/\bS(?=[aeiou])/g, 'Sh')
-    .replace(/s\b/g, 'sh');
-  if (h % 3 === 0) out = out.replace(/([.!?])(\s|$)/, '… *hic*$1$2');
-  return out;
-}
-
 const DRUNK_LINES = [
-  'I had like... two. Two drinks. Two *bottles*, but who is counting.',
-  "Offisher! You're my besht friend. You're my besht friend in the whole world.",
-  "I'm not drunk. The ground is moving. I'm perfectly shtill.",
-  'Do you know who I am? ...Me neither. Hold on.',
-  'I only had what the doctor ordered. The doctor was a bartender.',
-  'There are two of you. Which one of you is in charge?',
-  "I can walk a shtraight line. Which line? I'll walk any of them.",
-  'My lawyer told me never to shay anything. Anyway, love you, man.',
+  'I had two. I had like, two. Two or three.',
+  "No, I'm good. I'm good, I'm just, let me stand here a second.",
+  'Do you know my brother-in-law? He knows a cop. He knows one of you.',
+  'Hold on. Hold on, I had a thing I was gonna say.',
+  "I'm not even driving. I don't even know where the car is.",
+  "You're being really nice about this. Is he being nice? He's being nice.",
+  "I love you guys. I don't care what anybody says.",
+  "What? No. What'd you ask me?",
 ];
 const NERVOUS_LINES = [
-  "Sorry. Sorry! I'm just, I'm not good with... police. Or people.",
-  "I didn't do anything. Probably. Is it a thing I did?",
-  "Can you not look at me like that? I'm sweating through my good shirt.",
-  'I-I watch a lot of true crime. This is how it starts.',
-  "Okay, okay, okay. Whatever it is, it was my cousin's idea.",
-  'Is this going to be on camera? Please say no. Please say yes. I do not know which.',
+  "Sorry. Sorry, I'm just, I get like this with police.",
+  "Did I do something? I didn't do anything. Did I?",
+  "I'm shaking, that's not, I just shake. I shook at the dentist.",
+  'Okay. Okay, okay. Just tell me what to do.',
+  'Do I call somebody? Should I be calling somebody?',
+  "I've never, I've never been in trouble. You can look it up.",
 ];
 const HOSTILE_LINES = [
-  'Oh, here we go. Another day, another badge with something to prove.',
-  'You want to try that again? Go ahead. Try it.',
-  "I pay for this department's lunch, and this is what I get?",
-  "Back up. I mean it. Back up. Don't make me say it twice.",
-  'Nice badge. Did it come with the personality, or is that extra?',
-  "You've got ten seconds before I get real loud.",
+  'Oh, here we go. Here we fucking go.',
+  'No, you tell me. You tell me what I did.',
+  'What are you looking at? What?',
+  'Back up. Back up off me, man.',
+  'You got nothing better to do? Seriously, nothing?',
+  "I know how this works. I'm not saying shit.",
 ];
 
 const POOL: Partial<Record<Temper, readonly string[]>> = {
@@ -249,16 +233,16 @@ const POOL: Partial<Record<Temper, readonly string[]>> = {
 };
 
 const CALM_LINES = [
-  'Evening, officer. Is this about the taillight or my general vibe?',
-  "Take your time. I've already missed the thing.",
-  "I'm guessing this isn't a raffle.",
-  'Hands where you can see them. I read the pamphlet.',
-  "Whatever it was, I'm sure the camera got it.",
-  'No rush. The only meter running is my dignity.',
-  'Is there a customer survey after this?',
-  "License is in my back pocket. I'm saying that before I move.",
-  'I voted for the police budget. Just putting that out there.',
-  "If this is a checkpoint, I'd like to note that I checked.",
+  'Hey. Is this about the taillight?',
+  "That's okay, take your time.",
+  'My license is in my back pocket. You want me to get it?',
+  "Was I going too fast? I wasn't really looking.",
+  "I'm just on my way home.",
+  'Long night?',
+  'Okay. What do you need?',
+  'I can turn the car off, if you want.',
+  "My wife's gonna think I made this up.",
+  'Is it okay if I put my hands down?',
 ];
 
 /** What a calm or nervous person says where the roadside set would have them pick a fight (null for anyone else). */

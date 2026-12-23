@@ -13,10 +13,20 @@ import {
 } from '../src/index';
 
 export const level = loadLevel(levelJson);
-export const incident = IncidentSchema.parse(incidentJson);
+/** The traffic stop as it plays: every driver has a conversation of their own. */
+export const stopWithScenes = IncidentSchema.parse(incidentJson);
+/** The tests' bench: the same stop with nothing scripted, so a test decides who says what. */
+export const incident: typeof stopWithScenes = { ...stopWithScenes, scenes: undefined };
 
 export function makeWorld(opts: Partial<WorldOpts> = {}): World {
   return createWorld(level, incident, { seed: 1, driverMode: 'comply', ...opts });
+}
+
+/** The same bench as one of the case calls, whose people still have small talk to check in on. */
+export function makeCaseWorld(opts: Partial<WorldOpts> = {}, id = 'case-union-party'): World {
+  const w = makeWorld(opts);
+  w.incident = { ...w.incident, id };
+  return w;
 }
 
 /** Advance `seconds` of sim time feeding the same input every tick. */

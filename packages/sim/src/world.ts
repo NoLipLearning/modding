@@ -48,6 +48,7 @@ import { pointAt } from './points';
 import { initRooms, updateRooms } from './rooms';
 import { updateCars, updateSeated } from './vehicle';
 import { placeStopCar, updateStopCar } from './stopCar';
+import { updatePassing } from './passing';
 import { updateTraffic, updateWalkers } from './traffic';
 import { updateSpikes } from './spikes';
 import { updatePursuit } from './pursuit';
@@ -633,6 +634,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updatePursuit(world);
   updateCars(world);
   updateStopCar(world);
+  updatePassing(world);
   shoveFromChase(world);
   updateSpikes(world);
   updateTries(world);

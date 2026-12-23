@@ -95,9 +95,7 @@ export function smoker(b: Batch, f: Frame, ex: Extras): void {
   b.box(steel(), 0.014, 0.46, 0.014, 0.17, 1.3, 0.12, f);
   b.box(toon(0xf4f0e4), 0.02, 0.2, 0.38, 0.17, 1.43, 0.31, f);
   ex.add(words(f, 'MINE', 0xb01818, 0.34, 0.15, 0.185, 1.43, 0.31));
-  // Tongs and sauce on the shelf, and the charcoal ("the charcoal makes it mine") on the ground.
-  b.box(steel(), 0.4, 0.02, 0.02, 0.02, 0.87, -0.8, f, 0.2);
-  b.box(steel(), 0.4, 0.02, 0.02, 0.02, 0.87, -0.84, f, 0.05);
+  // Sauce on the shelf (the tongs are in his hand, see the call's `stage`), and the charcoal ("the charcoal makes it mine") on the ground.
   b.add(toon(0xb02a18), new THREE.CylinderGeometry(0.04, 0.05, 0.17, 8), -0.12, 0.935, -0.94, { frame: f });
   b.box(toon(0xd8b878), 0.24, 0.5, 0.36, 0.05, 0.25, -0.88, f, 0.1);
   b.box(toon(0x2a2a2e), 0.25, 0.2, 0.3, 0.052, 0.27, -0.88, f, 0.1);

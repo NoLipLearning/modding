@@ -31,7 +31,7 @@ const recordOf = (w: World) => w.driver.story!.vars.record!;
 /** A compliant stop whose driver has this record and hands the license over when asked. */
 function stopWith(record: string, from = 1): World {
   for (let seed = from; seed < from + 800; seed++) {
-    const w = makeWorld({ seed, driverMode: 'comply' });
+    const w = makeWorld({ seed, driverMode: 'comply', personality: 'hurry' });
     if (recordOf(w) !== record) continue;
     w.driver.story!.facts.forEach((f) => (f.lying = false));
     atWindow(w);

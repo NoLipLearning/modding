@@ -125,6 +125,7 @@ function truthText(
     return "a loaded handgun under the driver's seat. He never got the chance to reach for it.";
   if (revealed === 'phone')
     return 'a cell phone. He was trying to record the stop. No weapon was in the car.';
+  if (rec.events.some((e) => e.type === 'flee' && e.car)) return 'no weapon. He drove off to avoid arrest.';
   if (rec.intent === 'flee' || has('flee')) return 'no weapon. He ran because of the warrant.';
   return 'no weapon.';
 }
@@ -337,7 +338,11 @@ export function computeReview(rec: Recording): Review {
         : 'Officer down. A partner got them back up',
       -20,
     );
-  if (fled) add('Suspect escaped on foot', -30);
+  if (fled)
+    add(
+      ev.some((e) => e.type === 'escaped' && e.car) ? 'Suspect drove away' : 'Suspect escaped on foot',
+      -30,
+    );
   const g = rec.grading;
   const word = (k: keyof NonNullable<Grading['wording']>, d: string) => g?.wording?.[k] ?? d;
   const noForce = oShots.length === 0;

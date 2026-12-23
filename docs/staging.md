@@ -52,20 +52,41 @@ Two cars belong to it: car type `workTruck` (its driver's door opens, `setWindow
 or the ground: `ticketBook`, `ticket`, `clipboard`, `insurance`, `papers`. To see it all standing in its
 place: `/ticket-stop.html?show=place` or `yard`, with `&eye=x,y,z&look=x,y,z`.
 
+### The chase endings and the test drive
+
+| Piece                                               | What it is, and its params                                                                                                                                      |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gnomeSpill`, `gnome`                               | fourteen gnomes over about 3 by 3 metres (`mix` spreads them another way), and one standing                                                                     |
+| `carGlass`, `flipFlop`                              | broken headlight and window over 2 metres of road, and one shoe                                                                                                 |
+| `carBalloons`, `carBed`, `carToothbrush`            | inside a stopped car: put them `at` `suspectCar` with no `off`. They ride along when it rolls; set them `gone` before it drives away                            |
+| `carFoil`, `carBottle`, `carInsulin`, `aidBag`      | the slumped driver's front seat, one per story (`version`), and the first-aid bag on the curb                                                                   |
+| `crossingArm`, `weedyRails`                         | the barrier across the lane, from its hinge (`set`: `up`), and sixty metres of rust and grass over the rails                                                    |
+| `crumpledOnes`, `twelveCents`, `pennyDish`          | small things for a counter: set `off.y` to its height                                                                                                           |
+| `binderOpen`, `receipts`, `sneaker`, `pumpLock`     | on the ground by a pump, and the lock hanging open on it                                                                                                        |
+| `gumAndFive`, `counterPistol`                       | for the Quik Fuel counter: a five and a pack of gum, and a pistol lying on its side. The man there wears `waistGrip` and holds `pinchedPistol`                  |
+| `coatRack`, `weddingTable`, `regularsWall`, `barTv` | The Anchor: a coat stand in a veil, two coasters and wings for a table top, a dozen frames for a wall, the game on a bracket (lift the last three with `off.y`) |
+
+A driver who stands `at` `suspectCar` after a chase must be behind it (`off.z` below -2.5): the front of
+the car is inside whatever building it hit.
+
 ## People: how they are when you arrive
 
 The key is `driver` (the main suspect), `extra1`, `extra2` or a bystander's id.
 
-| Field       | Meaning                                                                                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `at`, `off` | start somewhere else than their start point                                                                                                                               |
-| `do`        | the body: `stand`, `sit` (with `h`, the seat's height: 0.45 a couch, 0.75 a bar stool), `sitFloor`, `crouch`, `lie`, `lean`. An arms word works here too                  |
-| `arms`      | `foldArms`, `hipHands`, `call` (phone at the ear: add `"hold": "phone"`), `drink`, `holdNose`, `holdArm`, `handsBack`, `carry`, `hover` (hand near the waistband), `free` |
-| `to`        | who or what they face: a person, `officer`, a piece's id, a point                                                                                                         |
-| `hold`      | in the right hand: see `/stage.html?show=holds` (`client/src/render/carryKit.ts`). A drink is sipped by itself                                                            |
-| `wear`      | a list, over their clothes: see `/stage.html?show=wears`                                                                                                                  |
-| `shy`       | looks away whenever you look at them                                                                                                                                      |
-| `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                         |
+| Field       | Meaning                                                                                                                                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `at`, `off` | start somewhere else than their start point                                                                                                                                                                                    |
+| `do`        | the body: `stand`, `sit` (with `h`, the seat's height: 0.45 a couch, 0.75 a bar stool), `sitFloor`, `crouch`, `lie`, `lean`. An arms word works here too                                                                       |
+| `arms`      | `foldArms`, `hipHands`, `call` (phone at the ear: add `"hold": "phone"`), `drink`, `holdNose`, `holdArm`, `handsBack`, `carry`, `hover` (hand near the waistband), `photo` (taking a picture: add `"hold": "phoneUp"`), `free` |
+| `to`        | who or what they face: a person, `officer`, a piece's id, a point                                                                                                                                                              |
+| `hold`      | in the right hand: see `/stage.html?show=holds` (`client/src/render/carryKit.ts`). A drink is sipped by itself                                                                                                                 |
+| `wear`      | a list, over their clothes: see `/stage.html?show=wears`                                                                                                                                                                       |
+| `shy`       | looks away whenever you look at them                                                                                                                                                                                           |
+| `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                                                                              |
+
+Wearing `bikeLock` means locked in place: they can't walk, run, kneel or lie down until an act does `"unwear": ["bikeLock"]`. With their hands up they can be cuffed where they stand.
+
+Each staged bystander can be named as a target as `spot:<id>`, the place where they started.
 
 Whatever they are doing ends by itself when something stronger happens: an order that works, a shot,
 a taser, cuffs, a run, a fight. What they held falls to the ground; what they wear stays on.
@@ -92,7 +113,8 @@ a taser, cuffs, a run, a fight. What they held falls to the ground; what they we
   (`null`: their own again). Names: `/stage.html?show=faces`. The script's own: `yelling`, `defiant`
   (chin up, lips pressed), `hurt`. For surprise use `alarmed`, for a flat stare `deadpan`, for a smirk
   `smug`.
-- **Pieces:** `set` is `gone`, `here`, or a word the piece's own `update` knows.
+- **Pieces:** `set` is `gone`, `here`, or a word the piece's own `update` knows: a `speaker` has `on` and
+  `off`, a `parkedCar` has `flash` (unlocked by a key fob) and `shut` (its open door closes).
 
 ### Whole-body moves (close-up scenes)
 

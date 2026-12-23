@@ -169,6 +169,8 @@
         { "say": { "who": "driver", "text": "I'm not coming out! I've paid for this bathroom! Some of it!" } }
       ]
     },
+    "comesOut": { "when": { "flag": "doorOpen" }, "do": [{ "unlock": "bathDoor" }] },
+    "sawBox": { "when": { "near": "bathDoorFront", "radius": 1.8 }, "do": [{ "flag": "sawBox" }] },
     "talkedOpen": {
       "when": {
         "all": [

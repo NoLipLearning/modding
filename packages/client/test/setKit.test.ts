@@ -35,15 +35,21 @@ describe('what calls dress their scenes with', () => {
     }
   });
 
-  test.each(SET_KINDS)('piece %s stands on the ground and is cheap', (kind) => {
-    const { group } = buildSet(kind)!;
-    const box = new THREE.Box3().setFromObject(group);
-    expect(box.min.y).toBeGreaterThan(-0.03);
-    expect(box.min.y).toBeLessThan(0.05);
-    const c = cost(group);
-    expect(c.draws).toBeLessThanOrEqual(6);
-    expect(c.tris).toBeLessThan(4000);
-  });
+  // (Not the parked car: it is the town's own car, and its plate needs a real page to draw on.)
+  test.each(SET_KINDS.filter((k) => k !== 'parkedCar'))(
+    'piece %s stands on the ground and is cheap',
+    (kind) => {
+      const { group } = buildSet(kind)!;
+      const box = new THREE.Box3().setFromObject(group);
+      expect(box.min.y).toBeGreaterThan(-0.03);
+      // Things lying in a stopped car, round a pump or on the track's gravel bed are up in the air.
+      if (/^(car[A-Z]\w*|pumpLock|weedyRails)$/.test(kind)) expect(box.max.y).toBeLessThan(1.5);
+      else expect(box.min.y).toBeLessThan(0.05);
+      const c = cost(group);
+      expect(c.draws).toBeLessThanOrEqual(6);
+      expect(c.tris).toBeLessThan(4000);
+    },
+  );
 
   test.each(HOLD_KINDS)('held %s is small enough for a hand', (kind) => {
     const size = new THREE.Box3().setFromObject(buildHold(kind)!).getSize(new THREE.Vector3());
@@ -52,9 +58,10 @@ describe('what calls dress their scenes with', () => {
   });
 
   test('changing what is held and worn thirty times leaves nothing behind', () => {
-    const joints = [0, 1, 2, 3].map(() => new THREE.Group());
-    const [hand, spine, neck, hips] = joints as [THREE.Group, THREE.Group, THREE.Group, THREE.Group];
-    const carry = createCarry(hand, { spine, neck, hips });
+    const joints = [0, 1, 2, 3, 4, 5].map(() => new THREE.Group());
+    const [hand, spine, neck, hips, footL, footR] = joints as THREE.Group[] &
+      Record<0 | 1 | 2 | 3 | 4 | 5, THREE.Group>;
+    const carry = createCarry(hand, { spine, neck, hips, footL, footR });
     const root = new THREE.Group();
     const litter = createLitter(root);
     const count = () => joints.reduce((n, j) => n + j.children.length, root.children.length);

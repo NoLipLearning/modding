@@ -4,10 +4,7 @@
   "base": "pump-dispute",
   "mission": 216,
   "title": "Local Enough, Birch Market",
-  "when": [
-    "day",
-    "dusk"
-  ],
+  "when": ["day", "dusk"],
   "clock": "11:15:00",
   "place": "Birch Market",
   "site": {
@@ -44,7 +41,9 @@
       "look": {
         "top": 11363128
       },
-      "escapeRadio": "Unit 12, copy. Last seen on foot near Birch Market."
+      "escapeRadio": "Unit 12, copy. Last seen on foot near Birch Market.",
+      "temper": null,
+      "onSight": true
     }
   },
   "intents": {
@@ -123,40 +122,125 @@
       "Georgia is a state of mind."
     ]
   },
-  "civilians": {
-    "clerk": {
+  "civilians": [
+    {
+      "id": "clerk",
       "sex": "f",
       "name": "Rosa",
+      "start": "clerkStart",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 0.4,
+        "freeze": 0.4,
+        "panic": 0.2
+      },
+      "asHappened": "freeze",
       "say": [
         "He taped that sign over the stamp.",
         "Len, I lent you that marker.",
         "He can come back when he fixes the sign."
       ]
     },
-    "pizza": {
+    {
+      "id": "pizza",
       "sex": "m",
       "name": "Cal",
-      "chance": null,
       "start": "buyerStart",
-      "gag": "Cal still has a bite of peach in his mouth.",
+      "exit": "storeExit",
+      "odds": {
+        "film": 0.6,
+        "calm": 0.4
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 10453621,
+        "top": 14423100,
+        "bottom": 3355443,
+        "hair": 2763306
+      },
       "say": [
         "He said he picked them this morning.",
         "Asked him which orchard. He waved at the parking lot like that's a place.",
         "They taste fine. That's what bothers me."
-      ]
+      ],
+      "gag": "Cal still has a bite of peach in his mouth."
     }
-  },
-  "objectives": {
-    "contact": {
-      "text": "Talk to Len"
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Talk to Len",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
     },
-    "victim-clerk": {
-      "text": "Check on Rosa"
+    {
+      "id": "victim-clerk",
+      "text": "Check on Rosa",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "clerk"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "clerk"
+        }
+      }
     },
-    "custody": {
-      "text": "Resolve the dispute with Len"
+    {
+      "id": "custody",
+      "text": "Resolve the dispute with Len",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
     }
-  },
+  ],
   "triggers": {
     "arrive": {
       "do": [
@@ -177,15 +261,9 @@
   },
   "story": {
     "vars": {
-      "first": [
-        "Len"
-      ],
-      "last": [
-        "Pike"
-      ],
-      "alias": [
-        "Leon"
-      ]
+      "first": ["Len"],
+      "last": ["Pike"],
+      "alias": ["Leon"]
     },
     "common": [],
     "facts": [
@@ -193,9 +271,7 @@
         "id": "origin",
         "label": "Where the fruit came from",
         "truth": "I got them off the truck from Georgia",
-        "lie": [
-          "I picked them up the road"
-        ],
+        "lie": ["I picked them up the road"],
         "lieOdds": {
           "fight": 0.55,
           "comply": 0.25,
@@ -205,17 +281,13 @@
           "witness": "The crate says Georgia underneath the handwritten sign."
         },
         "callout": "The crate says Georgia underneath the handwritten sign.",
-        "confess": [
-          "All right. Georgia. But I sorted them here."
-        ]
+        "confess": ["All right. Georgia. But I sorted them here."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.25,
@@ -226,9 +298,7 @@
           "search": "a license in his wallet says {first} {last}"
         },
         "callout": "Your license says {truth}.",
-        "confess": [
-          "Okay. {truth}."
-        ]
+        "confess": ["Okay. {truth}."]
       }
     ],
     "questions": [
@@ -237,28 +307,20 @@
         "label": "Where from?",
         "text": "Where did you get these peaches?",
         "fact": "origin",
-        "truth": [
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "why",
         "label": "Why?",
         "text": "Why put local on the sign?",
-        "truth": [
-          "My dad painted that sign. We used to have our own trees."
-        ]
+        "truth": ["My dad painted that sign. We used to have our own trees."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Can I see some ID?",
-        "truth": [
-          "Here. That address used to be the orchard."
-        ],
+        "truth": ["Here. That address used to be the orchard."],
         "gives": "license"
       },
       {
@@ -266,22 +328,13 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": [
-          "{claim}.",
-          "It's {claim}."
-        ],
-        "lie": [
-          "{claim}."
-        ]
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "clerk": [
-        "The crate says Georgia underneath the handwritten sign."
-      ],
-      "pizza": [
-        "I asked him which orchard. He just pointed west."
-      ]
+      "clerk": ["The crate says Georgia underneath the handwritten sign."],
+      "pizza": ["I asked him which orchard. He just pointed west."]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. An officer responded to a dispute at Birch Market on Market Street. A vendor is selling imported peaches as local. He refuses to pack up.",

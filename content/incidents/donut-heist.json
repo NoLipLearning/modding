@@ -37,7 +37,8 @@
   "roles": {
     "driver": {
       "label": "Suspect",
-      "escapeRadio": "Unit 12, copy, suspect fled out the back with a box of the pink ones. Units are following a trail of sprinkles."
+      "escapeRadio": "Unit 12, copy, suspect fled out the back with a box of the pink ones. Units are following a trail of sprinkles.",
+      "look": null
     }
   },
   "intents": {
@@ -148,9 +149,19 @@
       "Arrest the bakery! They make them too pink!"
     ]
   },
-  "civilians": {
-    "clerk": {
+  "civilians": [
+    {
+      "id": "clerk",
+      "name": "Clerk",
       "sex": "f",
+      "start": "clerkStart",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 0.4,
+        "freeze": 0.4,
+        "panic": 0.2
+      },
+      "asHappened": "freeze",
       "say": [
         "He came in waving bread at me. Stale bread.",
         "I'd have just given him the pink ones. He didn't ask nicely.",
@@ -158,39 +169,152 @@
         "Please get him away from the display case."
       ]
     },
-    "pizza": {
-      "sex": "m",
+    {
+      "id": "pizza",
       "name": "Delivery Driver",
+      "sex": "m",
+      "start": "storeExit",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 0.7,
+        "freeze": 0.3
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 10453621,
+        "top": 14423100,
+        "bottom": 3355443,
+        "hair": 2763306
+      },
       "say": [
         "I've got a pizza for a 'Donut Bandit'? Is that him?",
         "He ordered this from in here. Before he robbed it.",
         "Do I still get a tip if he's arrested?"
-      ]
+      ],
+      "chance": 0.25,
+      "gag": "A delivery driver turns up with a hot pizza for the wrong address."
     }
-  },
-  "objectives": {
-    "contact": {
-      "text": "Make contact with the suspect"
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Make contact with the suspect",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
     },
-    "victim-clerk": {
-      "text": "Get the clerk away from the counter"
+    {
+      "id": "victim-clerk",
+      "text": "Get the clerk away from the counter",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "clerk"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "clerk"
+        }
+      }
     },
-    "custody": {
-      "text": "Take the bread bandit into custody"
+    {
+      "id": "custody",
+      "text": "Take the bread bandit into custody",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
     },
-    "search": {
-      "text": "Pat him down for more bread"
+    {
+      "id": "search",
+      "text": "Pat him down for more bread",
+      "done": {
+        "event": "search"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
     }
-  },
-  "triggers": {
-    "radio-90": {
+  ],
+  "triggers": [
+    {
+      "id": "radio-90",
+      "when": {
+        "all": [
+          {
+            "after": 90
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
       "do": [
         {
           "radio": "Unit 14 is two minutes out. They ask if the pink ones are safe."
         }
       ]
     }
-  },
+  ],
   "grading": {
     "wording": {
       "explained": "Explained why he was being detained",

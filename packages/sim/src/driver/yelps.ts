@@ -11,33 +11,33 @@ import type { World } from '../types';
 export const SHOT_YELPS: Record<Zone, string[]> = {
   leg: [
     'Aah! My leg!',
-    'AAGH! My leg! My leg!',
-    'OW! You shot me! You actually shot me!',
-    'Ahh, God! God!',
-    "AAH! Why?! Why'd you do that?!",
+    'Aah! My leg! My leg!',
+    'Ow! You shot me! You shot me in the leg!',
+    'Aah, God! Oh, God!',
+    "What'd you do that for? What'd you do that for?",
     'My knee! Oh God, my knee!',
   ],
   arm: [
-    'Aah!',
-    'OW! My arm! Jesus!',
-    'AAGH! You shot me!',
+    'Aah! My arm!',
+    'Ow! Jesus! Ow!',
+    'Aah! You shot me!',
     'Ow! Ow! Okay! Okay!',
-    "GAH! That's my hand! That's my hand!",
+    "My hand! That's my hand!",
   ],
   torso: [
-    'Aah!',
-    'Hhh... oh God. Oh God.',
-    "AAGH! I'm shot! I'm shot!",
+    'Aah! Aah, God!',
+    'Oh God. Oh God. Oh God.',
+    "Aah! I'm shot! I'm shot!",
     "Ow. Ow. Oh, that's bad.",
-    "I'm bleeding! I'm bleeding, man!",
-    'Hurk... wait. Wait. Wait.',
+    "I'm bleeding. I'm bleeding, man, I'm bleeding.",
+    'Wait. Wait, wait. Wait.',
   ],
   head: [
-    'Aah!',
-    'AAH! My ear!',
-    'GAH! My face! My face!',
-    'Ow! What the hell?!',
-    "AAGH! I can't hear! I can't hear!",
+    'Aah! Aah!',
+    'Aah! My ear!',
+    'My face! My face!',
+    'Ow! What the hell!',
+    "I can't hear! I can't hear anything!",
   ],
 };
 
@@ -45,65 +45,74 @@ export const SHOT_YELPS: Record<Zone, string[]> = {
 export const HIT_LINES = [
   'Ow! My face!',
   'Okay! Okay!',
-  "You hit me! That's on camera!",
-  'Ugh...',
-  'OW! My nose!',
-  'Agh! What the hell, man?!',
+  'You hit me! He hit me!',
+  'Ow, my nose! Is it bleeding?',
+  'What the hell, man!',
   'Ow! Stop! Stop!',
-  'You broke my tooth! You broke my damn tooth!',
+  "My tooth. I think that's my tooth.",
   'Okay, okay, okay!',
-  "Hey! I wasn't even doing anything!",
-  'Ow! Is that legal?!',
+  "I wasn't even doing anything!",
+  'Ow! Can you do that?',
+  "Don't hit me! Don't hit me!",
 ];
 
 /** The short grunt when a second punch lands before he can find words. */
-export const GRUNTS = ['Ugh!', 'Oof!', 'My teeth!', 'Hurk!', 'Gah!', 'Nnngh!', 'My ribs!', 'Not the face!'];
+export const GRUNTS = [
+  'Ugh!',
+  'Oof!',
+  'Ow, my teeth!',
+  'Agh!',
+  'Gah!',
+  'Ow! Ow!',
+  'My ribs!',
+  'Not the face! Not the face!',
+];
 
 /** Fifty thousand volts. In order, so no dice are spent. Every other one is just a scream. */
 export const TASE_SCREAMS = [
-  'AAAAAGH! TURN IT OFF! TURN IT OFF!',
-  'AAAAAAAAAGH!',
-  'HNNNNGGGG! I CAN TASTE BATTERIES!',
-  'NNNNNGGGGHHH! STOP! STOP!',
-  'MOMMAAAA!',
-  'OKAY! OKAY! OKAAAAY!',
-  "GAAAAH! I'M BEING GOOD! I'M BEING GOOD!",
-  "AAAH! I'M DONE! I'M DONE!",
-  'NOT THE NIPPLES! NOT THE NIPPLES!',
-  'GAAAAH! PLEASE! PLEASE!',
-  'AAAGH! I SEE GRANDMA! SHE LOOKS MAD!',
-  'OW OW OW OW OW!',
-  "YEEEOOOW! I'LL PAY THE TICKET! I'LL PAY IT!",
-  'AAAAH! NOT AGAIN! NOT AGAIN!',
-  'AAAAGH! I PEED! I PEED!',
-  'HHHHNNNG! MY FILLINGS!',
+  'Aah! Turn it off! Turn it off!',
+  'Aah! Aah! Aah!',
+  'Aah! My teeth! My teeth!',
+  'Aah! Stop! Stop! Stop!',
+  'Aah! Mom! Mom!',
+  'Okay! Okay! Okay!',
+  "Aah! I'm not moving! I'm not moving!",
+  "Aah! I'm done! I'm done!",
+  'Not the nipples! Not the nipples!',
+  'Aah! Please! Please!',
+  'Aah! Take it out! Take it out!',
+  'Ow! Ow! Ow! Ow!',
+  "Aah! I'll sign it! I'll sign it!",
+  'Aah! Fuck! Not again! Not again!',
+  'Aah! I peed! Oh my God, I peed!',
+  'Aah! Why? Why?',
 ];
 
 /** Pepper spray. */
 export const SPRAY_LINES = [
-  'AAAH! My eyes! My EYES!',
-  '*coughing* Okay! Okay! Stop! I give up!',
-  "*gagging* What is that?! I can't see!",
-  'AAAGH! It burns! It burns!',
-  "*coughing* I can't breathe! I can't breathe!",
-  'Ahh! Water! I need water!',
-  "*gagging* It's in my mouth!",
-  'GAAAH! Why?! I was leaving!',
-  "*wheezing* Okay. Okay. I'm done.",
+  'Aah! My eyes! My eyes!',
+  'Okay! Okay, stop! I give up!',
+  "What is that? What is that? I can't see!",
+  'Aah, it burns! It burns!',
+  "I can't breathe! I can't breathe!",
+  'Water! Get me some water!',
+  "It's in my mouth! Aah, it's in my mouth!",
+  'I was leaving! I was leaving!',
+  "Okay. Okay. I'm done.",
 ];
 
 /** Fighting to get back up. */
 export const STRUGGLE_LINES = [
   'Get off me!',
   "I didn't do nothing!",
-  "Nah! Nah! I'm not going!",
-  "You can't do this to me!",
+  "No! No! I'm not going!",
+  "You can't do this!",
   'Get your hands off me!',
   "I'm getting up! I'm getting up!",
   "I'm not resisting! I'm not resisting!",
   'Let go! Let go of me!',
-  'What did I do?! What did I do?!',
-  'I know my rights!',
+  'What did I do? What did I do?',
+  'Somebody film this! Somebody film this!',
   'Get off! I got kids, man!',
 ];
 
@@ -113,27 +122,27 @@ export const PINNED_LINES = [
   "I can't breathe, man!",
   'Get off my back!',
   'Ow! My arm!',
-  'Ow! My shoulder! My shoulder!',
+  'Ow, my shoulder! My shoulder!',
   'Your knee! Get your knee off!',
   "I'm not resisting!",
-  'Ow ow ow ow!',
+  'Ow, ow, ow, ow!',
   "They're too tight! They're too tight!",
   "Okay! I'm not moving! I'm not moving!",
 ];
 
 export const GIVE_UP_LINES = [
   "Okay! Okay! I'm done!",
-  'Alright! Alright! I give up!',
-  'Okay! You win! You win!',
+  "Alright! Alright! I'm not fighting you!",
+  'Okay, you got me. You got me.',
   "I'm done. I'm done. I'm tired, man.",
-  'Stop! I quit! I quit!',
+  'Okay, I quit! I quit!',
 ];
 
 /** A gunman who took a round in a shootout. */
 export const SHOOTER_HIT = [
   "I'm hit!",
   'Agh! He got me!',
-  "Ahh! I'm shot! I'm shot!",
+  "Aah! I'm shot! I'm shot!",
   "He hit me! I'm bleeding!",
   'Agh! My side!',
 ];
@@ -157,7 +166,9 @@ export const YELP_LINES = [
  */
 export function painOf(world: World, kind: PainKind, shared: readonly string[], who?: string) {
   const id = who ?? (world.si ? `extra${world.si}` : 'driver');
-  return world.incident.pain?.[id]?.[kind] ?? shared;
+  const pain = world.incident.pain;
+  const type = id === 'driver' ? pain?.[`type:${world.driver.personality?.id}`] : undefined;
+  return type?.[kind] ?? pain?.[id]?.[kind] ?? shared;
 }
 
 /** One from a list with no dice spent: the same tick gives the same yelp on every machine. */

@@ -126,6 +126,7 @@ describe('who has the floor', () => {
 
   test('a passing remark is said if a gap comes soon, and let go if it does not', () => {
     const w = talking();
+    w.k9 = null; // a K9 unit calling in would fill the gap
     const long = 'word '.repeat(60).trim();
     say(w, { type: 'speak', who: 'driver', text: long });
     say(w, { type: 'speak', who: 'civilian', civ: 'x', text: 'Never mind me.' }, { how: 'remark' });

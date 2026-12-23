@@ -10,7 +10,7 @@ import {
   type VoiceId,
 } from '@ci/shared';
 import { record } from './ledger';
-import { castTone, toneFor } from './voiceTone';
+import { castTone, effort, toneFor } from './voiceTone';
 import { audioGraph, audioLog, getVolumes, whenAudioReady } from './sfx';
 
 /**
@@ -255,9 +255,11 @@ export function playClip(
   const gain = g.ctx.createGain();
   // Only the part of the file with the voice in it, at the loudness that matches the speaker's other lines.
   const [from, length, level] = trims[id] ?? [0, buf.duration, 1];
-  const base = Math.max(0, Math.min(1.5, volume * level * getVolumes().voice));
   const radio = voice === 'dispatch';
   const person = !radio && voice !== 'officer' && voice !== 'narrator';
+  // People at the scene (and the officer) shout as loud as the words are; a radio and a narrator don't.
+  const loud = radio || voice === 'narrator' || reaction ? 1 : effort(text);
+  const base = Math.max(0, Math.min(1.5 * loud, volume * level * loud * getVolumes().voice));
   gain.gain.value = radio
     ? base * radioDuck
     : voice === 'officer' && sceneVoices > 0

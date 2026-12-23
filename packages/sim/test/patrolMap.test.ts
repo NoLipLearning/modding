@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildCatalog, levelGeometry, roomAt, siteLevel } from '@ci/shared';
+import { buildCatalog, dressSite, levelGeometry, roomAt, siteLevel } from '@ci/shared';
 import route9Json from '../../../content/levels/route9.json';
 import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
@@ -66,10 +66,13 @@ describe('the patrol map', () => {
     expect(w.rooms.map((r) => r.id).sort()).toEqual(['backroom', 'bathroom', 'bedroom', 'kitchen', 'living']);
     expect(w.level.lights!.filter((l) => l.id.startsWith('main-st-apts:')).length).toBe(5);
     expect(w.level.lights!.some((l) => l.id.startsWith('alder-court:'))).toBe(false);
-    expect(w.driver.pos).toEqual({ x: 4.4 + 13, y: 0, z: 2.9 + 32 });
+    // Where the script stands him: that far from his usual spot, in this building.
+    const { x = 0, z = 0 } = domestic.stage!.people!.driver!.off!;
+    expect(w.driver.pos.x).toBeCloseTo(4.4 + 13 + x);
+    expect(w.driver.pos.z).toBeCloseTo(2.9 + 32 + z);
     // Same derived level every time, so its collision is built once.
     const site = hood.sites!.find((s) => s.id === 'main-st-apts')!;
-    expect(siteLevel(hood, site)).toBe(w.level);
+    expect(siteLevel(hood, dressSite(hood, site, domestic))).toBe(w.level);
   });
 
   test('you can walk into a placed apartment from the street through its west door', () => {

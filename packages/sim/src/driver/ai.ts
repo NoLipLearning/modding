@@ -1,3 +1,4 @@
+import { slumped } from './slump';
 import { shooterTick } from './shootout';
 import { suspectFists, tickDriverFists } from '../fists';
 import { bleedOutSeconds } from '../bleed';
@@ -13,9 +14,9 @@ import { freshLine } from './lines';
 import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
-import { actedPose, cuffedArms, endDoing, layBeats, runAct, seatedArms, stageTick } from '../stage';
+import { actedPose, cuffedArms, endDoing, layBeats, runAct, seatedArms, stageTick, tied } from '../stage';
 import { pulledOut } from '../acting';
-import { stopCarMoving, stopCarYaw } from '../stopCar';
+import { drivingAway, stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist, updateJumpOut } from './twists';
 import { lineOfSight } from '../raycast';
@@ -149,7 +150,7 @@ function shootoutRunner(world: World): boolean {
 function checkFlee(world: World, dist: number): void {
   const d = world.driver;
   if (sceneHeld(world)) return;
-  if (d.intent !== 'flee' || d.fledOnce || d.t < 1) return;
+  if (d.intent !== 'flee' || d.fledOnce || d.t < 1 || tied(d)) return;
   if (dist < 3.1 || (shootoutRunner(world) && d.t > 2.5)) {
     // Dec 19: some runners comply first and bolt when the officer's attention drifts or the cuffs come out.
     if (slyWaits(world)) return;
@@ -180,55 +181,9 @@ function waitingForOfficer(world: World, dist: number): boolean {
   return false;
 }
 
-/**
- * A driver slumped at the wheel. An overdose never wakes (he needs first aid and E.M.S.; left alone
- * he gets worse). A drunk or startled driver comes to when the officer reaches the door or speaks.
- */
-function slumped(world: World): void {
-  const d = world.driver;
-  if (d.slump === 'overdose') {
-    if ((d.aided || emsCared(world)) && d.reviveAt > 0 && world.t >= d.reviveAt) {
-      revive(world);
-      return;
-    }
-    if (!d.aided && !emsCared(world) && d.hp > 0) {
-      d.hp -= DT * 0.25;
-      if (d.hp <= 0 && !d.bledOut) {
-        d.bledOut = true;
-        world.events.push({ t: world.t, type: 'bledOut' });
-      }
-    }
-    return;
-  }
-  const atDoor = dist2d(world.officer.pos, spot(world, 'driverDoor')) < 2.2;
-  if (!atDoor && world.t - d.lastCmd > 3) return;
-  const was = d.slump;
-  d.slump = null;
-  d.exitAt = world.t + world.rng.range(3, 6);
-  driverSay(world, freshLine(world, was === 'drunk' ? 'agit' : 'stall'), true);
-}
-
-/** What a man brought round by Narcan says: gasping, confused, often angry about it. */
-const REVIVED = [
-  '*gasps* What... what the hell?! What did you do to me?',
-  "*gasps* Whoa. Whoa. Where am I? Why's my head... ugh.",
-  '*gasps* Who... I was fine! I was fine, man!',
-];
-
-/** The Narcan kicks in: he comes to all at once, sick and scared, and is a suspect again. */
-function revive(world: World): void {
-  const d = world.driver;
-  d.slump = null;
-  d.reviveAt = 0;
-  d.mood.panic = Math.min(100, d.mood.panic + 30);
-  d.exitAt = world.t + world.rng.range(5, 9);
-  world.events.push({ t: world.t, type: 'revived' });
-  driverSay(world, world.rng.pick(REVIVED), true);
-}
-
-function escape(world: World): void {
+export function escape(world: World, car = false): void {
   world.driver.escaped = true;
-  world.events.push({ t: world.t, type: 'escaped' });
+  world.events.push({ t: world.t, type: 'escaped', ...(car ? { car: true as const } : {}) });
   const extra = world.driver.extra;
   if (extra) {
     // One of several got away: the call goes on with the others.
@@ -240,8 +195,10 @@ function escape(world: World): void {
   }
   radio(
     world,
-    world.incident.roles.driver.escapeRadio ??
-      'Unit 12, copy, suspect fled on foot northbound. Units are setting up a perimeter.',
+    car
+      ? 'Copy, Twelve. He drove off. I have the plate, units are looking for the car.'
+      : (world.incident.roles.driver.escapeRadio ??
+          'Unit 12, copy, suspect fled on foot northbound. Units are setting up a perimeter.'),
   );
   endMission(world, 3, 'escaped');
 }
@@ -281,6 +238,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       yawT = ahead;
       if (d.slump) {
         slumped(world);
+        break;
+      }
+      if (drivingAway(world)) {
+        d.yaw = ahead;
         break;
       }
       if (sceneHeld(world)) {
@@ -704,6 +665,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     return;
   }
 
+  if (tied(d)) d.pos = { ...d.prevPos };
   if (torsoHurt(d)) yawRate *= HUNCH_TURN;
   d.yaw = wrapAngle(d.yaw + wrapAngle(yawT - d.yaw) * (1 - Math.exp(-yawRate * DT)));
   for (let i = 0; i < target.length; i++) d.blend[i] = damp(d.blend[i] ?? 0, target[i] ?? 0, poseRate, DT);

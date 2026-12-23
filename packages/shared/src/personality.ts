@@ -135,7 +135,7 @@ export const HookSchema = z
   })
   .strict();
 export type HookDef = z.infer<typeof HookSchema>;
-export const HooksFileSchema = z.object({ hooks: z.array(HookSchema).min(1) }).strict();
+export const HooksFileSchema = z.object({ hooks: z.array(HookSchema) }).strict();
 
 export const PersonalitiesFileSchema = z
   .object({ personalities: z.array(PersonalitySchema).min(1) })

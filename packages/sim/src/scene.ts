@@ -20,8 +20,10 @@ import { dropPhone, pullOut, setState, startExit } from './driver/actions';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
+import { comeTo, giveAid } from './driver/slump';
 import { autoBeats, beatInfo, wordTime } from './beats';
 import { actBeat, runAct } from './stage';
+import { sendPassing } from './passing';
 import { driveOff, stopCar, stopCarMoving } from './stopCar';
 import { noteForce } from './combat';
 import { PULL_S } from './driver/ai';
@@ -67,6 +69,8 @@ export type SceneState = {
   pose?: string;
   /** Walked off: since when, when the next line to their back is due, and how many were said. */
   away: { since: number; next: number; said: number };
+  /** Crowded (`close`): since when the officer has been too near, until when he is silent, lines said. */
+  close?: { since: number; hush: number; said: number };
   /** How much of the event list has been read. */
   seen: number;
   /** An order with its own part was given: that part is next, once the order has been said. */
@@ -88,6 +92,10 @@ const AWAY = 12;
 /** He has to have walked off for this long before anyone remarks on it. */
 const AWAY_FIRST = 2.5;
 const AWAY_EVERY = 11;
+/** Crowded: how long he says nothing, how soon he goes on once given room, and when a runner has had enough. */
+const HUSH = 6;
+const ROOM = 1.5;
+const CROWDED_RUN = 8;
 /** The longest a scene waits for people to stop chatting before it starts over them. */
 const START_WAIT = 4;
 /** The pause between one scene and the next. */
@@ -147,6 +155,18 @@ const paused = (w: World): boolean => scenePlaying(w) && w.scene!.away.since >= 
 export const sceneHolds = (w: World): boolean =>
   (scenePlaying(w) && !paused(w)) ||
   (!!w.scene && !w.scene.free && !w.scene.done.length && !!w.incident.scenes?.some((s) => s.first));
+/** How long (seconds) a man who means to fight or run waits for the officer to answer. */
+const PATIENCE = 14;
+/**
+ * The officer has stood there with a choice open and said nothing, and he is one who was never going to
+ * go quietly: he stops waiting. (A scene of a real call plays as it happened.)
+ */
+const fedUp = (w: World): boolean =>
+  !w.incident.real &&
+  scenePlaying(w) &&
+  w.scene!.forkAt >= 0 &&
+  w.t - w.scene!.forkAt > PATIENCE &&
+  w.driver.intent !== 'comply';
 /**
  * A real call's scene has the call: playing with the officer there, or about to go on. It can't be
  * cleared from under the people talking, and the buttons that have nothing to do with it are away.
@@ -157,7 +177,8 @@ export const sceneHasCall = (w: World): boolean => {
   return s.on >= 0 || s.due >= 0 || (s.done.length > 0 && w.t < s.at + 0.6);
 };
 /** The suspect puts off anything he was about to do by himself (from the moment a scene is due). */
-export const sceneHeld = (w: World): boolean => scenePlaying(w) || sceneHolds(w) || (w.scene?.due ?? -1) >= 0;
+export const sceneHeld = (w: World): boolean =>
+  (scenePlaying(w) || sceneHolds(w) || (w.scene?.due ?? -1) >= 0) && !fedUp(w);
 /** The bodycam is switched off mid-call. */
 export const sceneDark = (w: World): boolean => !!w.scene?.dark;
 /** Whether a line of the game's own can't be said now (see `say`). */
@@ -224,6 +245,8 @@ function word(w: World, text: string): boolean {
       return d.intent === text;
     case 'lied':
       return !!d.story?.facts.some((f) => f.said && f.lying);
+    case 'asleep':
+      return !!d.slump;
     case 'seated':
       return d.state === 'in_car';
     case 'standing':
@@ -300,6 +323,8 @@ function speak(
   over = false,
   beats?: readonly LineBeat[],
 ): number {
+  // Out cold at the wheel: he says nothing, whatever the script had for him.
+  if (who === 'driver' && world.driver.slump) return 0;
   const text = fillLine(world, Array.isArray(raw) ? raw[pickAt(world, raw.length)]! : raw);
   const secs = utter(world, who, text, over);
   if (secs > 0) planBeats(world, who, text, secs, over, beats);
@@ -432,7 +457,8 @@ function sayAfter(world: World): void {
   const a = s.after;
   if (!a || s.mute === world.tick) return;
   const p = person(world, a.who);
-  if (!p || p.hp <= 0 || world.t > a.until || world.mission.ended) delete s.after;
+  const out = a.who === 'driver' && !!world.driver.slump;
+  if (!p || out || p.hp <= 0 || world.t > a.until || world.mission.ended) delete s.after;
   else if (!p.busy || !world.events.slice(-12).some((e) => e.type === 'tased')) {
     delete s.after;
     const n = /^extra(\d)$/.exec(a.who);
@@ -492,6 +518,10 @@ export function sceneKeys<T extends { command?: string; ask?: string }>(world: W
   return keys;
 }
 
+/** Told to turn round: two in three of those who came to fight or run do it now. */
+const balks = (w: World): boolean =>
+  !w.incident.real && w.driver.intent !== 'comply' && !w.driver.fledOnce && pickAt(w, 3) > 0;
+
 /** The main suspect does something (`do`). Returns how long it takes. */
 function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): number {
   const d = world.driver;
@@ -519,6 +549,23 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     return 1.2;
   }
   if (d.hp <= 0 || d.state === 'cuffed' || d.state === 'down') return 0;
+  if (what === 'wake') {
+    if (!d.slump) return 0;
+    comeTo(world);
+    return 0.6;
+  }
+  if (what === 'aid') {
+    if (!d.aided) giveAid(world);
+    return 0;
+  }
+  if (what === 'disarm') {
+    // He has put his gun down and stepped away: there is nothing left to reach for, and he meant it.
+    d.beatDone = true;
+    d.waistGun = false;
+    d.drawAt = 0;
+    if (d.intent === 'fight') d.intent = 'comply';
+    return 0;
+  }
   // Both are done standing up: in the car, get him out first.
   if ((what === 'handsUp' || what === 'kneel' || what === 'layDown') && d.state === 'in_car') return 0;
   if (what === 'handsUp') {
@@ -526,6 +573,14 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     setState(world, 'hands_up');
     d.compliance = Math.max(d.compliance, 60);
     return 0.4;
+  }
+  if (what === 'kneel' && balks(world)) {
+    // He was never going to go quietly, and this is the moment it shows.
+    const armed = !!world.incident.reachItem && d.intent === 'fight' && !d.beatDone;
+    if (armed || d.intent === 'flee') return act(world, armed ? 'reach' : 'run');
+    d.compliance = Math.min(d.compliance, 10);
+    finish(world, 'over');
+    return BETWEEN;
   }
   if (what === 'kneel') {
     dropPhone(world);
@@ -578,6 +633,7 @@ function run(world: World, st: SceneStep): number {
   else if ('sound' in st) world.events.push({ t: world.t, type: 'scene', cue: 'sound', id: st.sound });
   else if ('act' in st) runAct(world, st.act);
   else if ('drive' in st) driveOff(world, st.drive);
+  else if ('pass' in st) sendPassing(world);
   else if ('window' in st) {
     const car = stopCar(world);
     if (car) car.windowTo = st.window;
@@ -650,6 +706,37 @@ function walkedOff(world: World, def: SceneScript): boolean {
   return true;
 }
 
+/** Whether the officer has come too close for him to go on (`close`): he says so, and goes quiet. */
+function crowded(world: World, def: SceneScript): boolean {
+  if (!def.close) return false;
+  const s = world.scene!;
+  const c = (s.close ??= { since: -1, hush: 0, said: 0 });
+  const who = def.with ?? 'driver';
+  if (distanceTo(world, person(world, who)!.pos) >= def.close.dist) {
+    c.since = -1;
+    c.hush = Math.min(c.hush, world.t + ROOM);
+  } else if (c.since < 0 && (world.floor.now.talk?.until ?? 0) <= world.t) {
+    c.since = world.t;
+    const line = def.close.lines[c.said];
+    if (line) {
+      c.said++;
+      c.hush = world.t + speak(world, who, line) + HUSH;
+    }
+  } else if (
+    c.since >= 0 &&
+    who === 'driver' &&
+    world.driver.intent === 'flee' &&
+    world.t - c.since > CROWDED_RUN
+  ) {
+    s.at = world.t + act(world, 'run');
+    return true;
+  }
+  if (world.t >= c.hush) return false;
+  // Nobody is waiting for an answer meanwhile.
+  if (s.forkAt >= 0) s.forkAt = world.t;
+  return true;
+}
+
 /** Things that say a scene is meant for after the calm part of a call. */
 const LATE = ['cuffed', 'down', 'prone', 'kneeling', 'handsUp', 'armed', 'gunOut', 'fight'];
 
@@ -657,7 +744,8 @@ const LATE = ['cuffed', 'down', 'prone', 'kneeling', 'handsUp', 'armed', 'gunOut
 function ready(world: World, def: SceneScript): boolean {
   const s = world.scene!;
   const p = person(world, def.with ?? 'driver');
-  if (!p || p.hp <= 0 || p.busy) return false;
+  // Somebody slumped at the wheel is who some scenes are about.
+  if (!p || p.hp <= 0 || (p.busy && !world.driver.slump)) return false;
   const asks = listOf(def.if);
   // An ordinary conversation doesn't start over a drawn gun, or once somebody has been hurt.
   const plain = !def.when && !asks.some((x) => LATE.includes(x));
@@ -700,6 +788,7 @@ function begin(world: World): void {
   s.drawn = armedPlayer(world);
   s.seen = world.events.length;
   s.due = -1;
+  delete s.close;
   s.at = Math.max(world.t, f.now.talk?.until ?? 0) + GAP;
   go(world, def.start);
 }
@@ -755,7 +844,7 @@ export function updateScene(world: World): void {
     finish(world, 'broken');
     return;
   }
-  if (walkedOff(world, def)) return;
+  if (walkedOff(world, def) || crowded(world, def)) return;
   if (s.jump !== undefined && (world.floor.now.talk?.until ?? 0) <= world.t) {
     go(world, s.jump);
     delete s.jump;

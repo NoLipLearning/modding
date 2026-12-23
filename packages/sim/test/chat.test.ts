@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { SimEvent } from '@ci/shared';
 import { emptyInput, micLineEnabled, step, type World } from '../src/index';
-import { HOOKS, PERSONALITIES } from '../src/driver/personality';
+import { PERSONALITIES } from '../src/driver/personality';
 import { aimAtDriver, heard, makeWorld, run } from './helpers';
 
 type Spoken = Extract<SimEvent, { type: 'speak' | 'cmd' | 'ask' }>;
@@ -70,13 +70,5 @@ describe('chat in mic mode', () => {
     }
     expect(texts.length).toBeGreaterThanOrEqual(3);
     expect(new Set(texts).size).toBe(texts.length);
-  });
-
-  test('some people have a hook and small talk can come out as their hook', () => {
-    expect(HOOKS.length).toBeGreaterThanOrEqual(10);
-    let hooked = 0;
-    for (let seed = 1; seed <= 30; seed++) if (stop('nervous', seed).driver.personality?.hook) hooked++;
-    expect(hooked).toBeGreaterThan(10);
-    expect(hooked).toBeLessThan(30);
   });
 });

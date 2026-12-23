@@ -114,7 +114,8 @@ const FRESH = 4;
  * quickly: a set of n lines doesn't repeat within its last min(n - 1, 4) lines.
  */
 export function freshLine(world: World, k: LineSet): string {
-  const own = world.driver ? temperLine(world.driver, k) : null;
+  // Someone in a call with its own conversation has his own way of talking: no stock lines for him.
+  const own = world.driver && !world.incident.scenes?.length ? temperLine(world.driver, k) : null;
   if (own) return own;
   const all = linesOf(world, k);
   const avoid = Math.min(all.length - 1, FRESH);

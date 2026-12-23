@@ -4,11 +4,7 @@
   "base": "traffic-stop",
   "mission": 36,
   "title": "Pursuit aftermath: the flip-flop sprint",
-  "when": [
-    "day",
-    "dusk",
-    "night"
-  ],
+  "when": ["day", "dusk", "night"],
   "level": "neighborhood",
   "place": "the crash",
   "site": {
@@ -30,22 +26,25 @@
       },
       {
         "k": "Subject",
-        "v": "The driver. In flip-flops. Already thinking about running."
+        "v": "The driver. He's out of the car. He's wearing flip-flops, or he was."
       },
       {
         "k": "Units",
-        "v": "You, Unit 12. The pursuit units are on scene, being no help at all."
+        "v": "You, Unit 12. The pursuit units are on scene."
       }
     ],
     "caption": "Pursuit aftermath · {crash}"
   },
   "roles": {
     "driver": {
-      "exitAfter": [
-        2,
-        4
-      ],
-      "staysInCar": false
+      "exitAfter": [99, 99],
+      "seat": "driverStand",
+      "onFoot": true,
+      "staysInCar": false,
+      "temper": "nervous",
+      "look": {
+        "barefoot": true
+      }
     }
   },
   "intents": {
@@ -55,40 +54,24 @@
   },
   "dispatch": [
     {
-      "at": 1.4,
-      "text": "Unit 12, the vehicle is stopped at {crash}. Driver is getting out. Make contact."
+      "at": 0.1,
+      "text": "Unit 12, he's stopped, he's out of the car. Watch him, he might run."
     },
     {
       "at": 18,
-      "text": "Unit 12, the pursuit units report a sandal in the road. One sandal."
+      "text": "Unit 12, one of the other units says there's a shoe in the road. Try not to run it over."
     }
   ],
   "commandText": {
-    "explain": "You ran from three police cars, hit {crash}, and now you're running in flip-flops. Stop."
+    "explain": "You ran from us in the car, and now you're running on foot. Stop."
   },
   "grading": {
-    "goodEndings": [
-      "cuffed"
-    ]
+    "goodEndings": ["cuffed"]
   },
   "story": {
-    "known": [
-      "plate"
-    ],
+    "known": ["plate"],
     "vars": {
-      "first": [
-        "Marcus",
-        "Devon",
-        "Luis",
-        "Greg",
-        "Ahmed",
-        "Walt",
-        "Dale",
-        "Kevin",
-        "Hector",
-        "Jun",
-        "Sam"
-      ],
+      "first": ["Marcus", "Devon", "Luis", "Greg", "Ahmed", "Walt", "Dale", "Kevin", "Hector", "Jun", "Sam"],
       "last": [
         "Hale",
         "Okafor",
@@ -101,54 +84,11 @@
         "Fitzgerald",
         "Banerjee"
       ],
-      "alias": [
-        "Mark Cole",
-        "Jay Hollis",
-        "Darnell Price",
-        "Mike Stevens",
-        "Tony Reyes"
-      ],
-      "reason": [
-        "doing 58 in a 35",
-        "a taillight that's out",
-        "rolling the stop sign back there",
-        "drifting over the center line",
-        "expired tags",
-        "no seatbelt",
-        "window tint so dark I thought the car was driving itself",
-        "going 22 in a 45, which is somehow more suspicious",
-        "high beams so bright I saw my whole life flash",
-        "a left turn with no signal",
-        "a muffler that sounds like it owes somebody money",
-        "a missing front plate",
-        "a headlight that's out, and the other one looks tired"
-      ],
-      "from": [
-        "work",
-        "my girlfriend's place",
-        "the casino off Route 9",
-        "my cousin's birthday thing",
-        "the gym. At two in the morning. Don't ask.",
-        "Bible study, the late one",
-        "a gender reveal. It was a boy, and a small brush fire",
-        "my ex's place, getting my stuff, some of my stuff",
-        "the all-night diner, and the pie was a mistake",
-        "a crypto seminar, so I'm basically rich now, on paper",
-        "a meeting I'm not allowed to talk about. It's anonymous"
-      ],
-      "going": [
-        "home",
-        "to my mom's",
-        "to get tacos",
-        "nowhere special",
-        "to check if I left the stove on",
-        "to my ex's, to win her back with this rotisserie chicken",
-        "wherever the road takes me, which was here, apparently",
-        "to the airport. My flight was yesterday"
-      ],
-      "crash": [
-        "a building on Elm St"
-      ]
+      "alias": ["Mark Cole", "Jay Hollis", "Darnell Price", "Mike Stevens", "Tony Reyes"],
+      "reason": ["the taillight"],
+      "from": ["my place"],
+      "going": ["my cousin's"],
+      "crash": ["a building on Elm St"]
     },
     "cast": [
       {
@@ -159,48 +99,20 @@
           "flee": 1.5
         },
         "vars": {
-          "record": [
-            "suspended"
-          ],
-          "name": [
-            "{first} {last}"
-          ],
-          "owner": [
-            "{first} {last}"
-          ],
-          "car": [
-            "mine"
-          ],
-          "stash": [
-            "nothing"
-          ],
-          "found": [
-            ""
-          ],
-          "drank": [
-            "nothing"
-          ],
-          "smell": [
-            ""
-          ],
-          "drunk": [
-            "no"
-          ],
-          "status": [
-            "My license got suspended. I meant to deal with that"
-          ],
-          "runResult": [
-            "Suspended. Three unpaid tickets and a very rude letter."
-          ],
-          "plateReturn": [
-            "Registered to {owner}."
-          ],
-          "plateNote": [
-            "Registered to {owner}"
-          ],
-          "testResult": [
-            "Passed the sobriety tests"
-          ]
+          "record": ["suspended"],
+          "name": ["{first} {last}"],
+          "owner": ["{first} {last}"],
+          "car": ["mine"],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["nothing"],
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["It's suspended"],
+          "runResult": ["Suspended. Three unpaid tickets and a very rude letter."],
+          "plateReturn": ["Registered to {owner}."],
+          "plateNote": ["Registered to {owner}"],
+          "testResult": ["Passed the sobriety tests"]
         },
         "lies": {
           "name": {
@@ -228,50 +140,20 @@
           "flee": 1
         },
         "vars": {
-          "record": [
-            "dui"
-          ],
-          "name": [
-            "{first} {last}"
-          ],
-          "owner": [
-            "{first} {last}"
-          ],
-          "car": [
-            "mine"
-          ],
-          "stash": [
-            "nothing"
-          ],
-          "found": [
-            ""
-          ],
-          "drank": [
-            "a couple beers",
-            "three beers. Four. Small ones.",
-            "two margaritas. Large ones."
-          ],
-          "smell": [
-            "Smells of alcohol"
-          ],
-          "drunk": [
-            "yes"
-          ],
-          "status": [
-            "Everything's in order"
-          ],
-          "runResult": [
-            "Valid. No wants, no warrants."
-          ],
-          "plateReturn": [
-            "Registered to {owner}."
-          ],
-          "plateNote": [
-            "Registered to {owner}"
-          ],
-          "testResult": [
-            "Failed the sobriety tests"
-          ]
+          "record": ["dui"],
+          "name": ["{first} {last}"],
+          "owner": ["{first} {last}"],
+          "car": ["mine"],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["some"],
+          "smell": ["Smells of alcohol"],
+          "drunk": ["yes"],
+          "status": ["It should be fine"],
+          "runResult": ["Valid. No wants, no warrants."],
+          "plateReturn": ["Registered to {owner}."],
+          "plateNote": ["Registered to {owner}"],
+          "testResult": ["Failed the sobriety tests"]
         },
         "lies": {
           "name": {
@@ -300,59 +182,24 @@
           "flee": 3
         },
         "vars": {
-          "record": [
-            "warrant"
-          ],
-          "first": [
-            "Marcus",
-            "Dwayne",
-            "Terrence",
-            "Ray"
-          ],
-          "last": [
-            "Hale",
-            "Crowe",
-            "Vance"
-          ],
-          "name": [
-            "{first} {last}"
-          ],
-          "owner": [
-            "{first} {last}"
-          ],
-          "car": [
-            "mine"
-          ],
-          "stash": [
-            "a baggie of pills"
-          ],
-          "found": [
-            "Baggie of pills in his jacket"
-          ],
-          "drank": [
-            "nothing"
-          ],
-          "smell": [
-            ""
-          ],
-          "drunk": [
-            "no"
-          ],
-          "status": [
-            "There might be a warrant. Misunderstanding. Total misunderstanding"
-          ],
-          "runResult": [
-            "Active felony warrant, aggravated assault. Use caution."
-          ],
+          "record": ["warrant"],
+          "first": ["Marcus", "Dwayne", "Terrence", "Ray"],
+          "last": ["Hale", "Crowe", "Vance"],
+          "name": ["{first} {last}"],
+          "owner": ["{first} {last}"],
+          "car": ["mine"],
+          "stash": ["a baggie of pills"],
+          "found": ["Baggie of pills in his jacket"],
+          "drank": ["nothing"],
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["There might be a warrant"],
+          "runResult": ["Active felony warrant, aggravated assault. Use caution."],
           "plateReturn": [
             "Registered owner, {owner}, active felony warrant for aggravated assault. Use caution."
           ],
-          "plateNote": [
-            "Registered to {owner}. Active felony warrant"
-          ],
-          "testResult": [
-            "Passed the sobriety tests"
-          ]
+          "plateNote": ["Registered to {owner}. Active felony warrant"],
+          "testResult": ["Passed the sobriety tests"]
         },
         "lies": {
           "name": {
@@ -380,62 +227,22 @@
           "flee": 4
         },
         "vars": {
-          "record": [
-            "stolen"
-          ],
-          "name": [
-            "{first} {last}"
-          ],
-          "ofirst": [
-            "Gloria",
-            "Walt",
-            "Ahmed",
-            "Priya"
-          ],
-          "olast": [
-            "Brennan",
-            "Okafor",
-            "Duarte",
-            "Whitfield"
-          ],
-          "owner": [
-            "{ofirst} {olast}"
-          ],
-          "car": [
-            "my cousin's",
-            "a friend's. Basically.",
-            "borrowed. Long-term."
-          ],
-          "stash": [
-            "nothing"
-          ],
-          "found": [
-            ""
-          ],
-          "drank": [
-            "nothing"
-          ],
-          "smell": [
-            ""
-          ],
-          "drunk": [
-            "no"
-          ],
-          "status": [
-            "This car isn't exactly mine. It's complicated"
-          ],
-          "runResult": [
-            "That vehicle's reported stolen."
-          ],
-          "plateReturn": [
-            "That plate is a hit. The vehicle is reported stolen. Use caution."
-          ],
-          "plateNote": [
-            "Reported stolen. Owner: {owner}"
-          ],
-          "testResult": [
-            "Passed the sobriety tests"
-          ]
+          "record": ["stolen"],
+          "name": ["{first} {last}"],
+          "ofirst": ["Gloria", "Walt", "Ahmed", "Priya"],
+          "olast": ["Brennan", "Okafor", "Duarte", "Whitfield"],
+          "owner": ["{ofirst} {olast}"],
+          "car": ["not mine"],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["nothing"],
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["The car's not mine"],
+          "runResult": ["That vehicle's reported stolen."],
+          "plateReturn": ["That plate is a hit. The vehicle is reported stolen. Use caution."],
+          "plateNote": ["Reported stolen. Owner: {owner}"],
+          "testResult": ["Passed the sobriety tests"]
         },
         "lies": {
           "name": {
@@ -461,66 +268,42 @@
         "id": "name",
         "label": "Name",
         "truth": "{name}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "evidence": {
           "license": "{name}",
           "search": "ID in his wallet: {name}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}. Happy?",
-          "...Yeah. Okay. It's {truth}.",
-          "It's {truth}. I panicked, man."
-        ]
+        "callout": "That's not what your license says.",
+        "confess": ["That's my real one. {truth}.", "Yeah. It's {truth}. Sorry."]
       },
       {
         "id": "car",
         "label": "Whose car",
         "truth": "{car}",
-        "lie": [
-          "mine",
-          "my girl's",
-          "a friend's"
-        ],
+        "lie": ["mine"],
         "evidence": {
           "plate": "{plateNote}"
         },
-        "callout": "This car's registered to {owner}. So whose is it really?",
-        "confess": [
-          "Okay, it's {truth}. I just didn't want trouble.",
-          "Alright. It's {truth}."
-        ]
+        "callout": "This car's registered to {owner}.",
+        "confess": ["No. It's not mine."]
       },
       {
         "id": "reason",
         "label": "Why stopped",
         "truth": "{reason}",
-        "lie": [
-          "no idea",
-          "not a clue",
-          "no clue. Honestly"
-        ],
+        "lie": ["You tell me!"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.2,
           "flee": 0.5
         },
-        "confess": [
-          "Fine. It's {truth}. Happy?",
-          "...Yeah. {truth}. I knew."
-        ]
+        "confess": ["I ran. Before that, I don't know."]
       },
       {
         "id": "from",
         "label": "Coming from",
         "truth": "{from}",
-        "lie": [
-          "work",
-          "home",
-          "church"
-        ],
+        "lie": ["work"],
         "lieOdds": {
           "fight": 0.4,
           "comply": 0.15,
@@ -536,9 +319,7 @@
         "id": "drinking",
         "label": "Drinking",
         "truth": "{drank}",
-        "lie": [
-          "nothing"
-        ],
+        "lie": ["nothing"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.5,
@@ -548,19 +329,14 @@
           "near": "{smell}",
           "tests": "{testResult}"
         },
-        "callout": "I can smell it on you. How much have you had?",
-        "confess": [
-          "Okay. {truth}. But I'm fine to drive. Mostly.",
-          "{truth}. It was a long day, man."
-        ]
+        "callout": "I can smell beer on you.",
+        "confess": ["I had {truth}. I'm not a good runner either way."]
       },
       {
         "id": "stash",
         "label": "In the car",
         "truth": "{stash}",
-        "lie": [
-          "nothing"
-        ],
+        "lie": ["nothing"],
         "lieOdds": {
           "fight": 0.9,
           "comply": 0.6,
@@ -569,149 +345,82 @@
         "evidence": {
           "search": "{found}"
         },
-        "callout": "Nothing, huh? Then what's this in your jacket?",
-        "confess": [
-          "That's... not mine. Okay, it's mine.",
-          "Those are for my back. Prescription. From a guy."
-        ]
+        "callout": "What's this in your jacket?",
+        "confess": ["Those aren't, okay. Yeah."]
       },
       {
         "id": "record",
         "label": "Record",
         "truth": "{status}",
-        "lie": [
-          "Everything's in order",
-          "My license is fine. Totally fine",
-          "Nothing. I'm a model citizen"
-        ],
+        "lie": ["It's fine"],
         "evidence": {
           "dispatch": "{runResult}"
         },
-        "callout": "That's not what dispatch says. Care to explain?",
-        "confess": [
-          "Fine. {truth}.",
-          "Okay. {truth}. Happy?"
-        ]
+        "callout": "Dispatch says different.",
+        "confess": ["No. That's why I ran."]
       }
     ],
     "questions": [
       {
         "id": "why",
-        "label": "Know why I stopped you?",
-        "text": "Do you know why I stopped you?",
+        "label": "Know why we chased you?",
+        "text": "Do you know why we were behind you?",
         "fact": "reason",
-        "truth": [
-          "{claim}? Yeah. In my defense, the road was empty.",
-          "Let me guess. {claim}. Or you're behind on the monthly number.",
-          "{claim}? Fair. Tell the chief I said hi. He loves these.",
-          "It's {claim}, isn't it. I knew it as soon as I saw the lights. My heart knew.",
-          "Yeah, {claim}. I'm aware. I've been aware for about four miles.",
-          "{claim}. Look, the GPS lady told me to. Write her up.",
-          "{claim}? Okay. But in fairness, I didn't think anyone was working tonight."
-        ],
-        "lie": [
-          "No idea, officer. I was just a man, driving, with no idea.",
-          "I was going exactly the speed of traffic. The traffic was me.",
-          "Honestly, I thought you were just waving.",
-          "Not a clue. Was I supposed to be somewhere else?",
-          "I thought the lights meant you wanted to race.",
-          "Is this about the thing? Because I can explain the thing. What thing? No thing.",
-          "Officer, I'm a careful driver. I've only hit, like, two things. Ever.",
-          "My cousin's a cop. Well, a mall cop. Well, he applied."
-        ],
-        "opens": [
-          "license"
-        ]
+        "truth": ["I ran. Before that, I don't know."],
+        "lie": ["You tell me!"],
+        "opens": ["license"]
       },
       {
         "id": "record",
         "label": "Any problems?",
         "text": "Any problems with your license or registration I should know about?",
         "fact": "record",
-        "needs": [
-          "license"
-        ],
-        "truth": [
-          "{claim}.",
-          "Look. {claim}.",
-          "{claim}. That's it."
-        ],
-        "lie": [
-          "{claim}.",
-          "Nope. {claim}. Why, what did dispatch say?",
-          "{claim}. Why would you even ask?"
-        ]
+        "needs": ["license"],
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       }
     ],
-    "common": [
-      "why",
-      "license",
-      "name",
-      "car",
-      "record",
-      "from",
-      "going",
-      "drinking",
-      "stash"
-    ]
+    "common": ["why", "license", "name", "car", "record", "from", "going", "drinking", "stash"]
   },
   "lines": {
     "agit": [
-      "You'll never take me alive! Or quickly!",
-      "I'm built for speed! These are just the wrong shoes!",
-      "Catch me if you can! Please don't, though!",
-      "I've got a head start! Of about one step!",
-      "My flip-flop! Hold on! My flip-flop!"
+      "I could still make it!",
+      "Back up! I need room!",
+      "You guys are fast. You cheat, though, you got cars."
     ],
     "gunOut": [
-      "Whoa! Okay! The shoes aren't worth it!",
-      "Don't shoot! I'm barely jogging!",
-      "Okay! I'm stopping! I was mostly stopped already!"
+      "Don't shoot! I'm not even running!",
+      "Okay! Okay, I'm staying here!",
+      "Whoa, whoa! I'm barefoot! Look at me!"
     ],
     "reach": [
-      "Just fixing my sandal strap!",
-      "Hold on, my other flip-flop!",
-      "It's my sunglasses! It's sunny somewhere!"
+      "It's my shoe! I'm just getting my shoe!",
+      "There's a rock in my foot, hold on.",
+      "I'm just gonna rub my ankle."
     ],
     "recording": [
-      "Don't film my running form!",
-      "This is going online, isn't it. In slow motion.",
-      "Get the sandal in the shot. It was a good sandal."
+      "Don't film my feet, man.",
+      "You got that? You got me falling?",
+      "Aw, come on. Turn it off."
     ],
     "stall": [
-      "Give me a second, my feet are on fire.",
-      "I need a breather. And a new sandal.",
-      "Hang on, I'm planning my next escape."
+      "Hold on, there's one still in there.",
+      "Give me a second. Ow.",
+      "Can I just sit here a second?"
     ],
     "refuse": [
-      "You're not searching my flip-flops.",
-      "My pockets are aerodynamic. Don't touch them.",
-      "No searches. I'm in a hurry."
+      "What do you think I've got? I'm wearing shorts.",
+      "No. Get my shoe first.",
+      "Nah. I'm good. Thanks, though."
     ],
-    "yelled": [
-      "I can hear you! I'm right here! Barely moving!",
-      "Don't yell, it slows me down!",
-      "Okay, okay, loud man!"
-    ],
-    "calmOk": [
-      "Alright. I'm done. These shoes are done too.",
-      "Fine. I'll sit. My feet thank you.",
-      "Okay. You win. The flip-flops lose."
-    ],
-    "calmMeh": [
-      "I'm calm. I'm resting between sprints.",
-      "Calm-ish. Breathing hard, though.",
-      "Sure."
-    ],
-    "explainOk": [
-      "Yeah. Running from three police cars in flip-flops was a choice.",
-      "Okay. I'll stop. I wasn't getting anywhere.",
-      "Fine. The building's my fault too, I guess."
-    ],
+    "yelled": ["I'm right here! I didn't get very far!", "Okay! Ow! Okay!", "I stopped! I already stopped!"],
+    "calmOk": ["Alright. I'm done.", "Okay. You got me.", "Yeah. Okay. I'm not going anywhere."],
+    "calmMeh": ["I'm calm. My foot's not.", "Yeah, yeah.", "I'll be calm when it stops bleeding."],
+    "explainOk": ["Yeah. That was dumb.", "Okay. I shouldn't have run.", "No, you're right. I panicked."],
     "explainNo": [
-      "I wasn't running, I was hurrying.",
-      "Those cars were following me! I panicked!",
-      "This is a misunderstanding with my feet."
+      "You'd run, too!",
+      "I wasn't running, I was leaving!",
+      "Nobody told me to stop. I heard a noise and I went."
     ]
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. Following a vehicle pursuit that ended in a collision, the driver attempted to flee on foot while wearing flip-flops. The following video was captured by the officer's body-worn camera.",
@@ -719,38 +428,32 @@
     {
       "id": "warned",
       "name": "Let Off with a Warning",
-      "text": "After all that chasing, a warning. He lost a flip-flop in the chase. It's in evidence now.",
+      "text": "He was let go with a warning and one shoe. He made it six steps.",
       "when": {
-        "outcome": [
-          "Warning issued"
-        ]
+        "outcome": ["Warning issued"]
       }
     },
     {
       "id": "ticketed",
       "name": "Ticket Written",
-      "text": "A ticket after a chase. That's like getting a bill after a fire. He lost a flip-flop in the chase. It's in evidence now.",
+      "text": "He was ticketed. He hopped back to the car to sign it. He made it six steps.",
       "when": {
-        "outcome": [
-          "Citation issued"
-        ]
+        "outcome": ["Citation issued"]
       }
     },
     {
       "id": "arrested",
       "name": "Booked",
-      "text": "Chase over, charges plenty. He lost a flip-flop in the chase. It's in evidence now.",
+      "text": "He was arrested about fifteen feet from the car. He made it six steps.",
       "when": {
-        "outcome": [
-          "Arrested"
-        ],
+        "outcome": ["Arrested"],
         "shotsMax": 0
       }
     },
     {
       "id": "fled",
       "name": "Pursuit Terminated",
-      "text": "He got away again. He is now two for two. He lost a flip-flop in the chase. It's in evidence now.",
+      "text": "He got away. He says it's the first time. He made it six steps.",
       "when": {
         "fled": true
       }
@@ -758,7 +461,7 @@
     {
       "id": "custody",
       "name": "In Custody",
-      "text": "Cuffed at last. He lost a flip-flop in the chase. It's in evidence now.",
+      "text": "He is in custody. The shoe is in a separate bag. He made it six steps.",
       "when": {
         "cuffed": true
       }
@@ -766,8 +469,640 @@
     {
       "id": "worst",
       "name": "Roadside Incident",
-      "text": "The chase ended badly. He lost a flip-flop in the chase. It's in evidence now.",
+      "text": "It went wrong on the glass. He made it six steps.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "run",
+      "within": 5,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "wait": 5.5
+            }
+          ],
+          "random": ["openA", "openB"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey! Don't do it! Don't run!"
+            },
+            {
+              "who": "driver",
+              "say": "I'm not running!"
+            },
+            {
+              "who": "officer",
+              "say": "You're about to run!"
+            },
+            {
+              "who": "driver",
+              "say": "No, I'm not!"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Stay there! Stay right there!"
+            },
+            {
+              "who": "officer",
+              "say": "Where are you gonna go, man?"
+            },
+            {
+              "who": "driver",
+              "say": "That way!"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "glass",
+                "stop": 0.2
+              }
+            },
+            {
+              "wait": 2.5
+            },
+            {
+              "who": "driver",
+              "say": "Ow! Ow, ow, ow! Shit!"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "unit14",
+              "say": "Is he done?"
+            },
+            {
+              "who": "officer",
+              "say": "Are you done?"
+            },
+            {
+              "who": "driver",
+              "say": "Give me a second!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Is that glass? Is this all glass?"
+            },
+            {
+              "who": "officer",
+              "say": "That's from your car."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Get on the ground",
+                "next": "go_getontheground",
+                "say": "Get on the ground.",
+                "cmd": "ground"
+              },
+              {
+                "label": "Where were you gonna go?",
+                "next": "go_wherewereyougo",
+                "say": "Where were you gonna go?"
+              },
+              {
+                "label": "Just wait",
+                "next": "shoe"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "shoe"
+            }
+          }
+        },
+        {
+          "id": "go_getontheground",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "On that?"
+            },
+            {
+              "who": "officer",
+              "say": "Get on the ground!"
+            },
+            {
+              "who": "driver",
+              "say": "You get on the ground! It's all fucking glass!"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "go_wherewereyougo",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My cousin's."
+            },
+            {
+              "who": "officer",
+              "say": "Where's he live?"
+            },
+            {
+              "who": "driver",
+              "say": "Like nine miles."
+            },
+            {
+              "who": "unit14",
+              "say": "In those?"
+            },
+            {
+              "who": "driver",
+              "say": "I had two of them when I started!"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "shoe",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Can you guys not look at me for a second?"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Can somebody get my shoe?"
+            },
+            {
+              "who": "officer",
+              "say": "What?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "shoe"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "My flip-flop. It's right there. It's right behind you."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Fine. Here",
+                "next": "ask_finehere",
+                "say": "Fine. Hang on."
+              },
+              {
+                "label": "Tell me why you ran first",
+                "next": "ask_tellmewhyyoura",
+                "say": "Tell me why you ran first."
+              },
+              {
+                "label": "You're not getting the shoe",
+                "next": "no",
+                "say": "You're not getting the shoe."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "no_ask"
+            }
+          }
+        },
+        {
+          "id": "ask_finehere",
+          "steps": [
+            {
+              "act": {
+                "piece": "shoe",
+                "set": "gone"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "flipFlopR"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Thank you."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Don't."
+            },
+            {
+              "who": "driver",
+              "say": "I wasn't gonna."
+            },
+            {
+              "who": "officer",
+              "say": "You were thinking about it."
+            },
+            {
+              "who": "driver",
+              "say": "I was thinking about it."
+            },
+            {
+              "flag": "shoes"
+            }
+          ],
+          "next": "rec"
+        },
+        {
+          "id": "ask_tellmewhyyoura",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Because you were chasing me!"
+            },
+            {
+              "who": "unit14",
+              "say": "We were chasing you because you ran!"
+            },
+            {
+              "who": "driver",
+              "say": "See, everybody always says that!"
+            },
+            {
+              "who": "officer",
+              "say": "It was a taillight, man."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "That's it? It was the taillight?"
+            }
+          ],
+          "next": "rec"
+        },
+        {
+          "id": "no",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's my shoe!"
+            },
+            {
+              "who": "officer",
+              "say": "It's evidence."
+            },
+            {
+              "who": "driver",
+              "say": "Of what?"
+            },
+            {
+              "who": "unit14",
+              "say": "It smells like shit, too."
+            },
+            {
+              "who": "driver",
+              "say": "Then put it down, man! Why are you smelling it?"
+            }
+          ],
+          "next": "rec"
+        },
+        {
+          "id": "rec",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's suspended. Unpaid tickets.",
+              "if": "var:record=suspended"
+            },
+            {
+              "who": "driver",
+              "say": "So that's why I ran! See? I had a reason!",
+              "if": "var:record=suspended"
+            },
+            {
+              "who": "officer",
+              "say": "Have you been drinking?",
+              "if": "var:record=dui"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, but that's not why I fell. The glass is why.",
+              "if": "var:record=dui"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, that plate's coming back stolen.",
+              "if": "var:record=stolen"
+            },
+            {
+              "who": "driver",
+              "say": "Okay, so it's a little more than a taillight.",
+              "if": "var:record=stolen"
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:record=warrant",
+              "next": "warrant"
+            },
+            {
+              "next": "decide"
+            }
+          ]
+        },
+        {
+          "id": "warrant",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's got a felony warrant. Aggravated assault. Use caution."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I can't go in, man. Not barefoot."
+            }
+          ],
+          "branch": [
+            {
+              "if": "flee",
+              "next": "flee"
+            },
+            {
+              "if": "fight",
+              "next": "fight"
+            },
+            {
+              "next": "decide"
+            }
+          ]
+        },
+        {
+          "id": "flee",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Alright. One more."
+            },
+            {
+              "do": "run"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "fight",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Then come on. Come on, I'm right here!"
+            },
+            {
+              "do": "reach"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hands behind your back",
+                "next": "decide_handsbehindyou",
+                "say": "Hands behind your back.",
+                "cmd": "arrest"
+              },
+              {
+                "label": "Sit on the hood. Let me see it",
+                "next": "decide_sitonthehoodle",
+                "say": "Sit on the hood. Let me see the foot."
+              },
+              {
+                "label": "Go home, man",
+                "next": "decide_gohomeman",
+                "say": "Just go home, man.",
+                "cmd": "warn"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_handsbehindyou",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I need one to hold the car."
+            },
+            {
+              "who": "officer",
+              "say": "I'll hold you up."
+            },
+            {
+              "who": "driver",
+              "say": "You got me?"
+            },
+            {
+              "who": "officer",
+              "say": "I got you."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "decide_sitonthehoodle",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is it bad? Don't tell me if it's bad."
+            },
+            {
+              "who": "officer",
+              "say": "It's a little bad."
+            },
+            {
+              "who": "driver",
+              "say": "I said don't tell me!"
+            },
+            {
+              "who": "unit14",
+              "say": "I'll call somebody."
+            },
+            {
+              "who": "driver",
+              "say": "How far'd I get?"
+            },
+            {
+              "who": "unit14",
+              "say": "Six steps."
+            },
+            {
+              "who": "driver",
+              "say": "It felt like more."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "decide_gohomeman",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For real?"
+            },
+            {
+              "who": "officer",
+              "say": "Walk, though."
+            },
+            {
+              "who": "driver",
+              "say": "Which way's not glass?"
+            }
+          ],
+          "end": 3,
+          "reason": "warned"
+        },
+        {
+          "id": "no_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You're not getting the shoe."
+            }
+          ],
+          "next": "no"
+        }
+      ],
+      "broken": {
+        "gun": ["Don't shoot! I'm on one leg! I'm on one leg!"],
+        "tased": ["Aah! Aah, I was stopped! I was already stopped!"],
+        "cuffed": ["Okay, okay. Watch the foot. Watch the foot!"],
+        "any": ["Hang on! Hang on, I gotta switch legs."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["I'm gonna run again! I'm serious!", "You're not even gonna watch me?"]
+      }
+    },
+    {
+      "id": "cuffed",
+      "within": 5,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Can I tell you something? I never get away."
+            },
+            {
+              "who": "officer",
+              "say": "Like, ever?"
+            },
+            {
+              "who": "driver",
+              "say": "Not one time."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "So why do you keep doing it?"
+            },
+            {
+              "who": "driver",
+              "say": "I don't know. My legs just go."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "personalities": null,
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Aah, my good leg! That was my good leg!", "Okay! Okay, that's worse than the glass!"],
+      "hit": ["Ow! I was standing still!", "Hey! Pick on my other side!"],
+      "tased": ["Aah! Aah, I wasn't running!", "Aah! The glass! I'm on the glass!"],
+      "sprayed": ["Aah! Now I can't see the glass!"],
+      "held": ["Ow, ow, it's in my knee! Now it's in my knee!", "I'm not going anywhere! Look at me!"],
+      "running": ["Ow! Ow! Ow! Ow!", "Don't follow me!"],
+      "givesUp": ["Okay! Okay, I can't, it hurts too much."]
+    }
+  },
+  "stage": {
+    "pieces": [
+      {
+        "id": "shoe",
+        "kind": "flipFlop",
+        "at": "suspectCar",
+        "off": {
+          "x": 2.1,
+          "z": -2.2
+        },
+        "rotY": 0.7
+      },
+      {
+        "id": "glass",
+        "kind": "carGlass",
+        "at": "suspectCar",
+        "off": {
+          "x": 0.6,
+          "z": -5.4
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "suspectCar",
+        "off": {
+          "x": 0.3,
+          "z": -2.9
+        },
+        "wear": ["flipFlopL"]
+      }
+    }
+  },
+  "triggers": null
 }

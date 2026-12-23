@@ -1,7 +1,6 @@
 import { dist2d, type Temper } from '@ci/shared';
 import type { World } from '../types';
 import { bump } from '../driver/mood';
-import { slur } from '../driver/temper';
 import { chance } from './beats';
 import { say } from './floor';
 import { COMMON } from './story';
@@ -44,12 +43,11 @@ const pick = (world: World, lines: readonly string[], salt: number): string | un
   lines[Math.floor(chance(world, salt) * lines.length)];
 
 export function speak(world: World, text: string, continuation?: number): void {
-  const d = world.driver;
   say(world, {
     type: 'speak',
     who: 'driver',
     ...(continuation !== undefined ? { continuation } : {}),
-    text: d.temper.kind === 'drunk' ? slur(text) : text,
+    text,
   });
 }
 

@@ -84,6 +84,11 @@ const DRINKS = ['glass', 'bottle', 'can', 'cup'];
 const AT_SIDE = ['knife', 'flashlight'];
 const TWO_HANDED = ['controller', 'box', 'tray'];
 
+/** Worn by someone locked to a thing that doesn't move. */
+const TIE = 'bikeLock';
+/** They can't walk, run or kneel until an act takes the lock off (`unwear`). */
+export const tied = (p: Person): boolean => !!p.stage?.wear?.includes(TIE);
+
 /** Everyone on the call, whoever's turn it is (extras swap places with the main suspect in theirs). */
 export function personOf(world: World, who: string): Person | undefined {
   if (who === 'driver') return world.si ? world.extras[world.si - 1] : world.driver;
@@ -249,8 +254,10 @@ export function layBeats(world: World, p: Person, out: number[]): void {
 }
 
 function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
-  s.busy = true;
   const d = act.do;
+  // Nobody walks off while still sitting in the car.
+  if (d === 'walk' && 'state' in p && p.state === 'in_car') return;
+  s.busy = true;
   if (act.h !== undefined) s.h = act.h;
   if (!d) return;
   // Anything but a glance ends the move they were in the middle of.
@@ -459,6 +466,7 @@ const ARM_POSES: Record<Exclude<Arms, 'free' | 'drink'>, ArmAngles> = {
   handsBack: [0.55, -0.2, -0.7, 0.55, 0.2, -0.7],
   carry: [-0.6, -0.4, -1.0, -0.6, 0.4, -1.0],
   hover: [0.05, 0.15, -0.35, -0.12, 0.28, -0.95],
+  photo: [-0.95, -0.5, -0.85, -0.95, 0.5, -0.85],
 };
 const LOWERED: ArmAngles = [0.05, 0.1, -0.15, -0.35, 0.05, -1.2];
 const SIP: ArmAngles = [0.05, 0.1, -0.15, -1.25, 0.7, -1.4];

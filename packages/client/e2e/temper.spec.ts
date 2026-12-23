@@ -34,10 +34,7 @@ async function standOff(page: import('@playwright/test').Page, temper: string): 
   }, temper);
 }
 
-test('how a person seems: drunk sways and slurs, the notebook says how he seems', async ({
-  page,
-  errors,
-}) => {
+test('how a person seems: drunk sways, the notebook says how he seems', async ({ page, errors }) => {
   test.slow();
   await openGame(page);
   await standOff(page, 'drunk');
@@ -48,12 +45,6 @@ test('how a person seems: drunk sways and slurs, the notebook says how he seems'
     window.__ci.input({ yaw: (window as unknown as { __yaw: number }).__yaw, pitch: 0 }),
   );
   await page.screenshot({ path: 'test-results/temper-drunk.png' });
-  const slurred = await page.evaluate(() =>
-    (window.__ci.world() as unknown as TW).events.some(
-      (e) => e.type === 'speak' && /sh|\*hic\*/.test(e.text ?? ''),
-    ),
-  );
-  expect(slurred).toBe(true);
   expect(errors).toEqual([]);
 });
 

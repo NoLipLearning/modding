@@ -21,7 +21,6 @@ import { aimAtDriver, heard, makeWorld, run } from './helpers';
 const TEMPERS: Temper[] = ['calm', 'nervous', 'drunk', 'hostile'];
 const of = <T extends SimEvent['type']>(w: World, type: T) =>
   w.events.filter((e): e is Extract<SimEvent, { type: T }> => e.type === type);
-const unslur = (w: World, lists: readonly string[]) => (w.driver.temper.kind === 'drunk' ? null : lists);
 
 /** Out of the car, face to face, nothing being said. */
 function talking(temper: Temper, seed = 1): World {
@@ -70,8 +69,7 @@ describe('silence is a move', () => {
       expect(of(w, 'silence')).toMatchObject([{ kind: 'move', mood: temper }]);
       const line = w.events.at(-1)!;
       expect(line).toMatchObject({ type: 'speak', who: 'driver' });
-      const list = unslur(w, COMMON.silence[temper]);
-      if (list) expect(list).toContain((line as { text: string }).text);
+      expect(COMMON.silence[temper]).toContain((line as { text: string }).text);
       expect(w.driver.mood.anger - before.anger).toBeGreaterThanOrEqual(SILENCE_MOOD[temper].anger - 1);
       if (temper === 'hostile') expect(w.driver.mood.anger).toBeGreaterThan(mood.anger);
       // Once per thing asked: more staring gets no second one.
@@ -148,7 +146,7 @@ describe('silence is a move', () => {
 
   test('saying something before the six seconds are up is just a conversation', () => {
     const w = talking('nervous');
-    for (const q of ['name', 'from', 'headed', 'owner']) {
+    for (const q of ['name', 'from', 'going', 'car']) {
       step(w, { ...look(w), ask: q });
       heard(w);
       run(w, 2, aimAtDriver(w));
@@ -170,11 +168,9 @@ describe('the twenty-second prompt', () => {
       const first = of(w, 'silence');
       expect(first).toMatchObject([{ kind: 'prompt', mood: temper }]);
       expect(first[0]!.t - from).toBeGreaterThanOrEqual(PROMPT_S - 0.1);
-      const list = unslur(w, COMMON.prompts[temper]);
-      if (list)
-        expect(list).toContain(
-          (w.events.find((e) => e.t === first[0]!.t && e.type === 'speak') as { text: string }).text,
-        );
+      expect(COMMON.prompts[temper]).toContain(
+        (w.events.find((e) => e.t === first[0]!.t && e.type === 'speak') as { text: string }).text,
+      );
       stare(w, 200, temper);
       const all = of(w, 'silence').filter((e) => e.kind === 'prompt');
       expect(all).toHaveLength(PROMPT_MAX);
@@ -189,9 +185,12 @@ describe('the twenty-second prompt', () => {
     let checked = 0;
     for (const incident of catalog.incidents) {
       const level = catalog.levels[incident.level];
-      if (!level || incident.id === 'ride-along') continue;
+      // (The grill call is one long scene in which he asks it himself, in his own words. The
+      // man at the pond must never get a joke or a nag: his scene has its own quiet, and its own
+      // gentle way of asking whether the officer is still there.)
+      if (!level || ['ride-along', 'grill-incident', 'person-in-crisis'].includes(incident.id)) continue;
       const w = createWorld(level, incident, { seed: 3, driverMode: 'comply' });
-      for (let i = 0; i < 30 * 60; i++) {
+      for (let i = 0; i < 30 * 200 && !of(w, 'silence').some((e) => e.kind === 'prompt'); i++) {
         const d = w.driver;
         w.officer.pos = { x: d.pos.x + 2, y: w.officer.pos.y, z: d.pos.z + 0.5 };
         step(w, { ...emptyInput(w), ...aimAtDriver(w) });

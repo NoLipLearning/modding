@@ -22,15 +22,15 @@
       },
       {
         "k": "Caller",
-        "v": "Court manager: two neighbours fighting over a brisket at the shared grill"
+        "v": "Court manager: two men yelling over the shared grill, one has tongs"
       },
       {
         "k": "History",
-        "v": "Both say they put it on. The brisket has been on for fourteen hours. It is now mostly charcoal and principle."
+        "v": "Both say the brisket is theirs. It has been on since four in the morning."
       },
       {
         "k": "Units",
-        "v": "You, Unit 12. Backup Unit 14 asks if there will be leftovers."
+        "v": "You, Unit 12. Unit 14 is nearby."
       }
     ],
     "caption": "Disturbance · Sunset Trailer Court · December 4, 2026, 18:15"
@@ -38,9 +38,11 @@
   "roles": {
     "driver": {
       "label": "Man at the grill",
-      "look": { "outfit": "apron" },
+      "look": {
+        "outfit": "apron"
+      },
       "temper": null,
-      "escapeRadio": "Unit 12, copy, he ran off between the trailers with the tongs. Units are aware. The brisket remains."
+      "escapeRadio": "Twelve, copy, he ran off between the trailers. He still has the tongs?"
     }
   },
   "intents": {
@@ -51,153 +53,273 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, disturbance at {address}. Two male neighbours arguing over ownership of a brisket at the shared grill. One is holding tongs in a threatening manner."
+      "text": "Unit twelve, {address}. Two males arguing at a shared grill, one of them's got tongs in his hand. Caller's the manager."
     },
     {
       "at": 36,
-      "text": "Unit 12, manager advises a third neighbour has now claimed the brisket. He was not there."
+      "text": "Twelve, caller says there's a dog now. She didn't say what about it."
     }
   ],
   "commandText": {
-    "explain": "Gentlemen. Paid Leave Police. Nobody gets the brisket while we're shouting. Put the tongs down and we'll sort out whose it is.",
-    "calm": "Hey. Big breath. It's a brisket. Put the tongs down and talk to me."
+    "explain": "Look, nobody's in trouble yet. I just wanna figure out whose it is.",
+    "calm": "Hey. Take it easy. Just talk to me."
   },
   "lines": {
     "agit": [
-      "It's my brisket! I put it on at four this morning!",
-      "He touched my rub! Nobody touches the rub!",
-      "Fourteen hours! Fourteen hours of my life is in that meat!",
-      "He doesn't even own a thermometer!",
-      "I'll fight anybody for this brisket! Anybody!",
-      "Smell that? That's mine. That's the smell of mine.",
-      "You can't own a grill and also own a brisket. Pick one!",
-      "I brought the charcoal! The charcoal makes it mine!",
-      "That's not a brisket, that's a lifestyle!",
-      "Tell him! Tell him whose brisket it is!"
+      "I've been out here all day, man.",
+      "Just ask him. Ask him what he did.",
+      "Why are you talking to me? Talk to him.",
+      "I live here! I'm standing at my own house!"
     ],
     "gunOut": [
-      "Whoa! Over a brisket?!",
-      "Okay! Okay! Take the brisket! Take it!",
-      "The tongs are down! The tongs are down!",
-      "Twelve hours on that brisket, man!"
+      "Whoa, whoa! Hey!",
+      "They're tongs! They're just tongs!",
+      "Okay! Okay, I'm not doing anything!"
     ],
     "reach": [
-      "Hold on, the tongs. I need the tongs.",
-      "Let me grab my phone. I've got photos of me putting it on.",
-      "Wait, my beer. It's on the grill. Next to the brisket."
+      "Hold on, it's my phone.",
+      "I'm just getting my towel.",
+      "It's my beer, man. It's just my beer."
     ],
-    "recording": [
-      "Film the brisket! Film the bark on it! That's my bark!",
-      "Yeah, record it. Brisket theft, in broad daylight.",
-      "Get the grill in the shot. Get the rub."
-    ],
+    "recording": ["Good. Get him on there too.", "You're filming this?", "Get the grill. Get what he did."],
     "stall": [
-      "Let me just check the temperature first. It's at a delicate stage.",
-      "Five more minutes. It needs to rest. So do I.",
-      "I'm not going anywhere till it's off the heat."
+      "Hold on a second, let me just turn it.",
+      "Can I get five minutes?",
+      "I can't leave it on there."
     ],
-    "refuse": [
-      "You're not searching me. My pockets are full of rub.",
-      "No. That's a meat thermometer, not a weapon.",
-      "Don't touch the apron. The apron is sacred."
-    ],
-    "yelled": [
-      "Don't shout near the brisket! It's resting!",
-      "Okay! Okay! Indoor grill voice!",
-      "Shouting makes it tough! Everybody knows that!"
-    ],
-    "calmOk": [
-      "Okay. Okay. We could share it. I guess.",
-      "Fine. I'll put the tongs down. Nobody touch the rub.",
-      "Alright. Honestly, it's been burnt since noon."
-    ],
-    "calmMeh": [
-      "I'm calm. I'm very calm. I'm guarding.",
-      "Whatever. I'm relaxed. I'm also not moving.",
-      "I'm calm. My brisket isn't."
-    ],
+    "refuse": ["No. I'm not leaving it.", "I live here, man.", "Why do I have to do that? He started it."],
+    "yelled": ["Don't yell at me, man.", "Okay! I heard you!", "I'm right here!"],
+    "calmOk": ["Yeah. Okay. Okay.", "Alright, I'm good. I'm calm.", "Okay. Sorry. I've been up since four."],
+    "calmMeh": ["I am calm.", "You're not listening to me, though.", "Tell him to calm down."],
     "explainOk": [
-      "Nobody gets it while we're shouting. Fair. Okay.",
-      "Alright. We'll sort it out. With paper. And a fork.",
-      "Fine. I'll talk. But I'm keeping one eye on it."
+      "Alright. That's fair.",
+      "Fine, I'll talk to you.",
+      "Okay. Yeah. Just ask her, she saw it."
     ],
     "explainNo": [
-      "There's nothing to sort out! It's mine!",
-      "Put the tongs down? You put the tongs down!",
-      "Whose is it? Mine! Sorted!",
-      "I'm not talking while it's on the heat!",
-      "This is a meat matter, officer. Not a police matter."
+      "No, I don't wanna sort it out.",
+      "There's nothing to talk about.",
+      "It's mine. That's it. That's the whole thing."
     ]
   },
-  "civilians": {
-    "otherMan": {
+  "civilians": [
+    {
+      "id": "otherMan",
+      "name": "The other neighbor",
       "sex": "m",
-      "name": "The other neighbour",
-      "say": [
-        "I put it on at four. He put it on at four too. That's the problem.",
-        "He says he brought the charcoal. I brought the meat. Meat beats charcoal.",
-        "I just want my brisket. I've been dreaming about it since Tuesday.",
-        "He's been sitting by the grill all day like it's a newborn."
-      ]
+      "start": "otherManStart",
+      "exit": "barExit",
+      "odds": {
+        "refuse": 0.4,
+        "calm": 0.4,
+        "film": 0.2
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 13738110,
+        "top": 3820154,
+        "bottom": 2763828,
+        "hair": 6965802
+      },
+      "say": ["I live right there.", "I gave him money for that.", "Ask him what time he got up."]
     },
-    "bartender": {
-      "sex": "f",
+    {
+      "id": "bartender",
       "name": "Court manager",
-      "say": [
-        "Shared grill. Shared means shared. I put up a sign.",
-        "Fourteen hours this has been going on. The brisket's been on for fourteen hours too.",
-        "Last month it was a hot dog. A single hot dog.",
-        "They're good men. They're both just very hungry."
-      ]
+      "sex": "f",
+      "start": "bartenderStart",
+      "exit": "barExit",
+      "odds": {
+        "calm": 0.8,
+        "freeze": 0.2
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 7226928,
+        "top": 1710618,
+        "bottom": 1710618,
+        "hair": 986122
+      },
+      "say": ["It's a shared grill.", "There's a sign.", "They've been at it since five."]
     },
-    "patron": {
+    {
+      "id": "patron",
+      "name": "Neighbor in a folding chair",
       "sex": "m",
-      "name": "Neighbour in a folding chair",
-      "say": [
-        "I'm just here for the show. And possibly a slice.",
-        "My money's on the tongs.",
-        "Honestly? It's mine. I'm joking. Unless?"
-      ]
+      "start": "patronStart",
+      "exit": "barExit",
+      "odds": {
+        "film": 0.6,
+        "panic": 0.4
+      },
+      "asHappened": "film",
+      "look": {
+        "skin": 14727318,
+        "top": 12104872,
+        "bottom": 3813926,
+        "hair": 9071162
+      },
+      "say": ["I'm just sitting here.", "I'm not with them."]
     },
-    "patron2": {
+    {
+      "id": "patron2",
+      "name": "Neighbor with a dog",
       "sex": "m",
-      "name": "Neighbour with a dog",
-      "say": [
-        "The dog's been watching the brisket all day. The dog has a claim too.",
-        "I'm not involved. My dog is very involved.",
-        "Can you hurry up? It's getting dark and the dog is getting ideas."
-      ]
-    },
-    "lawyer": null
-  },
-  "objectives": {
-    "contact": {
-      "text": "Talk to the man at the grill"
-    },
-    "custody": {
-      "text": "Detain him or calm it down"
-    },
-    "other": {
-      "text": "Get the other neighbour away from him"
+      "start": "patron2Start",
+      "exit": "barExit",
+      "odds": {
+        "panic": 0.6,
+        "film": 0.4
+      },
+      "asHappened": "panic",
+      "look": {
+        "skin": 10119754,
+        "top": 5909082,
+        "bottom": 2369068,
+        "hair": 1709072
+      },
+      "say": ["He's fine. He's just laying down.", "I got work in the morning."]
     }
-  },
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Talk to the man at the grill",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          },
+          {
+            "event": "speak",
+            "where": {
+              "who": "officer"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Detain him or calm it down",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      },
+      "optional": true
+    },
+    {
+      "id": "other",
+      "text": "Get the other neighbor away from him",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "otherMan"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "otherMan"
+        }
+      }
+    },
+    {
+      "id": "crowd",
+      "text": "Clear the patrons out",
+      "done": {
+        "all": [
+          {
+            "event": "civilianLeft",
+            "where": {
+              "id": "patron"
+            }
+          },
+          {
+            "event": "civilianLeft",
+            "where": {
+              "id": "patron2"
+            }
+          }
+        ]
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "civilianHit",
+            "where": {
+              "id": "patron"
+            }
+          },
+          {
+            "event": "civilianHit",
+            "where": {
+              "id": "patron2"
+            }
+          }
+        ]
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
   "triggers": {
     "arrive": {
       "do": [
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at the trailer court. I can smell it from the car."
+            "text": "Twelve, I'm here. I can hear them."
           }
         }
       ]
     },
     "yelling": {
+      "when": {
+        "near": "barDoor",
+        "radius": 3
+      },
       "do": [
         {
           "say": {
             "who": "driver",
-            "text": "Fourteen hours! I've been here fourteen hours!"
+            "text": "Don't touch it! Don't touch it!"
           }
         }
       ]
@@ -213,40 +335,32 @@
     "vars": {
       "first": ["Bubba", "Cletus", "Rusty", "Dale", "Jimmy Ray", "Lonnie", "Hank", "Boyd"],
       "last": ["Purdy", "Skaggs", "Tatum", "Crabtree", "Dunlap", "Gentry", "Hollis", "Mayfield"],
-      "alias": ["the Pitmaster", "the Brisket King", "a man with tongs"],
-      "put": [
-        "at four this morning. I set an alarm. Two alarms",
-        "about four. Five. When I woke up. It was dark",
-        "before him. That's all that matters. Before him"
-      ],
-      "drinks": [
-        "six beers. It's a fourteen-hour cook",
-        "a few. You can't smoke a brisket sober, it's not allowed",
-        "two. Two cases. I mean two beers"
-      ]
+      "alias": ["Just put down Skip"],
+      "put": ["Four. Four in the morning"],
+      "drinks": ["I had a few, I've been out here all day"]
     },
     "facts": [
       {
         "id": "put",
         "label": "Put it on",
         "truth": "{put}",
-        "lie": ["at dawn, with the sun as my witness"],
+        "lie": ["Before him"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.35,
           "flee": 0.7
         },
         "evidence": {
-          "witness": "the court manager says they both put a brisket on at four, and only one came off"
+          "witness": "the court manager says they both put a brisket on at four, and there is one there now"
         },
-        "callout": "The manager says you both put a brisket on.",
-        "confess": ["Okay. {truth}.", "{truth}. He might have one too. Somewhere."]
+        "callout": "She says you both put one on.",
+        "confess": ["Okay, I didn't see what time he put his on.", "I don't know. It was dark."]
       },
       {
         "id": "drinks",
         "label": "Drinking",
         "truth": "{drinks}",
-        "lie": ["one. A light one"],
+        "lie": ["One. I had one beer"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.4,
@@ -256,8 +370,8 @@
           "near": "Smells of smoke and beer, sauce on his chin",
           "search": "a cooler with eleven empty cans"
         },
-        "callout": "There are eleven empty cans in your cooler.",
-        "confess": ["Okay. {truth}.", "...{truth}. It's a long cook."]
+        "callout": "That cooler's empty, sir.",
+        "confess": ["Okay, it wasn't one.", "I didn't count them, man."]
       },
       {
         "id": "name",
@@ -274,7 +388,7 @@
           "search": "a license in his wallet says {first} {last}"
         },
         "callout": "Your license says {truth}.",
-        "confess": ["Fine. {truth}.", "...{truth}. Pitmaster."]
+        "confess": ["Skip's what people call me. It's {truth}.", "It's {truth}."]
       }
     ],
     "common": [],
@@ -282,10 +396,10 @@
       {
         "id": "put",
         "label": "When did it go on?",
-        "text": "When did you put the brisket on?",
+        "text": "When did you put it on?",
         "fact": "put",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Write that down."],
+        "lie": ["{claim}."],
         "opens": ["drinks"]
       },
       {
@@ -294,31 +408,22 @@
         "text": "How much have you had to drink today?",
         "fact": "drinks",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Barely."]
+        "lie": ["{claim}."]
       },
       {
         "id": "whose",
         "label": "Whose is it?",
-        "text": "Honestly, whose brisket is it?",
-        "truth": [
-          "Honestly? There were two. His fell in the fire around noon. I didn't tell him.",
-          "It's mine. His is in the dog.",
-          "I don't know any more. I've been staring at it so long it might be mine spiritually."
-        ]
+        "text": "Come on. Whose is it?",
+        "truth": ["It's mine.", "I don't know, man. They look the same."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Here. It's a bit greasy.",
-          "Yeah. In the apron. Front pocket.",
-          "Here. Don't mind the sauce."
-        ],
+        "truth": ["Here. Sorry, it's kinda greasy.", "Yeah. Hang on. My hands are all greasy."],
         "lie": [
-          "It's in the trailer. I'm not leaving the grill.",
-          "Not on me. Brisket days I travel light.",
-          "It's in my other apron."
+          "It's in the trailer. I'm not walking away from this.",
+          "I don't have it on me. I'm at home."
         ],
         "gives": "license"
       },
@@ -328,19 +433,19 @@
         "text": "What's your name?",
         "fact": "name",
         "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}.", "Call me... {claim}."]
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "bartender": ["There were two briskets at four this morning. There is one now. Nobody's saying why."]
+      "bartender": ["They both had one on there this morning. Now there's one."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 6:15 p.m., an officer responded to the Sunset Trailer Court, where two neighbours disputed ownership of a brisket that had been on the shared grill for fourteen hours. The following video was captured by the officer's body-worn camera. The brisket was not recovered.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 6:15 p.m., an officer responded to the Sunset Trailer Court, where two neighbors were arguing over a brisket. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "talked",
       "name": "Brisket Accord",
-      "text": "You split the brisket down the middle. Both men say the other half was better.",
+      "text": "The remaining brisket was divided. Both men asked the officer to measure it.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -352,7 +457,7 @@
     {
       "id": "cuffed",
       "name": "Well Done",
-      "text": "You cuffed the man with the tongs. The other man ate the brisket on the spot. Out of spite.",
+      "text": "One man was arrested. His neighbor watched the grill until he got home.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -361,7 +466,7 @@
     {
       "id": "fled",
       "name": "Took the Brisket",
-      "text": "He ran off with the brisket. He was later found eating it alone. He seemed at peace.",
+      "text": "He ran. He lives about forty feet from where he was standing.",
       "when": {
         "fled": true
       }
@@ -369,8 +474,739 @@
     {
       "id": "charred",
       "name": "Charred",
-      "text": "It went wrong at Sunset Trailer Court. The grill is still lit. Nobody wants to go near it.",
+      "text": "The call was closed. The grill was still on.",
       "when": {}
     }
-  ]
+  ],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Aah, God! What'd you do that for?", "You shot me. Oh God. Oh God, you shot me."],
+      "hit": ["Ow! Hey! What the hell, man?", "Okay! Okay, stop!"],
+      "tased": ["Aah! Aah, okay! Okay!", "Aah! I put them down! I put them down!"],
+      "sprayed": ["Aah, my eyes! I can't see, man, I can't see!"],
+      "held": ["Ow, my arm! That's my bad arm!", "Get off me! I live here!"],
+      "running": ["Leave me alone! I didn't do nothing!"],
+      "givesUp": ["Okay. Okay, I'm done. I'm done."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "brisket",
+      "within": 5,
+      "start": "open",
+      "nodes": [
+        {
+          "id": "open",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "This guy, I'm telling you, this guy took my meat off the grill."
+            },
+            {
+              "who": "otherMan",
+              "say": "It was on fire."
+            },
+            {
+              "who": "driver",
+              "say": "It was not on fire!"
+            },
+            {
+              "who": "otherMan",
+              "say": "It was on fire, man."
+            },
+            {
+              "who": "driver",
+              "say": "That's the bark! That's what it's supposed to-"
+            },
+            {
+              "who": "bartender",
+              "say": "Can you guys not? People are eating dinner.",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "I'm talking to him! I'm talking to the officer!"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Okay good, good, the cops are here. Tell him."
+            },
+            {
+              "who": "driver",
+              "say": "Tell me what?"
+            },
+            {
+              "who": "otherMan",
+              "say": "Tell him it's mine. It was on fire, and I saved it, and it's mine."
+            },
+            {
+              "who": "officer",
+              "say": "I just got here, guys."
+            },
+            {
+              "who": "driver",
+              "say": "Saved it from what?"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Well, now they're quiet.",
+              "gap": 3
+            },
+            {
+              "who": "driver",
+              "say": "We were just talking."
+            },
+            {
+              "who": "bartender",
+              "say": "That's not talking. I could hear it with the TV on."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Alright. Alright, hey. What's going on?"
+            },
+            {
+              "who": "driver",
+              "say": "So I'm up at four in the morning with this thing, okay, I got the fire going, I'm not even, my wife's asleep-"
+            },
+            {
+              "who": "otherMan",
+              "say": "I was up at four.",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "You weren't up at four."
+            },
+            {
+              "who": "otherMan",
+              "say": "I said hi to you."
+            },
+            {
+              "who": "officer",
+              "say": "Okay, guys-"
+            },
+            {
+              "who": "otherMan",
+              "say": "I said hi to you! You were standing right there!",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "Okay, you said hi.",
+              "gap": 2
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Put the tongs down",
+                "cmd": "drop",
+                "say": "Do me a favor, put the tongs down.",
+                "next": "tongs"
+              },
+              {
+                "label": "One at a time. You first",
+                "say": "Okay, one at a time. You. Go ahead.",
+                "next": "money"
+              },
+              {
+                "label": "Say nothing",
+                "next": "pushed"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "pushed"
+            }
+          }
+        },
+        {
+          "id": "tongs",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm not doing anything with them."
+            },
+            {
+              "who": "officer",
+              "say": "I know. Put them down, though."
+            },
+            {
+              "who": "driver",
+              "say": "They're tongs."
+            },
+            {
+              "who": "officer",
+              "say": "Sir. Put them down."
+            },
+            {
+              "who": "driver",
+              "say": "They're fucking tongs, man!"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "put": true
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Thank you.",
+              "gap": 1
+            },
+            {
+              "who": "driver",
+              "say": "Somebody's gotta turn it. I'm just telling you."
+            }
+          ],
+          "next": "touched"
+        },
+        {
+          "id": "money",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "So I gave him money for it. I gave him twenty-five bucks."
+            },
+            {
+              "who": "driver",
+              "say": "Twenty."
+            },
+            {
+              "who": "otherMan",
+              "say": "It was a twenty and a five, I had it in my, it was in my shorts."
+            },
+            {
+              "who": "driver",
+              "say": "The five was for the ice."
+            },
+            {
+              "who": "officer",
+              "say": "What ice?"
+            },
+            {
+              "who": "otherMan",
+              "say": "There was no ice!"
+            }
+          ],
+          "next": "touched"
+        },
+        {
+          "id": "pushed",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "He pushed me, by the way.",
+              "gap": 2
+            },
+            {
+              "who": "driver",
+              "say": "I went around you."
+            },
+            {
+              "who": "otherMan",
+              "say": "He pushed me. I want that written down."
+            }
+          ],
+          "next": "touched"
+        },
+        {
+          "id": "touched",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Did anybody hit anybody?"
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            },
+            {
+              "who": "otherMan",
+              "say": "Not hit, no."
+            },
+            {
+              "who": "officer",
+              "say": "What's that mean, not hit?"
+            },
+            {
+              "who": "otherMan",
+              "say": "I mean I touched him, but he was, he was right in my face, he was yelling-"
+            },
+            {
+              "who": "driver",
+              "say": "I'm yelling 'cause you touched my food!",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "Hey. Hey. Talk to me, not him."
+            },
+            {
+              "who": "bartender",
+              "say": "It's a shared grill. There's a sign."
+            },
+            {
+              "who": "officer",
+              "say": "Okay, ma'am. Just give me a minute."
+            },
+            {
+              "who": "bartender",
+              "say": "There's a sign right there."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Whose brisket is it?",
+                "say": "So whose is it?",
+                "next": "whose"
+              },
+              {
+                "label": "There were two of them?",
+                "say": "Hang on. You both put one on?",
+                "next": "two"
+              },
+              {
+                "label": "How much have you had to drink?",
+                "say": "How much have you had to drink today?",
+                "next": "drink"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "tray"
+            }
+          }
+        },
+        {
+          "id": "whose",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Mine."
+            },
+            {
+              "who": "otherMan",
+              "say": "It's mine."
+            },
+            {
+              "who": "officer",
+              "say": "How do you know it's yours?"
+            },
+            {
+              "who": "driver",
+              "say": "Because I know what it looks like."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. What's it look like?"
+            },
+            {
+              "who": "driver",
+              "say": "Like that. It looks like that one.",
+              "gap": 2
+            },
+            {
+              "who": "otherMan",
+              "say": "That's what mine looks like."
+            }
+          ],
+          "next": "tray"
+        },
+        {
+          "id": "two",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah."
+            },
+            {
+              "who": "otherMan",
+              "say": "Yeah, this morning."
+            },
+            {
+              "who": "officer",
+              "say": "There's one here."
+            },
+            {
+              "who": "driver",
+              "say": "Well, where's the other one?",
+              "gap": 3
+            },
+            {
+              "who": "otherMan",
+              "say": "That's what I'm, no, I thought that was the other one."
+            }
+          ],
+          "next": "tray"
+        },
+        {
+          "id": "drink",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's a fourteen hour cook."
+            },
+            {
+              "who": "officer",
+              "say": "That's not what I asked you."
+            },
+            {
+              "who": "driver",
+              "say": "I had some. I had a few. I ate, though."
+            }
+          ],
+          "next": "tray"
+        },
+        {
+          "id": "tray",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Sir? Sir, what's with the tray?"
+            },
+            {
+              "who": "patron2",
+              "say": "What tray?"
+            },
+            {
+              "who": "officer",
+              "say": "Right by your foot."
+            },
+            {
+              "who": "patron2",
+              "say": "Oh. No, that was here. That was here already."
+            },
+            {
+              "who": "officer",
+              "say": "Is he alright?",
+              "gap": 2
+            },
+            {
+              "who": "patron2",
+              "say": "He's fine. He's just laying down."
+            },
+            {
+              "who": "patron",
+              "say": "He's been like that all day."
+            },
+            {
+              "who": "patron2",
+              "say": "He's old. He's an old dog."
+            },
+            {
+              "who": "otherMan",
+              "say": "Did your dog eat my brisket?",
+              "gap": 3
+            },
+            {
+              "who": "patron2",
+              "say": "I don't know that it was yours."
+            },
+            {
+              "who": "driver",
+              "say": "Oh my God."
+            },
+            {
+              "who": "otherMan",
+              "say": "Did he eat it, though? Is that, did he eat the whole thing?"
+            },
+            {
+              "who": "patron2",
+              "say": "I was gonna say something. I was, and then you guys started yelling, and I got, you know. I got work in the morning."
+            },
+            {
+              "who": "otherMan",
+              "say": "That's a twelve pound brisket!"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Okay, everybody hang on."
+            },
+            {
+              "who": "bartender",
+              "say": "He's not even supposed to have a dog out here."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, I'm not doing the dog right now."
+            },
+            {
+              "flag": "dogAteIt"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Split what's left and go inside",
+                "say": "Listen. Listen to me. I got other calls. Split what's left, go inside, and I don't wanna come back out here tonight. Okay?",
+                "next": "split"
+              },
+              {
+                "label": "Turn around for me",
+                "cmd": "behind",
+                "say": "Turn around for me. Hands behind your back.",
+                "next": "arrest"
+              },
+              {
+                "label": "I'm taking that as evidence",
+                "say": "Alright, I'm gonna have to take that. It's evidence.",
+                "next": "evidence"
+              }
+            ],
+            "silence": {
+              "after": 12,
+              "next": "waiting"
+            }
+          }
+        },
+        {
+          "id": "waiting",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "So do you need me to do something, or what?"
+            },
+            {
+              "who": "otherMan",
+              "say": "Are you writing this down?"
+            }
+          ],
+          "next": "split2"
+        },
+        {
+          "id": "split2",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Just split what's left. Go inside, both of you."
+            }
+          ],
+          "next": "split"
+        },
+        {
+          "id": "split",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Half?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm cutting it, then."
+            },
+            {
+              "who": "otherMan",
+              "say": "Why are you cutting it?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't care who cuts it."
+            },
+            {
+              "who": "driver",
+              "say": "It's gotta rest first anyway."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Goodnight, guys."
+            }
+          ],
+          "end": 4,
+          "reason": "warned"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For what?"
+            },
+            {
+              "who": "officer",
+              "say": "Turn around."
+            },
+            {
+              "who": "driver",
+              "say": "He touched me first! He just told you he touched me!"
+            },
+            {
+              "who": "officer",
+              "say": "Turn around, sir. I'm not gonna ask you again."
+            },
+            {
+              "do": "handsUp"
+            },
+            {
+              "who": "driver",
+              "say": "Okay, okay. Can somebody turn that down? Can you turn it down to like two twenty-five?"
+            },
+            {
+              "who": "otherMan",
+              "say": "Yeah. Yeah, I got it."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "evidence",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You're gonna take it where?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't know yet."
+            }
+          ],
+          "end": 4,
+          "reason": "warned"
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa, whoa, hey. Hey! What are you doing?"],
+        "tased": ["Okay. Okay. I'm down, I'm down, don't do that again."],
+        "cuffed": ["Wait, what'd I do? What did I do?"],
+        "ran": ["Leave me alone! I didn't do nothing!"],
+        "any": ["What? What'd I do?"]
+      },
+      "away": {
+        "dist": 11,
+        "lines": ["Where's he going?", "Hello? Officer?"]
+      }
+    },
+    {
+      "id": "shots",
+      "within": 16,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Oh my God, he's shooting! He's shooting!"
+            },
+            {
+              "who": "bartender",
+              "say": "Get inside! Everybody get inside!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "within": 10,
+      "when": {
+        "event": "tased"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Jesus, man! He wasn't doing anything!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "within": 8,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay, but it's gonna burn. I'm just telling you, it's gonna burn."
+            },
+            {
+              "who": "otherMan",
+              "say": "I'm watching it.",
+              "gap": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "Don't watch it. Turn it!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "dog",
+        "kind": "oldDog",
+        "at": "patron2Start",
+        "off": {
+          "x": 0.75,
+          "z": 0.25
+        },
+        "rotY": 0.5
+      },
+      {
+        "id": "tray",
+        "kind": "tray",
+        "at": "patron2Start",
+        "off": {
+          "x": 0.35,
+          "z": 0.75
+        },
+        "rotY": 0.3
+      }
+    ],
+    "people": {
+      "driver": {
+        "hold": "tongs",
+        "to": "otherMan"
+      },
+      "otherMan": {
+        "to": "driver"
+      },
+      "bartender": {
+        "arms": "foldArms",
+        "to": "driver"
+      }
+    }
+  }
 }

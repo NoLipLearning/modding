@@ -2,6 +2,7 @@
   "id": "end-of-the-pier",
   "longGun": "unwarranted",
   "base": "person-in-crisis",
+  "walkOns": true,
   "mission": 25,
   "title": "End of the pier, the harbor",
   "when": ["dusk", "day"],
@@ -38,7 +39,11 @@
   "roles": {
     "driver": {
       "label": "Fisherman",
-      "escapeRadio": "Unit 12, copy, the fisherman ran off down the boardwalk with his rod. Units are aware. He left the shoe."
+      "escapeRadio": "Unit 12, copy, the fisherman ran off down the boardwalk with his rod. Units are aware. He left the shoe.",
+      "look": {
+        "outfit": "hoodie"
+      },
+      "temper": null
     }
   },
   "intents": {
@@ -134,10 +139,25 @@
       "Give me ten minutes. The tide's turning."
     ]
   },
-  "civilians": {
-    "jogger": {
-      "sex": "m",
+  "civilians": [
+    {
+      "id": "jogger",
       "name": "Harbor master",
+      "sex": "m",
+      "start": "callerStart",
+      "exit": "callerExit",
+      "odds": {
+        "calm": 0.5,
+        "freeze": 0.3,
+        "film": 0.2
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 13738110,
+        "top": 13650474,
+        "bottom": 2369068,
+        "hair": 3876376
+      },
       "say": [
         "Three days he's been out there. I've been bringing him tea.",
         "He caught a shoe Tuesday. He named it.",
@@ -146,20 +166,89 @@
         "I'm not a counsellor. I'm a harbor master. I've counselled him twice."
       ]
     }
-  },
-  "objectives": {
-    "talk": {
-      "text": "Talk to the fisherman"
+  ],
+  "objectives": [
+    {
+      "id": "talk",
+      "text": "Talk to the fisherman",
+      "done": {
+        "event": "cmd",
+        "where": {
+          "group": "talk"
+        }
+      }
     },
-    "jogger": {
-      "text": "Send the harbor master back to the boardwalk"
+    {
+      "id": "jogger",
+      "text": "Send the harbor master back to the boardwalk",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "jogger"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "jogger"
+        }
+      },
+      "optional": true
     },
-    "safe": {
-      "text": "Get him off the pier safely"
+    {
+      "id": "safe",
+      "text": "Get him off the pier safely",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ems",
+      "text": "Call E.M.S. and the crisis team",
+      "done": {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        }
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
     }
-  },
-  "triggers": {
-    "arrive": {
+  ],
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": {
+        "after": 2.5
+      },
       "do": [
         {
           "say": {
@@ -168,8 +257,28 @@
           }
         }
       ]
+    },
+    {
+      "id": "counselor",
+      "when": {
+        "all": [
+          {
+            "after": 120
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 12, the crisis counselor is five minutes out."
+        }
+      ]
     }
-  },
+  ],
   "grading": {
     "wording": {
       "explained": "Explained why you were there",
@@ -304,10 +413,7 @@
       "name": "Back on Dry Land",
       "text": "E.M.S. took him off the pier. He left his rod. The fish are calling it a ceasefire.",
       "when": {
-        "outcome": [
-          "Medical aid",
-          "Taken to hospital"
-        ],
+        "outcome": ["Medical aid", "Taken to hospital"],
         "shotsMax": 0,
         "dead": false
       }

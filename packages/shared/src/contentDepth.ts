@@ -81,8 +81,9 @@ export function callDepth(inc: Incident & { base?: string }): CallDepth {
     under.push(`${endings.length} endings (needs ${DEPTH_BAR.endings})`);
   if (twists.length < DEPTH_BAR.twists) under.push(`${twists.length} twists (needs ${DEPTH_BAR.twists})`);
   // A story call sets its suspect's mood on purpose, so the mood rule is for ordinary calls (and
-  // not for a call that is about the mood).
-  if (!inc.case && !MOOD_IS_THE_CALL.has(inc.id) && moods.length < DEPTH_BAR.moods)
+  // not for a call that is about the mood, or one with its own written conversation, which was
+  // written for one person: there the choices and the scene's branches are what changes).
+  if (!inc.case && !inc.scenes?.length && !MOOD_IS_THE_CALL.has(inc.id) && moods.length < DEPTH_BAR.moods)
     under.push(`mood pinned to ${moods.join(', ')}`);
   if (repeats.length) under.push(`${repeats.length} repeated line${repeats.length > 1 ? 's' : ''}`);
   return {

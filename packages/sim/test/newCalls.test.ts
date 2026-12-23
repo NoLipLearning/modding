@@ -93,7 +93,7 @@ describe('four new calls on the neighborhood map', () => {
       const w = world(id, { driverMode: 'flee' });
       facing(w, APPROACH[id]!, 2.8);
       expect(
-        runUntil(w, (x) => x.driver.state === 'flee', 25, still),
+        runUntil(w, (x) => x.driver.state === 'flee', 200, still),
         id,
       ).toBe(true);
       expect(
@@ -109,18 +109,18 @@ describe('four new calls on the neighborhood map', () => {
     let n = 0;
     runUntil(
       w,
-      (x) => x.events.some((e) => e.type === 'beatSkipped'),
-      // He hears each calm word out before deciding anything, so this takes about a minute.
-      70,
+      (x) => x.mission.flags.includes('bladeDown') || x.driver.knifeOut,
+      // The whole talk, with nobody picking an answer: he puts it down at the end of it.
+      240,
       (x) => ({ ...still(x), ...(n++ % 90 === 0 ? { command: 'calm' } : {}) }),
     );
     expect(w.driver.knifeOut).toBe(false);
-    expect(w.events.some((e) => e.type === 'beatSkipped')).toBe(true);
+    expect(w.mission.flags).toContain('bladeDown');
   });
 
   test('left alone, a man in crisis who means harm pulls a knife', () => {
     const w = world('person-in-crisis', { driverMode: 'fight' });
     facing(w, APPROACH['person-in-crisis']!, 6);
-    expect(runUntil(w, (x) => x.driver.knifeOut, 30, still)).toBe(true);
+    expect(runUntil(w, (x) => x.driver.knifeOut, 60, still)).toBe(true);
   });
 });

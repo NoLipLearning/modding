@@ -29,12 +29,11 @@ const load = (folder: string): { file: string; raw: Raw }[] =>
     }));
 
 const files = [...load('incidents'), ...load('real')].filter((x) => !isWalkOnPool(x.raw));
-const parse = ({ raw }: { raw: Raw }) => {
+const parse = ({ raw }: { raw: Raw }): ReturnType<typeof IncidentSchema.safeParse> => {
   if (!isSituation(raw)) return IncidentSchema.safeParse(raw);
-  const base = files.find((x) => x.raw.id === raw.base)!;
-  return IncidentSchema.safeParse(
-    assembleSituation(IncidentSchema.parse(base.raw), SituationSchema.parse(raw)),
-  );
+  const base = parse(files.find((x) => x.raw.id === raw.base)!);
+  if (!base.success) return base;
+  return IncidentSchema.safeParse(assembleSituation(base.data, SituationSchema.parse(raw)));
 };
 
 const cond = (c: string | string[] | undefined) =>
@@ -147,6 +146,7 @@ for (const f of files) {
             '',
             ...Object.entries(s.orders ?? {}).map(([o, n]) => `  ordered "${o}" -> ${n}`),
             ...(s.away?.lines ?? []).map((l) => `  walked off: ${l}`),
+            ...(s.close?.lines ?? []).map((l) => `  too close: ${l}`),
             ...Object.entries(s.broken ?? {}).flatMap(([c, ls]) =>
               ls!.map((l) => `  cut short (${c}): ${l}`),
             ),

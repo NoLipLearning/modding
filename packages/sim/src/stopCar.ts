@@ -1,6 +1,7 @@
-import { STOP_CAR } from './points';
+import { escape } from './driver/ai';
+import { parkedCar, STOP_CAR } from './points';
 import { poseAt, railOf, type Rail } from './pursuitRail';
-import { clamp } from '@ci/shared';
+import { clamp, levelGeometry, type Vec3 } from '@ci/shared';
 import { carPoint, newCar } from './vehicle';
 import { DT, type Vehicle, type World } from './types';
 
@@ -30,7 +31,8 @@ export const stopCarWindow = (w: World): number => stopCar(w)?.window ?? 0;
 /** Puts the stopped car and the officer's own on the road, for a call that wants them. */
 export function placeStopCar(world: World): void {
   const def = world.incident.stopCar;
-  if (!def) return;
+  // One that only ever goes straight on is scenery until it does.
+  if (!def || Object.values(def.routes).every((r) => !Array.isArray(r))) return;
   const prop = world.site?.adds?.props?.find((p) => p.id === STOP_CAR);
   if (!prop) throw new Error(`level ${world.level.id} has no stopped car for this call`);
   world.cars.push({
@@ -45,15 +47,25 @@ export function placeStopCar(world: World): void {
 
 /** It sets off along one of the call's routes. */
 export function driveOff(world: World, route: string): void {
-  const car = stopCar(world);
-  if (!car || !world.incident.stopCar?.routes[route]) return;
+  const way = world.incident.stopCar?.routes[route];
+  if (!way || world.driver.state !== 'in_car' || world.driver.hp <= 0) return;
+  let car = stopCar(world);
+  if (!car) {
+    const prop = parkedCar(world);
+    if (!prop) return;
+    car = newCar(STOP_CAR, prop.pos, prop.rotY ?? 0, false);
+    world.cars.push(car);
+  }
   car.route = route;
   car.rail = 0;
   raise(world, `left:${route}`);
+  if (Array.isArray(way) || !way.away) return;
+  world.driver.fledOnce = true;
+  world.events.push({ t: world.t, type: 'flee', car: true });
 }
 
 const railFor = (world: World, route: string): Rail => {
-  const path = world.incident.stopCar!.routes[route]!;
+  const path = world.incident.stopCar!.routes[route] as { x: number; z: number }[];
   return railOf(world.level, {
     id: `stop:${world.incident.id}:${route}`,
     name: route,
@@ -63,7 +75,7 @@ const railFor = (world: World, route: string): Rail => {
 };
 
 /** Something of the officer's in the way: how far the nose can still go. */
-function roomAhead(world: World, car: Vehicle): number {
+export function roomAhead(world: World, car: Vehicle): number {
   const nose = car.half?.z ?? 2.4;
   let room = Infinity;
   const s = Math.sin(car.yaw);
@@ -81,11 +93,108 @@ function roomAhead(world: World, car: Vehicle): number {
   return room;
 }
 
-const raise = (world: World, name: string): void => {
+export const raise = (world: World, name: string): void => {
   if (world.mission.flags.includes(name)) return;
   world.mission.flags.push(name);
   world.events.push({ t: world.t, type: 'flag', name });
 };
+
+/** How far off somebody on foot in front of the nose is. */
+export function peopleAhead(world: World, car: Vehicle): number {
+  const s = Math.sin(car.yaw);
+  const c = Math.cos(car.yaw);
+  const nose = car.half?.z ?? 2.4;
+  let room = Infinity;
+  const people = [
+    ...world.officers.filter((o) => !o.away && !o.seated),
+    ...world.civilians.filter((x) => x.state !== 'gone'),
+    ...world.extras.filter((x) => x.state !== 'in_car'),
+  ];
+  for (const { pos } of people) {
+    const dx = pos.x - car.pos.x;
+    const dz = pos.z - car.pos.z;
+    const ahead = dx * s + dz * c;
+    if (ahead > nose - 0.3 && Math.abs(dx * c - dz * s) < 1.3) room = Math.min(room, ahead - nose - 1);
+  }
+  return Math.max(0, room);
+}
+
+/** This far off he has got away. */
+const AWAY_M = 45;
+
+/**
+ * Straight on, wherever it was stopped: a creep of a metre or two, or away for good. It won't run
+ * anybody over: with somebody standing in front of it, it stands there too. Nobody at the wheel (out
+ * of the car, or shot) and it rolls to a stop.
+ */
+function straightOn(
+  world: World,
+  car: Vehicle,
+  way: { ahead: number; top: number; away?: true | undefined },
+): void {
+  const d = world.driver;
+  const was = car.rail ?? 0;
+  const manned = d.state === 'in_car' && d.hp > 0;
+  if (!manned) car.speed = Math.max(0, car.speed - BRAKE * DT);
+  else car.speed = Math.min(way.top, car.speed + (way.away ? PULL * 1.4 : way.top) * DT);
+  const room = Math.max(0, Math.min(peopleAhead(world, car), roomAhead(world, car)));
+  car.speed = Math.min(car.speed, Math.sqrt(2 * BRAKE * room));
+  const step = Math.min(car.speed * DT, room, way.ahead - was);
+  if (room < 0.05) {
+    car.speed = 0;
+    car.stuck = (car.stuck ?? 0) + DT;
+    if (car.stuck > BOXED_S) raise(world, 'boxedIn');
+  } else car.stuck = 0;
+  car.rail = was + step;
+  car.pos = { x: car.pos.x + Math.sin(car.yaw) * step, y: 0, z: car.pos.z + Math.cos(car.yaw) * step };
+  if (manned && way.away && was < AWAY_M && car.rail >= AWAY_M) escape(world, true);
+  if (car.rail < way.ahead && (manned || car.speed > 0)) return;
+  if (car.rail >= way.ahead) raise(world, `arrived:${car.route!}`);
+  car.speed = 0;
+  delete car.route;
+}
+
+/** He has his foot on the gas: he isn't getting out, answering or reaching for anything. */
+export const drivingAway = (w: World): boolean => {
+  const route = stopCar(w)?.route;
+  const way = route === undefined ? undefined : w.incident.stopCar?.routes[route];
+  return !!way && !Array.isArray(way) && !!way.away;
+};
+
+type Geometry = ReturnType<typeof levelGeometry>;
+const moved = new WeakMap<Geometry, { x: number; z: number; out: Geometry }>();
+
+/**
+ * The level's collision boxes as they stand now: the same list in the same order, with the stopped
+ * car's own boxes wherever it has got to.
+ */
+export function geometryNow(world: World): Geometry {
+  const g = levelGeometry(world.level);
+  const car = stopCar(world);
+  const from: Vec3 | undefined = car && parkedCar(world)?.pos;
+  if (!car || !from) return g;
+  const dx = car.pos.x - from.x;
+  const dz = car.pos.z - from.z;
+  if (!dx && !dz) return g;
+  const hit = moved.get(g);
+  if (hit && hit.x === dx && hit.z === dz) return hit.out;
+  const mine = (x: number, z: number) => Math.hypot(x - from.x, z - from.z) < 0.6;
+  const out: Geometry = {
+    ...g,
+    solids: g.solids.map((b) =>
+      mine((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2)
+        ? { minX: b.minX + dx, maxX: b.maxX + dx, minZ: b.minZ + dz, maxZ: b.maxZ + dz }
+        : b,
+    ),
+    colliders: g.colliders.map((c) =>
+      c.tag === 'car' && mine(c.center.x, c.center.z)
+        ? { ...c, center: { x: c.center.x + dx, y: c.center.y, z: c.center.z + dz } }
+        : c,
+    ),
+  };
+  moved.set(g, { x: dx, z: dz, out });
+  return out;
+}
 
 export function updateStopCar(world: World): void {
   const car = stopCar(world);
@@ -99,6 +208,11 @@ export function updateStopCar(world: World): void {
   if (empty && car.speed < 0.3) {
     car.speed = 0;
     delete car.route;
+    return;
+  }
+  const way = world.incident.stopCar!.routes[car.route]!;
+  if (!Array.isArray(way)) {
+    straightOn(world, car, way);
     return;
   }
   const rail = railFor(world, car.route);

@@ -1,6 +1,7 @@
 import { blockingSolids, updateJump } from './jump';
 import { bandaging, limping, woundSpeed } from './officerWounds';
-import { clamp, damp, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
+import { clamp, damp, type Aabb2, type Vec3 } from '@ci/shared';
+import { geometryNow } from './stopCar';
 import { collideDoors } from './doors';
 import { collideCars } from './vehicle';
 import { DT, type Officer, type PlayerInput, type World } from './types';
@@ -23,7 +24,7 @@ export function eyeOf(o: Officer): Vec3 {
 
 /** True when a point is inside a solid footprint (with margin). */
 function blocked(world: World, x: number, z: number, m: number): boolean {
-  return levelGeometry(world.level).solids.some(
+  return geometryNow(world).solids.some(
     (s) => x > s.minX - m && x < s.maxX + m && z > s.minZ - m && z < s.maxZ + m,
   );
 }

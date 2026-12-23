@@ -8,13 +8,13 @@
     "rank": 7,
     "slot": 8,
     "title": "Pump Three Must Answer",
-    "teaser": "One man, one penny, one pump. He has been building this case for nine years.",
-    "blurb": "Ron Haskins says pump three at the Quik Fuel has shorted him one cent per fill-up since 2017. He has kept every receipt. He has a binder. He has chained himself to pump three and will not leave until it 'answers for its crimes'.",
+    "teaser": "One man, one penny, one pump. Nine years.",
+    "blurb": "Ron Haskins says pump three has been a penny off since 2017. He has the receipts. Today he brought a bike lock.",
     "endings": [
       {
         "id": "justice",
-        "name": "Justice, Partially",
-        "text": "The station refunded Ron one dollar and eighty-three cents, the total of nine years. He framed the receipt. Pump three remains in service, under a cloud.",
+        "name": "One Eighty-Three",
+        "text": "The station paid Ron one dollar and eighty-three cents. Pump three was tested. It was a penny off.",
         "when": {
           "cuffed": false,
           "fled": false,
@@ -24,8 +24,8 @@
       },
       {
         "id": "binder",
-        "name": "The Binder Goes to Court",
-        "text": "Ron was booked with his binder. He has filed a counter-suit against the pump. The pump has retained counsel.",
+        "name": "The Binder",
+        "text": "Ron was booked with his binder. The desk sergeant has read as far as 2019.",
         "when": {
           "cuffed": true,
           "shotsMax": 0
@@ -33,8 +33,8 @@
       },
       {
         "id": "penniless",
-        "name": "Penniless",
-        "text": "Ron fled into the night, leaving only the binder. It is now the most organized evidence in department history.",
+        "name": "Left Shoe",
+        "text": "Ron ran. He says it was for the bathroom. The shoe and the binder are in evidence.",
         "when": {
           "fled": true
         }
@@ -42,7 +42,7 @@
       {
         "id": "pumpWins",
         "name": "The Pump Wins",
-        "text": "Things escalated well past four dollars. Pump three has been named Employee of the Month.",
+        "text": "It went wrong at pump three. The pump was back in service by six.",
         "when": {}
       }
     ]
@@ -75,49 +75,77 @@
   "roles": {
     "driver": {
       "label": "Ron",
-      "temper": "nervous"
+      "escapeRadio": "Copy, Unit 12. Old man, one shoe. We will keep an eye out.",
+      "temper": "nervous",
+      "look": {
+        "skin": 15119762,
+        "top": 7044954,
+        "bottom": 9075292,
+        "hair": 14210252,
+        "glasses": true,
+        "old": true,
+        "hairdo": "short"
+      }
     }
   },
   "intents": {
-    "fight": 0.15,
-    "comply": 0.5,
+    "fight": 0.1,
+    "comply": 0.55,
     "flee": 0.35
   },
   "dispatch": [
     {
-      "at": 1,
-      "text": "Unit 12, respond to {address}. A man has chained himself to pump three with a bike lock. He says the pump owes him a dollar eighty-three."
+      "at": 0.1,
+      "text": "Unit 12, {address}. There's a man locked to pump three. Bike lock. Caller says he's not violent, he's just there."
     },
     {
       "at": 40,
-      "text": "Unit 12, the clerk says he is now reading receipts aloud. From 2017."
+      "text": "Unit 12, the caller wants to know if they can sell gas on the other side of him."
     }
   ],
   "civilians": {
     "clerk": {
       "sex": "m",
       "name": "Station Manager",
+      "start": "pumpSide",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
       "say": [
-        "Nine years. He's been in every week for nine years. Same pump.",
-        "Corporate says the pump is 'within tolerance'. I don't know what that means.",
-        "I'll give him the dollar eighty-three. Out of my own pocket. Please.",
-        "He named the pump. He calls it 'the defendant'."
-      ]
-    }
+        "He's been here since noon.",
+        "I need that pump back by six.",
+        "I don't know. You'd have to ask corporate."
+      ],
+      "look": {
+        "skin": 14262906,
+        "top": 3115610,
+        "bottom": 2830138,
+        "hair": 2759956
+      }
+    },
+    "pizza": {
+      "name": "Man Waiting for Gas",
+      "sex": "m",
+      "start": "pumpSide",
+      "say": ["Is he done?", "Is the other one working?"]
+    },
+    "waiting": null,
+    "coworker": null
   },
   "story": {
     "vars": {
       "first": ["Ron"],
       "last": ["Haskins"],
-      "alias": ["Plaintiff", "The Penny Avenger", "A Concerned Customer"],
-      "owed": ["one dollar and eighty-three cents. Over nine years. With interest it's two dollars"]
+      "alias": ["John Smith"],
+      "owed": ["A dollar eighty-three"]
     },
     "facts": [
       {
         "id": "owed",
         "label": "How much",
         "truth": "{owed}",
-        "lie": ["it's not about the money"],
+        "lie": ["It's not about the money"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.3,
@@ -126,14 +154,14 @@
         "evidence": {
           "witness": "the manager says Ron's binder adds up to $1.83"
         },
-        "callout": "Your binder says a dollar eighty-three, Ron.",
-        "confess": ["{truth}.", "Okay. It's {truth}. And the principle."]
+        "callout": "Your binder says a dollar eighty-three.",
+        "confess": ["Yeah. {truth}."]
       },
       {
         "id": "lock",
         "label": "The bike lock",
-        "truth": "I've got the key. It's in my shoe",
-        "lie": ["I swallowed the key. For justice"],
+        "truth": "The key's in my shoe. The left one",
+        "lie": ["I don't have it"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -142,8 +170,8 @@
         "evidence": {
           "witness": "the manager saw him put the key in his shoe"
         },
-        "callout": "The manager saw the key go in your shoe, Ron.",
-        "confess": ["Fine. {truth}.", "{truth}. Left shoe."]
+        "callout": "He saw you put it in your shoe.",
+        "confess": ["Okay. It's in my shoe."]
       },
       {
         "id": "name",
@@ -159,7 +187,7 @@
           "license": "{first} {last}"
         },
         "callout": "Your license says {truth}.",
-        "confess": ["{truth}. Plaintiff."]
+        "confess": ["{truth}. You knew that."]
       }
     ],
     "common": [],
@@ -167,10 +195,10 @@
       {
         "id": "owed",
         "label": "How much?",
-        "text": "How much does the pump owe you, Ron?",
+        "text": "How much does it owe you, Ron?",
         "fact": "owed",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. It's about respect."],
+        "lie": ["{claim}."],
         "opens": ["lock"]
       },
       {
@@ -185,8 +213,8 @@
         "id": "license",
         "label": "ID?",
         "text": "Can I see some ID?",
-        "truth": ["Here. And my receipts.", "Here. Laminated."],
-        "lie": ["It's in the binder. Somewhere."],
+        "truth": ["Here. It's in the front pocket of the binder."],
+        "lie": ["It's in there somewhere."],
         "gives": "license"
       },
       {
@@ -199,10 +227,1027 @@
       }
     ],
     "witnesses": {
-      "clerk": [
-        "He's owed a dollar eighty-three. He chained himself to pump three and put the key in his shoe."
+      "clerk": ["He's locked himself to the pump. The key's in his shoe. He's been here since noon."]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 7th, at approximately 5:15 p.m., an officer responded to the Quik Fuel on Main Street, where a customer had chained himself to a fuel pump over a nine-year billing dispute. The following video was captured by the officer's body-worn camera.",
+  "scenes": [
+    {
+      "id": "pump",
+      "within": 3,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "wait": 4.5
+            }
+          ],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "October ninth, two thousand seventeen."
+            },
+            {
+              "who": "officer",
+              "say": "Sir?"
+            },
+            {
+              "who": "driver",
+              "say": "That was the first one. One penny. I didn't say anything."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "How you doing, sir?"
+            },
+            {
+              "who": "driver",
+              "say": "I've been better."
+            },
+            {
+              "who": "officer",
+              "say": "You wanna tell me why you're locked to the pump?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "binder"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's all in the binder."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "He's been here since noon."
+            },
+            {
+              "who": "driver",
+              "say": "Eleven fifty."
+            },
+            {
+              "who": "clerk",
+              "say": "He's scaring people off."
+            },
+            {
+              "who": "driver",
+              "say": "I'm not doing anything! I'm just standing here!"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. What's your name?"
+            },
+            {
+              "who": "driver",
+              "say": "Ron. Ron Haskins. He knows my name."
+            },
+            {
+              "who": "clerk",
+              "say": "I do. I know him. He comes in every week."
+            },
+            {
+              "who": "officer",
+              "say": "So what's this about, Ron?"
+            },
+            {
+              "who": "driver",
+              "say": "This pump's a penny off. Every time. Nine years."
+            },
+            {
+              "who": "officer",
+              "say": "One penny."
+            },
+            {
+              "who": "driver",
+              "say": "Every time! And I told him, and I told the fella before him, and I called the number, and you know what the number does? It rings."
+            },
+            {
+              "who": "clerk",
+              "say": "Corporate says it's within tolerance."
+            },
+            {
+              "who": "driver",
+              "say": "Whose tolerance?"
+            },
+            {
+              "who": "clerk",
+              "say": "I don't know. Theirs."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "How much is it altogether?",
+                "next": "sum",
+                "say": "How much is it altogether?"
+              },
+              {
+                "label": "Show me the binder",
+                "next": "book",
+                "say": "Show me the binder."
+              },
+              {
+                "label": "Where's the key, Ron?",
+                "next": "where",
+                "say": "Where's the key, Ron?"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "book_ask"
+            }
+          }
+        },
+        {
+          "id": "sum",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "A dollar eighty-three."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Total?"
+            },
+            {
+              "who": "driver",
+              "say": "I missed some weeks. I had my knee done."
+            },
+            {
+              "who": "clerk",
+              "say": "I'll give it to you. I'll give it to you right now, out of my pocket."
+            },
+            {
+              "who": "driver",
+              "say": "I don't want it out of your pocket!"
+            }
+          ],
+          "next": "wind"
+        },
+        {
+          "id": "book",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's right there. You'll have to pick it up."
+            },
+            {
+              "who": "officer",
+              "say": "You can't get it?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm fine where I am."
+            },
+            {
+              "who": "officer",
+              "say": "What's this one? There's a little picture of a cloud on it."
+            },
+            {
+              "who": "driver",
+              "say": "It was raining."
+            },
+            {
+              "who": "officer",
+              "say": "Did that matter?"
+            },
+            {
+              "who": "driver",
+              "say": "I don't know what matters. I just wrote it down."
+            }
+          ],
+          "next": "wind"
+        },
+        {
+          "id": "where",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I don't have to tell you that."
+            },
+            {
+              "who": "clerk",
+              "say": "It's in his shoe."
+            },
+            {
+              "who": "driver",
+              "say": "Don't tell him that!"
+            },
+            {
+              "who": "clerk",
+              "say": "I watched you do it!"
+            },
+            {
+              "flag": "shoe"
+            }
+          ],
+          "next": "wind"
+        },
+        {
+          "id": "wind",
+          "steps": [
+            {
+              "act": {
+                "piece": "receipts",
+                "set": "here"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Oh, no. Get that. Can you get that? That's all of twenty nineteen."
+            },
+            {
+              "who": "pizza",
+              "say": "Hey, is he in line?"
+            },
+            {
+              "who": "officer",
+              "say": "No, sir. He's locked to it."
+            },
+            {
+              "who": "pizza",
+              "say": "So is that a no on three?"
+            },
+            {
+              "who": "clerk",
+              "say": "Four works! Four's open!"
+            }
+          ],
+          "next": "key"
+        },
+        {
+          "id": "key",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay, Ron, I need you to unlock it for me."
+            },
+            {
+              "who": "driver",
+              "say": "Not till somebody says it."
+            },
+            {
+              "who": "officer",
+              "say": "Says what?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "clerk"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "He knows what."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "clerk",
+              "say": "I really don't."
+            },
+            {
+              "who": "officer",
+              "say": "Alright, well, just unlock it for now, and we'll go stand in the shade, and we'll figure it out."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "I can't."
+            },
+            {
+              "who": "officer",
+              "say": "You mean you won't."
+            },
+            {
+              "who": "driver",
+              "say": "I mean I can't bend down."
+            },
+            {
+              "who": "officer",
+              "say": "How long have you known that?"
+            },
+            {
+              "who": "driver",
+              "say": "Since about ten after twelve."
+            }
+          ],
+          "next": "choose"
+        },
+        {
+          "id": "choose",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Get the key",
+                "next": "which"
+              },
+              {
+                "label": "Say sorry to him",
+                "next": "sorry",
+                "say": "Hey. Just come over here and say sorry to him."
+              },
+              {
+                "label": "Fourteen, bring the bolt cutters",
+                "next": "cutters",
+                "say": "Fourteen, bring the bolt cutters.",
+                "if": "!cutters"
+              },
+              {
+                "label": "You're under arrest, Ron",
+                "next": "jail",
+                "say": "You're under arrest, Ron.",
+                "cmd": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "which",
+          "steps": [],
+          "branch": [
+            {
+              "if": "shoe",
+              "next": "which1"
+            },
+            {
+              "next": "which2"
+            }
+          ]
+        },
+        {
+          "id": "which1",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. Which shoe is it?"
+            },
+            {
+              "who": "driver",
+              "say": "Left. My left."
+            }
+          ],
+          "next": "shoe"
+        },
+        {
+          "id": "which2",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "So where's the key?"
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "It's in my shoe."
+            },
+            {
+              "who": "officer",
+              "say": "Which one?"
+            },
+            {
+              "who": "driver",
+              "say": "Left. My left."
+            }
+          ],
+          "next": "shoe"
+        },
+        {
+          "id": "shoe",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Pick it up a little."
+            },
+            {
+              "who": "driver",
+              "say": "That's as high as it goes."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "sockL"
+              }
+            },
+            {
+              "act": {
+                "piece": "shoe",
+                "set": "here"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Ron, there's like four dollars in here too."
+            },
+            {
+              "who": "driver",
+              "say": "That's for the bus."
+            },
+            {
+              "who": "officer",
+              "say": "Is this it?"
+            },
+            {
+              "who": "driver",
+              "say": "No, that's my house. It's the little one."
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "bikeLock"
+              }
+            },
+            {
+              "act": {
+                "piece": "lock",
+                "set": "gone"
+              }
+            },
+            {
+              "flag": "unlocked"
+            },
+            {
+              "who": "driver",
+              "say": "Is it off? Oh, thank God. Where's your bathroom?"
+            },
+            {
+              "who": "clerk",
+              "say": "It's customers only."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Nine goddamn years!"
+            },
+            {
+              "who": "driver",
+              "say": "I can't wait! I gotta go, I gotta go right now!",
+              "if": "flee"
+            },
+            {
+              "do": "run",
+              "if": "flee"
+            },
+            {
+              "who": "clerk",
+              "say": "It's around the side."
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "sorry",
+          "steps": [
+            {
+              "act": {
+                "who": "clerk",
+                "do": "walk",
+                "to": "driver",
+                "stop": 1.4,
+                "then": "stand"
+              }
+            },
+            {
+              "who": "clerk",
+              "say": "For what, though?"
+            },
+            {
+              "who": "officer",
+              "say": "Just say it."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "Okay. I'm sorry about the pump, Rob."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Ron."
+            },
+            {
+              "who": "clerk",
+              "say": "Ron. That's what I said."
+            },
+            {
+              "who": "driver",
+              "say": "You said Rob."
+            },
+            {
+              "who": "clerk",
+              "say": "I'm sorry, Ron. Honestly. I should've just had somebody look at it."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay. Well."
+            },
+            {
+              "who": "officer",
+              "say": "Is that good?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. I didn't think he'd do it."
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "Can somebody get my shoe off?"
+            }
+          ],
+          "next": "shoe"
+        },
+        {
+          "id": "cutters",
+          "steps": [
+            {
+              "who": "unit14",
+              "say": "The what?"
+            },
+            {
+              "who": "officer",
+              "say": "The bolt cutters. In the trunk."
+            },
+            {
+              "who": "unit14",
+              "say": "Those are bolt cutters? I've been using them for the gate."
+            },
+            {
+              "who": "officer",
+              "say": "What gate?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "unit14",
+              "say": "At my house."
+            },
+            {
+              "who": "driver",
+              "say": "So is he coming, or-"
+            },
+            {
+              "who": "officer",
+              "say": "No.",
+              "gap": 0
+            },
+            {
+              "flag": "cutters"
+            }
+          ],
+          "next": "choose"
+        },
+        {
+          "id": "jail",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Fine. Take the pump, too."
+            },
+            {
+              "who": "officer",
+              "say": "I still need the key."
+            },
+            {
+              "who": "driver",
+              "say": "Well, then you're gonna have to get down there."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Which shoe?"
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "sockL"
+              }
+            },
+            {
+              "act": {
+                "piece": "shoe",
+                "set": "here"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "bikeLock"
+              }
+            },
+            {
+              "act": {
+                "piece": "lock",
+                "set": "gone"
+              }
+            },
+            {
+              "flag": "unlocked"
+            },
+            {
+              "who": "driver",
+              "say": "Bring the binder. I'm not going without the binder."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "after",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You gonna do this again next week?"
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I might go across the street."
+            },
+            {
+              "who": "clerk",
+              "say": "They're a nickel more."
+            },
+            {
+              "who": "driver",
+              "say": "But is it a nickel every time?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Give him his dollar eighty-three",
+                "next": "give",
+                "say": "Give him his dollar eighty-three."
+              },
+              {
+                "label": "Go home, Ron",
+                "next": "home",
+                "say": "Go home, Ron."
+              }
+            ]
+          }
+        },
+        {
+          "id": "give",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Yeah. Here. It's two, just keep it."
+            },
+            {
+              "who": "driver",
+              "say": "I don't have change."
+            },
+            {
+              "who": "clerk",
+              "say": "Keep it."
+            },
+            {
+              "who": "driver",
+              "say": "Then I'd owe you seventeen cents."
+            },
+            {
+              "who": "officer",
+              "say": "Ron. Go home."
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        },
+        {
+          "id": "home",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Can I get my papers first? They're all over the road."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Hang on, I'll get that one."
+            },
+            {
+              "who": "driver",
+              "say": "What's the date on it?"
+            }
+          ],
+          "end": 4,
+          "reason": "warned"
+        },
+        {
+          "id": "book_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Show me the binder."
+            }
+          ],
+          "next": "book"
+        },
+        {
+          "id": "cant",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can't! That's the whole problem! I can't bend down!"
+            }
+          ],
+          "next": "choose"
+        }
+      ],
+      "broken": {
+        "gun": ["Don't shoot! I can't move! I can't go anywhere!"],
+        "tased": ["Aah! Aah, it's metal! I'm on metal!"],
+        "cuffed": ["Get the binder. Somebody get the binder!"],
+        "any": ["Easy! Easy, I'm attached to this!"]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["I'll be here.", "Could you hand me that page before you go? No? Okay."]
+      },
+      "orders": {
+        "knees": "cant",
+        "ground": "cant"
+      }
+    },
+    {
+      "id": "cuffed",
+      "within": 5,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is he looking at it?"
+            },
+            {
+              "who": "officer",
+              "say": "Who?"
+            },
+            {
+              "who": "driver",
+              "say": "The manager. Is he looking at the pump?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "He's on his phone."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. That's what he does."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "lines": {
+    "agit": [
+      "It's a penny off!",
+      "I've got every receipt!",
+      "Nobody ever checked it! Nine years!",
+      "I'm not hurting anybody."
+    ],
+    "gunOut": [
+      "Whoa! I'm locked to this thing!",
+      "Don't! I can't go anywhere!",
+      "Hey! It's a bike lock and a binder, that's all it is!"
+    ],
+    "reach": [
+      "It's a receipt! It's just a receipt!",
+      "I'm just turning the page.",
+      "It's my sandwich. I packed a sandwich."
+    ],
+    "recording": [
+      "Good. Get the pump. Get the number on it.",
+      "Is it getting the numbers? Come closer.",
+      "Good. Somebody should."
+    ],
+    "stall": ["I'm not in a hurry.", "I've waited nine years.", "I'll be here. Obviously."],
+    "refuse": [
+      "Not till he says it.",
+      "No. The binder stays with me.",
+      "You can look, but you can't take it."
+    ],
+    "yelled": [
+      "You don't have to yell. I'm right here. I'm not going anywhere.",
+      "Okay!",
+      "Yelling doesn't work on me. I've got grandkids."
+    ],
+    "calmOk": ["Okay. Alright.", "You've been decent about it.", "Okay. Yeah. Thank you."],
+    "calmMeh": ["I'm calm. My feet hurt.", "I'm alright.", "I am calm. I've been calm for nine years."],
+    "explainOk": [
+      "Alright. I hear you.",
+      "That's fair. I shouldn't have used the lock.",
+      "No, that's reasonable. I don't like it, but it's reasonable."
+    ],
+    "explainNo": [
+      "That's what corporate said!",
+      "It's not the money!",
+      "I've got it written down. You want to see it written down?"
+    ]
+  },
+  "triggers": {
+    "arrive": {
+      "when": {
+        "after": 2.5
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, I'm at the Quik Fuel. I see him."
+          }
+        }
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 7th, at approximately 5:15 p.m., an officer responded to the Quik Fuel on Main Street, where a customer had chained himself to a fuel pump over a nine-year billing dispute. The following video was captured by the officer's body-worn camera."
+  "objectives": {
+    "contact": {
+      "text": "Talk to Ron"
+    },
+    "custody": {
+      "text": "Get Ron off the pump",
+      "done": {
+        "event": null,
+        "any": [
+          {
+            "event": "cuffed"
+          },
+          {
+            "event": "end",
+            "where": {
+              "reason": "cleared"
+            }
+          },
+          {
+            "event": "end",
+            "where": {
+              "reason": "warned"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "stage": {
+    "pieces": [
+      {
+        "id": "lock",
+        "kind": "pumpLock",
+        "at": "pumpThree",
+        "off": {
+          "z": -0.8
+        }
+      },
+      {
+        "id": "binder",
+        "kind": "binderOpen",
+        "at": "pumpThree",
+        "off": {
+          "x": 0.85,
+          "z": 0.5
+        },
+        "rotY": 0.35
+      },
+      {
+        "id": "receipts",
+        "kind": "receipts",
+        "at": "pumpThree",
+        "off": {
+          "x": 1.6,
+          "z": 1.5
+        },
+        "gone": true
+      },
+      {
+        "id": "shoe",
+        "kind": "sneaker",
+        "at": "pumpThree",
+        "off": {
+          "x": -0.55,
+          "z": 0.45
+        },
+        "rotY": 0.5,
+        "gone": true
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "pumpThree",
+        "wear": ["bikeLock"],
+        "do": "stand",
+        "to": "officer"
+      },
+      "clerk": {
+        "arms": "hipHands",
+        "to": "driver"
+      },
+      "pizza": {
+        "at": "pumpSide",
+        "off": {
+          "x": -0.4,
+          "z": 4.6
+        },
+        "to": "driver",
+        "hold": "keys",
+        "arms": "foldArms"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": [
+        "Aah! Oh! Oh, my God! Write that down!",
+        "Aah! I can't sit down! Oh, God, I can't even sit down!"
+      ],
+      "hit": ["Ow! I'm chained up!", "Ow! That's not right! I'm chained up!"],
+      "tased": ["Aah! Aah, it's metal! It's metal!", "Aah! Okay! Okay!"],
+      "sprayed": ["Aah! My eyes! I can't reach! I can't wipe them!"],
+      "held": ["My knee! That's the bad knee!", "Ow! Alright! You've got me!"],
+      "running": ["Leave me be! I've only got one shoe on!"],
+      "givesUp": ["Alright. I'm done. That's enough."]
+    },
+    "clerk": {
+      "scared": ["Not near the pump! Not near the pump!"]
+    },
+    "pizza": {
+      "scared": ["I'll use the other one! I'll use the other one!"]
+    }
+  },
+  "reachItem": {
+    "fight": "phone",
+    "comply": "phone",
+    "flee": "phone"
+  }
 }

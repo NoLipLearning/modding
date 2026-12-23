@@ -23,11 +23,11 @@
       },
       {
         "k": "Vehicle",
-        "v": "Silver hatchback, dealer plate, balloons on the mirror"
+        "v": "Silver hatchback, dealer plate"
       },
       {
         "k": "Reason",
-        "v": "Dale says the test drive is in its third day. He'd like the car back. And the balloons."
+        "v": "The dealer says it left on a test drive Tuesday. It's Friday."
       },
       {
         "k": "Units",
@@ -39,20 +39,20 @@
   "dispatch": [
     {
       "at": 1.4,
-      "text": "Unit 12, your plate is a dealer plate. {plateReturn}"
+      "text": "Unit 12, dealer plate, comes back to Honest Dale's. It went out on a test drive Tuesday."
     },
     {
       "at": 16,
-      "text": "Unit 14 is en route to back you. E.T.A. four minutes. Dale says to check the mileage."
+      "text": "Unit 14's on the way to you. About four minutes."
     }
   ],
   "commandText": {
-    "explain": "I pulled you over for {reason}.",
+    "explain": "You've had this car since Tuesday. That's why I'm here.",
     "backup": "Unit 12, requesting backup, Elm St."
   },
   "radioText": {
-    "plate": "Unit 12, dealer plate. {plateReturn}",
-    "plateLie": "Unit 12, dealer plate, Honest Dale's. Dale says nobody by that name has paid for anything."
+    "plate": "Unit 12, that's a dealer plate. {plateReturn}",
+    "plateLie": "Unit 12, that's a dealer plate. Dale never sold it to anybody."
   },
   "story": {
     "known": ["plate"],
@@ -71,25 +71,9 @@
         "Banerjee"
       ],
       "alias": ["Mark Cole", "Jay Hollis", "Darnell Price", "Mike Stevens", "Tony Reyes"],
-      "reason": [
-        "dealer plates on a car that's been out three days",
-        "doing 50 in a 25 with the price sticker still on the windshield",
-        "a test drive that went through two counties",
-        "no plates, just a sign in the window that says TEST DRIVE",
-        "driving with the dealer balloons still tied to the mirror"
-      ],
-      "from": [
-        "the dealership. On Tuesday",
-        "my sister's, two towns over. I wanted her opinion on the car",
-        "a long weekend at the lake. Testing the cupholders",
-        "the drive-thru. I was testing the drive-thru"
-      ],
-      "going": [
-        "back to Dale's. Eventually",
-        "to see how it does on the highway",
-        "to my cousin's. He wants a test drive too",
-        "nowhere. I'm testing the idle"
-      ]
+      "reason": ["the three days"],
+      "from": ["the lake"],
+      "going": ["back there. To Dale's"]
     },
     "cast": [
       {
@@ -103,21 +87,15 @@
           "record": ["clean"],
           "name": ["{first} {last}"],
           "owner": ["Honest Dale's Pre-Loved Autos"],
-          "car": [
-            "a test drive. Day three",
-            "Dale's. I'm test-driving it. Thoroughly",
-            "a test drive. A long one"
-          ],
+          "car": ["Dale's. I was bringing it back"],
           "stash": ["nothing"],
           "found": [""],
           "drank": ["nothing"],
           "smell": [""],
           "drunk": ["no"],
-          "status": ["Everything's in order"],
+          "status": ["It should be fine"],
           "runResult": ["Valid. No wants, no warrants."],
-          "plateReturn": [
-            "Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
-          ],
+          "plateReturn": ["Comes back to Honest Dale's. It went out on a test drive Tuesday."],
           "plateNote": ["Dealer plate, Honest Dale's. Out on a test drive since Tuesday"],
           "testResult": ["Passed the sobriety tests"]
         },
@@ -150,21 +128,15 @@
           "record": ["suspended"],
           "name": ["{first} {last}"],
           "owner": ["Honest Dale's Pre-Loved Autos"],
-          "car": [
-            "a test drive. Day three",
-            "Dale's. I'm test-driving it. Thoroughly",
-            "a test drive. A long one"
-          ],
+          "car": ["Dale's. I was bringing it back"],
           "stash": ["nothing"],
           "found": [""],
           "drank": ["nothing"],
           "smell": [""],
           "drunk": ["no"],
-          "status": ["My license got suspended. I meant to deal with that"],
+          "status": ["It's suspended. I was gonna deal with it"],
           "runResult": ["Suspended. Three unpaid tickets and a very rude letter."],
-          "plateReturn": [
-            "Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
-          ],
+          "plateReturn": ["Comes back to Honest Dale's. It went out on a test drive Tuesday."],
           "plateNote": ["Dealer plate, Honest Dale's. Out on a test drive since Tuesday"],
           "testResult": ["Passed the sobriety tests"]
         },
@@ -197,21 +169,15 @@
           "record": ["expired"],
           "name": ["{first} {last}"],
           "owner": ["Honest Dale's Pre-Loved Autos"],
-          "car": [
-            "a test drive. Day three",
-            "Dale's. I'm test-driving it. Thoroughly",
-            "a test drive. A long one"
-          ],
+          "car": ["Dale's. I was bringing it back"],
           "stash": ["nothing"],
           "found": [""],
           "drank": ["nothing"],
           "smell": [""],
           "drunk": ["no"],
-          "status": ["The registration ran out. I've been meaning to get to it"],
+          "status": ["The registration ran out. I don't know, ask Dale"],
           "runResult": ["License is valid. Registration expired in March."],
-          "plateReturn": [
-            "Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
-          ],
+          "plateReturn": ["Comes back to Honest Dale's. It went out on a test drive Tuesday."],
           "plateNote": ["Dealer plate, Honest Dale's. Out on a test drive since Tuesday"],
           "testResult": ["Passed the sobriety tests"]
         },
@@ -244,21 +210,15 @@
           "record": ["dui"],
           "name": ["{first} {last}"],
           "owner": ["Honest Dale's Pre-Loved Autos"],
-          "car": [
-            "a test drive. Day three",
-            "Dale's. I'm test-driving it. Thoroughly",
-            "a test drive. A long one"
-          ],
+          "car": ["Dale's. I was bringing it back"],
           "stash": ["nothing"],
           "found": [""],
-          "drank": ["a couple beers", "three beers. Four. Small ones.", "two margaritas. Large ones."],
+          "drank": ["a couple. It was a long night"],
           "smell": ["Smells of alcohol"],
           "drunk": ["yes"],
-          "status": ["Everything's in order"],
+          "status": ["It should be fine"],
           "runResult": ["Valid. No wants, no warrants."],
-          "plateReturn": [
-            "Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
-          ],
+          "plateReturn": ["Comes back to Honest Dale's. It went out on a test drive Tuesday."],
           "plateNote": ["Dealer plate, Honest Dale's. Out on a test drive since Tuesday"],
           "testResult": ["Failed the sobriety tests"]
         },
@@ -294,21 +254,15 @@
           "last": ["Hale", "Crowe", "Vance"],
           "name": ["{first} {last}"],
           "owner": ["Honest Dale's Pre-Loved Autos"],
-          "car": [
-            "a test drive. Day three",
-            "Dale's. I'm test-driving it. Thoroughly",
-            "a test drive. A long one"
-          ],
+          "car": ["Dale's. I was bringing it back"],
           "stash": ["a baggie of pills"],
           "found": ["Baggie of pills in his jacket"],
           "drank": ["nothing"],
           "smell": [""],
           "drunk": ["no"],
-          "status": ["There might be a warrant. Misunderstanding. Total misunderstanding"],
+          "status": ["There might be a warrant"],
           "runResult": ["Active felony warrant, aggravated assault. Use caution."],
-          "plateReturn": [
-            "Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
-          ],
+          "plateReturn": ["Comes back to Honest Dale's. It went out on a test drive Tuesday."],
           "plateNote": ["Dealer plate, Honest Dale's. Out on a test drive since Tuesday"],
           "testResult": ["Passed the sobriety tests"]
         },
@@ -343,21 +297,15 @@
           "ofirst": ["Gloria", "Walt", "Ahmed", "Priya"],
           "olast": ["Brennan", "Okafor", "Duarte", "Whitfield"],
           "owner": ["Honest Dale's Pre-Loved Autos"],
-          "car": [
-            "a test drive. Day three",
-            "Dale's. I'm test-driving it. Thoroughly",
-            "a test drive. A long one"
-          ],
+          "car": ["Dale's. I was bringing it back"],
           "stash": ["nothing"],
           "found": [""],
           "drank": ["nothing"],
           "smell": [""],
           "drunk": ["no"],
-          "status": ["This car isn't exactly mine. It's complicated"],
+          "status": ["It's not mine. You know that"],
           "runResult": ["That vehicle's reported stolen."],
-          "plateReturn": [
-            "Dealer plate, Honest Dale's. Dealer has now reported it stolen. He says the test drive is over."
-          ],
+          "plateReturn": ["Comes back to Honest Dale's. He's reported it stolen now."],
           "plateNote": ["Dealer plate, Honest Dale's. Reported stolen after three days"],
           "testResult": ["Passed the sobriety tests"]
         },
@@ -390,44 +338,37 @@
           "license": "{name}",
           "search": "ID in his wallet: {name}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}. Happy?",
-          "...Yeah. Okay. It's {truth}.",
-          "It's {truth}. I panicked, man."
-        ]
+        "callout": "That's not what your license says.",
+        "confess": ["That's my real one. {truth}.", "Yeah. It's {truth}. Sorry."]
       },
       {
         "id": "car",
         "label": "Whose car",
         "truth": "{car}",
-        "lie": ["mine", "mine. Basically mine", "mine. I'm buying it. Spiritually"],
+        "lie": ["mine"],
         "evidence": {
           "plate": "{plateNote}"
         },
-        "callout": "This car's registered to {owner}. Since Tuesday. So whose is it really?",
-        "confess": [
-          "Okay. It's {truth}. I was going to bring it back.",
-          "Alright. It's {truth}. I just wanted to be sure about it."
-        ]
+        "callout": "This is Dale's car.",
+        "confess": ["Okay, it's the lot's. I was bringing it back."]
       },
       {
         "id": "reason",
         "label": "Why stopped",
         "truth": "{reason}",
-        "lie": ["no idea", "not a clue", "no clue. Honestly"],
+        "lie": ["I don't know"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.2,
           "flee": 0.5
         },
-        "confess": ["Fine. It's {truth}. Happy?", "...Yeah. {truth}. I knew."]
+        "confess": ["Is it because of the three days?"]
       },
       {
         "id": "from",
         "label": "Coming from",
         "truth": "{from}",
-        "lie": ["work", "home", "church"],
+        "lie": ["home"],
         "lieOdds": {
           "fight": 0.4,
           "comply": 0.15,
@@ -453,8 +394,8 @@
           "near": "{smell}",
           "tests": "{testResult}"
         },
-        "callout": "I can smell it on you. How much have you had?",
-        "confess": ["Okay. {truth}. But I'm fine to drive. Mostly.", "{truth}. It was a long day, man."]
+        "callout": "You smell like beer, man.",
+        "confess": ["I had {truth}."]
       },
       {
         "id": "stash",
@@ -469,22 +410,19 @@
         "evidence": {
           "search": "{found}"
         },
-        "callout": "Nothing, huh? Then what's this in your jacket?",
-        "confess": [
-          "That's... not mine. Okay, it's mine.",
-          "Those are for my back. Prescription. From a guy."
-        ]
+        "callout": "What's this in your jacket?",
+        "confess": ["Yeah. That's mine."]
       },
       {
         "id": "record",
         "label": "Record",
         "truth": "{status}",
-        "lie": ["Everything's in order", "My license is fine. Totally fine", "Nothing. I'm a model citizen"],
+        "lie": ["It should be fine"],
         "evidence": {
           "dispatch": "{runResult}"
         },
-        "callout": "That's not what dispatch says. Care to explain?",
-        "confess": ["Fine. {truth}.", "Okay. {truth}. Happy?"]
+        "callout": "Dispatch says different.",
+        "confess": ["Yeah. I know."]
       }
     ],
     "questions": [
@@ -493,25 +431,8 @@
         "label": "Know why I stopped you?",
         "text": "Do you know why I stopped you?",
         "fact": "reason",
-        "truth": [
-          "{claim}? Yeah. I was testing the brakes. They work, by the way.",
-          "Let me guess. {claim}. Dale called, didn't he.",
-          "{claim}? Fair. But in fairness, it handles really well.",
-          "It's {claim}, isn't it. I knew Dale would crack eventually.",
-          "Yeah, {claim}. I'm aware. I was going to bring it back after one more errand.",
-          "{claim}. Look, the salesman said take your time. I took my time.",
-          "{claim}? Okay. But Dale said no pressure. This feels like pressure."
-        ],
-        "lie": [
-          "No idea, officer. I'm just a customer, driving, with no idea.",
-          "I was going exactly the speed of a test drive.",
-          "Honestly, I thought you were the salesman, following up.",
-          "Not a clue. Is this part of the warranty?",
-          "I thought the lights meant I'd won the car.",
-          "Is this about the balloons? Because they came with it.",
-          "Officer, I'm a very careful test driver. Three days careful.",
-          "My cousin bought a car from Dale once. He's still test-driving it."
-        ],
+        "truth": ["Is it because of the three days?", "Dale called you, didn't he."],
+        "lie": ["No idea. I just pulled out.", "Is it the balloons?"],
         "opens": ["license"]
       },
       {
@@ -520,119 +441,85 @@
         "text": "Any problems with your license or registration I should know about?",
         "fact": "record",
         "needs": ["license"],
-        "truth": ["{claim}.", "Okay. {claim}.", "{claim}. Dale knows. Probably."],
-        "lie": [
-          "{claim}.",
-          "Nope. {claim}. Why, what did Dale say?",
-          "{claim}. Why would you even ask a customer that?"
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "common": ["why", "license", "name", "car", "record", "from", "going", "drinking", "stash"]
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 2:10 p.m., an officer stopped a car on Elm Street that had left Honest Dale's Pre-Loved Autos on a test drive three days earlier. The following video was captured by the officer's body-worn camera. Dale has since limited test drives to the block.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 2:10 p.m., an officer stopped a car on Elm Street that had left Honest Dale's Pre-Loved Autos on a test drive three days earlier. The following video was captured by the officer's body-worn camera.",
   "lines": {
     "agit": [
-      "It's a test drive! I'm testing it!",
-      "Three days is a normal test drive for a big decision!",
-      "Dale said take your time! I took it!",
-      "I'm not stealing it, I'm getting to know it!",
-      "You don't buy a car after one lap of the block!",
-      "I was going to bring it back. Today. Or tomorrow-ish.",
-      "The balloons came with it! I didn't add the balloons!",
-      "I've put real miles on it. Valuable miles. Data.",
-      "I'm basically a customer. A very thorough one.",
-      "Do you know how hard it is to find a hatchback you love?"
+      "I was bringing it back!",
+      "It's right there! You can see the lot!",
+      "He said take your time!",
+      "I put gas in it."
     ],
     "gunOut": [
-      "Whoa! It's a used car! It's not worth it!",
-      "Okay! Okay! I'll bring it back! Right now!",
-      "Don't shoot! It's not even paid for!"
+      "Whoa! It's just a car!",
+      "Okay! Okay, hands are up!",
+      "Oh my God. I'll give it back! I'll give it back!"
     ],
     "reach": [
-      "Hold on, the paperwork! Dale gave me paperwork!",
-      "Let me get the brochure. It's in the glovebox.",
-      "Wait, it's the keys! Just the keys! On a Dale's keyring!"
+      "Hang on, he gave me a paper.",
+      "It's the keys. It's just the keys.",
+      "I'm just getting my phone charger."
     ],
     "recording": [
-      "Film it! Film me being a responsible customer!",
-      "Yeah, record it. Show Dale I kept it clean.",
-      "Get the balloons in the shot. Evidence of a test drive."
+      "Do you have to film this?",
+      "Is this going on the internet?",
+      "Can you not get the back seat?"
     ],
     "stall": [
-      "Can I just finish the test? I haven't tried reverse yet.",
-      "One minute. I'm checking the trunk space. For the review.",
-      "Hold on, the radio presets. I need to put them back how Dale had them."
+      "Can I get my stuff out first?",
+      "One second. I gotta find my other shoe.",
+      "Let me just fold this blanket."
     ],
     "refuse": [
-      "You're not searching it. It's not even my car. Wait.",
-      "No. The trunk is Dale's business.",
-      "I don't consent. Dale might, though. Ask Dale."
+      "It's not my car, man. Ask him.",
+      "There's nothing in there. It's my clothes.",
+      "I'd rather you didn't. It's kind of my bedroom right now."
     ],
-    "yelled": [
-      "Don't shout! I'm a customer!",
-      "Okay! Okay! I'm testing your patience, I get it!",
-      "Shouting at a test driver. That's going in my review of Dale's."
-    ],
-    "calmOk": [
-      "Okay. Okay. I'll take it back. I'll take it back now.",
-      "Alright. I think I've tested enough. I'll take it.",
-      "Fine. Can you tell Dale I'm interested? Very interested?"
-    ],
-    "calmMeh": [
-      "I'm calm. It drives very smooth. Very calming.",
-      "Whatever. I'm still deciding.",
-      "I'm calm. It's a calm car. Low mileage. Well, it was."
-    ],
-    "explainOk": [
-      "Three days. Yeah. When you put it like that.",
-      "Okay. A test drive is a drive. Not a vacation. Fair.",
-      "Alright. I'll go back. I'll even put gas in it."
-    ],
+    "yelled": ["Okay! Okay, you don't have to yell.", "I heard you!", "Please don't yell, I just woke up."],
+    "calmOk": ["Okay. I'll take it back.", "Alright. Yeah. Sorry.", "Okay. Yeah. Just tell me where to go."],
+    "calmMeh": ["I'm calm. I just didn't sleep great.", "I'm fine.", "I'm good. I'm just thinking."],
+    "explainOk": ["Yeah. Three days is a lot.", "Okay, that's fair.", "No, I get it. I'd be mad, too."],
     "explainNo": [
-      "Dale never said how long!",
-      "It's not stolen, it's borrowed with intent!",
-      "I'm still testing! The test isn't done!",
-      "There's no time limit on the sign!",
-      "I'm buying it! Eventually! Emotionally I've bought it!"
+      "He never said when!",
+      "It's not stolen if he gave me the keys!",
+      "He said take your time! That's what he said!"
     ]
   },
   "endings": [
     {
       "id": "warned",
       "name": "Let Off with a Warning",
-      "text": "You let the test driver go with a warning. The salesman is still waiting at the lot.",
+      "text": "The car was returned with four hundred new miles on it. He is said to be thinking about it.",
       "when": {
-        "outcome": [
-          "Warning issued"
-        ]
+        "outcome": ["Warning issued"]
       }
     },
     {
       "id": "ticketed",
       "name": "Ticket Written",
-      "text": "You ticketed a test drive. The dealership says the ticket comes with the car.",
+      "text": "The driver was cited. The dealer offered to put it toward the car.",
       "when": {
-        "outcome": [
-          "Citation issued"
-        ]
+        "outcome": ["Citation issued"]
       }
     },
     {
       "id": "arrested",
       "name": "Booked",
-      "text": "The test drive ended in an arrest. The salesman says he still thinks it's a good fit.",
+      "text": "The driver was arrested a hundred feet from the lot.",
       "when": {
-        "outcome": [
-          "Arrested"
-        ],
+        "outcome": ["Arrested"],
         "shotsMax": 0
       }
     },
     {
       "id": "fled",
       "name": "Pursuit Terminated",
-      "text": "He kept the test drive going. Indefinitely. The dealer has listed the car as 'sold'.",
+      "text": "He kept the car. The dealer has marked it as sold.",
       "when": {
         "fled": true
       }
@@ -640,7 +527,7 @@
     {
       "id": "custody",
       "name": "In Custody",
-      "text": "He's in custody. The car is back at the lot with forty extra miles and no warranty.",
+      "text": "He is in custody. The car is back at the lot. The pillow is in evidence.",
       "when": {
         "cuffed": true
       }
@@ -648,8 +535,934 @@
     {
       "id": "worst",
       "name": "Roadside Incident",
-      "text": "It went wrong on Elm St in a car that wasn't his. The dealer is blaming the floor mats.",
+      "text": "It went wrong on Elm Street. The car is still for sale.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "window",
+      "within": 2.6,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey, how you doing? You know why I stopped you?"
+            },
+            {
+              "who": "driver",
+              "say": "Is it the balloons?"
+            },
+            {
+              "who": "officer",
+              "say": "It's not the balloons."
+            },
+            {
+              "who": "driver",
+              "say": "They were on there when I got it. I didn't wanna just throw them out."
+            }
+          ],
+          "next": "three"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm taking it back. I'm taking it back right now."
+            },
+            {
+              "who": "officer",
+              "say": "Taking what back?"
+            },
+            {
+              "who": "driver",
+              "say": "The car. I was, I was literally on my way over there. It's right there, you can see the sign from here."
+            },
+            {
+              "who": "officer",
+              "say": "So why'd you drive past it?"
+            },
+            {
+              "who": "driver",
+              "say": "I was gonna go around one time first."
+            }
+          ],
+          "next": "three"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Is this your car?"
+            },
+            {
+              "who": "driver",
+              "say": "Not yet."
+            },
+            {
+              "who": "officer",
+              "say": "What does not yet mean?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm still, I'm trying it out. You're supposed to try it out."
+            }
+          ],
+          "next": "three"
+        },
+        {
+          "id": "three",
+          "steps": [
+            {
+              "act": {
+                "who": "dale",
+                "do": "walk",
+                "to": "driver",
+                "stop": 2.2,
+                "then": "hipHands"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "So the guy at the lot says you took this out for a test drive."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah."
+            },
+            {
+              "who": "officer",
+              "say": "On Tuesday."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "He said take your time."
+            },
+            {
+              "who": "officer",
+              "say": "It's Friday, man. It's been three days."
+            },
+            {
+              "who": "driver",
+              "say": "He said it like twice, though."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where've you been with it?",
+                "next": "where",
+                "say": "Where've you been with it?"
+              },
+              {
+                "label": "What's with the pillow?",
+                "next": "three_whatswiththepi",
+                "say": "What's with the pillow?"
+              },
+              {
+                "label": "Let me see your license",
+                "next": "three_letmeseeyourli",
+                "say": "Let me see your license.",
+                "cmd": "license"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "where_ask"
+            }
+          }
+        },
+        {
+          "id": "where",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Just around. I took it out to the lake. And then it got late, and I was gonna come back in the morning, but I'd kind of already set everything up."
+            },
+            {
+              "who": "officer",
+              "say": "Set what up?"
+            },
+            {
+              "who": "driver",
+              "say": "Nothing. The seat."
+            }
+          ],
+          "next": "dale"
+        },
+        {
+          "id": "three_whatswiththepi",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's for my back."
+            },
+            {
+              "who": "officer",
+              "say": "It's on the back seat."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah."
+            },
+            {
+              "who": "officer",
+              "say": "There's a blanket. And that's a toothbrush, right there, in the cup holder."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "It's a really comfortable car."
+            },
+            {
+              "flag": "slept"
+            }
+          ],
+          "next": "dale"
+        },
+        {
+          "id": "three_letmeseeyourli",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah. Sorry, it's under the, hang on. That's a sock."
+            },
+            {
+              "who": "officer",
+              "say": "Take your time."
+            },
+            {
+              "who": "driver",
+              "say": "Everybody keeps saying that."
+            }
+          ],
+          "next": "dale"
+        },
+        {
+          "id": "dale",
+          "steps": [
+            {
+              "who": "dale",
+              "say": "There he is! There's my guy!"
+            },
+            {
+              "who": "driver",
+              "say": "Oh, shit."
+            },
+            {
+              "who": "dale",
+              "say": "How's she running?"
+            },
+            {
+              "who": "driver",
+              "say": "Good. Really good, actually."
+            },
+            {
+              "who": "dale",
+              "say": "What'd I tell you?"
+            },
+            {
+              "who": "officer",
+              "say": "Sir, are you Dale? You're the one who called us?"
+            },
+            {
+              "who": "dale",
+              "say": "Yeah, yeah. What'd he put on it? Can I just see what he put on it?"
+            },
+            {
+              "act": {
+                "who": "dale",
+                "do": "point",
+                "to": "driver"
+              }
+            },
+            {
+              "wait": 2.5
+            },
+            {
+              "who": "dale",
+              "say": "Four hundred miles?"
+            },
+            {
+              "who": "driver",
+              "say": "Is that a lot?"
+            },
+            {
+              "who": "dale",
+              "say": "Where the hell did you go?"
+            },
+            {
+              "who": "driver",
+              "say": "The lake."
+            },
+            {
+              "who": "dale",
+              "say": "The lake's twelve miles!"
+            },
+            {
+              "who": "driver",
+              "say": "I went a couple times."
+            },
+            {
+              "who": "officer",
+              "say": "Dale. Did you give him a time to be back? Did you say, like, an hour, anything?"
+            },
+            {
+              "who": "dale",
+              "say": "I said take your time. That's just what you say to people. You don't think they're gonna do it."
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:record=stolen",
+              "next": "stolen"
+            },
+            {
+              "if": "var:record=dui",
+              "next": "dui"
+            },
+            {
+              "if": "var:record=warrant",
+              "next": "warrant"
+            },
+            {
+              "next": "decide"
+            }
+          ]
+        },
+        {
+          "id": "stolen",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "But you reported it stolen."
+            },
+            {
+              "who": "dale",
+              "say": "I reported it out. The lady asked me was it stolen, and I said, well, he's not here."
+            },
+            {
+              "who": "officer",
+              "say": "So is it stolen or not?"
+            },
+            {
+              "who": "dale",
+              "say": "Is he buying it?"
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "dui",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Have you had anything to drink today?"
+            },
+            {
+              "who": "driver",
+              "say": "Today?"
+            },
+            {
+              "who": "officer",
+              "say": "Today, yeah."
+            },
+            {
+              "who": "driver",
+              "say": "What time does that start from?"
+            },
+            {
+              "who": "dale",
+              "say": "Oh, buddy."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "warrant",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, your driver's got a felony warrant. Aggravated assault. You want another unit?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "dale",
+              "say": "That's probably a different one."
+            },
+            {
+              "who": "driver",
+              "say": "Dale, go back over there."
+            },
+            {
+              "who": "dale",
+              "say": "I've got a cousin with the same-"
+            },
+            {
+              "who": "driver",
+              "say": "Go back over there, Dale.",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "Turn the car off for me. Right now."
+            }
+          ],
+          "branch": [
+            {
+              "if": "flee",
+              "next": "flee"
+            },
+            {
+              "if": "fight",
+              "next": "fight"
+            },
+            {
+              "next": "comply"
+            }
+          ]
+        },
+        {
+          "id": "comply",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. Okay, it's off. I'm not gonna do anything, he's standing right there."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "flee",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm really sorry about your car, man."
+            },
+            {
+              "who": "dale",
+              "say": "What do you mean, sorry?"
+            },
+            {
+              "act": {
+                "piece": "balloons",
+                "set": "gone"
+              }
+            },
+            {
+              "act": {
+                "piece": "bed",
+                "set": "gone"
+              }
+            },
+            {
+              "act": {
+                "piece": "brush",
+                "set": "gone"
+              }
+            },
+            {
+              "drive": "off"
+            },
+            {
+              "who": "dale",
+              "say": "Hey! Hey! Where are you going?"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "fight",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Just move. Just move, both of you."
+            },
+            {
+              "do": "reach"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "decide",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay, so, here's where I'm at. You called us on this guy. He's had your car since Tuesday. And you're both just standing here talking about the lake."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Dale, do you wanna press charges?",
+                "next": "decide_daledoyouwanna",
+                "say": "Dale, do you wanna press charges?"
+              },
+              {
+                "label": "Where have you been sleeping?",
+                "next": "decide_wherehaveyoube",
+                "say": "Where have you been sleeping?",
+                "if": "slept"
+              },
+              {
+                "label": "Step out of the car",
+                "next": "decide_stepoutoftheca",
+                "say": "Step out of the car.",
+                "cmd": "out"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "haggle"
+            }
+          }
+        },
+        {
+          "id": "decide_daledoyouwanna",
+          "steps": [
+            {
+              "who": "dale",
+              "say": "For what?"
+            },
+            {
+              "who": "officer",
+              "say": "He had your car for three days."
+            },
+            {
+              "who": "dale",
+              "say": "Well, sure, but now he knows the car."
+            },
+            {
+              "who": "driver",
+              "say": "I do like it."
+            },
+            {
+              "who": "dale",
+              "say": "See, I can't get that from a guy who goes around the block!"
+            }
+          ],
+          "next": "haggle"
+        },
+        {
+          "id": "decide_wherehaveyoube",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "It's just till tonight. My wife said Friday. I don't know what happens Friday, she just said Friday."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "dale",
+              "say": "What did you, how much are you looking to put down?"
+            },
+            {
+              "who": "driver",
+              "say": "I've got like six hundred bucks."
+            },
+            {
+              "who": "officer",
+              "say": "Dale."
+            },
+            {
+              "who": "dale",
+              "say": "I'm just asking him!"
+            }
+          ],
+          "next": "haggle"
+        },
+        {
+          "id": "decide_stepoutoftheca",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. Can I take the pillow?"
+            },
+            {
+              "who": "officer",
+              "say": "Leave the pillow."
+            },
+            {
+              "do": "exit"
+            },
+            {
+              "who": "dale",
+              "say": "Is he done with it? Can I get in there?"
+            },
+            {
+              "who": "officer",
+              "say": "Not yet."
+            },
+            {
+              "who": "dale",
+              "say": "Because I got a guy coming at four."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "haggle",
+          "steps": [
+            {
+              "act": {
+                "who": "dale",
+                "arms": "foldArms"
+              }
+            },
+            {
+              "who": "dale",
+              "say": "What if I did it at five nine?"
+            },
+            {
+              "who": "driver",
+              "say": "The sign says five five."
+            },
+            {
+              "who": "dale",
+              "say": "That was Tuesday."
+            },
+            {
+              "who": "driver",
+              "say": "The back window doesn't go down."
+            },
+            {
+              "who": "dale",
+              "say": "How do you know that?"
+            },
+            {
+              "who": "driver",
+              "say": "I tried it. It got pretty hot in there."
+            },
+            {
+              "who": "dale",
+              "say": "Five seven, and I'll look at the window."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Guys",
+                "next": "both",
+                "say": "Guys."
+              },
+              {
+                "label": "Give him the keys. Right now",
+                "next": "haggle_givehimthekeys",
+                "say": "Hey! Give him the keys."
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "both_ask"
+            }
+          }
+        },
+        {
+          "id": "both",
+          "steps": [
+            {
+              "who": "dale",
+              "say": "One second, officer."
+            },
+            {
+              "who": "driver",
+              "say": "Five six."
+            },
+            {
+              "who": "officer",
+              "say": "Are you two serious right now?"
+            },
+            {
+              "who": "dale",
+              "say": "Are you taking him, or, I just need to know if I'm doing the paperwork."
+            }
+          ],
+          "next": "close"
+        },
+        {
+          "id": "haggle_givehimthekeys",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah. Yeah, okay. Here."
+            },
+            {
+              "who": "dale",
+              "say": "These are warm. Why are these warm?"
+            },
+            {
+              "who": "driver",
+              "say": "I sleep with them."
+            }
+          ],
+          "next": "close"
+        },
+        {
+          "id": "close",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Take it back. Don't do this again",
+                "next": "close_takeitbackdont",
+                "say": "Okay. Take the car back, and don't do this again.",
+                "cmd": "warn"
+              },
+              {
+                "label": "I'm writing you a ticket",
+                "next": "close_imwritingyouat",
+                "say": "I'm writing you a ticket.",
+                "cmd": "ticket"
+              },
+              {
+                "label": "Turn around. Hands behind you",
+                "next": "close_turnaroundhand",
+                "say": "Turn around. Hands behind your back.",
+                "cmd": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "close_takeitbackdont",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yes, sir. Thank you."
+            },
+            {
+              "who": "dale",
+              "say": "Come on inside, I'll get you a coffee. You had lunch?"
+            },
+            {
+              "who": "driver",
+              "say": "Not really."
+            }
+          ],
+          "end": 3,
+          "reason": "warned"
+        },
+        {
+          "id": "close_imwritingyouat",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Does that go with the car?"
+            },
+            {
+              "who": "officer",
+              "say": "It goes with you."
+            },
+            {
+              "who": "dale",
+              "say": "I can knock that off the price. How much is it?"
+            }
+          ],
+          "end": 3,
+          "reason": "ticketed"
+        },
+        {
+          "id": "close_turnaroundhand",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Seriously? It's right there. I was a hundred feet away!"
+            },
+            {
+              "do": "exit"
+            },
+            {
+              "who": "dale",
+              "say": "So is that a no on the car?"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "where_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Where've you been with it?"
+            }
+          ],
+          "next": "where"
+        },
+        {
+          "id": "both_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Guys."
+            }
+          ],
+          "next": "both"
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa, whoa, whoa! It's fifty-five hundred bucks! Take it!"],
+        "tased": ["Okay! Okay, I'm done test driving!"],
+        "cuffed": ["Can somebody call my, no. Never mind. Don't call her."],
+        "any": ["Okay. Okay, I'm listening."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["Do I just sit here?", "Officer? Do you want me to pull it in?"]
+      }
+    },
+    {
+      "id": "cuffed",
+      "within": 5,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "dale",
+              "say": "He's still interested, right?"
+            },
+            {
+              "who": "officer",
+              "say": "He's in handcuffs, Dale."
+            },
+            {
+              "who": "dale",
+              "say": "I'm not in a rush."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Does it have a spare?"
+            },
+            {
+              "who": "dale",
+              "say": "It's got a full size spare!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "personalities": null,
+  "triggers": null,
+  "stopCar": {
+    "routes": {
+      "off": {
+        "ahead": 130,
+        "top": 24,
+        "away": true
+      }
+    }
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [99, 99],
+      "staysInCar": true,
+      "temper": "nervous"
+    }
+  },
+  "civilians": [
+    {
+      "id": "dale",
+      "name": "Dale",
+      "sex": "m",
+      "start": "daleStart",
+      "exit": "daleExit",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "say": ["Hey, officer! That one's mine!", "I'm just here for the car.", "I got time. Do your thing."],
+      "look": {
+        "skin": 14725260,
+        "top": 15913532,
+        "bottom": 6969924,
+        "hair": 13157564,
+        "build": "heavy",
+        "outfit": "polo",
+        "glasses": true,
+        "hairdo": "short",
+        "old": true
+      }
+    }
+  ],
+  "stage": {
+    "car": {
+      "plate": "DLR-0053"
+    },
+    "pieces": [
+      {
+        "id": "balloons",
+        "kind": "carBalloons",
+        "at": "suspectCar"
+      },
+      {
+        "id": "bed",
+        "kind": "carBed",
+        "at": "suspectCar"
+      },
+      {
+        "id": "brush",
+        "kind": "carToothbrush",
+        "at": "suspectCar"
+      }
+    ],
+    "people": {
+      "dale": {
+        "arms": "hipHands",
+        "to": "driver"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": [
+        "Aah! Oh my God! I was bringing it back!",
+        "Oh, no. Oh, I'm bleeding. I'm bleeding on his seat."
+      ],
+      "hit": ["Ow! Okay!", "Hey! What are you doing?"],
+      "tased": ["Aah! Aah, okay! Okay!", "Aah! I'll buy it! I'll buy it!"],
+      "sprayed": ["Aah! My eyes! Oh God, my eyes!"],
+      "held": ["Ow, that's my shoulder! I slept on that shoulder!", "Okay, okay, I'm not going anywhere!"],
+      "running": ["I just need a minute! I just need a minute!"],
+      "givesUp": ["Okay. I'm done. You can have it."]
+    },
+    "dale": {
+      "scared": ["Whoa! Whoa, hey! I just sell them!", "Not by the car! Not by the car!"],
+      "shot": ["Aah! What the hell? I'm the one who called you!"],
+      "hit": ["Ow! What was that for?"],
+      "tased": ["Aah! Aah, I'm Dale! I'm Dale!"],
+      "sprayed": ["Aah! My eyes! Oh, that's hot! That's hot!"]
+    }
+  }
 }

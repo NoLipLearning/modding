@@ -1,6 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 import { actorFor } from '@ci/shared';
-import { castTone, DOWN, UP, setSlotSex, tellSexes, toneFor, womanPick } from '../src/audio/voiceTone';
+import {
+  castTone,
+  DOWN,
+  effort,
+  SCREAM,
+  SHOUT,
+  UP,
+  setSlotSex,
+  tellSexes,
+  toneFor,
+  womanPick,
+} from '../src/audio/voiceTone';
 import { voicePick } from '../src/audio/voicePick';
 
 describe('men and women in the voices', () => {
@@ -34,4 +45,15 @@ describe('men and women in the voices', () => {
     setSlotSex('bar-fight/detector', 'm');
     expect(castTone('bar-fight/detector', cast)).toBe(1);
   });
+});
+
+describe('how loud a line is', () => {
+  test.each([
+    ["Yeah, we're good. We were just going to bed.", 1],
+    ['Aah! My leg! My leg!', SCREAM],
+    ['Ow! Ow! Ow! Ow!', SCREAM],
+    ['Go to bed, Diane!', SHOUT],
+    ["Get off me! I'm not even doing anything to anybody here!", SHOUT],
+    ['Did he eat it, though? Is that, did he eat the whole thing? Hey!', 1],
+  ])('%s', (text, want) => expect(effort(text)).toBe(want));
 });

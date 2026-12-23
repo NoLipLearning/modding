@@ -1,5 +1,6 @@
 import { apply } from '../skeleton';
-import { slur, temperTag } from './temper';
+import { stopCarMoving } from '../stopCar';
+import { temperTag } from './temper';
 import { driverSkeleton } from '../raycast';
 import { eyeOf } from '../player';
 import type { Vec3 } from '@ci/shared';
@@ -11,7 +12,7 @@ import { chance, replyBeat } from '../dialogue/beats';
 import { LOST_PLACE_ODDS } from '../dialogue/interrupt';
 import { COMMON } from '../dialogue/story';
 import { say } from '../dialogue/floor';
-import { endDoing } from '../stage';
+import { endDoing, tied } from '../stage';
 
 /** "Walk back" brings him this close to the officer (metres), then he stops. */
 export const WALKBACK_STOP = 2.4;
@@ -20,6 +21,7 @@ const BODY_RADIUS = 0.3;
 
 export function setState(world: World, s: DriverState): void {
   const d = world.driver;
+  if (tied(d) && (s === 'flee' || s === 'kneeling' || s === 'prone')) s = 'hands_up';
   if (d.state === s) return;
   if (s !== 'standing') endDoing(world, d, s !== 'flee');
   d.state = s;
@@ -55,7 +57,6 @@ export function driverSay(
     const lines = COMMON.oneAtATime[d.temper.kind];
     text = `${lines[Math.floor(chance(world, 51) * lines.length)]!} ${text}`;
   }
-  if (d.temper.kind === 'drunk') text = slur(text);
   // Don't queue talk faster than it can be heard: spoken length plus a pause.
   const words = text.split(/\s+/).filter(Boolean).length;
   d.speakAt = world.t + words / 2.6 + world.rng.range(6, 10);
@@ -66,7 +67,8 @@ export function driverSay(
 }
 
 export function startExit(world: World): void {
-  if (world.driver.state !== 'in_car') return;
+  // Nobody steps out of a moving car. Standing (somebody is in front of it), he can still be got out.
+  if (world.driver.state !== 'in_car' || stopCarMoving(world)) return;
   setState(world, 'exiting');
   world.events.push({ t: world.t, type: 'exit' });
 }

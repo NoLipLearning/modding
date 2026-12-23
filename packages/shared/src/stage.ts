@@ -25,6 +25,7 @@ export const ARMS = [
   'handsBack',
   'carry',
   'hover',
+  'photo',
 ] as const;
 /** Things done once (about a second), after which the person goes back to what they were doing. */
 export const GESTURES = ['point', 'shove', 'pat', 'wave', 'keys', 'tryHandle'] as const;

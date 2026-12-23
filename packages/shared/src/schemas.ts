@@ -596,6 +596,8 @@ const WearS = {
   hairdo: z.enum(HAIRDOS).optional(),
   /** Lines round the eyes and mouth. */
   old: z.boolean().optional(),
+  /** No shoes on. Flip-flops go on top with `wear`. */
+  barefoot: z.boolean().optional(),
   /** Man or woman; missing on a bystander: rolled from the seed. */
   sex: z.enum(SEXES).optional(),
 };
@@ -741,13 +743,35 @@ export const IncidentSchema = z
     /**
      * The stopped car can leave (see sim `stopCar.ts`): it and the patrol car behind it are real cars on
      * this call. `routes`: the ways a scene can send it (`{ "drive": "name" }`), as points along the road
-     * from where it is parked. `half`: half its width and length, if it isn't a sedan.
+     * from where it is parked, or `ahead`: straight on for that many metres at up to `top` m/s, wherever it
+     * was stopped (with `away` he is gone after 45 m, and so is the call). With only `ahead` routes the
+     * cars stay part of the scenery until it moves. `half`: half its width and length, if it isn't a sedan.
      */
     stopCar: z
       .object({
-        routes: z.record(z.string(), z.array(XZ).min(2)),
+        routes: z.record(
+          z.string(),
+          z.union([
+            z.array(XZ).min(2),
+            z
+              .object({
+                ahead: z.number().positive(),
+                top: z.number().positive(),
+                away: z.literal(true).optional(),
+              })
+              .strict(),
+          ]),
+        ),
         half: XZ.optional(),
       })
+      .strict()
+      .optional(),
+    /**
+     * Something that comes through once when a scene says so (`{ "pass": true }`): the rail truck. It goes
+     * in a straight line at `top` m/s and stops for anyone in its way. Flag `passed` after `clear` metres.
+     */
+    passing: z
+      .object({ from: XZ, to: XZ, top: z.number().positive(), clear: z.number().positive() })
       .strict()
       .optional(),
     /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
@@ -887,7 +911,8 @@ export const IncidentSchema = z
       .optional(),
     /**
      * What each person yells when force is used on them, by their id in the call ('driver', 'extra1' or a
-     * bystander's). Anyone or anything left out uses the shared yelps. Not inherited.
+     * bystander's), or 'type:nervous' for a driver of that personality. Anyone or anything left out uses
+     * the shared yelps. Not inherited.
      */
     pain: z.record(z.string(), z.partialRecord(z.enum(PAIN_KINDS), z.array(z.string()).min(1))).optional(),
     talk: z.array(z.enum(TALK_IDS)).min(1).optional(),

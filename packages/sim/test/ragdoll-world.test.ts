@@ -173,7 +173,7 @@ describe('shots', () => {
   });
 
   test('shot while reaching into the car: hands come out of the car smoothly', () => {
-    const w = makeWorld({ driverMode: 'fight' });
+    const w = makeWorld({ driverMode: 'fight', personality: 'nervous' });
     w.officer.pos = { x: -2.2, y: 0, z: 3.8 };
     w.officer.hp = 1e6;
     w.driver.exitAt = 0;

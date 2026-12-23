@@ -1,6 +1,6 @@
 import { GRAB } from './grab';
 import { takedownBonus } from './fists';
-import { AID_BLEED, aidSecondsLeft } from './bleed';
+import { giveAid } from './driver/slump';
 import { aboutPerson, dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
@@ -15,13 +15,13 @@ import {
 } from './suspects';
 import { kickableDoor, kickDoor, nearestDoor, peekDoor, toggleDoor } from './doors';
 import { startleFromKick } from './rooms';
+import { tied } from './stage';
 import { startRagdoll } from './ragdoll/control';
 import { fireTwist, hasTwist } from './driver/twists';
 import { bump } from './driver/mood';
 import { carHint, reachableSeat, useCar } from './vehicle';
 import { handsFull, refuseTwoHands, slingFirst, trunkGun } from './longGuns';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
-import { requestEms } from './ems';
 import { secretToUse, useSecret } from './secrets';
 import { spikeHint, useSpikes } from './spikes';
 import { reviveHint, updateOfficerDown } from './officerDown';
@@ -47,6 +47,8 @@ export const canCuff = (w: World): boolean => {
     distDriver(w) < 1.9 &&
     (s === 'prone' ||
       s === 'kneeling' ||
+      // Locked to something, he can't kneel: hands up is as far as he can go.
+      (s === 'hands_up' && tied(w.driver)) ||
       s === 'struggling' ||
       (s === 'tased' && w.driver.t > 1) ||
       (s === 'down' && playingDead(w)))
@@ -243,15 +245,9 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   }
   // Render aid has its own key (Eric, Dec 18: aid and handcuff on one button made no sense).
   if (input.aid && canAid(world) && !busy) {
-    const left = Math.round(aidSecondsLeft(world.driver));
-    world.driver.aided = true;
-    world.driver.bleed *= AID_BLEED;
-    world.events.push({ t: world.t, type: 'aid', ...(left > 0 ? { left } : {}) });
-    const care = world.incident.roles.driver.startsDown || world.incident.roles.driver.slumped;
     const od = world.driver.slump === 'overdose';
-    // Narcan works in a few minutes in life; a few seconds here.
-    if (od) world.driver.reviveAt = world.t + world.rng.range(4, 7);
-    officerSay(
+    const care = world.incident.roles.driver.startsDown || world.incident.roles.driver.slumped;
+    giveAid(
       world,
       od
         ? "Dispatch, Unit 12, possible overdose, he's barely breathing. Giving Narcan now. Start E.M.S."
@@ -259,8 +255,6 @@ export function updateInteractions(world: World, input: PlayerInput): void {
           ? 'Dispatch, Unit 12, patient needs medical help. Start E.M.S. I am giving first aid.'
           : "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.",
     );
-    // That's a request for an ambulance, so dispatch sends one.
-    if (!world.ems) requestEms(world);
   }
   if (input.clear && canClear(world)) endMission(world, 2.4, 'cleared');
   else if (input.clear && !world.mission.ended && world.officer.alive)

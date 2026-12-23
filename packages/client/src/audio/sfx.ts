@@ -626,6 +626,15 @@ export const sfx = {
       for (let i = 0; i < 6; i++)
         tone(d, i % 2 ? 1180 : 940, 0.05, 0.16, 'triangle', undefined, start + i * 0.055);
   },
+  /** A car answering its key fob: two short chirps and the locks. */
+  fob(at?: Vec3) {
+    log('fob');
+    const d = out(at);
+    for (const start of [0, 0.4]) {
+      tone(d, 2050, 0.07, 0.3, 'square', 2350, start);
+      noiseHit(d, 0.05, 900, 300, 0.35, 'lowpass', 0.8, start + 0.02);
+    }
+  },
   taser(at?: Vec3) {
     log('taser');
     const d = out(at);

@@ -39,6 +39,8 @@ export type CarView = {
   /** Patrol cars: the trunk lid (turns up about its hinge) and what's inside (spike strips first). */
   trunk?: { lid: THREE.Group; inside: THREE.Group; strips: THREE.Object3D[] };
   lightMats: { red: THREE.MeshToonMaterial; blue: THREE.MeshToonMaterial } | null;
+  /** Its own headlight and tail light materials, for a car that flashes when it is unlocked. */
+  lamps?: { head: THREE.MeshToonMaterial; tail: THREE.MeshToonMaterial };
 };
 
 /** The body type of a civilian car: mostly sedans, then hatchbacks and the odd pickup. */
@@ -402,7 +404,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   shadow.rotation.x = -Math.PI / 2;
   shadow.renderOrder = -1;
   shadow.receiveShadow = false;
-  const view: CarView = { group: g, door: null, lightMats: null };
+  const view: CarView = { group: g, door: null, lightMats: null, lamps: { head, tail } };
   const roof = SPEC_OF[suv ? 'patrolSuv' : 'sedan'].roof;
 
   if (p.police) {

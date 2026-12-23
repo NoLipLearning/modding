@@ -20,6 +20,8 @@ const clips = (
   }
 ).clips;
 
+const waiting = JSON.parse(readFileSync(join(root, 'content/voices/waiting.json'), 'utf8')) as string[];
+
 /**
  * Lines that fill in a name, address or reason while the game runs ("{address}") can't be voiced
  * ahead of time as written. The explicit marker is the `{placeholder}` itself; nothing else is skipped.
@@ -32,6 +34,8 @@ const FILLED_AT_RUNTIME = /\{[a-zA-Z]+\}/;
  * next voice run on Eric's computer. Delete them from here once they are voiced.
  */
 const KNOWN_MISSING: string[] = [
+  // Dec 22: the calls rewritten as conversations, waiting for their recording runs (delete the file when it is empty).
+  ...waiting,
   // Dec 22: two more thank-yous for the nervous driver. The Voice Studio run voices them.
   'driver/youre-welcome-is-that-a-trap-274cba',
   'driver/nobody-with-a-gun-has-ever-ee7f46',

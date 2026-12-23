@@ -555,6 +555,8 @@ export type Frame = {
     /** The call's stopped car (drawn by its place, not as traffic), and how far up its window is. */
     stopped?: true;
     window?: number;
+    /** Drawn as the railway's pickup. */
+    hirail?: true;
     /** Drawn as the patrol SUV, and how far its rear door is open (radians). */
     suv?: true;
     rear?: number;
@@ -655,6 +657,8 @@ export type Vehicle = {
   route?: string;
   window?: number;
   windowTo?: number;
+  /** The railway's pickup, on its rail wheels (see `passing.ts`). */
+  hirail?: true;
   /** Half its width and length, when it isn't the usual size. */
   half?: { x: number; z: number };
 };

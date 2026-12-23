@@ -172,7 +172,8 @@ describe('mission 2 narration', () => {
       yaw: Math.atan2(-(x.driver.pos.x - 2), -(x.driver.pos.z - 0.9)),
       pitch: 0,
     });
-    runUntil(w, (x) => x.events.some((e) => e.type === 'stab' && e.hit), 50, face);
+    // He talks first (his scene), then runs out of patience with an officer who says nothing.
+    runUntil(w, (x) => x.events.some((e) => e.type === 'stab' && e.hit), 140, face);
     for (let i = 0; i < 8 && w.driver.state !== 'down'; i++) {
       run(w, 0.6, { ...aimAtDriver(w), aim: true });
       step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, fire: true });

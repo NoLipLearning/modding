@@ -438,6 +438,48 @@ describe('scenes in ordinary calls', () => {
       }
   });
 
+  it('lets a man who came to fight or run lose patience when the officer never answers', () => {
+    const inc = ordinary(HOUSE, [
+      talk({
+        nodes: [
+          { id: 'a', steps: LONG, fork: { choices: [{ label: 'Sit down.', next: 'b' }] } },
+          { id: 'b', steps: LONG, done: true },
+        ],
+      }),
+    ]);
+    for (const [driverMode, acts] of [
+      ['fight', true],
+      ['flee', true],
+      ['comply', false],
+    ] as const) {
+      const w = at(inc, 3, { driverMode });
+      beside(w);
+      run(w, 110, () => !!how(w));
+      expect(how(w), driverMode).toBe(acts ? 'broken' : undefined);
+    }
+  });
+
+  it('two in three of those who came to fight or run do it when told to turn round', () => {
+    const inc = ordinary(HOUSE, [
+      talk({ nodes: [{ id: 'a', steps: [...LONG, { do: 'kneel' }], done: true }] }),
+    ]);
+    const kneels = (driverMode: 'fight' | 'flee' | 'comply') => {
+      let n = 0;
+      for (let seed = 1; seed <= 30; seed++) {
+        const w = at(inc, seed, { driverMode });
+        beside(w);
+        run(w, 60, () => !!how(w));
+        if (w.events.some((e) => e.type === 'kneel')) n++;
+      }
+      return n;
+    };
+    expect(kneels('comply')).toBe(30);
+    for (const m of ['fight', 'flee'] as const) {
+      expect(kneels(m), m).toBeGreaterThan(3);
+      expect(kneels(m), m).toBeLessThan(18);
+    }
+  }, 60_000);
+
   it('gives the talk keys and the radio back while the officer is away from it', () => {
     const w = started([talk({ away: { dist: 3, lines: ['Hey.'] } })]);
     expect(quickLines(w)).toEqual([]);
@@ -457,6 +499,8 @@ describe('scenes in ordinary calls', () => {
   it('never leaves the picture off once the scene is over', () => {
     const dark = [{ cam: 'off' }, ...LONG];
     const over = started([talk({ nodes: [{ id: 'a', steps: dark, done: true }] })]);
+    // A scene lets whoever is chatting finish before it starts.
+    run(over, 5, () => sceneDark(over));
     expect(sceneDark(over)).toBe(true);
     run(over, 60, () => !!how(over));
     expect(sceneDark(over)).toBe(false);

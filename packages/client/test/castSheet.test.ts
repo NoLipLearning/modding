@@ -37,11 +37,12 @@ describe('voice cast sheet', () => {
 
   test('every character with a body has a picture', () => {
     const cast = JSON.parse(readFileSync(new URL('../public/cast/cast.json', import.meta.url), 'utf8')) as {
-      characters: { id: string; group: string }[];
+      characters: { id: string; group: string; slot?: string }[];
     };
-    const icons = new Set(['dispatch', 'narrator']);
+    // Voices with nobody to see: the radio, the narrator and whoever is on the other end of a phone.
+    const icons = new Set(['dispatch', 'narrator', 'unit14']);
     const missing = cast.characters
-      .filter((c) => c.group !== 'shared' && !icons.has(c.id))
+      .filter((c) => c.group !== 'shared' && !icons.has(c.id) && !c.slot?.includes('/phone:'))
       .filter((c) => !existsSync(new URL(`../public/cast/img/${c.id}.webp`, import.meta.url)))
       .map((c) => c.id);
     expect(missing).toEqual([]);

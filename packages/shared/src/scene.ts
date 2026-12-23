@@ -25,6 +25,9 @@ export const SCENE_ACTS = [
   'run',
   'reach',
   'gone',
+  'wake',
+  'aid',
+  'disarm',
 ] as const;
 
 /** What a script can ask about without raising a flag for it. Anything else in an `if` is a flag. */
@@ -41,6 +44,7 @@ export const SCENE_WORDS = [
   // He has told the officer something that isn't true.
   'lied',
   // What he is doing now.
+  'asleep',
   'seated',
   'standing',
   'handsUp',
@@ -96,6 +100,8 @@ export const SceneStepSchema = z.union([
   z.object({ until: If, max: z.number().positive().optional(), ...Only }).strict(),
   /** The stopped car leaves by one of the call's routes (`stopCar`); flag `arrived:name` when it gets there. */
   z.object({ drive: z.string(), ...Only }).strict(),
+  /** What comes through on this call (`passing`) sets off; flag `passed` when it is clear. */
+  z.object({ pass: z.literal(true), ...Only }).strict(),
   /** The driver's window: 0 open, 1 shut. It takes a couple of seconds. */
   z.object({ window: z.number().min(0).max(1), ...Only }).strict(),
   /** The patrol car's siren, on or off. The player can still work it. */
@@ -187,6 +193,11 @@ export const sceneSchema = <C extends z.ZodType>(condition: C) =>
       orders: z.record(z.string(), z.string()).optional(),
       /** The officer walks off further than `dist`: the scene waits, and these are said after him. */
       away: z.object({ dist: z.number().positive(), lines: Lines }).strict().optional(),
+      /**
+       * The officer comes closer than `dist`: one of these is said (once each, in order) and then nothing
+       * for a while, or until the officer backs off. Someone set on running does, if they stay that close.
+       */
+      close: z.object({ dist: z.number().positive(), lines: Lines }).strict().optional(),
       /** One of these is said when the player goes off script, by what they did (`any` for the rest). */
       broken: z.partialRecord(z.enum([...SCENE_CAUSES, 'any']), Lines).optional(),
       /** Things that would stop the scene, but don't stop this one. */

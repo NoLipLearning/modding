@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
+import { napkinCollar } from './anchorKit';
+import { CRASH_HOLDS, headphones, wornFlipFlop } from './crashKit';
+import { boxCutter } from './pondKit';
+import { bikeLock, PUMP_HOLDS, sock } from './pumpCallKit';
+import { pinchedPistol, waistGrip } from './quikFuelKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
+import { CHUNK } from './sculpt/body';
 import { PAPERWORK } from './paperwork';
 import { dropModel, paint, PartKit, shine } from './partKit';
 
@@ -16,8 +22,10 @@ const H = Math.PI / 2;
 const HOLDS: Record<string, () => THREE.Group> = {
   glass: () =>
     new PartKit()
-      .add(paint(0xbcd6e0, 0.35), new THREE.CylinderGeometry(0.036, 0.03, 0.1, 10, 1, true), [0, 0.05, 0])
-      .tube(0x9ab8c4, [0.031, 0.031, 0.012], [0, 0.006, 0])
+      .add(paint(0x86aebc, 0.08), new THREE.CylinderGeometry(0.056, 0.042, 0.23, 12, 1, true), [0, 0.115, 0])
+      .tube(0x9ab8c4, [0.043, 0.043, 0.02], [0, 0.01, 0])
+      // The last of the foam, dried on the inside.
+      .tube(0xf4ead0, [0.051, 0.049, 0.012], [0, 0.15, 0], [0, 0, 0], 12)
       .build('hold:glass'),
   cup: () =>
     new PartKit()
@@ -53,7 +61,22 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .tube(0x2a5ab0, [0.024, 0.024, 0.02], [0, 0.2, 0])
       .box(0x2a5ab0, [0.092, 0.05, 0.092], [0, 0.07, 0])
       .build('hold:milk'),
+  /** Barbecue tongs, lying down, tips toward +x. */
+  tongs: () =>
+    new PartKit()
+      .box(0xc8ccd2, [0.36, 0.01, 0.018], [0.1, 0.012, 0.022], [0, -0.1, 0])
+      .box(0xc8ccd2, [0.36, 0.01, 0.018], [0.1, 0.012, -0.022], [0, 0.1, 0])
+      .box(0x24262c, [0.05, 0.02, 0.03], [-0.07, 0.012, 0])
+      .box(0x9aa0a8, [0.05, 0.03, 0.012], [0.27, 0.016, 0.036])
+      .box(0x9aa0a8, [0.05, 0.03, 0.012], [0.27, 0.016, -0.036])
+      .build('hold:tongs'),
   ...PAPERWORK,
+  ...CRASH_HOLDS,
+  ...PUMP_HOLDS,
+  pinchedPistol,
+  boxCutter,
+  /** The phone held up on its side to take a picture (with `photo` arms). */
+  phoneUp: () => buildItem('phone'),
   // Lying along +x, like the phone: they stick out of the fist toward the reader.
   papers: () =>
     new PartKit()
@@ -89,7 +112,11 @@ const LYING: readonly string[] = [
   'licence',
   'wallet',
   'baggie',
+  'tongs',
+  'pinchedPistol',
+  'boxCutter',
   'envelope',
+  'folder',
   ...Object.keys(PAPERWORK),
 ];
 
@@ -106,7 +133,10 @@ function inFist(kind: string): THREE.Group | null {
   if (!model) return null;
   const g = new THREE.Group();
   g.add(model);
-  if (LYING.includes(kind)) {
+  if (kind === 'phoneUp') {
+    // Above the fists and between them, the screen toward the holder.
+    model.position.set(0.1, -0.06, 0.12);
+  } else if (LYING.includes(kind)) {
     // Long side along the arm, face turned up toward the holder.
     model.quaternion.setFromRotationMatrix(
       new THREE.Matrix4().makeBasis(
@@ -123,8 +153,9 @@ function inFist(kind: string): THREE.Group | null {
   return g;
 }
 
+type WornOn = 'spine' | 'neck' | 'hips' | 'footL' | 'footR';
 type Worn = {
-  on: 'spine' | 'neck' | 'hips';
+  on: WornOn;
   make: () => THREE.Group;
   update?: (g: THREE.Group, t: number) => void;
 };
@@ -156,9 +187,66 @@ const steamMat = () =>
 let steamShared: THREE.MeshBasicMaterial | null = null;
 const PUFFS = 5;
 
+/** Light in the air: added to what is behind it. `map` fades it out. */
+const glow = (opacity: number, map: THREE.Texture) =>
+  new THREE.MeshBasicMaterial({
+    color: 0xfff2d0,
+    map,
+    transparent: true,
+    opacity,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
+  });
+/** A small grey picture made from a brightness at each (u, v). */
+function fade(size: number, f: (u: number, v: number) => number): THREE.Texture {
+  const px = new Uint8Array(size * size * 4);
+  for (let i = 0; i < size * size; i++) {
+    const b = 255 * f(((i % size) + 0.5) / size, (Math.floor(i / size) + 0.5) / size);
+    px.set([b, b, b, 255], i * 4);
+  }
+  const t = new THREE.DataTexture(px, size, size);
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+const beamFade = () => fade(32, (_u, v) => v ** 2);
+const haloFade = () =>
+  fade(64, (u, v) => {
+    const r = Math.min(1, 2 * Math.hypot(u - 0.5, v - 0.5));
+    return (1 - r) ** 2.2;
+  });
+let lampMats: { beam: THREE.Material; glare: THREE.Material } | null = null;
+const at0 = new THREE.Vector3();
+const dir0 = new THREE.Vector3();
+const to0 = new THREE.Vector3();
+const s0 = new THREE.Vector3();
+const q0 = new THREE.Quaternion();
+
 const WEARS: Record<string, Worn> = {
+  headphones: { on: 'neck', make: headphones },
+  napkinCollar: { on: 'neck', make: napkinCollar },
+  bikeLock: { on: 'hips', make: bikeLock },
+  waistGrip: { on: 'hips', make: waistGrip },
+  sockL: { on: 'footL', make: sock },
+  flipFlopL: { on: 'footL', make: wornFlipFlop },
+  flipFlopR: { on: 'footR', make: wornFlipFlop },
   backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },
   whiteBackpack: { on: 'spine', make: () => backpack(0xf2f0e8, 0xb8b4a8).build('wear:whiteBackpack') },
+  /** The white one with raw steaks in it: a pink wet patch, and a drip down the side. */
+  steakBackpack: {
+    on: 'spine',
+    make: () => {
+      const k = backpack(0xf2f0e8, 0xb8b4a8);
+      const wet = paint(0xd8788a, 0.15);
+      k.add(wet, new THREE.CircleGeometry(0.11, 12), [0.03, 0.36, -0.327], [0, Math.PI, 0]);
+      k.add(wet, new THREE.CircleGeometry(0.06, 10), [-0.08, 0.32, -0.3275], [0, Math.PI, 0]);
+      k.add(wet, new THREE.CircleGeometry(0.08, 10), [0.182, 0.2, -0.24], [0, H, 0]);
+      k.add(wet, new THREE.CircleGeometry(0.08, 10), [-0.182, 0.2, -0.24], [0, -H, 0]);
+      return k.build('wear:steakBackpack');
+    },
+  },
   /** The white one with a hot chicken in it: a spreading grease patch, and steam out of the top. */
   chickenBackpack: {
     on: 'spine',
@@ -187,6 +275,45 @@ const WEARS: Record<string, Worn> = {
       }
     },
   },
+  /**
+   * A headlamp that is on: strap, lamp, a beam that goes where the head goes, and a glare that fills
+   * the camera when he looks straight at it. No real light.
+   */
+  headlamp: {
+    on: 'neck',
+    make: () => {
+      const k = new PartKit();
+      k.tube(0x1c1c20, [0.122, 0.122, 0.03], [0, 0.24, 0], [0, 0, 0], 14);
+      k.box(0x2a2a30, [0.07, 0.05, 0.03], [0, 0.24, 0.125]);
+      k.add(shine(0xfff6dc, 3), new THREE.CircleGeometry(0.022, 12), [0, 0.24, 0.142]);
+      const g = k.build('wear:headlamp');
+      g.scale.setScalar(CHUNK.neck![0]);
+      lampMats ??= { beam: glow(0.05, beamFade()), glare: glow(1, haloFade()) };
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.02, 1.1, 5, 18, 1, true).translate(0, -2.5, 0).rotateX(-H),
+        lampMats.beam,
+      );
+      beam.position.set(0, 0.24, 0.14);
+      beam.rotation.x = 0.12;
+      const glare = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lampMats.glare);
+      glare.position.set(0, 0.24, 0.17);
+      // Faces the camera, and grows the more squarely the lamp points at it.
+      glare.onBeforeRender = (_r, _s, cam) => {
+        glare.getWorldPosition(at0);
+        glare.parent!.getWorldDirection(dir0);
+        const on = Math.max(0, dir0.dot(to0.setFromMatrixPosition(cam.matrixWorld).sub(at0).normalize()));
+        const size = 0.12 + 1.5 * on ** 6;
+        glare.matrixWorld.compose(at0, q0.setFromRotationMatrix(cam.matrixWorld), s0.setScalar(size));
+        glare.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, glare.matrixWorld);
+      };
+      for (const m of [beam, glare]) {
+        m.castShadow = m.receiveShadow = false;
+        m.frustumCulled = false;
+        g.add(m);
+      }
+      return g;
+    },
+  },
 };
 /** Every name `wear` may use. */
 export const WEAR_KINDS: readonly string[] = Object.keys(WEARS);
@@ -199,10 +326,7 @@ export type Carry = {
 };
 
 /** The things one body carries. Models are built when they first change, never per frame. */
-export function createCarry(
-  hand: THREE.Object3D,
-  at: { spine: THREE.Object3D; neck: THREE.Object3D; hips: THREE.Object3D },
-): Carry {
+export function createCarry(hand: THREE.Object3D, at: Record<WornOn, THREE.Object3D>): Carry {
   let held: THREE.Group | null = null;
   let heldKind: string | undefined;
   let worn: { g: THREE.Group; update?: Worn['update'] }[] = [];

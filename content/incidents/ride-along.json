@@ -283,7 +283,7 @@
     {
       "id": "intro",
       "caption": "RIDE-ALONG  ·  Hold Backspace to skip a step  ·  Esc to pause",
-      "say": "Rookie. Sergeant Dozer, riding along. I'm not getting out of this car, I'm not getting involved, and I'm definitely not getting up. Let's do one call so I can go back to not working.",
+      "say": "Hey. You're the new one? Sergeant Dozer. I'm riding with you tonight. I'm not getting out of the car, so don't look at me.",
       "done": {
         "after": 7
       },
@@ -292,7 +292,7 @@
     {
       "id": "walk",
       "caption": "Walk to the cruiser with {move}. Look with the mouse.",
-      "say": "Legs are {move}. Head is the mouse. The car's right there. The one with lights on the roof. Walk to it.",
+      "say": "Okay. {move} to walk, and the mouse is where you look. That's our car, with the lights on it. Go on.",
       "done": {
         "flag": "did:nearCar"
       }
@@ -300,7 +300,7 @@
     {
       "id": "answer",
       "caption": "Dispatch is calling. Press {answer} to answer",
-      "say": "That's dispatch. Press {answer} to take it. Saying no is an option. Not for you.",
+      "say": "That's dispatch. Press {answer} and pick it up.",
       "done": {
         "flag": "shift:answered"
       }
@@ -308,7 +308,7 @@
     {
       "id": "getIn",
       "caption": "Get in: {use} at the driver's door",
-      "say": "Driver's door. {use}. I'll take the passenger seat. I've been taking it for nine years.",
+      "say": "You're driving. {use} on the driver's door. I'll be on this side.",
       "done": {
         "flag": "did:seated"
       }
@@ -316,7 +316,7 @@
     {
       "id": "lights",
       "caption": "Light bar on: tap {light}",
-      "say": "Tap {light} for the light bar. Hold it for the siren. Use the siren sparingly. It gives me a headache.",
+      "say": "Tap {light} for the lights. Hold it for the siren. Not now. My head's killing me.",
       "done": {
         "flag": "did:lights"
       }
@@ -324,7 +324,7 @@
     {
       "id": "drive",
       "caption": "Drive to the marker. {move} to drive and steer",
-      "say": "Follow the marker. Forward to go, back to brake, left and right to steer. Don't hit anything I'd have to write up.",
+      "say": "Follow the marker. Forward, back, left, right. Just don't hit anything.",
       "done": {
         "flag": "shift:onScene"
       }
@@ -332,7 +332,7 @@
     {
       "id": "approach",
       "caption": "Walk up to the gray sedan",
-      "say": "That's the car. The sedan. The one with the guy in it. Walk up to it, slowly. Nobody ever got fired for walking slowly.",
+      "say": "That's him, in the sedan. Walk up to his window. Don't run at him.",
       "done": {
         "near": "driverDoor",
         "radius": 3.2
@@ -341,7 +341,7 @@
     {
       "id": "order",
       "caption": "Tap {talk} to say the line under your crosshair. Hold {talk} for the full wheel.",
-      "say": "Talking. Tap {talk} and you say whatever's under your crosshair. Hold it for the full wheel. Start with an order. Engine off is a classic.",
+      "say": "Okay, talk to him. Tap {talk} and you'll say whatever you're looking at. Hold it and you get the whole list. Tell him to turn the engine off.",
       "done": {
         "any": [
           {
@@ -357,7 +357,7 @@
     {
       "id": "license",
       "caption": "Ask for his licence: hold {talk}, pick Talk, then Licence. What he says goes in the notebook ({notes})",
-      "say": "Now ask for his licence. Whatever he says goes in the notebook, {notes}. It remembers so I don't have to.",
+      "say": "Ask him for his license. Whatever he tells you, it's in your notebook, {notes}.",
       "done": {
         "event": "ask",
         "where": {
@@ -368,7 +368,7 @@
     {
       "id": "out",
       "caption": "Order him out of the car",
-      "say": "Now tell him to step out of the car. Politely. The footage lives forever.",
+      "say": "Now get him out of the car. Be nice about it.",
       "done": {
         "event": "exit"
       }
@@ -376,7 +376,7 @@
     {
       "id": "bolt",
       "caption": "He's running! Press 2: taser out. Don't fire.",
-      "say": "Oh, he's running. Press 2, taser out. Don't fire. Watch. He's not built for this. And 1 is the pistol. We don't press 1. The paperwork alone would outlive you.",
+      "say": "Oh, he's running. He's running! Press 2, get your taser out. Don't shoot him. Just wait. He's not gonna get far.",
       "done": {
         "flag": "did:taser"
       }
@@ -384,7 +384,7 @@
     {
       "id": "holster",
       "caption": "Holster: press 3",
-      "say": "See? Ten metres and he's done. Press 3, put it away. Waving a weapon at a man with no cardio looks bad on camera.",
+      "say": "See? Look at him. He's done. Press 3 and put it away.",
       "done": {
         "flag": "did:holster"
       }
@@ -392,7 +392,7 @@
     {
       "id": "knees",
       "caption": "Order him to his knees",
-      "say": "Knees. Hold {talk}, Orders, Get on your knees. He's done running. Enjoy this, it won't last.",
+      "say": "Get him on his knees. Hold {talk}, then Orders, then Get on your knees.",
       "done": {
         "state": ["kneeling", "prone", "cuffed"]
       }
@@ -400,7 +400,7 @@
     {
       "id": "cuff",
       "caption": "Walk up and hold {use} to cuff him",
-      "say": "Walk up and hold {use} to cuff him. Hold it. Not tap. Cuffing takes commitment, like a gym membership.",
+      "say": "Go up to him and hold {use}. Keep holding it. There you go.",
       "done": {
         "event": "cuffed"
       }
@@ -408,7 +408,7 @@
     {
       "id": "search",
       "caption": "Pat him down: hold {talk}, Restrain, Pat down",
-      "say": "Cuffed isn't the same as checked. Hold {talk}, Restrain, Pat down. Weapons, not feelings. I'd do it myself, but I just sat down.",
+      "say": "Did you check him? You gotta check him. Hold {talk}, then Restrain, then Pat down.",
       "done": {
         "event": "search"
       }
@@ -416,7 +416,7 @@
     {
       "id": "clear",
       "caption": "Press {codeFour} for Code 4, scene clear",
-      "say": "He's in custody. Press {codeFour}. That's Code 4: tells dispatch we're done and ends the call. Best button in the game.",
+      "say": "Okay, that's it. Press {codeFour}. That's Code 4. It tells dispatch you're done here.",
       "done": {
         "event": "end"
       }
@@ -424,7 +424,7 @@
     {
       "id": "wrap",
       "caption": "Nicely done. Review next.",
-      "say": "Not bad, rookie. You'll see how the review graded you. Spoiler: I'd have napped. Dismissed.",
+      "say": "That wasn't bad. I've seen worse. I've seen a lot worse. Go home.",
       "done": {
         "after": 9999
       },

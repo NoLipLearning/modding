@@ -68,7 +68,11 @@ describe('everyday call endings', () => {
     for (const inc of everyday)
       for (const e of inc.endings!)
         expect(
-          WAYS.some((r) => matchesWhen(e.when, r) && callEnding(inc, r)?.id === e.id),
+          // An ending that needs something said or done in the call's own scene: the scene must have it.
+          (e.when.flag && JSON.stringify(inc.scenes ?? []).includes(`"flag":"${e.when.flag}"`)
+            ? WAYS.map((r) => ({ ...r, flags: [e.when.flag!] }))
+            : WAYS
+          ).some((r) => matchesWhen(e.when, r) && callEnding(inc, r)?.id === e.id),
           `${inc.id}.${e.id}`,
         ).toBe(true);
   });

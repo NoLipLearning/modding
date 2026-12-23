@@ -76,10 +76,10 @@ export const STAGGER_TAKEDOWN = 1.6;
 
 export const SWING_LINES = [
   'Come here!',
-  'You want some?!',
+  'You want some? You want some?',
   "I'll knock you out!",
-  'Square up, pig!',
-  'Come on then!',
+  'Get away from me!',
+  'Come on, then! Come on!',
 ];
 
 export function officerFistsOf(o: Officer): OfficerFists {

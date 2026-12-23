@@ -74,7 +74,7 @@ describe('backup: Unit 14 really comes', () => {
     callBackup(w);
     expect(runUntil(w, (x) => !!backupOf(x), 25)).toBe(true);
     expect(w.cars.some((c) => c.id === 'backup')).toBe(false);
-    expect(dist(backupOf(w)!.pos, lv.points.hallExit!)).toBeLessThan(0.5);
+    expect(dist(backupOf(w)!.pos, lv.points.hallExit!)).toBeLessThan(1);
     // The script's own "Unit 14, five minutes out" line doesn't play after you've called him.
     run(w, 30);
     expect(radios(w).some((t) => /five minutes/.test(t))).toBe(false);

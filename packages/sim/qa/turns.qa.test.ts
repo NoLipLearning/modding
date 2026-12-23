@@ -11,7 +11,7 @@ import {
 import { fullTopics, continuations } from '../src/dialogue/checkin';
 import { say } from '../src/dialogue/floor';
 import { expect, test } from 'vitest';
-import { makeWorld } from '../test/helpers';
+import { makeCaseWorld as makeWorld } from '../test/helpers';
 import { checkin, topicFor } from '../src/dialogue/checkin';
 import { updateFloor } from '../src/dialogue/floor';
 import { storyLines } from '../src/menu';
@@ -103,7 +103,7 @@ test('each follow-up works on a normal topic, stops repeats and excludes a third
     expect([w.rng.state(), w.driver.brain!.rng]).toEqual([previous, brain]);
   }
 });
-test('all 48 topics have their own endings and six styles, and all voice keys are stable', () => {
+test('all 14 topics have their own endings and six styles, and all voice keys are stable', () => {
   const labels = [...Object.values(fullTopics).flat(), ...continuations].map((r) => r.label);
   expect(Object.keys(bodies).sort()).toEqual(labels.sort());
   const seen = new Set<string>();
@@ -115,7 +115,7 @@ test('all 48 topics have their own endings and six styles, and all voice keys ar
         seen.add(line);
       }
     }
-  expect(seen.size).toBe(576);
+  expect(seen.size).toBe(168);
   for (const q of inquiries) for (const t of TRAITS) expect(styles[q][t]).toHaveLength(10);
 });
 test('dominant traits affect the same prompt and sensitive cases avoid flippant leads', () => {
@@ -125,7 +125,7 @@ test('dominant traits affect the same prompt and sensitive cases avoid flippant 
   for (const trait of TRAITS) {
     for (const t of TRAITS) w.driver.brain!.traits[t] = Number(t === trait);
     expect(manner(w)).toBe(trait);
-    const reply = personalAnswer(w, 'The envelope', 'worry');
+    const reply = personalAnswer(w, 'The little ramp', 'worry');
     expect(styles.worry[trait].some((a) => reply.startsWith(a + ' '))).toBe(true);
     if (trait === 'weird' || trait === 'dumb' || trait === 'rude')
       expect(bodies['The empty chair']!.worry).toContain(personalAnswer(w, 'The empty chair', 'worry'));

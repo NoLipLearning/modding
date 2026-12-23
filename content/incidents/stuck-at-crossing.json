@@ -26,7 +26,7 @@
       },
       {
         "k": "History",
-        "v": "The line through the crossing closed in 2009. The barrier still comes down sometimes. Nobody knows why."
+        "v": "The line closed in 2009. The arm still comes down sometimes."
       },
       {
         "k": "Units",
@@ -37,7 +37,17 @@
   },
   "roles": {
     "driver": {
-      "label": "Driver at the crossing"
+      "label": "Driver at the crossing",
+      "slumped": false,
+      "exitAfter": [99, 99],
+      "staysInCar": true,
+      "temper": "calm",
+      "look": {
+        "hair": 14276818,
+        "top": 8018492,
+        "hairdo": "short",
+        "old": true
+      }
     }
   },
   "intents": {
@@ -61,92 +71,59 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, check the welfare of a motorist at {address}. Vehicle has been stopped at the crossing for forty minutes. Caller says the driver is slumped over the wheel. There is no train."
+      "text": "Unit 12, {address}. Car's been sitting there forty minutes. Caller says he might be asleep."
     },
     {
       "at": 40,
-      "text": "Unit 12, for your information, the last train through that crossing was in 2009. It was also late."
+      "text": "Unit 12, just so you know, there's no train on that line. It closed in two thousand nine."
     }
   ],
   "commandText": {
-    "explain": "Sir, Paid Leave Police. You've been at this crossing forty minutes. The train isn't coming. It stopped coming in 2009."
+    "explain": "Sir, you've been here forty minutes. This line's closed."
   },
   "lines": {
     "agit": [
-      "I'm waiting for the train! You wait for the train!",
-      "The barrier came down! When the barrier comes down, you wait!",
-      "It's the law! You don't cross a crossing!",
-      "I've got a feeling it's coming. Any minute.",
-      "I heard a whistle. Twice. Maybe it was me.",
-      "Forty minutes is nothing. My father waited a whole afternoon here.",
-      "You go first then! See what happens!",
-      "The lights are flashing in my heart, officer.",
-      "I'm not stuck, I'm patient.",
-      "Somebody has to be here when it comes back."
+      "It's down. You can see it's down.",
+      "You don't go when it's down.",
+      "I'll go when it goes up.",
+      "You go, if you're in such a hurry."
     ],
-    "stall": [
-      "Just a few more minutes. I can feel the tracks humming.",
-      "Let me wait till the next one. It's due. Since 2009.",
-      "Hold on, I'm listening for it."
-    ],
-    "reach": [
-      "Hold on, my timetable. It's from 2008, but it's laminated.",
-      "Let me grab my phone. I'm checking the rail app. It's been down a while.",
-      "Wait, my glasses. I want to see it when it comes."
-    ],
+    "stall": ["Just give it another minute.", "Hold on. Listen.", "You go on ahead. I'll be along."],
+    "reach": ["That's my glasses.", "It's just the thermos.", "I'm just turning my hearing aid up."],
     "recording": [
-      "Film it! Film the crossing! The train might come!",
-      "Yeah, record it. Proof I followed the rules.",
-      "Get the barrier in the shot. It's been very consistent."
+      "You can film it. I stopped where you're supposed to.",
+      "Is that a camera? I thought that was a radio.",
+      "Go ahead. My daughter never believes me."
     ],
-    "gunOut": [
-      "Whoa! For waiting at a crossing?!",
-      "Okay! Okay! I'll cross! I'll cross!",
-      "It's a level crossing! Everybody's level here!",
-      "I've been waiting six minutes!"
-    ],
+    "gunOut": ["Whoa! I'm waiting! I'm just waiting!", "Put that away!", "Good Lord. Over a train?"],
     "yelled": [
-      "Don't shout! You'll scare the train off!",
-      "Okay! Okay! I was asleep! A bit!",
-      "Shouting at a crossing? That's how accidents happen."
+      "I'm old, I'm not deaf!",
+      "Alright, alright!",
+      "You don't have to holler at me."
     ],
-    "calmOk": [
-      "Okay. You're right. It's not coming, is it?",
-      "Alright. I'll go. I'm sorry. I fell asleep waiting.",
-      "Fine. Thank you. Can you watch me cross? Just in case."
-    ],
-    "calmMeh": [
-      "I'm calm. Crossings are very calming.",
-      "Whatever. I'm relaxed. Too relaxed. I nodded off.",
-      "I'm calm. I've had forty minutes to get calm."
-    ],
+    "calmOk": ["Alright. I'll go.", "You're probably right.", "Okay, son. Okay."],
+    "calmMeh": ["I'm fine. I'm in no rush.", "I'm sitting down, aren't I?", "I've been calm since noon."],
     "explainOk": [
-      "2009? Nobody told me. Nobody tells me anything.",
-      "Oh. Huh. That explains the grass on the tracks.",
-      "Okay. I'll go. I feel a bit silly now."
+      "Two thousand nine? Nobody told me.",
+      "Well, that explains the grass.",
+      "Huh. Well, I'll be damned."
     ],
     "explainNo": [
-      "2009 is what they want you to think!",
-      "The barrier doesn't lie!",
-      "If it's closed, why do the lights work?",
-      "I'm not crossing until it's safe!",
-      "You can't prove a negative train!"
+      "Then why's it down?",
+      "The lights are on. Look at the lights.",
+      "A light's a light. You stop."
     ]
   },
   "story": {
     "vars": {
       "first": ["Herb", "Walt", "Merle", "Earl", "Vern", "Clyde", "Otis", "Ray"],
       "last": ["Pickens", "Grubb", "Dabney", "Featherstone", "Kohl", "Mabry", "Tolliver", "Wick"],
-      "alias": ["a law-abiding driver", "Mister Patience", "the man at the crossing"],
-      "waited": [
-        "forty minutes. Forty-one now",
-        "since the news. The six o'clock news",
-        "about a sandwich and a half"
-      ],
+      "alias": ["Joe Miller", "Bill Carter"],
+      "waited": ["since the news"],
       "took": [
-        "two of my sleeping pills. They said don't drive. I'm not driving, I'm waiting",
-        "a beer. One. While I waited. Then another while I waited",
-        "nothing. I'm just very tired. I've been waiting"
+        "Two of my sleeping pills. It was seven thirty",
+        "One beer, while I waited",
+        "Nothing. I'm just tired"
       ]
     },
     "facts": [
@@ -163,14 +140,14 @@
         "evidence": {
           "witness": "the caller says the car has been there forty minutes"
         },
-        "callout": "Someone saw you here forty minutes ago.",
-        "confess": ["Okay. {truth}.", "{truth}. Time flies at a crossing."]
+        "callout": "Somebody saw you here forty minutes ago.",
+        "confess": ["Well, then you know."]
       },
       {
         "id": "took",
         "label": "Took anything",
         "truth": "{took}",
-        "lie": ["nothing at all"],
+        "lie": ["No"],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.45,
@@ -180,8 +157,8 @@
           "near": "Groggy, slow to answer, eyes half shut",
           "search": "a pill bottle in the cup holder and an empty can"
         },
-        "callout": "There's a pill bottle in your cup holder.",
-        "confess": ["Okay. {truth}.", "...{truth}. I thought I'd be home by now."]
+        "callout": "There's a pill bottle right there.",
+        "confess": ["{truth}."]
       },
       {
         "id": "name",
@@ -197,8 +174,8 @@
           "license": "{first} {last}",
           "search": "a license in his wallet says {first} {last}"
         },
-        "callout": "Your license says {truth}.",
-        "confess": ["Fine. {truth}.", "...{truth}. I was just waiting."]
+        "callout": "That's not what your license says.",
+        "confess": ["That's my real one. {truth}.", "Yeah. It's {truth}. Sorry."]
       }
     ],
     "common": [],
@@ -206,12 +183,8 @@
       {
         "id": "ok",
         "label": "You okay?",
-        "text": "Sir, are you okay? You've been here a while.",
-        "truth": [
-          "I'm fine. I'm waiting for the train.",
-          "I'm okay. I just closed my eyes for a second. Or forty minutes.",
-          "Never better. Bit stiff."
-        ]
+        "text": "Sir, are you alright?",
+        "truth": ["I'm fine. I'm waiting.", "I closed my eyes a minute."]
       },
       {
         "id": "waited",
@@ -219,31 +192,23 @@
         "text": "How long have you been sitting here?",
         "fact": "waited",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Tops."],
+        "lie": ["{claim}."],
         "opens": ["took"]
       },
       {
         "id": "took",
         "label": "Taken anything?",
-        "text": "Have you had anything to drink, or taken anything tonight?",
+        "text": "Did you take anything tonight?",
         "fact": "took",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Just crossing water."]
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Here. It's in the sun visor.",
-          "Yeah. Glovebox. Next to the timetable.",
-          "Here. That's an old photo. I was waiting then too."
-        ],
-        "lie": [
-          "It's at home. I wasn't planning to be out this long.",
-          "Not on me. I left in a hurry. Forty minutes ago.",
-          "I don't carry it. I carry a timetable."
-        ],
+        "truth": ["Here. It's in the visor."],
+        "lie": ["I left it at home."],
         "gives": "license"
       },
       {
@@ -251,8 +216,8 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}.", "Uh... {claim}."]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {}
@@ -261,13 +226,10 @@
   "endings": [
     {
       "id": "aid",
-      "name": "All Aboard",
-      "text": "E.M.S. took him away before a train ever came. A train still hasn't come. One might never come.",
+      "name": "All Clear",
+      "text": "Medics drove him home. The arm came down again behind them.",
       "when": {
-        "outcome": [
-          "Medical aid",
-          "Taken to hospital"
-        ],
+        "outcome": ["Medical aid", "Taken to hospital"],
         "shotsMax": 0,
         "dead": false
       }
@@ -275,7 +237,7 @@
     {
       "id": "cuffed",
       "name": "Last Stop",
-      "text": "You cuffed him at a railway crossing with no train. Somehow it still feels like you were late.",
+      "text": "He was arrested while waiting for a train. The arm went up four minutes later.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -283,16 +245,25 @@
     },
     {
       "id": "fled",
-      "name": "Full Steam",
-      "text": "He woke up and ran down the tracks. Faster than any train this town has had.",
+      "name": "Down the Line",
+      "text": "He left on foot, along the tracks. He looked both ways first.",
       "when": {
         "fled": true
       }
     },
     {
+      "id": "ride",
+      "name": "First in Line",
+      "text": "The officer drove him home. His car is still at the crossing, and it's still first.",
+      "when": {
+        "flag": "rodeHome",
+        "shotsMax": 0
+      }
+    },
+    {
       "id": "waiting",
-      "name": "Waiting for the Train",
-      "text": "He was fine. He was waiting for the train. You explained there is no train. He's still waiting.",
+      "name": "Forty-One Minutes",
+      "text": "He crossed when it was safe to. The rail company has no record of the truck.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -304,8 +275,1016 @@
     {
       "id": "derailed",
       "name": "Derailed",
-      "text": "It went wrong at a crossing where nothing ever passes. Something passed.",
+      "text": "It went wrong at a crossing where nothing has run since 2009.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "window",
+      "within": 2.6,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel"
+              },
+              "if": "seated"
+            }
+          ],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Evening, sir. Are you alright?"
+            },
+            {
+              "who": "driver",
+              "say": "Shh."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "No. I thought that was it."
+            }
+          ],
+          "next": "wait"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Sir? Sir!"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "alarmed"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I'm awake! I'm awake, is it up?"
+            },
+            {
+              "who": "officer",
+              "say": "Is what up?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "The arm."
+            }
+          ],
+          "next": "wait"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You're gonna have to get behind me."
+            },
+            {
+              "who": "officer",
+              "say": "Sorry?"
+            },
+            {
+              "who": "driver",
+              "say": "There's a line. I'm first. You're behind me."
+            }
+          ],
+          "next": "wait"
+        },
+        {
+          "id": "wait",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Somebody called. They said you've been here a while."
+            },
+            {
+              "who": "driver",
+              "say": "Well, it's down."
+            },
+            {
+              "who": "officer",
+              "say": "How long have you been sitting here?"
+            },
+            {
+              "who": "driver",
+              "say": "I don't know. What time's the news?"
+            },
+            {
+              "who": "officer",
+              "say": "Seven."
+            },
+            {
+              "who": "driver",
+              "say": "Since the news."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Sir, there's no train."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "leanOut"
+              },
+              "if": "seated"
+            },
+            {
+              "who": "driver",
+              "say": "Then why's it down?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "I don't know."
+            },
+            {
+              "flag": "why"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "This line closed in 2009",
+                "next": "closed",
+                "say": "This line's been closed since two thousand nine."
+              },
+              {
+                "label": "You can drive around it",
+                "next": "around",
+                "say": "You can drive around it."
+              },
+              {
+                "label": "I'll go take a look",
+                "next": "look",
+                "say": "I'll go take a look."
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "look_ask"
+            }
+          }
+        },
+        {
+          "id": "look_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I'll go take a look."
+            }
+          ],
+          "next": "look"
+        },
+        {
+          "id": "closed",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Who told you that?"
+            },
+            {
+              "who": "officer",
+              "say": "Dispatch."
+            },
+            {
+              "who": "driver",
+              "say": "Is dispatch here?"
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "Well, the arm's here."
+            }
+          ],
+          "next": "pills"
+        },
+        {
+          "id": "around",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No, you can't."
+            },
+            {
+              "who": "officer",
+              "say": "There's a gap right there."
+            },
+            {
+              "who": "driver",
+              "say": "That's a hundred and fifty dollar fine."
+            },
+            {
+              "who": "officer",
+              "say": "I'm the one who'd write it."
+            },
+            {
+              "who": "driver",
+              "say": "And would you?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "That's how they get you."
+            }
+          ],
+          "next": "pills"
+        },
+        {
+          "id": "look",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sill"
+              },
+              "if": "seated"
+            },
+            {
+              "who": "driver",
+              "say": "Look both ways."
+            },
+            {
+              "until": "apart:officer,driver,6.5",
+              "max": 14
+            }
+          ],
+          "branch": [
+            {
+              "if": "apart:officer,driver,6.5",
+              "next": "tracks"
+            },
+            {
+              "next": "lazy"
+            }
+          ]
+        },
+        {
+          "id": "tracks",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "There's nothing! It's all grass!"
+            },
+            {
+              "who": "driver",
+              "say": "Which way'd you look?"
+            },
+            {
+              "who": "officer",
+              "say": "Both!"
+            },
+            {
+              "who": "driver",
+              "say": "Look the other way again."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Okay! I looked!"
+            },
+            {
+              "until": "!apart:officer,driver,5",
+              "max": 20
+            },
+            {
+              "who": "driver",
+              "say": "Did you hear anything?"
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "You wouldn't, from up there."
+            }
+          ],
+          "next": "pills"
+        },
+        {
+          "id": "lazy",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I can see it from here. It's all grass."
+            },
+            {
+              "who": "driver",
+              "say": "You can't see it from here."
+            },
+            {
+              "who": "officer",
+              "say": "Sir, there's weeds growing in it."
+            },
+            {
+              "who": "driver",
+              "say": "That's the other track."
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "officer",
+              "say": "There's one track."
+            }
+          ],
+          "next": "pills"
+        },
+        {
+          "id": "pills",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel"
+              },
+              "if": "seated"
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "Did you take something tonight?"
+            },
+            {
+              "who": "driver",
+              "say": "Just my pills."
+            },
+            {
+              "who": "officer",
+              "say": "What are they for?"
+            },
+            {
+              "who": "driver",
+              "say": "Sleeping. I take them at seven thirty."
+            },
+            {
+              "who": "officer",
+              "say": "You took sleeping pills in the car?"
+            },
+            {
+              "who": "driver",
+              "say": "It was seven thirty!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "You can't drive on those",
+                "next": "drive",
+                "say": "You can't drive on those."
+              },
+              {
+                "label": "Is there someone I can call?",
+                "next": "wife",
+                "say": "Is there someone I can call?"
+              },
+              {
+                "label": "What would make you go?",
+                "next": "go",
+                "say": "What would make you go?"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "wife_ask"
+            }
+          }
+        },
+        {
+          "id": "wife_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Is there someone I can call?"
+            }
+          ],
+          "next": "wife"
+        },
+        {
+          "id": "drive",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm not driving. I'm waiting."
+            },
+            {
+              "who": "officer",
+              "say": "And when it goes up?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "sheepish"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Well, I hadn't got to that."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "wife",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My daughter. But she'll make a thing out of it."
+            },
+            {
+              "who": "officer",
+              "say": "What kind of a thing?"
+            },
+            {
+              "who": "driver",
+              "say": "She wants the car. She's been wanting it."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "If it went up."
+            },
+            {
+              "who": "officer",
+              "say": "And if it doesn't go up?"
+            },
+            {
+              "who": "driver",
+              "say": "Then there's something coming."
+            },
+            {
+              "who": "officer",
+              "say": "There's nothing coming, sir."
+            },
+            {
+              "who": "driver",
+              "say": "You keep saying that."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Slide over. I'll drive you across",
+                "next": "across",
+                "say": "Slide over. I'll drive you across."
+              },
+              {
+                "label": "I'm gonna wait with you",
+                "next": "with",
+                "say": "I'm gonna wait with you."
+              },
+              {
+                "label": "Step out of the car, sir",
+                "next": "out",
+                "say": "Step out of the car, sir.",
+                "cmd": "out"
+              }
+            ],
+            "silence": {
+              "after": 12,
+              "next": "with_ask"
+            }
+          }
+        },
+        {
+          "id": "with_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I'm gonna wait with you."
+            }
+          ],
+          "next": "with"
+        },
+        {
+          "id": "across",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Around it?"
+            },
+            {
+              "who": "officer",
+              "say": "Around it."
+            },
+            {
+              "who": "driver",
+              "say": "With the lights going? You're a policeman!"
+            },
+            {
+              "who": "officer",
+              "say": "I know what I am."
+            }
+          ],
+          "next": "truck"
+        },
+        {
+          "id": "with",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You don't have to do that."
+            },
+            {
+              "who": "officer",
+              "say": "It's fine."
+            },
+            {
+              "wait": 4
+            },
+            {
+              "who": "driver",
+              "say": "You want half a sandwich? It's egg."
+            },
+            {
+              "who": "officer",
+              "say": "I'm okay."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "You sure? It's been in here since lunch."
+            }
+          ],
+          "next": "truck"
+        },
+        {
+          "id": "out",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What if it goes up?"
+            },
+            {
+              "who": "officer",
+              "say": "Then I'll tell you."
+            },
+            {
+              "who": "driver",
+              "say": "You promise? Because sometimes it's only up a minute."
+            },
+            {
+              "do": "exit"
+            },
+            {
+              "until": "standing",
+              "max": 6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "arm",
+                "stop": 1.5,
+                "then": "hipHands"
+              },
+              "if": "standing"
+            }
+          ],
+          "next": "truck"
+        },
+        {
+          "id": "truck",
+          "steps": [
+            {
+              "pass": true
+            },
+            {
+              "wait": 3
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "leanOut"
+              },
+              "if": "seated"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "track",
+                "secs": 12
+              },
+              "if": "standing"
+            },
+            {
+              "who": "driver",
+              "say": "There."
+            },
+            {
+              "who": "officer",
+              "say": "What is that?"
+            },
+            {
+              "who": "driver",
+              "say": "That's it."
+            },
+            {
+              "until": "passed",
+              "max": 60
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "wave"
+              },
+              "if": "standing"
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "act": {
+                "piece": "arm",
+                "set": "up"
+              }
+            },
+            {
+              "flag": "up"
+            },
+            {
+              "wait": 4.5
+            },
+            {
+              "who": "officer",
+              "say": "Twelve. You said there's nothing on that line?"
+            },
+            {
+              "who": "dispatch",
+              "say": "That's right. It's closed."
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "I wasn't gonna say anything."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Go ahead. Straight home",
+                "next": "home",
+                "say": "Okay. Go ahead. Straight home.",
+                "if": "seated"
+              },
+              {
+                "label": "Come on, I'll drive you home",
+                "next": "ride",
+                "say": "Come on. I'll drive you home.",
+                "if": "standing"
+              },
+              {
+                "label": "Medical's gonna look at you",
+                "next": "medical",
+                "say": "I'm gonna have somebody look at you first.",
+                "cmd": "ems"
+              },
+              {
+                "label": "I'm calling your daughter",
+                "next": "daughter",
+                "say": "I'm calling your daughter."
+              }
+            ]
+          }
+        },
+        {
+          "id": "home",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm two streets over."
+            },
+            {
+              "who": "officer",
+              "say": "I'll follow you."
+            },
+            {
+              "who": "driver",
+              "say": "Not too close."
+            },
+            {
+              "flag": "sorted"
+            },
+            {
+              "drive": "home"
+            },
+            {
+              "wait": 4
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "ride",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "In that?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Do I have to sit in the back?"
+            },
+            {
+              "who": "officer",
+              "say": "You have to sit in the back."
+            },
+            {
+              "wait": 1.8
+            },
+            {
+              "who": "driver",
+              "say": "Can we go past my neighbor's?"
+            },
+            {
+              "flag": "sorted"
+            },
+            {
+              "flag": "rodeHome"
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        },
+        {
+          "id": "medical",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Now? It's up now!"
+            },
+            {
+              "who": "officer",
+              "say": "I know."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "alarmed"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's up right now! Forty minutes!"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "daughter",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Don't tell her about the pills."
+            },
+            {
+              "who": "officer",
+              "say": "I'm gonna have to tell her about the pills."
+            },
+            {
+              "who": "driver",
+              "say": "Then tell her about the train, too."
+            },
+            {
+              "flag": "sorted"
+            },
+            {
+              "flag": "daughter"
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        }
+      ],
+      "broken": {
+        "gun": ["For Christ's sake! I'm at a crossing!"],
+        "tased": ["Aah! Oh! What was that for? It's down! You can see it's down!"],
+        "cuffed": ["You're gonna leave it here? There's people behind me."],
+        "any": ["Alright. Alright, don't push."]
+      },
+      "away": {
+        "dist": 17,
+        "lines": ["You're going the wrong way. It comes from the other side.", "Are you leaving?"]
+      }
+    },
+    {
+      "id": "cuffed",
+      "within": 5,
+      "start": "a",
+      "if": "cuffed",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [],
+          "branch": [
+            {
+              "if": "up",
+              "next": "up"
+            },
+            {
+              "next": "down"
+            }
+          ]
+        },
+        {
+          "id": "down",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is it up?"
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "Well, there you go."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "up",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is it still up?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Everybody's gonna go before me."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "triggers": {
+    "backupClose": null
+  },
+  "stopCar": {
+    "routes": {
+      "home": {
+        "ahead": 40,
+        "top": 4.5
+      }
+    }
+  },
+  "passing": {
+    "from": {
+      "x": -95.5,
+      "z": -122
+    },
+    "to": {
+      "x": -95.5,
+      "z": -10
+    },
+    "top": 2.9,
+    "clear": 52
+  },
+  "stage": {
+    "pieces": [
+      {
+        "id": "arm",
+        "kind": "crossingArm",
+        "at": "suspectCar",
+        "off": {
+          "x": -2.6,
+          "z": 3.8
+        }
+      },
+      {
+        "id": "track",
+        "kind": "weedyRails",
+        "at": "suspectCar",
+        "off": {
+          "x": 2,
+          "z": 9.5
+        }
+      }
+    ]
+  },
+  "objectives": {
+    "wake": {
+      "text": "Find out why he won't move",
+      "done": {
+        "any": [
+          {
+            "flag": "why"
+          },
+          {
+            "event": "exit"
+          },
+          {
+            "event": "aid"
+          }
+        ]
+      }
+    },
+    "outcome": {
+      "text": "Get him home, or get him looked at",
+      "done": {
+        "any": [
+          {
+            "flag": "sorted"
+          },
+          {
+            "event": "cuffed"
+          },
+          {
+            "event": "aid"
+          }
+        ]
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Oh! Oh, what did you do?", "I'm seventy-four. Oh, God. I'm seventy-four years old."],
+      "hit": ["Ow! Hey! What's the matter with you?", "Leave me alone!"],
+      "tased": ["Aah!", "Aah! Oh, god! Stop it!"],
+      "sprayed": ["Aah! My eyes! I need those! I'm driving!"],
+      "held": ["My hip! My hip! Get off my hip!", "I can't get up from down here, you know."],
+      "running": ["I'm going! I'm going as fast as I go!"],
+      "givesUp": ["Alright. I'm stopping. I have to stop anyway."]
+    }
+  }
 }

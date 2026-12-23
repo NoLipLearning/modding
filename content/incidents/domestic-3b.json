@@ -13,7 +13,7 @@
     "rows": [
       {
         "k": "Time",
-        "v": "23:40 \u00b7 Night shift"
+        "v": "23:40 · Night shift"
       },
       {
         "k": "Location",
@@ -32,14 +32,11 @@
         "v": "You, Unit 12. Backup Unit 14 is about five minutes out."
       }
     ],
-    "caption": "Domestic disturbance \u00b7 Alder Court 3B \u00b7 November 25, 2026, 23:40"
+    "caption": "Domestic disturbance · Alder Court 3B · November 25, 2026, 23:40"
   },
   "roles": {
     "driver": {
-      "exitAfter": [
-        0,
-        0
-      ],
+      "exitAfter": [0, 0],
       "seat": "suspectStart",
       "onFoot": true,
       "label": "Suspect",
@@ -62,47 +59,30 @@
     {
       "id": "pullAway",
       "odds": 0.3,
-      "intents": [
-        "fight",
-        "flee"
-      ]
+      "intents": ["fight", "flee"]
     },
     {
       "id": "boltPatdown",
       "odds": 0.3,
-      "intents": [
-        "flee"
-      ]
+      "intents": ["flee"]
     },
     {
       "id": "fakeSurrender",
       "odds": 0.3,
-      "intents": [
-        "fight"
-      ]
+      "intents": ["fight"]
     },
     {
       "id": "stall",
       "odds": 0.25,
-      "intents": [
-        "fight",
-        "comply",
-        "flee"
-      ]
+      "intents": ["fight", "comply", "flee"]
     }
   ],
   "beats": [
     {
       "id": "reach",
-      "after": [
-        18,
-        32
-      ],
+      "after": [18, 32],
       "requires": {
-        "states": [
-          "standing",
-          "hands_up"
-        ],
+        "states": ["standing", "hands_up"],
         "maxCompliance": 70
       }
     }
@@ -115,108 +95,63 @@
   "dispatch": [
     {
       "at": 1.4,
-      "text": "Unit 12, caller in 3C reports a male and female shouting in 3B, something breaking. Resident is Troy Becker. Two prior calls to that unit."
+      "text": "Unit twelve, Alder Court, three B. Neighbor's got a male and female yelling and something breaking. We've been there twice this year."
     },
     {
       "at": 20,
-      "text": "Unit 14 is en route to back you. E.T.A. five minutes."
+      "text": "Fourteen's coming to you. Five minutes."
     }
   ],
-  "talk": [
-    "calm",
-    "weapons",
-    "explain",
-    "arrest"
-  ],
-  "radio": [
-    "backup",
-    "ems",
-    "shotsFired"
-  ],
+  "talk": ["calm", "weapons", "explain", "arrest"],
+  "radio": ["backup", "ems", "shotsFired"],
   "commandText": {
     "explain": "We got a call about shouting. I need to make sure everyone in here is okay.",
     "backup": "Unit 12, requesting backup, Alder Court 3B."
   },
   "lines": {
     "agit": [
-      "This is my house!",
-      "Nobody called you!",
-      "We were just talking, man.",
-      "Get out of my apartment!",
-      "She's fine! Ask her!",
-      "You can't just walk in here!",
-      "It's a private matter!",
-      "Why are you even here?",
-      "Somebody's always calling the cops on us.",
-      "She threw the plate first. It's a lot of plate, man.",
-      "The lease says quiet hours start at ten. It's ten-oh-four, Greg is a snitch.",
-      "We were rehearsing a play. A loud one.",
-      "I have a noise permit. It's in the other pants.",
-      "Honestly the real victim is the plate.",
-      "Third floor sound travels. Nobody told me.",
-      "I pay rent. I'm legally allowed one bad night per quarter.",
-      "Ask her. Actually don't ask her. Ask the plate.",
-      "That was a dramatic reading of my own feelings.",
-      "My therapist said to express myself. I expressed.",
-      "The smoke alarm is also yelling. Nobody calls the cops on it.",
-      "Can this wait? The game's on."
-    ],
-    "reach": [
-      "Hold up\u2014",
-      "Wait, wait\u2014",
-      "Hang on!",
-      "Just let me\u2014",
-      "Hold on, my keys\u2014"
+      "Can we wrap this up?",
+      "She's fine. Ask her.",
+      "Nobody called you.",
+      "This is between me and her.",
+      "I've got work in the morning."
     ],
     "stall": [
-      "I ain't going nowhere. This is my place.",
-      "Why? What did I do?",
-      "I'm not stepping outside.",
+      "Why do I have to be the one to go outside?",
       "Talk to me right here.",
-      "Can you come back with a form? I'd like a form.",
-      "I'm in the middle of a sentence, officer.",
-      "Not in the hallway. The hallway has ears."
-    ],
-    "explainOk": [
-      "Okay. Okay. Nobody's hurt. We were just yelling.",
-      "Alright. I'll go cool off.",
-      "Fine. Talk to her. She'll tell you."
-    ],
-    "explainNo": [
-      "Everybody's fine! You need to leave!",
-      "She doesn't want you here either!",
-      "You've got it all wrong!",
-      "A noise complaint? That's what we call dinner.",
-      "Who called? Let me guess. Greg."
-    ],
-    "recording": [
-      "I'm recording this! You're in my house!",
-      "I know my rights!",
-      "Say that again for the camera.",
-      "Smile, officer. This is going on my channel. Both of them.",
-      "I'm live. All forty-one of my followers can see this."
-    ],
-    "gunOut": [
-      "Whoa! Nobody needs a gun in here!",
-      "Put that away! It was just an argument!",
-      "Are you crazy? Not in here!"
-    ],
-    "yelled": [
-      "Don't yell at me in my own place!",
-      "Stop shouting, the neighbors can hear!",
-      "Lower your voice, man.",
-      "You're yelling louder than we were!",
-      "That's a very large voice for a small hallway."
+      "Give me a second, okay?"
     ],
     "calmOk": [
-      "Okay. Okay. We're done yelling.",
-      "Alright. I'm sitting down.",
-      "Fine. Nobody's yelling now."
+      "Okay. Okay, we're done yelling.",
+      "I'm sitting down. Look, I'm sitting.",
+      "Yeah. Okay. Sorry."
     ],
-    "calmMeh": [
-      "I'm calm. Look, I'm calm.",
-      "Whatever. Just make it quick.",
-      "I'm calm. She's the one yelling."
+    "calmMeh": ["I'm calm.", "Whatever. Make it quick.", "I am calm. This is me calm."],
+    "explainOk": [
+      "Alright. I get it. You have to check.",
+      "Fine. Talk to her. She'll tell you.",
+      "Okay. Yeah, no, that's fair."
+    ],
+    "explainNo": [
+      "So somebody calls and you just walk in?",
+      "You already asked her that.",
+      "It was a plate. Who calls the cops for a plate?"
+    ],
+    "yelled": [
+      "You're louder than we were.",
+      "Don't yell at me in my own place.",
+      "Okay, okay, I heard you, I'm standing right here."
+    ],
+    "reach": ["Hang on, it's my phone.", "Wait, let me just-", "I'm just getting my cigarettes."],
+    "recording": [
+      "Are you recording this? In my house?",
+      "Is that thing on? Can you turn it off?",
+      "So this is gonna be on the internet now. Great."
+    ],
+    "gunOut": [
+      "Put that away. She's right there!",
+      "Jesus! For what? For what, man?",
+      "Okay, okay, okay. I'm in socks. Look at me."
     ]
   },
   "civilians": [
@@ -233,13 +168,9 @@
       },
       "asHappened": "freeze",
       "say": [
-        "He didn't mean it. He didn't mean it.",
-        "Please don't arrest him. Please.",
-        "I'm okay. I'm okay.",
-        "Can you just make him leave for tonight?",
-        "He's usually great at apologies. Terrible at timing.",
-        "The plate was a wedding present. From his mother.",
-        "Can we do this without the gold star on my file?"
+        "Please don't yell at him, it makes it worse.",
+        "I'm okay. I just want to clean this up.",
+        "Can he go somewhere else tonight?"
       ],
       "look": {
         "skin": 13011554,
@@ -261,13 +192,9 @@
       },
       "asHappened": "film",
       "say": [
-        "I'm the one who called. Third time this year.",
-        "I heard something smash in there.",
-        "I'm recording, in case he says it didn't happen.",
-        "They do this every weekend. I have work in the morning.",
-        "I have a log. I keep a log. It has tabs.",
-        "I'm not nosy. I have excellent hearing and no hobbies.",
-        "This is the fourth complaint. I'm on first-name terms with dispatch."
+        "I'm the one who called.",
+        "It's been since about ten o'clock.",
+        "I can still hear it with a pillow on."
       ],
       "look": {
         "skin": 14858646,
@@ -293,14 +220,7 @@
         "bottom": 4073251,
         "hair": 12566463
       },
-      "say": [
-        "I did not raise you to yell at plates. Stand up straight.",
-        "Have you eaten? You look thin. Everybody here looks thin.",
-        "Officer, he's a good boy. He just makes bad choices. Constantly.",
-        "Don't you take that tone with me. Either of you.",
-        "I drove forty minutes for this. In slippers.",
-        "Who left this plate on the floor? Whoever it is, you're grounded."
-      ],
+      "say": ["I want to know what he did.", "He's a good boy when he wants to be.", "Where are his shoes?"],
       "chance": 0.25,
       "gag": "The suspect's mother turns up in slippers, takes in the scene and scolds everyone present."
     }
@@ -321,6 +241,12 @@
             "event": "cmd",
             "where": {
               "group": "talk"
+            }
+          },
+          {
+            "event": "speak",
+            "where": {
+              "who": "officer"
             }
           }
         ]
@@ -408,7 +334,18 @@
       },
       "do": [
         {
-          "radio": "Unit 14 is two minutes out. Hold what you've got."
+          "radio": "Fourteen's two minutes out."
+        }
+      ]
+    },
+    {
+      "id": "answers",
+      "when": {
+        "flag": "answered"
+      },
+      "do": [
+        {
+          "unlock": "frontDoor"
         }
       ]
     }
@@ -421,14 +358,8 @@
   },
   "story": {
     "vars": {
-      "drank": [
-        "a few beers",
-        "most of a bottle of wine",
-        "a six-pack"
-      ],
-      "smell": [
-        "Smells of beer, eyes red"
-      ]
+      "drank": ["A six-pack, probably."],
+      "smell": ["Smells of beer, eyes red"]
     },
     "cast": [
       {
@@ -438,29 +369,13 @@
           "flee": 1
         },
         "vars": {
-          "happened": [
-            "I grabbed her arm and threw a plate at the wall"
-          ],
-          "happenedSeen": [
-            "Kara says he grabbed her and threw a plate"
-          ],
-          "hurt": [
-            "she's got a bruise on her arm. I grabbed her. Okay?"
-          ],
-          "hurtSeen": [
-            "Kara has a fresh bruise on her arm"
-          ],
-          "plate": [
-            "Broken plate by the wall, his knuckles are scraped"
-          ],
-          "kara": [
-            "He grabbed my arm. Then he threw a plate at me. At the wall. Near me.",
-            "He grabbed me. Look at my arm. Then the plate."
-          ],
-          "neighbor": [
-            "I heard her scream and something smash. Third time this year.",
-            "She was screaming 'let go'. Then a crash. I've got it recorded."
-          ]
+          "happened": ["I grabbed her arm. And I threw a plate."],
+          "happenedSeen": ["Kara says he grabbed her and threw a plate"],
+          "hurt": ["Her arm. That's from me."],
+          "hurtSeen": ["Kara has a fresh bruise on her arm"],
+          "plate": ["Broken plate by the wall, his knuckles are scraped"],
+          "kara": ["He grabbed my arm, and then he threw the plate."],
+          "neighbor": ["She was yelling let go. Then something smashed. I have it on my phone."]
         },
         "lies": {
           "happened": {
@@ -473,7 +388,8 @@
             "comply": 0.5,
             "flee": 0.8
           }
-        }
+        },
+        "id": "grabbed"
       },
       {
         "weight": {
@@ -482,30 +398,15 @@
           "flee": 1
         },
         "vars": {
-          "happened": [
-            "we were just yelling. Loud. That's it"
-          ],
-          "happenedSeen": [
-            "Kara says they were yelling, he didn't touch her"
-          ],
-          "hurt": [
-            "she's fine. Nobody's hurt"
-          ],
-          "hurtSeen": [
-            ""
-          ],
-          "plate": [
-            "A plate in pieces on the floor, nobody near it"
-          ],
-          "kara": [
-            "We were yelling. He didn't touch me. I dropped the plate.",
-            "It was loud, okay? He didn't put a hand on me."
-          ],
-          "neighbor": [
-            "Lots of yelling. A crash. That's all I heard.",
-            "They were screaming at each other. Again. I've got it on my phone."
-          ]
-        }
+          "happened": ["We were yelling. That's it."],
+          "happenedSeen": ["Kara says they were yelling, he didn't touch her"],
+          "hurt": ["No. I never touched her."],
+          "hurtSeen": [""],
+          "plate": ["A plate in pieces on the floor, nobody near it"],
+          "kara": ["We were yelling. I dropped the plate. He didn't touch me."],
+          "neighbor": ["Just a lot of yelling and then a crash. I couldn't make out any words."]
+        },
+        "id": "yelled"
       }
     ],
     "facts": [
@@ -513,42 +414,30 @@
         "id": "happened",
         "label": "What happened",
         "truth": "{happened}",
-        "lie": [
-          "we were just yelling. Loud. That's it"
-        ],
+        "lie": ["We were yelling. That's it."],
         "evidence": {
           "witness": "{happenedSeen}",
           "near": "{plate}"
         },
-        "callout": "That's not what she says happened. Try again, Troy.",
-        "confess": [
-          "...I grabbed her. And the plate. I didn't mean it.",
-          "Fine. {truth}. I lost it."
-        ]
+        "callout": "That's not what she told me, Troy.",
+        "confess": ["I grabbed her. I didn't mean to.", "I threw it at the wall, okay? Not at her."]
       },
       {
         "id": "hurt",
         "label": "Is she hurt",
         "truth": "{hurt}",
-        "lie": [
-          "she's fine. Nobody's hurt"
-        ],
+        "lie": ["She's fine. She told you she's fine."],
         "evidence": {
           "witness": "{hurtSeen}"
         },
-        "callout": "She's got a bruise on her arm, Troy. Where'd it come from?",
-        "confess": [
-          "That's from me. I grabbed her.",
-          "...Yeah. That was me."
-        ]
+        "callout": "She's got a mark on her arm. Where'd that come from?",
+        "confess": ["That's me. I had her by the arm."]
       },
       {
         "id": "drinking",
         "label": "Drinking",
         "truth": "{drank}",
-        "lie": [
-          "nothing"
-        ],
+        "lie": ["Nothing. Couple of sodas."],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -557,11 +446,8 @@
         "evidence": {
           "near": "{smell}"
         },
-        "callout": "I can smell it from here, Troy. How much?",
-        "confess": [
-          "{truth}. So what?",
-          "Okay. {truth}."
-        ]
+        "callout": "I can smell it from here, Troy.",
+        "confess": ["Okay, I had some beers."]
       }
     ],
     "common": [],
@@ -571,60 +457,30 @@
         "label": "What happened?",
         "text": "What happened in here tonight?",
         "fact": "happened",
-        "truth": [
-          "{claim}.",
-          "Honestly? {claim}.",
-          "{claim}. I'm not proud.",
-          "{claim}. Write whatever you want."
-        ],
-        "lie": [
-          "{claim}.",
-          "Nothing! {claim}. Like normal people.",
-          "{claim}. I swear on the plate.",
-          "{claim}. Greg is exaggerating."
-        ],
-        "opens": [
-          "hurt"
-        ]
+        "truth": ["{claim}"],
+        "lie": ["{claim}"],
+        "opens": ["hurt"]
       },
       {
         "id": "hurt",
         "label": "Is she hurt?",
         "text": "Is Kara hurt?",
         "fact": "hurt",
-        "truth": [
-          "{claim}.",
-          "{claim}. Ask her. Don't make it weird."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Ask her.",
-          "{claim}. She bruises like a peach. It's not on me."
-        ]
+        "truth": ["{claim}"],
+        "lie": ["{claim}"]
       },
       {
         "id": "drinking",
         "label": "Been drinking?",
         "text": "Have you been drinking tonight?",
         "fact": "drinking",
-        "truth": [
-          "{claim}.",
-          "{claim}. In my defense, they were small."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Why does everybody ask that?",
-          "{claim}. Mostly kombucha."
-        ]
+        "truth": ["{claim}"],
+        "lie": ["{claim}"]
       }
     ],
     "witnesses": {
-      "kara": [
-        "{kara}"
-      ],
-      "neighbor": [
-        "{neighbor}"
-      ]
+      "kara": ["{kara}"],
+      "neighbor": ["{neighbor}"]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 11:40 p.m., an officer responded to a report of a domestic disturbance at the Alder Court apartments, unit 3B. A neighbor reported shouting and the sound of something breaking. The following video was captured by the officer's body-worn camera. It contains graphic content.",
@@ -633,7 +489,7 @@
     {
       "id": "talked",
       "name": "Cooling Off",
-      "text": "You split them up and talked it down. They'll be fighting again by Thursday. Fourth call is free.",
+      "text": "Troy Becker left the apartment at midnight. He was back by breakfast. It was logged as resolved.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -645,7 +501,7 @@
     {
       "id": "cuffed",
       "name": "Night in a Cell",
-      "text": "Troy is spending the night downtown. Kara is spending it with the locks changed.",
+      "text": "Troy Becker was booked just after midnight. Kara asked for the number to call about the lease. She was given the wrong one.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -654,7 +510,7 @@
     {
       "id": "fled",
       "name": "Down the Stairs",
-      "text": "Troy ran out of 3B and into the night. There's a fourth call coming. You can feel it.",
+      "text": "He left without his shoes. Officers found him at his mother's house, asleep.",
       "when": {
         "fled": true
       }
@@ -662,8 +518,1220 @@
     {
       "id": "worst",
       "name": "The Fourth Call",
-      "text": "It went the way these calls sometimes go. Nobody in Alder Court is answering their door now.",
+      "text": "It was the third call to the apartment that year. There was not a fourth.",
       "when": {}
     }
-  ]
+  ],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Aah, God! Kara!", "You shot me. You shot me in my own house."],
+      "hit": ["Ow! What the hell!", "Get your hands off me!"],
+      "tased": ["Aah! Aah, stop! Stop!", "Aah! I'm not doing anything!"],
+      "sprayed": ["Aah, my eyes! Get me some water! Kara, get me some water!"],
+      "held": ["Get off me! This is my house!", "My wrist! You're bending my wrist!"],
+      "running": ["Leave me alone! Everybody just leave me alone!"],
+      "givesUp": ["Okay. Okay. I'm down. Are you happy?"]
+    },
+    "kara": {
+      "shot": ["Aah! Oh my God. Oh my God."],
+      "hit": ["Ow! Please don't!"],
+      "scared": ["Okay, okay, okay. I'm not moving."]
+    },
+    "neighbor": {
+      "scared": ["I'm going in! I'm closing the door!"]
+    }
+  },
+  "scenes": [
+    {
+      "id": "hallway",
+      "with": "neighbor",
+      "within": 3,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["talk", "quiet"]
+        },
+        {
+          "id": "talk",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "It's that one. It's been since about ten. First it's just talking, and I think, okay, they're talking, and then it goes up and up, and then there's a crash."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. I appreciate you calling. Go on back inside for me, alright?"
+            },
+            {
+              "who": "neighbor",
+              "say": "They stopped when you came up the stairs."
+            },
+            {
+              "flag": "metNeighbor"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "quiet",
+          "steps": [],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "within": 2.3,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "flag": "answered"
+            }
+          ],
+          "branch": [
+            {
+              "if": "metNeighbor",
+              "next": "knock"
+            },
+            {
+              "next": "hello"
+            }
+          ]
+        },
+        {
+          "id": "hello",
+          "steps": [],
+          "random": ["bed", "greg"]
+        },
+        {
+          "id": "bed",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah?"
+            },
+            {
+              "who": "officer",
+              "say": "Hey, it's the police. Somebody called about some yelling, so I gotta make sure everybody's alright in here."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, we're good. We were just going to bed."
+            },
+            {
+              "who": "officer",
+              "say": "Who's in there with you?",
+              "gap": 2
+            },
+            {
+              "who": "driver",
+              "say": "It's just my girlfriend."
+            }
+          ],
+          "next": "hurt"
+        },
+        {
+          "id": "greg",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Did Greg call you? Greg called you, right?"
+            },
+            {
+              "who": "officer",
+              "say": "Can I come in?"
+            },
+            {
+              "who": "driver",
+              "say": "For what?"
+            },
+            {
+              "who": "officer",
+              "say": "Because somebody heard something break."
+            },
+            {
+              "who": "driver",
+              "say": "That was a plate."
+            }
+          ],
+          "next": "hurt"
+        },
+        {
+          "id": "knock",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah?"
+            },
+            {
+              "who": "officer",
+              "say": "Police. Can I come in?"
+            },
+            {
+              "who": "driver",
+              "say": "For what?"
+            },
+            {
+              "who": "officer",
+              "say": "Because somebody heard something break."
+            },
+            {
+              "who": "driver",
+              "say": "That was a plate."
+            }
+          ],
+          "next": "hurt"
+        },
+        {
+          "id": "hurt",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Is there anybody hurt in here?"
+            },
+            {
+              "who": "driver",
+              "say": "No. Nobody's hurt."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am? Are you okay?"
+            },
+            {
+              "who": "driver",
+              "say": "She's fine."
+            },
+            {
+              "who": "officer",
+              "say": "I'm asking her. Ma'am?"
+            },
+            {
+              "who": "kara",
+              "say": "What? No, I'm okay."
+            },
+            {
+              "who": "driver",
+              "say": "See?"
+            },
+            {
+              "who": "officer",
+              "say": "What happened to the plate?",
+              "gap": 2
+            },
+            {
+              "who": "driver",
+              "say": "It fell."
+            },
+            {
+              "who": "officer",
+              "say": "It fell over there?"
+            },
+            {
+              "who": "driver",
+              "say": "It fell. I don't know. It fell."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Troy, step out in the hall",
+                "say": "Troy, step out in the hall for me.",
+                "next": "hall"
+              },
+              {
+                "label": "What were you fighting about?",
+                "say": "What were you two fighting about?",
+                "next": "about"
+              },
+              {
+                "label": "How much have you had to drink?",
+                "say": "How much have you had to drink?",
+                "next": "drink"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hall",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's my place, though."
+            },
+            {
+              "who": "officer",
+              "say": "I know it is. I'm gonna talk to you, and I'm gonna talk to her, and I can't do it with everybody standing in the same room. So, hall."
+            },
+            {
+              "who": "driver",
+              "say": "You can talk to us both right here."
+            },
+            {
+              "who": "officer",
+              "say": "One at a time."
+            },
+            {
+              "who": "driver",
+              "say": "Kara. Tell him it's fine."
+            },
+            {
+              "who": "officer",
+              "say": "Hall. Come on.",
+              "gap": 2
+            },
+            {
+              "who": "driver",
+              "say": "I'm in my socks, man."
+            }
+          ],
+          "next": "goes"
+        },
+        {
+          "id": "about",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Nothing. It was a dumb thing, it was about the car."
+            },
+            {
+              "who": "kara",
+              "say": "It wasn't about the car."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, then what was it about?"
+            },
+            {
+              "who": "kara",
+              "say": "I don't want to do this right now.",
+              "gap": 3
+            }
+          ],
+          "next": "together"
+        },
+        {
+          "id": "drink",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I had a couple. I'm at home."
+            },
+            {
+              "who": "officer",
+              "say": "A couple of what?"
+            },
+            {
+              "who": "driver",
+              "say": "Beers. Is that illegal now, to have a beer at home?"
+            },
+            {
+              "who": "officer",
+              "say": "Nope."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, then."
+            }
+          ],
+          "next": "together"
+        },
+        {
+          "id": "together",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "kara"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, did he put his hands on you?"
+            },
+            {
+              "who": "kara",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "I'd never do that."
+            },
+            {
+              "who": "officer",
+              "say": "Troy. I'm not talking to you right now. Let her talk."
+            },
+            {
+              "who": "kara",
+              "say": "He didn't do anything. We were just loud."
+            },
+            {
+              "who": "officer",
+              "say": "Can you look at me for a second?"
+            },
+            {
+              "who": "kara",
+              "say": "I'm gonna cut myself if I don't, hang on."
+            }
+          ],
+          "next": "stay"
+        },
+        {
+          "id": "stay",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Troy. Hall. Now.",
+                "say": "Troy. Hall. Now.",
+                "next": "now"
+              },
+              {
+                "label": "Okay. Keep it down in here.",
+                "say": "Okay. Keep it down in here.",
+                "if": "!keptDown",
+                "next": "keepDown"
+              }
+            ]
+          }
+        },
+        {
+          "id": "now",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "She just told you nothing happened."
+            },
+            {
+              "who": "officer",
+              "say": "I heard her. Go stand in the hall."
+            },
+            {
+              "who": "driver",
+              "say": "Alright, I'm going. You don't have to say it like that."
+            }
+          ],
+          "next": "goes"
+        },
+        {
+          "id": "keepDown",
+          "steps": [
+            {
+              "flag": "keptDown"
+            },
+            {
+              "who": "driver",
+              "say": "Yep. We will. Sorry about that."
+            },
+            {
+              "who": "kara",
+              "say": "Are you leaving?",
+              "gap": 2
+            }
+          ],
+          "next": "stay"
+        },
+        {
+          "id": "goes",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "then": "foldArms",
+                "do": "walk",
+                "to": "hallExit"
+              }
+            },
+            {
+              "flag": "sentOut"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa, whoa! What are you doing? It was a plate!"],
+        "cuffed": ["What? For what? For a plate?"],
+        "order": ["Why? What did I do?"]
+      },
+      "away": {
+        "dist": 9,
+        "lines": ["So, are we good?"]
+      }
+    },
+    {
+      "id": "kara",
+      "with": "kara",
+      "within": 3,
+      "if": "sentOut",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You can put that down. You're okay."
+            },
+            {
+              "who": "kara",
+              "say": "I just don't want anybody to step on it."
+            },
+            {
+              "who": "officer",
+              "say": "I'll watch for it. Put it down."
+            },
+            {
+              "act": {
+                "who": "kara",
+                "do": "stand"
+              }
+            },
+            {
+              "wait": 2
+            }
+          ],
+          "branch": [
+            {
+              "if": "apart:kara,driver,4",
+              "next": "what"
+            },
+            {
+              "next": "close"
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Further, Troy. All the way out."
+            },
+            {
+              "who": "driver",
+              "say": "I'm in the hall. This is the hall."
+            },
+            {
+              "who": "officer",
+              "say": "Keep going."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "then": "foldArms",
+                "do": "walk",
+                "to": "hallExit"
+              }
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "what",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What happened tonight?"
+            }
+          ],
+          "branch": [
+            {
+              "if": "version:grabbed",
+              "next": "grabbed"
+            },
+            {
+              "next": "yelled"
+            }
+          ]
+        },
+        {
+          "id": "grabbed",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "He was, it was the same thing it always is. I said I'm gonna go stay at Renee's, and I had my keys and everything, and he goes, you're not going anywhere, and he got in front of the door."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Then what?"
+            },
+            {
+              "act": {
+                "who": "kara",
+                "do": "holdArm"
+              }
+            },
+            {
+              "who": "kara",
+              "say": "He grabbed me here. And then he threw that."
+            },
+            {
+              "who": "officer",
+              "say": "At you?"
+            },
+            {
+              "who": "kara",
+              "say": "At the wall. I was next to the wall."
+            },
+            {
+              "who": "kara",
+              "say": "Is he gonna know I said that?",
+              "gap": 2
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "yelled",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "We were yelling. I dropped the plate. I threw it in the sink and it wasn't, I missed."
+            },
+            {
+              "who": "officer",
+              "say": "Did he touch you?"
+            },
+            {
+              "who": "kara",
+              "say": "No. No, he doesn't do that. He just gets loud and then I get loud."
+            },
+            {
+              "who": "officer",
+              "say": "You sure?"
+            },
+            {
+              "who": "kara",
+              "say": "I'd tell you. I'm so tired. I have to be up at five."
+            },
+            {
+              "who": "kara",
+              "say": "Can you make him go to his mom's? Can you do that?",
+              "gap": 2
+            },
+            {
+              "flag": "momTold"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [
+            {
+              "flag": "karaTold"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Has he done this before?",
+                "say": "Has he done this before?",
+                "next": "before"
+              },
+              {
+                "label": "Do you have somewhere to go?",
+                "say": "Do you have somewhere you can go tonight?",
+                "next": "somewhere"
+              },
+              {
+                "label": "Let me see your arm.",
+                "say": "Let me see your arm.",
+                "next": "arm"
+              }
+            ]
+          }
+        },
+        {
+          "id": "before",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "Not like this.",
+              "if": "version:grabbed"
+            },
+            {
+              "who": "kara",
+              "say": "One time. Last winter.",
+              "gap": 2,
+              "if": "version:grabbed"
+            },
+            {
+              "who": "kara",
+              "say": "The yelling? Yeah. You guys have been here before. The other guy was really nice.",
+              "if": "!version:grabbed"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "somewhere",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "It's my name on the lease."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Then he can go somewhere."
+            },
+            {
+              "who": "kara",
+              "say": "He's gonna say he's got nowhere to go. He's got his mom's, it's ten minutes."
+            },
+            {
+              "flag": "momTold"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "arm",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:grabbed",
+              "next": "armHurt"
+            },
+            {
+              "next": "armFine"
+            }
+          ]
+        },
+        {
+          "id": "armHurt",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "It's fine. It doesn't hurt."
+            },
+            {
+              "who": "officer",
+              "say": "I'm gonna have somebody come up and look at it. That's all they do, they look at it and they write it down."
+            },
+            {
+              "who": "kara",
+              "say": "Please don't make it a whole thing."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "armFine",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "There's nothing on it. See?"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "any": ["Wait. What are you doing?"]
+      },
+      "away": {
+        "dist": 9,
+        "lines": ["Is somebody else coming?"]
+      }
+    },
+    {
+      "id": "hall",
+      "within": 3.5,
+      "if": ["karaTold", "!hallDone"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What'd she say?"
+            },
+            {
+              "who": "officer",
+              "say": "Don't worry about what she said. I'm talking to you now, and I want you to tell me what happened in there."
+            },
+            {
+              "who": "driver",
+              "say": "Nothing. We were yelling. That's it."
+            },
+            {
+              "who": "neighbor",
+              "say": "That's not all it was."
+            },
+            {
+              "who": "driver",
+              "say": "Go to fucking bed, Diane!"
+            },
+            {
+              "who": "neighbor",
+              "say": "I was in bed! I was in bed at nine-thirty, and then it's this, and I've gotta lay there and listen to it, and-"
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am. Ma'am. Inside, please.",
+              "gap": 0
+            },
+            {
+              "who": "neighbor",
+              "say": "I'm just telling you what I heard."
+            },
+            {
+              "who": "driver",
+              "say": "She's got a whole notebook on us.",
+              "gap": 2
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Turn around. Hands behind you.",
+                "say": "Turn around. Put your hands behind your back.",
+                "cmd": "behind",
+                "next": "arrest"
+              },
+              {
+                "label": "Got somewhere to sleep tonight?",
+                "say": "You got somewhere to sleep tonight?",
+                "next": "leave"
+              },
+              {
+                "label": "What's that on your knuckles?",
+                "say": "What's that on your knuckles?",
+                "if": ["version:grabbed", "!knuckles"],
+                "next": "knuckles"
+              }
+            ]
+          }
+        },
+        {
+          "id": "knuckles",
+          "steps": [
+            {
+              "flag": "knuckles"
+            },
+            {
+              "who": "driver",
+              "say": "Work."
+            },
+            {
+              "who": "officer",
+              "say": "What do you do?"
+            },
+            {
+              "who": "driver",
+              "say": "Insurance."
+            },
+            {
+              "who": "driver",
+              "say": "I hit the wall. I didn't hit her, I hit the wall.",
+              "gap": 3
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For what? She said nothing happened."
+            },
+            {
+              "who": "officer",
+              "say": "I'll explain it to you in the car. Right now I need you to turn around."
+            },
+            {
+              "who": "driver",
+              "say": "No, ask her again. Kara! Kara, tell him!"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "do": "kneel"
+            },
+            {
+              "who": "driver",
+              "say": "Can I get my shoes? At least let me get my shoes."
+            },
+            {
+              "flag": "hallDone"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "leave",
+          "steps": [
+            {
+              "flag": "hallDone"
+            },
+            {
+              "who": "driver",
+              "say": "You're kicking me out?"
+            },
+            {
+              "who": "officer",
+              "say": "I'm asking you to go cool off somewhere. You guys can talk about it tomorrow, when nobody's been drinking."
+            },
+            {
+              "who": "driver",
+              "say": "I pay half the rent. I pay more than half."
+            },
+            {
+              "who": "officer",
+              "say": "What about your mom's place?",
+              "if": "momTold"
+            },
+            {
+              "who": "driver",
+              "say": "She told you that?",
+              "gap": 2,
+              "if": "momTold"
+            },
+            {
+              "who": "officer",
+              "say": "You got family close by?",
+              "if": "!momTold"
+            },
+            {
+              "who": "driver",
+              "say": "My mom. It's like ten minutes.",
+              "if": "!momTold"
+            },
+            {
+              "who": "officer",
+              "say": "Get your shoes."
+            },
+            {
+              "who": "driver",
+              "say": "My mom's gonna ask why."
+            }
+          ],
+          "branch": [
+            {
+              "if": "!apart:mom,driver,90",
+              "next": "momHere"
+            },
+            {
+              "next": "gone"
+            }
+          ]
+        },
+        {
+          "id": "momHere",
+          "steps": [
+            {
+              "act": {
+                "who": "mom",
+                "stop": 1.5,
+                "then": "hipHands",
+                "do": "walk",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "mom",
+              "say": "What is going on? Why are you out in the hall?"
+            },
+            {
+              "who": "driver",
+              "say": "Ma. Go wait in the car."
+            },
+            {
+              "who": "mom",
+              "say": "You texted me \"cops,\" you don't text me \"cops\" and then nothing! I ran a red light!"
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, are you his mother?"
+            },
+            {
+              "who": "mom",
+              "say": "Where are your shoes?"
+            },
+            {
+              "who": "driver",
+              "say": "They're inside."
+            },
+            {
+              "who": "mom",
+              "say": "What did you do?"
+            },
+            {
+              "who": "driver",
+              "say": "Nothing.",
+              "gap": 3
+            },
+            {
+              "who": "mom",
+              "say": "Don't tell me nothing. I drove all the way over here. What did you do?"
+            },
+            {
+              "who": "mom",
+              "say": "You're on the couch. I'm not making up the bed.",
+              "gap": 2
+            }
+          ],
+          "next": "gone"
+        },
+        {
+          "id": "gone",
+          "steps": [],
+          "end": 3,
+          "reason": "warned"
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa, whoa! What are you doing? It was a plate!"],
+        "order": ["Why? What did I do?"]
+      },
+      "away": {
+        "dist": 9,
+        "lines": ["So, are we good?"]
+      }
+    },
+    {
+      "id": "momCuffed",
+      "with": "mom",
+      "within": 8,
+      "if": "cuffed",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "act": {
+                "who": "mom",
+                "stop": 1.5,
+                "do": "walk",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "mom",
+              "say": "What is going on? Why is he in handcuffs?"
+            },
+            {
+              "who": "mom",
+              "say": "What did you do?",
+              "gap": 1
+            },
+            {
+              "who": "driver",
+              "say": "Nothing.",
+              "gap": 3
+            },
+            {
+              "who": "mom",
+              "say": "Is she alright? Is Kara alright?"
+            },
+            {
+              "who": "officer",
+              "say": "She's inside."
+            },
+            {
+              "who": "mom",
+              "say": "I'm not gonna go in. Just tell her I asked."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffedEarly",
+      "with": "kara",
+      "within": 9,
+      "if": ["cuffed", "!hallDone"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "Wait. Where are you taking him?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "with": "kara",
+      "within": 12,
+      "if": "!armed",
+      "when": {
+        "event": "tased"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "Stop it! Stop! He was just standing there!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "knife",
+      "with": "kara",
+      "within": 12,
+      "if": "armed",
+      "ignores": ["gun", "shot", "tased", "hit", "order", "ran", "weapon", "cuffed"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "Troy, don't. Troy! Troy, put it down!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "ran",
+      "with": "kara",
+      "within": 14,
+      "when": {
+        "event": "flee"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "He doesn't have shoes on."
+            },
+            {
+              "who": "kara",
+              "say": "He'll go to his mom's.",
+              "gap": 2
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shotKara",
+      "with": "kara",
+      "within": 14,
+      "if": "!armed",
+      "when": {
+        "event": "shot"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "No. No, no, no. Troy? Troy!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shotNeighbor",
+      "with": "neighbor",
+      "within": 14,
+      "if": "!armed",
+      "when": {
+        "event": "shot"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "Oh my God. Oh my God, is she okay?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "plateWall",
+        "kind": "brokenPlate",
+        "at": "victimStart",
+        "off": {
+          "x": -1.6,
+          "z": 1.4
+        },
+        "version": "grabbed"
+      },
+      {
+        "id": "plateSink",
+        "kind": "brokenPlate",
+        "at": "victimStart",
+        "off": {
+          "x": 0.5,
+          "z": -0.4
+        },
+        "version": "yelled"
+      }
+    ],
+    "people": {
+      "driver": {
+        "off": {
+          "x": -2.1,
+          "z": -1.7
+        },
+        "to": "officer"
+      },
+      "kara": {
+        "do": "crouch",
+        "to": "driver"
+      },
+      "neighbor": {
+        "arms": "foldArms",
+        "to": "officer"
+      },
+      "mom": {
+        "off": {
+          "x": -2.2
+        }
+      }
+    }
+  }
 }

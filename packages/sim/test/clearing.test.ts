@@ -8,6 +8,7 @@ import { run } from './helpers';
 const apartment = loadLevel(apartmentJson);
 const onFoot = IncidentSchema.parse({
   ...incidentJson,
+  scenes: undefined,
   site: { kind: 'domestic' },
   roles: { driver: { exitAfter: [99, 99], seat: 'suspectStart', onFoot: true } },
 });

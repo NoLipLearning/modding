@@ -2,6 +2,7 @@
   "id": "park-streaker",
   "longGun": "unwarranted",
   "base": "person-in-crisis",
+  "walkOns": true,
   "mission": 14,
   "title": "Man in his underwear, Millbrook Park",
   "when": ["day"],
@@ -147,9 +148,25 @@
       "I've got a permit. From the ducks."
     ]
   },
-  "civilians": {
-    "jogger": {
+  "civilians": [
+    {
+      "id": "jogger",
+      "name": "Jogger",
       "sex": "f",
+      "start": "callerStart",
+      "exit": "callerExit",
+      "odds": {
+        "calm": 0.5,
+        "freeze": 0.3,
+        "film": 0.2
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 13738110,
+        "top": 13650474,
+        "bottom": 2369068,
+        "hair": 3876376
+      },
       "say": [
         "He's been blessing the ducks for twenty minutes.",
         "I've run past him six times. I can't stop looking.",
@@ -158,22 +175,79 @@
         "He blessed me too. I didn't ask."
       ]
     }
-  },
-  "objectives": {
-    "talk": {
-      "text": "Talk to him"
+  ],
+  "objectives": [
+    {
+      "id": "talk",
+      "text": "Talk to him",
+      "done": {
+        "event": "cmd",
+        "where": {
+          "group": "talk"
+        }
+      }
     },
-    "jogger": {
-      "text": "Send the jogger on her way"
-    },
-    "safe": {
-      "text": "Detain him or get him dressed and on his way",
+    {
+      "id": "jogger",
+      "text": "Send the jogger on her way",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "jogger"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "jogger"
+        }
+      },
       "optional": true
     },
-    "ems": null
-  },
-  "triggers": {
-    "arrive": {
+    {
+      "id": "safe",
+      "text": "Detain him or get him dressed and on his way",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": {
+        "after": 2.5
+      },
       "do": [
         {
           "say": {
@@ -183,14 +257,27 @@
         }
       ]
     },
-    "counselor": {
+    {
+      "id": "counselor",
+      "when": {
+        "all": [
+          {
+            "after": 120
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
       "do": [
         {
           "radio": "Unit 12, animal control says they'll be there after lunch. They did not say whose lunch."
         }
       ]
     }
-  },
+  ],
   "grading": {
     "procedure": {
       "search": false

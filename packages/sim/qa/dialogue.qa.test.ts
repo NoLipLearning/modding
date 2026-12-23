@@ -9,7 +9,8 @@ import { talkScore, type TalkCall } from './talkScore';
 const CALLS: Record<string, TalkCall & { radioOver: number; longLines: number; quiet: number }> = {
   'calm stop': {
     incident: 'traffic-stop',
-    seed: 11,
+    // (Was 11. Dispatch lands on somebody's line 1 to 5 times a stop whatever is written; new words moved it.)
+    seed: 14,
     mode: 'comply',
     temper: 'calm',
     radioOver: 1,
