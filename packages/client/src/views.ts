@@ -255,6 +255,7 @@ function placeSuspect(
       x: d.pos.x,
       z: d.pos.z,
       yaw: d.yaw,
+      voice: mouths.read(slot) & 3,
       lookAt: eyes,
       eyes: eyesOf(h),
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
@@ -677,12 +678,14 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (!c || c.gone) return;
         h.root.position.set(c.pos.x, c.pos.y, c.pos.z);
         h.root.rotation.set(0, c.yaw, 0);
+        const slot = speechScene + '/' + civDefs[i]?.id;
         const eyes = attention.look(`c:${civDefs[i]?.id}`, f.t, speechSeed + i + 51, c.gaze, !!c.attends);
         h.applyLivePose(c.pose, {
           t: f.t,
           x: c.pos.x,
           z: c.pos.z,
           yaw: c.yaw,
+          voice: mouths.read(slot) & 3,
           lookAt: eyes,
           eyes: eyesOf(h),
         });
@@ -691,7 +694,6 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const face = civFace(civHit[i], f.t);
         const performance = performanceAt(c.expression, f.t, face);
         if (!h.rig) act(h.pivots.neck, performance);
-        const slot = speechScene + '/' + civDefs[i]?.id;
         h.setFace(
           face,
           mouths.read(slot),

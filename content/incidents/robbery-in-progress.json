@@ -391,19 +391,23 @@
           "steps": [
             {
               "who": "extra1",
-              "say": "Cop! Cop, there's a cop!"
+              "say": "Cop! Cop, there's a cop!",
+              "acting": "panicked, point"
             },
             {
               "who": "driver",
-              "say": "Where?"
+              "say": "Where?",
+              "acting": "alarmed, scan"
             },
             {
               "who": "extra1",
-              "say": "Out front! He's right out front!"
+              "say": "Out front! He's right out front!",
+              "acting": "panicked, thumb"
             },
             {
               "who": "driver",
-              "say": "Get the car!"
+              "say": "Get the car!",
+              "acting": "yelling, wave"
             }
           ],
           "done": true
@@ -425,19 +429,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Where's Ray?"
+              "say": "Where's Ray?",
+              "acting": "panicked, scan"
             },
             {
               "who": "extra1",
-              "say": "I don't see him!"
+              "say": "I don't see him!",
+              "acting": "panicked, openUp"
             },
             {
               "who": "driver",
-              "say": "What do you mean, you don't see him?"
+              "say": "What do you mean, you don't see him?",
+              "acting": "furious, cock"
             },
             {
               "who": "extra1",
-              "say": "I mean he's not there!"
+              "say": "I mean he's not there!",
+              "acting": "yelling, fling"
             }
           ],
           "done": true
@@ -459,15 +467,18 @@
           "steps": [
             {
               "who": "extra2",
-              "say": "You want the lottery stuff, too?"
+              "say": "You want the lottery stuff, too?",
+              "acting": "confused, cock"
             },
             {
               "who": "driver",
-              "say": "Leave it! Just leave it, man!"
+              "say": "Leave it! Just leave it, man!",
+              "acting": "disbelief, fling"
             },
             {
               "who": "extra2",
-              "say": "You said get everything!"
+              "say": "You said get everything!",
+              "acting": "offended, openUp"
             }
           ],
           "done": true
@@ -489,26 +500,31 @@
           "steps": [
             {
               "who": "extra1",
-              "say": "He left! Ray left!"
+              "say": "He left! Ray left!",
+              "acting": "panicked, thumb"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "He wouldn't do that!"
+              "say": "He wouldn't do that!",
+              "acting": "stunned, shake"
             },
             {
               "who": "extra1",
-              "say": "He's gone, man! He took the car!"
+              "say": "He's gone, man! He took the car!",
+              "acting": "wailing, fling"
             },
             {
               "who": "driver",
-              "say": "Call him!"
+              "say": "Call him!",
+              "acting": "panicked, chop"
             },
             {
               "who": "extra1",
-              "say": "You call him! You got the phone!"
+              "say": "You call him! You got the phone!",
+              "acting": "disbelief, point"
             }
           ],
           "done": true
@@ -528,30 +544,36 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Who else is in there?"
+              "say": "Who else is in there?",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
-              "say": "Nobody."
+              "say": "Nobody.",
+              "acting": "evasive, shake"
             },
             {
               "who": "officer",
-              "say": "How many of you were there?"
+              "say": "How many of you were there?",
+              "acting": "driver:remembering"
             },
             {
               "who": "driver",
-              "say": "Three. Four. There was a guy with a car."
+              "say": "Three. Four. There was a guy with a car.",
+              "acting": "remembering, count, resentful@guy with a car"
             },
             {
               "who": "officer",
-              "say": "What guy?"
+              "say": "What guy?",
+              "acting": "driver:fuming"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "His name's Ray. He's got a gray Corolla. He lives with his sister on Birch, number nine. Second floor."
+              "say": "His name's Ray. He's got a gray Corolla. He lives with his sister on Birch, number nine. Second floor.",
+              "acting": "fuming, count@Corolla, thumb@Birch, smug@Second floor"
             }
           ],
           "fork": {
@@ -559,12 +581,14 @@
               {
                 "label": "You didn't have to say all that.",
                 "next": "tell",
-                "say": "You didn't have to tell me all that."
+                "say": "You didn't have to tell me all that.",
+                "acting": "driver:hurt"
               },
               {
                 "label": "Is anybody hurt?",
                 "next": "hurt",
-                "say": "Is anybody hurt?"
+                "say": "Is anybody hurt?",
+                "acting": "driver:dreading"
               }
             ],
             "silence": {
@@ -578,7 +602,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "He left us, man."
+              "say": "He left us, man.",
+              "acting": "devastated, sag"
             }
           ],
           "next": "clerk"
@@ -588,7 +613,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "My guy is. My guy's hurt. Can somebody look at him?"
+              "say": "My guy is. My guy's hurt. Can somebody look at him?",
+              "acting": "dreading, pleading@look at him"
             }
           ],
           "next": "clerk"
@@ -599,17 +625,20 @@
             {
               "who": "clerk",
               "say": "Can I get up?",
-              "if": "!apart:clerk,officer,16"
+              "if": "!apart:clerk,officer,16",
+              "acting": "trembling, scan"
             },
             {
               "who": "officer",
               "say": "Not yet.",
-              "if": "!apart:clerk,officer,16"
+              "if": "!apart:clerk,officer,16",
+              "acting": "clerk:frozen"
             },
             {
               "who": "clerk",
               "say": "Okay. Tell me when.",
-              "if": "!apart:clerk,officer,16"
+              "if": "!apart:clerk,officer,16",
+              "acting": "frozen, nods"
             }
           ],
           "done": true

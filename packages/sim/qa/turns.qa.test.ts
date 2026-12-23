@@ -1,14 +1,4 @@
-import { TRAITS } from '../src/brain';
-import {
-  bodies,
-  callback,
-  inquiries,
-  manner,
-  personalAnswer,
-  repair,
-  styles,
-} from '../src/dialogue/personal';
-import { fullTopics, continuations } from '../src/dialogue/checkin';
+import { callback, repair } from '../src/dialogue/personal';
 import { say } from '../src/dialogue/floor';
 import { expect, test } from 'vitest';
 import { makeCaseWorld as makeWorld } from '../test/helpers';
@@ -80,56 +70,19 @@ test('resume is forgotten on timeout, incapacity or the player changing the subj
     expect(storyLines(w)).not.toContain('ask:check:resume');
   }
 });
-test('each follow-up works on a normal topic, stops repeats and excludes a third extra turn', () => {
-  for (const q of inquiries) {
-    const w = scene();
-    checkin(w, 'open');
-    advance(w, 10);
-    checkin(w, 'detail');
-    advance(w, 14);
-    expect(storyLines(w)).toContain('ask:check:' + q);
-    const previous = w.rng.state(),
-      brain = w.driver.brain!.rng;
-    checkin(w, q);
-    const first = w.floor.exchange!.reply;
-    expect(bodies[topicFor(w)!.label]![q].some((t) => first.endsWith(t))).toBe(true);
-    advance(w, 16);
-    expect(storyLines(w)).not.toContain('ask:check:' + q);
-    const other = q === 'reset' ? 'need' : 'reset';
-    expect(storyLines(w)).toContain('ask:check:' + other);
-    checkin(w, other);
-    advance(w, 16);
-    expect(storyLines(w).some((id) => id.startsWith('ask:check:'))).toBe(false);
-    expect([w.rng.state(), w.driver.brain!.rng]).toEqual([previous, brain]);
-  }
-});
-test('all 14 topics have their own endings and six styles, and all voice keys are stable', () => {
-  const labels = [...Object.values(fullTopics).flat(), ...continuations].map((r) => r.label);
-  expect(Object.keys(bodies).sort()).toEqual(labels.sort());
-  const seen = new Set<string>();
-  for (const label of labels)
-    for (const q of inquiries) {
-      expect(bodies[label]![q]).toHaveLength(3);
-      for (const line of bodies[label]![q]) {
-        expect(line.trim()).toBeTruthy();
-        seen.add(line);
-      }
-    }
-  expect(seen.size).toBe(168);
-  for (const q of inquiries) for (const t of TRAITS) expect(styles[q][t]).toHaveLength(10);
-});
-test('dominant traits affect the same prompt and sensitive cases avoid flippant leads', () => {
+test('a finished check-in ends there: no stock questions follow it', () => {
   const w = scene();
-  Object.assign(w.driver.mood, { anger: 10, fear: 10, panic: 10 });
-  w.floor.exchange = { step: 'follow', extended: true, reply: 'ok' };
-  for (const trait of TRAITS) {
-    for (const t of TRAITS) w.driver.brain!.traits[t] = Number(t === trait);
-    expect(manner(w)).toBe(trait);
-    const reply = personalAnswer(w, 'The little ramp', 'worry');
-    expect(styles.worry[trait].some((a) => reply.startsWith(a + ' '))).toBe(true);
-    if (trait === 'weird' || trait === 'dumb' || trait === 'rude')
-      expect(bodies['The empty chair']!.worry).toContain(personalAnswer(w, 'The empty chair', 'worry'));
-  }
+  checkin(w, 'open');
+  advance(w, 10);
+  checkin(w, 'detail');
+  advance(w, 14);
+  expect(storyLines(w).filter((id) => id.startsWith('ask:check:'))).toEqual([
+    'ask:check:help',
+    'ask:check:heard',
+  ]);
+  checkin(w, 'help');
+  advance(w, 16);
+  expect(storyLines(w).some((id) => id.startsWith('ask:check:'))).toBe(false);
 });
 test('a broken promise is remembered only for the officer who interrupted, then expires', () => {
   const w = scene();
@@ -161,19 +114,4 @@ test('interrupting an unrelated speaker never cuts their line or holds the next 
   expect(w.floor.now.talk?.voice).toBe('officer');
   expect(w.floor.waiting).toHaveLength(0);
   expect(w.events.some((e) => e.type === 'cutOff')).toBe(false);
-});
-
-test('quick follow-ups avoid long preambles, repeated starts and stacked questions', () => {
-  const w = scene();
-  w.floor.exchange = { step: 'follow', reply: 'ok' };
-  const failures: string[] = [];
-  for (const label of Object.keys(bodies))
-    for (const action of inquiries)
-      for (let seed = 1; seed <= 100; seed++) {
-        w.seed = seed;
-        const reply = personalAnswer(w, label, action);
-        if (reply.split(/\s+/).length > 11 || /^(\S+ \S+) .*?[.?!] \1 /i.test(reply) || /\?.*\?/.test(reply))
-          failures.push(reply);
-      }
-  expect(failures.slice(0, 3)).toEqual([]);
 });

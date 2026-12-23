@@ -6,15 +6,7 @@ import type { World } from '../types';
 import { bump } from '../driver/mood';
 import { commandTarget } from '../civilians/target';
 import { replyBeat } from './beats';
-import {
-  inquiries,
-  questions,
-  personalAnswer,
-  isInquiry,
-  distraction,
-  bodies,
-  type Inquiry,
-} from './personal';
+import { distraction, questions } from './personal';
 import { say } from './floor';
 
 type Topic = (typeof data)['case-union-party'][number];
@@ -50,14 +42,12 @@ const labels = {
   heard: 'Respond',
 };
 export type Turn = keyof typeof prompts | 'detail' | 'heard';
-type Choice = Turn | Inquiry | 'promise' | 'resume';
+type Choice = Turn | 'promise' | 'resume';
 export type Exchange = {
   owner?: number;
   promised?: boolean;
   pausedUntil?: number;
   resumed?: boolean;
-  inquiry?: Inquiry;
-  previous?: Inquiry;
   step: 'opening' | 'follow' | 'done';
   reply: string;
   until?: number;
@@ -70,7 +60,7 @@ function source(w: World) {
   const r = w.floor.remark;
   if (r && w.t <= r.end + FOLLOW_WINDOW) return r.index;
   const x = w.floor.exchange;
-  return x && (x.step !== 'done' || x.inquiry) ? x.source : undefined;
+  return x && x.step !== 'done' ? x.source : undefined;
 }
 export function topicFor(w: World) {
   const indexOfRemark = source(w);
@@ -130,23 +120,6 @@ export function choices(w: World): Choice[] {
   )
     return ['resume'];
   if (basic.includes('listen')) return [...basic, 'promise'];
-  if (basic.includes('heard') && Object.hasOwn(bodies, topicFor(w)?.label ?? ''))
-    return [...basic, ...inquiries];
-  if (
-    x?.inquiry &&
-    !x.pausedUntil &&
-    !w.floor.remark &&
-    x.until !== undefined &&
-    x.until <= w.t &&
-    w.t <= x.until + FOLLOW_WINDOW &&
-    !x.previous &&
-    !w.si &&
-    !distraction(w, w.oiTag) &&
-    !w.floor.unasked.back &&
-    dist2d(w.officer.pos, w.driver.pos) <= 4 &&
-    commandTarget(w).kind !== 'civilian'
-  )
-    return inquiries.filter((q) => q !== x.inquiry);
   return basic;
 }
 export function checkinLines(w: World): `ask:${string}`[] {
@@ -189,9 +162,7 @@ export function checkin(w: World, choice: Choice | 'story') {
         )
       : selectedTopic;
   if (!topic) return;
-  const reply = isInquiry(turn)
-    ? personalAnswer(w, topic.label, turn)
-    : topic[turn === 'promise' ? 'listen' : turn];
+  const reply = topic[turn === 'promise' ? 'listen' : turn];
   const step =
     turn === 'open'
       ? 'opening'
@@ -209,9 +180,6 @@ export function checkin(w: World, choice: Choice | 'story') {
     reply,
     owner: w.oiTag,
     ...(turn === 'promise' ? { promised: true } : {}),
-    ...(isInquiry(turn)
-      ? { inquiry: turn, ...(f.exchange?.inquiry ? { previous: f.exchange.inquiry } : {}) }
-      : {}),
     ...(extended ? { extended: true } : {}),
     ...(selected !== undefined ? { source: selected } : {}),
     ...(turn === 'listen' || turn === 'promise' ? { listened: true } : {}),
@@ -223,15 +191,6 @@ export function checkin(w: World, choice: Choice | 'story') {
     { beat: extended || turn === 'listen' ? replyBeat(w) : Math.min(0.36, replyBeat(w)) },
   );
   if (turn === 'listen' || turn === 'promise') bump(w, 'anger', -3);
-  if (turn === 'worry') bump(w, 'panic', -2);
-  if (turn === 'need' || turn === 'reset') {
-    const t = w.driver.brain?.traits;
-    const reassurance = turn === 'need' ? (t?.nervous ?? 0.5) : 1 - (t?.rude ?? 0.5);
-    if (turn === 'need') bump(w, 'fear', -2 - 2 * reassurance);
-    w.driver.compliance = Math.min(100, w.driver.compliance + 1 + Math.round(2 * reassurance));
-  }
-  if (turn === 'reset') bump(w, 'anger', -3);
-  if (turn === 'truth' && (w.driver.brain?.traits.rude ?? 0) > 0.68) bump(w, 'anger', 2);
   if (turn === 'help') bump(w, 'fear', -4);
   if (turn === 'detail') bump(w, 'panic', -2);
 }

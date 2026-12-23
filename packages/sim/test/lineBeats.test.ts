@@ -11,14 +11,15 @@ import {
   step,
 } from '../src/index';
 import { POSE_KEYS, POSES } from '../src/skeleton';
-import { wordTime } from '../src/beats';
+import { armsUntil, joinBeats, wordTime } from '../src/beats';
+import { through } from '../src/keys';
 import { contentFolder } from './content';
 
 const REAL = buildCatalog(contentFolder('levels'), contentFolder('real'));
 const CALL = REAL.incidents.find((i) => i.id === 'real-eighty-dollar-ticket')!;
-const at = (name: (typeof BEATS)[number], t: number, arms?: 'none' | 'left') => {
+const at = (name: (typeof BEATS)[number], t: number, arms: 'none' | 'left' | 'both' = 'both') => {
   const out = POSES.sit.slice();
-  layBeat(out, name, t, arms);
+  layBeat(out, name, t, { arms });
   return out;
 };
 
@@ -40,6 +41,35 @@ describe('beats: what people do on the words they say', () => {
     expect(at('point', 0.4, 'none')[arm]).toBe(POSES.sit[arm]);
     expect(at('point', 0.4, 'none')).not.toEqual(POSES.sit);
     expect(at('point', 0.4, 'left')[arm]).toBe(POSES.sit[arm]);
+  });
+
+  it('one gesture runs into the next: the hand does not drop in between', () => {
+    const gap = 0.5;
+    const next = armsUntil('palm')! + gap;
+    const acts = joinBeats([
+      { at: 0, who: 'a', do: 'palm' as const },
+      { at: next, who: 'a', do: 'chop' as const },
+      { at: 9, who: 'a', do: 'palm' as const },
+      { at: 0.4, who: 'b', do: 'nod' as const },
+    ]);
+    expect(acts.map((a) => (a as { hold?: number }).hold)).toEqual([expect.closeTo(gap), undefined, undefined, undefined]); // prettier-ignore
+    const arm = POSE_KEYS.indexOf('shRx');
+    const lift = (hold: number) => {
+      const out = POSES.idle.slice();
+      layBeat(out, 'palm', next, { hold });
+      return Math.abs(out[arm]! - POSES.idle[arm]!);
+    };
+    expect(lift(gap)).toBeGreaterThan(lift(0) + 0.3);
+  });
+
+  it('a joint keeps moving through a key on its way, and never swings past one', () => {
+    const [at, v] = [
+      [0, 0.3, 0.6, 1],
+      [0, 0.5, 1, 1],
+    ];
+    const f = (t: number) => through(4, (i) => at[i]!, (i) => v[i]!, t); // prettier-ignore
+    expect((f(0.31) - f(0.29)) / 0.02).toBeGreaterThan(1);
+    for (let t = 0; t <= 1; t += 0.01) expect(f(t)).toBeLessThanOrEqual(1 + 1e-9);
   });
 
   it('lands on the word', () => {

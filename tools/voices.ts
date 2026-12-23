@@ -373,18 +373,21 @@ function listLines(): void {
           if (!story) continue;
           const variants = (f: StoryFact): StoryFact[] => {
             const fd = def.facts.find((x) => x.id === f.id);
-            const lies = (fd?.lie ?? []).map((l) => fillText(l, story.vars));
-            return [f.truth, ...lies].map((claim) => ({ ...f, claim }));
+            const lies = (fd?.lie ?? []).map((l) => fillText(l, story.vars, true));
+            return [f.truth, ...lies].map((claim, i) => ({ ...f, claim, lying: i > 0 }));
           };
           for (const q of questionsFor(w)) {
             add('officer', storyText(story, q.text));
             const f = q.fact ? story.facts.find((x) => x.id === q.fact) : undefined;
             for (const fv of f ? variants(f) : [undefined])
-              for (const l of [...q.truth, ...(q.lie ?? [])]) add('driver', storyText(story, l, fv));
+              // A lie is told in the lying words, the truth in the honest ones; with no fact, either.
+              for (const l of fv ? (fv.lying && q.lie ? q.lie : q.truth) : [...q.truth, ...(q.lie ?? [])])
+                add('driver', storyText(story, l, fv));
           }
           for (const f of story.facts) {
             const fd = def.facts.find((x) => x.id === f.id);
-            for (const fv of variants(f)) {
+            // Only something they lied about gets called out or owned up to.
+            for (const fv of variants(f).filter((v) => v.lying)) {
               add(
                 'officer',
                 storyText(story, fd?.callout ?? "That's not what this says. It says {truth}.", fv),

@@ -433,15 +433,18 @@
             },
             {
               "who": "driver",
-              "say": "And if anybody here, if anybody has a reason these two should not, then you say it now!"
+              "say": "And if anybody here, if anybody has a reason these two should not, then you say it now!",
+              "acting": "proud, openUp, judgmental@should not, point@say it now"
             },
             {
               "who": "bartender",
-              "say": "I have a reason. I'm closing his tab."
+              "say": "I have a reason. I'm closing his tab.",
+              "acting": "deadpan, driver:offended"
             },
             {
               "who": "driver",
-              "say": "Overruled!"
+              "say": "Overruled!",
+              "acting": "defiant, chop"
             },
             {
               "act": {
@@ -458,11 +461,13 @@
           "steps": [
             {
               "who": "bartender",
-              "say": "Before you say anything, he's not a bad guy."
+              "say": "Before you say anything, he's not a bad guy.",
+              "acting": "resigned, whoa"
             },
             {
               "who": "officer",
-              "say": "Which one?"
+              "say": "Which one?",
+              "acting": "bartender:eyeRoll"
             },
             {
               "act": {
@@ -472,11 +477,13 @@
             },
             {
               "who": "driver",
-              "say": "Officer! Get up here! We need a witness!"
+              "say": "Officer! Get up here! We need a witness!",
+              "acting": "delirious, beckon, starstruck@witness"
             },
             {
               "who": "bartender",
-              "say": "That one."
+              "say": "That one.",
+              "acting": "deadpan, thumb"
             },
             {
               "act": {
@@ -493,16 +500,19 @@
           "steps": [
             {
               "who": "patron",
-              "say": "You're in front of the TV."
+              "say": "You're in front of the TV.",
+              "acting": "bored, wave"
             },
             {
               "who": "officer",
-              "say": "Sorry. Which one's the-"
+              "say": "Sorry. Which one's the-",
+              "acting": "patron:irritated"
             },
             {
               "who": "patron",
               "say": "The one yelling. Can you move, though?",
-              "gap": 0
+              "gap": 0,
+              "acting": "irritated, thumb, wave@move"
             }
           ],
           "next": "main"
@@ -512,19 +522,23 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Alright, bud. Hop down for me and come talk to me over here."
+              "say": "Alright, bud. Hop down for me and come talk to me over here.",
+              "acting": "driver:offended"
             },
             {
               "who": "driver",
-              "say": "I can't right now. I'm in the middle of it."
+              "say": "I can't right now. I'm in the middle of it.",
+              "acting": "whispering, stop"
             },
             {
               "who": "officer",
-              "say": "In the middle of what?"
+              "say": "In the middle of what?",
+              "acting": "driver:proud, otherMan:dreading"
             },
             {
               "who": "driver",
-              "say": "The vows."
+              "say": "The vows.",
+              "acting": "proud"
             },
             {
               "act": {
@@ -535,19 +549,23 @@
             },
             {
               "who": "otherMan",
-              "say": "I just came in for wings."
+              "say": "I just came in for wings.",
+              "acting": "embarrassed, whoa"
             },
             {
               "who": "driver",
-              "say": "He's nervous. I had a guy in here one time, he threw up on the pool table, and they're still together."
+              "say": "He's nervous. I had a guy in here one time, he threw up on the pool table, and they're still together.",
+              "acting": "judgmental, thumb, remembering@one time, gagging@threw up, proud@still together"
             },
             {
               "who": "officer",
-              "say": "Okay. How much have you had to drink tonight?"
+              "say": "Okay. How much have you had to drink tonight?",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
-              "say": "Tonight, or in general?"
+              "say": "Tonight, or in general?",
+              "acting": "confused, cock"
             }
           ],
           "fork": {
@@ -555,17 +573,20 @@
               {
                 "label": "Tonight",
                 "next": "tonight",
-                "say": "Tonight."
+                "say": "Tonight.",
+                "acting": "driver:evasive, bartender:sideeye"
               },
               {
                 "label": "You gotta go home, man",
                 "next": "home",
-                "say": "You gotta go home, man."
+                "say": "You gotta go home, man.",
+                "acting": "driver:offended"
               },
               {
                 "label": "Who are these two?",
                 "next": "couple",
-                "say": "Who are these two?"
+                "say": "Who are these two?",
+                "acting": "driver:proud, otherMan:dreading"
               }
             ],
             "silence": {
@@ -579,7 +600,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Tonight."
+              "say": "Tonight.",
+              "acting": "driver:evasive"
             }
           ],
           "next": "tonight"
@@ -589,11 +611,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I had two."
+              "say": "I had two.",
+              "acting": "innocent, count"
             },
             {
               "who": "bartender",
-              "say": "He's had nine."
+              "say": "He's had nine.",
+              "acting": "deadpan, count, driver:offended"
             },
             {
               "act": {
@@ -604,11 +628,13 @@
             },
             {
               "who": "driver",
-              "say": "She's counting the little ones!"
+              "say": "She's counting the little ones!",
+              "acting": "offended, pinch@little ones"
             },
             {
               "who": "bartender",
-              "say": "There's no little ones. I don't pour little ones."
+              "say": "There's no little ones. I don't pour little ones.",
+              "acting": "offended, noNo"
             }
           ],
           "next": "banned"
@@ -618,7 +644,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I am home. Who do you think's in that picture?"
+              "say": "I am home. Who do you think's in that picture?",
+              "acting": "proud, thumb@picture"
             },
             {
               "act": {
@@ -635,7 +662,8 @@
             },
             {
               "who": "officer",
-              "say": "Which one's you?"
+              "say": "Which one's you?",
+              "acting": "driver:proud"
             },
             {
               "act": {
@@ -649,7 +677,8 @@
             },
             {
               "who": "driver",
-              "say": "That's Phil. That's Phil's brother. That's the guy with the boat, he owes me money. This one. No. That's Phil again."
+              "say": "That's Phil. That's Phil's brother. That's the guy with the boat, he owes me money. This one. No. That's Phil again.",
+              "acting": "proud, count, remembering@boat, resentful@owes me, confused@Phil again"
             }
           ],
           "next": "banned"
@@ -659,11 +688,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "That's the happiest couple I've ever done."
+              "say": "That's the happiest couple I've ever done.",
+              "acting": "lovestruck, sweep"
             },
             {
               "who": "otherMan",
-              "say": "We don't know each other."
+              "say": "We don't know each other.",
+              "acting": "dreading, shake"
             },
             {
               "act": {
@@ -674,7 +705,8 @@
             },
             {
               "who": "patron2",
-              "say": "His name's Ben. He does gutters."
+              "say": "His name's Ben. He does gutters.",
+              "acting": "lovestruck, whispering"
             }
           ],
           "next": "banned"
@@ -684,23 +716,28 @@
           "steps": [
             {
               "who": "bartender",
-              "say": "He's banned, by the way."
+              "say": "He's banned, by the way.",
+              "acting": "resigned, thumb"
             },
             {
               "who": "officer",
-              "say": "He's banned?"
+              "say": "He's banned?",
+              "acting": "driver:innocent"
             },
             {
               "who": "bartender",
-              "say": "Since August."
+              "say": "Since August.",
+              "acting": "deadpan, count"
             },
             {
               "who": "officer",
-              "say": "So why's he in here?"
+              "say": "So why's he in here?",
+              "acting": "bartender:guilty"
             },
             {
               "who": "bartender",
-              "say": "I don't know. He comes in. He says hi to everybody, he brings me a thing from the farm stand. What am I gonna do, tackle him?"
+              "say": "I don't know. He comes in. He says hi to everybody, he brings me a thing from the farm stand. What am I gonna do, tackle him?",
+              "acting": "confused, shrug, lovestruck@farm stand, disbelief@tackle"
             },
             {
               "act": {
@@ -710,15 +747,18 @@
             },
             {
               "who": "driver",
-              "say": "You can't ban me. I'm the mayor!"
+              "say": "You can't ban me. I'm the mayor!",
+              "acting": "defiant, chop, bragging@mayor"
             },
             {
               "who": "officer",
-              "say": "You're not the mayor."
+              "say": "You're not the mayor.",
+              "acting": "driver:mockShock"
             },
             {
               "who": "driver",
-              "say": "Ask anybody! Ask him!"
+              "say": "Ask anybody! Ask him!",
+              "acting": "defiant, sweep, point@him"
             },
             {
               "act": {
@@ -729,11 +769,13 @@
             },
             {
               "who": "patron",
-              "say": "I'm watching the game."
+              "say": "I'm watching the game.",
+              "acting": "bored, wave"
             },
             {
               "who": "driver",
-              "say": "He voted for me."
+              "say": "He voted for me.",
+              "acting": "whispering, proud"
             },
             {
               "act": {
@@ -747,17 +789,20 @@
               {
                 "label": "Let's get some air, Mr. Mayor",
                 "next": "air",
-                "say": "Okay, Mr. Mayor. Let's get some air."
+                "say": "Okay, Mr. Mayor. Let's get some air.",
+                "acting": "driver:proud, bartender:relieved"
               },
               {
                 "label": "Can I call someone to get you?",
                 "next": "call",
-                "say": "Is there somebody I can call to come get you?"
+                "say": "Is there somebody I can call to come get you?",
+                "acting": "driver:evasive, bartender:sheepish"
               },
               {
                 "label": "Ma'am, what'd you tell him?",
                 "next": "told",
-                "say": "Ma'am, what'd you tell him?"
+                "say": "Ma'am, what'd you tell him?",
+                "acting": "bartender:guilty"
               }
             ],
             "silence": {
@@ -771,7 +816,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Is there somebody I can call to come get you?"
+              "say": "Is there somebody I can call to come get you?",
+              "acting": "driver:evasive, bartender:sheepish"
             }
           ],
           "next": "call"
@@ -781,11 +827,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "That's respect. Did you hear that? Mister!"
+              "say": "That's respect. Did you hear that? Mister!",
+              "acting": "proud, chinUp, bragging@Mister"
             },
             {
               "who": "officer",
-              "say": "Come on. Grab your coat."
+              "say": "Come on. Grab your coat.",
+              "acting": "driver:proud"
             },
             {
               "act": {
@@ -796,15 +844,18 @@
             },
             {
               "who": "driver",
-              "say": "That's not my coat. She's spoken for."
+              "say": "That's not my coat. She's spoken for.",
+              "acting": "mockShock, stop, whispering@spoken for"
             },
             {
               "who": "officer",
-              "say": "Who is?"
+              "say": "Who is?",
+              "acting": "driver:lovestruck"
             },
             {
               "who": "driver",
-              "say": "I did them at eight. Very quiet couple."
+              "say": "I did them at eight. Very quiet couple.",
+              "acting": "lovestruck, whispering@quiet"
             }
           ],
           "next": "bar"
@@ -814,7 +865,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Call my wife."
+              "say": "Call my wife.",
+              "acting": "lovestruck"
             },
             {
               "act": {
@@ -835,22 +887,26 @@
             },
             {
               "who": "officer",
-              "say": "Okay. What's her number?"
+              "say": "Okay. What's her number?",
+              "acting": "bartender:dreading"
             },
             {
               "who": "driver",
-              "say": "She's got a new one."
+              "say": "She's got a new one.",
+              "acting": "evasive"
             },
             {
               "who": "officer",
-              "say": "What is it?"
+              "say": "What is it?",
+              "acting": "driver:embarrassed"
             },
             {
               "wait": 1.6
             },
             {
               "who": "driver",
-              "say": "She didn't say."
+              "say": "She didn't say.",
+              "acting": "devastated, shrug"
             },
             {
               "act": {
@@ -866,15 +922,18 @@
           "steps": [
             {
               "who": "bartender",
-              "say": "I told him it's time to go at eight, and I told him at nine, and then he did a toast to me and I felt bad."
+              "say": "I told him it's time to go at eight, and I told him at nine, and then he did a toast to me and I felt bad.",
+              "acting": "guilty, count@eight, sheepish@felt bad"
             },
             {
               "who": "driver",
-              "say": "It was a good toast."
+              "say": "It was a good toast.",
+              "acting": "proud, nods"
             },
             {
               "who": "bartender",
-              "say": "It was. It was nice."
+              "say": "It was. It was nice.",
+              "acting": "embarrassed, slowNod, chokingUp@nice"
             }
           ],
           "next": "bar"
@@ -884,19 +943,23 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Alright. It's time to go, bud. Let's go."
+              "say": "Alright. It's time to go, bud. Let's go.",
+              "acting": "driver:lovestruck"
             },
             {
               "who": "driver",
-              "say": "I love this bar."
+              "say": "I love this bar.",
+              "acting": "lovestruck, openUp"
             },
             {
               "who": "officer",
-              "say": "I know you do."
+              "say": "I know you do.",
+              "acting": "driver:tearful"
             },
             {
               "who": "driver",
-              "say": "I love these people. I fucking love these people. And I love her. What's her name?"
+              "say": "I love these people. I fucking love these people. And I love her. What's her name?",
+              "acting": "lovestruck, swear@fucking, sweep@these people, confused@her name, cock@her name"
             },
             {
               "act": {
@@ -907,11 +970,13 @@
             },
             {
               "who": "bartender",
-              "say": "Fourteen years."
+              "say": "Fourteen years.",
+              "acting": "deadpan, count"
             },
             {
               "who": "driver",
-              "say": "I know it's a D."
+              "say": "I know it's a D.",
+              "acting": "lightbulb, count"
             }
           ],
           "fork": {
@@ -919,17 +984,20 @@
               {
                 "label": "I'll walk out with you",
                 "next": "walk",
-                "say": "I'll walk out with you."
+                "say": "I'll walk out with you.",
+                "acting": "driver:grateful"
               },
               {
                 "label": "Turn around. Hands behind you",
                 "next": "cuff",
-                "say": "Turn around. Hands behind your back."
+                "say": "Turn around. Hands behind your back.",
+                "acting": "driver:mockShock"
               },
               {
                 "label": "Get out. Now. Move.",
                 "next": "shout",
-                "say": "Get out. Now. Move."
+                "say": "Get out. Now. Move.",
+                "acting": "driver:offended"
               }
             ],
             "silence": {
@@ -943,7 +1011,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Come on. I'll walk out with you."
+              "say": "Come on. I'll walk out with you.",
+              "acting": "driver:grateful"
             }
           ],
           "next": "walk"
@@ -959,18 +1028,21 @@
             },
             {
               "who": "driver",
-              "say": "Lemme finish my drink."
+              "say": "Lemme finish my drink.",
+              "acting": "hopeful, stop"
             },
             {
               "who": "officer",
-              "say": "It's empty."
+              "say": "It's empty.",
+              "acting": "driver:stunned"
             },
             {
               "wait": 2.4
             },
             {
               "who": "driver",
-              "say": "Okay."
+              "say": "Okay.",
+              "acting": "resigned, nod"
             },
             {
               "flag": "walking"
@@ -986,15 +1058,18 @@
             },
             {
               "who": "otherMan",
-              "say": "So is that legal? What he did?"
+              "say": "So is that legal? What he did?",
+              "acting": "dreading, cock"
             },
             {
               "who": "officer",
-              "say": "No."
+              "say": "No.",
+              "acting": "otherMan:relieved"
             },
             {
               "who": "patron2",
-              "say": "He signed something, though."
+              "say": "He signed something, though.",
+              "acting": "skeptical, write, otherMan:terrified"
             },
             {
               "until": "!apart:driver,rack,1.6",
@@ -1009,11 +1084,13 @@
             },
             {
               "who": "driver",
-              "say": "You two be good to each other."
+              "say": "You two be good to each other.",
+              "acting": "lovestruck, chokingUp"
             },
             {
               "who": "officer",
-              "say": "Sir, watch the step. Watch the, there you go."
+              "say": "Sir, watch the step. Watch the, there you go.",
+              "acting": "driver:confused"
             },
             {
               "act": {
@@ -1047,11 +1124,13 @@
             },
             {
               "who": "driver",
-              "say": "You're gonna raise your voice at me? In here? In my house?"
+              "say": "You're gonna raise your voice at me? In here? In my house?",
+              "acting": "offended, thisBig@house"
             },
             {
               "who": "patron",
-              "say": "Down in front!"
+              "say": "Down in front!",
+              "acting": "irritated, wave"
             },
             {
               "act": {
@@ -1062,7 +1141,8 @@
             },
             {
               "who": "driver",
-              "say": "This is my goddamn stool! I'm not leaving my stool!"
+              "say": "This is my goddamn stool! I'm not leaving my stool!",
+              "acting": "stubborn, slap, yelling@stool!"
             },
             {
               "act": {
@@ -1076,12 +1156,14 @@
               {
                 "label": "Sit there, then. I'll wait",
                 "next": "wait",
-                "say": "Okay. Sit there, then. I'll wait."
+                "say": "Okay. Sit there, then. I'll wait.",
+                "acting": "driver:sulking"
               },
               {
                 "label": "Turn around. Hands behind you",
                 "next": "cuff",
-                "say": "Turn around. Hands behind your back."
+                "say": "Turn around. Hands behind your back.",
+                "acting": "driver:defiant"
               }
             ],
             "silence": {
@@ -1098,11 +1180,13 @@
             },
             {
               "who": "driver",
-              "say": "You're just gonna stand there?"
+              "say": "You're just gonna stand there?",
+              "acting": "suspicious, cock"
             },
             {
               "who": "officer",
-              "say": "Yep."
+              "say": "Yep.",
+              "acting": "driver:confused"
             },
             {
               "wait": 4
@@ -1115,7 +1199,8 @@
             },
             {
               "who": "driver",
-              "say": "Well, now it's weird. Now I don't wanna be here."
+              "say": "Well, now it's weird. Now I don't wanna be here.",
+              "acting": "embarrassed, shift"
             }
           ],
           "next": "walk"
@@ -1131,23 +1216,28 @@
             },
             {
               "who": "driver",
-              "say": "Behind me? I won't be able to see them."
+              "say": "Behind me? I won't be able to see them.",
+              "acting": "confused, lookDown"
             },
             {
               "who": "officer",
-              "say": "You don't need to see them."
+              "say": "You don't need to see them.",
+              "acting": "driver:resigned"
             },
             {
               "who": "bartender",
-              "say": "Oh, come on. Do you have to do that?"
+              "say": "Oh, come on. Do you have to do that?",
+              "acting": "guilty, openUp"
             },
             {
               "who": "officer",
-              "say": "You called us."
+              "say": "You called us.",
+              "acting": "bartender:guilty"
             },
             {
               "who": "bartender",
-              "say": "I called for a ride! I said that to the lady! I said, can somebody give him a ride."
+              "say": "I called for a ride! I said that to the lady! I said, can somebody give him a ride.",
+              "acting": "irritated, chop, ashamed@ride"
             },
             {
               "do": "kneel"
@@ -1179,50 +1269,61 @@
           "steps": [
             {
               "who": "driver",
-              "say": "You're not gonna find it."
+              "say": "You're not gonna find it.",
+              "acting": "whispering, smug"
             },
             {
               "who": "officer",
-              "say": "Find what?"
+              "say": "Find what?",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "The chip."
+              "say": "The chip.",
+              "acting": "whispering, scan"
             },
             {
               "who": "officer",
-              "say": "What chip?"
+              "say": "What chip?",
+              "acting": "driver:scheming"
             },
             {
               "who": "driver",
-              "say": "They put it in when I had my back done. It's in my ass. It's how they knew I was here."
+              "say": "They put it in when I had my back done. It's in my ass. It's how they knew I was here.",
+              "acting": "suspicious, whispering, thumb@ass"
             },
             {
               "who": "officer",
-              "say": "The bartender called us."
+              "say": "The bartender called us.",
+              "acting": "driver:skeptical"
             },
             {
               "who": "driver",
-              "say": "Okay, but how'd you know what street?"
+              "say": "Okay, but how'd you know what street?",
+              "acting": "lightbulb, smug@street"
             },
             {
               "wait": 2
             },
             {
               "who": "officer",
-              "say": "You got anything sharp in your pockets?"
+              "say": "You got anything sharp in your pockets?",
+              "acting": "driver:remembering"
             },
             {
               "who": "driver",
-              "say": "There's a fork."
+              "say": "There's a fork.",
+              "acting": "innocent, nod"
             },
             {
               "who": "officer",
-              "say": "Why do you have a fork?"
+              "say": "Why do you have a fork?",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "Is there two? There's supposed to be two."
+              "say": "Is there two? There's supposed to be two.",
+              "acting": "confused, lookDown"
             }
           ],
           "done": true
@@ -1238,11 +1339,13 @@
           "steps": [
             {
               "who": "bartender",
-              "say": "Hey! Hey, he's just drunk! Put it away!"
+              "say": "Hey! Hey, he's just drunk! Put it away!",
+              "acting": "panicked, stop"
             },
             {
               "who": "otherMan",
-              "say": "Get down. Get, just get under the table."
+              "say": "Get down. Get, just get under the table.",
+              "acting": "terrified, whoa, whispering@table"
             }
           ],
           "done": true
@@ -1265,7 +1368,8 @@
             },
             {
               "who": "bartender",
-              "say": "Oh my God, he's sixty! Stop it!"
+              "say": "Oh my God, he's sixty! Stop it!",
+              "acting": "mockShock, stop"
             }
           ],
           "done": true
@@ -1287,7 +1391,8 @@
           "steps": [
             {
               "who": "bartender",
-              "say": "Give it a minute. He comes back in the other door."
+              "say": "Give it a minute. He comes back in the other door.",
+              "acting": "bored, thumb"
             }
           ],
           "done": true
@@ -1308,11 +1413,13 @@
           "steps": [
             {
               "who": "bartender",
-              "say": "No. No! What's wrong with you?"
+              "say": "No. No! What's wrong with you?",
+              "acting": "devastated, fling"
             },
             {
               "who": "patron2",
-              "say": "Ben? Ben, are you okay?"
+              "say": "Ben? Ben, are you okay?",
+              "acting": "terrified, plead"
             }
           ],
           "done": true
@@ -1334,7 +1441,8 @@
           "steps": [
             {
               "who": "otherMan",
-              "say": "Can I eat? Is it okay if I eat?"
+              "say": "Can I eat? Is it okay if I eat?",
+              "acting": "dreading, whispering"
             }
           ],
           "done": true

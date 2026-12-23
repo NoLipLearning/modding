@@ -170,6 +170,7 @@ const stageFrame = (s: StageBody | undefined, t: number) => ({
   ...(s?.hold ? { hold: s.hold } : {}),
   ...(s?.wear?.length ? { wear: s.wear } : {}),
   ...(s?.gaze !== undefined ? { gaze: s.gaze } : {}),
+  ...(s?.gaze && s.attends ? { attends: true } : {}),
   ...(s?.face && t < (s.face.release ?? s.face.until) ? { expression: s.face } : {}),
 });
 
