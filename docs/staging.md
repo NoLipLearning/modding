@@ -225,6 +225,19 @@ and fails on a face that flickers or a suspect who never says a word.
 
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
 
+### Who looks at whom
+
+People look at each other by themselves; a scene only says so when it wants something special.
+
+- **Whoever is talking.** The sim picks the main target (`packages/sim/src/dialogue/attention.ts`):
+  while a suspect or bystander talks, everybody free within 9 m looks at them.
+- **The small looks** are drawn by the client (`packages/client/src/render/gaze.ts`): a talker glances at the
+  person they mention, that person looks up, the others check how they take it. A bang turns heads, a
+  drawn gun holds them. Any look lasts at least 0.4 s.
+- **You**, when you talk, when they answer you, and most of the time when it is quiet.
+- The eyes go first and the head follows; a glance is mostly eyes. Eyes turned aside show their whites.
+- A scene's own `gaze`, `look` or `shy` always wins: nothing here touches it.
+
 ## Adding a model
 
 One function in `setKit.ts` or `carryKit.ts`, standing on the ground at the origin and facing +z.
