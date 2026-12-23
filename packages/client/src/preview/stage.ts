@@ -290,6 +290,45 @@ Object.assign(window, {
     renderer.render(scene, cam);
   },
 });
+/** &show=grip&only=cup,nozzle: the right hand close up, one thing in a row, from four sides (&sex=f: a woman's). */
+if (show === 'grip') {
+  const names = only ?? HOLD_KINDS;
+  scene.clear();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(1, 3, 2);
+  scene.add(sun);
+  const w = innerWidth / 5;
+  const h = innerHeight / names.length;
+  const near = new THREE.PerspectiveCamera(24, w / h, 0.05, 20);
+  renderer.setScissorTest(true);
+  names.forEach((kind, row) => {
+    const v = createHumanView({ ...AS.driver!, sex: q.get('sex') === 'f' ? 'f' : 'm' }, scene);
+    const arms = (q.get('arms') ?? 'carry') as (typeof ARMS)[number];
+    const folded = arms === 'foldArms' || arms === 'hugSelf' || arms === 'signing' ? { folded: arms } : {};
+    v.carry.hold(kind);
+    for (let n = 0; n < 40; n++) {
+      const t = 100 + n / 30;
+      v.applyLivePose(posed({ arms, hold: kind }, t), { t, x: 0, z: 0, yaw: 0, lookAt: null, ...folded });
+      v.update(t);
+    }
+    v.root.updateMatrixWorld(true);
+    const hand = v.pivots.handR!.localToWorld(new THREE.Vector3(0.08, -0.16, 0));
+    // From the front, his left, above in front, behind his shoulder and from his right.
+    const from = [[-0.5, 0.35, 1.5], [1.5, 0.3, 0.6], [0.6, 1.4, 0.8], [1.3, 0.9, -0.5], [-1.5, 0.2, 0.3]] as const; // prettier-ignore
+    from.forEach((d, col) => {
+      near.position
+        .fromArray(d)
+        .multiplyScalar(Number(q.get('far') ?? 1))
+        .add(hand);
+      near.lookAt(hand);
+      renderer.setViewport(col * w, innerHeight - (row + 1) * h, w, h);
+      renderer.setScissor(col * w, innerHeight - (row + 1) * h, w, h);
+      renderer.render(scene, near);
+    });
+    v.root.removeFromParent();
+  });
+}
 document.title = 'ready';
 /** &show=engine: Engine 1 beside the patrol SUV. &from=x,y,z &at=x,y,z place the camera. */
 if (show === 'engine') {

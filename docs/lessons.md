@@ -165,8 +165,9 @@ costs you time, in the form "do this, because that happened".
   goes, for the picture and for who coughs (`sim/src/smoke.ts`).
 - **A paused picture must blend to one fixed moment.** The loop kept moving the blend between two ticks while no tick came, so everybody shook on the
   pause screen (Dec 23). `loop.ts` holds the blend while the game is held.
-- A thing in a hand is placed against the closed fingers, not the wrist (`FIST` and `PINCHED_AT` in `render/carryKit.ts`). Look from the side and from
-  the front: the gas nozzle looked fine from one and floated behind the wrist from the other. `/stage.html?show=holds&only=nozzle` shows it.
+- A thing in a hand has an entry in `render/grips.ts`: where on it the hand goes and how thick it is there. The fingers close until they touch it.
+  Two earlier tries passed their test and still "didn't look like they are holding things": look close up from five sides,
+  `/stage.html?show=grip&only=nozzle,cup&arms=free` (`&sex=f` for a woman), and check finger and thumb, not only the distance to the fist.
 - A jump in time inside a call says when and where it goes (`later` on the `cam` step). Without it the player reads "Camera switched off by the officer".
 - Two slabs of a car that share a face flicker into a broken black line, because the outline is drawn from depth. Let one overlap the other clearly.
 - Better writing took the player's part away: the rewritten calls (Dec 22) had the officer say nearly everything by himself, with the first

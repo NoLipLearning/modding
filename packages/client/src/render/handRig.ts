@@ -45,6 +45,9 @@ const THUMB_BONES: Vec = [0.046, 0.034, 0.03];
 /** Chunky cartoon fingers, but slim enough to tell apart. */
 const THICK = [0.0142, 0.0146, 0.0139, 0.0124];
 const THUMB_THICK = 0.0165;
+/** The sizes of the four fingers and of the thumb, for working out how they close round a thing (grips.ts). */
+export const fingerBones = () => KNUCKLE.map((root, i) => ({ root, bones: BONES[i]!, thick: THICK[i]! }));
+export const thumbBones = () => ({ root: THUMB_ROOT, bones: THUMB_BONES });
 const SLOT = { glove: 0, skin: 1, guard: 2 } as const;
 const NAIL = 5;
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));

@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { posed, type JointName } from '@ci/sim';
 import { digitsLayout } from '../src/render/handRig';
+import { HOLD_KINDS } from '../src/render/carryKit';
+import { GRIPS } from '../src/render/grips';
 import { createHumanView } from '../src/render/humanView';
 
 /** What Eric saw in the game: a nozzle floating behind the wrist, and arms held out with the wrists crossed. */
 const LOOK = { skin: 0xd1a07e, top: 0x2f5d7a, bottom: 0x2b3552, hair: 0x3b2618 };
-const person = () => createHumanView(LOOK, new THREE.Group());
+const person = (sex: 'm' | 'f' = 'm') => createHumanView({ ...LOOK, sex }, new THREE.Group());
 type Person = ReturnType<typeof person>;
 
 /** Each finger is drawn as rings of this many points, then its nail. The first finger is digit 0, the thumb 4. */
@@ -14,8 +16,8 @@ const RING = 12;
 const THUMB = 4;
 
 /** Somebody holding `kind`, their fingers closed on it: where the drawn fingers are, and how far the thing is. */
-function holding(kind: string) {
-  const h = person();
+function holding(kind: string, sex: 'm' | 'f' = 'm') {
+  const h = person(sex);
   h.applyPose(posed({ arms: 'carry', hold: kind }, 0.5));
   const hand = h.pivots.handR!;
   const body = new Set<THREE.Object3D>();
@@ -52,10 +54,13 @@ function holding(kind: string) {
       .map((i) => corner(fingers, i));
   const spot = new THREE.Vector3();
   return {
-    /** From the end of a finger to the thing's surface. */
-    tip: (d: number) => away(middle(digit(d).slice(-RING))),
-    /** From the middle of the four curled fingers to the thing's surface. */
-    fist: () => away(middle([0, 1, 2, 3].flatMap(digit))),
+    /** The gap between the skin of a finger and the thing. */
+    touch: (d: number) =>
+      Math.min(
+        ...digit(d)
+          .slice(RING * 6)
+          .map(away),
+      ),
   };
   function away(p: THREE.Vector3): number {
     return Math.min(...faces.map((f) => f.closestPointToPoint(p, spot).distanceTo(p)));
@@ -78,18 +83,17 @@ const settle = (h: Person, pose: readonly number[], folded: 'foldArms' | 'hugSel
 };
 
 describe('holding things and folding arms', () => {
-  it.each(['nozzle', 'glass', 'cup'])('the %s is inside the closed fist', (kind) => {
-    // Beside the wrist, as it was, it was 3.7 cm or more from the curled fingers.
-    expect(holding(kind).fist()).toBeLessThan(0.028);
-  });
-
-  it.each(['ticket', 'insurance', 'licence', 'ticketBook'])(
-    'the %s is between the first finger and the thumb',
-    (kind) => {
-      const h = holding(kind);
-      // Against the back of the hand, as they were, both fingertips are 6 cm or more away.
-      expect(h.tip(0)).toBeLessThan(0.05);
-      expect(h.tip(THUMB)).toBeLessThan(0.07);
+  // Eric, twice: "still doesn't look like they are [holding] things". A bucket hangs between both hands.
+  const KINDS = HOLD_KINDS.filter((k) => k !== 'bucket');
+  it.each(KINDS.flatMap((k) => [[k, 'm'] as const, [k, 'f'] as const]))(
+    'the %s is in the hand (%s): the fingers and the thumb touch it',
+    (kind, sex) => {
+      expect(GRIPS[kind], 'give it a grip in grips.ts').toBeDefined();
+      const h = holding(kind, sex);
+      expect(h.touch(0)).toBeLessThan(0.01);
+      expect(h.touch(THUMB)).toBeLessThan(0.03);
+      // What a fist goes round, the next finger goes round too.
+      if (GRIPS[kind]!.as === 'bar') expect(h.touch(1)).toBeLessThan(0.02);
     },
   );
 

@@ -24,12 +24,12 @@ const WAYS: Record<Folded, readonly [left: readonly [V3, V3], right: readonly [V
   // The book across the front in the right hand, the left one writing on it.
   signing: [
     [
-      [0.15, -0.72, 0.62],
-      [-0.86, 0.2, 0.5],
+      [0.3, -0.55, 0.85],
+      [-0.64, 0.14, 0.76],
     ],
     [
-      [0.1, -0.9, 0.3],
-      [-0.45, 0.08, 0.85],
+      [0.12, -0.95, 0.15],
+      [-0.5, 0.1, 0.85],
     ],
   ],
   hugSelf: [

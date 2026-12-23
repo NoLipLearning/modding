@@ -13,7 +13,7 @@ import { pinchedPistol, waistGrip } from './quikFuelKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
 import { CHUNK } from './sculpt/body';
 import { PAPERWORK } from './paperwork';
-import { gripFor } from './personHands';
+import { GRIPS, HAND_AT, HELD_AT, HELD_SIZE, putInHand } from './grips';
 import { dropModel, paint, PartKit, shine } from './partKit';
 
 /**
@@ -147,22 +147,6 @@ export const HOLD_KINDS: readonly string[] = [
   ...ITEM_KINDS.filter((k) => k !== 'pistol' && k !== 'cuffs'),
 ];
 
-/** Items modelled lying along +x that point out of the fist instead of standing in it. */
-const LYING: readonly string[] = [
-  'knife',
-  'flashlight',
-  'phone',
-  'licence',
-  'wallet',
-  'baggie',
-  'tongs',
-  'pinchedPistol',
-  'boxCutter',
-  'envelope',
-  'folder',
-  ...Object.keys(PAPERWORK),
-];
-
 /** One held or put-down thing, resting on its base at the origin. */
 export function buildHold(kind: string): THREE.Group | null {
   const make = HOLDS[kind];
@@ -170,35 +154,37 @@ export function buildHold(kind: string): THREE.Group | null {
   return HOLD_KINDS.includes(kind) ? buildItem(kind as ItemKind) : null;
 }
 
-/** The middle of the closed right hand, and where its thumb meets the fingers (the palm is on the +x side). */
-const FIST = new THREE.Vector3(0.045, -0.088, 0);
-const PINCHED_AT = new THREE.Vector3(0.072, -0.112, 0.045);
-
-/** Turned to sit in the right fist: with the forearm level, a glass stands upright. */
-function inFist(kind: string): THREE.Group | null {
+/** A thing in the right hand, for a hand of `size` (hangs where held things do, HELD_AT). grips.ts says how. */
+export function inFist(kind: string, size: number): THREE.Group | null {
   const model = buildHold(kind);
   if (!model) return null;
   const g = new THREE.Group();
   g.add(model);
-  if (kind === 'phoneUp') {
-    // Above the fists and between them, the screen toward the holder.
-    model.position.set(0.1, -0.06, 0.12);
-  } else if (LYING.includes(kind)) {
-    // Long side along the arm, face turned up toward the holder.
-    model.quaternion.setFromRotationMatrix(
-      new THREE.Matrix4().makeBasis(
-        new THREE.Vector3(0, -1, 0),
-        new THREE.Vector3(0, 0, 1),
-        new THREE.Vector3(-1, 0, 0),
-      ),
-    );
-    if (gripFor(kind) === 'pinch') model.position.copy(PINCHED_AT);
-    else model.position.set(0, -0.06, 0.03);
+  const grip = GRIPS[kind];
+  if (grip) {
+    // The hand's own place, undoing what the held things hang from.
+    g.position
+      .set(...HAND_AT)
+      .sub(new THREE.Vector3(...HELD_AT))
+      .divideScalar(HELD_SIZE);
+    g.scale.setScalar(size / HELD_SIZE);
+    putInHand(model, grip);
   } else {
+    // A bucket, between both hands.
     model.rotation.x = H;
-    if (gripFor(kind) === 'pinch') model.position.copy(PINCHED_AT).z -= 0.05;
-    else model.position.set(FIST.x, FIST.y, -0.03);
+    model.position.set(0.045, -0.088, -0.03);
   }
+  return g;
+}
+
+/** The pen in the left hand of somebody signing something: the right hand's, in a mirror. */
+export function penInLeft(size: number): THREE.Group {
+  const g = new THREE.Group();
+  const pen = buildHold('pen')!;
+  putInHand(pen, GRIPS.pen!);
+  g.add(pen);
+  g.position.set(...HAND_AT);
+  g.scale.set(-size, size, size);
   return g;
 }
 
@@ -449,6 +435,8 @@ export function createCarry(
   hand: THREE.Object3D,
   at: Record<WornOn, THREE.Object3D>,
   onFeet: (feet: Feet | undefined) => void = () => {},
+  /** How big this body's hands are (1: a man's). */
+  handSize: () => number = () => 1,
 ): Carry {
   let held: THREE.Group | null = null;
   let heldKind: string | undefined;
@@ -460,7 +448,7 @@ export function createCarry(
       if (kind === heldKind) return;
       heldKind = kind;
       if (held) dropModel(held);
-      held = kind ? inFist(kind) : null;
+      held = kind ? inFist(kind, handSize()) : null;
       if (held) hand.add(held);
     },
     kind: () => heldKind,

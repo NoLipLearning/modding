@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { drawDigits, palmMesh, POSE_N, digitsLayout } from './handRig';
 import { POSES, type PoseName } from './handPoses';
+import { fingersFor, GRIPS, HAND, HAND_AT } from './grips';
 
 /**
  * Real fingers for everybody. The sculpted hand is one closed mitten; up close it is swapped for the
@@ -55,31 +56,9 @@ const DOING: Partial<Record<string, PoseName>> = {
   rubHands: 'soft',
   plead: 'flat',
 };
-/** How the fingers close on what is held: thin flat things are pinched, trays and pads carried, the rest gripped. */
-const PINCHED = [
-  'pen',
-  'keys',
-  'licence',
-  'papers',
-  'envelope',
-  'baggie',
-  'pinchedPistol',
-  'cookie',
-  'receipt',
-  'ticket',
-  'insurance',
-];
-const CARRIED = ['clipboard', 'folder', 'pizzaBox', 'box', 'tray', 'book', 'notebook', 'ticketBook'];
-export function gripFor(hold: string): PoseName {
-  if (PINCHED.includes(hold)) return 'pinch';
-  if (CARRIED.includes(hold)) return 'tray';
-  return 'hook';
-}
-
 /** Size and place of the jointed hand on the arm, matched to the mitten it stands in for. */
-const SIZE = 2.15 / 2.2; // for each unit of the mitten's own scale
-const LIFT = -0.02;
-const FEM = 0.86;
+const SIZE = HAND / 2.2; // for each unit of the mitten's own scale
+export const FEM = 0.86;
 /** Fingers get there about this fast (per second). */
 const RATE = 14;
 const TURN = {
@@ -148,7 +127,7 @@ export function createPersonHands(
       to.setXYZ(i, r + (1 - r) * k, g + (1 - g) * k * 0.8, b + (1 - b) * k * 0.8);
     }
     to.needsUpdate = true;
-    mesh.position.set(0, LIFT, 0.01);
+    mesh.position.set(...HAND_AT);
   };
   const show = (h: Hand, want: boolean) => {
     const live = want && !h.hurt;
@@ -177,15 +156,13 @@ export function createPersonHands(
         // Bigger hands (the grill call's trip) are bigger fingers too.
         h.mesh.scale.setScalar(SIZE * h.mitt!.scale.x * (fem() ? FEM : 1));
         const act = use.doing?.[i];
-        const name: PoseName =
-          i && use.hold
-            ? gripFor(use.hold)
-            : act
-              ? (DOING[act] ?? 'open')
-              : use.bent[i]! > 0.7
-                ? 'open'
-                : 'loose';
-        const goal = POSES[name];
+        const bent = use.bent[i]! > 0.7;
+        const grip = use.hold ? GRIPS[use.hold] : undefined;
+        let goal: ArrayLike<number>;
+        if (use.hold && i) goal = grip ? fingersFor(grip) : POSES.hook;
+        else if (act) goal = POSES[DOING[act] ?? 'open'];
+        else if (grip?.both && bent) goal = fingersFor(grip);
+        else goal = bent ? POSES.open : POSES.loose;
         let moved = false;
         for (let j = 0; j < POSE_N; j++) {
           h.now[j]! += (goal[j]! - h.now[j]!) * k;

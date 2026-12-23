@@ -145,16 +145,18 @@ export const CRASH_PIECES: Record<string, (p: SetParams) => THREE.Group | SetVie
 
 export const CRASH_HOLDS: Record<string, () => THREE.Group> = {
   flipFlop: () => flipFlop(new PartKit()).build('hold:flipFlop'),
-  /** A paper bag from the drive-through, with a box of nuggets sticking out of the top. */
+  /** A paper bag from the drive-through, held by its twisted neck, a box of nuggets sticking out of the top. */
   foodBag: () =>
     new PartKit()
       .box(0xc89a62, [0.16, 0.2, 0.1], [0, 0.1, 0])
       .box(0xb58750, [0.162, 0.03, 0.102], [0, 0.185, 0])
       .box(0xd23a2a, [0.1, 0.07, 0.004], [0, 0.1, 0.052])
       .box(0xf4c430, [0.06, 0.03, 0.005], [0, 0.1, 0.053])
-      .box(0xf6f2e6, [0.09, 0.06, 0.06], [-0.02, 0.21, 0], [0, 0, 0.15])
-      .add(paint(0xd89a3a, 0.7), new THREE.IcosahedronGeometry(0.02, 0), [-0.04, 0.245, 0])
-      .add(paint(0xd89a3a, 0.7), new THREE.IcosahedronGeometry(0.019, 0), [0, 0.25, 0.01])
+      .tube(0xc89a62, [0.03, 0.05, 0.1], [0, 0.245, 0], [0, 0, 0], 8)
+      .tube(0xc89a62, [0.055, 0.03, 0.05], [0, 0.315, 0], [0, 0, 0], 8)
+      .box(0xf6f2e6, [0.09, 0.06, 0.06], [-0.01, 0.345, 0], [0, 0, 0.15])
+      .add(paint(0xd89a3a, 0.7), new THREE.IcosahedronGeometry(0.02, 0), [-0.03, 0.38, 0])
+      .add(paint(0xd89a3a, 0.7), new THREE.IcosahedronGeometry(0.019, 0), [0.01, 0.385, 0.01])
       .build('hold:foodBag'),
   /** A manila folder with neat tabs and papers in it. */
   folder: () =>

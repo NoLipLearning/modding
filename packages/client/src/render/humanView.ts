@@ -1,9 +1,8 @@
 import type { Feet } from './sculpt/palette';
 import { copyHoles, isCloth, mendCloth, pierce } from './clothHoles';
 import { stumpMesh } from './stump';
-import { createCarry, type Carry } from './carryKit';
+import { createCarry, inFist, penInLeft, type Carry } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
-import { buildItem } from './itemModels';
 import * as THREE from 'three';
 import { groundY } from './terrain';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
@@ -30,7 +29,8 @@ const _tornB = new THREE.Vector3();
 import { createLife, type LifeInput } from './life';
 import { armClear, clearArms } from './armClear';
 import { createFold } from './foldArms';
-import { createPersonHands, type HandUse } from './personHands';
+import { HELD_AT, HELD_SIZE } from './grips';
+import { createPersonHands, FEM, type HandUse } from './personHands';
 import { createBodyActing } from './bodyActing';
 import { createSteps, SHIN } from './steps';
 
@@ -432,8 +432,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   /** Whether anybody asked for a face since the last picture; if not, the body gets on with its own. */
   let asked = false;
   // Held things sit in the middle of the big mitt, a size up so they are not lost in it.
-  const held = group(R.hand, 0, -0.1, 0.02);
-  held.scale.setScalar(1.4);
+  const held = group(R.hand, ...HELD_AT);
+  held.scale.setScalar(HELD_SIZE);
   const gun = group(held, 0, 0, 0);
   // A size up again: a normal pistol vanishes against the goofy mitts.
   gun.scale.setScalar(1.5);
@@ -451,18 +451,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const tools = createMateTools(gun);
   gun.visible = false;
   const knife = group(held, 0, 0, 0);
-  // The chunky item models, turned to the fist: the knife points down out of the hand, the phone
-  // stands upright with its screen toward the viewer.
-  const knifeModel = buildItem('knife', false);
-  knifeModel.quaternion.setFromRotationMatrix(
-    new THREE.Matrix4().makeBasis(
-      new THREE.Vector3(0, -1, 0),
-      new THREE.Vector3(1, 0, 0),
-      new THREE.Vector3(0, 0, 1),
-    ),
-  );
-  knifeModel.position.set(0, -0.015, 0.03);
-  knife.add(knifeModel);
+  const handSize = () => (colors.sex === 'f' && !colors.vest ? FEM : 1);
+  knife.add(inFist('knife', handSize())!);
   knife.visible = false;
   const carry = createCarry(
     held,
@@ -471,19 +461,12 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       colors = { ...colors, feet };
       remake();
     },
+    handSize,
   );
   const phone = group(held, 0, 0, 0);
-  const phoneModel = buildItem('phone', false);
-  phoneModel.quaternion.setFromRotationMatrix(
-    new THREE.Matrix4().makeBasis(
-      new THREE.Vector3(0, 1, 0),
-      new THREE.Vector3(0, 0, 1),
-      new THREE.Vector3(1, 0, 0),
-    ),
-  );
-  phoneModel.position.set(0, -0.08, 0.035);
-  phone.add(phoneModel);
+  phone.add(inFist('phone', handSize())!);
   phone.visible = false;
+  let pen: THREE.Group | null = null;
 
   /** Corners of a small thing in the hand (a phone, a glass), in the hand's space: they stay out of the face too. */
   let propKey = '';
@@ -925,6 +908,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       }
       life.reset();
       doing = undefined;
+      if (pen) pen.visible = false;
       acting.reset();
       free = true;
       ragdoll = true;
@@ -954,7 +938,10 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       live = f.t;
       this.applyPose(life.apply(a, f));
       live = null;
-      doing = f.folded === 'signing' ? ['write', null] : f.fingers;
+      const signing = f.folded === 'signing';
+      doing = signing ? ['write', null] : f.fingers;
+      if (signing && !pen) L.hand.add((pen = penInLeft(handSize())));
+      if (pen) pen.visible = signing;
       const stand = () => {
         const roll = hips.rotation.z;
         steps.apply(root, hips, legs, life.gait);
