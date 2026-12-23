@@ -33,6 +33,10 @@ export default defineConfig({
       // Hands stay out of faces and never snap; nobody in a call wears anybody else's top.
       'packages/client/test/peopleHands.test.ts',
       'packages/sim/test/wardrobe.test.ts',
+      // Feet stay where they are put, knees bend the right way, and nobody glides along on stiff legs.
+      'packages/sim/test/gait.test.ts',
+      'packages/client/test/steps.test.ts',
+      'packages/client/test/ankle.test.ts',
       'packages/director/test/plan.test.ts',
       'packages/director/test/adaptive.test.ts',
       // The video of the newer calls says who and what was really there.

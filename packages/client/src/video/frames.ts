@@ -1,5 +1,5 @@
 import { lerp, wrapAngle } from '@ci/shared';
-import type { Frame } from '@ci/sim';
+import { swing, type Frame } from '@ci/sim';
 
 /** Index of the last frame at or before t (binary search). */
 export function frameIndex(frames: readonly Frame[], t: number): number {
@@ -31,12 +31,38 @@ function lerpOfficer(a: Frame['officer'], b: Frame['officer'], k: number): Frame
   };
 }
 
+/** The stride between two frames. Starting or stopping counts as a swing growing or dying away. */
+function strideAt(
+  a: Frame['driver']['stride'],
+  b: Frame['driver']['stride'],
+  k: number,
+): Frame['driver']['stride'] {
+  if (!a && !b) return undefined;
+  const [p, q] = [a ?? { ...b!, amt: 0 }, b ?? { ...a!, amt: 0 }];
+  return { ...p, phase: lerp(p.phase, q.phase, k), amt: lerp(p.amt, q.amt, k) };
+}
+
+type Posed = Pick<Frame['driver'], 'pose' | 'stride'>;
+/** The pose between two frames. Legs in the middle of a stride go round with it, not straight across. */
+function between(a: Posed, b: Posed, k: number): Posed {
+  const still = (p: Posed) => {
+    const out = p.pose.slice();
+    if (p.stride) swing(out, p.stride, -1);
+    return out;
+  };
+  const [p, q] = [still(a), still(b)];
+  const pose = p.map((v, j) => lerp(v, q[j] ?? v, k));
+  const stride = strideAt(a.stride, b.stride, k);
+  if (stride) swing(pose, stride);
+  return { pose, ...(stride ? { stride } : {}) };
+}
+
 function lerpSuspect(a: Frame['driver'], b: Frame['driver'], k: number): Frame['driver'] {
   return {
     ...a,
     pos: lv(a.pos, b.pos, k),
     yaw: a.yaw + wrapAngle(b.yaw - a.yaw) * k,
-    pose: a.pose.map((v, j) => lerp(v, b.pose[j] ?? v, k)),
+    ...between(a, b, k),
     doorAngle: lerp(a.doorAngle, b.doorAngle, k),
     ragdoll: a.ragdoll && b.ragdoll ? a.ragdoll.map((v, j) => lerp(v, b.ragdoll![j] ?? v, k)) : a.ragdoll,
   };
@@ -92,7 +118,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               ...c,
               pos: lv(c.pos, n.pos, k),
               yaw: c.yaw + wrapAngle(n.yaw - c.yaw) * k,
-              pose: c.pose.map((v, q) => lerp(v, n.pose[q] ?? v, k)),
+              ...between(c, n, k),
             };
           }),
         }
