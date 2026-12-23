@@ -1154,10 +1154,14 @@ class Studio:
         line, best = audition_line(self.char(pid)), None
         for t in fresh():
             a = sf.read(str(self.out / t['file']), dtype='float32')[0]
-            bad = len(checker.check(a, line)) + (0 if self.fake or is_kid(t['desc']) else 2 * off_sex(pitch(a), q['sex']))
+            faults, hz = len(checker.check(a, line)), 0 if self.fake or is_kid(t['desc']) else pitch(a)
+            off = off_sex(hz, q['sex'])
+            bad = (faults > 1, off, (hz if q['sex'] == 'm' else -hz) if off else 0, faults)
             if best is None or bad < best[0]:  # as written comes first, so it wins a tie
                 best = (bad, t)
-        if not best or best[0] > 1:
+        # Garbled words are refused. Pitch only ranks: two thirds of the men in the game, the officer too, sit above
+        # off_sex's line, so refusing on it left men with no voice and their lines unrecorded.
+        if not best or best[0][0]:
             self.live.log(f'{q["name"]}: none of the tries is good enough to choose without you. Pick one in the People tab.', 'warn')
             return
         now_ = self.actors().get(pid, {})
@@ -1167,7 +1171,8 @@ class Studio:
             self.live.log(f'{q["name"]}: {err}', 'warn')
             return
         self.edit_actors(lambda d: d[pid].update(chosen=True))
-        self.live.log(f'CHOSEN FOR YOU: {q["name"]} ({best[1]["label"].lower()}). Change it in the People tab any time.')
+        doubt = f' It is {"high for a man" if q["sex"] == "m" else "low for a woman"}, so give it a listen.' if best[0][1] else ''
+        self.live.log(f'CHOSEN FOR YOU: {q["name"]} ({best[1]["label"].lower()}). Change it in the People tab any time.{doubt}')
 
     def run_batch(self) -> None:
         """Record the new calls. Whoever has no voice yet, or one of the wrong sex, gets three to pick from; their lines wait."""
@@ -1388,7 +1393,8 @@ class Studio:
             used = self.in_the_game()[0]
         except (RuntimeError, OSError):  # no fresh list: drop nothing
             used = None
-        alive = lambda rel: used is None or rel.startswith('reaction/') or rel in used
+        first = lambda rel: re.sub(r'-t\d+$', '', rel)  # "no-62366f-t2" is another take of "no-62366f" (takes.py)
+        alive = lambda rel: used is None or rel.startswith('reaction/') or first(rel) in used
         for key in [k for k in cast['seconds'] if not alive(k.split('/', 1)[1])]:  # lines rewritten since the last Send
             del cast['seconds'][key]
             (public / (key + '.m4a')).unlink(missing_ok=True)

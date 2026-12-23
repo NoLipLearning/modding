@@ -94,3 +94,7 @@ costs you time, in the form "do this, because that happened".
   commit, with 18,000 files left unsaved on the game branch. Every machine we test on has a name set, so nobody saw it.
 - Turning a shout up hardly makes it louder (Dec 23): the soft clip and compressor in `sfx.ts` leave only 3.6 dB of a tripled gain. To
   make a fight stand out, play the talk lower (`"talk": 0.5` on the scene). Measure after the chain, not before it.
+- Measure a threshold on the real voices before it may refuse anything (Dec 23): the studio would not choose a man's voice above 195 Hz, but
+  two thirds of the men in the game sit above that, the officer included. Dale got nine tries and no voice. Pitch now ranks the tries only.
+- Style words do not make a cloned voice shout (Dec 23): VoxCPM copies how the reference clip sounds. For a shout, use a clip of the same person
+  already shouting as the reference (`tools/voice-studio/takes.py`, which also makes several takes of a line: `<key>-t2`, `-t3`).
