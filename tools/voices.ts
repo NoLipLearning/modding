@@ -91,6 +91,9 @@ import { findsLine } from '../packages/sim/src/search';
 import { BANTER_LINES, CREW_LINES } from '../packages/sim/src/banter';
 import afterCall from '../content/dialogue/afterCall.json' with { type: 'json' };
 import { TOWN_SECRETS } from '../packages/shared/src/secrets';
+import { TRIES } from '../packages/sim/src/pursuitTries';
+import { ACTIONS, DEFAULT_KEYS, keyLabel, type Action } from '../packages/client/src/keys';
+import { spokenInCode } from './spoken';
 
 /** `slots`: who says it, for a line out of a call's scene ("bar-fight/otherMan"); the cast sheet reads it. */
 type Line = { voice: VoiceId; key: string; text: string; slots?: string[] };
@@ -341,7 +344,11 @@ function listLines(): void {
   strings(COMMON.oneAtATime).forEach((t) => add('driver', t));
   strings(COMMON.lines).forEach((t) => add('driver', t));
   Object.values(COMMON.comments).forEach((byMood) => strings(byMood).forEach((t) => add('driver', t)));
+  // Small talk, thanks, sorry and insults by mic: no bot ever talks that way.
+  strings(COMMON.chat.officer).forEach((t) => add('officer', t));
+  strings(COMMON.chat.reply).forEach((t) => add('driver', t));
   for (const p of PERSONALITIES) {
+    strings(p.lines).forEach((t) => add('driver', t));
     p.unasked?.forEach((t) => add('driver', t));
     for (const q of p.questionsBack ?? []) {
       add('driver', q.ask);
@@ -360,6 +367,12 @@ function listLines(): void {
   // Calling out each room as you clear it.
   for (const lv of levels.values())
     for (const r of lv.interior?.rooms ?? []) if (r.clearable !== false) add('officer', `${r.name} clear!`);
+
+  const licenseAnswer = (result: string): void => {
+    add('dispatch', `Unit 12, that license returns: ${result}`);
+    add('officer', `Laptop's back. ${result}`);
+  };
+  licenseAnswer('Valid. No wants, no warrants.');
 
   // 1b. Every suspect story, worked out directly instead of hoping the bot asks the right thing.
   // Each call's story rolls a cast (who the suspect really is) and fills in its blanks, so the same
@@ -395,6 +408,9 @@ function listLines(): void {
           for (const t of Object.values(COMMAND_TEXT)) filled('officer', t);
           for (const l of inc.dispatch) filled('dispatch', l.text);
           for (const t of strings((inc as { radioText?: unknown }).radioText)) filled('dispatch', t);
+          // The license check's answer, by radio or off the laptop (stop.ts updateStop).
+          const result = story.vars.runResult;
+          if (result && !result.includes('{')) licenseAnswer(result);
           const variants = (f: StoryFact): StoryFact[] => {
             const fd = def.facts.find((x) => x.id === f.id);
             const lies = (fd?.lie ?? []).map((l) => fillText(l, story.vars, true));
@@ -504,6 +520,27 @@ function listLines(): void {
     for (const [who, by] of Object.entries(inc.pain ?? {}))
       said(who.startsWith('type:') ? 'driver' : who, Object.values(by), typed(who));
   }
+  // 1f. Every line written into the rules' code, read out of the code itself (tools/spoken.ts).
+  for (const l of spokenInCode()) add(l.voice, l.text);
+  for (const t of Object.values(TRIES)) if (t.radio) add(t.from ? 'civilian' : 'dispatch', t.radio);
+  // Dispatch on the part of town you are sent to, and Unit 14 on what the van drove into.
+  for (const lv of levels.values()) {
+    for (const d of Object.values(lv.districts ?? {})) d.radio.forEach((t) => add('dispatch', t));
+    for (const c of lv.crashTargets ?? []) if (c.line) add('civilian', c.line.replace('{name}', c.name));
+  }
+  // The Sergeant's lessons on the ride-along, with the keys the game starts with.
+  const keyWord = (name: string): string =>
+    name === 'move'
+      ? (['forward', 'left', 'back', 'right'] as const).map((a) => keyLabel(DEFAULT_KEYS[a])).join('')
+      : ACTIONS.some(([a]) => a === name)
+        ? keyLabel(DEFAULT_KEYS[name as Action])
+        : `{${name}}`;
+  for (const inc of incidents)
+    for (const s of inc.tutorial ?? [])
+      add(
+        'dispatch',
+        s.say.replace(/\{(\w+)\}/g, (_, n: string) => keyWord(n)),
+      );
   // 1d. Fixed lines in the game's code that only come up now and then.
   for (const kinds of [[], ['gun'], ['knife'], ['drugs'], ['knife', 'drugs']] as const)
     add('officer', findsLine(kinds.map((kind) => ({ kind, text: '' }))));

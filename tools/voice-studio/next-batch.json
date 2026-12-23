@@ -2934,6 +2934,2646 @@
    "t": "Twelve, just get him some help."
   },
   {
+   "call": "traffic-stop",
+   "who": "p-nervous",
+   "k": "driver/okay-okay-youre-okay-2ba9d5",
+   "t": "Okay. Okay, you're okay."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-nervous",
+   "k": "driver/just-sit-here-just-sit-here-294465",
+   "t": "Just sit here. Just sit here and don't touch anything."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-nervous",
+   "k": "driver/im-sorry-i-dont-know-what-ac7eb8",
+   "t": "I'm sorry. I don't know what I did."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-nervous",
+   "k": "driver/okay-i-dont-know-what-to-a056f6",
+   "t": "Okay. I don't know what to say to that."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-nervous",
+   "k": "driver/youre-welcome-thank-you-too-95b22a",
+   "t": "You're welcome. Thank you, too."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-nervous",
+   "k": "driver/yeah-of-course-sorry-1bbc4a",
+   "t": "Yeah, of course. Sorry."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-nervous",
+   "k": "driver/no-its-okay-its-my-fault-402736",
+   "t": "No, it's okay. It's my fault."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-nervous",
+   "k": "driver/its-fine-its-fine-im-just-e6dd0c",
+   "t": "It's fine, it's fine. I'm just sweating."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-nervous",
+   "k": "driver/im-good-i-think-im-good-0fdfdb",
+   "t": "I'm good. I think I'm good."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-nervous",
+   "k": "driver/i-work-at-the-library-its-14b163",
+   "t": "I work at the library. It's a lot quieter than this."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-chief",
+   "k": "driver/two-years-on-the-job-i-01ca5b",
+   "t": "Two years on the job, I bet. If that."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-chief",
+   "k": "driver/come-on-come-on-its-a-b8a54c",
+   "t": "Come on, come on. It's a license. Read it."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-chief",
+   "k": "driver/thats-old-thats-been-handled-8499f9",
+   "t": "That's old. That's been handled."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-chief",
+   "k": "driver/whats-your-badge-number-no-say-455ed9",
+   "t": "What's your badge number? No, say it slow."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-chief",
+   "k": "driver/you-wanna-say-that-again-with-6209e2",
+   "t": "You wanna say that again with your camera on?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-chief",
+   "k": "driver/yeah-alright-0d4ded",
+   "t": "Yeah. Alright."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-chief",
+   "k": "driver/mm-hm-keep-going-0705f4",
+   "t": "Mm hm. Keep going."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-chief",
+   "k": "driver/you-should-be-its-fine-but-c6351b",
+   "t": "You should be. It's fine, but you should be."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-chief",
+   "k": "driver/put-that-in-writing-and-ill-f0889f",
+   "t": "Put that in writing and I'll look at it."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-chief",
+   "k": "driver/im-sitting-on-the-side-of-7fdeb7",
+   "t": "I'm sitting on the side of the road, how do you think I'm doing?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-chief",
+   "k": "driver/ive-got-a-thing-at-nine-4e583e",
+   "t": "I've got a thing at nine. So let's move it along."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/section-four-no-it-was-four-1e5f22",
+   "t": "Section four. No, it was four B."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/hes-running-it-he-cant-run-a8b88a",
+   "t": "He's running it. He can't run it, there's nothing to run."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/im-not-accepting-it-you-can-fda243",
+   "t": "I'm not accepting it. You can leave it on the dash."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/thats-not-me-thats-the-all-aeba90",
+   "t": "That's not me. That's the all capitals name."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/fine-under-protest-12e90f",
+   "t": "Fine. Under protest."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/thats-going-in-the-notes-21a682",
+   "t": "That's going in the notes."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/thats-just-an-opinion-youre-not-8d8c53",
+   "t": "That's just an opinion. You're not a judge."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/youre-welcome-sir-afd242",
+   "t": "You're welcome. Sir."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/i-dont-accept-thanks-on-the-bf1fe4",
+   "t": "I don't accept thanks on the record."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/okay-i-appreciate-that-nobody-ever-b21ff6",
+   "t": "Okay. I appreciate that. Nobody ever says that."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/apology-noted-im-writing-it-down-44ba74",
+   "t": "Apology noted. I'm writing it down."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/im-fine-im-recording-this-in-5f2b1d",
+   "t": "I'm fine. I'm recording this in my head."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-traveler",
+   "k": "driver/i-dont-do-small-talk-with-5c9718",
+   "t": "I don't do small talk with the state."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stoner",
+   "k": "driver/man-thats-a-lot-of-lights-5b755e",
+   "t": "Man, that's a lot of lights."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stoner",
+   "k": "driver/i-shouldve-got-the-chips-4d3a56",
+   "t": "I should've got the chips."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stoner",
+   "k": "driver/thats-okay-youre-probably-tired-a8850f",
+   "t": "That's okay. You're probably tired."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stoner",
+   "k": "driver/whoa-that-was-kinda-mean-8161a4",
+   "t": "Whoa. That was kinda mean."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stoner",
+   "k": "driver/yeah-of-course-man-8fc87e",
+   "t": "Yeah, of course, man."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stoner",
+   "k": "driver/no-thank-you-man-for-real-d2d7f3",
+   "t": "No, thank you, man. For real."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stoner",
+   "k": "driver/youre-good-youre-good-eee2f1",
+   "t": "You're good. You're good."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stoner",
+   "k": "driver/oh-its-cool-i-forgot-what-d60793",
+   "t": "Oh, it's cool. I forgot what you did."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stoner",
+   "k": "driver/im-good-man-how-are-you-45bec0",
+   "t": "I'm good, man. How are you?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stoner",
+   "k": "driver/you-ever-just-drive-around-its-2cbbe9",
+   "t": "You ever just drive around? It's nice."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-streamer",
+   "k": "driver/hes-in-his-car-hes-just-ae2031",
+   "t": "He's in his car. He's just sitting in his car, you guys."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-streamer",
+   "k": "driver/no-i-dont-know-what-hes-6a87ae",
+   "t": "No, I don't know what he's typing."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-streamer",
+   "k": "driver/they-heard-that-im-just-telling-459e89",
+   "t": "They heard that. I'm just telling you, they heard that."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-streamer",
+   "k": "driver/okay-wow-he-just-said-that-a5e3ea",
+   "t": "Okay, wow. He just said that, you guys. On camera."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-streamer",
+   "k": "driver/yeah-no-problem-404bc9",
+   "t": "Yeah. No problem."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-streamer",
+   "k": "driver/aw-okay-that-was-kinda-nice-f1529c",
+   "t": "Aw, okay. That was kinda nice."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-streamer",
+   "k": "driver/its-fine-they-liked-it-honestly-761b08",
+   "t": "It's fine. They liked it, honestly."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-streamer",
+   "k": "driver/he-said-sorry-somebody-clip-that-e3248f",
+   "t": "He said sorry! Somebody clip that."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-streamer",
+   "k": "driver/im-good-ive-been-driving-around-af7b59",
+   "t": "I'm good. I've been driving around for like five hours."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-streamer",
+   "k": "driver/its-been-a-slow-night-until-dc6e2e",
+   "t": "It's been a slow night. Until, like, now."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-hurry",
+   "k": "driver/come-on-man-come-on-e4cd55",
+   "t": "Come on, man. Come on."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-hurry",
+   "k": "driver/hes-still-watching-it-i-know-9c1e7a",
+   "t": "He's still watching it. I know he's still watching it."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-hurry",
+   "k": "driver/ill-pay-it-can-i-pay-f51a0d",
+   "t": "I'll pay it. Can I pay it right now?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-hurry",
+   "k": "driver/okay-sure-can-we-keep-going-1d02b5",
+   "t": "Okay. Sure. Can we keep going?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-hurry",
+   "k": "driver/i-dont-have-time-to-be-b329c6",
+   "t": "I don't have time to be insulted!"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-hurry",
+   "k": "driver/yeah-you-too-are-we-good-6e3dd4",
+   "t": "Yeah, you too. Are we good?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-hurry",
+   "k": "driver/yep-youre-welcome-can-we-go-8c9113",
+   "t": "Yep. You're welcome. Can we go?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-hurry",
+   "k": "driver/no-its-fine-lets-just-go-9833bd",
+   "t": "No, it's fine, let's just go."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-hurry",
+   "k": "driver/its-fine-its-fine-just-write-d31e78",
+   "t": "It's fine! It's fine, just write fast!"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-hurry",
+   "k": "driver/im-late-how-are-you-429a44",
+   "t": "I'm late. How are you?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-hurry",
+   "k": "driver/i-cant-chat-im-so-late-fb7c0f",
+   "t": "I can't chat. I'm so late. I'm so, so late."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/i-said-to-him-i-said-d7bafb",
+   "t": "I said to him, I said just give me the one end."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/no-cause-easter-was-april-so-d5be66",
+   "t": "No, 'cause Easter was April. So it's been eight months."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/i-have-it-i-just-wanna-e0c987",
+   "t": "I have it, I just wanna tell you why it's in this wallet."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/okay-here-ill-tell-you-after-396a6a",
+   "t": "Okay. Here. I'll tell you after."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/okay-i-think-youre-saying-that-c42741",
+   "t": "Okay, I think you're saying that 'cause you don't know the whole thing."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/well-that-hurts-because-ive-been-3e3be3",
+   "t": "Well, that hurts, because I've been very open with you."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/of-course-people-dont-usually-ask-d312e0",
+   "t": "Of course. People don't usually ask."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/of-course-anything-you-need-not-f93c12",
+   "t": "Of course. Anything you need. Not anything, but, you know."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/no-no-youve-got-a-job-762131",
+   "t": "No, no, you've got a job to do. I had a job like that."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/no-dont-be-sorry-nobodys-sorry-e9ce4c",
+   "t": "No, don't be sorry! Nobody's sorry here. Nothing happened."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/you-really-wanna-know-cause-its-340bc9",
+   "t": "You really wanna know? 'Cause it's been a day."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-over",
+   "k": "driver/beautiful-night-i-havent-been-anywhere-0ad6da",
+   "t": "Beautiful night. I haven't been anywhere tonight. But it's beautiful."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/this-is-so-stupid-6e8bf8",
+   "t": "This is so stupid."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/stop-calling-me-oh-my-god-165a57",
+   "t": "Stop calling me. Oh my God, stop calling."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/i-think-its-at-home-i-106473",
+   "t": "I think it's at home. I don't know."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/fine-its-right-here-0de5f7",
+   "t": "Fine, it's right here."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/okay-nice-one-7e8937",
+   "t": "Okay. Nice one."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/good-one-55e19d",
+   "t": "Good one."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/yeah-whatever-its-fine-d92fd5",
+   "t": "Yeah, whatever, it's fine."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/sure-1efb96",
+   "t": "Sure."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/its-fine-i-dont-really-care-7d52ea",
+   "t": "It's fine. I don't really care."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/whatever-its-fine-0e7c6c",
+   "t": "Whatever. It's fine."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/im-tired-thats-pretty-much-it-2dd4ce",
+   "t": "I'm tired. That's pretty much it."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/my-phones-at-four-percent-d153e5",
+   "t": "My phone's at four percent."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/my-lord-my-lord-no-my-e9c35c",
+   "t": "My lord. My lord! No. My lord."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/i-shouldve-waited-for-the-shower-7b81b9",
+   "t": "I should've waited for the shower."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/i-would-but-im-gonna-get-6bd04f",
+   "t": "I would, but I'm gonna get it all over everything."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/okay-here-hold-it-by-the-69c17c",
+   "t": "Okay, here. Hold it by the edge."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/okay-wow-ive-had-worse-that-98dbb4",
+   "t": "Okay. Wow. I've had worse, that was in a paper."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/ive-had-worse-reviews-than-that-5bfd7d",
+   "t": "I've had worse reviews than that."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/oh-youre-welcome-thank-you-e776dc",
+   "t": "Oh. You're welcome. Thank you."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/youre-too-kind-you-really-are-c1b9bb",
+   "t": "You're too kind. You really are."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/its-okay-it-does-look-bad-455b29",
+   "t": "It's okay. It does look bad."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/apology-accepted-that-was-very-honest-eb141a",
+   "t": "Apology accepted. That was very honest, thank you."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/im-good-i-died-pretty-well-933bf1",
+   "t": "I'm good. I died pretty well, I think."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-theater",
+   "k": "driver/we-open-friday-im-not-sleeping-91eaa9",
+   "t": "We open Friday. I'm not sleeping much."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/be-cool-youre-cool-youre-just-a215fb",
+   "t": "Be cool. You're cool. You're just sitting here."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/dont-fall-asleep-dont-fall-asleep-71e198",
+   "t": "Don't fall asleep, don't fall asleep."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/youre-the-best-i-mean-it-78e7a3",
+   "t": "You're the best. I mean it."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/thats-not-nice-ive-been-nice-ac2a52",
+   "t": "That's not nice. I've been nice."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/thats-not-nice-my-brothers-a-5e0ebe",
+   "t": "That's not nice. My brother's a cop. He's not, but he could've been."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/no-thank-you-thank-you-85225b",
+   "t": "No, thank you. Thank you."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/youre-a-good-guy-you-got-a4ae93",
+   "t": "You're a good guy. You got a good face."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/hey-hey-no-come-here-its-da3ac1",
+   "t": "Hey. Hey, no. Come here. It's okay."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/no-no-come-here-youre-alright-9ca614",
+   "t": "No, no, come here. You're alright. I'm not mad."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/im-so-good-im-so-good-8e1689",
+   "t": "I'm so good. I'm so good, how are you?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/i-had-the-fish-you-ever-dda959",
+   "t": "I had the fish. You ever have the fish there?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-wanted",
+   "k": "driver/just-go-home-just-go-home-d06fde",
+   "t": "Just go home. Just go home, go home."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-wanted",
+   "k": "driver/thank-you-okay-thank-you-677e9e",
+   "t": "Thank you. Okay. Thank you."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-wanted",
+   "k": "driver/okay-man-f2e386",
+   "t": "Okay, man."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-wanted",
+   "k": "driver/alright-no-need-for-that-059ef7",
+   "t": "Alright. No need for that."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-wanted",
+   "k": "driver/no-problem-man-f3cf49",
+   "t": "No problem, man."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-wanted",
+   "k": "driver/sure-no-problem-officer-56eceb",
+   "t": "Sure. No problem, officer."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-wanted",
+   "k": "driver/dont-worry-about-it-8990ca",
+   "t": "Don't worry about it."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-wanted",
+   "k": "driver/dont-worry-about-it-were-good-04055e",
+   "t": "Don't worry about it. We're good. Are we good?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-wanted",
+   "k": "driver/im-just-tired-i-just-wanna-606e3e",
+   "t": "I'm just tired. I just wanna go home."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-wanted",
+   "k": "driver/just-heading-home-long-day-fed267",
+   "t": "Just heading home. Long day."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/whyd-i-say-junior-theres-no-49a319",
+   "t": "Why'd I say Junior? There's no Junior."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/come-on-stop-ringing-556235",
+   "t": "Come on, stop ringing."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/seriously-okay-wow-thank-you-a82c63",
+   "t": "Seriously? Okay. Wow. Thank you."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/thats-fair-6a15d9",
+   "t": "That's fair."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/hey-come-on-my-grandma-talks-a11c44",
+   "t": "Hey, come on. My grandma talks nicer than that."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/yeah-youre-welcome-i-guess-30735e",
+   "t": "Yeah, you're welcome. I guess."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/no-no-this-ones-on-me-20bb11",
+   "t": "No, no, this one's on me."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/its-cool-just-can-we-do-185e5e",
+   "t": "It's cool. Just, can we do this quick?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/im-okay-kind-of-a-long-4cb40c",
+   "t": "I'm okay. Kind of a long day. How's yours?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/i-like-the-seats-they-go-932b2d",
+   "t": "I like the seats. They go all the way back."
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/am-i-being-detained-am-i-fecf9e",
+   "t": "Am I being detained? Am I being detained?"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/are-you-getting-this-get-this-0a9993",
+   "t": "Are you getting this? Get this!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/behind-you-officer-be52ee",
+   "t": "Behind you, officer!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/bro-how-much-do-you-weigh-817454",
+   "t": "Bro, how much do you weigh?"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/chat-watch-this-watch-this-94e351",
+   "t": "Chat, watch this! Watch this!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/come-on-lets-go-lets-go-5f66e6",
+   "t": "Come on! Let's go! Let's go!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/did-you-get-approval-for-this-36b8ce",
+   "t": "Did you get approval for this? You didn't!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/does-your-mother-know-you-do-b4c2e2",
+   "t": "Does your mother know you do this?"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/drop-it-you-maniac-0b54a1",
+   "t": "Drop it, you maniac!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/four-hundred-people-are-watching-you-a52d0d",
+   "t": "Four hundred people are watching you!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/get-him-2ce006",
+   "t": "Get him!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/get-him-off-me-get-him-3f18bd",
+   "t": "Get him off me! Get him off me!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/get-off-me-d4c69f",
+   "t": "Get off me!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/get-off-my-porch-304913",
+   "t": "Get off my porch!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/god-forgive-me-269941",
+   "t": "God forgive me!"
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/he-hit-it-he-hit-it-7fdf4c",
+   "t": "He hit it! He hit it, he's on the rims!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/he-hit-me-chat-he-hit-49809d",
+   "t": "He hit me! Chat, he hit me!"
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/he-stopped-was-that-us-i-cb0a67",
+   "t": "He stopped. Was that us? I don't think that was us."
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/hes-hit-the-empty-one-it-351bef",
+   "t": "He's hit the empty one. It is still for lease. More so."
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/hes-hit-the-statue-of-the-650fa7",
+   "t": "He's hit the statue of the founder. The founder is down."
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/hes-in-pawn-order-every-alarm-ff4757",
+   "t": "He's in Pawn & Order. Every alarm clock in the place is going off."
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/hes-in-the-bail-bonds-place-14d1e2",
+   "t": "He's in the bail bonds place. That saves a trip."
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/hes-in-vape-escape-it-is-c45bf7",
+   "t": "He's in Vape Escape. It is very cloudy in there. More than usual."
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/hes-parked-it-at-honest-dales-79ff2c",
+   "t": "He's parked it at Honest Dale's. On top of another one."
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/hes-stopped-give-me-a-second-1f03c6",
+   "t": "He's stopped. Give me a second, I'm coming."
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/hes-stopped-sevens-got-him-no-b4f083",
+   "t": "He's stopped! Seven's got him! No, that was us, that was Seven!"
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/hes-stopped-we-got-him-put-d4f4a7",
+   "t": "He's stopped. We got him. Put down that Fourteen got him."
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/hes-taken-out-the-church-sign-d2363f",
+   "t": "He's taken out the church sign. It just says HONK now."
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/hey-ffb49e",
+   "t": "HEY!"
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/his-tires-are-gone-you-got-dc6738",
+   "t": "His tires are gone! You got him! You got all of 'em!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/hit-me-i-dare-you-bd7c05",
+   "t": "Hit me! I dare you!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/hold-my-jacket-somebody-hold-my-7f6cad",
+   "t": "Hold my jacket! Somebody hold my jacket!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-am-filming-this-that-is-20a96b",
+   "t": "I am filming this. That is so much gun."
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-dont-consent-to-this-187ce1",
+   "t": "I don't consent to this!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-dont-even-need-this-job-aab2d0",
+   "t": "I don't even need this job!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-dont-feel-pain-a8a0cf",
+   "t": "I don't feel pain!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-dont-want-to-hit-you-394989",
+   "t": "I don't want to hit you! I'm gonna hit you!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-gave-the-toast-i-did-7de061",
+   "t": "I gave the toast! I did the whole toast!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-had-like-four-scoops-8e359b",
+   "t": "I had like four scoops!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-object-3f1417",
+   "t": "I object!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-pay-your-salary-5de291",
+   "t": "I pay your salary!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-raised-six-boys-come-here-df10be",
+   "t": "I raised six boys! Come here!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-told-you-kids-last-time-4e13dc",
+   "t": "I told you kids last time!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-tried-to-get-you-in-435c52",
+   "t": "I tried to get you in early!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/i-was-counseling-her-eb282c",
+   "t": "I was counseling her!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ill-fold-you-up-bro-627e34",
+   "t": "I'll fold you up, bro!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ill-get-the-other-gun-065b00",
+   "t": "I'll get the other gun!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ill-write-you-up-ill-write-5a9ef7",
+   "t": "I'll write you up! I'll write everybody up!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/im-a-private-citizen-back-up-732ce3",
+   "t": "I'm a private citizen! Back up!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/im-armed-too-psycho-98c6ff",
+   "t": "I'm armed too, psycho!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/im-not-gonna-stand-here-and-f97504",
+   "t": "I'm not gonna stand here and watch!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/im-the-best-man-ask-anybody-bfb491",
+   "t": "I'm the best man! Ask anybody!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/im-up-forty-percent-man-back-78a9e3",
+   "t": "I'm up forty percent, man! Back off!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/is-that-a-rifle-at-this-820de5",
+   "t": "Is that a rifle? At this?"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/is-this-paid-leave-d8dc3b",
+   "t": "Is this paid leave?!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/its-an-open-bar-its-still-16eb4b",
+   "t": "It's an open bar! It's still open!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/its-coming-back-it-always-comes-6dd4bf",
+   "t": "It's coming back! It always comes back!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ive-sent-you-two-letters-fb0245",
+   "t": "I've sent you two letters!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/leave-my-phone-alone-give-me-71bb08",
+   "t": "Leave my phone alone! Give me my phone!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/my-grass-get-off-my-grass-825993",
+   "t": "My grass! Get off my grass!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/my-hoa-wont-save-you-109786",
+   "t": "My HOA won't save you!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/my-nose-ow-my-nose-74d7bf",
+   "t": "My nose! Ow, my nose!"
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/not-the-donuts-not-the-donuts-d63992",
+   "t": "Not the donuts. Not the donuts!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/not-the-face-bro-not-the-6f3a3d",
+   "t": "Not the face, bro! Not the face!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/not-the-hands-i-need-my-5ef23d",
+   "t": "Not the hands! I need my hands!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/okay-okay-enough-4066f7",
+   "t": "Okay! Okay! Enough!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/open-bar-boys-359f17",
+   "t": "Open bar, boys!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/over-here-10a09f",
+   "t": "Over here!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/overtime-this-pig-c05716",
+   "t": "Overtime this, pig!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ow-did-that-get-clipped-somebody-991f7b",
+   "t": "Ow! Did that get clipped? Somebody clip that!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ow-im-on-the-board-0a0e25",
+   "t": "Ow! I'm on the board!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ow-my-hip-810a89",
+   "t": "Ow! My hip!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ow-my-phone-its-all-on-3dd6d9",
+   "t": "Ow! My phone! It's all on my phone!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ow-my-shoulder-thats-my-bad-59099d",
+   "t": "Ow! My shoulder! That's my bad shoulder!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ow-shoot-darn-it-9d862f",
+   "t": "Ow! Shoot! Darn it!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ow-this-is-a-rental-this-a530e3",
+   "t": "Ow! This is a rental! This is a rental!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/ow-whatd-you-hit-me-for-d49c0c",
+   "t": "Ow! What'd you hit me for?"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/say-hi-say-hi-to-everybody-c71f73",
+   "t": "Say hi! Say hi to everybody!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/say-your-name-and-your-badge-87200c",
+   "t": "Say your name and your badge number! Say it!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/somebody-call-the-news-actually-i-5c96e4",
+   "t": "Somebody call the news. Actually, I am the news now."
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/somebody-stop-him-8fea0a",
+   "t": "Somebody stop him!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/speak-now-pig-0cac55",
+   "t": "Speak now, pig!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/that-flags-got-a-fringe-on-4b7d4c",
+   "t": "That flag's got a fringe on it! Look it up!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/thats-assault-im-invoicing-you-for-8c2a86",
+   "t": "That's assault! I'm invoicing you for that!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/thats-it-im-getting-my-piece-16e729",
+   "t": "That's it! I'm getting my piece!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/theres-nothing-in-the-van-24f603",
+   "t": "There's nothing in the van!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/this-is-a-peaceful-riot-0067ed",
+   "t": "This is a peaceful riot!"
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/unit-12-get-out-of-the-3dbe22",
+   "t": "Unit 12, get out of the road! The strip stops the van. You do not."
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/unit-12-your-car-was-in-7c695a",
+   "t": "Unit 12, your car was in the road. He has moved it for you."
+  },
+  {
+   "call": "shared",
+   "who": "radio-units",
+   "k": "civilian/unit-9-was-that-me-i-59cc91",
+   "t": "Unit 9, was that me? I think that was me braking."
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/we-can-pray-on-it-lets-a91ffc",
+   "t": "We can pray on it! Let's just pray on it!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/were-live-youre-live-right-now-2d4de6",
+   "t": "We're live! You're live right now!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/wheres-the-dj-play-it-again-9b781c",
+   "t": "Where's the DJ? Play it again!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/you-cant-arrest-all-of-us-0294de",
+   "t": "You can't arrest all of us!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/you-cant-park-that-there-9d8dde",
+   "t": "You can't park that there!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/you-werent-even-invited-009412",
+   "t": "You weren't even invited!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/you-wipe-your-feet-81c83a",
+   "t": "You wipe your feet!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/youre-gonna-feel-so-stupid-31c1c8",
+   "t": "You're gonna feel so stupid!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/youre-so-small-look-at-you-74324f",
+   "t": "You're so small! Look at you!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/youre-trespassing-0673c6",
+   "t": "You're trespassing!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/youve-got-no-authority-here-6fe835",
+   "t": "You've got no authority here!"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-full-moon-please-do-c6ab71",
+   "t": "All units, full moon. Please do not engage with the owl."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-it-is-raining-your-979236",
+   "t": "All units, it is raining. Your cruiser windows are not, in fact, closed."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-press-office-reminds-3850fc",
+   "t": "All units, the press office reminds you a phone is not a weapon. It just feels like one."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/ask-him-for-his-license-whatever-ccc21a",
+   "t": "Ask him for his license. Whatever he tells you, it's in your notebook, J."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-full-moon-tonight-every-ce0e5a",
+   "t": "Be advised, full moon tonight. Every caller is exactly as normal as they sound."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-heavy-rain-tonight-suspects-768d90",
+   "t": "Be advised, heavy rain tonight. Suspects are running for cover. So is dispatch."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-last-nights-stop-has-459e61",
+   "t": "Be advised, last night's stop has two million views. Do not make tonight's."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-long-gun-deployed-units-are-f201b7",
+   "t": "Copy, long gun deployed. Units are advised."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-he-drove-off-i-951cb6",
+   "t": "Copy, Twelve. He drove off. I have the plate, units are looking for the car."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-no-units-available-589b1c",
+   "t": "Copy, Unit 12. No units available right now. Hold what you have."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/did-you-check-him-you-gotta-56ef51",
+   "t": "Did you check him? You gotta check him. Hold T, then Restrain, then Pat down."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-be-advised-a-wedding-reception-d1294e",
+   "t": "Dispatch: be advised, a wedding reception just let out. All of it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-notes-the-moon-is-full-a6881d",
+   "t": "Dispatch notes the moon is full and the staff are not. Stay safe."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-shots-fired-multiple-armed-subj-a83422",
+   "t": "Dispatch: shots fired, multiple armed subjects. Find cover."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/follow-the-marker-forward-back-left-1bb6e7",
+   "t": "Follow the marker. Forward, back, left, right. Just don't hit anything."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/get-him-on-his-knees-hold-39bd01",
+   "t": "Get him on his knees. Hold T, then Orders, then Get on your knees."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/go-up-to-him-and-hold-97e3ef",
+   "t": "Go up to him and hold F. Keep holding it. There you go."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/heads-up-everyone-out-there-is-0d06d3",
+   "t": "Heads up, everyone out there is filming tonight. Smile, and check what is in their hand before you do anything."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/heads-up-that-goose-is-on-d3dd37",
+   "t": "Heads up, that goose is on Harbor Road now."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/heads-up-that-light-at-main-d5d33c",
+   "t": "Heads up, that light at Main and Cedar's stuck again. Just be careful through there."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/heads-up-theres-a-guy-on-5a2f14",
+   "t": "Heads up, there's a guy on a mobility scooter in the right lane on Harbor. He's got a flag on it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/heads-up-theres-a-mattress-in-986545",
+   "t": "Heads up, there's a mattress in the road on Route Nine. Nobody's picked it up yet."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/heads-up-they-painted-the-lines-b4c2c6",
+   "t": "Heads up, they painted the lines wrong on Elm. Go slow, everybody's all over the place."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/hey-youre-the-new-one-sergeant-2b8d7d",
+   "t": "Hey. You're the new one? Sergeant Dozer. I'm riding with you tonight. I'm not getting out of the car, so don't look at me."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/now-get-him-out-of-the-7bfc64",
+   "t": "Now get him out of the car. Be nice about it."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/oh-hes-running-hes-running-press-d07e8f",
+   "t": "Oh, he's running. He's running! Press 2, get your taser out. Don't shoot him. Just wait. He's not gonna get far."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/okay-talk-to-him-tap-t-59bc8b",
+   "t": "Okay, talk to him. Tap T and you'll say whatever you're looking at. Hold it and you get the whole list. Tell him to turn the engine off."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/okay-thats-it-press-z-thats-dad516",
+   "t": "Okay, that's it. Press Z. That's Code 4. It tells dispatch you're done here."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/okay-wasd-to-walk-and-the-3894dc",
+   "t": "Okay. W, A, S, D to walk, and the mouse is where you look. That's our car, with the lights on it. Go on."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/rain-advisory-the-department-umbrella-ha-507b02",
+   "t": "Rain advisory: the department umbrella has been checked out. By the chief. In 2021."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/see-look-at-him-hes-done-d6959c",
+   "t": "See? Look at him. He's done. Press 3 and put it away."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/tap-l-for-the-lights-hold-dafb3f",
+   "t": "Tap L for the lights. Hold it for the siren. Not now. My head's killing me."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/that-wasnt-bad-ive-seen-worse-450d3e",
+   "t": "That wasn't bad. I've seen worse. I've seen a lot worse. Go home."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/thats-dispatch-press-y-and-pick-d11550",
+   "t": "That's dispatch. Press Y and pick it up."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/thats-him-in-the-sedan-walk-a3868e",
+   "t": "That's him, in the sedan. Walk up to his window. Don't run at him."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-a-birch-flats-resident-e392fe",
+   "t": "Unit 12, a Birch Flats resident describes your response as 'a lot of cop for a Tuesday'."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-a-caller-on-mill-7603d6",
+   "t": "Unit 12, a caller on Mill Road reports a suspicious stranger in a uniform. It's you. Please wave."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-an-elm-heights-resident-4d829e",
+   "t": "Unit 12, an Elm Heights resident asks that you park somewhere less visible. Like another neighborhood."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-be-advised-ridgeview-commerce-0cddfe",
+   "t": "Unit 12, be advised, Ridgeview Commerce Park donated the department's new cruisers. Try not to shoot the cruisers."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-be-advised-this-call-7df92b",
+   "t": "Unit 12, be advised this call is not flagged for long guns. The paperwork is."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-be-advised-three-elm-91e630",
+   "t": "Unit 12, be advised, three Elm Heights residents have already called the HOA about your patrol car."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-budget-cuts-unit-bc0a34",
+   "t": "Unit 12, copy. Budget cuts: Unit 14 is a rumour. You are the backup."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-elm-heights-advisory-if-2a971b",
+   "t": "Unit 12, Elm Heights advisory: if anyone is arrested, residents ask that it be done quietly, and in beige."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-for-your-information-the-1737b0",
+   "t": "Unit 12, for your information, the radio signal on Mill Road comes and goes. Mostly goes."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-for-your-information-the-881c16",
+   "t": "Unit 12, for your information, the Ridgeview Christmas party is next week and the Chief already RSVP'd."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-need-a-hand-answer-d5688f",
+   "t": "Unit 12, need a hand? Answer and we will send Unit 14."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-that-plate-does-not-c7365d",
+   "t": "Unit 12, that plate does not belong to this vehicle."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-elm-heights-hoa-0aa57e",
+   "t": "Unit 12, the Elm Heights HOA reminds you that flashing lights are a holiday decoration and need a permit."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-market-clock-is-1225db",
+   "t": "Unit 12, the market clock is seven minutes fast. The deli opens by the clock."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-mayors-office-reminds-5ae872",
+   "t": "Unit 12, the mayor's office reminds you Ridgeview is a valued job creator. Please arrest them respectfully."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-transit-has-a-number-71cabb",
+   "t": "Unit 12, transit has a number 9 bus on its rims on your spike strip. They would like their tyres back. You may have the strip."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-fourteen-says-you-drove-7382df",
+   "t": "Unit twelve, Fourteen says you drove right past him. He was waving."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/youre-driving-f-on-the-drivers-3e916e",
+   "t": "You're driving. F on the driver's door. I'll be on this side."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/a-ticket-for-that-wow-great-759a8a",
+   "t": "A ticket. For that. Wow. Great way to fund the department's snack budget."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/aaagh-f33db0",
+   "t": "Aaagh!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/agh-my-ribs-3f0641",
+   "t": "Agh! My ribs!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/alright-you-win-you-win-a8b4ce",
+   "t": "Alright, you win. You win."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/am-i-being-detained-am-i-fecf9e",
+   "t": "Am I being detained? Am I being detained?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/anytime-buddy-anytime-dae1ee",
+   "t": "Anytime, buddy. Anytime."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/are-you-getting-this-get-this-0a9993",
+   "t": "Are you getting this? Get this!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/argh-980a9f",
+   "t": "Argh!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/backup-piece-baby-13866c",
+   "t": "Backup piece, baby!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/big-gun-big-gun-everybody-look-a95388",
+   "t": "Big gun! Big gun! Everybody look at his big gun!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/can-we-get-this-over-with-ef8869",
+   "t": "Can we get this over with?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/chat-watch-this-watch-this-94e351",
+   "t": "Chat, watch this! Watch this!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/did-i-just-shoot-the-road-5f98b6",
+   "t": "Did I just shoot the road?!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/did-you-just-say-sorry-did-e2e6f2",
+   "t": "Did you just say sorry? Did he just say sorry?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/did-you-just-throw-a-bean-166e71",
+   "t": "Did you just throw a bean bag at me?!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/does-your-mother-know-you-do-b4c2e2",
+   "t": "Does your mother know you do this?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/dont-shoot-2373f3",
+   "t": "Don't shoot!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/dont-shoot-i-give-up-3843ac",
+   "t": "Don't shoot! I give up!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/dont-thank-me-0f617f",
+   "t": "Don't thank me."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/fine-i-guess-ddbbdd",
+   "t": "Fine, I guess."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/fine-keep-it-557bdb",
+   "t": "Fine! Keep it!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/for-what-whatd-you-do-9b21dd",
+   "t": "For what? What'd you do?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/gasps-who-i-was-fine-i-bd731d",
+   "t": "*gasps* Who... I was fine! I was fine, man!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/get-up-get-up-08dda8",
+   "t": "Get up! Get up!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/good-how-are-you-how-are-8c5172",
+   "t": "Good! How are you? How are you doing?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/good-yeah-good-why-dffe17",
+   "t": "Good. Yeah. Good. Why?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/good-you-85af4d",
+   "t": "Good. You?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/great-until-you-showed-up-97674a",
+   "t": "Great, until you showed up."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/he-hit-me-chat-he-hit-49809d",
+   "t": "He hit me! Chat, he hit me!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/hey-ive-been-nice-to-you-f2fbd2",
+   "t": "Hey. I've been nice to you."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/hey-no-shoving-5fb305",
+   "t": "Hey! No shoving!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/hey-that-hurts-my-feelings-man-432d6e",
+   "t": "Hey. That hurts my feelings, man."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/hold-my-jacket-somebody-hold-my-7f6cad",
+   "t": "Hold my jacket! Somebody hold my jacket!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/hold-on-hold-on-i-had-2fdcd3",
+   "t": "Hold on. Hold on, I had a thing I was gonna say."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/how-do-you-think-its-going-4cc833",
+   "t": "How do you think it's going?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/i-didnt-even-do-anything-986675",
+   "t": "I didn't even do anything."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/i-dont-want-to-hit-you-394989",
+   "t": "I don't want to hit you! I'm gonna hit you!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/i-gave-the-toast-i-did-7de061",
+   "t": "I gave the toast! I did the whole toast!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/i-got-all-night-b0884c",
+   "t": "I got all night!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/i-had-it-i-had-it-89f186",
+   "t": "I had it! I HAD it!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/i-had-two-i-had-like-e504d5",
+   "t": "I had two. I had like, two. Two or three."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/i-liked-you-too-a-minute-30009a",
+   "t": "I liked you, too. A minute ago, I liked you."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/i-love-you-guys-i-dont-a50306",
+   "t": "I love you guys. I don't care what anybody says."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/i-raised-six-boys-come-here-df10be",
+   "t": "I raised six boys! Come here!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ill-fold-you-up-bro-627e34",
+   "t": "I'll fold you up, bro!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ill-write-you-up-ill-write-5a9ef7",
+   "t": "I'll write you up! I'll write everybody up!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/im-done-im-done-992207",
+   "t": "I'm done! I'm done!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/im-great-man-im-having-a-caa7dc",
+   "t": "I'm great, man. I'm having a great night."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/im-not-armed-017baf",
+   "t": "I'm not armed!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/im-not-even-driving-i-dont-e4c50d",
+   "t": "I'm not even driving. I don't even know where the car is."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/im-not-moving-this-is-my-bc9def",
+   "t": "I'm not moving! This is my spot!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/im-not-resisting-im-spinning-bca9e5",
+   "t": "I'm not resisting! I'm SPINNING!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/im-recording-this-2b4398",
+   "t": "I'm recording this!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/is-that-a-leaf-blower-officer-42fc62",
+   "t": "Is that... a leaf blower? Officer, is that a leaf blower?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/is-that-all-you-got-997a60",
+   "t": "Is that all you got?!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/is-that-how-they-teach-you-fb9c02",
+   "t": "Is that how they teach you to talk?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/is-that-thing-on-did-it-9c0f53",
+   "t": "Is that thing on? Did it get that?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/it-was-going-pretty-good-b85e1e",
+   "t": "It was going pretty good."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/its-alright-f49118",
+   "t": "It's alright."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/its-alright-hows-yours-da0d1a",
+   "t": "It's alright. How's yours?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/its-my-cousins-im-just-borrowing-89d2c1",
+   "t": "It's my cousin's. I'm just borrowing it."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/its-okay-are-you-mad-006baa",
+   "t": "It's okay. Are you mad?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/its-okay-man-were-good-were-a2ca62",
+   "t": "It's okay, man. We're good. We're good."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/its-yeah-its-fine-its-good-7ce368",
+   "t": "It's, yeah. It's fine. It's good."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/just-tell-me-what-this-is-b381d9",
+   "t": "Just tell me what this is about."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/leave-my-phone-alone-give-me-71bb08",
+   "t": "Leave my phone alone! Give me my phone!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/man-down-this-aint-worth-it-72e375",
+   "t": "Man down! This ain't worth it!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/my-grass-get-off-my-grass-825993",
+   "t": "My grass! Get off my grass!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/nah-i-aint-going-back-6756d8",
+   "t": "Nah! I ain't going back!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/no-im-good-im-good-im-ff9f6f",
+   "t": "No, I'm good. I'm good, I'm just, let me stand here a second."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/no-im-sorry-im-sorry-d643fb",
+   "t": "No, I'm sorry. I'm sorry."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/no-no-its-fine-its-totally-9e48ba",
+   "t": "No, no, it's fine. It's totally fine."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/no-problem-94f54f",
+   "t": "No problem."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/nobody-ever-says-that-to-me-58b46c",
+   "t": "Nobody ever says that to me."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/not-great-right-now-b87cba",
+   "t": "Not great, right now."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/not-the-face-bro-not-the-6f3a3d",
+   "t": "Not the face, bro! Not the face!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/not-the-hands-i-need-my-5ef23d",
+   "t": "Not the hands! I need my hands!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/not-today-pal-076a92",
+   "t": "Not today, pal!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/oh-no-oh-no-no-no-942144",
+   "t": "Oh no. Oh no no no. Why is it so big?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/oh-okay-sorry-0d85ee",
+   "t": "Oh. Okay. Sorry."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/oh-thats-real-professional-67dc43",
+   "t": "Oh, that's real professional."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/oh-you-brought-the-big-one-3e073e",
+   "t": "Oh, you brought the big one? Come on then!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/oh-youre-welcome-7a6d3d",
+   "t": "Oh. You're welcome."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/okay-okay-i-felt-that-one-2b107c",
+   "t": "Okay! Okay! I felt that one!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/okay-okay-i-see-it-i-8652e6",
+   "t": "Okay! Okay! I see it! I see it!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/okay-thanks-9cc03f",
+   "t": "Okay. Thanks."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/okay-that-is-a-lot-of-ef7897",
+   "t": "Okay, that is a lot of gun for a Tuesday."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ow-did-that-get-clipped-somebody-991f7b",
+   "t": "Ow! Did that get clipped? Somebody clip that!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ow-im-on-the-board-0a0e25",
+   "t": "Ow! I'm on the board!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ow-my-hip-810a89",
+   "t": "Ow! My hip!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ow-my-phone-its-all-on-3dd6d9",
+   "t": "Ow! My phone! It's all on my phone!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ow-my-shoulder-thats-my-bad-59099d",
+   "t": "Ow! My shoulder! That's my bad shoulder!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ow-okay-i-was-resting-ae9e09",
+   "t": "Ow. Okay. I was resting."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ow-shoot-darn-it-9d862f",
+   "t": "Ow! Shoot! Darn it!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ow-that-stings-a1dc46",
+   "t": "Ow! That stings!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ow-this-is-a-rental-this-a530e3",
+   "t": "Ow! This is a rental! This is a rental!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ow-what-was-that-a-sock-502310",
+   "t": "Ow! What was that, a sock?!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/please-i-did-not-do-anything-4d9922",
+   "t": "Please! I did not do anything rifle-sized!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/say-it-again-say-it-again-fc563f",
+   "t": "Say it again! Say it again!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/say-that-again-say-it-again-bdeee6",
+   "t": "Say that again. Say it again!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/see-im-unarmed-2dabae",
+   "t": "See? I'm unarmed!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/so-let-me-go-then-09bb0f",
+   "t": "So let me go, then."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/stay-down-7336c1",
+   "t": "Stay down!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/stop-shouting-8c9e8f",
+   "t": "Stop shouting!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/sure-anytime-330ebd",
+   "t": "Sure. Anytime."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/sure-whatever-ac3291",
+   "t": "Sure. Whatever."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/thank-you-officer-i-will-drive-9766e8",
+   "t": "Thank you, officer! I will drive like my mother is in the back seat."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/thats-assault-im-invoicing-you-for-8c2a86",
+   "t": "That's assault! I'm invoicing you for that!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/thats-how-it-is-fine-b6dfbc",
+   "t": "That's how it is? Fine!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/thats-my-third-one-this-week-904b94",
+   "t": "That's my third one this week. Do I get a punch card?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/thats-really-mean-a75314",
+   "t": "That's really mean."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/they-got-ray-790771",
+   "t": "They got Ray!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/this-is-all-on-camera-79a3e7",
+   "t": "This is all on camera."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/what-do-you-care-744ef9",
+   "t": "What do you care?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/what-no-whatd-you-ask-me-c51c7d",
+   "t": "What? No. What'd you ask me?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/whatd-you-say-to-me-2675c5",
+   "t": "What'd you say to me?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/who-shot-23d32e",
+   "t": "WHO SHOT?!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/whoa-is-that-a-rifle-for-18ffa5",
+   "t": "Whoa. Is that a rifle? For this?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/whoa-what-the-hell-880d27",
+   "t": "Whoa! What the hell!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/yeah-of-course-0c0202",
+   "t": "Yeah, of course."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/yeah-sure-46674c",
+   "t": "Yeah, sure."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/yeah-yeah-no-problem-2e614b",
+   "t": "Yeah. Yeah, no problem."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/yeah-you-should-be-952e95",
+   "t": "Yeah. You should be."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/you-done-huh-you-done-1e73a5",
+   "t": "You done? Huh? You done?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/you-want-a-hug-no-okay-06ad40",
+   "t": "You want a hug? No? Okay."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/youre-a-nice-guy-youre-a-18dc77",
+   "t": "You're a nice guy. You're a really nice guy."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/youre-not-sorry-deac6d",
+   "t": "You're not sorry."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/youre-the-one-in-the-costume-9b9da7",
+   "t": "You're the one in the costume."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/youre-welcome-75de91",
+   "t": "You're welcome."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/are-you-kidding-me-were-the-61a87c",
+   "t": "Are you kidding me? We're the AMBULANCE!"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/officer-i-am-filing-a-complaint-66fd31",
+   "t": "Officer, I am filing a complaint, right after I stop the bleeding. Which is mine."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/you-shot-my-partner-im-a-442242",
+   "t": "You shot my partner! I'm a paramedic! It says it on my back!"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/appreciate-it-really-8e6e8b",
+   "t": "Appreciate it. Really."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/dispatch-unit-12-patient-needs-medical-e0040c",
+   "t": "Dispatch, Unit 12, patient needs medical help. Start E.M.S. I am giving first aid."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/good-evening-how-are-you-doing-3e9f78",
+   "t": "Good evening. How are you doing tonight?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/good-thank-you-thats-all-i-617919",
+   "t": "Good, thank you. That's all I needed."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/hows-your-night-going-8e21a9",
+   "t": "How's your night going?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/im-sorry-about-the-hassle-6b2d14",
+   "t": "I'm sorry about the hassle."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/laptops-back-active-felony-warrant-aggra-72fc54",
+   "t": "Laptop's back. Active felony warrant, aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/laptops-back-license-is-valid-registrati-fcb83b",
+   "t": "Laptop's back. License is valid. Registration expired in March."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/laptops-back-suspended-three-unpaid-tick-1933fd",
+   "t": "Laptop's back. Suspended. Three unpaid tickets and a very rude letter."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/laptops-back-that-vehicles-reported-stol-a48472",
+   "t": "Laptop's back. That vehicle's reported stolen."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/laptops-back-valid-no-wants-no-d7bba1",
+   "t": "Laptop's back. Valid. No wants, no warrants."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/my-apologies-long-shift-add2a7",
+   "t": "My apologies. Long shift."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/nice-evening-for-it-huh-185fa6",
+   "t": "Nice evening for it, huh?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/quiet-night-out-here-isnt-it-ca06c8",
+   "t": "Quiet night out here, isn't it?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/sorry-about-that-didnt-mean-it-b66e8d",
+   "t": "Sorry about that. Didn't mean it that way."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/sorry-for-the-trouble-tonight-f8240c",
+   "t": "Sorry for the trouble tonight."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/thank-you-i-appreciate-your-cooperation-5d7577",
+   "t": "Thank you. I appreciate your cooperation."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/thanks-that-helps-a-lot-df3f87",
+   "t": "Thanks. That helps a lot."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/what-is-wrong-with-you-fc0c5c",
+   "t": "What is wrong with you?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/you-make-a-lot-of-bad-27a49a",
+   "t": "You make a lot of bad decisions, huh?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/youre-a-real-piece-of-work-3243af",
+   "t": "You're a real piece of work, you know that?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/youre-not-too-bright-are-you-d394bf",
+   "t": "You're not too bright, are you?"
+  },
+  {
    "call": "real-ten-dollars-of-regular",
    "who": "officer",
    "k": "officer/hi-683af6",
