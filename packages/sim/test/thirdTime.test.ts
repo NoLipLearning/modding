@@ -139,6 +139,8 @@ describe('third time today', () => {
     const w = make();
     toWindow(w);
     expect(flag(w, 'trust')).toBe(true);
+    // The gown came off at the house: he climbs out with nothing on but the paper band.
+    expect(w.driver.stage?.wear).toEqual(['wristband', 'bare']);
     for (let i = 0; i < 30 * 40 && !over(w) && !flag(w, 'sat'); i++)
       go(w, {
         ...(gap(w) < 7 ? backing(w) : facing(w)),

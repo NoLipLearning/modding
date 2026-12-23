@@ -12,7 +12,7 @@
   "clock": "09:34:15",
   "real": {
     "blurb": "One man asks for help at the library, on the road and at the clinic. By four in the afternoon you have met him three times. This one is serious.",
-    "basis": "The order of the day, the kinds of places and the last seconds follow a real case that ended in a death. The man, the officers, the town and every word are made up."
+    "basis": "What it is like when the same person needs help three times in one day. The man, the officers, the town and every word are made up."
   },
   "briefing": {
     "rows": [
@@ -355,7 +355,7 @@
     {
       "id": "fear",
       "name": "In Fear for His Life",
-      "text": "Ruled justified. The report says table leg eleven times and gown once. Two weeks, paid.",
+      "text": "Ruled justified. The report says table leg eleven times. It says he had no clothes on once, on page nine. Two weeks, paid.",
       "when": {
         "dead": true,
         "flag": "atHouse"
@@ -1998,8 +1998,18 @@
             },
             {
               "who": "dispatch",
-              "say": "Yeah. It's him.",
+              "say": "He hasn't got anything on.",
               "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Is it him?",
+              "gap": 1.2
+            },
+            {
+              "who": "dispatch",
+              "say": "It's him.",
+              "gap": 0.8
             },
             {
               "who": "dispatch",
@@ -2044,6 +2054,24 @@
                 "who": "driver",
                 "do": "stand",
                 "to": "officer"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "gown"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "gownTop"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "bare"
               }
             },
             {
@@ -2147,8 +2175,18 @@
             },
             {
               "who": "dispatch",
-              "say": "Yeah. It's him.",
+              "say": "He hasn't got anything on.",
               "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Is it him?",
+              "gap": 1.2
+            },
+            {
+              "who": "dispatch",
+              "say": "It's him.",
+              "gap": 0.8
             },
             {
               "who": "dispatch",
@@ -2193,6 +2231,24 @@
                 "who": "driver",
                 "do": "stand",
                 "to": "officer"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "gown"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "gownTop"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "bare"
               }
             },
             {
@@ -2276,12 +2332,21 @@
             },
             {
               "who": "officer",
-              "say": "You're bleeding.",
+              "say": "You're bleeding. You're bleeding all over.",
               "gap": 0.8
             },
             {
               "who": "driver",
-              "say": "It's glass. It's just the glass. I live here!"
+              "say": "It's glass. It's just the glass."
+            },
+            {
+              "who": "officer",
+              "say": "Where's your gown?"
+            },
+            {
+              "who": "driver",
+              "say": "It had their name on it. I live here!",
+              "gap": 0.6
             },
             {
               "who": "officer",

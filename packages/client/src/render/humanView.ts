@@ -39,6 +39,7 @@ export type HumanColors = {
   old?: boolean;
   /** No shoes on. */
   barefoot?: boolean;
+  bare?: boolean;
   /** Man or woman (missing: a man). */
   sex?: Sex;
   /** Seen through the powder: a big head (sculpt/bigHead.ts). */
@@ -71,6 +72,8 @@ export type HumanView = {
   useCharacter(on: boolean): void;
   /** Re-dresses the sculpted body (skin, clothes, hair). */
   setLook(c: Omit<HumanColors, 'vest' | 'gloves'>): void;
+  /** Takes every stitch off them, or dresses them again. */
+  setBare(on: boolean): void;
   /** Turns them into their big-head self and back (sculpt/bigHead.ts), wounds and all. */
   setBig(on: boolean): void;
   /**
@@ -615,6 +618,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         sculpt.carve(d.pivot, at, d.r, d.seed, true);
       }
     },
+    setBare(on) {
+      if (on !== !!colors.bare) this.setLook({ ...colors, bare: on });
+    },
     setLook(look) {
       // Wear fields left out mean none (a look without them is a plain tee on an average build).
       colors = {
@@ -627,6 +633,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         hairdo: undefined,
         old: undefined,
         barefoot: undefined,
+        bare: undefined,
         big: undefined,
         ...look,
       };

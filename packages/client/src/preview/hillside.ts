@@ -1,5 +1,5 @@
 // PREVIEW ONLY: the places of "Third Time Today". /hillside.html?eye=x,y,z&look=x,y,z (eye: metres above the ground)
-// &who=lobby|road|clinic|window|slope puts him there; &who=turn stands him front, side and back in both his outfits. &fov=degrees
+// &who=lobby|road|clinic|window|slope puts him there; &who=turn stands him front, side and back in the gown and without it. &fov=degrees
 import * as THREE from 'three';
 import { decorateLevel, loadLevel } from '@ci/shared';
 import { posed } from '@ci/sim';
@@ -27,32 +27,32 @@ cam.position.set(ex, ey + groundY(ex, ez), ez);
 cam.lookAt(lx, ly + groundY(lx, lz), lz);
 /** Him: a big, tired man in a pale tee. The gown goes over it; his boots come off at the library. */
 const HIM: HumanColors = {
-  skin: 0xd9a98a,
-  top: 0xb7ced6,
-  bottom: 0x4a5262,
-  hair: 0x55504a,
+  skin: 0xd3a184,
+  top: 0xb4c6cc,
+  bottom: 0x3b4150,
+  hair: 0x5d5852,
   sex: 'm',
-  build: 'heavy',
+  build: 'stocky',
   outfit: 'tee',
   hairdo: 'short',
   old: true,
   barefoot: true,
 };
-const CLOTHES = ['bootL', 'bootR', 'backpack'];
 const GOWN = ['gown', 'gownTop', 'wristband'];
+const BARE = ['bare', 'wristband'];
 type Pose = Parameters<typeof posed>[0];
 type Him = { x: number; z: number; yaw: number; wear: string[]; body?: Pose };
 const HIMS: Record<string, Him[]> = {
   lobby: [{ x: -100, z: 2.3, yaw: Math.PI / 2, wear: ['bootL', 'bootR'], body: { body: 'lie' } }],
   road: [{ x: -200, z: -2.8, yaw: Math.PI, wear: ['bootL', 'bootR'], body: { body: 'sit', h: 0.45 } }],
   clinic: [{ x: 113, z: -5.35, yaw: 0, wear: GOWN, body: { body: 'sitFloor' } }],
-  window: [{ x: 2.8, z: -3, yaw: Math.PI, wear: GOWN, body: { hold: 'tableLeg' } }],
-  slope: [{ x: 7, z: -3.2, yaw: 0.35, wear: GOWN }],
+  window: [{ x: 2.8, z: -3, yaw: Math.PI, wear: BARE, body: { hold: 'tableLeg' } }],
+  slope: [{ x: 7, z: -3.2, yaw: 0.35, wear: BARE }],
   turn: [0, 1, 2, 3, 4, 5].map((i) => ({
     x: 107.4 + i * 1.15,
     z: 0.5,
     yaw: [0, Math.PI / 2, Math.PI][i % 3]!,
-    wear: i < 3 ? CLOTHES : GOWN,
+    wear: i < 3 ? GOWN : BARE,
     ...(i < 3 ? {} : { body: { hold: 'tableLeg' } }),
   })),
 };
@@ -64,6 +64,7 @@ const people = (HIMS[q.get('who') ?? ''] ?? []).map((p) => {
   h.gun.visible = h.phone.visible = h.knife.visible = false;
   h.carry.hold(p.body?.hold);
   h.carry.wear(p.wear);
+  h.setBare(p.wear.includes('bare'));
   return h;
 });
 const post = { damage: 0, angVel: 0, rollShutter: 0, fx: 0.3, flash: 0, recon: false, fade: 0 };

@@ -31,7 +31,7 @@ describe('what calls dress their scenes with', () => {
       for (const h of [...people.map((p) => p.hold), ...did.map((a) => a.hold)])
         if (h) expect(HOLD_KINDS, inc.id).toContain(h);
       for (const w of [...people.flatMap((p) => p.wear ?? []), ...did.map((a) => a.wear)])
-        if (w) expect(WEAR_KINDS, inc.id).toContain(w);
+        if (w) expect([...WEAR_KINDS, 'bare'], inc.id).toContain(w);
     }
   });
 

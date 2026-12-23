@@ -119,6 +119,8 @@ export type SculptColors = {
   glasses?: boolean;
   hairdo?: Hairdo;
   barefoot?: boolean;
+  /** No clothes on, and cut by broken glass (`wear: ['bare']` in a call's scene). */
+  bare?: boolean;
   old?: boolean;
   /** Man or woman (missing: a man). */
   sex?: Sex;
@@ -219,7 +221,13 @@ export function buildPalette(
     [Slot.boneDark]: 0xc0a890,
     [Slot.nose]: mix(c.skin, 0xd0432e, 0.38),
   };
-  if (c.barefoot) hex[Slot.shoe] = hex[Slot.sole] = hex[Slot.lace] = c.skin;
+  if (c.bare) {
+    for (const s of [Slot.top, Slot.topDark, Slot.topRing, Slot.bottom, Slot.bottomSeam, Slot.bottomHem])
+      hex[s] = c.skin;
+    hex[Slot.wear] = 0x9c0d0d;
+    hex[Slot.wearDark] = mix(c.skin, 0x6a1210, 0.62);
+  }
+  if (c.barefoot || c.bare) hex[Slot.shoe] = hex[Slot.sole] = hex[Slot.lace] = c.skin;
   // The face is a drawn picture now (`render/faceKit.ts`); the features sculpted in stay skin.
   hex[Slot.pupil] = hex[Slot.brow] = hex[Slot.mouth] = c.skin;
   const col = new THREE.Color();

@@ -408,6 +408,7 @@ const WEARS: Record<string, Worn> = {
   },
 };
 /** Every name `wear` may use. */
+/** `bare` in a call is no model: the body itself changes (`setBare` in humanView.ts). */
 export const WEAR_KINDS: readonly string[] = Object.keys(WEARS);
 
 export type Carry = {
