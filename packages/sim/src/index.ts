@@ -337,6 +337,16 @@ export { stopCar, stopCarMoving, stopCarWindow, stopCarYaw } from './stopCar';
 export { FOOD_LINES } from './k9';
 export { BOO_LINES } from './k9Bolt';
 export {
+  DOG_DOWN_RADIO,
+  DOG_HURT_RADIO,
+  DOG_LEAVE_RADIO,
+  DOG_RUN_OVER_RADIO,
+  DOG_SHOT_BOOS,
+  DOG_SIZE,
+  dogStance,
+} from './k9Hurt';
+export { DOG, RACCOON, type Stance } from './animalShape';
+export {
   callDog,
   canCallDog,
   ASLEEP_LINE,

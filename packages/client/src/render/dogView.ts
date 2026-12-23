@@ -10,7 +10,7 @@ import { toonUnique } from './style';
  */
 
 export type DogMode =
-  'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean' | 'drool' | 'low';
+  'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean' | 'drool' | 'low' | 'down' | 'dead';
 
 export type DogView = {
   root: THREE.Group;

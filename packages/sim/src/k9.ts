@@ -3,6 +3,7 @@ import { K9_HINT, makeBrain, type Brain } from './brain';
 import { officerSay, radio } from './mission';
 import { isCrisis, updateCalm, type K9Calm } from './k9Calm';
 import { updateBolt, type K9Bolt } from './k9Bolt';
+import { updateHurt, type K9Down, type K9Outcry } from './k9Hurt';
 import { updateChase } from './k9Chase';
 import { dropFind, updateFind, type K9Find } from './k9Find';
 import { dropTrack, updateTrack, type K9Track } from './k9Track';
@@ -23,7 +24,7 @@ import { DT, type World } from './types';
  */
 
 export type K9Mode =
-  'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean' | 'drool' | 'low';
+  'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean' | 'drool' | 'low' | 'down' | 'dead';
 export type K9Phase = 'waiting' | 'approach' | 'sniff' | 'result' | 'leaving' | 'gone';
 
 export type K9Unit = {
@@ -63,6 +64,11 @@ export type K9Unit = {
   bolt?: K9Bolt;
   heard?: number;
   booed?: true;
+  /** Shot, or run down (k9Hurt.ts). `down`: he can't be asked for anything until it is over. */
+  hp?: number;
+  lame?: number;
+  down?: K9Down;
+  outcry?: K9Outcry;
   /** Following somebody who hid (k9Track.ts), and the ones he could not get to. */
   track?: K9Track;
   tracked?: number[];
@@ -208,6 +214,7 @@ export function canPet(world: World): boolean {
   if (
     !k ||
     isCrisis(world) ||
+    k.down ||
     k.bolt ||
     k.chase ||
     k.calm ||
@@ -268,6 +275,7 @@ function setPhase(world: World, phase: K9Phase): void {
 export function updateK9(world: World): void {
   const k = world.k9;
   if (!k || k.phase === 'gone') return;
+  if (updateHurt(world)) return heel(world);
   if (updateBolt(world)) return heel(world);
   if (updateChase(world)) {
     delete k.calm;

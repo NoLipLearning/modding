@@ -62,6 +62,9 @@ type E<T extends string, D = object> = { t: number; type: T; oi?: number; si?: n
  */
 type Spoken = { dur?: number; wait?: number; rate?: number; take?: number; loud?: number };
 
+/** Where an animal was hit. Legs: 0 left front, 1 right front, 2 left hind, 3 right hind. */
+export type AnimalPart = 'head' | 'body' | 'tail' | 'leg0' | 'leg1' | 'leg2' | 'leg3';
+
 export type SimEvent =
   /** `heard`: dispatch said it on the drive over; it is on the record but not played again at the scene. */
   | E<'radio', { text: string; from?: string; heard?: boolean } & Spoken>
@@ -447,6 +450,22 @@ export type SimEvent =
         dir: Vec3;
         size: number;
         burst?: true;
+        part?: AnimalPart;
+        /** It was dead already: the body jumps, nothing else changes. */
+        body?: true;
+      }
+    >
+  /** The K9 was hit (sim `k9Hurt.ts`): by whom, with what, where. `dead`: he is down and stays down. */
+  | E<
+      'k9Hit',
+      {
+        by: 'gun' | 'shotgun' | 'rifle' | 'beanbag' | 'taser' | 'punch' | 'car';
+        from: 'officer' | 'driver';
+        dead: boolean;
+        part: AnimalPart;
+        p: Vec3;
+        dir: Vec3;
+        body?: true;
       }
     >
   /** One of them bit an officer. */
@@ -588,6 +607,7 @@ export const SIM_EVENT_TYPES = [
   'hordeShot',
   'witnessCall',
   'critterHit',
+  'k9Hit',
   'critterBite',
   'critterWave',
   'critterFood',

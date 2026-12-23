@@ -1,4 +1,5 @@
-import type { Vec3 } from '@ci/shared';
+import type { AnimalPart, Vec3 } from '@ci/shared';
+import { partKind } from './animalShape';
 import { solidsNearPoint } from './colliderGrid';
 import { officerFalls } from './officerDown';
 import { freshGun } from './longGuns';
@@ -18,7 +19,7 @@ import { newCar } from './vehicle';
  * They are not suspects: shooting them is never graded. They roll their own dice, so a call without
  * them plays exactly as it did before there were any.
  */
-export type CritterState = 'idle' | 'beg' | 'rush' | 'wind' | 'leap' | 'eat' | 'flee' | 'dead';
+export type CritterState = 'idle' | 'beg' | 'rush' | 'wind' | 'leap' | 'eat' | 'flee' | 'down' | 'dead';
 export type HurtBy = 'gun' | 'shotgun' | 'rifle' | 'beanbag' | 'taser' | 'punch' | 'car';
 export type Critter = {
   id: number;
@@ -26,9 +27,10 @@ export type Critter = {
   y: number;
   z: number;
   yaw: number;
-  /** Ground speed and sideways throw (m/s). */
+  /** Ground speed and sideways throw (m/s), and how fast it is going up while it is thrown. */
   vx: number;
   vz: number;
+  vy?: number;
   st: CritterState;
   /** When this state started, and when it is up for a change. */
   at: number;
@@ -42,6 +44,8 @@ export type Critter = {
   big?: true;
   /** Shot to pieces. */
   burst?: true;
+  /** How many legs it can't put any weight on. */
+  lame?: number;
   /** Waits this long before it goes in to bite again. */
   biteAt: number;
   /** Which way round it circles. */
@@ -95,6 +99,33 @@ const REST: readonly [number, number] = [1.4, 3];
 /** This many go for one officer at a time; the rest circle this far out. */
 const ATTACKERS = 3;
 const RING: readonly [number, number] = [2.4, 4.2];
+/** What a round does by where it goes in: any of them drops one through the head, a leg or a tail doesn't. */
+const HURTS = { head: 4, body: 1, leg: 0.5, tail: 0.34 } as const;
+/** Knocked flat and still alive: this long before it finds its feet (seconds). */
+const DOWN_S: Record<HurtBy, number> = {
+  gun: 0.7,
+  shotgun: 1,
+  rifle: 1,
+  beanbag: 1.7,
+  taser: 2.2,
+  punch: 1.1,
+  car: 1.8,
+};
+/** How hard each thing throws it along the ground, and up (m/s). */
+const THROW: Record<HurtBy, readonly [number, number]> = {
+  gun: [2.2, 1],
+  shotgun: [5.5, 2.4],
+  rifle: [4, 1.7],
+  beanbag: [5, 2.2],
+  taser: [0.4, 0.4],
+  punch: [4, 2],
+  car: [7, 3.2],
+};
+/** A shotgun this close, or a car this fast (m/s), leaves nothing to fall over. */
+const BURST_M = 6;
+const BURST_CAR = 13;
+/** Each bad leg takes this off its speed. */
+const LAME = 0.62;
 const FOOD_S = 6;
 const FOOD_EVERY = 17;
 /** The patrol car has ammunition and bandages for as long as this lasts. */
@@ -213,6 +244,7 @@ function head(world: World, c: Critter, x: number, z: number, speed: number): bo
   let dx = x - c.x;
   let dz = z - c.z;
   const d = Math.hypot(dx, dz);
+  if (c.lame) speed *= Math.max(0.3, LAME ** c.lame);
   if (d < 0.12) {
     c.vx = c.vz = 0;
     return true;
@@ -266,7 +298,7 @@ function bite(world: World, k: Critters, rng: Rng, c: Critter, oi: number): void
   if (o.hp <= 0 && o.alive) officerFalls(world, o);
 }
 
-/** Somebody hurt one. `dir` throws it; `oi` is who. */
+/** Somebody hurt one. `dir` throws it; `oi` is who; `part` is where, and `far` how far off the gun was. */
 export function hurtCritter(
   world: World,
   id: number,
@@ -275,13 +307,18 @@ export function hurtCritter(
   p?: Vec3,
   dmg = 1,
   oi = Math.max(0, world.officers.indexOf(world.officer)),
+  part: AnimalPart = 'body',
+  far = 0,
 ): void {
   const k = world.critters;
   const c = k?.list.find((x) => x.id === id);
-  if (!k || !c || !alive(c)) return;
-  c.hp -= dmg;
-  const dead = c.hp <= 0;
-  const burst = dead && (by === 'shotgun' || by === 'rifle' || by === 'car');
+  if (!k || !c || c.burst) return;
+  const body = !alive(c);
+  const round = by === 'gun' || by === 'shotgun' || by === 'rifle';
+  const where = partKind(part);
+  if (!body) c.hp -= dmg * (round ? HURTS[where] : 1);
+  const dead = !body && c.hp <= 1e-6;
+  const burst = dead && ((by === 'shotgun' && far < BURST_M) || (by === 'car' && far > BURST_CAR));
   world.events.push({
     t: world.t,
     type: 'critterHit',
@@ -291,21 +328,32 @@ export function hurtCritter(
     p: p ?? { x: c.x, y: 0.2 * c.size, z: c.z },
     dir: { x: dir.x, y: dir.y, z: dir.z },
     size: c.size,
+    part,
     ...(burst ? { burst: true } : {}),
+    ...(body ? { body: true } : {}),
     ...(oi > 0 ? { oi } : {}),
   });
-  const push = by === 'shotgun' || by === 'beanbag' || by === 'car' ? 5.5 : by === 'punch' ? 4 : 2.2;
-  c.vx = dir.x * push;
-  c.vz = dir.z * push;
+  const [push, up] = THROW[by];
+  // It keeps some of the way it was going. The rest of the same shell adds nothing to that.
+  const share = body ? (world.t - c.at < 0.05 ? 0 : 0.6) : 1;
+  if (share) {
+    c.vx = c.vx * 0.4 + dir.x * push * share;
+    c.vz = c.vz * 0.4 + dir.z * push * share;
+    c.vy = up * share;
+  }
+  if (body) return;
   if (dead) {
     go(c, 'dead', world.t);
     if (burst) c.burst = true;
     k.killed += 1;
     k.killedBy[oi] = (k.killedBy[oi] ?? 0) + 1;
   } else {
-    go(c, 'flee', world.t, 0.5);
     c.tx = c.x + dir.x * 4;
     c.tz = c.z + dir.z * 4;
+    if (round && where === 'leg') c.lame = Math.min(3, (c.lame ?? 0) + 1);
+    // Clipped on the tail it only bolts. Anything else takes it off its feet for a moment.
+    if (round && where === 'tail') go(c, 'flee', world.t, 0.8);
+    else go(c, 'down', world.t, DOWN_S[by]);
   }
   startFlood(world);
 }
@@ -333,6 +381,7 @@ export function scareCritters(
   dur: number,
 ): void {
   for (const c of list) {
+    if (c.st === 'down') continue;
     const d = Math.hypot(c.x - from.x, c.z - from.z) || 1;
     c.tx = c.x + ((c.x - from.x) / d) * 9;
     c.tz = c.z + ((c.z - from.z) / d) * 9;
@@ -367,7 +416,7 @@ export function updateCritters(world: World): void {
     k.left = true;
     k.goneAt = world.t + 45;
     for (const c of k.list) {
-      if (!alive(c)) continue;
+      if (!alive(c) || c.st === 'down') continue;
       const w = way(def.from, c);
       c.tx = w.x;
       c.tz = w.z;
@@ -385,26 +434,37 @@ export function updateCritters(world: World): void {
   }
   const attackers = world.officers.map(() => 0);
   for (const c of k.list) if (c.st === 'wind' || c.st === 'leap') attackers[nearest(world, c)]! += 1;
-  for (const c of k.list) if (alive(c)) think(world, k, rng, c, attackers);
+  for (const c of k.list) if (alive(c) && c.st !== 'down') think(world, k, rng, c, attackers);
   shuffle(k);
   runOver(world, k);
-  // The dead slide to a stop and stay where they are.
-  for (const c of k.list)
-    if (c.st === 'dead' && (c.vx || c.vz || c.y > 0)) {
-      c.x += c.vx * DT;
-      c.z += c.vz * DT;
-      c.vx *= 0.88;
-      c.vz *= 0.88;
-      c.y = Math.max(0, c.y - 3 * DT);
-      settle(world, c);
-      if (Math.hypot(c.vx, c.vz) < 0.05) c.vx = c.vz = 0;
-    }
+  for (const c of k.list) {
+    if (c.st !== 'dead' && c.st !== 'down') continue;
+    thrown(world, c);
+    if (c.st === 'down' && world.t >= c.until && !c.y) go(c, 'flee', world.t, 0.7);
+  }
   if (k.flood && !k.cleared && k.killed >= k.total) {
     k.cleared = true;
     raise(world, 'raccoonsDone');
     world.events.push({ t: world.t, type: 'crittersCleared', killed: k.killed, bites: k.bites });
   }
   k.rng = rng.state();
+}
+
+/** Through the air, down, and along the ground to a stop: the dead stay there, the others get up. */
+function thrown(world: World, c: Critter): void {
+  if (!c.vx && !c.vz && !c.vy && !c.y) return;
+  c.x += c.vx * DT;
+  c.z += c.vz * DT;
+  c.vy = (c.vy ?? 0) - 9.8 * DT;
+  c.y += c.vy * DT;
+  if (c.y <= 0) {
+    c.y = 0;
+    delete c.vy;
+    c.vx *= 0.88;
+    c.vz *= 0.88;
+  }
+  settle(world, c);
+  if (Math.hypot(c.vx, c.vz) < 0.05) c.vx = c.vz = 0;
 }
 
 const way = (from: readonly { x: number; z: number }[], c: { x: number; z: number }) =>
@@ -444,7 +504,7 @@ function flood(world: World, k: Critters, rng: Rng): void {
   if (!k.spooked && world.cars.some((c) => c.siren)) {
     k.spooked = true;
     for (const c of k.list) {
-      if (!alive(c)) continue;
+      if (!alive(c) || c.st === 'down') continue;
       const w = way(def.from, c);
       c.tx = w.x;
       c.tz = w.z;
@@ -607,7 +667,7 @@ function potter(world: World, rng: Rng, c: Critter): void {
 
 /** They push past each other instead of standing in the same spot. */
 function shuffle(k: Critters): void {
-  const up = k.list.filter((c) => alive(c) && c.st !== 'leap');
+  const up = k.list.filter((c) => alive(c) && c.st !== 'leap' && c.st !== 'down');
   for (let i = 0; i < up.length; i++)
     for (let j = i + 1; j < up.length; j++) {
       const a = up[i]!;
@@ -635,7 +695,8 @@ function runOver(world: World, k: Critters): void {
     const cs = Math.cos(car.yaw);
     const at = Math.sign(car.speed);
     for (const c of k.list) {
-      if (!alive(c)) continue;
+      // One thrown clear is not hit twice by the same car.
+      if (!alive(c) || (c.st === 'down' && world.t - c.at < 0.6)) continue;
       const dx = c.x - car.pos.x;
       const dz = c.z - car.pos.z;
       if (Math.abs(dx * cs - dz * s) > 1.05 || Math.abs(dx * s + dz * cs) > 2.6) continue;
@@ -647,6 +708,8 @@ function runOver(world: World, k: Critters): void {
         undefined,
         9,
         Math.max(0, car.seats[0] ?? 0),
+        'body',
+        Math.abs(car.speed),
       );
     }
   }
@@ -664,17 +727,19 @@ export const CRITTER_POSE = {
   eat: 6,
   dead: 7,
   burst: 8,
+  down: 9,
 } as const;
 
 const poseOf = (c: Critter): number => {
   if (c.st === 'dead') return c.burst ? CRITTER_POSE.burst : CRITTER_POSE.dead;
+  if (c.st === 'down') return CRITTER_POSE.down;
   if (c.st === 'beg' || c.st === 'wind' || c.st === 'leap' || c.st === 'eat') return CRITTER_POSE[c.st];
   const v = Math.hypot(c.vx, c.vz);
   return v > 2 ? CRITTER_POSE.run : v > 0.15 ? CRITTER_POSE.walk : CRITTER_POSE.sit;
 };
 const cm = (v: number) => Math.round(v * 100) / 100;
 
-const drawn = new WeakMap<Critters, { tick: number; frame: NonNullable<Frame['critters']>; dead: number }>();
+const drawn = new WeakMap<Critters, { tick: number; frame: NonNullable<Frame['critters']>; dead: string }>();
 /**
  * Up to a hundred of them would make the recording enormous, so the list is made ten times a second
  * and shared by the frames in between, and the dead who have stopped moving are one list kept as it is.
@@ -686,13 +751,18 @@ export function critterFrame(world: World): Frame['critters'] {
   if (was && world.tick - was.tick < 3 && world.tick >= was.tick) return was.frame;
   const up: number[] = [];
   const down: Critter[] = [];
+  let sum = 0;
   for (const c of k.list) {
-    if (c.st === 'dead' && !c.vx && !c.vz && !c.y) down.push(c);
-    else up.push(...pack(c));
+    if (c.st === 'dead' && !c.vx && !c.vz && !c.y) {
+      down.push(c);
+      sum += (c.id + 1) * (c.x * 3 + c.z);
+    } else up.push(...pack(c));
   }
-  const dead = was && was.dead === down.length ? was.frame.dead : down.flatMap(pack);
+  // One that is shot again as it lies there gets up out of the list and comes back somewhere else in it.
+  const lying = `${down.length} ${sum}`;
+  const dead = was && was.dead === lying ? was.frame.dead : down.flatMap(pack);
   const frame = { up, dead };
-  drawn.set(k, { tick: world.tick, frame, dead: down.length });
+  drawn.set(k, { tick: world.tick, frame, dead: lying });
   return frame;
 }
 const pack = (c: Critter) => [
