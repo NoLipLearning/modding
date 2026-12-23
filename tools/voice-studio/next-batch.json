@@ -359,12 +359,6 @@
   },
   {
    "call": "real-third-time-today",
-   "who": "officer",
-   "k": "officer/okay-ba9eeb",
-   "t": "Okay."
-  },
-  {
-   "call": "real-third-time-today",
    "who": "b-real-third-time-today-desk",
    "k": "civilian/so-i-told-him-what-time-11d33e",
    "t": "So I told him what time it was."
@@ -421,12 +415,6 @@
   {
    "call": "real-third-time-today",
    "who": "officer",
-   "k": "officer/whats-your-name-8dc2fa",
-   "t": "What's your name?"
-  },
-  {
-   "call": "real-third-time-today",
-   "who": "officer",
    "k": "officer/did-you-take-anything-today-313f0f",
    "t": "Did you take anything today?",
    "how": "calm, quiet, kind"
@@ -465,12 +453,6 @@
    "k": "driver/no-62366f",
    "t": "No.",
    "how": "short of breath, anxious, talking fast"
-  },
-  {
-   "call": "real-third-time-today",
-   "who": "officer",
-   "k": "officer/nothing-527dae",
-   "t": "Nothing?"
   },
   {
    "call": "real-third-time-today",
@@ -527,12 +509,6 @@
    "k": "driver/whats-today-bd9d63",
    "t": "What's today?",
    "how": "worn out, voice shaking a little"
-  },
-  {
-   "call": "real-third-time-today",
-   "who": "officer",
-   "k": "officer/wednesday-c39645",
-   "t": "Wednesday."
   },
   {
    "call": "real-third-time-today",
@@ -1345,12 +1321,6 @@
   },
   {
    "call": "real-third-time-today",
-   "who": "officer",
-   "k": "officer/its-wednesday-da1a24",
-   "t": "It's Wednesday."
-  },
-  {
-   "call": "real-third-time-today",
    "who": "b-real-third-time-today-nurse",
    "k": "civilian/i-know-what-day-it-is-c782d7",
    "t": "I know what day it is. I'll put it on his chart, in the big box."
@@ -1580,12 +1550,6 @@
   },
   {
    "call": "real-third-time-today",
-   "who": "officer",
-   "k": "officer/i-know-dea444",
-   "t": "I know."
-  },
-  {
-   "call": "real-third-time-today",
    "who": "s-real-third-time-today",
    "k": "driver/you-told-her-i-heard-you-5952b8",
    "t": "You told her. I heard you tell her. They read it, and they gave me a pamphlet.",
@@ -1663,22 +1627,10 @@
   },
   {
    "call": "real-third-time-today",
-   "who": "officer",
-   "k": "officer/yeah-a87f43",
-   "t": "Yeah."
-  },
-  {
-   "call": "real-third-time-today",
    "who": "s-real-third-time-today",
    "k": "driver/dont-yell-at-me-7241e5",
    "t": "Don't yell at me!",
    "how": "shouting, desperate"
-  },
-  {
-   "call": "real-third-time-today",
-   "who": "officer",
-   "k": "officer/put-it-down-eabad7",
-   "t": "Put it down!"
   },
   {
    "call": "real-third-time-today",
@@ -1953,13 +1905,6 @@
   },
   {
    "call": "real-third-time-today",
-   "who": "officer",
-   "k": "officer/stay-there-722936",
-   "t": "Stay there!",
-   "how": "shouting, urgent"
-  },
-  {
-   "call": "real-third-time-today",
    "who": "s-real-third-time-today",
    "k": "driver/you-left-me-there-d2a512",
    "t": "You left me there!",
@@ -2113,12 +2058,6 @@
    "k": "officer/yeah-im-gonna-ride-with-you-7954eb",
    "t": "Yeah. I'm gonna ride with you.",
    "how": "out of breath, relieved"
-  },
-  {
-   "call": "real-third-time-today",
-   "who": "officer",
-   "k": "officer/no-62366f",
-   "t": "No."
   },
   {
    "call": "real-third-time-today",
@@ -3648,6 +3587,13 @@
   {
    "call": "real-ten-dollars-of-regular",
    "who": "officer",
+   "k": "officer/stay-there-722936",
+   "t": "Stay there.",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
    "k": "officer/you-move-the-truck-54cd05",
    "t": "You! Move the truck!",
    "how": "shouting, urgent, out of breath"
@@ -4073,6 +4019,12 @@
   },
   {
    "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/okay-ba9eeb",
+   "t": "Okay."
+  },
+  {
+   "call": "real-raccoon-flood",
    "who": "s-real-raccoon-flood",
    "k": "driver/i-have-a-guy-that-can-ceb625",
    "t": "I have a guy that can euthanize them. He's, I got the license for..."
@@ -4088,6 +4040,12 @@
    "who": "s-real-raccoon-flood",
    "k": "driver/these-are-all-young-ones-theyre-ffdeb4",
    "t": "These are all young ones. They're not part of the normal-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/yeah-a87f43",
+   "t": "Yeah."
   },
   {
    "call": "real-raccoon-flood",
@@ -5920,6 +5878,12 @@
    "who": "s-real-eighty-dollar-ticket",
    "k": "driver/so-i-dont-have-to-sign-a64b03",
    "t": "So I don't have to sign it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/no-62366f",
+   "t": "No."
   },
   {
    "call": "real-eighty-dollar-ticket",
@@ -12983,6 +12947,12 @@
   {
    "call": "noise-complaint",
    "who": "officer",
+   "k": "officer/wednesday-c39645",
+   "t": "Wednesday."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
    "k": "officer/whats-the-party-for-44f9ea",
    "t": "What's the party for?"
   },
@@ -15937,6 +15907,12 @@
    "who": "officer",
    "k": "officer/not-march-ab9a1a",
    "t": "Not March."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "officer",
+   "k": "officer/nothing-527dae",
+   "t": "Nothing?"
   },
   {
    "call": "traffic-stop",
@@ -21823,6 +21799,12 @@
    "who": "officer",
    "k": "officer/no-he-wont-9d5aa3",
    "t": "No, he won't."
+  },
+  {
+   "call": "aftermath-drive-through",
+   "who": "officer",
+   "k": "officer/put-it-down-eabad7",
+   "t": "Put it down."
   },
   {
    "call": "aftermath-drive-through",
@@ -29387,6 +29369,12 @@
   {
    "call": "stuck-at-crossing",
    "who": "officer",
+   "k": "officer/i-know-dea444",
+   "t": "I know."
+  },
+  {
+   "call": "stuck-at-crossing",
+   "who": "officer",
    "k": "officer/i-know-what-i-am-e547b7",
    "t": "I know what I am."
   },
@@ -33265,6 +33253,12 @@
    "who": "officer",
    "k": "officer/its-locked-i-can-hear-a-668441",
    "t": "It's locked. I can hear a TV. I'm going in."
+  },
+  {
+   "call": "welfare-check",
+   "who": "officer",
+   "k": "officer/its-wednesday-da1a24",
+   "t": "It's Wednesday."
   },
   {
    "call": "welfare-check",
