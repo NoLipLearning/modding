@@ -78,3 +78,5 @@ costs you time, in the form "do this, because that happened".
   PC session, agree which one builds it.
 - A scene that waits for a quiet moment has to hold the suspect from the moment it is due (Dec 22): otherwise the suspect attacks
   while the scene waits, and it never starts. `sceneHeld` is true from then on.
+- Measuring a real video (Dec 22): a pitch tool follows a siren as happily as a voice, and a sound tool calls wind a sailboat. `tools/measure`
+  now gives no pitch when something else has one, and a named sound counts only once it is checked. Look at a spectrogram first.
