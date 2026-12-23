@@ -204,15 +204,19 @@ _NEXT: dict | None = None
 
 
 def next_batch(fresh: bool = False) -> dict:
-    """Lines that are written but not in the game yet, to be recorded first (tools/voice-studio/next-batch.py), or {}."""
+    """Lines that are written but not in the game yet, to be recorded first (tools/voice-studio/next-batch.py), or {}.
+    fresh: read it again, for a check. What the app works with stays as it was at the start, in step with its other lists."""
     global _NEXT
     if _NEXT is None or fresh:
         path = 'tools/voice-studio/next-batch.json'
         if shutil.which('git') and not os.getenv('PD_LOCAL_LINES') and not git('rev-parse', '--verify', '--quiet', f'origin/{GAME}').returncode:
             r = git('show', f'origin/{GAME}:{path}')
-            _NEXT = json.loads(r.stdout) if r.returncode == 0 else {}
+            got = json.loads(r.stdout) if r.returncode == 0 else {}
         else:
-            _NEXT = read_json(REPO / path, None) or {}
+            got = read_json(REPO / path, None) or {}
+        if fresh:
+            return got
+        _NEXT = got
     return _NEXT
 
 

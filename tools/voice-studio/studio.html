@@ -367,7 +367,7 @@ $('#newcalls').onclick = () => {
 function buttons() {
   const n = f => people.filter(f).length, busy = !!S.task, bare = n(p => p.voice && !p.wrong && !p.verdict && !p.samples.length), none = bare + n(p => !p.voice && !p.tries.length && !p.trying), todo = n(ready), loved = n(p => p.verdict === 'love' && !p.wrong), left = people.filter(p => p.verdict === 'love' && !p.wrong).reduce((a, p) => a + Math.max(0, p.lines - p.made), 0);
   const wrong = n(p => p.wrong), fix = !S.ready ? 0 : n(p => p.wrong && !p.tries.length && !p.trying), unheard = n(p => p.voice && !p.wrong && p.verdict !== 'love');
-  const pick = batch ? batch.need.length : 0, asks = batch ? batch.need.filter(p => !p.tries).length : 0, record = batch && (batch.ready || asks);
+  const pick = batch ? batch.need.length : 0, asks = batch ? batch.need.filter(p => !p.tries).length : 0, record = S.ready && batch && (batch.ready || asks);
   $('#newcalls').hidden = !batch; $('#newcalls').disabled = busy || !record;
   if (batch) $('#sb').textContent = [batch.left ? `${(batch.total - batch.left).toLocaleString()} of ${batch.total.toLocaleString()} lines recorded` : 'All recorded', pick && `${plural(pick, 'person').replace('persons', 'people')} waiting for a voice`].filter(Boolean).join(', ');
   $('#s0').textContent = fix ? `3 to pick from for ${plural(fix, 'person')}. The old voice stays until you pick.`.replace('persons', 'people') : wrong ? `${wrong} waiting for your pick` : 'Every voice fits its person';

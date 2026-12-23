@@ -1596,7 +1596,7 @@ class Studio:
         used = {f'{l["voice"]}/{l["key"]}' for l in lines or []}
         if len(used) < 1000 or not people:
             raise RuntimeError('The line list looks broken (far too short), so nothing was looked at. Tell Claude.')
-        soon = E.next_batch(fresh=True).get('lines', [])  # written, not in the game yet: their clips are not old
+        soon = E.next_batch().get('lines', []) + E.next_batch(fresh=True).get('lines', [])  # written, not in the game yet: their clips are not old
         used |= {l['k'] for l in soon}
         # A line only the cast sheet knows counts as used too, unless the sheet has just the start of its words ("Hes in there…").
         rows = {c['id']: {l['k'] for l in c.get('lines', []) if l['k'] in used or not (l.get('t') or '').endswith('…')} for c in people}
