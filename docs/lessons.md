@@ -171,3 +171,10 @@ costs you time, in the form "do this, because that happened".
   kind of person had its own copy of being hit. Everyone who is not a suspect now falls through `sim/src/bodies.ts`: a new kind of person needs a case
   in `personAt` there and a row in `packages/sim/qa/everyone.qa.test.ts`, which uses every tool on every kind of person.
 - Film from a second copy of the code (`git worktree`): the dev server reloads the page when a file changes, and the film is lost.
+- Fleet services' drone (Dec 23): `sim/src/fleet.ts` brings ammo and fixes the cruiser, on patrol and on a call; `/fleet.html?do=repair&wear=0.9&eye=1`
+  films it. A path check says yes to the empty nothing outside a building's walls (the apartment has no outdoors), so its first crate landed behind
+  a wall. Put things down in a named room or by a level's own exit point, and test it on every place.
+- A feature built on `Driver` reaches only suspects. Faces and gestures skipped medics, firefighters, the K9 handler and passers-by for that reason
+  (Eric, Dec 23). Make new person features work through `actorOf` (`sim/src/stage.ts`), which finds anybody, and test one of each kind.
+- Two things that move together need a check that they do not share the same space. The ambulance crew walked inside their own stretcher for
+  seconds and nobody saw it until Eric asked "why is the medic in the bed" (Dec 23). Look at a picture from the side, not only the front.

@@ -13,13 +13,16 @@ import type { TimeOfDay } from '@ci/shared';
 import { renderTime, setRenderTime } from './render/timeOfDay';
 import {
   driverSkeletonFromFrame,
+  HANDLER,
   lightSkin,
+  medicWho,
   POSES,
   ragdollSkeleton,
   rollLook,
   tasedPose,
   walkerId,
   walkerIndex,
+  walkerWho,
   type Frame,
   type Look,
   type TasedFrame,
@@ -30,10 +33,12 @@ import { lookFrom } from './render/faceRig';
 import { prebuild } from './render/sculpt';
 import { createHumanView, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
+import { drawOther, weaponOut } from './render/otherPeople';
 import { actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
 import { createSpikeStrips, type SpikeStrips } from './render/spikeStrip';
+import { createFleetView } from './render/fleetDrone';
 import { createFireDepartment } from './render/fireDepartment';
 import { CREW_LOOKS } from './render/fireCrewKit';
 import { createLitter } from './render/carryKit';
@@ -258,6 +263,7 @@ function whoIsThere(
   crew.forEach((m, i) =>
     all.set(i ? `m${i}` : 'm', { x: m.pos.x, z: m.pos.z, y: m.pos.y + 1.4, side: 'other' }),
   );
+  if (f.k9) all.set('h', { x: f.k9.handler.pos.x, z: f.k9.handler.pos.z, y: 1.4, side: 'other' });
   return all;
 }
 
@@ -285,10 +291,7 @@ function actingOf(
   hurt: boolean,
 ): Pick<LifeInput, 'acting'> {
   if (scene.startsWith('real-')) return {};
-  const off =
-    hurt ||
-    [f.officer, ...(f.others ?? [])].some((o) => o.weapon > 0) ||
-    [f.driver, ...(f.extras ?? [])].some((d) => d.gunOut || d.knifeOut);
+  const off = hurt || weaponOut(f);
   const e = p.expression;
   const holding = !!(p.hold || p.phone || p.phoneOut);
   return { acting: { off, holding, ...(e?.take ? { take: { at: e.from, kind: e.take } } : {}) } };
@@ -407,6 +410,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const cars = createCarViews(scene);
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
+  const fleet = createFleetView(scene);
   const litter = createLitter(scene);
   const fireDept = createFireDepartment(scene);
   fireDept.setLevel(firstLevel);
@@ -890,6 +894,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         f.t,
         camera.position,
       );
+      fleet.apply(f, camera.position);
       strips.apply(f.strips);
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
@@ -916,22 +921,18 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           m.body || (busy && !mouths.speaking('medic'))
             ? null
             : attention.look(up ? `m${up}` : 'm', f.t, 301 + i);
-        if (m.body) h.applySkeleton(ragdollSkeleton(m.body), f.t);
-        else
-          h.applyLivePose(m.pose, {
-            t: f.t,
-            x: m.pos.x,
-            z: m.pos.z,
-            yaw: m.yaw,
-            lookAt: eyes,
-            eyes: 1.4,
-            armsHeld: busy,
-            ...shaking(m.tased),
-          });
-        h.update(f.t);
-        h.setFace(m.down ? 'out' : undefined, talking ? mouths.read('medic') : 0, 0, undefined, {
-          speaking: talking ? mouths.speaking('medic') : undefined,
-          gaze: eyes,
+        drawOther(h, medicWho(i), f, 301 + i, {
+          pose: m.pose,
+          limp: m.body,
+          x: m.pos.x,
+          z: m.pos.z,
+          yaw: m.yaw,
+          eyes,
+          tall: 1.4,
+          armsHeld: busy,
+          ...shaking(m.tased),
+          ...(m.down ? { face: 'out' as const } : {}),
+          ...(talking ? { slot: 'medic' } : {}),
         });
       });
       if (f.critters) raccoons ??= createRaccoonView(scene);
@@ -968,17 +969,16 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           }
           k9Handler.root.position.set(handler.pos.x, groundY(handler.pos.x, handler.pos.z), handler.pos.z);
           k9Handler.root.rotation.set(0, handler.yaw, 0);
-          if (handler.body) k9Handler.applySkeleton(ragdollSkeleton(handler.body), f.t);
-          else
-            k9Handler.applyLivePose(handler.down ? POSES.down : POSES.idle, {
-              t: f.t,
-              x: handler.pos.x,
-              z: handler.pos.z,
-              yaw: handler.yaw,
-              lookAt: null,
-            });
-          k9Handler.update(f.t);
-          k9Handler.setFace(handler.down || handler.body ? 'pain' : undefined);
+          drawOther(k9Handler, HANDLER, f, 351, {
+            pose: handler.down ? POSES.down : POSES.idle,
+            limp: handler.body,
+            x: handler.pos.x,
+            z: handler.pos.z,
+            yaw: handler.yaw,
+            eyes: attention.look('h', f.t, 351),
+            tall: 1.4,
+            ...(handler.down || handler.body ? { face: 'pain' as const } : {}),
+          });
         }
       }
       const gy = f.ems?.gurney;
@@ -1007,20 +1007,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.position.set(w.pos.x, groundY(w.pos.x, w.pos.z), w.pos.z);
         h.root.rotation.set(0, w.yaw, 0);
         // A passer-by who was hit lies where they fell; the rest walk with the live cycle (knees, arms).
-        if (w.body) {
-          delete walkerBlend[i];
-          h.applySkeleton(ragdollSkeleton(w.body), f.t);
-        } else if (w.down) {
-          delete walkerBlend[i];
-          h.applyLivePose(downPose(w.tased), {
-            t: f.t,
-            x: w.pos.x,
-            z: w.pos.z,
-            yaw: w.yaw,
-            lookAt: null,
-            ...shaking(w.tased),
-          });
-        } else {
+        let pose = downPose(w.tased);
+        if (w.down || w.body) delete walkerBlend[i];
+        else {
           // Plan 16 N5: ducking, frozen or filming after a shot (the sim names the pose).
           const act = w.pose ? POSES[w.pose as keyof typeof POSES] : undefined;
           const want = act ?? POSES.idle;
@@ -1028,17 +1017,22 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           // Ease toward the wanted pose (about a quarter of a second); the first frame, or a long
           // gap such as a paused tab, takes it straight away.
           const k = cur && blendDt > 0 ? 1 - Math.exp(-14 * blendDt) : 1;
-          const eased = want.map((v, j) => (cur ? (cur[j] ?? v) + (v - (cur[j] ?? v)) * k : v));
-          walkerBlend[i] = eased;
-          h.applyLivePose(eased, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: eyes });
+          pose = want.map((v, j) => (cur ? (cur[j] ?? v) + (v - (cur[j] ?? v)) * k : v));
+          walkerBlend[i] = pose as number[];
         }
         h.phone.visible = !w.down && w.pose === 'holdPhone';
-        h.update(f.t);
-        const slot = speechScene + '/' + walkerId(i);
-        // Somebody hit lies hurt; a shot makes everyone who is still up look it.
-        h.setFace(w.down ? 'pain' : w.pose ? 'nervous' : undefined, mouths.read(slot), 0, undefined, {
-          speaking: mouths.speaking(slot),
-          gaze: eyes,
+        // Somebody hit lies hurt; what everyone still up makes of it comes from the sim.
+        drawOther(h, walkerWho(i), f, 401 + i, {
+          pose,
+          limp: w.body,
+          x: w.pos.x,
+          z: w.pos.z,
+          yaw: w.yaw,
+          eyes,
+          holding: h.phone.visible,
+          ...shaking(w.tased),
+          ...(w.down || w.body ? { face: 'pain' as const } : {}),
+          slot: speechScene + '/' + walkerId(i),
         });
       });
       // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).
