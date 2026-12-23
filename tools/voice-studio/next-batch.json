@@ -1,6 +1,7 @@
 {
  "calls": [
   "real-ten-dollars-of-regular",
+  "real-raccoon-flood",
   "real-eighty-dollar-ticket",
   "bar-fight",
   "grill-incident",
@@ -202,6 +203,42 @@
    },
    "hint": "A nervous man in his forties with a light, reedy voice",
    "lines": []
+  },
+  {
+   "id": "s-real-raccoon-flood",
+   "group": "suspect",
+   "name": "Mrs. Pruitt",
+   "call": "One Third of Them",
+   "bio": "She fed the raccoons for 38 years and now there are a hundred.",
+   "quote": "I can't live like this.",
+   "where": "One Third of Them",
+   "slot": "real-raccoon-flood/driver",
+   "sex": "f",
+   "look": {
+    "incident": "real-raccoon-flood",
+    "who": "driver",
+    "seed": 7
+   },
+   "hint": "A worn-out older woman in her late sixties with a soft, quick, slightly shaky voice, talks in circles, polite and at the end of her rope",
+   "lines": []
+  },
+  {
+   "id": "b-real-raccoon-flood-deputy",
+   "group": "bystander",
+   "name": "Unit 14",
+   "call": "One Third of Them",
+   "bio": "Another officer who only came to look at the raccoons.",
+   "quote": "This is wild.",
+   "where": "One Third of Them",
+   "slot": "real-raccoon-flood/deputy",
+   "sex": "m",
+   "look": {
+    "incident": "real-raccoon-flood",
+    "who": "civ:deputy",
+    "seed": 7
+   },
+   "hint": "A relaxed man in his thirties with a low, flat, amused voice",
+   "lines": []
   }
  ],
  "lines": [
@@ -242,12 +279,6 @@
    "k": "driver/yeah-a87f43",
    "t": "Yeah.",
    "how": "annoyed, blunt"
-  },
-  {
-   "call": "real-ten-dollars-of-regular",
-   "who": "officer",
-   "k": "officer/okay-ba9eeb",
-   "t": "Okay."
   },
   {
    "call": "real-ten-dollars-of-regular",
@@ -646,12 +677,6 @@
    "who": "s-real-ten-dollars-of-regular",
    "k": "driver/can-i-pump-my-gas-now-f521ee",
    "t": "Can I pump my gas now?"
-  },
-  {
-   "call": "real-ten-dollars-of-regular",
-   "who": "officer",
-   "k": "officer/yeah-a87f43",
-   "t": "Yeah."
   },
   {
    "call": "real-ten-dollars-of-regular",
@@ -1290,10 +1315,1333 @@
    "t": "Gas station, Dry Lake Road."
   },
   {
-   "call": "real-eighty-dollar-ticket",
+   "call": "real-raccoon-flood",
    "who": "officer",
    "k": "officer/hello-4f9f2c",
    "t": "Hello."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-have-anywhere-between-fifty-and-83b59b",
+   "t": "I have anywhere between fifty and a hundred of these things. And-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/okay-ba9eeb",
+   "t": "Okay."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-have-a-guy-that-can-ceb625",
+   "t": "I have a guy that can euthanize them. He's, I got the license for..."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/its-between-september-first-and-the-f49116",
+   "t": "It's between September first and the middle of March. But there's between fifty and a hundred of them. And they're coming after me."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/these-are-all-young-ones-theyre-ffdeb4",
+   "t": "These are all young ones. They're not part of the normal-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/yeah-a87f43",
+   "t": "Yeah."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/but-i-need-authorization-from-law-2ed78c",
+   "t": "But I need authorization from law enforcement to give this man the, the right to do it."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/because-they-cant-do-it-and-bb19ad",
+   "t": "Because they can't do it, and because this is only a half acre. It has to be five acres before, um, a tra- a trap-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/how-how-long-has-this-been-13557f",
+   "t": "How, how long has this been going on? How did-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/this-about-six-weeks-ca6b38",
+   "t": "This about six weeks."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/okay-and-have-you-lived-here-805f91",
+   "t": "Okay. And have you lived here?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/ive-been-here-thirty-eight-years-38a3c5",
+   "t": "I've been here thirty-eight years."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/so-have-you-been-feeding-them-3b3feb",
+   "t": "So, have you been feeding them? Is that typically what-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/yes-i-know-i-went-through-97ea45",
+   "t": "Yes, I know. I went through the, um, fish and game."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/ive-done-of-course-everybody-they-83999a",
+   "t": "I've done, of course. Everybody. They feed cats. I've got my cats."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/and-then-with-the-younger-ones-a3a05b",
+   "t": "And then with the younger ones, well, see, you're different, so they're not going to mess around, but usually they were all over me."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/and-around-the-back-around-the-fe25ea",
+   "t": "And around the back, around the-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/they-know-that-youre-a-source-381695",
+   "t": "They know that you're a source of food, so they'll come right up to you."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-went-thirty-hours-without-feeding-2bae57",
+   "t": "I went thirty hours without feeding them, and they were all over everything. I can't do that."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/have-you-talked-to-fish-and-b14f0c",
+   "t": "Have you talked to Fish and Wildlife?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/can-you-just-show-me-the-20fb5f",
+   "t": "Can you just show me the back?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-need-a-special-either-from-cafc27",
+   "t": "I need a special, either from the, the police that-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/thats-exactly-f8c770",
+   "t": "That's exactly-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/what-did-they-say-ca6cac",
+   "t": "What did they say?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/they-said-of-course-in-the-b07759",
+   "t": "They said, of course, in the beginning, stop feeding them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/thats-what-ive-done-because-the-fe207f",
+   "t": "That's what I've done. Because the only way to get in and out of my house was to throw some food over the back."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/theres-theres-no-way-im-between-8e77e7",
+   "t": "There's, there's no way. I'm between a rock and a hard place, but I have people that are, are willing to do this, trap and euthanize."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/and-and-and-i-talked-to-977d4a",
+   "t": "And, and, and I talked to this guy named Carl Beagle. He wanted like five hundred dollars a raccoon, and he was going to play the game."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/mhm-e68d34",
+   "t": "Mhm."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/and-i-said-79f400",
+   "t": "And I said-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/yeah-thatd-be-a-lot-of-585e25",
+   "t": "Yeah, that'd be a lot of money for this many raccoons."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-dont-need-all-of-them-083d47",
+   "t": "I don't need all of them gone, and I, I feel horrific about it."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/these-are-the-these-i-dont-0b6be9",
+   "t": "These are the... These, I don't know."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/some-of-these-are-mothers-to-fd988b",
+   "t": "Some of these are mothers to the big ones. But this, I've never seen this. So, how do I get authorization..."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/on-a-half-acre-i-can-42d0f4",
+   "t": "on a half acre? I can notify people that this is going to happen. They're going to be shot, but-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/yeah-so-um-as-far-as-2cfa8c",
+   "t": "Yeah. So, um, as far as, you know, if there's a threat to property, livestock, or people, you can."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/as-far-as-hunting-and-trapping-763fe9",
+   "t": "As far as hunting and trapping, that's, that's Fish and Wildlife. That's all their thing."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/um-this-seems-like-definitely-a-83bbf3",
+   "t": "Um, this seems like definitely a pest problem."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/and-so-you-know-trapping-would-0e6444",
+   "t": "And so, you know, trapping would probably be preferred. But again, as far as hunting and trapping, that's, that's Fish and Wildlife. That's all their thing."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/this-seems-like-definitely-a-pest-aab1d2",
+   "t": "This seems like definitely a pest problem."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/so-i-cant-come-out-here-cecc38",
+   "t": "So, I can't come out here and authorize you to do anything. It just... You have to, um, be in compliance with them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/yeah-but-its-fish-and-game-dc7ea3",
+   "t": "Yeah, but it's Fish and Game."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/yes-fish-and-game-yeah-so-285d19",
+   "t": "Yes, Fish and Game. Yeah, so-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/the-man-is-telling-me-he-b7e130",
+   "t": "The man is telling me he, he isn't a hunter anyway. I got fifty and a hundred of these things that have been around here for the last six weeks."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/oh-and-then-theyre-inside-my-dcfc16",
+   "t": "Oh, and then they're inside my yard and I couldn't even get outside my front door and jump into my car."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/with-them-theyre-just-coming-around-983d55",
+   "t": "With them, they're just coming around me. I have not fed this group. This is part of the salmon hatchery, which is right down the street."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/when-you-contact-fish-and-wildlife-841b6f",
+   "t": "When you contact Fish and Wildlife, they said stop feeding them. Did they give you any recommendations for getting rid of them?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/well-they-keep-saying-that-theyre-1b5f40",
+   "t": "Well, they keep saying that they're going to disappear. No, they don't. So long as I'm here. Everybody around here, I'm assuming, my, they feed my cats over there. They have goats."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/these-are-scary-0638af",
+   "t": "These are scary."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/and-and-and-then-the-people-bbeb9c",
+   "t": "And, and, and then the people on the other side have sheep."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/and-so-theres-always-a-resource-117a4e",
+   "t": "And so there's always a resource for... I stopped water a month ago. I don't put water out. I just had a few."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/everybody-i-mean-this-has-been-eea8ff",
+   "t": "Everybody, I mean, this has been a wonderful place to live. This has just started."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-mean-this-is-and-now-6e01f2",
+   "t": "I mean, this is, and now, this is the first time they ever rushed me to the car."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/i-mean-let-let-me-see-4efa4d",
+   "t": "I mean, let, let me see if I can get a Fish and Wildlife officer to give me a call."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/you-guys-are-super-this-has-4010e9",
+   "t": "You guys are super. This has been like six weeks of calling everyone, and I go to every... The next person, um, that they refer me to."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/so-i-finally-called-uh-the-4af3b6",
+   "t": "So I finally called, uh, the city. Um, what is it? The, C.M.C. What is that? Commerce office thing."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/oh-my-god-08795a",
+   "t": "Oh my God."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/i-couldnt-even-tell-you-c2b710",
+   "t": "I couldn't even tell you."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/thats-okay-ba9758",
+   "t": "That's okay."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/twelve-can-you-see-if-theres-28fa88",
+   "t": "Twelve, can you see if there's a Fish and Wildlife officer on?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/raccoons-e68afd",
+   "t": "Raccoons."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/did-this-call-come-out-5eaab7",
+   "t": "Did this call come out?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/yeah-i-thought-you-were-playing-8989aa",
+   "t": "Yeah. I thought you were playing."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/what-856e94",
+   "t": "What?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/i-thought-you-were-playing-so-58e0f3",
+   "t": "I thought you were playing. So, I had to come out here and see it, too."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/and-it-is-funny-too-when-29508d",
+   "t": "And it is funny, too, when you think about it. But these are all young animals, they're four and six months old."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/theyre-not-the-normal-ones-that-3d1dc4",
+   "t": "They're not the normal ones that all of us around here have known over the years and they die off. This is, and I feel so sorry for them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/but-theyre-theyre-now-these-big-a2b661",
+   "t": "But they're, they're now, these big ones, they fight, and see, they're fighting with the other ones. I'm listening to animals screaming."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/and-the-funny-not-funny-i-abe7f0",
+   "t": "And the funny, not funny, I told my, the neighbor in the back, and she says, yeah, I've seen more than normal. I said, well, you should come to my house."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/this-is-the-most-raccoons-i-24a367",
+   "t": "This is the most raccoons I have ever seen."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/you-havent-seen-nothing-if-you-548775",
+   "t": "You haven't seen nothing. If you go on my top deck, they're up there pooping, and I have to clean it up every day like dog poop, and then I wash it off. I can't live like this."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/so-you-said-you-got-a-dc94e5",
+   "t": "So, you said you got a guy who can help trap and-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/hes-a-licensed-trapper-d3e5ad",
+   "t": "He's a licensed trapper."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/so-and-in-terms-of-acreage-0bfced",
+   "t": "So, and in terms of acreage, that's not an issue?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/it-is-an-issue-68243d",
+   "t": "It is an issue."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/well-in-terms-of-trapping-yes-7e68eb",
+   "t": "Well, in terms of trapping, yes. That would be an issue. But-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/well-what-hes-going-to-do-ec6309",
+   "t": "Well, what he's going to do is talk to some trappers."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/but-i-had-a-trapper-that-7b943c",
+   "t": "But I had a trapper that, that, he wanted four hundred dollars to come up here every day after he sets the trap. And I said, what are you talking about? He said, well, on the days they're in the traps."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-said-dont-you-think-if-e391bc",
+   "t": "I said, don't you think if I see them in a trap, I can call you?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/and-he-didnt-like-that-plus-d605fc",
+   "t": "And he didn't like that. Plus, I figured out at, at least fifty of these raccoons. I can't afford twenty-five thousand dollars."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/hes-hes-gouging-it-his-name-cd5e91",
+   "t": "He's, he's gouging it. His name is Carl Beagle, like the dog."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/hes-the-only-one-ive-been-fba5de",
+   "t": "He's the only one I've been able to find. So, this gentleman that can actually shoot them on the spot can't, because of the restriction of the size."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/thats-what-i-was-thinking-from-3e0a49",
+   "t": "That's what I was thinking, from law enforcement or from the county or from Fish and Game, can there be a waiver under this condition, which is highly unusual?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/so-theyre-all-in-the-back-113c3e",
+   "t": "So, they're all in the back. See, you guys are different. You know, I mean, they know me as a woman, and, and that I'm, I'm here to feed them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/cuz-this-is-the-only-way-c21479",
+   "t": "Cuz this is the only way I can get rid of them, is to throw kibbles over the deck."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/can-you-show-me-what-youre-df0321",
+   "t": "Can you show me what you're talking about, and the damage they're causing on the back side of your house?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/yes-theyre-all-in-the-back-a34b73",
+   "t": "Yes. They're all in the back."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/okay-come-this-way-c1fb58",
+   "t": "Okay, come this way."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/waiting-to-see-if-a-fish-708207",
+   "t": "Waiting to see if a Fish and Wildlife officer, if there's one on, if he can call me and help us. Give some guidance."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-havent-been-able-to-this-7846ec",
+   "t": "I haven't been able to... This is just the beginning here."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/so-i-havent-been-able-ive-12bd00",
+   "t": "So, I haven't been able, I've been blowing leaves and stuff. Even a blower, I've sprayed them with ammonia, I've sprayed them with vinegar. I have some type of a deodorizer."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-cant-do-anything-this-is-fd3c0e",
+   "t": "I can't do anything. This is just... This is probably one third of them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/a-third-of-them-theres-more-cd2725",
+   "t": "A third of them? There's more?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/yeah-that-whole-see-that-that-c0bec2",
+   "t": "Yeah, that whole... See that, that whole back area there?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/oh-yeah-i-see-theres-more-038d17",
+   "t": "Oh, yeah, I see there's more."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/ive-thrown-food-over-there-and-232324",
+   "t": "I've thrown food over there, and then down here is where they, then they have no water. I thought it was water."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/and-you-think-these-have-come-65da0e",
+   "t": "And you think these have come from the hatchery, a lot of them?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/thats-the-suggestion-that-was-made-8b9305",
+   "t": "That's the suggestion that was made, that the, that the salmon are running, so it may attract them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/okay-ba9eeb",
+   "t": "Okay."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/but-ive-never-had-anything-like-75bc27",
+   "t": "But I've never had anything like-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/when-did-you-first-start-feeding-7d261d",
+   "t": "When did you first start feeding them? Was it like a couple months ago, or a couple weeks?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/how-do-i-get-rid-of-a31c74",
+   "t": "How do I get rid of these?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/when-did-you-just-start-feeding-64d7cb",
+   "t": "When did you just start feeding them, in general?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/what-when-i-got-here-thirty-a6d7d1",
+   "t": "What? When I got here, thirty-eight years ago."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/oh-so-its-been-nothing-like-daa87e",
+   "t": "Oh, so... It's been nothing like this."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/whats-the-average-been-the-last-5bd46e",
+   "t": "What's the average been, the last thirty-eight years? Just a couple raccoons?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/all-right-lets-uh-lets-deal-138781",
+   "t": "All right. Let's, uh, let's deal with these."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/all-over-i-mean-theyre-they-5045a7",
+   "t": "All over. I mean, they're, they live in different people's properties. They're just not here."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/so-i-dont-know-the-average-8c7305",
+   "t": "So... I don't know. The average of... I've had six females a year, and there's some of them that have one, have two, have three, have four. There's one female this year that had five."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/they-dont-really-live-here-they-224ac1",
+   "t": "They don't really live here. They live in the back. They come to... This seems to come out of that area, all down there that I see."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/so-i-did-a-little-skim-76faa8",
+   "t": "So, I did a little skim of the Fish and Wildlife website, in terms of raccoons."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/right-78e32d",
+   "t": "Right."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/uh-they-mentioned-a-den-site-d0ef8e",
+   "t": "Uh, they mentioned a den site. Do you know if there are dens nearby that they go to, to sleep?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/thats-the-thing-they-go-someplace-bf6783",
+   "t": "That's the thing. They go someplace at night to sleep. Once they've been satisfied with what food was out and left, they, they disappear."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/but-this-group-has-been-sitting-641b77",
+   "t": "But this group has been sitting around. I waited, it was one thirty this morning before I could get my cat in, the one that stays in. And he waited, the all clear, and then I got him in there."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/but-this-is-and-this-is-5cba8e",
+   "t": "But this is... And this is, you know, there's some of the older males that just have like a stump tail. Those were the original ones here, but this is all... You can't recognize all of them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/the-guy-thats-carl-beagle-told-e2c332",
+   "t": "The guy that's, Carl Beagle told me to get a paint gun. Give them different colors so I can identify what clan they're with. I said-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/this-is-wild-af0975",
+   "t": "This is wild."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/youre-dealing-with-a-woman-okay-78c4b3",
+   "t": "You're dealing with a woman, okay? I'm, I'm an old lady, and I've been here a half of my life, but I've never encountered this before."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-went-online-and-looked-it-a6557a",
+   "t": "I went online and looked it up, the, um, North Harlow County, uh, raccoon, bears, and what else is a, coyote infestation. Each one of those had about four, four or five pages of people."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/so-thirty-five-years-ago-you-020d51",
+   "t": "So, thirty-five years ago you first started feeding small animals, and then all of a sudden did it explode like this?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/six-weeks-ago-865a8f",
+   "t": "Six weeks ago."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/six-weeks-ago-all-of-a-dda27c",
+   "t": "Six weeks ago, all of a sudden, you had like a hundred raccoons?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/oh-god-once-they-and-then-ed349b",
+   "t": "Oh, God. Once they, and then I'm told that they will go and tell their friends."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/well-yeah-looks-like-they-did-2a7c1b",
+   "t": "Well, yeah, looks like they did."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/so-before-six-weeks-ago-how-70d37c",
+   "t": "So, before six weeks ago, how many on average would come up here that you'd feed?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/the-mothers-and-their-babies-d0cad3",
+   "t": "The mothers and their babies-"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/like-a-dozen-or-something-587b58",
+   "t": "Like a dozen or something?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/see-this-is-whats-happening-that-6cf96a",
+   "t": "See, this is what's happening that never was."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/the-fighting-94bfcc",
+   "t": "The fighting?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/because-theyre-all-inner-their-uncles-cce082",
+   "t": "Because they're all inner, their uncles and aunts and whatever. Probably six to ten, maybe, females. I never bothered, because they weren't a mess."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/they-werent-a-mess-f8c25c",
+   "t": "They weren't a mess."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/all-right-yeah-thats-a-threat-696f93",
+   "t": "All right. Yeah. That's a threat to people. Step back for me."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/throw-them-some-food-see-what-5e1a56",
+   "t": "Throw them some food. See what they do."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/maam-you-have-to-stop-feeding-2ac262",
+   "t": "Ma'am, you have to stop feeding them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/twelve-you-ever-get-anybody-at-d40c8b",
+   "t": "Twelve, you ever get anybody at Fish and Wildlife?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/what-now-78c2bb",
+   "t": "What, now?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/yeah-go-stand-over-by-the-ed6c65",
+   "t": "Yeah. Go stand over by the house."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/oh-i-cant-look-d2437c",
+   "t": "Oh, I can't look."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/thats-what-i-do-thats-all-81ebd4",
+   "t": "That's what I do. That's all I can do."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/see-they-oh-theres-more-of-f48765",
+   "t": "See, they, oh. There's more of them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/okay-okay-stop-stop-throwing-it-098aa2",
+   "t": "Okay. Okay, stop. Stop throwing it."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/im-not-thats-the-whole-bag-723f65",
+   "t": "I'm not. That's the whole bag."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/and-then-what-4fbae8",
+   "t": "And then what?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/and-then-they-go-bother-somebody-def2f8",
+   "t": "And then they go bother somebody else."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-went-thirty-hours-0813b1",
+   "t": "I went thirty hours."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/okay-go-longer-than-that-dfae97",
+   "t": "Okay. Go longer than that."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/okay-ba9eeb",
+   "t": "Okay."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/huh-ee8d74",
+   "t": "Huh."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/where-are-they-going-f42f96",
+   "t": "Where are they going?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/the-people-with-the-goats-d23059",
+   "t": "The people with the goats."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/thats-what-they-told-me-8737ca",
+   "t": "That's what they told me."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/is-that-one-coming-over-here-250c65",
+   "t": "Is that one coming over here?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/see-now-theyre-looking-at-you-9f3219",
+   "t": "See, now they're looking at you."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/what-did-i-do-e27a8f",
+   "t": "What did I do?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/whos-gonna-feed-them-9e7f09",
+   "t": "Who's gonna feed them?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/theyre-gonna-be-mad-if-nobody-f18465",
+   "t": "They're gonna be mad if nobody feeds them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/is-that-all-of-them-123821",
+   "t": "Is that all of them?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/i-think-so-maam-14a866",
+   "t": "I think so, ma'am."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-feel-horrific-about-it-eabdb8",
+   "t": "I feel horrific about it."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/no-no-i-think-were-good-7b7c87",
+   "t": "No. No, I think we're good."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/can-you-ask-them-if-they-dcc332",
+   "t": "Can you ask them if they do, like, a waiver?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/yeah-okay-61515a",
+   "t": "Yeah. Okay."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/uh-for-raccoons-055280",
+   "t": "Uh, for raccoons."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/like-a-hundred-158079",
+   "t": "Like a hundred."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/that-was-probably-one-third-of-41e897",
+   "t": "That was probably one third of them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "officer",
+   "k": "officer/a-third-of-them-3de1cc",
+   "t": "A third of them?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/where-are-you-going-a15d49",
+   "t": "Where are you going?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/im-just-gonna-stay-by-the-683de6",
+   "t": "I'm just gonna stay by the car."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/did-you-see-them-897551",
+   "t": "Did you see them?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/theyre-over-here-abeb6d",
+   "t": "They're over here."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/oh-no-oh-no-no-no-3ab7db",
+   "t": "Oh, no. Oh, no, no, no. They think you have food!",
+   "how": "shouting, frightened"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/some-of-these-are-mothers-8c7cca",
+   "t": "Some of these are mothers!",
+   "how": "shouting, frightened"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/not-the-one-with-the-stump-0444ff",
+   "t": "Not the one with the stump tail! He's an original!",
+   "how": "shouting, frightened"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/there-was-one-on-the-roof-87de0d",
+   "t": "There was one on the roof of my car."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/i-had-to-climb-over-them-19ce1e",
+   "t": "I had to climb over them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/see-that-ones-looking-at-you-9d79f6",
+   "t": "See, that one's looking at you."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/are-you-allowed-to-do-that-58f015",
+   "t": "Are you allowed to do that?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/oh-is-that-for-them-df4590",
+   "t": "Oh. Is that for them?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/its-my-phone-1da481",
+   "t": "It's my phone."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/im-gonna-take-a-picture-63d3bd",
+   "t": "I'm gonna take a picture."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/hang-on-theres-one-on-my-67d943",
+   "t": "Hang on, there's one on my foot."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/im-not-doing-that-9452cc",
+   "t": "I'm not doing that."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/no-why-4d36e7",
+   "t": "No. Why?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/dont-yell-they-dont-like-it-ef8657",
+   "t": "Don't yell, they don't like it."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/okay-okay-301c36",
+   "t": "Okay. Okay."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/you-try-it-48366b",
+   "t": "You try it."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/all-right-1e838b",
+   "t": "All right."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/thats-what-the-last-guy-said-92ff94",
+   "t": "That's what the last guy said."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/aah-oh-my-god-daae7a",
+   "t": "Aah! Oh my God!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/aah-you-shot-me-575a25",
+   "t": "Aah! You shot me!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/ow-5a3424",
+   "t": "Ow!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/ow-what-are-you-doing-87263b",
+   "t": "Ow! What are you doing?",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/aah-turn-it-off-3e55e5",
+   "t": "Aah! Turn it off!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/aah-my-eyes-351db4",
+   "t": "Aah! My eyes!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/oh-oh-that-burns-8882d3",
+   "t": "Oh! Oh, that burns!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/ow-my-arm-9af811",
+   "t": "Ow! My arm!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/im-an-old-lady-f05f63",
+   "t": "I'm an old lady!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "s-real-raccoon-flood",
+   "k": "driver/get-away-from-me-217c70",
+   "t": "Get away from me!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/whoa-hey-its-me-f65b47",
+   "t": "Whoa! Hey! It's me!",
+   "how": "startled"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/aah-im-on-your-side-ca6e9a",
+   "t": "Aah! I'm on your side!",
+   "how": "startled"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/i-just-came-to-see-it-c7af20",
+   "t": "I just came to see it."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "b-real-raccoon-flood-deputy",
+   "k": "civilian/dont-mind-me-e96d46",
+   "t": "Don't mind me."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/twelve-for-what-990b56",
+   "t": "Twelve, for what?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/okay-ill-try-and-get-a-c24b52",
+   "t": "Okay. I'll try and get a hold of somebody."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/twelve-i-got-a-hold-of-b32143",
+   "t": "Twelve, I got a hold of them. They said, uh, he's off till Monday."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/they-said-stop-feeding-them-6c60ea",
+   "t": "They said stop feeding them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/twelve-i-got-fish-and-wildlife-91992f",
+   "t": "Twelve, I got Fish and Wildlife calling you back. You still need them?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/okay-he-said-to-tell-her-f577a1",
+   "t": "Okay. He said to tell her stop feeding them."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/a-waiver-for-what-aa388f",
+   "t": "A waiver for what?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/how-many-c6d16c",
+   "t": "How many?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/he-said-hes-gonna-call-you-be1a13",
+   "t": "He said he's gonna call you back."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/twelve-f5352b",
+   "t": "Twelve?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/ill-tell-him-youre-busy-43591c",
+   "t": "I'll tell him you're busy."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/twelve-were-getting-calls-about-shots-63ddbd",
+   "t": "Twelve, we're getting calls about shots out your way. Is that you?"
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/twelve-caller-says-she-has-anywhere-5bff6c",
+   "t": "Twelve, caller says she has anywhere from fifty to a hundred raccoons."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/she-had-to-get-in-her-6b8c42",
+   "t": "She had to get in her vehicle to get away from them. She wants somebody to see these things."
+  },
+  {
+   "call": "real-raccoon-flood",
+   "who": "dispatch",
+   "k": "dispatch/twelve-how-are-those-raccoons-coming-a0fcb1",
+   "t": "Twelve, how are those raccoons coming?"
   },
   {
    "call": "real-eighty-dollar-ticket",
@@ -38082,12 +39430,6 @@
    "who": "officer",
    "k": "officer/yeah-now-903a34",
    "t": "Yeah. Now."
-  },
-  {
-   "call": "bake-sale",
-   "who": "officer",
-   "k": "officer/yeah-okay-61515a",
-   "t": "Yeah. Okay."
   },
   {
    "call": "bake-sale",
