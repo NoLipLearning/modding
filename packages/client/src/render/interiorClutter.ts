@@ -294,9 +294,7 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
   // town need not be built again for the call).
   const rooms = everyRoom(level);
   const inRoom = (x: number, z: number) =>
-    rooms.some((r) =>
-      r.areas.some((a) => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ),
-    );
+    rooms.some((r) => r.areas.some((a) => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ));
   const world: F = { x: 0, y: 0, z: 0, ry: 0 };
   for (const r of rooms) {
     if (!/hall/i.test(r.id)) continue;
