@@ -891,50 +891,12 @@
               "who": "driver",
               "say": "I'm comfortable.",
               "acting": "stubborn, chinUp"
-            }
-          ],
-          "next": "step_1"
-        },
-        {
-          "id": "step_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Step away from it, please",
-                "say": "Step away from it, please.",
-                "acting": "driver:evasive",
-                "next": "step_2"
-              },
-              {
-                "label": "What's wrong with your foot?",
-                "say": "What's wrong with your foot?",
-                "acting": "driver:caught",
-                "next": "step_1a"
-              },
-              {
-                "label": "You're standing on something",
-                "say": "You're standing on something",
-                "acting": "driver:caught",
-                "next": "step_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "step_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "Nothing's wrong with my foot!",
-              "acting": "caught"
-            }
-          ],
-          "next": "sign"
-        },
-        {
-          "id": "step_2",
-          "steps": [
+              "who": "officer",
+              "say": "Step away from it, please.",
+              "acting": "driver:evasive"
+            },
             {
               "who": "driver",
               "say": "I'm stretching my leg! I've got a leg!",
@@ -1525,33 +1487,12 @@
               "who": "driver",
               "say": "For peaches!",
               "acting": "disbelief, fling"
-            }
-          ],
-          "next": "arrest_1"
-        },
-        {
-          "id": "arrest_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "For lying about the peaches",
-                "say": "For lying about the peaches.",
-                "acting": "driver:fuming",
-                "next": "arrest_2"
-              },
-              {
-                "label": "It's the sign, not the peaches",
-                "say": "It's the sign, not the peaches",
-                "acting": "driver:furious",
-                "next": "arrest_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "arrest_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "For lying about the peaches.",
+              "acting": "driver:fuming"
+            },
             {
               "who": "driver",
               "say": "Then arrest the honey! Go arrest the honey!",

@@ -816,50 +816,12 @@
               "who": "driver",
               "say": "Get out of my house!",
               "acting": "yelling, fling"
-            }
-          ],
-          "next": "start_2"
-        },
-        {
-          "id": "start_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I'm not coming in. I just wanna talk",
-                "say": "I'm not coming in there. I just wanna talk for a minute and make sure you're alright.",
-                "acting": "driver:suspicious",
-                "next": "start_3"
-              },
-              {
-                "label": "I can't do that yet",
-                "say": "I can't do that yet",
-                "acting": "driver:furious",
-                "next": "start_3"
-              },
-              {
-                "label": "I'll go when I know you're okay",
-                "say": "I'll go when I know you're okay",
-                "acting": "driver:defiant",
-                "next": "start_2b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "start_2b",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "I'm okay. Go.",
-              "acting": "defiant"
-            }
-          ],
-          "next": "start_3"
-        },
-        {
-          "id": "start_3",
-          "steps": [
+              "who": "officer",
+              "say": "I'm not coming in there. I just wanna talk for a minute and make sure you're alright.",
+              "acting": "driver:suspicious"
+            },
             {
               "who": "driver",
               "say": "You are in! You're in my house!",
@@ -916,38 +878,12 @@
         },
         {
           "id": "start_6",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "No. The side one was open",
-                "say": "No. The side one was open.",
-                "acting": "driver:skeptical",
-                "next": "start_7"
-              },
-              {
-                "label": "It was like that",
-                "say": "It was like that",
-                "acting": "driver:suspicious",
-                "next": "start_6a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "start_6a",
           "steps": [
             {
-              "who": "driver",
-              "say": "Yeah. It sticks.",
-              "acting": "exhausted"
-            }
-          ],
-          "next": "start_7"
-        },
-        {
-          "id": "start_7",
-          "steps": [
+              "who": "officer",
+              "say": "No. The side one was open.",
+              "acting": "driver:skeptical"
+            },
             {
               "who": "driver",
               "say": "You gotta lift it.",
@@ -990,54 +926,12 @@
               "who": "driver",
               "say": "What gun?",
               "acting": "evasive, lookAway"
-            }
-          ],
-          "next": "where_1"
-        },
-        {
-          "id": "where_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Your sister told me about it. Where is it right now?",
-                "say": "Your sister told me about it. Where is it right now?",
-                "acting": "driver:guilty",
-                "next": "where_2"
-              },
-              {
-                "label": "She said there's a gun",
-                "say": "She said there's a gun",
-                "acting": "driver:defiant",
-                "next": "where_1a"
-              },
-              {
-                "label": "I just don't want either of us hurt",
-                "say": "I just don't want either of us hurt",
-                "acting": "driver:listening",
-                "next": "where_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "where_1a",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "She said.",
-              "acting": "defiant"
             },
             {
               "who": "officer",
-              "say": "Where is it right now?"
-            }
-          ],
-          "next": "where_2"
-        },
-        {
-          "id": "where_2",
-          "steps": [
+              "say": "Your sister told me about it. Where is it right now?",
+              "acting": "driver:guilty"
+            },
             {
               "wait": 3
             }
@@ -1129,44 +1023,12 @@
               "who": "driver",
               "say": "It's here.",
               "acting": "ashamed, lookDown"
-            }
-          ],
-          "next": "belt_1"
-        },
-        {
-          "id": "belt_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Here where?",
-                "say": "Here where?",
-                "acting": "driver:dreading",
-                "next": "belt_2"
-              },
-              {
-                "label": "Okay. Keep your hands off it for me",
-                "say": "Okay. Keep your hands off it for me",
-                "acting": "driver:listening",
-                "next": "belt_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "belt_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "They're off.",
-              "acting": "listening"
-            }
-          ],
-          "next": "belt_2"
-        },
-        {
-          "id": "belt_2",
-          "steps": [
+              "who": "officer",
+              "say": "Here where?",
+              "acting": "driver:dreading"
+            },
             {
               "who": "driver",
               "say": "It's on me. It's just on me, I'm not holding it.",
@@ -1182,39 +1044,12 @@
               "who": "driver",
               "say": "Ask her. She's got it all figured out.",
               "acting": "resentful, outThere"
-            }
-          ],
-          "next": "tonight_1"
-        },
-        {
-          "id": "tonight_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I'm asking you",
-                "say": "I'm asking you.",
-                "acting": "driver:fuming",
-                "next": "tonight_2"
-              },
-              {
-                "label": "She's outside. You're in here",
-                "say": "She's outside. You're in here",
-                "acting": "driver:ashamed",
-                "next": "tonight_2"
-              },
-              {
-                "label": "She's worried about you",
-                "say": "She's worried about you",
-                "acting": "driver:sulking",
-                "next": "tonight_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "tonight_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "I'm asking you.",
+              "acting": "driver:fuming"
+            },
             {
               "who": "driver",
               "say": "I told her about the job, and she goes, well, maybe it's a good thing. A good thing. I was there twelve years.",
@@ -1231,50 +1066,12 @@
               "say": "Don't touch that.",
               "gap": 2,
               "acting": "alarmed, stop"
-            }
-          ],
-          "next": "box_1"
-        },
-        {
-          "id": "box_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I didn't touch it",
-                "say": "I didn't touch it.",
-                "acting": "driver:suspicious",
-                "next": "box_2"
-              },
-              {
-                "label": "Twelve years is a lot of stuff",
-                "say": "Twelve years is a lot of stuff",
-                "acting": "driver:ashamed",
-                "next": "box_1a"
-              },
-              {
-                "label": "What's in it?",
-                "say": "What's in it?",
-                "acting": "driver:ashamed",
-                "next": "box_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "box_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "It fit in one box.",
-              "acting": "ashamed"
-            }
-          ],
-          "next": "job"
-        },
-        {
-          "id": "box_2",
-          "steps": [
+              "who": "officer",
+              "say": "I didn't touch it.",
+              "acting": "driver:suspicious"
+            },
             {
               "who": "driver",
               "say": "That's my stapler, that's, they said take anything that's yours. I don't even know if the stapler's mine.",
@@ -1554,54 +1351,12 @@
               "who": "driver",
               "say": "Are you still there?",
               "acting": "dreading, scan"
-            }
-          ],
-          "next": "silent_1"
-        },
-        {
-          "id": "silent_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I'm still here",
-                "say": "I'm still here.",
-                "acting": "driver:relieved",
-                "next": "silent_2"
-              },
-              {
-                "label": "Take your time",
-                "say": "Take your time",
-                "acting": "driver:exhausted",
-                "next": "silent_2"
-              },
-              {
-                "label": "I've got all night, Mark",
-                "say": "I've got all night, Mark",
-                "acting": "driver:exhausted",
-                "next": "silent_1b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "silent_1b",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "You must have something better to do.",
-              "acting": "exhausted"
             },
             {
               "who": "officer",
-              "say": "No."
-            }
-          ],
-          "next": "cold"
-        },
-        {
-          "id": "silent_2",
-          "steps": [
+              "say": "I'm still here.",
+              "acting": "driver:relieved"
+            },
             {
               "who": "driver",
               "say": "Okay.",
@@ -1626,33 +1381,12 @@
               "say": "Is she out front?",
               "gap": 2,
               "acting": "dreading, lookAway"
-            }
-          ],
-          "next": "cold_2"
-        },
-        {
-          "id": "cold_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Yeah. She's by my car",
-                "say": "Yeah. She's by my car.",
-                "acting": "driver:relieved",
-                "next": "cold_3"
-              },
-              {
-                "label": "Yeah. She won't sit in the car",
-                "say": "Yeah. She won't sit in the car",
-                "acting": "driver:ashamed",
-                "next": "cold_3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "cold_3",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. She's by my car.",
+              "acting": "driver:relieved"
+            },
             {
               "who": "driver",
               "say": "Is she cold?",
@@ -1695,33 +1429,12 @@
               "say": "There's boots by the washer. Tell her there's boots.",
               "gap": 3,
               "acting": "remembering, outThere@washer, pleading@Tell her"
-            }
-          ],
-          "next": "shoes_1"
-        },
-        {
-          "id": "shoes_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "You could tell her",
-                "say": "You could tell her.",
-                "acting": "driver:hopeful",
-                "next": "shoes_2"
-              },
-              {
-                "label": "I'll tell her. You wanna come out?",
-                "say": "I'll tell her. You wanna come out?",
-                "acting": "driver:dreading",
-                "next": "shoes_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "shoes_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "You could tell her.",
+              "acting": "driver:hopeful"
+            },
             {
               "who": "driver",
               "say": "Okay. I'm gonna open it. Don't, just don't do anything.",
@@ -1739,44 +1452,13 @@
               "say": "I know that.",
               "gap": 4,
               "acting": "ashamed, lookDown"
-            }
-          ],
-          "next": "scared_1"
-        },
-        {
-          "id": "scared_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "So let's fix that part first. Open the door for me",
-                "say": "So let's fix that part first. Open the door for me.",
-                "acting": "driver:hopeful",
-                "next": "scared_2"
-              },
-              {
-                "label": "She still wants you to come out",
-                "say": "She still wants you to come out",
-                "acting": "driver:tearful",
-                "next": "scared_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "scared_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "Okay.",
-              "acting": "tearful"
+              "who": "officer",
+              "say": "So let's fix that part first. Open the door for me.",
+              "acting": "driver:hopeful"
             }
           ],
-          "next": "scared_2"
-        },
-        {
-          "id": "scared_2",
-          "steps": [],
           "next": "opens"
         },
         {
@@ -1786,47 +1468,13 @@
               "who": "driver",
               "say": "Then come in! Come in, then! See what happens!",
               "acting": "furious, fling@Come in, snarling@See what"
-            }
-          ],
-          "next": "threaten_1"
-        },
-        {
-          "id": "threaten_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Nobody's coming in",
-                "say": "Alright. Alright, nobody's coming in.",
-                "acting": "driver:fuming",
-                "next": "threaten_2"
-              },
-              {
-                "label": "That was the wrong thing to say. I'm sorry",
-                "say": "That was the wrong thing to say. I'm sorry",
-                "acting": "driver:exhausted",
-                "next": "threaten_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "threaten_1a",
-          "steps": [
-            {
-              "wait": 2
             },
             {
-              "who": "driver",
-              "say": "Yeah. It was.",
-              "acting": "exhausted"
-            }
-          ],
-          "next": "threaten_2"
-        },
-        {
-          "id": "threaten_2",
-          "steps": [
+              "who": "officer",
+              "say": "Alright. Alright, nobody's coming in.",
+              "gap": 3,
+              "acting": "driver:fuming"
+            },
             {
               "who": "driver",
               "say": "Everybody's always telling me what's gonna happen.",
@@ -1979,81 +1627,22 @@
               "who": "driver",
               "say": "In front of her?",
               "acting": "ashamed, scan"
-            }
-          ],
-          "next": "cuffs_2"
-        },
-        {
-          "id": "cuffs_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "She's outside",
-                "say": "She's outside.",
-                "acting": "driver:ashamed",
-                "next": "cuffs_3"
-              },
-              {
-                "label": "It's just till we get to the car",
-                "say": "It's just till we get to the car",
-                "acting": "driver:ashamed",
-                "next": "cuffs_2a"
-              },
-              {
-                "label": "I have to, Mark",
-                "say": "I have to, Mark",
-                "acting": "driver:ashamed",
-                "next": "cuffs_3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "cuffs_2a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "But she's right there.",
-              "acting": "ashamed"
-            }
-          ],
-          "next": "cuffs_3"
-        },
-        {
-          "id": "cuffs_3",
-          "steps": [
+              "who": "officer",
+              "say": "She's outside.",
+              "acting": "driver:ashamed"
+            },
             {
               "who": "driver",
               "say": "She's gonna see when we go out.",
               "acting": "tearful, lookDown"
-            }
-          ],
-          "next": "cuffs_4"
-        },
-        {
-          "id": "cuffs_4",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I'll walk on that side",
-                "say": "I'll walk on that side.",
-                "acting": "driver:grateful, driver:slowNod",
-                "next": "cuffs_5"
-              },
-              {
-                "label": "I'll ask her to turn around",
-                "say": "I'll ask her to turn around",
-                "acting": "driver:ashamed",
-                "next": "cuffs_5"
-              }
-            ]
-          }
-        },
-        {
-          "id": "cuffs_5",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "I'll walk on that side.",
+              "acting": "driver:grateful, driver:slowNod"
+            },
             {
               "wait": 2
             },

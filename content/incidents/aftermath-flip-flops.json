@@ -719,50 +719,13 @@
               "who": "driver",
               "say": "Is that glass? Is this all glass?",
               "acting": "stunned, lookDown, disbelief@all glass"
-            }
-          ],
-          "next": "go_9"
-        },
-        {
-          "id": "go_9",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "That's from your car",
-                "say": "That's from your car.",
-                "acting": "driver:sulking",
-                "next": "go_10"
-              },
-              {
-                "label": "It's all from your car",
-                "say": "It's all from your car",
-                "acting": "driver:gagging",
-                "next": "go_10"
-              },
-              {
-                "label": "It's your windshield, man",
-                "say": "It's your windshield, man",
-                "acting": "driver:gagging",
-                "next": "go_9b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "go_9b",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "I liked that windshield.",
-              "acting": "devastated"
+              "who": "officer",
+              "say": "That's from your car.",
+              "acting": "driver:sulking"
             }
           ],
-          "next": "go_10"
-        },
-        {
-          "id": "go_10",
-          "steps": [],
           "fork": {
             "choices": [
               {
@@ -863,44 +826,12 @@
               "who": "driver",
               "say": "My cousin's.",
               "acting": "evasive, scratch"
-            }
-          ],
-          "next": "go_wherewereyougo_1"
-        },
-        {
-          "id": "go_wherewereyougo_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Where's he live?",
-                "say": "Where's he live?",
-                "acting": "driver:evasive",
-                "next": "go_wherewereyougo_2"
-              },
-              {
-                "label": "Does he know you're coming?",
-                "say": "Does he know you're coming?",
-                "acting": "driver:sheepish",
-                "next": "go_wherewereyougo_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "go_wherewereyougo_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "No. He hates me.",
-              "acting": "sheepish"
-            }
-          ],
-          "next": "ask"
-        },
-        {
-          "id": "go_wherewereyougo_2",
-          "steps": [
+              "who": "officer",
+              "say": "Where's he live?",
+              "acting": "driver:evasive"
+            },
             {
               "who": "driver",
               "say": "Like nine miles.",
@@ -1618,61 +1549,17 @@
               "who": "driver",
               "say": "Is it bad? Don't tell me if it's bad.",
               "acting": "dreading, wincing@bad, facepalm"
-            }
-          ],
-          "next": "decide_sitonthehoodle_1"
-        },
-        {
-          "id": "decide_sitonthehoodle_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "It's a little bad",
-                "say": "It's a little bad.",
-                "acting": "driver:wailing",
-                "next": "decide_sitonthehoodle_2"
-              },
-              {
-                "label": "It's not that bad",
-                "say": "It's not that bad",
-                "acting": "driver:suspicious",
-                "next": "decide_sitonthehoodle_1a"
-              },
-              {
-                "label": "You ever see a hamburger?",
-                "say": "You ever see a hamburger?",
-                "acting": "driver:gagging",
-                "next": "decide_sitonthehoodle_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "decide_sitonthehoodle_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "You're doing a voice.",
-              "acting": "suspicious"
-            }
-          ],
-          "next": "decide_sitonthehoodle_3"
-        },
-        {
-          "id": "decide_sitonthehoodle_2",
-          "steps": [
+              "who": "officer",
+              "say": "It's a little bad.",
+              "acting": "driver:wailing"
+            },
             {
               "who": "driver",
               "say": "I said don't tell me!",
               "acting": "yelling, stop"
-            }
-          ],
-          "next": "decide_sitonthehoodle_3"
-        },
-        {
-          "id": "decide_sitonthehoodle_3",
-          "steps": [
+            },
             {
               "who": "unit14",
               "say": "I'll call somebody.",
@@ -1739,44 +1626,12 @@
               "who": "driver",
               "say": "For real?",
               "acting": "stunned, hopeful@real"
-            }
-          ],
-          "next": "decide_gohomeman_1"
-        },
-        {
-          "id": "decide_gohomeman_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Walk, though",
-                "say": "Walk, though.",
-                "acting": "driver:grateful, driver:nods",
-                "next": "decide_gohomeman_2"
-              },
-              {
-                "label": "Before I change my mind",
-                "say": "Before I change my mind",
-                "acting": "driver:stunned",
-                "next": "decide_gohomeman_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "decide_gohomeman_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "Okay. Okay!",
-              "acting": "stunned"
-            }
-          ],
-          "next": "decide_gohomeman_2"
-        },
-        {
-          "id": "decide_gohomeman_2",
-          "steps": [
+              "who": "officer",
+              "say": "Walk, though.",
+              "acting": "driver:grateful, driver:nods"
+            },
             {
               "who": "driver",
               "say": "Which way's not glass?",

@@ -278,50 +278,12 @@
               "who": "driver",
               "say": "Excuse me. Sorry. Not that one.",
               "acting": "innocent, slowNod, confused@Not that one"
-            }
-          ],
-          "next": "excuse_1"
-        },
-        {
-          "id": "excuse_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Sir? Police",
-                "say": "Sir? Police.",
-                "acting": "driver:confused",
-                "next": "excuse_2"
-              },
-              {
-                "label": "Not which one?",
-                "say": "Not which one?",
-                "acting": "driver:confused",
-                "next": "excuse_1a"
-              },
-              {
-                "label": "You alright, sir?",
-                "say": "You alright, sir?",
-                "acting": "driver:listening",
-                "next": "excuse_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "excuse_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "That one. It's too clean.",
-              "acting": "confused"
-            }
-          ],
-          "next": "excuse_2"
-        },
-        {
-          "id": "excuse_2",
-          "steps": [
+              "who": "officer",
+              "say": "Sir? Police.",
+              "acting": "driver:confused"
+            },
             {
               "act": {
                 "who": "driver",
@@ -407,44 +369,12 @@
         },
         {
           "id": "sticks",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Sir, what are you doing?",
-                "say": "Sir, what are you doing?",
-                "acting": "driver:innocent",
-                "next": "sticks_1"
-              },
-              {
-                "label": "You locked out?",
-                "say": "You locked out?",
-                "acting": "driver:listening",
-                "next": "sticks_1"
-              },
-              {
-                "label": "Need a hand?",
-                "say": "Need a hand?",
-                "acting": "driver:grateful",
-                "next": "sticks_0b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "sticks_0b",
           "steps": [
             {
-              "who": "driver",
-              "say": "No, I've got it.",
-              "acting": "grateful"
-            }
-          ],
-          "next": "sticks_1"
-        },
-        {
-          "id": "sticks_1",
-          "steps": [
+              "who": "officer",
+              "say": "Sir, what are you doing?",
+              "acting": "driver:innocent"
+            },
             {
               "act": {
                 "who": "driver",
@@ -687,32 +617,7 @@
               "who": "driver",
               "say": "I know they're not. Mine's a Buick.",
               "acting": "innocent, nod"
-            }
-          ],
-          "next": "yours_1"
-        },
-        {
-          "id": "yours_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I don't see one, sir",
-                "say": "I don't see one, sir",
-                "acting": "driver:confused",
-                "next": "yours_1z"
-              },
-              {
-                "label": "Let him try it",
-                "acting": "driver:confused",
-                "next": "yours_1z"
-              }
-            ]
-          }
-        },
-        {
-          "id": "yours_1z",
-          "steps": [
+            },
             {
               "wait": 1
             },
@@ -736,26 +641,6 @@
         },
         {
           "id": "key",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Can I see it?",
-                "say": "Can I see it?",
-                "acting": "driver:listening",
-                "next": "keyz"
-              },
-              {
-                "label": "That's an old key",
-                "say": "That's an old key",
-                "acting": "driver:proud",
-                "next": "keyz"
-              }
-            ]
-          }
-        },
-        {
-          "id": "keyz",
           "steps": [
             {
               "who": "driver",
@@ -767,44 +652,12 @@
         },
         {
           "id": "ruth",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Where are you headed this time of night?",
-                "say": "Where are you headed this time of night?",
-                "acting": "driver:remembering",
-                "next": "ruth_1"
-              },
-              {
-                "label": "You in a hurry?",
-                "say": "You in a hurry?",
-                "acting": "driver:alarmed",
-                "next": "ruth_1"
-              },
-              {
-                "label": "Can I take you home?",
-                "say": "Can I take you home?",
-                "acting": "driver:stubborn",
-                "next": "ruth_0b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ruth_0b",
           "steps": [
             {
-              "who": "driver",
-              "say": "Not yet.",
-              "acting": "stubborn"
-            }
-          ],
-          "next": "ruth_1"
-        },
-        {
-          "id": "ruth_1",
-          "steps": [
+              "who": "officer",
+              "say": "Where are you headed this time of night?",
+              "acting": "driver:remembering"
+            },
             {
               "who": "driver",
               "say": "I've gotta get Ruth.",
@@ -860,33 +713,12 @@
             },
             {
               "wait": 2
-            }
-          ],
-          "next": "ruth_5"
-        },
-        {
-          "id": "ruth_5",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "It's three twenty",
-                "say": "It's three twenty.",
-                "acting": "driver:alarmed",
-                "next": "ruth_6"
-              },
-              {
-                "label": "It's almost half past",
-                "say": "It's almost half past",
-                "acting": "driver:alarmed",
-                "next": "ruth_6"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ruth_6",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "It's three twenty.",
+              "acting": "driver:alarmed"
+            },
             {
               "act": {
                 "who": "driver",
@@ -924,26 +756,6 @@
         },
         {
           "id": "work",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "She works nights?",
-                "say": "She works nights?",
-                "acting": "driver:listening",
-                "next": "workz"
-              },
-              {
-                "label": "I'm sure she's okay, Walter",
-                "say": "I'm sure she's okay, Walter",
-                "acting": "driver:alarmed",
-                "next": "workz"
-              }
-            ]
-          }
-        },
-        {
-          "id": "workz",
           "steps": [
             {
               "who": "driver",
@@ -970,86 +782,27 @@
               "who": "driver",
               "say": "My son's a policeman.",
               "acting": "proud, chinUp"
-            }
-          ],
-          "next": "son_1"
-        },
-        {
-          "id": "son_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Yeah? Around here?",
-                "say": "Yeah? Around here?",
-                "acting": "driver:proud",
-                "next": "son_2"
-              },
-              {
-                "label": "What's he do there?",
-                "say": "What's he do there?",
-                "acting": "driver:proud",
-                "next": "son_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "son_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Yeah? Around here?",
+              "acting": "driver:proud"
+            },
             {
               "who": "driver",
               "say": "He's a captain. He works very hard.",
               "acting": "proud, slowNod"
-            }
-          ],
-          "next": "son_3"
-        },
-        {
-          "id": "son_3",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "What's his name?",
-                "say": "What's his name?",
-                "acting": "driver:proud",
-                "next": "son_4"
-              },
-              {
-                "label": "I might know him",
-                "say": "I might know him",
-                "acting": "driver:hopeful",
-                "next": "son_3a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "son_3a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "He's a Hindsight. Same as me.",
-              "acting": "proud"
-            }
-          ],
-          "next": "son_5"
-        },
-        {
-          "id": "son_4",
-          "steps": [
+              "who": "officer",
+              "say": "What's his name?",
+              "acting": "driver:proud"
+            },
             {
               "who": "driver",
               "say": "Hindsight. Same as mine. Do you know him?",
               "acting": "proud, self@mine, hopeful@know him"
-            }
-          ],
-          "next": "son_5"
-        },
-        {
-          "id": "son_5",
-          "steps": [
+            },
             {
               "wait": 4
             }
@@ -1129,33 +882,12 @@
               "who": "driver",
               "say": "Did I?",
               "acting": "confused"
-            }
-          ],
-          "next": "sold_3"
-        },
-        {
-          "id": "sold_3",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "In ninety-one",
-                "say": "In ninety-one.",
-                "acting": "driver:stunned",
-                "next": "sold_4"
-              },
-              {
-                "label": "A while ago, yeah",
-                "say": "A while ago, yeah",
-                "acting": "driver:confused",
-                "next": "sold_4"
-              }
-            ]
-          }
-        },
-        {
-          "id": "sold_4",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "In ninety-one.",
+              "acting": "driver:stunned"
+            },
             {
               "wait": 1.4
             },
@@ -1302,50 +1034,12 @@
               "who": "driver",
               "say": "Is it a Buick?",
               "acting": "hopeful, cock"
-            }
-          ],
-          "next": "lift_1"
-        },
-        {
-          "id": "lift_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "It's a Ford",
-                "say": "It's a Ford.",
-                "acting": "driver:disappointed",
-                "next": "lift_2"
-              },
-              {
-                "label": "It's got a heater",
-                "say": "It's got a heater",
-                "acting": "driver:listening",
-                "next": "lift_2"
-              },
-              {
-                "label": "It's better than a Buick",
-                "say": "It's better than a Buick",
-                "acting": "driver:scoffing",
-                "next": "lift_1b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "lift_1b",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "No.",
-              "acting": "scoffing"
-            }
-          ],
-          "next": "lift_2"
-        },
-        {
-          "id": "lift_2",
-          "steps": [
+              "who": "officer",
+              "say": "It's a Ford.",
+              "acting": "driver:disappointed"
+            },
             {
               "wait": 2.4
             },
@@ -1411,44 +1105,12 @@
               "who": "driver",
               "say": "She'll be cold.",
               "acting": "dreading"
-            }
-          ],
-          "next": "lift_9"
-        },
-        {
-          "id": "lift_9",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "We'll be quick",
-                "say": "We'll be quick.",
-                "acting": "driver:relieved",
-                "next": "lift_10"
-              },
-              {
-                "label": "Take my jacket",
-                "say": "Take my jacket",
-                "acting": "driver:grateful",
-                "next": "lift_9a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "lift_9a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "She'll like that.",
-              "acting": "grateful"
-            }
-          ],
-          "next": "lift_10"
-        },
-        {
-          "id": "lift_10",
-          "steps": [
+              "who": "officer",
+              "say": "We'll be quick.",
+              "acting": "driver:relieved"
+            },
             {
               "wait": 1
             }
@@ -1497,48 +1159,12 @@
               "who": "driver",
               "say": "Tell him I found it. He worries.",
               "acting": "proud, resigned@worries"
-            }
-          ],
-          "next": "call_4"
-        },
-        {
-          "id": "call_4",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Come sit in my car. It's warm",
-                "say": "Come sit in my car, Walter. It's warm in there.",
-                "acting": "driver:grateful",
-                "next": "call_5"
-              },
-              {
-                "label": "He'd want me to call",
-                "say": "He'd want me to call",
-                "acting": "driver:resigned",
-                "next": "call_4a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "call_4a",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "He would. He's a good boy.",
-              "acting": "resigned"
             },
             {
               "who": "officer",
-              "say": "Come sit in my car, Walter."
-            }
-          ],
-          "next": "call_5"
-        },
-        {
-          "id": "call_5",
-          "steps": [
+              "say": "Come sit in my car, Walter. It's warm in there.",
+              "acting": "driver:grateful"
+            },
             {
               "act": {
                 "who": "driver",
@@ -1554,33 +1180,12 @@
               "who": "driver",
               "say": "Is it far?",
               "acting": "confused"
-            }
-          ],
-          "next": "call_8"
-        },
-        {
-          "id": "call_8",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "No. It's right here",
-                "say": "No. It's right here.",
-                "acting": "driver:relieved",
-                "next": "call_9"
-              },
-              {
-                "label": "It's this one. Watch your head",
-                "say": "It's this one. Watch your head",
-                "acting": "driver:grateful",
-                "next": "call_9"
-              }
-            ]
-          }
-        },
-        {
-          "id": "call_9",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "No. It's right here.",
+              "acting": "driver:relieved"
+            },
             {
               "wait": 1
             }
@@ -1595,39 +1200,12 @@
               "who": "driver",
               "say": "What did I do?",
               "acting": "confused, openUp"
-            }
-          ],
-          "next": "cuff_1"
-        },
-        {
-          "id": "cuff_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "You've been trying people's cars",
-                "say": "You've been trying people's cars.",
-                "acting": "driver:ashamed, clerk:alarmed",
-                "next": "cuff_2"
-              },
-              {
-                "label": "You can't be out here pulling on doors",
-                "say": "You can't be out here pulling on doors",
-                "acting": "driver:ashamed",
-                "next": "cuff_2"
-              },
-              {
-                "label": "Nothing, sir. I just need you to come with me",
-                "say": "Nothing, sir. I just need you to come with me",
-                "acting": "driver:listening",
-                "next": "cuff_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "cuff_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "You've been trying people's cars.",
+              "acting": "driver:ashamed, clerk:alarmed"
+            },
             {
               "who": "driver",
               "say": "I said excuse me.",

@@ -738,27 +738,12 @@
         },
         {
           "id": "who_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "He's what?",
-                "say": "He's what?",
-                "acting": "clerk:offended",
-                "next": "who_3"
-              },
-              {
-                "label": "You called the police for cookies?",
-                "say": "You called the police for cookies?",
-                "acting": "driver:smug, clerk:offended",
-                "next": "who_3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "who_3",
           "steps": [
+            {
+              "who": "officer",
+              "say": "He's what?",
+              "acting": "clerk:offended"
+            },
             {
               "who": "clerk",
               "say": "It's a homemade sale. It's on the sign. I was up at five in the morning doing lemon bars, I did six dozen, and he walks in with a, with a tray.",

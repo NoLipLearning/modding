@@ -317,39 +317,12 @@
               "who": "driver",
               "say": "You parked in front of the door.",
               "acting": "judgmental, chinUp"
-            }
-          ],
-          "next": "parked_1"
-        },
-        {
-          "id": "parked_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Sir, I need you to-",
-                "say": "Sir, I need you to-",
-                "acting": "driver:judgmental",
-                "next": "parked_2"
-              },
-              {
-                "label": "I'm only gonna be a minute",
-                "say": "I'm only gonna be a minute",
-                "acting": "driver:judgmental",
-                "next": "parked_2"
-              },
-              {
-                "label": "It's a fire lane, I know",
-                "say": "It's a fire lane, I know",
-                "acting": "driver:judgmental",
-                "next": "parked_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "parked_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Sir, I need you to-",
+              "acting": "driver:judgmental"
+            },
             {
               "who": "driver",
               "say": "You don't park in front of the door. You park past it. Who trained you?",
@@ -444,81 +417,22 @@
               "who": "driver",
               "say": "Four-oh-one.",
               "acting": "proud, chinUp"
-            }
-          ],
-          "next": "number_1"
-        },
-        {
-          "id": "number_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Sorry?",
-                "say": "Sorry?",
-                "acting": "driver:judgmental",
-                "next": "number_2"
-              },
-              {
-                "label": "What's that, your badge?",
-                "say": "What's that, your badge?",
-                "acting": "driver:proud",
-                "next": "number_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "number_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Sorry?",
+              "acting": "driver:judgmental"
+            },
             {
               "who": "driver",
               "say": "That's my number. What's yours?",
               "acting": "proud, cock@yours"
-            }
-          ],
-          "next": "number_3"
-        },
-        {
-          "id": "number_3",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Twelve",
-                "say": "Twelve.",
-                "acting": "driver:suspicious",
-                "next": "number_4"
-              },
-              {
-                "label": "I'm Twelve",
-                "say": "I'm Twelve",
-                "acting": "driver:judgmental",
-                "next": "number_4"
-              },
-              {
-                "label": "They don't tell us to give that out",
-                "say": "They don't tell us to give that out",
-                "acting": "driver:judgmental",
-                "next": "number_3b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "number_3b",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "It's on your collar. It's twelve.",
-              "acting": "judgmental"
-            }
-          ],
-          "next": "number_4"
-        },
-        {
-          "id": "number_4",
-          "steps": [
+              "who": "officer",
+              "say": "Twelve.",
+              "acting": "driver:suspicious"
+            },
             {
               "who": "driver",
               "say": "Who's got twelve? Twelve was Hobart.",
@@ -693,39 +607,12 @@
               "who": "driver",
               "say": "Thirty-one years.",
               "acting": "proud, chinUp"
-            }
-          ],
-          "next": "job_1"
-        },
-        {
-          "id": "job_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "No kidding",
-                "say": "No kidding.",
-                "acting": "driver:proud",
-                "next": "job_2"
-              },
-              {
-                "label": "Here?",
-                "say": "Here?",
-                "acting": "driver:proud",
-                "next": "job_2"
-              },
-              {
-                "label": "Thirty-one years?",
-                "say": "Thirty-one years?",
-                "acting": "driver:embarrassed",
-                "next": "job_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "job_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "No kidding.",
+              "acting": "driver:proud"
+            },
             {
               "who": "driver",
               "say": "Well. Twelve, and then I had a thing with my back.",
@@ -788,50 +675,12 @@
               "who": "driver",
               "say": "They told me coffee and a pastry for life. That was the deal. The chief said it at my party, he had his arm around me.",
               "acting": "remembering, proud@deal, hurt@arm around"
-            }
-          ],
-          "next": "join_2"
-        },
-        {
-          "id": "join_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Is that written down somewhere?",
-                "say": "Is that written down somewhere?",
-                "acting": "driver:caught",
-                "next": "join_3"
-              },
-              {
-                "label": "Which chief?",
-                "say": "Which chief?",
-                "acting": "driver:hurt",
-                "next": "join_2a"
-              },
-              {
-                "label": "I think he meant it nice, Gary",
-                "say": "I think he meant it nice, Gary",
-                "acting": "driver:offended",
-                "next": "join_3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "join_2a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "Hobart. He's dead now.",
-              "acting": "exhausted"
-            }
-          ],
-          "next": "join_5"
-        },
-        {
-          "id": "join_3",
-          "steps": [
+              "who": "officer",
+              "say": "Is that written down somewhere?",
+              "acting": "driver:caught"
+            },
             {
               "act": {
                 "who": "driver",
@@ -1027,39 +876,12 @@
               "who": "driver",
               "say": "No?",
               "acting": "hurt"
-            }
-          ],
-          "next": "owes_1"
-        },
-        {
-          "id": "owes_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "No",
-                "say": "No.",
-                "acting": "driver:disappointed",
-                "next": "owes_2"
-              },
-              {
-                "label": "That's not what I meant",
-                "say": "That's not what I meant",
-                "acting": "driver:hurt",
-                "next": "owes_2"
-              },
-              {
-                "label": "Did you think they did?",
-                "say": "Did you think they did?",
-                "acting": "driver:hurt",
-                "next": "owes_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "owes_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "No.",
+              "acting": "driver:disappointed"
+            },
             {
               "wait": 3
             },
@@ -1138,33 +960,12 @@
         },
         {
           "id": "turn",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Just walk around. It's right there",
-                "say": "Just walk around. It's right there.",
-                "acting": "driver:dreading",
-                "next": "turn_1"
-              },
-              {
-                "label": "What are you holding on to?",
-                "say": "What are you holding on to?",
-                "acting": "driver:caught",
-                "next": "turn_1"
-              },
-              {
-                "label": "You haven't moved since I got here",
-                "say": "You haven't moved since I got here",
-                "acting": "driver:caught",
-                "next": "turn_1"
-              }
-            ]
-          }
-        },
-        {
-          "id": "turn_1",
           "steps": [
+            {
+              "who": "officer",
+              "say": "Just walk around. It's right there.",
+              "acting": "driver:dreading"
+            },
             {
               "wait": 4
             }
@@ -1453,39 +1254,12 @@
               "who": "driver",
               "say": "Behind the back?",
               "acting": "disbelief, thumb"
-            }
-          ],
-          "next": "cuff_1"
-        },
-        {
-          "id": "cuff_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "That's how we do it",
-                "say": "That's how we do it.",
-                "acting": "driver:resigned",
-                "next": "cuff_2"
-              },
-              {
-                "label": "That's the rule, right?",
-                "say": "That's the rule, right?",
-                "acting": "driver:embarrassed",
-                "next": "cuff_2"
-              },
-              {
-                "label": "You know how it goes",
-                "say": "You know how it goes",
-                "acting": "driver:embarrassed",
-                "next": "cuff_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "cuff_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "That's how we do it.",
+              "acting": "driver:resigned"
+            },
             {
               "who": "driver",
               "say": "I'll fall over.",
@@ -1542,53 +1316,12 @@
               "who": "driver",
               "say": "You double-lock them. No, there's a little, use the pin. The other end. There.",
               "acting": "judgmental, pinch@little, nods@There"
-            }
-          ],
-          "next": "cuff_7"
-        },
-        {
-          "id": "cuff_7",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Got it",
-                "say": "Got it.",
-                "acting": "driver:proud",
-                "next": "cuff_8"
-              },
-              {
-                "label": "Like that?",
-                "say": "Like that?",
-                "acting": "driver:proud",
-                "next": "cuff_8"
-              },
-              {
-                "label": "You wanna do it yourself?",
-                "say": "You wanna do it yourself?",
-                "acting": "driver:amused",
-                "next": "cuff_7b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "cuff_7b",
-          "steps": [
-            {
-              "wait": 1
             },
             {
-              "who": "driver",
-              "say": "Kind of.",
-              "acting": "amused"
-            }
-          ],
-          "next": "cuff_8"
-        },
-        {
-          "id": "cuff_8",
-          "steps": [
+              "who": "officer",
+              "say": "Got it.",
+              "acting": "driver:proud"
+            },
             {
               "who": "driver",
               "say": "Everybody forgets that.",

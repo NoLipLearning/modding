@@ -884,44 +884,12 @@
               "who": "driver",
               "say": "I'm good. I'm fine right here.",
               "acting": "stubborn, stop"
-            }
-          ],
-          "next": "main_2"
-        },
-        {
-          "id": "main_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "What happened tonight?",
-                "say": "What happened tonight?",
-                "acting": "driver:resentful",
-                "next": "main_3"
-              },
-              {
-                "label": "You wanna tell me about your hand?",
-                "say": "You wanna tell me about your hand?",
-                "acting": "driver:caught",
-                "next": "main_2a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "main_2a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "It's a hand.",
-              "acting": "defiant"
-            }
-          ],
-          "next": "main_3"
-        },
-        {
-          "id": "main_3",
-          "steps": [
+              "who": "officer",
+              "say": "What happened tonight?",
+              "acting": "driver:resentful"
+            },
             {
               "who": "driver",
               "say": "Ask him.",
@@ -1249,33 +1217,12 @@
               "who": "driver",
               "say": "When?",
               "acting": "evasive"
-            }
-          ],
-          "next": "bottle_1"
-        },
-        {
-          "id": "bottle_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "When you hit him. Was it a bottle?",
-                "say": "When you hit him. The guy who called it in said one of you had a bottle.",
-                "acting": "driver:caught",
-                "next": "bottle_2"
-              },
-              {
-                "label": "With whatever you were holding",
-                "say": "With whatever you were holding",
-                "acting": "driver:caught",
-                "next": "bottle_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "bottle_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "When you hit him. The guy who called it in said one of you had a bottle.",
+              "acting": "driver:caught"
+            },
             {
               "who": "driver",
               "say": "I had a beer. I was holding a beer. I'm at a bar.",
@@ -1498,43 +1445,12 @@
               "who": "otherMan",
               "say": "How long's this gonna take? Because he drove.",
               "acting": "confused, thumb@he drove"
-            }
-          ],
-          "next": "outside_2"
-        },
-        {
-          "id": "outside_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Who drove?",
-                "say": "Who drove?",
-                "acting": "otherMan:innocent",
-                "next": "outside_3"
-              },
-              {
-                "label": "I'll have them clean you up first",
-                "say": "I'll have them clean you up first",
-                "acting": "otherMan:listening",
-                "next": "outside_2a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "outside_2a",
-          "steps": [
+            },
             {
-              "who": "otherMan",
-              "say": "Then who's driving me? Because he drove."
-            }
-          ],
-          "next": "outside_3"
-        },
-        {
-          "id": "outside_3",
-          "steps": [
+              "who": "officer",
+              "say": "Who drove?",
+              "acting": "otherMan:innocent"
+            },
             {
               "who": "otherMan",
               "say": "Him. He's my ride.",
@@ -2143,37 +2059,12 @@
         },
         {
           "id": "press_3",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Yeah, tonight",
-                "say": "Yeah, tonight.",
-                "acting": "driver:devastated",
-                "next": "press_4"
-              },
-              {
-                "label": "Yeah. You got plans?",
-                "say": "Yeah. You got plans?",
-                "acting": "otherMan:hurt",
-                "next": "press_3a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "press_3a",
           "steps": [
             {
-              "who": "otherMan",
-              "say": "I was gonna go to the hospital."
-            }
-          ],
-          "next": "press_4"
-        },
-        {
-          "id": "press_4",
-          "steps": [
+              "who": "officer",
+              "say": "Yeah, tonight.",
+              "acting": "driver:devastated"
+            },
             {
               "who": "otherMan",
               "say": "No. No, forget it. He's supposed to open tomorrow, and if he doesn't open then I've gotta open, and I can't, like, breathe.",

@@ -975,33 +975,12 @@
         },
         {
           "id": "police",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Police! Everybody back up! You, put the mic down!",
-                "say": "Police! Everybody back up! You, put the mic down!",
-                "acting": "driver:offended",
-                "next": "police_1"
-              },
-              {
-                "label": "Hey! Hey! What's going on in here?",
-                "say": "Hey! Hey! What's going on in here?",
-                "acting": "driver:defiant",
-                "next": "police_1"
-              },
-              {
-                "label": "Sir, put the mic down",
-                "say": "Sir, put the mic down",
-                "acting": "driver:defiant",
-                "next": "police_3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "police_1",
           "steps": [
+            {
+              "who": "officer",
+              "say": "Police! Everybody back up! You, put the mic down!",
+              "acting": "driver:offended"
+            },
             {
               "who": "driver",
               "say": "I've got a verse left!",
@@ -1385,39 +1364,12 @@
               "who": "driver",
               "say": "He was gonna turn it off!",
               "acting": "defiant, fling"
-            }
-          ],
-          "next": "hitFirst_1"
-        },
-        {
-          "id": "hitFirst_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "So yeah",
-                "say": "So yeah.",
-                "acting": "driver:caught",
-                "next": "hitFirst_2"
-              },
-              {
-                "label": "One time's enough",
-                "say": "One time's enough",
-                "acting": "driver:embarrassed",
-                "next": "hitFirst_2"
-              },
-              {
-                "label": "With the bottle?",
-                "say": "With the bottle?",
-                "acting": "driver:caught, otherMan:furious",
-                "next": "hitFirst_4"
-              }
-            ]
-          }
-        },
-        {
-          "id": "hitFirst_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "So yeah.",
+              "acting": "driver:caught"
+            },
             {
               "who": "driver",
               "say": "It was one! It was one time, and he's got a soft nose, he's always had a soft nose!",
@@ -1427,13 +1379,7 @@
               "who": "otherMan",
               "say": "You had a bottle!",
               "acting": "disbelief, point"
-            }
-          ],
-          "next": "hitFirst_4"
-        },
-        {
-          "id": "hitFirst_4",
-          "steps": [
+            },
             {
               "who": "driver",
               "say": "I was holding a bottle! It's a bar!",
@@ -1454,33 +1400,7 @@
               "who": "otherMan",
               "say": "I tapped you!",
               "acting": "disbelief, pinch"
-            }
-          ],
-          "next": "hitBack_2"
-        },
-        {
-          "id": "hitBack_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Did you shove him, Kyle?",
-                "say": "Did you shove him, Kyle?",
-                "acting": "otherMan:caught",
-                "next": "hitBack_2z"
-              },
-              {
-                "label": "So then you hit him",
-                "say": "So then you hit him",
-                "acting": "driver:defiant",
-                "next": "hitBack_2z"
-              }
-            ]
-          }
-        },
-        {
-          "id": "hitBack_2z",
-          "steps": [
+            },
             {
               "who": "bartender",
               "say": "You did shove him, Kyle.",
@@ -1852,50 +1772,12 @@
               "who": "otherMan",
               "say": "Get in the car, Ricky.",
               "acting": "exhausted, thumb"
-            }
-          ],
-          "next": "charges_11"
-        },
-        {
-          "id": "charges_11",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "You been drinking, Kyle?",
-                "say": "You been drinking, Kyle?",
-                "acting": "otherMan:innocent",
-                "next": "charges_12"
-              },
-              {
-                "label": "Kyle, what have you had tonight?",
-                "say": "Kyle, what have you had tonight?",
-                "acting": "otherMan:exhausted",
-                "next": "charges_12"
-              },
-              {
-                "label": "You okay to drive with that nose?",
-                "say": "You okay to drive with that nose?",
-                "acting": "otherMan:exhausted",
-                "next": "charges_11b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "charges_11b",
-          "steps": [
+            },
             {
-              "who": "otherMan",
-              "say": "I've had a ginger ale. I'm the only one here who can.",
-              "acting": "exhausted"
-            }
-          ],
-          "next": "charges_12"
-        },
-        {
-          "id": "charges_12",
-          "steps": [
+              "who": "officer",
+              "say": "You been drinking, Kyle?",
+              "acting": "otherMan:innocent"
+            },
             {
               "who": "otherMan",
               "say": "I had a ginger ale at nine o'clock.",
@@ -1912,39 +1794,12 @@
               "who": "driver",
               "say": "If I sit down, it's over.",
               "acting": "chokingUp, lookDown"
-            }
-          ],
-          "next": "sit_1"
-        },
-        {
-          "id": "sit_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Yeah. It's over, man",
-                "say": "Yeah. It's over, man.",
-                "acting": "driver:devastated",
-                "next": "sit_2"
-              },
-              {
-                "label": "It was over an hour ago",
-                "say": "It was over an hour ago",
-                "acting": "driver:hurt",
-                "next": "sit_2"
-              },
-              {
-                "label": "So stand here with me a second",
-                "say": "So stand here with me a second",
-                "acting": "driver:exhausted",
-                "next": "sit_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "sit_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. It's over, man.",
+              "acting": "driver:devastated"
+            },
             {
               "who": "bartender",
               "say": "It's one fifteen, Rick.",
@@ -2043,39 +1898,12 @@
               "who": "driver",
               "say": "I'm not saying anything! I'm singing!",
               "acting": "proud, chinUp"
-            }
-          ],
-          "next": "arrest_2"
-        },
-        {
-          "id": "arrest_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Turn around",
-                "say": "Turn around.",
-                "acting": "driver:defiant",
-                "next": "arrest_3"
-              },
-              {
-                "label": "Ricky. Hands",
-                "say": "Ricky. Hands",
-                "acting": "driver:defiant",
-                "next": "arrest_3"
-              },
-              {
-                "label": "Sing it on the way out",
-                "say": "Sing it on the way out",
-                "acting": "driver:proud",
-                "next": "arrest_3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "arrest_3",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Turn around.",
+              "acting": "driver:defiant"
+            },
             {
               "who": "driver",
               "say": "Kyle! Tell the guys! Tell them I finished it!",

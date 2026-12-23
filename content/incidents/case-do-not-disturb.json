@@ -604,48 +604,12 @@
               "who": "driver",
               "say": "He can be both!",
               "acting": "stubborn, openUp"
-            }
-          ],
-          "next": "who_4"
-        },
-        {
-          "id": "who_4",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Okay. Dale, how long have you been here?",
-                "say": "Okay. Dale, how long have you been here?",
-                "acting": "driver:evasive",
-                "next": "who_5"
-              },
-              {
-                "label": "Your lawyer's your cousin?",
-                "say": "Your lawyer's your cousin?",
-                "acting": "driver:embarrassed, sister:exhausted",
-                "next": "who_4a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "who_4a",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "He gives me a rate.",
-              "acting": "embarrassed"
             },
             {
               "who": "officer",
-              "say": "How long have you been in there, Dale?"
-            }
-          ],
-          "next": "who_5"
-        },
-        {
-          "id": "who_5",
-          "steps": [
+              "say": "Okay. Dale, how long have you been here?",
+              "acting": "driver:evasive"
+            },
             {
               "who": "sister",
               "say": "Forty-one nights.",
@@ -687,39 +651,12 @@
               "who": "driver",
               "say": "On what paperwork?",
               "acting": "suspicious, cock"
-            }
-          ],
-          "next": "leave_1"
-        },
-        {
-          "id": "leave_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "On her saying so",
-                "say": "On her saying so.",
-                "acting": "driver:caught",
-                "next": "leave_2"
-              },
-              {
-                "label": "You want a sheriff? I'll get you a sheriff",
-                "say": "You want a sheriff? I'll get you a sheriff",
-                "acting": "driver:dreading",
-                "next": "leave_2"
-              },
-              {
-                "label": "It's her motel",
-                "say": "It's her motel",
-                "acting": "driver:caught",
-                "next": "leave_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "leave_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "On her saying so.",
+              "acting": "driver:caught"
+            },
             {
               "who": "driver",
               "say": "Ronnie? He says that's not a thing!",
@@ -921,33 +858,12 @@
               "who": "sister",
               "say": "That's not pipes. That's three.",
               "acting": "suspicious, thumb, count@three"
-            }
-          ],
-          "next": "wall_4"
-        },
-        {
-          "id": "wall_4",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Who's in three?",
-                "say": "Who's in three?",
-                "acting": "sister:confused",
-                "next": "wall_5"
-              },
-              {
-                "label": "What's in three?",
-                "say": "What's in three?",
-                "acting": "sister:alarmed, driver:caught",
-                "next": "wall_5"
-              }
-            ]
-          }
-        },
-        {
-          "id": "wall_5",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Who's in three?",
+              "acting": "sister:confused"
+            },
             {
               "who": "sister",
               "say": "Nobody. It's been empty since-",
@@ -986,47 +902,12 @@
               "who": "driver",
               "say": "I'm not gonna answer that on advice of counsel.",
               "acting": "innocent, chinUp"
-            }
-          ],
-          "next": "next_1"
-        },
-        {
-          "id": "next_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Is that counsel next door?",
-                "say": "Is that counsel next door?",
-                "acting": "driver:caught",
-                "next": "next_2"
-              },
-              {
-                "label": "Dale. Knock once for yes",
-                "say": "Dale. Knock once for yes",
-                "acting": "driver:caught, sister:alarmed",
-                "next": "next_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "next_1a",
-          "steps": [
-            {
-              "wait": 2
             },
             {
-              "who": "driver",
-              "say": "I didn't do that.",
-              "acting": "caught"
-            }
-          ],
-          "next": "next_2"
-        },
-        {
-          "id": "next_2",
-          "steps": [
+              "who": "officer",
+              "say": "Is that counsel next door?",
+              "acting": "driver:caught"
+            },
             {
               "who": "driver",
               "say": "Hang on. Ronnie, are you allowed to be, he says don't answer that either!",
@@ -1040,33 +921,7 @@
           "steps": [
             {
               "wait": 3
-            }
-          ],
-          "next": "knock_1"
-        },
-        {
-          "id": "knock_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "What'd he say?",
-                "say": "What'd he say?",
-                "acting": "driver:embarrassed, sister:alarmed",
-                "next": "knock_1z"
-              },
-              {
-                "label": "Did he leave?",
-                "say": "Did he leave?",
-                "acting": "driver:embarrassed, sister:alarmed",
-                "next": "knock_1z"
-              }
-            ]
-          }
-        },
-        {
-          "id": "knock_1z",
-          "steps": [
+            },
             {
               "who": "driver",
               "say": "He hung up. He hung up on me.",
@@ -1132,50 +987,12 @@
               "who": "driver",
               "say": "He took a class. He took part of a class.",
               "acting": "embarrassed, pinch@part"
-            }
-          ],
-          "next": "real_5"
-        },
-        {
-          "id": "real_5",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Okay. I need you to come out",
-                "say": "Okay. I need you to come out.",
-                "acting": "driver:pleading",
-                "next": "real_6"
-              },
-              {
-                "label": "So what's he telling you to do?",
-                "say": "So what's he telling you to do?",
-                "acting": "driver:resigned",
-                "next": "real_5a"
-              },
-              {
-                "label": "Come out and we'll talk about it",
-                "say": "Come out and we'll talk about it",
-                "acting": "driver:hopeful",
-                "next": "real_6"
-              }
-            ]
-          }
-        },
-        {
-          "id": "real_5a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "He says he's never been in this situation.",
-              "acting": "resigned"
-            }
-          ],
-          "next": "real_6"
-        },
-        {
-          "id": "real_6",
-          "steps": [
+              "who": "officer",
+              "say": "Okay. I need you to come out.",
+              "acting": "driver:pleading"
+            },
             {
               "who": "driver",
               "say": "Is today Thursday?",
@@ -1402,33 +1219,7 @@
               "who": "sister",
               "say": "Doing what?",
               "acting": "skeptical, cock"
-            }
-          ],
-          "next": "friday2_1"
-        },
-        {
-          "id": "friday2_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "What have you got?",
-                "say": "What have you got?",
-                "acting": "driver:hopeful, sister:skeptical",
-                "next": "friday2_1z"
-              },
-              {
-                "label": "He can carry stuff",
-                "say": "He can carry stuff",
-                "acting": "driver:hopeful, sister:skeptical",
-                "next": "friday2_1z"
-              }
-            ]
-          }
-        },
-        {
-          "id": "friday2_1z",
-          "steps": [
+            },
             {
               "who": "driver",
               "say": "I fixed the ice machine.",
@@ -1499,49 +1290,12 @@
               "who": "driver",
               "say": "Where's my mail gonna go?",
               "acting": "dreading"
-            }
-          ],
-          "next": "pack_1"
-        },
-        {
-          "id": "pack_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "You can change your address",
-                "say": "You can change your address.",
-                "acting": "driver:confused",
-                "next": "pack_2"
-              },
-              {
-                "label": "We'll figure that out",
-                "say": "We'll figure that out",
-                "acting": "driver:ashamed",
-                "next": "pack_2"
-              },
-              {
-                "label": "You've got a box here",
-                "say": "You've got a box here",
-                "acting": "sister:offended, driver:hopeful",
-                "next": "pack_1b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "pack_1b",
-          "steps": [
+            },
             {
-              "who": "sister",
-              "say": "No, he doesn't."
-            }
-          ],
-          "next": "pack_2"
-        },
-        {
-          "id": "pack_2",
-          "steps": [
+              "who": "officer",
+              "say": "You can change your address.",
+              "acting": "driver:confused"
+            },
             {
               "who": "driver",
               "say": "To what?",
@@ -1701,33 +1455,13 @@
               "who": "sister",
               "say": "I'm getting my bat.",
               "acting": "fuming"
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am. No. Nobody's getting a bat.",
+              "acting": "sister:sulking"
             }
           ],
-          "next": "ronnie2_8"
-        },
-        {
-          "id": "ronnie2_8",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Ma'am. No. Nobody's getting a bat",
-                "say": "Ma'am. No. Nobody's getting a bat.",
-                "acting": "sister:sulking",
-                "next": "ronnie2_9"
-              },
-              {
-                "label": "Can I see the bat?",
-                "say": "Can I see the bat?",
-                "acting": "sister:furious, driver:alarmed",
-                "next": "ronnie2_9"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ronnie2_9",
-          "steps": [],
           "end": 5,
           "reason": "cleared"
         },
@@ -1738,33 +1472,7 @@
               "who": "driver",
               "say": "I want my lawyer!",
               "acting": "defiant, chop"
-            }
-          ],
-          "next": "arrest_1"
-        },
-        {
-          "id": "arrest_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "He's gone, Dale",
-                "say": "He's gone, Dale",
-                "acting": "driver:devastated, sister:smug",
-                "next": "arrest_1z"
-              },
-              {
-                "label": "I think you're gonna need one",
-                "say": "I think you're gonna need one",
-                "acting": "driver:devastated, sister:smug",
-                "next": "arrest_1z"
-              }
-            ]
-          }
-        },
-        {
-          "id": "arrest_1z",
-          "steps": [
+            },
             {
               "who": "sister",
               "say": "He went out the window!",

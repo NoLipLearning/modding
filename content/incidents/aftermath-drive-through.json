@@ -1125,44 +1125,12 @@
         },
         {
           "id": "building",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "So how'd you hit the building?",
-                "say": "So how'd you hit the building?",
-                "acting": "driver:remembering",
-                "next": "building_1"
-              },
-              {
-                "label": "What happened here?",
-                "say": "What happened here?",
-                "acting": "driver:sheepish",
-                "next": "building_1"
-              },
-              {
-                "label": "Did you even brake?",
-                "say": "Did you even brake?",
-                "acting": "driver:sheepish",
-                "next": "building_0b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "building_0b",
           "steps": [
             {
-              "who": "driver",
-              "say": "I braked with the building.",
-              "acting": "sheepish"
-            }
-          ],
-          "next": "building_1"
-        },
-        {
-          "id": "building_1",
-          "steps": [
+              "who": "officer",
+              "say": "So how'd you hit the building?",
+              "acting": "driver:remembering"
+            },
             {
               "who": "driver",
               "say": "They put the sauce at the bottom.",
@@ -1509,55 +1477,18 @@
               "who": "driver",
               "say": "Yeah. No, that's fair, if I did all that. Can you take the headphones off? They're still playing.",
               "acting": "resigned, nod@fair, sheepish@headphones"
-            }
-          ],
-          "next": "decide_turnaroundhand_1"
-        },
-        {
-          "id": "decide_turnaroundhand_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "What is that?",
-                "say": "What is that?",
-                "acting": "driver:confused",
-                "next": "decide_turnaroundhand_2"
-              },
-              {
-                "label": "Let it play",
-                "say": "Let it play",
-                "acting": "driver:hopeful",
-                "next": "decide_turnaroundhand_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "decide_turnaroundhand_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "Really? It's the good part. The guy's describing a lake.",
-              "acting": "hopeful"
-            }
-          ],
-          "next": "decide_turnaroundhand_3"
-        },
-        {
-          "id": "decide_turnaroundhand_2",
-          "steps": [
+              "who": "officer",
+              "say": "What is that?",
+              "acting": "driver:confused"
+            },
             {
               "who": "driver",
               "say": "It's a podcast. It's about sleep.",
               "acting": "embarrassed, whispering@sleep"
             }
           ],
-          "next": "decide_turnaroundhand_3"
-        },
-        {
-          "id": "decide_turnaroundhand_3",
-          "steps": [],
           "done": true
         },
         {
@@ -1567,48 +1498,12 @@
               "who": "driver",
               "say": "Can I bring the bag?",
               "acting": "hopeful, leanIn"
-            }
-          ],
-          "next": "decide_sitonthecurbme_1"
-        },
-        {
-          "id": "decide_sitonthecurbme_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Yeah, bring the bag",
-                "say": "Yeah, bring the bag.",
-                "acting": "driver:grateful, driver:nods",
-                "next": "decide_sitonthecurbme_2"
-              },
-              {
-                "label": "No, the bag's staying",
-                "say": "No, the bag's staying",
-                "acting": "driver:begging",
-                "next": "decide_sitonthecurbme_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "decide_sitonthecurbme_1a",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "Can I bring one?",
-              "acting": "begging"
             },
             {
               "who": "officer",
-              "say": "One."
-            }
-          ],
-          "next": "decide_sitonthecurbme_5"
-        },
-        {
-          "id": "decide_sitonthecurbme_2",
-          "steps": [
+              "say": "Yeah, bring the bag.",
+              "acting": "driver:grateful, driver:nods"
+            },
             {
               "who": "driver",
               "say": "You want one?",
@@ -1617,48 +1512,13 @@
             {
               "who": "unit14",
               "say": "I'll take one."
-            }
-          ],
-          "next": "decide_sitonthecurbme_4"
-        },
-        {
-          "id": "decide_sitonthecurbme_4",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "No, he won't",
-                "say": "No, he won't.",
-                "acting": "driver:bitingBack",
-                "next": "decide_sitonthecurbme_5"
-              },
-              {
-                "label": "Take one, I don't care",
-                "say": "Take one, I don't care",
-                "acting": "driver:impressed",
-                "next": "decide_sitonthecurbme_4a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "decide_sitonthecurbme_4a",
-          "steps": [
-            {
-              "who": "unit14",
-              "say": "Is that honey mustard?"
             },
             {
-              "who": "driver",
-              "say": "It's at the bottom.",
-              "acting": "proud"
+              "who": "officer",
+              "say": "No, he won't.",
+              "acting": "driver:bitingBack"
             }
           ],
-          "next": "decide_sitonthecurbme_5"
-        },
-        {
-          "id": "decide_sitonthecurbme_5",
-          "steps": [],
           "done": true
         },
         {
@@ -1668,55 +1528,18 @@
               "who": "driver",
               "say": "How many is that?",
               "acting": "dreading, count"
-            }
-          ],
-          "next": "decide_imwritingyoufo_1"
-        },
-        {
-          "id": "decide_imwritingyoufo_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Four miles' worth",
-                "say": "Four miles' worth.",
-                "acting": "driver:wincing",
-                "next": "decide_imwritingyoufo_2"
-              },
-              {
-                "label": "I lost count at the stop sign",
-                "say": "I lost count at the stop sign",
-                "acting": "driver:confused",
-                "next": "decide_imwritingyoufo_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "decide_imwritingyoufo_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "There was a stop sign?",
-              "acting": "alarmed"
-            }
-          ],
-          "next": "decide_imwritingyoufo_3"
-        },
-        {
-          "id": "decide_imwritingyoufo_2",
-          "steps": [
+              "who": "officer",
+              "say": "Four miles' worth.",
+              "acting": "driver:wincing"
+            },
             {
               "who": "driver",
               "say": "Is it cheaper if it's all one ticket? Because it was kind of one thing.",
               "acting": "bargaining, temple@one ticket, thisBig@one thing"
             }
           ],
-          "next": "decide_imwritingyoufo_3"
-        },
-        {
-          "id": "decide_imwritingyoufo_3",
-          "steps": [],
           "end": 3,
           "reason": "ticketed"
         }

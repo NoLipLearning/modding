@@ -708,48 +708,12 @@
               "who": "driver",
               "say": "Harold hates everything.",
               "acting": "deadpan"
-            }
-          ],
-          "next": "ask_5"
-        },
-        {
-          "id": "ask_5",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Ma'am, can you put the knife down?",
-                "say": "Ma'am, can you put the knife down while we talk?",
-                "acting": "driver:innocent",
-                "next": "ask_6"
-              },
-              {
-                "label": "That's a big knife, ma'am",
-                "say": "That's a big knife, ma'am",
-                "acting": "driver:innocent",
-                "next": "ask_5a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ask_5a",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "It's a big cake.",
-              "acting": "innocent"
             },
             {
               "who": "officer",
-              "say": "Can you put it down for me?"
-            }
-          ],
-          "next": "ask_6"
-        },
-        {
-          "id": "ask_6",
-          "steps": [
+              "say": "Ma'am, can you put the knife down while we talk?",
+              "acting": "driver:innocent"
+            },
             {
               "wait": 2
             },
@@ -796,53 +760,12 @@
               "who": "driver",
               "say": "I do lemon bars.",
               "acting": "proud, deadpan"
-            }
-          ],
-          "next": "did_1"
-        },
-        {
-          "id": "did_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "That's not what I asked you",
-                "say": "That's not what I asked you.",
-                "acting": "driver:innocent",
-                "next": "did_2"
-              },
-              {
-                "label": "So that's a yes",
-                "say": "So that's a yes",
-                "acting": "driver:innocent",
-                "next": "did_2"
-              },
-              {
-                "label": "You didn't say no",
-                "say": "You didn't say no",
-                "acting": "driver:innocent",
-                "next": "did_1b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "did_1b",
-          "steps": [
-            {
-              "wait": 2
             },
             {
-              "who": "driver",
-              "say": "I didn't, did I?",
-              "acting": "innocent"
-            }
-          ],
-          "next": "did_2"
-        },
-        {
-          "id": "did_2",
-          "steps": [
+              "who": "officer",
+              "say": "That's not what I asked you.",
+              "acting": "driver:innocent"
+            },
             {
               "who": "driver",
               "say": "Twenty-two years, I do lemon bars. You can ask anyone on this lawn, and they'll tell you what I'd like them to.",
@@ -1044,50 +967,12 @@
               "who": "driver",
               "say": "The roof.",
               "acting": "deadpan"
-            }
-          ],
-          "next": "cut_4"
-        },
-        {
-          "id": "cut_4",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Is that true, she takes a cut?",
-                "say": "Is that true, she takes a cut?",
-                "acting": "pizza:dreading, driver:suspicious",
-                "next": "cut_5"
-              },
-              {
-                "label": "How much is in there?",
-                "say": "How much is in there?",
-                "acting": "driver:innocent",
-                "next": "cut_4a"
-              },
-              {
-                "label": "Earl?",
-                "say": "Earl?",
-                "acting": "pizza:panicked, driver:listening",
-                "next": "cut_5"
-              }
-            ]
-          }
-        },
-        {
-          "id": "cut_4a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "Enough.",
-              "acting": "innocent"
-            }
-          ],
-          "next": "cut_5"
-        },
-        {
-          "id": "cut_5",
-          "steps": [
+              "who": "officer",
+              "say": "Is that true, she takes a cut?",
+              "acting": "pizza:dreading, driver:suspicious"
+            },
             {
               "who": "pizza",
               "say": "I gave her two dollars. She wrote it down.",
@@ -1691,33 +1576,12 @@
               "who": "clerk",
               "say": "She doesn't mean it!",
               "acting": "furious, fling"
-            }
-          ],
-          "next": "sorry_2"
-        },
-        {
-          "id": "sorry_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "She said it",
-                "say": "She said it.",
-                "acting": "clerk:disbelief",
-                "next": "sorry_3"
-              },
-              {
-                "label": "You believe her?",
-                "say": "You believe her?",
-                "acting": "clerk:furious, driver:innocent",
-                "next": "sorry_3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "sorry_3",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "She said it.",
+              "acting": "clerk:disbelief"
+            },
             {
               "who": "clerk",
               "say": "Look at her face!",
@@ -1753,44 +1617,12 @@
               "who": "driver",
               "say": "Is that what we're doing?",
               "acting": "disappointed, cock"
-            }
-          ],
-          "next": "arrest_1"
-        },
-        {
-          "id": "arrest_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Yes, ma'am. Hands behind your back",
-                "say": "Yes, ma'am. Hands behind your back.",
-                "acting": "driver:resigned, clerk:guilty",
-                "next": "arrest_2"
-              },
-              {
-                "label": "It's a health thing, Miss Delphine",
-                "say": "It's a health thing, Miss Delphine",
-                "acting": "driver:innocent",
-                "next": "arrest_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "arrest_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "They're raisins, dear.",
-              "acting": "innocent"
-            }
-          ],
-          "next": "arrest_2"
-        },
-        {
-          "id": "arrest_2",
-          "steps": [
+              "who": "officer",
+              "say": "Yes, ma'am. Hands behind your back.",
+              "acting": "driver:resigned, clerk:guilty"
+            },
             {
               "who": "driver",
               "say": "You'll have to help me with the left one. It doesn't go all the way.",

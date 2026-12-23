@@ -915,44 +915,12 @@
               "who": "driver",
               "say": "We hit the number.",
               "acting": "proud, slowNod"
-            }
-          ],
-          "next": "record_1"
-        },
-        {
-          "id": "record_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "What number?",
-                "say": "What number?",
-                "acting": "driver:sheepish",
-                "next": "record_2"
-              },
-              {
-                "label": "Congratulations?",
-                "say": "Congratulations?",
-                "acting": "driver:exhausted",
-                "next": "record_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "record_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "Thank you.",
-              "acting": "grateful"
-            }
-          ],
-          "next": "record_2"
-        },
-        {
-          "id": "record_2",
-          "steps": [
+              "who": "officer",
+              "say": "What number?",
+              "acting": "driver:sheepish"
+            },
             {
               "who": "driver",
               "say": "The number. It's a good quarter, everybody was happy, and Lyle got his out, and then everybody got theirs out.",
@@ -1196,60 +1164,13 @@
               "say": "Is it over? Can I stand up?",
               "if": "!apart:hoa,officer,70",
               "acting": "terrified, scan"
-            }
-          ],
-          "next": "bins_2"
-        },
-        {
-          "id": "bins_2",
-          "steps": [],
-          "branch": [
+            },
             {
+              "who": "officer",
+              "say": "Yeah. You can stand up.",
               "if": "!apart:hoa,officer,70",
-              "next": "bins_2q"
+              "acting": "driver:relieved"
             },
-            {
-              "next": "bins_3"
-            }
-          ]
-        },
-        {
-          "id": "bins_2q",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Yeah. You can stand up",
-                "say": "Yeah. You can stand up.",
-                "acting": "driver:relieved",
-                "next": "bins_3"
-              },
-              {
-                "label": "Stay down one more minute, ma'am",
-                "say": "Stay down one more minute, ma'am",
-                "acting": "driver:grateful",
-                "if": "!apart:hoa,officer,70",
-                "next": "bins_2a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "bins_2a",
-          "steps": [
-            {
-              "wait": 2
-            },
-            {
-              "who": "hoa",
-              "say": "Okay. How about now?"
-            }
-          ],
-          "next": "bins_3"
-        },
-        {
-          "id": "bins_3",
-          "steps": [
             {
               "who": "hoa",
               "say": "So who do I talk to about the bins?",

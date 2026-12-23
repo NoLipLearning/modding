@@ -778,38 +778,12 @@
         },
         {
           "id": "main",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Somebody called about car doors. You?",
-                "say": "We got a call about somebody back here trying car doors. Is that you?",
-                "acting": "driver:innocent",
-                "next": "main_1"
-              },
-              {
-                "label": "Kinda late, isn't it?",
-                "say": "Kinda late, isn't it?",
-                "acting": "driver:evasive",
-                "next": "main_0a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "main_0a",
           "steps": [
             {
-              "who": "driver",
-              "say": "I'm looking for my car.",
-              "acting": "evasive"
-            }
-          ],
-          "next": "main_2"
-        },
-        {
-          "id": "main_1",
-          "steps": [
+              "who": "officer",
+              "say": "We got a call about somebody back here trying car doors. Is that you?",
+              "acting": "driver:innocent"
+            },
             {
               "who": "driver",
               "say": "I'm looking for my car.",
@@ -1312,33 +1286,13 @@
                 "who": "driver",
                 "do": "keys"
               }
-            }
-          ],
-          "next": "nothing_2"
-        },
-        {
-          "id": "nothing_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Sir",
-                "say": "Sir.",
-                "acting": "driver:forcedSmile",
-                "next": "nothing_3"
-              },
-              {
-                "label": "Push it again",
-                "say": "Push it again",
-                "acting": "driver:hopeful",
-                "next": "nothing_3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "nothing_3",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Sir.",
+              "gap": 1.5,
+              "acting": "driver:forcedSmile"
+            },
             {
               "who": "driver",
               "say": "It's gonna be one of these.",
@@ -1349,44 +1303,12 @@
                 "who": "driver",
                 "do": "keys"
               }
-            }
-          ],
-          "next": "nothing_5"
-        },
-        {
-          "id": "nothing_5",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Sir, stop",
-                "say": "Sir, stop.",
-                "acting": "driver:caught",
-                "next": "nothing_6"
-              },
-              {
-                "label": "How many keys have you got?",
-                "say": "How many keys have you got?",
-                "acting": "driver:caught",
-                "next": "nothing_5a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "nothing_5a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "Like thirty.",
-              "acting": "caught"
-            }
-          ],
-          "next": "nothing_6"
-        },
-        {
-          "id": "nothing_6",
-          "steps": [
+              "who": "officer",
+              "say": "Sir, stop.",
+              "acting": "driver:caught"
+            },
             {
               "who": "pizza",
               "say": "Can he turn the fucking light off, though?",
@@ -1429,44 +1351,12 @@
               "say": "No. I walked here.",
               "gap": 2,
               "acting": "resigned"
-            }
-          ],
-          "next": "none_1"
-        },
-        {
-          "id": "none_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "From where?",
-                "say": "From where?",
-                "acting": "driver:embarrassed",
-                "next": "none_2"
-              },
-              {
-                "label": "Then why'd you say you parked?",
-                "say": "Then why'd you say you parked?",
-                "acting": "driver:caught",
-                "next": "none_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "none_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "I was gonna say something. That's what came out.",
-              "acting": "caught"
-            }
-          ],
-          "next": "card"
-        },
-        {
-          "id": "none_2",
-          "steps": [
+              "who": "officer",
+              "say": "From where?",
+              "acting": "driver:embarrassed"
+            },
             {
               "who": "driver",
               "say": "My place. It's not that far. It's like forty minutes.",
@@ -1564,55 +1454,17 @@
               "who": "driver",
               "say": "I never broke anything. They were open.",
               "acting": "offended, noNo"
-            }
-          ],
-          "next": "broke_1"
-        },
-        {
-          "id": "broke_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "All of them?",
-                "say": "All of them?",
-                "acting": "driver:suspicious",
-                "next": "broke_2"
-              },
-              {
-                "label": "So you just sat in them?",
-                "say": "So you just sat in them?",
-                "acting": "driver:sheepish",
-                "next": "broke_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "broke_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "Some of them are really comfortable.",
-              "acting": "sheepish"
-            }
-          ],
-          "next": "broke_3"
-        },
-        {
-          "id": "broke_2",
-          "steps": [
+              "who": "officer",
+              "say": "All of them?",
+              "acting": "driver:suspicious"
+            },
             {
               "who": "driver",
               "say": "Pretty much, yeah.",
               "acting": "sheepish, slowNod"
-            }
-          ],
-          "next": "broke_3"
-        },
-        {
-          "id": "broke_3",
-          "steps": [
+            },
             {
               "who": "clerk",
               "say": "I locked mine! I always lock mine!",

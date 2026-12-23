@@ -780,42 +780,11 @@
               "who": "unit14",
               "say": "I was behind him the whole way. He had his blinker on.",
               "acting": "driver:proud"
-            }
-          ],
-          "next": "follow_7"
-        },
-        {
-          "id": "follow_7",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "The whole way?",
-                "say": "The whole way?",
-                "next": "follow_8"
-              },
-              {
-                "label": "He was running, fourteen!",
-                "say": "He was running, fourteen!",
-                "acting": "driver:proud",
-                "next": "follow_7a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "follow_7a",
-          "steps": [
+            },
             {
-              "who": "unit14",
-              "say": "I know. But he signaled."
-            }
-          ],
-          "next": "follow_8"
-        },
-        {
-          "id": "follow_8",
-          "steps": [
+              "who": "officer",
+              "say": "The whole way?"
+            },
             {
               "who": "unit14",
               "say": "The whole way.",
@@ -971,50 +940,12 @@
               "who": "driver",
               "say": "I don't think I should answer that yet.",
               "acting": "scheming, temple"
-            }
-          ],
-          "next": "follow_areyouhurt_1"
-        },
-        {
-          "id": "follow_areyouhurt_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I'm asking if you're okay",
-                "say": "I'm asking if you're okay.",
-                "acting": "driver:suspicious",
-                "next": "follow_areyouhurt_2"
-              },
-              {
-                "label": "You've got glass in your hair",
-                "say": "You've got glass in your hair",
-                "acting": "driver:caught",
-                "next": "follow_areyouhurt_1a"
-              },
-              {
-                "label": "So that's a yes",
-                "say": "So that's a yes",
-                "acting": "driver:evasive",
-                "next": "follow_areyouhurt_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "follow_areyouhurt_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "I'd say it was like that.",
-              "acting": "caught"
-            }
-          ],
-          "next": "insured"
-        },
-        {
-          "id": "follow_areyouhurt_2",
-          "steps": [
+              "who": "officer",
+              "say": "I'm asking if you're okay.",
+              "acting": "driver:suspicious"
+            },
             {
               "who": "driver",
               "say": "I'd have to see what it covers.",
@@ -1025,27 +956,12 @@
         },
         {
           "id": "insured",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Do you have insurance?",
-                "say": "Do you have insurance?",
-                "acting": "driver:lightbulb",
-                "next": "insured_1"
-              },
-              {
-                "label": "I'm gonna need your insurance",
-                "say": "I'm gonna need your insurance",
-                "acting": "driver:innocent",
-                "next": "insured_1"
-              }
-            ]
-          }
-        },
-        {
-          "id": "insured_1",
           "steps": [
+            {
+              "who": "officer",
+              "say": "Do you have insurance?",
+              "acting": "driver:lightbulb"
+            },
             {
               "act": {
                 "who": "driver",
@@ -1107,27 +1023,12 @@
         },
         {
           "id": "insured_6",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "From when?",
-                "say": "From when?",
-                "acting": "driver:dreading",
-                "next": "insured_7"
-              },
-              {
-                "label": "When did you get this?",
-                "say": "When did you get this?",
-                "acting": "driver:caught",
-                "next": "insured_7"
-              }
-            ]
-          }
-        },
-        {
-          "id": "insured_7",
           "steps": [
+            {
+              "who": "officer",
+              "say": "From when?",
+              "acting": "driver:dreading"
+            },
             {
               "who": "driver",
               "say": "From today.",
@@ -1167,57 +1068,12 @@
               "who": "driver",
               "say": "Recently.",
               "acting": "evasive, scan"
-            }
-          ],
-          "next": "time_2"
-        },
-        {
-          "id": "time_2",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "What time does it say?",
-                "say": "What time does it say?",
-                "acting": "driver:caught",
-                "next": "time_3"
-              },
-              {
-                "label": "Read it to me",
-                "say": "Read it to me",
-                "acting": "driver:dreading",
-                "next": "time_2a"
-              },
-              {
-                "label": "I can see your phone, sir",
-                "say": "I can see your phone, sir",
-                "acting": "driver:caught",
-                "next": "time_3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "time_2a",
-          "steps": [
-            {
-              "wait": 2
-            },
-            {
-              "who": "driver",
-              "say": "It says, \"Congratulations.\"",
-              "acting": "dreading"
             },
             {
               "who": "officer",
-              "say": "Under that."
-            }
-          ],
-          "next": "time_3"
-        },
-        {
-          "id": "time_3",
-          "steps": [
+              "say": "What time does it say?",
+              "acting": "driver:caught"
+            },
             {
               "who": "driver",
               "say": "Twelve minutes ago.",
@@ -1648,54 +1504,12 @@
               "who": "driver",
               "say": "Do I get something in writing?",
               "acting": "hopeful, write@writing"
-            }
-          ],
-          "next": "decide_turnaroundhand_1"
-        },
-        {
-          "id": "decide_turnaroundhand_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "You're gonna get a lot of things in writing",
-                "say": "You're gonna get a lot of things in writing.",
-                "acting": "driver:grateful",
-                "next": "decide_turnaroundhand_2"
-              },
-              {
-                "label": "You'll get a copy",
-                "say": "You'll get a copy",
-                "acting": "driver:grateful",
-                "next": "decide_turnaroundhand_2"
-              },
-              {
-                "label": "You have the right to remain silent",
-                "say": "You have the right to remain silent",
-                "acting": "driver:listening",
-                "next": "decide_turnaroundhand_1b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "decide_turnaroundhand_1b",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "Do I get that in writing?",
-              "acting": "hopeful"
             },
             {
               "who": "officer",
-              "say": "Yeah. You do."
-            }
-          ],
-          "next": "decide_turnaroundhand_2"
-        },
-        {
-          "id": "decide_turnaroundhand_2",
-          "steps": [
+              "say": "You're gonna get a lot of things in writing.",
+              "acting": "driver:grateful"
+            },
             {
               "who": "driver",
               "say": "Thank you. That's all I've been asking for.",
@@ -1711,64 +1525,22 @@
               "who": "driver",
               "say": "Does it have the time on it?",
               "acting": "hopeful, leanIn"
-            }
-          ],
-          "next": "decide_heresyourrecei_1"
-        },
-        {
-          "id": "decide_heresyourrecei_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Yeah",
-                "say": "Yeah.",
-                "acting": "driver:dreading",
-                "next": "decide_heresyourrecei_2"
-              },
-              {
-                "label": "Look at the bottom",
-                "say": "Look at the bottom",
-                "acting": "driver:dreading",
-                "next": "decide_heresyourrecei_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "decide_heresyourrecei_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "acting": "driver:dreading"
+            },
             {
               "who": "driver",
               "say": "What time did you put?",
               "acting": "dreading"
-            }
-          ],
-          "next": "decide_heresyourrecei_3"
-        },
-        {
-          "id": "decide_heresyourrecei_3",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "The real one",
-                "say": "The real one.",
-                "acting": "driver:devastated",
-                "next": "decide_heresyourrecei_4"
-              },
-              {
-                "label": "The one on my watch",
-                "say": "The one on my watch",
-                "acting": "driver:dreading",
-                "next": "decide_heresyourrecei_4"
-              }
-            ]
-          }
-        },
-        {
-          "id": "decide_heresyourrecei_4",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "The real one.",
+              "acting": "driver:devastated"
+            },
             {
               "wait": 3
             },
@@ -1788,50 +1560,12 @@
               "who": "driver",
               "say": "And is that covered, do you know?",
               "acting": "hopeful, cock"
-            }
-          ],
-          "next": "decide_justwaitforthe_1"
-        },
-        {
-          "id": "decide_justwaitforthe_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I don't work for your insurance",
-                "say": "I don't work for your insurance.",
-                "acting": "driver:disappointed",
-                "next": "decide_justwaitforthe_2"
-              },
-              {
-                "label": "Not for this",
-                "say": "Not for this",
-                "acting": "driver:devastated",
-                "next": "decide_justwaitforthe_1a"
-              },
-              {
-                "label": "Don't bring me into it",
-                "say": "Don't bring me into it",
-                "acting": "driver:begging",
-                "next": "decide_justwaitforthe_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "decide_justwaitforthe_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "Which part?",
-              "acting": "devastated"
-            }
-          ],
-          "next": "decide_justwaitforthe_2"
-        },
-        {
-          "id": "decide_justwaitforthe_2",
-          "steps": [
+              "who": "officer",
+              "say": "I don't work for your insurance.",
+              "acting": "driver:disappointed"
+            },
             {
               "who": "driver",
               "say": "No. But if they call you.",

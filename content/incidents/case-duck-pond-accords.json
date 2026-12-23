@@ -1483,33 +1483,13 @@
               "who": "driver",
               "say": "You promise?",
               "acting": "hopeful, sniffling"
+            },
+            {
+              "who": "officer",
+              "say": "I promise. Come on.",
+              "acting": "driver:relieved"
             }
           ],
-          "next": "order_4"
-        },
-        {
-          "id": "order_4",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I promise. Come on",
-                "say": "I promise. Come on.",
-                "acting": "driver:relieved",
-                "next": "order_5"
-              },
-              {
-                "label": "I'll stand right next to it",
-                "say": "I'll stand right next to it",
-                "acting": "driver:hopeful",
-                "next": "order_5"
-              }
-            ]
-          }
-        },
-        {
-          "id": "order_5",
-          "steps": [],
           "next": "out"
         },
         {
@@ -1630,81 +1610,22 @@
               "who": "driver",
               "say": "And no bread.",
               "acting": "stubborn, count"
-            }
-          ],
-          "next": "deal_1"
-        },
-        {
-          "id": "deal_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I can't do anything about the bread",
-                "say": "I can't do anything about the bread.",
-                "acting": "driver:disappointed",
-                "next": "deal_2"
-              },
-              {
-                "label": "I can write that down",
-                "say": "I can write that down",
-                "acting": "driver:proud",
-                "next": "deal_2"
-              },
-              {
-                "label": "What's wrong with bread?",
-                "say": "What's wrong with bread?",
-                "acting": "driver:proud",
-                "next": "deal_1b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "deal_1b",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "It swells up in them! Look it up!",
-              "acting": "proud"
-            }
-          ],
-          "next": "deal_2"
-        },
-        {
-          "id": "deal_2",
-          "steps": [
+              "who": "officer",
+              "say": "I can't do anything about the bread.",
+              "acting": "driver:disappointed"
+            },
             {
               "who": "driver",
               "say": "Can you put up a sign?",
               "acting": "hopeful"
-            }
-          ],
-          "next": "deal_3"
-        },
-        {
-          "id": "deal_3",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "You can put up a sign",
-                "say": "You can put up a sign.",
-                "acting": "driver:proud",
-                "next": "deal_4"
-              },
-              {
-                "label": "Ask him, he works for the city",
-                "say": "Ask him, he works for the city",
-                "acting": "jogger:exhausted, driver:hopeful",
-                "next": "deal_4"
-              }
-            ]
-          }
-        },
-        {
-          "id": "deal_4",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "You can put up a sign.",
+              "acting": "driver:proud"
+            },
             {
               "who": "jogger",
               "say": "Can he? Is that a permit?",

@@ -690,44 +690,12 @@
         },
         {
           "id": "gun",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Police! Don't move!",
-                "say": "Police! Don't move!",
-                "acting": "driver:stunned, clerk:alarmed",
-                "next": "gun_1"
-              },
-              {
-                "label": "What the hell is going on in here?",
-                "say": "What the hell is going on in here?",
-                "acting": "driver:alarmed, clerk:terrified",
-                "next": "gun_0a"
-              },
-              {
-                "label": "Is that a real gun?",
-                "say": "Is that a real gun?",
-                "acting": "driver:alarmed, clerk:terrified",
-                "next": "gun_1"
-              }
-            ]
-          }
-        },
-        {
-          "id": "gun_0a",
           "steps": [
             {
-              "who": "clerk",
-              "say": "He's robbing me!",
-              "acting": "terrified"
-            }
-          ],
-          "next": "gun_1"
-        },
-        {
-          "id": "gun_1",
-          "steps": [
+              "who": "officer",
+              "say": "Police! Don't move!",
+              "acting": "driver:stunned, clerk:alarmed"
+            },
             {
               "who": "driver",
               "say": "It's a prank! It's a prank, bro, it's content!",
@@ -813,48 +781,12 @@
               "who": "driver",
               "say": "I'm looking! I'm looking at you!",
               "acting": "nervousLaugh, forcedSmile"
-            }
-          ],
-          "next": "look_1"
-        },
-        {
-          "id": "look_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "What's in your hand?",
-                "say": "What's in your hand?",
-                "acting": "driver:caught",
-                "next": "look_2"
-              },
-              {
-                "label": "You're looking at the phone",
-                "say": "You're looking at the phone",
-                "acting": "driver:caught",
-                "next": "look_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "look_1a",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "I was looking at the comments.",
-              "acting": "caught"
             },
             {
               "who": "officer",
-              "say": "What's in your hand?"
-            }
-          ],
-          "next": "look_2"
-        },
-        {
-          "id": "look_2",
-          "steps": [
+              "say": "What's in your hand?",
+              "acting": "driver:caught"
+            },
             {
               "who": "driver",
               "say": "It's a prop. It's for the video. It's fine.",
@@ -1169,44 +1101,12 @@
         },
         {
           "id": "talk",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Nobody's laughing. Put it on the ground",
-                "say": "Chad. Nobody's laughing. Put it on the ground.",
-                "acting": "driver:hurt",
-                "next": "talk_1"
-              },
-              {
-                "label": "Chad. You're gonna get shot over a video",
-                "say": "Chad. You're gonna get shot over a video",
-                "acting": "driver:terrified",
-                "next": "talk_0a"
-              },
-              {
-                "label": "Show's over, man",
-                "say": "Show's over, man",
-                "acting": "driver:panicked",
-                "next": "talk_1"
-              }
-            ]
-          }
-        },
-        {
-          "id": "talk_0a",
           "steps": [
             {
-              "who": "driver",
-              "say": "Don't say that! They can hear you!",
-              "acting": "terrified"
-            }
-          ],
-          "next": "talk_1"
-        },
-        {
-          "id": "talk_1",
-          "steps": [
+              "who": "officer",
+              "say": "Chad. Nobody's laughing. Put it on the ground.",
+              "acting": "driver:hurt"
+            },
             {
               "who": "driver",
               "say": "You can't put a gun on me, I've got people watching this!",
@@ -1362,61 +1262,17 @@
               "who": "driver",
               "say": "For the video!",
               "acting": "defiant, openUp"
-            }
-          ],
-          "next": "why_1"
-        },
-        {
-          "id": "why_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "You told him to open the register",
-                "say": "You told him to open the register.",
-                "acting": "driver:caught, clerk:fuming",
-                "next": "why_2"
-              },
-              {
-                "label": "You came in with a gun, for a video",
-                "say": "You came in with a gun, for a video",
-                "acting": "driver:embarrassed",
-                "next": "why_1a"
-              },
-              {
-                "label": "What's the funny part?",
-                "say": "What's the funny part?",
-                "acting": "driver:embarrassed",
-                "next": "why_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "why_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "It's a prank store video! That's the, you open it and then I go, just kidding! And everybody laughs!",
-              "acting": "embarrassed"
-            }
-          ],
-          "next": "why_3"
-        },
-        {
-          "id": "why_2",
-          "steps": [
+              "who": "officer",
+              "say": "You told him to open the register.",
+              "acting": "driver:caught, clerk:fuming"
+            },
             {
               "who": "driver",
               "say": "That's the bit! That's the, you open it and then I go, just kidding! And everybody laughs!",
               "acting": "irritated, roll@you open it, forcedSmile@just kidding, devastated@laughs"
-            }
-          ],
-          "next": "why_3"
-        },
-        {
-          "id": "why_3",
-          "steps": [
+            },
             {
               "who": "clerk",
               "say": "You never said just kidding!",
@@ -1432,26 +1288,6 @@
         },
         {
           "id": "last",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Now, Chad!",
-                "say": "Now, Chad!",
-                "acting": "driver:terrified",
-                "next": "lastz"
-              },
-              {
-                "label": "I'm not gonna ask you again",
-                "say": "I'm not gonna ask you again",
-                "acting": "driver:terrified",
-                "next": "lastz"
-              }
-            ]
-          }
-        },
-        {
-          "id": "lastz",
           "steps": [
             {
               "who": "driver",
@@ -1517,39 +1353,12 @@
               "who": "clerk",
               "say": "Can I put my hands down?",
               "acting": "trembling"
-            }
-          ],
-          "next": "down_7"
-        },
-        {
-          "id": "down_7",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Yeah. Yeah, you can put them down",
-                "say": "Yeah. Yeah, you can put them down.",
-                "acting": "clerk:relieved",
-                "next": "down_8"
-              },
-              {
-                "label": "You can sit down if you want",
-                "say": "You can sit down if you want",
-                "acting": "clerk:trembling",
-                "next": "down_8"
-              },
-              {
-                "label": "It's over, Marcus",
-                "say": "It's over, Marcus",
-                "acting": "clerk:trembling",
-                "next": "down_8"
-              }
-            ]
-          }
-        },
-        {
-          "id": "down_8",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Yeah, you can put them down.",
+              "acting": "clerk:relieved"
+            },
             {
               "who": "clerk",
               "say": "I'd rather not yet.",
@@ -1582,39 +1391,12 @@
               "who": "driver",
               "say": "Is this gonna be on the news?",
               "acting": "dreading, hopeful@news"
-            }
-          ],
-          "next": "cuff_1"
-        },
-        {
-          "id": "cuff_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Turn around",
-                "say": "Turn around.",
-                "acting": "driver:sulking",
-                "next": "cuff_2"
-              },
-              {
-                "label": "Probably, yeah",
-                "say": "Probably, yeah",
-                "acting": "driver:devastated",
-                "next": "cuff_2"
-              },
-              {
-                "label": "I don't know, man",
-                "say": "I don't know, man",
-                "acting": "driver:dreading",
-                "next": "cuff_2"
-              }
-            ]
-          }
-        },
-        {
-          "id": "cuff_2",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Turn around.",
+              "acting": "driver:sulking"
+            },
             {
               "who": "driver",
               "say": "Because my mom watches the news.",

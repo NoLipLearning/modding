@@ -577,49 +577,12 @@
               "who": "driver",
               "say": "This is complaint four hundred and one. It's regarding you. I'd like you to initial that you've heard it.",
               "acting": "proud, write@initial"
-            }
-          ],
-          "next": "sit_3"
-        },
-        {
-          "id": "sit_3",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Okay",
-                "say": "Okay.",
-                "acting": "driver:offended",
-                "next": "sit_4"
-              },
-              {
-                "label": "Four hundred and one?",
-                "say": "Four hundred and one?",
-                "acting": "driver:proud",
-                "next": "sit_3a"
-              },
-              {
-                "label": "Initial it",
-                "acting": "driver:alarmed",
-                "next": "sit_4"
-              }
-            ]
-          }
-        },
-        {
-          "id": "sit_3a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "Four hundred was the vending machine.",
-              "acting": "proud"
-            }
-          ],
-          "next": "coffee"
-        },
-        {
-          "id": "sit_4",
-          "steps": [
+              "who": "officer",
+              "say": "Okay.",
+              "acting": "driver:offended"
+            },
             {
               "who": "driver",
               "say": "You haven't heard it yet. Don't say okay.",
@@ -1261,44 +1224,12 @@
               "who": "driver",
               "say": "Fourteen inches.",
               "acting": "stubborn, thisBig"
-            }
-          ],
-          "next": "why_6"
-        },
-        {
-          "id": "why_6",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Okay. Fourteen inches",
-                "say": "Okay. Fourteen inches.",
-                "acting": "driver:relieved",
-                "next": "why_7"
-              },
-              {
-                "label": "You brought a ruler?",
-                "say": "You brought a ruler?",
-                "acting": "driver:proud",
-                "next": "why_6a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "why_6a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "A wheel.",
-              "acting": "proud"
-            }
-          ],
-          "next": "why_7"
-        },
-        {
-          "id": "why_7",
-          "steps": [
+              "who": "officer",
+              "say": "Okay. Fourteen inches.",
+              "acting": "driver:relieved"
+            },
             {
               "act": {
                 "who": "driver",
@@ -1460,44 +1391,12 @@
               "who": "driver",
               "say": "You haven't disputed anything.",
               "acting": "disappointed"
-            }
-          ],
-          "next": "done401_1"
-        },
-        {
-          "id": "done401_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "I don't wanna dispute it",
-                "say": "I don't wanna dispute it.",
-                "acting": "driver:confused",
-                "next": "done401_2"
-              },
-              {
-                "label": "You win",
-                "say": "You win",
-                "acting": "driver:offended",
-                "next": "done401_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "done401_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "It isn't about winning.",
-              "acting": "offended"
-            }
-          ],
-          "next": "done401_2"
-        },
-        {
-          "id": "done401_2",
-          "steps": [
+              "who": "officer",
+              "say": "I don't wanna dispute it.",
+              "acting": "driver:confused"
+            },
             {
               "who": "driver",
               "say": "Everyone disputes it. That's the second half of the meeting.",
@@ -1556,33 +1455,12 @@
               "who": "driver",
               "say": "It was nineteen minutes!",
               "acting": "offended, chop, hopeful@minutes"
-            }
-          ],
-          "next": "done401_7"
-        },
-        {
-          "id": "done401_7",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Felt like ten",
-                "say": "Felt like ten.",
-                "acting": "driver:offended",
-                "next": "done401_8"
-              },
-              {
-                "label": "It was twelve, tops",
-                "say": "It was twelve, tops",
-                "acting": "driver:impressed",
-                "next": "done401_8"
-              }
-            ]
-          }
-        },
-        {
-          "id": "done401_8",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Felt like ten.",
+              "acting": "driver:offended"
+            },
             {
               "who": "driver",
               "say": "Good. Good. Now we're getting somewhere. Sit down.",
