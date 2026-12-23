@@ -16,7 +16,8 @@ export type Waypoint = { pos: Vec3; label: string };
 /** How close counts as there: the scene marker then goes for good. */
 export const ARRIVED_M = 12;
 
-const sceneOf = new WeakMap<World, { pos: Vec3; reached: boolean }>();
+/** By the call's recording, which a co-op resync keeps when it swaps the world for the server's copy. */
+const sceneOf = new WeakMap<World['frames'], { pos: Vec3; reached: boolean }>();
 
 export function waypointFor(w: World, shift?: Shift | null): Waypoint | null {
   if (shift) {
@@ -33,10 +34,10 @@ export function waypointFor(w: World, shift?: Shift | null): Waypoint | null {
     if (sight) return { pos: { ...sight.pos, y: 1.6 }, label: sight.sight.label };
   }
   if (w.opts.patrol || !w.officer.alive) return null;
-  let s = sceneOf.get(w);
+  let s = sceneOf.get(w.frames);
   if (!s) {
     s = { pos: { ...w.driver.pos }, reached: false };
-    sceneOf.set(w, s);
+    sceneOf.set(w.frames, s);
   }
   if (!s.reached && Math.hypot(w.officer.pos.x - s.pos.x, w.officer.pos.z - s.pos.z) < ARRIVED_M)
     s.reached = true;

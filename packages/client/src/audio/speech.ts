@@ -65,6 +65,8 @@ function staticFor(text: string): number {
   return sec;
 }
 
+/** Dispatch waits for this much quiet at the scene (seconds), so it does not start in the breath before a reply. */
+export const RADIO_QUIET = 1;
 /** How loud the radio stays while the officer talks over it. */
 const DUCK = 0.35;
 /** A reaction sits under the line it reacts to. */
@@ -86,6 +88,8 @@ const queue = new SpeechQueue(
  * replaced, went stale or was cleared. `urgent` lets a line cut in on the line that is playing.
  * `volume` (0-1) scales with the voice setting, e.g. to quieten a driver who is far away. `from` is where
  * the speaker stands: behind a wall or closed door the voice is quieter (and dull, for a recorded clip).
+ * Dispatch keys the radio up as it starts and down as it ends. If people start talking over most of a line it is
+ * said again at the next quiet moment, and `again` is told (for the caption).
  */
 export function say(
   text: string,
@@ -94,12 +98,14 @@ export function say(
   volume = 1,
   from?: Vec3,
   slot?: string,
+  again?: (s: Spoken) => void,
 ): Promise<Spoken | null> {
   const channel: Channel = voice === 'dispatch' ? 'radio' : 'voice';
   const clip = hasClip(text, voice, slot);
   const take = actorTake(slot, voice, lineKey(text));
   const loading = clip ? null : clipSoon(text, voice, slot);
   let stopNow: (() => void) | undefined;
+  let cut = false;
   return queue.enqueue({
     channel,
     // The browser voice has one global queue: everything spoken that way shares a lane.
@@ -107,20 +113,24 @@ export function say(
     who: slot ?? voice,
     text,
     urgent,
+    ...(channel === 'radio' ? { quiet: RADIO_QUIET, again: again ?? (() => undefined) } : {}),
     play: () => {
       stopAsides();
+      cut = false;
       if (voice === 'officer') duckRadio(DUCK);
       const occ = from ? occlusionAt(`say:${voice}`, from.x, 1.5, from.z) : null;
       const vol = occ ? volume * occ.gain : volume;
       const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, 1, from, 0, slot);
       if (c) {
         stopNow = c.stop;
+        if (channel === 'radio') sfx.radioBed(true);
         return { seconds: c.seconds, ended: null };
       }
       if (take || loading) {
         const seconds = (take ? voiceCast.seconds[take] : undefined) ?? lineSeconds(text);
         let cancelled = false;
         const began = performance.now();
+        if (channel === 'radio') sfx.radioBed(true);
         stopNow = () => {
           cancelled = true;
         };
@@ -174,8 +184,12 @@ export function say(
         return { seconds: null, ended: null };
       }
     },
-    stop: () => stopNow?.(),
+    stop: () => {
+      cut = true;
+      stopNow?.();
+    },
     done: () => {
+      if (channel === 'radio') sfx.radioBed(false, !cut);
       if (loading) stopNow?.();
       if (voice === 'officer') duckRadio(1);
     },
@@ -239,7 +253,21 @@ export function sayOnCue(
   let stop: () => void = () => undefined;
   const c =
     (mic && playPcm(mic.samples, mic.rate, vol)) ||
-    playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from, 0, slot, undefined, how);
+    // A man saying a line recorded by a woman is played lower and so slower: he may run into the breath after
+    // the line, and no further, so his last word is never cut off.
+    playClip(
+      text,
+      voice,
+      vol,
+      occ ? occ.cutoff : undefined,
+      rate,
+      from,
+      0,
+      slot,
+      undefined,
+      how,
+      seconds + VOICE_GAP,
+    );
   if (c) stop = c.stop;
   else if (channel === 'voice' || actorFor(slot)) {
     // No recording yet: the caption carries the words and a murmur stands in for the voice. The
@@ -285,6 +313,7 @@ export function sayOnCue(
         slot,
         undefined,
         how,
+        seconds + VOICE_GAP,
       );
       if (!late) return;
       m?.stop();
@@ -333,12 +362,15 @@ export function sayOnCue(
       done();
     },
   };
-  setTimeout(() => {
-    if (!over) {
-      stop();
-      done();
-    }
-  }, seconds * 1000);
+  setTimeout(
+    () => {
+      if (!over) {
+        stop();
+        done();
+      }
+    },
+    Math.max(seconds, c?.seconds ?? 0) * 1000,
+  );
   return { seconds, ended: null };
 }
 
@@ -421,7 +453,7 @@ export function cutSpeech(channel: Channel): void {
   if (channel === 'voice') {
     for (const stop of under) stop();
     under.clear();
-  }
+  } else queue.cut('radio');
   onCue[channel]?.stop();
 }
 

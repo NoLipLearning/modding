@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { SpeechQueue, STALE_AFTER, type Job, type Spoken } from '../src/audio/speechQueue';
+import {
+  AGAIN_MAX,
+  AGAIN_WITHIN,
+  SpeechQueue,
+  STALE_AFTER,
+  type Job,
+  type Spoken,
+} from '../src/audio/speechQueue';
 
 function setup(serial = false) {
   let t = 0;
@@ -119,5 +126,53 @@ describe('busy (bug cleanup: grunts wait for queued lines too)', () => {
     expect(q.busy('radio')).toBe(false);
     advance(5);
     expect(q.busy('voice')).toBe(false);
+  });
+});
+
+describe('dispatch is heard even when people at the scene keep talking', () => {
+  const line = (s: ReturnType<typeof setup>, o: Partial<Job> = {}) =>
+    s.job('dispatch', 'news', { quiet: 1, again: () => void s.log.push('again'), ...o }, 4);
+
+  test('a line talked over near its start is said again from the top in the next quiet moment', () => {
+    const s = setup(true);
+    void s.q.enqueue(line(s));
+    s.advance(1);
+    s.q.reserve(3);
+    expect(s.log).toEqual(['start:news', 'stop:news']);
+    s.advance(4.5); // three seconds of talk, then not yet two seconds of quiet
+    expect(s.log).toHaveLength(2);
+    s.advance(1);
+    expect(s.log).toEqual(['start:news', 'stop:news', 'start:news', 'again']);
+  });
+
+  test('a line that was mostly heard, or cut for good, or cleared, is not said again', () => {
+    for (const end of ['mostly', 'cut', 'clear']) {
+      const s = setup(true);
+      void s.q.enqueue(line(s));
+      s.advance(end === 'mostly' ? 3 : 1);
+      if (end === 'mostly') s.q.reserve(1);
+      if (end === 'cut') s.q.cut('radio');
+      if (end === 'clear') s.q.clear();
+      s.advance(20);
+      expect(s.log, end).toEqual(['start:news', 'stop:news']);
+    }
+  });
+
+  test('old news is dropped, and nothing is started over more than twice', () => {
+    const old = setup(true);
+    void old.q.enqueue(line(old));
+    old.advance(1);
+    old.q.reserve(AGAIN_WITHIN + 1);
+    old.advance(60);
+    expect(old.log).toEqual(['start:news', 'stop:news']);
+
+    const s = setup(true);
+    void s.q.enqueue(line(s));
+    for (let i = 0; i < 6; i++) {
+      s.advance(0.5);
+      s.q.reserve(0.5);
+      s.advance(3.6);
+    }
+    expect(s.log.filter((l) => l === 'start:news').length).toBeLessThanOrEqual(AGAIN_MAX + 1);
   });
 });

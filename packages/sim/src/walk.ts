@@ -15,6 +15,8 @@ export function walkStep(
   path: Vec3[],
   speed: number,
   radius: number,
+  /** Running for it: an open door does not stop him. */
+  barge = false,
 ): { yaw: number; arrived: boolean } {
   const next = path[0];
   if (!next) return { yaw: 0, arrived: true };
@@ -41,6 +43,6 @@ export function walkStep(
     }
   });
   collide(pos, radius, geometryNow(world).solids, world.level.bounds);
-  collideDoors(world, pos, radius);
+  collideDoors(world, pos, radius, barge);
   return { yaw: Math.atan2(dx, dz), arrived: path.length === 0 };
 }

@@ -85,6 +85,8 @@ export function driveOff(world: World, route: string, by?: string, oi = 0): void
     world.cars.push(car);
   }
   if (by) {
+    // Whoever had the wheel before gets out first.
+    if (car.by) getOut(world, car);
     car.by = by;
     const o = by === 'officer' ? world.officers[oi] : undefined;
     if (o) {
@@ -97,7 +99,9 @@ export function driveOff(world: World, route: string, by?: string, oi = 0): void
     } else runAct(world, { who: by, do: 'sit', h: 0.45 });
   }
   car.route = route;
-  car.rail = 0;
+  // Left part way along this same road (whoever had it is out of it): it goes on from there.
+  const there = Array.isArray(way) && poseAt(railFor(world, route), car.rail ?? 0);
+  if (!there || Math.hypot(there.x - car.pos.x, there.z - car.pos.z) > 0.5) car.rail = 0;
   raise(world, `left:${route}`);
   if (by || Array.isArray(way) || !way.away) return;
   world.driver.fledOnce = true;

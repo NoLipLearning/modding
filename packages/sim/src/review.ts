@@ -1,4 +1,11 @@
-import { aboutPerson, GOOD_ENDINGS, type Grading, type SimEvent, type Temper } from '@ci/shared';
+import {
+  aboutPerson,
+  calledInText,
+  GOOD_ENDINGS,
+  type Grading,
+  type SimEvent,
+  type Temper,
+} from '@ci/shared';
 import { iaCard, type IaCard } from './ia';
 import type { Recording } from './recorder';
 import { LONG_GUN_NAME } from './longGuns';
@@ -437,7 +444,7 @@ export function computeReview(rec: Recording): Review {
   if (took)
     add(
       toHospital
-        ? `EMS took the ${(rec.suspect ?? 'driver').toLowerCase()} to hospital`
+        ? `EMS took ${calledInText(rec.suspect)} to hospital`
         : 'EMS took the injured bystander to hospital',
       3,
     );
@@ -554,7 +561,7 @@ export function computeReview(rec: Recording): Review {
     outcome,
     verdict,
     truth: {
-      label: `What the ${(rec.suspect ?? 'Driver').toLowerCase()} had:`,
+      label: `What ${calledInText(rec.suspect)} had:`,
       text: aboutPerson(truthText(rec, has, reveal?.item ?? null), rec.suspectSex),
     },
     duration: rec.duration,

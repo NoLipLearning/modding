@@ -1,7 +1,7 @@
 import { dist2d, wrapAngle, type Vec3 } from '@ci/shared';
 import { say } from './dialogue/floor';
 import { asSuspect } from './suspects';
-import { eyeOf } from './player';
+import { eyeOf, nearestPlayer } from './player';
 import { lineOfSight } from './raycast';
 import { POSE_KEYS, POSES, type PoseKey } from './skeleton';
 import { DT, type DriverState, type Officer, type World } from './types';
@@ -52,7 +52,7 @@ export function updateTrip(world: World): void {
     if (next && world.t >= s.hitAt + next.at) {
       s.said += 1;
       const out = next.say.who === 'driver' && (d.ragdoll || d.escaped);
-      if (!out) speak(world, next.say.who, next.say.text, s.oi ?? 0, 'butt');
+      if (!out) speak(world, next.say.who, next.say.text, speaker(world, s), 'butt');
     }
     if (s.threwAt !== undefined) throwPose(world, s);
     return;
@@ -97,6 +97,14 @@ export function updateTrip(world: World): void {
   s.windAt = world.t;
   s.oi = oi;
   speak(world, 'driver', def.throw[world.seed % def.throw.length]!.say.text, oi, 'cut');
+}
+
+/** Everyone is in the cloud: when the one it hit is down or has dropped out, whoever is left talks. */
+function speaker(world: World, s: TripState): number {
+  const o = world.officers[s.oi!];
+  if (o?.alive && !o.away) return s.oi!;
+  const by = nearestPlayer(world, world.driver.pos);
+  return by < 0 ? s.oi! : by;
 }
 
 function speak(world: World, who: 'driver' | 'officer', text: string, oi: number, how: 'cut' | 'butt'): void {

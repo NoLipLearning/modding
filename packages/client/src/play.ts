@@ -51,6 +51,7 @@ import {
   tripping,
 } from '@ci/sim';
 import type { Coop } from './net/coop';
+import { eventsPast, sameScene } from './net/sameScene';
 
 /** What he throws at the grill: a pale green nobody would put on a brisket. */
 const POWDER = 0xa8f0c0;
@@ -298,12 +299,13 @@ export function createPlay(d: PlayDeps) {
     watching = -1;
     micStore.newCall();
     // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
-    seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
+    seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : eventsPast(w, !!net));
     d.views.setLevel(w.level);
     dress(w);
     // Anything built ahead that this call did not use goes.
     d.views.dropPrewarmed();
     warmQueue = [];
+    shapeQueue = [];
     warmNext = true;
     gore.reset();
     cues.reset();
@@ -314,6 +316,8 @@ export function createPlay(d: PlayDeps) {
   /** Calls whose people have been built ahead, and the looks still to build (one a frame). */
   const warmed = new WeakSet<object>();
   let warmQueue: Look[] = [];
+  /** Everyone on that call, the suspect too: their bodies are sculpted a part a frame before anybody is put together. */
+  let shapeQueue: Look[] = [];
   /** On the way to a call with powder: whose big heads to build once the people are. */
   let bigQueue: Look[] = [];
   /** How hard the powder is working on screen (eases in and out), and when it landed. */
@@ -334,10 +338,15 @@ export function createPlay(d: PlayDeps) {
           ...(inc.civilians ?? []).flatMap((def, i) => looks.civilians[i] ?? def.look ?? []),
           ...looks.extras.flatMap((l) => l ?? []),
         ];
+        shapeQueue = [looks.driver, ...warmQueue];
         bigQueue = inc.trip ? [looks.driver, ...warmQueue] : [];
         const site = c.site ?? shift.level.sites?.find((x) => x.id === c.siteId);
         if (site) navGrid(siteLevel(shift.level, dressSite(shift.level, site, inc)));
       }
+    }
+    if (shapeQueue.length) {
+      if (!d.views.prewarmShapes(shapeQueue)) shapeQueue = [];
+      return;
     }
     if (warmQueue.length && !d.views.prewarmBody(warmQueue)) warmQueue = [];
     else if (!warmQueue.length && bigQueue.length && !d.views.prewarmBig(bigQueue)) bigQueue = [];
@@ -678,6 +687,8 @@ export function createPlay(d: PlayDeps) {
     volume = 1,
     from?: Vec3,
     urgent = false,
+    /** Dispatch only: the line was talked over and starts again now. */
+    again?: (s: Spoken) => void,
   ): Promise<Spoken | null> | Spoken => {
     const slot =
       voice === 'officer'
@@ -689,11 +700,12 @@ export function createPlay(d: PlayDeps) {
       spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
       if (spokenLog.length > 400) spokenLog.shift();
     }
-    if (e.dur === undefined || ((voice === 'dispatch' || e.type === 'radio') && sceneIsTalking()))
-      return say(e.text, voice, urgent, volume, from, slot);
+    // Dispatch always takes a turn in the queue: at once when nobody is talking, and again when talked over.
+    if (e.dur === undefined || voice === 'dispatch' || (e.type === 'radio' && sceneIsTalking()))
+      return say(e.text, voice, urgent, volume, from, slot, again);
     if (e.type === 'speak' && e.over) talkOver();
     // A shout is louder as well as quicker (the sim has already set how fast it is said).
-    const loud = e.loud === undefined && voice !== 'dispatch' && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
+    const loud = e.loud === undefined && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
     const checkin = e.type === 'ask' ? e.id.startsWith('check:') : e.type === 'speak' && !!e.checkin;
     return sayOnCue(
       e.text,
@@ -769,6 +781,15 @@ export function createPlay(d: PlayDeps) {
     if (captions.length > 3) captions.shift();
   };
 
+  /** Dispatch on the radio. Talked over, the line comes again later and its caption with it. */
+  function dispatchSays(e: Extract<SimEvent, { type: 'speak' | 'radio' }>, urgent = false): void {
+    const again = (s: Spoken) => {
+      captions = captions.filter((c) => c.who !== 'DISPATCH' || c.text !== e.text);
+      showCaption('DISPATCH', e.text, s, 'radio');
+    };
+    caption('DISPATCH', e.text, voiced(e, 'dispatch', 1, undefined, urgent, again), 'radio');
+  }
+
   /** Where the suspect an event is about stands (an extra's when it is tagged with one). */
   const suspectOf = (w: World, e: SimEvent) => (e.si ? (suspectAt(w, e.si) ?? w.driver) : w.driver);
   /** Who an event hurts: for a shot, the person it hit (not the one who fired). */
@@ -820,15 +841,14 @@ export function createPlay(d: PlayDeps) {
       case 'radio':
         // Dispatch said this on the drive over.
         if (e.heard) break;
-        sfx.radio(Math.min(6, e.text.length * 0.06));
-        if (e.from) caption(e.from, e.text, voiced(e, 'civilian'), 'voice');
-        else
-          caption(
-            'DISPATCH',
-            e.text,
-            voiced(e, 'dispatch', 1, undefined, /shots? fired|officer down/i.test(e.text)),
-            'radio',
-          );
+        if (e.from) {
+          const heard = voiced(e, 'civilian');
+          // Key up when the voice starts, which may be after somebody has finished talking.
+          const key = (s: Spoken | null) => s && sfx.radio(Math.min(6, s.seconds ?? 1.2));
+          if (heard instanceof Promise) void heard.then(key);
+          else key(heard);
+          caption(e.from, e.text, heard, 'voice');
+        } else dispatchSays(e, /shots? fired|officer down/i.test(e.text));
         break;
       case 'cutOff':
         cutOff(w, e.radio ? 'radio' : 'voice');
@@ -860,7 +880,6 @@ export function createPlay(d: PlayDeps) {
       }
       case 'tutorial': {
         const text = fillKeys(e.text, keyMap);
-        sfx.radio(Math.min(6, text.length * 0.06));
         caption(SERGEANT, text, say(text, 'dispatch', false, 1, undefined, 'dozer'));
         break;
       }
@@ -885,6 +904,10 @@ export function createPlay(d: PlayDeps) {
         caption('YOU', e.text, voiced(e, 'officer'), 'voice');
         break;
       case 'speak': {
+        if (e.who === 'dispatch') {
+          dispatchSays(e);
+          break;
+        }
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
         const medic =
           e.who === 'medic'
@@ -902,16 +925,7 @@ export function createPlay(d: PlayDeps) {
           voice = medic ? 'medic' : civ || phone ? 'civilian' : 'driver';
           spoken = voiced(e, voice, Math.min(1, 6 / Math.max(6, dd)), from);
         } else {
-          voice =
-            e.who === 'dispatch'
-              ? 'dispatch'
-              : e.who === 'medic'
-                ? 'medic'
-                : e.who === 'civilian'
-                  ? 'civilian'
-                  : e.who === 'driver'
-                    ? 'driver'
-                    : 'officer';
+          voice = e.who === 'medic' || e.who === 'civilian' || e.who === 'driver' ? e.who : 'officer';
           spoken = voiced(e, voice);
         }
         const label = e.si ? suspectOf(w, e).extra?.label : w.incident.roles.driver.label;
@@ -919,7 +933,7 @@ export function createPlay(d: PlayDeps) {
           speakerName(e.who, phone ? 'On the phone' : civ?.name, label),
           e.tag ? `(${e.tag}) ${e.text}` : e.text,
           spoken,
-          voice === 'dispatch' ? 'radio' : 'voice',
+          'voice',
           e.who === 'driver' ? suspectSlot(w.incident.id, e.si, w.driver.personality?.id) : undefined,
         );
         break;
@@ -1342,9 +1356,12 @@ export function createPlay(d: PlayDeps) {
     replaceShift(s: Shift): void {
       shift = s;
       const w = shiftWorld(s);
-      // The resync's copy of the current world has the same events: don't play them again.
-      seenIn.set(w, seen);
-      follow();
+      // The resync's copy of the current world has the same events, and the same blood, wires and hands on
+      // screen: nothing is played again and nothing is cleared.
+      if (sameScene(world, w)) {
+        world = w;
+        if (s.call === w) lastCall = w;
+      } else follow();
     },
     get coop() {
       return net;
@@ -1397,7 +1414,7 @@ export function createPlay(d: PlayDeps) {
       d.views.setTeammates(coop ? coop.names : [], coop ? coop.me : -1);
       dress(w);
       // Joining or coming back to a call already under way: its past is not replayed (every old shot and line at once).
-      seen = coop && w.t > 2 ? w.events.length : 0;
+      seen = eventsPast(w, !!coop);
       fistAt = null;
       shoveAt = -1;
       yankAt = -1;
@@ -1410,6 +1427,7 @@ export function createPlay(d: PlayDeps) {
       damage = 0;
       hitMarks = [];
       flash = 0;
+      trip = 0;
       stepPhase = 0;
       testInput = {};
       gore.reset();
@@ -1430,6 +1448,9 @@ export function createPlay(d: PlayDeps) {
     stop(): void {
       carRadio.stop();
       partyMusic.stop();
+      // Leaving with the powder still working: its hum and its colours stay behind.
+      trip = 0;
+      sfx.tripHum(0);
       input.end();
       voice.want(false);
       mic.close();
@@ -1439,6 +1460,16 @@ export function createPlay(d: PlayDeps) {
       if (!world || net) return;
       const n = Math.round(seconds * 30);
       for (let i = 0; i < n; i++) stepOnce({ ...emptyInput(world!), ...testInput });
+    },
+    /** Tests: everything the drive to the call builds ahead, one frame's share at a time, and how long each took. */
+    warmAll(): number[] {
+      const ms: number[] = [];
+      do {
+        const t0 = performance.now();
+        prewarmCall();
+        ms.push(performance.now() - t0);
+      } while (shapeQueue.length || warmQueue.length || bigQueue.length);
+      return ms;
     },
     /** Returns true when the call (or the shift) is over and the review should show. */
     frame(dt: number): boolean {

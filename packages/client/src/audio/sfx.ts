@@ -34,6 +34,8 @@ let siren: GainNode | null = null;
 let staticGain: GainNode | null = null;
 /** How loud the radio static bed plays (the recording needs more than the synthesized hiss). */
 let staticLevel = 0.025;
+/** Whether dispatch's voice has the static on (see `radioBed`). */
+let bedOn = false;
 /** Recorded engine and siren loops, once loaded (they replace the synthesized ones). */
 let engineRec: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
 let sirenRec: GainNode | null = null;
@@ -338,7 +340,7 @@ export function initAudio(): void {
     const l = loopSample(b, radioBus!);
     if (!l) return;
     staticGain = l.gain;
-    staticLevel = 0.3;
+    staticLevel = 0.2;
   });
   whenSample('engine', (b) => (engineRec = loopSample(b, ambBus!)));
   whenSample('siren', (b) => (sirenRec = loopSample(b, sfxBus!)?.gain ?? null));
@@ -396,6 +398,11 @@ export function setListener(pos: Vec3, fwd: Vec3, up: Vec3): void {
   }
 }
 
+/**
+ * What placing a voice in the world costs it: measured in Chrome with speech-like noise, the panner takes 7 to 9 dB
+ * off, so people two steps away were half as loud as the officer and the radio, whatever their recording was set to.
+ */
+export const PLACED_MAKE_UP = 2.2;
 /** Where a sound goes: placed in the world when `at` is given, else straight into the bus. */
 let hum: GainNode | null = null;
 /** Four soft voices a hair out of tune with each other, through a filter that opens and closes slowly. */
@@ -502,6 +509,42 @@ function tone(
   o.connect(g).connect(dest);
   o.start(t);
   o.stop(t + dur + 0.05);
+}
+
+/** How loud a fire's roar is at its edge: well over the crickets, well under somebody talking. */
+const FIRE_ROAR = 0.5;
+/** How long one swell of a steady noise lasts: twice the time between them. */
+export const SWELL_S = 0.5;
+/** Up and down like half a sine wave, so two of them half a swell apart always add up to the same loudness. */
+export const SWELL = Float32Array.from({ length: 33 }, (_, i) => Math.sin((Math.PI * i) / 32));
+
+/** One swell of noise. Started every `SWELL_S / 2` seconds they run together into one steady sound. */
+function noiseSwell(
+  dest: AudioNode | null,
+  freq: number,
+  type: BiquadFilterType,
+  q: number,
+  vol: number,
+): void {
+  if (!ctx || !dest || !noise) return;
+  const t = ctx.currentTime;
+  const s = ctx.createBufferSource();
+  s.buffer = noise;
+  s.loop = true;
+  const f = ctx.createBiquadFilter();
+  f.type = type;
+  f.Q.value = q;
+  f.frequency.value = freq;
+  const g = ctx.createGain();
+  g.gain.value = 0;
+  g.gain.setValueCurveAtTime(
+    SWELL.map((x) => x * vol),
+    t,
+    SWELL_S,
+  );
+  s.connect(f).connect(g).connect(dest);
+  s.start(t, Math.random() * 1.9);
+  s.stop(t + SWELL_S);
 }
 
 /** The synth pieces, for sound modules that live in their own files (see toolSounds.ts). */
@@ -619,7 +662,9 @@ export const sfx = {
     const l = listenerPos();
     earRing(ringStrength(at ? Math.hypot(at.x - l.x, at.y - l.y, at.z - l.z) : 0));
     const d = out(at);
-    if (playSample('shot', d, 1)) return void playSample('shotTail', sfxBus, 0.5, 0.04);
+    // Twice the recording: it dips the world as it goes off, itself included, and came out softer than talk.
+    if (playSample('shot', d, at ? 2 * PLACED_MAKE_UP : 2))
+      return void playSample('shotTail', sfxBus, 0.5, 0.04);
     noiseHit(d, 0.32, 7000, 700, 1.6);
     tone(d, 110, 0.18, 1.4, 'sine', 38);
     noiseHit(sfxBus, 1.2, 900, 200, 0.12, 'lowpass', 0.7, 0.05); // the street's echo, not placed
@@ -690,12 +735,17 @@ export const sfx = {
     noiseHit(d, 0.7, 900, 160, 0.75, 'lowpass', 0.7);
     noiseHit(d, 1.1, 420, 240, 0.35, 'bandpass', 0.6, 0.15);
   },
-  /** A quarter of a second of something burning: the roar, and a snap or two. */
+  /**
+   * A quarter of a second of something burning, called once every quarter second while it does: a low roar
+   * and its hiss, each a swell that hands over to the next one, and a snap or two on top.
+   */
   fireBurn(at?: Vec3) {
     const d = out(at);
-    noiseHit(d, 0.45, 520, 380, 0.2, 'bandpass', 0.5);
+    const flare = 0.85 + Math.random() * 0.3;
+    noiseSwell(d, 260, 'lowpass', 0.6, FIRE_ROAR * flare);
+    noiseSwell(d, 900, 'bandpass', 0.5, FIRE_ROAR * 0.55 * flare);
     for (let i = 0; i < 3; i++)
-      if (Math.random() < 0.6) noiseHit(d, 0.02, 3800, 1800, 0.16, 'bandpass', 2.5, Math.random() * 0.25);
+      if (Math.random() < 0.6) noiseHit(d, 0.03, 3800, 1800, 0.5, 'bandpass', 2.5, Math.random() * 0.25);
   },
   /** Patted out: a hiss. */
   fireOut(at?: Vec3) {
@@ -747,7 +797,7 @@ export const sfx = {
     return playSample(
       name,
       out(at),
-      vol,
+      at ? vol * PLACED_MAKE_UP : vol,
       delay,
       voiceRate(pick) * (woman && !hers.length ? WOMAN_PITCH : 1),
       pick === undefined ? undefined : Math.floor(pick / 7),
@@ -772,13 +822,13 @@ export const sfx = {
       playSample(
         heard[which]!,
         d,
-        1,
+        at ? PLACED_MAKE_UP : 1,
         0,
         voiceRate(pick) * (woman && !hers ? WOMAN_PITCH : 1),
         pick === undefined ? undefined : Math.floor(pick / 7),
       )
     ) {
-      if (seconds > 2) playSample('taser_stutter', d, 0.5, 1.4);
+      if (seconds > 2) playSample('taser_stutter', d, at ? 0.5 * PLACED_MAKE_UP : 0.5, 1.4);
       return;
     }
     if (!ctx || !d) return;
@@ -860,6 +910,24 @@ export const sfx = {
     staticGain.gain.setValueAtTime(0, t + 0.1 + dur);
     if (!playSample('radioOff', radioBus, 0.8, 0.12 + dur))
       noiseHit(radioBus, 0.1, 2600, 2000, 0.3, 'bandpass', 1.5, 0.12 + dur);
+  },
+  /**
+   * The hiss under dispatch's voice: on as the line starts, off as it ends (with the closing chirp, unless
+   * the line was cut off by somebody talking).
+   */
+  radioBed(on: boolean, chirp = false) {
+    if (on) {
+      log('radio');
+      if (!playSample('radioOn', radioBus, 0.8)) noiseHit(radioBus, 0.14, 2200, 1800, 0.35, 'bandpass', 1.2);
+    }
+    if (!ctx || !staticGain) return;
+    const t = ctx.currentTime;
+    if (!on && !bedOn) return;
+    bedOn = on;
+    staticGain.gain.cancelScheduledValues(t);
+    staticGain.gain.setValueAtTime(on ? staticLevel : 0, t);
+    if (chirp && !playSample('radioOff', radioBus, 0.8))
+      noiseHit(radioBus, 0.1, 2600, 2000, 0.3, 'bandpass', 1.5);
   },
   /** A radio key-up or key-down: the short burst of static on a shoulder mic. */
   squelch(open: boolean) {
