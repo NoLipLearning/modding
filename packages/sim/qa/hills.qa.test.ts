@@ -1,6 +1,6 @@
 import { buildCatalog, carOnGround, dressSite, heightAt, type Level } from '@ci/shared';
 import { describe, expect, it } from 'vitest';
-import { createWorld, emptyInput, step, type World } from '../src/index';
+import { createShift, createWorld, emptyInput, step, stepShift, type World } from '../src/index';
 import { raycast } from '../src/raycast';
 import { contentFolder } from '../test/content';
 
@@ -110,6 +110,19 @@ describe('the little hills in town', () => {
     step(w, emptyInput(w));
     for (const p of [w.driver.pos, w.walkers.at(-1)!.pos, w.civilians[0]!.pos])
       expect(p.y).toBeCloseTo(heightAt(town, p.x, p.z), 3);
+  });
+
+  it('the drone sets its ammo crate down on the slope, not inside the hill', () => {
+    const s = createShift(town, { seed: 3, incidents: cat.incidents, length: 1800, time: 'day' });
+    s.nextCallAt = s.nextOnViewAt = 1e9;
+    const w = s.patrol;
+    w.officer.pos = { x: big.x, y: big.h, z: big.z };
+    Object.assign(w.officer, { ammo: 2, mags: 0 });
+    for (let i = 0; i < 900 && !w.fleet?.crate; i++)
+      stepShift(s, [{ ...emptyInput(w), ...(i === 0 ? { command: 'ammo' as const } : {}) }]);
+    const c = w.fleet!.crate!.pos;
+    expect(heightAt(town, c.x, c.z)).toBeGreaterThan(0.3);
+    expect(c.y).toBeCloseTo(heightAt(town, c.x, c.z), 3);
   });
 
   it('lift and tip a car that drives onto one, and the officer in it', () => {

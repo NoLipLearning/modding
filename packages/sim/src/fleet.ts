@@ -187,7 +187,7 @@ function crateSpot(world: World, o: Officer): Vec3 {
   return { ...(inside ? walkInPoint(world) : o.pos), y: 0 };
 }
 
-const ground = (world: World, p: Vec3): number => (world.level.terrain ? heightAt(world.level, p.x, p.z) : 0);
+const ground = (world: World, p: Vec3): number => heightAt(world.level, p.x, p.z);
 
 /** Flies towards a place, slowing as it gets there. Returns how far is left on the flat. */
 function flyTo(world: World, j: FleetJob, to: Vec3, over: number, speed: number): number {
