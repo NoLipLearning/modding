@@ -10,10 +10,7 @@
     "kind": "cartel"
   },
   "clock": "00:41:30",
-  "when": [
-    "dusk",
-    "night"
-  ],
+  "when": ["dusk", "night"],
   "place": "Ridgeview Commerce Park",
   "briefing": {
     "rows": [
@@ -60,18 +57,12 @@
     {
       "id": "fakeSurrender",
       "odds": 0.25,
-      "intents": [
-        "fight"
-      ]
+      "intents": ["fight"]
     },
     {
       "id": "stall",
       "odds": 0.2,
-      "intents": [
-        "fight",
-        "comply",
-        "flee"
-      ]
+      "intents": ["fight", "comply", "flee"]
     }
   ],
   "maxTwists": 1,
@@ -109,10 +100,7 @@
   ],
   "roles": {
     "driver": {
-      "exitAfter": [
-        0,
-        0
-      ],
+      "exitAfter": [0, 0],
       "seat": "suspectStart",
       "label": "Regional Manager",
       "onFoot": true,
@@ -207,11 +195,90 @@
       "gag": "A lawyer in a very nice coat arrives before your backup does."
     }
   },
-  "objectives": {
-    "victim-clerk": null,
-    "hoa-safe": {
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Make contact with the suspect",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Take the suspect into custody",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search",
+      "text": "Pat him down for weapons",
+      "done": {
+        "event": "search"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    },
+    {
+      "id": "hoa-safe",
       "text": "Keep the HOA president out of the crossfire",
-      "optional": true,
       "done": {
         "event": "civilianLeft",
         "where": {
@@ -223,18 +290,32 @@
         "where": {
           "id": "hoa"
         }
-      }
+      },
+      "optional": true
     }
-  },
-  "triggers": {
-    "radio-90": {
+  ],
+  "triggers": [
+    {
+      "id": "radio-90",
+      "when": {
+        "all": [
+          {
+            "after": 90
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
       "do": [
         {
           "radio": "Unit 12, backup is two minutes out. They stopped for gas. And donuts."
         }
       ]
     }
-  },
+  ],
   "commandText": {
     "explain": "Paid Leave PD! Drop the guns. Whatever this is, it's not worth a quarterly loss."
   },
@@ -286,11 +367,7 @@
       "Easy! I bruise! Emotionally!",
       "You're louder than the quarterly meeting!"
     ],
-    "calmOk": [
-      "Okay. Okay. Let's de-escalate.",
-      "Fine. Let's discuss terms.",
-      "Alright. What's the offer?"
-    ],
+    "calmOk": ["Okay. Okay. Let's de-escalate.", "Fine. Let's discuss terms.", "Alright. What's the offer?"],
     "calmMeh": [
       "Don't 'calm down' me. I've done de-escalation training.",
       "We have a wellness program, thanks.",
@@ -311,16 +388,7 @@
   },
   "story": {
     "vars": {
-      "first": [
-        "Gary",
-        "Todd",
-        "Brent",
-        "Marcus",
-        "Duane",
-        "Kevin",
-        "Lyle",
-        "Trent"
-      ],
+      "first": ["Gary", "Todd", "Brent", "Marcus", "Duane", "Kevin", "Lyle", "Trent"],
       "last": [
         "Hollister",
         "Van Sickle",
@@ -346,21 +414,11 @@
           "flee": 1
         },
         "vars": {
-          "gun": [
-            "a company pistol. It's in the expense report"
-          ],
-          "gunFound": [
-            "Loaded pistol, a company asset tag on the grip"
-          ],
-          "gunSeen": [
-            "the HOA president says he was waving it at a container"
-          ],
-          "why": [
-            "the shipment was short. Somebody had to answer for it"
-          ],
-          "whySeen": [
-            "the HOA president says they were yelling about a 'short shipment'"
-          ],
+          "gun": ["a company pistol. It's in the expense report"],
+          "gunFound": ["Loaded pistol, a company asset tag on the grip"],
+          "gunSeen": ["the HOA president says he was waving it at a container"],
+          "why": ["the shipment was short. Somebody had to answer for it"],
+          "whySeen": ["the HOA president says they were yelling about a 'short shipment'"],
           "hoa": [
             "They were yelling about a short shipment. Then the yelling had bullets in it.",
             "One of them pointed at the container and said 'that's not forty kilos of gala raffle prizes'."
@@ -386,21 +444,11 @@
           "flee": 1
         },
         "vars": {
-          "gun": [
-            "a pistol. For the team-building exercise"
-          ],
-          "gunFound": [
-            "Pistol and a laminated 'Team Building: Live Fire' agenda"
-          ],
-          "gunSeen": [
-            "the HOA president says they were 'shooting at the sky like animals'"
-          ],
-          "why": [
-            "it was supposed to be a celebration. We hit our numbers"
-          ],
-          "whySeen": [
-            "the HOA president says they were cheering about 'record numbers' before the shooting"
-          ],
+          "gun": ["a pistol. For the team-building exercise"],
+          "gunFound": ["Pistol and a laminated 'Team Building: Live Fire' agenda"],
+          "gunSeen": ["the HOA president says they were 'shooting at the sky like animals'"],
+          "why": ["it was supposed to be a celebration. We hit our numbers"],
+          "whySeen": ["the HOA president says they were cheering about 'record numbers' before the shooting"],
           "hoa": [
             "They were cheering about record numbers. Then they started firing into the air. In MY air.",
             "It sounded like a party. A party with an assault policy."
@@ -420,42 +468,30 @@
         "id": "gun",
         "label": "The gun",
         "truth": "{gun}",
-        "lie": [
-          "I don't have a gun! I have a lanyard!"
-        ],
+        "lie": ["I don't have a gun! I have a lanyard!"],
         "evidence": {
           "search": "{gunFound}",
           "witness": "{gunSeen}"
         },
         "callout": "No gun? That's not what I've got here. Try again.",
-        "confess": [
-          "Okay! {truth}.",
-          "...Fine. {truth}. It's deductible."
-        ]
+        "confess": ["Okay! {truth}.", "...Fine. {truth}. It's deductible."]
       },
       {
         "id": "why",
         "label": "What happened",
         "truth": "{why}",
-        "lie": [
-          "nothing! It was a fireworks demo for a client"
-        ],
+        "lie": ["nothing! It was a fireworks demo for a client"],
         "evidence": {
           "witness": "{whySeen}"
         },
         "callout": "Fireworks? The neighbor says different. What happened?",
-        "confess": [
-          "{truth}.",
-          "Fine. {truth}. Happy? Nobody's happy."
-        ]
+        "confess": ["{truth}.", "Fine. {truth}. Happy? Nobody's happy."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.2,
@@ -480,49 +516,24 @@
         "label": "Any gun on you?",
         "text": "Do you have a gun on you right now?",
         "fact": "gun",
-        "truth": [
-          "{claim}.",
-          "Yeah. {claim}.",
-          "{claim}. I know how it looks."
-        ],
-        "lie": [
-          "{claim}",
-          "{claim} What gun?",
-          "{claim}. That's a stapler."
-        ],
-        "opens": [
-          "why"
-        ]
+        "truth": ["{claim}.", "Yeah. {claim}.", "{claim}. I know how it looks."],
+        "lie": ["{claim}", "{claim} What gun?", "{claim}. That's a stapler."],
+        "opens": ["why"]
       },
       {
         "id": "why",
         "label": "What happened?",
         "text": "What was the shooting about?",
         "fact": "why",
-        "truth": [
-          "{claim}.",
-          "{claim}. It's been a rough quarter."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. We have a permit. Somewhere.",
-          "{claim}. Very festive."
-        ]
+        "truth": ["{claim}.", "{claim}. It's been a rough quarter."],
+        "lie": ["{claim}.", "{claim}. We have a permit. Somewhere.", "{claim}. Very festive."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Here. That's my business card, too.",
-          "Here.",
-          "Sure. Network with me."
-        ],
-        "lie": [
-          "It's in my other suit.",
-          "Don't have it on me.",
-          "My assistant has it. My assistant fled."
-        ],
+        "truth": ["Here. That's my business card, too.", "Here.", "Sure. Network with me."],
+        "lie": ["It's in my other suit.", "Don't have it on me.", "My assistant has it. My assistant fled."],
         "gives": "license"
       },
       {
@@ -530,20 +541,12 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": [
-          "{claim}.",
-          "It's {claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "It's... {claim}."
-        ]
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "It's... {claim}."]
       }
     ],
     "witnesses": {
-      "hoa": [
-        "{hoa}"
-      ]
+      "hoa": ["{hoa}"]
     }
   }
 }

@@ -24,14 +24,15 @@ describe('mission 3: armed man at the gas station (made from its beat sheet)', (
     const w = world();
     expect(w.site?.id).toBe('gas-station');
     expect(w.civilians.map((c) => [c.name, c.behavior])).toEqual([['Clerk', 'freeze']]);
-    expect(w.driver.pos).toEqual(P(31, 0, -26));
+    // At the counter, trying to look like a customer.
+    expect(w.driver.pos).toMatchObject({ x: 29.5, z: -22.85 });
   });
 
-  test('as it happened he waits until he sees the officer, then pulls a gun', () => {
+  test('as it happened he talks for a while, gets no answer, and pulls a gun', () => {
     const w = world();
     expect(runUntil(w, (x) => x.driver.state === 'armed', 4)).toBe(false);
     inside(w);
-    expect(runUntil(w, (x) => x.driver.state === 'armed', 25, still)).toBe(true);
+    expect(runUntil(w, (x) => x.driver.state === 'armed', 150, still)).toBe(true);
     expect(w.driver.gunOut).toBe(true);
     expect(w.events.filter((e) => e.type === 'reveal').map((e) => e.type === 'reveal' && e.item)).toEqual([
       'gun',
@@ -51,7 +52,7 @@ describe('mission 3: armed man at the gas station (made from its beat sheet)', (
   test('a suspect who runs gets out of the store and away', () => {
     const w = world({ driverMode: 'flee' });
     inside(w, P(28.6, 0, -27.2));
-    expect(runUntil(w, (x) => x.driver.state === 'flee', 25, still)).toBe(true);
+    expect(runUntil(w, (x) => x.driver.state === 'flee', 150, still)).toBe(true);
     expect(runUntil(w, (x) => x.driver.escaped, 40, still)).toBe(true);
     heard(w, 0, true);
     expect(w.events.some((e) => e.type === 'radio' && /behind the station/.test(e.text))).toBe(true);

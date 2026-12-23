@@ -174,22 +174,127 @@
       "chance": 1
     }
   },
-  "objectives": {
-    "contact": {
-      "text": "Find the man in the headlamp"
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Find the man in the headlamp",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
     },
-    "victim-clerk": {
-      "text": "Send the car owner back inside"
+    {
+      "id": "victim-clerk",
+      "text": "Send the car owner back inside",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "clerk"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "clerk"
+        }
+      }
     },
-    "custody": {
-      "text": "Detain him"
+    {
+      "id": "custody",
+      "text": "Detain him",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
     },
-    "search": {
-      "text": "Search his bag"
+    {
+      "id": "search",
+      "text": "Search his bag",
+      "done": {
+        "event": "search"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
     }
-  },
-  "triggers": {
-    "arrive": {
+  ],
+  "triggers": [
+    {
+      "id": "radio-90",
+      "when": {
+        "all": [
+          {
+            "after": 90
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out."
+        }
+      ]
+    },
+    {
+      "id": "arrive",
       "when": {
         "after": 2.5
       },
@@ -202,7 +307,7 @@
         }
       ]
     }
-  },
+  ],
   "grading": {
     "wording": {
       "explained": "Explained why you stopped him",

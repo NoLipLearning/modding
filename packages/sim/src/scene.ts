@@ -476,6 +476,14 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     if (!d.aided) giveAid(world);
     return 0;
   }
+  if (what === 'disarm') {
+    // He has put his gun down and stepped away: there is nothing left to reach for, and he meant it.
+    d.beatDone = true;
+    d.waistGun = false;
+    d.drawAt = 0;
+    if (d.intent === 'fight') d.intent = 'comply';
+    return 0;
+  }
   // Both are done standing up: in the car, get him out first.
   if ((what === 'handsUp' || what === 'kneel' || what === 'layDown') && d.state === 'in_car') return 0;
   if (what === 'handsUp') {

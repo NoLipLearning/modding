@@ -3,6 +3,7 @@ import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
 import { CRASH_HOLDS, headphones, wornFlipFlop } from './crashKit';
 import { bikeLock, PUMP_HOLDS, sock } from './pumpCallKit';
+import { pinchedPistol, waistGrip } from './quikFuelKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
 import { CHUNK } from './sculpt/body';
 import { PAPERWORK } from './paperwork';
@@ -71,6 +72,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
   ...PAPERWORK,
   ...CRASH_HOLDS,
   ...PUMP_HOLDS,
+  pinchedPistol,
   /** The phone held up on its side to take a picture (with `photo` arms). */
   phoneUp: () => buildItem('phone'),
   // Lying along +x, like the phone: they stick out of the fist toward the reader.
@@ -109,6 +111,7 @@ const LYING: readonly string[] = [
   'wallet',
   'baggie',
   'tongs',
+  'pinchedPistol',
   'envelope',
   'folder',
   ...Object.keys(PAPERWORK),
@@ -222,6 +225,7 @@ const WEARS: Record<string, Worn> = {
   headphones: { on: 'neck', make: headphones },
   napkinCollar: { on: 'neck', make: napkinCollar },
   bikeLock: { on: 'hips', make: bikeLock },
+  waistGrip: { on: 'hips', make: waistGrip },
   sockL: { on: 'footL', make: sock },
   flipFlopL: { on: 'footL', make: wornFlipFlop },
   flipFlopR: { on: 'footR', make: wornFlipFlop },

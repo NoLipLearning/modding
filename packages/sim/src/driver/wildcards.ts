@@ -77,6 +77,9 @@ export const WILDCARD_TEXT: Record<WildcardId, string> = {
   runsForWeapon: 'He kept looking at a bat on the ground.',
 };
 
+/** Someone who could turn out to be his friend: not a person with a part of their own in this call. */
+const stranger = (w: World) => w.civilians.find((c) => !w.incident.stage?.people?.[c.id]);
+
 /** Rolls this call's wildcard (own dice: other rolls are unchanged). */
 export function rollWildcard(world: World): void {
   const o = world.opts;
@@ -84,7 +87,7 @@ export function rollWildcard(world: World): void {
   const rng = createRng((world.seed ^ 0x27d4eb2f) >>> 0);
   if (rng.next() >= WILD.chance) return;
   const intent = world.driver.intent;
-  const crowd = world.civilians.length > 0;
+  const crowd = !!stranger(world);
   const pool: WildcardId[] =
     intent === 'fight'
       ? [
@@ -105,7 +108,7 @@ export function rollWildcard(world: World): void {
 /** Sets a wildcard up (tests and the dev menu pin one). */
 export function setWildcard(world: World, id: WildcardId): void {
   world.wildcard = { id, tellAt: -1, firedAt: -1, away: 0 };
-  if (id === 'friend') world.wildcard.civ = world.civilians[0]?.id;
+  if (id === 'friend') world.wildcard.civ = stranger(world)?.id;
 }
 
 /** True while he lies there faking it (he can be cuffed like this). */

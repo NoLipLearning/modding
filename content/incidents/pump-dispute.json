@@ -231,8 +231,29 @@
     },
     "search": null
   },
-  "triggers": {
-    "arrive": {
+  "triggers": [
+    {
+      "id": "radio-90",
+      "when": {
+        "all": [
+          {
+            "after": 90
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out."
+        }
+      ]
+    },
+    {
+      "id": "arrive",
       "when": {
         "after": 2.5
       },
@@ -245,7 +266,7 @@
         }
       ]
     }
-  },
+  ],
   "grading": {
     "procedure": {
       "search": false

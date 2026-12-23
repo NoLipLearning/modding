@@ -482,14 +482,11 @@ const CALL_POOLS: Record<string, readonly Item[]> = {
     ['Parked Car Becomes Bedroom, Officer Becomes Alarm Clock', 'The alarm clock was rated "firm but fair."'],
   ],
   'gas-station-armed': [
+    ['Man With Gun Tries to Buy Gum', 'He had the five dollars. That part checked out.'],
+    ['Quik Fuel Clerk Still on Phone With 911', 'The call ended Thursday. She has not been told.'],
     [
-      "Man Brings 'Very Serious Flashlight' to Gas Station; Slushie Survives",
-      'The slushie has since been reclassified as a witness.',
-    ],
-    ['Quik Fuel Hold-Up Ends; Clerk Asks if Shift Is Over', 'It was not. The clerk has an hour and a mop.'],
-    [
-      'Standoff at the Pumps Ends; Hot Dog Unharmed',
-      "The hot dog, which had been rolling since Tuesday, 'stayed strong.'",
+      "Hold-Up at Quik Fuel Was 'Kind of a Joke,' Says Only Man Laughing",
+      'The clerk says she did not laugh.',
     ],
   ],
   'barricaded-man': [

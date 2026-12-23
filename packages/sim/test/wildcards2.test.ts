@@ -73,8 +73,8 @@ describe('wildcards v2 (plan 13 step 12)', () => {
   });
 
   test('friend: creeps in behind; an order while looking at him sends him back', () => {
-    const gas = CATALOG.incidents.find((i) => i.id === 'gas-station-armed')!;
-    const w = createWorld(CATALOG.levels.neighborhood!, gas, { seed: 3, driverMode: 'fight' });
+    const heist = CATALOG.incidents.find((i) => i.id === 'donut-heist')!;
+    const w = createWorld(CATALOG.levels.neighborhood!, heist, { seed: 3, driverMode: 'fight' });
     w.officer.hp = 10_000;
     w.driver.exitAt = 0;
     w.driver.beatAt = 1e9;
@@ -93,5 +93,12 @@ describe('wildcards v2 (plan 13 step 12)', () => {
     const yaw = Math.atan2(-(c.pos.x - o.pos.x), -(c.pos.z - o.pos.z));
     step(w, { ...emptyInput(w), yaw, command: 'getBack' });
     expect(phase(w, 'countered')).toBeTruthy();
+  });
+
+  test('friend: never the clerk who has a part of her own in the call', () => {
+    const gas = CATALOG.incidents.find((i) => i.id === 'gas-station-armed')!;
+    const w = createWorld(CATALOG.levels.neighborhood!, gas, { seed: 3, driverMode: 'fight' });
+    setWildcard(w, 'friend');
+    expect(w.wildcard!.civ).toBeUndefined();
   });
 });

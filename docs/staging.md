@@ -63,6 +63,7 @@ place: `/ticket-stop.html?show=place` or `yard`, with `&eye=x,y,z&look=x,y,z`.
 | `crossingArm`, `weedyRails`                         | the barrier across the lane, from its hinge (`set`: `up`), and sixty metres of rust and grass over the rails                                                    |
 | `crumpledOnes`, `twelveCents`, `pennyDish`          | small things for a counter: set `off.y` to its height                                                                                                           |
 | `binderOpen`, `receipts`, `sneaker`, `pumpLock`     | on the ground by a pump, and the lock hanging open on it                                                                                                        |
+| `gumAndFive`, `counterPistol`                       | for the Quik Fuel counter: a five and a pack of gum, and a pistol lying on its side. The man there wears `waistGrip` and holds `pinchedPistol`                  |
 | `coatRack`, `weddingTable`, `regularsWall`, `barTv` | The Anchor: a coat stand in a veil, two coasters and wings for a table top, a dozen frames for a wall, the game on a bracket (lift the last three with `off.y`) |
 
 A driver who stands `at` `suspectCar` after a chase must be behind it (`off.z` below -2.5): the front of

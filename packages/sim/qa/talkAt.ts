@@ -1,5 +1,13 @@
 import { findPath } from '../src/nav';
-import { createWorld, emptyInput, sceneChoices, step, type DriverMode, type World } from '../src/index';
+import {
+  createWorld,
+  emptyInput,
+  sceneChoices,
+  step,
+  type DriverMode,
+  type World,
+  type WorldOpts,
+} from '../src/index';
 import { CATALOG } from '../test/content';
 
 const town = CATALOG.levels['neighborhood']!;
@@ -12,6 +20,7 @@ export function talkAt(
   mode: DriverMode = 'comply',
   record = 'clean',
   site: string | undefined = 'elm-motel',
+  more: Partial<WorldOpts> = {},
 ): World {
   const wants = [want].flat();
   const w = createWorld(town, callOf(id), {
@@ -19,6 +28,7 @@ export function talkAt(
     driverMode: mode,
     ...(site ? { site } : {}),
     storyVars: { record },
+    ...more,
   });
   for (let i = 0; i < 30 * 280 && !w.mission.ended && !w.scene?.done.length; i++) {
     const input = emptyInput(w);
