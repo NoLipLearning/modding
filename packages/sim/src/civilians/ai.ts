@@ -18,6 +18,7 @@ import { walkStep } from '../walk';
 import { pointAt } from '../points';
 import { fireTwist } from '../driver/twists';
 import { DT, type Civilian, type CivState, type World } from '../types';
+import { painOf } from '../driver/yelps';
 import { CIV_LINES } from './lines';
 import { chooseHelper } from './assist';
 import { sceneSafe } from '../emsPatient';
@@ -88,6 +89,8 @@ export function createCivilians(world: World): Civilian[] {
     });
 }
 
+const HURT_BY = { pistol: 'shot', taser: 'tased', spray: 'sprayed', beanbag: 'hit' } as const;
+
 export const civActive = (c: Civilian) => c.state !== 'gone' && c.state !== 'down';
 
 export function civSay(world: World, c: Civilian, text: string, force = false): void {
@@ -134,7 +137,7 @@ function frightened(world: World, c: Civilian): boolean {
 
 function onScared(world: World, c: Civilian): void {
   c.scared = true;
-  civSay(world, c, world.rng.pick(CIV_LINES.scared[c.behavior]), true);
+  civSay(world, c, world.rng.pick(painOf(world, 'scared', CIV_LINES.scared[c.behavior], c.id)), true);
   if (c.state === 'walk' && c.goal === 'leave') return;
   switch (c.behavior) {
     case 'panic': {
@@ -349,5 +352,5 @@ export function damageCivilian(
       ? { intervener: c.fighter.weapon === 'fist' ? ('unarmed' as const) : ('armed' as const) }
       : {};
   world.events.push({ t: world.t, type: 'civilianHit', id: c.id, zone, dead, by, weapon, ...iv });
-  if (!dead) civSay(world, c, world.rng.pick(CIV_LINES.hurt), true);
+  if (!dead) civSay(world, c, world.rng.pick(painOf(world, HURT_BY[weapon], CIV_LINES.hurt, c.id)), true);
 }

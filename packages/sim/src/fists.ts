@@ -21,7 +21,7 @@ import {
   type PlayerInput,
   type World,
 } from './types';
-import { GRUNTS, HIT_LINES } from './driver/yelps';
+import { GRUNTS, HIT_LINES, painOf } from './driver/yelps';
 
 /**
  * Plan 13, step 1: hands as a small supporting move, not a second combat system.
@@ -329,11 +329,12 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
       world,
       c,
       world.rng.pick(
-        castFor(world.seed, c.id)?.hurt ?? [
-          'Ow! What did I do?!',
-          "I'm calling my lawyer!",
-          'Police brutality!',
-        ],
+        painOf(
+          world,
+          'hit',
+          castFor(world.seed, c.id)?.hurt ?? ['Ow! What did I do?', 'Ow! Hey!', "Ow! What'd you hit me for?"],
+          c.id,
+        ),
       ),
     );
     return;
@@ -372,7 +373,7 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
     else {
       bump(world, 'anger', 10);
       if (world.rng.next() < 0.5)
-        driverSay(world, world.rng.pick(castLines(world, 'hurt') ?? HIT_LINES), true);
+        driverSay(world, world.rng.pick(painOf(world, 'hit', castLines(world, 'hurt') ?? HIT_LINES)), true);
     }
   });
 }
@@ -478,7 +479,11 @@ export function suspectFists(
   world.events.push({ t: world.t, type: 'punch', by: 'driver', hand: f.hand, phase: 'windup', hit: false });
   tellNow(world, 'swing', f.windLen);
   if (world.rng.next() < 0.6)
-    driverSay(world, world.rng.pick(castLines(world, 'swing') ?? SWING_LINES), true);
+    driverSay(
+      world,
+      world.rng.pick(painOf(world, 'charging', castLines(world, 'swing') ?? SWING_LINES)),
+      true,
+    );
   return { pose: f.hand === 'R' ? POSES.hookWindR : POSES.hookWindL, yaw: face };
 }
 

@@ -68,6 +68,20 @@ const LightS = z.object({
 });
 export type LevelLight = z.infer<typeof LightS>;
 
+/** The moments `pain` in a call has lines for (`held`: fighting or pinned on the ground). */
+export const PAIN_KINDS = [
+  'shot',
+  'hit',
+  'tased',
+  'sprayed',
+  'held',
+  'running',
+  'charging',
+  'givesUp',
+  'scared',
+] as const;
+export type PainKind = (typeof PAIN_KINDS)[number];
+
 export const SurfaceS = z.enum(['grass', 'road', 'gravel', 'concrete', 'wood', 'carpet', 'tile']);
 export type Surface = z.infer<typeof SurfaceS>;
 
@@ -871,6 +885,11 @@ export const IncidentSchema = z
         z.array(z.string()).min(1),
       )
       .optional(),
+    /**
+     * What each person yells when force is used on them, by their id in the call ('driver', 'extra1' or a
+     * bystander's). Anyone or anything left out uses the shared yelps. Not inherited.
+     */
+    pain: z.record(z.string(), z.partialRecord(z.enum(PAIN_KINDS), z.array(z.string()).min(1))).optional(),
     talk: z.array(z.enum(TALK_IDS)).min(1).optional(),
     radio: z.array(z.enum(RADIO_IDS)).min(1).optional(),
     /** Other people at the call. */

@@ -1,4 +1,16 @@
 {
+  "pain": {
+    "driver": {
+      "tased": ["Aaaah!", "Aaah! Oh!", "Ohhh!"],
+      "hit": ["Ow!", "Oh! Ow!"],
+      "shot": ["Aaah!", "Oh God! Oh!"],
+      "sprayed": ["Aah! My eyes!", "Oh! Oh, that burns!"],
+      "held": ["Ohhh.", "Ow! Ow.", "Ohh, my arm.", "Leave me alone!"],
+      "running": ["No."],
+      "charging": ["Leave me alone!"],
+      "givesUp": ["All right! All right."]
+    }
+  },
   "id": "real-eighty-dollar-ticket",
   "walkOns": false,
   "title": "The Eighty Dollar Ticket",

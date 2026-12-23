@@ -13,6 +13,7 @@ import {
 } from './driver/actions';
 import { freshLine } from './driver/lines';
 import { giveUp } from './driver/struggle';
+import { painOf } from './driver/yelps';
 import { aggression, bump, moodFactor, SUBMITTING } from './driver/mood';
 import { fireTwist, hasTwist } from './driver/twists';
 import { officerSay, radio } from './mission';
@@ -382,7 +383,7 @@ function talk(world: World, id: CommandId): void {
         dropPhone(world);
         setState(world, 'flee');
         world.events.push({ t: world.t, type: 'flee' });
-        driverSay(world, "Nah! I ain't going back!", true);
+        driverSay(world, painOf(world, 'running', ["Nah! I ain't going back!"])[0]!, true);
       } else {
         d.compliance += 8;
         personalSay(world, 'arrest');
@@ -409,7 +410,7 @@ function restrain(world: World, id: CommandId): void {
     d.intent = 'flee';
     setState(world, 'flee');
     world.events.push({ t: world.t, type: 'flee' });
-    driverSay(world, 'Nope!', true);
+    driverSay(world, painOf(world, 'running', ['Nope!'])[0]!, true);
     return;
   }
   world.proc.searchedAt = world.t;
