@@ -252,7 +252,9 @@ function word(w: World, text: string): boolean {
     const [a, b, m] = arg.split(',');
     // "officer" is whichever player stands closest.
     const spots = (who: string) =>
-      who === 'officer' ? players(w).map((o) => o.pos) : [person(w, who)?.pos ?? pointAt(w, who)].filter((p) => !!p);
+      who === 'officer'
+        ? players(w).map((o) => o.pos)
+        : [person(w, who)?.pos ?? pointAt(w, who)].filter((p) => !!p);
     return !spots(a!).some((x) => spots(b!).some((y) => dist2d(x, y) < Number(m)));
   }
   switch (text) {
