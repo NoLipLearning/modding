@@ -19,9 +19,12 @@ const jit = (i: number, k: number) => {
 const BARK = [0x5b4636, 0x4d3b2e, 0x6a5342] as const;
 const GREEN = [0x2f4f2a, 0x3a5e2e, 0x28452a] as const;
 
-/** One tall fir: a bare trunk a long way up, then the skirts. */
-function fir(b: Batch, x: number, z: number, h: number, seed: number, low = false): void {
-  const r = 0.16 + h * 0.014;
+/** How thick a fir's trunk is at the foot, by its height (its solid and its bullet box use this). */
+export const firTrunk = (h: number): number => 0.16 + h * 0.014;
+
+/** One tall fir: a bare trunk a long way up, then the skirts. A `low` one has skirts nearly to the ground. */
+export function fir(b: Batch, x: number, z: number, h: number, seed: number, low = false): void {
+  const r = firTrunk(h);
   const bark = toon(BARK[Math.floor(jit(seed, 1) * 3)]!);
   b.add(bark, new THREE.CylinderGeometry(r * 0.35, r, h, 7), x, h / 2, z, { ry: seed });
   b.add(bark, new THREE.CylinderGeometry(r, r * 1.6, 0.5, 7), x, 0.25, z, { ry: seed });
