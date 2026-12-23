@@ -1,113 +1,70 @@
-import { describe, expect, it } from 'vitest';
-import { buildCatalog, readActing } from '@ci/shared';
-import { createWorld, emptyInput, sceneChoices, step, type World } from '../src/index';
-import { faceUntil, personOf } from '../src/stage';
-import { calls, lines, play, written } from './actingPlay';
-import { contentFolder } from './content';
+import { describe, expect, test } from 'vitest';
+import { MOVES, type Move } from '@ci/shared';
+import { movePose, moveInfo, pulledOut } from '../src/acting';
+import { forwardKinematics, POSE_KEYS, type JointName } from '../src/skeleton';
 
-describe('acting written on the lines', () => {
-  it('nearly every line has some', () => {
-    expect(written.length / lines.length).toBeGreaterThan(0.95);
-  });
+const ORIGIN = { x: 0, y: 0, z: 0 };
+/** On a seat the feet hang below it or rest on the car's floor. */
+const SEATED: readonly Move[] = [
+  'sill',
+  'dig',
+  'papers',
+  'readPaper',
+  'palms',
+  'leanOut',
+  'wheel',
+  'sign',
+  'pullDoor',
+  'seatOut',
+  'backSeat',
+  'backSeatAway',
+  'handsOnWheel',
+  'headOnWheel',
+  'wheelDrum',
+];
 
-  it('every word a face or gesture waits for is in its line', () => {
-    const lost = written.flatMap((l) =>
-      readActing(l.acting!)!
-        .filter((b) => b.on && !l.says.some((s) => s.toLowerCase().includes(b.on!.toLowerCase())))
-        .map((b) => `${l.id}: "${b.on}" in "${l.says[0]}"`),
-    );
-    expect(lost).toEqual([]);
-  });
-
-  it('only people of that call act, and nobody has more than three things to do on a line', () => {
-    const wrong: string[] = [];
-    for (const l of written) {
-      const inc = calls.find((c) => c.id === l.id)!;
-      const names = new Set([
-        'driver',
-        ...(inc.roles.extras ?? []).map((_, i) => `extra${i + 1}`),
-        ...(inc.civilians ?? []).map((c) => (typeof c === 'string' ? c : c.id)),
-      ]);
-      const beats = readActing(l.acting!)!;
-      const moves = new Map<string, number>();
-      for (const b of beats) {
-        const by = b.who ?? l.who;
-        if (!names.has(by)) wrong.push(`${l.id}: ${by} in "${l.says[0]}"`);
-        if (b.do) moves.set(by, (moves.get(by) ?? 0) + 1);
-      }
-      if (Math.max(0, ...moves.values()) > 3) wrong.push(`${l.id}: busy "${l.says[0]}"`);
+describe('whole-body moves for close-up scenes', () => {
+  test.each(MOVES)('%s: never jumps, never bends backwards, and keeps out of the ground', (name) => {
+    let last = movePose(name, 0);
+    for (let t = 0; t < moveInfo(name).lasts + 12; t += 1 / 30) {
+      const p = movePose(name, t);
+      expect(p).toHaveLength(POSE_KEYS.length);
+      expect(p.every(Number.isFinite)).toBe(true);
+      const jump = Math.max(...p.map((v, i) => Math.abs(v - last[i]!)));
+      expect(jump, `at ${t.toFixed(2)} s`).toBeLessThan(0.75);
+      for (const k of ['kneeL', 'kneeR'] as const) expect(p[POSE_KEYS.indexOf(k)]!).toBeGreaterThan(-0.05);
+      for (const k of ['elL', 'elR'] as const) expect(p[POSE_KEYS.indexOf(k)]!).toBeLessThan(0.1);
+      last = p;
+      if (SEATED.includes(name)) continue;
+      const s = forwardKinematics(p, ORIGIN, 0);
+      for (const [joint, j] of Object.entries(s) as [JointName, (typeof s)[JointName]][])
+        if (joint !== 'root') expect(j.p.y, `${joint} at ${t.toFixed(2)} s`).toBeGreaterThan(-0.06);
     }
-    expect(wrong).toEqual([]);
+  });
+
+  test('the pull-out starts in the seat and ends face down, and a time outside it is safe', () => {
+    const hips = (t: number) => pulledOut(t)[POSE_KEYS.indexOf('hipsY')]!;
+    expect(hips(0)).toBeCloseTo(0.68);
+    expect(hips(1)).toBeCloseTo(0.15);
+    expect(pulledOut(-1)).toEqual(pulledOut(0));
+    expect(pulledOut(3)).toEqual(pulledOut(1));
+  });
+
+  test('the kick reaches full stretch and comes back', () => {
+    const foot = (t: number) => forwardKinematics(movePose('kick', t), ORIGIN, 0).footL.p;
+    expect(foot(0.4).y).toBeGreaterThan(foot(0).y + 0.08);
+    expect(foot(0.4).z).toBeGreaterThan(foot(0.22).z + 0.12);
+    expect(Math.abs(foot(2).z - foot(0).z)).toBeLessThan(0.1);
   });
 });
 
-describe('how people behave while others talk', () => {
-  const FACE = (w: World, who: string) => {
-    const f = personOf(w, who)?.stage?.face;
-    return f && (f.release ?? 0) > w.t ? f.name : undefined;
-  };
-  it("a line's face melts back, into the face the scene had set if there was one", () => {
-    const inc = structuredClone(calls.find((c) => c.id === 'spin-cycle')!);
-    delete inc.scenes;
-    const G = buildCatalog(contentFolder('levels'), contentFolder('incidents'));
-    const w = createWorld(G.levels[inc.level]!, inc, { seed: 1, driverMode: 'comply' });
-    const run = (s: number) => {
-      for (let i = 0; i < s * 30; i++) step(w, emptyInput(w));
-    };
-    const who = w.civilians[0]!.id;
-    w.officer.pos = { ...w.officer.pos, x: w.officer.pos.x + 200 };
-    run(0.5);
-    delete personOf(w, who)!.stage?.face;
-    faceUntil(w, who, 'smug', w.t + 1);
-    expect(FACE(w, who)).toBe('smug');
-    run(2.5);
-    expect(FACE(w, who)).not.toBe('smug');
-  });
-
-  it('listeners look at whoever talks, and only while they talk', () => {
-    let watching = 0;
-    let lines = 0;
-    play('spin-cycle', 2, (w) => {
-      const now = w.floor.now.talk;
-      const said = now?.who.startsWith('civilian:pizza') && now.until > w.t && w.t - now.from > 0.8;
-      const s = w.driver.stage;
-      if (said) {
-        lines++;
-        if (s?.gaze) watching++;
-      } else if (!now || now.until <= w.t) expect(s?.attends).toBeUndefined();
-    });
-    expect(lines).toBeGreaterThan(30);
-    expect(watching / lines).toBeGreaterThan(0.8);
-  });
-
-  it('someone left waiting for an answer does not stand there like a statue', () => {
-    const faces = new Set<string>();
-    let open = 0;
-    play(
-      'room-four',
-      2,
-      (w) => {
-        if (!sceneChoices(w).length) return;
-        open++;
-        const f = FACE(w, 'driver');
-        if (f) faces.add(f);
-      },
-      50,
-      false,
-    );
-    expect(open).toBeGreaterThan(200);
-    expect(faces.size).toBeGreaterThan(2);
-  });
-
-  it('leaves the Real Calls as they were filmed', () => {
-    const REAL = buildCatalog(contentFolder('levels'), contentFolder('real'));
-    for (const inc of Object.values(REAL.incidents).filter((c) => c.scenes?.length)) {
-      const w = createWorld(REAL.levels[inc.level]!, inc, { seed: 1, driverMode: 'asHappened' });
-      for (let i = 0; i < 900; i++) {
-        step(w, emptyInput(w));
-        for (const p of [w.driver, ...w.extras, ...w.civilians])
-          expect([p.stage?.attends, p.stage?.passing]).toEqual([undefined, undefined]);
-      }
+test('sat on the ground, the heels rest on it too', () => {
+  for (const move of ['elbow', 'cuffedSit'] as const) {
+    const s = forwardKinematics(movePose(move, 1), { x: 0, y: 0, z: 0 }, 0);
+    for (const foot of ['footL', 'footR'] as const) {
+      const y = s[foot].p.y;
+      expect(y, `${move} ${foot}`).toBeLessThan(0.075);
+      expect(y, `${move} ${foot}`).toBeGreaterThan(0);
     }
-  });
+  }
 });

@@ -14,7 +14,7 @@ import {
   type Vec3,
 } from '@ci/shared';
 import { moveInfo, movePose } from './acting';
-import { beatInfo, layBeat, type FreeArms } from './beats';
+import { beatSecs, beatSize, layBeat, type FreeArms } from './beats';
 import type { ExpressionCue } from './dialogue/expressions';
 import { findPath } from './nav';
 import { pointAt } from './points';
@@ -52,7 +52,7 @@ export type StageBody = {
   /** Watching whoever is talking (dialogue/attention.ts), not something the stage has them look at. */
   attends?: true;
   /** Small gestures on the words being said, and since when (beats.ts). */
-  beats?: { do: BeatName; from: number; hand?: 'left' | 'right' }[];
+  beats?: { do: BeatName; from: number; hand?: 'left' | 'right'; hold?: number }[];
   shy?: boolean;
   hidesBack?: boolean;
   hold?: string;
@@ -258,13 +258,17 @@ export function settleFaces(world: World): void {
 export function actBeat(
   world: World,
   who: string,
-  b: { do?: BeatName; face?: FaceName | null; hand?: 'left' | 'right' },
+  b: { do?: BeatName; face?: FaceName | null; hand?: 'left' | 'right'; hold?: number },
 ): void {
   const p = personOf(world, who);
   if (!p) return;
   const s = bodyOf(p);
   if (b.face !== undefined) pullFace(world, s, b.face);
-  if (b.do) s.beats = [...(s.beats ?? []), { do: b.do, from: world.t, ...(b.hand ? { hand: b.hand } : {}) }];
+  if (b.do)
+    s.beats = [
+      ...(s.beats ?? []),
+      { do: b.do, from: world.t, ...(b.hand ? { hand: b.hand } : {}), ...(b.hold ? { hold: b.hold } : {}) },
+    ];
 }
 
 /** Moves where somebody has hold of them, or both arms are busy. */
@@ -276,6 +280,11 @@ const GRIPPED: readonly Move[] = [
   'rollOver',
   'lifted',
   'lift',
+  'sitDown',
+  'getUp',
+  'fallBack',
+  'cuffedKneel',
+  'cuffedSulk',
 ];
 /** Moves held up on the right arm. */
 const PROPPED: readonly Move[] = ['elbow', 'kick'];
@@ -300,7 +309,7 @@ export function layBeats(world: World, p: Person, out: number[]): void {
     delete s.beats;
     return;
   }
-  s.beats = s.beats.filter((b) => world.t < b.from + beatInfo(b.do).secs);
+  s.beats = s.beats.filter((b) => world.t < b.from + beatSecs(b.do, b.hold));
   if (!s.beats.length) {
     delete s.beats;
     return;
@@ -308,7 +317,13 @@ export function layBeats(world: World, p: Person, out: number[]): void {
   // Hands told to go up keep going up, whatever is being said.
   const told = suspect && ['hands_up', 'kneeling'].includes(suspect.state);
   const arms = told || ('phoneOut' in p && p.phoneOut) ? 'none' : freeArms(s, out);
-  for (const b of s.beats) layBeat(out, b.do, world.t - b.from, arms, b.hand);
+  for (const b of s.beats)
+    layBeat(out, b.do, world.t - b.from, {
+      arms,
+      ...(b.hand ? { hand: b.hand } : {}),
+      ...(b.hold ? { hold: b.hold } : {}),
+      size: beatSize(phase(p), b.from, suspect?.temper.kind),
+    });
 }
 
 function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
@@ -378,6 +393,19 @@ export function endDoing(world: World, p: Person, drop: boolean): void {
   if (drop) putDown(world, p);
 }
 
+/** Bodies that don't turn on the spot to face whoever walks up. */
+const SETTLED: readonly Body[] = [
+  'sit',
+  'sitFloor',
+  'lie',
+  'crouch',
+  'squat',
+  'kneelOne',
+  'sitCross',
+  'slouch',
+  'sitForward',
+  'leanOver',
+];
 const angleTo = (from: XZ, to: XZ) => Math.atan2(to.x - from.x, to.z - from.z);
 const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -409,7 +437,7 @@ export function stageTick(
   const near = dist2d(officer, p.pos) < NOTICE_M && world.officer.alive;
   let yaw = p.yaw;
   const facing = placeOf(world, s.once?.to ?? s.to ?? '');
-  const settled = s.body === 'sit' || s.body === 'sitFloor' || s.body === 'lie' || s.body === 'crouch';
+  const settled = SETTLED.includes(s.body);
   if (facing) yaw = angleTo(p.pos, facing);
   else if (!settled && near) yaw = angleTo(p.pos, officer);
   if (s.hidesBack && world.officer.alive && dist2d(officer, p.pos) < 16) yaw = angleTo(p.pos, officer);
@@ -525,6 +553,18 @@ const ARM_POSES: Record<Exclude<Arms, 'free' | 'drink'>, ArmAngles> = {
   carry: [-0.6, -0.4, -1.0, -0.6, 0.4, -1.0],
   hover: [0.05, 0.15, -0.35, -0.12, 0.28, -0.95],
   photo: [-0.95, -0.5, -0.85, -0.95, 0.5, -0.85],
+  clasped: [-0.35, -0.55, -0.7, -0.35, 0.55, -0.7],
+  oneHip: [0.3, 0.85, -1.75, 0.02, -0.12, -0.25],
+  hugSelf: [-0.7, -0.9, -1.25, -0.85, 0.9, -1.25],
+  thinking: [-0.6, -0.95, -0.8, -1.1, 0.35, -2.05],
+  onHead: [-1.7, 0.95, -2.3, -1.7, -0.95, -2.3],
+  coverFace: [-1.3, -0.65, -1.45, -1.3, 0.65, -1.45],
+  coverEars: [-1.25, 0.6, -2.35, -1.25, -0.6, -2.35],
+  holdBelly: [-0.3, -0.6, -1.05, -0.3, 0.6, -1.05],
+  rubNeck: [0.05, 0.1, -0.2, -1.5, -0.85, -2.45],
+  shadeEyes: [0.05, 0.1, -0.2, -1.75, 0.05, -1.65],
+  thumbsBelt: [0.1, 0.5, -1.05, 0.1, -0.5, -1.05],
+  wring: [-0.5, -0.5, -1.0, -0.5, 0.5, -1.0],
 };
 const LOWERED: ArmAngles = [0.05, 0.1, -0.15, -0.35, 0.05, -1.2];
 const SIP: ArmAngles = [0.05, 0.1, -0.15, -1.25, 0.7, -1.4];
@@ -535,9 +575,15 @@ const GESTURE_ARMS: Record<Gesture, ArmAngles> = {
   wave: [0.05, 0.1, -0.15, -1.9, -0.75, -1.2],
   keys: [0.05, 0.1, -0.15, -1.0, -0.1, -0.5],
   tryHandle: [0.05, 0.1, -0.15, -0.85, 0, -0.35],
+  knock: [0.05, 0.1, -0.15, -1.25, -0.05, -1.0],
+  salute: [0.05, 0.05, -0.1, -1.5, -0.75, -2.15],
+  offer: [0.05, 0.1, -0.15, -1.05, 0.05, -0.4],
+  fanFace: [0.05, 0.1, -0.15, -1.2, -0.1, -1.85],
+  dustOff: [-0.45, -0.3, -0.75, -0.45, 0.3, -0.75],
+  throwHands: [-1.9, 0.75, -0.7, -1.9, -0.75, -0.7],
 };
 
-const BODY_POSES: Record<Exclude<Body, 'stand' | 'sit'>, number[]> = {
+const BODY_POSES: Record<Exclude<Body, 'stand' | 'sit' | 'slouch' | 'sitForward'>, number[]> = {
   sitFloor: pose({
     hipsY: 0.14,
     hipsRX: -0.12,
@@ -579,6 +625,96 @@ const BODY_POSES: Record<Exclude<Body, 'stand' | 'sit'>, number[]> = {
     shRz: 0.95,
     elR: -0.55,
   }),
+  squat: pose({
+    hipsY: 0.4,
+    hipsRX: 0.3,
+    spineX: 0.35,
+    headX: -0.35,
+    hipLx: -2.0,
+    kneeL: 2.15,
+    hipRx: -1.95,
+    kneeR: 2.1,
+    shLx: -1.0,
+    shLz: 0.05,
+    elL: -0.4,
+    shRx: -1.0,
+    shRz: -0.05,
+    elR: -0.4,
+  }),
+  kneelOne: pose({
+    hipsY: 0.6,
+    spineX: 0.12,
+    hipLx: -1.5,
+    kneeL: 1.45,
+    kneeR: 1.6,
+    shLx: -0.9,
+    shLz: 0.05,
+    elL: -0.55,
+    shRz: -0.12,
+    elR: -0.2,
+  }),
+  sitCross: pose({
+    hipsY: 0.18,
+    hipsRX: -0.08,
+    spineX: 0.16,
+    hipLx: -1.6,
+    kneeL: 2.6,
+    hipRx: -1.45,
+    kneeR: 2.75,
+    shLx: -0.6,
+    shLz: 0.1,
+    elL: -0.6,
+    shRx: -0.6,
+    shRz: -0.1,
+    elR: -0.6,
+  }),
+  leanOver: pose({
+    hipsRX: 0.3,
+    spineX: 0.35,
+    headX: -0.45,
+    hipLx: -0.35,
+    kneeL: 0.05,
+    hipRx: -0.55,
+    kneeR: 0.45,
+    shLx: -1.0,
+    shLz: -0.3,
+    elL: -1.0,
+    shRx: -1.0,
+    shRz: 0.3,
+    elR: -1.0,
+  }),
+};
+/** On a seat `h` high: how each way of sitting differs from sitting up. */
+const SEATED: Record<'sit' | 'slouch' | 'sitForward', Partial<Record<PoseKey, number>>> = {
+  sit: { hipLx: -1.15, kneeL: 1.0, hipRx: -1.1, kneeR: 0.9 },
+  slouch: {
+    hipsRX: -0.35,
+    spineX: 0.22,
+    headX: 0.05,
+    hipLx: -0.85,
+    kneeL: 0.55,
+    hipRx: -0.75,
+    kneeR: 0.35,
+    shLz: 0.25,
+    shRz: -0.25,
+    elL: -0.4,
+    elR: -0.4,
+  },
+  sitForward: {
+    hipsRX: 0.2,
+    spineX: 0.4,
+    headX: -0.3,
+    hipLx: -1.4,
+    kneeL: 1.2,
+    hipRx: -1.35,
+    kneeR: 1.1,
+    shLx: -0.95,
+    shLz: -0.2,
+    elL: -0.7,
+    shRx: -0.95,
+    shRz: 0.2,
+    elR: -0.7,
+  },
 };
 
 const setArms = (out: number[], a: ArmAngles): void => ARM_KEYS.forEach((k, i) => (out[k] = a[i]!));
@@ -591,8 +727,8 @@ function bodyPose(world: World, p: Person, s: StageBody): number[] {
   const out =
     s.body === 'stand'
       ? POSES.idle.slice()
-      : s.body === 'sit'
-        ? pose({ hipsY: seatHips(s.h ?? 0.45), hipLx: -1.15, kneeL: 1.0, hipRx: -1.1, kneeR: 0.9 })
+      : s.body === 'sit' || s.body === 'slouch' || s.body === 'sitForward'
+        ? pose({ hipsY: seatHips(s.h ?? 0.45), ...SEATED[s.body] })
         : BODY_POSES[s.body].slice();
   if (s.walk && !s.hold) setArms(out, HANG);
   const arms =
@@ -611,6 +747,7 @@ function bodyPose(world: World, p: Person, s: StageBody): number[] {
   } else if (arms !== 'free') setArms(out, ARM_POSES[arms]);
   else if (s.hold && !AT_SIDE.includes(s.hold)) setArms(out, LOWERED);
   if (arms === 'holdNose') out[ix('headX')]! += 0.18;
+  heldAlive(out, arms, world.t + phase(p));
   if (s.once) {
     setArms(out, GESTURE_ARMS[s.once.do]);
     const wag = Math.sin(world.t * 9);
@@ -618,8 +755,43 @@ function bodyPose(world: World, p: Person, s: StageBody): number[] {
     if (s.once.do === 'pat') out[ix('shRx')]! += wag * 0.14;
     if (s.once.do === 'tryHandle') out[ix('elR')]! += wag * 0.18;
     if (s.once.do === 'shove') out[ix('spineX')]! += 0.22;
+    if (s.once.do === 'knock') out[ix('elR')]! += Math.abs(Math.sin(world.t * 11)) * 0.4;
+    if (s.once.do === 'fanFace') out[ix('elR')]! += Math.sin(world.t * 16) * 0.2;
+    if (s.once.do === 'dustOff') {
+      out[ix('shLx')]! += wag * 0.25;
+      out[ix('shRx')]! -= wag * 0.25;
+      out[ix('headX')]! += 0.35;
+    }
+    if (s.once.do === 'throwHands') out[ix('headX')]! -= 0.25;
+    if (s.once.do === 'salute') out[ix('spineX')]! -= 0.06;
+    if (s.once.do === 'offer') out[ix('spineX')]! += 0.12;
   }
   return out;
+}
+
+/** Arms that hold a pose for minutes are never dead still: the small motion of each. */
+function heldAlive(out: number[], arms: Arms, t: number): void {
+  const more = (k: PoseKey, v: number) => (out[ix(k)]! += v);
+  /** Comes and goes: about a third of the time. */
+  const now = Math.max(0, Math.sin(t * 0.9)) ** 2;
+  if (arms === 'rubNeck') {
+    more('elR', 0.12 * now * Math.sin(t * 7));
+    more('headX', 0.16);
+  } else if (arms === 'wring') {
+    more('elL', 0.14 * Math.sin(t * 5.3));
+    more('elR', 0.14 * Math.sin(t * 5.3 + 2));
+  } else if (arms === 'thinking') {
+    more('elR', 0.07 * now * Math.sin(t * 6));
+    more('headX', 0.1);
+  } else if (arms === 'foldArms' || arms === 'hugSelf') {
+    // A breath lifts them, and a hand shifts its grip.
+    more('elR', 0.04 * Math.sin(t * 1.7) + 0.05 * now * Math.sin(t * 5));
+    more('spineX', arms === 'hugSelf' ? 0.1 : -0.03);
+  } else if (arms === 'hipHands' || arms === 'oneHip') more('spineY', 0.07 * Math.sin(t * 0.7));
+  else if (arms === 'holdBelly') more('spineX', 0.16 + 0.03 * Math.sin(t * 2.2));
+  else if (arms === 'coverFace') more('headX', 0.25);
+  else if (arms === 'coverEars') more('spineX', 0.14);
+  else if (arms === 'call') more('headY', 0.12 * Math.sin(t * 0.8));
 }
 
 /** Someone in the car seat: the arms (and only the arms) do what the stage says. */

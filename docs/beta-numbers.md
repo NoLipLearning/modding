@@ -25,15 +25,15 @@ Tested: `packages/server/test/stats.test.ts` "a test write survives a server res
 
 ### What is counted (and nothing else)
 
-| Event                                      | Extra field                                             |
-| ------------------------------------------ | ------------------------------------------------------- |
-| The game opened                            | none                                                    |
-| A ride-along, shift, Daily or case started | which kind                                              |
-| A shift finished                           | which shift of this player's (1, 2, 3...)               |
-| A call finished                            | its grade                                               |
-| The page closed                            | where (menu, ride-along, shift, call, review, settings) |
-| Laugh tap, play-again answer               | yes / maybe / no                                        |
-| Fun score                                  | 1 to 10                                                 |
+| Event | Extra field |
+|---|---|
+| The game opened | none |
+| A ride-along, shift, Daily or case started | which kind |
+| A shift finished | which shift of this player's (1, 2, 3...) |
+| A call finished | its grade |
+| The page closed | where (menu, ride-along, shift, call, review, settings) |
+| Laugh tap, play-again answer | yes / maybe / no |
+| Fun score | 1 to 10 |
 
 Each batch carries a random id the game makes once per browser. The server only keeps a short
 scrambled form of it, to count players a day. Any other field, or free text, is thrown away
@@ -41,12 +41,12 @@ scrambled form of it, to count players a day. Any other field, or free text, is 
 
 ## Browsers the game fully works in today
 
-|                             | Play                                    | Mic (voice orders, co-op voice) | Clips                                                   | Co-op |
-| --------------------------- | --------------------------------------- | ------------------------------- | ------------------------------------------------------- | ----- |
-| Chrome, Edge (Windows, Mac) | yes                                     | yes                             | yes                                                     | yes   |
-| Firefox                     | yes                                     | yes                             | yes (WebM)                                              | yes   |
-| Safari (Mac)                | yes                                     | yes, after a permission prompt  | slower; falls back to a still if the encoder is missing | yes   |
-| Phones and tablets          | not supported (keyboard and mouse game) |                                 |                                                         |       |
+| | Play | Mic (voice orders, co-op voice) | Clips | Co-op |
+|---|---|---|---|---|
+| Chrome, Edge (Windows, Mac) | yes | yes | yes | yes |
+| Firefox | yes | yes | yes (WebM) | yes |
+| Safari (Mac) | yes | yes, after a permission prompt | slower; falls back to a still if the encoder is missing | yes |
+| Phones and tablets | not supported (keyboard and mouse game) | | | |
 
 Chrome or Edge is the one to recommend to friends. The browser tests run in Chromium.
 

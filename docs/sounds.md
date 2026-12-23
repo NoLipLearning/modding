@@ -20,28 +20,28 @@ then run `npm run sounds`. Anything missing keeps its synthesized sound.
 Rules: **CC0 or public domain only**, each source logged in `docs/asset-licenses.md`; mono, trimmed, peak
 around -3 dB, m4a/mp3, under about 300 KB each and about 8 MB in total.
 
-| Name                                                                                 | What it is                                                                                                                                                                                                     |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| shot                                                                                 | Pistol shot, outdoors, close (3-4 variations)                                                                                                                                                                  |
-| shotTail                                                                             | The echo after a shot down a street (1-2)                                                                                                                                                                      |
-| taser                                                                                | Taser firing and crackling, about 1 s                                                                                                                                                                          |
-| thud                                                                                 | Bullet or blow hitting a body                                                                                                                                                                                  |
-| cuff                                                                                 | Handcuffs ratcheting shut                                                                                                                                                                                      |
-| click                                                                                | Dry fire: trigger on an empty gun                                                                                                                                                                              |
-| reload                                                                               | Pistol magazine out and in, slide release                                                                                                                                                                      |
-| whiz                                                                                 | Bullet passing close by                                                                                                                                                                                        |
-| kick                                                                                 | Door kicked in: boot, splintering, slam                                                                                                                                                                        |
-| locked                                                                               | Rattling a locked door handle                                                                                                                                                                                  |
-| doorOpen / doorClose / doorPeek                                                      | House door opening, closing, cracking open a little                                                                                                                                                            |
-| gateOpen / gateClose                                                                 | Metal yard gate                                                                                                                                                                                                |
-| radioOn / radioOff                                                                   | Shoulder radio key-up chirp and squelch tail                                                                                                                                                                   |
-| step_road, step_concrete, step_grass, step_gravel, step_wood, step_carpet, step_tile | Boot footsteps on each ground (3-4 variations each)                                                                                                                                                            |
-| ambience                                                                             | Night suburb: distant traffic, crickets, hum (loop, 20-40 s)                                                                                                                                                   |
-| engine                                                                               | Car engine idling (loop, a few seconds; the game pitches it up with speed)                                                                                                                                     |
-| siren                                                                                | Police siren wail (loop)                                                                                                                                                                                       |
-| static                                                                               | Radio static hiss (loop, short)                                                                                                                                                                                |
-| w_shot, w_grunt, w_yelp, w_taser_scream, w_dying, w_gasp, w_scream                   | A woman's pain sounds (AI-made with ElevenLabs, Dec 20; see `audio/voiceTone.ts` for which man's sound each stands in for). A woman with no sound of her own for a moment plays the man's recording pitched up |
-| menuMusic                                                                            | Title screen music (loop). Made by `python3 tools/make-menu-music.py`; it plays only on the menu screens, outside the bodycam mic sound                                                                        |
+| Name | What it is |
+|---|---|
+| shot | Pistol shot, outdoors, close (3-4 variations) |
+| shotTail | The echo after a shot down a street (1-2) |
+| taser | Taser firing and crackling, about 1 s |
+| thud | Bullet or blow hitting a body |
+| cuff | Handcuffs ratcheting shut |
+| click | Dry fire: trigger on an empty gun |
+| reload | Pistol magazine out and in, slide release |
+| whiz | Bullet passing close by |
+| kick | Door kicked in: boot, splintering, slam |
+| locked | Rattling a locked door handle |
+| doorOpen / doorClose / doorPeek | House door opening, closing, cracking open a little |
+| gateOpen / gateClose | Metal yard gate |
+| radioOn / radioOff | Shoulder radio key-up chirp and squelch tail |
+| step_road, step_concrete, step_grass, step_gravel, step_wood, step_carpet, step_tile | Boot footsteps on each ground (3-4 variations each) |
+| ambience | Night suburb: distant traffic, crickets, hum (loop, 20-40 s) |
+| engine | Car engine idling (loop, a few seconds; the game pitches it up with speed) |
+| siren | Police siren wail (loop) |
+| static | Radio static hiss (loop, short) |
+| w_shot, w_grunt, w_yelp, w_taser_scream, w_dying, w_gasp, w_scream | A woman's pain sounds (AI-made with ElevenLabs, Dec 20; see `audio/voiceTone.ts` for which man's sound each stands in for). A woman with no sound of her own for a moment plays the man's recording pitched up |
+| menuMusic | Title screen music (loop). Made by `python3 tools/make-menu-music.py`; it plays only on the menu screens, outside the bodycam mic sound |
 
 ## The big noise session (screams, grunts, crowds, props)
 

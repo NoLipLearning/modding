@@ -22,9 +22,9 @@ import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
-import { autoBeats, beatInfo, wordTime } from './beats';
+import { autoBeats, beatInfo, joinBeats, wordTime } from './beats';
 import { actBeat, faceFresh, faceUntil, runAct } from './stage';
-import { canGesture, SAFE } from './dialogue/gestures';
+import { canGesture, safeBeat } from './dialogue/gestures';
 import { faceTrouble, whileWaiting } from './dialogue/attention';
 import { LINGER } from './dialogue/reactions';
 import { sendPassing } from './passing';
@@ -61,6 +61,7 @@ export type SceneState = {
     hand?: 'left' | 'right';
     /** From a line's `acting`: the face goes with the line, until this time. */
     until?: number;
+    hold?: number;
   }[];
   /** The next step can't happen before this; between scenes, the next one can't start before it. */
   at: number;
@@ -441,7 +442,7 @@ function planBeats(
   // Acted by the scene, not by the ordinary rules (gestures.ts).
   if (written || def?.acted) delete world.floor.acts;
   if (!beats.length) return;
-  s.acts = [
+  s.acts = joinBeats([
     ...(s.acts ?? []),
     ...beats.map((b) => ({
       at: world.t + Math.max(0, wordTime(text, b.on, secs) + (b.late ?? 0) - (b.do ? beatInfo(b.do).hit : 0)),
@@ -450,7 +451,7 @@ function planBeats(
       ...(b.face !== undefined ? { face: b.face } : {}),
       ...(b.hand ? { hand: b.hand } : {}),
     })),
-  ];
+  ]);
 }
 
 /**
@@ -466,11 +467,11 @@ function planActing(world: World, who: string, text: string, secs: number, beats
   const first = beats.find((b) => b.face && !b.on && (b.who ?? who) === who);
   const now = first && who !== 'officer' && !faceFresh(world, who);
   if (now) faceUntil(world, who, first.face!, until);
-  s.acts = [
+  s.acts = joinBeats([
     ...(s.acts ?? []),
     ...(now ? beats.filter((b) => b !== first) : beats).map((b) => {
       const by = b.who ?? who;
-      const move = b.do && (SAFE[b.do] ?? b.do);
+      const move = b.do && safeBeat(by, b.do);
       // A listener takes a moment to take it in; a face comes just ahead of its word.
       const lag = move ? -beatInfo(move).hit : b.on ? -0.12 : by === who ? 0 : Math.min(0.5, secs * 0.35);
       return {
@@ -481,7 +482,7 @@ function planActing(world: World, who: string, text: string, secs: number, beats
         ...(b.face ? { face: b.face } : {}),
       };
     }),
-  ];
+  ]);
 }
 
 function doBeats(world: World): void {
@@ -494,7 +495,8 @@ function doBeats(world: World): void {
     if (world.t < a.at || waits(a)) continue;
     if (a.until !== undefined && a.who !== 'officer') {
       if (a.face) faceUntil(world, a.who, a.face, a.until);
-      if (a.do && canGesture(world, a.who)) actBeat(world, a.who, { do: a.do });
+      if (a.do && canGesture(world, a.who))
+        actBeat(world, a.who, { do: a.do, ...(a.hold ? { hold: a.hold } : {}) });
     } else if (a.who !== 'officer') actBeat(world, a.who, a);
     else if (a.do)
       world.events.push({ t: world.t, type: 'beat', do: a.do, ...(s.by > 0 ? { oi: s.by } : {}) });

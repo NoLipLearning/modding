@@ -14,9 +14,7 @@ Files live in `content/incidents/` next to ordinary calls. A file with a `"base"
   "mission": 11,
   "title": "Drunk and disorderly, The Anchor",
   "roles": { "driver": { "label": "The Regular", "brawlWith": null, "temper": "drunk" } },
-  "civilians": {
-    "otherMan": { "name": "Groom", "say": ["He married me to a woman I met eleven minutes ago."] }
-  },
+  "civilians": { "otherMan": { "name": "Groom", "say": ["He married me to a woman I met eleven minutes ago."] } },
   "objectives": { "ems": null }
 }
 ```

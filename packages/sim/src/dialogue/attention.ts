@@ -83,11 +83,13 @@ const WAIT_EVERY = 5;
 
 /** A choice has been open since `since`: whoever it is put to does something about the silence. */
 export function whileWaiting(world: World, who: string, since: number, can: boolean): void {
-  const n = Math.floor((world.t - since - WAIT_FIRST) / WAIT_EVERY);
-  const t = world.t - since - WAIT_FIRST - n * WAIT_EVERY;
-  if (n < 0 || t >= 1 / 30 - 1e-6) return;
+  // Counted in ticks: in seconds, rounding skipped the moment in half the calls.
+  const ticks = Math.round((world.t - since - WAIT_FIRST) * 30);
+  if (ticks < 0 || ticks % (WAIT_EVERY * 30)) return;
+  const n = ticks / (WAIT_EVERY * 30);
   const p = personOf(world, who);
-  if (!p || !free(p)) return;
+  // Somebody lying there wide awake waits too, with the face alone.
+  if (!p || !(free(p) || ('temper' in p && p.state === 'down' && p.hp > 0 && !p.slump))) return;
   const kind = 'temper' in p ? p.temper.kind : 'calm';
   const list = WAITS[kind] ?? WAITS.calm!;
   const [face, beat] = list[n % list.length]!;
