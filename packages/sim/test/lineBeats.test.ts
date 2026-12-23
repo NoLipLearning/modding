@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BEATS, HANDS, LineBeatSchema, buildCatalog } from '@ci/shared';
+import { BEATS, HANDS, LineBeatSchema, buildCatalog, readActing } from '@ci/shared';
 import {
   autoBeats,
   beatInfo,
@@ -96,6 +96,11 @@ describe('beats: what people do on the words they say', () => {
   it('a line can ask for a move of the officer by name, and not for one that does not exist', () => {
     expect(LineBeatSchema.safeParse({ hands: 'count', on: 'two' }).success).toBe(true);
     expect(LineBeatSchema.safeParse({ hands: 'juggle' }).success).toBe(false);
+    expect(readActing('driver:caught, officer:count@two')![1]).toEqual({
+      hands: 'count',
+      who: 'officer',
+      on: 'two',
+    });
   });
 
   it('in an ordinary call the officer talks with empty hands only, and the words of an order wait for its own move', () => {

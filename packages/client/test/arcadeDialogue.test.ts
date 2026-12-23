@@ -148,12 +148,12 @@ it('mic uses optional follow-ups only when the speaker has actually finished', (
   w.officer.pos = { ...w.driver.pos, x: w.driver.pos.x + 1 };
   w.t = 12;
   w.driver.state = 'hands_up';
-  expect(contextualAction(w, 'what did you leave out')).toBeNull();
+  expect(contextualAction(w, 'can i help you')).toBeNull();
   w.floor.exchange = { step: 'follow', reply: 'ok', until: 11 };
-  expect(contextualAction(w, 'what did you leave out')).toBe('ask:check:truth');
-  expect(contextualAction(w, 'what do you need from me')).toBe('ask:check:need');
-  expect(contextualAction(w, 'let’s start over')).toBe('ask:check:reset');
-  expect(contextualAction(w, 'what worries you')).toBe('ask:check:worry');
+  expect(contextualAction(w, 'can i help you')).toBe('ask:check:help');
+  // The four stock questions are gone: their answers did not fit the rewritten calls.
+  expect(contextualAction(w, 'what did you leave out')).toBeNull();
+  expect(contextualAction(w, 'what worries you')).toBeNull();
   w.floor.exchange = { step: 'follow', reply: 'ok', owner: 0, pausedUntil: 15, until: 11 };
   expect(contextualAction(w, 'you were saying')).toBe('ask:check:resume');
   expect(contextualAction(w, 'keep going')).toBe('ask:check:resume');

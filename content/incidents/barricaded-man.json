@@ -552,16 +552,19 @@
           "steps": [
             {
               "who": "sister",
-              "say": "He's in the back bedroom. The front's locked, but the side door sticks, so if you kind of lift it-"
+              "say": "He's in the back bedroom. The front's locked, but the side door sticks, so if you kind of lift it-",
+              "acting": "panicked, point@back bedroom, roll@lift it"
             },
             {
               "who": "officer",
               "say": "Is he alone in there?",
-              "gap": 0
+              "gap": 0,
+              "acting": "sister:dreading"
             },
             {
               "who": "sister",
-              "say": "Yeah. It's just him. It's just Mark."
+              "say": "Yeah. It's just him. It's just Mark.",
+              "acting": "chokingUp, noNo@just him, tearful@Mark"
             }
           ],
           "next": "gun"
@@ -571,15 +574,18 @@
           "steps": [
             {
               "who": "sister",
-              "say": "Don't go up there yelling. Okay? Please. He hates that."
+              "say": "Don't go up there yelling. Okay? Please. He hates that.",
+              "acting": "begging, plead@Please, dreading@hates"
             },
             {
               "who": "officer",
-              "say": "What's his name?"
+              "say": "What's his name?",
+              "acting": "sister:guilty"
             },
             {
               "who": "sister",
-              "say": "Mark. He's not a, this isn't him."
+              "say": "Mark. He's not a, this isn't him.",
+              "acting": "tearful, shake@isn't, wipeEyes@isn't him"
             }
           ],
           "next": "gun"
@@ -589,20 +595,24 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Did you call them? Did you actually call them?"
+              "say": "Did you call them? Did you actually call them?",
+              "acting": "sister:guilty"
             },
             {
               "who": "sister",
-              "say": "Yes!"
+              "say": "Yes!",
+              "acting": "caught, flinch"
             },
             {
               "who": "driver",
               "say": "Jesus, Colleen!",
-              "gap": 2
+              "gap": 2,
+              "acting": "sister:tearful"
             },
             {
               "who": "sister",
-              "say": "That's Mark. That's my brother."
+              "say": "That's Mark. That's my brother.",
+              "acting": "ashamed"
             }
           ],
           "next": "gun"
@@ -612,25 +622,30 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Has he got a gun in there?"
+              "say": "Has he got a gun in there?",
+              "acting": "sister:dreading"
             },
             {
               "who": "sister",
               "say": "It's in the nightstand. It's always in the nightstand. He said if I called anybody he'd, he said he'd shoot me. He didn't mean it.",
-              "if": "version:drawer"
+              "if": "version:drawer",
+              "acting": "dreading, point@nightstand, chokingUp@shoot me, shake@didn't mean, pleading@didn't mean"
             },
             {
               "who": "sister",
               "say": "It was in his belt when he locked the door. He said he'd shoot me if I called. He's never said anything like that.",
-              "if": "version:belt"
+              "if": "version:belt",
+              "acting": "terrified, chokingUp@shoot me, shake@never"
             },
             {
               "who": "officer",
-              "say": "Okay. I want you to go stand by my car for me, and I want you to stay there no matter what you hear."
+              "say": "Okay. I want you to go stand by my car for me, and I want you to stay there no matter what you hear.",
+              "acting": "sister:hopeful, sister:nods"
             },
             {
               "who": "sister",
-              "say": "I don't have shoes on."
+              "say": "I don't have shoes on.",
+              "acting": "embarrassed, lookDown"
             },
             {
               "act": {
@@ -663,40 +678,49 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Mark? It's the police. I'm just out here in the hall."
+              "say": "Mark? It's the police. I'm just out here in the hall.",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "Get out of my house!"
+              "say": "Get out of my house!",
+              "acting": "yelling, fling"
             },
             {
               "who": "officer",
-              "say": "I'm not coming in there. I just wanna talk for a minute and make sure you're alright."
+              "say": "I'm not coming in there. I just wanna talk for a minute and make sure you're alright.",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "You are in! You're in my house!"
+              "say": "You are in! You're in my house!",
+              "acting": "furious, pointDown@my house"
             },
             {
               "who": "officer",
-              "say": "Okay. Yeah. I'm in the house. I'm not coming in that room."
+              "say": "Okay. Yeah. I'm in the house. I'm not coming in that room.",
+              "acting": "driver:fuming"
             },
             {
               "who": "driver",
               "say": "Did you break my door?",
-              "gap": 3
+              "gap": 3,
+              "acting": "suspicious, cock"
             },
             {
               "who": "officer",
-              "say": "No. The side one was open."
+              "say": "No. The side one was open.",
+              "acting": "driver:skeptical"
             },
             {
               "who": "driver",
-              "say": "You gotta lift it."
+              "say": "You gotta lift it.",
+              "acting": "resentful, sulking@lift it"
             },
             {
               "who": "officer",
-              "say": "I lifted it."
+              "say": "I lifted it.",
+              "acting": "driver:bitingBack"
             }
           ],
           "fork": {
@@ -704,18 +728,21 @@
               {
                 "label": "Mark, where's the gun?",
                 "say": "Mark, where's the gun?",
-                "next": "where"
+                "next": "where",
+                "acting": "driver:caught, driver:drawBack"
               },
               {
                 "label": "What happened tonight?",
                 "say": "What happened tonight?",
-                "next": "tonight"
+                "next": "tonight",
+                "acting": "driver:resentful"
               },
               {
                 "label": "Your stuff on the kitchen table?",
                 "say": "Is that your stuff on the kitchen table?",
                 "if": "sawBox",
-                "next": "box"
+                "next": "box",
+                "acting": "driver:alarmed"
               }
             ]
           }
@@ -725,11 +752,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "What gun?"
+              "say": "What gun?",
+              "acting": "evasive, lookAway"
             },
             {
               "who": "officer",
-              "say": "Your sister told me about it. Where is it right now?"
+              "say": "Your sister told me about it. Where is it right now?",
+              "acting": "driver:guilty"
             },
             {
               "wait": 3
@@ -750,15 +779,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "It's in the drawer."
+              "say": "It's in the drawer.",
+              "acting": "evasive"
             },
             {
               "who": "officer",
-              "say": "Is it in the drawer, or is it in your hand?"
+              "say": "Is it in the drawer, or is it in your hand?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "I said it's in the drawer!"
+              "say": "I said it's in the drawer!",
+              "acting": "yelling, chop"
             }
           ],
           "next": "job"
@@ -768,15 +800,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "It's here."
+              "say": "It's here.",
+              "acting": "ashamed, lookDown"
             },
             {
               "who": "officer",
-              "say": "Here where?"
+              "say": "Here where?",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
-              "say": "It's on me. It's just on me, I'm not holding it."
+              "say": "It's on me. It's just on me, I'm not holding it.",
+              "acting": "trembling, whoa, pleading@not holding"
             }
           ],
           "next": "job"
@@ -786,15 +821,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Ask her. She's got it all figured out."
+              "say": "Ask her. She's got it all figured out.",
+              "acting": "resentful, outThere"
             },
             {
               "who": "officer",
-              "say": "I'm asking you."
+              "say": "I'm asking you.",
+              "acting": "driver:fuming"
             },
             {
               "who": "driver",
-              "say": "I told her about the job, and she goes, well, maybe it's a good thing. A good thing. I was there twelve years."
+              "say": "I told her about the job, and she goes, well, maybe it's a good thing. A good thing. I was there twelve years.",
+              "acting": "remembering, resentful@good thing, chokingUp@twelve years, count@twelve"
             }
           ],
           "next": "job"
@@ -805,15 +843,18 @@
             {
               "who": "driver",
               "say": "Don't touch that.",
-              "gap": 2
+              "gap": 2,
+              "acting": "alarmed, stop"
             },
             {
               "who": "officer",
-              "say": "I didn't touch it."
+              "say": "I didn't touch it.",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "That's my stapler, that's, they said take anything that's yours. I don't even know if the stapler's mine."
+              "say": "That's my stapler, that's, they said take anything that's yours. I don't even know if the stapler's mine.",
+              "acting": "embarrassed, confused@stapler's mine, shrug@even know"
             }
           ],
           "next": "job"
@@ -823,24 +864,29 @@
           "steps": [
             {
               "who": "officer",
-              "say": "How long ago did you lose the job?"
+              "say": "How long ago did you lose the job?",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
-              "say": "Monday."
+              "say": "Monday.",
+              "acting": "ashamed, lookDown"
             },
             {
               "who": "officer",
-              "say": "And you've been by yourself since then?"
+              "say": "And you've been by yourself since then?",
+              "acting": "driver:ashamed"
             },
             {
               "who": "driver",
-              "say": "I went in the next day. I got up and I got dressed and I drove there, and I sat in the parking lot till, I don't know. Lunch."
+              "say": "I went in the next day. I got up and I got dressed and I drove there, and I sat in the parking lot till, I don't know. Lunch.",
+              "acting": "remembering, spacedOut@parking lot, ashamed@Lunch, sag@parking"
             },
             {
               "who": "driver",
               "say": "I don't know why I'm telling you that.",
-              "gap": 3
+              "gap": 3,
+              "acting": "embarrassed, facepalm"
             }
           ],
           "fork": {
@@ -848,12 +894,14 @@
               {
                 "label": "I'd be pretty messed up too.",
                 "say": "I'd be pretty messed up too.",
-                "next": "messed"
+                "next": "messed",
+                "acting": "driver:stunned"
               },
               {
                 "label": "Did you tell her you'd shoot her?",
                 "say": "Did you tell her you'd shoot her?",
-                "next": "threat"
+                "next": "threat",
+                "acting": "driver:caught, driver:flinch"
               }
             ],
             "silence": {
@@ -867,15 +915,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Yeah, well."
+              "say": "Yeah, well.",
+              "acting": "sheepish, shrug"
             },
             {
               "who": "officer",
-              "say": "You been drinking?"
+              "say": "You been drinking?",
+              "acting": "driver:ashamed"
             },
             {
               "who": "driver",
-              "say": "Some. Yeah. Enough."
+              "say": "Some. Yeah. Enough.",
+              "acting": "ashamed, lookDown, resigned@Enough"
             }
           ],
           "next": "cold"
@@ -886,15 +937,18 @@
             {
               "who": "driver",
               "say": "I said it. I don't, yeah. I said it.",
-              "gap": 3
+              "gap": 3,
+              "acting": "guilty, ashamed@yeah, slowNod@yeah"
             },
             {
               "who": "officer",
-              "say": "Did you mean it?"
+              "say": "Did you mean it?",
+              "acting": "driver:devastated"
             },
             {
               "who": "driver",
-              "say": "No! No. God. She used to drive me to school."
+              "say": "No! No. God. She used to drive me to school.",
+              "acting": "disbelief, noNo@No, tearful@drive me, chokingUp@school"
             }
           ],
           "next": "cold"
@@ -904,15 +958,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Are you still there?"
+              "say": "Are you still there?",
+              "acting": "dreading, scan"
             },
             {
               "who": "officer",
-              "say": "I'm still here."
+              "say": "I'm still here.",
+              "acting": "driver:relieved"
             },
             {
               "who": "driver",
-              "say": "Okay."
+              "say": "Okay.",
+              "acting": "relieved, slowNod"
             }
           ],
           "next": "cold"
@@ -931,15 +988,18 @@
             {
               "who": "driver",
               "say": "Is she out front?",
-              "gap": 2
+              "gap": 2,
+              "acting": "dreading, lookAway"
             },
             {
               "who": "officer",
-              "say": "Yeah. She's by my car."
+              "say": "Yeah. She's by my car.",
+              "acting": "driver:relieved"
             },
             {
               "who": "driver",
-              "say": "Is she cold?"
+              "say": "Is she cold?",
+              "acting": "tearful, lookAway"
             }
           ],
           "next": "ask"
@@ -952,17 +1012,20 @@
               {
                 "label": "Yeah. She's got no shoes on.",
                 "say": "Yeah. She's got no shoes on.",
-                "next": "shoes"
+                "next": "shoes",
+                "acting": "driver:ashamed"
               },
               {
                 "label": "She's scared of you, Mark.",
                 "say": "She's scared of you, Mark.",
-                "next": "scared"
+                "next": "scared",
+                "acting": "driver:devastated, driver:drawBack"
               },
               {
                 "label": "Come out now or we're coming in.",
                 "say": "Come out now or we're coming in.",
-                "next": "threaten"
+                "next": "threaten",
+                "acting": "driver:fuming, driver:chinUp"
               }
             ]
           }
@@ -973,16 +1036,19 @@
             {
               "who": "driver",
               "say": "There's boots by the washer. Tell her there's boots.",
-              "gap": 3
+              "gap": 3,
+              "acting": "remembering, outThere@washer, pleading@Tell her"
             },
             {
               "who": "officer",
-              "say": "You could tell her."
+              "say": "You could tell her.",
+              "acting": "driver:hopeful"
             },
             {
               "who": "driver",
               "say": "Okay. I'm gonna open it. Don't, just don't do anything.",
-              "gap": 3
+              "gap": 3,
+              "acting": "trembling, dreading@open it, whoa@don't"
             }
           ],
           "next": "opens"
@@ -993,11 +1059,13 @@
             {
               "who": "driver",
               "say": "I know that.",
-              "gap": 4
+              "gap": 4,
+              "acting": "ashamed, lookDown"
             },
             {
               "who": "officer",
-              "say": "So let's fix that part first. Open the door for me."
+              "say": "So let's fix that part first. Open the door for me.",
+              "acting": "driver:hopeful"
             }
           ],
           "next": "opens"
@@ -1007,16 +1075,19 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Then come in! Come in, then! See what happens!"
+              "say": "Then come in! Come in, then! See what happens!",
+              "acting": "furious, fling@Come in, snarling@See what"
             },
             {
               "who": "officer",
               "say": "Alright. Alright, nobody's coming in.",
-              "gap": 3
+              "gap": 3,
+              "acting": "driver:fuming"
             },
             {
               "who": "driver",
-              "say": "Everybody's always telling me what's gonna happen."
+              "say": "Everybody's always telling me what's gonna happen.",
+              "acting": "resentful, tearful@gonna happen, sag@always"
             }
           ],
           "next": "ask2"
@@ -1029,12 +1100,14 @@
               {
                 "label": "Your sister's got no shoes on.",
                 "say": "Your sister's out there with no shoes on.",
-                "next": "shoes"
+                "next": "shoes",
+                "acting": "driver:ashamed"
               },
               {
                 "label": "She's scared of you, Mark.",
                 "say": "She's scared of you, Mark.",
-                "next": "scared"
+                "next": "scared",
+                "acting": "driver:devastated"
               }
             ]
           }
@@ -1044,11 +1117,13 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Hands where I can see them when it opens."
+              "say": "Hands where I can see them when it opens.",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
-              "say": "They're empty. They're empty, okay?"
+              "say": "They're empty. They're empty, okay?",
+              "acting": "trembling, pleading@okay"
             },
             {
               "do": "handsUp"
@@ -1066,26 +1141,31 @@
               "who": "officer",
               "say": "Is the gun still in the drawer?",
               "gap": 1.5,
-              "if": "version:drawer"
+              "if": "version:drawer",
+              "acting": "driver:guilty"
             },
             {
               "who": "driver",
               "say": "It's there. I haven't touched it since she left.",
-              "if": "version:drawer"
+              "if": "version:drawer",
+              "acting": "pleading, noNo@haven't"
             },
             {
               "who": "officer",
               "say": "Where's the gun?",
-              "if": "version:belt"
+              "if": "version:belt",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
               "say": "In my belt. In the back. I'm not gonna touch it. You do it.",
-              "if": "version:belt"
+              "if": "version:belt",
+              "acting": "resigned, trembling@You do it, noNo@not gonna"
             },
             {
               "who": "officer",
-              "say": "Okay. Stay just like that."
+              "say": "Okay. Stay just like that.",
+              "acting": "driver:resigned"
             }
           ],
           "fork": {
@@ -1094,19 +1174,22 @@
                 "label": "I gotta put these on you for now.",
                 "say": "I gotta put these on you for now.",
                 "cmd": "behind",
-                "next": "cuffs"
+                "next": "cuffs",
+                "acting": "driver:dreading"
               },
               {
                 "label": "Let's get some air. Leave it here.",
                 "say": "Let's go get some air. Leave that here.",
                 "next": "air",
-                "if": "version:drawer"
+                "if": "version:drawer",
+                "acting": "driver:relieved"
               },
               {
                 "label": "I'll take the gun. Then some air.",
                 "say": "Don't move. I'm gonna take it out. Okay. I got it. Let's go get some air.",
                 "if": "version:belt",
-                "next": "air"
+                "next": "air",
+                "acting": "driver:frozen"
               }
             ]
           }
@@ -1119,19 +1202,23 @@
             },
             {
               "who": "driver",
-              "say": "In front of her?"
+              "say": "In front of her?",
+              "acting": "ashamed, scan"
             },
             {
               "who": "officer",
-              "say": "She's outside."
+              "say": "She's outside.",
+              "acting": "driver:ashamed"
             },
             {
               "who": "driver",
-              "say": "She's gonna see when we go out."
+              "say": "She's gonna see when we go out.",
+              "acting": "tearful, lookDown"
             },
             {
               "who": "officer",
-              "say": "I'll walk on that side."
+              "say": "I'll walk on that side.",
+              "acting": "driver:grateful, driver:slowNod"
             },
             {
               "wait": 2
@@ -1141,7 +1228,8 @@
             },
             {
               "who": "driver",
-              "say": "Okay."
+              "say": "Okay.",
+              "acting": "resigned, nod"
             }
           ],
           "done": true
@@ -1154,23 +1242,28 @@
             },
             {
               "who": "driver",
-              "say": "Am I going to jail?"
+              "say": "Am I going to jail?",
+              "acting": "dreading, lookDown"
             },
             {
               "who": "officer",
-              "say": "Right now you're going outside. There's somebody I want you to talk to tonight. This is all they do, they're up all night doing this."
+              "say": "Right now you're going outside. There's somebody I want you to talk to tonight. This is all they do, they're up all night doing this.",
+              "acting": "driver:stunned, driver:hopeful@talk to"
             },
             {
               "who": "driver",
-              "say": "Like a doctor?"
+              "say": "Like a doctor?",
+              "acting": "hopeful, scratch"
             },
             {
               "who": "officer",
-              "say": "Yeah. Like that."
+              "say": "Yeah. Like that.",
+              "acting": "driver:relieved, driver:nods"
             },
             {
               "who": "driver",
-              "say": "I got an interview this week."
+              "say": "I got an interview this week.",
+              "acting": "embarrassed, hopeful@this week, chokingUp@interview"
             },
             {
               "flag": "goingOut"
@@ -1209,15 +1302,18 @@
           "steps": [
             {
               "who": "sister",
-              "say": "Did you eat anything?"
+              "say": "Did you eat anything?",
+              "acting": "tearful, driver:ashamed"
             },
             {
               "who": "driver",
-              "say": "Colleen."
+              "say": "Colleen.",
+              "acting": "embarrassed, facepalm, sister:relieved"
             },
             {
               "who": "sister",
-              "say": "I'm just asking if you ate."
+              "say": "I'm just asking if you ate.",
+              "acting": "pleading, openUp, driver:amused"
             }
           ],
           "end": 4,
@@ -1237,15 +1333,18 @@
           "steps": [
             {
               "who": "sister",
-              "say": "Did you eat anything?"
+              "say": "Did you eat anything?",
+              "acting": "tearful, driver:ashamed"
             },
             {
               "who": "driver",
-              "say": "Colleen."
+              "say": "Colleen.",
+              "acting": "embarrassed, lookDown, sister:tearful"
             },
             {
               "who": "sister",
-              "say": "I'm just asking if you ate."
+              "say": "I'm just asking if you ate.",
+              "acting": "chokingUp, driver:tearful"
             }
           ],
           "done": true
@@ -1268,7 +1367,8 @@
             {
               "who": "sister",
               "say": "What was that? What did you do to him?",
-              "gap": 1
+              "gap": 1,
+              "acting": "panicked, yelling@do to him, fling@do to"
             }
           ],
           "done": true
@@ -1288,7 +1388,8 @@
           "steps": [
             {
               "who": "sister",
-              "say": "Mark! Mark, no!"
+              "say": "Mark! Mark, no!",
+              "acting": "wailing, plead"
             }
           ],
           "done": true
@@ -1309,7 +1410,8 @@
           "steps": [
             {
               "who": "sister",
-              "say": "He went out the side! Don't hurt him, he's just running!"
+              "say": "He went out the side! Don't hurt him, he's just running!",
+              "acting": "begging, outThere, plead@hurt him"
             }
           ],
           "done": true
@@ -1331,7 +1433,8 @@
           "steps": [
             {
               "who": "sister",
-              "say": "Mark? Mark! What happened? Somebody tell me what happened!"
+              "say": "Mark? Mark! What happened? Somebody tell me what happened!",
+              "acting": "wailing, plead@Somebody, terrified"
             }
           ],
           "done": true

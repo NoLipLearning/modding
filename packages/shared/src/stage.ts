@@ -343,6 +343,33 @@ export const LineBeatSchema = z
   );
 export type LineBeat = z.infer<typeof LineBeatSchema>;
 
+/**
+ * A line's acting in one short string (docs/staging.md, "Acting"): faces and gestures in the order they
+ * happen, `caught@badge, driver:sideeye, shrug@whatever, officer:count@two`. Null when something in it isn't a name.
+ */
+export function readActing(text: string): LineBeat[] | null {
+  const out: LineBeat[] = [];
+  for (const part of text.split(',')) {
+    const m = /^\s*(?:([\w-]+):)?(\w+)(?:@(.+?))?\s*$/.exec(part);
+    if (!m) return null;
+    const [, who, name, on] = m;
+    // The officer has no face or body here, only hands: `officer:count@two`.
+    if (who === 'officer' && Object.hasOwn(HANDS, name!)) {
+      out.push({ hands: name as HandName, who, ...(on ? { on } : {}) });
+      continue;
+    }
+    const face = (FACES as readonly string[]).includes(name!);
+    if (!face && !(BEATS as readonly string[]).includes(name!)) return null;
+    out.push({
+      ...(face ? { face: name as FaceName } : { do: name as BeatName }),
+      ...(on ? { on } : {}),
+      ...(who ? { who } : {}),
+    });
+  }
+  return out;
+}
+export const ActingSchema = z.string().refine((t) => readActing(t) !== null, 'acting: not a face or gesture');
+
 const ArmsS = z.enum(ARMS);
 /** `do` takes either kind: an arms word leaves the body as it is. */
 const DoingS = z.enum([...BODIES, ...ARMS]);

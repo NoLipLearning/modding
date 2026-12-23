@@ -465,15 +465,18 @@
             },
             {
               "who": "driver",
-              "say": "Peaches! Four dollars a bag! Local! Picked this morning! You, officer, you look like a peach man!"
+              "say": "Peaches! Four dollars a bag! Local! Picked this morning! You, officer, you look like a peach man!",
+              "acting": "bragging, count@Four, openUp@Local, bragging@peach man, point@You"
             },
             {
               "who": "clerk",
-              "say": "Len."
+              "say": "Len.",
+              "acting": "irritated"
             },
             {
               "who": "driver",
-              "say": "Three dollars for law enforcement!"
+              "say": "Three dollars for law enforcement!",
+              "acting": "scheming, count@Three"
             }
           ],
           "next": "ask"
@@ -483,15 +486,18 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "He won't pack up. I've asked him since eight. I've got the honey guy threatening to leave over it."
+              "say": "He won't pack up. I've asked him since eight. I've got the honey guy threatening to leave over it.",
+              "acting": "exhausted, count@since eight, resentful@honey guy"
             },
             {
               "who": "driver",
-              "say": "Let him leave! His honey's from goddamn Canada!"
+              "say": "Let him leave! His honey's from goddamn Canada!",
+              "acting": "furious, wave, yelling@Canada"
             },
             {
               "who": "clerk",
-              "say": "Len, that's not helping you!"
+              "say": "Len, that's not helping you!",
+              "acting": "exhausted, facepalm"
             }
           ],
           "next": "ask"
@@ -501,15 +507,18 @@
           "steps": [
             {
               "who": "pizza",
-              "say": "They're pretty good."
+              "say": "They're pretty good.",
+              "acting": "innocent, slowNod"
             },
             {
               "who": "clerk",
-              "say": "That's not the point, Cal."
+              "say": "That's not the point, Cal.",
+              "acting": "irritated, stop@Cal"
             },
             {
               "who": "pizza",
-              "say": "I'm just saying. He said he picked them this morning, and I said where, and he kinda pointed at the parking lot."
+              "say": "I'm just saying. He said he picked them this morning, and I said where, and he kinda pointed at the parking lot.",
+              "acting": "innocent, shrug, remembering@morning, thumb@parking lot, driver:caught@parking lot"
             },
             {
               "act": {
@@ -520,7 +529,8 @@
             },
             {
               "who": "driver",
-              "say": "Past the parking lot!"
+              "say": "Past the parking lot!",
+              "acting": "defiant"
             }
           ],
           "next": "ask"
@@ -530,11 +540,13 @@
           "steps": [
             {
               "who": "officer",
-              "say": "What's the problem with the peaches?"
+              "say": "What's the problem with the peaches?",
+              "acting": "driver:defiant, clerk:resentful"
             },
             {
               "who": "clerk",
-              "say": "They're not local. It's a local market. That's the one rule. That's the only rule we've got."
+              "say": "They're not local. It's a local market. That's the one rule. That's the only rule we've got.",
+              "acting": "stubborn, count@one rule, exhausted@only rule"
             },
             {
               "act": {
@@ -545,15 +557,18 @@
             },
             {
               "who": "driver",
-              "say": "They're local! Can you read? It's on the sign!"
+              "say": "They're local! Can you read? It's on the sign!",
+              "acting": "yelling"
             },
             {
               "who": "officer",
-              "say": "I read the sign. I'm asking you where they're from."
+              "say": "I read the sign. I'm asking you where they're from.",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
-              "say": "Up the road!"
+              "say": "Up the road!",
+              "acting": "defiant, outThere"
             }
           ],
           "fork": {
@@ -561,18 +576,21 @@
               {
                 "label": "Which road?",
                 "say": "Which road?",
-                "next": "road"
+                "next": "road",
+                "acting": "driver:evasive"
               },
               {
                 "label": "Step away from the crate",
                 "say": "Do me a favor and step away from the crate.",
-                "next": "step"
+                "next": "step",
+                "acting": "driver:suspicious"
               },
               {
                 "label": "What's under the sign?",
                 "say": "What's under that sign?",
                 "if": "sawStamp",
-                "next": "sign"
+                "next": "sign",
+                "acting": "driver:caught"
               }
             ]
           }
@@ -582,26 +600,31 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Up the, you take Birch all the way up, and you go left. You know where the storage place is?"
+              "say": "Up the, you take Birch all the way up, and you go left. You know where the storage place is?",
+              "acting": "evasive, outThere@all the way up, roll@left, forcedSmile@storage"
             },
             {
               "who": "officer",
-              "say": "The U-Hide-It?"
+              "say": "The U-Hide-It?",
+              "acting": "driver:relieved, clerk:suspicious"
             },
             {
               "who": "driver",
-              "say": "Right there."
+              "say": "Right there.",
+              "acting": "proud, nod"
             },
             {
               "who": "clerk",
-              "say": "There's no trees there, Len."
+              "say": "There's no trees there, Len.",
+              "acting": "disbelief, shake"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Four dollars a bag! Four dollars!"
+              "say": "Four dollars a bag! Four dollars!",
+              "acting": "yelling, evasive, sweep@Four dollars!"
             }
           ],
           "next": "sign"
@@ -611,19 +634,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm comfortable."
+              "say": "I'm comfortable.",
+              "acting": "stubborn, chinUp"
             },
             {
               "who": "officer",
-              "say": "Step away from it, please."
+              "say": "Step away from it, please.",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
-              "say": "I'm stretching my leg! I've got a leg!"
+              "say": "I'm stretching my leg! I've got a leg!",
+              "acting": "offended, pointDown@leg"
             },
             {
               "who": "officer",
-              "say": "Sir."
+              "say": "Sir.",
+              "acting": "driver:sulking"
             }
           ],
           "next": "sign"
@@ -640,38 +667,46 @@
             },
             {
               "who": "pizza",
-              "say": "There's something on the wood there."
+              "say": "There's something on the wood there.",
+              "acting": "suspicious, driver:caught"
             },
             {
               "who": "driver",
-              "say": "That's dirt!"
+              "say": "That's dirt!",
+              "acting": "alarmed, noNo, evasive"
             },
             {
               "who": "clerk",
-              "say": "Move your foot, Len."
+              "say": "Move your foot, Len.",
+              "acting": "judgmental"
             },
             {
               "wait": 3
             },
             {
               "who": "pizza",
-              "say": "Georgia."
+              "say": "Georgia.",
+              "acting": "confused, driver:caught, clerk:disbelief"
             },
             {
               "who": "driver",
-              "say": "That's the crate! I buy the crates!"
+              "say": "That's the crate! I buy the crates!",
+              "acting": "panicked, fling, defiant@I buy"
             },
             {
               "who": "officer",
-              "say": "You buy the crates from Georgia."
+              "say": "You buy the crates from Georgia.",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "They make a good crate!"
+              "say": "They make a good crate!",
+              "acting": "defiant, chop@good crate"
             },
             {
               "who": "pizza",
-              "say": "It says peaches, too. Under it. Georgia peaches."
+              "say": "It says peaches, too. Under it. Georgia peaches.",
+              "acting": "innocent, leanIn, driver:dreading"
             }
           ],
           "fork": {
@@ -679,17 +714,20 @@
               {
                 "label": "Just tell me, man",
                 "say": "Len. Come on. Just tell me.",
-                "next": "tell"
+                "next": "tell",
+                "acting": "driver:ashamed"
               },
               {
                 "label": "You're lying to people",
                 "say": "You're charging people for something that's not true.",
-                "next": "lying"
+                "next": "lying",
+                "acting": "driver:offended"
               },
               {
                 "label": "Whose sign is that?",
                 "say": "Where'd you get the sign?",
-                "next": "whose"
+                "next": "whose",
+                "acting": "driver:chokingUp"
               }
             ]
           }
@@ -699,7 +737,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Okay! There's a truck! He comes through at four in the morning, and I meet him at the gas station, and I buy forty boxes! You happy? They're from Georgia! It's where peaches come from!"
+              "say": "Okay! There's a truck! He comes through at four in the morning, and I meet him at the gas station, and I buy forty boxes! You happy? They're from Georgia! It's where peaches come from!",
+              "acting": "yelling, fling@truck, thisBig@forty boxes, resigned@from Georgia, openUp@where peaches, clerk:stunned"
             }
           ],
           "next": "trees"
@@ -709,15 +748,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I never lied! I said they're local! They're here, aren't they? They're right here!"
+              "say": "I never lied! I said they're local! They're here, aren't they? They're right here!",
+              "acting": "offended, chop@never lied, pointDown@right here"
             },
             {
               "who": "clerk",
-              "say": "Len, for God's sake."
+              "say": "Len, for God's sake.",
+              "acting": "exhausted, facepalm"
             },
             {
               "who": "driver",
-              "say": "How far away does it have to be? Somebody tell me the miles!"
+              "say": "How far away does it have to be? Somebody tell me the miles!",
+              "acting": "defiant, openUp, disbelief@the miles"
             }
           ],
           "next": "trees"
@@ -727,15 +769,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "My dad painted that."
+              "say": "My dad painted that.",
+              "acting": "remembering, lookDown"
             },
             {
               "who": "officer",
-              "say": "It's nice."
+              "say": "It's nice.",
+              "acting": "driver:grateful"
             },
             {
               "who": "driver",
-              "say": "It's sixty years old. He did the letters with a house brush. You can't get that off, I've tried to clean it, you can't get it off."
+              "say": "It's sixty years old. He did the letters with a house brush. You can't get that off, I've tried to clean it, you can't get it off.",
+              "acting": "proud, write@house brush, chokingUp@can't get it off"
             }
           ],
           "next": "trees"
@@ -745,7 +790,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "So why not just say Georgia?"
+              "say": "So why not just say Georgia?",
+              "acting": "driver:caught, clerk:guilty"
             },
             {
               "wait": 3
@@ -758,7 +804,8 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "They sold it. The orchard. His brother sold it."
+              "say": "They sold it. The orchard. His brother sold it.",
+              "acting": "guilty, slowNod, driver:hurt"
             },
             {
               "act": {
@@ -769,15 +816,18 @@
             },
             {
               "who": "driver",
-              "say": "Don't tell him my business!"
+              "say": "Don't tell him my business!",
+              "acting": "furious"
             },
             {
               "who": "clerk",
-              "say": "They took the trees out in the spring. That's what the storage place is."
+              "say": "They took the trees out in the spring. That's what the storage place is.",
+              "acting": "resigned, sag, driver:devastated"
             },
             {
               "who": "driver",
-              "say": "Four dollars! Anybody!"
+              "say": "Four dollars! Anybody!",
+              "acting": "chokingUp, yelling@Anybody, openUp@Anybody"
             }
           ],
           "next": "settle"
@@ -787,7 +837,8 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "What happened to your trees, Len?"
+              "say": "What happened to your trees, Len?",
+              "acting": "suspicious, cock"
             },
             {
               "act": {
@@ -797,18 +848,21 @@
             },
             {
               "who": "driver",
-              "say": "Nothing happened to them."
+              "say": "Nothing happened to them.",
+              "acting": "evasive, lookAway"
             },
             {
               "who": "clerk",
-              "say": "You had that whole hill. I used to go up there with my mother."
+              "say": "You had that whole hill. I used to go up there with my mother.",
+              "acting": "remembering, outThere@hill"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "It's storage now. You can rent a unit. I went up there, and they tried to rent me a unit."
+              "say": "It's storage now. You can rent a unit. I went up there, and they tried to rent me a unit.",
+              "acting": "hurt, resentful@rent a unit, sag@storage, clerk:guilty"
             }
           ],
           "next": "settle"
@@ -818,15 +872,18 @@
           "steps": [
             {
               "who": "pizza",
-              "say": "I'll take another bag."
+              "say": "I'll take another bag.",
+              "acting": "hopeful, nod"
             },
             {
               "who": "clerk",
-              "say": "Cal, not now."
+              "say": "Cal, not now.",
+              "acting": "irritated, stop"
             },
             {
               "who": "driver",
-              "say": "See? He'll take another bag!"
+              "say": "See? He'll take another bag!",
+              "acting": "smug, point"
             }
           ],
           "fork": {
@@ -834,18 +891,21 @@
               {
                 "label": "Sell them, just lose the sign",
                 "say": "Can he sell them if he takes the sign down?",
-                "next": "lose"
+                "next": "lose",
+                "acting": "driver:hopeful, clerk:skeptical"
               },
               {
                 "label": "Pack it up, Len",
                 "say": "You gotta pack it up. I'm sorry.",
-                "next": "pack"
+                "next": "pack",
+                "acting": "driver:hurt, clerk:guilty"
               },
               {
                 "label": "Turn around, Len",
                 "say": "It's fraud, man. Turn around for me.",
                 "cmd": "behind",
-                "next": "arrest"
+                "next": "arrest",
+                "acting": "driver:disbelief, clerk:stunned"
               }
             ]
           }
@@ -855,34 +915,41 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "It's a local market. If I let him, I've gotta let everybody."
+              "say": "It's a local market. If I let him, I've gotta let everybody.",
+              "acting": "stubborn, openUp@everybody, driver:sulking"
             },
             {
               "who": "driver",
-              "say": "What if I put Georgia on it? I'll put it big!"
+              "say": "What if I put Georgia on it? I'll put it big!",
+              "acting": "bargaining, thisBig@big"
             },
             {
               "who": "clerk",
-              "say": "Then it's not local!"
+              "say": "Then it's not local!",
+              "acting": "irritated, chop"
             },
             {
               "who": "driver",
-              "say": "I'm local!"
+              "say": "I'm local!",
+              "acting": "hurt, self, clerk:guilty"
             },
             {
               "wait": 2
             },
             {
               "who": "clerk",
-              "say": "Till noon. No sign. And next week you bring something you made, I don't care what it is, Len, I don't care if it's a birdhouse."
+              "say": "Till noon. No sign. And next week you bring something you made, I don't care what it is, Len, I don't care if it's a birdhouse.",
+              "acting": "resigned, count@noon, stop@No sign, amused@birdhouse, thisBig@birdhouse"
             },
             {
               "who": "driver",
-              "say": "Who's gonna buy a birdhouse?"
+              "say": "Who's gonna buy a birdhouse?",
+              "acting": "disbelief, sulking@birdhouse"
             },
             {
               "who": "pizza",
-              "say": "I might."
+              "say": "I might.",
+              "acting": "innocent, shrug"
             }
           ],
           "end": 5,
@@ -893,34 +960,41 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I paid for the whole day!"
+              "say": "I paid for the whole day!",
+              "acting": "furious, count@whole day"
             },
             {
               "who": "clerk",
-              "say": "I'll give you half back."
+              "say": "I'll give you half back.",
+              "acting": "guilty, give"
             },
             {
               "who": "driver",
-              "say": "I don't want half back! I want the, no. Fine. Fine. Give me half back."
+              "say": "I don't want half back! I want the, no. Fine. Fine. Give me half back.",
+              "acting": "fuming, chokingUp@I want the, resigned@Fine"
             },
             {
               "who": "officer",
-              "say": "You need a hand with those?"
+              "say": "You need a hand with those?",
+              "acting": "driver:resigned"
             },
             {
               "who": "driver",
-              "say": "Don't stack them. They bruise."
+              "say": "Don't stack them. They bruise.",
+              "acting": "stubborn, noNo, tearful@bruise"
             },
             {
               "wait": 2
             },
             {
               "who": "clerk",
-              "say": "You can leave the sign with me. I'll put it in the office."
+              "say": "You can leave the sign with me. I'll put it in the office.",
+              "acting": "hopeful, sheepish@office"
             },
             {
               "who": "driver",
-              "say": "No. It goes in the truck."
+              "say": "No. It goes in the truck.",
+              "acting": "proud, shake, lookDown@truck"
             }
           ],
           "end": 5,
@@ -931,23 +1005,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "For peaches!"
+              "say": "For peaches!",
+              "acting": "disbelief, fling"
             },
             {
               "who": "officer",
-              "say": "For lying about the peaches."
+              "say": "For lying about the peaches.",
+              "acting": "driver:fuming"
             },
             {
               "who": "driver",
-              "say": "Then arrest the honey! Go arrest the honey!"
+              "say": "Then arrest the honey! Go arrest the honey!",
+              "acting": "yelling, outThere"
             },
             {
               "who": "pizza",
-              "say": "Do I get my four dollars back?"
+              "say": "Do I get my four dollars back?",
+              "acting": "confused, cock"
             },
             {
               "who": "driver",
-              "say": "You ate it, Cal!"
+              "say": "You ate it, Cal!",
+              "acting": "offended, point"
             },
             {
               "do": "handsUp",
@@ -970,15 +1049,18 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "What do I do with forty boxes of peaches?"
+              "say": "What do I do with forty boxes of peaches?",
+              "acting": "confused, openUp"
             },
             {
               "who": "pizza",
-              "say": "I've got a truck."
+              "say": "I've got a truck.",
+              "acting": "lightbulb, thumb"
             },
             {
               "who": "clerk",
-              "say": "I'm not giving you forty boxes of peaches, Cal."
+              "say": "I'm not giving you forty boxes of peaches, Cal.",
+              "acting": "irritated, shake"
             }
           ],
           "done": true
@@ -1000,7 +1082,8 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "Oh God. Oh God, Len. Len, look at me."
+              "say": "Oh God. Oh God, Len. Len, look at me.",
+              "acting": "devastated, plead, wailing@look at me"
             }
           ],
           "done": true

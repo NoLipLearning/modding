@@ -261,7 +261,7 @@ def by_json(voice, f, path):
     if base == 'afterCall':
         return 'dale' if voice == 'civilian' else 'dispatch'
     if voice == 'driver':
-        if base in ('checkins', 'continuations', 'speakingStyles', 'personalAnswers', 'quickReplies', 'hooks'):
+        if base in ('checkins', 'continuations', 'quickReplies', 'hooks'):
             return 'x-suspect-chat'
         return 'x-suspect-answers'
     if voice == 'civilian':
