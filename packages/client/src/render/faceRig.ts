@@ -97,7 +97,7 @@ const EYES = 0.29;
 
 /**
  * Everything soft on a head is a weight on a spring, dragged about by the skull: it hangs back when they
- * set off, swings past when they stop, bounces as they run and slops about when they hit the floor.
+ * set off, swings past when they stop, bounces a little as they run and slops about when they hit the floor.
  */
 export function createSlosh() {
   const at = new THREE.Vector3();
@@ -124,7 +124,8 @@ export function createSlosh() {
       v.y += y;
       v.z += z;
     },
-    step(dt: number, x: number, y: number, z: number) {
+    /** `bounce`: how much of the going up and down counts (1 all of it). */
+    step(dt: number, x: number, y: number, z: number, bounce = 1) {
       from.copy(at);
       at.set(x, y, z);
       if (fresh === 2 || from.distanceToSquared(at) > 0.25) {
@@ -137,7 +138,7 @@ export function createSlosh() {
       if (fresh) speed.copy(_way);
       fresh = 0;
       v.x -= _way.x - speed.x;
-      v.y -= _way.y - speed.y;
+      v.y -= (_way.y - speed.y) * bounce;
       v.z -= _way.z - speed.z;
       speed.copy(_way);
       owed = Math.min(owed + dt, 0.1);
@@ -280,7 +281,10 @@ export function createFaceRig(o: {
         slosh.reset();
       }
       _way.set(0, 0.5, 0).applyMatrix4(world);
-      slosh.step(dt0, _way.x, _way.y, _way.z);
+      // Steps come in time with the wobble's own swing: on somebody's feet most of the bounce is left out,
+      // or a walk pumps the head up and down like a balloon. A fall keeps all of it.
+      const tall = _p.y - o.root.position.y;
+      slosh.step(dt0, _way.x, _way.y, _way.z, 1 - 0.8 * Math.max(0, Math.min(1, (tall - 0.6) / 0.2)));
       dt0 = jump ? 0 : dt;
       const drag = _way
         .copy(slosh.off)

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23 08:53",
+ "updated": "2026-12-23 12:21",
  "model": "VoxCPM2 voice design (style words before the line)",
  "loved": 156,
  "people": [
@@ -1965,6 +1965,26 @@
      "verdict": "pick",
      "desc": "A nervous man in his forties with a light, reedy voice",
      "seed": 1065328087,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-real-raccoon-flood-deputy",
+   "name": "Unit 14",
+   "group": "bystander",
+   "bio": "Another officer who only came to look at the raccoons.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A relaxed man in his thirties with a low, flat, amused voice",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 09:08",
+     "verdict": "pick",
+     "desc": "A relaxed man in his thirties with a low, flat, amused voice",
+     "seed": 1604448580,
      "note": "As written"
     }
    ]
@@ -3951,6 +3971,26 @@
      "desc": "A sturdy country woman in her sixties with a husky, weathered voice, blunt and dry, a slow plains drawl. Bigger and more expressive, full of character",
      "seed": 1857274406,
      "note": "Bigger"
+    }
+   ]
+  },
+  {
+   "id": "s-real-raccoon-flood",
+   "name": "Mrs. Pruitt",
+   "group": "suspect",
+   "bio": "She fed the raccoons for 38 years and now there are a hundred.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A worn-out older woman in her late sixties with a soft, quick, slightly shaky voice, talks in circles, polite and at the end of her rope",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 09:07",
+     "verdict": "pick",
+     "desc": "A worn-out older woman in her late sixties with a soft, quick, slightly shaky voice, talks in circles, polite and at the end of her rope",
+     "seed": 599362434,
+     "note": "As written"
     }
    ]
   },
