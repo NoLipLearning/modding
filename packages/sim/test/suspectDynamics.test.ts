@@ -164,24 +164,14 @@ describe('pepper spray blinds, it does not just settle him', () => {
   });
 });
 
-describe('the taser is not a guaranteed off switch', () => {
-  test('now and then one probe misses: a jolt and a yelp, but he stays on his feet', () => {
-    let partial = 0;
-    let shots = 0;
+describe('the taser drops him, but he can fight back up', () => {
+  test('a hit drops him every time: the same for everyone (Eric, Dec 23)', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const w = driverReady('flee', 'holding', { seed });
       w.officer.hp = 1e6;
       aimAndFire(w, 2);
-      shots++;
-      const e = w.events.find((x) => x.type === 'taser');
-      if (e && e.type === 'taser' && e.partial) {
-        partial++;
-        expect(w.driver.state).not.toBe('tased');
-        expect(w.officer.taserLink).toBe(-1);
-      }
+      expect(w.driver.state, `seed ${seed}`).toBe('tased');
     }
-    expect(partial).toBeGreaterThan(0);
-    expect(partial / shots).toBeLessThan(0.4);
   });
 
   test('a man on the ground can tear the wires out, and then the trigger only clicks', () => {

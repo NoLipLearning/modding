@@ -46,6 +46,7 @@ import {
   offTheGround,
 } from './struggle';
 
+import { lockedPose, zapped } from '../tased';
 import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
 import { LIMP_PACE, setOff, strideAmount, strideRate, strideUnder, WALK_FROM } from '../gait';
 import { sceneHeld, scenePose } from '../scene';
@@ -286,6 +287,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         slumped(world);
         break;
       }
+      // Locked up behind the wheel: he goes nowhere until the cycle is over.
+      if (zapped(world, d)) break;
       if (drivingAway(world)) {
         d.yaw = ahead;
         break;
@@ -619,6 +622,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
     }
     case 'tased':
+      // The body itself is a ragdoll (`ragdoll/control.ts`).
       target = d.t < 0.6 ? POSES.tased : POSES.prone;
       poseRate = d.t < 0.6 ? 20 : 9;
       taseScreams(world);
@@ -689,6 +693,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
   }
   if (d.state === 'in_car' && !d.slump) target = seatedArms(world, d, target);
+  if (d.state === 'in_car' && zapped(world, d)) [target, poseRate] = [lockedPose(target), 24];
   // The script has him in the middle of a move (acting.ts), in the seat, on the ground or in cuffs.
   const acted =
     ACTS_IN.includes(d.state) && !d.slump && !d.ragdoll ? actedPose(world, d, carYaw(world)) : null;

@@ -314,6 +314,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       // Hands full of hose: they only fold over it.
       if (choking) layBeat(pose, 'cough', hack, { arms: m.act === 'stand' ? 'both' : 'none', size: 1.25 });
       h.applyLivePose(pose, {
+        ...(m.act === 'tased' ? { tased: m.for } : {}),
         t: f.t,
         x: m.x,
         z: m.z,
@@ -325,7 +326,14 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const y = yelling.get(i);
       const loud = y && f.t >= y.from && f.t < y.until;
       const open = loud ? 2 + (Math.sin((f.t - y.from) * 19) > -0.3 ? 1 : 0) : choking ? 2 : 0;
-      h.setFace(m.act === 'down' ? 'out' : m.act === 'panic' || loud || choking ? 'pain' : undefined, open);
+      h.setFace(
+        m.act === 'down'
+          ? 'out'
+          : m.act === 'panic' || m.act === 'tased' || loud || choking
+            ? 'pain'
+            : undefined,
+        open,
+      );
       if (dt <= 0) return;
       if (legs && grid && !grid.dry && grid.depthAt(m.x, m.z) > 0.006)
         for (let n = due(`f${i}`, 5, dt); n > 0; n--) {
@@ -371,7 +379,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       hose.mesh.visible = hose.nozzle.visible = !!m && m.act !== 'down';
       if (!m || !hose.mesh.visible) return;
       const [s, c] = [Math.sin(m.yaw), Math.cos(m.yaw)];
-      const low = m.act === 'fallen' || m.act === 'getUp';
+      const low = m.act === 'fallen' || m.act === 'tased' || m.act === 'getUp';
       const high = m.act === 'whip' ? 1.2 : 0.8;
       // The nozzle points where the water goes, and the hands are on it.
       const j = f.fireCrew?.jets.find((x) => x.man === m.i);

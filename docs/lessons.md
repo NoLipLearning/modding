@@ -65,7 +65,7 @@ costs you time, in the form "do this, because that happened".
 - NPC life part 2: friends who walk together are formed when a chat ends (not by a separate roll), because a pairing check that
   runs before the chat check steals every chat. The part-1 chat tests switch pairing off (`pairCool = 1e9`) so they stay about lone walkers.
 - Suspect dynamics (Dec 19): angry suspects climb a ladder (square up, pace, step, circle, feint, then charge) and pepper spray, a
-  taser (one probe can miss, wires can be torn out) and a non-lethal shot all make him struggle first (`driver/fight.ts`). A test that
+  taser (wires can be torn out) and a non-lethal shot all make him struggle first (`driver/fight.ts`). A test that
   needs him on the ground NOW (tased, shot down, sprayed to his knees) must allow for that: use `taseHim` from `test/helpers.ts`, run
   until `down`/`kneeling`, or clear `w.driver.fight`. A check on the "drops at once" kind is a bug in the check, not the sim.
 - One person, one sex (Dec 21): everyone has their own recorded voice, so a new bystander or walk-on needs a `sex` in the content. A rolled one
@@ -160,6 +160,10 @@ costs you time, in the form "do this, because that happened".
 - See-through smoke lets the ink outlines of everything behind it show. Puffs are solid lumpy clouds that shrink away (`render/smokePuffs.ts`), and the
   haze between them is laid on in the bodycam pass after the outlines (`smoke()` in `bodycamPass.ts`). `smokeReach` in `sim/src/fires.ts` is how far it
   goes, for the picture and for who coughs (`sim/src/smoke.ts`).
+- The taser does the same to everybody (Eric, Dec 23): `sim/src/tased.ts` has the timing and the poses (lock standing, over like a plank, shake, go slack).
+  A new kind of person who can be tased gets a `tased` field and `tasedPose`, never a reaction of their own. The shaking is laid on after the springs in
+  `render/life.ts` (`tasedShake`), because the springs smooth away anything that fast. A twitch in a ragdoll must push the body as much one way as the
+  other (`convulse`): the old one kicked the limbs upwards 30 times a second and threw every tased man half a metre to a metre into the air.
 - Better writing took the player's part away: the rewritten calls (Dec 22) had the officer say nearly everything by himself, with the first
   choice after half a minute or more, and Eric stopped playing them ("it just plays without me"). Count the choices when you rewrite a talk,
   not only how it reads: `packages/sim/qa/choices.qa.test.ts`.
