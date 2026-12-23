@@ -9,6 +9,7 @@ import { CRASH_PIECES } from './crashKit';
 import { ODDBALL_PIECES } from './setOddball';
 import { PUMP_PIECES } from './pumpCallKit';
 import { HOME_PIECES } from './homeKit';
+import { RACCOON_PIECES } from './raccoonPlace';
 import { RAIL_PIECES } from './railKit';
 import { SLUMP_PIECES } from './slumpKit';
 import { TICKET_PIECES } from './ticketPlace';
@@ -282,6 +283,8 @@ const PIECES: Record<string, Make> = {
   },
   // The $80 ticket stop's church, yard and ground.
   ...TICKET_PIECES,
+  // The raccoon call's half acre in the woods.
+  ...RACCOON_PIECES,
   ...CRASH_PIECES,
   ...PUMP_PIECES,
   ...HOME_PIECES,

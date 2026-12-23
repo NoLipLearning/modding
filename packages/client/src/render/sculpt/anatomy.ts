@@ -10,6 +10,9 @@ import { cone, ell, rbox, smin, sph, vnoise } from './sdf';
  * mapped onto the rig's proportions below.
  */
 export type HairStyle = 'short' | 'long' | 'buzz' | 'cap' | 'bald' | 'bun' | 'curly' | 'set' | 'crop' | 'bob';
+/** How a woman's top is cut at the neck (missing: the plain round collar). */
+export const NECKLINES = ['v', 'scoop', 'square', 'blouse', 'tank', 'off'] as const;
+export type Neckline = (typeof NECKLINES)[number];
 export type Variant = {
   vest: boolean;
   longSleeves: boolean;
@@ -23,10 +26,17 @@ export type Variant = {
   shirt: 0 | 1 | 2;
   /** A woman: a comically big chest, a nipped waist and wider hips (Eric, Dec 20). */
   fem?: boolean;
+  /** A woman's chest: 0 small, 1 medium, 2 large (missing: large). */
+  bust?: 0 | 1 | 2;
+  neckline?: Neckline;
+  /** The shirt hangs loose over the waistband instead of being tucked into a belt. */
+  loose?: boolean;
   /** In their sixties or more: softer and rounder, jowls, and on a woman a lower, plainer chest. */
   old?: boolean;
   /** What is worn over the shirt, sculpted into the trunk so it fits every body (missing: a plain tee). */
   wear?: Outfit;
+  /** What is on their feet (missing: sneakers). */
+  shoe?: Shoe;
 };
 
 export type SegmentName =
@@ -100,7 +110,11 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
     : smin(head, cone(mx, my, mz, 0, 1.702, 0.098, 0, 1.65, 0.128, 0.015, 0.026), 0.016); // nose
   // A soft brow, no bulging eyeballs or lips: a toy face, not a realistic one (playtest: the
   // realistic eyes and lips sat in the uncanny valley and read as creepy).
-  if (!f) head = smin(head, cone(ax, my, mz, 0.01, 1.742, 0.096, 0.075, 1.738, 0.082, 0.016, 0.012), 0.016); // brow
+  if (!f) {
+    // The ridge follows the skull round and sinks into the temple: a blunt end sticks out like a shelf.
+    head = smin(head, cone(ax, my, mz, 0.01, 1.742, 0.096, 0.05, 1.74, 0.088, 0.016, 0.013), 0.016);
+    head = smin(head, cone(ax, my, mz, 0.05, 1.74, 0.088, 0.075, 1.738, 0.058, 0.013, 0.006), 0.012);
+  }
   head = smin(head, sph(ax, my, mz, 0.052, 1.662, 0.082, 0.024), 0.02); // cheeks
   if (v.old) {
     head = smin(head, sph(ax, my, mz, 0.058, 1.622, 0.052, 0.032), 0.02); // jowls
@@ -176,7 +190,9 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
     beard = cone(ax, my, mz, 0.004, 1.634, 0.107, 0.04, 1.627, 0.096, 0.011, 0.009);
   }
   // Neck (native rig space): long enough to show above the collar.
-  const neck = cone(x, y, z, 0, 1.56, -0.012, 0, 1.78, -0.005, 0.074, 0.068);
+  // It ends just under its joint: a longer root swung out of the collar when the head tipped far over,
+  // and showed through chest wounds.
+  const neck = cone(x, y, z, 0, 1.622, -0.01, 0, 1.78, -0.005, 0.072, 0.068);
 
   const dHead = head * HK;
   const skin = smin(dHead, neck, 0.035);
@@ -191,7 +207,8 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   if (dHat <= dHair && dHat <= dBeard && dHat < skin) out.slot = Slot.hat;
   else if (dHair < skin && dHair <= dBeard) out.slot = mz > 0.06 && my < 1.74 ? Slot.hairDim : Slot.hair;
   else if (dBeard < skin) out.slot = Slot.hair;
-  else if (neck < dHead) out.slot = y > 1.6 ? Slot.skin : Slot.topDark;
+  else if (neck < dHead)
+    out.slot = y > 1.6 ? Slot.skin : Slot.flesh; // the root of the neck is inside the chest: only a wound shows it
   else {
     out.slot = Slot.skin;
     if (mz > 0.06) {
@@ -212,24 +229,42 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
 
 // ---- torso and pelvis ------------------------------------------------------------------------
 
+/** Where the shirt ends: at the belt, or hanging over the waistband. */
+const HEM_TUCKED = 1.045;
+const HEM_LOOSE = 0.99;
+/** A rounded oval outline (half sizes `hx`, `hz`): straight only for a little in the middle. */
+function oval(x: number, z: number, hx: number, hz: number): number {
+  const r = hz * 0.94;
+  const qx = Math.abs(x) - hx + r;
+  const qz = Math.abs(z) - hz + r;
+  return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - r;
+}
+const HALF: [number, number] = [0, 0];
+/** Half width and depth of the waist at height `y` (trunk space): narrowest above the belt. */
+function waistHalf(y: number, v: Variant): [number, number] {
+  const b = v.belly;
+  const down = Math.min(1, Math.max(0, (1.17 - y) / 0.13));
+  const flare = down * down * (3 - 2 * down);
+  const girl = v.fem && !v.old;
+  HALF[0] = 0.168 + 0.014 * b - (girl ? 0.028 : 0) + (girl ? 0.018 : 0.004) * flare;
+  // A round belly is fullest at the navel and tucks back in at the belt.
+  HALF[1] = 0.106 + 0.026 * b - 0.006 * b * flare;
+  return HALF;
+}
+
 /** The bare trunk (shirt surface), without anything worn over it. */
 function trunk(x: number, y: number, z: number, v: Variant): number {
   const ax = Math.abs(x);
   const b = v.belly;
+  // The waist is a soft oval that runs on down into the hips, not a box: `waistHalf` is shared with
+  // the pelvis, so shirt, belt and trousers meet flush.
+  const [wx, wz] = waistHalf(y, v);
+  const hem = v.loose ? HEM_LOOSE : HEM_TUCKED;
+  const hang = v.loose ? 0.013 * Math.min(1, Math.max(0, (1.16 - y) / 0.1)) : 0; // cloth stands off the hips
+  const waist = Math.max(oval(x, z - 0.012 * b, wx, wz) - hang, hem - y, y - 1.3);
   let t = smin(
     rbox(x, y, z, 0, 1.44, 0, v.fem ? 0.212 : 0.234, 0.15, 0.128, 0.09), // a woman's narrower shoulders
-    rbox(
-      x,
-      y,
-      z,
-      0,
-      1.17,
-      0.012 * b,
-      0.165 + 0.014 * b - (v.fem && !v.old ? 0.025 : 0),
-      0.13,
-      0.105 + 0.026 * b,
-      0.075,
-    ),
+    waist,
     0.08,
   );
   t = smin(t, cone(ax, y, z, 0.035, 1.575, -0.015, 0.215, 1.55, -0.01, 0.062, 0.056), 0.06); // traps
@@ -240,14 +275,86 @@ function trunk(x: number, y: number, z: number, v: Variant): number {
     // An older woman's is lower, softer and part of one round front.
     const bust = v.old
       ? ell(ax, y, z, 0.085, 1.275, 0.085 + 0.012 * b, 0.115, 0.1, 0.085)
-      : ell(ax, y, z, 0.11, 1.34, 0.135 + 0.01 * b, 0.125, 0.115, 0.105);
+      : v.bust === 0
+        ? ell(ax, y, z, 0.088, 1.365, 0.088 + 0.01 * b, 0.092, 0.085, 0.066)
+        : v.bust === 1
+          ? ell(ax, y, z, 0.098, 1.352, 0.112 + 0.01 * b, 0.108, 0.1, 0.085)
+          : ell(ax, y, z, 0.11, 1.34, 0.135 + 0.01 * b, 0.125, 0.115, 0.105);
     t = smin(t, bust, v.old ? 0.07 : 0.03);
   }
   return t;
 }
 
-function spineSdf(x: number, y: number, z: number, v: Variant): number {
+/**
+ * The neck opening of a woman's top: negative inside it (bare skin), else the distance to its edge
+ * (Eric, Dec 23: "women's shirts being more women like").
+ */
+function opening(ax: number, y: number, z: number, cut: Neckline): number {
+  switch (cut) {
+    case 'v':
+      return z < -0.03 ? 1.565 - y : Math.max((ax - 0.012 - (y - 1.425) * 0.72) * 0.81, 1.42 - y);
+    case 'blouse':
+      return z < -0.03 ? 1.58 - y : Math.max((ax - 0.008 - (y - 1.45) * 0.62) * 0.85, 1.445 - y);
+    case 'scoop':
+      return z < -0.03 ? 1.56 - y : (Math.hypot(ax / 0.125, (y - 1.6) / 0.165) - 1) * 0.125;
+    case 'square':
+      return z < -0.03 ? 1.55 - y : Math.max(ax - 0.118, 1.462 - y);
+    case 'tank':
+      // Straps: the neck and the arm holes are both cut away.
+      return Math.min(
+        z < -0.02 ? 1.53 - y : (Math.hypot(ax / 0.105, (y - 1.6) / 0.15) - 1) * 0.105,
+        Math.max(0.158 + Math.max(0, 1.5 - y) * 0.9 - ax, 1.4 - y),
+      );
+    case 'off':
+      return 1.468 + (z < 0 ? 0.02 : 0) - y;
+  }
+}
+/** The band sewn round each opening: how wide, and how far it stands off the shirt. */
+const TRIM: Record<Neckline, readonly [number, number]> = {
+  v: [0.018, 0.007],
+  scoop: [0.018, 0.007],
+  square: [0.018, 0.007],
+  tank: [0.018, 0.007],
+  blouse: [0.036, 0.013],
+  off: [0.045, 0.012],
+};
+
+/** The shirt itself: its surface and colour slot, with the neckline cut out of it. */
+function shirtSdf(x: number, y: number, z: number, v: Variant, t: number): number {
   const ax = Math.abs(x);
+  const cut = v.neckline;
+  if (cut) {
+    const o = opening(ax, y, z, cut);
+    if (o < 0) {
+      out.slot = Slot.skin;
+      return t + Math.min(0.008, -o); // skin lies a little under the cloth
+    }
+    const [wide, th] = TRIM[cut];
+    if (o < wide) {
+      out.slot = Slot.topDark;
+      return t - th - (cut === 'off' ? 0.005 * Math.sin(Math.atan2(x, z) * 26) : 0); // a ruffle
+    }
+    if (cut === 'blouse' && z > 0 && ax < 0.011) {
+      out.slot = Slot.topDark; // the button line
+      return t - 0.004;
+    }
+  }
+  const hem = v.loose ? HEM_LOOSE : HEM_TUCKED;
+  if (!cut && y > 1.585 && ax < 0.078)
+    out.slot = Slot.topRing; // crew collar ring
+  else if (v.shirt === 1 && z > -0.1 && Math.floor((y + 1) * 14) % 2 === 0 && y > 1.1 && y < 1.55)
+    out.slot = Slot.topRing; // stripes
+  else if (v.shirt === 2 && z > 0 && ax < 0.008 && y < 1.585)
+    out.slot = Slot.topDark; // zip
+  else if (v.loose && y < hem + (v.shirt === 2 ? 0.05 : 0.02))
+    out.slot = v.shirt === 2 ? Slot.topDark : Slot.topRing; // the hem
+  else if (!v.vest && Math.abs(ax - 0.205) < 0.006 && y < 1.5 && Math.abs(z) < 0.04)
+    out.slot = Slot.topRing; // side seams
+  else out.slot = Slot.top;
+  return t;
+}
+
+function spineSdf(x: number, y: number, z: number, v: Variant): number {
   const t = trunk(x, y, z, v);
   if (v.vest) {
     const vd = rbox(x, y, z, 0, 1.41, 0, 0.243, 0.19, 0.14, 0.075);
@@ -256,20 +363,8 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
       return vd;
     }
   }
-  if (y > 1.585 && ax < 0.078)
-    out.slot = Slot.topRing; // crew collar ring
-  else if (v.shirt === 1 && z > -0.1 && Math.floor((y + 1) * 14) % 2 === 0 && y > 1.1 && y < 1.55)
-    out.slot = Slot.topRing; // stripes
-  else if (v.shirt === 2 && z > 0 && ax < 0.008 && y < 1.585)
-    out.slot = Slot.topDark; // zip
-  else if (v.shirt === 2 && y < 1.1)
-    out.slot = Slot.topDark; // jacket hem
-  else if (!v.vest && y < 1.1 && y > 1.082)
-    out.slot = Slot.topRing; // a stitched hem line round the bottom of the shirt
-  else if (!v.vest && Math.abs(ax - 0.205) < 0.006 && y < 1.5 && Math.abs(z) < 0.04)
-    out.slot = Slot.topRing; // side seams
-  else out.slot = Slot.top;
-  return v.wear && v.wear !== 'tee' ? wearOver(x, y, z, v, t) : t;
+  const d = shirtSdf(x, y, z, v, t);
+  return v.wear && v.wear !== 'tee' ? wearOver(x, y, z, v, t, d) : d;
 }
 
 /**
@@ -278,10 +373,12 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
  * a woman's chest or a slim build alike, and a round tears through it like through the shirt
  * (Eric, Dec 20: "more detail and fitting to their body").
  */
+const shape = (v: Variant) =>
+  `${v.belly}${v.fem ? `f${v.bust ?? 2}` : ''}${v.old ? 'o' : ''}${v.loose ? 'l' : ''}`;
 const FRONT = new Map<string, number>();
-function wearOver(x: number, y: number, z: number, v: Variant, t: number): number {
+function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt: number): number {
   const ax = Math.abs(x);
-  let d = t;
+  let d = shirt;
   // A piece: inside `region` (negative inside) the surface stands `th` proud of the body.
   const put = (region: number, th: number, slot: number) => {
     const g = Math.max(t - th, region);
@@ -300,7 +397,7 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number): numbe
   const front = -z;
   // Where the trunk's front is at height `y` near the middle, so buttons sit on the cloth.
   const frontAt = (yy: number) => {
-    const key = `${v.belly}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${yy}`;
+    const key = `${shape(v)}|${yy}`;
     const known = FRONT.get(key);
     if (known !== undefined) return known;
     let zz = 0.35;
@@ -335,7 +432,7 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number): numbe
       break;
     }
     case 'apron':
-      put(Math.max(front, ax - 0.13, band(1.08, 1.42)), 0.01, Slot.wear); // the bib
+      put(Math.max(front, ax - 0.13, band(1.03, 1.42)), 0.01, Slot.wear); // the bib
       put(Math.max(Math.abs(ax - 0.1) - 0.014, 1.42 - y), 0.008, Slot.wear); // straps over the shoulders
       put(Math.max(front, Math.abs(x - 0.075) - 0.03, band(1.3, 1.35)), 0.016, Slot.wearLight); // name tag
       break;
@@ -348,7 +445,7 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number): numbe
       break;
     }
     case 'cardigan':
-      put(Math.max(front, Math.abs(ax - 0.035) - 0.014, band(1.08, 1.585)), 0.009, Slot.topDark); // the button bands
+      put(Math.max(front, Math.abs(ax - 0.035) - 0.014, band(HEM_LOOSE, 1.585)), 0.009, Slot.topDark); // the button bands
       put(Math.max(front, Math.abs(ax - 0.11) - 0.045, band(1.11, 1.19)), 0.008, Slot.topDark); // pockets
       for (let i = 0; i < 4; i++)
         lump(sph(x, y, z, 0.035, 1.47 - i * 0.09, frontAt(1.47 - i * 0.09), 0.013), Slot.wearLight);
@@ -358,7 +455,7 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number): numbe
       const yoke = (yy: number) => 1.475 + Math.abs(ax - 0.1) * 0.4 - yy;
       put(Math.max(yoke(y), y - 1.585), 0.007, Slot.wear);
       put(Math.abs(yoke(y)) - 0.007, 0.01, Slot.wearLight);
-      put(Math.max(front, ax - 0.016, band(1.08, 1.56)), 0.008, Slot.topDark);
+      put(Math.max(front, ax - 0.016, band(HEM_LOOSE, 1.56)), 0.008, Slot.topDark);
       for (let i = 0; i < 5; i++)
         lump(sph(x, y, z, 0, 1.52 - i * 0.09, frontAt(1.52 - i * 0.09), 0.013), Slot.wearLight);
       // A red neckerchief, knotted.
@@ -372,17 +469,17 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number): numbe
       const gap = z > 0 ? 0.022 + Math.max(0, y - 1.42) * 0.5 - ax : -1;
       put(Math.max(vest, gap), 0.017 + row, Slot.wear);
       put(Math.max(vest, Math.abs(gap) - 0.006, front), 0.02, Slot.wearDark);
-      put(Math.max(front, ax - 0.012, band(1.08, 1.56)), 0.006, Slot.topDark);
+      put(Math.max(front, ax - 0.012, band(HEM_LOOSE, 1.56)), 0.006, Slot.topDark);
       put(Math.max(band(1.55, 1.61), Math.hypot(x, z + 0.01) - 0.13), 0.018, Slot.topDark); // the shirt's collar
       break;
     }
     case 'sweatshirt':
       put(Math.max(band(1.565, 1.615), Math.hypot(x, z + 0.01) - 0.135), 0.018, Slot.topDark); // ribbed neck
-      put(band(1.06, 1.115), 0.014, Slot.topDark); // and hem
+      put(band(HEM_LOOSE, HEM_LOOSE + 0.045), 0.01, Slot.topDark); // and hem
       put(Math.max(front, Math.abs(x) - 0.09, band(1.545, 1.565)), 0.006, Slot.topDark);
       break;
     case 'workwear':
-      put(Math.max(front, ax - 0.014, band(1.08, 1.57)), 0.007, Slot.topDark);
+      put(Math.max(front, ax - 0.014, band(HEM_LOOSE, 1.57)), 0.007, Slot.topDark);
       for (let i = 0; i < 4; i++)
         lump(sph(x, y, z, 0, 1.5 - i * 0.1, frontAt(1.5 - i * 0.1), 0.01), Slot.wearDark);
       put(Math.max(front, Math.abs(ax - 0.1) - 0.045, band(1.31, 1.42)), 0.009, Slot.wearDark); // pockets
@@ -418,7 +515,8 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number): numbe
           [-0.07, 1.38, 0.03],
           [-0.045, 1.405, 0.02],
         ] as const)
-          if (Math.hypot(x - cx, y - cy) + vnoise(x * 60, y * 60, 0) * 0.012 < r) out.slot = Slot.wearDark;
+          if (out.slot !== Slot.skin && Math.hypot(x - cx, y - cy) + vnoise(x * 60, y * 60, 0) * 0.012 < r)
+            out.slot = Slot.wearDark;
       break;
     default:
       break;
@@ -427,38 +525,46 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number): numbe
 }
 
 /**
- * The waist band and pelvis. The hips are drawn wider than the trunk on the chunky body (`CHUNK` in
- * body.ts: 1.5 against the trunk's 1.36), so the old belt stood out like a tyre round everyone's middle
- * (Eric, Dec 20). The belt is now sized to sit flush on the trunk's lower edge after both scales.
+ * The waistband and pelvis (Eric, Dec 23: "the blockyness of the waist and belt"). The waist oval of the
+ * trunk runs on through a slim belt and swells into two round hips that sit over the tops of the legs,
+ * so there is no box and no ledge. The hips are drawn wider than the trunk (`CHUNK` in body.ts: 1.5
+ * against 1.36), which `TRUNK_TO_HIPS` undoes.
  */
 const TRUNK_TO_HIPS = 1.36 / 1.5;
+const BELT_Y = 1.06;
 function hipsSdf(x: number, y: number, z: number, v: Variant): number {
+  const ax = Math.abs(x);
   const b = v.belly;
-  const waistX = (0.165 + 0.014 * b - (v.fem && !v.old ? 0.025 : 0)) * TRUNK_TO_HIPS;
-  const waistZ = (0.105 + 0.026 * b) * TRUNK_TO_HIPS;
-  const hip = v.fem ? 0.035 : 0; // a woman's hips flare out under the belt
-  const pelvis = rbox(x, y, z, 0, 0.985, 0.01 * b, waistX + hip, 0.09, waistZ + 0.004, 0.07);
-  const belt = rbox(x, y, z, 0, 1.06, 0.012 * b, waistX + 0.008, 0.026, waistZ + 0.008, 0.02);
+  const [wx, wz] = waistHalf(1.05 + (y - BELT_Y) / 0.9 + 0.011, v);
+  const waistX = wx * TRUNK_TO_HIPS;
+  const waistZ = wz * TRUNK_TO_HIPS;
+  const cz = z - 0.011 * b;
+  const round = oval(x, cz, waistX, waistZ);
+  const girl = v.fem ? 0.012 : 0;
+  // One round hip over each leg, a seat behind, and the waist blended into them.
+  let pelvis = ell(ax, y, z, 0.082 + girl * 0.4, 0.925, 0.002, 0.099 + girl, 0.13, 0.1);
+  pelvis = smin(pelvis, ell(ax, y, z, 0.06, 0.95, -0.036, 0.085 + girl, 0.085, 0.076 + girl), 0.03);
+  pelvis = smin(pelvis, Math.max(round, 0.96 - y, y - 1.085), 0.07);
+  if (v.loose) {
+    out.slot = Slot.bottom; // the shirt hangs over the waistband: no belt to see
+    return pelvis;
+  }
   // A rodeo buckle the size of a saucer.
   if (v.wear === 'western') {
-    const plate = ell(x, y, z, 0, 1.06, waistZ + 0.014 + 0.012 * b, 0.052, 0.036, 0.016);
-    if (plate < Math.min(pelvis, belt)) {
+    const plate = ell(x, y, z, 0, BELT_Y, waistZ + 0.014 + 0.011 * b, 0.052, 0.036, 0.016);
+    if (plate < pelvis) {
       out.slot = Slot.buckle;
       return plate;
     }
   }
-  // Worn out over the trousers: no belt to see.
-  if (v.old && v.fem && v.wear !== 'western') {
-    const hem = rbox(x, y, z, 0, 1.035, 0.012 * b, waistX + 0.018, 0.045, waistZ + 0.014, 0.03);
-    out.slot = hem < pelvis ? (y < 1.005 ? Slot.topDark : Slot.top) : Slot.bottom;
-    return Math.min(pelvis, hem);
-  }
-  if (belt < pelvis && y > 1.03) {
-    out.slot = z > 0.08 && Math.abs(x) < 0.03 ? Slot.buckle : Slot.belt;
+  const half = v.vest ? 0.026 : 0.017; // the duty belt is broader
+  const belt = Math.max(Math.min(round, pelvis) - 0.01 - 0.003 * b, Math.abs(y - BELT_Y) - half);
+  if (belt < pelvis) {
+    out.slot = z > 0.06 && ax < 0.021 ? Slot.buckle : Slot.belt;
     return belt;
   }
   out.slot = Slot.bottom;
-  return Math.min(pelvis, belt);
+  return pelvis;
 }
 
 // ---- arms (side-local: x grows outward) ------------------------------------------------------
@@ -468,7 +574,9 @@ function shoulderSdf(x: number, y: number, z: number, v: Variant): number {
   const sleeve = v.longSleeves
     ? cone(x, y, z, 0, -0.025, 0, 0, -0.3, 0, 0.08, 0.071)
     : cone(x, y, z, 0, -0.03, 0, 0, -0.17, 0, 0.076, 0.071);
-  if (sleeve <= skin) {
+  // A tank top has no sleeve; an off-the-shoulder one starts below the bare shoulder.
+  const bare = !v.longSleeves && (v.neckline === 'tank' || (v.neckline === 'off' && y > -0.075));
+  if (!bare && sleeve <= skin) {
     out.slot = !v.longSleeves && y < -0.15 ? Slot.topDark : Slot.top;
     return sleeve;
   }
@@ -513,20 +621,97 @@ function hipLegSdf(xs: number, y: number, z: number): number {
 }
 
 const SOLE_Y = -0.501; // knee pivot to the bottom of the shoe
-function kneeSdf(xs: number, y: number, z: number): number {
-  const shin = cone(xs, y, z, 0, 0, 0, 0, -0.415, -0.008, 0.078, 0.064);
-  const shoe = Math.max(rbox(xs, y, z, 0.003, SOLE_Y + 0.052, 0.052, 0.066, 0.052, 0.156, 0.04), SOLE_Y - y);
-  if (shoe < shin) {
-    const h = y - SOLE_Y; // height above the sole
-    out.slot =
-      h < 0.018
-        ? Slot.sole
-        : h > 0.072 && z > 0.05 && z < 0.16 && Math.abs(((z * 1000) % 26) - 13) < 5 && Math.abs(xs) < 0.036
-          ? Slot.lace
-          : Slot.shoe;
-    return shoe;
+/** How wide and how squashed the lower leg is drawn (`CHUNK` in body.ts): shoes are shaped as they are seen. */
+const LEG_W = 1.85;
+const LEG_H = 0.58;
+/** Trousers stop here, over the shoe (as drawn, above the ground). */
+const HEM = 0.098;
+/** Feet are a size too big for them, like their hands. */
+const SHOE = 1.17;
+export type Shoe = 'sneaker' | 'boot' | 'dress' | 'flat' | 'slipper' | 'bare';
+/** Half width at the heel and at the ball, where the ball is, toe height, and how far the sole sticks out. */
+const LAST: Record<
+  Shoe,
+  { heel: number; ball: number; at: number; toe: number; welt: number; sole: number }
+> = {
+  sneaker: { heel: 0.084, ball: 0.098, at: 0.158, toe: 0.056, welt: 0.012, sole: 0.034 },
+  boot: { heel: 0.088, ball: 0.1, at: 0.165, toe: 0.062, welt: 0.022, sole: 0.036 },
+  dress: { heel: 0.076, ball: 0.084, at: 0.172, toe: 0.044, welt: 0.02, sole: 0.03 },
+  flat: { heel: 0.072, ball: 0.082, at: 0.155, toe: 0.04, welt: 0.002, sole: 0.014 },
+  slipper: { heel: 0.088, ball: 0.104, at: 0.15, toe: 0.062, welt: 0.012, sole: 0.024 },
+  bare: { heel: 0.074, ball: 0.09, at: 0.13, toe: 0.044, welt: 0, sole: 0 },
+};
+/** One shoe as drawn: `h` above the ground, z forward. The left foot; the inside of it is at -x. */
+function shoeSdf(x: number, h: number, z: number, kind: Shoe): number {
+  const l = LAST[kind];
+  const ax = Math.abs(x);
+  // The outline of the sole: a rounder heel, a wider ball, bent a little inward like a real foot.
+  const bend = x + 0.01 * Math.max(0, z / 0.2);
+  const plan = cone(bend, 0, z, 0, 0, -0.035, 0, 0, l.at, l.heel, l.ball);
+  const toe = ell(bend, h, z, 0, l.toe * 0.72, l.at + 0.008, l.ball - 0.002, l.toe, l.ball);
+  const heel = ell(x, h, z, 0, 0.05, -0.034, l.heel - 0.003, 0.068, l.heel - 0.004);
+  const instep = cone(x, h, z, 0, l.toe + 0.052, -0.012, 0, l.toe * 0.8, l.at, 0.066, l.toe * 0.62);
+  let upper = smin(smin(toe, instep, 0.035), heel, 0.04);
+  if (kind !== 'flat' && kind !== 'slipper')
+    upper = smin(upper, cone(x, h, z, 0, 0.07, -0.024, 0, 0.16, -0.022, 0.074, 0.076), 0.025); // up into the trousers
+  if (kind === 'boot')
+    upper = smin(upper, ell(bend, h, z, 0, 0.036, l.at + 0.006, l.ball - 0.004, 0.056, l.ball - 0.002), 0.02);
+  if (kind === 'slipper') upper += 0.003 * Math.sin(x * 130) * Math.sin(h * 130) * Math.sin(z * 130); // fluff
+  if (kind === 'bare') {
+    // Four chunky toes, the big one on the inside.
+    const toes = Math.min(
+      ell(x, h, z, -0.054, 0.034, l.at + 0.098, 0.036, 0.036, 0.05),
+      ell(x, h, z, 0.004, 0.027, l.at + 0.1, 0.026, 0.028, 0.042),
+      ell(x, h, z, 0.048, 0.025, l.at + 0.084, 0.024, 0.026, 0.04),
+      ell(x, h, z, 0.086, 0.024, l.at + 0.054, 0.022, 0.025, 0.036),
+    );
+    upper = smin(upper, toes, 0.004);
   }
-  out.slot = y < -0.285 ? Slot.bottomHem : Slot.bottom;
+  const lip = l.sole;
+  upper = Math.max(upper, -h);
+  if (!lip) {
+    out.slot = Slot.skin;
+    return upper;
+  }
+  // The sole: a slab with a proud edge.
+  const sole = Math.max(plan - l.welt, h - lip, -h);
+  if (sole < upper) {
+    out.slot = Slot.sole;
+    return sole;
+  }
+  out.slot = Slot.shoe;
+  const top = h > l.toe * 0.8;
+  if (kind === 'sneaker') {
+    if (z > l.at + 0.052 && h < 0.062)
+      out.slot = Slot.sole; // the rubber toe
+    else if (top && z > 0.03 && z < 0.156 && ax < 0.05 && (z - 0.03) % 0.042 < 0.022) out.slot = Slot.lace;
+  } else if (kind === 'boot') {
+    if (top && z > 0.03 && z < 0.156 && ax < 0.04 && (z - 0.03) % 0.042 < 0.02) out.slot = Slot.lace;
+  } else if (kind === 'flat') {
+    // Cut low: the top of the foot is bare.
+    if (h > 0.05 && z < 0.13) out.slot = Slot.skin;
+  }
+  return upper;
+}
+
+function kneeSdf(xs: number, y: number, z: number, v: Variant): number {
+  const h = (y - SOLE_Y) * LEG_H;
+  const hem = SOLE_Y + HEM / LEG_H;
+  // A straight leg that breaks over the shoe: a little wider at the hem, and cut off level.
+  const leg = cone(xs, y, z, 0, 0, 0, 0, -0.415, -0.008, 0.078, 0.062);
+  const cuff = Math.max(cone(xs, y, z, 0, hem + 0.012, -0.004, 0, hem + 0.05, -0.006, 0.068, 0.064), hem - y);
+  const shin = Math.max(smin(leg, cuff, 0.012), hem - y);
+  let foot = 1e9;
+  if (h < 0.2) {
+    // Between the squashed height and the stretched width: near enough a distance to mesh and to carve.
+    foot = (shoeSdf((xs * LEG_W) / SHOE, h / SHOE, (z * LEG_W) / SHOE, v.shoe ?? 'sneaker') * SHOE) / 1.3;
+  }
+  const slot = out.slot;
+  if (foot < shin) {
+    out.slot = slot;
+    return foot;
+  }
+  out.slot = y < hem + 0.045 ? Slot.bottomHem : Slot.bottom;
   return shin;
 }
 
@@ -562,7 +747,8 @@ const at =
   (f: (x: number, y: number, z: number, v: Variant) => number, o: readonly [number, number, number]) =>
   (x: number, y: number, z: number, v: Variant) =>
     f(x + o[0], y + o[1], z + o[2], v);
-const arm = (v: Variant) => (v.longSleeves ? 'ls' : '');
+const arm = (v: Variant) =>
+  v.longSleeves ? 'ls' : v.neckline === 'tank' || v.neckline === 'off' ? v.neckline : '';
 
 function limbs(
   base: Omit<SegmentDef, 'name' | 'origin' | 'side' | 'sample' | 'bone'> & {
@@ -588,11 +774,12 @@ export const SEGMENTS: readonly SegmentDef[] = [
     name: 'hips',
     origin: [0, 0.97, 0],
     side: 1,
-    box: [-0.27, 0.27, -0.15, 0.12, -0.15, 0.2],
+    box: [-0.27, 0.27, -0.18, 0.12, -0.16, 0.2],
     head: false,
     sample: at(hipsSdf, [0, 0.97, 0]),
     bone: pelvisBone,
-    variantKey: (v) => `${v.belly}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${v.wear === 'western' ? 'w' : ''}`,
+    variantKey: (v) =>
+      `${v.belly}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${v.wear === 'western' ? 'w' : ''}${v.loose ? 'l' : ''}${v.vest ? 'v' : ''}`,
   },
   {
     name: 'spine',
@@ -603,7 +790,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
     sample: at(spineSdf, [0, 1.05, 0]),
     bone: ribs,
     variantKey: (v) =>
-      `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${v.wear ?? ''}`,
+      `${v.vest ? 'v' : ''}${shape(v)}${v.vest ? 0 : v.shirt}${v.neckline ?? ''}${v.wear ?? ''}`,
   },
   {
     name: 'neck',
@@ -667,7 +854,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
       head: false,
       sample: kneeSdf,
       bone: shinBone,
-      variantKey: none,
+      variantKey: (v) => v.shoe ?? '',
     },
     ['kneeL', 'kneeR'],
     [0.1, 0.47, 0],

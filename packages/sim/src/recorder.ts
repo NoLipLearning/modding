@@ -1,3 +1,4 @@
+import { critterFrame } from './critters';
 import { faceOf } from './faces';
 import { defOf } from './driver/personality';
 import type { StageBody } from './stage';
@@ -320,6 +321,7 @@ export function recordFrame(world: World): void {
     })),
     ...(world.pieces ? { pieces: world.pieces } : {}),
     ...(world.litter ? { litter: world.litter } : {}),
+    ...(world.critters ? { critters: critterFrame(world)! } : {}),
     ...(world.k9 && world.k9.phase !== 'waiting' && world.k9.phase !== 'gone'
       ? {
           k9: {
