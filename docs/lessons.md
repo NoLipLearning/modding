@@ -85,3 +85,5 @@ costs you time, in the form "do this, because that happened".
 - Look at a new call's pictures on more than one run (Dec 23): some seeds gave the driver a cap that sank into the hairdo, all but the brim.
   A look that a call pins still has its hat rolled, unless the call names the hairdo.
 - See-through ground patches get no shadow from `Batch` (Dec 23), so people on them seem to float: set `receiveShadow` on flat ground pieces.
+- Test a tool that commits on a PC with no git name (Dec 23): Eric's PC never had one, so Send did 7 minutes of work and then failed at the
+  commit, with 18,000 files left unsaved on the game branch. Every machine we test on has a name set, so nobody saw it.
