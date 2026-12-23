@@ -52,8 +52,6 @@ export function lipsOf(text: string): { lips: number; open: number }[] {
 }
 
 export class MouthTrack {
-  /** On calls that are acted out, the lips fit the words, and move even where a line has no recording. */
-  shaped = false;
   private readonly active = new Map<string, () => number>();
   start(
     slot: string,
@@ -65,7 +63,7 @@ export class MouthTrack {
     rate: number,
     text = '',
   ) {
-    const lips = this.shaped ? lipsOf(text) : [];
+    const lips = lipsOf(text);
     // AudioBufferSourceNode.start can detach getChannelData's backing array.
     // Save only the small envelope, never a second copy of the recording.
     const steps = new Uint8Array(Math.ceil(length * 50) + 1);

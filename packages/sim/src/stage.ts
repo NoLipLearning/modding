@@ -21,6 +21,7 @@ import { pointAt } from './points';
 import { pose, POSE_KEYS, POSES, seatHips, type PoseKey } from './skeleton';
 import type { Civilian, Driver, World } from './types';
 import { mainSuspect } from './suspects';
+import { windingUp } from './tells';
 import { walkStep } from './walk';
 
 /**
@@ -224,6 +225,8 @@ const PROPPED: readonly Move[] = ['elbow', 'kick'];
 function freeArms(s: StageBody, pose: readonly number[]): FreeArms {
   // Both upper arms behind the body: cuffed, or hands behind the back.
   if (pose[ix('shLx')]! > 0.42 && pose[ix('shRx')]! > 0.42) return 'none';
+  // Hands up, or behind the head: they stay there, whatever is being said.
+  if (pose[ix('elL')]! < -1.45 && pose[ix('elR')]! < -1.45 && pose[ix('shLz')]! > 0.8) return 'none';
   if (s.move && GRIPPED.includes(s.move.name)) return 'none';
   if (s.move && PROPPED.includes(s.move.name)) return 'left';
   return s.hold ? 'left' : 'both';
@@ -233,12 +236,20 @@ function freeArms(s: StageBody, pose: readonly number[]): FreeArms {
 export function layBeats(world: World, p: Person, out: number[]): void {
   const s = p.stage;
   if (!s?.beats) return;
+  const suspect = 'temper' in p ? (p as Driver) : null;
+  // Someone about to draw, swing or bolt has to be seen doing it: the talking hands stop at once.
+  if (suspect && windingUp(suspect)) {
+    delete s.beats;
+    return;
+  }
   s.beats = s.beats.filter((b) => world.t < b.from + beatInfo(b.do).secs);
   if (!s.beats.length) {
     delete s.beats;
     return;
   }
-  const arms = freeArms(s, out);
+  // Hands told to go up keep going up, whatever is being said.
+  const told = suspect && ['hands_up', 'kneeling'].includes(suspect.state);
+  const arms = told || ('phoneOut' in p && p.phoneOut) ? 'none' : freeArms(s, out);
   for (const b of s.beats) layBeat(out, b.do, world.t - b.from, arms, b.hand);
 }
 

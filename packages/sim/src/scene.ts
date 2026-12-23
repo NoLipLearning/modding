@@ -359,6 +359,8 @@ function planBeats(
   const def = sceneNow(world);
   const listener = who === 'officer' ? (def?.with ?? 'driver') : undefined;
   const beats = written ?? (def?.acted ? autoBeats(text, who, secs, listener) : []);
+  // Acted by the scene, not by the ordinary rules (gestures.ts).
+  if (written || def?.acted) delete world.floor.acts;
   if (!beats.length) return;
   s.acts = [
     ...(s.acts ?? []),
