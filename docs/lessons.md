@@ -92,3 +92,7 @@ costs you time, in the form "do this, because that happened".
   picture into a solid sign board, and the paper goes black.
 - Test a tool that commits on a PC with no git name (Dec 23): Eric's PC never had one, so Send did 7 minutes of work and then failed at the
   commit, with 18,000 files left unsaved on the game branch. Every machine we test on has a name set, so nobody saw it.
+- Measure a threshold on the real voices before it may refuse anything (Dec 23): the studio would not choose a man's voice above 195 Hz, but
+  two thirds of the men in the game sit above that, the officer included. Dale got nine tries and no voice. Pitch now ranks the tries only.
+- Style words do not make a cloned voice shout (Dec 23): VoxCPM copies how the reference clip sounds. For a shout, use a clip of the same person
+  already shouting as the reference (`tools/voice-studio/takes.py`, which also makes several takes of a line: `<key>-t2`, `-t3`).
