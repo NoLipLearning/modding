@@ -1,0 +1,299 @@
+import * as THREE from 'three';
+import { LIQUID, liquidMaterial, splashBlobs } from './liquid';
+import { paint, PartKit, shine } from './partKit';
+import type { SetParams, SetView } from './setKit';
+import { cloud } from './smokePuffs';
+import { toonUnique } from './style';
+
+/**
+ * The bank heist at the Petty Cash Credit Union: the safe on its ten minute delay, the bag whose dye
+ * pack goes off, the queue ropes, and the three disguises out of one party bag. Pieces stand on the
+ * ground at the origin and face +z; worn things sit in the neck joint's own space.
+ */
+const H = Math.PI / 2;
+const STEEL = 0x8b939c;
+const DARK = 0x3a4048;
+const BRASS = 0xc9a24a;
+const RED = 0xc4202a;
+const WOOL = 0xf4f1e8;
+const DYE = LIQUID.dye.air;
+
+const rnd = (i: number, k: number) => {
+  const v = Math.sin(i * 87.3 + k * 191.9) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+/** Which bars of a clock digit are lit: top, upper left, upper right, middle, lower left, lower right, bottom. */
+const DIGITS = [
+  '1110111',
+  '0010010',
+  '1011101',
+  '1011011',
+  '0111010',
+  '1101011',
+  '1101111',
+  '1010010',
+  '1111111',
+  '1111011',
+];
+const BARS: readonly [number, number, boolean][] = [
+  [0, 0.05, true],
+  [-0.026, 0.026, false],
+  [0.026, 0.026, false],
+  [0, 0, true],
+  [-0.026, -0.026, false],
+  [0.026, -0.026, false],
+  [0, -0.05, true],
+];
+
+/** A red clock, `m:ss`, that is only redrawn when the second changes. */
+function clock(): { group: THREE.Group; show(s: number): void } {
+  const group = new THREE.Group();
+  // Every bar that is lit is one box of a single draw.
+  const bars = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.006), shine(0xff3b28, 2.4), 23);
+  bars.castShadow = bars.receiveShadow = false;
+  bars.frustumCulled = false;
+  group.add(bars);
+  const m4 = new THREE.Matrix4();
+  let was = -1;
+  return {
+    group,
+    show(s) {
+      const n = Math.max(0, Math.min(599, Math.ceil(s)));
+      if (n === was) return;
+      was = n;
+      let i = 0;
+      const put = (x: number, y: number, w: number, h: number) =>
+        bars.setMatrixAt(i++, m4.makeScale(w, h, 1).setPosition(x, y, 0));
+      for (const y of [-0.022, 0.022]) put(-0.04, y, 0.012, 0.012);
+      [Math.floor(n / 60), Math.floor((n % 60) / 10), n % 10].forEach((d, k) =>
+        BARS.forEach(([bx, by, across], b) => {
+          if (DIGITS[d]![b] === '1')
+            put([-0.105, 0.03, 0.115][k]! + bx, by, across ? 0.044 : 0.011, across ? 0.011 : 0.044);
+        }),
+      );
+      bars.count = i;
+      bars.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
+/** What is in the safe: six rolls of pennies, a stapler and somebody's lunch. */
+function insides(k: PartKit): PartKit {
+  k.box(0x20242a, [1.3, 1.5, 0.04], [0, 0.95, -0.42]);
+  for (const y of [0.55, 0.95, 1.35]) k.box(0x5c646d, [1.3, 0.03, 0.72], [0, y, -0.05]);
+  for (let i = 0; i < 6; i++)
+    k.tube(
+      0xb06a3a,
+      [0.028, 0.028, 0.11],
+      [-0.36 + (i % 3) * 0.075, 1.0 + Math.floor(i / 3) * 0.056, 0.12],
+      [H, 0, 0],
+      8,
+    );
+  // The sandwich, in its bag, with a name on it.
+  k.box(0xe9dcb8, [0.2, 0.07, 0.16], [0.28, 1.4, 0.12], [0, 0.3, 0]);
+  k.box(0x7fae4a, [0.205, 0.014, 0.165], [0.28, 1.4, 0.12], [0, 0.3, 0]);
+  k.box(0xf6f0a0, [0.09, 0.004, 0.07], [0.28, 1.438, 0.12], [0, 0.3, 0]);
+  return k.box(0xb02a22, [0.16, 0.05, 0.05], [0.3, 0.59, 0.12], [0, -0.4, 0]);
+}
+
+/** Dye smoke, shared by every bag: solid lumpy puffs like all the smoke in the game, in the dye's colour. */
+let smoke: THREE.Material | null = null;
+const smokeMat = () =>
+  (smoke ??= toonUnique({ color: 0xe8415c, raw: true, smooth: true, emissive: 0x4a0a16 }));
+let wetMat: THREE.Material | null = null;
+const dyeWet = () => (wetMat ??= liquidMaterial(LIQUID.dye.pool));
+const BURST = 11;
+/** The splash it leaves: one big blob and what flew off it. x, z, size. */
+const STAIN = [
+  [0, 0, 0.8],
+  [0.95, 0.2, 0.2],
+  [-0.85, 0.6, 0.15],
+  [-0.55, -0.85, 0.24],
+  [0.6, 0.95, 0.12],
+] as const;
+
+export const BANK_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView> = {
+  /**
+   * A bank safe as tall as a man, with its time delay counting down over the door. `from` is where the clock
+   * starts, in seconds, when a scene sets it to `count`; `open` swings the door on what is really in there.
+   */
+  bankSafe: (p) => {
+    const from = typeof p.from === 'number' ? p.from : 240;
+    const k = new PartKit();
+    // A shell with no front, so there is an inside to be let down by.
+    k.box(DARK, [1.6, 0.16, 1.0], [0, 0.08, 0]);
+    k.box(STEEL, [1.6, 0.36, 1.0], [0, 1.93, 0]);
+    for (const s of [-1, 1]) k.box(STEEL, [0.14, 1.62, 1.0], [s * 0.73, 0.96, 0]);
+    k.box(STEEL, [1.6, 1.8, 0.08], [0, 1.0, -0.46]);
+    k.box(0x14161a, [0.44, 0.19, 0.03], [0.3, 1.93, 0.51]);
+    insides(k);
+    const group = k.bake('set:bankSafe');
+    const dial = clock();
+    dial.group.position.set(0.3, 1.93, 0.53);
+    group.add(dial.group);
+    const d = new PartKit();
+    // The door, built from its hinge on the left.
+    d.box(0x9aa2ab, [1.32, 1.6, 0.12], [0.66, 0.96, 0]);
+    d.box(DARK, [1.14, 1.42, 0.02], [0.66, 0.96, 0.065]);
+    d.box(0x9aa2ab, [1.08, 1.36, 0.02], [0.66, 0.96, 0.07]);
+    d.add(paint(BRASS, 0.3), new THREE.TorusGeometry(0.17, 0.018, 6, 20), [0.72, 1.0, 0.16]);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      d.tube(
+        BRASS,
+        [0.013, 0.013, 0.2],
+        [0.72 + Math.sin(a) * 0.1, 1.0 + Math.cos(a) * 0.1, 0.16],
+        [0, 0, -a],
+        6,
+      );
+    }
+    d.tube(BRASS, [0.045, 0.045, 0.1], [0.72, 1.0, 0.13], [H, 0, 0], 12);
+    d.tube(0x14161a, [0.06, 0.06, 0.03], [0.36, 1.32, 0.09], [H, 0, 0], 14);
+    // The bolts along its edge, seen once it is open.
+    for (const y of [0.45, 0.8, 1.15, 1.5])
+      d.tube(0xd4d9de, [0.032, 0.032, 0.09], [1.34, y, -0.01], [0, 0, H], 8);
+    const door = d.bake('set:bankSafe:door');
+    door.position.set(-0.66, 0, 0.47);
+    group.add(door);
+    return {
+      group,
+      update: (set, since) => {
+        const open = set === 'open';
+        door.rotation.y = open ? -1.9 * Math.min(1, since / 1.8) ** 0.7 : 0;
+        dial.show(open ? 0 : set === 'count' ? Math.max(1, from - since) : from);
+      },
+    };
+  },
+  /** Two posts and the velvet rope between them, `len` metres along x. */
+  queueRope: (p) => {
+    const len = typeof p.len === 'number' ? p.len : 1.6;
+    const k = new PartKit();
+    for (const s of [-1, 1]) {
+      const x = (s * len) / 2;
+      k.tube(BRASS, [0.15, 0.16, 0.03], [x, 0.015, 0], [0, 0, 0], 16);
+      k.tube(BRASS, [0.022, 0.022, 0.9], [x, 0.47, 0], [0, 0, 0], 8);
+      k.add(paint(BRASS, 0.3), new THREE.SphereGeometry(0.042, 10, 8), [x, 0.95, 0]);
+    }
+    const sag = new THREE.CatmullRomCurve3(
+      [0, 0.25, 0.5, 0.75, 1].map(
+        (u) => new THREE.Vector3((u - 0.5) * len, 0.84 - 0.2 * Math.sin(Math.PI * u), 0),
+      ),
+    );
+    k.add(paint(0x8a1c2c, 0.25), new THREE.TubeGeometry(sag, 12, 0.026, 6), [0, 0, 0]);
+    return k.build('set:queueRope');
+  },
+  /** The bank's canvas bag on the floor. Set to `burst` the dye pack in it goes off; `red` is how it stays. */
+  dyeBag: () => {
+    const make = (cloth: number, name: string) => {
+      const k = new PartKit();
+      k.add(paint(cloth), new THREE.SphereGeometry(0.5, 14, 10).scale(0.44, 0.36, 0.36), [0, 0.17, 0]);
+      k.tube(cloth, [0.12, 0.07, 0.1], [0, 0.38, 0], [0, 0, 0.1], 10);
+      k.tube(0x5a4028, [0.074, 0.074, 0.02], [0, 0.34, 0], [0, 0, 0.1], 10);
+      return k.build(name);
+    };
+    const clean = make(0xd8ccae, 'set:dyeBag');
+    const red = make(DYE, 'set:dyeBag:red');
+    const blobs = splashBlobs();
+    const wet = new PartKit();
+    STAIN.forEach(([x, z, r], i) =>
+      wet.add(dyeWet(), blobs[i % blobs.length]!.clone().scale(r, r, 1), [x, 0.012, z], [-H, i, 0]),
+    );
+    const stain = wet.build('set:dyeBag:stain', false);
+    const cloudMesh = new THREE.InstancedMesh(cloud(), smokeMat(), BURST);
+    cloudMesh.castShadow = cloudMesh.receiveShadow = false;
+    cloudMesh.frustumCulled = false;
+    cloudMesh.count = 0;
+    const [p, turn, size, up] = [
+      new THREE.Vector3(),
+      new THREE.Quaternion(),
+      new THREE.Vector3(),
+      new THREE.Vector3(0, 1, 0),
+    ];
+    const m4 = new THREE.Matrix4();
+    red.visible = stain.visible = false;
+    const group = new THREE.Group();
+    group.add(clean, red, stain, cloudMesh);
+    return {
+      group,
+      update: (set, since) => {
+        const gone = set === 'burst' || set === 'red';
+        clean.visible = !gone;
+        red.visible = stain.visible = gone;
+        const life = 7;
+        cloudMesh.count = set === 'burst' && since < life ? BURST : 0;
+        for (let i = 0; i < cloudMesh.count; i++) {
+          const a = i * 2.4;
+          const out = 1 - Math.exp(-since * (3.2 + rnd(i, 1) * 2));
+          const r = (0.35 + 0.85 * rnd(i, 2)) * out + since * 0.05;
+          // It fills fast and thins from the edges in.
+          const thin = Math.max(0, 1 - Math.max(0, since - 1.6 - rnd(i, 4)) / 4);
+          const s = Math.max(0.001, (0.32 + 0.4 * rnd(i, 5)) * Math.min(1, since * 7) * thin);
+          const y = 0.35 + (0.3 + 1.2 * rnd(i, 3)) * out + since * 0.1;
+          turn.setFromAxisAngle(up, i * 2.1 + since * 0.25);
+          cloudMesh.setMatrixAt(
+            i,
+            m4.compose(p.set(Math.cos(a) * r, y, Math.sin(a) * r), turn, size.setScalar(s)),
+          );
+        }
+        cloudMesh.instanceMatrix.needsUpdate = true;
+      },
+    };
+  },
+};
+
+/** A felt party hat, flopped over to one side. */
+export const santaHat = (): THREE.Group =>
+  new PartKit()
+    .add(paint(WOOL, 0.3), new THREE.TorusGeometry(0.278, 0.062, 8, 22), [0, 0.445, 0.02], [H - 0.14, 0, 0])
+    .tube(RED, [0.235, 0.288, 0.15], [0, 0.52, 0.01], [-0.14, 0, 0], 18)
+    .tube(RED, [0.13, 0.236, 0.17], [0.02, 0.665, -0.015], [-0.14, 0, -0.18], 16)
+    .tube(RED, [0.075, 0.14, 0.17], [0.085, 0.78, -0.04], [-0.14, 0, -0.75], 12)
+    .tube(RED, [0.035, 0.08, 0.2], [0.235, 0.79, -0.05], [-0.1, 0, -1.85], 10)
+    .add(paint(WOOL, 0.3), new THREE.IcosahedronGeometry(0.08, 1), [0.35, 0.735, -0.05])
+    .build('wear:santaHat');
+
+/** A cotton beard on an elastic. `down` is how far it has slipped. */
+const beard = (name: string, down: number, tilt: number): THREE.Group => {
+  const k = new PartKit();
+  const wool = paint(WOOL, 0.3);
+  for (let i = 0; i < 5; i++) {
+    const s = (i - 2) / 2;
+    k.add(wool, new THREE.IcosahedronGeometry(0.075, 1), [
+      s * 0.135,
+      0.115 + Math.abs(s) * 0.055 - down,
+      0.2 - Math.abs(s) * 0.075,
+    ]);
+  }
+  for (const [x, y, z, r] of [
+    [-0.055, 0.045, 0.21, 0.075],
+    [0.055, 0.045, 0.21, 0.075],
+    [0, -0.02, 0.21, 0.07],
+  ] as const)
+    k.add(wool, new THREE.IcosahedronGeometry(r, 1), [x, y - down, z]);
+  const g = k.build(name);
+  // As wide as the chunky jaw it hangs off.
+  g.scale.set(1.35, 1.3, 1.12);
+  g.rotation.z = tilt;
+  return g;
+};
+export const fakeBeard = (): THREE.Group => beard('wear:fakeBeard', 0, 0);
+export const fakeBeardDown = (): THREE.Group => beard('wear:fakeBeardDown', 0.11, 0.16);
+
+/** What a dye pack does to a man who was holding it: red down his front. In the spine's space. */
+export const dyed = (): THREE.Group => {
+  const k = new PartKit();
+  const wet = paint(DYE, 0.35);
+  for (let i = 0; i < 9; i++) {
+    const a = (rnd(i, 1) - 0.5) * 2.1;
+    const y = 0.02 + rnd(i, 2) * 0.42;
+    const r = 0.215 + 0.05 * Math.sin((y / 0.44) * Math.PI);
+    k.add(
+      wet,
+      new THREE.SphereGeometry(0.06 + 0.07 * rnd(i, 3), 9, 7).scale(1, 1, 0.45),
+      [Math.sin(a) * r, y, Math.cos(a) * r * 0.86],
+      [0, a, 0],
+    );
+  }
+  return k.build('wear:dyed');
+};

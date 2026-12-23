@@ -2,6 +2,7 @@ import type { Feet } from './sculpt/palette';
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
+import { dyed, fakeBeard, fakeBeardDown, santaHat } from './bankKit';
 import { CRASH_HOLDS, headphones } from './crashKit';
 import { FIRE_WEARS } from './fireKit';
 import { airTank, FIRE_HOLDS } from './fireCrewKit';
@@ -133,7 +134,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
 /** Every name `hold` may use. */
 export const HOLD_KINDS: readonly string[] = [
   ...Object.keys(HOLDS),
-  ...ITEM_KINDS.filter((k) => k !== 'pistol' && k !== 'cuffs'),
+  ...ITEM_KINDS.filter((k) => k !== 'cuffs'),
 ];
 
 /** Items modelled lying along +x that point out of the fist instead of standing in it. */
@@ -168,6 +169,17 @@ function inFist(kind: string): THREE.Group | null {
   if (kind === 'phoneUp') {
     // Above the fists and between them, the screen toward the holder.
     model.position.set(0.1, -0.06, 0.12);
+  } else if (kind === 'pistol') {
+    // The barrel out of the front of the fist and the grip in the mitt, the size a drawn gun is.
+    model.quaternion.setFromRotationMatrix(
+      new THREE.Matrix4().makeBasis(
+        new THREE.Vector3(0, -1, 0),
+        new THREE.Vector3(-1, 0, 0),
+        new THREE.Vector3(0, 0, -1),
+      ),
+    );
+    model.scale.setScalar(1.5);
+    model.position.set(0.024, -0.09, 0.08);
   } else if (LYING.includes(kind)) {
     // Long side along the arm, face turned up toward the holder.
     model.quaternion.setFromRotationMatrix(
@@ -322,6 +334,10 @@ const WEARS: Record<string, Worn> = {
   napkinCollar: { on: 'neck', make: napkinCollar },
   bikeLock: { on: 'hips', make: bikeLock },
   waistGrip: { on: 'hips', make: waistGrip },
+  santaHat: { on: 'neck', make: santaHat },
+  fakeBeard: { on: 'neck', make: fakeBeard },
+  fakeBeardDown: { on: 'neck', make: fakeBeardDown },
+  dyed: { on: 'spine', make: dyed },
   backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },
   whiteBackpack: { on: 'spine', make: () => backpack(0xf2f0e8, 0xb8b4a8).build('wear:whiteBackpack') },
   /** The white one with raw steaks in it: a pink wet patch, and a drip down the side. */

@@ -1,7 +1,7 @@
 import { burstDoors } from '../doors';
 import { runOffTo } from './runOff';
 import { slumped } from './slump';
-import { shooterTick } from './shootout';
+import { drawn, holdsGun, shooterTick } from './shootout';
 import { suspectFists, tickDriverFists } from '../fists';
 import { bleedOutSeconds } from '../bleed';
 import { HUNCH_TURN, legHurt, limpOf, torsoHurt, woundPose } from './woundPose';
@@ -147,6 +147,12 @@ function checkBeat(world: World): void {
     world.events.push({ t: world.t, type: 'beatSkipped' });
     return;
   }
+  // It has been in his hand all along: there is nothing to reach for.
+  if (holdsGun(d)) {
+    // There is nothing to reach for: the gun is in his hand already.
+    if (d.intent === 'fight') drawn(world, d, world.si);
+    return;
+  }
   setState(world, 'reaching');
   world.events.push({ t: world.t, type: 'reach' });
   driverSay(world, freshLine(world, 'reach'), true);
@@ -195,6 +201,15 @@ function waitingForOfficer(world: World, dist: number): boolean {
   d.beatAt = beat ? world.t + world.rng.range(beat.after[0], beat.after[1]) : 1e9;
   driverSay(world, freshLine(world, 'agit'), true);
   return false;
+}
+
+/**
+ * A call with written scenes: a man muttering across the lot (or through a wall) would hold up the
+ * scene that is meant to play out here with someone else, so he keeps it to himself until you're near.
+ */
+const MUTTER_FAR = 8;
+function tooFarToMutter(world: World, dist: number): boolean {
+  return !!world.incident.scenes?.length && dist > MUTTER_FAR;
 }
 
 export function escape(world: World, car = false): void {
@@ -429,7 +444,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         break;
       }
       if (aimedAtDriver(world) && world.rng.next() < DT * 0.2) driverSay(world, freshLine(world, 'gunOut'));
-      else if (world.rng.next() < DT * (d.temper.kind === 'hostile' ? 0.25 : 0.15))
+      else if (
+        world.rng.next() < DT * (d.temper.kind === 'hostile' ? 0.25 : 0.15) &&
+        !tooFarToMutter(world, dist)
+      )
         driverSay(world, freshLine(world, 'agit'));
       checkFlee(world, dist);
       if (windingUp(d, 'bolt')) target = POSES.agitated;
