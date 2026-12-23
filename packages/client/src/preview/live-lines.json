@@ -1,0 +1,68 @@
+[
+  {
+    "who": "man",
+    "k": "driver/is-this-the-kind-of-thing-c8979a",
+    "cues": [
+      [0, "pleading", 0.8],
+      [0.62, "forcedSmile", 1]
+    ],
+    "after": "innocent"
+  },
+  {
+    "who": "man",
+    "k": "driver/do-you-ever-feel-like-youre",
+    "cues": [
+      [0, "evasive", 1],
+      [0.42, "alarmed", 0.75],
+      [0.62, "disbelief", 0.9],
+      [0.82, "smug", 1.1]
+    ],
+    "after": "sideeye"
+  },
+  {
+    "who": "man",
+    "k": "driver/aaaaagh-turn-it-off",
+    "shock": [0, 0.97],
+    "cues": [[0, "hurt", 1.15]],
+    "after": "exhausted"
+  },
+  {
+    "who": "vendor",
+    "k": "driver/hey-put-that-away-efa46b",
+    "cues": [[0, "yelling", 1]],
+    "after": "furious"
+  },
+  {
+    "who": "vendor",
+    "k": "driver/my-dad-painted-that-sign",
+    "cues": [
+      [0, "disappointed", 0.9],
+      [0.5, "tearful", 1]
+    ],
+    "after": "devastated"
+  },
+  {
+    "who": "clerk",
+    "k": "civilian/the-bag-has-a-name-tag",
+    "cues": [
+      [0, "judgmental", 0.9],
+      [0.6, "smug", 0.9]
+    ],
+    "after": "eyeRoll"
+  },
+  {
+    "who": "cop",
+    "k": "officer/i-need-you-to-stop-talking",
+    "cues": [[0, "irritated", 0.9]],
+    "after": "deadpan"
+  },
+  {
+    "who": "man",
+    "k": "driver/ooh-a-twist-i-love-a-917bb9",
+    "cues": [
+      [0, "impressed", 1],
+      [0.45, "amused", 1]
+    ],
+    "after": "laughing"
+  }
+]
