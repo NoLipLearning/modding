@@ -474,6 +474,8 @@ export function createSculptBody(
     stain(p);
   };
   let clock = 0;
+  /** Built or healed since the last `update`. */
+  let fresh = true;
   /** Paints the spreading stains onto a wounded part's colours as they stand at `clock`. */
   const stain = (p: Part) => {
     if (!p.wound || !p.soaks.length) return;
@@ -527,11 +529,13 @@ export function createSculptBody(
     update(t) {
       clock = t;
       // One a frame: a round in the belly can reach four parts, and doing them all at once is a hitch.
+      // A body just built or just healed (the video jumped to another moment) gets all its holes now.
       for (const p of parts.values())
         if (p.stale) {
           remesh(p);
-          break;
+          if (!fresh) break;
         }
+      fresh = false;
       for (const p of parts.values()) {
         if (!p.wound || !p.soaks.length) continue;
         if (p.detail) {
@@ -646,7 +650,12 @@ export function createSculptBody(
       return r;
     },
     heal() {
+      fresh = true;
       for (const p of parts.values()) {
+        // Also when it is dug but not drawn yet, or the hole would come back on the next `update`.
+        p.grid = null;
+        p.stale = false;
+        p.soaks.length = 0;
         if (!p.wound) continue;
         p.mesh.geometry = p.base;
         if (p.detail) {
@@ -656,9 +665,6 @@ export function createSculptBody(
         }
         p.wound.geo.dispose();
         p.wound = null;
-        p.grid = null;
-        p.stale = false;
-        p.soaks.length = 0;
       }
     },
     carved() {

@@ -27,13 +27,12 @@ function open(m: Cloth): Holes {
   const mat = m.material.clone();
   const before = m.material.onBeforeCompile;
   const key = m.material.customProgramCacheKey();
-  const size = m.scale.clone();
   mat.side = THREE.DoubleSide;
   mat.onBeforeCompile = (s, r) => {
     before.call(m.material, s, r);
     s.uniforms.uHoles = { value: holes.at };
     s.uniforms.uHoleN = holes.count;
-    s.uniforms.uHoleSize = { value: size };
+    s.uniforms.uHoleSize = { value: m.scale }; // live: a big head's trunk is fitted after this
     s.vertexShader =
       'varying vec3 vCloth;\nuniform vec3 uHoleSize;\n' +
       s.vertexShader.replace(

@@ -367,6 +367,7 @@ export function createCarry(
   let heldKind: string | undefined;
   let worn: { g: THREE.Group; update?: Worn['update'] }[] = [];
   let wornKey = '';
+  let shod: Feet | undefined;
   return {
     hold(kind) {
       if (kind === heldKind) return;
@@ -381,7 +382,9 @@ export function createCarry(
       if (key === wornKey) return;
       wornKey = key;
       const feet = (kinds ?? []).map((k) => ON_FOOT[k]).filter((f) => !!f);
-      onFeet(feet.length ? Object.assign({}, ...feet) : undefined);
+      const now: Feet | undefined = feet.length ? Object.assign({}, ...feet) : undefined;
+      // Only when the shoes change: it builds the whole body again.
+      if (now?.L !== shod?.L || now?.R !== shod?.R) onFeet((shod = now));
       for (const w of worn) dropModel(w.g);
       worn = (kinds ?? []).flatMap((k) => {
         const def = WEARS[k];

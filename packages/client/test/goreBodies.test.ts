@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { SimEvent } from '@ci/shared';
 import { BODY_SCALE, forwardKinematics, hitVolumes, HIT_PARTS, POSES } from '@ci/sim';
+import { holesIn } from '../src/render/clothHoles';
 import { createGore } from '../src/render/gore';
 import { createGroundLimbs } from '../src/render/groundLimbs';
 import { createHumanView, type HumanColors, type HumanView } from '../src/render/humanView';
@@ -178,5 +179,52 @@ describe('shoes', () => {
     v.carry.wear(undefined);
     expect(corners(partMesh(v, 'kneeL'))).toBe(bare);
     expect(Slot.strap).toBeGreaterThan(0);
+  });
+
+  // Found by a second pair of eyes on Dec 23: holes wait their turn to be drawn, one part a frame.
+  it('healed right after a hit, the holes do not grow back', () => {
+    const { v, scene } = person();
+    const body = () => v.bodyMeshes.slice(0, 13).map(corners);
+    const before = body();
+    for (const part of [1, 2, 7, 8]) shoot(v, scene, part, [0.02, -0.05, 0.2]);
+    v.heal();
+    for (let i = 0; i < 12; i++) v.update(6 + i / 30);
+    expect(body()).toEqual(before);
+  });
+
+  it('jumping the video to after a shot shows every hole at once', () => {
+    const { v } = person();
+    const parts = ['spine', 'hips', 'hipL', 'hipR', 'kneeL'] as const;
+    v.update(5);
+    v.heal();
+    const before = parts.map((n) => shape(partMesh(v, n)));
+    for (const n of parts) v.carve(n, { x: 0, y: n === 'spine' ? 0.1 : -0.1, z: 0.12 }, 0.07, 3, true);
+    v.update(9);
+    parts.forEach((n, i) => expect(shape(partMesh(v, n)), n).not.toBe(before[i]));
+  });
+
+  it('taking off headphones leaves the wounds alone', () => {
+    const { v, scene } = person();
+    v.carry.wear(['sandalL', 'headphones']);
+    shoot(v, scene, 1, [0.02, 0.1, 0.25]);
+    const mesh = partMesh(v, 'spine');
+    v.carry.wear(['sandalL']);
+    expect(partMesh(v, 'spine')).toBe(mesh);
+  });
+
+  it('a hole in an apron keeps its size and place when the heads go big', () => {
+    const { v, scene } = person({ outfit: 'apron' });
+    shoot(v, scene, 7, [0.02, -0.12, 0.25]);
+    const cloth = () => v.bodyMeshes.filter((m) => holesIn(m));
+    expect(cloth()).toHaveLength(1);
+    v.setBig(true);
+    const m = cloth()[0]!;
+    const s = {
+      uniforms: {} as Record<string, { value: THREE.Vector3 }>,
+      vertexShader: '',
+      fragmentShader: '',
+    };
+    (m.material as THREE.Material).onBeforeCompile(s as never, null as never);
+    expect(s.uniforms.uHoleSize!.value.toArray()).toEqual(m.scale.toArray());
   });
 });
