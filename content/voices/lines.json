@@ -17629,6 +17629,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "copy-unit-12-drones-on-its-31f416",
+  "text": "Copy, Unit 12. Drone's on its way with more."
+ },
+ {
+  "voice": "dispatch",
   "key": "copy-unit-12-he-ran-off-a069cf",
   "text": "Copy, Unit 12. He ran off without paying. Four twelve."
  },
@@ -17796,6 +17801,11 @@
   "voice": "dispatch",
   "key": "engine-1-trash-can-fire-send-c5f68f",
   "text": "Engine 1, trash can fire. Send whoever is awake."
+ },
+ {
+  "voice": "dispatch",
+  "key": "fleet-says-youre-good-bdcc1f",
+  "text": "Fleet says you're good."
  },
  {
   "voice": "dispatch",
@@ -17976,6 +17986,11 @@
   "voice": "dispatch",
   "key": "is-that-the-food-414436",
   "text": "Is that the food?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "its-coming-unit-12-its-a-2ce370",
+  "text": "It's coming, Unit 12. It's a drone, it's doing its best."
  },
  {
   "voice": "dispatch",
@@ -20359,6 +20374,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-12-thats-your-ammo-its-8eaaf2",
+  "text": "Unit 12, that's your ammo. It's right next to you."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-12-the-anchor-216-main-f03527",
   "text": "Unit 12, The Anchor, 216 Main St. A regular won't leave. She just wants him driven home."
  },
@@ -20781,6 +20801,16 @@
   "voice": "dispatch",
   "key": "unit-12-well-reassign-unit-14-f07586",
   "text": "Unit 12, we'll reassign. Unit 14, take the other dryer at Spin Cycle."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-you-gotta-stop-the-0f13be",
+  "text": "Unit 12, you gotta stop the car. It can't fix it while you're driving it."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-your-ammos-outside-the-d97ed9",
+  "text": "Unit 12, your ammo's outside. The drone doesn't do doors."
  },
  {
   "voice": "dispatch",
@@ -22154,6 +22184,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "yeah-fleet-saw-drones-coming-stay-48b219",
+  "text": "Yeah, fleet saw. Drone's coming, stay with the car."
+ },
+ {
+  "voice": "dispatch",
   "key": "you-can-just-talk-to-people-bde24c",
   "text": "You can just talk to people, you know. T. Words. You have them."
  },
@@ -22176,6 +22211,11 @@
   "voice": "dispatch",
   "key": "you-want-the-color-30693d",
   "text": "You want the color?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "your-cars-fine-unit-12-theyre-6d93c5",
+  "text": "Your car's fine, Unit 12. They're sending the drone anyway, it's already up."
  },
  {
   "voice": "dispatch",
@@ -109821,6 +109861,16 @@
   "voice": "officer",
   "key": "unit-12-im-in-the-lobby-8edc24",
   "text": "Unit 12, I'm in the lobby. Of the station. Where I work."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-im-low-on-ammo-ede8cf",
+  "text": "Unit 12, I'm low on ammo. Can somebody bring me some?"
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-my-cars-pretty-beat-5470c7",
+  "text": "Unit 12, my car's pretty beat up. Can fleet take a look?"
  },
  {
   "voice": "officer",

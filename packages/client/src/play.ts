@@ -99,6 +99,7 @@ import { setListener, sfx, sting } from './audio/sfx';
 import { createCarRadio } from './audio/carRadio';
 import { createPieceMusic, musicPiece } from './audio/pieceMusic';
 import { smokeSeen } from './render/smokeEye';
+import { createFleetSound } from './audio/fleetSound';
 import { createFireSound, WET_S, yellerName } from './audio/fireSound';
 import { createPieceSounds } from './audio/pieceSounds';
 import { tickAcoustics } from './audio/acoustics';
@@ -271,6 +272,7 @@ export function createPlay(d: PlayDeps) {
   const partyMusic = createPieceMusic();
   const pieceSounds = createPieceSounds();
   const fireSound = createFireSound();
+  const fleetSound = createFleetSound();
   /** When the fire department last hosed our own lens. */
   let wetAt = -99;
   const carRadio = createCarRadio((text) => caption('KPLD 88.1', text, say(text, 'narrator', false)));
@@ -844,6 +846,7 @@ export function createPlay(d: PlayDeps) {
     if (e.type === 'officerUp' && e.by === (net ? net.me : 0) && !e.backup && !e.self)
       startGesture('revive', e.t);
     fireSound.event(e, w.officer.pos, w.incident.id);
+    fleetSound.event(e, mine(e));
     switch (e.type) {
       case 'soaked':
         if (e.man === undefined && mine(e)) wetAt = e.t;
@@ -1585,6 +1588,7 @@ export function createPlay(d: PlayDeps) {
         partyMusic.update(musicPiece(w.site?.adds?.props), w.pieces, cam.position);
         pieceSounds.update(w.site?.adds?.props, w.pieces, w.t);
         fireSound.update(f);
+        fleetSound.update(f);
         const rd = w.officer.reloadUntil - w.t;
         const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
         chest.pistolState(w.officer.ammo === 0);
