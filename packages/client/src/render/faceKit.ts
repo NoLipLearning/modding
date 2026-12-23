@@ -438,15 +438,15 @@ function faceMaterial(
 }
 
 // Share the existing face texture. Only the sampling position near each dot eye moves.
-// At most four variants per material, regardless of how many people share the picture.
+// A few variants per material, regardless of how many people share the picture. Still eyes (0) go
+// through the same shader, so nothing has to be built the first time somebody looks aside mid-call.
 const variants = new WeakMap<THREE.MeshToonMaterial, Map<Eyes, THREE.MeshToonMaterial>>();
 function eyesOn(m: THREE.MeshToonMaterial, eyes: Eyes) {
-  if (!eyes) return m;
   let set = variants.get(m);
   if (!set) variants.set(m, (set = new Map()));
   const cached = set.get(eyes);
   if (cached) return cached;
-  const out = m.clone();
+  const out = eyes ? m.clone() : m;
   out.customProgramCacheKey = () => 'pd-eye-motion-1';
   out.onBeforeCompile = (shader) => {
     shader.uniforms.eyeMotion = {
