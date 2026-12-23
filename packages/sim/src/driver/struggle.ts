@@ -187,7 +187,6 @@ function grabbing(world: World): { pose: number[]; rate: number; yaw?: number } 
   }
   if (dist2d(d.pos, g.pos) > GRAB_M) {
     d.rise = 0;
-    d.runPhase += DT * 9;
     return { pose: POSES.agitated, rate: 8, yaw: chase(world, g.pos, d.legHits > 0 ? 1.3 : GRAB_SPEED) };
   }
   d.rise += DT / GRAB_S;

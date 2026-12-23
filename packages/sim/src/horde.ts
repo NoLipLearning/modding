@@ -1,3 +1,4 @@
+import { setOff, strideAmount, strideRate, swing } from './gait';
 import { castFor } from './cast';
 import { damp, dist2d, wrapAngle, type Vec3 } from '@ci/shared';
 import { civSay } from './civilians/ai';
@@ -576,7 +577,8 @@ function moveTo(world: World, c: Civilian, to: Vec3, speed: number): number {
     f.pathAt = world.t + 0.5;
   }
   const { yaw } = walkStep(world, c.pos, c.path, speed, 0.3);
-  c.runPhase += DT * (speed > 2 ? 11 : 7);
+  if (!c.stride) c.runPhase = setOff(c.runPhase);
+  c.runPhase += DT * strideRate(speed);
   return yaw;
 }
 
@@ -702,13 +704,10 @@ export function tickFighter(world: World, c: Civilian): void {
   c.yaw = wrapAngle(c.yaw + wrapAngle(yaw - c.yaw) * (1 - Math.exp(-10 * DT)));
   for (let i = 0; i < pose.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, pose[i] ?? 0, 14, DT);
   const out = c.blend.slice();
+  delete c.stride;
   if (moving) {
-    const amp = moving > 2 ? 0.9 : 0.45;
-    const s = Math.sin(c.runPhase);
-    out[12] = (out[12] ?? 0) + s * amp;
-    out[14] = (out[14] ?? 0) - s * amp;
-    out[13] = Math.max(0, -s) * amp;
-    out[15] = Math.max(0, s) * amp;
+    c.stride = { phase: c.runPhase, amt: strideAmount(moving) };
+    swing(out, c.stride);
   }
   c.pose = out;
 }

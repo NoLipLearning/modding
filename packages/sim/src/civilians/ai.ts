@@ -1,3 +1,4 @@
+import { setOff, strideAmount, strideRate, swing } from '../gait';
 import {
   CIVILIAN_BEHAVIORS,
   damp,
@@ -232,13 +233,10 @@ export function updateCivilians(world: World): void {
     c.yaw = wrapAngle(c.yaw + wrapAngle(yawT - c.yaw) * (1 - Math.exp(-6 * DT)));
     for (let i = 0; i < target.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, target[i] ?? 0, 7, DT);
     const out = c.blend.slice();
-    if (c.state === 'walk') {
-      const amp = c.goal === 'flee' ? 0.9 : 0.45;
-      const s = Math.sin(c.runPhase);
-      out[12]! += s * amp;
-      out[14]! -= s * amp;
-      out[6]! -= s * amp * 0.8;
-      out[9]! += s * amp * 0.8;
+    delete c.stride;
+    if (c.state === 'walk' && c.paced) {
+      c.stride = { phase: c.runPhase, amt: strideAmount(c.paced) };
+      swing(out, c.stride);
     }
     layBeats(world, c, out);
     c.pose = out;
@@ -253,7 +251,9 @@ const mix = (a: readonly number[], b: readonly number[], k: number) =>
 function stepAlong(world: World, c: Civilian, speed: number): number {
   if (!c.path.length) return arrive(world, c);
   const { yaw } = walkStep(world, c.pos, c.path, speed, RADIUS);
-  c.runPhase += DT * (speed > 2 ? 11 : 7);
+  if (!c.stride) c.runPhase = setOff(c.runPhase);
+  c.runPhase += DT * strideRate(speed);
+  c.paced = speed;
   return yaw;
 }
 

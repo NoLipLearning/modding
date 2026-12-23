@@ -2,7 +2,7 @@
  * Makes the box people move like people, on screen only (the sim's pose stays the truth for hits):
  *  - poses ease in and out with a spring per joint, and arms move a little ahead of the hips and
  *    knees, so going to hands up, kneeling or prone reads as one fluid motion instead of a snap;
- *  - a walk cycle whenever someone moves without the sim's own run cycle;
+ *  - how far through a stride someone is, and what their arms and back do about it (the feet: `steps.ts`);
  *  - breathing and a slow weight shift from leg to leg while standing;
  *  - someone talking moves with their own voice: the head dips on the loud syllables;
  *  - the head turns to watch whoever they're watching (usually the nearest officer);
@@ -10,7 +10,8 @@
  *    recovers. Worked out from the hit's time, not stepped, so seeking a replay gives the same pose.
  */
 import { listenNod } from './attention';
-import { BODY_SCALE, RIG } from '@ci/sim';
+import { setOff, strideRate, swing as unswing, type Stride } from '@ci/sim';
+import type { Gait } from './steps';
 import { wrapAngle } from '@ci/shared';
 
 /** Spring stiffness per pose key (higher = quicker); order matches POSE_KEYS in @ci/sim. */
@@ -32,7 +33,6 @@ const OMEGA = [
   9, // hipRx
   9, // kneeR
 ];
-const LEG = BODY_SCALE * (RIG.thigh + RIG.shin);
 const N = OMEGA.length;
 
 export type LifeInput = {
@@ -48,6 +48,8 @@ export type LifeInput = {
   eyes?: number;
   /** The hands are busy (a raised gun, a gurney): walk with the legs only, no arm swing. */
   armsHeld?: boolean;
+  /** The stride the sim has already swung into the pose (`Frame`'s `stride`). */
+  stride?: Stride;
   listener?: { since: number; personality?: string };
   /** How loud they are speaking right now, 0 (silent) to 3. */
   voice?: number;
@@ -87,12 +89,26 @@ export function createLife(seed: number) {
   let lastX = 0;
   let lastZ = 0;
   let speed = 0;
-  let stride = 0;
+  /** How much they are on the move, and their speed a moment ago. */
+  let going = 0;
+  let slow = 0;
+  const gait: Gait = {
+    t: 0,
+    fresh: true,
+    moving: false,
+    vx: 0,
+    vz: 0,
+    speed: 0,
+    phase: (seed % 2) * Math.PI,
+    run: 0,
+  };
+  const still = new Array<number>(N).fill(0);
   let look = 0;
   let tilt = 0;
   const ph = (seed % 997) * 0.37;
 
   return {
+    gait,
     /** Forget the motion so far (next call snaps to the pose): after a ragdoll or a jump in time. */
     reset() {
       ready = false;
@@ -108,8 +124,17 @@ export function createLife(seed: number) {
       if (jolts.length > 8) jolts.shift();
     },
     /** The pose to draw this frame, built from the sim's `pose`. */
-    apply(pose: readonly number[], f: LifeInput): readonly number[] {
+    apply(posed: readonly number[], f: LifeInput): readonly number[] {
+      let pose = posed;
+      if (f.stride) {
+        // The sim's own leg and arm swing comes out again: `steps.ts` plants the feet in the same step.
+        for (let i = 0; i < N; i++) still[i] = posed[i] ?? 0;
+        unswing(still, f.stride, -1);
+        pose = still;
+      }
       const dt = f.t - lastT;
+      gait.t = f.t;
+      gait.fresh = false;
       if (!ready || dt < 0 || dt > 0.5) {
         for (let i = 0; i < N; i++) {
           pos[i] = pose[i] ?? 0;
@@ -122,15 +147,21 @@ export function createLife(seed: number) {
         lastT = f.t;
         lastX = f.x;
         lastZ = f.z;
-        stride = 0;
-        speed = 0;
+        speed = slow = going = 0;
+        gait.fresh = true;
+        gait.moving = false;
+        gait.vx = gait.vz = gait.speed = gait.run = 0;
         look = tilt = 0;
-        return pose;
+        return pose === still ? still.slice() : pose;
       }
       lastT = f.t;
       if (dt > 0) {
-        const v = Math.hypot(f.x - lastX, f.z - lastZ) / dt;
-        speed += (Math.min(v, 6) - speed) * (1 - Math.exp(-8 * dt));
+        const [vx, vz] = [(f.x - lastX) / dt, (f.z - lastZ) / dt];
+        const cap = Math.min(1, 7 / Math.max(7, Math.hypot(vx, vz)));
+        const k = 1 - Math.exp(-14 * dt);
+        gait.vx += (vx * cap - gait.vx) * k;
+        gait.vz += (vz * cap - gait.vz) * k;
+        speed = Math.hypot(gait.vx, gait.vz);
       }
       lastX = f.x;
       lastZ = f.z;
@@ -157,62 +188,71 @@ export function createLife(seed: number) {
         out[i] = pos[i]!;
       }
 
+      // The stride: a phase that goes round with the ground covered. The legs themselves are `steps.ts`.
+      gait.speed = speed;
+      const was = gait.moving;
+      gait.moving = speed > (was ? 0.2 : 0.32);
+      if (gait.moving) {
+        if (!was) gait.phase = f.stride ? f.stride.phase : setOff(gait.phase);
+        else gait.phase += dt * strideRate(speed);
+        // In step with the legs that get hit.
+        if (f.stride)
+          gait.phase += wrapAngle(f.stride.phase - gait.phase) * (was ? 1 - Math.exp(-9 * dt) : 1);
+      }
+      gait.run = Math.min(1, Math.max(0, (speed - 2) / 1.7));
+      gait.limp = f.stride?.limp;
+      going += ((gait.moving ? 1 : 0) - going) * (1 - Math.exp(-8 * dt));
+
       const upright = (pose[0] ?? 0) > 0.8 && Math.abs(pose[1] ?? 0) < 0.3;
-      // The sim already swings the legs when someone runs; only add a walk when the legs are still.
-      const legsStill = Math.abs((pose[12] ?? 0) - (pose[14] ?? 0)) < 0.25;
-      if (upright && legsStill && speed > 0.35) {
-        const k = Math.min(1, (speed - 0.35) / 1.2);
-        // 0 walking, 1 running: longer, higher strides, bent arms pumping, a lean and a lower body.
-        const run = Math.min(1, Math.max(0, (speed - 2.2) / 1.8));
-        // Each stance covers twice the ankle reach. Round the turns at toe-off and
-        // heel strike, keeping the support foot moving nearly linearly under the hip.
-        const reach = LEG * (0.52 + 0.2 * run);
-        const strideLen = 4 * reach * Math.max(0.45, k) * (1 + 0.55 * run);
-        stride += dt * ((Math.PI * 2 * speed) / strideLen);
-        const s = Math.sin(stride);
-        const c = Math.cos(stride);
-        const travel = (2 / Math.PI) * Math.asin(s * 0.985);
-        const angle = Math.asin((travel * reach) / LEG) * k;
-        const lean = run * 0.18 * k;
-        out[12]! += angle - lean;
-        out[14]! -= angle + lean;
-        // A knee folds while its leg swings forward (the hip angle falling) and stays nearly straight
-        // while it carries the weight. The old cycle had this backwards: legs swung through stiff
-        // and buckled while pushing off, which is what made the walk look so wrong.
-        const kneeAmp = (0.75 + run * 0.85) * k;
-        const lift = (v: number) => (v > 0 ? v * v * (3 - 2 * v) : 0);
-        out[13]! += lift(-c) * kneeAmp + 0.08 * k;
-        out[15]! += lift(c) * kneeAmp + 0.08 * k;
-        if (!f.armsHeld) {
-          const arm = (0.38 + run * 0.32) * k;
-          out[6]! -= s * arm;
-          out[9]! += s * arm;
+      if ((pose[0] ?? 0) > 0.3 && Math.abs(pose[1] ?? 0) < 0.6 && going > 0.02) {
+        const { run } = gait;
+        const k = going * Math.min(1, 0.35 + speed / 1.6);
+        const s = Math.sin(gait.phase);
+        // Each arm goes with the other side's leg, unless it has something to do.
+        const arm = (0.4 + run * 0.4) * k * (f.armsHeld ? 0 : 1);
+        for (const i of [0, 1] as const) {
+          const [sh, side, el] = [6 + i * 3, 7 + i * 3, i ? 11 : 8];
+          const idle = 1 - 0.8 * Math.min(1, Math.max(0, (Math.abs(pose[sh] ?? 0) - 0.3) / 0.5));
+          const swings = (i ? s : -s) * arm * idle;
+          out[sh]! += swings;
+          if (f.armsHeld) continue;
           // Elbows: a relaxed bend walking, a tight pump running (kept if the pose bends them more).
-          const el = -(0.25 + run * 1.05) * k;
-          out[8] = Math.min(out[8]!, el + (pose[8] ?? 0) * 0.3);
-          out[11] = Math.min(out[11]!, el + (pose[11] ?? 0) * 0.3);
-          out[7]! += 0.06 * k;
-          out[10]! -= 0.06 * k;
+          const bend = -(0.25 + run * 1.05) * k * idle;
+          out[el] = Math.min(out[el]!, bend + (pose[el] ?? 0) * 0.3) + Math.min(0, swings) * 0.35;
+          out[side]! += (i ? -0.06 : 0.06) * k * idle;
         }
-        // Up at mid-stance, down as the feet pass; lower and bouncier running.
-        out[0]! += Math.abs(c) * (0.022 + run * 0.03) * k - (0.012 + run * 0.04) * k;
-        out[3]! += s * (0.07 + run * 0.05) * k;
-        out[2]! += (0.04 + run * ((pose[2] ?? 0) > 0.2 ? 0.05 : 0.22)) * k;
-      } else if (upright) {
+        // Running, the whole body leaves the ground and comes down again.
+        out[0]! -= Math.cos(2 * gait.phase) * 0.07 * run * k + 0.05 * run * k;
+        // The shoulders turn against the hips (`steps.ts` turns those).
+        out[3]! -= s * (0.19 + run * 0.05) * k;
+        out[5]! += s * 0.09 * k;
+        out[2]! += (0.04 + run * ((pose[2] ?? 0) > 0.2 ? 0.05 : 0.2)) * k;
+        // Leans into speeding up and slowing down.
+        const push = dt > 0 ? (speed - slow) * 0.16 : 0;
+        out[2]! +=
+          Math.max(-0.16, Math.min(0.16, push)) *
+          (gait.vx * Math.sin(f.yaw) + gait.vz * Math.cos(f.yaw) < 0 ? -1 : 1);
+      }
+      slow += (speed - slow) * (1 - Math.exp(-3 * dt));
+      if (upright && going < 0.98) {
         // Breathing and a slow shift of weight from foot to foot.
-        const b = Math.sin(f.t * 1.7 + ph);
+        const still = 1 - going;
+        const b = Math.sin(f.t * 1.7 + ph) * still;
         // Stands on one leg for a while, then the other; the free knee goes slack.
-        const lean = Math.tanh(3 * Math.sin(f.t * 0.31 + ph)) * (legsStill ? 0.13 : 0);
+        const lean =
+          Math.tanh(3 * Math.sin(f.t * 0.31 + ph)) *
+          still *
+          (Math.abs((pose[12] ?? 0) - (pose[14] ?? 0)) < 0.25 ? 0.13 : 0);
         const [hip, knee] = lean > 0 ? [12, 13] : [14, 15];
         out[hip]! -= Math.abs(lean) / 2;
         out[knee]! += Math.abs(lean);
         out[2]! += b * 0.012;
         out[7]! += b * 0.015;
         out[10]! -= b * 0.015;
-        out[3]! += Math.sin(f.t * 0.37 + ph) * 0.05;
-        out[4]! += Math.sin(f.t * 0.53 + ph * 2) * 0.03;
-        out[8]! += Math.sin(f.t * 0.8 + ph) * 0.04;
-        out[11]! += Math.sin(f.t * 0.9 + ph * 3) * 0.04;
+        out[3]! += Math.sin(f.t * 0.37 + ph) * 0.05 * still;
+        out[4]! += Math.sin(f.t * 0.53 + ph * 2) * 0.03 * still;
+        out[8]! += Math.sin(f.t * 0.8 + ph) * 0.04 * still;
+        out[11]! += Math.sin(f.t * 0.9 + ph * 3) * 0.04 * still;
       }
 
       // Talking: quick to rise with the voice, slow to fall, so it dips on stresses and rests in pauses.

@@ -1,0 +1,46 @@
+import { clamp } from '@ci/shared';
+
+/**
+ * Walking and running, in numbers both the rules and the picture use. The sim swings the legs (they are
+ * what a shot hits); the client takes that swing out again, plants each foot on the ground in the same
+ * step (client `render/steps.ts`) and bends the leg to it, so what is drawn is what gets hit.
+ */
+
+/** Metres covered by a left and a right step together at `v` metres a second. Short legs take short steps. */
+export const strideLength = (v: number): number => 0.32 + 0.36 * Math.max(0, v);
+/** The share of a stride each foot is on the ground: well over half walking, a quarter in a sprint. */
+export const groundShare = (v: number): number => clamp(0.7 - 0.11 * v, 0.24, 0.68);
+/** Radians of stride a second. */
+export const strideRate = (v: number): number => (2 * Math.PI * v) / strideLength(v);
+/** Slower than this is a shuffle, not a walk. */
+export const WALK_FROM = 0.3;
+
+/** Setting off: with the legs together, one foot down and the other half way through its step. */
+export const setOff = (phase: number): number => Math.ceil(phase / Math.PI) * Math.PI;
+
+/** Where someone is in their stride: 0 is the left foot on the ground right under them. */
+export type Stride = {
+  phase: number;
+  /** 0 standing, 1 a sprint. */
+  amt: number;
+  /** The leg they favour. */
+  limp?: 'L' | 'R' | 'LR';
+};
+
+/** Adds (or, `sign` -1, takes out) a stride's swing: 16 pose angles. */
+export function swing(out: number[], s: Stride, sign: 1 | -1 = 1): void {
+  const sn = Math.sin(s.phase) * s.amt * sign;
+  const c = Math.cos(s.phase) * s.amt * sign;
+  const left = s.limp?.includes('L') ? 0.4 : 1;
+  const right = s.limp?.includes('R') ? 0.4 : 1;
+  out[12]! += sn * 0.9 * left;
+  out[14]! -= sn * 0.9 * right;
+  // The knee folds while its leg comes forward.
+  const fold = (k: number) => (k * sign > 0 ? k * 1.3 : 0);
+  out[13]! += fold(-c) * left;
+  out[15]! += fold(c) * right;
+  out[6]! -= sn * 0.8;
+  out[9]! += sn * 0.8;
+}
+/** How big the swing is at `v` metres a second. */
+export const strideAmount = (v: number): number => clamp(0.22 + v * 0.17, 0.25, 1);

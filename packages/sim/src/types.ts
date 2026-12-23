@@ -378,6 +378,8 @@ export type Driver = {
   exitAt: number;
   aided: boolean;
   runPhase: number;
+  /** The step they are in the middle of, while they move (see `gait.ts`). */
+  stride?: import('./gait').Stride;
   flinch: number;
   deadLogged: boolean;
   bledOut: boolean;
@@ -476,6 +478,10 @@ export type Civilian = {
   phoneOut: boolean;
   speakAt: number;
   runPhase: number;
+  /** The step they are in the middle of, while they move (see `gait.ts`). */
+  stride?: import('./gait').Stride;
+  /** The speed of their last step along a path. */
+  paced?: number;
   /** Seconds left of reeling from a punch. */
   stagger: number;
   /** Plan 13: a horde fighter's brain (see `horde.ts`). */
@@ -580,6 +586,8 @@ export type Frame = {
     knifeOut?: boolean;
     phoneOut: boolean;
     doorAngle: number;
+    /** Their stride, already swung into `pose` (missing while they stand, and in older recordings). */
+    stride?: import('./gait').Stride;
     /** 45 particle floats while ragdolled, else null. */
     ragdoll: number[] | null;
     /** Limbs taken off, and where each lies. */
@@ -596,7 +604,14 @@ export type Frame = {
   /** The other officers on a co-op call, same order as `world.officers` minus the first. */
   others?: Frame['officer'][];
   /** Civilians, same order as `incident.civilians` (missing in older recordings). */
-  civilians?: ({ pos: Vec3; yaw: number; pose: number[]; phone: boolean; gone: boolean } & StageFrame)[];
+  civilians?: ({
+    pos: Vec3;
+    yaw: number;
+    pose: number[];
+    phone: boolean;
+    gone: boolean;
+    stride?: import('./gait').Stride;
+  } & StageFrame)[];
   /** Pieces of the call's scene that have changed, and things people put down or dropped (see `stage.ts`). */
   pieces?: World['pieces'];
   litter?: World['litter'];

@@ -32,15 +32,13 @@ export function woundPose(d: Driver, out: number[], t: number, running: number |
   const hurtL = legHurt(d, 'L');
   const hurtR = legHurt(d, 'R');
   if (upright && running !== null && (hurtL || hurtR)) {
-    // A limp: the hit leg takes a short stiff step, the body dips onto it and leans forward.
+    // A limp: the hit leg takes a short stiff step (`swing` in gait.ts), the body dips onto it and leans forward.
     const s = Math.sin(running);
-    for (const [hurt, hip, knee, sign] of [
-      [hurtL, 12, 13, 1],
-      [hurtR, 14, 15, -1],
+    for (const [hurt, sign] of [
+      [hurtL, 1],
+      [hurtR, -1],
     ] as const) {
       if (!hurt) continue;
-      out[hip] = (out[hip] ?? 0) * 0.4;
-      out[knee] = Math.min(out[knee] ?? 0, 0.35);
       out[0] = (out[0] ?? 0) - Math.max(0, -s * sign) * 0.07;
     }
     out[2] = (out[2] ?? 0) + 0.18;
