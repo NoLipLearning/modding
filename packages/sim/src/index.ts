@@ -35,6 +35,7 @@ export {
   sceneHolds,
   sceneIf,
   sceneNow,
+  sceneHasCall,
   scenePlaying,
   sceneProps,
   type SceneState,

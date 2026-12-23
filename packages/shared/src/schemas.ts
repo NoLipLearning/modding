@@ -558,6 +558,8 @@ export const ObjectiveSchema = z.object({
   failed: ConditionSchema.optional(),
   /** Optional objectives are shown but never count as failed when the call ends. */
   optional: z.boolean().optional(),
+  /** Kept off the list until this flag is up, and then the one to do now, before any other. */
+  now: z.string().optional(),
 });
 export type Objective = z.infer<typeof ObjectiveSchema>;
 export const TriggerSchema = z.object({
