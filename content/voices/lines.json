@@ -18124,6 +18124,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "officer-down-by-officer-the-dog-9e1d49",
+  "text": "Officer down! By officer! The dog saw everything!"
+ },
+ {
+  "voice": "dispatch",
   "key": "oh-hes-running-hes-running-press-d07e8f",
   "text": "Oh, he's running. He's running! Press 2, get your taser out. Don't shoot him. Just wait. He's not gonna get far."
  },
@@ -22161,6 +22166,11 @@
   "voice": "dispatch",
   "key": "you-gotta-say-something-to-him-bbc941",
   "text": "You gotta say something to him. T. Just say anything."
+ },
+ {
+  "voice": "dispatch",
+  "key": "you-shot-me-the-dog-has-4d5b9a",
+  "text": "You shot me? The DOG has a better record than you."
  },
  {
   "voice": "dispatch",

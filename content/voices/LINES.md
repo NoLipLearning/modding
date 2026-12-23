@@ -4,7 +4,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 `packages/client/public/voice/mine/<who>/<file>.mp3` (or .wav), using the file name below. Then run
 `npm run voices -- --index`. Your recording replaces the AI voice for that line only.
 
-## dispatch (1035)
+## dispatch (1039)
 
 | File | Line |
 |---|---|
@@ -168,6 +168,8 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | dispatch-to-all-units-todays-password-af2c51 | Dispatch to all units: today's password is "password." Please change it. Please do not change it. |
 | dispatch-to-the-whole-crew-whoever-a8d1a1 | Dispatch to the whole crew: whoever keeps keying up just to breathe, we know it is you. All of you. |
 | dozer-says-let-him-finish-the-4d06e1 | Dozer says let him finish the delivery. |
+| engine-1-respond-to-a-fire-2811bf | Engine 1, respond to a fire. Police are on scene, so expect it to be worse. |
+| engine-1-trash-can-fire-send-c5f68f | Engine 1, trash can fire. Send whoever is awake. |
 | follow-the-arrow-l-for-the-f9ae90 | Follow the arrow. L for the lights if you want to feel important. Hold it for the siren. |
 | follow-the-arrow-l-is-your-5f9175 | Follow the arrow. L is your lights. Hold it down if you want the siren. You don't need the siren. |
 | follow-the-marker-forward-back-left-1bb6e7 | Follow the marker. Forward, back, left, right. Just don't hit anything. |
@@ -233,6 +235,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | now-get-him-out-of-the-7bfc64 | Now get him out of the car. Be nice about it. |
 | now-that-is-policing-nobody-chased-b35477 | Now THAT is policing. Nobody chased anybody. Write that down. Actually don't. |
 | off-the-road-behind-the-car-69503c | Off the road! Behind the car! Let the strip do the work, that's what we pay it for. |
+| officer-down-by-officer-the-dog-9e1d49 | Officer down! By officer! The dog saw everything! |
 | oh-hes-running-hes-running-press-d07e8f | Oh, he's running. He's running! Press 2, get your taser out. Don't shoot him. Just wait. He's not gonna get far. |
 | oh-no-no-thats-a-pursuit-0b7b88 | Oh, no. No, that's a pursuit. They want the spikes. Hit Y, and get to the marker. Go, go. |
 | okay-side-of-the-road-face-5b8949 | Okay, side of the road. Face across it and hit F. Then get out of the road. I'm serious, get out of the road. |
@@ -1041,6 +1044,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | you-can-just-talk-to-people-bde24c | You can just talk to people, you know. T. Words. You have them. |
 | you-done-okay-hit-z-when-99764b | You done? Okay, hit Z when you're done. That's Code Four. Then we gotta watch the tape. |
 | you-gotta-say-something-to-him-bbc941 | You gotta say something to him. T. Just say anything. |
+| you-shot-me-the-dog-has-4d5b9a | You shot me? The DOG has a better record than you. |
 | you-want-the-color-30693d | You want the color? |
 | youre-driving-f-on-the-drivers-3e916e | You're driving. F on the driver's door. I'll be on this side. |
 
