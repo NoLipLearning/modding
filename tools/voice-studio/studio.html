@@ -90,6 +90,7 @@
   <span class="small dim" id="count"></span>
   <button id="next" class="main" hidden></button>
   <details class="menu" id="menu"><summary>All steps</summary><div>
+    <button id="newcalls" hidden>Record new calls<span id="sb"></span></button>
     <button id="fixwrong">Fix wrong voices<span id="s0"></span></button>
     <button id="sample">Sample everyone<span id="s1"></span></button>
     <button id="review">Review<span id="s2"></span></button>
@@ -345,7 +346,7 @@ document.addEventListener('click', e => {
 
 // ---- people: a list on the left, one person on the right
 let dials = {}, picks = {}, base = {};  // the direction buttons: what is pressed for whom, and the words they started from
-async function loadPeople() { const j = await get('people').catch(() => 0); if (!j) return;  // closing or reopening
+async function loadPeople() { const j = await get('people').catch(() => 0); if (!j) return; batch = j.batch;  // closing or reopening
   if (j.error) return set($('#list'), `<div class="empty bad">${esc(j.error)}</div>`);
   people = j.people; dials = j.dials; drawFinder(); drawList(); drawPerson(); buttons(); draw[tab]?.(); }
 const voiced = call => people.filter(p => p.call === call && p.voice && p.samples.length);
@@ -356,16 +357,25 @@ function drawList() {
   if (tab === 'people') set($('#list'), l.map(i => { const p = i.x; return head(i) + `<button data-id="${esc(p.id)}" class="${p.id === sel ? 'on' : ''}">${p.img ? `<img loading="lazy" src="/img/${esc(p.id)}.webp" alt="">` : '<i></i>'}<span><b>${esc(p.name)}</b><small class="dim">${F.sort === 'heard' ? `heard ${p.heard.toLocaleString()} times` : p.voice ? `${p.made} of ${p.lines} lines` : 'no voice yet'}</small></span>${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}</button>`; }).join('') || nothing());
   mark(onAir());
 }
-let doNext = '';
+let doNext = '', batch = null;
+$('#newcalls').onclick = () => {
+  const ear = S.ear?.state, who = batch.need.filter(p => !p.tries).map(p => p.name);
+  if (confirm(`Record ${batch.ready.toLocaleString()} lines for ${batch.calls.length} rewritten calls that are not in the game yet? About ${fmt(batch.ready * 5)} at full power. Everyone keeps the voice they have.`
+    + (who.length ? ` ${who.join(' and ')} ${who.length > 1 ? 'have' : 'has'} no fitting voice yet: you get three to pick from.` : '')
+    + (ear === 'on' ? '' : '\n\nThe word check is not on yet, so nobody would check the words. Better to wait until the bottom bar says "Word check on".'))) post('batch-make');
+};
 function buttons() {
   const n = f => people.filter(f).length, busy = !!S.task, bare = n(p => p.voice && !p.wrong && !p.verdict && !p.samples.length), none = bare + n(p => !p.voice && !p.tries.length && !p.trying), todo = n(ready), loved = n(p => p.verdict === 'love' && !p.wrong), left = people.filter(p => p.verdict === 'love' && !p.wrong).reduce((a, p) => a + Math.max(0, p.lines - p.made), 0);
   const wrong = n(p => p.wrong), fix = !S.ready ? 0 : n(p => p.wrong && !p.tries.length && !p.trying), unheard = n(p => p.voice && !p.wrong && p.verdict !== 'love');
+  const pick = batch ? batch.need.length : 0, asks = batch ? batch.need.filter(p => !p.tries).length : 0, record = S.ready && batch && (batch.ready || asks);
+  $('#newcalls').hidden = !batch; $('#newcalls').disabled = busy || !record;
+  if (batch) $('#sb').textContent = [batch.left ? `${(batch.total - batch.left).toLocaleString()} of ${batch.total.toLocaleString()} lines recorded` : 'All recorded', pick && `${plural(pick, 'person').replace('persons', 'people')} waiting for a voice`].filter(Boolean).join(', ');
   $('#s0').textContent = fix ? `3 to pick from for ${plural(fix, 'person')}. The old voice stays until you pick.`.replace('persons', 'people') : wrong ? `${wrong} waiting for your pick` : 'Every voice fits its person';
   $('#s1').textContent = S.task === 'sample everyone' ? 'Running now' : none > bare ? `${none - bare} without a voice` : bare ? `${bare} still need their sample lines` : 'Everyone has a voice';
   $('#s2').textContent = todo ? `${todo} ready to hear` : loved ? 'All caught up' : 'Nothing to hear yet';
   $('#s3').textContent = loved ? `${loved} loved, ${plural(left, 'line')} to go` : 'For people you love'; $('#s4').textContent = `${n(p => p.installed)} people in the game now`;
-  doNext = !people.length ? '' : fix ? 'fixwrong' : todo ? 'review' : none && !busy ? 'sample' : left && !busy ? 'makeloved' : loved && !busy ? 'tosend' : '';
-  $('#next').hidden = !doNext; $('#next').textContent = { fixwrong: `Fix ${fix} wrong voice${fix === 1 ? '' : 's'}`, review: `Review ${todo}`, sample: `Sample ${none}`, makeloved: `Make the rest (${left.toLocaleString()})`, tosend: 'Send to game' }[doNext] || '';
+  doNext = !people.length ? '' : record && !busy ? 'newcalls' : fix ? 'fixwrong' : todo ? 'review' : none && !busy ? 'sample' : left && !busy ? 'makeloved' : loved && !busy ? 'tosend' : '';
+  $('#next').hidden = !doNext; $('#next').textContent = { newcalls: `Record new calls (${batch?.left.toLocaleString()})`, fixwrong: `Fix ${fix} wrong voice${fix === 1 ? '' : 's'}`, review: `Review ${todo}`, sample: `Sample ${none}`, makeloved: `Make the rest (${left.toLocaleString()})`, tosend: 'Send to game' }[doNext] || '';
   $('#goesin').textContent = `Going in: ${loved} people you love${unheard ? ` and ${unheard} you have not decided on` : ''}.${wrong ? ` Left out: ${wrong} with the wrong voice.` : ''}`;
   for (const b of ['sample', 'go', 'soundgo', 'speedgo', 'sendgo', 'pack', 'oldgo']) $('#' + b).disabled = busy; $('#fixwrong').disabled = !fix; $('#makeloved').disabled = busy || !left; if ($('#usewin')) $('#usewin').disabled = busy; $('#review').disabled = !todo;
   $$('[data-act=make]').forEach(b => b.disabled = busy);

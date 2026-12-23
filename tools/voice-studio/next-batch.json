@@ -1,0 +1,5175 @@
+{
+ "calls": [
+  "bar-fight",
+  "grill-incident",
+  "domestic-3b",
+  "shoplifter",
+  "noise-complaint",
+  "barricaded-man",
+  "alley-prowler"
+ ],
+ "people": [
+  {
+   "id": "b-shoplifter-streamer",
+   "group": "bystander",
+   "name": "Streamer",
+   "call": "Shoplifter, Harbor Plaza corner store",
+   "bio": "At Harbor Plaza, 220 Main St. The call: Store clerk: a man is filling a backpack and won't put things back.",
+   "quote": "Hang on, he's doing something.",
+   "where": "Shoplifter, Harbor Plaza corner store",
+   "slot": "shoplifter/streamer",
+   "sex": "f",
+   "look": {
+    "incident": "shoplifter",
+    "who": "civ:streamer",
+    "seed": 7
+   },
+   "hint": "An excited woman in her early twenties with a fast, chatty, sing-song voice",
+   "lines": []
+  },
+  {
+   "id": "s-shoplifter-extra1",
+   "group": "suspect",
+   "name": "Lookout",
+   "call": "Shoplifter, Harbor Plaza corner store",
+   "bio": "With the main suspect.",
+   "quote": "Whoo! It is cold out there!",
+   "where": "Shoplifter, Harbor Plaza corner store",
+   "slot": "shoplifter/extra1",
+   "sex": "m",
+   "look": {
+    "incident": "shoplifter",
+    "who": "extra1",
+    "seed": 7
+   },
+   "hint": "A twitchy man in his late twenties with a high, too-loud, guilty voice",
+   "lines": []
+  }
+ ],
+ "lines": [
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/aah-im-the-one-who-got-03bb9c",
+   "t": "Aah! I'm the one who got hit!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/aah-why-me-whyd-you-shoot-f4983c",
+   "t": "Aah! Why me? Why'd you shoot me?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/are-you-paying-for-it-664dc0",
+   "t": "Are you paying for it?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/because-he-gets-like-this-a1a60c",
+   "t": "Because he gets like this."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/because-youre-bleeding-on-my-floor-0f4b86",
+   "t": "Because you're bleeding on my floor."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/call-terry-fc19bf",
+   "t": "Call Terry."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-patron2",
+   "k": "civilian/can-we-go-you-have-the-a93eb6",
+   "t": "Can we go? You have the keys."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/cause-the-last-guy-told-me-e71796",
+   "t": "'Cause the last guy told me fill out the thing online, so I'm sitting here at four in the morning, I fill out the whole thing, I hit submit, and it goes right back to the first page."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-lawyer",
+   "k": "civilian/dont-answer-that-edb525",
+   "t": "Don't answer that."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/dont-touch-it-1cee2a",
+   "t": "Don't touch it!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/five-of-us-okay-and-nobody-05d993",
+   "t": "Five of us, okay, and nobody planned it, it was last minute, somebody's uncle had the boat and he goes, do you guys want-"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/guys-guys-the-cops-here-7b2992",
+   "t": "Guys. Guys, the cop's here."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/he-did-shove-him-the-stool-1a0472",
+   "t": "He did shove him. The stool went over. That's a two hundred dollar stool."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/he-had-it-by-the-neck-6e77a9",
+   "t": "He had it by the neck."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-patron",
+   "k": "civilian/he-pulled-his-gun-out-oh-a04133",
+   "t": "He pulled his gun out. Oh my God. Oh my God, he's got his gun out, are you seeing this?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/hed-come-though-d30927",
+   "t": "He'd come, though."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/hey-he-was-done-he-was-cea004",
+   "t": "Hey, he was done! He was done, man! It was over!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/hey-hey-whoa-im-sitting-im-f79e3c",
+   "t": "Hey, hey, whoa, I'm sitting! I'm sitting down!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/hey-whos-writing-down-the-stool-f8dea9",
+   "t": "Hey, who's writing down the stool? Is anybody writing down the stool?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/him-hes-my-ride-391ed4",
+   "t": "Him. He's my ride."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/how-longs-this-gonna-take-because-fb56c6",
+   "t": "How long's this gonna take? Because he drove."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/i-didnt-fall-18f01d",
+   "t": "I didn't fall."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/i-didnt-want-that-i-didnt-d69271",
+   "t": "I didn't want that! I didn't want you to do that!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-lawyer",
+   "k": "civilian/i-do-closings-i-do-houses-a61446",
+   "t": "I do closings. I do houses, mostly. But it's all, you know. It's all the same book."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/i-dont-know-like-this-you-d810ab",
+   "t": "I don't know. Like this. You get a few in you and, I mean, remember Dean's? We had to leave Dean's. Everybody had to get their coats."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/i-moved-you-c8bdac",
+   "t": "I moved you."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/ill-call-terry-55a09a",
+   "t": "I'll call Terry."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/ill-figure-it-out-give-me-fbc18c",
+   "t": "I'll figure it out. Give me the keys, I gotta get my jacket."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-lawyer",
+   "k": "civilian/im-sitting-i-am-sitting-13020e",
+   "t": "I'm sitting. I am sitting."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/my-jackets-in-your-truck-4f442d",
+   "t": "My jacket's in your truck."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/no-62366f",
+   "t": "No."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-patron",
+   "k": "civilian/no-hes-right-its-down-you-0c3333",
+   "t": "No, he's right, it's down. You pinch it and you lean forward and you just kind of sit there, 'cause if you go back it all runs down your throat."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/no-i-dont-know-what-happens-afafcd",
+   "t": "No. I don't know. What happens if I say yeah?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/no-no-forget-it-hes-supposed-088b18",
+   "t": "No. No, forget it. He's supposed to open tomorrow, and if he doesn't open then I've gotta open, and I can't, like, breathe."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/no-no-i-dont-need-an-3d5065",
+   "t": "No, no, I don't need an ambulance. My neighbor took one, like, six blocks, and it was nine hundred bucks, and they didn't even turn the thing on."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/not-again-hey-knock-it-off-979979",
+   "t": "Not again! Hey! Knock it off!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/not-in-here-please-please-man-8638f5",
+   "t": "Not in here, please. Please, man."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-patron2",
+   "k": "civilian/oh-my-god-oh-my-god-207f0d",
+   "t": "Oh my God. Oh my God, is he dead?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/oh-my-god-the-boat-is-d82c60",
+   "t": "Oh my God. The boat? Is this about the boat?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-patron",
+   "k": "civilian/one-second-1674a8",
+   "t": "One second."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/ow-not-the-nose-not-the-e09076",
+   "t": "Ow! Not the nose! Not the nose!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/somebody-touched-it-2c45c8",
+   "t": "Somebody touched it."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/that-one-and-that-one-i-6413c0",
+   "t": "That one, and that one. I already told the lady on the phone, I told her the whole thing, so I don't know what else you want from me."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/that-was-terrys-idea-fe5fd6",
+   "t": "That was Terry's idea."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/tonight-396efb",
+   "t": "Tonight?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/wait-what-are-you-doing-with-f451a2",
+   "t": "Wait, what are you doing with him?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-bartender",
+   "k": "civilian/watch-it-watch-it-hes-got-4005bf",
+   "t": "Watch it, watch it, he's got glass!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/we-went-out-on-the-lake-c118f2",
+   "t": "We went out on the lake. It was nothing. It was like four of us."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-lawyer",
+   "k": "civilian/whatever-he-asks-you-you-say-b94c39",
+   "t": "Whatever he asks you, you say, I want my lawyer, and that's me, I'm a lawyer. I've got a card. I had a card."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/wheres-he-hes-got-my-jacket-96da3c",
+   "t": "Where's he, he's got my jacket!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/why-are-you-pointing-at-me-90ae35",
+   "t": "Why are you pointing at me?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/you-broke-my-fucking-nose-e36d16",
+   "t": "You broke my fucking nose!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-lawyer",
+   "k": "civilian/you-can-sue-for-that-he-1b4d4a",
+   "t": "You can sue for that! He can sue for that!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-patron2",
+   "k": "civilian/you-said-one-second-30ea43",
+   "t": "You said one second."
+  },
+  {
+   "call": "bar-fight",
+   "who": "b-bar-fight-otherMan",
+   "k": "civilian/youre-supposed-to-tilt-it-down-b8ccb4",
+   "t": "You're supposed to tilt it down."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/aah-aah-thats-in-my-eyes-dbb733",
+   "t": "Aah! Aah, that's in my eyes! Who does that?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/aah-fuck-fuck-ebce5f",
+   "t": "Aah! Fuck! Fuck!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/aah-oh-my-god-oh-my-37b377",
+   "t": "Aah! Oh my God! Oh my God!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/aah-okay-okay-stop-6df198",
+   "t": "Aah! Okay! Okay! Stop!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/ah-my-mouth-okay-7d6dd7",
+   "t": "Ah! My mouth! Okay!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/are-we-done-can-i-sit-ba9ecf",
+   "t": "Are we done? Can I sit down?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/ask-him-8605df",
+   "t": "Ask him."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/five-aeb443",
+   "t": "Five."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/get-up-come-on-get-up-991bb8",
+   "t": "Get up. Come on, get up, I barely touched you."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/get-your-knee-off-get-off-852670",
+   "t": "Get your knee off! Get off my neck, man!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/he-put-me-on-the-floor-94af6c",
+   "t": "He put me on the floor first! I'm sitting there, I'm not even looking at him, I'm telling the guy next to me about my truck, and I'm on the ground!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/he-shot-me-you-see-that-1fef27",
+   "t": "He shot me! You see that? He shot me!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/hey-were-good-were-all-good-a76dd4",
+   "t": "Hey, we're good. We're all good in here. He had a couple, and he fell, and we were just getting him, uh, we were actually on our way out."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/him-basically-82d03e",
+   "t": "Him. Basically."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/how-much-is-that-a71ab3",
+   "t": "How much is that?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/i-didnt-touch-the-stool-4c8f3c",
+   "t": "I didn't touch the stool."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/i-had-a-beer-i-was-dfb64d",
+   "t": "I had a beer. I was holding a beer. I'm at a bar."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/i-said-basically-it-started-saturday-43e898",
+   "t": "I said basically. It started Saturday."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/ill-pay-half-8d9416",
+   "t": "I'll pay half."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/im-going-home-im-just-going-c783cc",
+   "t": "I'm going home! I'm just going home!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/im-good-im-fine-right-here-6751f7",
+   "t": "I'm good. I'm fine right here."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/im-just-looking-at-it-i-2a3432",
+   "t": "I'm just looking at it. I wanna see if it's broke."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/im-not-calling-terry-e90264",
+   "t": "I'm not calling Terry."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/im-not-even-fighting-you-aaaf1f",
+   "t": "I'm not even fighting you!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/im-not-opening-2195ea",
+   "t": "I'm not opening."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/im-not-taking-him-home-no-bb3bd5",
+   "t": "I'm not taking him home. No. He can call one of his boat friends."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/im-not-touching-it-tilt-your-8d72da",
+   "t": "I'm not touching it. Tilt your head up."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/its-behind-the-seat-not-that-cb5148",
+   "t": "It's behind the seat. Not that seat, the back. And don't mess with the mirror, I just got it how I like it."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/its-not-broke-youre-talking-arent-913b25",
+   "t": "It's not broke. You're talking, aren't you?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/let-them-look-at-it-you-9d94ff",
+   "t": "Let them look at it, you big baby."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/like-what-212fe3",
+   "t": "Like what?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/me-for-real-ec288d",
+   "t": "Me? For real?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/no-ask-him-ask-him-where-5c0916",
+   "t": "No, ask him. Ask him where he was Saturday. Go ahead. I already know, I just wanna hear him say it."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/no-look-at-them-look-thats-964feb",
+   "t": "No. Look at them. Look, that's it, that's all I've got. I don't know what that is over there, that was already down there."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/of-course-you-will-6e6896",
+   "t": "Of course you will."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/okay-okay-thats-it-im-done-3ba8f8",
+   "t": "Okay. Okay, that's it. I'm done."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/ow-what-are-you-hitting-me-78500d",
+   "t": "Ow! What are you hitting me for? Hit him!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/that-was-one-time-2b95a6",
+   "t": "That was one time."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/then-hows-he-getting-home-a6438b",
+   "t": "Then how's he getting home?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/what-hang-on-hang-on-youre-7c18d0",
+   "t": "What? Hang on, hang on. You're cuffing me? For this?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/what-whatd-i-do-f08bec",
+   "t": "What? What'd I do?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/when-7f7785",
+   "t": "When?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/who-am-i-gonna-call-they-d90175",
+   "t": "Who am I gonna call? They were all on the fucking boat."
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/who-the-hell-are-you-who-5a6d8b",
+   "t": "Who the hell are you? Who is she?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/whoa-what-the-fuck-look-look-760fbb",
+   "t": "Whoa! What the fuck! Look, look, there's nothing in my hands!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/you-had-sandwiches-i-saw-the-d2dab5",
+   "t": "You had sandwiches! I saw the picture, man! You had the big cooler, the one I bought, you had my fucking cooler, and it's full of sandwiches!"
+  },
+  {
+   "call": "bar-fight",
+   "who": "s-bar-fight",
+   "k": "driver/you-think-thats-funny-you-think-48b4a2",
+   "t": "You think that's funny? You think it's funny?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/okay-you-come-over-here-and-24cd08",
+   "t": "Okay, you. Come over here and have a seat for me. Not over there. Over here by me."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/what-happened-tonight-4cabd8",
+   "t": "What happened tonight?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/im-gonna-talk-to-him-in-02e69e",
+   "t": "I'm gonna talk to him in a minute. Right now I'm talking to you. Have a seat."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/okay-where-were-you-saturday-e854b7",
+   "t": "Okay. Where were you Saturday?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/who-threw-the-first-punch-cc4d7a",
+   "t": "Who threw the first punch?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/did-you-have-something-in-your-5056fe",
+   "t": "Did you have something in your hand?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/when-you-hit-him-the-guy-c32ed5",
+   "t": "When you hit him. The guy who called it in said one of you had a bottle."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/hey-hey-back-up-i-asked-39963e",
+   "t": "Hey. Hey, back up. I asked you to sit down. I need you to stay over here with me while I figure this out, alright?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/you-with-the-nose-can-you-366f1c",
+   "t": "You with the nose. Can you stand up?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/twelve-can-i-get-a-medic-87a868",
+   "t": "Twelve, can I get a medic in here?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/so-nobody-told-him-you-guys-6eb93f",
+   "t": "So nobody told him you guys were going?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/who-drove-d93387",
+   "t": "Who drove?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/well-get-to-the-stool-2b3a9e",
+   "t": "We'll get to the stool."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/okay-sir-i-hear-you-let-fce9d8",
+   "t": "Okay. Sir, I hear you. Let me get these two sorted out, and then I'll come over there and I'll write down the stool."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/i-didnt-ask-him-anything-6ff5da",
+   "t": "I didn't ask him anything."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/sir-sit-down-everybody-just-sit-d8b910",
+   "t": "Sir, sit down. Everybody just sit down for me."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/turn-around-hands-behind-your-back-1f34f2",
+   "t": "Turn around. Hands behind your back."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/nobodys-driving-anywhere-tonight-not-you-e2adbd",
+   "t": "Nobody's driving anywhere tonight. Not you, and not him. So who can you call to come get you?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/do-you-want-him-arrested-07f32e",
+   "t": "Do you want him arrested?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/yeah-for-real-you-hit-a-c25f94",
+   "t": "Yeah, for real. You hit a guy in the face in front of a whole bar full of people. Turn around for me."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/then-he-goes-to-jail-tonight-153c8f",
+   "t": "Then he goes to jail tonight, and you've gotta come down and write out a statement, and then you both get a court date."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/yeah-tonight-177083",
+   "t": "Yeah, tonight."
+  },
+  {
+   "call": "bar-fight",
+   "who": "officer",
+   "k": "officer/okay-well-youre-not-driving-either-ba5068",
+   "t": "Okay, well, you're not driving, either. Neither one of you. You got somebody you can call?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/are-you-writing-this-down-2ce1cd",
+   "t": "Are you writing this down?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-bartender",
+   "k": "civilian/can-you-guys-not-people-are-1b860a",
+   "t": "Can you guys not? People are eating dinner."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/did-he-eat-it-though-is-cb194d",
+   "t": "Did he eat it, though? Is that, did he eat the whole thing?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/did-your-dog-eat-my-brisket-22bec8",
+   "t": "Did your dog eat my brisket?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-bartender",
+   "k": "civilian/get-inside-everybody-get-inside-aef2aa",
+   "t": "Get inside! Everybody get inside!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/half-d6bec8",
+   "t": "Half?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/he-pushed-me-by-the-way-939aa9",
+   "t": "He pushed me, by the way."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/he-pushed-me-i-want-that-2fe355",
+   "t": "He pushed me. I want that written down."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-patron",
+   "k": "civilian/hes-been-like-that-all-day-67a473",
+   "t": "He's been like that all day."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-patron2",
+   "k": "civilian/hes-fine-hes-just-laying-down-282887",
+   "t": "He's fine. He's just laying down."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-bartender",
+   "k": "civilian/hes-not-even-supposed-to-have-e37953",
+   "t": "He's not even supposed to have a dog out here."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-patron2",
+   "k": "civilian/hes-old-hes-an-old-dog-f2fc54",
+   "t": "He's old. He's an old dog."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-patron2",
+   "k": "civilian/i-dont-know-that-it-was-c26a3e",
+   "t": "I don't know that it was yours."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/i-mean-i-touched-him-but-675c99",
+   "t": "I mean I touched him, but he was, he was right in my face, he was yelling-"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/i-said-hi-to-you-290c0d",
+   "t": "I said hi to you."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/i-said-hi-to-you-you-c48803",
+   "t": "I said hi to you! You were standing right there!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-patron2",
+   "k": "civilian/i-was-gonna-say-something-i-4451da",
+   "t": "I was gonna say something. I was, and then you guys started yelling, and I got, you know. I got work in the morning."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/i-was-up-at-four-e6af3b",
+   "t": "I was up at four."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/im-watching-it-c88c26",
+   "t": "I'm watching it."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/it-was-a-twenty-and-a-bf087a",
+   "t": "It was a twenty and a five, I had it in my, it was in my shorts."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/it-was-on-fire-921278",
+   "t": "It was on fire."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/it-was-on-fire-man-b7d549",
+   "t": "It was on fire, man."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-bartender",
+   "k": "civilian/its-a-shared-grill-theres-a-c3487b",
+   "t": "It's a shared grill. There's a sign."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/its-mine-6d0a11",
+   "t": "It's mine."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/jesus-man-he-wasnt-doing-anything-644cff",
+   "t": "Jesus, man! He wasn't doing anything!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/not-hit-no-a7eabd",
+   "t": "Not hit, no."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/oh-my-god-hes-shooting-hes-b61c13",
+   "t": "Oh my God, he's shooting! He's shooting!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-patron2",
+   "k": "civilian/oh-no-that-was-here-that-9d16a9",
+   "t": "Oh. No, that was here. That was here already."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/okay-good-good-the-cops-are-4535eb",
+   "t": "Okay good, good, the cops are here. Tell him."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/so-i-gave-him-money-for-5183ca",
+   "t": "So I gave him money for it. I gave him twenty-five bucks."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/tell-him-its-mine-it-was-68c4c5",
+   "t": "Tell him it's mine. It was on fire, and I saved it, and it's mine."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/thats-a-twelve-pound-brisket-2781d5",
+   "t": "That's a twelve pound brisket!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-bartender",
+   "k": "civilian/thats-not-talking-i-could-hear-811207",
+   "t": "That's not talking. I could hear it with the TV on."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/thats-what-im-no-i-thought-ad9ae4",
+   "t": "That's what I'm, no, I thought that was the other one."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/thats-what-mine-looks-like-14e8ca",
+   "t": "That's what mine looks like."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/there-was-no-ice-3108b2",
+   "t": "There was no ice!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-bartender",
+   "k": "civilian/theres-a-sign-right-there-c9cd2f",
+   "t": "There's a sign right there."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-bartender",
+   "k": "civilian/well-now-theyre-quiet-1941be",
+   "t": "Well, now they're quiet."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-patron2",
+   "k": "civilian/what-tray-224b21",
+   "t": "What tray?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/why-are-you-cutting-it-efa9d1",
+   "t": "Why are you cutting it?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/yeah-this-morning-321abe",
+   "t": "Yeah, this morning."
+  },
+  {
+   "call": "grill-incident",
+   "who": "b-grill-incident-otherMan",
+   "k": "civilian/yeah-yeah-i-got-it-c1e7d3",
+   "t": "Yeah. Yeah, I got it."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/aah-aah-god-whatd-you-do-240d9d",
+   "t": "Aah! Aah, God! What'd you do that for?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/aah-aah-okay-okay-e1476b",
+   "t": "Aah! Aah, okay! Okay!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/aah-i-put-them-down-i-11a52b",
+   "t": "Aah! I put them down! I put them down!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/aah-my-eyes-i-cant-see-076e75",
+   "t": "Aah, my eyes! I can't see, man, I can't see!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/because-i-know-what-it-looks-18b297",
+   "t": "Because I know what it looks like."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/dont-watch-it-turn-it-8d5436",
+   "t": "Don't watch it. Turn it!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/for-what-b034ec",
+   "t": "For what?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/get-off-me-i-live-here-9a4003",
+   "t": "Get off me! I live here!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/he-touched-me-first-he-just-edc799",
+   "t": "He touched me first! He just told you he touched me!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/hello-officer-4e687f",
+   "t": "Hello? Officer?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/i-had-some-i-had-a-171884",
+   "t": "I had some. I had a few. I ate, though."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/i-went-around-you-8814d7",
+   "t": "I went around you."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/im-cutting-it-then-9b5f14",
+   "t": "I'm cutting it, then."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/im-not-doing-anything-with-them-53adbb",
+   "t": "I'm not doing anything with them."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/im-talking-to-him-im-talking-4290c1",
+   "t": "I'm talking to him! I'm talking to the officer!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/im-yelling-cause-you-touched-my-3a7c7f",
+   "t": "I'm yelling 'cause you touched my food!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/it-was-not-on-fire-ae4953",
+   "t": "It was not on fire!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/its-a-fourteen-hour-cook-b5b7b3",
+   "t": "It's a fourteen hour cook."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/its-gotta-rest-first-anyway-e7bdbc",
+   "t": "It's gotta rest first anyway."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/leave-me-alone-i-didnt-do-84aedd",
+   "t": "Leave me alone! I didn't do nothing!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/like-that-it-looks-like-that-9aa1b6",
+   "t": "Like that. It looks like that one."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/mine-7e89ed",
+   "t": "Mine."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/no-62366f",
+   "t": "No."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/oh-my-god-08795a",
+   "t": "Oh my God."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/okay-but-its-gonna-burn-im-cf1758",
+   "t": "Okay, but it's gonna burn. I'm just telling you, it's gonna burn."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/okay-okay-can-somebody-turn-that-01a414",
+   "t": "Okay, okay. Can somebody turn that down? Can you turn it down to like two twenty-five?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/okay-okay-im-done-im-done-8cf4e5",
+   "t": "Okay. Okay, I'm done. I'm done."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/okay-okay-im-down-im-down-d5d0aa",
+   "t": "Okay. Okay. I'm down, I'm down, don't do that again."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/okay-okay-stop-6800d7",
+   "t": "Okay! Okay, stop!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/okay-you-said-hi-db061e",
+   "t": "Okay, you said hi."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/ow-hey-what-the-hell-man-74f77a",
+   "t": "Ow! Hey! What the hell, man?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/ow-my-arm-thats-my-bad-f7c78c",
+   "t": "Ow, my arm! That's my bad arm!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/saved-it-from-what-e26a58",
+   "t": "Saved it from what?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/so-do-you-need-me-to-89ded2",
+   "t": "So do you need me to do something, or what?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/so-im-up-at-four-in-6747bc",
+   "t": "So I'm up at four in the morning with this thing, okay, I got the fire going, I'm not even, my wife's asleep-"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/somebodys-gotta-turn-it-im-just-eecb08",
+   "t": "Somebody's gotta turn it. I'm just telling you."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/tell-me-what-f3b4b9",
+   "t": "Tell me what?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/thats-the-bark-thats-what-its-11d838",
+   "t": "That's the bark! That's what it's supposed to-"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/the-five-was-for-the-ice-f2d49c",
+   "t": "The five was for the ice."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/theyre-fucking-tongs-man-cf3b1c",
+   "t": "They're fucking tongs, man!"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/theyre-tongs-efe8c0",
+   "t": "They're tongs."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/this-guy-im-telling-you-this-9b510d",
+   "t": "This guy, I'm telling you, this guy took my meat off the grill."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/twenty-00500d",
+   "t": "Twenty."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/wait-whatd-i-do-what-did-22972a",
+   "t": "Wait, what'd I do? What did I do?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/we-were-just-talking-123caf",
+   "t": "We were just talking."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/well-wheres-the-other-one-8a28a4",
+   "t": "Well, where's the other one?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/what-whatd-i-do-f08bec",
+   "t": "What? What'd I do?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/wheres-he-going-11673e",
+   "t": "Where's he going?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/whoa-whoa-hey-hey-what-are-3a3e14",
+   "t": "Whoa, whoa, hey. Hey! What are you doing?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/yeah-a87f43",
+   "t": "Yeah."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/you-shot-me-oh-god-oh-6a224f",
+   "t": "You shot me. Oh God. Oh God, you shot me."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/you-werent-up-at-four-871f7a",
+   "t": "You weren't up at four."
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/youre-gonna-take-it-where-b15eb6",
+   "t": "You're gonna take it where?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/i-just-got-here-guys-d01417",
+   "t": "I just got here, guys."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/alright-alright-hey-whats-going-on-8747d0",
+   "t": "Alright. Alright, hey. What's going on?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/okay-guys-7ae414",
+   "t": "Okay, guys-"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/do-me-a-favor-put-the-16e65a",
+   "t": "Do me a favor, put the tongs down."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/okay-one-at-a-time-you-a5dd44",
+   "t": "Okay, one at a time. You. Go ahead."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/i-know-put-them-down-though-2fc84f",
+   "t": "I know. Put them down, though."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/sir-put-them-down-dea220",
+   "t": "Sir. Put them down."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/thank-you-3c6945",
+   "t": "Thank you."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/what-ice-e3b72c",
+   "t": "What ice?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/did-anybody-hit-anybody-51b956",
+   "t": "Did anybody hit anybody?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/whats-that-mean-not-hit-e02ed2",
+   "t": "What's that mean, not hit?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/hey-hey-talk-to-me-not-0da8b7",
+   "t": "Hey. Hey. Talk to me, not him."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/okay-maam-just-give-me-a-4c6197",
+   "t": "Okay, ma'am. Just give me a minute."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/so-whose-is-it-1ed5b0",
+   "t": "So whose is it?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/hang-on-you-both-put-one-76c83b",
+   "t": "Hang on. You both put one on?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/how-much-have-you-had-to-a4127a",
+   "t": "How much have you had to drink today?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/how-do-you-know-its-yours-cb74a3",
+   "t": "How do you know it's yours?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/okay-whats-it-look-like-726834",
+   "t": "Okay. What's it look like?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/theres-one-here-054370",
+   "t": "There's one here."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/thats-not-what-i-asked-you-febc40",
+   "t": "That's not what I asked you."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/sir-sir-whats-with-the-tray-cf1174",
+   "t": "Sir? Sir, what's with the tray?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/right-by-your-foot-017a05",
+   "t": "Right by your foot."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/is-he-alright-b2b150",
+   "t": "Is he alright?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/okay-okay-everybody-hang-on-aecfde",
+   "t": "Okay. Okay, everybody hang on."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/maam-im-not-doing-the-dog-c9f79b",
+   "t": "Ma'am, I'm not doing the dog right now."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/listen-listen-to-me-i-got-9fa593",
+   "t": "Listen. Listen to me. I got other calls. Split what's left, go inside, and I don't wanna come back out here tonight. Okay?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/turn-around-for-me-hands-behind-c426af",
+   "t": "Turn around for me. Hands behind your back."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/alright-im-gonna-have-to-take-42828e",
+   "t": "Alright, I'm gonna have to take that. It's evidence."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/just-split-whats-left-go-inside-5ec595",
+   "t": "Just split what's left. Go inside, both of you."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/i-dont-care-who-cuts-it-8f4d88",
+   "t": "I don't care who cuts it."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/okay-goodnight-guys-e99d5c",
+   "t": "Okay. Goodnight, guys."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/turn-around-704c4e",
+   "t": "Turn around."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/turn-around-sir-im-not-gonna-46beac",
+   "t": "Turn around, sir. I'm not gonna ask you again."
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/i-dont-know-yet-5875d8",
+   "t": "I don't know yet."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/aah-oh-my-god-oh-my-37b377",
+   "t": "Aah! Oh my God. Oh my God."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/are-you-leaving-c28609",
+   "t": "Are you leaving?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/at-the-wall-i-was-next-3f344d",
+   "t": "At the wall. I was next to the wall."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/can-you-make-him-go-to-47cfec",
+   "t": "Can you make him go to his mom's? Can you do that?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-mom",
+   "k": "civilian/dont-tell-me-nothing-i-drove-95fe7e",
+   "t": "Don't tell me nothing. I drove all the way over here. What did you do?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/he-didnt-do-anything-we-were-27d9ce",
+   "t": "He didn't do anything. We were just loud."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/he-doesnt-have-shoes-on-c0f526",
+   "t": "He doesn't have shoes on."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/he-grabbed-me-here-and-then-761ecf",
+   "t": "He grabbed me here. And then he threw that."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/he-was-it-was-the-same-152ae3",
+   "t": "He was, it was the same thing it always is. I said I'm gonna go stay at Renee's, and I had my keys and everything, and he goes, you're not going anywhere, and he got in front of the door."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/hell-go-to-his-moms-0774a2",
+   "t": "He'll go to his mom's."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/hes-gonna-say-hes-got-nowhere-b7bb2f",
+   "t": "He's gonna say he's got nowhere to go. He's got his mom's, it's ten minutes."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/i-dont-want-to-do-this-8b5456",
+   "t": "I don't want to do this right now."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/i-just-dont-want-anybody-to-9a1939",
+   "t": "I just don't want anybody to step on it."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-neighbor",
+   "k": "civilian/i-was-in-bed-i-was-c5bb67",
+   "t": "I was in bed! I was in bed at nine-thirty, and then it's this, and I've gotta lay there and listen to it, and-"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/id-tell-you-im-so-tired-4bab7e",
+   "t": "I'd tell you. I'm so tired. I have to be up at five."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-neighbor",
+   "k": "civilian/im-going-in-im-closing-the-87f524",
+   "t": "I'm going in! I'm closing the door!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/im-gonna-cut-myself-if-i-dd7669",
+   "t": "I'm gonna cut myself if I don't, hang on."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-neighbor",
+   "k": "civilian/im-just-telling-you-what-i-00d694",
+   "t": "I'm just telling you what I heard."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-mom",
+   "k": "civilian/im-not-gonna-go-in-just-af13d7",
+   "t": "I'm not gonna go in. Just tell her I asked."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/is-he-gonna-know-i-said-d53189",
+   "t": "Is he gonna know I said that?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-mom",
+   "k": "civilian/is-she-alright-is-kara-alright-8e1ca3",
+   "t": "Is she alright? Is Kara alright?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/is-somebody-else-coming-a4a9ed",
+   "t": "Is somebody else coming?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/it-wasnt-about-the-car-601e2c",
+   "t": "It wasn't about the car."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/its-fine-it-doesnt-hurt-ff9ef5",
+   "t": "It's fine. It doesn't hurt."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/its-my-name-on-the-lease-29663f",
+   "t": "It's my name on the lease."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-neighbor",
+   "k": "civilian/its-that-one-its-been-since-267d5b",
+   "t": "It's that one. It's been since about ten. First it's just talking, and I think, okay, they're talking, and then it goes up and up, and then there's a crash."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/no-62366f",
+   "t": "No."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/no-no-he-doesnt-do-that-7b7f06",
+   "t": "No. No, he doesn't do that. He just gets loud and then I get loud."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/no-no-no-no-troy-troy-24d6a5",
+   "t": "No. No, no, no. Troy? Troy!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/not-like-this-3666de",
+   "t": "Not like this."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-neighbor",
+   "k": "civilian/oh-my-god-oh-my-god-3382ed",
+   "t": "Oh my God. Oh my God, is she okay?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/okay-okay-okay-im-not-moving-67c7e3",
+   "t": "Okay, okay, okay. I'm not moving."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/one-time-last-winter-046187",
+   "t": "One time. Last winter."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/ow-please-dont-ef69b9",
+   "t": "Ow! Please don't!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/please-dont-make-it-a-whole-983661",
+   "t": "Please don't make it a whole thing."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/stop-it-stop-he-was-just-0793f1",
+   "t": "Stop it! Stop! He was just standing there!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-neighbor",
+   "k": "civilian/thats-not-all-it-was-37a7db",
+   "t": "That's not all it was."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/the-yelling-yeah-you-guys-have-27d329",
+   "t": "The yelling? Yeah. You guys have been here before. The other guy was really nice."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/theres-nothing-on-it-see-1bb419",
+   "t": "There's nothing on it. See?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-neighbor",
+   "k": "civilian/they-stopped-when-you-came-up-84f46e",
+   "t": "They stopped when you came up the stairs."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/troy-dont-troy-troy-put-it-a28b48",
+   "t": "Troy, don't. Troy! Troy, put it down!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/wait-what-are-you-doing-1f0785",
+   "t": "Wait. What are you doing?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/wait-where-are-you-taking-him-d9bb49",
+   "t": "Wait. Where are you taking him?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/we-were-yelling-i-dropped-the-735e2d",
+   "t": "We were yelling. I dropped the plate. I threw it in the sink and it wasn't, I missed."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-mom",
+   "k": "civilian/what-did-you-do-52a1bd",
+   "t": "What did you do?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-mom",
+   "k": "civilian/what-is-going-on-why-are-0acd83",
+   "t": "What is going on? Why are you out in the hall?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-mom",
+   "k": "civilian/what-is-going-on-why-is-d0a41e",
+   "t": "What is going on? Why is he in handcuffs?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-kara",
+   "k": "civilian/what-no-im-okay-3030cd",
+   "t": "What? No, I'm okay."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-mom",
+   "k": "civilian/where-are-your-shoes-33ba42",
+   "t": "Where are your shoes?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-mom",
+   "k": "civilian/you-texted-me-cops-you-dont-99950d",
+   "t": "You texted me \"cops,\" you don't text me \"cops\" and then nothing! I ran a red light!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "b-domestic-3b-mom",
+   "k": "civilian/youre-on-the-couch-im-not-fa5cd5",
+   "t": "You're on the couch. I'm not making up the bed."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/aah-aah-god-kara-127077",
+   "t": "Aah! Aah, God! Kara!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/aah-aah-stop-stop-e3427a",
+   "t": "Aah! Aah, stop! Stop!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/aah-im-not-doing-anything-af08ef",
+   "t": "Aah! I'm not doing anything!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/aah-my-eyes-get-me-some-1eff6e",
+   "t": "Aah, my eyes! Get me some water! Kara, get me some water!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/alright-im-going-you-dont-have-171615",
+   "t": "Alright, I'm going. You don't have to say it like that."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/beers-is-that-illegal-now-to-b4b160",
+   "t": "Beers. Is that illegal now, to have a beer at home?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/can-i-get-my-shoes-at-ccfb64",
+   "t": "Can I get my shoes? At least let me get my shoes."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/did-greg-call-you-greg-called-308c2d",
+   "t": "Did Greg call you? Greg called you, right?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/for-what-b034ec",
+   "t": "For what?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/for-what-she-said-nothing-happened-48bf6f",
+   "t": "For what? She said nothing happened."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/get-off-me-this-is-my-970e6e",
+   "t": "Get off me! This is my house!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/get-your-hands-off-me-f6a65c",
+   "t": "Get your hands off me!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/go-to-fucking-bed-diane-e75ce6",
+   "t": "Go to fucking bed, Diane!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/i-had-a-couple-im-at-b51f1c",
+   "t": "I had a couple. I'm at home."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/i-hit-the-wall-i-didnt-3c6d71",
+   "t": "I hit the wall. I didn't hit her, I hit the wall."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/i-pay-half-the-rent-i-2ae08a",
+   "t": "I pay half the rent. I pay more than half."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/id-never-do-that-f35309",
+   "t": "I'd never do that."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/im-in-my-socks-man-219406",
+   "t": "I'm in my socks, man."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/im-in-the-hall-this-is-6a0d36",
+   "t": "I'm in the hall. This is the hall."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/insurance-fa4900",
+   "t": "Insurance."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/it-fell-0a6e66",
+   "t": "It fell."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/it-fell-i-dont-know-it-97c7dd",
+   "t": "It fell. I don't know. It fell."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/its-just-my-girlfriend-5df257",
+   "t": "It's just my girlfriend."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/its-my-place-though-6ae615",
+   "t": "It's my place, though."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/kara-tell-him-its-fine-cae419",
+   "t": "Kara. Tell him it's fine."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/leave-me-alone-everybody-just-leave-92a31f",
+   "t": "Leave me alone! Everybody just leave me alone!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/ma-go-wait-in-the-car-82f59c",
+   "t": "Ma. Go wait in the car."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/my-mom-its-like-ten-minutes-b8a8ac",
+   "t": "My mom. It's like ten minutes."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/my-moms-gonna-ask-why-b28eb9",
+   "t": "My mom's gonna ask why."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/my-wrist-youre-bending-my-wrist-b452d5",
+   "t": "My wrist! You're bending my wrist!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/no-ask-her-again-kara-kara-f4f51e",
+   "t": "No, ask her again. Kara! Kara, tell him!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/no-nobodys-hurt-5545fc",
+   "t": "No. Nobody's hurt."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/nothing-527dae",
+   "t": "Nothing."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/nothing-it-was-a-dumb-thing-20facb",
+   "t": "Nothing. It was a dumb thing, it was about the car."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/nothing-we-were-yelling-thats-it-6922be",
+   "t": "Nothing. We were yelling. That's it."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/okay-okay-im-down-are-you-ae204c",
+   "t": "Okay. Okay. I'm down. Are you happy?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/okay-then-7a464e",
+   "t": "Okay, then."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/okay-then-what-was-it-about-6e0cbd",
+   "t": "Okay, then what was it about?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/ow-what-the-hell-b6a633",
+   "t": "Ow! What the hell?!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/see-b526ec",
+   "t": "See?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/she-just-told-you-nothing-happened-f32907",
+   "t": "She just told you nothing happened."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/she-told-you-that-445ed4",
+   "t": "She told you that?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/shes-fine-230956",
+   "t": "She's fine."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/shes-got-a-whole-notebook-on-59a8f3",
+   "t": "She's got a whole notebook on us."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/so-are-we-good-ed115b",
+   "t": "So are we good?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/that-was-a-plate-5efba5",
+   "t": "That was a plate."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/theyre-inside-77d51f",
+   "t": "They're inside."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/what-for-what-for-a-plate-eba2e9",
+   "t": "What? For what? For a plate?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/whatd-she-say-6b226d",
+   "t": "What'd she say?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/whoa-whoa-what-are-you-doing-021c62",
+   "t": "Whoa, whoa! What are you doing? It was a plate!"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/why-what-did-i-do-6ee319",
+   "t": "Why? What did I do?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/work-5b98d2",
+   "t": "Work."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/yeah-a87f43",
+   "t": "Yeah."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/yeah-were-good-we-were-just-91fdc7",
+   "t": "Yeah, we're good. We were just going to bed."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/yep-we-will-sorry-about-that-e3c75e",
+   "t": "Yep. We will. Sorry about that."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/you-can-talk-to-us-both-869ae5",
+   "t": "You can talk to us both right here."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/you-shot-me-you-shot-me-e9b435",
+   "t": "You shot me. You shot me in my own house."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "s-domestic-3b",
+   "k": "driver/youre-kicking-me-out-52ef4a",
+   "t": "You're kicking me out?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/okay-i-appreciate-you-calling-go-ac2e65",
+   "t": "Okay. I appreciate you calling. Go on back inside for me, alright?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/hey-its-the-police-somebody-called-c711bf",
+   "t": "Hey, it's the police. Somebody called about some yelling, so I gotta make sure everybody's alright in here."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/whos-in-there-with-you-36f1cf",
+   "t": "Who's in there with you?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/can-i-come-in-8eae45",
+   "t": "Can I come in?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/because-somebody-heard-something-break-24bdb4",
+   "t": "Because somebody heard something break."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/police-can-i-come-in-450ae6",
+   "t": "Police. Can I come in?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/is-there-anybody-hurt-in-here-2250df",
+   "t": "Is there anybody hurt in here?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/maam-are-you-okay-f84ff2",
+   "t": "Ma'am? Are you okay?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/im-asking-her-maam-51bfa3",
+   "t": "I'm asking her. Ma'am?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/what-happened-to-the-plate-a8ccac",
+   "t": "What happened to the plate?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/it-fell-over-there-69b973",
+   "t": "It fell over there?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/troy-step-out-in-the-hall-9c13ae",
+   "t": "Troy, step out in the hall for me."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/what-were-you-two-fighting-about-59768d",
+   "t": "What were you two fighting about?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/how-much-have-you-had-to-a6ff78",
+   "t": "How much have you had to drink?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/i-know-it-is-im-gonna-19f19e",
+   "t": "I know it is. I'm gonna talk to you, and I'm gonna talk to her, and I can't do it with everybody standing in the same room. So, hall."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/one-at-a-time-3f71db",
+   "t": "One at a time."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/hall-come-on-345324",
+   "t": "Hall. Come on."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/a-couple-of-what-703d20",
+   "t": "A couple of what?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/nope-b18fb1",
+   "t": "Nope."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/maam-did-he-put-his-hands-5bf13b",
+   "t": "Ma'am, did he put his hands on you?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/troy-im-not-talking-to-you-43d21f",
+   "t": "Troy. I'm not talking to you right now. Let her talk."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/can-you-look-at-me-for-371280",
+   "t": "Can you look at me for a second?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/troy-hall-now-5d1083",
+   "t": "Troy. Hall. Now."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/okay-keep-it-down-in-here-ebd102",
+   "t": "Okay. Keep it down in here."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/i-heard-her-go-stand-in-71da27",
+   "t": "I heard her. Go stand in the hall."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/you-can-put-that-down-youre-ffa414",
+   "t": "You can put that down. You're okay."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/ill-watch-for-it-put-it-368a62",
+   "t": "I'll watch for it. Put it down."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/further-troy-all-the-way-out-ec2905",
+   "t": "Further, Troy. All the way out."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/keep-going-7c5736",
+   "t": "Keep going."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/okay-then-what-a6afbe",
+   "t": "Okay. Then what?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/at-you-8971b9",
+   "t": "At you?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/did-he-touch-you-4fbe4d",
+   "t": "Did he touch you?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/you-sure-0173cc",
+   "t": "You sure?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/has-he-done-this-before-7dc564",
+   "t": "Has he done this before?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/do-you-have-somewhere-you-can-71a7cd",
+   "t": "Do you have somewhere you can go tonight?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/let-me-see-your-arm-5e8406",
+   "t": "Let me see your arm."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/okay-then-he-can-go-somewhere-a1c5c3",
+   "t": "Okay. Then he can go somewhere."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/im-gonna-have-somebody-come-up-5d6711",
+   "t": "I'm gonna have somebody come up and look at it. That's all they do, they look at it and they write it down."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/dont-worry-about-what-she-said-09748d",
+   "t": "Don't worry about what she said. I'm talking to you now, and I want you to tell me what happened in there."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/maam-maam-inside-please-0b054c",
+   "t": "Ma'am. Ma'am. Inside, please."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/turn-around-put-your-hands-behind-06a82a",
+   "t": "Turn around. Put your hands behind your back."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/you-got-somewhere-to-sleep-tonight-62ded9",
+   "t": "You got somewhere to sleep tonight?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/whats-that-on-your-knuckles-92477c",
+   "t": "What's that on your knuckles?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/what-do-you-do-9ce43d",
+   "t": "What do you do?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/ill-explain-it-to-you-in-b7528b",
+   "t": "I'll explain it to you in the car. Right now I need you to turn around."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/im-asking-you-to-go-cool-e64dcf",
+   "t": "I'm asking you to go cool off somewhere. You guys can talk about it tomorrow, when nobody's been drinking."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/what-about-your-moms-place-eeb83a",
+   "t": "What about your mom's place?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/you-got-family-close-by-76de4e",
+   "t": "You got family close by?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/get-your-shoes-05ad6d",
+   "t": "Get your shoes."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/maam-are-you-his-mother-78616e",
+   "t": "Ma'am, are you his mother?"
+  },
+  {
+   "call": "domestic-3b",
+   "who": "officer",
+   "k": "officer/shes-inside-cafa7f",
+   "t": "She's inside."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/because-last-time-it-went-with-868c67",
+   "t": "Because last time it went with you guys, and I called, and I called again, and the lady said it was in a room."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-shopper",
+   "k": "civilian/dont-move-dont-move-dont-move-d3c618",
+   "t": "Don't move, don't move, don't move."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/ever-f6dc9f",
+   "t": "Ever."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/he-took-two-cases-of-beer-8df123",
+   "t": "He took two cases of beer. He walked right by me with one on each side, like he worked here, and then he held the door for a lady on his way out."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-streamer",
+   "k": "civilian/hes-asking-me-to-leave-thats-e46ba4",
+   "t": "He's asking me to leave. That's crazy."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/hes-going-hes-going-out-the-2c1ed5",
+   "t": "He's going! He's going out the back!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/how-manys-he-got-in-there-dfc0c8",
+   "t": "How many's he got in there? Hold on, how many is that?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/i-cant-sell-that-now-66b546",
+   "t": "I can't sell that now."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-shopper",
+   "k": "civilian/im-getting-on-the-floor-im-0d14d9",
+   "t": "I'm getting on the floor. I'm on the floor."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/is-somebody-gonna-look-in-it-e89eb8",
+   "t": "Is somebody gonna look in it?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/its-like-sixty-degrees-074f53",
+   "t": "It's like sixty degrees."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-shopper",
+   "k": "civilian/no-i-remember-that-that-was-2af32b",
+   "t": "No, I remember that. That was nice of you."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/no-not-you-either-2a94f9",
+   "t": "No! Not you either!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/oh-my-god-its-groceries-d4e6df",
+   "t": "Oh my God. It's groceries."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/one-second-hon-02cdea",
+   "t": "One second, hon."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/she-just-said-a-room-76cc59",
+   "t": "She just said a room."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/so-do-i-get-my-stuff-7aae3a",
+   "t": "So do I get my stuff back, or does it go with you?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-streamer",
+   "k": "civilian/so-theres-a-guy-with-a-d55d9d",
+   "t": "So there's a guy with a gun in here, you guys."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-shopper",
+   "k": "civilian/sorry-is-anybody-on-this-register-afb282",
+   "t": "Sorry, is anybody on this register?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/thats-been-out-of-the-cooler-c420a9",
+   "t": "That's been out of the cooler. I can't put that back."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/thats-him-back-there-in-the-fb05d4",
+   "t": "That's him. Back there, in the grey."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-shopper",
+   "k": "civilian/theres-no-gun-793f16",
+   "t": "There's no gun."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-streamer",
+   "k": "civilian/theres-no-gun-okay-hes-got-653a63",
+   "t": "There's no gun. Okay. He's got, I think it's a baby in the bag?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/they-came-in-together-they-came-ad8b76",
+   "t": "They came in together. They came in together last week, too."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/they-do-this-every-week-0dc44f",
+   "t": "They do this every week."
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/whyd-you-do-that-whyd-you-7ef6e4",
+   "t": "Why'd you do that? Why'd you do that?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "b-shoplifter-clerk",
+   "k": "civilian/you-im-pointing-at-you-71aee6",
+   "t": "You. I'm pointing at you."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/aah-aah-i-dont-know-him-9a349c",
+   "t": "Aah! Aah, I don't know him!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/aah-aah-oh-god-ill-put-5e5d1a",
+   "t": "Aah! Aah, oh God, I'll put it back!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/aah-aah-take-it-take-the-8ae7f3",
+   "t": "Aah! Aah, take it! Take the bag!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/aah-i-cant-see-i-cant-47d714",
+   "t": "Aah! I can't see! I can't see, where's the door?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/aah-im-not-even-with-him-907bea",
+   "t": "Aah! I'm not even with him!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/aah-okay-okay-f8b543",
+   "t": "Aah! Okay! Okay!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/am-i-allowed-3c10ef",
+   "t": "Am I allowed?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/boy-its-cold-it-got-cold-9754d2",
+   "t": "Boy, it's cold! It got cold out!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/clothes-1a8305",
+   "t": "Clothes."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/could-i-just-could-i-put-e11641",
+   "t": "Could I just, could I put it back first and then open it?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/do-i-have-to-874fcc",
+   "t": "Do I have to?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/get-off-me-get-off-the-c6d075",
+   "t": "Get off me! Get off the bag!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/get-off-the-bag-youre-squishing-a1d815",
+   "t": "Get off the bag! You're squishing it!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/he-drove-da3008",
+   "t": "He drove!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/hey-dont-theres-glass-in-there-8870e3",
+   "t": "Hey! Don't, there's glass in there!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/hey-hey-hey-take-it-take-5e7162",
+   "t": "Hey! Hey, hey, take it, take the bag! I don't want it!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/hey-how-you-doing-i-was-6f2c00",
+   "t": "Hey, how you doing? I was just heading out."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/his-fdd2b0",
+   "t": "His."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/i-am-im-standing-still-46d638",
+   "t": "I am. I'm standing still."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/i-did-say-something-i-said-6a867c",
+   "t": "I did say something! I said it was cold!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/i-dont-have-anything-i-didnt-5b4a43",
+   "t": "I don't have anything! I didn't take anything!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/i-drove-because-you-dont-have-c238e1",
+   "t": "I drove because you don't have a fucking license!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/i-got-four-e7b86d",
+   "t": "I got four."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/i-got-like-eight-dollars-32a79c",
+   "t": "I got like eight dollars."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/i-gotta-go-i-got-a-e979eb",
+   "t": "I gotta go! I got a thing!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/i-sweat-a-lot-73d491",
+   "t": "I sweat a lot."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/i-thought-you-were-cold-1a7850",
+   "t": "I thought you were cold!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/i-was-gonna-sell-some-of-429b38",
+   "t": "I was gonna sell some of it. And eat some of it, I don't know, man, I didn't make a list."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/i-wasnt-here-last-week-i-efab7b",
+   "t": "I wasn't here last week. I was at my girlfriend's. The whole week."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/im-just-looking-at-chips-9c421f",
+   "t": "I'm just looking at chips."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/im-not-doing-nothing-6ca566",
+   "t": "I'm not doing nothing!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/im-not-kev-a211ac",
+   "t": "I'm not Kev."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/its-hot-in-here-right-bb2540",
+   "t": "It's hot in here, right?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/its-not-a-baby-27504f",
+   "t": "It's not a baby!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/its-really-cold-out-there-aa0db9",
+   "t": "It's really cold out there!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/kev-kev-just-go-53c5bd",
+   "t": "Kev. Kev, just go."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/kev-kev-start-the-car-af9a54",
+   "t": "Kev! Kev, start the car!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/like-gym-clothes-i-just-came-265707",
+   "t": "Like gym clothes. I just came from the gym."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/like-today-or-57d3ff",
+   "t": "Like today, or?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/man-its-cold-out-today-a572d6",
+   "t": "Man, it's cold out today!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/more-than-that-f9bdb0",
+   "t": "More than that."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/never-seen-him-4f4370",
+   "t": "Never seen him."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/no-thats-the-thing-thats-the-d7e0f2",
+   "t": "No, that's the thing! That's the thing we said in the car!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/okay-okay-can-you-get-the-78f490",
+   "t": "Okay. Okay. Can you get the bag off first? It's kinda heavy."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/okay-okay-hold-on-deff6d",
+   "t": "Okay. Okay, hold on."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/okay-okay-i-know-him-24eef0",
+   "t": "Okay! Okay, I know him!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/okay-okay-im-out-of-breath-4218c3",
+   "t": "Okay, okay. I'm out of breath. I'm done."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/okay-okay-my-bad-94448d",
+   "t": "Okay. Okay. My bad."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/ow-my-arms-still-in-the-97b220",
+   "t": "Ow! My arm's still in the strap!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/ow-ow-okay-take-it-7558ee",
+   "t": "Ow! Ow, okay, take it!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/ow-whatd-i-do-im-shopping-0b676f",
+   "t": "Ow! What'd I do? I'm shopping!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/so-am-i-good-or-what-d9b4af",
+   "t": "So am I good, or what?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/so-im-gonna-take-off-d26467",
+   "t": "So I'm gonna take off."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/so-put-a-jacket-on-3f8d06",
+   "t": "So put a jacket on!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/thanks-beed41",
+   "t": "Thanks."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/that-could-be-anybody-cf6585",
+   "t": "That could be anybody."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/thats-it-702cc3",
+   "t": "That's it?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/thats-my-keys-45ddbe",
+   "t": "That's my keys."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/thats-water-my-water-bottle-leaks-02963d",
+   "t": "That's water. My water bottle leaks."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/this-store-efb735",
+   "t": "This store?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/wait-up-da3027",
+   "t": "Wait up!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/whatd-i-do-though-come-on-7926c2",
+   "t": "What'd I do, though? Come on, man."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/where-056c14",
+   "t": "Where?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/who-2af42a",
+   "t": "Who?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/whoo-it-is-cold-out-there-1e5d95",
+   "t": "Whoo! It is cold out there!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/yeah-its-one-of-the-pink-51ad4f",
+   "t": "Yeah, it's one of the pink ones."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/yeah-yep-no-problem-4d3d17",
+   "t": "Yeah. Yep. No problem."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter-extra1",
+   "k": "driver/yep-519f3a",
+   "t": "Yep."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/you-shot-me-its-man-its-322331",
+   "t": "You shot me. It's, man, it's food. You shot me."
+  },
+  {
+   "call": "shoplifter",
+   "who": "s-shoplifter",
+   "k": "driver/you-were-supposed-to-say-something-bbb8e9",
+   "t": "You were supposed to say something!"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/hold-up-a-second-come-here-580dac",
+   "t": "Hold up a second. Come here, let me talk to you."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/whats-in-the-bag-d41862",
+   "t": "What's in the bag?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/what-kind-of-clothes-4fe48b",
+   "t": "What kind of clothes?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/its-steaming-10d589",
+   "t": "It's steaming."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/thats-grease-right-there-6aab80",
+   "t": "That's grease, right there."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/whats-clinking-in-there-fb04eb",
+   "t": "What's clinking in there?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/stand-still-for-me-99356f",
+   "t": "Stand still for me."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/your-bags-leaking-b5d110",
+   "t": "Your bag's leaking."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/its-pink-6ee3bd",
+   "t": "It's pink."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/whos-that-by-the-door-1ef3e1",
+   "t": "Who's that by the door?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/you-were-in-here-last-week-52d572",
+   "t": "You were in here last week."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/so-you-dont-know-him-ca5a1d",
+   "t": "So you don't know him."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/is-that-your-friend-4eacff",
+   "t": "Is that your friend?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/okay-okay-listen-both-of-you-79b010",
+   "t": "Okay. Okay, listen. Both of you just stay right there where I can see you."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/it-might-have-to-come-with-e87a43",
+   "t": "It might have to come with me for a little while. They'll give you a number you can call about it."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/what-room-232190",
+   "t": "What room?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/open-the-bag-for-me-659f32",
+   "t": "Open the bag for me."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/you-want-to-pay-for-it-6e089f",
+   "t": "You want to pay for it?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/whatd-you-want-all-that-stuff-d03e66",
+   "t": "What'd you want all that stuff for?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/you-can-open-it-or-i-144afd",
+   "t": "You can open it or I can open it, but it's getting opened."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/how-much-is-in-there-24e6c5",
+   "t": "How much is in there?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/miss-can-you-step-outside-ad85d7",
+   "t": "Miss, can you step outside?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/put-it-all-on-the-counter-b78568",
+   "t": "Put it all on the counter and get out of here."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/whose-idea-was-this-4f5212",
+   "t": "Whose idea was this?"
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/thats-it-you-leave-all-of-e8f9b8",
+   "t": "That's it. You leave all of it there, you walk out, and you don't come back in here."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/both-of-you-out-eee596",
+   "t": "Both of you. Out."
+  },
+  {
+   "call": "shoplifter",
+   "who": "officer",
+   "k": "officer/no-youre-gonna-stay-right-there-a73a81",
+   "t": "No, you're gonna stay right there till I figure out what to do with you."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/aah-i-was-leaving-04e70c",
+   "t": "Aah! I was leaving!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/did-he-leave-is-it-over-d0d349",
+   "t": "Did he leave? Is it over?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-neighbor",
+   "k": "civilian/i-came-by-you-gave-me-d9d7d5",
+   "t": "I came by. You gave me a wristband."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/i-dont-live-here-i-dont-8fafc3",
+   "t": "I don't live here. I don't live here."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/i-just-got-here-i-dont-0c6162",
+   "t": "I just got here. I don't live here."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-neighbor",
+   "k": "civilian/i-just-wanted-it-turned-down-72b107",
+   "t": "I just wanted it turned down."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-neighbor",
+   "k": "civilian/i-want-to-go-to-bed-2f844d",
+   "t": "I want to go to bed. I work nights, I laid down at eight, and it's boom, boom, boom, and it's in my pillow."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-neighbor",
+   "k": "civilian/im-next-door-its-one-fucking-da188f",
+   "t": "I'm next door. It's one fucking song!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-neighbor",
+   "k": "civilian/is-it-gonna-stop-now-is-cdf6dd",
+   "t": "Is it gonna stop now? Is it?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/its-the-cops-4dd936",
+   "t": "It's the cops."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-neighbor",
+   "k": "civilian/its-the-same-song-i-want-18d5a1",
+   "t": "It's the same song. I want you to know that, it's one song."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-mom",
+   "k": "civilian/ive-got-a-couple-in-here-1c0afe",
+   "t": "I've got a couple in here. Three B's a couple."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/me-whats-today-2c3d63",
+   "t": "Me? What's today?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/no-its-not-03fc1c",
+   "t": "No, it's not."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-neighbor",
+   "k": "civilian/off-off-is-what-i-want-13a658",
+   "t": "Off! Off is what I want!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/oh-hi-is-this-are-you-40b46f",
+   "t": "Oh. Hi. Is this, are you here for the, no. Okay."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/oh-my-god-oh-my-god-daa0c7",
+   "t": "Oh my God. Oh my God, is he breathing? Somebody get him a, does anybody know him?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/ow-im-just-looking-for-my-fe99e3",
+   "t": "Ow! I'm just looking for my coat!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/sorry-sorry-can-i-just-get-f90a0c",
+   "t": "Sorry. Sorry, can I just get by? I gotta get my car."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-neighbor",
+   "k": "civilian/there-it-is-thats-it-its-540fb5",
+   "t": "There it is. That's it. It's the one song."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-mom",
+   "k": "civilian/thirty-1a956a",
+   "t": "Thirty?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-neighbor",
+   "k": "civilian/this-time-since-noon-i-knocked-d23e9d",
+   "t": "This time? Since noon. I knocked, and he goes, oh my God, I'm so sorry, and he turns it down, and I go lay back down, and it's, what, four minutes?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-mom",
+   "k": "civilian/whats-going-on-up-here-ac6c32",
+   "t": "What's going on up here?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-mom",
+   "k": "civilian/who-are-you-4aa9c9",
+   "t": "Who are you?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "b-noise-complaint-kara",
+   "k": "civilian/whos-marcus-f7263f",
+   "t": "Who's Marcus?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/aah-aah-its-off-its-off-46bf37",
+   "t": "Aah! Aah, it's off! It's off!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/aah-its-off-its-off-a1cb55",
+   "t": "Aah! It's off! It's off!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/aah-my-eyes-is-that-legal-5149c2",
+   "t": "Aah! My eyes! Is that legal? You can't do that inside!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/aah-okay-okay-f8b543",
+   "t": "Aah! Okay! Okay!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/bye-thanks-for-coming-bye-i-90c87f",
+   "t": "Bye. Thanks for coming. Bye. I don't know that guy."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/can-i-tell-them-im-leaving-05694b",
+   "t": "Can I tell them I'm leaving, at least? They're gonna wonder."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/could-you-say-it-they-dont-053247",
+   "t": "Could you say it? They don't really listen to me."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/five-that-i-know-94c232",
+   "t": "Five that I know."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/for-music-214e2e",
+   "t": "For music?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/get-off-get-off-me-i-31df48",
+   "t": "Get off! Get off me, I said I'd turn it down!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/he-moved-hes-in-tampa-hes-1f5185",
+   "t": "He moved. He's in Tampa, he's doing really good."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/hes-fine-hes-a-friend-of-53497d",
+   "t": "He's fine. He's a friend of Marcus's."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/hey-hey-okay-im-turning-it-8b07bf",
+   "t": "Hey, hey, okay! I'm turning it down!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/hey-man-all-good-77c455",
+   "t": "Hey, man. All good."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/hey-turn-it-down-caf7dd",
+   "t": "Hey! Turn it down!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/hey-whats-up-b8471c",
+   "t": "Hey! What's up?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/i-dont-know-what-she-can-27c0b8",
+   "t": "I don't know what she can hear, though."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/i-live-here-i-kinda-live-f3da2e",
+   "t": "I live here! I kinda live here!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/id-feel-bad-though-b7f6de",
+   "t": "I'd feel bad, though."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/im-a-friend-of-marcuss-96966b",
+   "t": "I'm a friend of Marcus's."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/im-just-saying-its-an-old-b3a7ba",
+   "t": "I'm just saying, it's an old building, it goes all through the walls."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/it-was-for-my-birthday-921a0e",
+   "t": "It was for my birthday."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/it-was-kinda-both-abd811",
+   "t": "It was kinda both."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/its-kind-of-a-mess-right-99b15c",
+   "t": "It's kind of a mess right now."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/kinda-dc4cfb",
+   "t": "Kinda."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/like-all-the-way-down-or-25fc87",
+   "t": "Like all the way down, or like down?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/like-five-994c57",
+   "t": "Like five."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/my-cousins-2afe0a",
+   "t": "My cousin's."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/oh-my-god-call-somebody-does-ceb321",
+   "t": "Oh my God. Call somebody. Does anybody have a phone?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/oh-thank-god-b1d00b",
+   "t": "Oh, thank God."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/okay-but-theres-people-in-there-ad7682",
+   "t": "Okay, but there's people in there. If I go, who's, there's like thirty people in there, man."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/okay-have-a-good-one-56bd18",
+   "t": "Okay! Have a good one!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/okay-im-done-im-so-tired-1e0bee",
+   "t": "Okay, I'm done. I'm so tired, man. I'm done."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/okay-okay-no-thats-fair-sorry-a99c78",
+   "t": "Okay. Okay, no, that's fair. Sorry."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/okay-they-got-it-06d98a",
+   "t": "Okay, they got it."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/okay-yeah-sure-okay-180a39",
+   "t": "Okay. Yeah. Sure, okay."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/other-side-then-hold-on-345892",
+   "t": "Other side, then. Hold on."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/ow-dude-83ac58",
+   "t": "Ow! Dude!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/ow-my-heads-on-somebodys-shoe-21f5b2",
+   "t": "Ow! My head's on somebody's shoe!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/partys-over-partys-over-everybody-go-50c241",
+   "t": "Party's over! Party's over, everybody go!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/somebodys-gotta-feed-the-fish-77991b",
+   "t": "Somebody's gotta feed the fish."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/tell-them-im-not-here-8c57e2",
+   "t": "Tell them I'm not here."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/thanks-it-was-saturday-59cf60",
+   "t": "Thanks. It was Saturday."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/that-was-you-36c62f",
+   "t": "That was you?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/thats-not-me-im-out-here-db96e2",
+   "t": "That's not me! I'm out here!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/thats-not-us-i-think-thats-a57637",
+   "t": "That's not us. I think that's next door."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/turn-what-down-57d238",
+   "t": "Turn what down?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/what-856e94",
+   "t": "What?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/what-no-yeah-okay-hey-cops-9db01e",
+   "t": "What? No. Yeah, okay. Hey! Cops say you gotta go!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/who-is-it-0b2a0f",
+   "t": "Who is it?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/whoa-whoa-ill-turn-it-off-5ca956",
+   "t": "Whoa! Whoa! I'll turn it off! I'll turn it off!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "s-noise-complaint",
+   "k": "driver/you-shouldve-come-by-i-wouldve-a58ed1",
+   "t": "You should've come by! I would've turned it down."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/how-longs-it-been-going-988320",
+   "t": "How long's it been going?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/is-this-your-place-b161cf",
+   "t": "Is this your place?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/so-we-got-a-call-about-f9ab88",
+   "t": "So we got a call about the noise. I need you to turn it down for me."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/the-music-7a8d83",
+   "t": "The music."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/that-was-your-music-932097",
+   "t": "That was your music."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/how-many-people-are-in-there-43bd01",
+   "t": "How many people are in there?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/sir-c42ffe",
+   "t": "Sir."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/i-can-hear-more-than-five-6b16dc",
+   "t": "I can hear more than five."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/i-dont-care-about-the-mess-ef2f86",
+   "t": "I don't care about the mess. I just wanna see who's in charge in there."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/hang-on-how-long-have-you-58732f",
+   "t": "Hang on. How long have you been here?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/wednesday-c39645",
+   "t": "Wednesday."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/whose-name-is-on-the-lease-12a67e",
+   "t": "Whose name is on the lease?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/whats-the-party-for-44f9ea",
+   "t": "What's the party for?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/maam-what-do-you-want-to-1701ee",
+   "t": "Ma'am, what do you want to happen here?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/wheres-your-cousin-8cac30",
+   "t": "Where's your cousin?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/happy-birthday-75fda9",
+   "t": "Happy birthday."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/okay-see-thats-the-music-thats-4f27ed",
+   "t": "Okay, see, that's the music. That's coming from in there, so go in there and turn it off."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/partys-over-everybody-out-403802",
+   "t": "Party's over. Everybody out."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/turn-it-down-and-keep-it-1145c7",
+   "t": "Turn it down and keep it down."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/step-out-here-turn-around-4276d3",
+   "t": "Step out here. Turn around."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/what-856e94",
+   "t": "What?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/partys-over-lets-go-f747f9",
+   "t": "Party's over! Let's go!"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/so-she-cant-hear-it-if-54eb1a",
+   "t": "So she can't hear it. If she calls again today, I gotta come all the way back here, and then it's a ticket."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "officer",
+   "k": "officer/off-then-turn-it-off-938239",
+   "t": "Off, then. Turn it off."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/aah-mark-e4a9f9",
+   "t": "Aah! Mark!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/did-you-eat-anything-d21fda",
+   "t": "Did you eat anything?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/dont-go-up-there-yelling-okay-c08d32",
+   "t": "Don't go up there yelling. Okay? Please. He hates that."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/dont-please-dont-do-anything-4e9346",
+   "t": "Don't. Please don't do anything."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/dont-shoot-dont-shoot-him-0c1ccf",
+   "t": "Don't shoot! Don't shoot him!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/he-went-out-the-side-dont-1558f2",
+   "t": "He went out the side! Don't hurt him, he's just running!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/hes-in-the-back-bedroom-the-057811",
+   "t": "He's in the back bedroom. The front's locked, but the side door sticks, so if you kind of lift it-"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/hes-in-the-back-e55458",
+   "t": "He's in the back!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/i-dont-have-shoes-on-80da75",
+   "t": "I don't have shoes on."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/im-just-asking-if-you-ate-a5232c",
+   "t": "I'm just asking if you ate."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/it-was-in-his-belt-when-4f7901",
+   "t": "It was in his belt when he locked the door. He said he'd shoot me if I called. He's never said anything like that."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/its-in-the-nightstand-its-always-1da8c8",
+   "t": "It's in the nightstand. It's always in the nightstand. He said if I called anybody he'd, he said he'd shoot me. He didn't mean it."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/mark-hes-not-a-this-isnt-fd7b5e",
+   "t": "Mark. He's not a, this isn't him."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/mark-mark-no-9e4df6",
+   "t": "Mark! Mark, no!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/mark-mark-what-happened-somebody-tell-6152d4",
+   "t": "Mark? Mark! What happened? Somebody tell me what happened!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/ow-im-trying-to-help-you-ef7d35",
+   "t": "Ow! I'm trying to help you!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/thats-mark-thats-my-brother-c64523",
+   "t": "That's Mark. That's my brother."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/what-was-that-what-did-you-ab754b",
+   "t": "What was that? What did you do to him?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/yeah-its-just-him-its-just-5f8e93",
+   "t": "Yeah. It's just him. It's just Mark."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "b-barricaded-man-sister",
+   "k": "civilian/yes-4e9f35",
+   "t": "Yes!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/aah-aah-god-dont-let-her-e58433",
+   "t": "Aah! Aah, God. Don't let her in here."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/aah-aah-stop-f548f0",
+   "t": "Aah! Aah, stop!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/aah-im-unarmed-im-unarmed-42d606",
+   "t": "Aah! I'm unarmed! I'm unarmed!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/aah-my-eyes-i-cant-see-328c63",
+   "t": "Aah! My eyes! I can't see the door!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/am-i-going-to-jail-0c187f",
+   "t": "Am I going to jail?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/are-you-still-there-3a9553",
+   "t": "Are you still there?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/ask-her-shes-got-it-all-4d5e4e",
+   "t": "Ask her. She's got it all figured out."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/colleen-94f9fa",
+   "t": "Colleen."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/did-you-break-my-door-9bf04d",
+   "t": "Did you break my door?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/did-you-call-them-did-you-34380e",
+   "t": "Did you call them? Did you actually call them?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/dont-tell-me-what-to-do-90fae5",
+   "t": "Don't tell me what to do! Not in here!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/dont-touch-that-3d8344",
+   "t": "Don't touch that."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/everybodys-always-telling-me-whats-gonna-ead288",
+   "t": "Everybody's always telling me what's gonna happen."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/get-off-me-d4c69f",
+   "t": "Get off me!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/get-out-of-my-house-ab9c2c",
+   "t": "Get out of my house!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/hello-4f9f2c",
+   "t": "Hello?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/i-dont-know-why-im-telling-5d6f02",
+   "t": "I don't know why I'm telling you that."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/i-got-an-interview-this-week-bae70c",
+   "t": "I got an interview this week."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/i-know-that-18299a",
+   "t": "I know that."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/i-opened-the-door-i-opened-7a8d7a",
+   "t": "I opened the door. I opened it, didn't I?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/i-said-it-i-dont-yeah-ed1849",
+   "t": "I said it. I don't, yeah. I said it."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/i-said-its-in-the-drawer-4c4609",
+   "t": "I said it's in the drawer!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/i-told-her-about-the-job-b2d3fc",
+   "t": "I told her about the job, and she goes, well, maybe it's a good thing. A good thing. I was there twelve years."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/i-went-in-the-next-day-11fdb7",
+   "t": "I went in the next day. I got up and I got dressed and I drove there, and I sat in the parking lot till, I don't know. Lunch."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/im-not-fighting-im-not-fighting-8d1957",
+   "t": "I'm not fighting! I'm not fighting you!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/in-front-of-her-a47670",
+   "t": "In front of her?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/in-my-belt-in-the-back-d7c421",
+   "t": "In my belt. In the back. I'm not gonna touch it. You do it."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/is-she-cold-d7bf4e",
+   "t": "Is she cold?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/is-she-out-front-115ff5",
+   "t": "Is she out front?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/its-here-2ff26e",
+   "t": "It's here."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/its-in-the-drawer-51a55b",
+   "t": "It's in the drawer."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/its-on-me-its-just-on-87e827",
+   "t": "It's on me. It's just on me, I'm not holding it."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/its-there-i-havent-touched-it-ef402b",
+   "t": "It's there. I haven't touched it since she left."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/jesus-colleen-5233b5",
+   "t": "Jesus, Colleen!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/just-let-me-go-just-let-8dd822",
+   "t": "Just let me go! Just let me go!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/like-a-doctor-e220d7",
+   "t": "Like a doctor?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/monday-4cfa17",
+   "t": "Monday."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/no-no-god-she-used-to-92c044",
+   "t": "No! No. God. She used to drive me to school."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/okay-ba9eeb",
+   "t": "Okay."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/okay-im-done-im-just-so-884226",
+   "t": "Okay. I'm done. I'm just so tired."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/okay-im-gonna-open-it-dont-45bdb4",
+   "t": "Okay. I'm gonna open it. Don't, just don't do anything."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/ow-alright-alright-a63ad2",
+   "t": "Ow! Alright! Alright!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/shes-gonna-see-when-we-go-46e6bd",
+   "t": "She's gonna see when we go out."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/some-yeah-enough-cd351f",
+   "t": "Some. Yeah. Enough."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/stay-back-stay-out-of-here-c05369",
+   "t": "Stay back! Stay out of here!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/thats-my-shoulder-8ac3f6",
+   "t": "That's my shoulder!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/thats-my-stapler-thats-they-said-d2ca51",
+   "t": "That's my stapler, that's, they said take anything that's yours. I don't even know if the stapler's mine."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/then-come-in-come-in-then-3b0d7b",
+   "t": "Then come in! Come in, then! See what happens!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/theres-boots-by-the-washer-tell-ffe311",
+   "t": "There's boots by the washer. Tell her there's boots."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/theyre-empty-theyre-empty-okay-0969bd",
+   "t": "They're empty. They're empty, okay?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/what-gun-6c390f",
+   "t": "What gun?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/what-was-that-what-are-you-7f1c4a",
+   "t": "What was that? What are you doing out there?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/yeah-well-1cadf3",
+   "t": "Yeah, well."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/you-are-in-youre-in-my-72433c",
+   "t": "You are in! You're in my house!"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/you-gotta-lift-it-13b63d",
+   "t": "You gotta lift it."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "s-barricaded-man",
+   "k": "driver/you-shot-me-okay-okay-oh-b34a63",
+   "t": "You shot me. Okay. Okay. Oh God."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/is-he-alone-in-there-9da96c",
+   "t": "Is he alone in there?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/whats-his-name-29a963",
+   "t": "What's his name?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/has-he-got-a-gun-in-99ad5f",
+   "t": "Has he got a gun in there?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/okay-i-want-you-to-go-24fe7f",
+   "t": "Okay. I want you to go stand by my car for me, and I want you to stay there no matter what you hear."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/mark-its-the-police-im-just-98aeb9",
+   "t": "Mark? It's the police. I'm just out here in the hall."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/im-not-coming-in-there-i-71723e",
+   "t": "I'm not coming in there. I just wanna talk for a minute and make sure you're alright."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/okay-yeah-im-in-the-house-97caa7",
+   "t": "Okay. Yeah. I'm in the house. I'm not coming in that room."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/no-the-side-one-was-open-2fb3c7",
+   "t": "No. The side one was open."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/i-lifted-it-3064c6",
+   "t": "I lifted it."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/mark-wheres-the-gun-97c8ee",
+   "t": "Mark, where's the gun?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/is-that-your-stuff-on-the-de4600",
+   "t": "Is that your stuff on the kitchen table?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/your-sister-told-me-about-it-e2c71e",
+   "t": "Your sister told me about it. Where is it right now?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/is-it-in-the-drawer-or-f0ba75",
+   "t": "Is it in the drawer, or is it in your hand?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/here-where-f15979",
+   "t": "Here where?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/im-asking-you-137344",
+   "t": "I'm asking you."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/i-didnt-touch-it-c63b0b",
+   "t": "I didn't touch it."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/how-long-ago-did-you-lose-3a0ef2",
+   "t": "How long ago did you lose the job?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/and-youve-been-by-yourself-since-65eb46",
+   "t": "And you've been by yourself since then?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/id-be-pretty-messed-up-too-b365d7",
+   "t": "I'd be pretty messed up too."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/did-you-tell-her-youd-shoot-80897b",
+   "t": "Did you tell her you'd shoot her?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/you-been-drinking-59b40f",
+   "t": "You been drinking?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/did-you-mean-it-5feb46",
+   "t": "Did you mean it?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/im-still-here-3d2c1e",
+   "t": "I'm still here."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/yeah-shes-by-my-car-f1435f",
+   "t": "Yeah. She's by my car."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/yeah-shes-got-no-shoes-on-f5ae51",
+   "t": "Yeah. She's got no shoes on."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/shes-scared-of-you-mark-d9d8db",
+   "t": "She's scared of you, Mark."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/come-out-now-or-were-coming-843eb3",
+   "t": "Come out now or we're coming in."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/you-could-tell-her-05cdc6",
+   "t": "You could tell her."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/so-lets-fix-that-part-first-5b9575",
+   "t": "So let's fix that part first. Open the door for me."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/alright-alright-nobodys-coming-in-4bfd55",
+   "t": "Alright. Alright, nobody's coming in."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/your-sisters-out-there-with-no-63781c",
+   "t": "Your sister's out there with no shoes on."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/hands-where-i-can-see-them-537111",
+   "t": "Hands where I can see them when it opens."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/is-the-gun-still-in-the-cad45a",
+   "t": "Is the gun still in the drawer?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/wheres-the-gun-70f4c3",
+   "t": "Where's the gun?"
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/okay-stay-just-like-that-10c364",
+   "t": "Okay. Stay just like that."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/i-gotta-put-these-on-you-b2ee86",
+   "t": "I gotta put these on you for now."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/lets-go-get-some-air-leave-5871c7",
+   "t": "Let's go get some air. Leave that here."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/dont-move-im-gonna-take-it-998a50",
+   "t": "Don't move. I'm gonna take it out. Okay. I got it. Let's go get some air."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/shes-outside-8e507b",
+   "t": "She's outside."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/ill-walk-on-that-side-3e72e2",
+   "t": "I'll walk on that side."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/right-now-youre-going-outside-theres-a1af42",
+   "t": "Right now you're going outside. There's somebody I want you to talk to tonight. This is all they do, they're up all night doing this."
+  },
+  {
+   "call": "barricaded-man",
+   "who": "officer",
+   "k": "officer/yeah-like-that-4a9671",
+   "t": "Yeah. Like that."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/aah-its-my-car-its-my-dec6d7",
+   "t": "Aah! It's my car! It's my car!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-pizza",
+   "k": "civilian/can-he-turn-the-fucking-light-c37585",
+   "t": "Can he turn the fucking light off, though?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-pizza",
+   "k": "civilian/down-there-hell-come-back-up-166020",
+   "t": "Down there. He'll come back up this side."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/he-took-my-change-i-had-4510b9",
+   "t": "He took my change! I had like nine dollars in quarters!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/he-tried-my-door-twice-9c4096",
+   "t": "He tried my door twice!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/hes-been-in-every-goddamn-one-7629b3",
+   "t": "He's been in every goddamn one of them! I watched him from the window!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-pizza",
+   "k": "civilian/hey-hey-whatd-you-do-that-cbc285",
+   "t": "Hey! Hey, what'd you do that for?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/hey-i-didnt-ask-for-that-fa2d54",
+   "t": "Hey, I didn't ask for that. I'm going back inside."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/how-would-i-know-its-a-2ea3e4",
+   "t": "How would I know? It's a mess in here."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/i-am-up-here-82d9ea",
+   "t": "I am up here."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/i-called-six-times-this-month-707055",
+   "t": "I called six times this month, six, and one guy came out, and he stood right there, and he looked at it, and he left."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/i-can-still-see-him-hes-491b1b",
+   "t": "I can still see him. He's right there! You can see the light!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/i-locked-mine-i-always-lock-bd6a15",
+   "t": "I locked mine! I always lock mine!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/im-going-in-im-going-back-a2f579",
+   "t": "I'm going in! I'm going back in!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-pizza",
+   "k": "civilian/im-not-here-i-didnt-see-67c5d2",
+   "t": "I'm not here. I didn't see anything."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/is-there-a-blue-folder-ask-6c93f1",
+   "t": "Is there a blue folder? Ask him if there's a blue folder."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-pizza",
+   "k": "civilian/is-this-gonna-take-long-first-04ff01",
+   "t": "Is this gonna take long? First it's him with the light, then that one's yelling out the window, and I've been trying to sleep since one."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/it-was-nine-i-count-it-eda665",
+   "t": "It was nine! I count it! It's for the laundry!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/oh-no-no-no-no-is-81042b",
+   "t": "Oh no. No, no, no. Is he moving?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/ow-im-the-one-who-called-89fb48",
+   "t": "Ow! I'm the one who called!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/thats-my-car-2479c6",
+   "t": "That's my car."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/thats-my-key-ive-been-looking-90cd5d",
+   "t": "That's my key! I've been looking for that fucking key since Sunday!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-pizza",
+   "k": "civilian/the-chargers-are-from-the-red-b4cb3c",
+   "t": "The chargers are from the red one."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "b-alley-prowler-clerk",
+   "k": "civilian/youre-letting-him-go-bdf5dd",
+   "t": "You're letting him go?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/aah-aah-god-i-was-leaving-ef4ecd",
+   "t": "Aah! Aah, God! I was leaving!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/aah-aah-its-still-on-its-465550",
+   "t": "Aah! Aah, it's still on! It's still on!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/aah-aah-my-eyes-turn-the-c2f125",
+   "t": "Aah! Aah, my eyes! Turn the light off! It's worse with the light!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/aah-turn-it-off-3e55e5",
+   "t": "Aah! Turn it off!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/battery-might-be-low-c0088a",
+   "t": "Battery might be low."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/hey-im-just-thats-not-mine-575ef3",
+   "t": "Hey. I'm just, that's not mine, I was closing it for them."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/hey-okay-you-can-have-it-eaf296",
+   "t": "Hey! Okay! You can have it!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/how-am-i-supposed-to-get-dedf77",
+   "t": "How am I supposed to get home?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/i-cant-see-anything-if-its-9be8da",
+   "t": "I can't see anything if it's off."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/i-didnt-even-take-that-much-b7f09d",
+   "t": "I didn't even take that much!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/i-didnt-see-a-folder-fab1f5",
+   "t": "I didn't see a folder."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/i-dont-know-which-stuff-goes-46b8ca",
+   "t": "I don't know which stuff goes with which car."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/i-got-them-right-here-see-0496c4",
+   "t": "I got them right here. See? Keys."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/i-never-broke-anything-they-were-60e982",
+   "t": "I never broke anything. They were open."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/im-going-you-said-go-9b2219",
+   "t": "I'm going! You said go!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/im-looking-for-my-car-b1afbf",
+   "t": "I'm looking for my car."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/is-it-blue-its-hard-to-2400a6",
+   "t": "Is it blue? It's hard to tell with this thing on."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/is-that-better-b046d9",
+   "t": "Is that better?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/it-was-in-the-car-8074e5",
+   "t": "It was in the car."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/it-was-like-six-d35712",
+   "t": "It was like six."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/it-was-open-man-931a1a",
+   "t": "It was open, man."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/its-gonna-be-one-of-these-ab8e7e",
+   "t": "It's gonna be one of these."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/its-mostly-junk-people-dont-keep-894fc2",
+   "t": "It's mostly junk. People don't keep anything good in there, it's napkins, it's chargers, I got like three garage door openers."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/its-one-of-these-i-parked-f4e8c3",
+   "t": "It's one of these. I parked it, I was at a friend's, and I don't usually park on this side."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/laundry-7b173d",
+   "t": "Laundry."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/let-go-let-go-of-the-cfb067",
+   "t": "Let go! Let go of the bag!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/my-place-its-not-that-far-130b46",
+   "t": "My place. It's not that far. It's like forty minutes."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/no-i-walked-here-aa5cd4",
+   "t": "No. I walked here."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/nobodys-there-at-three-in-the-81ae1e",
+   "t": "Nobody's there at three in the morning. You get all the machines."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/oh-god-oh-god-im-bleeding-70a52e",
+   "t": "Oh God. Oh God, I'm bleeding. Can you see it? I can't see it."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/oh-god-okay-okay-im-putting-d59b03",
+   "t": "Oh God. Okay. Okay, I'm putting it down, I'm putting everything down."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/oh-sorry-d50972",
+   "t": "Oh! Sorry!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/okay-i-didnt-count-it-d536a8",
+   "t": "Okay. I didn't count it."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/okay-okay-im-not-doing-anything-55e17f",
+   "t": "Okay! Okay, I'm not doing anything!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/okay-okay-im-stopping-i-got-8aa9cc",
+   "t": "Okay. Okay, I'm stopping. I got a cramp."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/okay-the-lamps-got-a-strap-b1b1a8",
+   "t": "Okay. The lamp's got a strap, it pulls my hair. Can you get that?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/okay-yeah-like-this-a31b1f",
+   "t": "Okay. Yeah. Like this?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/ow-theres-glass-theres-glass-down-504fe0",
+   "t": "Ow! There's glass! There's glass down here!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/ow-watch-the-lamp-5eff97",
+   "t": "Ow! Watch the lamp!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/pretty-much-yeah-7cf062",
+   "t": "Pretty much, yeah."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/that-one-87da91",
+   "t": "That one."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/there-you-go-437325",
+   "t": "There you go."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/they-make-a-lot-of-these-52532c",
+   "t": "They make a lot of these."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/what-856e94",
+   "t": "What?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/yeah-yeah-hang-on-0581ea",
+   "t": "Yeah. Yeah, hang on."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/you-need-any-help-or-can-546ae4",
+   "t": "You need any help, or can I keep looking?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/youre-gonna-want-it-its-dark-ab01de",
+   "t": "You're gonna want it. It's dark back there."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "s-alley-prowler",
+   "k": "driver/youre-on-the-strap-its-choking-32bf34",
+   "t": "You're on the strap! It's choking me!"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/wheres-the-guy-with-the-light-912946",
+   "t": "Where's the guy with the light?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/police-turn-that-light-off-b164e6",
+   "t": "Police. Turn that light off."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/the-light-its-right-in-my-9e9d54",
+   "t": "The light. It's right in my eyes."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/off-ab3a8a",
+   "t": "Off."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/we-got-a-call-about-somebody-c9d832",
+   "t": "We got a call about somebody back here trying car doors. Is that you?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/which-ones-yours-b4c3b3",
+   "t": "Which one's yours?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/sir-stay-up-there-for-me-bd7de8",
+   "t": "Sir, stay up there for me. Let me talk to him first."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/which-one-2d0f52",
+   "t": "Which one?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/show-me-your-keys-6f69c8",
+   "t": "Show me your keys."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/the-blue-one-15784b",
+   "t": "The blue one?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/at-three-in-the-morning-a6d53c",
+   "t": "At three in the morning?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/you-got-a-key-for-the-869675",
+   "t": "You got a key for the car?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/sir-stop-6f556d",
+   "t": "Sir, stop."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/none-of-these-are-yours-are-ab3f72",
+   "t": "None of these are yours, are they?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/put-the-bag-down-909ccb",
+   "t": "Put the bag down."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/did-you-break-into-any-of-31d582",
+   "t": "Did you break into any of these?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/from-where-fbd940",
+   "t": "From where?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/all-of-them-eb6ee0",
+   "t": "All of them?"
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/okay-well-im-here-now-f0be23",
+   "t": "Okay. Well, I'm here now."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/i-heard-you-sir-9e5ebd",
+   "t": "I heard you, sir."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/give-it-all-back-and-go-ac931e",
+   "t": "Give it all back and go home."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/sir-check-your-car-3cf8c3",
+   "t": "Sir, check your car."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/sir-just-check-if-anything-else-502add",
+   "t": "Sir, just check if anything else is missing."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/the-bags-staying-with-me-and-245255",
+   "t": "The bag's staying with me, and you'll get your stuff back. I can't do a lot else tonight. And turn the light off."
+  },
+  {
+   "call": "alley-prowler",
+   "who": "officer",
+   "k": "officer/leave-it-016b44",
+   "t": "Leave it."
+  }
+ ]
+}
