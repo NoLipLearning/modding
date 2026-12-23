@@ -47,17 +47,17 @@ export const FIRE_HOLDS: Record<string, () => THREE.Group> = {
   /** A fire axe: long yellow handle, red head with a pick on the back and a bright edge. */
   fireAxe: () =>
     new PartKit()
-      .tube(WOOD, [0.017, 0.02, 0.86], [0.02, 0.24, 0], [0, 0, 0], 10)
-      .tube(0x1c1c20, [0.023, 0.024, 0.2], [0.02, -0.1, 0], [0, 0, 0], 10)
-      .box(RED, [0.035, 0.1, 0.12], [0.02, 0.63, 0.02])
+      .tube(WOOD, [0.017, 0.02, 0.72], [0.02, 0.17, 0], [0, 0, 0], 10)
+      .tube(0x1c1c20, [0.023, 0.024, 0.2], [0.02, -0.08, 0], [0, 0, 0], 10)
+      .box(RED, [0.035, 0.1, 0.12], [0.02, 0.49, 0.02])
       .add(
         paint(RED, 0.2),
         new THREE.CylinderGeometry(0.105, 0.105, 0.028, 3),
-        [0.02, 0.63, 0.1],
+        [0.02, 0.49, 0.1],
         [0, H * 2, H],
       )
-      .add(paint(0xdfe4ea, 0.4), new THREE.BoxGeometry(0.014, 0.19, 0.022), [0.02, 0.63, 0.155])
-      .add(paint(STEEL, 0.35), new THREE.ConeGeometry(0.03, 0.14, 6), [0.02, 0.63, -0.1], [-H, 0, 0])
+      .add(paint(0xdfe4ea, 0.4), new THREE.BoxGeometry(0.014, 0.19, 0.022), [0.02, 0.49, 0.155])
+      .add(paint(STEEL, 0.35), new THREE.ConeGeometry(0.03, 0.14, 6), [0.02, 0.49, -0.1], [-H, 0, 0])
       .build('hold:fireAxe'),
   /** A megaphone, its mouth away from the holder's. */
   megaphone: () =>

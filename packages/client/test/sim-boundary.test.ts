@@ -12,6 +12,14 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
  * call; on a co-op call, build the server's world and step it with the server's ticks).
  */
 const ALLOWED = new Set([
+  // Read-only: how many firefighters there are, their sexes and poses, the engine's size, and where a jet of water is.
+  'FIRE_CREW',
+  'FIRE_SEX',
+  'crewPose',
+  'THROW_AT',
+  'ENGINE_HALF',
+  'jetAt',
+  'GRAVITY',
   // Read-only: is the grill call's powder working (warped colours and big heads).
   'tripping',
   // Read-only: is a real call's scene playing, and which choices are open (to hide key hints while people talk).
@@ -222,6 +230,9 @@ const ALLOWED = new Set([
   'TALK',
 ]);
 
+/** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films. */
+const PREVIEW_ONLY: Record<string, string[]> = { '../src/preview/fire.ts': ['lightFire'] };
+
 function simImports(src: string): string[] {
   const out: string[] = [];
   for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'@ci\/sim'/g))
@@ -240,7 +251,8 @@ describe('sim boundary', () => {
   test('the client only uses read-only sim functions (plus create and step)', () => {
     const bad: string[] = [];
     for (const [file, src] of Object.entries(SOURCES))
-      for (const name of simImports(src)) if (!ALLOWED.has(name)) bad.push(`${file}: ${name}`);
+      for (const name of simImports(src))
+        if (!ALLOWED.has(name) && !PREVIEW_ONLY[file]?.includes(name)) bad.push(`${file}: ${name}`);
     expect(bad).toEqual([]);
   });
 
