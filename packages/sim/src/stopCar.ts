@@ -2,7 +2,8 @@ import { escape } from './driver/ai';
 import { parkedCar, STOP_CAR } from './points';
 import { poseAt, railOf, type Rail } from './pursuitRail';
 import { clamp, levelGeometry, type Vec3 } from '@ci/shared';
-import { carPoint, newCar } from './vehicle';
+import { carPoint, DRIVER_DOOR, newCar, SEATS, seatYaw } from './vehicle';
+import { runAct } from './stage';
 import { DT, type Vehicle, type World } from './types';
 
 /**
@@ -45,10 +46,37 @@ export function placeStopCar(world: World): void {
   if (at) world.cars.push({ ...newCar('unit', { ...at, y: 0 }, prop.rotY ?? 0), lights: true, suv: true });
 }
 
-/** It sets off along one of the call's routes. */
-export function driveOff(world: World, route: string): void {
+/** Somebody is at the wheel: its driver, or whoever a script put there (`by`). */
+function manned(world: World, car: Vehicle): boolean {
+  if (car.by === 'officer') return car.seats[0]! >= 0 && !!world.officers[car.seats[0]!]?.alive;
+  if (car.by) return world.civilians.some((c) => c.id === car.by && c.hp > 0 && c.state !== 'gone');
+  return world.driver.state === 'in_car' && world.driver.hp > 0;
+}
+
+/** Whoever moved it for its driver gets out again. */
+function getOut(world: World, car: Vehicle): void {
+  const oi = car.seats[0]!;
+  const o = car.by === 'officer' ? world.officers[oi] : undefined;
+  const at = carPoint(car, DRIVER_DOOR);
+  if (o) {
+    car.seats[0] = -1;
+    o.seated = false;
+    o.pos = at;
+    o.vel = { x: 0, y: 0, z: 0 };
+    world.events.push({ t: world.t, type: 'carExit', ...(oi > 0 ? { oi } : {}) });
+  }
+  const c = world.civilians.find((x) => x.id === car.by);
+  if (c && c.hp > 0) {
+    c.pos = at;
+    runAct(world, { who: c.id, do: 'stand' });
+  }
+  delete car.by;
+}
+
+/** It sets off along one of the call's routes. `by`: somebody other than its driver takes the wheel. */
+export function driveOff(world: World, route: string, by?: string, oi = 0): void {
   const way = world.incident.stopCar?.routes[route];
-  if (!way || world.driver.state !== 'in_car' || world.driver.hp <= 0) return;
+  if (!way || (!by && (world.driver.state !== 'in_car' || world.driver.hp <= 0))) return;
   let car = stopCar(world);
   if (!car) {
     const prop = parkedCar(world);
@@ -56,10 +84,22 @@ export function driveOff(world: World, route: string): void {
     car = newCar(STOP_CAR, prop.pos, prop.rotY ?? 0, false);
     world.cars.push(car);
   }
+  if (by) {
+    car.by = by;
+    const o = by === 'officer' ? world.officers[oi] : undefined;
+    if (o) {
+      car.seats[0] = oi;
+      o.seated = true;
+      o.yaw = seatYaw(car);
+      o.crouch = false;
+      o.lean = 0;
+      world.events.push({ t: world.t, type: 'carEnter', ...(oi > 0 ? { oi } : {}) });
+    } else runAct(world, { who: by, do: 'sit', h: 0.45 });
+  }
   car.route = route;
   car.rail = 0;
   raise(world, `left:${route}`);
-  if (Array.isArray(way) || !way.away) return;
+  if (by || Array.isArray(way) || !way.away) return;
   world.driver.fledOnce = true;
   world.events.push({ t: world.t, type: 'flee', car: true });
 }
@@ -132,10 +172,9 @@ function straightOn(
   car: Vehicle,
   way: { ahead: number; top: number; away?: true | undefined },
 ): void {
-  const d = world.driver;
   const was = car.rail ?? 0;
-  const manned = d.state === 'in_car' && d.hp > 0;
-  if (!manned) car.speed = Math.max(0, car.speed - BRAKE * DT);
+  const on = manned(world, car);
+  if (!on) car.speed = Math.max(0, car.speed - BRAKE * DT);
   else car.speed = Math.min(way.top, car.speed + (way.away ? PULL * 1.4 : way.top) * DT);
   const room = Math.max(0, Math.min(peopleAhead(world, car), roomAhead(world, car)));
   car.speed = Math.min(car.speed, Math.sqrt(2 * BRAKE * room));
@@ -147,11 +186,12 @@ function straightOn(
   } else car.stuck = 0;
   car.rail = was + step;
   car.pos = { x: car.pos.x + Math.sin(car.yaw) * step, y: 0, z: car.pos.z + Math.cos(car.yaw) * step };
-  if (manned && way.away && was < AWAY_M && car.rail >= AWAY_M) escape(world, true);
-  if (car.rail < way.ahead && (manned || car.speed > 0)) return;
+  if (on && !car.by && way.away && was < AWAY_M && car.rail >= AWAY_M) escape(world, true);
+  if (car.rail < way.ahead && (on || car.speed > 0)) return;
   if (car.rail >= way.ahead) raise(world, `arrived:${car.route!}`);
   car.speed = 0;
   delete car.route;
+  if (car.by) getOut(world, car);
 }
 
 /** He has his foot on the gas: he isn't getting out, answering or reaching for anything. */
@@ -203,11 +243,17 @@ export function updateStopCar(world: World): void {
   const now = car.window ?? 0;
   car.window = now + clamp(want - now, -DT / WINDOW_S, DT / WINDOW_S);
   if (car.route === undefined) return;
+  const rider = world.civilians.find((c) => c.id === car.by);
+  if (rider) {
+    rider.pos = carPoint(car, SEATS[0]!, 0.2);
+    rider.yaw = car.yaw;
+  }
   // Nobody at the wheel: it rolls to a stop and stays there.
-  const empty = world.driver.state !== 'in_car' && !world.driver.escaped;
+  const empty = !manned(world, car) && !world.driver.escaped;
   if (empty && car.speed < 0.3) {
     car.speed = 0;
     delete car.route;
+    if (car.by) getOut(world, car);
     return;
   }
   const way = world.incident.stopCar!.routes[car.route]!;
@@ -236,5 +282,6 @@ export function updateStopCar(world: World): void {
     raise(world, `arrived:${car.route}`);
     car.speed = 0;
     delete car.route;
+    if (car.by) getOut(world, car);
   }
 }

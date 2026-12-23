@@ -64,7 +64,7 @@ const ribTex = () =>
     }
   });
 /** A sign: lines of lettering on a flat board. */
-const signMat = (text: string, ink: string, board: string, w: number, h: number) => {
+export const signMat = (text: string, ink: string, board: string, w: number, h: number) => {
   const map = tex(`sign|${text}|${ink}|${board}`, 1024, Math.round((1024 * h) / w), 0, (x) => {
     const { width, height } = x.canvas;
     x.fillStyle = board;

@@ -660,6 +660,8 @@ export type Vehicle = {
   route?: string;
   window?: number;
   windowTo?: number;
+  /** Somebody moving it for its driver: `officer`, or a bystander's id. */
+  by?: string;
   /** The railway's pickup, on its rail wheels (see `passing.ts`). */
   hirail?: true;
   /** Half its width and length, when it isn't the usual size. */
