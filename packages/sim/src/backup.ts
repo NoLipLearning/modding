@@ -153,7 +153,12 @@ function segDist(p: Vec3, a: Vec3, b: Vec3): number {
  * the same way) after driving at least 25 m on clear ground, without passing anyone. Null when
  * no car fits (small interior maps), so backup walks in instead.
  */
-export function planLane(world: World, near?: Vec3): Lane | null {
+export function planLane(
+  world: World,
+  near?: Vec3,
+  /** Something bigger than a car: half its width and length. It stops further back. */
+  half?: { x: number; z: number },
+): Lane | null {
   // Given `near` (the patient, for the ambulance), park close to it instead of behind your car.
   const anchor = near ? { ...near, y: 0 } : anchorOf(world);
   const ay = near ? null : anchorYaw(world);
@@ -162,6 +167,8 @@ export function planLane(world: World, near?: Vec3): Lane | null {
   const who = people(world);
   const d = world.driver.pos;
   const probe = newCar('probe', anchor, 0);
+  if (half) probe.half = half;
+  const nose = half ? half.z - 2.4 : 0;
   const fits = (p: Vec3, yaw: number) => {
     probe.pos = { ...p };
     probe.yaw = yaw;
@@ -171,7 +178,7 @@ export function planLane(world: World, near?: Vec3): Lane | null {
   for (const yaw of yaws) {
     const fx = Math.sin(yaw);
     const fz = Math.cos(yaw);
-    for (const back of near ? [5, 7, 9, 12] : [8, 11, 14, 18])
+    for (const back of near ? (half ? [7, 9, 11, 14].map((b) => b + nose) : [5, 7, 9, 12]) : [8, 11, 14, 18])
       for (const side of [0, 2.5, -2.5, 4.5, -4.5]) {
         const stop = {
           x: anchor.x - fx * back + fz * side,
@@ -181,7 +188,7 @@ export function planLane(world: World, near?: Vec3): Lane | null {
         if (!fits(stop, yaw)) continue;
         // Don't park closer to the suspect than your own car is, or on top of anyone.
         if (!near && dist2d(stop, d) < Math.min(8, dist2d(anchor, d))) continue;
-        if (who.some((p) => dist2d(p, stop) < 3.5)) continue;
+        if (who.some((p) => dist2d(p, stop) < 3.5 + nose)) continue;
         let length = 0;
         for (let l = 1; l <= 70; l++) {
           if (!fits({ x: stop.x - fx * l, y: 0, z: stop.z - fz * l }, yaw)) break;
@@ -192,7 +199,7 @@ export function planLane(world: World, near?: Vec3): Lane | null {
         if (who.some((p) => segDist(p, start, stop) < 2.6)) continue;
         const score =
           Math.min(length, 55) * 0.1 -
-          Math.abs(back - (near ? 6 : 10)) * 0.3 -
+          Math.abs(back - (half ? 9 + nose : near ? 6 : 10)) * 0.3 -
           Math.abs(side) * 0.4 +
           (ay !== null && yaw === ay ? 3 : 0);
         if (!best || score > best.score) best = { start, stop, yaw, length, score };

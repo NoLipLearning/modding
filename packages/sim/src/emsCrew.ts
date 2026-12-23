@@ -59,11 +59,14 @@ export const standable = (world: World, p: Vec3) => walkable(world.level, p, p);
 
 /** Sets a medic walking to `to` (around walls and parked cars), to face `face` once there. */
 export function routeTo(world: World, m: Medic, to: Vec3, face: number | null): void {
-  const path = findPath(world.level, m.pos, to) ?? [{ ...to }];
-  m.path = aroundCars(world, m.pos, path);
+  m.path = wayTo(world, m.pos, to);
   m.face = face;
   if (m.act !== 'push') m.act = 'walk';
 }
+
+/** The way on foot from one spot to another, round walls and parked cars. */
+export const wayTo = (world: World, from: Vec3, to: Vec3): Vec3[] =>
+  aroundCars(world, from, findPath(world.level, from, to) ?? [{ ...to }]);
 
 /** A car's frame: x to its left, z forward. */
 function toLocal(car: Vehicle, p: Vec3): { x: number; z: number } {
@@ -78,8 +81,9 @@ function toLocal(car: Vehicle, p: Vec3): { x: number; z: number } {
 function crosses(car: Vehicle, a: Vec3, b: Vec3): boolean {
   const la = toLocal(car, a);
   const lb = toLocal(car, b);
-  const hx = CAR_HALF.x + 0.4;
-  const hz = CAR_HALF.z + 0.4;
+  const half = car.half ?? CAR_HALF;
+  const hx = half.x + 0.4;
+  const hz = half.z + 0.4;
   let t0 = 0;
   let t1 = 1;
   for (const [p, q, h] of [
@@ -106,6 +110,22 @@ function aroundCars(world: World, from: Vec3, path: Vec3[]): Vec3[] {
   const out: Vec3[] = [];
   const todo = path.map((p) => ({ ...p }));
   let a = from;
+  // Right up against one already (just out of its door): a step clear of it first, or every way on
+  // counts as through it and they pace up and down its side.
+  const by = world.cars.find((c) => {
+    const l = toLocal(c, a);
+    const half = c.half ?? CAR_HALF;
+    return Math.abs(l.x) <= half.x + 0.41 && Math.abs(l.z) <= half.z + 0.41;
+  });
+  if (by) {
+    const l = toLocal(by, a);
+    const half = by.half ?? CAR_HALF;
+    a =
+      half.x - Math.abs(l.x) < half.z - Math.abs(l.z)
+        ? carPoint(by, { x: Math.sign(l.x || 1) * (half.x + 0.75), z: l.z })
+        : carPoint(by, { x: l.x, z: Math.sign(l.z || 1) * (half.z + 0.75) });
+    out.push(a);
+  }
   for (let guard = 0; todo.length && guard < 24; guard++) {
     const b = todo[0]!;
     const car = world.cars.find((c) => crosses(c, a, b));
@@ -117,15 +137,30 @@ function aroundCars(world: World, from: Vec3, path: Vec3[]): Vec3[] {
     }
     const la = toLocal(car, a);
     const lb = toLocal(car, b);
-    const hx = CAR_HALF.x + 0.75;
-    const hz = CAR_HALF.z + 0.75;
+    const half = car.half ?? CAR_HALF;
+    const hx = half.x + 0.75;
+    const hz = half.z + 0.75;
+    // From one side of it to the other: round whichever end is nearer, not up and down its length.
+    if (la.x * lb.x < 0 && Math.min(Math.abs(la.x), Math.abs(lb.x)) > half.x + 0.4) {
+      const round = (end: number) =>
+        [la.x, lb.x].map((x) => carPoint(car, { x: Math.sign(x) * hx, z: end * hz }));
+      const near = la.z + lb.z >= 0 ? 1 : -1;
+      todo.unshift(
+        ...([near, -near].map(round).find((cs) => cs.every((p) => standable(world, p))) ?? round(near)),
+      );
+      // Already level with that end: the first corner is where he stands.
+      if (Math.hypot(todo[0]!.x - a.x, todo[0]!.z - a.z) < 0.05) todo.shift();
+      out.push(todo.shift()!);
+      a = out.at(-1)!;
+      continue;
+    }
     const zs = la.z < lb.z ? [-hz, hz] : [hz, -hz];
     const pref = la.x + lb.x >= 0 ? 1 : -1;
     const corners = (side: number) => zs.map((z) => carPoint(car, { x: side * hx, z }));
     const pick =
       [pref, -pref].map(corners).find((cs) => cs.every((p) => standable(world, p))) ?? corners(pref);
     // Skip a corner that's behind us (we're already beside the car).
-    const first = Math.abs(la.x) > CAR_HALF.x + 0.4 ? pick.slice(1) : pick;
+    const first = Math.abs(la.x) > half.x + 0.4 ? pick.slice(1) : pick;
     todo.unshift(...first);
   }
   return out.concat(todo);

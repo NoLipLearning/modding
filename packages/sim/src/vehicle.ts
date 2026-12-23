@@ -71,13 +71,18 @@ export function seatYaw(car: Vehicle): number {
 export function carBounds(car: Vehicle, pad = 0): Aabb2 {
   const s = Math.abs(Math.sin(car.yaw));
   const c = Math.abs(Math.cos(car.yaw));
-  const hx = CAR_HALF.x * c + CAR_HALF.z * s + pad;
-  const hz = CAR_HALF.x * s + CAR_HALF.z * c + pad;
+  const half = car.half ?? CAR_HALF;
+  const hx = half.x * c + half.z * s + pad;
+  const hz = half.x * s + half.z * c + pad;
   return { minX: car.pos.x - hx, maxX: car.pos.x + hx, minZ: car.pos.z - hz, maxZ: car.pos.z + hz };
 }
 
-/** Three circles down the car's length, for collisions. */
+/** Three circles down the car's length (more for something as long as a fire engine), for collisions. */
 function circles(car: Vehicle): Vec3[] {
+  if (car.half && car.half.z > 3) {
+    const end = car.half.z - R;
+    return [-1, -0.5, 0, 0.5, 1].map((k) => carPoint(car, { x: 0, z: k * end }));
+  }
   return [-1.45, 0, 1.45].map((z) => carPoint(car, { x: 0, z }));
 }
 const R = 1.0;
@@ -141,12 +146,13 @@ export function clearOfPeople(world: World, car: Vehicle, dir: 1 | -1): number {
   const s = Math.sin(car.yaw);
   const c = Math.cos(car.yaw);
   let clear = Infinity;
+  const half = car.half ?? CAR_HALF;
   for (const p of peopleOnFoot(world)) {
     const dx = p.x - car.pos.x;
     const dz = p.z - car.pos.z;
     const ahead = (dx * s + dz * c) * dir;
-    if (ahead < 0 || Math.abs(dx * c - dz * s) > CAR_HALF.x + PERSON_R + 0.2) continue;
-    clear = Math.min(clear, Math.max(0, ahead - CAR_HALF.z - PERSON_R));
+    if (ahead < 0 || Math.abs(dx * c - dz * s) > half.x + PERSON_R + 0.2) continue;
+    clear = Math.min(clear, Math.max(0, ahead - half.z - PERSON_R));
   }
   return clear;
 }
@@ -170,12 +176,13 @@ export function reachableSeat(world: World): { car: Vehicle; seat: number } | nu
   if (!o.alive || seatOf(world, officerIndex(world))) return null;
   let best: { car: Vehicle; seat: number; d: number } | null = null;
   for (const car of world.cars)
-    DOORS.forEach((door, seat) => {
-      if (car.seats[seat]! >= 0 || Math.abs(car.speed) > EXIT_SPEED || car.rail !== undefined) return;
-      const p = carPoint(car, door);
-      const d = Math.hypot(p.x - o.pos.x, p.z - o.pos.z);
-      if (d < DOOR_REACH && (!best || d < best.d)) best = { car, seat, d };
-    });
+    if (!car.engine)
+      DOORS.forEach((door, seat) => {
+        if (car.seats[seat]! >= 0 || Math.abs(car.speed) > EXIT_SPEED || car.rail !== undefined) return;
+        const p = carPoint(car, door);
+        const d = Math.hypot(p.x - o.pos.x, p.z - o.pos.z);
+        if (d < DOOR_REACH && (!best || d < best.d)) best = { car, seat, d };
+      });
   const b = best as { car: Vehicle; seat: number } | null;
   return b ? { car: b.car, seat: b.seat } : null;
 }

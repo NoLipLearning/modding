@@ -1,3 +1,4 @@
+import { crewPose } from './fireCrewPose';
 import { dot, normalize, sub, type Vec3, type Zone } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { boxesNearRay } from './colliderGrid';
@@ -202,6 +203,21 @@ export function raycast(
         const j = skel[v.pivot];
         const local = applyT(j.R, sub(p, j.p));
         best = { kind: 'civilian', id: `medic:${i}`, zone: v.zone, part: v.part, local, p, n, dist: t };
+      }
+    });
+  // The fire department, the same way (id `fire:<i>`).
+  if (opts.civilians !== false)
+    (world.fireCrew?.men ?? []).forEach((m, i) => {
+      if (m.gone || m.act === 'down') return;
+      const skel = forwardKinematics(crewPose(m.act, world.t - m.since, i), m.pos, m.yaw);
+      for (const v of hitVolumes(skel, big)) {
+        const t = rayCapsule(origin, rd, v.a, v.b, v.r);
+        if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+        const p = at(origin, rd, t);
+        const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
+        const j = skel[v.pivot];
+        const local = applyT(j.R, sub(p, j.p));
+        best = { kind: 'civilian', id: `fire:${i}`, zone: v.zone, part: v.part, local, p, n, dist: t };
       }
     });
   // Partners on a co-op call: a stray round can find one (plan O9). Only checked when the caller

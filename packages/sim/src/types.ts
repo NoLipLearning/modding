@@ -39,6 +39,9 @@ import type {
 } from '@ci/shared';
 import type { Ragdoll } from './ragdoll/body';
 import type { EmsCall } from './ems';
+import type { Fire, FireWatch } from './fires';
+import type { FireCrew, CrewAct } from './fireCrew';
+import type { Jet } from './water';
 import type { Rng } from './rng';
 import type { RoomState } from './rooms';
 import type { BackupBrain, BackupCall } from './backup';
@@ -571,6 +574,7 @@ export type Frame = {
     police: boolean;
     color?: number;
     ambulance?: boolean;
+    engine?: true;
     flats?: number;
     /** The call's stopped car (drawn by its place, not as traffic), and how far up its window is. */
     stopped?: true;
@@ -639,6 +643,29 @@ export type Frame = {
     medics: { pos: Vec3; yaw: number; pose: number[]; down?: boolean }[];
     gurney: { pos: Vec3; yaw: number } | null;
   };
+  /** What is on fire, or still smoking (missing when nothing has been). `own`: the scene draws its flames. */
+  fires?: {
+    x: number;
+    y: number;
+    z: number;
+    size: number;
+    heat: number;
+    steam: number;
+    /** Seconds since it was lit, and since it went out. */
+    age: number;
+    out?: number;
+    own?: true;
+  }[];
+  /**
+   * The fire department (see `fireCrew.ts`). `crew` while they are only on their way: how many bodies to
+   * have ready. What somebody is doing is a name and how long they have been at it (`crewPose`).
+   */
+  fireCrew?: {
+    crew: number;
+    men: { i: number; x: number; z: number; yaw: number; act: CrewAct; for: number }[];
+    /** Water in the air: whose nozzle, how it leaves it, how long it flies and whether it ends on the ground. */
+    jets: (Jet & { man: number; t: number; hit?: true })[];
+  };
 };
 
 /** A drivable car (see `vehicle.ts`). Faces (sin yaw, cos yaw). */
@@ -665,6 +692,8 @@ export type Vehicle = {
   input?: { throttle: number; steer: number };
   /** The ambulance (see `ems.ts`): drawn as one, and driven by its crew through `input`. */
   ambulance?: boolean;
+  /** The fire engine (see `fireCrew.ts`). It is driven like the ambulance (`ambulance` is set too). */
+  engine?: true;
   /** A patrol SUV with a back seat to put someone in, and how far its rear door is open (radians). */
   suv?: true;
   rear?: number;
@@ -906,6 +935,10 @@ export type World = {
   backup?: BackupCall;
   /** The ambulance called on the radio (see `ems.ts`), once it has been. */
   ems?: EmsCall;
+  /** Things alight or smoking, what has been shot at, and the fire department once it is called. */
+  fires?: Fire[];
+  fireWatch?: FireWatch;
+  fireCrew?: FireCrew;
   /** The call's raccoons (see `critters.ts`); missing on a call without any. */
   critters?: Critters;
   /** The K9 unit on a traffic stop (see `k9.ts`): undefined until decided, null when there is none. */
