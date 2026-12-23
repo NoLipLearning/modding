@@ -1,4 +1,4 @@
-import { buildCatalog, readActing } from '@ci/shared';
+import { buildCatalog } from '@ci/shared';
 import { createWorld, emptyInput, sceneChoices, step, type World } from '../src/index';
 import { contentFolder } from './content';
 
