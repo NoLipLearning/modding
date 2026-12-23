@@ -253,13 +253,31 @@ function digitsGeometry(left: boolean): THREE.BufferGeometry {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(LAY.verts * 3), 3).setUsage(THREE.DynamicDrawUsage)); // prettier-ignore
   geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(LAY.verts * 3), 3).setUsage(THREE.DynamicDrawUsage)); // prettier-ignore
-  const ix = left ? LAY.index.slice() : LAY.index;
-  if (left) for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2]!, ix[i + 1]!];
+  // Wound so that the outside is what shows (it was the inside, which lit fingers from behind).
+  const ix = left ? LAY.index : LAY.index.slice();
+  if (!left) for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2]!, ix[i + 1]!];
   geo.setIndex(ix);
   geo.userData.slot = Uint8Array.from(LAY.slots);
   paintHand(geo, DEFAULT_HAND_LOOK);
   return geo;
 }
+
+/** The five digits' vertex count, triangles and which vertices are nails, for a hand drawn in one piece. */
+export function digitsLayout(left: boolean): {
+  verts: number;
+  index: readonly number[];
+  nails: readonly boolean[];
+} {
+  return (LAYOUTS[left ? 1 : 0] ??= {
+    verts: LAY.verts,
+    index: left ? LAY.index : LAY.index.map((_, i, a) => a[i % 3 ? (i % 3 === 1 ? i + 1 : i - 1) : i]!),
+    nails: LAY.slots.map((s) => s === NAIL),
+  });
+}
+const LAYOUTS: ReturnType<typeof digitsLayout>[] = [];
+/** The palm alone, coarser than the officer's own: it is seen from a metre or more. Shared, not to be changed. */
+export const palmMesh = (left: boolean) => (PALMS[left ? 1 : 0] ??= sculptHand(NO_FINGERS, left, 0.006, []));
+const PALMS: ReturnType<typeof sculptHand>[] = [];
 
 /** A field over the palm: below zero is inside the shape that gets its own colour. */
 type Field = (x: number, y: number, z: number) => number;

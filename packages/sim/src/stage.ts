@@ -14,7 +14,7 @@ import {
   type Vec3,
 } from '@ci/shared';
 import { moveInfo, movePose } from './acting';
-import { beatSecs, beatSize, layBeat, type FreeArms } from './beats';
+import { beatHands, beatSecs, beatSize, layBeat, type FreeArms } from './beats';
 import type { ExpressionCue } from './dialogue/expressions';
 import { findPath } from './nav';
 import { pointAt } from './points';
@@ -53,6 +53,8 @@ export type StageBody = {
   attends?: true;
   /** Small gestures on the words being said, and since when (beats.ts). */
   beats?: { do: BeatName; from: number; hand?: 'left' | 'right'; hold?: number }[];
+  /** The gesture each hand is making right now (left, right), for the fingers. */
+  fingers?: readonly [string | null, string | null];
   shy?: boolean;
   hidesBack?: boolean;
   hold?: string;
@@ -68,6 +70,7 @@ export type StageFrame = {
   /** The gaze is only somebody listening, not one the scene asked for: they may glance away. */
   attends?: boolean;
   expression?: ExpressionCue;
+  fingers?: readonly [string | null, string | null];
 };
 export type PieceState = { set: string; t: number };
 /** Something put down or dropped: which, where, and which way it lies. */
@@ -304,6 +307,7 @@ function freeArms(s: StageBody, pose: readonly number[]): FreeArms {
 /** The gestures going on now, laid over the pose about to be drawn. */
 export function layBeats(world: World, p: Person, out: number[]): void {
   const s = p.stage;
+  if (s) delete s.fingers;
   if (!s?.beats) return;
   const suspect = 'temper' in p ? (p as Driver) : null;
   // Someone about to draw, swing or bolt has to be seen doing it: the talking hands stop at once.
@@ -319,13 +323,16 @@ export function layBeats(world: World, p: Person, out: number[]): void {
   // Hands told to go up keep going up, whatever is being said.
   const told = suspect && ['hands_up', 'kneeling'].includes(suspect.state);
   const arms = told || ('phoneOut' in p && p.phoneOut) ? 'none' : freeArms(s, out);
-  for (const b of s.beats)
+  for (const b of s.beats) {
+    const [l, r] = beatHands(b.do, arms, b.hand);
+    if (l || r) s.fingers = [l ? b.do : (s.fingers?.[0] ?? null), r ? b.do : (s.fingers?.[1] ?? null)];
     layBeat(out, b.do, world.t - b.from, {
       arms,
       ...(b.hand ? { hand: b.hand } : {}),
       ...(b.hold ? { hold: b.hold } : {}),
       size: beatSize(phase(p), b.from, suspect?.temper.kind),
     });
+  }
 }
 
 function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
@@ -569,7 +576,7 @@ const ARM_POSES: Record<Exclude<Arms, 'free' | 'drink'>, ArmAngles> = {
   wring: [-0.5, -0.5, -1.0, -0.5, 0.5, -1.0],
 };
 const LOWERED: ArmAngles = [0.05, 0.1, -0.15, -0.35, 0.05, -1.2];
-const SIP: ArmAngles = [0.05, 0.1, -0.15, -1.25, 0.7, -1.4];
+const SIP: ArmAngles = [0.05, 0.1, -0.15, -1.1, 0.95, -0.7];
 const GESTURE_ARMS: Record<Gesture, ArmAngles> = {
   point: [0.05, 0.1, -0.15, -1.45, 0, -0.08],
   shove: [-1.45, 0.05, -0.15, -1.45, -0.05, -0.15],
