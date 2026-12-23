@@ -80,6 +80,20 @@ describe('a call dresses its own scene', () => {
 });
 
 describe('acts', () => {
+  test('somebody who staggers and twitches still arrives, and the co-op partner sees the same', () => {
+    const w = make();
+    runAct(w, { who: 'clerk', do: 'walk', to: 'driver', stop: 1.5, limp: true, stagger: 1, twitch: 1 });
+    run(w, 1);
+    expect(w.civilians[0]!.stride).toMatchObject({ limp: 'L', loose: 1 });
+    const copy = restore(town, shop, snapshot(w));
+    run(w, 20);
+    run(copy, 20);
+    expect(stateHash(copy)).toBe(stateHash(w));
+    expect(copy.civilians[0]!.pose).toEqual(w.civilians[0]!.pose);
+    const [c, d] = [w.civilians[0]!.pos, w.driver.pos];
+    expect(Math.hypot(c.x - d.x, c.z - d.z)).toBeLessThan(2);
+  });
+
   test('someone walks over, stops short and stays standing there', () => {
     const w = make();
     runAct(w, { who: 'clerk', do: 'walk', to: 'driver', stop: 1.5, then: 'foldArms' });

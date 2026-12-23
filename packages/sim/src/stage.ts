@@ -22,6 +22,7 @@ import { pose, POSE_KEYS, POSES, seatHips, type PoseKey } from './skeleton';
 import type { Civilian, Driver, World } from './types';
 import { mainSuspect } from './suspects';
 import { windingUp } from './tells';
+import { seedOf, surge, weave } from './unsteady';
 import { walkStep } from './walk';
 
 /**
@@ -50,6 +51,9 @@ export type StageBody = {
     wary?: boolean;
     pace?: number;
     limp?: boolean;
+    stagger?: number;
+    /** When they set off. */
+    from?: number;
   };
   look?: { to: string; until: number };
   /** A whole-body move (acting.ts), since when, and the heading they had then. */
@@ -66,6 +70,8 @@ export type StageBody = {
   fingers?: readonly [string | null, string | null];
   shy?: boolean;
   hidesBack?: boolean;
+  /** How much they twitch (unsteady.ts), until told otherwise. */
+  twitch?: number;
   hold?: string;
   wear?: readonly string[];
   /** Where the eyes go this tick instead of the officer (null: straight ahead). */
@@ -90,8 +96,8 @@ type XZ = { x: number; z: number };
 
 const TURNED: Partial<Record<Gesture, number>> = { shove: 0.55, tryHandle: 1.2, pat: 1.6 };
 const GESTURE_S = 1.5;
-/** When a body goes through the window in `climbOut` (seconds into it, moreMoves.ts). */
-const CLIMB = [0.5, 1.9] as const;
+/** When a body goes through the window in `climbOut` and `tumbleOut` (seconds into it, moreMoves.ts). */
+const CLIMB = { climbOut: [0.5, 1.9], tumbleOut: [0.35, 1.15] } as const;
 /** How long a look lasts unless told otherwise (seconds). */
 const LOOK_S = 3;
 /** They turn to the officer inside this distance (metres), as bystanders always have. */
@@ -188,6 +194,8 @@ export function runAct(world: World, act: Act): void {
   if (act.wear && !s.wear?.includes(act.wear)) s.wear = [...(s.wear ?? []), act.wear];
   if (act.unwear) s.wear = (s.wear ?? []).filter((w) => w !== act.unwear);
   if (act.arms) s.arms = act.arms;
+  if (act.twitch) s.twitch = act.twitch;
+  else if (act.twitch === 0) delete s.twitch;
   if (act.face !== undefined) pullFace(world, s, act.face);
   if (act.do || act.arms) move(world, p, s, act);
 }
@@ -360,7 +368,7 @@ function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
       name: d,
       from: world.t,
       yaw: p.yaw,
-      ...(d === 'climbOut' ? { at: { ...p.pos } } : {}),
+      ...(d === 'climbOut' || d === 'tumbleOut' ? { at: { ...p.pos } } : {}),
     };
     s.body = 'stand';
     s.arms = 'free';
@@ -381,6 +389,7 @@ function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
       ...(act.wary ? { wary: true } : {}),
       ...(act.pace ? { pace: act.pace } : {}),
       ...(act.limp ? { limp: true } : {}),
+      ...(act.stagger ? { stagger: act.stagger, from: s.walk?.from ?? world.t } : {}),
     };
   } else if (isGesture(d))
     s.once = {
@@ -515,7 +524,8 @@ export function actedPose(
   const facing = s.to ? placeOf(world, s.to) : undefined;
   if (s.move.at && facing) {
     // Out through the opening to the spot outside, whatever the wall says.
-    const k = Math.min(1, Math.max(0, (t - CLIMB[0]) / (CLIMB[1] - CLIMB[0])));
+    const [a, b] = CLIMB[name === 'tumbleOut' ? name : 'climbOut'];
+    const k = Math.min(1, Math.max(0, (t - a) / (b - a)));
     const e = k * k * (3 - 2 * k);
     p.pos = {
       x: s.move.at.x + (facing.x - s.move.at.x) * e,
@@ -550,6 +560,10 @@ export function actedPose(
   return { pose, yaw, rate };
 }
 
+/** How long they have been on this walk (seconds). */
+export const walkedFor = (world: World, p: Person): number =>
+  p.stage?.walk?.from === undefined ? 9 : world.t - p.stage.walk.from;
+
 /** A step of a walk; the heading, or undefined once they are there. */
 function walking(world: World, p: Person, s: StageBody, speed: number, radius: number): number | undefined {
   const w = s.walk!;
@@ -571,6 +585,18 @@ function walking(world: World, p: Person, s: StageBody, speed: number, radius: n
     w.pathAt = world.t + 0.5;
   }
   p.pos = { ...p.pos };
+  const next = w.path[0]!;
+  const far = dist2d(p.pos, next);
+  if (w.stagger && far > 0.8) {
+    // Not in a straight line, and not at one speed.
+    const seed = seedOf('id' in p ? p.id : 'driver');
+    const off = weave(seed, world.t, w.stagger);
+    const [dx, dz] = [next.x - p.pos.x, next.z - p.pos.z];
+    const [c, sn] = [Math.cos(off), Math.sin(off)];
+    const aside = [{ x: p.pos.x + dx * c + dz * sn, y: 0, z: p.pos.z - dx * sn + dz * c }];
+    walkStep(world, p.pos, aside, speed * surge(seed, world.t, w.stagger), radius);
+    return Math.atan2(dx, dz) + off * 0.5;
+  }
   return walkStep(world, p.pos, w.path, speed, radius).yaw;
 }
 

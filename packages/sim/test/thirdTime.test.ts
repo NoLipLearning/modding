@@ -58,7 +58,9 @@ function toward(w: World, x: number, z: number, back = false): Partial<PlayerInp
   return { yaw: Math.atan2(o.x - x, o.z - z), move: { x: 0, z: back ? -1 : 1 } };
 }
 const low = (w: World) =>
-  ['lie', 'sitFloor', 'sit'].includes(w.driver.stage?.body ?? '') || w.driver.state === 'prone';
+  ['lie', 'sitFloor', 'sit'].includes(w.driver.stage?.body ?? '') ||
+  w.driver.stage?.move?.name === 'tumbleOut' ||
+  w.driver.state === 'prone';
 const facing = (w: World): Partial<PlayerInput> => ({
   yaw: Math.atan2(w.officer.pos.x - w.driver.pos.x, w.officer.pos.z - w.driver.pos.z),
   pitch: Math.atan2(

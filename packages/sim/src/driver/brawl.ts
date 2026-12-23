@@ -59,7 +59,6 @@ export function brawl(world: World, dist: number): { pose: number[]; yaw: number
   }
   const face = Math.atan2(c.pos.x - d.pos.x, c.pos.z - d.pos.z);
   if (dist2d(c.pos, d.pos) > REACH_M) {
-    d.runPhase += DT * 7;
     return { pose: POSES.agitated, yaw: chase(world, c.pos, 1.6) };
   }
   d.punchT = Math.max(0, d.punchT - DT);

@@ -41,6 +41,31 @@ function sharedMaterial(): THREE.MeshToonMaterial {
   return material;
 }
 
+/**
+ * The same for the lower legs, which bend. A material of their own: three.js looks its shader up again each
+ * time one material goes from a mesh that bends to one that doesn't, four times a body in every picture.
+ */
+let legs: { seen: THREE.MeshToonMaterial; shadow: THREE.MeshDepthMaterial } | null = null;
+function legMaterials() {
+  if (!legs) {
+    const seen = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
+    seen.onBeforeCompile = (s) => {
+      // three.js turns a normal as if it were a spot on the skin. The leg is drawn much wider than high, so
+      // that lit a shoe bent by 6 degrees as if it were bent by 45.
+      s.vertexShader = s.vertexShader.replace(
+        '#include <skinnormal_vertex>',
+        `#include <skinnormal_vertex>
+#ifdef USE_SKINNING
+  objectNormal = transpose( inverse( mat3( skinMatrix ) ) ) * vec3( normal );
+#endif`,
+      );
+    };
+    setFlat(bodyLit(seen), false);
+    legs = { seen, shadow: new THREE.MeshDepthMaterial() };
+  }
+  return legs;
+}
+
 // ---- pristine segments, meshed once per (segment, variant, quality) and shared -----------------
 
 export type Built = {
@@ -51,7 +76,37 @@ export type Built = {
   slots: THREE.BufferAttribute;
   index: THREE.BufferAttribute;
   sphere: THREE.Sphere;
+  /** Lower legs: which bone moves each vertex, and how much (see "the ankle" below). */
+  skin?: [THREE.BufferAttribute, THREE.BufferAttribute];
 };
+
+// ---- the ankle ----------------------------------------------------------------------------------
+// The shin and the shoe are one shape. The shoe turns on the ankle; the trouser leg between them bends.
+
+/** Knee to ankle, as drawn (rig units): `SHIN` in steps.ts. */
+const ANKLE_Y = -0.205;
+/** As drawn, below the knee: all shoe under the first, all shin over the second. */
+const SHOE_TOP = -0.222;
+const SHIN_END = -0.15;
+/** How far a spot `y` below the knee (as drawn) goes with the shoe: 0 to 1. */
+const withFoot = (y: number): number => {
+  const k = Math.max(0, Math.min(1, (SHIN_END - y) / (SHIN_END - SHOE_TOP)));
+  return k * k * (3 - 2 * k);
+};
+function skinOf(position: Float32Array, side: 'L' | 'R', high: number): Built['skin'] {
+  const n = position.length / 3;
+  const index = new Uint8Array(n * 4);
+  const weight = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    const w = withFoot(position[i * 3 + 1]! * high);
+    index[i * 4 + 1] = side === 'L' ? 1 : 2;
+    weight[i * 4] = 1 - w;
+    weight[i * 4 + 1] = w;
+  }
+  return [new THREE.BufferAttribute(index, 4), new THREE.BufferAttribute(weight, 4)];
+}
+const ankleSide = (name: SegmentName) => (name === 'kneeL' ? 'L' : name === 'kneeR' ? 'R' : null);
+
 const cache = new Map<string, Built>();
 
 /** Running cost of carving wounds since the page loaded (for the character sheet's measurements). */
@@ -129,7 +184,7 @@ export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
   return g;
 }
 
-function toBuilt(grid: Grid): Built {
+function toBuilt(grid: Grid, name?: SegmentName): Built {
   const mesh = meshGrid(grid);
   const position = new THREE.BufferAttribute(mesh.position, 3);
   const sphere = new THREE.Sphere();
@@ -140,7 +195,9 @@ function toBuilt(grid: Grid): Built {
     }),
   );
   sphere.radius += 0.02;
+  const side = name && ankleSide(name);
   return {
+    ...(side ? { skin: skinOf(mesh.position, side, CHUNK[name!]![1]) } : {}),
     grid,
     mesh,
     position,
@@ -164,7 +221,7 @@ export function prebuild(c: SculptColors): boolean {
 export function getBuilt(seg: SegmentDef, v: Variant, q: SculptQuality = quality): Built {
   const key = `${seg.name}|${seg.variantKey(v)}|${q}`;
   let b = cache.get(key);
-  if (!b) cache.set(key, (b = toBuilt(buildGrid(seg, v, q))));
+  if (!b) cache.set(key, (b = toBuilt(buildGrid(seg, v, q), seg.name)));
   return b;
 }
 
@@ -178,6 +235,12 @@ export type SculptBody = {
   /** The head and the material slots of its vertices as they stand, for the drawn face. */
   faceHead(): { mesh: THREE.Mesh; slots: Float32Array };
   setLook(c: SculptColors): void;
+  /** Turns a shoe on its ankle: `turn` is the foot against the shin. */
+  setAnkle(side: 'L' | 'R', turn: THREE.Quaternion): void;
+  /** Where a spot on the leg as it is drawn now sits on the straight leg; other parts give it back as it is. */
+  straight(pivot: JointName, local: THREE.Vector3Like): THREE.Vector3;
+  /** Frees what this body alone holds on the graphics card, apart from its shapes. */
+  dispose(): void;
   /** The colour at a spot on the untouched part on `pivot` (its clothes, shoe or skin), or null off the body. */
   colorAt(pivot: JointName, local: THREE.Vector3Like): THREE.Color | null;
   /** How far a spot is from the skin of the part on `pivot`, in rig units (negative inside it). */
@@ -406,6 +469,21 @@ export function variantFor(c: SculptColors): Variant {
 
 const _down = new THREE.Vector3();
 const _q = new THREE.Quaternion();
+const _v = new THREE.Vector3();
+const _w = new THREE.Vector3();
+const _off = new THREE.Vector3();
+const _still = new THREE.Vector3();
+const _m = new THREE.Matrix4();
+
+type Ankle = { axis: THREE.Vector3; sin: number; cos: number };
+/** The distance to the surface at the grid point nearest to a spot; outside the grid, how far outside too. */
+function roughDepth(g: Grid, x: number, y: number, z: number): number {
+  const near = (v: number, o: number, n: number) =>
+    Math.max(0, Math.min(n - 1, Math.round((v - o) / g.cell)));
+  const [i, j, k] = [near(x, g.ox, g.nx), near(y, g.oy, g.ny), near(z, g.oz, g.nz)];
+  const gone = Math.hypot(x - g.ox - i * g.cell, y - g.oy - j * g.cell, z - g.oz - k * g.cell);
+  return g.d[(j * g.nz + k) * g.nx + i]! + (gone > g.cell ? gone : 0);
+}
 
 /** What is under the pants. */
 const BOXERS = [0xf2f0ea, 0xe87aa0, 0x5fa8e0, 0xe2c23a, 0xd84a3a];
@@ -434,6 +512,79 @@ export function createSculptBody(
     !down ? palette : /^hip/.test(seg) ? down.hips : /^knee/.test(seg) ? down.shins : palette;
   const parts = new Map<SegmentName, Part>();
   const meshes: THREE.Mesh[] = [];
+  // The shin and the two shoes. Their matrices are written by hand: they are in no scene.
+  const bones = [0, 1, 2].map(() => new THREE.Bone());
+  const skeleton = new THREE.Skeleton(
+    bones,
+    bones.map(() => new THREE.Matrix4()),
+  );
+  /** Each foot against its shin: the turn itself, and the same as an axis with its sine and cosine. */
+  const ankle = {
+    L: { turn: new THREE.Quaternion(), axis: new THREE.Vector3(1, 0, 0), sin: 0, cos: 1 },
+    R: { turn: new THREE.Quaternion(), axis: new THREE.Vector3(1, 0, 0), sin: 0, cos: 1 },
+  };
+  /** The ankle a part bends at, or null while it is straight. */
+  const bentAt = (p: Part) => {
+    const side = ankleSide(p.seg.name);
+    return side && Math.abs(ankle[side].sin) + 1 - ankle[side].cos > 1e-4 ? ankle[side] : null;
+  };
+  /**
+   * The spots on the straight leg that the bend brings to `at`: one, or a few in the crease. The skin at a
+   * height goes `w` of the way with the shoe, and for a known `w` the way back is exact, so only the height
+   * has to be looked for.
+   */
+  const unbend = (at: THREE.Vector3Like, { axis: u, sin, cos }: Ankle): THREE.Vector3[] => {
+    const p = _v.set(at.x, at.y - ANKLE_Y, at.z);
+    const along = p.dot(u);
+    const across = _w.crossVectors(u, p);
+    const back = (w: number, out: THREE.Vector3) => {
+      const a = 1 - w + w * cos;
+      const b = w * sin;
+      const k = 1 / (a * a + b * b);
+      out.copy(p).addScaledVector(u, -along);
+      out.multiplyScalar(a * k).addScaledVector(across, -b * k);
+      out.addScaledVector(u, along);
+      out.y += ANKLE_Y;
+      return out;
+    };
+    const found: THREE.Vector3[] = [];
+    if (at.y >= SHIN_END) found.push(new THREE.Vector3(at.x, at.y, at.z));
+    if (back(1, _off).y <= SHOE_TOP) found.push(_off.clone());
+    const miss = (y: number) => back(withFoot(y), _off).y - y;
+    const step = (SHIN_END - SHOE_TOP) / 10;
+    let was = miss(SHOE_TOP);
+    for (let i = 1; i <= 10; i++) {
+      let lo = SHOE_TOP + (i - 1) * step;
+      let hi = lo + step;
+      const now = miss(hi);
+      if (was > 0 !== now > 0) {
+        for (let n = 0; n < 12; n++) {
+          const mid = (lo + hi) / 2;
+          if (miss(mid) > 0 === was > 0) lo = mid;
+          else hi = mid;
+        }
+        found.push(back(withFoot(hi), _off).clone());
+      }
+      was = now;
+    }
+    return found;
+  };
+  /** The one of those that is deepest in the leg, or nearest to it. */
+  const straighten = (p: Part, at: THREE.Vector3Like): THREE.Vector3 => {
+    const bend = bentAt(p);
+    const here = new THREE.Vector3(at.x, at.y, at.z);
+    if (!bend) return here;
+    const { x: sx, y: sy } = p.mesh.scale;
+    let best = Infinity;
+    for (const v of unbend(at, bend)) {
+      const d = roughDepth(p.grid ?? p.built.grid, v.x / sx, v.y / sy, v.z / sx);
+      if (d < best) {
+        best = d;
+        here.copy(v);
+      }
+    }
+    return here;
+  };
   for (const seg of SEGMENTS) {
     const pivot = pivots[seg.name];
     if (!pivot) continue;
@@ -446,7 +597,18 @@ export function createSculptBody(
     paint(baseColor.array as Float32Array, built.mesh.slots, palette);
     base.setAttribute('color', baseColor);
     base.boundingSphere = built.sphere.clone();
-    const mesh = new THREE.Mesh(base, sharedMaterial());
+    let mesh = new THREE.Mesh(base, sharedMaterial());
+    if (built.skin) {
+      base.setAttribute('skinIndex', built.skin[0]);
+      base.setAttribute('skinWeight', built.skin[1]);
+      const legMesh = new THREE.SkinnedMesh(base, legMaterials().seen);
+      legMesh.customDepthMaterial = legMaterials().shadow;
+      legMesh.bindMode = THREE.DetachedBindMode;
+      legMesh.bind(skeleton, new THREE.Matrix4());
+      legMesh.boundingSphere = built.sphere.clone();
+      legMesh.boundingSphere.radius += 0.12;
+      mesh = legMesh;
+    }
     const chunk = chunkOf(seg.name, variant.big);
     const wide = (WIDENED.has(seg.name) ? width : 1) * chunk[0];
     mesh.scale.set(wide, chunk[1], wide);
@@ -468,6 +630,7 @@ export function createSculptBody(
     });
   }
   const headPart = parts.get('neck')!; // missing only on a lone limb (groundLimbs.ts), which has no use for one
+  const [legL, legR] = [parts.get('kneeL'), parts.get('kneeR')];
 
   const remesh = (p: Part) => {
     p.stale = false;
@@ -479,6 +642,12 @@ export function createSculptBody(
     const color = new THREE.BufferAttribute(new Float32Array(data.vertexCount * 3), 3);
     paint(color.array as Float32Array, data.slots, colorsOf(p.seg.name));
     geo.setAttribute('color', color);
+    const side = ankleSide(p.seg.name);
+    if (side) {
+      const skin = skinOf(data.position, side, p.mesh.scale.y)!;
+      geo.setAttribute('skinIndex', skin[0]);
+      geo.setAttribute('skinWeight', skin[1]);
+    }
     geo.boundingSphere = p.built.sphere.clone();
     p.wound?.geo.dispose();
     p.wound = { geo, slots: new THREE.BufferAttribute(data.slots, 3), color };
@@ -547,6 +716,30 @@ export function createSculptBody(
       mesh: headPart.mesh,
       slots: (headPart.wound?.slots.array ?? headPart.built.mesh.slots) as Float32Array,
     }),
+    setAnkle(side, turn) {
+      const a = ankle[side];
+      const leg = side === 'L' ? legL : legR;
+      if (!leg || a.turn.equals(turn)) return;
+      a.turn.copy(turn);
+      const half = Math.hypot(turn.x, turn.y, turn.z);
+      if (half > 1e-9) a.axis.set(turn.x / half, turn.y / half, turn.z / half);
+      a.sin = 2 * half * turn.w;
+      a.cos = 1 - 2 * half * half;
+      const { x, y } = leg.mesh.scale;
+      // Bent as it is drawn: out of the mesh's own squashed space, round the ankle, and back into it.
+      bones[side === 'L' ? 1 : 2]!.matrixWorld.makeScale(1 / x, 1 / y, 1 / x)
+        .multiply(_m.makeTranslation(0, ANKLE_Y, 0))
+        .multiply(_m.makeRotationFromQuaternion(turn))
+        .multiply(_m.makeTranslation(0, -ANKLE_Y, 0))
+        .multiply(_m.makeScale(x, y, x));
+    },
+    straight(pivot, local) {
+      const p = parts.get(segmentOf(pivot));
+      return p ? straighten(p, local) : new THREE.Vector3(local.x, local.y, local.z);
+    },
+    dispose() {
+      skeleton.dispose();
+    },
     setLook(look) {
       c = look;
       buildPalette(look, palette);
@@ -595,9 +788,10 @@ export function createSculptBody(
       const s = parts.get(segmentOf(pivot))?.mesh.scale;
       return s ? [s.x, s.y] : [1, 1];
     },
-    colorAt(pivot, at) {
+    colorAt(pivot, spot) {
       const p = parts.get(segmentOf(pivot));
       if (!p) return null;
+      const at = straighten(p, spot);
       const g = p.built.grid;
       const { x: sx, y: sy } = p.mesh.scale;
       const i = Math.round((at.x / sx - g.ox) / g.cell);
@@ -622,15 +816,18 @@ export function createSculptBody(
       const pal = colorsOf(p.seg.name);
       return new THREE.Color().setRGB(pal[s]!, pal[s + 1]!, pal[s + 2]!, THREE.LinearSRGBColorSpace);
     },
-    depth(pivot, at) {
+    depth(pivot, spot) {
       const p = parts.get(segmentOf(pivot));
       if (!p) return 1;
+      const at = straighten(p, spot);
       const { x: sx, y: sy } = p.mesh.scale;
       return sampleGrid(p.grid ?? p.built.grid, at.x / sx, at.y / sy, at.z / sx) * Math.min(sx, sy);
     },
-    carve(pivot, at, radius, seed, later) {
+    carve(pivot, hit, radius, seed, later) {
       const p = parts.get(segmentOf(pivot));
       if (!p) return;
+      // The hole is dug in the straight leg: a hit on a turned foot is turned back first.
+      const at = bentAt(p) ? straighten(p, hit) : hit;
       // A widened segment's mesh is scaled: dig where the hit is in the mesh's own space.
       const sx = p.mesh.scale.x;
       const sy = p.mesh.scale.y;
@@ -671,6 +868,34 @@ export function createSculptBody(
       if (!p) return { enter: null, exit: null };
       const sx = p.mesh.scale.x;
       const sy = p.mesh.scale.y;
+      const bend = bentAt(p);
+      if (bend) {
+        // A straight ray is a curve through the straight leg: walk it as drawn and turn each spot back.
+        const g = p.grid ?? p.built.grid;
+        const spot = (t: number) =>
+          new THREE.Vector3(from.x + dir.x * t, from.y + dir.y * t, from.z + dir.z * t);
+        const inside = (t: number) =>
+          unbend(spot(t), bend).some(
+            (v) => probeGrid(g, { x: v.x / sx, y: v.y / sy, z: v.z / sx }, _still, 0).enter,
+          );
+        const edge = (lo: number, hi: number, inAtHi: boolean) => {
+          for (let n = 0; n < 5; n++) {
+            const mid = (lo + hi) / 2;
+            if (inside(mid) === inAtHi) hi = mid;
+            else lo = mid;
+          }
+          return spot((lo + hi) / 2);
+        };
+        const step = g.cell * 0.5;
+        let enter = inside(0) ? spot(0) : null;
+        for (let t = step; t <= maxDist; t += step) {
+          if (inside(t) === !!enter) continue;
+          const at = edge(t - step, t, !enter);
+          if (enter) return { enter, exit: at };
+          enter = at;
+        }
+        return { enter, exit: null };
+      }
       if (sx === 1 && sy === 1) return probeGrid(p.grid ?? p.built.grid, from, dir, maxDist);
       const r = probeGrid(
         p.grid ?? p.built.grid,

@@ -2,6 +2,7 @@ import { chooseHelper } from '../src/civilians/assist';
 import { expect, test } from 'vitest';
 import { lifePose, makeLife } from '../src/brain/life';
 import { woundPose } from '../src/driver/woundPose';
+import { swing } from '../src/gait';
 import { noteNoise, REACT_CAP } from '../src/crowd';
 import type { World, Walker, Driver, Civilian } from '../src/types';
 import { POSES } from '../src/skeleton';
@@ -15,12 +16,12 @@ test('a slow injured step shortens the hurt side without reversing it', () => {
     staggerUntil: 0,
   } as Driver;
   const out = POSES.idle.slice();
-  out[12] = 0.21;
-  out[14] = -0.21;
+  // A small stride at its widest: 0.21 each way on sound legs.
+  swing(out, { phase: Math.PI / 2, amt: 0.21 / 0.9, limp: 'L' });
   woundPose(d, out, 5, Math.PI / 2);
   expect(out[12]).toBeGreaterThan(0);
   expect(out[12]).toBeLessThan(0.15);
-  expect(out[14]).toBe(-0.21);
+  expect(out[14]).toBeCloseTo(-0.21, 9);
 });
 test('walkers have distinct gestures and interruptions hide them', () => {
   const w = { life: makeLife(1, 0) } as Walker;

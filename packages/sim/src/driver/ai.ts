@@ -2,7 +2,7 @@ import { slumped } from './slump';
 import { shooterTick } from './shootout';
 import { suspectFists, tickDriverFists } from '../fists';
 import { bleedOutSeconds } from '../bleed';
-import { HUNCH_TURN, torsoHurt, woundPose } from './woundPose';
+import { HUNCH_TURN, legHurt, torsoHurt, woundPose } from './woundPose';
 import { modReachItem } from '../modifiers';
 import { clamp, damp, dist2d, heightAt, lerp, wrapAngle, type Vec3 } from '@ci/shared';
 import { pointAt } from '../points';
@@ -14,7 +14,17 @@ import { freshLine } from './lines';
 import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
-import { actedPose, cuffedArms, endDoing, layBeats, runAct, seatedArms, stageTick, tied } from '../stage';
+import {
+  actedPose,
+  cuffedArms,
+  endDoing,
+  layBeats,
+  runAct,
+  seatedArms,
+  stageTick,
+  tied,
+  walkedFor,
+} from '../stage';
 import { pulledOut } from '../acting';
 import { drivingAway, stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
@@ -33,6 +43,8 @@ import {
   offTheGround,
 } from './struggle';
 
+import { seedOf, staggerPose, twitchPose } from '../unsteady';
+import { setOff, strideAmount, strideRate, strideUnder, WALK_FROM } from '../gait';
 import { sceneHeld, scenePose } from '../scene';
 import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
@@ -51,7 +63,6 @@ import {
   knifeSpeed,
   slyHolding,
   slyWaits,
-  stride,
   walkedThisTick,
 } from './fight';
 
@@ -203,6 +214,23 @@ export function escape(world: World, car = false): void {
   endMission(world, 3, 'escaped');
 }
 
+const SEED = seedOf('driver');
+/** How close he is to falling over as he goes: what the scene says, or a bad leg and a lot of blood gone. */
+function unsteady(d: World['driver']): number {
+  const asked = d.stage?.walk?.stagger;
+  if (asked !== undefined) return asked;
+  if (d.bleed <= 0 || d.hp <= 0 || d.gunOut || d.state === 'armed') return 0;
+  if (!legHurt(d, 'L') && !legHurt(d, 'R')) return 0;
+  return d.hp < 50 || torsoHurt(d) ? 0.7 : 0.4;
+}
+/** How much he twitches: what the scene says, or a nervous man losing it. */
+function twitchy(d: World['driver']): number {
+  if (d.hp <= 0 || d.state === 'tased') return 0;
+  if (d.stage?.twitch !== undefined) return d.stage.twitch;
+  if (d.temper.kind !== 'nervous' || (d.state !== 'standing' && d.state !== 'hands_up')) return 0;
+  return clamp((d.mood.panic - 60) / 60, 0, 0.6);
+}
+
 export function updateDriver(world: World, hooks: DriverHooks): void {
   const d = world.driver;
   const o = world.officer;
@@ -214,7 +242,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   d.prevPos = { ...d.pos };
   d.prevYaw = d.yaw;
   // On the gurney (or in the ambulance): the medics move him now.
-  if (world.si === 0 && onGurney(world, 'driver')) return;
+  if (world.si === 0 && onGurney(world, 'driver')) {
+    delete d.stride;
+    return;
+  }
   d.t += DT;
   d.flinch = Math.max(0, d.flinch - DT);
   tickDriverFists(d);
@@ -442,7 +473,6 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
           // Plan 16 N3: shoulders drop and he fixes on the officer before he comes at him.
           if (!windupOnce(world, d, 'charge')) break;
           yawT = chase(world, o.pos, d.legHits > 0 ? 1.4 : knifeSpeed(d.t - 0.7, 2.7));
-          d.runPhase += DT * 9;
         }
         d.fireCd -= DT;
         if (dist <= STAB_REACH && o.alive && d.flinch <= 0) {
@@ -540,7 +570,6 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
           ? { ...goal, x: goal.x + blindRunner.veer, z: goal.z - blindRunner.veer }
           : goal;
         yawT = chase(world, aim, (d.legHits > 0 ? 2.4 : fleeSpeed(world, 4.4)) * blindRunner.mul);
-        d.runPhase += DT * 11;
         if (d.legHits >= 1 && world.rng.next() < DT * 1.5) {
           const ragdoll = startRagdoll(world, 'fall');
           setState(world, 'prone');
@@ -561,7 +590,6 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       d.pos = { x: clamp(d.pos.x + dx * speed * DT, -12, 7.5), y: 0, z: d.pos.z + dz * speed * DT };
       d.pos.y = heightAt(world.level, d.pos.x, d.pos.z);
       yawT = Math.atan2(dx, dz);
-      d.runPhase += DT * 11;
       if (d.legHits >= 1 && world.rng.next() < DT * 1.5) {
         const ragdoll = startRagdoll(world, 'fall');
         setState(world, 'prone');
@@ -674,6 +702,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   }
   if (d.state !== 'in_car' && d.state !== 'exiting') checkBeat(world);
   if (d.ragdoll) {
+    delete d.stride;
     updateRagdollFollow(world);
     return;
   }
@@ -685,38 +714,37 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   const out = d.blend.slice();
   // A drunk sways whatever he is doing; the other moods' fidgets would undo a staged pose.
   if ((!staged && !acted) || d.temper.kind === 'drunk') temperPose(world, d, out);
-  const charging = d.state === 'armed' && d.knifeOut && dist > STAB_REACH * 0.85 && !windingUp(d);
-  if (d.state === 'flee' || charging) {
-    const s = Math.sin(d.runPhase);
-    const c = Math.cos(d.runPhase);
-    out[12]! += s * 0.9;
-    out[14]! -= s * 0.9;
-    out[13] = Math.max(0, -c) * 1.3 + 0.2;
-    out[15] = Math.max(0, c) * 1.3 + 0.2;
-    out[6]! -= s * 0.8;
-    out[9]! += s * 0.8;
-    out[0]! += Math.abs(s) * 0.04;
+  // Running, charging, pacing, circling, being shoved: whatever moves him, the legs step with it.
+  walkedThisTick(d);
+  const afoot =
+    d.state !== 'in_car' && !tied(d) && (d.blend[0] ?? 0) > 0.75 && Math.abs(d.blend[1] ?? 0) < 0.3;
+  const mv = dist2d(d.pos, d.prevPos) / DT;
+  const stepping = !!d.stride;
+  delete d.stride;
+  const loose = unsteady(d);
+  if (afoot && mv > WALK_FROM && mv < 12) {
+    if (!stepping) d.runPhase = setOff(d.runPhase);
+    d.runPhase += DT * strideRate(mv);
+    const shot = d.bleed > 0 ? (((legHurt(d, 'L') ? 'L' : '') + (legHurt(d, 'R') ? 'R' : '')) as 'L') : '';
+    const limp = shot || (d.stage?.walk?.limp ? 'L' : '');
+    d.stride = {
+      phase: d.runPhase,
+      amt: strideAmount(mv),
+      ...(limp ? { limp } : {}),
+      ...(loose ? { loose } : {}),
+    };
   }
-  const walking = walkedThisTick(d);
-  if (walking && d.state !== 'flee' && !charging) {
-    // Pacing, circling, stumbling: the legs step, faster the quicker he moves.
-    const mv = dist2d(d.pos, d.prevPos) / DT;
-    d.runPhase += DT * (3 + mv * 2.2);
-    stride(out, d.runPhase, clamp(mv / 3, 0.25, 1));
-    if (d.stage?.walk?.limp) {
-      // The left leg swings through stiff, and he drops onto it.
-      out[12]! *= 0.4;
-      out[13] = Math.min(out[13]!, 0.3);
-      out[0]! -= Math.max(0, -Math.sin(d.runPhase)) * 0.07;
-      out[2]! += 0.16;
+  strideUnder(out, d.stride, () => {
+    if (d.stride && loose) staggerPose(out, SEED, world.t, loose, walkedFor(world, d));
+    woundPose(d, out, world.t, d.stride ? d.runPhase : null);
+    if (d.state === 'tased' && d.t < 1.2)
+      for (let i = 2; i < 12; i++) out[i]! += world.rng.range(-0.08, 0.08);
+    if (d.flinch > 0) {
+      out[2]! -= d.flinch * 0.8;
+      out[4]! -= d.flinch * 0.5;
     }
-  }
-  woundPose(d, out, world.t, d.state === 'flee' || charging || walking ? d.runPhase : null);
-  if (d.state === 'tased' && d.t < 1.2) for (let i = 2; i < 12; i++) out[i]! += world.rng.range(-0.08, 0.08);
-  if (d.flinch > 0) {
-    out[2]! -= d.flinch * 0.8;
-    out[4]! -= d.flinch * 0.5;
-  }
-  layBeats(world, d, out);
+    layBeats(world, d, out);
+    twitchPose(out, SEED, world.t, twitchy(d));
+  });
   d.pose = out;
 }

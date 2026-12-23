@@ -1,5 +1,5 @@
 import { add, CUFFED_SIT, CUFFS, now, over, seat, SAT_ON_CUFFS, type MoveDef } from './moveKit';
-import { pose } from './skeleton';
+import { pose, POSES } from './skeleton';
 
 /**
  * Whole-body moves for ordinary calls (Dec 23): on foot, going to the ground and back up, two more in
@@ -9,7 +9,7 @@ type More =
   | 'squareUp' | 'backOff' | 'begKneel' | 'sob' | 'laughBent' | 'outOfBreath' | 'dance' | 'stagger'
   | 'tantrum' | 'retch' | 'shiver' | 'peek' | 'shadowBox' | 'preach' | 'flex' | 'tieShoe' | 'sitDown'
   | 'getUp' | 'fallBack' | 'hugKnees' | 'cuffedKneel' | 'cuffedSulk' | 'handsOnWheel' | 'headOnWheel'
-  | 'wheelDrum' | 'climbOut'; // prettier-ignore
+  | 'wheelDrum' | 'climbOut' | 'tumbleOut'; // prettier-ignore
 
 const { sin, abs } = Math;
 /** Knees over the feet, bent by `b`, hips dropped to match (a little less: the toes tip down). */
@@ -633,5 +633,21 @@ export const MORE_MOVES: Record<More, MoveDef> = {
     ],
     eyes: 'officer',
     rate: 11,
+  },
+  /** Out of a low window head first, down in a heap, and up again on all fours (with `to`, like `climbOut`). */
+  tumbleOut: {
+    keys: [
+      [0, pose({ spineX: 0.35, headX: -0.1, shLx: -1.3, shLz: 0.5, elL: -0.4, shRx: -1.3, shRz: -0.5, elR: -0.4 })], // prettier-ignore
+      [0.35, pose({ hipsY: 0.9, hipsRX: 0.55, spineX: 0.75, headX: -0.3, shLx: -2.0, shLz: 0.35, elL: -0.3, shRx: -1.7, shRz: -0.5, elR: -0.5, hipRx: 0.35, kneeR: 0.7 })], // prettier-ignore
+      [0.7, pose({ hipsY: 0.68, hipsRX: 1.25, spineX: 0.42, headX: 0.1, shLx: -2.3, shLz: 0.2, elL: -0.5, shRx: -1.9, shRz: -0.7, elR: -0.9, hipLx: 0.2, kneeL: 1.1, hipRx: -0.1, kneeR: 0.5 })], // prettier-ignore
+      [0.98, pose({ hipsY: 0.4, hipsRX: 1.4, spineX: 0.25, spineY: 0.25, headX: 0.35, shLx: -1.4, shLz: 0.9, elL: -1.3, shRx: -2.3, shRz: -0.9, elR: -0.9, hipLx: 0.25, kneeL: 1.6, hipRx: -0.5, kneeR: 1.2 })], // prettier-ignore
+      [1.2, pose({ hipsY: 0.24, hipsRX: 1.4, spineY: 0.3, headX: -0.1, headY: 0.4, shLx: -1.7, shLz: 1.0, elL: -0.9, shRx: -2.4, shRz: -0.6, elR: -0.5, hipLx: 0.05, kneeL: 0.5, hipRx: -0.9, kneeR: 1.5 })], // prettier-ignore
+      [1.55, pose({ hipsY: 0.24, hipsRX: 1.35, spineY: -0.2, headX: -0.35, shLx: -1.2, shLz: 0.6, elL: -1.4, shRx: -1.3, shRz: -0.6, elR: -1.5, hipLx: -1.1, kneeL: 1.6, hipRx: -0.4, kneeR: 0.9 })], // prettier-ignore
+      [2.0, over(POSES.crawl, { headX: -0.55 })],
+      [2.45, pose({ hipsY: 0.5, hipsRX: 0.75, spineX: 0.6, headX: -0.6, shLx: -1.3, shLz: 0.4, elL: -0.15, shRx: -0.5, shRz: -0.9, elR: -0.5, hipLx: -2.1, kneeL: 1.9, hipRx: -1.0, kneeR: 1.7 })], // prettier-ignore
+      [2.85, pose({ ...crouched(0.9), hipsRX: 0.3, spineX: 0.6, headX: -0.5, shLx: -0.4, shLz: 1.0, elL: -0.5, shRx: -0.3, shRz: -0.8, elR: -0.6 })], // prettier-ignore
+    ],
+    eyes: 'officer',
+    rate: 16,
   },
 };

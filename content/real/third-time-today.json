@@ -1081,7 +1081,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "exhausted"
+                "face": "exhausted",
+                "twitch": 0.35
               }
             },
             {
@@ -1222,7 +1223,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "exhausted"
+                "face": "exhausted",
+                "twitch": 0.35
               }
             },
             {
@@ -1573,7 +1575,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "trembling"
+                "face": "trembling",
+                "twitch": 0.3
               }
             },
             {
@@ -1700,7 +1703,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "trembling"
+                "face": "trembling",
+                "twitch": 0.3
               }
             },
             {
@@ -1860,7 +1864,8 @@
                 "do": "walk",
                 "to": "clinicCopDoor",
                 "stop": 0.5,
-                "limp": true
+                "limp": true,
+                "stagger": 0.15
               }
             },
             {
@@ -2107,7 +2112,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "alarmed"
+                "face": "alarmed",
+                "twitch": 0.95
               }
             },
             {
@@ -2290,7 +2296,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "alarmed"
+                "face": "alarmed",
+                "twitch": 0.95
               }
             },
             {
@@ -2766,7 +2773,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "pleading"
+                "face": "pleading",
+                "twitch": 0.8
               }
             },
             {
@@ -2829,14 +2837,15 @@
             {
               "act": {
                 "who": "driver",
-                "do": "climbOut",
+                "do": "tumbleOut",
                 "to": "windowOut"
               }
             },
             {
               "act": {
                 "who": "driver",
-                "face": "panicked"
+                "face": "panicked",
+                "twitch": 1
               }
             },
             {
@@ -2850,8 +2859,9 @@
                 "do": "walk",
                 "to": "officer",
                 "stop": 0.7,
-                "pace": 1.75,
-                "limp": true
+                "pace": 1.8,
+                "limp": true,
+                "stagger": 1
               }
             },
             {
@@ -2860,8 +2870,9 @@
                 "do": "walk",
                 "to": "officer",
                 "stop": 2.1,
-                "pace": 1.75,
-                "limp": true
+                "pace": 1.8,
+                "limp": true,
+                "stagger": 1
               },
               "if": ["trust", "!gunOut"]
             },
@@ -3036,8 +3047,9 @@
                 "do": "walk",
                 "to": "officer",
                 "stop": 0.7,
-                "pace": 1.25,
-                "limp": true
+                "pace": 1.15,
+                "limp": true,
+                "stagger": 1
               }
             },
             {
@@ -3097,8 +3109,9 @@
                 "do": "walk",
                 "to": "officer",
                 "stop": 0.7,
-                "pace": 0.8,
-                "limp": true
+                "pace": 0.65,
+                "limp": true,
+                "stagger": 0.8
               }
             },
             {
@@ -3239,7 +3252,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "exhausted"
+                "face": "exhausted",
+                "twitch": 0.55
               }
             },
             {
@@ -3279,7 +3293,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "exhausted"
+                "face": "exhausted",
+                "twitch": 0.45
               }
             },
             {

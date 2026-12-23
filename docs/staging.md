@@ -173,7 +173,12 @@ a taser, cuffs, a run, a fight. What they held falls to the ground; what they we
   `off`, a `parkedCar` has `flash` (unlocked by a key fob) and `shut` (its open door closes).
 
 - **How they walk:** `walk` takes `pace` (metres a second, up to 4; an ordinary walk is about 1.4) and
-  `limp: true` (drags the left leg).
+  `limp: true` (drags the left leg). `stagger` (0 to 1) is somebody barely on their feet: arms out for balance,
+  weaving, slowing and rushing on, now and then one very wide step. It goes well with `limp`.
+- **Twitching:** `twitch` (0 to 1) on any act: from then on the head, shoulders, hands and back jerk in fits,
+  whatever else they do, until an act says `twitch: 0`. 0.3 is somebody unwell, 1 is somebody losing it.
+- **By themselves:** a suspect bleeding from a leg staggers, and a `nervous` one in high panic twitches, in every
+  call. Both are in `packages/sim/src/unsteady.ts`.
 - **Hills:** a level with `terrain` (a grid of heights, `packages/shared/src/terrain.ts`) has sloping ground:
   people, bodies, shots, blood and shells follow it. Pieces stand at the height in their `pos.y`. Cars and
   walking paths ignore it, so keep roads flat. Every level without it stays exactly as it was.
@@ -193,7 +198,7 @@ See them on `/stage.html?show=moves`, or one of them in time with `&move=kick&ev
 | In cuffs          | `cuffedSit` (legs out), `lifted` (2.3 s: up to `cuffedStand`), `cuffedStand` (back to the officer, looks over a shoulder), `backSeat` (looks up at you), `backSeatAway` (won't look, head back now and then)                                                                                                                                                 |
 | Someone else      | `lift` (2.2 s: both hands under an arm, and up; same timing as `lifted`)                                                                                                                                                                                                                                                                                     |
 | On foot           | `squareUp`, `backOff` (palms out), `begKneel`, `sob`, `laughBent`, `outOfBreath`, `dance`, `stagger`, `tantrum`, `retch`, `shiver`, `peek` (past you, both sides), `shadowBox`, `preach`, `flex`, `tieShoe`                                                                                                                                                  |
-| Out of a window   | `climbOut` (2.4 s, with `to`: over a sill and down onto that point, from 0.5 to 1.9 s)                                                                                                                                                                                                                                                                       |
+| Out of a window   | `climbOut` (2.4 s, with `to`: over a sill and down onto that point, from 0.5 to 1.9 s), `tumbleOut` (3.2 s, with `to`: head first, down in a heap, up on all fours; from 0.35 to 1.15 s)                                                                                                                                                                     |
 | Up and down       | `sitDown` (1.8 s), `getUp` (2.4 s), `fallBack` (1.1 s, onto the backside), `hugKnees`                                                                                                                                                                                                                                                                        |
 | More in cuffs     | `cuffedKneel`, `cuffedSulk` (sat, chin on chest)                                                                                                                                                                                                                                                                                                             |
 | More at the wheel | `handsOnWheel` (ten and two), `headOnWheel`, `wheelDrum`                                                                                                                                                                                                                                                                                                     |

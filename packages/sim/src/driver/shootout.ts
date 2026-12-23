@@ -226,7 +226,6 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
         s.cover = { ...d.pos };
       }
       if (dist2d(d.pos, s.cover) > 0.35) {
-        d.runPhase += DT * 9;
         return { pose: POSES.run, yaw: chase(world, s.cover, SHOOT.run), moved: true };
       }
       s.phase = 'inCover';
@@ -327,7 +326,6 @@ function rushTick(world: World, s: Shooter, faceYaw: number): ShooterOut | null 
       s.phase = 'advance';
       if (world.rng.next() < 0.5) driverSay(world, world.rng.pick(RUSH_LINES), true);
     }
-    d.runPhase += DT * 9;
     return { pose: POSES.run, yaw: chase(world, o.pos, SHOOT.run * 1.1), moved: true };
   }
   s.peekAt = { ...d.pos };

@@ -1,3 +1,4 @@
+import { setOff, strideAmount, strideRate, strideUnder, WALK_FROM } from '../gait';
 import {
   CIVILIAN_BEHAVIORS,
   damp,
@@ -27,7 +28,8 @@ import { onGurney } from '../ems';
 import { bystanderBeat } from '../dialogue/beats';
 import { promptDue } from '../dialogue/silence';
 import { say } from '../dialogue/floor';
-import { endDoing, layBeats, stageTick } from '../stage';
+import { endDoing, layBeats, stageTick, walkedFor } from '../stage';
+import { seedOf, staggerPose, twitchPose } from '../unsteady';
 
 const RADIUS = 0.28;
 const WALK = 1.35;
@@ -164,7 +166,12 @@ export function updateCivilians(world: World): void {
   const aid = chooseHelper(world, sceneSafe, lineOfSight);
   for (const c of world.civilians) {
     c.t += DT;
-    if (c.state === 'gone' || c.fighter || onGurney(world, c.id)) continue;
+    if (c.state === 'gone' || c.fighter) continue;
+    if (onGurney(world, c.id)) {
+      delete c.stride;
+      continue;
+    }
+    const from = { ...c.pos };
     if (c.state !== 'down' && !c.scared && frightened(world, c)) onScared(world, c);
     const o = world.officer;
     const toOfficer = Math.atan2(o.pos.x - c.pos.x, o.pos.z - c.pos.z);
@@ -232,15 +239,26 @@ export function updateCivilians(world: World): void {
     c.yaw = wrapAngle(c.yaw + wrapAngle(yawT - c.yaw) * (1 - Math.exp(-6 * DT)));
     for (let i = 0; i < target.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, target[i] ?? 0, 7, DT);
     const out = c.blend.slice();
-    if (c.state === 'walk') {
-      const amp = c.goal === 'flee' ? 0.9 : 0.45;
-      const s = Math.sin(c.runPhase);
-      out[12]! += s * amp;
-      out[14]! -= s * amp;
-      out[6]! -= s * amp * 0.8;
-      out[9]! += s * amp * 0.8;
+    // Whatever moves them (fleeing, leaving, walked about by the call), the legs step with it.
+    const speed = dist2d(c.pos, from) / DT;
+    const stepping = !!c.stride;
+    delete c.stride;
+    const loose = c.stage?.walk?.stagger ?? 0;
+    if (c.state !== 'down' && speed > WALK_FROM && speed < 12 && (c.blend[0] ?? 0) > 0.75) {
+      if (!stepping) c.runPhase = setOff(c.runPhase);
+      c.runPhase += DT * strideRate(speed);
+      c.stride = {
+        phase: c.runPhase,
+        amt: strideAmount(speed),
+        ...(c.stage?.walk?.limp ? { limp: 'L' } : {}),
+        ...(loose ? { loose } : {}),
+      };
     }
-    layBeats(world, c, out);
+    strideUnder(out, c.stride, () => {
+      if (c.stride && loose) staggerPose(out, seedOf(c.id), world.t, loose, walkedFor(world, c));
+      layBeats(world, c, out);
+      if (c.state !== 'down') twitchPose(out, seedOf(c.id), world.t, c.stage?.twitch ?? 0);
+    });
     c.pose = out;
   }
 }
@@ -253,7 +271,6 @@ const mix = (a: readonly number[], b: readonly number[], k: number) =>
 function stepAlong(world: World, c: Civilian, speed: number): number {
   if (!c.path.length) return arrive(world, c);
   const { yaw } = walkStep(world, c.pos, c.path, speed, RADIUS);
-  c.runPhase += DT * (speed > 2 ? 11 : 7);
   return yaw;
 }
 

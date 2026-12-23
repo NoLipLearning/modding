@@ -127,3 +127,7 @@ costs you time, in the form "do this, because that happened".
   starts and the call sticks. Give it `anyway: true`, and test each call with every helper dead or gone.
 - A serious call still gets the review's stock jokes unless it has its own `serious` words. Read the whole
   review of a death before showing anyone.
+- Feet slid because the legs were swung on a clock while the body moved at its own speed (Dec 23): 569 m of sliding in 365 m walked over 60 calls. Now the
+  rules count steps by the ground covered (`sim/src/gait.ts`) and the picture nails each foot where it lands and bends the leg to it
+  (`client/src/render/steps.ts`). Anything new that moves a person must move `stride` along; `walkedThisTick` misses people in a shootout. A pose
+  only sets how low the hips are and where the legs rest: don't swing legs in a pose.
