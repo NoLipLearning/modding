@@ -21,6 +21,8 @@ export default defineConfig({
       'packages/sim/test/tenDollars.test.ts',
       // The raccoon flood: the whole talk, every way out of it, and that all of them can be shot.
       'packages/sim/test/raccoons.test.ts',
+      // Third Time Today: the whole day to a peaceful end, saying nothing at all, and every other way out.
+      'packages/sim/test/thirdTime.test.ts',
       // Gestures on the words, and none on calls that don't ask for them.
       'packages/sim/test/lineBeats.test.ts',
       // Faces, gestures and glances on every line of the ordinary calls.
@@ -35,6 +37,8 @@ export default defineConfig({
       'packages/sim/test/wardrobe.test.ts',
       // Feet stay where they are put, knees bend the right way, and nobody glides along on stiff legs.
       'packages/sim/test/gait.test.ts',
+      // Hurt and panicking people lurch and twitch, and still get where they are going.
+      'packages/sim/test/unsteady.test.ts',
       'packages/client/test/steps.test.ts',
       'packages/client/test/ankle.test.ts',
       'packages/director/test/plan.test.ts',

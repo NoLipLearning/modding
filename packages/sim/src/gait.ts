@@ -30,6 +30,8 @@ export type Stride = {
   amt: number;
   /** The leg they favour. */
   limp?: Legs;
+  /** How unsteady they are, 0 to 1 (unsteady.ts): the hips roll and the feet land wide. */
+  loose?: number;
   /** The arms that don't swing with it: they are doing something else. */
   held?: Legs;
 };

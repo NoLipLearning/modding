@@ -1,4 +1,4 @@
-import { clamp, dist2d, type Intent } from '@ci/shared';
+import { clamp, dist2d, heightAt, type Intent } from '@ci/shared';
 import { forwardKinematics, POSES } from '../skeleton';
 import { P, particlesFromSkeleton } from '../ragdoll/body';
 import { twitch } from '../ragdoll/forces';
@@ -110,7 +110,9 @@ export function struggleDrive(world: World): void {
   }
   const px = rd.pos[P.pelvis * 3]!;
   const pz = rd.pos[P.pelvis * 3 + 2]!;
-  const target = particlesFromSkeleton(forwardKinematics(POSES.crawl, { x: px, y: 0, z: pz }, d.yaw));
+  const target = particlesFromSkeleton(
+    forwardKinematics(POSES.crawl, { x: px, y: heightAt(world.level, px, pz), z: pz }, d.yaw),
+  );
   // Effort comes in heaves, and grows as he gets closer to making it.
   const heave = 0.45 + 0.55 * Math.max(0, Math.sin(d.t * 2.6));
   const strength = pinned(world) ? 0.08 : heave * Math.min(1, 0.4 + d.rise);

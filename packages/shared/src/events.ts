@@ -196,7 +196,15 @@ export type SimEvent =
    */
   | E<
       'scene',
-      { cue: 'camOff' | 'camOn' | 'prop' | 'sound'; id?: string; at?: { x: number; y: number; z: number } }
+      {
+        cue: 'camOff' | 'camOn' | 'prop' | 'sound' | 'place';
+        id?: string;
+        at?: { x: number; y: number; z: number };
+        /** `place`: the officers were put somewhere else, looking this way. */
+        yaw?: number;
+        /** `place`: and the bodycam's clock says this from here on. */
+        clock?: string;
+      }
     >
   /** `left`: seconds that were left on the aid clock when first aid stopped the bleeding. */
   | E<'aid', { left?: number }>

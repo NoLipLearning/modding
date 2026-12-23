@@ -1,6 +1,7 @@
 import { bigTake, holdStill } from './dialogue/takes';
 import {
   dist2d,
+  heightAt,
   isPhoneVoice,
   readActing,
   type BeatName,
@@ -23,10 +24,10 @@ import { say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropPhone, pullOut, setState, startExit } from './driver/actions';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
 import { hashSeed } from './modifiers';
-import { POSE_KEYS, type PoseKey } from './skeleton';
+import { POSE_KEYS, POSES, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
 import { autoBeats, beatInfo, joinBeats, officerBeat, strokeAt, wordTime } from './beats';
-import { actBeat, faceFresh, faceUntil, placeOf, runAct } from './stage';
+import { actBeat, endDoing, faceFresh, faceUntil, personOf, placeOf, runAct } from './stage';
 import { canAct, canGesture, safeBeat } from './dialogue/gestures';
 import { faceTrouble, whileWaiting } from './dialogue/attention';
 import { LINGER } from './dialogue/reactions';
@@ -89,6 +90,8 @@ export type SceneState = {
   free: boolean;
   /** The bodycam is off. */
   dark?: boolean;
+  /** What the bodycam's clock would have said when the call started, once `place` has moved the time. */
+  clock?: string;
   pose?: string;
   /** Walked off: since when, when the next line to their back is due, and how many were said. */
   away: { since: number; next: number; said: number };
@@ -300,6 +303,8 @@ function word(w: World, text: string): boolean {
       return d.state === text;
     case 'armed':
       return d.gunOut || d.knifeOut;
+    case 'shot':
+      return !!d.wounded;
     case 'gunOut':
       return armedPlayer(w);
     case 'driving':
@@ -764,6 +769,17 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     world.events.push({ t: world.t, type: 'kneel' });
     return 0.8;
   }
+  if (what === 'attack') {
+    // On the officer with bare hands: the ordinary fight takes it from here.
+    if (d.ragdoll) return 0;
+    setState(world, 'standing');
+    endDoing(world, d, false);
+    d.intent = 'fight';
+    d.compliance = 0;
+    d.mood.anger = 100;
+    finish(world, 'over');
+    return BETWEEN;
+  }
   if (what === 'layDown') {
     if (d.ragdoll) return 0;
     setState(world, 'prone');
@@ -785,6 +801,49 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
   return BETWEEN;
 }
 
+/** The clock at the start of a call that shows `clock` after `t` seconds. */
+function clockAtStart(clock: string, t: number): string {
+  const [h, m, s] = clock.split(':').map(Number) as [number, number, number];
+  const at = (h * 3600 + m * 60 + s - Math.round(t) + 86400) % 86400;
+  return [at / 3600, (at / 60) % 60, at % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
+}
+
+/** Puts people somewhere else while nobody can see it (`place`). */
+function placePeople(world: World, where: Record<string, string>, look?: string, clock?: string): void {
+  for (const [who, name] of Object.entries(where)) {
+    const to = placeOf(world, name);
+    if (!to) continue;
+    const at = { x: to.x, y: heightAt(world.level, to.x, to.z), z: to.z };
+    if (who === 'officer') {
+      const l = look ? placeOf(world, look) : undefined;
+      const yaw = l ? Math.atan2(at.x - l.x, at.z - l.z) : world.officer.yaw;
+      players(world).forEach((o, i) => {
+        // Side by side, not inside each other.
+        o.pos = { x: at.x + Math.cos(yaw) * i * 0.9, y: at.y, z: at.z - Math.sin(yaw) * i * 0.9 };
+        o.yaw = yaw;
+        o.pitch = 0;
+      });
+      if (clock) world.scene!.clock = clockAtStart(clock, world.t);
+      world.events.push({ t: world.t, type: 'scene', cue: 'place', yaw, ...(clock ? { clock } : {}) });
+      continue;
+    }
+    const p = personOf(world, who);
+    if (!p || p.hp <= 0) continue;
+    if (p === world.driver && !['cuffed', 'down'].includes(p.state)) {
+      // Tased and still on the ground when the camera went dark: he has been helped up since.
+      world.driver.ragdoll = null;
+      world.driver.ragdolled = false;
+      setState(world, 'standing');
+    }
+    endDoing(world, p, false);
+    p.pos = at;
+    if ('prevPos' in p) p.prevPos = { ...at };
+    p.path = [];
+    p.pose = POSES.idle.slice();
+    p.blend = POSES.idle.slice();
+  }
+}
+
 /** Runs one step. Returns how long until the next one may happen. */
 function run(world: World, st: SceneStep): number {
   const s = world.scene!;
@@ -801,7 +860,8 @@ function run(world: World, st: SceneStep): number {
       s.dark = true;
       world.events.push({ t: world.t, type: 'scene', cue: 'camOff' });
     }
-  } else if ('prop' in st)
+  } else if ('place' in st) placePeople(world, st.place, st.look, st.clock);
+  else if ('prop' in st)
     world.events.push({ t: world.t, type: 'scene', cue: 'prop', id: st.prop, at: st.to });
   else if ('sound' in st) world.events.push({ t: world.t, type: 'scene', cue: 'sound', id: st.sound });
   else if ('act' in st) runAct(world, st.act);
@@ -918,14 +978,14 @@ function ready(world: World, def: SceneScript): boolean {
   const s = world.scene!;
   const p = person(world, def.with ?? 'driver');
   // Somebody slumped at the wheel is who some scenes are about.
-  if (!p || p.hp <= 0 || (p.busy && !world.driver.slump)) return false;
+  if (!p || (!def.anyway && (p.hp <= 0 || (p.busy && !world.driver.slump)))) return false;
   const asks = listOf(def.if);
   // An ordinary conversation doesn't start over a drawn gun, or once somebody has been hurt.
   const plain = !def.when && !asks.some((x) => LATE.includes(x));
   if (plain && s.rough) return false;
   if (armedPlayer(world) && plain && !def.ignores?.includes('gun')) return false;
   return (
-    distanceTo(world, p.pos) <= (def.within ?? WITHIN) &&
+    (def.anyway || distanceTo(world, p.pos) <= (def.within ?? WITHIN)) &&
     sceneIf(world, def.if) &&
     (!def.when || checkCondition(world, def.when))
   );
@@ -1039,7 +1099,7 @@ export function updateScene(world: World): void {
     const over = world.events.find((e) => e.type === 'end')?.t ?? world.t;
     if (world.t - over < OVERRUN) m.endAt = Math.max(m.endAt, world.t + CAM_OFF_SECONDS + 0.5);
   }
-  if ((person(world, def.with ?? 'driver')?.hp ?? 0) <= 0 && !world.driver.escaped) {
+  if (!def.anyway && (person(world, def.with ?? 'driver')?.hp ?? 0) <= 0 && !world.driver.escaped) {
     finish(world, 'broken');
     return;
   }

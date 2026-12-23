@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { groundY, layOnHill } from './terrain';
 import { BODY_SCALE, RIG } from '@ci/sim';
 import type { HumanColors } from './humanView';
 import { createSculptBody } from './sculpt/body';
@@ -72,12 +73,14 @@ export function createGroundLimbs(scene: THREE.Scene) {
         const box = new THREE.Box3();
         for (const m of body.meshes) box.expandByObject(m, true);
         const mid = box.getCenter(new THREE.Vector3());
-        limb.position.set(l.at.x - mid.x, 0.006 - box.min.y, l.at.z - mid.z);
+        limb.position.set(l.at.x - mid.x, groundY(l.at.x, l.at.z) + 0.006 - box.min.y, l.at.z - mid.z);
         const disc = new THREE.CircleGeometry(torn.pool, 20);
         own.push(disc);
         const pool = new THREE.Mesh(disc, poolMat);
         pool.rotation.x = -Math.PI / 2;
-        pool.position.set(limb.position.x, 0.012, limb.position.z);
+        const { x: px, z: pz } = limb.position;
+        layOnHill(pool.quaternion, px, pz);
+        pool.position.set(px, groundY(px, pz) + 0.012, pz);
         group.add(limb, pool);
       }
     },

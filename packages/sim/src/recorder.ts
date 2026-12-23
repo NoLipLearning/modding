@@ -2,7 +2,7 @@ import { critterFrame } from './critters';
 import { faceOf } from './faces';
 import { defOf } from './driver/personality';
 import type { StageBody } from './stage';
-import type { Grading, Intent, SimEvent, Site, Temper } from '@ci/shared';
+import type { Grading, Incident, Intent, SimEvent, Site, Temper } from '@ci/shared';
 import { stripsIn } from './spikes';
 import { callKind } from './pacing';
 import type { Driver, Frame, Officer, World } from './types';
@@ -34,6 +34,8 @@ export type Recording = {
   /** What a suspect who means to fight reaches for, and what the review calls him (missing in older recordings: gun, Driver). */
   weapon?: 'gun' | 'knife';
   suspect?: string;
+  /** A serious call's own words for the review, the paper and the video (missing otherwise). */
+  serious?: Incident['serious'];
   /** The main suspect is a woman, so the review and the video say "she" (missing for a man). */
   suspectSex?: 'f';
   /** The other suspects' sexes in order, when one of them is a woman. */
@@ -378,7 +380,8 @@ export function toRecording(world: World): Recording {
     objectives: (world.incident.objectives ?? []).map(({ id, text, optional }) => ({ id, text, optional })),
     civilians: world.civilians.map(({ id, name }) => ({ id, name })),
     weapon: world.incident.reachItem.fight === 'knife' ? 'knife' : 'gun',
-    suspect: world.incident.roles.driver.label ?? 'Driver',
+    suspect: world.incident.serious?.noun ?? world.incident.roles.driver.label ?? 'Driver',
+    ...(world.incident.serious ? { serious: world.incident.serious } : {}),
     ...(world.incident.roles.driver.look?.sex === 'f' ? { suspectSex: 'f' as const } : {}),
     ...(world.incident.roles.extras?.some((e) => e.look?.sex === 'f')
       ? { extraSexes: world.incident.roles.extras.map((e) => e.look?.sex ?? ('m' as const)) }

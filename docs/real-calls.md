@@ -21,7 +21,9 @@ in a folder outside the repository, never in it.
 
 Short (raw bodycam of a few minutes, up to about twelve, no talk show round it), with a turn in it. The person should talk
 big and end up fine. Never: a death, a minor, a sexual assault, a mental health crisis, someone badly hurt,
-or a case still in court.
+or a case still in court. The one exception is "Third Time Today", which Eric picked himself: the man, the town
+and every word are made up, his illness is never the joke, and the player can change how it ends. A call like
+it has a `serious` block, so the review, the video and the paper leave their stock jokes out.
 
 ## Studying it
 

@@ -1,4 +1,5 @@
 import type { Vec3 } from '@ci/shared';
+import { above } from '../raycast';
 import type { Civilian, World } from '../types';
 
 // One nearby person can kneel beside a casualty. Never change orders, navigation or health.
@@ -42,7 +43,7 @@ export function chooseHelper(
           ))
       )
         return;
-      if (!visible(world, { ...helper.pos, y: 0.95 }, { ...patient.pos, y: 0.32 })) continue;
+      if (!visible(world, above(world, helper.pos, 0.95), above(world, patient.pos, 0.32))) continue;
       best = d;
       pair = { helper, patient };
     }

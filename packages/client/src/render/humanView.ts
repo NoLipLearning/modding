@@ -5,6 +5,7 @@ import { createCarry, type Carry } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import { buildItem } from './itemModels';
 import * as THREE from 'three';
+import { groundY } from './terrain';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
 import { BODY_SCALE, hipHeight, RIG, type Joint, type JointName, type Skeleton, type Face } from '@ci/sim';
 import type { CharacterRig } from './character';
@@ -49,6 +50,7 @@ export type HumanColors = {
   old?: boolean;
   /** No shoes on. */
   barefoot?: boolean;
+  bare?: boolean;
   /** What the call has put on each foot (see `carry.wear`). */
   feet?: Feet;
   /** Man or woman (missing: a man). */
@@ -83,6 +85,8 @@ export type HumanView = {
   useCharacter(on: boolean): void;
   /** Re-dresses the sculpted body (skin, clothes, hair). */
   setLook(c: Omit<HumanColors, 'vest' | 'gloves'>): void;
+  /** Takes every stitch off them, or dresses them again. */
+  setBare(on: boolean): void;
   /** Turns them into their big-head self and back (sculpt/bigHead.ts), wounds and all. */
   setBig(on: boolean): void;
   /**
@@ -458,10 +462,14 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   knifeModel.position.set(0, -0.015, 0.03);
   knife.add(knifeModel);
   knife.visible = false;
-  const carry = createCarry(held, { spine, neck, hips }, (feet) => {
-    colors = { ...colors, feet };
-    remake();
-  });
+  const carry = createCarry(
+    held,
+    { spine, neck, hips, footL: LL.knee, footR: RL.knee, handL: L.hand },
+    (feet) => {
+      colors = { ...colors, feet };
+      remake();
+    },
+  );
   const phone = group(held, 0, 0, 0);
   const phoneModel = buildItem('phone', false);
   phoneModel.quaternion.setFromRotationMatrix(
@@ -798,6 +806,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       colors = { ...colors, big: on || undefined };
       remake();
     },
+    setBare(on) {
+      if (on !== !!colors.bare) this.setLook({ ...colors, bare: on });
+    },
     setLook(look) {
       // Wear fields left out mean none (a look without them is a plain tee on an average build).
       colors = {
@@ -810,6 +821,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         hairdo: undefined,
         old: undefined,
         barefoot: undefined,
+        bare: undefined,
         big: undefined,
         ...look,
       };
@@ -885,15 +897,16 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       for (const f of flying) {
         const dt = Math.min(Math.max(t - f.last, 0), 0.1);
         f.last = t;
-        if (!dt || f.obj.position.y <= 0.03) continue;
+        const floor = groundY(f.obj.position.x, f.obj.position.z) + 0.03;
+        if (!dt || f.obj.position.y <= floor) continue;
         f.v.y -= 9.8 * dt;
         f.obj.position.addScaledVector(f.v, dt);
         f.obj.rotation.x += f.spin.x * dt;
         f.obj.rotation.y += f.spin.y * dt;
         f.obj.rotation.z += f.spin.z * dt;
-        if (f.obj.position.y <= 0.03) {
+        if (f.obj.position.y <= floor) {
           // Landed: flat on the ground, where it fell.
-          f.obj.position.y = 0.03;
+          f.obj.position.y = floor;
           f.obj.rotation.x = Math.round(f.obj.rotation.x / Math.PI) * Math.PI;
           f.obj.rotation.z = 0;
         }
@@ -943,8 +956,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       const stand = () => {
         const roll = hips.rotation.z;
         steps.apply(root, hips, legs, life.gait);
-        // The hips rock from leg to leg; the back takes it up, so the head rides level.
-        const rock = hips.rotation.z - roll;
+        // The hips rock from leg to leg; the back takes it up, so the head rides level
+        // (less so for someone who is barely on their feet).
+        const rock = (hips.rotation.z - roll) * (1 - 0.6 * (life.gait.loose ?? 0));
         spine.rotation.z -= rock * 0.75;
         neck.rotation.z -= rock * 0.25;
         setAnkles();

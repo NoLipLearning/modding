@@ -3,7 +3,7 @@ import { driverSay } from './driver/actions';
 import { bump } from './driver/mood';
 import { radio } from './mission';
 import { eyeOf } from './player';
-import { lineOfSight } from './raycast';
+import { above, lineOfSight } from './raycast';
 import { LONG_GUN_NAME } from './longGuns';
 import type { World } from './types';
 
@@ -47,7 +47,7 @@ export function updateLongGunPeople(world: World): void {
   const d = world.driver;
   if (d.state === 'in_car' || d.state === 'down' || d.state === 'cuffed' || d.escaped) return;
   if (Math.hypot(d.pos.x - o.pos.x, d.pos.z - o.pos.z) > SEES_LONG_GUN_M) return;
-  if (!lineOfSight(world, eyeOf(o), { x: d.pos.x, y: 1.4, z: d.pos.z })) return;
+  if (!lineOfSight(world, eyeOf(o), above(world, d.pos, 1.4))) return;
   world.longGunSeen = true;
   const warranted = world.incident.longGun === 'warranted';
   const gun = o.longGun!.id;
