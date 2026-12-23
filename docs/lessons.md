@@ -118,3 +118,6 @@ costs you time, in the form "do this, because that happened".
   is in use, and give small rounded boxes to `Batch`, which draws them square past 44 m. `npx playwright test townBudget` shows the numbers.
 - What a test compares between two players has to come from the sim (Dec 23): the co-op check failed half the time because a radio line that waited for
   this computer's own sound to finish was left out of `lines()`. Both games agreed all along.
+- The raccoons (Dec 23): grown as soft shapes (`raccoonMesh.ts`), moved by `raccoonRig.ts`, placed by `raccoonView.ts`; look at `/raccoons.html?show=crowd|dead`.
+  The rules say where they are ten times a second. Easing towards the last spot made their speed pulse and drew them 29 cm behind the bullet;
+  carrying on the way they were going, on a spring, fixed both. A new move starts from where the body is and how fast it is going, never a cross-fade.
