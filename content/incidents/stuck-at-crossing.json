@@ -308,7 +308,55 @@
             },
             {
               "wait": 3
-            },
+            }
+          ],
+          "next": "openA_3"
+        },
+        {
+          "id": "openA_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What was it?",
+                "say": "What was it?",
+                "acting": "driver:disappointed",
+                "next": "openA_3a"
+              },
+              {
+                "label": "Are we being quiet?",
+                "say": "Are we being quiet?",
+                "acting": "driver:irritated",
+                "next": "openA_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "openA_3a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That was a truck.",
+              "acting": "disappointed"
+            }
+          ],
+          "next": "openA_3z"
+        },
+        {
+          "id": "openA_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I was.",
+              "acting": "irritated"
+            }
+          ],
+          "next": "openA_3z"
+        },
+        {
+          "id": "openA_3z",
+          "steps": [
             {
               "who": "driver",
               "say": "No. I thought that was it.",
@@ -334,11 +382,43 @@
               "who": "driver",
               "say": "I'm awake! I'm awake, is it up?",
               "acting": "alarmed, scan, hopeful@is it up"
-            },
+            }
+          ],
+          "next": "openB_3"
+        },
+        {
+          "id": "openB_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is what up?",
+                "say": "Is what up?",
+                "next": "openB_4"
+              },
+              {
+                "label": "Were you asleep out here?",
+                "say": "Were you asleep out here?",
+                "acting": "driver:sheepish",
+                "next": "openB_3a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "openB_3a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Is what up?"
-            },
+              "who": "driver",
+              "say": "Just the one eye.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "wait"
+        },
+        {
+          "id": "openB_4",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -360,12 +440,44 @@
               "who": "driver",
               "say": "You're gonna have to get behind me.",
               "acting": "irritated, thumb"
-            },
+            }
+          ],
+          "next": "openC_1"
+        },
+        {
+          "id": "openC_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sorry?",
+                "say": "Sorry?",
+                "acting": "driver:stubborn",
+                "next": "openC_2"
+              },
+              {
+                "label": "Okay. I'll wait my turn",
+                "say": "Okay. I'll wait my turn",
+                "acting": "driver:grateful",
+                "next": "openC_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "openC_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Sorry?",
-              "acting": "driver:stubborn"
-            },
+              "who": "driver",
+              "say": "Thank you. Most people honk.",
+              "acting": "grateful"
+            }
+          ],
+          "next": "wait"
+        },
+        {
+          "id": "openC_2",
+          "steps": [
             {
               "who": "driver",
               "say": "There's a line. I'm first. You're behind me.",
@@ -386,12 +498,48 @@
               "who": "driver",
               "say": "Well, it's down.",
               "acting": "deadpan, point"
+            }
+          ],
+          "next": "wait_2"
+        },
+        {
+          "id": "wait_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How long have you been sitting here?",
+                "say": "How long have you been sitting here?",
+                "acting": "driver:remembering",
+                "next": "wait_3"
+              },
+              {
+                "label": "What are you waiting on, sir?",
+                "say": "What are you waiting on, sir?",
+                "acting": "driver:confused",
+                "next": "wait_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "wait_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's a train crossing.",
+              "acting": "confused"
             },
             {
               "who": "officer",
-              "say": "How long have you been sitting here?",
-              "acting": "driver:remembering"
-            },
+              "say": "Okay. How long have you been here?"
+            }
+          ],
+          "next": "wait_3"
+        },
+        {
+          "id": "wait_3",
+          "steps": [
             {
               "who": "driver",
               "say": "I don't know. What time's the news?",
@@ -409,12 +557,48 @@
             },
             {
               "wait": 2
+            }
+          ],
+          "next": "wait_7"
+        },
+        {
+          "id": "wait_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, there's no train",
+                "say": "Sir, there's no train.",
+                "acting": "driver:skeptical",
+                "next": "wait_8"
+              },
+              {
+                "label": "The news was forty minutes ago",
+                "say": "The news was forty minutes ago",
+                "acting": "driver:hopeful",
+                "next": "wait_7a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "wait_7a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Then it's a long one.",
+              "acting": "hopeful"
             },
             {
               "who": "officer",
-              "say": "Sir, there's no train.",
-              "acting": "driver:skeptical"
-            },
+              "say": "Sir, there's no train."
+            }
+          ],
+          "next": "wait_8"
+        },
+        {
+          "id": "wait_8",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -459,23 +643,8 @@
                 "say": "I'll go take a look.",
                 "acting": "driver:listening"
               }
-            ],
-            "silence": {
-              "after": 8,
-              "next": "look_ask"
-            }
+            ]
           }
-        },
-        {
-          "id": "look_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "I'll go take a look.",
-              "acting": "driver:listening"
-            }
-          ],
-          "next": "look"
         },
         {
           "id": "closed",
@@ -484,12 +653,44 @@
               "who": "driver",
               "say": "Who told you that?",
               "acting": "suspicious, cock"
-            },
+            }
+          ],
+          "next": "closed_1"
+        },
+        {
+          "id": "closed_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Dispatch",
+                "say": "Dispatch.",
+                "acting": "driver:skeptical",
+                "next": "closed_2"
+              },
+              {
+                "label": "There's a big sign right there",
+                "say": "There's a big sign right there",
+                "acting": "driver:evasive",
+                "next": "closed_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "closed_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Dispatch.",
-              "acting": "driver:skeptical"
-            },
+              "who": "driver",
+              "say": "I wasn't looking at the sign. I was watching the arm.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "pills"
+        },
+        {
+          "id": "closed_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Is dispatch here?",
@@ -525,12 +726,53 @@
               "who": "driver",
               "say": "That's a hundred and fifty dollar fine.",
               "acting": "judgmental, chop"
+            }
+          ],
+          "next": "around_3"
+        },
+        {
+          "id": "around_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm the one who'd write it",
+                "say": "I'm the one who'd write it.",
+                "acting": "driver:suspicious",
+                "next": "around_4"
+              },
+              {
+                "label": "I won't tell anybody",
+                "say": "I won't tell anybody",
+                "acting": "driver:suspicious",
+                "next": "around_3a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "around_3a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's not you I'm worried about.",
+              "acting": "suspicious"
             },
             {
               "who": "officer",
-              "say": "I'm the one who'd write it.",
-              "acting": "driver:suspicious"
+              "say": "Who are you worried about?"
             },
+            {
+              "who": "driver",
+              "say": "The train.",
+              "acting": "deadpan"
+            }
+          ],
+          "next": "pills"
+        },
+        {
+          "id": "around_4",
+          "steps": [
             {
               "who": "driver",
               "say": "And would you?",
@@ -610,12 +852,44 @@
             },
             {
               "wait": 3
-            },
+            }
+          ],
+          "next": "tracks_6"
+        },
+        {
+          "id": "tracks_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay! I looked!",
+                "say": "Okay! I looked!",
+                "acting": "driver:listening",
+                "next": "tracks_7"
+              },
+              {
+                "label": "It's still grass!",
+                "say": "It's still grass!",
+                "acting": "driver:alarmed",
+                "next": "tracks_6a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tracks_6a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Okay! I looked!",
-              "acting": "driver:listening"
-            },
+              "who": "driver",
+              "say": "That's what it looks like before!",
+              "acting": "alarmed"
+            }
+          ],
+          "next": "tracks_7"
+        },
+        {
+          "id": "tracks_7",
+          "steps": [
             {
               "until": "!apart:officer,driver,5",
               "max": 20
@@ -650,12 +924,44 @@
               "who": "driver",
               "say": "You can't see it from here.",
               "acting": "skeptical, shake"
-            },
+            }
+          ],
+          "next": "lazy_2"
+        },
+        {
+          "id": "lazy_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, there's weeds growing in it",
+                "say": "Sir, there's weeds growing in it.",
+                "acting": "driver:stubborn",
+                "next": "lazy_3"
+              },
+              {
+                "label": "When'd you last see a train here?",
+                "say": "When'd you last see a train here?",
+                "acting": "driver:remembering",
+                "next": "lazy_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lazy_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Sir, there's weeds growing in it.",
-              "acting": "driver:stubborn"
-            },
+              "who": "driver",
+              "say": "I had hair.",
+              "acting": "remembering"
+            }
+          ],
+          "next": "pills"
+        },
+        {
+          "id": "lazy_3",
+          "steps": [
             {
               "who": "driver",
               "say": "That's the other track.",
@@ -704,18 +1010,55 @@
               "who": "driver",
               "say": "Sleeping. I take them at seven thirty.",
               "acting": "innocent, roll"
-            },
+            }
+          ],
+          "next": "pills_6"
+        },
+        {
+          "id": "pills_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You took sleeping pills in the car?",
+                "say": "You took sleeping pills in the car?",
+                "acting": "driver:caught",
+                "next": "pills_7"
+              },
+              {
+                "label": "So you're about to fall asleep",
+                "say": "So you're about to fall asleep",
+                "acting": "driver:spacedOut",
+                "next": "pills_6a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pills_6a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You took sleeping pills in the car?",
-              "acting": "driver:caught"
-            },
+              "who": "driver",
+              "say": "Any minute now.",
+              "acting": "spacedOut"
+            }
+          ],
+          "next": "pills_8"
+        },
+        {
+          "id": "pills_7",
+          "steps": [
             {
               "who": "driver",
               "say": "It was seven thirty!",
               "acting": "offended, openUp"
             }
           ],
+          "next": "pills_8"
+        },
+        {
+          "id": "pills_8",
+          "steps": [],
           "fork": {
             "choices": [
               {
@@ -736,23 +1079,8 @@
                 "say": "What would make you go?",
                 "acting": "driver:listening"
               }
-            ],
-            "silence": {
-              "after": 7,
-              "next": "wife_ask"
-            }
+            ]
           }
-        },
-        {
-          "id": "wife_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "Is there someone I can call?",
-              "acting": "driver:dreading"
-            }
-          ],
-          "next": "wife"
         },
         {
           "id": "drive",
@@ -860,23 +1188,8 @@
                 "cmd": "out",
                 "acting": "driver:dreading"
               }
-            ],
-            "silence": {
-              "after": 12,
-              "next": "with_ask"
-            }
+            ]
           }
-        },
-        {
-          "id": "with_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "I'm gonna wait with you.",
-              "acting": "driver:confused"
-            }
-          ],
-          "next": "with"
         },
         {
           "id": "across",
@@ -924,12 +1237,51 @@
               "who": "driver",
               "say": "You want half a sandwich? It's egg.",
               "acting": "hopeful, give"
+            }
+          ],
+          "next": "with_4"
+        },
+        {
+          "id": "with_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm okay",
+                "say": "I'm okay.",
+                "acting": "driver:skeptical",
+                "next": "with_5"
+              },
+              {
+                "label": "Sure, I'll take half",
+                "say": "Sure, I'll take half",
+                "acting": "driver:proud",
+                "next": "with_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "with_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's been in here since lunch.",
+              "acting": "proud"
+            },
+            {
+              "wait": 1
             },
             {
               "who": "officer",
-              "say": "I'm okay.",
-              "acting": "driver:skeptical"
-            },
+              "say": "You know what, I'm okay."
+            }
+          ],
+          "next": "truck"
+        },
+        {
+          "id": "with_5",
+          "steps": [
             {
               "wait": 2
             },
@@ -1057,12 +1409,43 @@
             },
             {
               "wait": 1.4
-            },
+            }
+          ],
+          "next": "truck_16"
+        },
+        {
+          "id": "truck_16",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay",
+                "say": "Okay.",
+                "acting": "driver:smug",
+                "next": "truck_17"
+              },
+              {
+                "label": "Something just went by me",
+                "say": "Something just went by me",
+                "acting": "driver:amused",
+                "next": "truck_16a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "truck_16a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Okay.",
-              "acting": "driver:smug"
-            },
+              "who": "dispatch",
+              "say": "Not on that line, it didn't."
+            }
+          ],
+          "next": "truck_17"
+        },
+        {
+          "id": "truck_17",
+          "steps": [
             {
               "wait": 1.6
             },

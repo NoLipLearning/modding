@@ -555,13 +555,50 @@
               "who": "driver",
               "say": "Dearly beloved! We are gathered here today, in front of, in front of all of you-",
               "acting": "proud, openUp, confused@in front of all, roll@in front of all"
-            },
+            }
+          ],
+          "next": "beloved_1"
+        },
+        {
+          "id": "beloved_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hey. Sir?",
+                "say": "Hey. Sir?",
+                "acting": "driver:irritated",
+                "next": "beloved_2"
+              },
+              {
+                "label": "Who's getting married?",
+                "say": "Who's getting married?",
+                "acting": "driver:proud",
+                "next": "beloved_1a"
+              },
+              {
+                "label": "Sir, where are your pants?",
+                "say": "Sir, where are your pants?",
+                "acting": "driver:proud",
+                "next": "beloved_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "beloved_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Hey. Sir?",
-              "gap": 0,
-              "acting": "driver:irritated"
-            },
+              "who": "driver",
+              "say": "Shh!",
+              "acting": "irritated"
+            }
+          ],
+          "next": "beloved_2"
+        },
+        {
+          "id": "beloved_2",
+          "steps": [
             {
               "who": "driver",
               "say": "to witness these two people! Who love each other!",
@@ -582,12 +619,44 @@
               "who": "jogger",
               "say": "He's been doing that for twenty minutes. I've been around six times.",
               "acting": "amused, thumb, watch@six times"
-            },
+            }
+          ],
+          "next": "runner_1"
+        },
+        {
+          "id": "runner_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Doing what?",
+                "say": "Doing what?",
+                "acting": "jogger:lightbulb",
+                "next": "runner_2"
+              },
+              {
+                "label": "You ran by him six times?",
+                "say": "You ran by him six times?",
+                "acting": "jogger:embarrassed",
+                "next": "runner_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "runner_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Doing what?",
-              "acting": "jogger:lightbulb"
-            },
+              "who": "jogger",
+              "say": "I wanted to see how it came out.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "runner_2"
+        },
+        {
+          "id": "runner_2",
+          "steps": [
             {
               "who": "jogger",
               "say": "I think he's marrying the ducks.",
@@ -618,11 +687,32 @@
               "who": "driver",
               "say": "Not now! I'm right in the middle of it!",
               "acting": "irritated, stop"
-            },
-            {
-              "who": "officer",
-              "say": "In the middle of what?"
-            },
+            }
+          ],
+          "next": "shh_1"
+        },
+        {
+          "id": "shh_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "In the middle of what?",
+                "say": "In the middle of what?",
+                "next": "shh_2"
+              },
+              {
+                "label": "What have we got here?",
+                "say": "What have we got here?",
+                "acting": "driver:proud",
+                "next": "shh_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "shh_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Dearly beloved! We are gathered here today to-",
@@ -639,6 +729,51 @@
         },
         {
           "id": "turn",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I object",
+                "say": "I object",
+                "acting": "driver:mockShock",
+                "next": "turn_0a"
+              },
+              {
+                "label": "They're listening, sir. Go on",
+                "say": "They're listening, sir. Go on",
+                "acting": "driver:proud",
+                "next": "turn_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "turn_0a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "Who said that?",
+              "acting": "mockShock"
+            }
+          ],
+          "next": "turnz"
+        },
+        {
+          "id": "turn_0b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Thank you!",
+              "acting": "grateful"
+            }
+          ],
+          "next": "turnz"
+        },
+        {
+          "id": "turnz",
           "steps": [
             {
               "act": {
@@ -721,7 +856,55 @@
               "who": "driver",
               "say": "You called the cops on me?",
               "acting": "hurt, openUp"
-            },
+            }
+          ],
+          "next": "ducks_4"
+        },
+        {
+          "id": "ducks_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What part about the canoe?",
+                "say": "What part about the canoe?",
+                "acting": "jogger:amused, driver:embarrassed",
+                "next": "ducks_4a"
+              },
+              {
+                "label": "You called it in and stayed?",
+                "say": "You called it in and stayed?",
+                "acting": "jogger:embarrassed",
+                "next": "ducks_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ducks_4a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "I don't know. He stops there every time.",
+              "acting": "amused"
+            }
+          ],
+          "next": "ducks_4z"
+        },
+        {
+          "id": "ducks_4b",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "I'm a little bit invested.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "ducks_4z"
+        },
+        {
+          "id": "ducks_4z",
+          "steps": [
             {
               "who": "jogger",
               "say": "I did, but that was before the part about the canoe.",
@@ -779,13 +962,44 @@
               "who": "driver",
               "say": "I was nervous!",
               "acting": "embarrassed, openUp"
-            },
-            {
-              "who": "officer",
-              "say": "About what?",
-              "acting": "driver:dreading"
             }
           ],
+          "next": "drink_6"
+        },
+        {
+          "id": "drink_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "About what?",
+                "say": "About what?",
+                "acting": "driver:dreading",
+                "next": "drink_7"
+              },
+              {
+                "label": "The ducks make you nervous?",
+                "say": "The ducks make you nervous?",
+                "acting": "driver:embarrassed",
+                "next": "drink_6a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "drink_6a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "They're a tough crowd!",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "drink_7"
+        },
+        {
+          "id": "drink_7",
+          "steps": [],
           "next": "wedding"
         },
         {
@@ -802,12 +1016,39 @@
               "who": "driver",
               "say": "My brother's getting married! At noon! Over there! And I'm the one that's doing it!",
               "acting": "panicked, outThere@Over there, proud@doing it, jogger:mockShock"
-            },
-            {
-              "who": "officer",
-              "say": "You're doing the wedding.",
-              "acting": "driver:proud, jogger:skeptical"
-            },
+            }
+          ],
+          "next": "wedding_2"
+        },
+        {
+          "id": "wedding_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You're doing the wedding",
+                "say": "You're doing the wedding.",
+                "acting": "driver:proud, jogger:skeptical",
+                "next": "wedding_3"
+              },
+              {
+                "label": "Like that?",
+                "say": "Like that?",
+                "acting": "driver:embarrassed",
+                "next": "wedding_3"
+              },
+              {
+                "label": "They picked you?",
+                "say": "They picked you?",
+                "acting": "driver:chokingUp",
+                "next": "wedding_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "wedding_3",
+          "steps": [
             {
               "who": "driver",
               "say": "He asked me! He could've had a priest! He could've had anybody, and he calls me up, he's crying, I'm crying, and he goes, I want it to be you.",
@@ -820,13 +1061,51 @@
               "who": "jogger",
               "say": "Oh, that's so nice.",
               "acting": "lovestruck, plead"
+            }
+          ],
+          "next": "wedding_6"
+        },
+        {
+          "id": "wedding_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. So where's your suit?",
+                "say": "Okay. So where's your suit?",
+                "acting": "driver:caught",
+                "next": "wedding_7"
+              },
+              {
+                "label": "That's a lot of trust",
+                "say": "That's a lot of trust",
+                "acting": "driver:dreading",
+                "next": "wedding_6a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "wedding_6a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "I know!",
+              "acting": "panicked"
             },
             {
               "who": "officer",
-              "say": "Okay. So where's your suit?",
-              "acting": "driver:caught"
+              "say": "So where's your suit?"
             }
           ],
+          "next": "wedding_7"
+        },
+        {
+          "id": "wedding_7",
+          "steps": [],
           "fork": {
             "choices": [
               {
@@ -848,11 +1127,7 @@
                 "next": "time",
                 "acting": "driver:confused"
               }
-            ],
-            "silence": {
-              "after": 7,
-              "next": "suit"
-            }
+            ]
           }
         },
         {
@@ -879,12 +1154,44 @@
               "who": "driver",
               "say": "I was in it.",
               "acting": "ashamed, lookDown"
-            },
+            }
+          ],
+          "next": "suit_4"
+        },
+        {
+          "id": "suit_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You went in the pond in your suit",
+                "say": "You went in the pond in your suit.",
+                "acting": "jogger:bitingBack",
+                "next": "suit_5"
+              },
+              {
+                "label": "How far were you gonna walk?",
+                "say": "How far were you gonna walk?",
+                "acting": "driver:defiant",
+                "next": "suit_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "suit_4a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You went in the pond in your suit.",
-              "acting": "jogger:bitingBack"
-            },
+              "who": "driver",
+              "say": "Till I got it right! I think better when I walk!",
+              "acting": "defiant"
+            }
+          ],
+          "next": "paper"
+        },
+        {
+          "id": "suit_5",
+          "steps": [
             {
               "who": "driver",
               "say": "I had to walk around! I think better when I walk around, and I was doing the vows, and then it got deep. So I took it off. What was I gonna do, wear it?",
@@ -964,12 +1271,45 @@
         },
         {
           "id": "paper",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Don't you have it written down?",
+                "say": "Don't you have it written down?",
+                "acting": "driver:dreading",
+                "next": "paper_1"
+              },
+              {
+                "label": "What comes after dearly beloved?",
+                "say": "What comes after dearly beloved?",
+                "acting": "driver:dreading",
+                "next": "paper_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "paper_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Don't you have it written down?",
-              "acting": "driver:dreading"
+              "wait": 1
             },
+            {
+              "who": "driver",
+              "say": "A canoe.",
+              "acting": "dreading"
+            },
+            {
+              "who": "officer",
+              "say": "Don't you have it written down?"
+            }
+          ],
+          "next": "paper_1"
+        },
+        {
+          "id": "paper_1",
+          "steps": [
             {
               "wait": 3
             },
@@ -987,12 +1327,69 @@
               "who": "driver",
               "say": "I worked on it for a month! And I got the first part, I know the first part, and then it's something about a canoe and I don't know what comes after the canoe!",
               "acting": "wailing, count@month, confused@canoe and, openUp@comes after"
+            }
+          ],
+          "next": "paper_5"
+        },
+        {
+          "id": "paper_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. Just breathe. What's your brother's name?",
+                "say": "Okay. Just breathe. What's your brother's name?",
+                "acting": "driver:exhausted",
+                "next": "paper_6"
+              },
+              {
+                "label": "What happened in the canoe?",
+                "say": "What happened in the canoe?",
+                "acting": "driver:exhausted",
+                "next": "paper_5a"
+              },
+              {
+                "label": "Forget the canoe",
+                "say": "Forget the canoe",
+                "acting": "driver:panicked",
+                "next": "paper_5b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "paper_5a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's where they met. He can't swim.",
+              "acting": "exhausted"
             },
             {
               "who": "officer",
-              "say": "Okay. Just breathe. What's your brother's name?",
-              "acting": "driver:exhausted"
+              "say": "See, that's good. What's his name?"
+            }
+          ],
+          "next": "paper_6"
+        },
+        {
+          "id": "paper_5b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The canoe's the whole thing!",
+              "acting": "panicked"
             },
+            {
+              "who": "officer",
+              "say": "Okay. What's your brother's name?"
+            }
+          ],
+          "next": "paper_6"
+        },
+        {
+          "id": "paper_6",
+          "steps": [
             {
               "who": "driver",
               "say": "Paul.",
@@ -1050,7 +1447,33 @@
               "who": "driver",
               "say": "Okay. Okay. Dearly beloved. We're here because my brother met a girl in a canoe. And he can't swim. And he got in it anyway.",
               "acting": "dreading, openUp@beloved, lovestruck@canoe, chokingUp@anyway, jogger:tearful"
-            },
+            }
+          ],
+          "next": "run_3"
+        },
+        {
+          "id": "run_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Keep going",
+                "say": "Keep going",
+                "acting": "driver:chokingUp, jogger:tearful",
+                "next": "run_3z"
+              },
+              {
+                "label": "That's the one, man",
+                "say": "That's the one, man",
+                "acting": "driver:grateful, jogger:tearful",
+                "next": "run_3z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "run_3z",
+          "steps": [
             {
               "wait": 3
             },
@@ -1068,12 +1491,33 @@
               "who": "jogger",
               "say": "No. Don't do more.",
               "acting": "alarmed, stop"
-            },
-            {
-              "who": "officer",
-              "say": "Alright. Go get your suit out of the water.",
-              "acting": "driver:grateful, jogger:relieved"
-            },
+            }
+          ],
+          "next": "run_7"
+        },
+        {
+          "id": "run_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Alright. Go get your suit out of the water",
+                "say": "Alright. Go get your suit out of the water.",
+                "acting": "driver:grateful, jogger:relieved",
+                "next": "run_8"
+              },
+              {
+                "label": "Say that, in pants",
+                "say": "Say that, in pants",
+                "acting": "driver:proud",
+                "next": "run_8"
+              }
+            ]
+          }
+        },
+        {
+          "id": "run_8",
+          "steps": [
             {
               "act": {
                 "piece": "suit",
@@ -1107,12 +1551,33 @@
               "who": "driver",
               "say": "It's soaking wet!",
               "acting": "disgusted, point"
-            },
-            {
-              "who": "officer",
-              "say": "It's a wet suit or it's that. Pick one.",
-              "acting": "driver:sulking"
-            },
+            }
+          ],
+          "next": "go_1"
+        },
+        {
+          "id": "go_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's a wet suit or it's that. Pick one",
+                "say": "It's a wet suit or it's that. Pick one.",
+                "acting": "driver:sulking",
+                "next": "go_2"
+              },
+              {
+                "label": "So's he, if you don't show up",
+                "say": "So's he, if you don't show up",
+                "acting": "driver:alarmed",
+                "next": "go_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "go_2",
+          "steps": [
             {
               "who": "driver",
               "say": "He's gonna kill me. His wife's gonna kill me, she's not even his wife yet and she's gonna kill me.",
@@ -1147,12 +1612,33 @@
               "who": "driver",
               "say": "It's at noon! You can't, it's at noon!",
               "acting": "panicked, watch, begging@at noon!"
-            },
-            {
-              "who": "officer",
-              "say": "You should've thought about that before the wine.",
-              "acting": "driver:ashamed, jogger:guilty"
-            },
+            }
+          ],
+          "next": "arrest_1"
+        },
+        {
+          "id": "arrest_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You should've thought about that before the wine",
+                "say": "You should've thought about that before the wine.",
+                "acting": "driver:ashamed, jogger:guilty",
+                "next": "arrest_2"
+              },
+              {
+                "label": "You should've walked the other way",
+                "say": "You should've walked the other way",
+                "acting": "driver:tearful",
+                "next": "arrest_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arrest_2",
+          "steps": [
             {
               "who": "jogger",
               "say": "You're gonna arrest him? He's doing his brother's wedding.",

@@ -4,7 +4,9 @@
   "base": "barricaded-man",
   "mission": 15,
   "title": "Neighbor feud, 1180 Park Lane",
-  "when": ["day"],
+  "when": [
+    "day"
+  ],
   "clock": "09:10:20",
   "briefing": {
     "rows": [
@@ -60,17 +62,24 @@
     {
       "id": "waistband",
       "odds": 0.12,
-      "intents": ["fight"]
+      "intents": [
+        "fight"
+      ]
     },
     {
       "id": "fakeSurrender",
       "odds": 0.25,
-      "intents": ["fight"]
+      "intents": [
+        "fight"
+      ]
     },
     {
       "id": "pullAway",
       "odds": 0.3,
-      "intents": ["comply", "flee"]
+      "intents": [
+        "comply",
+        "flee"
+      ]
     }
   ],
   "maxTwists": 1,
@@ -100,8 +109,16 @@
       "She's been waiting for this.",
       "I'm in my own house!"
     ],
-    "gunOut": ["Over a hedge?!", "Whoa! It's a hedge, man!", "Okay! Okay, I'm not even plugged in!"],
-    "reach": ["Hang on, I've got pictures.", "I'm just getting the survey.", "It's my reading glasses."],
+    "gunOut": [
+      "Over a hedge?!",
+      "Whoa! It's a hedge, man!",
+      "Okay! Okay, I'm not even plugged in!"
+    ],
+    "reach": [
+      "Hang on, I've got pictures.",
+      "I'm just getting the survey.",
+      "It's my reading glasses."
+    ],
     "recording": [
       "Good. Film the property line.",
       "Did you get the hedge? Get it from this side.",
@@ -122,14 +139,26 @@
       "Okay! You don't have to yell on my lawn!",
       "I heard you! I'm right behind the door!"
     ],
-    "calmOk": ["Okay. I'm coming out.", "Alright. I'll talk to her.", "Yeah. Alright. It's a hedge."],
+    "calmOk": [
+      "Okay. I'm coming out.",
+      "Alright. I'll talk to her.",
+      "Yeah. Alright. It's a hedge."
+    ],
     "calmMeh": [
       "I'm calm. It's still my side.",
       "I'm not mad. I'm right.",
       "I was calm till she started counting."
     ],
-    "explainOk": ["Okay. It's a little short.", "I'll pay for half.", "Yeah. I see it. I see it from here."],
-    "explainNo": ["She asked me to!", "It's half mine, it's on the paper!", "Go read the survey!"]
+    "explainOk": [
+      "Okay. It's a little short.",
+      "I'll pay for half.",
+      "Yeah. I see it. I see it from here."
+    ],
+    "explainNo": [
+      "She asked me to!",
+      "It's half mine, it's on the paper!",
+      "Go read the survey!"
+    ]
   },
   "civilians": {
     "sister": {
@@ -234,7 +263,10 @@
       "explained": "Explained why you were there",
       "notExplained": "Never explained why you were there"
     },
-    "goodEndings": ["cuffed", "talked"]
+    "goodEndings": [
+      "cuffed",
+      "talked"
+    ]
   },
   "story": {
     "facts": [
@@ -242,7 +274,9 @@
         "id": "hedge",
         "label": "The hedge",
         "truth": "I cut my half",
-        "lie": ["I didn't touch it"],
+        "lie": [
+          "I didn't touch it"
+        ],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.4,
@@ -253,13 +287,17 @@
           "near": "He has leaves all down his shirt"
         },
         "callout": "There's leaves all over you, Glenn.",
-        "confess": ["Okay, I cut it. I was trying to get it even."]
+        "confess": [
+          "Okay, I cut it. I was trying to get it even."
+        ]
       },
       {
         "id": "weapon",
         "label": "Anything sharp",
         "truth": "Just the trimmer. And the shears",
-        "lie": ["No. Nothing sharp"],
+        "lie": [
+          "No. Nothing sharp"
+        ],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.3,
@@ -269,13 +307,17 @@
           "witness": "Linda says he took the trimmer inside"
         },
         "callout": "I can hear it, Glenn.",
-        "confess": ["It's a trimmer. It's a regular trimmer."]
+        "confess": [
+          "It's a trimmer. It's a regular trimmer."
+        ]
       },
       {
         "id": "drinking",
         "label": "Drinking",
         "truth": "A couple of beers. I was up early",
-        "lie": ["Coffee"],
+        "lie": [
+          "Coffee"
+        ],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.2,
@@ -285,7 +327,9 @@
           "near": "He smells of beer"
         },
         "callout": "That's not coffee I'm smelling.",
-        "confess": ["Four. It was four."]
+        "confess": [
+          "Four. It was four."
+        ]
       }
     ],
     "common": [],
@@ -295,25 +339,40 @@
         "label": "What happened?",
         "text": "Did you cut her hedge?",
         "fact": "hedge",
-        "truth": ["{claim}."],
-        "lie": ["{claim}. It was like that."],
-        "opens": ["weapon", "drinking"]
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}. It was like that."
+        ],
+        "opens": [
+          "weapon",
+          "drinking"
+        ]
       },
       {
         "id": "weapon",
         "label": "Anything sharp?",
         "text": "Have you got anything sharp in there?",
         "fact": "weapon",
-        "truth": ["{claim}."],
-        "lie": ["{claim}."]
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ]
       },
       {
         "id": "drinking",
         "label": "Been drinking?",
         "text": "You had anything to drink this morning?",
         "fact": "drinking",
-        "truth": ["{claim}."],
-        "lie": ["{claim}."]
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ]
       },
       {
         "id": "survey",
@@ -380,7 +439,11 @@
         {
           "id": "start",
           "steps": [],
-          "random": ["look", "finally", "ground"]
+          "random": [
+            "look",
+            "finally",
+            "ground"
+          ]
         },
         {
           "id": "look",
@@ -389,12 +452,61 @@
               "who": "sister",
               "say": "Look at it. Just look at it.",
               "acting": "chokingUp, sweep"
-            },
+            }
+          ],
+          "next": "look_1"
+        },
+        {
+          "id": "look_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What am I looking at, ma'am?",
+                "say": "What am I looking at, ma'am?",
+                "acting": "sister:disbelief",
+                "next": "look_2"
+              },
+              {
+                "label": "Is that the hedge?",
+                "say": "Is that the hedge?",
+                "acting": "sister:devastated",
+                "next": "look_1a"
+              },
+              {
+                "label": "It's a nice yard",
+                "say": "It's a nice yard",
+                "acting": "sister:offended",
+                "next": "look_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "look_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "What am I looking at, ma'am?",
-              "acting": "sister:disbelief"
-            },
+              "who": "sister",
+              "say": "That was the hedge.",
+              "acting": "devastated"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "look_1b",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Are you serious?",
+              "acting": "offended"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "look_2",
+          "steps": [
             {
               "who": "sister",
               "say": "Are you serious?",
@@ -410,7 +522,44 @@
               "who": "sister",
               "say": "Finally! He's in there. He can hear us. You can hear us, Glenn!",
               "acting": "fuming, thumb, yelling@hear us"
-            },
+            }
+          ],
+          "next": "finally_1"
+        },
+        {
+          "id": "finally_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who's Glenn?",
+                "say": "Who's Glenn?",
+                "acting": "sister:furious",
+                "next": "finally_1a"
+              },
+              {
+                "label": "What'd he do, ma'am?",
+                "say": "What'd he do, ma'am?",
+                "acting": "sister:furious",
+                "next": "finally_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "finally_1a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "You can see him! He's behind the curtain!",
+              "acting": "furious"
+            }
+          ],
+          "next": "finally_1z"
+        },
+        {
+          "id": "finally_1z",
+          "steps": [
             {
               "who": "driver",
               "say": "I'm on the phone!",
@@ -436,12 +585,47 @@
               "who": "sister",
               "say": "Nineteen years. I planted it when we moved in. It was this high.",
               "acting": "remembering, chokingUp@this high, pinch@this high, count@Nineteen"
+            }
+          ],
+          "next": "ground_2"
+        },
+        {
+          "id": "ground_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "So nobody's hurt",
+                "say": "So nobody's hurt.",
+                "acting": "sister:offended",
+                "next": "ground_3"
+              },
+              {
+                "label": "I'm sorry for your loss",
+                "say": "I'm sorry for your loss",
+                "acting": "sister:tearful",
+                "next": "ground_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ground_2a",
+          "steps": [
+            {
+              "wait": 1
             },
             {
-              "who": "officer",
-              "say": "So nobody's hurt.",
-              "acting": "sister:offended"
-            },
+              "who": "sister",
+              "say": "Thank you.",
+              "acting": "tearful"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "ground_3",
+          "steps": [
             {
               "who": "sister",
               "say": "Do I look okay to you?",
@@ -452,12 +636,33 @@
         },
         {
           "id": "main",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. What happened?",
+                "say": "Okay. What happened?",
+                "acting": "sister:fuming",
+                "next": "main_1"
+              },
+              {
+                "label": "When did this happen?",
+                "say": "When did this happen?",
+                "acting": "sister:devastated",
+                "next": "main_1"
+              },
+              {
+                "label": "What did he do?",
+                "say": "What did he do?",
+                "acting": "sister:devastated",
+                "next": "main_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "Okay. What happened?",
-              "acting": "sister:fuming"
-            },
             {
               "act": {
                 "who": "sister",
@@ -468,17 +673,61 @@
               "who": "sister",
               "say": "He cut it in half! I come out to get the paper, and he's standing there with that thing, and then he ran in the house!",
               "acting": "furious, chop@in half, mockShock@standing there, thumb@ran in"
-            },
+            }
+          ],
+          "next": "main_3"
+        },
+        {
+          "id": "main_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did he threaten you?",
+                "say": "Did he threaten you?",
+                "acting": "sister:bitingBack",
+                "next": "main_4"
+              },
+              {
+                "label": "Did he say why?",
+                "say": "Did he say why?",
+                "acting": "sister:furious",
+                "next": "main_4"
+              },
+              {
+                "label": "What did you say to him?",
+                "say": "What did you say to him?",
+                "acting": "sister:fuming",
+                "next": "main_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_3b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Did he threaten you?",
-              "acting": "sister:bitingBack"
-            },
+              "who": "sister",
+              "say": "I can't say it in front of a police officer.",
+              "acting": "fuming"
+            }
+          ],
+          "next": "main_5"
+        },
+        {
+          "id": "main_4",
+          "steps": [
             {
               "who": "sister",
               "say": "He said good morning.",
               "acting": "fuming, scoffing"
-            },
+            }
+          ],
+          "next": "main_5"
+        },
+        {
+          "id": "main_5",
+          "steps": [
             {
               "act": {
                 "piece": "cord",
@@ -522,7 +771,9 @@
       ],
       "away": {
         "dist": 12,
-        "lines": ["He's in there! He's right behind the door!"]
+        "lines": [
+          "He's in there! He's right behind the door!"
+        ]
       }
     },
     {
@@ -569,11 +820,7 @@
                 "say": "What've you got in your hand?",
                 "acting": "driver:caught"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "out"
-            }
+            ]
           }
         },
         {
@@ -583,12 +830,71 @@
               "who": "driver",
               "say": "Is she still out there?",
               "acting": "dreading"
+            }
+          ],
+          "next": "out_1"
+        },
+        {
+          "id": "out_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah",
+                "say": "Yeah.",
+                "acting": "driver:dreading",
+                "next": "out_2"
+              },
+              {
+                "label": "She's sitting on the lawn, Glenn",
+                "say": "She's sitting on the lawn, Glenn",
+                "acting": "driver:dreading",
+                "next": "out_1a"
+              },
+              {
+                "label": "She just wants to talk",
+                "say": "She just wants to talk",
+                "acting": "driver:dreading",
+                "next": "out_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out_1a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "Is she crying?",
+              "acting": "dreading"
             },
             {
               "who": "officer",
-              "say": "Yeah.",
-              "acting": "driver:dreading"
+              "say": "A little bit."
             },
+            {
+              "wait": 1
+            }
+          ],
+          "next": "join"
+        },
+        {
+          "id": "out_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No, she doesn't.",
+              "acting": "dreading"
+            }
+          ],
+          "next": "join"
+        },
+        {
+          "id": "out_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Then no.",
@@ -653,12 +959,45 @@
         },
         {
           "id": "join",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you cut her hedge?",
+                "say": "Did you cut her hedge?",
+                "acting": "driver:defiant",
+                "next": "join_1"
+              },
+              {
+                "label": "What happened to the hedge, Glenn?",
+                "say": "What happened to the hedge, Glenn?",
+                "acting": "driver:defiant",
+                "next": "join_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "join_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Did you cut her hedge?",
-              "acting": "driver:defiant"
+              "wait": 1
             },
+            {
+              "who": "driver",
+              "say": "It got shorter.",
+              "acting": "caught"
+            },
+            {
+              "who": "officer",
+              "say": "Did you cut it?"
+            }
+          ],
+          "next": "join_1"
+        },
+        {
+          "id": "join_1",
+          "steps": [
             {
               "who": "driver",
               "say": "It's not her hedge. Half of it's my hedge. I got a survey.",
@@ -719,11 +1058,7 @@
                 "say": "She says you just went at it.",
                 "acting": "driver:offended, sister:proud"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "half"
-            }
+            ]
           }
         },
         {
@@ -733,12 +1068,33 @@
               "who": "driver",
               "say": "Thank you! Yes!",
               "acting": "relieved, openUp, clap"
-            },
-            {
-              "who": "officer",
-              "say": "You cut it pretty low, man.",
-              "acting": "driver:sheepish"
-            },
+            }
+          ],
+          "next": "half_1"
+        },
+        {
+          "id": "half_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You cut it pretty low, man",
+                "say": "You cut it pretty low, man.",
+                "acting": "driver:sheepish",
+                "next": "half_2"
+              },
+              {
+                "label": "So where's her half?",
+                "say": "So where's her half?",
+                "acting": "driver:caught",
+                "next": "half_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "half_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Well, I was trying to get it even.",
@@ -788,13 +1144,44 @@
               "who": "driver",
               "say": "She said that?",
               "acting": "offended, headBack"
-            },
-            {
-              "who": "officer",
-              "say": "Yeah.",
-              "acting": "driver:offended"
             }
           ],
+          "next": "went_1"
+        },
+        {
+          "id": "went_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah",
+                "say": "Yeah.",
+                "acting": "driver:offended",
+                "next": "went_2"
+              },
+              {
+                "label": "She said you said good morning",
+                "say": "She said you said good morning",
+                "acting": "driver:offended",
+                "next": "went_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "went_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I did say good morning! I'm not an animal!",
+              "acting": "offended"
+            }
+          ],
+          "next": "went_2"
+        },
+        {
+          "id": "went_2",
+          "steps": [],
           "next": "turn1"
         },
         {
@@ -828,12 +1215,33 @@
             },
             {
               "wait": 3.6
-            },
-            {
-              "who": "officer",
-              "say": "Did you ask him to do it?",
-              "acting": "sister:evasive"
-            },
+            }
+          ],
+          "next": "turn_3"
+        },
+        {
+          "id": "turn_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you ask him to do it?",
+                "say": "Did you ask him to do it?",
+                "acting": "sister:evasive",
+                "next": "turn_4"
+              },
+              {
+                "label": "Is that true, ma'am?",
+                "say": "Is that true, ma'am?",
+                "acting": "sister:caught, driver:hopeful",
+                "next": "turn_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "turn_4",
+          "steps": [
             {
               "who": "sister",
               "say": "I said trim it.",
@@ -865,7 +1273,33 @@
               "who": "sister",
               "say": "I did not say that!",
               "acting": "stubborn, noNo"
-            },
+            }
+          ],
+          "next": "turn_10"
+        },
+        {
+          "id": "turn_10",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you say you wanted more light?",
+                "say": "Did you say you wanted more light?",
+                "acting": "sister:caught",
+                "next": "turn_10z"
+              },
+              {
+                "label": "You've got plenty now",
+                "say": "You've got plenty now",
+                "acting": "sister:furious",
+                "next": "turn_10z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "turn_10z",
+          "steps": [
             {
               "wait": 2
             },
@@ -884,12 +1318,33 @@
               "who": "driver",
               "say": "She asked me to! Go ask her! She asked me to do it, on Thursday, over the fence!",
               "acting": "defiant, thumb"
-            },
-            {
-              "who": "officer",
-              "say": "She asked you to cut it in half.",
-              "acting": "driver:caught"
-            },
+            }
+          ],
+          "next": "alone_1"
+        },
+        {
+          "id": "alone_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "She asked you to cut it in half",
+                "say": "She asked you to cut it in half.",
+                "acting": "driver:caught",
+                "next": "alone_2"
+              },
+              {
+                "label": "She doesn't look like she asked for that",
+                "say": "She doesn't look like she asked for that",
+                "acting": "driver:embarrassed",
+                "next": "alone_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "alone_2",
+          "steps": [
             {
               "wait": 2
             },
@@ -925,11 +1380,7 @@
                 "if": "!apart:sister,officer,14",
                 "acting": "sister:mockShock, driver:smug"
               }
-            ],
-            "silence": {
-              "after": 10,
-              "next": "come"
-            }
+            ]
           }
         },
         {
@@ -965,11 +1416,7 @@
                 "say": "Open the door. You're coming with me, Glenn.",
                 "acting": "driver:alarmed, sister:smug"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "come"
-            }
+            ]
           }
         },
         {
@@ -982,12 +1429,50 @@
               "who": "driver",
               "say": "Is she gonna yell?",
               "acting": "dreading"
-            },
+            }
+          ],
+          "next": "come_2"
+        },
+        {
+          "id": "come_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Probably",
+                "say": "Probably.",
+                "acting": "driver:resigned",
+                "next": "come_3"
+              },
+              {
+                "label": "I would",
+                "say": "I would",
+                "acting": "driver:dreading",
+                "next": "come_3"
+              },
+              {
+                "label": "She might cry",
+                "say": "She might cry",
+                "acting": "driver:dreading",
+                "next": "come_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "come_2b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Probably.",
-              "acting": "driver:resigned"
-            },
+              "who": "driver",
+              "say": "That's worse.",
+              "acting": "dreading"
+            }
+          ],
+          "next": "come_3"
+        },
+        {
+          "id": "come_3",
+          "steps": [
             {
               "flag": "doorOpen"
             },
@@ -1005,17 +1490,55 @@
             {
               "until": "!apart:driver,officer,4.5",
               "max": 8
-            },
+            }
+          ],
+          "next": "come_7"
+        },
+        {
+          "id": "come_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Put that down",
+                "say": "Put that down.",
+                "acting": "driver:innocent",
+                "next": "come_8"
+              },
+              {
+                "label": "Is that thing off?",
+                "say": "Is that thing off?",
+                "acting": "driver:embarrassed",
+                "next": "come_7a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "come_7a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Put that down.",
-              "acting": "driver:innocent"
-            },
+              "who": "driver",
+              "say": "It's unplugged.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "come_9"
+        },
+        {
+          "id": "come_8",
+          "steps": [
             {
               "who": "driver",
               "say": "It's unplugged.",
               "acting": "sulking"
-            },
+            }
+          ],
+          "next": "come_9"
+        },
+        {
+          "id": "come_9",
+          "steps": [
             {
               "who": "officer",
               "say": "Put it down anyway.",
@@ -1176,12 +1699,22 @@
           "done": true
         }
       ],
-      "ignores": ["order"],
+      "ignores": [
+        "order"
+      ],
       "broken": {
-        "gun": ["Whoa! It's a hedge! It's a hedge, man!"],
-        "tased": ["It's unplugged. I told you it was unplugged."],
-        "cuffed": ["Did you talk to her? Did anybody ask her what she said to me?"],
-        "any": ["Alright! Alright, watch the cord!"]
+        "gun": [
+          "Whoa! It's a hedge! It's a hedge, man!"
+        ],
+        "tased": [
+          "It's unplugged. I told you it was unplugged."
+        ],
+        "cuffed": [
+          "Did you talk to her? Did anybody ask her what she said to me?"
+        ],
+        "any": [
+          "Alright! Alright, watch the cord!"
+        ]
       },
       "away": {
         "dist": 8,
@@ -1231,8 +1764,15 @@
       "id": "gunOut",
       "with": "sister",
       "within": 16,
-      "if": ["gunOut", "!armed"],
-      "ignores": ["gun", "order", "ran"],
+      "if": [
+        "gunOut",
+        "!armed"
+      ],
+      "ignores": [
+        "gun",
+        "order",
+        "ran"
+      ],
       "start": "a",
       "nodes": [
         {
@@ -1253,7 +1793,11 @@
       "with": "sister",
       "within": 22,
       "if": "armed",
-      "ignores": ["gun", "order", "ran"],
+      "ignores": [
+        "gun",
+        "order",
+        "ran"
+      ],
       "start": "a",
       "nodes": [
         {
@@ -1386,19 +1930,45 @@
   },
   "pain": {
     "driver": {
-      "shot": ["Aah! Aah, on my own property!", "You shot me. It's a hedge. You shot me over a hedge."],
-      "hit": ["Ow! That's assault! That's my side and that's assault!", "Ah! My back!"],
-      "tased": ["Aah! Aah, it's my half!", "Aah! Okay! Okay! Her half!"],
-      "sprayed": ["Aah! Aah, it's in my eyes! It's on the hedge!"],
-      "held": ["You're on the cord! You're pulling the cord!", "Ow! I've got a hernia!"],
-      "running": ["I'm going around! I'm just going around the side!"],
-      "charging": ["It's my side! Stay off my side!"],
-      "givesUp": ["Alright. Alright, I'll pay for it. How much is it?"]
+      "shot": [
+        "Aah! Aah, on my own property!",
+        "You shot me. It's a hedge. You shot me over a hedge."
+      ],
+      "hit": [
+        "Ow! That's assault! That's my side and that's assault!",
+        "Ah! My back!"
+      ],
+      "tased": [
+        "Aah! Aah, it's my half!",
+        "Aah! Okay! Okay! Her half!"
+      ],
+      "sprayed": [
+        "Aah! Aah, it's in my eyes! It's on the hedge!"
+      ],
+      "held": [
+        "You're on the cord! You're pulling the cord!",
+        "Ow! I've got a hernia!"
+      ],
+      "running": [
+        "I'm going around! I'm just going around the side!"
+      ],
+      "charging": [
+        "It's my side! Stay off my side!"
+      ],
+      "givesUp": [
+        "Alright. Alright, I'll pay for it. How much is it?"
+      ]
     },
     "sister": {
-      "shot": ["Aah! I'm the one who called!"],
-      "hit": ["Ow! Excuse me!"],
-      "scared": ["I'm going in my house. I'm going in."]
+      "shot": [
+        "Aah! I'm the one who called!"
+      ],
+      "hit": [
+        "Ow! Excuse me!"
+      ],
+      "scared": [
+        "I'm going in my house. I'm going in."
+      ]
     }
   }
 }

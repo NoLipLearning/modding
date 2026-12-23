@@ -2,7 +2,9 @@
   "id": "flamingo-violation",
   "base": "hedge-feud",
   "title": "Flamingo violation, Park Lane",
-  "when": ["day"],
+  "when": [
+    "day"
+  ],
   "longGun": "unwarranted",
   "site": {
     "kind": "barricade"
@@ -37,7 +39,10 @@
   },
   "roles": {
     "driver": {
-      "exitAfter": [0, 0],
+      "exitAfter": [
+        0,
+        0
+      ],
       "seat": "suspectStart",
       "onFoot": true,
       "label": "Flamingo Man",
@@ -59,27 +64,43 @@
     {
       "id": "waistband",
       "odds": 0.12,
-      "intents": ["fight"]
+      "intents": [
+        "fight"
+      ]
     },
     {
       "id": "fakeSurrender",
       "odds": 0.25,
-      "intents": ["fight"]
+      "intents": [
+        "fight"
+      ]
     },
     {
       "id": "pullAway",
       "odds": 0.3,
-      "intents": ["comply", "flee"]
+      "intents": [
+        "comply",
+        "flee"
+      ]
     }
   ],
   "maxTwists": 1,
-  "lockedDoors": ["frontDoor", "bed2Door"],
+  "lockedDoors": [
+    "frontDoor",
+    "bed2Door"
+  ],
   "beats": [
     {
       "id": "reach",
-      "after": [6, 12],
+      "after": [
+        6,
+        12
+      ],
       "requires": {
-        "states": ["standing", "hands_up"],
+        "states": [
+          "standing",
+          "hands_up"
+        ],
         "maxCompliance": 65
       }
     }
@@ -114,15 +135,31 @@
       "I'm unarmed! I'm in my socks!",
       "Okay! Okay, don't shoot!"
     ],
-    "refuse": ["No! Not till she leaves!", "You got a warrant for that?", "No. She put you up to that."],
-    "stall": ["I'll come out when she's gone.", "Hold on. I'm finding my shoes.", "In a minute!"],
-    "yelled": ["I'll yell too! I can yell all day!", "Don't yell at me, yell at her!", "I heard you!"],
+    "refuse": [
+      "No! Not till she leaves!",
+      "You got a warrant for that?",
+      "No. She put you up to that."
+    ],
+    "stall": [
+      "I'll come out when she's gone.",
+      "Hold on. I'm finding my shoes.",
+      "In a minute!"
+    ],
+    "yelled": [
+      "I'll yell too! I can yell all day!",
+      "Don't yell at me, yell at her!",
+      "I heard you!"
+    ],
     "calmOk": [
       "Okay. Okay, I'm coming out.",
       "Alright. You seem alright.",
       "Fine. But she stays on the sidewalk."
     ],
-    "calmMeh": ["You calm down! You go talk to her!", "I was calm till she got here.", "How would you feel?"],
+    "calmMeh": [
+      "You calm down! You go talk to her!",
+      "I was calm till she got here.",
+      "How would you feel?"
+    ],
     "explainOk": [
       "So I'm not under arrest? Okay. I'll come out.",
       "Alright. As long as somebody writes it down.",
@@ -134,8 +171,17 @@
       "Not until I get her back!"
     ]
   },
-  "talk": ["calm", "explain", "weapons", "arrest"],
-  "radio": ["backup", "ems", "shotsFired"],
+  "talk": [
+    "calm",
+    "explain",
+    "weapons",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems",
+    "shotsFired"
+  ],
   "civilians": [
     {
       "id": "sister",
@@ -331,7 +377,10 @@
       "explained": "Explained why you were there",
       "notExplained": "Never explained why you were there"
     },
-    "goodEndings": ["cuffed", "talked"]
+    "goodEndings": [
+      "cuffed",
+      "talked"
+    ]
   },
   "story": {
     "vars": {
@@ -346,7 +395,9 @@
         "id": "count",
         "label": "How many",
         "truth": "{count}",
-        "lie": ["One. It's one flock"],
+        "lie": [
+          "One. It's one flock"
+        ],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -357,13 +408,18 @@
           "near": "Pink flamingos cover the whole front lawn, and one on the roof"
         },
         "callout": "She counted forty-two.",
-        "confess": ["Okay, {truth}.", "Fine. {truth}."]
+        "confess": [
+          "Okay, {truth}.",
+          "Fine. {truth}."
+        ]
       },
       {
         "id": "fine",
         "label": "The fine",
         "truth": "I ripped it up and mailed it back to her",
-        "lie": ["What fine?"],
+        "lie": [
+          "What fine?"
+        ],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.4,
@@ -373,7 +429,10 @@
           "witness": "the HOA president says she fined him three times and he mailed the last one back inside a flamingo"
         },
         "callout": "She says you mailed one back to her inside a flamingo.",
-        "confess": ["Yeah. {truth}.", "{truth}. She had it coming."]
+        "confess": [
+          "Yeah. {truth}.",
+          "{truth}. She had it coming."
+        ]
       }
     ],
     "common": [],
@@ -383,17 +442,29 @@
         "label": "How many?",
         "text": "How many flamingos are out there?",
         "fact": "count",
-        "truth": ["{claim}.", "{claim}. You want the names?"],
-        "lie": ["{claim}!"],
-        "opens": ["fine"]
+        "truth": [
+          "{claim}.",
+          "{claim}. You want the names?"
+        ],
+        "lie": [
+          "{claim}!"
+        ],
+        "opens": [
+          "fine"
+        ]
       },
       {
         "id": "fine",
         "label": "The fine?",
         "text": "Did you get a fine from the HOA?",
         "fact": "fine",
-        "truth": ["{claim}.", "Which one? {claim}."],
-        "lie": ["{claim}."]
+        "truth": [
+          "{claim}.",
+          "Which one? {claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ]
       },
       {
         "id": "why",
@@ -407,7 +478,9 @@
       }
     ],
     "witnesses": {
-      "sister": ["Forty-two. I have it by date, if you need it by date."]
+      "sister": [
+        "Forty-two. I have it by date, if you need it by date."
+      ]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 10:30 a.m., an officer responded to Park Lane, where a resident was in violation of section nine of the homeowners' bylaws. The following video was captured by the officer's body-worn camera.",
@@ -536,18 +609,43 @@
   },
   "pain": {
     "driver": {
-      "shot": ["Aah! On my own lawn! You shot me on my own lawn!", "Aah! Aah, God! Call somebody!"],
-      "hit": ["Ow! Hit her! She's the thief!", "Ow! What's wrong with you?"],
-      "tased": ["Aah! Aah, get it off! Get it off!", "Aah! Stop it! Stop it!"],
-      "sprayed": ["Aah! My eyes! I can't see them! I can't see them!"],
-      "held": ["Get off! You're on Marvin! You're on Marvin!", "Ow! My back's bad! Get off my back!"],
-      "running": ["I'm getting her plate number!", "Stay away from my house!"],
-      "givesUp": ["Alright! Alright, I quit! You all win!"]
+      "shot": [
+        "Aah! On my own lawn! You shot me on my own lawn!",
+        "Aah! Aah, God! Call somebody!"
+      ],
+      "hit": [
+        "Ow! Hit her! She's the thief!",
+        "Ow! What's wrong with you?"
+      ],
+      "tased": [
+        "Aah! Aah, get it off! Get it off!",
+        "Aah! Stop it! Stop it!"
+      ],
+      "sprayed": [
+        "Aah! My eyes! I can't see them! I can't see them!"
+      ],
+      "held": [
+        "Get off! You're on Marvin! You're on Marvin!",
+        "Ow! My back's bad! Get off my back!"
+      ],
+      "running": [
+        "I'm getting her plate number!",
+        "Stay away from my house!"
+      ],
+      "givesUp": [
+        "Alright! Alright, I quit! You all win!"
+      ]
     },
     "sister": {
-      "shot": ["Oh my God! I'm on the board!"],
-      "hit": ["That's assault! Write that down!"],
-      "scared": ["I'm going to my car. I am going to my car."]
+      "shot": [
+        "Oh my God! I'm on the board!"
+      ],
+      "hit": [
+        "That's assault! Write that down!"
+      ],
+      "scared": [
+        "I'm going to my car. I am going to my car."
+      ]
     }
   },
   "scenes": [
@@ -564,19 +662,31 @@
         ]
       },
       "broken": {
-        "gun": ["You're gonna shoot me? She's the thief!", "Okay! Okay! Watch the birds!"],
-        "tased": ["Aah! Aah, okay! Okay!", "I live here! I live here!"],
+        "gun": [
+          "You're gonna shoot me? She's the thief!",
+          "Okay! Okay! Watch the birds!"
+        ],
+        "tased": [
+          "Aah! Aah, okay! Okay!",
+          "I live here! I live here!"
+        ],
         "cuffed": [
           "She steals from me and I go to jail? Is that how this works?",
           "Somebody's gotta bring the one in off the roof if it gets windy."
         ],
-        "order": ["Tell her first!", "Fine. I'm doing it. I'm doing it."]
+        "order": [
+          "Tell her first!",
+          "Fine. I'm doing it. I'm doing it."
+        ]
       },
       "nodes": [
         {
           "id": "start",
           "steps": [],
-          "random": ["section", "shouting"]
+          "random": [
+            "section",
+            "shouting"
+          ]
         },
         {
           "id": "section",
@@ -585,7 +695,44 @@
               "who": "sister",
               "say": "Good. Section nine. One ornament per household, beige, and he's got forty-two of them.",
               "acting": "judgmental, count@forty-two"
-            },
+            }
+          ],
+          "next": "section_1"
+        },
+        {
+          "id": "section_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's section nine?",
+                "say": "What's section nine?",
+                "acting": "sister:proud",
+                "next": "section_1a"
+              },
+              {
+                "label": "Good morning, ma'am",
+                "say": "Good morning, ma'am",
+                "acting": "sister:fuming",
+                "next": "section_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "section_1a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "It's between eight and ten. It's very clear.",
+              "acting": "proud"
+            }
+          ],
+          "next": "section_1z"
+        },
+        {
+          "id": "section_1z",
+          "steps": [
             {
               "who": "driver",
               "say": "I can hear you!",
@@ -641,12 +788,48 @@
               "who": "driver",
               "say": "It's a flock!",
               "acting": "stubborn, chop"
+            }
+          ],
+          "next": "shouting_4"
+        },
+        {
+          "id": "shouting_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hey. Hey! One at a time. Who called?",
+                "say": "Hey. Hey! One at a time. Who called?",
+                "acting": "driver:sulking, sister:proud",
+                "next": "shouting_5"
+              },
+              {
+                "label": "What's one?",
+                "say": "What's one?",
+                "acting": "driver:furious, sister:furious",
+                "next": "shouting_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "shouting_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "A flock!",
+              "acting": "furious"
             },
             {
               "who": "officer",
-              "say": "Hey. Hey! One at a time. Who called?",
-              "acting": "driver:sulking, sister:proud"
-            },
+              "say": "Okay. Who called?"
+            }
+          ],
+          "next": "shouting_5"
+        },
+        {
+          "id": "shouting_5",
+          "steps": [
             {
               "who": "sister",
               "say": "I called. I'm the president of the homeowners association.",
@@ -657,27 +840,103 @@
         },
         {
           "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. So this is about the flamingos",
+                "say": "Okay. So this is about the flamingos.",
+                "acting": "sister:hopeful, driver:suspicious",
+                "next": "ask_1"
+              },
+              {
+                "label": "That's a lot of flamingos",
+                "say": "That's a lot of flamingos",
+                "acting": "driver:proud, sister:fuming",
+                "next": "ask_0a"
+              },
+              {
+                "label": "What's the emergency?",
+                "say": "What's the emergency?",
+                "acting": "sister:fuming",
+                "next": "ask_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Okay. So this is about the flamingos.",
-              "acting": "sister:hopeful, driver:suspicious"
-            },
+              "who": "driver",
+              "say": "Thank you!",
+              "acting": "proud"
+            }
+          ],
+          "next": "ask_1"
+        },
+        {
+          "id": "ask_1",
+          "steps": [
             {
               "who": "sister",
               "say": "I want him arrested.",
               "acting": "stubborn, chop"
-            },
+            }
+          ],
+          "next": "ask_2"
+        },
+        {
+          "id": "ask_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "For the flamingos?",
+                "say": "For the flamingos?",
+                "acting": "sister:proud",
+                "next": "ask_3"
+              },
+              {
+                "label": "All forty-two of them?",
+                "say": "All forty-two of them?",
+                "acting": "sister:fuming",
+                "next": "ask_3"
+              },
+              {
+                "label": "What do I write that up as?",
+                "say": "What do I write that up as?",
+                "acting": "sister:proud",
+                "next": "ask_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_2b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "For the flamingos?",
-              "acting": "sister:proud"
-            },
+              "who": "sister",
+              "say": "Section nine.",
+              "acting": "proud"
+            }
+          ],
+          "next": "ask_4"
+        },
+        {
+          "id": "ask_3",
+          "steps": [
             {
               "who": "sister",
               "say": "Section nine. I've fined him three times, and he mailed the last one back to me ripped up inside of a flamingo.",
               "acting": "judgmental, count@three times, disgusted@inside of"
-            },
+            }
+          ],
+          "next": "ask_4"
+        },
+        {
+          "id": "ask_4",
+          "steps": [
             {
               "who": "driver",
               "say": "Did you ask her where they're going?",
@@ -751,7 +1010,55 @@
               "who": "sister",
               "say": "Then what can you do? Because I pay taxes on this street, I pay more than he does, and I have to look at that every single morning.",
               "acting": "offended, self@I pay, disgusted@look at that"
-            },
+            }
+          ],
+          "next": "cant_1"
+        },
+        {
+          "id": "cant_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "There's a law against looking?",
+                "say": "There's a law against looking?",
+                "acting": "sister:offended",
+                "next": "cant_1a"
+              },
+              {
+                "label": "They're kind of growing on me",
+                "say": "They're kind of growing on me",
+                "acting": "sister:disgusted",
+                "next": "cant_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cant_1a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "There should be.",
+              "acting": "offended"
+            }
+          ],
+          "next": "cant_1z"
+        },
+        {
+          "id": "cant_1b",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "That's how it starts.",
+              "acting": "disgusted"
+            }
+          ],
+          "next": "cant_1z"
+        },
+        {
+          "id": "cant_1z",
+          "steps": [
             {
               "who": "driver",
               "say": "Good! Look at them!",
@@ -767,17 +1074,55 @@
               "who": "driver",
               "say": "Somebody's stealing them! Every week! I go to bed, I get up, and there's one gone!",
               "acting": "pleading, openUp, dreading@one gone"
-            },
+            }
+          ],
+          "next": "stolen_1"
+        },
+        {
+          "id": "stolen_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Somebody's stealing your flamingos",
+                "say": "Somebody's stealing your flamingos.",
+                "acting": "driver:slowNod, sister:caught",
+                "next": "stolen_2"
+              },
+              {
+                "label": "How many have you lost?",
+                "say": "How many have you lost?",
+                "acting": "driver:furious",
+                "next": "stolen_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stolen_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Somebody's stealing your flamingos.",
-              "acting": "driver:slowNod, sister:caught"
-            },
+              "who": "driver",
+              "say": "This month? Five!",
+              "acting": "furious"
+            }
+          ],
+          "next": "stolen_3"
+        },
+        {
+          "id": "stolen_2",
+          "steps": [
             {
               "who": "driver",
               "say": "I had forty-three yesterday!",
               "acting": "stubborn, count"
-            },
+            }
+          ],
+          "next": "stolen_3"
+        },
+        {
+          "id": "stolen_3",
+          "steps": [
             {
               "who": "sister",
               "say": "He has forty-two.",
@@ -797,7 +1142,55 @@
               "who": "driver",
               "say": "They've got names!",
               "acting": "proud, openUp"
-            },
+            }
+          ],
+          "next": "stolen_7"
+        },
+        {
+          "id": "stolen_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What are their names?",
+                "say": "What are their names?",
+                "acting": "driver:proud, sister:exhausted",
+                "next": "stolen_7a"
+              },
+              {
+                "label": "Which one's missing?",
+                "say": "Which one's missing?",
+                "acting": "driver:tearful, sister:evasive",
+                "next": "stolen_7b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stolen_7a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The front row, or all of them?",
+              "acting": "proud"
+            }
+          ],
+          "next": "stolen_7z"
+        },
+        {
+          "id": "stolen_7b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Gloria.",
+              "acting": "tearful"
+            }
+          ],
+          "next": "stolen_7z"
+        },
+        {
+          "id": "stolen_7z",
+          "steps": [
             {
               "wait": 2
             },
@@ -848,12 +1241,33 @@
               "who": "sister",
               "say": "Seven. A little before seven.",
               "acting": "evasive, watch"
-            },
-            {
-              "who": "officer",
-              "say": "So it was already forty-two.",
-              "acting": "sister:caught"
-            },
+            }
+          ],
+          "next": "number_3"
+        },
+        {
+          "id": "number_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "So it was already forty-two",
+                "say": "So it was already forty-two.",
+                "acting": "sister:caught",
+                "next": "number_4"
+              },
+              {
+                "label": "Then you'd know if one was gone",
+                "say": "Then you'd know if one was gone",
+                "acting": "sister:caught",
+                "next": "number_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "number_4",
+          "steps": [
             {
               "who": "sister",
               "say": "Section nine doesn't say forty-three either, officer.",
@@ -874,7 +1288,55 @@
               "who": "sister",
               "say": "Nobody would steal those. They're four dollars at the hardware store.",
               "acting": "forcedSmile, wave"
-            },
+            }
+          ],
+          "next": "who_2"
+        },
+        {
+          "id": "who_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "She's got a point. It's four dollars",
+                "say": "She's got a point. It's four dollars",
+                "acting": "driver:hurt",
+                "next": "who_2a"
+              },
+              {
+                "label": "How do you know what they cost, ma'am?",
+                "say": "How do you know what they cost, ma'am?",
+                "acting": "sister:caught, driver:suspicious",
+                "next": "who_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "who_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's not about the four dollars!",
+              "acting": "hurt"
+            }
+          ],
+          "next": "who_2z"
+        },
+        {
+          "id": "who_2b",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "I looked into it.",
+              "acting": "caught"
+            }
+          ],
+          "next": "who_2z"
+        },
+        {
+          "id": "who_2z",
+          "steps": [
             {
               "who": "driver",
               "say": "She knows what they cost!",
@@ -907,7 +1369,55 @@
               "who": "driver",
               "say": "Then why'd you park all the way up there? You never park up there!",
               "acting": "suspicious, point, sister:caught"
-            },
+            }
+          ],
+          "next": "peek_4"
+        },
+        {
+          "id": "peek_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Why did you park up there, ma'am?",
+                "say": "Why did you park up there, ma'am?",
+                "acting": "sister:caught, driver:suspicious",
+                "next": "peek_4a"
+              },
+              {
+                "label": "That's a nice car. Is that leather?",
+                "say": "That's a nice car. Is that leather?",
+                "acting": "sister:suspicious",
+                "next": "peek_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "peek_4a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "I like to walk.",
+              "acting": "caught"
+            }
+          ],
+          "next": "peek_4z"
+        },
+        {
+          "id": "peek_4b",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Don't look at the car.",
+              "acting": "caught"
+            }
+          ],
+          "next": "peek_4z"
+        },
+        {
+          "id": "peek_4z",
+          "steps": [
             {
               "who": "sister",
               "say": "Officer, I've got a meeting at eleven. Can we do the arrest part?",
@@ -928,11 +1438,7 @@
                 "next": "out",
                 "acting": "driver:stubborn"
               }
-            ],
-            "silence": {
-              "after": 7,
-              "next": "car"
-            }
+            ]
           }
         },
         {
@@ -942,12 +1448,33 @@
               "who": "driver",
               "say": "I'm not coming out there with her!",
               "acting": "stubborn, noNo"
-            },
-            {
-              "who": "officer",
-              "say": "Sir. Come out and show me what you're talking about.",
-              "acting": "driver:resigned"
-            },
+            }
+          ],
+          "next": "out_1"
+        },
+        {
+          "id": "out_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir. Come out and show me what you're talking about",
+                "say": "Sir. Come out and show me what you're talking about.",
+                "acting": "driver:resigned",
+                "next": "out_2"
+              },
+              {
+                "label": "I'll stand between you",
+                "say": "I'll stand between you",
+                "acting": "sister:offended, driver:stubborn",
+                "next": "out_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out_2",
+          "steps": [
             {
               "wait": 2
             },
@@ -993,12 +1520,50 @@
               "who": "sister",
               "say": "That's evidence.",
               "acting": "defiant, chinUp"
-            },
+            }
+          ],
+          "next": "car_2"
+        },
+        {
+          "id": "car_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "That's a flamingo. In a seat belt",
+                "say": "Ma'am, that's a flamingo. You've got it in a seat belt.",
+                "acting": "sister:caught, driver:hurt",
+                "next": "car_3"
+              },
+              {
+                "label": "Did it steal itself?",
+                "say": "Did it steal itself?",
+                "acting": "sister:caught, driver:devastated",
+                "next": "car_4"
+              },
+              {
+                "label": "You gave it a seat belt?",
+                "say": "You gave it a seat belt?",
+                "acting": "sister:embarrassed, driver:devastated",
+                "next": "car_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "car_2b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Ma'am, that's a flamingo. You've got it in a seat belt.",
-              "acting": "sister:caught, driver:hurt"
-            },
+              "who": "sister",
+              "say": "It kept falling over.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "car_3"
+        },
+        {
+          "id": "car_3",
+          "steps": [
             {
               "act": {
                 "who": "sister",
@@ -1007,7 +1572,13 @@
                 "stop": 1.9,
                 "then": "foldArms"
               }
-            },
+            }
+          ],
+          "next": "car_4"
+        },
+        {
+          "id": "car_4",
+          "steps": [
             {
               "who": "sister",
               "say": "I'm documenting it. I took it as a, it's a sample.",
@@ -1017,12 +1588,48 @@
               "who": "driver",
               "say": "She's got Gloria!",
               "acting": "devastated, point"
+            }
+          ],
+          "next": "car_6"
+        },
+        {
+          "id": "car_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You took it out of his yard?",
+                "say": "You took it out of his yard?",
+                "acting": "sister:caught, driver:fuming",
+                "next": "car_7"
+              },
+              {
+                "label": "A sample of what?",
+                "say": "A sample of what?",
+                "acting": "sister:caught, driver:furious",
+                "next": "car_6a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "car_6a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Of the violation.",
+              "acting": "caught"
             },
             {
               "who": "officer",
-              "say": "You took it out of his yard?",
-              "acting": "sister:caught, driver:fuming"
-            },
+              "say": "Did you take it out of his yard?"
+            }
+          ],
+          "next": "car_7"
+        },
+        {
+          "id": "car_7",
+          "steps": [
             {
               "who": "sister",
               "say": "It was very close to the sidewalk.",
@@ -1037,12 +1644,55 @@
               "who": "sister",
               "say": "They all look the same!",
               "acting": "irritated, openUp"
-            },
+            }
+          ],
+          "next": "car_10"
+        },
+        {
+          "id": "car_10",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Which wife's this?",
+                "say": "Which wife's this?",
+                "acting": "driver:hurt",
+                "next": "car_10a"
+              },
+              {
+                "label": "Ma'am, how many have you got?",
+                "say": "Ma'am, how many have you got?",
+                "acting": "sister:caught, driver:furious",
+                "next": "car_11"
+              }
+            ]
+          }
+        },
+        {
+          "id": "car_10a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The first one! She's in Tucson!",
+              "acting": "hurt"
+            }
+          ],
+          "next": "car_10z"
+        },
+        {
+          "id": "car_10z",
+          "steps": [
             {
               "who": "driver",
               "say": "How many have you got?",
               "acting": "suspicious"
-            },
+            }
+          ],
+          "next": "car_11"
+        },
+        {
+          "id": "car_11",
+          "steps": [
             {
               "wait": 3
             },
@@ -1082,12 +1732,39 @@
               "who": "sister",
               "say": "And then you'll deal with the rest of them?",
               "acting": "bargaining, cock"
-            },
-            {
-              "who": "officer",
-              "say": "Just go get it, please.",
-              "acting": "sister:sulking"
-            },
+            }
+          ],
+          "next": "back_1"
+        },
+        {
+          "id": "back_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Just go get it, please",
+                "say": "Just go get it, please.",
+                "acting": "sister:sulking",
+                "next": "back_2"
+              },
+              {
+                "label": "No, ma'am",
+                "say": "No, ma'am",
+                "acting": "sister:fuming",
+                "next": "back_2"
+              },
+              {
+                "label": "Section nine's off duty today",
+                "say": "Section nine's off duty today",
+                "acting": "sister:fuming",
+                "next": "back_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "back_2",
+          "steps": [
             {
               "act": {
                 "who": "sister",
@@ -1136,12 +1813,44 @@
               "who": "sister",
               "say": "There. Forty-three. Are you happy? Now it's forty-three.",
               "acting": "sulking, openUp, sarcastic@happy"
-            },
+            }
+          ],
+          "next": "back_11"
+        },
+        {
+          "id": "back_11",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where are the other ones?",
+                "say": "Where are the other ones?",
+                "acting": "sister:caught",
+                "next": "back_12"
+              },
+              {
+                "label": "What file?",
+                "say": "What file?",
+                "acting": "sister:caught",
+                "next": "back_11a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "back_11a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Where are the other ones?",
-              "acting": "sister:caught"
-            },
+              "who": "sister",
+              "say": "The garage.",
+              "acting": "caught"
+            }
+          ],
+          "next": "back_12"
+        },
+        {
+          "id": "back_12",
+          "steps": [
             {
               "who": "sister",
               "say": "I said I'd have to look at the file.",
@@ -1173,12 +1882,33 @@
               "who": "driver",
               "say": "I want them all back. I want them all back by tonight, and I want the doormat.",
               "acting": "stubborn, count@all back, chop@doormat"
-            },
-            {
-              "who": "officer",
-              "say": "What doormat?",
-              "acting": "sister:disgusted"
-            },
+            }
+          ],
+          "next": "press_4"
+        },
+        {
+          "id": "press_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What doormat?",
+                "say": "What doormat?",
+                "acting": "sister:disgusted",
+                "next": "press_5"
+              },
+              {
+                "label": "She took your doormat too?",
+                "say": "She took your doormat too?",
+                "acting": "driver:furious, sister:proud",
+                "next": "press_5"
+              }
+            ]
+          }
+        },
+        {
+          "id": "press_5",
+          "steps": [
             {
               "who": "sister",
               "say": "He knows what he did with that doormat.",
@@ -1233,12 +1963,48 @@
             },
             {
               "wait": 2
+            }
+          ],
+          "next": "less_7"
+        },
+        {
+          "id": "less_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Give him that one back, he'll think about it",
+                "say": "Okay. Ma'am, give him that one back, and he'll think about the roof.",
+                "acting": "sister:sulking, driver:suspicious",
+                "next": "less_8"
+              },
+              {
+                "label": "What if they all moved closer together?",
+                "say": "What if they all moved closer together?",
+                "acting": "driver:bargaining, sister:suspicious",
+                "next": "less_7a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "less_7a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "They don't all get along.",
+              "acting": "bargaining"
             },
             {
               "who": "officer",
-              "say": "Okay. Ma'am, give him that one back, and he'll think about the roof.",
-              "acting": "sister:sulking, driver:suspicious"
-            },
+              "say": "Okay. Ma'am, give him that one back, and he'll think about the roof."
+            }
+          ],
+          "next": "less_8"
+        },
+        {
+          "id": "less_8",
+          "steps": [
             {
               "who": "driver",
               "say": "I'll think about it. I'm not gonna do it. But I'll think about it.",

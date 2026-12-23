@@ -591,13 +591,51 @@
               "who": "driver",
               "say": "You don't have to come over here.",
               "acting": "exhausted"
+            }
+          ],
+          "next": "first_1"
+        },
+        {
+          "id": "first_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. I'll stop right here, then",
+                "say": "Okay. I'll stop right here, then.",
+                "acting": "driver:exhausted",
+                "next": "first_2"
+              },
+              {
+                "label": "I'd like to, if it's okay",
+                "say": "I'd like to, if it's okay",
+                "acting": "driver:exhausted",
+                "next": "first_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_1a",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Not any closer than that.",
+              "acting": "exhausted"
             },
             {
               "who": "officer",
-              "say": "Okay. I'll stop right here, then.",
-              "acting": "driver:exhausted"
+              "say": "Okay."
             }
           ],
+          "next": "first_2"
+        },
+        {
+          "id": "first_2",
+          "steps": [],
           "next": "main"
         },
         {
@@ -620,12 +658,47 @@
               "who": "driver",
               "say": "Who told you that?",
               "acting": "suspicious"
+            }
+          ],
+          "next": "main_3"
+        },
+        {
+          "id": "main_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Your sister called us",
+                "say": "Your sister called us.",
+                "acting": "driver:stunned",
+                "next": "main_4"
+              },
+              {
+                "label": "Somebody who's worried about you",
+                "say": "Somebody who's worried about you",
+                "acting": "driver:stunned",
+                "next": "main_3a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_3a",
+          "steps": [
+            {
+              "wait": 2
             },
             {
-              "who": "officer",
-              "say": "Your sister called us.",
-              "acting": "driver:stunned"
-            },
+              "who": "driver",
+              "say": "My sister.",
+              "acting": "ashamed"
+            }
+          ],
+          "next": "main_6"
+        },
+        {
+          "id": "main_4",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -636,7 +709,13 @@
             },
             {
               "wait": 2.6
-            },
+            }
+          ],
+          "next": "main_6"
+        },
+        {
+          "id": "main_6",
+          "steps": [
             {
               "who": "driver",
               "say": "She's up?",
@@ -679,11 +758,7 @@
                 "label": "(Say nothing)",
                 "next": "nothing"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "nothing"
-            }
+            ]
           }
         },
         {
@@ -757,12 +832,27 @@
         },
         {
           "id": "night",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did something happen last night?",
+                "say": "Did something happen last night?",
+                "acting": "driver:lookAway",
+                "next": "night_1"
+              },
+              {
+                "label": "What's going on, Danny?",
+                "say": "What's going on, Danny?",
+                "acting": "driver:exhausted",
+                "next": "night_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "night_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "Did something happen last night?",
-              "acting": "driver:lookAway"
-            },
             {
               "who": "driver",
               "say": "No. That's the thing, nothing happened. Everybody thinks it's gotta be something.",
@@ -781,12 +871,62 @@
               "who": "driver",
               "say": "I'm just really tired.",
               "acting": "exhausted, sag"
+            }
+          ],
+          "next": "night_5"
+        },
+        {
+          "id": "night_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How long have you been tired like that?",
+                "say": "How long have you been tired like that?",
+                "acting": "driver:spacedOut",
+                "next": "night_6"
+              },
+              {
+                "label": "Tired like sleep, or tired of everything?",
+                "say": "Tired like sleep, or tired of everything?",
+                "acting": "driver:exhausted",
+                "next": "night_5a"
+              },
+              {
+                "label": "That sounds hard",
+                "say": "That sounds hard",
+                "acting": "driver:exhausted",
+                "next": "night_5b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "night_5a",
+          "steps": [
+            {
+              "wait": 2
             },
             {
-              "who": "officer",
-              "say": "How long have you been tired like that?",
-              "acting": "driver:spacedOut"
-            },
+              "who": "driver",
+              "say": "The second one.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "night_5b",
+          "steps": [
+            {
+              "wait": 2
+            }
+          ],
+          "next": "night_6"
+        },
+        {
+          "id": "night_6",
+          "steps": [
             {
               "who": "driver",
               "say": "A while.",
@@ -818,12 +958,12 @@
                 "say": "You've got a lot to live for, man.",
                 "if": "!lot",
                 "acting": "driver:hurt"
+              },
+              {
+                "label": "Say nothing",
+                "next": "still"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "still"
-            }
+            ]
           }
         },
         {
@@ -900,13 +1040,47 @@
               "who": "driver",
               "say": "Are you gonna make a big thing out of it?",
               "acting": "dreading"
-            },
-            {
-              "who": "officer",
-              "say": "No. I'm just gonna stay here with you.",
-              "acting": "driver:relieved"
             }
           ],
+          "next": "direct_6"
+        },
+        {
+          "id": "direct_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "No. I'm just gonna stay here with you",
+                "say": "No. I'm just gonna stay here with you.",
+                "acting": "driver:relieved",
+                "next": "direct_7"
+              },
+              {
+                "label": "I'm gonna get you some help. That's all",
+                "say": "I'm gonna get you some help. That's all",
+                "acting": "driver:exhausted",
+                "next": "direct_6a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "direct_6a",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Okay.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "direct_7"
+        },
+        {
+          "id": "direct_7",
+          "steps": [],
           "next": "meds"
         },
         {
@@ -970,22 +1144,69 @@
         },
         {
           "id": "meds",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Have you been taking anything? Any medication?",
+                "say": "Have you been taking anything? Any medication?",
+                "acting": "driver:evasive",
+                "next": "meds_1"
+              },
+              {
+                "label": "Do you have anybody you've been talking to?",
+                "say": "Do you have anybody you've been talking to?",
+                "acting": "driver:exhausted",
+                "next": "meds_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "meds_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Have you been taking anything? Any medication?",
-              "acting": "driver:evasive"
-            },
+              "who": "driver",
+              "say": "There was a guy. I stopped going. I stopped the pills, too. Like two weeks ago.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "meds_2"
+        },
+        {
+          "id": "meds_1",
+          "steps": [
             {
               "who": "driver",
               "say": "I stopped. Like two weeks ago.",
               "acting": "ashamed"
-            },
-            {
-              "who": "officer",
-              "say": "How come?",
-              "acting": "driver:spacedOut"
-            },
+            }
+          ],
+          "next": "meds_2"
+        },
+        {
+          "id": "meds_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How come?",
+                "say": "How come?",
+                "acting": "driver:spacedOut",
+                "next": "meds_3"
+              },
+              {
+                "label": "What was it doing to you?",
+                "say": "What was it doing to you?",
+                "acting": "driver:exhausted",
+                "next": "meds_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "meds_3",
+          "steps": [
             {
               "who": "driver",
               "say": "It makes everything, I couldn't feel anything. Good or bad. I couldn't cry at my dad's thing.",
@@ -993,12 +1214,51 @@
             },
             {
               "wait": 3.4
+            }
+          ],
+          "next": "meds_5"
+        },
+        {
+          "id": "meds_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm sorry about your dad",
+                "say": "I'm sorry about your dad.",
+                "acting": "driver:tearful",
+                "next": "meds_6"
+              },
+              {
+                "label": "When did he die?",
+                "say": "When did he die?",
+                "acting": "driver:tearful",
+                "next": "meds_5a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "meds_5a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "September.",
+              "acting": "tearful"
+            },
+            {
+              "wait": 2
             },
             {
               "who": "officer",
-              "say": "I'm sorry about your dad.",
-              "acting": "driver:tearful"
-            },
+              "say": "I'm sorry, Danny."
+            }
+          ],
+          "next": "meds_6"
+        },
+        {
+          "id": "meds_6",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -1040,11 +1300,7 @@
                 "say": "I'm glad you sent it.",
                 "acting": "driver:confused"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "glad_ask"
-            }
+            ]
           }
         },
         {
@@ -1081,17 +1337,6 @@
           "next": "down"
         },
         {
-          "id": "glad_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "I'm glad you sent it.",
-              "acting": "driver:confused"
-            }
-          ],
-          "next": "glad"
-        },
-        {
           "id": "glad",
           "steps": [
             {
@@ -1126,12 +1371,27 @@
         },
         {
           "id": "down",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Can you put that down for me?",
+                "say": "Danny, can you put that down for me? Just on the grass there.",
+                "acting": "driver:dreading",
+                "next": "down_1"
+              },
+              {
+                "label": "You don't need that right now. Can you put it down?",
+                "say": "You don't need that right now. Can you put it down?",
+                "acting": "driver:exhausted",
+                "next": "down_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "down_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "Danny, can you put that down for me? Just on the grass there.",
-              "acting": "driver:dreading"
-            },
             {
               "wait": 4
             }
@@ -1190,12 +1450,33 @@
               "who": "driver",
               "say": "You'll go with me?",
               "acting": "hopeful"
-            },
-            {
-              "who": "officer",
-              "say": "Yeah. I'll go with you.",
-              "acting": "driver:grateful"
-            },
+            }
+          ],
+          "next": "then_3"
+        },
+        {
+          "id": "then_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah. I'll go with you",
+                "say": "Yeah. I'll go with you.",
+                "acting": "driver:grateful",
+                "next": "then_4"
+              },
+              {
+                "label": "The whole way",
+                "say": "The whole way",
+                "acting": "driver:exhausted",
+                "next": "then_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "then_4",
+          "steps": [
             {
               "wait": 2.6
             },
@@ -1256,23 +1537,8 @@
                 "say": "I have to put cuffs on you, Danny.",
                 "acting": "driver:stunned"
               }
-            ],
-            "silence": {
-              "after": 10,
-              "next": "call_ask"
-            }
+            ]
           }
-        },
-        {
-          "id": "call_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "Thank you. Do you want to call her?",
-              "acting": "driver:chokingUp"
-            }
-          ],
-          "next": "call"
         },
         {
           "id": "call",
@@ -1294,12 +1560,33 @@
               "who": "driver",
               "say": "Can you tell her I'm okay?",
               "acting": "pleading"
-            },
-            {
-              "who": "officer",
-              "say": "I'll tell her you're with me.",
-              "acting": "driver:grateful"
-            },
+            }
+          ],
+          "next": "call_4"
+        },
+        {
+          "id": "call_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'll tell her you're with me",
+                "say": "I'll tell her you're with me.",
+                "acting": "driver:grateful",
+                "next": "call_5"
+              },
+              {
+                "label": "I'll tell her you asked about her",
+                "say": "I'll tell her you asked about her",
+                "acting": "driver:tearful",
+                "next": "call_5"
+              }
+            ]
+          }
+        },
+        {
+          "id": "call_5",
+          "steps": [
             {
               "wait": 1.6
             },
@@ -1372,12 +1659,33 @@
               "who": "driver",
               "say": "Are you gonna stay till they get here?",
               "acting": "hopeful"
-            },
-            {
-              "who": "officer",
-              "say": "Yeah.",
-              "acting": "driver:grateful"
-            },
+            }
+          ],
+          "next": "medics_7"
+        },
+        {
+          "id": "medics_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah",
+                "say": "Yeah.",
+                "acting": "driver:grateful",
+                "next": "medics_8"
+              },
+              {
+                "label": "I'm not going anywhere",
+                "say": "I'm not going anywhere",
+                "acting": "driver:grateful",
+                "next": "medics_8"
+              }
+            ]
+          }
+        },
+        {
+          "id": "medics_8",
+          "steps": [
             {
               "wait": 3
             }

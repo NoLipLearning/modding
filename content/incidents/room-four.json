@@ -533,15 +533,51 @@
           "steps": [
             {
               "wait": 3
-            },
+            }
+          ],
+          "next": "dead_1"
+        },
+        {
+          "id": "dead_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Oh my God. Sir? Sir, can you hear me?",
+                "say": "Oh my God. Sir? Sir, can you hear me?",
+                "acting": "driver:deadpan, grandson:mockShock",
+                "next": "dead_2"
+              },
+              {
+                "label": "I need medics! I've got a body!",
+                "say": "I need medics! I've got a body!",
+                "acting": "driver:alarmed",
+                "next": "dead_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "dead_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Oh my God. Sir? Sir, can you hear me?",
-              "acting": "driver:deadpan, grandson:mockShock"
-            },
+              "wait": 1
+            }
+          ],
+          "next": "dead_3"
+        },
+        {
+          "id": "dead_2",
+          "steps": [
             {
               "wait": 2
-            },
+            }
+          ],
+          "next": "dead_3"
+        },
+        {
+          "id": "dead_3",
+          "steps": [
             {
               "who": "driver",
               "say": "Is he still rolling?",
@@ -574,12 +610,50 @@
               "who": "grandson",
               "say": "No, no, no, no! You're in it! You're in the shot!",
               "acting": "wailing, facepalm, fling"
-            },
+            }
+          ],
+          "next": "student_2"
+        },
+        {
+          "id": "student_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Get your hands up! Get away from him!",
+                "say": "Get your hands up! Get away from him!",
+                "acting": "grandson:terrified",
+                "next": "student_3"
+              },
+              {
+                "label": "What did you do to him?",
+                "say": "What did you do to him?",
+                "acting": "grandson:panicked",
+                "next": "student_3"
+              },
+              {
+                "label": "What shot?",
+                "say": "What shot?",
+                "acting": "grandson:panicked",
+                "next": "student_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "student_2b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Get your hands up! Get away from him!",
-              "acting": "grandson:terrified"
-            },
+              "who": "grandson",
+              "say": "This one!",
+              "acting": "panicked"
+            }
+          ],
+          "next": "student_6"
+        },
+        {
+          "id": "student_3",
+          "steps": [
             {
               "act": {
                 "who": "grandson",
@@ -595,7 +669,13 @@
               "who": "driver",
               "say": "I'm not fine.",
               "acting": "deadpan"
-            },
+            }
+          ],
+          "next": "student_6"
+        },
+        {
+          "id": "student_6",
+          "steps": [
             {
               "who": "grandson",
               "say": "He's fine!",
@@ -627,12 +707,44 @@
         },
         {
           "id": "what",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What the hell is this? What's going on in here?",
+                "say": "What the hell is this? What's going on in here?",
+                "acting": "grandson:proud",
+                "next": "what_1"
+              },
+              {
+                "label": "I almost shot you!",
+                "say": "I almost shot you!",
+                "acting": "grandson:terrified",
+                "next": "what_1"
+              },
+              {
+                "label": "Who's in charge here?",
+                "say": "Who's in charge here?",
+                "acting": "grandson:sheepish",
+                "next": "what_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "what_0b",
           "steps": [
             {
-              "who": "officer",
-              "say": "What the hell is this? What's going on in here?",
-              "acting": "grandson:proud"
-            },
+              "who": "grandson",
+              "say": "I'm the director.",
+              "acting": "proud"
+            }
+          ],
+          "next": "what_1"
+        },
+        {
+          "id": "what_1",
+          "steps": [
             {
               "who": "grandson",
               "say": "It's a movie! It's a student film! We've got a permit!",
@@ -765,12 +877,42 @@
         },
         {
           "id": "hour",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How long have you been lying there?",
+                "say": "How long have you been lying there?",
+                "acting": "driver:confused, grandson:caught",
+                "next": "hour_1"
+              },
+              {
+                "label": "What's your name, sir?",
+                "say": "What's your name, sir?",
+                "acting": "driver:wincing",
+                "next": "hour_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hour_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "How long have you been lying there?",
-              "acting": "driver:confused, grandson:caught"
+              "who": "driver",
+              "say": "Dead Man Number One. No, sorry. Neil.",
+              "acting": "embarrassed"
             },
+            {
+              "who": "officer",
+              "say": "How long have you been lying there, Neil?"
+            }
+          ],
+          "next": "hour_1"
+        },
+        {
+          "id": "hour_1",
+          "steps": [
             {
               "who": "driver",
               "say": "What time is it?",
@@ -798,17 +940,55 @@
               "who": "driver",
               "say": "At one.",
               "acting": "deadpan"
-            },
+            }
+          ],
+          "next": "hour_7"
+        },
+        {
+          "id": "hour_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Over an hour? Did anybody call for help?",
+                "say": "You've been laying on this floor for over an hour? Did anybody call an ambulance?",
+                "acting": "driver:stunned, grandson:guilty",
+                "next": "hour_8"
+              },
+              {
+                "label": "You just kept filming?",
+                "say": "You just kept filming?",
+                "acting": "grandson:caught",
+                "next": "hour_7a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hour_7a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You've been laying on this floor for over an hour? Did anybody call an ambulance?",
-              "acting": "driver:stunned, grandson:guilty"
-            },
+              "who": "grandson",
+              "say": "He was so still!",
+              "acting": "caught"
+            }
+          ],
+          "next": "hour_9"
+        },
+        {
+          "id": "hour_8",
+          "steps": [
             {
               "who": "grandson",
               "say": "I was going to! I was gonna do it right after this take!",
               "acting": "panicked, whoa, forcedSmile@this take"
-            },
+            }
+          ],
+          "next": "hour_9"
+        },
+        {
+          "id": "hour_9",
+          "steps": [
             {
               "who": "driver",
               "say": "You said you called!",
@@ -877,7 +1057,44 @@
               "who": "driver",
               "say": "What did you spend four hundred on?",
               "acting": "suspicious"
-            },
+            }
+          ],
+          "next": "why_2"
+        },
+        {
+          "id": "why_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You spent it on tape?",
+                "say": "You spent it on tape?",
+                "acting": "grandson:proud, driver:wincing",
+                "next": "why_2z"
+              },
+              {
+                "label": "What did he get paid?",
+                "say": "What did he get paid?",
+                "acting": "grandson:evasive",
+                "next": "why_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "why_2b",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "He gets a credit.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "why_2z"
+        },
+        {
+          "id": "why_2z",
+          "steps": [
             {
               "who": "grandson",
               "say": "The tape!",
@@ -909,12 +1126,27 @@
         },
         {
           "id": "ice",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who else is in here?",
+                "say": "Who else is in here?",
+                "acting": "driver:remembering",
+                "next": "ice_1"
+              },
+              {
+                "label": "Is there anybody else in the movie?",
+                "say": "Is there anybody else in the movie?",
+                "acting": "driver:wincing",
+                "next": "ice_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ice_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "Who else is in here?",
-              "acting": "driver:remembering"
-            },
             {
               "who": "driver",
               "say": "Just Greg. He went to get me ice.",
@@ -932,22 +1164,90 @@
             },
             {
               "wait": 2
-            },
+            }
+          ],
+          "next": "ice_5"
+        },
+        {
+          "id": "ice_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "He's what?",
+                "say": "He's what?",
+                "acting": "driver:amused",
+                "next": "ice_6"
+              },
+              {
+                "label": "I'm gonna need you to say that again",
+                "say": "I'm gonna need you to say that again",
+                "acting": "grandson:alarmed",
+                "next": "ice_5a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ice_5a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "He's what?",
-              "acting": "driver:amused"
-            },
+              "who": "grandson",
+              "say": "In the movie!",
+              "acting": "alarmed"
+            }
+          ],
+          "next": "ice_6"
+        },
+        {
+          "id": "ice_6",
+          "steps": [
             {
               "who": "driver",
               "say": "He's my roommate. He's really nice. If he comes in, he's got a mask on, he can't really see out of it, so just talk to him.",
               "acting": "lovestruck, sheepish@mask on"
+            }
+          ],
+          "next": "ice_7"
+        },
+        {
+          "id": "ice_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How long ago did he go?",
+                "say": "How long ago did he go?",
+                "acting": "driver:spacedOut",
+                "next": "ice_8"
+              },
+              {
+                "label": "Has he got a knife?",
+                "say": "Has he got a knife?",
+                "acting": "grandson:caught",
+                "next": "ice_7a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ice_7a",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "It's rubber.",
+              "acting": "caught"
             },
             {
               "who": "officer",
-              "say": "How long ago did he go?",
-              "acting": "driver:spacedOut"
-            },
+              "say": "How long ago did he go?"
+            }
+          ],
+          "next": "ice_8"
+        },
+        {
+          "id": "ice_8",
+          "steps": [
             {
               "wait": 3
             },
@@ -961,6 +1261,48 @@
         },
         {
           "id": "settle",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's this movie called, anyway?",
+                "say": "What's this movie called, anyway?",
+                "acting": "grandson:proud",
+                "next": "settle_0a"
+              },
+              {
+                "label": "You're lucky he can move his feet",
+                "say": "You're lucky he can move his feet",
+                "acting": "grandson:ashamed",
+                "next": "settle_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "settle_0a",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "Do Not Disturb.",
+              "acting": "proud"
+            }
+          ],
+          "next": "settlez"
+        },
+        {
+          "id": "settle_0b",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "I know.",
+              "acting": "ashamed"
+            }
+          ],
+          "next": "settlez"
+        },
+        {
+          "id": "settlez",
           "steps": [
             {
               "who": "grandson",
@@ -1034,12 +1376,44 @@
               "who": "driver",
               "say": "He's a really good director. He's just nineteen.",
               "acting": "proud, amused@nineteen"
-            },
+            }
+          ],
+          "next": "flag_7"
+        },
+        {
+          "id": "flag_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Don't talk. Just breathe",
+                "say": "Don't talk. Just breathe.",
+                "acting": "driver:resigned",
+                "next": "flag_8"
+              },
+              {
+                "label": "He left you on the floor, man",
+                "say": "He left you on the floor, man",
+                "acting": "driver:amused",
+                "next": "flag_7a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "flag_7a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Don't talk. Just breathe.",
-              "acting": "driver:resigned"
-            },
+              "who": "driver",
+              "say": "It was a good shot, though.",
+              "acting": "proud"
+            }
+          ],
+          "next": "flag_10"
+        },
+        {
+          "id": "flag_8",
+          "steps": [
             {
               "who": "driver",
               "say": "Was it scary? When you came in?",
@@ -1049,7 +1423,13 @@
               "who": "officer",
               "say": "Yeah.",
               "acting": "driver:proud"
-            },
+            }
+          ],
+          "next": "flag_10"
+        },
+        {
+          "id": "flag_10",
+          "steps": [
             {
               "who": "driver",
               "say": "Yeah? Good. That's good.",
@@ -1065,12 +1445,33 @@
               "who": "driver",
               "say": "Thanks. My hand's cold.",
               "acting": "grateful"
-            },
-            {
-              "who": "officer",
-              "say": "Which one?",
-              "acting": "driver:confused"
-            },
+            }
+          ],
+          "next": "stay_1"
+        },
+        {
+          "id": "stay_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Which one?",
+                "say": "Which one?",
+                "acting": "driver:confused",
+                "next": "stay_2"
+              },
+              {
+                "label": "I've got it",
+                "say": "I've got it",
+                "acting": "driver:grateful",
+                "next": "stay_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stay_2",
+          "steps": [
             {
               "who": "driver",
               "say": "The one that's in the syrup.",

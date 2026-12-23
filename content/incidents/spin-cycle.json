@@ -454,13 +454,49 @@
               "who": "driver",
               "say": "It came out of my dryer!",
               "acting": "defiant"
-            },
-            {
-              "who": "officer",
-              "say": "Hey! Both of you let go!",
-              "acting": "driver:caught, pizza:fuming"
             }
           ],
+          "next": "tug_4"
+        },
+        {
+          "id": "tug_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hey! Both of you let go!",
+                "say": "Hey! Both of you let go!",
+                "acting": "driver:caught, pizza:fuming",
+                "next": "tug_5"
+              },
+              {
+                "label": "Whoever pulls hardest can have it",
+                "say": "Whoever pulls hardest can have it",
+                "acting": "pizza:furious, driver:mockShock",
+                "next": "tug_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tug_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Really?",
+              "acting": "hopeful"
+            },
+            {
+              "who": "pizza",
+              "say": "No! Don't tell him that!",
+              "acting": "furious"
+            }
+          ],
+          "next": "tug_5"
+        },
+        {
+          "id": "tug_5",
+          "steps": [],
           "next": "ask"
         },
         {
@@ -514,17 +550,49 @@
         },
         {
           "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. One at a time. Whose bag is it?",
+                "say": "Okay. One at a time. Whose bag is it?",
+                "acting": "driver:defiant, pizza:fuming",
+                "next": "ask_1"
+              },
+              {
+                "label": "What's in the bag, sir?",
+                "say": "What's in the bag, sir?",
+                "acting": "driver:evasive",
+                "next": "ask_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Okay. One at a time. Whose bag is it?",
-              "acting": "driver:defiant, pizza:fuming"
-            },
+              "who": "driver",
+              "say": "Laundry.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "ask_2"
+        },
+        {
+          "id": "ask_1",
+          "steps": [
             {
               "who": "driver",
               "say": "It's mine.",
               "acting": "innocent"
-            },
+            }
+          ],
+          "next": "ask_2"
+        },
+        {
+          "id": "ask_2",
+          "steps": [
             {
               "who": "pizza",
               "say": "It's mine! I can tell you what's in it! I've got green towels, I've got a red sock, one, because somebody in here took the other one last month!",
@@ -534,12 +602,48 @@
               "who": "driver",
               "say": "Everybody's got green towels!",
               "acting": "defiant"
+            }
+          ],
+          "next": "ask_4"
+        },
+        {
+          "id": "ask_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, can I see the bag?",
+                "say": "Sir, can I see the bag?",
+                "acting": "driver:caught, pizza:hopeful",
+                "next": "ask_5"
+              },
+              {
+                "label": "Who took your sock?",
+                "say": "Who took your sock?",
+                "acting": "pizza:furious",
+                "next": "ask_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_4a",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "If I knew that, he'd be in the hospital!",
+              "acting": "furious"
             },
             {
               "who": "officer",
-              "say": "Sir, can I see the bag?",
-              "acting": "driver:caught, pizza:hopeful"
-            },
+              "say": "Sir. Let me see the bag."
+            }
+          ],
+          "next": "ask_5"
+        },
+        {
+          "id": "ask_5",
+          "steps": [
             {
               "who": "driver",
               "say": "I'd rather hold it.",
@@ -578,12 +682,44 @@
               "who": "driver",
               "say": "Like what?",
               "acting": "innocent"
-            },
+            }
+          ],
+          "next": "like_1"
+        },
+        {
+          "id": "like_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Like that. Like a baby",
+                "say": "Like that. Like a baby.",
+                "acting": "driver:evasive",
+                "next": "like_2"
+              },
+              {
+                "label": "Like you've got nothing on under it",
+                "say": "Like you've got nothing on under it",
+                "acting": "driver:evasive",
+                "next": "like_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "like_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Like that. Like a baby.",
-              "acting": "driver:evasive"
-            },
+              "who": "driver",
+              "say": "I've got pants on.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "like_2"
+        },
+        {
+          "id": "like_2",
+          "steps": [
             {
               "who": "driver",
               "say": "It's heavy. I'm cold.",
@@ -616,6 +752,53 @@
               "acting": "caught, openUp"
             }
           ],
+          "next": "tag_3"
+        },
+        {
+          "id": "tag_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is your name Inez, sir?",
+                "say": "Is your name Inez, sir?",
+                "acting": "driver:evasive",
+                "next": "tag_3a"
+              },
+              {
+                "label": "What does Inez make?",
+                "say": "What does Inez make?",
+                "acting": "driver:evasive",
+                "next": "tag_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tag_3a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It could be.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "tag_3z"
+        },
+        {
+          "id": "tag_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Bags.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "tag_3z"
+        },
+        {
+          "id": "tag_3z",
+          "steps": [],
           "next": "late"
         },
         {
@@ -632,13 +815,44 @@
               "who": "driver",
               "say": "Can I turn around first?",
               "acting": "embarrassed, twist, clerk:suspicious"
-            },
-            {
-              "who": "officer",
-              "say": "What? No. Put it down.",
-              "acting": "driver:dreading"
             }
           ],
+          "next": "down_2"
+        },
+        {
+          "id": "down_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What? No. Put it down",
+                "say": "What? No. Put it down.",
+                "acting": "driver:dreading",
+                "next": "down_3"
+              },
+              {
+                "label": "Why would you turn around?",
+                "say": "Why would you turn around?",
+                "acting": "driver:evasive",
+                "next": "down_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "down_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No reason.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "down_3"
+        },
+        {
+          "id": "down_3",
+          "steps": [],
           "next": "late"
         },
         {
@@ -663,12 +877,48 @@
               "who": "pizza",
               "say": "I work two jobs! I'm not late to either one!",
               "acting": "furious, count"
+            }
+          ],
+          "next": "late_4"
+        },
+        {
+          "id": "late_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir. The bag",
+                "say": "Sir. The bag.",
+                "acting": "driver:dreading",
+                "next": "late_5"
+              },
+              {
+                "label": "What happened the other two times?",
+                "say": "What happened the other two times?",
+                "acting": "driver:sheepish",
+                "next": "late_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "late_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "One was the bus. And one, I was just late.",
+              "acting": "sheepish"
             },
             {
               "who": "officer",
-              "say": "Sir. The bag.",
-              "acting": "driver:dreading"
-            },
+              "say": "Okay. Let me see the bag."
+            }
+          ],
+          "next": "late_5"
+        },
+        {
+          "id": "late_5",
+          "steps": [
             {
               "wait": 3
             },
@@ -699,11 +949,7 @@
                 "next": "off",
                 "acting": "driver:embarrassed"
               }
-            ],
-            "silence": {
-              "after": 6,
-              "next": "shirt"
-            }
+            ]
           }
         },
         {
@@ -730,6 +976,53 @@
               "acting": "deadpan, slowNod"
             }
           ],
+          "next": "shirt_4"
+        },
+        {
+          "id": "shirt_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How'd you even get it on?",
+                "say": "How'd you even get it on?",
+                "acting": "driver:embarrassed",
+                "next": "shirt_4a"
+              },
+              {
+                "label": "Can you breathe in that?",
+                "say": "Can you breathe in that?",
+                "acting": "driver:exhausted",
+                "next": "shirt_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "shirt_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "One arm, and then I just kept going.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "shirt_4z"
+        },
+        {
+          "id": "shirt_4b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Not all the way.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "shirt_4z"
+        },
+        {
+          "id": "shirt_4z",
+          "steps": [],
           "next": "why"
         },
         {
@@ -746,16 +1039,94 @@
               "acting": "furious, fling"
             }
           ],
+          "next": "off_2"
+        },
+        {
+          "id": "off_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What position does he play?",
+                "say": "What position does he play?",
+                "acting": "pizza:furious",
+                "next": "off_2a"
+              },
+              {
+                "label": "You could've put on a towel",
+                "say": "You could've put on a towel",
+                "acting": "driver:defiant",
+                "next": "off_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "off_2a",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Goalie! He needs the whole shirt!",
+              "acting": "furious"
+            }
+          ],
+          "next": "off_2z"
+        },
+        {
+          "id": "off_2b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I was gonna! She came back!",
+              "acting": "defiant"
+            }
+          ],
+          "next": "off_2z"
+        },
+        {
+          "id": "off_2z",
+          "steps": [],
           "next": "why"
         },
         {
           "id": "why",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Why'd you take her stuff?",
+                "say": "Why'd you take her stuff?",
+                "acting": "driver:caught, pizza:fuming",
+                "next": "why_1"
+              },
+              {
+                "label": "Is that the first bag you opened?",
+                "say": "Is that the first bag you opened?",
+                "acting": "driver:caught",
+                "next": "why_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "why_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Why'd you take her stuff?",
-              "acting": "driver:caught, pizza:fuming"
+              "who": "driver",
+              "say": "Third.",
+              "acting": "caught"
             },
+            {
+              "who": "pizza",
+              "say": "Third?",
+              "acting": "furious"
+            }
+          ],
+          "next": "why_1"
+        },
+        {
+          "id": "why_1",
+          "steps": [
             {
               "who": "driver",
               "say": "I didn't take it! I opened it up, and it was dry, and it was just sitting there, and nobody was around, so I figured somebody forgot it!",
@@ -831,12 +1202,44 @@
               "who": "clerk",
               "say": "It turns. It doesn't heat. There's a sign.",
               "acting": "bored, roll, driver:disbelief"
-            },
+            }
+          ],
+          "next": "five_5"
+        },
+        {
+          "id": "five_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where's the sign?",
+                "say": "Where's the sign?",
+                "acting": "clerk:innocent",
+                "next": "five_6"
+              },
+              {
+                "label": "Did you tell him that?",
+                "say": "Did you tell him that?",
+                "acting": "clerk:bored",
+                "next": "five_5a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "five_5a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Where's the sign?",
-              "acting": "clerk:innocent"
-            },
+              "who": "clerk",
+              "say": "He didn't ask.",
+              "acting": "bored"
+            }
+          ],
+          "next": "settle"
+        },
+        {
+          "id": "five_6",
+          "steps": [
             {
               "who": "clerk",
               "say": "It fell off.",
@@ -942,12 +1345,44 @@
               "who": "driver",
               "say": "It's soaking!",
               "acting": "wailing, fling"
-            },
+            }
+          ],
+          "next": "wet_1"
+        },
+        {
+          "id": "wet_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Then you'll be on time and you'll be wet",
+                "say": "Then you'll be on time and you'll be wet.",
+                "acting": "driver:devastated",
+                "next": "wet_2"
+              },
+              {
+                "label": "It'll dry on the way",
+                "say": "It'll dry on the way",
+                "acting": "driver:pleading",
+                "next": "wet_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "wet_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Then you'll be on time and you'll be wet.",
-              "acting": "driver:devastated"
-            },
+              "who": "driver",
+              "say": "It's across the street!",
+              "acting": "pleading"
+            }
+          ],
+          "next": "wet_2"
+        },
+        {
+          "id": "wet_2",
+          "steps": [
             {
               "wait": 2
             },
@@ -992,12 +1427,44 @@
               "who": "pizza",
               "say": "No.",
               "acting": "deadpan, shake, driver:disappointed"
-            },
+            }
+          ],
+          "next": "borrow_1"
+        },
+        {
+          "id": "borrow_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay",
+                "say": "Okay.",
+                "acting": "driver:resigned",
+                "next": "borrow_2"
+              },
+              {
+                "label": "Ma'am. Just look at him",
+                "say": "Ma'am. Just look at him",
+                "acting": "pizza:disgusted",
+                "next": "borrow_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "borrow_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Okay.",
-              "acting": "driver:resigned"
-            },
+              "who": "pizza",
+              "say": "I am looking at him.",
+              "acting": "disgusted"
+            }
+          ],
+          "next": "borrow_2"
+        },
+        {
+          "id": "borrow_2",
+          "steps": [
             {
               "who": "pizza",
               "say": "Is it food? What does he do, is it food?",
@@ -1049,12 +1516,49 @@
               "who": "pizza",
               "say": "Not in that shirt!",
               "acting": "furious, point"
+            }
+          ],
+          "next": "arrest_2"
+        },
+        {
+          "id": "arrest_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Turn around",
+                "say": "Turn around.",
+                "acting": "driver:devastated, pizza:fuming",
+                "next": "arrest_3"
+              },
+              {
+                "label": "Hands behind you. Watch the shirt",
+                "say": "Hands behind you. Watch the shirt",
+                "acting": "driver:ashamed",
+                "next": "arrest_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arrest_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It already ripped.",
+              "acting": "ashamed"
             },
             {
-              "who": "officer",
-              "say": "Turn around.",
-              "acting": "driver:devastated, pizza:fuming"
-            },
+              "who": "pizza",
+              "say": "It what?",
+              "acting": "furious"
+            }
+          ],
+          "next": "arrest_5"
+        },
+        {
+          "id": "arrest_3",
+          "steps": [
             {
               "who": "driver",
               "say": "Can I at least change?",
@@ -1064,7 +1568,13 @@
               "who": "clerk",
               "say": "Into what?",
               "acting": "deadpan, shrug, driver:stunned"
-            },
+            }
+          ],
+          "next": "arrest_5"
+        },
+        {
+          "id": "arrest_5",
+          "steps": [
             {
               "do": "handsUp",
               "if": ["!fight", "!flee"]

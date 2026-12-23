@@ -4,7 +4,10 @@
   "base": "shoplifter",
   "mission": 23,
   "title": "Evidence return, Paid Leave PD",
-  "when": ["dusk", "day"],
+  "when": [
+    "dusk",
+    "day"
+  ],
   "clock": "18:20:00",
   "place": "the station",
   "site": {
@@ -54,17 +57,27 @@
     {
       "id": "pullAway",
       "odds": 0.3,
-      "intents": ["flee", "comply"]
+      "intents": [
+        "flee",
+        "comply"
+      ]
     },
     {
       "id": "stall",
       "odds": 0.3,
-      "intents": ["comply", "flee", "fight"]
+      "intents": [
+        "comply",
+        "flee",
+        "fight"
+      ]
     },
     {
       "id": "waistband",
       "odds": 0.15,
-      "intents": ["fight", "flee"]
+      "intents": [
+        "fight",
+        "flee"
+      ]
     }
   ],
   "reachItem": {
@@ -92,7 +105,11 @@
       "Do you know how far I carried this?",
       "I could've just thrown it in the lake."
     ],
-    "gunOut": ["Whoa! Whoa!", "I'm in a police station!", "I'm returning a leaf blower!"],
+    "gunOut": [
+      "Whoa! Whoa!",
+      "I'm in a police station!",
+      "I'm returning a leaf blower!"
+    ],
     "reach": [
       "It's my phone. It's my mom calling.",
       "Hold on. I'm just getting my wallet.",
@@ -103,8 +120,16 @@
       "Yeah, get this. Get what you're doing to me.",
       "Did you get me bringing it in?"
     ],
-    "refuse": ["No. I came here to return something.", "I'd rather not.", "There's nothing in there, man."],
-    "stall": ["Hang on. Let me try it one more time.", "Give me a second.", "I'm going. I'm just, hang on."],
+    "refuse": [
+      "No. I came here to return something.",
+      "I'd rather not.",
+      "There's nothing in there, man."
+    ],
+    "stall": [
+      "Hang on. Let me try it one more time.",
+      "Give me a second.",
+      "I'm going. I'm just, hang on."
+    ],
     "yelled": [
       "Don't yell at me! I'm the one returning it!",
       "I'm letting go! I'm letting go!",
@@ -115,7 +140,11 @@
       "Well, thank you. That's all I wanted.",
       "Alright. I shouldn't have leaned in there."
     ],
-    "calmMeh": ["I am calm! It's stuck!", "Don't tell me to calm down.", "I'll calm down when it goes in."],
+    "calmMeh": [
+      "I am calm! It's stuck!",
+      "Don't tell me to calm down.",
+      "I'll calm down when it goes in."
+    ],
     "explainOk": [
       "Well, it should say that on the sign.",
       "Fine. But I'm not going to the store for an envelope.",
@@ -132,12 +161,20 @@
       "sex": "m",
       "name": "Desk sergeant",
       "exit": "deskBack",
-      "say": ["That slot's for envelopes.", "I'm still on hold.", "I've got the thing right here somewhere."]
+      "say": [
+        "That slot's for envelopes.",
+        "I'm still on hold.",
+        "I've got the thing right here somewhere."
+      ]
     },
     "shopper": {
       "sex": "m",
       "name": "Man reporting a bike",
-      "say": ["I'm just here about a bike.", "Is there a form for this?", "I've been here since five."]
+      "say": [
+        "I'm just here about a bike.",
+        "Is there a form for this?",
+        "I've been here since five."
+      ]
     },
     "streamer": null
   },
@@ -180,13 +217,38 @@
       "explained": "Explained how to hand it in",
       "notExplained": "Never explained why he was being detained"
     },
-    "goodEndings": ["cuffed", "talked"]
+    "goodEndings": [
+      "cuffed",
+      "talked"
+    ]
   },
   "story": {
     "vars": {
-      "first": ["Kyle", "Shane", "Dwayne", "Corey", "Brent", "Travis", "Darryl", "Wade"],
-      "last": ["Hubbard", "Fennimore", "Ostrowski", "Plunkett", "Tibbs", "Yardley", "Coyle", "Sorensen"],
-      "alias": ["John", "Chris. Chris Smith", "Matt"],
+      "first": [
+        "Kyle",
+        "Shane",
+        "Dwayne",
+        "Corey",
+        "Brent",
+        "Travis",
+        "Darryl",
+        "Wade"
+      ],
+      "last": [
+        "Hubbard",
+        "Fennimore",
+        "Ostrowski",
+        "Plunkett",
+        "Tibbs",
+        "Yardley",
+        "Coyle",
+        "Sorensen"
+      ],
+      "alias": [
+        "John",
+        "Chris. Chris Smith",
+        "Matt"
+      ],
       "where": [
         "a garage on Elm. The door was open",
         "a garage. On Elm. I just kinda leaned in",
@@ -198,7 +260,9 @@
         "id": "where",
         "label": "Where it came from",
         "truth": "{where}",
-        "lie": ["I found it. It was out on the street"],
+        "lie": [
+          "I found it. It was out on the street"
+        ],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.35,
@@ -209,13 +273,17 @@
           "search": "nothing but his phone, with four missed calls from Mom"
         },
         "callout": "We had one stolen on Elm this morning. A yellow one.",
-        "confess": ["Okay. {truth}."]
+        "confess": [
+          "Okay. {truth}."
+        ]
       },
       {
         "id": "tries",
         "label": "Tries at the slot",
         "truth": "a while. Fifteen, twenty minutes",
-        "lie": ["I just got here"],
+        "lie": [
+          "I just got here"
+        ],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -225,13 +293,18 @@
           "witness": "the desk sergeant says he's been at the slot for twenty minutes"
         },
         "callout": "The desk says you've been at it twenty minutes.",
-        "confess": ["Yeah. {truth}.", "Okay. {truth}."]
+        "confess": [
+          "Yeah. {truth}.",
+          "Okay. {truth}."
+        ]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": ["{alias}"],
+        "lie": [
+          "{alias}"
+        ],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.25,
@@ -242,7 +315,10 @@
           "search": "a license in his bag says {first} {last}"
         },
         "callout": "That's not what your license says.",
-        "confess": ["Yeah. {truth}.", "It's {truth}. Sorry."]
+        "confess": [
+          "Yeah. {truth}.",
+          "It's {truth}. Sorry."
+        ]
       }
     ],
     "common": [],
@@ -252,24 +328,41 @@
         "label": "Where's it from?",
         "text": "Where did the leaf blower come from?",
         "fact": "where",
-        "truth": ["{claim}.", "Honestly? {claim}."],
-        "lie": ["{claim}."],
-        "opens": ["tries"]
+        "truth": [
+          "{claim}.",
+          "Honestly? {claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ],
+        "opens": [
+          "tries"
+        ]
       },
       {
         "id": "tries",
         "label": "How many tries?",
         "text": "How many times have you tried that slot?",
         "fact": "tries",
-        "truth": ["{claim}."],
-        "lie": ["{claim}."]
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": ["Yeah. Here.", "Hang on, it's in my back pocket."],
-        "lie": ["I don't have it on me.", "It's at home."],
+        "truth": [
+          "Yeah. Here.",
+          "Hang on, it's in my back pocket."
+        ],
+        "lie": [
+          "I don't have it on me.",
+          "It's at home."
+        ],
         "gives": "license"
       },
       {
@@ -277,19 +370,31 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}."]
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ]
       },
       {
         "id": "why",
         "label": "Why here?",
         "text": "Why bring it to the police station?",
-        "truth": ["My mom told me to.", "I felt bad. I don't know. I had it in the kitchen and I felt bad."]
+        "truth": [
+          "My mom told me to.",
+          "I felt bad. I don't know. I had it in the kitchen and I felt bad."
+        ]
       }
     ],
     "witnesses": {
-      "clerk": ["There's a report on that. Yellow leaf blower, Elm Street, this morning."],
-      "shopper": ["He was already doing that when I sat down."]
+      "clerk": [
+        "There's a report on that. Yellow leaf blower, Elm Street, this morning."
+      ],
+      "shopper": [
+        "He was already doing that when I sat down."
+      ]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 6:20 p.m., an officer was sent to the lobby of the officer's own station, where a man was attempting to return a leaf blower. The following video was captured by the officer's body-worn camera.",
@@ -377,17 +482,38 @@
         "Aah! Are you kidding me? You shot me! In the police station!",
         "Aah! Why? I brought it back! I brought it back!"
       ],
-      "hit": ["Ow! What was that for?", "Ow! Okay! I'm not touching it!"],
-      "tased": ["Aah! Aah, I let go! I let go!", "Aah! Stop! Stop!"],
-      "sprayed": ["Aah! It's in my eyes! What did I do?"],
-      "held": ["Ow! My elbow doesn't go that way!", "I came here! I came here on my own!"],
-      "running": ["Forget it! I'm never doing this again!"],
-      "givesUp": ["Fine. Fine! Take me in. I'm already here."]
+      "hit": [
+        "Ow! What was that for?",
+        "Ow! Okay! I'm not touching it!"
+      ],
+      "tased": [
+        "Aah! Aah, I let go! I let go!",
+        "Aah! Stop! Stop!"
+      ],
+      "sprayed": [
+        "Aah! It's in my eyes! What did I do?"
+      ],
+      "held": [
+        "Ow! My elbow doesn't go that way!",
+        "I came here! I came here on my own!"
+      ],
+      "running": [
+        "Forget it! I'm never doing this again!"
+      ],
+      "givesUp": [
+        "Fine. Fine! Take me in. I'm already here."
+      ]
     },
     "shopper": {
-      "shot": ["Ow! Oh God! I just came for a form!"],
-      "hit": ["Hey! I'm filling out a form!"],
-      "scared": ["I'll come back. I can come back tomorrow."]
+      "shot": [
+        "Ow! Oh God! I just came for a form!"
+      ],
+      "hit": [
+        "Hey! I'm filling out a form!"
+      ],
+      "scared": [
+        "I'll come back. I can come back tomorrow."
+      ]
     }
   },
   "scenes": [
@@ -398,22 +524,38 @@
       "start": "start",
       "away": {
         "dist": 9,
-        "lines": ["Where are you going? It's still stuck!", "Hey! Somebody's gotta take this!"]
+        "lines": [
+          "Where are you going? It's still stuck!",
+          "Hey! Somebody's gotta take this!"
+        ]
       },
       "broken": {
-        "gun": ["Whoa! It's a leaf blower! It's a leaf blower!", "Okay! I'm letting go! I let go!"],
-        "tased": ["Aah! Aah, my arm!", "Okay! Okay! Stop!"],
+        "gun": [
+          "Whoa! It's a leaf blower! It's a leaf blower!",
+          "Okay! I'm letting go! I let go!"
+        ],
+        "tased": [
+          "Aah! Aah, my arm!",
+          "Okay! Okay! Stop!"
+        ],
         "cuffed": [
           "This is unbelievable. I was bringing it back! I was bringing it back!",
           "Can somebody call my mom?"
         ],
-        "order": ["I'm holding something!", "Fine. Fine, I'm doing it."]
+        "order": [
+          "I'm holding something!",
+          "Fine. Fine, I'm doing it."
+        ]
       },
       "nodes": [
         {
           "id": "start",
           "steps": [],
-          "random": ["scrape", "desk", "help"]
+          "random": [
+            "scrape",
+            "desk",
+            "help"
+          ]
         },
         {
           "id": "scrape",
@@ -432,12 +574,79 @@
               "who": "driver",
               "say": "It goes in! It went in a second ago! Who the hell makes a slot like this?",
               "acting": "fuming, slap@slot"
+            }
+          ],
+          "next": "scrape_3"
+        },
+        {
+          "id": "scrape_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What are you doing?",
+                "say": "What are you doing?",
+                "acting": "driver:caught",
+                "next": "scrape_4"
+              },
+              {
+                "label": "You need a hand with that?",
+                "say": "You need a hand with that?",
+                "acting": "driver:hopeful",
+                "next": "scrape_3a"
+              },
+              {
+                "label": "Sir, that's a mail slot",
+                "say": "Sir, that's a mail slot",
+                "acting": "driver:irritated",
+                "next": "scrape_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "scrape_3a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yes! Push!",
+              "acting": "hopeful"
             },
             {
               "who": "officer",
-              "say": "What are you doing?",
-              "acting": "driver:caught"
+              "say": "What are we pushing?"
             },
+            {
+              "who": "driver",
+              "say": "It's a leaf blower.",
+              "acting": "proud"
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "scrape_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It says evidence on it!",
+              "acting": "irritated"
+            },
+            {
+              "who": "officer",
+              "say": "So what is it?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm turning something in!",
+              "acting": "irritated"
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "scrape_4",
+          "steps": [
             {
               "who": "driver",
               "say": "What does it look like? I'm turning something in.",
@@ -453,17 +662,72 @@
               "who": "clerk",
               "say": "You're up. I'm on the phone.",
               "acting": "bored"
-            },
+            }
+          ],
+          "next": "desk_1"
+        },
+        {
+          "id": "desk_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You're not on the phone",
+                "say": "You're not on the phone.",
+                "acting": "clerk:stubborn",
+                "next": "desk_2"
+              },
+              {
+                "label": "Who are you on the phone with?",
+                "say": "Who are you on the phone with?",
+                "acting": "clerk:caught",
+                "next": "desk_1a"
+              },
+              {
+                "label": "I just got here, Sarge",
+                "say": "I just got here, Sarge",
+                "acting": "clerk:deadpan",
+                "next": "desk_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "desk_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You're not on the phone.",
-              "acting": "clerk:stubborn"
-            },
+              "who": "clerk",
+              "say": "Nobody yet.",
+              "acting": "caught"
+            }
+          ],
+          "next": "desk_2"
+        },
+        {
+          "id": "desk_1b",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "And you're doing great. Can you go see what he's doing?",
+              "acting": "deadpan"
+            }
+          ],
+          "next": "desk_3"
+        },
+        {
+          "id": "desk_2",
+          "steps": [
             {
               "who": "clerk",
               "say": "I'm about to be. Can you go see what he's doing?",
               "acting": "innocent, thumb"
-            },
+            }
+          ],
+          "next": "desk_3"
+        },
+        {
+          "id": "desk_3",
+          "steps": [
             {
               "who": "officer",
               "say": "Hey, man. What are you doing?",
@@ -484,7 +748,55 @@
               "who": "driver",
               "say": "Finally. Push on that end.",
               "acting": "relieved, beckon"
-            },
+            }
+          ],
+          "next": "help_1"
+        },
+        {
+          "id": "help_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "On which end?",
+                "say": "On which end?",
+                "acting": "driver:irritated",
+                "next": "help_1a"
+              },
+              {
+                "label": "I'm not pushing anything",
+                "say": "I'm not pushing anything",
+                "acting": "driver:irritated",
+                "next": "help_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "help_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The end that's sticking out!",
+              "acting": "irritated"
+            }
+          ],
+          "next": "help_1z"
+        },
+        {
+          "id": "help_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Then what did you come over here for?",
+              "acting": "irritated"
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "help_1z",
+          "steps": [
             {
               "who": "officer",
               "say": "What is it?",
@@ -510,12 +822,42 @@
         },
         {
           "id": "what",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "That slot's for envelopes",
+                "say": "That slot's for envelopes.",
+                "acting": "driver:confused",
+                "next": "what_1"
+              },
+              {
+                "label": "Is that a leaf blower?",
+                "say": "Is that a leaf blower?",
+                "acting": "driver:proud",
+                "next": "what_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "what_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "That slot's for envelopes.",
-              "acting": "driver:confused"
+              "who": "driver",
+              "say": "It's a good one, too.",
+              "acting": "proud"
             },
+            {
+              "who": "officer",
+              "say": "That slot's for envelopes."
+            }
+          ],
+          "next": "what_1"
+        },
+        {
+          "id": "what_1",
+          "steps": [
             {
               "who": "driver",
               "say": "It says evidence!",
@@ -530,12 +872,54 @@
               "who": "driver",
               "say": "So I gotta go buy an envelope? I'm trying to do a good thing here and I gotta go to the store?",
               "acting": "disbelief, openUp, exhausted@store"
+            }
+          ],
+          "next": "what_4"
+        },
+        {
+          "id": "what_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is that evidence?",
+                "say": "Is that evidence?",
+                "acting": "driver:evasive",
+                "next": "what_5"
+              },
+              {
+                "label": "We'd give you the envelope",
+                "say": "We'd give you the envelope",
+                "acting": "driver:embarrassed",
+                "next": "what_4a"
+              },
+              {
+                "label": "What's it evidence of?",
+                "say": "What's it evidence of?",
+                "acting": "driver:caught",
+                "next": "what_5"
+              }
+            ]
+          }
+        },
+        {
+          "id": "what_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You've got one that big?",
+              "acting": "hopeful"
             },
             {
               "who": "officer",
-              "say": "Is that evidence?",
-              "acting": "driver:evasive"
-            },
+              "say": "No. Is that evidence?"
+            }
+          ],
+          "next": "what_5"
+        },
+        {
+          "id": "what_5",
+          "steps": [
             {
               "wait": 2
             },
@@ -575,12 +959,50 @@
               "who": "driver",
               "say": "Outside! It was outside. Does it matter?",
               "acting": "evasive, wave"
-            },
+            }
+          ],
+          "next": "where_1"
+        },
+        {
+          "id": "where_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Whose house was it in front of?",
+                "say": "Okay, but outside where? Whose house was it in front of?",
+                "acting": "driver:caught",
+                "next": "where_2"
+              },
+              {
+                "label": "It matters a little",
+                "say": "It matters a little",
+                "acting": "driver:caught",
+                "next": "where_2"
+              },
+              {
+                "label": "Outside where, like outside a house?",
+                "say": "Outside where, like outside a house?",
+                "acting": "driver:caught",
+                "next": "where_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "where_1b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Okay, but outside where? Whose house was it in front of?",
-              "acting": "driver:caught"
-            },
+              "who": "driver",
+              "say": "Near a house.",
+              "acting": "caught"
+            }
+          ],
+          "next": "where_2"
+        },
+        {
+          "id": "where_2",
+          "steps": [
             {
               "who": "driver",
               "say": "On Elm. Near the street, right there where anybody could take it.",
@@ -612,17 +1034,55 @@
               "who": "driver",
               "say": "No! I almost got it! It went in a second ago!",
               "acting": "wailing, stop"
-            },
+            }
+          ],
+          "next": "letgo_2"
+        },
+        {
+          "id": "letgo_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Let go of it, please",
+                "say": "Let go of it, please.",
+                "acting": "driver:sulking",
+                "next": "letgo_3"
+              },
+              {
+                "label": "You're gonna go in with it",
+                "say": "You're gonna go in with it",
+                "acting": "driver:stubborn",
+                "next": "letgo_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "letgo_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Let go of it, please.",
-              "acting": "driver:sulking"
-            },
+              "who": "driver",
+              "say": "Then I go in with it!",
+              "acting": "stubborn"
+            }
+          ],
+          "next": "letgo_4"
+        },
+        {
+          "id": "letgo_3",
+          "steps": [
             {
               "who": "driver",
               "say": "It's gonna fall.",
               "acting": "dreading"
-            },
+            }
+          ],
+          "next": "letgo_4"
+        },
+        {
+          "id": "letgo_4",
+          "steps": [
             {
               "who": "officer",
               "say": "Sir. Let go.",
@@ -662,12 +1122,61 @@
               "who": "driver",
               "say": "So what? It came like that.",
               "acting": "defiant, shrug"
+            }
+          ],
+          "next": "tape_1"
+        },
+        {
+          "id": "tape_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It came with a name on it?",
+                "say": "It came with a name on it?",
+                "acting": "driver:caught",
+                "next": "tape_2"
+              },
+              {
+                "label": "Is that your name?",
+                "say": "Is that your name?",
+                "acting": "driver:caught",
+                "next": "tape_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tape_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It could be.",
+              "acting": "caught"
             },
             {
               "who": "officer",
-              "say": "It came with a name on it?",
-              "acting": "driver:caught"
+              "say": "What is it, then?"
             },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Dave.",
+              "acting": "caught"
+            },
+            {
+              "who": "shopper",
+              "say": "That's my name.",
+              "acting": "confused"
+            }
+          ],
+          "next": "elm"
+        },
+        {
+          "id": "tape_2",
+          "steps": [
             {
               "who": "driver",
               "say": "I didn't put it there!",
@@ -703,12 +1212,44 @@
               "who": "clerk",
               "say": "This morning. Yellow. I got the thing right here, I was gonna give it to you.",
               "acting": "bored, give@right here"
-            },
+            }
+          ],
+          "next": "elm_3"
+        },
+        {
+          "id": "elm_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "When were you gonna give it to me?",
+                "say": "When were you gonna give it to me?",
+                "acting": "clerk:caught",
+                "next": "elm_4"
+              },
+              {
+                "label": "What else have you got over there for me?",
+                "say": "What else have you got over there for me?",
+                "acting": "clerk:caught",
+                "next": "elm_3a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "elm_3a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "When were you gonna give it to me?",
-              "acting": "clerk:caught"
-            },
+              "who": "clerk",
+              "say": "Two of them are from Monday.",
+              "acting": "caught"
+            }
+          ],
+          "next": "elm_6"
+        },
+        {
+          "id": "elm_4",
+          "steps": [
             {
               "who": "clerk",
               "say": "You just walked in.",
@@ -716,7 +1257,13 @@
             },
             {
               "wait": 2
-            },
+            }
+          ],
+          "next": "elm_6"
+        },
+        {
+          "id": "elm_6",
+          "steps": [
             {
               "who": "shopper",
               "say": "Sorry. Did you say Elm?",
@@ -735,7 +1282,44 @@
                 "stop": 2.2,
                 "then": "stand"
               }
-            },
+            }
+          ],
+          "next": "elm_9"
+        },
+        {
+          "id": "elm_9",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You're missing a leaf blower?",
+                "say": "You're missing a leaf blower?",
+                "acting": "shopper:hopeful, driver:caught",
+                "next": "elm_9z"
+              },
+              {
+                "label": "What are you here for, sir?",
+                "say": "What are you here for, sir?",
+                "acting": "shopper:hopeful, driver:caught",
+                "next": "elm_9b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "elm_9b",
+          "steps": [
+            {
+              "who": "shopper",
+              "say": "A bike. But hang on.",
+              "acting": "confused"
+            }
+          ],
+          "next": "elm_9z"
+        },
+        {
+          "id": "elm_9z",
+          "steps": [
             {
               "who": "shopper",
               "say": "No, I live on Elm.",
@@ -781,11 +1365,7 @@
                 "next": "notice",
                 "acting": "shopper:embarrassed"
               }
-            ],
-            "silence": {
-              "after": 7,
-              "next": "found"
-            }
+            ]
           }
         },
         {
@@ -802,7 +1382,44 @@
                 "do": "look",
                 "to": "shopper"
               }
-            },
+            }
+          ],
+          "next": "found_2"
+        },
+        {
+          "id": "found_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It was in his garage",
+                "say": "It was in his garage",
+                "acting": "driver:caught",
+                "next": "found_2a"
+              },
+              {
+                "label": "How far did you lean?",
+                "say": "How far did you lean?",
+                "acting": "driver:caught",
+                "next": "found_2z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "found_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Near the front of it!",
+              "acting": "caught"
+            }
+          ],
+          "next": "back"
+        },
+        {
+          "id": "found_2z",
+          "steps": [
             {
               "who": "shopper",
               "say": "You were in my garage?",
@@ -823,12 +1440,33 @@
               "who": "shopper",
               "say": "I called about it this morning. Then I went out to look for it, and that's when I saw the bike was gone.",
               "acting": "embarrassed, disappointed@bike"
-            },
-            {
-              "who": "officer",
-              "say": "What bike?",
-              "acting": "driver:lookAway"
-            },
+            }
+          ],
+          "next": "notice_1"
+        },
+        {
+          "id": "notice_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What bike?",
+                "say": "What bike?",
+                "acting": "driver:lookAway",
+                "next": "notice_2"
+              },
+              {
+                "label": "So the bike's gone too?",
+                "say": "So the bike's gone too?",
+                "acting": "shopper:hurt, driver:caught",
+                "next": "notice_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "notice_2",
+          "steps": [
             {
               "who": "shopper",
               "say": "That's what I'm here for. The bike.",
@@ -849,7 +1487,55 @@
               "who": "shopper",
               "say": "Why didn't you bring it to my house?",
               "acting": "confused, cock"
-            },
+            }
+          ],
+          "next": "back_2"
+        },
+        {
+          "id": "back_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Thank you for bringing it back",
+                "say": "Thank you for bringing it back",
+                "acting": "driver:proud",
+                "next": "back_2a"
+              },
+              {
+                "label": "You walked in here with a stolen leaf blower",
+                "say": "You walked in here with a stolen leaf blower",
+                "acting": "driver:offended",
+                "next": "back_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "back_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Thank you! That's all I wanted!",
+              "acting": "grateful"
+            }
+          ],
+          "next": "back_2z"
+        },
+        {
+          "id": "back_2b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "And I'm walking out without one! That's my point!",
+              "acting": "offended"
+            }
+          ],
+          "next": "back_2z"
+        },
+        {
+          "id": "back_2z",
+          "steps": [
             {
               "who": "driver",
               "say": "With that dog? You need to do something about that dog.",
@@ -892,16 +1578,51 @@
               "acting": "mockShock, fling"
             }
           ],
-          "random": ["bikeNo", "bikeYes"]
+          "random": [
+            "bikeNo",
+            "bikeYes"
+          ]
         },
         {
           "id": "bikeNo",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You sure?",
+                "say": "You sure?",
+                "acting": "driver:evasive",
+                "next": "bikeNo_1"
+              },
+              {
+                "label": "It's a pretty natural question",
+                "say": "It's a pretty natural question",
+                "acting": "driver:defiant",
+                "next": "bikeNo_1"
+              },
+              {
+                "label": "You lean on anything else?",
+                "say": "You lean on anything else?",
+                "acting": "driver:defiant",
+                "next": "bikeNo_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bikeNo_0b",
           "steps": [
             {
-              "who": "officer",
-              "say": "You sure?",
-              "acting": "driver:evasive"
-            },
+              "who": "driver",
+              "say": "No!",
+              "acting": "defiant"
+            }
+          ],
+          "next": "bikeNo_1"
+        },
+        {
+          "id": "bikeNo_1",
+          "steps": [
             {
               "who": "driver",
               "say": "What would I do with a bike? I had both hands on the leaf blower! Think about it!",
@@ -943,12 +1664,39 @@
               "who": "driver",
               "say": "Well, that's outside.",
               "acting": "sheepish, thumb"
-            },
-            {
-              "who": "officer",
-              "say": "It's outside?",
-              "acting": "driver:caught, shopper:stunned"
-            },
+            }
+          ],
+          "next": "bikeYes_4"
+        },
+        {
+          "id": "bikeYes_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's outside?",
+                "say": "It's outside?",
+                "acting": "driver:caught, shopper:stunned",
+                "next": "bikeYes_5"
+              },
+              {
+                "label": "How'd you get here today?",
+                "say": "How'd you get here today?",
+                "acting": "driver:caught",
+                "next": "bikeYes_5"
+              },
+              {
+                "label": "And you know that because?",
+                "say": "And you know that because?",
+                "acting": "driver:caught",
+                "next": "bikeYes_5"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bikeYes_5",
+          "steps": [
             {
               "who": "driver",
               "say": "Locked up out front. How the hell else was I supposed to get here? You ever try to get one of those on the bus? They won't let you.",
@@ -977,17 +1725,61 @@
               "who": "driver",
               "say": "Because it's the right thing to do! And my mom saw it in the kitchen.",
               "acting": "proud, chinUp, sheepish@kitchen"
-            },
+            }
+          ],
+          "next": "why_1"
+        },
+        {
+          "id": "why_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You live with your mom?",
+                "say": "You live with your mom?",
+                "acting": "driver:embarrassed",
+                "next": "why_2"
+              },
+              {
+                "label": "What'd your mom say?",
+                "say": "What'd your mom say?",
+                "acting": "driver:embarrassed",
+                "next": "why_2"
+              },
+              {
+                "label": "Good for your mom",
+                "say": "Good for your mom",
+                "acting": "driver:embarrassed",
+                "next": "why_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "why_1b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You live with your mom?",
-              "acting": "driver:embarrassed"
-            },
+              "who": "driver",
+              "say": "She's not that good.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "why_3"
+        },
+        {
+          "id": "why_2",
+          "steps": [
             {
               "who": "driver",
               "say": "That's not, she said either I take it back or she's calling you guys. So I took it back. And this is what I get.",
               "acting": "embarrassed, stop, resentful@what I get"
-            },
+            }
+          ],
+          "next": "why_3"
+        },
+        {
+          "id": "why_3",
+          "steps": [
             {
               "who": "shopper",
               "say": "Is it still full? I had just filled it.",
@@ -1003,12 +1795,27 @@
         },
         {
           "id": "settle",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sarge, you want a report on this?",
+                "say": "Sarge, you want a report on this?",
+                "acting": "clerk:exhausted",
+                "next": "settle_1"
+              },
+              {
+                "label": "What do you want me to do with this, Sarge?",
+                "say": "What do you want me to do with this, Sarge?",
+                "acting": "clerk:exhausted",
+                "next": "settle_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "settle_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "Sarge, you want a report on this?",
-              "acting": "clerk:exhausted"
-            },
             {
               "who": "clerk",
               "say": "What time is it?",
@@ -1090,12 +1897,33 @@
                 "piece": "slot",
                 "set": "out"
               }
-            },
-            {
-              "who": "officer",
-              "say": "Okay. There. It's out.",
-              "acting": "shopper:relieved, driver:proud"
-            },
+            }
+          ],
+          "next": "pull_5"
+        },
+        {
+          "id": "pull_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. There. It's out",
+                "say": "Okay. There. It's out.",
+                "acting": "shopper:relieved, driver:proud",
+                "next": "pull_6"
+              },
+              {
+                "label": "Got it. Watch your fingers",
+                "say": "Got it. Watch your fingers",
+                "acting": "driver:relieved",
+                "next": "pull_6"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pull_6",
+          "steps": [
             {
               "who": "clerk",
               "say": "That slot's for envelopes. There's a mark on it now.",
@@ -1110,13 +1938,61 @@
               "who": "driver",
               "say": "Nobody's gonna say thank you to me? Nobody?",
               "acting": "hurt, scan, openUp"
-            },
-            {
-              "who": "officer",
-              "say": "Give me your name first.",
-              "acting": "driver:dreading"
             }
           ],
+          "next": "pull_9"
+        },
+        {
+          "id": "pull_9",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Give me your name first",
+                "say": "Give me your name first.",
+                "acting": "driver:dreading",
+                "next": "pull_10"
+              },
+              {
+                "label": "Thank you. Now give me your name",
+                "say": "Thank you. Now give me your name",
+                "acting": "driver:caught",
+                "next": "pull_9a"
+              },
+              {
+                "label": "Tell your mom you did it",
+                "say": "Tell your mom you did it",
+                "acting": "driver:embarrassed",
+                "next": "pull_9b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pull_9a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "See, now I don't want to.",
+              "acting": "caught"
+            }
+          ],
+          "next": "pull_10"
+        },
+        {
+          "id": "pull_9b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "She's outside. She's in the car.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "pull_10"
+        },
+        {
+          "id": "pull_10",
+          "steps": [],
           "end": 5,
           "reason": "cleared"
         },
@@ -1127,12 +2003,47 @@
               "who": "driver",
               "say": "That's it? That's all I get?",
               "acting": "disbelief, disappointed@I get"
+            }
+          ],
+          "next": "home_1"
+        },
+        {
+          "id": "home_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah. Go",
+                "say": "Yeah. Go.",
+                "acting": "driver:sulking",
+                "next": "home_2"
+              },
+              {
+                "label": "What did you want, a sticker?",
+                "say": "What did you want, a sticker?",
+                "acting": "driver:hopeful",
+                "next": "home_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "home_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You've got stickers?",
+              "acting": "hopeful"
             },
             {
-              "who": "officer",
-              "say": "Yeah. Go.",
-              "acting": "driver:sulking"
-            },
+              "wait": 1
+            }
+          ],
+          "next": "home_2"
+        },
+        {
+          "id": "home_2",
+          "steps": [
             {
               "who": "shopper",
               "say": "How am I supposed to get it home? I walked here.",
@@ -1162,17 +2073,55 @@
               "who": "driver",
               "say": "I brought it back!",
               "acting": "wailing, openUp"
-            },
+            }
+          ],
+          "next": "arrest_1"
+        },
+        {
+          "id": "arrest_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I know you did",
+                "say": "I know you did.",
+                "acting": "driver:hurt",
+                "next": "arrest_2"
+              },
+              {
+                "label": "You brought it back to a police station, man",
+                "say": "You brought it back to a police station, man",
+                "acting": "driver:resentful",
+                "next": "arrest_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arrest_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "I know you did.",
-              "acting": "driver:hurt"
-            },
+              "who": "driver",
+              "say": "That's where you're supposed to bring it!",
+              "acting": "furious"
+            }
+          ],
+          "next": "arrest_3"
+        },
+        {
+          "id": "arrest_2",
+          "steps": [
             {
               "who": "driver",
               "say": "I should've just kept the damn thing!",
               "acting": "fuming, swear@damn, fling"
-            },
+            }
+          ],
+          "next": "arrest_3"
+        },
+        {
+          "id": "arrest_3",
+          "steps": [
             {
               "who": "clerk",
               "say": "Take him around the side, the front one's sticking.",
@@ -1180,7 +2129,10 @@
             },
             {
               "do": "handsUp",
-              "if": ["!fight", "!flee"]
+              "if": [
+                "!fight",
+                "!flee"
+              ]
             }
           ],
           "done": true

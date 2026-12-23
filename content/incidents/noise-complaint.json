@@ -471,12 +471,39 @@
               "who": "driver",
               "say": "Hey! What's up?",
               "acting": "spacedOut, wave"
-            },
-            {
-              "who": "officer",
-              "say": "Is this your place?",
-              "acting": "driver:confused"
-            },
+            }
+          ],
+          "next": "whatsup_1"
+        },
+        {
+          "id": "whatsup_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is this your place?",
+                "say": "Is this your place?",
+                "acting": "driver:confused",
+                "next": "whatsup_2"
+              },
+              {
+                "label": "It's pretty loud, man",
+                "say": "It's pretty loud, man",
+                "acting": "driver:confused",
+                "next": "whatsup_2"
+              },
+              {
+                "label": "The noise, mostly",
+                "say": "The noise, mostly",
+                "acting": "driver:confused",
+                "next": "whatsup_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "whatsup_2",
+          "steps": [
             {
               "who": "driver",
               "say": "What?",
@@ -515,17 +542,48 @@
               "who": "driver",
               "say": "Who is it?",
               "acting": "bored"
-            },
-            {
-              "who": "kara",
-              "say": "It's the cops.",
-              "acting": "whispering, thumb"
-            },
+            }
+          ],
+          "next": "bump_3"
+        },
+        {
+          "id": "bump_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I can see you, man",
+                "say": "I can see you, man",
+                "acting": "driver:sheepish",
+                "next": "bump_3a"
+              },
+              {
+                "label": "Tell him I heard that",
+                "say": "Tell him I heard that",
+                "acting": "kara:nervousLaugh",
+                "next": "bump_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bump_3a",
+          "steps": [
             {
               "who": "driver",
-              "say": "Tell them I'm not here.",
-              "gap": 2,
-              "acting": "panicked, whispering, noNo"
+              "say": "Oh. Hey.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "bump_3b",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "He heard that.",
+              "acting": "nervousLaugh"
             }
           ],
           "next": "main"
@@ -542,12 +600,33 @@
               "who": "driver",
               "say": "Turn what down?",
               "acting": "innocent, cock"
-            },
-            {
-              "who": "officer",
-              "say": "The music.",
-              "acting": "driver:confused"
-            },
+            }
+          ],
+          "next": "main_2"
+        },
+        {
+          "id": "main_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "The music",
+                "say": "The music.",
+                "acting": "driver:confused",
+                "next": "main_3"
+              },
+              {
+                "label": "Whatever that is",
+                "say": "Whatever that is",
+                "acting": "driver:caught",
+                "next": "main_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_3",
+          "steps": [
             {
               "who": "driver",
               "say": "That's not us. I think that's next door.",
@@ -691,12 +770,49 @@
               "who": "kara",
               "say": "Sorry. Sorry, can I just get by? I gotta get my car.",
               "acting": "exhausted, whoa, pleading@my car"
+            }
+          ],
+          "next": "guest_2"
+        },
+        {
+          "id": "guest_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hang on. How long have you been here?",
+                "say": "Hang on. How long have you been here?",
+                "acting": "kara:confused",
+                "next": "guest_3"
+              },
+              {
+                "label": "Whose party is this, ma'am?",
+                "say": "Whose party is this, ma'am?",
+                "acting": "kara:confused",
+                "next": "guest_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "guest_2a",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "Marcus's?",
+              "acting": "confused"
             },
             {
-              "who": "officer",
-              "say": "Hang on. How long have you been here?",
-              "acting": "kara:confused"
-            },
+              "who": "driver",
+              "say": "Marcus! Yeah!",
+              "acting": "caught"
+            }
+          ],
+          "next": "guest_8"
+        },
+        {
+          "id": "guest_3",
+          "steps": [
             {
               "who": "kara",
               "say": "Me? What's today?",
@@ -724,13 +840,66 @@
               "who": "driver",
               "say": "He's fine. He's a friend of Marcus's.",
               "acting": "forcedSmile, thumb"
-            },
+            }
+          ],
+          "next": "guest_8"
+        },
+        {
+          "id": "guest_8",
+          "steps": [
             {
               "who": "kara",
               "say": "Who's Marcus?",
               "acting": "suspicious, driver:caught"
             }
           ],
+          "next": "guest_9"
+        },
+        {
+          "id": "guest_9",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "So who's Marcus?",
+                "say": "So who's Marcus?",
+                "acting": "driver:caught, kara:confused",
+                "next": "guest_9a"
+              },
+              {
+                "label": "Ma'am, are you driving?",
+                "say": "Ma'am, are you driving?",
+                "acting": "kara:sheepish",
+                "next": "guest_9b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "guest_9a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He was here Friday.",
+              "acting": "caught"
+            }
+          ],
+          "next": "guest_9z"
+        },
+        {
+          "id": "guest_9b",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "No. I'm just gonna look for it.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "guest_9z"
+        },
+        {
+          "id": "guest_9z",
+          "steps": [],
           "fork": {
             "choices": [
               {
@@ -787,7 +956,44 @@
               "who": "officer",
               "say": "Happy birthday.",
               "acting": "driver:grateful"
-            },
+            }
+          ],
+          "next": "what_2"
+        },
+        {
+          "id": "what_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's Wednesday, man",
+                "say": "It's Wednesday, man",
+                "acting": "driver:exhausted",
+                "next": "what_2a"
+              },
+              {
+                "label": "How old are you?",
+                "say": "How old are you?",
+                "acting": "driver:sheepish",
+                "next": "what_2z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "what_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I know. They won't leave.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "landlord"
+        },
+        {
+          "id": "what_2z",
+          "steps": [
             {
               "who": "driver",
               "say": "Thanks. It was Saturday.",
@@ -820,6 +1026,53 @@
               "acting": "starstruck, cock"
             }
           ],
+          "next": "wants_4"
+        },
+        {
+          "id": "wants_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You gave her a wristband?",
+                "say": "You gave her a wristband?",
+                "acting": "driver:embarrassed, neighbor:furious",
+                "next": "wants_4a"
+              },
+              {
+                "label": "Did you go in, ma'am?",
+                "say": "Did you go in, ma'am?",
+                "acting": "neighbor:caught",
+                "next": "wants_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "wants_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "So she could get back in!",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "wants_4z"
+        },
+        {
+          "id": "wants_4b",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "For a minute. There was a dip.",
+              "acting": "caught"
+            }
+          ],
+          "next": "wants_4z"
+        },
+        {
+          "id": "wants_4z",
+          "steps": [],
           "next": "landlord"
         },
         {
@@ -866,7 +1119,44 @@
               "say": "I'm a friend of Marcus's.",
               "gap": 3,
               "acting": "forcedSmile, thumb"
-            },
+            }
+          ],
+          "next": "rent_5"
+        },
+        {
+          "id": "rent_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's more than a couple, ma'am",
+                "say": "It's more than a couple, ma'am",
+                "acting": "mom:disbelief",
+                "next": "rent_5z"
+              },
+              {
+                "label": "Do you own this place, ma'am?",
+                "say": "Do you own this place, ma'am?",
+                "acting": "mom:furious, driver:dreading",
+                "next": "rent_5b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rent_5b",
+          "steps": [
+            {
+              "who": "mom",
+              "say": "The whole building.",
+              "acting": "furious"
+            }
+          ],
+          "next": "rent_5z"
+        },
+        {
+          "id": "rent_5z",
+          "steps": [
             {
               "who": "mom",
               "say": "I've got a couple in here. Three B's a couple.",
@@ -889,12 +1179,33 @@
               "say": "There it is. That's it. It's the one song.",
               "gap": 1.5,
               "acting": "exhausted, facepalm, lookUp"
-            },
-            {
-              "who": "officer",
-              "say": "Okay, see, that's the music. That's coming from in there, so go in there and turn it off.",
-              "acting": "driver:caught, neighbor:smug"
-            },
+            }
+          ],
+          "next": "again_2"
+        },
+        {
+          "id": "again_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "That's the music. Go turn it off",
+                "say": "Okay, see, that's the music. That's coming from in there, so go in there and turn it off.",
+                "acting": "driver:caught, neighbor:smug",
+                "next": "again_3"
+              },
+              {
+                "label": "Who's doing that, then?",
+                "say": "Who's doing that, then?",
+                "acting": "driver:panicked",
+                "next": "again_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "again_3",
+          "steps": [
             {
               "who": "driver",
               "say": "That's not me! I'm out here!",
@@ -990,12 +1301,33 @@
               "who": "driver",
               "say": "Like all the way down, or like down?",
               "acting": "confused, pinch"
-            },
-            {
-              "who": "officer",
-              "say": "So she can't hear it. If she calls again today, I gotta come all the way back here, and then it's a ticket.",
-              "acting": "driver:sulking, neighbor:proud"
-            },
+            }
+          ],
+          "next": "down_2"
+        },
+        {
+          "id": "down_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "So she can't hear it, or it's a ticket",
+                "say": "So she can't hear it. If she calls again today, I gotta come all the way back here, and then it's a ticket.",
+                "acting": "driver:sulking, neighbor:proud",
+                "next": "down_3"
+              },
+              {
+                "label": "So I can't hear it in my car",
+                "say": "So I can't hear it in my car",
+                "acting": "driver:confused",
+                "next": "down_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "down_3",
+          "steps": [
             {
               "who": "driver",
               "say": "I don't know what she can hear, though.",
