@@ -4,6 +4,7 @@ import { boxesNearRay } from './colliderGrid';
 import { CRITTER_TAG } from './critters';
 import { doorSegment } from './doors';
 import { partLost } from './limbs';
+import { tripping } from './trip';
 import { applyT, forwardKinematics, hitVolumes, POSES, type Skeleton } from './skeleton';
 import type { Driver, Frame, World } from './types';
 import { ragdollSkeleton } from './ragdoll/skeleton';
@@ -181,13 +182,14 @@ export function raycast(
   opts: { driver?: boolean; civilians?: boolean; shooter?: number; critters?: boolean } = {},
 ): RayHit | null {
   const rd = normalize(dir);
+  const big = tripping(world);
   let best: RayHit | null = null;
   // Every suspect on the call; `si` says which one was hit (0, the main one, is left off).
   const suspects = opts.driver === false ? [] : [world.driver, ...world.extras];
   suspects.forEach((d, si) => {
     if (si && d.escaped) return;
     const skel = suspectSkeleton(d);
-    for (const v of hitVolumes(skel)) {
+    for (const v of hitVolumes(skel, big)) {
       if (d.lost && partLost(d, v.part)) continue;
       const t = rayCapsule(origin, rd, v.a, v.b, v.r);
       if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
@@ -201,7 +203,7 @@ export function raycast(
   for (const c of opts.civilians === false ? [] : world.civilians) {
     if (c.state === 'gone') continue;
     const skel = forwardKinematics(c.pose, c.pos, c.yaw);
-    for (const v of hitVolumes(skel)) {
+    for (const v of hitVolumes(skel, big)) {
       const t = rayCapsule(origin, rd, v.a, v.b, v.r);
       if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
       const p = at(origin, rd, t);
@@ -216,7 +218,7 @@ export function raycast(
     world.walkers.forEach((w, i) => {
       if (w.down) return;
       const skel = forwardKinematics(POSES.idle, w.pos, w.yaw);
-      for (const v of hitVolumes(skel)) {
+      for (const v of hitVolumes(skel, big)) {
         const t = rayCapsule(origin, rd, v.a, v.b, v.r);
         if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
         const p = at(origin, rd, t);
@@ -231,7 +233,7 @@ export function raycast(
     (world.ems?.medics ?? []).forEach((m, i) => {
       if (m.gone || m.down) return;
       const skel = forwardKinematics(m.pose, m.pos, m.yaw);
-      for (const v of hitVolumes(skel)) {
+      for (const v of hitVolumes(skel, big)) {
         const t = rayCapsule(origin, rd, v.a, v.b, v.r);
         if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
         const p = at(origin, rd, t);

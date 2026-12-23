@@ -17,6 +17,8 @@ export default defineConfig({
       'packages/sim/test/scene.test.ts',
       // The eighty dollar stop, window to back seat, and every way a player can wreck it.
       'packages/sim/test/eightyDollar.test.ts',
+      // The gas station fire: a taser by the pump lights him, the truck gets moved, and every other way out.
+      'packages/sim/test/tenDollars.test.ts',
       // The raccoon flood: the whole talk, every way out of it, and that all of them can be shot.
       'packages/sim/test/raccoons.test.ts',
       // Third Time Today: the whole day to a peaceful end, saying nothing at all, and every other way out.
@@ -30,6 +32,9 @@ export default defineConfig({
       'packages/sim/test/streetReactions.test.ts',
       'packages/sim/test/replayGrip.test.ts',
       'packages/client/test/heldGun.test.ts',
+      // Hands stay out of faces and never snap; nobody in a call wears anybody else's top.
+      'packages/client/test/peopleHands.test.ts',
+      'packages/sim/test/wardrobe.test.ts',
       'packages/director/test/plan.test.ts',
       'packages/director/test/adaptive.test.ts',
       // Traffic and patrol.
@@ -46,6 +51,8 @@ export default defineConfig({
       'packages/sim/test/hordeFall.test.ts',
       'packages/sim/test/hordeCoop.test.ts',
       'packages/client/test/hordeDrawCalls.test.ts',
+      // The town stays light to draw: far shops are drawn simply, a clean street draws no blood.
+      'packages/client/test/townDetail.test.ts',
       // Shooting, death, ragdoll, taser, cuffing, K9.
       'packages/sim/test/combat.test.ts',
       'packages/sim/test/ragdoll-world.test.ts',

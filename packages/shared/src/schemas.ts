@@ -540,7 +540,8 @@ export type Condition =
   | { event: SimEventType; where?: Record<string, string | number | boolean>; count?: number }
   | { after: number }
   | { state: string[] }
-  | { near: string; radius: number }
+  /** A player is within `radius` metres of a point; with `who`, the main suspect is. */
+  | { near: string; radius: number; who?: 'driver' }
   | { flag: string }
   | { all: Condition[] }
   | { any: Condition[] }
@@ -557,7 +558,9 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
       .strict(),
     z.object({ after: z.number().min(0) }).strict(),
     z.object({ state: z.array(z.string()).min(1) }).strict(),
-    z.object({ near: z.string(), radius: z.number().positive() }).strict(),
+    z
+      .object({ near: z.string(), radius: z.number().positive(), who: z.literal('driver').optional() })
+      .strict(),
     z.object({ flag: z.string() }).strict(),
     z.object({ all: z.array(ConditionSchema).min(1) }).strict(),
     z.object({ any: z.array(ConditionSchema).min(1) }).strict(),
@@ -969,6 +972,34 @@ export const IncidentSchema = z
      * one at a time, the first in the list whose moment has come. Not inherited by calls built on this one.
      */
     scenes: z.array(SceneSchema).min(1).optional(),
+    /**
+     * The suspect throws a fistful of powder in the officer's face and the rest of the call is a trip:
+     * warped colours, everyone with a big head (sim/src/trip.ts). He does it to an officer within `range`
+     * metres and in plain view for `after_s` seconds, saying one of `throw`; `after` is what gets said
+     * once it has landed, `at` seconds later. Not inherited by calls built on this one.
+     */
+    trip: z
+      .object({
+        range: z.number().positive(),
+        after_s: z.number().nonnegative(),
+        throw: z
+          .array(
+            z.object({ say: z.object({ who: z.literal('driver'), text: z.string() }).strict() }).strict(),
+          )
+          .min(1),
+        after: z
+          .array(
+            z
+              .object({
+                at: z.number().nonnegative(),
+                say: z.object({ who: z.enum(['driver', 'officer']), text: z.string() }).strict(),
+              })
+              .strict(),
+          )
+          .optional(),
+      })
+      .strict()
+      .optional(),
     /** Real Calls only (content/real): the card on their own screen. */
     real: z
       .object({

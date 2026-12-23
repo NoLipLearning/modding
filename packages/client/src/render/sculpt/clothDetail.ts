@@ -1,3 +1,4 @@
+import { bodyLit } from '../bodyLight';
 import * as THREE from 'three';
 import { SOAK_SECONDS, type Soak } from './carve';
 import { Slot } from './palette';
@@ -54,6 +55,7 @@ export function createDetail(base: THREE.MeshToonMaterial) {
       header +
       shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + effect);
   };
+  bodyLit(material);
   return {
     material,
     update(soaks: readonly Soak[], t: number, down: THREE.Vector3) {

@@ -1,4 +1,5 @@
 import type { Outfit } from '@ci/shared';
+import { BIG_BOX, bigHead, type BigKind } from './bigHead';
 import { Slot } from './palette';
 import { cone, ell, rbox, smin, sph, vnoise } from './sdf';
 
@@ -37,6 +38,8 @@ export type Variant = {
   wear?: Outfit;
   /** What is on their feet (missing: sneakers). */
   shoe?: Shoe;
+  /** Seen through the powder: which caricature they are (bigHead.ts). */
+  big?: BigKind;
 };
 
 export type SegmentName =
@@ -66,6 +69,8 @@ export type SegmentDef = {
   side: 1 | -1;
   /** Half-extent box around the origin in pivot space: [minX, maxX, minY, maxY, minZ, maxZ]. */
   box: readonly [number, number, number, number, number, number];
+  /** The box of a big head. */
+  bigBox?: readonly [number, number, number, number, number, number];
   head: boolean;
   /** Distance of a point given in pivot space (x mirrored for the right side). */
   sample: Eval;
@@ -798,10 +803,14 @@ export const SEGMENTS: readonly SegmentDef[] = [
     side: 1,
     box: [-0.18, 0.18, -0.11, 0.45, -0.22, 0.25],
     head: true,
-    sample: at(headSdf, [0, 1.65, 0]),
+    bigBox: BIG_BOX,
+    sample: (x, y, z, v) =>
+      v.big
+        ? bigHead(x, y, z, v.big, v.hair !== 'bald' || v.beard, (a, b, c) => headSdf(a, b + 1.65, c, v), out)
+        : headSdf(x, y + 1.65, z, v),
     bone: skull,
     variantKey: (v) =>
-      `${v.hair}${v.beard ? 'b' : v.stache ? 's' : ''}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}`,
+      `${v.hair}${v.beard ? 'b' : v.stache ? 's' : ''}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${v.big ?? ''}`,
   },
   ...limbs(
     {

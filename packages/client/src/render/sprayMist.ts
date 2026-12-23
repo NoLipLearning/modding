@@ -10,9 +10,17 @@ export type MistLook = {
 export type SprayMist = {
   /**
    * A burst from `nozzle` (where the can is drawn) that fills the sim's own cone: from `eye` along
-   * `dir`, `range` metres long and `cone` radians either side.
+   * `dir`, `range` metres long and `cone` radians either side. `powder`: a handful of something in
+   * this colour instead.
    */
-  fired(nozzle: THREE.Vector3, eye: THREE.Vector3, dir: THREE.Vector3, range: number, cone: number): void;
+  fired(
+    nozzle: THREE.Vector3,
+    eye: THREE.Vector3,
+    dir: THREE.Vector3,
+    range: number,
+    cone: number,
+    powder?: number,
+  ): void;
   /** Call each frame with where the camera is. */
   update(dt: number, camera: THREE.Vector3): void;
   /** How hard the camera is being stung: 0 outside every cloud, up to 1 deep in a fresh one. */
@@ -42,6 +50,8 @@ type Burst = {
   /** Where each drop ends up, relative to the eye. */
   to: Float32Array;
   points: THREE.Points;
+  /** The grill man's powder: thicker, and it doesn't sting. */
+  powder: boolean;
 };
 
 let dot: THREE.Texture | null | undefined;
@@ -149,12 +159,12 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
     }
     pos.needsUpdate = true;
     const m = b.points.material as THREE.PointsMaterial;
-    m.opacity = 0.2 * strength(b);
+    m.opacity = (b.powder ? 0.42 : 0.2) * strength(b);
     m.size = 0.16 + 0.34 * out;
   };
 
   return {
-    fired(nozzle, eye, dir, range, cone) {
+    fired(nozzle, eye, dir, range, cone, powder) {
       const d = dir.clone().normalize();
       side.set(d.z, 0, -d.x);
       if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
@@ -177,10 +187,22 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DROPS * 3), 3));
-      const points = new THREE.Points(geo, mistMaterial());
+      const look = mistMaterial();
+      if (powder !== undefined) look.color.setHex(powder);
+      const points = new THREE.Points(geo, look);
       points.frustumCulled = false;
       scene.add(points);
-      const b: Burst = { age: 0, nozzle: nozzle.clone(), eye: eye.clone(), dir: d, range, cone, to, points };
+      const b: Burst = {
+        age: 0,
+        nozzle: nozzle.clone(),
+        eye: eye.clone(),
+        dir: d,
+        range,
+        cone,
+        to,
+        points,
+        powder: powder !== undefined,
+      };
       bursts.push(b);
       draw(b);
     },
@@ -188,13 +210,14 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
       clock += dt;
       let now = 0;
       for (const b of [...bursts]) {
-        b.age += dt;
+        // Powder is on you at once and then settles; spray hangs.
+        b.age += b.powder && b.age > FLY ? dt * 2 : dt;
         if (b.age >= MIST_LIFE) {
           remove(b);
           continue;
         }
         draw(b);
-        now = Math.max(now, inside(b, cam));
+        if (!b.powder) now = Math.max(now, inside(b, cam));
       }
       // It comes on at once and eases off over about half a second once you are out.
       sting = now > sting ? now : Math.max(now, sting - dt * 2);

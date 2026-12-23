@@ -45,7 +45,8 @@ describe('what calls dress their scenes with', () => {
       expect(box.min.y).toBeGreaterThan(-0.03);
       // Things lying in a stopped car, round a pump or on the track's gravel bed are up in the air.
       if (/^(car[A-Z]\w*|pumpLock|weedyRails)$/.test(kind)) expect(box.max.y).toBeLessThan(1.5);
-      else expect(box.min.y).toBeLessThan(0.05);
+      // A roof whose posts are on the islands, and a tailgate at the back of a truck.
+      else if (!/^(fuelCanopy|tailgateDown)$/.test(kind)) expect(box.min.y).toBeLessThan(0.05);
       const c = cost(group);
       expect(c.draws).toBeLessThanOrEqual(6);
       expect(c.tris).toBeLessThan(4000);

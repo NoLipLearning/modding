@@ -10,6 +10,7 @@ import { GIVE_UP_LINES, PINNED_LINES, STRUGGLE_LINES, TASE_SCREAMS, painOf } fro
 
 export { GIVE_UP_LINES, PINNED_LINES, STRUGGLE_LINES, TASE_SCREAMS };
 import { adrenaline, pullProbes } from './fight';
+import { scenePlaying } from '../scene';
 
 /**
  * After a taser cycle ends, a suspect who doesn't want to go to jail fights to get back up: he
@@ -210,7 +211,10 @@ export function rising(world: World): { pose: number[]; rate: number; yaw?: numb
   const d = world.driver;
   if (d.grab) return grabbing(world);
   if (d.t >= RISE_POSE_S) {
-    if (wantsWeapon(world)) {
+    if (world.incident.real && scenePlaying(world)) {
+      // The script has him from here.
+      setState(world, 'standing');
+    } else if (wantsWeapon(world)) {
       goForWeapon(world);
     } else if (d.intent === 'flee' && !d.escaped) {
       // Plan 16 N3: he looks for the way out before he bolts.

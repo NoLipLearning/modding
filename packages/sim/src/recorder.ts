@@ -174,6 +174,7 @@ const stageFrame = (s: StageBody | undefined, t: number) => ({
   ...(s?.wear?.length ? { wear: s.wear } : {}),
   ...(s?.gaze !== undefined ? { gaze: s.gaze } : {}),
   ...(s?.attends ? { attends: true } : {}),
+  ...(s?.fingers && s.beats && t !== Infinity ? { fingers: s.fingers } : {}),
   ...(s?.face && t < (s.face.release ?? s.face.until) ? { expression: s.face } : {}),
 });
 

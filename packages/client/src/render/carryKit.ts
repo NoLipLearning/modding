@@ -1,7 +1,9 @@
+import { wornSandal } from './fuelPlace';
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
 import { CRASH_HOLDS, headphones, wornFlipFlop } from './crashKit';
+import { FIRE_WEARS } from './fireKit';
 import { boxCutter } from './pondKit';
 import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
 import { bikeLock, PUMP_HOLDS, sock } from './pumpCallKit';
@@ -45,6 +47,21 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .tube(0x5a3a22, [0.041, 0.041, 0.012], [0, 0.115, 0])
       .tube(0xa87848, [0.0375, 0.033, 0.05], [0, 0.06, 0])
       .build('hold:cup'),
+  // A petrol nozzle, spout forward, its hose hanging.
+  nozzle: () =>
+    new PartKit()
+      .box(0x1f7a3a, [0.05, 0.08, 0.16], [0, 0.05, 0.02])
+      .box(0x14161a, [0.03, 0.1, 0.03], [0, -0.01, 0])
+      .tube(0x9aa0a8, [0.014, 0.014, 0.2], [0, 0.03, 0.18], [1.25, 0, 0], 8)
+      .tube(0x14161a, [0.018, 0.018, 0.34], [0, -0.12, -0.08], [0.3, 0, 0], 8)
+      .build('hold:nozzle'),
+  extinguisher: () =>
+    new PartKit()
+      .tube(0xb02a22, [0.075, 0.075, 0.36], [0, -0.16, 0], [0, 0, 0], 14)
+      .tube(0x14161a, [0.03, 0.05, 0.07], [0, 0.05, 0])
+      .box(0x14161a, [0.03, 0.03, 0.14], [0, 0.09, 0.03])
+      .tube(0x14161a, [0.012, 0.012, 0.3], [0.08, -0.08, 0.03], [0.15, 0, 0], 6)
+      .build('hold:extinguisher'),
   keys: () =>
     new PartKit()
       .box(0x1c1e26, [0.034, 0.06, 0.016], [0, 0.03, 0])
@@ -295,6 +312,7 @@ const WEARS: Record<string, Worn> = {
   wristband: { on: 'handL', make: wristband },
   bootL: { on: 'footL', make: boot },
   bootR: { on: 'footR', make: boot },
+  ...FIRE_WEARS,
   neckBrace: { on: 'neck', make: neckBrace },
   lanyard: { on: 'neck', make: lanyard },
   headphones: { on: 'neck', make: headphones },
@@ -302,6 +320,8 @@ const WEARS: Record<string, Worn> = {
   bikeLock: { on: 'hips', make: bikeLock },
   waistGrip: { on: 'hips', make: waistGrip },
   sockL: { on: 'footL', make: sock },
+  sandalL: { on: 'footL', make: wornSandal },
+  sandalR: { on: 'footR', make: wornSandal },
   flipFlopL: { on: 'footL', make: wornFlipFlop },
   flipFlopR: { on: 'footR', make: wornFlipFlop },
   backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },
@@ -393,6 +413,7 @@ export const WEAR_KINDS: readonly string[] = Object.keys(WEARS);
 export type Carry = {
   /** What is in the right hand (undefined: nothing). */
   hold(kind: string | undefined): void;
+  kind(): string | undefined;
   wear(kinds: readonly string[] | undefined): void;
   update(t: number): void;
 };
@@ -411,6 +432,7 @@ export function createCarry(hand: THREE.Object3D, at: Record<WornOn, THREE.Objec
       held = kind ? inFist(kind) : null;
       if (held) hand.add(held);
     },
+    kind: () => heldKind,
     wear(kinds) {
       const key = kinds?.join() ?? '';
       if (key === wornKey) return;

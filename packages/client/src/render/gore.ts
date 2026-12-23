@@ -12,7 +12,7 @@ import { createLensDrops } from './lensDrops';
 import { createAidScene, type AidSpot } from './aidScene';
 import { hash32 } from './sculpt/sdf';
 import { HEAD_EYE_Y } from './sculpt/anatomy';
-import { CHUNK } from './sculpt/body';
+import { chunkOf, variantFor } from './sculpt/body';
 import { goreStyle, holeStyle, proTune } from './goreStyle';
 import { createBloodSplats } from './bloodSplats';
 
@@ -59,9 +59,8 @@ function exitPoint(
  * forehead or the cheek instead (above or below the eye line, the way it was aimed). Deterministic.
  * `p` is in the neck pivot's space, `dir` the shot's heading there.
  */
-function spareEyes(p: THREE.Vector3, dir: THREE.Vector3, seed: number): void {
+function spareEyes(p: THREE.Vector3, dir: THREE.Vector3, seed: number, k: number): void {
   // The numbers below are for the head as sculpted; it is drawn `k` times that size.
-  const k = CHUNK.neck![0];
   const ey = p.y / k - HEAD_EYE_Y;
   const x = p.x / k;
   const front = p.z / k > 0.04 && dir.z < 0.3;
@@ -508,8 +507,11 @@ export function createGore(
             // real skin along the shot and dig there.
             const seed = hash32(e.t, part);
             driver.setClock(e.t);
-            if (head) spareEyes(entry, dir, seed);
-            const hit = driver.probe(spec.pivot, entry.clone().addScaledVector(dir, -0.08), dir, 0.8);
+            const kind = variantFor(driver.look()).big;
+            if (head) spareEyes(entry, dir, seed, chunkOf('neck', kind)[0]);
+            // A big head stands well outside its zone: start further out.
+            const back = head && kind ? 0.4 : 0.08;
+            const hit = driver.probe(spec.pivot, entry.clone().addScaledVector(dir, -back), dir, 0.72 + back);
             // Chunky (playtest: the neat little holes weren't what Eric wanted): the exit tears out a
             // crater sized to the limb, ringed by a few smaller bites, and the entry is a real hole.
             // Arms and legs keep a bone core that cannot be dug out, so their craters can be as bold as

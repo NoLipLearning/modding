@@ -181,12 +181,12 @@ export const POSES = {
   }),
   kneel: pose({
     hipsY: 0.56,
-    shLx: -1.2,
-    shLz: 1.0,
-    elL: -2.3,
-    shRx: -1.2,
-    shRz: -1.0,
-    elR: -2.3,
+    shLx: -2.2,
+    shLz: 0.5,
+    elL: -1.6,
+    shRx: -2.2,
+    shRz: -0.5,
+    elR: -1.6,
     kneeL: 1.57,
     kneeR: 1.57,
   }),
@@ -492,10 +492,14 @@ export const HIT_PARTS: readonly Omit<HitVolume, 'part'>[] = [
   { zone: 'leg', pivot: 'hipR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.234, z: 0 }, r: 0.14 },
   { zone: 'leg', pivot: 'kneeR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.2, z: 0.03 }, r: 0.14 },
 ];
+/** The same with a big head (see trip.ts): the head's zone grows with the drawn one. */
+const BIG_HIT_PARTS: typeof HIT_PARTS = HIT_PARTS.map((h) =>
+  h.zone === 'head' ? { ...h, a: { x: 0, y: 0.32, z: 0.05 }, b: { x: 0, y: 0.6, z: 0.03 }, r: 0.36 } : h,
+);
 
 /** World-space capsules for a posed skeleton. */
-export function hitVolumes(s: Skeleton): HitVolume[] {
-  return HIT_PARTS.map((h, part) => {
+export function hitVolumes(s: Skeleton, big = false): HitVolume[] {
+  return (big ? BIG_HIT_PARTS : HIT_PARTS).map((h, part) => {
     const j = s[h.pivot];
     const k = BODY_SCALE;
     const wa = apply(j.R, { x: h.a.x * k, y: h.a.y * k, z: h.a.z * k });

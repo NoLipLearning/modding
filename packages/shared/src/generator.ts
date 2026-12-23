@@ -58,6 +58,7 @@ const WHOLE_ANYWHERE = new Set(['odds', 'intents', 'look']);
 /** What a situation never takes from its base: the tutorial, the case file, how the scene is staged and scripted, and its own id. */
 const NOT_INHERITED = [
   'tutorial',
+  'trip',
   'case',
   'endings',
   'stage',

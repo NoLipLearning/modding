@@ -14,6 +14,8 @@ export type ExpressionBeat = {
   challenged?: boolean;
   /** Asked for by the script: shows whatever else is going on, on the ground too. */
   held?: true;
+  /** The whole body answers with it (takes.ts). */
+  take?: import('./takes').Take;
 };
 export type ExpressionCue = ExpressionBeat & { previous?: ExpressionBeat };
 const turns = ['open', 'detail', 'listen', 'close', 'help', 'heard'] as const;
