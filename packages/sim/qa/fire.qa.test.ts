@@ -36,7 +36,6 @@ describe('the fire department', () => {
   ])('comes, makes a mess, puts it out and goes (%s, %i), the same on two machines', (level, seed) => {
     const w = start(level, seed);
     const twin = start(level, seed);
-    let falls = 0;
     let most = 0;
     for (let i = 0; i < 30 * 110 && w.fireCrew?.phase !== 'gone'; i++) {
       step(w, emptyInput(w));
@@ -45,7 +44,7 @@ describe('the fire department', () => {
       expect(sanity(w).map(([k]) => k)).toEqual([]);
       most = Math.max(most, w.frames.at(-1)!.fireCrew?.men.length ?? 0);
     }
-    falls = w.events.filter((e) => e.type === 'soaked' && e.man !== undefined).length;
+    const falls = w.events.filter((e) => e.type === 'soaked' && e.man !== undefined).length;
     expect(w.fireCrew?.phase).toBe('gone');
     expect(w.fires![0]!.outAt).toBeDefined();
     expect(
