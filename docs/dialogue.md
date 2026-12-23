@@ -161,7 +161,8 @@ line-lengths` measures every clip with ffmpeg and writes the seconds of voice in
   (`lineLengths.json`, the sim's timing) and `voice/trim.json` (start, seconds, gain): the game plays
   only that window and evens out each speaker's loudness, so the files are not changed and the
   beats above are the only gaps. `npm run line-lengths -- --check` fails if a clip would be heard
-  with over 0.05 s of silence on it. The main suspect's lines carry a `rate`: up to `RATE_PANIC`
+  with over 0.05 s of silence on it. People's own takes (`voice/cast/`) get only a gain,
+  `voice/castLevels.json`, that brings a soft take up to about 1 dB under the officer. The main suspect's lines carry a `rate`: up to `RATE_PANIC`
   as panic rises, `RATE_DRUNK` when drunk; the clip is played at that rate and `dur` allows for
   it. The officer's own clip drops to `OFFICER_UNDER` while a person's clip is also playing.
   Routine radio traffic waits for a gap in the talk at the scene, at most `RADIO_WAIT_MAX`;

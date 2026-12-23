@@ -92,3 +92,5 @@ costs you time, in the form "do this, because that happened".
   picture into a solid sign board, and the paper goes black.
 - Test a tool that commits on a PC with no git name (Dec 23): Eric's PC never had one, so Send did 7 minutes of work and then failed at the
   commit, with 18,000 files left unsaved on the game branch. Every machine we test on has a name set, so nobody saw it.
+- Turning a shout up hardly makes it louder (Dec 23): the soft clip and compressor in `sfx.ts` leave only 3.6 dB of a tripled gain. To
+  make a fight stand out, play the talk lower (`"talk": 0.5` on the scene). Measure after the chain, not before it.

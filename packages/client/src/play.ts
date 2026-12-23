@@ -629,7 +629,7 @@ export function createPlay(d: PlayDeps) {
     spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
     if (spokenLog.length > 400) spokenLog.shift();
     // A shout is louder as well as quicker (the sim has already set how fast it is said).
-    const loud = voice !== 'dispatch' && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
+    const loud = e.loud === undefined && voice !== 'dispatch' && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
     const checkin = e.type === 'ask' ? e.id.startsWith('check:') : e.type === 'speak' && !!e.checkin;
     return sayOnCue(
       e.text,
@@ -641,6 +641,8 @@ export function createPlay(d: PlayDeps) {
       slot,
       checkin,
       e.type === 'ask' || (e.type === 'cmd' && e.group === 'talk'),
+      undefined,
+      e,
     );
   };
   /** The caption of the line being said on each channel, so a cut-off can end it mid-sentence. */

@@ -25,7 +25,7 @@ export function createVoiceWarmer() {
     for (const { e } of w.floor.waiting.slice(0, 4))
       void clipSoon(e.text, voiceOf(e), speakerSlot(id, e, who));
     // A scripted scene (the Real Calls) knows what it says next, nearest first.
-    for (const e of sceneAhead(w)) void clipSoon(e.text, voiceOf(e), speakerSlot(id, e, who));
+    for (const e of sceneAhead(w)) void clipSoon(e.text, voiceOf(e), speakerSlot(id, e, who), e);
     if (
       w.opts.patrol ||
       w.mission.ended ||

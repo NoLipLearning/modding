@@ -8,6 +8,10 @@
  * how loud each speaker's lines are, so nothing is cut from the files themselves. Run this after
  * every voice run. A line with no clip gets an estimate from its word count at run time.
  *
+ * People's own voices (voice/cast/, content/voices/cast.json) get only a loudness table:
+ *   packages/client/public/voice/castLevels.json   the gain that brings a soft take up to talking level
+ *   npm run line-lengths -- --cast     writes just that one
+ *
  *   npm run line-lengths -- --check    reads the tables back and fails if a clip would be heard
  *                                      with more than a twentieth of a second of silence on it
  */
@@ -17,6 +21,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const VOICE_DIR = 'packages/client/public/voice';
 const OUT = 'content/dialogue/lineLengths.json';
 const TRIM = `${VOICE_DIR}/trim.json`;
+const CAST_LEVELS = `${VOICE_DIR}/castLevels.json`;
 /** Quieter than this for this long counts as silence. */
 const SILENCE_DB = -42;
 const SILENCE_S = 0.03;
@@ -143,5 +148,62 @@ function check(): void {
   if (bad || none) process.exit(1);
 }
 
+/**
+ * How loud people talk against the officer (dB below full, the part with voice in it only): his
+ * recordings sit at -14.7, and the measured bodycam has the other person about 1 dB under.
+ */
+const CAST_LEVEL_DB = -15.7;
+const CAST_GAIN_MAX = 5;
+
+/** The level of the voiced part of a clip, so a short word with a long tail isn't taken for a soft one. */
+function voicedLevel(file: string): number | null {
+  const run = spawnSync(
+    'ffmpeg',
+    ['-v', 'error', '-i', file, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'],
+    { maxBuffer: 1 << 26 },
+  );
+  if (run.status !== 0 || !run.stdout.length) return null;
+  const x = new Float32Array(
+    run.stdout.buffer.slice(run.stdout.byteOffset, run.stdout.byteOffset + (run.stdout.length & ~3)),
+  );
+  const frame = 800;
+  const power: number[] = [];
+  for (let i = 0; i + frame <= x.length; i += frame) {
+    let e = 0;
+    for (let j = i; j < i + frame; j++) e += x[j]! * x[j]!;
+    power.push(e / frame);
+  }
+  const top = Math.max(0, ...power);
+  const voiced = power.filter((p) => p > top * 0.01);
+  if (!voiced.length || top <= 0) return null;
+  return 10 * Math.log10(voiced.reduce((a, b) => a + b, 0) / voiced.length);
+}
+
+/** A soft take is brought all the way up; one louder than talk is left alone, since it was probably meant. */
+function castLevels(): void {
+  const cast = JSON.parse(readFileSync('content/voices/cast.json', 'utf8')) as {
+    seconds: Record<string, number>;
+  };
+  const out: Record<string, number> = {};
+  let unreadable = 0;
+  for (const id of Object.keys(cast.seconds).sort()) {
+    const file = `${VOICE_DIR}/cast/${id}.m4a`;
+    const level = existsSync(file) ? voicedLevel(file) : null;
+    if (level === null) {
+      unreadable++;
+      continue;
+    }
+    const gain = Math.min(CAST_GAIN_MAX, 10 ** ((CAST_LEVEL_DB - level) / 20));
+    if (gain > 1.05) out[id] = round(gain);
+  }
+  writeFileSync(CAST_LEVELS, `${JSON.stringify(out, null, 0).replaceAll(',', ',\n')}\n`);
+  console.log(
+    `${Object.keys(cast.seconds).length} of people's own takes: ${Object.keys(out).length} brought up to talking level${unreadable ? `, ${unreadable} unreadable` : ''}. Written: ${CAST_LEVELS}.`,
+  );
+}
+
 if (process.argv.includes('--check')) check();
-else build();
+else {
+  if (!process.argv.includes('--cast')) build();
+  castLevels();
+}

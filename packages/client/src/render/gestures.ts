@@ -36,7 +36,7 @@ export type GestureId =
 
 /** [time 0..1, x, y, z, rx, ry, rz] */
 type Key = readonly [number, number, number, number, number, number, number];
-type Track = { side: 'L' | 'R'; shape: Shape; keys: readonly Key[] };
+type Track = { side: 'L' | 'R'; shape: Shape; keys: readonly Key[]; holds?: string };
 type Gesture = { dur: number; tracks: readonly Track[]; contact: number };
 
 export type HandPose = {
@@ -48,6 +48,8 @@ export type HandPose = {
   rx: number;
   ry: number;
   rz: number;
+  /** What is in this hand: a name from paperwork.ts. */
+  holds?: string;
 };
 
 const H = Math.PI / 2;
@@ -376,29 +378,33 @@ const G: Record<GestureId, Gesture> = {
     ],
   },
   // Tear the ticket off the book and hold it out.
+  // The ticket book held out over the door, and a finger on the line to sign.
   ticket: {
-    dur: 1.2,
-    contact: 0.4,
+    dur: 3.4,
+    contact: 0.2,
     tracks: [
       {
         side: 'L',
         shape: 'fist',
+        holds: 'ticketBook',
         keys: [
           [0, -0.2, LOW, -0.4, -H, 0, 0],
-          [0.3, -0.06, -0.18, -0.5, -H, 0, 0.3],
-          [0.7, -0.06, -0.18, -0.5, -H, 0, 0.3],
+          [0.14, -0.13, -0.26, -0.34, -H, 0, 0.1],
+          [0.24, -0.1, -0.2, -0.4, -H, 0, -0.05],
+          [0.86, -0.1, -0.205, -0.41, -H, 0, -0.05],
           [1, -0.2, LOW, -0.4, -H, 0, 0],
         ],
       },
       {
         side: 'R',
-        shape: 'fist',
+        shape: 'point',
         keys: [
-          [0, 0.25, LOW, -0.4, -H, 0, 0],
-          [0.3, 0.06, -0.17, -0.5, -H, 0, -0.3],
-          [0.42, 0.2, -0.14, -0.55, -H, 0, -0.6],
-          [0.75, 0.12, -0.14, -0.6, -H + 0.4, 0, -0.6],
-          [1, 0.3, LOW, -0.4, -H, 0, 0],
+          [0.16, 0.3, LOW, -0.4, -H, 0, 0],
+          [0.3, 0.06, -0.12, -0.38, -H, 0, 0.6],
+          [0.36, 0.045, -0.14, -0.4, -H, 0, 0.6],
+          [0.42, 0.06, -0.12, -0.38, -H, 0, 0.6],
+          [0.48, 0.045, -0.14, -0.4, -H, 0, 0.6],
+          [0.66, 0.3, LOW, -0.4, -H, 0, 0],
         ],
       },
     ],
@@ -548,6 +554,7 @@ export function gestureLook(g: GestureId, u: number, mirror = false, k?: number)
       rx: s[4],
       ry: flip ? -s[5] : s[5],
       rz: flip ? -s[6] : s[6],
+      ...(tr.holds ? { holds: tr.holds } : {}),
     });
   }
   return out;

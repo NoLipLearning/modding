@@ -89,6 +89,10 @@ export const SceneStepSchema = z.union([
       say: Words,
       gap: z.number().min(0).optional(),
       over: z.number().min(0.2).max(4).optional(),
+      /** Said again: the second recording of it, the third... (the first plays if there is none). */
+      take: z.number().int().min(2).max(9).optional(),
+      /** How loud: 1 as recorded, 3 a real shout. Left out, `talk` below or the words decide. */
+      loud: z.number().min(0.2).max(4).optional(),
       /** What they (and whoever is listening) do on the words: docs/staging.md. */
       beats: z.array(LineBeatSchema).optional(),
       ...Only,
@@ -187,6 +191,8 @@ export const sceneSchema = <C extends z.ZodType>(condition: C) =>
       first: z.literal(true).optional(),
       /** People act out what they say: a line with no `beats` gets some from its words. */
       acted: z.literal(true).optional(),
+      /** How loud ordinary talk is in this scene (1 = as recorded): lower leaves room above it for the shouting. */
+      talk: z.number().min(0.2).max(1).optional(),
       start: z.string(),
       nodes: z.array(SceneNodeSchema).min(1),
       /** An order that has its own part: he is ordered (and does it or not), then that part plays. */
