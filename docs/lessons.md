@@ -171,3 +171,7 @@ costs you time, in the form "do this, because that happened".
   kind of person who can be hit: a new kind of person goes in there, and in `personAt` in `bodies.ts`. `reel()` makes anybody stumble without falling, so
   use it for shoves too. Film it at `/carhit.html?who=medic&speed=9` (2 is a tap, `&own=1` with `who=officer` is their own bodycam).
 - A preview server that was running during a big merge can keep serving the old rules. Restart it before you believe what a film shows.
+- A system built for the suspect only (Dec 23): suspects fell limp while bystanders, medics and firefighters dropped into one stiff pose, because each
+  kind of person had its own copy of being hit. Everyone who is not a suspect now falls through `sim/src/bodies.ts`: a new kind of person needs a case
+  in `personAt` there and a row in `packages/sim/qa/everyone.qa.test.ts`, which uses every tool on every kind of person.
+- Film from a second copy of the code (`git worktree`): the dev server reloads the page when a file changes, and the film is lost.

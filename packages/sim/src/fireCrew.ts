@@ -703,8 +703,9 @@ export function shootFireman(
   const c = world.fireCrew;
   const m = c?.men[i];
   if (!c || !m || m.gone) return;
-  if (m.act === 'down') return hitAgain(world, `fire:${i}`, zone, weapon, blow);
-  const dead = blow?.dead ?? dmg >= 60;
+  // The helmet takes the rest: only a round or a fast car kills one.
+  const dead = blow?.dead ?? (weapon === 'pistol' && dmg >= 60);
+  if (m.act === 'down') return hitAgain(world, `fire:${i}`, zone, weapon, { blow, by, dead });
   world.events.push({ t: world.t, type: 'civilianHit', id: `fire:${i}`, zone, dead, by, weapon });
   m.path = [];
   if (weapon === 'car' && !dead) {

@@ -298,8 +298,8 @@ export function shootHandler(
 ): void {
   const h = world.k9?.handler;
   if (!h) return;
-  if (h.down) return hitAgain(world, HANDLER, zone, weapon, blow);
   const dead = weapon === 'car' ? !!blow?.dead : dmg >= 60;
+  if (h.down) return hitAgain(world, HANDLER, zone, weapon, { blow, by, dead });
   dropPerson(world, HANDLER, weapon === 'taser' ? 'beanbag' : FALLS[weapon], {
     zone,
     blow,
