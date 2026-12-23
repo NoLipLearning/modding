@@ -30,6 +30,9 @@ const ALLOWED = new Set([
   'rookieBot',
   // Pure: the pose of someone sitting, pointing and so on, for the picture sheet (preview/stage.ts).
   'posed',
+  // Pure: lays a talking gesture on a pose the sheet made itself, and how long that gesture takes.
+  'layBeat',
+  'beatInfo',
   // Body proportions (constants and a pure function), so the drawn body matches the hit zones.
   'RIG',
   'hipHeight',
