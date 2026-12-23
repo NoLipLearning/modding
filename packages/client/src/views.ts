@@ -53,7 +53,7 @@ export type WorldViews = {
   useCharacterModels(on: boolean): void;
   /** Bystanders on show, one per incident civilian (rebuilt only when the list changes). */
   civilians: HumanView[];
-  setSpeechScene(id: string, seed?: number): void;
+  setSpeechScene(id: string, seed?: number, acted?: boolean): void;
   /** Sets up a body for each civilian of a call (or none), dressed as `looks` says (same order). */
   setCivilians(defs: readonly CivilianDef[] | undefined, looks?: readonly Look[]): void;
   /**
@@ -159,7 +159,9 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame, slot: string, 
     (d.pose[0] ?? 0) > 0.45 &&
     d.face !== 'pain' &&
     d.face !== 'out';
-  const performance = attentive ? performanceAt(d.expression, f.t, d.face) : undefined;
+  // A face the script asked for shows on the ground too.
+  const performance =
+    attentive || (d.expression?.held && !d.ragdoll) ? performanceAt(d.expression, f.t, d.face) : undefined;
   if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d));
   else {
     h.root.position.set(d.pos.x, d.pos.y, d.pos.z);
@@ -174,6 +176,8 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame, slot: string, 
       z: d.pos.z,
       yaw: d.yaw,
       lookAt: d.gaze === undefined ? target : d.gaze,
+      // Cuffed behind the back in a scripted scene: walking must not swing the arms.
+      ...((d.pose[6] ?? 0) > 0.58 && (d.pose[9] ?? 0) > 0.58 ? { armsHeld: true } : {}),
       ...(attentive && d.listening
         ? { listener: { since: d.listening.since, ...(d.personality ? { personality: d.personality } : {}) } }
         : {}),
@@ -387,10 +391,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         driver.useCharacter(models);
       }
     },
-    setSpeechScene(id, seed = 0) {
+    setSpeechScene(id, seed = 0, acted = false) {
       speechSeed = seed;
       speechScene = id;
       mouths.clear();
+      mouths.shaped = acted;
     },
     setCivilians(defs = [], looks = []) {
       if (defs === civDefs && JSON.stringify(looks) === JSON.stringify(civLooks)) return;
@@ -547,10 +552,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           lookAt: c.gaze === undefined ? f.officer.pos : c.gaze,
         });
         h.update(f.t);
+        const performance = performanceAt(c.expression, f.t);
+        act(h.pivots.neck, performance);
         h.setFace(
           undefined,
           mouths.read(speechScene + '/' + civDefs[i]?.id),
           eyeState(f.t, speechSeed + i + 51, c.pos, c.yaw, f.officer.pos),
+          performance,
         );
         h.phone.visible = c.phone;
         h.carry.hold(c.phone ? undefined : c.hold);
@@ -561,7 +569,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const g = level.doors[i];
         if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
       });
-      cars.apply(f.cars, f.t, camera.position);
+      const stopped = f.cars?.find((c) => c.stopped);
+      if (stopped) level.placeStopCar(stopped);
+      cars.apply(
+        f.cars?.filter((c) => !c.stopped),
+        f.t,
+        camera.position,
+      );
       strips.apply(f.strips);
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
@@ -654,7 +668,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.update(f.t);
       });
       // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).
-      const civCars = (f.cars ?? []).filter((c) => !c.police && !c.ambulance);
+      const civCars = (f.cars ?? []).filter((c) => !c.police && !c.ambulance && !c.stopped);
       while (motorists.length > civCars.length) dropBody(motorists.pop()!);
       while (motorists.length < civCars.length) {
         const n = motorists.length;
@@ -714,6 +728,7 @@ function withExtras(base: LevelView, extra: LevelView | null): LevelView {
     scene: base.scene,
     root: base.root,
     sedanDoor: extra.sedanDoor ?? base.sedanDoor,
+    placeStopCar: extra.sedanDoor ? extra.placeStopCar : base.placeStopCar,
     groundGun: base.groundGun,
     groundKnife: base.groundKnife,
     doors: base.doors,

@@ -1,6 +1,7 @@
 import { drawPerformance, type Performance } from './expression';
 import type { Eyes } from './attention';
 import * as THREE from 'three';
+import { LIP_H, LIP_W, mouthShape } from '../audio/mouthTrack';
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import type { Face } from '@ci/sim';
 import { Slot } from './sculpt/palette';
@@ -19,6 +20,8 @@ export type FaceKit = {
   setSkin(hex: number): void;
   /** A woman's face: lashes and rosy cheeks on every mood. */
   setFem(fem: boolean): void;
+  /** Lines round the eyes, across the forehead and beside the mouth. */
+  setOld(old: boolean): void;
   /** Re-wraps the face when the head was rebuilt or carved. Cheap when nothing changed. */
   sync(): void;
   /** Every mesh, for hiding with the body. */
@@ -51,7 +54,8 @@ const line = (g: Ctx, w: number, color = INK) => {
 /** A dot eye with a glint. `open` below 1 squashes it. */
 function eye(g: Ctx, s: number, open = 1, size = 1): void {
   // Bigger eyes set wider and a touch uneven, the cheap kind of funny.
-  const k = 1.3 * size;
+  const k = (aged ? 1.02 : 1.3) * size;
+  if (aged) open *= 0.8;
   const ex = px(s * (EYE_X + 0.006));
   const ey = py(EYE_Y + (s > 0 ? 0.004 : 0));
   g.fillStyle = INK;
@@ -63,10 +67,12 @@ function eye(g: Ctx, s: number, open = 1, size = 1): void {
   g.arc(ex - 0.004 * U, ey - 0.007 * U * open, 0.0042 * U, 0, 7);
   g.fill();
 }
+/** Drawing an old face: thin grey brows, smaller eyes under heavy lids. */
+let aged = false;
 /** A brow: `tilt` > 0 lifts the inner end (worried), < 0 drops it (angry). */
 function brow(g: Ctx, s: number, tilt = 0, lift = 0, thick = 0.0085): void {
   const by = py(BROW_Y + lift);
-  line(g, thick);
+  line(g, thick * (aged ? 0.75 : 1), aged ? '#6d5f57' : INK);
   g.beginPath();
   g.moveTo(px(s * 0.034), by + (0.002 - tilt) * U);
   g.quadraticCurveTo(px(s * 0.058), by - 0.007 * U, px(s * 0.08), by + (0.002 + tilt) * U);
@@ -270,10 +276,11 @@ function draw(g: Ctx, face: Face, skin: string, dark: boolean, quirk = 0): void 
 }
 
 // Keep the brows, eyes and cheeks of the original mood. Replace only the mouth area.
-function speaking(g: Ctx, step: number, face: Face) {
+function speaking(g: Ctx, amount: number, face: Face) {
+  const { open: step, lips } = mouthShape(amount);
   const y = py(MOUTH_Y - 0.005);
-  const radius = [0, 0.005, 0.011, 0.017][step]! * U;
-  const width = (face === 'nervous' ? 0.024 : face === 'hostile' ? 0.039 : 0.033) * U;
+  const radius = [0, 0.005, 0.011, 0.017][step]! * (LIP_H[lips] ?? 1) * U;
+  const width = (face === 'nervous' ? 0.024 : face === 'hostile' ? 0.039 : 0.033) * (LIP_W[lips] ?? 1) * U;
   g.save();
   g.shadowColor = 'transparent';
   g.clearRect(0, py(0.093), W, H - py(0.093));
@@ -323,19 +330,72 @@ function lashes(g: Ctx, face: Face): void {
 }
 
 /** Red lips under whatever mouth the mood draws on top. */
-function lipstick(g: Ctx, face: Face): void {
+function lipstick(g: Ctx, face: Face, old = false): void {
   if (face === 'out') return;
-  g.fillStyle = 'rgba(196, 38, 62, 0.9)';
+  // An older woman's has mostly worn off since breakfast.
+  g.fillStyle = old ? 'rgba(176, 72, 80, 0.55)' : 'rgba(196, 38, 62, 0.9)';
   g.beginPath();
   g.ellipse(px(0), py(MOUTH_Y + 0.002), 0.03 * U, 0.012 * U, 0, 0, 7);
   g.fill();
 }
 
-function faceMaterial(face: Face, skin: number, quirk = 0, opening = 0, fem = false): THREE.MeshToonMaterial {
+/** The years: soft lines in the skin's own darker shade, under whatever the face is doing. */
+function age(g: Ctx, dark: boolean): void {
+  g.save();
+  g.shadowColor = 'transparent';
+  g.lineCap = 'round';
+  const ink = dark ? 'rgba(20,8,4,0.45)' : 'rgba(120,52,34,0.5)';
+  const stroke = (w: number, ...p: [number, number, number, number, number, number]) => {
+    line(g, w, ink);
+    g.beginPath();
+    g.moveTo(px(p[0]), py(p[1]));
+    g.quadraticCurveTo(px(p[2]), py(p[3]), px(p[4]), py(p[5]));
+    g.stroke();
+  };
+  for (const s of [1, -1]) {
+    stroke(0.0032, s * 0.036, 0.118, s * 0.056, 0.103, s * 0.055, 0.08); // beside the mouth
+    stroke(0.003, s * 0.045, 0.156, s * 0.063, 0.147, s * 0.08, 0.157); // under the eyes
+    for (const k of [-1, 0, 1])
+      stroke(0.0026, s * 0.09, 0.186 + k * 0.006, s * 0.094, 0.186 + k * 0.01, s * 0.099, 0.186 + k * 0.016);
+  }
+  for (const y of [0.258, 0.268]) stroke(0.0026, -0.04, y, 0, y + 0.005, 0.04, y);
+  for (const s of [1, -1]) {
+    stroke(0.0034, s * 0.044, 0.064, s * 0.05, 0.052, s * 0.042, 0.043); // the jowl
+    stroke(0.0026, s * 0.042, 0.149, s * 0.06, 0.137, s * 0.078, 0.149); // a second bag
+  }
+  for (const x of [-0.014, 0, 0.014]) stroke(0.0018, x, 0.094, x * 1.1, 0.09, x * 1.15, 0.085); // over the lip
+  g.fillStyle = dark ? 'rgba(150,50,40,0.18)' : 'rgba(196,84,70,0.2)';
+  for (const x of [0.074, -0.074, 0]) {
+    g.beginPath();
+    g.ellipse(px(x), py(x ? 0.124 : 0.12), (x ? 0.021 : 0.013) * U, (x ? 0.014 : 0.01) * U, 0, 0, 7);
+    g.fill();
+  }
+  g.restore();
+}
+/** A heavy lid, down at the outer corner. */
+function lid(g: Ctx, s: number): void {
+  line(g, 0.004);
+  g.beginPath();
+  g.moveTo(px(s * 0.044), py(EYE_Y + 0.018));
+  g.quadraticCurveTo(px(s * 0.064), py(EYE_Y + 0.028), px(s * 0.09), py(EYE_Y + 0.008));
+  g.stroke();
+}
+
+function faceMaterial(
+  face: Face,
+  skin: number,
+  quirk = 0,
+  opening = 0,
+  fem = false,
+  old = false,
+): THREE.MeshToonMaterial {
   const dark = new THREE.Color(skin).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
   const q = face === 'calm' ? quirk : 0;
   const key =
-    (face === 'drunk' ? `${face}|${skin}` : `${face}|${dark}`) + `|${q}|${opening}` + (fem ? '|f' : '');
+    (face === 'drunk' ? `${face}|${skin}` : `${face}|${dark}`) +
+    `|${q}|${opening}` +
+    (fem ? '|f' : '') +
+    (old ? '|o' : '');
   let m = mats.get(key);
   if (m) return m;
   let map: THREE.Texture | null = null;
@@ -344,9 +404,20 @@ function faceMaterial(face: Face, skin: number, quirk = 0, opening = 0, fem = fa
   if (canvas && g) {
     canvas.width = W;
     canvas.height = H;
-    if (fem) lipstick(g, face);
-    draw(g, face, css(skin), dark, q);
-    if (fem) lashes(g, face);
+    if (old) age(g, dark);
+    if (fem) lipstick(g, face, old);
+    aged = old;
+    if (old && face === 'calm') {
+      // Unimpressed, on the whole.
+      for (const s of [1, -1]) {
+        eye(g, s, 0.95);
+        brow(g, s, 0.002, s > 0 ? 0.003 : 0);
+        lid(g, s);
+      }
+      mouth(g, -0.004, 0.03, 0.002);
+    } else draw(g, face, css(skin), dark, q);
+    aged = false;
+    if (fem && !old) lashes(g, face);
     if (opening) speaking(g, opening, face);
     map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
@@ -448,8 +519,15 @@ function wrap(head: FaceHead): THREE.BufferGeometry {
   return geo;
 }
 
-export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0, femStart = false): FaceKit {
+export function createFaceKit(
+  head: () => FaceHead,
+  skin: number,
+  quirk = 0,
+  femStart = false,
+  oldStart = false,
+): FaceKit {
   let fem = femStart;
+  let old = oldStart;
   // Allocate a single reusable texture only for bodies with a speaking part.
   let live: THREE.MeshToonMaterial | undefined;
   let last = '';
@@ -459,7 +537,7 @@ export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0, fem
   let skinHex = skin;
   let on: THREE.Mesh | null = null;
   let geoOf: THREE.BufferGeometry | null = null;
-  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), faceMaterial(shown, skinHex, quirk, 0, fem));
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), faceMaterial(shown, skinHex, quirk, 0, fem, old));
   mesh.castShadow = false;
   mesh.receiveShadow = true;
   let pristine: THREE.BufferGeometry | null = null;
@@ -469,11 +547,11 @@ export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0, fem
     if (h.mesh !== on) h.mesh.add(mesh);
     on = h.mesh;
     geoOf = h.mesh.geometry;
-    const old = mesh.geometry;
+    const was = mesh.geometry;
     mesh.geometry = wrap(h);
     // A wounded head's face belongs to this body alone: free it once the head has moved on, or every
     // head shot leaves a face's worth of graphics memory behind (the shared unhurt one is kept).
-    if (old !== mesh.geometry && old !== pristine) old.dispose();
+    if (was !== mesh.geometry && was !== pristine) was.dispose();
   };
   sync();
   pristine = mesh.geometry;
@@ -488,7 +566,7 @@ export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0, fem
     },
     set(wanted, amount = 0, motion = 0, performance) {
       const face = wanted ?? 'calm';
-      const next = face === 'out' ? 0 : Math.min(3, Math.max(0, amount | 0));
+      const next = face === 'out' ? 0 : Math.max(0, amount | 0);
       const gaze = face === 'calm' || face === 'nervous' || face === 'hostile' ? motion : 0;
       if (performance && typeof document !== 'undefined') {
         const key = [performance.key, next, gaze, skinHex].join('/');
@@ -511,7 +589,16 @@ export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0, fem
             next,
             gaze,
             new THREE.Color(skinHex).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3,
+            old,
           );
+          if (performance.held || old) {
+            // Behind the ink, so the drawn features stay on top.
+            g.globalCompositeOperation = 'destination-over';
+            if (fem && !old) lashes(g, face);
+            if (fem && old) lipstick(g, face, true);
+            if (old) age(g, new THREE.Color(skinHex).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3);
+            g.globalCompositeOperation = 'source-over';
+          }
           live.map!.needsUpdate = true;
           mesh.material = live;
           last = key;
@@ -523,19 +610,25 @@ export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0, fem
       eyes = gaze;
       opening = next;
       shown = face;
-      mesh.material = eyesOn(faceMaterial(face, skinHex, quirk, opening, fem), eyes);
+      mesh.material = eyesOn(faceMaterial(face, skinHex, quirk, opening, fem, old), eyes);
     },
     setSkin(hex) {
       if (hex === skinHex) return;
       skinHex = hex;
       last = '';
-      mesh.material = eyesOn(faceMaterial(shown, hex, quirk, opening, fem), eyes);
+      mesh.material = eyesOn(faceMaterial(shown, hex, quirk, opening, fem, old), eyes);
+    },
+    setOld(on) {
+      if (on === old) return;
+      old = on;
+      last = '';
+      mesh.material = eyesOn(faceMaterial(shown, skinHex, quirk, opening, fem, old), eyes);
     },
     setFem(on) {
       if (on === fem) return;
       fem = on;
       last = '';
-      mesh.material = eyesOn(faceMaterial(shown, skinHex, quirk, opening, fem), eyes);
+      mesh.material = eyesOn(faceMaterial(shown, skinHex, quirk, opening, fem, old), eyes);
     },
   };
 }

@@ -450,8 +450,9 @@ export function collideCars(world: World, p: Vec3, r: number): void {
     const dz = p.z - car.pos.z;
     const lx = dx * c - dz * s;
     const lz = dx * s + dz * c;
-    const nx = Math.max(-CAR_HALF.x, Math.min(lx, CAR_HALF.x));
-    const nz = Math.max(-CAR_HALF.z, Math.min(lz, CAR_HALF.z));
+    const half = car.half ?? CAR_HALF;
+    const nx = Math.max(-half.x, Math.min(lx, half.x));
+    const nz = Math.max(-half.z, Math.min(lz, half.z));
     let ox = lx - nx;
     let oz = lz - nz;
     const d = Math.hypot(ox, oz);
@@ -461,10 +462,10 @@ export function collideCars(world: World, p: Vec3, r: number): void {
       oz = nz + (oz / d) * r;
     } else {
       // Inside: out through the nearest side.
-      const toX = CAR_HALF.x - Math.abs(lx);
-      const toZ = CAR_HALF.z - Math.abs(lz);
-      ox = toX < toZ ? Math.sign(lx || 1) * (CAR_HALF.x + r) : lx;
-      oz = toX < toZ ? lz : Math.sign(lz || 1) * (CAR_HALF.z + r);
+      const toX = half.x - Math.abs(lx);
+      const toZ = half.z - Math.abs(lz);
+      ox = toX < toZ ? Math.sign(lx || 1) * (half.x + r) : lx;
+      oz = toX < toZ ? lz : Math.sign(lz || 1) * (half.z + r);
     }
     p.x = car.pos.x + ox * c + oz * s;
     p.z = car.pos.z - ox * s + oz * c;

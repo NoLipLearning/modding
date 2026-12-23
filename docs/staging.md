@@ -88,7 +88,65 @@ a taser, cuffs, a run, a fight. What they held falls to the ground; what they we
 - **`walk`** needs `to`: goes round walls and furniture, stops `stop` metres short, then does `then`.
   If there is no way there they stay put. With `wary` they only move while you aren't looking at them.
 - **`hold`, `put`, `wear`, `unwear`:** `put` sets down what they hold, at their feet or on `to`.
+- **`face`:** the face they pull from now on, whatever they are doing or saying, until the next one
+  (`null`: their own again). Names: `/stage.html?show=faces`. The script's own: `yelling`, `defiant`
+  (chin up, lips pressed), `hurt`. For surprise use `alarmed`, for a flat stare `deadpan`, for a smirk
+  `smug`.
 - **Pieces:** `set` is `gone`, `here`, or a word the piece's own `update` knows.
+
+### Whole-body moves (close-up scenes)
+
+`do` also takes one of these. Each holds, with its own small motion, until the next `do`; `look` turns
+the head without ending it. They work in the seat, standing, on the ground and in cuffs. A taser, a
+shot or a new state (an order that works, being cuffed) ends them, so say the next one after it.
+See them on `/stage.html?show=moves`, or one of them in time with `&move=kick&every=0.07`.
+
+| Where         | Moves                                                                                                                                                                                                                                                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Driver's seat | `sill` (forearm on the window sill), `leanOut` (further out, squinting up), `palms` (both hands out to you), `dig` (turned away, rummaging), `papers` (head down, leafing; hold `papers`), `readPaper` (sheet up by the face; hold `papers`), `sign` (hold `pen`), `wheel` (hand on the wheel, won't look)                                                   |
+| At the door   | `seatOut` (door open, sat facing out, arguing), `pullDoor` (1.6 s: reaches for the door, leans back in), `pulledOut` (1.4 s: seat to face down)                                                                                                                                                                                                              |
+| On the ground | `elbow` (sat propped on one arm, jabbing a finger), `kick` (1 s, hits at 0.4 s, back to `elbow`), `zapped` (4 s: stiff, limp, back up to `elbow`), `wristHeld` (after `pulledOut`: folded on the knees, wrist held out, behind the back by 5.4 s), `pullFree` (1.7 s: from there to `elbow`), `rollOver` (3 s: hands and knees, then face down, back to you) |
+| In cuffs      | `cuffedSit` (legs out), `lifted` (2.3 s: up to `cuffedStand`), `cuffedStand` (back to the officer, looks over a shoulder), `backSeat` (looks up at you), `backSeatAway` (won't look, head back now and then)                                                                                                                                                 |
+| Someone else  | `lift` (2.2 s: both hands under an arm, and up; same timing as `lifted`)                                                                                                                                                                                                                                                                                     |
+
+A look may also pin `hairdo` (`short`, `long`, `buzz`, `bald`, `bun`, `curly`, `set`, `crop`, `bob`), `old: true` (lines in the face, a softer build) and the outfits
+`western`, `workwear`, `sweatshirt` and `quilted`, which nobody is given at random.
+
+### Beats: what they do on the words they say
+
+A moving mouth on a still body looks dead. A line can carry `beats`: small gestures that land on a
+word, on top of whatever the body is doing (sitting, standing, cuffed). Anyone of any build can do them.
+
+```json
+{
+  "who": "driver",
+  "say": "I don't want to pay it.",
+  "beats": [
+    { "do": "shake", "on": "don't" },
+    { "do": "nod", "who": "officer", "late": 0.3 }
+  ]
+}
+```
+
+| Field  | Meaning                                                                                     |
+| ------ | ------------------------------------------------------------------------------------------- |
+| `do`   | the gesture (the names are below)                                                           |
+| `face` | a face, held until the next one. With or instead of `do`                                    |
+| `on`   | the word or words of the line it lands on, exactly as written. Left out: as the line starts |
+| `late` | seconds later than that                                                                     |
+| `who`  | someone else than the speaker: how a listener takes it                                      |
+| `hand` | `left` or `right`. In a driver's window the left hand is the one you see                    |
+
+- **Head and body:** `nod`, `nods`, `shake`, `chinUp`, `lookDown`, `lookAway`, `headBack` (what?!),
+  `leanIn`, `drawBack`, `sag`.
+- **Hands:** `shrug`, `palm`, `fling`, `chop`, `chops`, `point`, `self`, `thumb` (over the shoulder),
+  `outThere`, `wave` (forget it), `stop`, `slap`, `brow`, `give`, `beckon`, `write`, `radio`, `paper`.
+
+`"acted": true` on a scene gives every line without `beats` a few that fit its words, and lips that make
+the shapes of the words. `"beats": []` keeps someone still for that line, which is worth more than a
+gesture on a punch line. Two or three a line is plenty. Cuffed or held arms stay where they are, and the
+head and chest still talk. Without `acted` or `beats` nothing changes. To watch a call's opening frame by
+frame: `/talk.html?call=<id>&from=60`, then `frameAt(62.5)` in the console.
 
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
 

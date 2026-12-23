@@ -7,7 +7,11 @@ import type { SimEvent } from '@ci/shared';
  * hook, the two-handed shove, a hop, and a reach for anything hands-on (cuffs, a search, first aid,
  * a licence, a trunk, a spike strip, a climb, getting a partner up).
  */
-export type OfficerAct = { kind: 'windup' | 'hook' | 'shove' | 'reach' | 'jump'; hand: 'L' | 'R'; t: number };
+export type OfficerAct = {
+  kind: 'windup' | 'hook' | 'shove' | 'reach' | 'jump' | 'point' | 'palm';
+  hand: 'L' | 'R';
+  t: number;
+};
 
 const HANDS_ON = new Set<SimEvent['type']>([
   'search',
@@ -32,12 +36,22 @@ export function actOf(e: SimEvent): { oi: number; act: OfficerAct } | null {
   }
   if (e.type === 'shove') return { oi, act: { kind: 'shove', hand: 'R', t: e.t } };
   if (e.type === 'jump') return { oi, act: { kind: 'jump', hand: 'R', t: e.t } };
+  if (e.type === 'beat') {
+    const kind = ['point', 'outThere', 'thumb', 'stop', 'beckon'].includes(e.do)
+      ? 'point'
+      : ['palm', 'shrug', 'fling', 'chop', 'chops', 'give', 'paper'].includes(e.do)
+        ? 'palm'
+        : null;
+    return kind && { oi, act: { kind, hand: 'L', t: e.t } };
+  }
   if (HANDS_ON.has(e.type)) return { oi, act: { kind: 'reach', hand: 'R', t: e.t } };
   return null;
 }
 
 const SHOVE = POSES.offAim.map((v, k) => (k === 8 || k === 11 ? -0.15 : k === 6 || k === 9 ? -1.6 : v));
 const JUMP = POSES.offLow.map((v, k) => (k === 6 || k === 9 ? -1.9 : k === 7 ? 0.6 : k === 10 ? -0.6 : v));
+const POINT = POSES.offLow.map((v, k) => (k === 6 ? -1.35 : k === 7 ? 0 : k === 8 ? -0.25 : v));
+const PALM = POSES.offLow.map((v, k) => (k === 6 ? -0.75 : k === 7 ? 0.35 : k === 8 ? -1.0 : v));
 
 const LONG: Record<OfficerAct['kind'], number> = {
   windup: 0.6,
@@ -45,6 +59,8 @@ const LONG: Record<OfficerAct['kind'], number> = {
   shove: 0.5,
   reach: 1.1,
   jump: 0.45,
+  point: 0.95,
+  palm: 1.1,
 };
 
 function targetOf(a: OfficerAct): readonly number[] {
@@ -52,6 +68,8 @@ function targetOf(a: OfficerAct): readonly number[] {
   if (a.kind === 'hook') return a.hand === 'R' ? POSES.hookR : POSES.hookL;
   if (a.kind === 'shove') return SHOVE;
   if (a.kind === 'jump') return JUMP;
+  if (a.kind === 'point') return POINT;
+  if (a.kind === 'palm') return PALM;
   return POSES.reach;
 }
 

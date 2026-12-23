@@ -1,4 +1,4 @@
-import type { Zone } from '@ci/shared';
+import type { PainKind, Zone } from '@ci/shared';
 import type { World } from '../types';
 
 /**
@@ -150,6 +150,15 @@ export const YELP_LINES = [
   ...GIVE_UP_LINES,
   ...SHOOTER_HIT,
 ];
+
+/**
+ * What this person yells in this call (`pain` in the incident), or the shared lines. Picking from
+ * either costs the same dice. `who` is a bystander's id; without it, the suspect whose turn it is.
+ */
+export function painOf(world: World, kind: PainKind, shared: readonly string[], who?: string) {
+  const id = who ?? (world.si ? `extra${world.si}` : 'driver');
+  return world.incident.pain?.[id]?.[kind] ?? shared;
+}
 
 /** One from a list with no dice spent: the same tick gives the same yelp on every machine. */
 export function yelp(world: World, list: readonly string[], salt = 0): string {

@@ -414,7 +414,11 @@ const flat = (hex: number, lift: number) =>
   toon(hex, { polygonOffset: true, polygonOffsetFactor: -lift, polygonOffsetUnits: -lift });
 /** Things painted or spread on the ground throw no shadow. */
 const ground = (g: THREE.Group) => {
-  for (const o of g.children) o.castShadow = false;
+  for (const o of g.children) {
+    o.castShadow = false;
+    // Batches leave see-through parts out of the shadows, so people stood on the clay as if floating.
+    o.receiveShadow = true;
+  }
   return g;
 };
 

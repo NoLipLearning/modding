@@ -1,13 +1,83 @@
 // PREVIEW ONLY: everything a call's `stage` can use, in rows, with its name (docs/staging.md).
-// /stage.html?show=people|holds|wears|pieces, and &turn=<radians> to walk round them.
+// /stage.html?show=people|moves|faces|holds|wears|pieces, and &turn=<radians> to walk round them.
 import * as THREE from 'three';
-import { ARMS, BODIES, GESTURES } from '@ci/shared';
-import { posed, rollLook, type StageBody } from '@ci/sim';
+import { ARMS, BODIES, FACES, GESTURES, MOVES } from '@ci/shared';
+import { posed, rollLook, type Expression, type StageBody } from '@ci/sim';
 import { HOLD_KINDS, WEAR_KINDS } from '../render/carryKit';
+import { performanceAt } from '../render/expression';
 import { createHumanView, type HumanColors } from '../render/humanView';
+import { buildCar } from '../render/car';
 import { buildSet, SET_KINDS } from '../render/setKit';
 
 const q = new URLSearchParams(location.search);
+/** Dress everyone as one person: &as=driver|helper|bystander1|bystander2 (the $80 ticket stop). */
+const AS: Record<string, HumanColors> = {
+  driver: {
+    skin: 0xe3b596,
+    top: 0x74786c,
+    bottom: 0x57483e,
+    hair: 0xe4e0d8,
+    sex: 'f',
+    build: 'heavy',
+    outfit: 'cardigan',
+    hairdo: 'set',
+    old: true,
+  },
+  // Two other grandmas Eric can pick instead.
+  grandmaB: {
+    skin: 0xc79a80,
+    top: 0xb7a98c,
+    bottom: 0x4c4f57,
+    hair: 0x9a9792,
+    sex: 'f',
+    build: 'stocky',
+    outfit: 'quilted',
+    hairdo: 'crop',
+    old: true,
+  },
+  grandmaC: {
+    skin: 0xe6b99c,
+    top: 0x96787a,
+    bottom: 0x3f4148,
+    hair: 0xb0a596,
+    sex: 'f',
+    build: 'heavy',
+    outfit: 'sweatshirt',
+    hairdo: 'bob',
+    old: true,
+  },
+  helper: {
+    skin: 0xc59374,
+    top: 0xb89a68,
+    bottom: 0x94784c,
+    hair: 0x3b2618,
+    sex: 'm',
+    build: 'stocky',
+    outfit: 'workwear',
+    hairdo: 'short',
+  },
+  bystander1: {
+    skin: 0x8a5a3c,
+    top: 0x3e6a78,
+    bottom: 0x3a3a44,
+    hair: 0x14110f,
+    sex: 'm',
+    build: 'heavy',
+    outfit: 'apron',
+    hairdo: 'bald',
+  },
+  bystander2: {
+    skin: 0xd1a07e,
+    top: 0x7a4a6a,
+    bottom: 0x2b3552,
+    hair: 0x5a3a22,
+    sex: 'f',
+    build: 'average',
+    outfit: 'cardigan',
+    hairdo: 'long',
+  },
+};
+const as = AS[q.get('as') ?? ''];
 const show = q.get('show') ?? 'people';
 const turn = Number(q.get('turn') ?? 0.5);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -27,7 +97,14 @@ const ground = new THREE.Mesh(
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
-type Shown = { name: string; pose?: Partial<StageBody>; wear?: string; piece?: string };
+type Shown = {
+  name: string;
+  pose?: Partial<StageBody>;
+  wear?: string;
+  piece?: string;
+  face?: Expression;
+  look?: HumanColors;
+};
 const LISTS: Record<string, Shown[]> = {
   people: [
     ...BODIES.map((body) => ({ name: body, pose: { body, ...(body === 'sit' ? { h: 0.45 } : {}) } })),
@@ -35,13 +112,68 @@ const LISTS: Record<string, Shown[]> = {
     ...ARMS.map((arms) => ({ name: arms, pose: { arms, ...(arms === 'drink' ? { hold: 'glass' } : {}) } })),
     ...GESTURES.map((g) => ({ name: g, pose: { once: { do: g, until: 9 } } })),
   ],
+  // Whole-body moves, `&at=` seconds in; &move=kick shows one of them every tenth of a second or so.
+  moves: q.get('move')
+    ? Array.from({ length: 16 }, (_, i) => i * Number(q.get('every') ?? 0.15)).map((at) => ({
+        name: `${q.get('move')} ${at.toFixed(2)}`,
+        pose: { move: { name: q.get('move') as (typeof MOVES)[number], from: 0.5 - at, yaw: 0 } },
+      }))
+    : MOVES.map((name) => ({
+        name,
+        pose: {
+          move: { name, from: 0.5 - Number(q.get('at') ?? 0.5), yaw: 0 },
+          ...(['papers', 'readPaper', 'sign'].includes(name)
+            ? { hold: name === 'sign' ? 'pen' : 'papers' }
+            : {}),
+        },
+      })),
+  grandmas: (['driver', 'grandmaB', 'grandmaC'] as const).flatMap((k) => [
+    { name: k, pose: {}, look: AS[k]! },
+  ]),
+  cast: Object.entries(AS).map(([name, look]) => ({ name, pose: {}, look })),
+  // The same four with nothing asked for: whatever the game rolls.
+  rolled: [
+    ['driver', 7],
+    ['helper', 3],
+    ['bystander1', 8],
+    ['bystander2', 12],
+  ].map(([name, n]) => {
+    const { sex, build } = AS[name as string]!;
+    return {
+      name: name as string,
+      pose: {},
+      look: { ...(rollLook(n as number, 'civ:sheet') as HumanColors), sex, build },
+    };
+  }),
+  // The stop from start to finish, a moment from each part.
+  story: (
+    [
+      ['sill', 0.5, 'smug'],
+      ['sign', 0.5, 'defiant'],
+      ['leanOut', 0.8, 'yelling'],
+      ['pulledOut', 0.55, 'alarmed'],
+      ['elbow', 0.5, 'yelling'],
+      ['kick', 0.4, 'defiant'],
+      ['zapped', 0.3, 'hurt'],
+      ['cuffedSit', 0.5, 'yelling'],
+      ['cuffedStand', 0.2, 'defiant'],
+      ['backSeat', 0.5, 'yelling'],
+    ] as const
+  ).map(([name, at, face]) => ({
+    name,
+    face,
+    pose: { move: { name, from: 0.5 - at, yaw: 0 }, ...(name === 'sign' ? { hold: 'pen' } : {}) },
+  })),
+  // One person as you'd meet them: &as=driver&show=close
+  close: (['defiant', 'yelling', 'alarmed', 'smug'] as const).map((face) => ({ name: face, pose: {}, face })),
+  faces: FACES.map((face) => ({ name: face, pose: {}, face })),
   holds: HOLD_KINDS.map((hold) => ({ name: hold, pose: { hold } })),
   wears: WEAR_KINDS.map((wear) => ({ name: wear, pose: {}, wear })),
   pieces: SET_KINDS.map((piece) => ({ name: piece, piece })),
 };
 const list = LISTS[show] ?? [];
 const small = show === 'pieces';
-const per = Math.min(list.length, small ? 6 : 8);
+const per = Math.min(list.length, small ? 6 : Number(q.get('per') ?? 8));
 const gap = small ? 1.3 : 1.35;
 const rows = Math.ceil(list.length / per);
 const cam = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, 0.1, 100);
@@ -62,12 +194,22 @@ list.forEach((s, i) => {
     g.rotation.y = turn;
     scene.add(g);
   } else {
-    const v = createHumanView(rollLook(i + 3, 'civ:sheet') as HumanColors, scene);
+    const v = createHumanView(s.look ?? as ?? (rollLook(i + 3, 'civ:sheet') as HumanColors), scene);
     v.root.position.set(x, 0, z);
     v.root.rotation.y = turn;
     v.applyPose(posed(s.pose!, 0.5));
     v.carry.hold(s.pose?.hold);
     v.carry.wear(s.wear ? [s.wear] : undefined);
+    if (s.face)
+      v.setFace(
+        undefined,
+        0,
+        0,
+        performanceAt(
+          { name: s.face, from: 0, until: 3, release: 99, held: true },
+          Number(q.get('at') ?? 1.2),
+        ),
+      );
     for (let n = 0; n < 4; n++) v.update(100 + n / 30);
   }
   const at = new THREE.Vector3(x, 0, z + (small ? 0.5 : 0.65)).project(cam);
@@ -78,5 +220,25 @@ list.forEach((s, i) => {
   l.style.top = `${((1 - at.y) / 2) * innerHeight}px`;
   document.body.append(l);
 });
+/** &show=window&as=driver: leaning on the sill of a truck, from where the officer stands. */
+if (show === 'window') {
+  buildCar(new THREE.Vector3(), { color: 0x6f7478, type: 'pickup', plate: 'PREVIEW' }, scene);
+  const v = createHumanView(as ?? AS.driver!, scene);
+  v.root.position.set(0.42, 0, 0.15);
+  v.root.rotation.y = 0.35;
+  v.applyPose(posed({ move: { name: 'sill', from: 0, yaw: 0 } }, 0.5));
+  if (v.pivots.neck) v.pivots.neck.rotation.y += 0.85;
+  v.setFace(
+    undefined,
+    0,
+    0,
+    performanceAt({ name: 'deadpan', from: 0, until: 3, release: 99, held: true }, 1.2),
+  );
+  for (let n = 0; n < 4; n++) v.update(100 + n / 30);
+  cam.position.set(2.25, 1.62, 0.95);
+  cam.fov = 38;
+  cam.updateProjectionMatrix();
+  cam.lookAt(0.45, 1.18, 0.12);
+}
 renderer.render(scene, cam);
 document.title = 'ready';
