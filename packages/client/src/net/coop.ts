@@ -23,6 +23,7 @@ import {
   type World,
 } from '@ci/sim';
 import { CATALOG } from '../content';
+import { sameScene } from './sameScene';
 import { LagMeter } from './lag';
 
 /** How many server ticks the jitter buffer aims to hold (2 = about 66 ms of smoothing). */
@@ -266,7 +267,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
             const old = shift?.calls[i]?.recording;
             if (old) c.recording = old;
           });
-          if (fresh.call && shift?.call) fresh.call.frames = shift.call.frames;
+          if (fresh.call && shift?.call && sameScene(shift.call, fresh.call))
+            fresh.call.frames = shift.call.frames;
           shift = fresh;
           world = shiftWorld(fresh);
           viewAs(world, me);

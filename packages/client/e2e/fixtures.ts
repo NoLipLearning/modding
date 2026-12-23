@@ -91,6 +91,8 @@ export type CI = {
   soundScene(): { scene: string; ambience: number; music: number; musicLoaded: boolean };
   clips(): { listed: number; ready: number };
   programs(): number;
+  /** Builds ahead what the drive to a call would, and says how long each frame's share took. */
+  warmAll(): number[];
   programNames(): string[];
   memory(): { geometries: number; textures: number; objects: number; heap: number };
   /** Captions showing now. */

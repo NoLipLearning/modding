@@ -25,15 +25,17 @@ async function playCall(page: Page, n: number) {
   await page.waitForFunction((n) => window.__ci.shift()!.calls[n]?.state === 'enRoute', n, {
     timeout: 60_000,
   });
-  const loadMs = await page.evaluate((n) => {
+  const { loadMs, driveMs } = await page.evaluate((n) => {
     const ci = window.__ci;
+    // The test jumps to the scene. A player drives there, and those frames build the people ahead.
+    const driveMs = Math.max(...ci.warmAll());
     const s = ci.shift()!;
     const c = s.calls[n]!;
     s.patrol.officer.pos.x = c.at.x;
     s.patrol.officer.pos.z = c.at.z;
     const t0 = performance.now();
     ci.advance(0.2);
-    return performance.now() - t0;
+    return { loadMs: performance.now() - t0, driveMs };
   }, n);
   expect(await page.evaluate(() => !!window.__ci.shift()!.call)).toBe(true);
   // Let the scene draw so every program it starts with is built.
@@ -68,7 +70,7 @@ async function playCall(page: Page, n: number) {
   });
   expect(await page.evaluate(() => !!window.__ci.shift()!.call)).toBe(false);
   await page.waitForTimeout(500);
-  return { id, loadMs, newPrograms: after.n - before.n, fresh };
+  return { id, loadMs, driveMs, newPrograms: after.n - before.n, fresh };
 }
 
 async function startShift(page: Page, time: string, seed: number) {
@@ -102,7 +104,7 @@ for (const time of ['day', 'dusk', 'night'])
     const rows = [];
     for (let n = 0; n < 3; n++) rows.push(await playCall(page, n));
     console.log(
-      `smooth ${time}: ${JSON.stringify(rows.map((r) => ({ ...r, loadMs: Math.round(r.loadMs) })))}`,
+      `smooth ${time}: ${JSON.stringify(rows.map((r) => ({ ...r, loadMs: Math.round(r.loadMs), driveMs: Math.round(r.driveMs) })))}`,
     );
     for (const r of rows) {
       expect(r.newPrograms, `${r.id}: ${r.fresh.join(' ; ')}`).toBe(0);

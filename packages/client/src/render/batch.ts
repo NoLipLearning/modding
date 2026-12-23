@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonGradient, toonUnique } from './style';
 
@@ -33,13 +32,8 @@ export class Batch {
     // Everything merges as a plain triangle list carrying only what the toon material reads.
     // A copy, so a shared (cached) geometry passed in is never moved.
     const g = plainCopy(geo).applyMatrix4(m);
-    if (geo instanceof RoundedBoxGeometry) {
-      geo.computeBoundingBox();
-      const size = geo.boundingBox!.getSize(new THREE.Vector3());
-      const at = geo.boundingBox!.getCenter(new THREE.Vector3());
-      const box = new THREE.BoxGeometry(size.x, size.y, size.z).translate(at.x, at.y, at.z);
-      this.square.set(g, plainCopy(box).applyMatrix4(m));
-    }
+    if (geo.userData.rounded || geo.type === 'RoundedBoxGeometry')
+      this.square.set(g, plainCopy(squareOf(geo)).applyMatrix4(m));
     const pile = this.piles.get(mat);
     if (pile) pile.push(g);
     else this.piles.set(mat, [g]);
@@ -55,7 +49,7 @@ export class Batch {
     frame?: Frame,
     ry = 0,
   ) {
-    this.add(mat, new THREE.BoxGeometry(w, h, d), x, y, z, { frame, ry });
+    this.add(mat, plainBox(w, h, d), x, y, z, { frame, ry });
   }
   /** A box whose faces carry texture coordinates in metres (for repeating siding and slab textures). */
   mbox(
@@ -137,22 +131,62 @@ export class Batch {
 }
 
 /** A loose copy of `geo` as a plain triangle list with only position, normal and uv. */
-function plainCopy(geo: THREE.BufferGeometry): THREE.BufferGeometry {
-  const g = geo.index ? geo.toNonIndexed() : geo.clone();
-  for (const name of Object.keys(g.attributes))
-    if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
-  if (!g.attributes.uv)
-    g.setAttribute(
-      'uv',
-      new THREE.Float32BufferAttribute(new Array(g.attributes.position!.count * 2).fill(0), 2),
-    );
+export function plainCopy(geo: THREE.BufferGeometry): THREE.BufferGeometry {
+  // Read straight across: `geo.clone()` would build a ready-made shape from scratch before copying it.
+  const index = geo.index?.array;
+  const g = new THREE.BufferGeometry();
+  const n = index ? index.length : geo.attributes.position!.count;
+  for (const name of ['position', 'normal', 'uv'] as const) {
+    const from = geo.attributes[name] as THREE.BufferAttribute | undefined;
+    const size = from?.itemSize ?? 2;
+    if (!from && name !== 'uv') continue;
+    const to = new Float32Array(n * size);
+    if (from && !index) to.set(from.array as Float32Array);
+    else if (from)
+      for (let i = 0, o = 0; i < n; i++)
+        for (let k = 0, at = index![i]! * size; k < size; k++) to[o++] = from.array[at++]!;
+    g.setAttribute(name, new THREE.BufferAttribute(to, size));
+  }
   return g;
 }
 
+/** One box as a plain triangle list, kept to size every other box from. */
+let unitBox: THREE.BufferGeometry | null = null;
+/** The same corners, normals and uv as `THREE.BoxGeometry(w, h, d)`, already a plain triangle list. */
+export function plainBox(w: number, h: number, d: number): THREE.BufferGeometry {
+  unitBox ??= plainCopy(new THREE.BoxGeometry(1, 1, 1));
+  const g = plainCopy(unitBox);
+  const p = g.attributes.position!.array as Float32Array;
+  for (let i = 0; i < p.length; i += 3) {
+    p[i]! *= w;
+    p[i + 1]! *= h;
+    p[i + 2]! *= d;
+  }
+  return g;
+}
+
+const squares = new WeakMap<THREE.BufferGeometry, { version: number; box: THREE.BufferGeometry }>();
+/** The square-edged box round a rounded one, worked out once per shape (again if it has been moved). */
+function squareOf(geo: THREE.BufferGeometry): THREE.BufferGeometry {
+  const { version } = geo.attributes.position as THREE.BufferAttribute;
+  let had = squares.get(geo);
+  if (had?.version !== version) {
+    geo.computeBoundingBox();
+    const size = geo.boundingBox!.getSize(new THREE.Vector3());
+    const at = geo.boundingBox!.getCenter(new THREE.Vector3());
+    had = { version, box: plainBox(size.x, size.y, size.z).translate(at.x, at.y, at.z) };
+    squares.set(geo, had);
+  }
+  return had.box;
+}
+
 function paint(g: THREE.BufferGeometry, c: THREE.Color): void {
-  const n = g.attributes.position!.count;
-  const col = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+  const col = new Float32Array(g.attributes.position!.count * 3);
+  for (let i = 0; i < col.length; i += 3) {
+    col[i] = c.r;
+    col[i + 1] = c.g;
+    col[i + 2] = c.b;
+  }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }
 

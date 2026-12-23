@@ -347,6 +347,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         ch.userData.fitted = k;
         ch.position.set(ch.position.x * w, ch.position.y * h, ch.position.z * w);
         ch.scale.set(ch.scale.x * w, ch.scale.y * h, ch.scale.z * w);
+        // Shot off for now: the size it comes back at has to fit too.
+        const torn = ch.userData.torn as THREE.Vector3 | undefined;
+        torn?.set(torn.x * w, torn.y * h, torn.z * w);
       }
   };
   /** Builds the sculpted body again for `colors` (its shapes are cached per variant). */
@@ -384,6 +387,30 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     old.forEach(mendCloth);
     bodyMeshes.push(...wear.meshes);
     wearing = wearKey(colors);
+  };
+  /**
+   * Anything worn over a hole (an apron, a name tag, a tie) is shot off with it, or it would float
+   * over the wound and hide it.
+   */
+  const tear = (pivot: JointName, local: THREE.Vector3Like, radius: number) => {
+    const home = pivots[pivot as PivotName];
+    if (!home || holeStyle() === 'now') return;
+    home.updateWorldMatrix(true, false);
+    const world = home.localToWorld(_torn.set(local.x, local.y, local.z));
+    for (const m of wear.meshes) {
+      if (isCloth(m)) continue; // that gets a hole of its own: see `pierce`
+      if (m.userData.torn || wear.loose.some((l) => l.obj === m)) continue;
+      m.geometry.computeBoundingBox();
+      m.updateWorldMatrix(true, false);
+      const p = m.worldToLocal(_tornB.copy(world));
+      if (
+        m.geometry.boundingBox!.distanceToPoint(p) * BODY_SCALE >
+        Math.max(radius * 0.9, holeStyle() === 'pro' ? 0.05 : 0)
+      )
+        continue;
+      m.userData.torn = m.scale.clone();
+      m.scale.setScalar(1e-4);
+    }
   };
   fitTrunk();
   fitHead();
@@ -661,27 +688,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         rig.wound(local.x / k, local.y / k, local.z / k, clock, radius / BODY_SCALE / k);
       }
       if (pivot === 'neck' || pivot === 'spine') rig?.cough(clock);
-      // Anything worn over the hole (an apron, a name tag, a tie) is shot off with it, or it would
-      // float over the wound and hide it.
-      const home = pivots[pivot as PivotName];
-      if (home && holeStyle() !== 'now') {
-        home.updateWorldMatrix(true, false);
-        const world = home.localToWorld(_torn.set(local.x, local.y, local.z));
-        for (const m of wear.meshes) {
-          if (isCloth(m)) continue; // that gets a hole of its own: see `pierce`
-          if (m.userData.torn || wear.loose.some((l) => l.obj === m)) continue;
-          m.geometry.computeBoundingBox();
-          m.updateWorldMatrix(true, false);
-          const p = m.worldToLocal(_tornB.copy(world));
-          if (
-            m.geometry.boundingBox!.distanceToPoint(p) * BODY_SCALE >
-            Math.max(radius * 0.9, holeStyle() === 'pro' ? 0.05 : 0)
-          )
-            continue;
-          m.userData.torn = m.scale.clone();
-          m.scale.setScalar(1e-4);
-        }
-      }
+      tear(pivot, local, radius);
     },
     pierce(at, dir, rin, rout) {
       const d = _near.copy(dir as THREE.Vector3).normalize();

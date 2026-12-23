@@ -1,3 +1,5 @@
+import { burstDoors } from '../doors';
+import { runOffTo } from './runOff';
 import { slumped } from './slump';
 import { shooterTick } from './shootout';
 import { suspectFists, tickDriverFists } from '../fists';
@@ -564,7 +566,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       const fleeTo = d.extra?.fleeTo ?? world.incident.roles.driver.fleeTo;
       const hideAt = d.hide?.phase === 'run' ? d.hide.at : undefined;
-      const goal = hideAt ?? d.dashTo ?? (fleeTo ? pointAt(world, fleeTo) : null);
+      const goal = hideAt ?? d.dashTo ?? (fleeTo ? pointAt(world, fleeTo) : runOffTo(world));
       // Dec 19: a runner blinded by spray is slow and veers, and may trip; a healthy one gets going over a second.
       const blindRunner = blindRun(world);
       if (blindRunner.quit) {
@@ -582,6 +584,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         const aim = blindRunner.veer
           ? { ...goal, x: goal.x + blindRunner.veer, z: goal.z - blindRunner.veer }
           : goal;
+        burstDoors(world, d.pos);
         yawT = chase(world, aim, (d.legHits > 0 ? 2.4 : fleeSpeed(world, 4.4)) * blindRunner.mul);
         if (d.legHits >= 1 && world.rng.next() < DT * 1.5) {
           const ragdoll = startRagdoll(world, 'fall');

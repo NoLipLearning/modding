@@ -318,6 +318,8 @@ export type Driver = {
   reachGun?: boolean;
   /** Plan 13 step 12 wildcard: running for a weapon on the ground, here. */
   dashTo?: Vec3;
+  /** Where he is running to on a call that names no place for it (see `driver/runOff.ts`). */
+  runTo?: Vec3;
   /** Hiding from the officers, where they ran, and how long nobody has seen them (k9Track.ts). */
   hide?: import('./k9Track').Hide;
   trail?: Vec3[];

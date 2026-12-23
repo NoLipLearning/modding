@@ -121,9 +121,15 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
   // trunk itself (anatomy.ts, `wearOver`), so they fit every body. Only what hangs free or sits on
   // another part is added here.
   switch (outfit) {
-    case 'apron':
-      asCloth(add(box(fx(0.34), 0.42, 0.012), tint(APRON_COLORS, 3), at.hips, 0, -0.16, front + 0.012));
+    case 'apron': {
+      // The skirt wraps round the front of the hips; a flat board stood off them at both sides.
+      const skirt = new THREE.BoxGeometry(fx(0.34), 0.42, 0.012, 8);
+      const p = skirt.getAttribute('position');
+      for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.07 * (p.getX(i) / fx(0.17)) ** 2);
+      skirt.computeVertexNormals();
+      asCloth(add(skirt, tint(APRON_COLORS, 3), at.hips, 0, -0.16, front + 0.012));
       break;
+    }
     case 'bartender':
       add(box(0.07, 0.03, 0.02), 0x18181c, at.spine, 0, 0.57, front - 0.01); // bow tie
       break;

@@ -1,5 +1,6 @@
 import {
   aboutPerson,
+  calledInText,
   callClock,
   clockJumps,
   GOOD_ENDINGS,
@@ -447,7 +448,7 @@ export function computeReview(rec: Recording): Review {
   if (took)
     add(
       toHospital
-        ? `EMS took the ${(rec.suspect ?? 'driver').toLowerCase()} to hospital`
+        ? `EMS took ${calledInText(rec.suspect)} to hospital`
         : 'EMS took the injured bystander to hospital',
       3,
     );
@@ -565,7 +566,7 @@ export function computeReview(rec: Recording): Review {
     outcome,
     verdict,
     truth: {
-      label: `What the ${(rec.suspect ?? 'Driver').toLowerCase()} had:`,
+      label: `What ${calledInText(rec.suspect)} had:`,
       text: aboutPerson(truthText(rec, has, reveal?.item ?? null), rec.suspectSex),
     },
     duration: rec.duration,

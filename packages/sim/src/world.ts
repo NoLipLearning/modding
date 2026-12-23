@@ -806,7 +806,19 @@ export function stateHash(world: World): string {
     ...(world.scene
       ? [world.scene.on, world.scene.done.length, world.scene.node, world.scene.step, world.scene.at]
       : []),
-    ...(world.trip ? [world.trip.near, world.trip.threwAt ?? -1, world.trip.hitAt ?? -1] : []),
+    ...(world.trip
+      ? [
+          world.trip.near,
+          world.trip.windAt ?? -1,
+          world.trip.oi ?? -1,
+          world.trip.threwAt ?? -1,
+          world.trip.hitAt ?? -1,
+          world.trip.said,
+        ]
+      : []),
+    ...(world.k9
+      ? [world.k9.phase, world.k9.dog.mode, world.k9.dog.pos.x, world.k9.dog.pos.z, world.k9.petBy ?? -1]
+      : []),
     d.ragdoll ? d.ragdoll.pos[6]! : -1,
     d.ragdoll ? d.ragdoll.pos[7]! : -1,
     d.ragdoll ? d.ragdoll.pos[8]! : -1,

@@ -380,6 +380,9 @@
             "near": "manStart",
             "radius": 3,
             "who": "driver"
+          },
+          {
+            "event": "tased"
           }
         ]
       },
@@ -1803,7 +1806,38 @@
               "max": 9
             }
           ],
-          "next": "out"
+          "branch": [
+            {
+              "if": "arrived:clear",
+              "next": "out"
+            },
+            {
+              "next": "stalled"
+            }
+          ]
+        },
+        {
+          "id": "stalled",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Move the truck!",
+              "loud": 3
+            },
+            {
+              "act": {
+                "who": "buddy",
+                "do": "walk",
+                "to": "driverDoor",
+                "stop": 0.7
+              }
+            },
+            {
+              "until": "!apart:buddy,driverDoor,1.2",
+              "max": 9
+            }
+          ],
+          "next": "buddyDrives"
         },
         {
           "id": "buddySay",
