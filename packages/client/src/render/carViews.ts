@@ -6,6 +6,7 @@ import { buildFireEngine } from './fireEngine';
 import { buildRailTruck, RAIL_TOP } from './railKit';
 import { buildCar, currentLivery, type CarView } from './car';
 import { newMotion, skidding, stepMotion, type MotionState } from './carMotion';
+import { carSits } from './terrain';
 import { createSkidMarks } from './skidMarks';
 
 type Car = NonNullable<Frame['cars']>[number];
@@ -155,16 +156,17 @@ export function createCarViews(scene: THREE.Scene) {
         const seated = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 1.3;
         const sway = c.engine ? 0.5 : c.ambulance ? 0.8 : seated ? 0.45 : 1;
         l.tyres = skids.track(c, skidding(m, c.speed), l.tyres ?? null);
+        const sits = carSits(c.pos, c.yaw);
         l.view.group.position.set(
           c.pos.x,
-          (fl ? -0.035 : 0) + (c.hirail ? RAIL_TOP : 0) + m.heave * sway,
+          sits.y + (fl ? -0.035 : 0) + (c.hirail ? RAIL_TOP : 0) + m.heave * sway,
           c.pos.z,
         );
         l.view.group.rotation.order = 'YXZ';
         l.view.group.rotation.set(
-          (bit(0) + bit(1) - bit(2) - bit(3)) * 0.012 + m.pitch * sway,
+          (bit(0) + bit(1) - bit(2) - bit(3)) * 0.012 + m.pitch * sway - sits.nose,
           c.yaw,
-          (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02 + m.roll * sway,
+          (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02 + m.roll * sway + sits.left,
         );
         if (l.beacon) l.beacon.emissiveIntensity = 0.4 + 9 * Math.max(0, Math.sin(t * 7)) ** 3;
         if (l.view.rearDoor) l.view.rearDoor.rotation.y = c.rear ?? 0;

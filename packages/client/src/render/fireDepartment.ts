@@ -10,6 +10,7 @@ import { LIQUID, liquidMaterial, splashBlobs, splashStreak } from './liquid';
 import { createPuffs } from './smokePuffs';
 import { paint } from './partKit';
 import { toon } from './style';
+import { groundY } from './terrain';
 import { createDrops } from './water/waterDrops';
 import { WaterGrid } from './water/waterGrid';
 import { createWaterSurface } from './water/waterSurface';
@@ -213,6 +214,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
   };
 
   const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  /** The same, `y` metres above the ground there. */
+  const over = (x: number, y: number, z: number) => v(x, y + groundY(x, z), z);
 
   function drawFires(f: Frame, dt: number, eye: { x: number; z: number }): void {
     const fires = f.fires ?? [];
@@ -301,7 +304,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const m = c?.men.find((x) => x.i === i);
       h.root.visible = !!m;
       if (!m) return;
-      h.root.position.set(m.x, 0, m.z);
+      h.root.position.set(m.x, groundY(m.x, m.z), m.z);
       h.root.rotation.set(0, m.yaw, 0);
       h.carry.hold(toolOf(i, m.act));
       const legs = m.act === 'walk' || m.act === 'run' || m.act === 'panic' || m.act === 'bucketRun';
@@ -373,24 +376,24 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       // The nozzle points where the water goes, and the hands are on it.
       const j = f.fireCrew?.jets.find((x) => x.man === m.i);
       const flat = j ? Math.hypot(j.vx, j.vz) : 1;
-      hose.nozzle.position.set(m.x + s * 0.42, low ? 0.35 : high, m.z + c * 0.42);
+      hose.nozzle.position.set(m.x + s * 0.42, (low ? 0.35 : high) + groundY(m.x, m.z), m.z + c * 0.42);
       hose.nozzle.rotation.set(j ? -Math.atan2(j.vy, flat) : 0.2, j ? Math.atan2(j.vx, j.vz) : m.yaw, 0);
       const back = hose.nozzle.localToWorld(v(0, -0.05, -0.3));
       const pts = [
         back,
-        v(m.x - s * 0.05 - c * 0.26, low ? 0.2 : high * 0.85, m.z - c * 0.05 + s * 0.26),
-        v(m.x - s * 0.75 - c * 0.2, low ? 0.05 : 0.34, m.z - c * 0.75 + s * 0.2),
-        v(m.x - s * 1.35, 0.05, m.z - c * 1.35),
+        over(m.x - s * 0.05 - c * 0.26, low ? 0.2 : high * 0.85, m.z - c * 0.05 + s * 0.26),
+        over(m.x - s * 0.75 - c * 0.2, low ? 0.05 : 0.34, m.z - c * 0.75 + s * 0.2),
+        over(m.x - s * 1.35, 0.05, m.z - c * 1.35),
       ];
       const from = pts[3]!;
       // The pump panel is in the middle of whichever side of the engine faces them.
-      let to = v(m.x - s * 7, 0.05, m.z - c * 7);
+      let to = over(m.x - s * 7, 0.05, m.z - c * 7);
       if (car) {
         const [cs, cc] = [Math.sin(car.yaw), Math.cos(car.yaw)];
         const sd = (m.x - car.pos.x) * cc - (m.z - car.pos.z) * cs > 0 ? 1 : -1;
         const along = 0.55 - n * 0.35;
         const spot = (out: number, y: number) =>
-          v(car.pos.x + cc * sd * out + cs * along, y, car.pos.z - cs * sd * out + cc * along);
+          over(car.pos.x + cc * sd * out + cs * along, y, car.pos.z - cs * sd * out + cc * along);
         to = spot(ENGINE_HALF.x + 0.75, 0.05);
         const wall = spot(ENGINE_HALF.x - 0.02, 0.92);
         wind(pts, from, to, n);
@@ -413,7 +416,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       [0.5, -0.8],
       [0.75, 0.7],
     ] as const)
-      pts.push(v(a.x + (b.x - a.x) * k + uz * w * off, 0.05, a.z + (b.z - a.z) * k - ux * w * off));
+      pts.push(over(a.x + (b.x - a.x) * k + uz * w * off, 0.05, a.z + (b.z - a.z) * k - ux * w * off));
   }
 
   function drawWater(f: Frame, dt: number, eye: { x: number; y: number; z: number }): void {

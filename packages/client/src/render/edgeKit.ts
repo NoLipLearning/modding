@@ -43,6 +43,7 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
   const concrete = toon(0x9a968e);
   const pine = [toon(0x1d3a26), toon(0x22422a), toon(0x1a3324)];
   const hill = toonUnique({ color: 0x1f3a1d, raw: true });
+  const meadow = toonUnique({ color: 0x3c5a2c, raw: true });
   const stripes = toonUnique({ map: stripeTexture(0xe0782a, 0xf4f1ea, 6), color: 0xffffff, raw: true });
   const gateArm = toonUnique({ map: stripeTexture(0xc8352a, 0xf4f1ea, 10), color: 0xffffff, raw: true });
   const blinkers: { mat: THREE.MeshToonMaterial; phase: number; rate: number }[] = [];
@@ -106,6 +107,9 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
         break;
       case 'ridge':
         if (a) ridge(a);
+        break;
+      case 'hills':
+        if (a) hills(a, e.facing ?? 'e');
         break;
       case 'boardwalk':
         if (a) boardwalk(a);
@@ -208,24 +212,93 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
     }
   }
 
+  /** Rolling ground drawn over an area, `height` metres high at each point, in squares of about `cell` metres. */
+  function land(a: Rect, cell: number, height: (x: number, z: number) => number, mat: THREE.Material = hill) {
+    const w = a.maxX - a.minX;
+    const d = a.maxZ - a.minZ;
+    const g = new THREE.PlaneGeometry(w, d, Math.ceil(w / cell), Math.ceil(d / cell)).rotateX(-Math.PI / 2);
+    g.translate((a.minX + a.maxX) / 2, 0, (a.minZ + a.maxZ) / 2);
+    const p = g.attributes.position!;
+    for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat);
+    m.receiveShadow = true;
+    extra.push(m);
+  }
+
+  /** Grassy hills with a few trees: flat at the edge facing the town, and where a road runs out into them. */
+  function hills(a: Rect, facing: 'n' | 's' | 'e' | 'w') {
+    const dice = seededRng(`${level.id}:hills:${a.minX}:${a.minZ}`);
+    const along = facing === 'e' || facing === 'w';
+    const [from, to, deep] = along ? [a.minZ, a.maxZ, a.maxX - a.minX] : [a.minX, a.maxX, a.maxZ - a.minZ];
+    const ease = (v: number) => {
+      const k = Math.min(1, Math.max(0, v));
+      return k * k * (3 - 2 * k);
+    };
+    const into = (x: number, z: number) =>
+      ({ e: a.maxX - x, w: x - a.minX, n: a.maxZ - z, s: z - a.minZ })[facing];
+    const gaps = roads
+      .filter((r) => r.minX < a.maxX && r.maxX > a.minX && r.minZ < a.maxZ && r.maxZ > a.minZ)
+      .map((r) => (along ? [r.minZ, r.maxZ] : [r.minX, r.maxX]) as [number, number]);
+    const height = (x: number, z: number) => {
+      const i = into(x, z);
+      const s = along ? z : x;
+      const roll = 0.62 + 0.26 * Math.sin(s * 0.043 + 0.8) + 0.2 * Math.sin(s * 0.083 + i * 0.05 + 2);
+      let y =
+        deep * 0.19 * ease(i / (deep * 0.8)) * roll +
+        1.6 * ease(i / 14) * (1 + Math.sin(s * 0.14 + i * 0.11));
+      y *= ease((s - from) / 26) * ease((to - s) / 26);
+      for (const [lo, hi] of gaps)
+        y *= Math.max(ease(Math.max(lo - 2 - s, s - hi - 2) / 18), ease((i - 14) / 40));
+      return y;
+    };
+    land(a, 5, height, meadow);
+    for (let n = Math.round(((to - from) * deep) / 330); n > 0; n--) {
+      const i = deep * (0.16 + 0.8 * dice());
+      const s = from + (to - from) * dice();
+      const [x, z] = along
+        ? [facing === 'e' ? a.maxX - i : a.minX + i, s]
+        : [s, facing === 'n' ? a.maxZ - i : a.minZ + i];
+      const size = 0.9 + dice() * 0.7;
+      const m = pine[Math.floor(dice() * pine.length)]!;
+      const turn = dice() * 3;
+      const y = height(x, z);
+      if (gaps.some(([lo, hi]) => s > lo - 4 && s < hi + 4)) continue;
+      b.add(sleeper, new THREE.CylinderGeometry(0.2 * size, 0.3 * size, 1.8 * size, 5), x, y + 0.7 * size, z);
+      for (let k = 0; k < 3; k++)
+        b.add(
+          m,
+          new THREE.ConeGeometry((2 - k * 0.5) * size, 2.4 * size, 6),
+          x,
+          y + (2 + k * 1.4) * size,
+          z,
+          { ry: turn + k },
+        );
+    }
+  }
+
   /** A rising dark slope with rows of pines on it. */
   function ridge(a: Rect) {
     const north = a.minZ > 0;
     const d = a.maxZ - a.minZ;
-    const slope = new THREE.Mesh(new THREE.PlaneGeometry(a.maxX - a.minX, d * 1.2), hill);
-    slope.rotation.x = -Math.PI / 2 + (north ? -0.32 : 0.32);
-    slope.position.set((a.minX + a.maxX) / 2, d * 0.17, (a.minZ + a.maxZ) / 2);
-    slope.receiveShadow = true;
-    extra.push(slope);
+    // Higher and lower along its length, with dips in the crest, so it reads as hills and not as a ramp.
+    const height = (x: number, into: number) => {
+      const swell = 0.9 + 0.4 * Math.sin(x * 0.041 + (north ? 0.6 : 2.1)) + 0.17 * Math.sin(x * 0.097 + 1.3);
+      return Math.max(
+        0,
+        into * Math.tan(0.32) * swell + Math.sin(x * 0.16 + into * 0.3) * Math.min(0.7, into * 0.05),
+      );
+    };
+    const foot = (z: number) => (north ? z - a.minZ : a.maxZ - z);
+    land({ ...a, ...(north ? { maxZ: a.maxZ + 3 } : { minZ: a.minZ - 3 }) }, 6, (x, z) => height(x, foot(z)));
     const rail = edges.filter((e) => e.kind === 'rail' && e.area).map((e) => e.area!);
-    const rise = Math.tan(0.32);
     for (let z = a.minZ + 5; z < a.maxZ; z += 3.6)
       for (let x = a.minX + rand() * 3; x < a.maxX; x += 3 + rand() * 2.2) {
         if (rail.some((r) => x > r.minX - 2 && x < r.maxX + 2)) continue;
         // Keep the road ends open for a few rows so the barricades read.
         if (z < a.minZ + 16 && roads.some((r) => x > r.minX - 3 && x < r.maxX + 3)) continue;
         const into = north ? z - a.minZ : a.maxZ - z;
-        const y = into * rise;
+        const y = height(x, into);
         const s = 0.85 + rand() * 0.55 + into * 0.03;
         const m = pine[Math.floor(rand() * pine.length)]!;
         b.add(sleeper, new THREE.CylinderGeometry(0.2 * s, 0.3 * s, 1.6 * s, 5), x, y + 0.8 * s, z);

@@ -1,12 +1,31 @@
 import type { Level } from './schemas';
 
+/** The ground of this level is not flat everywhere. */
+export const hilly = (level: Level): boolean => !!level.terrain || !!level.hills?.length;
+
+/** The little hills of a level (`hills`), each a smooth hump that meets the flat ground without an edge. */
+function humpsAt(level: Level, x: number, z: number): number {
+  let y = 0;
+  for (const k of level.hills ?? []) {
+    const u = (x - k.x) / k.rx;
+    const v = (z - k.z) / k.rz;
+    const d = 1 - u * u - v * v;
+    if (d > 0) y += k.h * d * d;
+  }
+  return y;
+}
+
 /**
- * Height of the ground at a point (m). A level is flat unless it has `terrain`: a grid of heights,
+ * Height of the ground at a point (m). A level is flat unless it has `hills` or `terrain`: a grid of heights,
  * smoothed between its points. Off the grid the ground is flat at 0, so end a hill at 0 or behind something solid.
  */
 export function heightAt(level: Level, x: number, z: number): number {
+  const y = level.hills ? humpsAt(level, x, z) : 0;
   const t = level.terrain;
-  if (!t) return 0;
+  return t ? y + gridAt(t, x, z) : y;
+}
+
+function gridAt(t: NonNullable<Level['terrain']>, x: number, z: number): number {
   const rows = t.heights.length;
   const cols = t.heights[0]!.length;
   const u = (x - t.at.x) / t.cell;
@@ -19,4 +38,23 @@ export function heightAt(level: Level, x: number, z: number): number {
   const near = t.heights[j]!;
   const far = t.heights[j + 1]!;
   return (near[i]! * (1 - a) + near[i + 1]! * a) * (1 - b) + (far[i]! * (1 - a) + far[i + 1]! * a) * b;
+}
+
+/** How a car sits on the ground: the height of its middle, how far its nose is up and its left side is up (radians). */
+export function carOnGround(
+  level: Level,
+  p: { x: number; z: number },
+  yaw: number,
+  half = { x: 0.8, z: 1.5 },
+): { y: number; nose: number; left: number } {
+  if (!hilly(level)) return { y: 0, nose: 0, left: 0 };
+  const s = Math.sin(yaw);
+  const c = Math.cos(yaw);
+  const h = (lx: number, lz: number) => heightAt(level, p.x + lx * c + lz * s, p.z - lx * s + lz * c);
+  const [f, b, l, r] = [h(0, half.z), h(0, -half.z), h(half.x, 0), h(-half.x, 0)];
+  return {
+    y: Math.max(h(0, 0), (f + b) / 2, (l + r) / 2),
+    nose: Math.atan2(f - b, 2 * half.z),
+    left: Math.atan2(l - r, 2 * half.x),
+  };
 }

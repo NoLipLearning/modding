@@ -1,0 +1,130 @@
+import { buildCatalog, carOnGround, dressSite, heightAt, type Level } from '@ci/shared';
+import { describe, expect, it } from 'vitest';
+import { createWorld, emptyInput, step, type World } from '../src/index';
+import { raycast } from '../src/raycast';
+import { contentFolder } from '../test/content';
+
+/**
+ * Dec 23, Eric: "add elevation around the town, like little hills". The hills must never grow through a street, a
+ * building or a call, and everybody has to walk, fall and be shot on them like on flat ground.
+ */
+const cat = buildCatalog(contentFolder('levels'), contentFolder('incidents'));
+const town = cat.levels.neighborhood!;
+const SLACK = 0.05;
+type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
+
+/** The highest the ground gets inside a rectangle. */
+function highest(level: Level, r: Rect): number {
+  let top = 0;
+  const nx = Math.max(1, Math.ceil((r.maxX - r.minX) / 0.5));
+  const nz = Math.max(1, Math.ceil((r.maxZ - r.minZ) / 0.5));
+  for (let i = 0; i <= nx; i++)
+    for (let j = 0; j <= nz; j++)
+      top = Math.max(
+        top,
+        heightAt(level, r.minX + ((r.maxX - r.minX) * i) / nx, r.minZ + ((r.maxZ - r.minZ) * j) / nz),
+      );
+  return top;
+}
+
+describe('the little hills in town', () => {
+  it('there are some, and none is a cliff', () => {
+    expect(town.hills!.length).toBeGreaterThan(20);
+    for (const k of town.hills!) expect(k.h / Math.min(k.rx, k.rz), `${k.x},${k.z}`).toBeLessThan(0.3);
+  });
+
+  it('leave every street, building, room, door, thing and path flat', () => {
+    const bad: string[] = [];
+    const flat = (what: string, r: Rect) => {
+      const h = highest(town, r);
+      if (h > SLACK) bad.push(`${what} ${r.minX.toFixed(1)},${r.minZ.toFixed(1)} is on ${h.toFixed(2)} m`);
+    };
+    const spot = (what: string, p: { x: number; z: number }) =>
+      flat(what, { minX: p.x, maxX: p.x, minZ: p.z, maxZ: p.z });
+    for (const s of town.surfaces ?? []) flat(s.kind, s.area);
+    // A yard tree may stand on one (it is drawn at its height, and its trunk is a solid); nothing else may.
+    const trees = town.props.filter((p) => p.kind === 'tree').map((p) => p.pos);
+    const trunk = (s: Rect) =>
+      trees.some((t) => t.x > s.minX && t.x < s.maxX && t.z > s.minZ && t.z < s.maxZ);
+    for (const s of town.solids) if (!trunk(s)) flat('solid', s);
+    for (const r of town.interior?.rooms ?? []) for (const a of r.areas) flat('room', a);
+    for (const d of town.doors ?? []) spot('door', d.hinge);
+    for (const [n, p] of Object.entries(town.points)) spot(`point ${n}`, p);
+    for (const p of town.props) if (p.kind !== 'tree') spot(p.kind, p.pos);
+    expect(bad).toEqual([]);
+  });
+
+  it('leave every call flat, wherever in town it can happen', () => {
+    let seen = 0;
+    const bad = new Set<string>();
+    for (const inc of cat.incidents.filter((i) => i.level === town.id))
+      for (const site of (town.sites ?? []).filter((s) => s.kinds.some((k) => k === inc.site.kind))) {
+        const dressed = dressSite(town, site, inc)!;
+        const spots = [
+          ...Object.entries(dressed.points ?? {}),
+          ...(dressed.adds?.props ?? []).map((p) => [p.id ?? p.kind, p.pos] as const),
+        ];
+        seen += spots.length;
+        for (const [n, p] of spots)
+          if (
+            p.y > -50 &&
+            highest(town, { minX: p.x - 1, maxX: p.x + 1, minZ: p.z - 1, maxZ: p.z + 1 }) > 0.12
+          )
+            bad.add(`${inc.id} at ${site.id}: ${n} ${p.x.toFixed(1)},${p.z.toFixed(1)}`);
+      }
+    expect(seen).toBeGreaterThan(200);
+    expect([...bad]).toEqual([]);
+  });
+
+  const big = town.hills![0]!;
+  const call = cat.incidents.find((i) => i.level === town.id)!;
+  const make = (): World => createWorld(town, call, { seed: 4, driverMode: 'comply' });
+
+  it('carry the officer over the top without a hop, and stop a shot at the slope', () => {
+    const w = make();
+    const o = w.officer;
+    o.pos = { x: big.x, y: 0, z: big.z + big.rz + 1.5 };
+    let top = 0;
+    for (let i = 0; i < 260 && o.pos.z > big.z - 2; i++) {
+      step(w, { ...emptyInput(w), yaw: 0, move: { x: 0, z: 1 } });
+      expect(Math.abs(o.pos.y - heightAt(town, o.pos.x, o.pos.z))).toBeLessThan(0.06);
+      top = Math.max(top, o.pos.y);
+    }
+    expect(top).toBeGreaterThan(big.h * 0.95);
+    const from = { x: big.x, y: big.h / 2, z: big.z + big.rz + 1 };
+    const hit = raycast(w, from, { x: 0, y: 0, z: -1 }, 40)!;
+    expect(hit.kind === 'world' && hit.tag).toBe('ground');
+    expect(hit.p.y).toBeCloseTo(heightAt(town, hit.p.x, hit.p.z), 1);
+    expect(hit.p.z).toBeGreaterThan(big.z);
+  });
+
+  it('stand everybody else on the slope: suspect, bystander and walker', () => {
+    const w = make();
+    const at = () => ({ x: big.x + 1, y: 0, z: big.z + 1 });
+    const h = heightAt(town, big.x + 1, big.z + 1);
+    expect(h).toBeGreaterThan(0.8);
+    w.driver.pos = at();
+    w.driver.state = 'standing' as World['driver']['state'];
+    w.walkers.push({ pos: at(), yaw: 0 } as World['walkers'][number]);
+    w.civilians.push({
+      ...(w.civilians[0] ?? {}),
+      id: 'hillcheck',
+      pos: at(),
+      yaw: 0,
+      state: 'calm',
+      hp: 100,
+    } as World['civilians'][number]);
+    step(w, emptyInput(w));
+    for (const p of [w.driver.pos, w.walkers.at(-1)!.pos, w.civilians.at(-1)!.pos])
+      expect(p.y).toBeCloseTo(heightAt(town, p.x, p.z), 3);
+  });
+
+  it('lift and tip a car that drives onto one, and the officer in it', () => {
+    const up = carOnGround(town, { x: big.x + big.rx * 0.5, z: big.z }, -Math.PI / 2);
+    expect(up.y).toBeGreaterThan(0.5);
+    // Facing the top (toward -x): nose up, level side to side.
+    expect(up.nose).toBeGreaterThan(0.1);
+    expect(Math.abs(up.left)).toBeLessThan(0.05);
+    expect(carOnGround(town, { x: 0, z: 0 }, 0)).toEqual({ y: 0, nose: 0, left: 0 });
+  });
+});

@@ -6,6 +6,7 @@ import { LOOKS } from './raccoonMesh';
 import { FINE, Mover, createRaccoonFlock, type Drawn, type MoveName } from './raccoonRig';
 import type { SkinAnswer, SkinJob } from './raccoonWorker';
 import { toonUnique } from './style';
+import { groundY } from './terrain';
 
 /**
  * The raccoons (sim `critters.ts`) in the call: which of the three builds each one is, where it is
@@ -223,7 +224,11 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
       c.v[a] = go + (c.v[a]! - go - w * q0 * dt) * fade;
     }
     c.at[1] = Math.max(0, c.at[1]);
-    c.root.compose(v.set(c.at[0], c.at[1], c.at[2]), q.setFromEuler(e.set(0, c.at[3], 0)), s.setScalar(size));
+    c.root.compose(
+      v.set(c.at[0], c.at[1] + groundY(c.at[0], c.at[2]), c.at[2]),
+      q.setFromEuler(e.set(0, c.at[3], 0)),
+      s.setScalar(size),
+    );
     if (pose === P.wind || pose === P.leap) fight = t;
     c.move = moveOf(c, pose, t);
 

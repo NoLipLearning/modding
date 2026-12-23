@@ -141,13 +141,13 @@ function slopeAt(level: Level, x: number, z: number): Vec3 {
 }
 
 /** How far along a ray it goes into a hilly ground, or -1: walked in short steps, then halved in on. */
-function rayHill(level: Level, origin: Vec3, rd: Vec3, max: number): number {
+function rayHill(level: Level, origin: Vec3, rd: Vec3, max: number, from = 0): number {
   const over = (t: number) => {
     const p = at(origin, rd, t);
     return p.y - heightAt(level, p.x, p.z);
   };
-  if (over(0) < 0) return -1;
-  for (let lo = 0; lo < max; lo += 0.25) {
+  if (over(from) < 0) return -1;
+  for (let lo = from; lo < max; lo += 0.25) {
     const hi = Math.min(max, lo + 0.25);
     if (over(hi) >= 0) continue;
     let a = lo;
@@ -160,6 +160,35 @@ function rayHill(level: Level, origin: Vec3, rd: Vec3, max: number): number {
     return a;
   }
   return -1;
+}
+
+/**
+ * The same for a flat level with little hills on it. The long march is only done where the ray passes low over one,
+ * because every look anybody takes across town comes through here.
+ */
+function rayHumps(level: Level, origin: Vec3, rd: Vec3, max: number): number {
+  let best = -1;
+  const top = level.hills!.reduce((n, k) => n + k.h, 0);
+  for (const k of level.hills!) {
+    let a = 0;
+    let b = best < 0 ? max : best;
+    const slab = (o: number, d: number, lo: number, hi: number) => {
+      if (Math.abs(d) < 1e-9) {
+        if (o < lo || o > hi) b = -1;
+        return;
+      }
+      const [p, q] = [(lo - o) / d, (hi - o) / d];
+      a = Math.max(a, Math.min(p, q));
+      b = Math.min(b, Math.max(p, q));
+    };
+    slab(origin.x, rd.x, k.x - k.rx, k.x + k.rx);
+    slab(origin.z, rd.z, k.z - k.rz, k.z + k.rz);
+    slab(origin.y, rd.y, -0.01, top);
+    if (a >= b) continue;
+    const t = rayHill(level, origin, rd, b, a);
+    if (t >= 0 && (best < 0 || t < best)) best = t;
+  }
+  return best;
 }
 
 /** A point `h` metres above the ground at `p`, for looking from or at somebody standing there. */
@@ -287,7 +316,7 @@ export function raycast(
       const l = up ? 0.04 : 0.22 * s;
       const fx = Math.sin(c.yaw) * l;
       const fz = Math.cos(c.yaw) * l;
-      const y = c.y + 0.2 * s;
+      const y = heightAt(world.level, c.x, c.z) + c.y + 0.2 * s;
       const a = { x: c.x - fx, y, z: c.z - fz };
       const b = { x: c.x + fx, y: y + up * 0.36 * s, z: c.z + fz };
       const t = rayCapsule(origin, rd, a, b, 0.19 * s);
@@ -325,6 +354,13 @@ export function raycast(
     const t = -origin.y / rd.y;
     if (t >= 0 && t <= maxDist && (!best || t < best.dist))
       best = { kind: 'world', p: at(origin, rd, t), n: { x: 0, y: 1, z: 0 }, dist: t, tag: 'ground' };
+  }
+  if (world.level.hills?.length) {
+    const t = rayHumps(world.level, origin, rd, best ? Math.min(maxDist, best.dist) : maxDist);
+    if (t >= 0) {
+      const p = at(origin, rd, t);
+      best = { kind: 'world', p, n: slopeAt(world.level, p.x, p.z), dist: t, tag: 'ground' };
+    }
   }
   return best;
 }
