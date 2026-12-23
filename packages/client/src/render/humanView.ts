@@ -587,7 +587,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (!!colors.big === on) return;
       colors = { ...colors, big: on || undefined };
       const wounds = digs.slice();
+      variant = variantFor(colors);
       reshape();
+      fingers.dress();
       shape = shapeKey(colors);
       const nextWear = wearKey(colors);
       // Knocked off already: a hat that is on the ground stays there.

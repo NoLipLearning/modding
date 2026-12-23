@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BODY_SCALE } from '@ci/sim';
 import { SEGMENT_BY_NAME, type Variant } from './sculpt/anatomy';
-import { CHUNK } from './sculpt/body';
+import { chunkOf } from './sculpt/body';
 
 /**
  * Keeps people's hands out of their own heads. The arm poses were made for a smaller head, and gestures,
@@ -48,7 +48,7 @@ const _q = new THREE.Quaternion();
 /** How deep a ball at `p` (in the part's own space) is in it, and the way out in `_n`. Rig units. */
 function depthIn(part: Part, p: THREE.Vector3, r: number, v: Variant): number {
   const seg = SEGMENT_BY_NAME.get(part)!;
-  const [w, h] = CHUNK[part]!;
+  const [w, h] = chunkOf(part, v.big);
   const least = Math.min(w, h);
   const at = (x: number, y: number, z: number) => seg.sample(x / w, y / h, z / w, v) * least;
   const d = at(p.x, p.y, p.z);

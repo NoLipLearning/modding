@@ -7,15 +7,16 @@ import { POSES as HAND_POSES } from '../src/render/handPoses';
 import { createPersonHands } from '../src/render/personHands';
 import { lookFrom } from '../src/render/faceRig';
 import { SEGMENT_BY_NAME } from '../src/render/sculpt/anatomy';
-import { CHUNK, variantFor } from '../src/render/sculpt/body';
+import { chunkOf, variantFor } from '../src/render/sculpt/body';
 
 const STAND: readonly number[] = POSES.idle ?? Object.values(POSES)[0]!;
 const LOOK = { skin: 0xd1a07e, top: 0x2f5d7a, bottom: 0x2b3552, hair: 0x3b2618 };
 /** How deep the deepest corner of the hands is in the head (metres). */
-function inHead(h: ReturnType<typeof createHumanView>): number {
+function inHead(h: ReturnType<typeof createHumanView>, big = false): number {
+  const variant = variantFor({ ...LOOK, big });
   h.root.updateMatrixWorld(true);
   const seg = SEGMENT_BY_NAME.get('neck')!;
-  const [w, tall] = CHUNK.neck!;
+  const [w, tall] = chunkOf('neck', variant.big);
   const v = new THREE.Vector3();
   let deep = 0;
   for (const s of ['handL', 'handR'] as const)
@@ -25,7 +26,7 @@ function inHead(h: ReturnType<typeof createHumanView>): number {
       [-0.2, 0.05],
     ] as const) {
       h.pivots.neck!.worldToLocal(h.pivots[s]!.localToWorld(v.set(0, y, 0)));
-      deep = Math.max(deep, r - seg.sample(v.x / w, v.y / tall, v.z / w, variantFor(LOOK)) * w);
+      deep = Math.max(deep, r - seg.sample(v.x / w, v.y / tall, v.z / w, variant) * w);
     }
   return deep * BODY_SCALE;
 }
@@ -132,4 +133,27 @@ it('winding the replay back puts the arms straight where they belong', () => {
   for (let i = 0; i < 40; i++) h.applyLivePose(pose, life(20 + i / 30));
   h.applyLivePose(pose, life(3));
   expect(inHead(h)).toBeLessThan(0.03);
+});
+
+it('a big head (the grill trip) keeps its fingers, has no second pair of hands, and keeps its hands out', () => {
+  const pose = [...STAND];
+  [pose[6], pose[7], pose[8]] = [-1.4, 0.8, -2.2];
+  const h = createHumanView(LOOK, new THREE.Group());
+  near(3);
+  const hands = () =>
+    h.pivots.handL!.children.filter((o) => (o as THREE.Mesh).isMesh && o.visible).map((o) => o.name);
+  h.applyLivePose(pose, life(1));
+  h.update(1);
+  const before = hands();
+  expect(before).toContain('fingersL');
+  h.setBig(true);
+  expect(hands()).toEqual(before);
+  for (let i = 0; i < 30; i++) h.applyLivePose(pose, life(1 + i / 30));
+  h.update(2);
+  expect(hands()).toEqual(before);
+  expect(inHead(h, true)).toBeLessThan(0.04);
+  h.setBig(false);
+  h.applyLivePose(pose, life(3));
+  h.update(3);
+  expect(hands()).toEqual(before);
 });
