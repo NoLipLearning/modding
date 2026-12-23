@@ -438,6 +438,15 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const spare = new Map<string, HumanView[]>();
   const SPARE_MAX = 10;
   const spareCount = () => [...spare.values()].reduce((n, l) => n + l.length, 0);
+  const HANDLER_LOOK = { skin: 0x8d5a3b, top: 0x1d2b4f, bottom: 0x1a2440, hair: 0x1a1410, vest: true };
+  /** The K9 and his handler: made on the way to a call, out of sight, so his arrival stalls nothing. */
+  const bringDog = () => {
+    if (k9Dog) return;
+    k9Dog = createDogView(scene);
+    k9Handler = createHumanView(HANDLER_LOOK, scene);
+    k9Handler.gun.visible = k9Handler.phone.visible = k9Handler.knife.visible = false;
+    k9Dog.root.visible = k9Handler.root.visible = false;
+  };
   /** A body with this look: one built ahead if there is one, else built now. */
   const takeBody = (look: Look): HumanView => {
     const h = spare.get(JSON.stringify(look))?.pop();
@@ -601,7 +610,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       }
       return false;
     },
-    prewarmShapes: (looks) => looks.some((l) => prebuild(l)),
+    prewarmShapes(looks) {
+      // The ambulance crew and the K9 unit may turn up halfway through any call.
+      if ([...looks, ...MEDIC_LOOKS, HANDLER_LOOK].some((l) => prebuild(l))) return true;
+      const made = !!k9Dog;
+      bringDog();
+      return !made;
+    },
     setBig(on) {
       for (const h of [driver, officer, ...extras, ...civilians, ...mates, ...medics, ...walkers, k9Handler])
         h?.setBig(on);
@@ -854,14 +869,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       });
       if (f.critters) raccoons ??= createRaccoonView(scene);
       raccoons?.apply(f.critters, f.t);
-      if (f.k9 && !k9Dog) {
-        k9Dog = createDogView(scene);
-        k9Handler = createHumanView(
-          { skin: 0x8d5a3b, top: 0x1d2b4f, bottom: 0x1a2440, hair: 0x1a1410, vest: true },
-          scene,
-        );
-        k9Handler.gun.visible = k9Handler.phone.visible = k9Handler.knife.visible = false;
-      }
+      if (f.k9) bringDog();
       if (k9Dog && k9Handler) {
         k9Dog.root.visible = k9Handler.root.visible = !!f.k9;
         if (!f.k9) dogCarry.show(undefined, k9Dog);

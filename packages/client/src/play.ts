@@ -1461,6 +1461,16 @@ export function createPlay(d: PlayDeps) {
       const n = Math.round(seconds * 30);
       for (let i = 0; i < n; i++) stepOnce({ ...emptyInput(world!), ...testInput });
     },
+    /** Tests: everything the drive to the call builds ahead, one frame's share at a time, and how long each took. */
+    warmAll(): number[] {
+      const ms: number[] = [];
+      do {
+        const t0 = performance.now();
+        prewarmCall();
+        ms.push(performance.now() - t0);
+      } while (shapeQueue.length || warmQueue.length || bigQueue.length);
+      return ms;
+    },
     /** Returns true when the call (or the shift) is over and the review should show. */
     frame(dt: number): boolean {
       // On a co-op shift the ticks arrive from the server: catch up if a call started or ended.
