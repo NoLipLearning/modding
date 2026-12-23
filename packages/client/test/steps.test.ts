@@ -277,3 +277,34 @@ describe('going down and getting up', () => {
     new THREE.Matrix4().identity().elements.forEach((v, i) => expect(e[i]).toBeCloseTo(v, 6));
   });
 });
+
+describe('the head rides level', () => {
+  /** How far the skull goes up and down and how far it tips. */
+  const ride = (v: number) => {
+    const h = createHumanView(look, new THREE.Scene());
+    const seen = { y: [] as number[], roll: [] as number[] };
+    const p = new THREE.Vector3();
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    for (let i = 0; i < 240; i++) {
+      const [t, z] = [i / 60, (v * i) / 60];
+      h.root.position.set(0, 0, z);
+      h.applyLivePose(POSES.idle, { t, x: 0, z, yaw: 0, lookAt: null });
+      h.update(t);
+      h.root.updateMatrixWorld(true);
+      if (i < 120) continue;
+      seen.y.push(h.pivots.neck!.getWorldPosition(p).y);
+      seen.roll.push(e.setFromQuaternion(h.pivots.neck!.getWorldQuaternion(q), 'YXZ').z);
+    }
+    const range = (a: number[]) => Math.max(...a) - Math.min(...a);
+    return { bob: range(seen.y), roll: range(seen.roll) };
+  };
+  test.each([0.6, 1, 1.4, 2])('walking at %f m/s', (v) => {
+    const { bob, roll } = ride(v);
+    expect(bob).toBeLessThan(0.012);
+    expect(roll).toBeLessThan(0.02);
+  });
+  test('and running it goes up and down no more than a runner does', () => {
+    expect(ride(4).bob).toBeLessThan(0.055);
+  });
+});

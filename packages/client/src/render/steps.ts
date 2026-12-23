@@ -329,10 +329,10 @@ export function createSteps() {
       const c = Math.cos(g.phase) * going;
       const up = Math.max(feet[0]!.hold, feet[1]!.hold);
       const loose = g.loose ?? 0;
-      hips.position.x += c * (0.02 * (1 - 0.5 * g.run) + 0.05 * loose) * up;
+      hips.position.x += c * (0.012 * (1 - 0.5 * g.run) + 0.05 * loose) * up;
       hips.position.y += RAISE * up;
       hips.rotation.y += s * 0.1 * up;
-      hips.rotation.z += c * (0.045 + 0.13 * loose) * up;
+      hips.rotation.z += c * (mix(0.045, 0.025, g.run) + 0.13 * loose) * up;
       _hq.setFromEuler(hips.rotation);
 
       // Where each ankle goes, in the root's own space (rig units).
@@ -369,7 +369,9 @@ export function createSteps() {
         need = Math.max(need, (_h.y - most) * smooth((f.hold - 0.5) * 2));
       });
       need = Math.min(0.14, need);
-      drop = fresh || need > drop ? need : drop + (need - drop) * (1 - Math.exp(-14 * dt));
+      // While walking they stay nearly that low and the knees give instead, or the head would bob.
+      const rise = mix(14, mix(0.8, 9, g.run ** 3), going * (1 - loose));
+      drop = fresh || need > drop ? need : drop + (need - drop) * (1 - Math.exp(-rise * dt));
       hips.position.y -= drop;
 
       feet.forEach((f, i) => {

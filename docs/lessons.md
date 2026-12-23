@@ -131,3 +131,5 @@ costs you time, in the form "do this, because that happened".
   rules count steps by the ground covered (`sim/src/gait.ts`) and the picture nails each foot where it lands and bends the leg to it
   (`client/src/render/steps.ts`). Anything new that moves a person must move `stride` along; `walkedThisTick` misses people in a shootout. A pose
   only sets how low the hips are and where the legs rest: don't swing legs in a pose.
+- **A small bounce can shake something else that swings.** The new steps moved the body 3 to 5 cm, in time with the soft head's own
+  wobble (`createSlosh`), which made it several times bigger. After changing how a body moves, measure the head too, not only the part you changed.

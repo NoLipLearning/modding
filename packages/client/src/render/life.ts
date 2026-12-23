@@ -223,7 +223,7 @@ export function createLife(seed: number) {
           out[side]! += (i ? -0.06 : 0.06) * k * idle;
         }
         // Running, the whole body leaves the ground and comes down again.
-        out[0]! -= Math.cos(2 * gait.phase) * 0.07 * run * k + 0.05 * run * k;
+        out[0]! -= Math.cos(2 * gait.phase) * 0.035 * run * k + 0.05 * run * k;
         // The shoulders turn against the hips (`steps.ts` turns those).
         out[3]! -= s * (0.19 + run * 0.05) * k;
         out[5]! += s * 0.09 * k;
