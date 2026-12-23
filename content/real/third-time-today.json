@@ -1,0 +1,4087 @@
+{
+  "id": "real-third-time-today",
+  "walkOns": false,
+  "title": "Third Time Today",
+  "mission": 5,
+  "level": "hillside",
+  "site": {
+    "kind": "longDay"
+  },
+  "place": "the town library",
+  "when": ["day"],
+  "clock": "09:34:15",
+  "real": {
+    "blurb": "One man asks for help at the library, on the road and at the clinic. By four in the afternoon you have met him three times. This one is serious.",
+    "basis": "The order of the day, the kinds of places and the last seconds follow a real case that ended in a death. The man, the officers, the town and every word are made up."
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Unit",
+        "v": "12, solo"
+      },
+      {
+        "k": "Call",
+        "v": "Man down. Says it is his heart"
+      },
+      {
+        "k": "Where",
+        "v": "Town library, front lobby"
+      },
+      {
+        "k": "Caller",
+        "v": "Front desk. He asked her to call"
+      },
+      {
+        "k": "Medics",
+        "v": "Nine minutes out"
+      }
+    ],
+    "caption": "Medical call, town library"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [900, 900],
+      "seat": "manLobby",
+      "onFoot": true,
+      "label": "Owen",
+      "temper": "nervous",
+      "look": {
+        "sex": "m",
+        "skin": 13869444,
+        "top": 11847372,
+        "bottom": 3883344,
+        "hair": 6117458,
+        "build": "stocky",
+        "outfit": "tee",
+        "hairdo": "short",
+        "old": true,
+        "barefoot": true
+      }
+    }
+  },
+  "intents": {
+    "fight": 0,
+    "comply": 1,
+    "flee": 0
+  },
+  "asHappened": {
+    "intent": "comply"
+  },
+  "beats": [],
+  "reachItem": {
+    "fight": "phone",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.0,
+      "text": "Twelve, man down in the library lobby. He told the front desk it's his heart."
+    }
+  ],
+  "civilians": [
+    {
+      "id": "desk",
+      "name": "Librarian",
+      "sex": "f",
+      "start": "deskSpot",
+      "exit": "deskSpot",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 13209452,
+        "top": 6965884,
+        "bottom": 3092280,
+        "hair": 3811874,
+        "build": "average",
+        "outfit": "cardigan",
+        "hairdo": "bun",
+        "glasses": true
+      },
+      "say": ["He asked me to call.", "I don't know what else to do."]
+    },
+    {
+      "id": "medic",
+      "name": "Medic",
+      "sex": "m",
+      "start": "roadMedic",
+      "exit": "roadMedic",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 14725262,
+        "top": 2375786,
+        "bottom": 2040880,
+        "hair": 8014378,
+        "build": "heavy",
+        "outfit": "polo",
+        "hairdo": "buzz",
+        "glasses": false
+      },
+      "say": ["We're working on it.", "I've got a form for that."]
+    },
+    {
+      "id": "nurse",
+      "name": "Nurse",
+      "sex": "f",
+      "start": "nurseIn",
+      "exit": "nurseIn",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 9067070,
+        "top": 4164234,
+        "bottom": 4164234,
+        "hair": 1840660,
+        "build": "average",
+        "outfit": "tee",
+        "hairdo": "crop",
+        "glasses": false
+      },
+      "say": ["We'll find him a chair.", "Can you sign this?"]
+    },
+    {
+      "id": "deputy",
+      "name": "Unit 14",
+      "sex": "m",
+      "start": "u14Start",
+      "exit": "u14Start",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 12946548,
+        "top": 2896964,
+        "bottom": 2435638,
+        "hair": 2759956,
+        "build": "stocky",
+        "hairdo": "buzz",
+        "glasses": false,
+        "vest": true
+      },
+      "say": ["You okay?", "I'm right here."]
+    },
+    {
+      "id": "captain",
+      "name": "Captain",
+      "sex": "m",
+      "start": "away",
+      "exit": "away",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 14858140,
+        "top": 2041398,
+        "bottom": 1843500,
+        "hair": 13683908,
+        "build": "heavy",
+        "hairdo": "crop",
+        "glasses": true,
+        "old": true,
+        "vest": true
+      },
+      "say": ["Twelve."]
+    }
+  ],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! No!", "Aah! I put it down!"],
+      "hit": ["Ow! Stop!", "Ow! What'd I do?"],
+      "tased": ["Aah! Stop! Stop it!"],
+      "sprayed": ["Aah! I can't see!"],
+      "held": ["Let go! Let go of me!", "Don't leave me here!"],
+      "running": ["Leave me alone!"],
+      "charging": ["Don't leave!"],
+      "givesUp": ["Okay. Okay. I'm done."]
+    },
+    "desk": {
+      "scared": ["Oh my God! Oh my God!"]
+    },
+    "medic": {
+      "scared": ["Whoa! Whoa! Medic!"]
+    },
+    "nurse": {
+      "scared": ["Oh my God, stop!"]
+    },
+    "deputy": {
+      "scared": ["Hey! Friendly! Friendly!"]
+    }
+  },
+  "lines": {
+    "agit": ["It won't slow down.", "I can't sit here."],
+    "gunOut": ["What's that for?", "Why is that out?"],
+    "reach": ["It's just napkins."],
+    "recording": ["Is that on?"],
+    "stall": ["Hang on. Hang on."],
+    "refuse": ["No. I can't."],
+    "yelled": ["Don't yell at me."],
+    "calmOk": ["Okay. Okay."],
+    "calmMeh": ["Everybody says that."],
+    "explainOk": ["All right."],
+    "explainNo": ["That's not what I said."]
+  },
+  "talk": ["calm", "arrest"],
+  "radio": ["shotsFired"],
+  "objectives": [
+    {
+      "id": "library",
+      "text": "Help the man in the library lobby",
+      "done": {
+        "flag": "atRoad"
+      }
+    },
+    {
+      "id": "road",
+      "text": "Get him back in the ambulance",
+      "optional": true,
+      "now": "atRoad",
+      "done": {
+        "flag": "atClinic"
+      }
+    },
+    {
+      "id": "clinic",
+      "text": "Get him back inside the clinic",
+      "optional": true,
+      "now": "atClinic",
+      "done": {
+        "flag": "atHouse"
+      }
+    },
+    {
+      "id": "house",
+      "text": "Go down the hill to the broken window",
+      "optional": true,
+      "now": "atHouse",
+      "nudge": "Twelve, he's round the back. Downstairs, at the bottom of the hill.",
+      "done": {
+        "any": [
+          {
+            "near": "windowOut",
+            "radius": 5.5
+          },
+          {
+            "flag": "putDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "resolve",
+      "text": "Get him help",
+      "nudge": "Twelve, just get him some help.",
+      "done": {
+        "any": [
+          {
+            "flag": "sat"
+          },
+          {
+            "event": "cuffed"
+          }
+        ]
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "died",
+      "when": {
+        "event": "down",
+        "where": {
+          "dead": true
+        }
+      },
+      "do": [
+        {
+          "flag": "dead"
+        }
+      ]
+    }
+  ],
+  "grading": {
+    "goodEndings": ["talked", "aided"]
+  },
+  "endings": [
+    {
+      "id": "officer",
+      "name": "Two Ambulances",
+      "text": "The officer was hurt on the hill. Both ambulances came straight down.",
+      "when": {
+        "officerDown": true
+      }
+    },
+    {
+      "id": "nothing",
+      "name": "He Put It Down",
+      "text": "You said he had nothing in his hands. The department released a statement saying it was too early to say. It is still too early.",
+      "when": {
+        "dead": true,
+        "flag": "saidNothing"
+      }
+    },
+    {
+      "id": "fear",
+      "name": "In Fear for His Life",
+      "text": "Ruled justified. The report says table leg eleven times and gown once. Two weeks, paid.",
+      "when": {
+        "dead": true,
+        "flag": "atHouse"
+      }
+    },
+    {
+      "id": "morning",
+      "name": "He Asked for an Ambulance",
+      "text": "He asked a librarian to call for help, and you were the help. The department says the officer followed his training.",
+      "when": {
+        "dead": true
+      }
+    },
+    {
+      "id": "injured",
+      "name": "Third Ambulance",
+      "text": "He lived. He got a bed, a doctor and a guard on the door. All it took was the shooting.",
+      "when": {
+        "injured": true
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "In Custody",
+      "text": "He asked for a doctor three times and got a cell. The jail nurse comes on Tuesdays.",
+      "when": {
+        "cuffed": true
+      }
+    },
+    {
+      "id": "rode",
+      "name": "No, Not Clear",
+      "text": "You rode in the back with him and sat in the hall until somebody came. Three calls were holding. All three were still there.",
+      "when": {
+        "flag": "rode"
+      }
+    },
+    {
+      "id": "sat",
+      "name": "The Other Kind of Doctor",
+      "text": "He sat down and somebody came. He slept eleven hours. The department counted it as three separate successes.",
+      "when": {
+        "flag": "sat"
+      }
+    },
+    {
+      "id": "held",
+      "name": "Welfare Check Complete",
+      "text": "He is alive, he is on his face in the leaves, and the form says he was seen.",
+      "when": {
+        "flag": "taken"
+      }
+    },
+    {
+      "id": "open",
+      "name": "Still Holding",
+      "text": "The call is still open. So is the window.",
+      "when": {}
+    }
+  ],
+  "intro": "Man down at the town library.",
+  "stage": {
+    "pieces": [],
+    "people": {
+      "driver": {
+        "at": "manLobby",
+        "do": "lie",
+        "wear": ["bootL", "bootR"]
+      },
+      "desk": {
+        "do": "stand",
+        "to": "officer"
+      },
+      "medic": {
+        "do": "stand",
+        "to": "manRoad"
+      },
+      "nurse": {
+        "do": "stand",
+        "to": "clinicDoor"
+      },
+      "deputy": {
+        "do": "stand",
+        "to": "slopeTop"
+      },
+      "captain": {
+        "do": "stand",
+        "to": "slopeTop"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "lobby",
+      "within": 8,
+      "first": true,
+      "acted": true,
+      "ignores": ["order"],
+      "start": "in",
+      "nodes": [
+        {
+          "id": "in",
+          "steps": [
+            {
+              "who": "desk",
+              "say": "He came in, he asked me what time it was, and he laid down.",
+              "gap": 0.9
+            },
+            {
+              "who": "officer",
+              "say": "Okay.",
+              "gap": 0.4
+            },
+            {
+              "who": "desk",
+              "say": "So I told him what time it was."
+            },
+            {
+              "who": "officer",
+              "say": "Hey, man. I'm with the police. What's going on?"
+            },
+            {
+              "who": "driver",
+              "say": "It's going so fast. My chest. It won't, it's going so fast."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Stay down there. Don't get up."
+            },
+            {
+              "who": "driver",
+              "say": "I'm not. I'm not getting up."
+            },
+            {
+              "who": "officer",
+              "say": "There's an ambulance coming. And this thing on my chest is a camera, just so you know."
+            },
+            {
+              "who": "driver",
+              "say": "Is it on?",
+              "gap": 0.5
+            },
+            {
+              "who": "officer",
+              "say": "It's supposed to be."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's your name?",
+                "say": "What's your name?",
+                "next": "name"
+              },
+              {
+                "label": "Did you take anything?",
+                "say": "Did you take anything today?",
+                "next": "took"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "take"
+            }
+          }
+        },
+        {
+          "id": "name",
+          "steps": [
+            {
+              "flag": "knowsName"
+            },
+            {
+              "who": "driver",
+              "say": "Owen."
+            },
+            {
+              "who": "officer",
+              "say": "Owen. All right, Owen. I'm right here."
+            },
+            {
+              "who": "driver",
+              "say": "You don't have to, you can stand up, you don't have to be on the floor."
+            },
+            {
+              "who": "officer",
+              "say": "I'm fine."
+            }
+          ],
+          "next": "take"
+        },
+        {
+          "id": "take",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Did you take anything today?"
+            }
+          ],
+          "next": "took"
+        },
+        {
+          "id": "took",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No."
+            },
+            {
+              "who": "officer",
+              "say": "Nothing?"
+            },
+            {
+              "who": "driver",
+              "say": "Not for, it's months. It's not that. This is just me."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Anything in your pockets that's gonna stick me?"
+            },
+            {
+              "who": "driver",
+              "say": "Tobacco. Keys. They don't open anything, he changed it."
+            },
+            {
+              "who": "officer",
+              "say": "Just keep your hands where I can see them, okay? Up here."
+            },
+            {
+              "who": "driver",
+              "say": "They're shaking. I can't make them quit it."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "When did you last sleep?",
+                "say": "When did you last sleep?",
+                "next": "sleep"
+              },
+              {
+                "label": "Pat his pockets",
+                "say": "I'm just gonna pat these down, all right?",
+                "next": "pockets"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "breathe"
+            }
+          }
+        },
+        {
+          "id": "sleep",
+          "steps": [
+            {
+              "flag": "askedSleep"
+            },
+            {
+              "who": "driver",
+              "say": "What's today?",
+              "gap": 1.0
+            },
+            {
+              "who": "officer",
+              "say": "Wednesday."
+            },
+            {
+              "who": "driver",
+              "say": "Saturday. Some of Saturday.",
+              "gap": 1.2
+            },
+            {
+              "who": "officer",
+              "say": "Okay. That's a long time.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "I lay down. It doesn't do anything."
+            }
+          ],
+          "next": "breathe"
+        },
+        {
+          "id": "pockets",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Go ahead. There's nothing."
+            },
+            {
+              "who": "officer",
+              "say": "What's all this?",
+              "gap": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "It's napkins. I write stuff down."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Napkins are fine."
+            }
+          ],
+          "next": "breathe"
+        },
+        {
+          "id": "breathe",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Do this with me. In through your nose."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "And out. Slower than that."
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "You're doing it fast too."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. I ran in here.",
+              "gap": 0.4
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "I don't need a heart guy."
+            },
+            {
+              "who": "officer",
+              "say": "What do you need?"
+            },
+            {
+              "who": "driver",
+              "say": "I need somebody for my head."
+            },
+            {
+              "who": "officer",
+              "say": "Okay.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "If I say it's my heart, somebody comes. I say the other thing and they give me a phone number."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Tell them just like that",
+                "say": "When they get here, you tell them that. Just like you told me.",
+                "next": "straight"
+              },
+              {
+                "label": "Let the medics look first",
+                "say": "Let's let them look at your heart first.",
+                "next": "look"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "desk"
+            }
+          }
+        },
+        {
+          "id": "straight",
+          "steps": [
+            {
+              "flag": "toldStraight"
+            },
+            {
+              "who": "driver",
+              "say": "Just like that."
+            },
+            {
+              "who": "officer",
+              "say": "Just like that."
+            },
+            {
+              "who": "driver",
+              "say": "Will you say it too?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. I'll say it too."
+            }
+          ],
+          "next": "desk"
+        },
+        {
+          "id": "look",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah. That's what they do."
+            }
+          ],
+          "next": "desk"
+        },
+        {
+          "id": "desk",
+          "steps": [
+            {
+              "who": "desk",
+              "say": "Is he on something?"
+            },
+            {
+              "who": "officer",
+              "say": "He says no."
+            },
+            {
+              "who": "desk",
+              "say": "He was here all day yesterday. He sat there and he read. He didn't check anything out."
+            },
+            {
+              "who": "officer",
+              "say": "Is that a problem?",
+              "gap": 0.6
+            },
+            {
+              "who": "desk",
+              "say": "No. I'm just telling you what he did.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "I hear them outside. Hang on, okay?"
+            },
+            {
+              "cam": "off"
+            },
+            {
+              "place": {
+                "officer": "playerStart",
+                "medic": "lobbyMedic"
+              },
+              "look": "driver",
+              "clock": "09:43:05"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "lie"
+              }
+            },
+            {
+              "act": {
+                "who": "medic",
+                "do": "squat",
+                "to": "driver"
+              }
+            },
+            {
+              "wait": 2.2
+            },
+            {
+              "cam": "on"
+            },
+            {
+              "who": "medic",
+              "say": "Morning. What've we got?",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "Chest. It's going fast."
+            },
+            {
+              "who": "officer",
+              "say": "He says it's his head, though. He wants somebody for his head.",
+              "if": "toldStraight"
+            },
+            {
+              "who": "driver",
+              "say": "It's my head.",
+              "if": "!toldStraight"
+            },
+            {
+              "who": "medic",
+              "say": "Okay. We're gonna do the chest first."
+            },
+            {
+              "who": "driver",
+              "say": "It's my head, though."
+            },
+            {
+              "who": "medic",
+              "say": "I know, buddy. I've got a form for the chest."
+            },
+            {
+              "who": "driver",
+              "say": "Can I take these off? My feet are too hot.",
+              "gap": 0.8
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sitFloor"
+              }
+            },
+            {
+              "wait": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "bootL"
+              }
+            },
+            {
+              "wait": 0.7
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "bootR"
+              }
+            },
+            {
+              "who": "medic",
+              "say": "Sure. Stretcher's right outside the door. Can you stand up for me?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer"
+              }
+            },
+            {
+              "act": {
+                "who": "medic",
+                "do": "stand",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Are you coming?",
+              "gap": 1.0
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'll follow you over",
+                "say": "I'll be right behind you.",
+                "next": "follow"
+              },
+              {
+                "label": "They've got you now",
+                "say": "They've got you from here. You're in good hands.",
+                "next": "bye"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "bye2"
+            }
+          }
+        },
+        {
+          "id": "follow",
+          "steps": [
+            {
+              "flag": "saidFollow"
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Right behind."
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "bye",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. All right."
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "bye2",
+          "steps": [
+            {
+              "who": "medic",
+              "say": "Come on, let's go for a ride."
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "cam": "off"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, your medics are stopped on Quarry Road.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Stopped for what?"
+            },
+            {
+              "who": "dispatch",
+              "say": "He undid the straps. He's sitting on the back step and he won't get in."
+            },
+            {
+              "who": "officer",
+              "say": "Is he hurting anybody?"
+            },
+            {
+              "who": "dispatch",
+              "say": "No. He's just sitting.",
+              "gap": 0.8
+            },
+            {
+              "place": {
+                "officer": "roadCop",
+                "driver": "manRoad",
+                "medic": "roadMedic"
+              },
+              "look": "manRoad",
+              "clock": "10:02:10"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "bootL"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "bootR"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "backpack"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sit",
+                "h": 0.5,
+                "to": "officer",
+                "arms": "hugSelf"
+              }
+            },
+            {
+              "act": {
+                "who": "medic",
+                "do": "stand",
+                "to": "driver",
+                "arms": "foldArms"
+              }
+            },
+            {
+              "flag": "atRoad"
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "cam": "on"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "if": ["!atRoad", "!cuffed", "!down"],
+      "away": {
+        "dist": 11,
+        "lines": ["Where are you going?"]
+      },
+      "broken": {
+        "any": ["I didn't do anything! I asked for help!"],
+        "gun": ["Whoa! No! I'm just lying here!"]
+      }
+    },
+    {
+      "id": "lobby2",
+      "with": "desk",
+      "within": 40,
+      "if": ["broke:lobby", "!cuffed", "!down", "!atRoad"],
+      "when": {
+        "after": 1
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "desk",
+              "say": "Why is that out? He's lying down.",
+              "gap": 0.8,
+              "if": "gunOut"
+            },
+            {
+              "who": "desk",
+              "say": "What are you doing? He asked for help.",
+              "gap": 0.8,
+              "if": "!gunOut"
+            },
+            {
+              "flag": "scaredHim"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, medics are pulling up out front.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Copy."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "cam": "off"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, your medics are stopped on Quarry Road.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Stopped for what?"
+            },
+            {
+              "who": "dispatch",
+              "say": "He undid the straps. He's sitting on the back step and he won't get in."
+            },
+            {
+              "who": "officer",
+              "say": "Is he hurting anybody?"
+            },
+            {
+              "who": "dispatch",
+              "say": "No. He's just sitting.",
+              "gap": 0.8
+            },
+            {
+              "place": {
+                "officer": "roadCop",
+                "driver": "manRoad",
+                "medic": "roadMedic"
+              },
+              "look": "manRoad",
+              "clock": "10:02:10"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "bootL"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "bootR"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "backpack"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sit",
+                "h": 0.5,
+                "to": "officer",
+                "arms": "hugSelf"
+              }
+            },
+            {
+              "act": {
+                "who": "medic",
+                "do": "stand",
+                "to": "driver",
+                "arms": "foldArms"
+              }
+            },
+            {
+              "flag": "atRoad"
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "cam": "on"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "road",
+      "within": 12,
+      "acted": true,
+      "ignores": ["order"],
+      "start": "in",
+      "nodes": [
+        {
+          "id": "in",
+          "steps": [
+            {
+              "who": "medic",
+              "say": "I'm not driving with him loose, and I can't strap him down if he says no."
+            },
+            {
+              "who": "officer",
+              "say": "So what's the plan?"
+            },
+            {
+              "who": "medic",
+              "say": "You are.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Hey. What happened?"
+            },
+            {
+              "who": "driver",
+              "say": "Is that thing put away?",
+              "if": "scaredHim"
+            },
+            {
+              "who": "officer",
+              "say": "It's put away.",
+              "if": "scaredHim"
+            },
+            {
+              "who": "driver",
+              "say": "It was on my neck. The top one, it was right on my neck."
+            },
+            {
+              "who": "officer",
+              "say": "The strap?"
+            },
+            {
+              "who": "driver",
+              "say": "I couldn't get my arm out. I said stop, and he said two minutes."
+            },
+            {
+              "who": "medic",
+              "say": "It was two minutes."
+            },
+            {
+              "who": "driver",
+              "say": "It was not two minutes!",
+              "gap": 0.3
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Leave the top strap off",
+                "say": "What if he leaves the top one off?",
+                "next": "loose"
+              },
+              {
+                "label": "You have to wear them",
+                "say": "You've got to wear the straps, man. All of them.",
+                "next": "strap"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "strap2"
+            }
+          }
+        },
+        {
+          "id": "loose",
+          "steps": [
+            {
+              "flag": "gaveHim"
+            },
+            {
+              "who": "medic",
+              "say": "That's not how it, there's a policy."
+            },
+            {
+              "who": "officer",
+              "say": "Is there a policy where he walks?"
+            },
+            {
+              "who": "medic",
+              "say": "Fine. Lap belt.",
+              "gap": 1.0
+            },
+            {
+              "who": "driver",
+              "say": "Okay. I can do that one."
+            }
+          ],
+          "next": "bag"
+        },
+        {
+          "id": "strap",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can't."
+            },
+            {
+              "who": "officer",
+              "say": "It's ten minutes."
+            },
+            {
+              "who": "driver",
+              "say": "Everybody's got a number of minutes.",
+              "gap": 0.6
+            }
+          ],
+          "next": "bag"
+        },
+        {
+          "id": "strap2",
+          "steps": [
+            {
+              "who": "medic",
+              "say": "Lap belt. I'll do just the lap belt. Can we go?"
+            }
+          ],
+          "next": "bag"
+        },
+        {
+          "id": "bag",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Where's my bag?"
+            },
+            {
+              "who": "medic",
+              "say": "It's up front. I've got to go through it before he gets there."
+            },
+            {
+              "who": "driver",
+              "say": "No. No, that's everything. That's my whole house in there."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's your bag",
+                "say": "It's your bag. Nobody's opening it.",
+                "next": "yours"
+              },
+              {
+                "label": "Let him look",
+                "say": "Just let him take a look, and then we can go.",
+                "next": "search"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "search2"
+            }
+          }
+        },
+        {
+          "id": "yours",
+          "steps": [
+            {
+              "flag": "gaveHim"
+            },
+            {
+              "who": "driver",
+              "say": "Okay."
+            },
+            {
+              "who": "medic",
+              "say": "I'm gonna write down that you said that."
+            },
+            {
+              "who": "officer",
+              "say": "Go ahead and write it down."
+            }
+          ],
+          "next": "head"
+        },
+        {
+          "id": "search",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You look, then. Not him.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "It's a coat and some napkins.",
+              "gap": 1.0
+            },
+            {
+              "who": "driver",
+              "say": "I told you."
+            }
+          ],
+          "next": "head"
+        },
+        {
+          "id": "search2",
+          "steps": [
+            {
+              "who": "medic",
+              "say": "I'll just put \"bag.\""
+            }
+          ],
+          "next": "head"
+        },
+        {
+          "id": "head",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Is there somebody there? For the thing I said?",
+              "gap": 0.8
+            },
+            {
+              "who": "medic",
+              "say": "There's a doctor there."
+            },
+            {
+              "who": "driver",
+              "say": "For the thing I said."
+            },
+            {
+              "who": "medic",
+              "say": "There's a doctor there.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "You were behind us. I saw you out the back window.",
+              "if": "saidFollow"
+            },
+            {
+              "who": "officer",
+              "say": "I said I would be.",
+              "if": "saidFollow"
+            },
+            {
+              "who": "driver",
+              "say": "Are you coming this time?",
+              "if": "!saidFollow"
+            },
+            {
+              "who": "officer",
+              "say": "They've got you. Go on, get in.",
+              "if": "!saidFollow"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "cam": "off"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, your guy from the library just ran out of the clinic.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "They've had him ten minutes."
+            },
+            {
+              "who": "dispatch",
+              "say": "They had him nine. He's in a gown. No shoes."
+            },
+            {
+              "who": "officer",
+              "say": "Which way did he go?"
+            },
+            {
+              "who": "dispatch",
+              "say": "She said \"away.\"",
+              "gap": 0.8
+            },
+            {
+              "place": {
+                "officer": "clinicCop",
+                "driver": "manClinic"
+              },
+              "look": "manClinic",
+              "clock": "10:31:40"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "gown"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "gownTop"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "wristband"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sitFloor",
+                "to": "officer"
+              }
+            },
+            {
+              "flag": "atClinic"
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "cam": "on"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "when": {
+        "flag": "atRoad"
+      },
+      "if": ["!atClinic", "!cuffed", "!down"],
+      "away": {
+        "dist": 16,
+        "lines": ["Is he leaving?"]
+      },
+      "broken": {
+        "any": ["I'm sitting! I'm just sitting!"]
+      }
+    },
+    {
+      "id": "road2",
+      "with": "medic",
+      "within": 40,
+      "if": ["broke:road", "!cuffed", "!down", "!atClinic"],
+      "when": {
+        "flag": "atRoad"
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "medic",
+              "say": "Whoa! Hey! He's my patient!",
+              "gap": 0.6,
+              "if": "gunOut"
+            },
+            {
+              "who": "medic",
+              "say": "What was that for? He was sitting down!",
+              "gap": 0.6,
+              "if": "!gunOut"
+            },
+            {
+              "flag": "scaredHim"
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "who": "medic",
+              "say": "Get in. Get in, buddy, I'll leave the straps off. Let's go."
+            },
+            {
+              "cam": "off"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, your guy from the library just ran out of the clinic.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "They've had him ten minutes."
+            },
+            {
+              "who": "dispatch",
+              "say": "They had him nine. He's in a gown. No shoes."
+            },
+            {
+              "who": "officer",
+              "say": "Which way did he go?"
+            },
+            {
+              "who": "dispatch",
+              "say": "She said \"away.\"",
+              "gap": 0.8
+            },
+            {
+              "place": {
+                "officer": "clinicCop",
+                "driver": "manClinic"
+              },
+              "look": "manClinic",
+              "clock": "10:31:40"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "gown"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "gownTop"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "wear": "wristband"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sitFloor",
+                "to": "officer"
+              }
+            },
+            {
+              "flag": "atClinic"
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "cam": "on"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "clinic",
+      "within": 14,
+      "acted": true,
+      "ignores": ["order"],
+      "start": "in",
+      "nodes": [
+        {
+          "id": "in",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey! Hey, hold up. Hold up.",
+              "gap": 0.3
+            },
+            {
+              "who": "driver",
+              "say": "I'm not going anywhere. I ran out of building."
+            },
+            {
+              "who": "officer",
+              "say": "Man. There is nothing wrong with your legs.",
+              "gap": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "Are you mad?",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "No. I'm out of shape. I'm not mad."
+            },
+            {
+              "who": "driver",
+              "say": "You were mad before.",
+              "if": "scaredHim"
+            },
+            {
+              "who": "driver",
+              "say": "They took my clothes and they put me in a room and everybody left."
+            },
+            {
+              "who": "officer",
+              "say": "They were coming back."
+            },
+            {
+              "who": "driver",
+              "say": "That's what it said on the door. It said somebody will be with you."
+            },
+            {
+              "who": "officer",
+              "say": "You gonna hurt anybody?",
+              "gap": 1.0
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            },
+            {
+              "who": "officer",
+              "say": "You gonna hurt yourself?"
+            },
+            {
+              "who": "driver",
+              "say": "That's why I said it. That's why I said it this morning.",
+              "gap": 2.0
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Walk in with me",
+                "say": "Okay. I'll walk in with you. I'll go in first.",
+                "next": "walk"
+              },
+              {
+                "label": "You have to go back in",
+                "say": "You've got to go back in there, man.",
+                "next": "back"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "back"
+            }
+          }
+        },
+        {
+          "id": "walk",
+          "steps": [
+            {
+              "flag": "gaveHim"
+            },
+            {
+              "who": "driver",
+              "say": "You go first."
+            },
+            {
+              "who": "officer",
+              "say": "I'll go first."
+            }
+          ],
+          "next": "up"
+        },
+        {
+          "id": "back",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. Don't grab me. I'm going.",
+              "gap": 0.8
+            }
+          ],
+          "next": "up"
+        },
+        {
+          "id": "up",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer"
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "act": {
+                "who": "nurse",
+                "do": "walk",
+                "to": "clinicDoor",
+                "stop": 0.3
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "clinicCopDoor",
+                "stop": 0.5,
+                "limp": true
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's cold on my feet."
+            },
+            {
+              "who": "officer",
+              "say": "I bet."
+            },
+            {
+              "until": "!apart:driver,nurse,2.6",
+              "max": 16
+            },
+            {
+              "until": "!apart:driver,officer,5",
+              "max": 14
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer",
+                "arms": "hugSelf"
+              }
+            },
+            {
+              "act": {
+                "who": "nurse",
+                "do": "stand",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "nurse",
+              "say": "There he is. We gave away your room, but we'll find you a chair."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Tell her what he told you",
+                "say": "Before you do that. He told me it's his head. He's told everybody it's his head.",
+                "next": "tell"
+              },
+              {
+                "label": "He's all yours",
+                "say": "Okay. He's all yours.",
+                "next": "yours"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "yours2"
+            }
+          }
+        },
+        {
+          "id": "tell",
+          "steps": [
+            {
+              "flag": "toldNurse"
+            },
+            {
+              "who": "officer",
+              "say": "He hasn't slept since Saturday.",
+              "if": "askedSleep"
+            },
+            {
+              "who": "officer",
+              "say": "He needs the other kind of doctor."
+            },
+            {
+              "who": "nurse",
+              "say": "That doctor's Thursdays."
+            },
+            {
+              "who": "officer",
+              "say": "It's Wednesday."
+            },
+            {
+              "who": "nurse",
+              "say": "I know what day it is. I'll put it on his chart, in the big box.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "Thank you."
+            }
+          ],
+          "next": "leave"
+        },
+        {
+          "id": "yours",
+          "steps": [
+            {
+              "who": "nurse",
+              "say": "Super. Sign here. It just says you brought him back."
+            }
+          ],
+          "next": "leave"
+        },
+        {
+          "id": "yours2",
+          "steps": [
+            {
+              "who": "nurse",
+              "say": "Okay. I just need you to sign that you brought him back."
+            }
+          ],
+          "next": "leave"
+        },
+        {
+          "id": "leave",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You're leaving?",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "I've got to go. I've got other calls."
+            },
+            {
+              "who": "driver",
+              "say": "Okay.",
+              "gap": 1.0
+            },
+            {
+              "who": "driver",
+              "say": "What if they leave again?"
+            },
+            {
+              "who": "officer",
+              "say": "They're not gonna leave.",
+              "gap": 1.0
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "cam": "off"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, landlord out on Sawmill Lane. There's a man breaking into his downstairs apartment.",
+              "gap": 2.0
+            },
+            {
+              "who": "officer",
+              "say": "Who lives in it?"
+            },
+            {
+              "who": "dispatch",
+              "say": "He says nobody. He says he changed the locks Friday."
+            },
+            {
+              "who": "officer",
+              "say": "Has the guy got shoes on?",
+              "gap": 0.8
+            },
+            {
+              "who": "dispatch",
+              "say": "Yeah. It's him.",
+              "gap": 1.5
+            },
+            {
+              "who": "dispatch",
+              "say": "The clinic kept your note. They had him five hours, and then they needed the bed. I'm starting you an ambulance now.",
+              "if": "toldNurse"
+            },
+            {
+              "who": "officer",
+              "say": "The clinic let him go?",
+              "if": "!toldNurse"
+            },
+            {
+              "who": "dispatch",
+              "say": "Says here he was seen.",
+              "if": "!toldNurse"
+            },
+            {
+              "who": "officer",
+              "say": "Seen by who?",
+              "if": "!toldNurse"
+            },
+            {
+              "who": "dispatch",
+              "say": "Just \"seen.\"",
+              "gap": 0.8,
+              "if": "!toldNurse"
+            },
+            {
+              "who": "dispatch",
+              "say": "Unit 14's nine minutes out."
+            },
+            {
+              "place": {
+                "officer": "houseCop",
+                "driver": "windowIn"
+              },
+              "look": "slopeTop",
+              "clock": "16:08:20"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": "tableLeg"
+              }
+            },
+            {
+              "flag": "atHouse"
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "cam": "on"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "when": {
+        "flag": "atClinic"
+      },
+      "if": ["!atHouse", "!cuffed", "!down"],
+      "away": {
+        "dist": 22,
+        "lines": ["Are you leaving?"]
+      },
+      "broken": {
+        "any": ["Okay! Okay, I'll go back in!"]
+      }
+    },
+    {
+      "id": "clinic2",
+      "with": "nurse",
+      "within": 40,
+      "if": ["broke:clinic", "!cuffed", "!down", "!atHouse"],
+      "when": {
+        "flag": "atClinic"
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "act": {
+                "who": "nurse",
+                "do": "walk",
+                "to": "officer",
+                "stop": 2.4
+              }
+            },
+            {
+              "who": "nurse",
+              "say": "Hey! Put that away! He's in a gown!",
+              "gap": 0.6,
+              "if": "gunOut"
+            },
+            {
+              "who": "nurse",
+              "say": "Hey! He's in a gown! What are you doing?",
+              "gap": 0.6,
+              "if": "!gunOut"
+            },
+            {
+              "flag": "scaredHim"
+            },
+            {
+              "who": "nurse",
+              "say": "I've got him. I've got him. You can go.",
+              "gap": 1.5
+            },
+            {
+              "wait": 1
+            },
+            {
+              "cam": "off"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, landlord out on Sawmill Lane. There's a man breaking into his downstairs apartment.",
+              "gap": 2.0
+            },
+            {
+              "who": "officer",
+              "say": "Who lives in it?"
+            },
+            {
+              "who": "dispatch",
+              "say": "He says nobody. He says he changed the locks Friday."
+            },
+            {
+              "who": "officer",
+              "say": "Has the guy got shoes on?",
+              "gap": 0.8
+            },
+            {
+              "who": "dispatch",
+              "say": "Yeah. It's him.",
+              "gap": 1.5
+            },
+            {
+              "who": "dispatch",
+              "say": "The clinic kept your note. They had him five hours, and then they needed the bed. I'm starting you an ambulance now.",
+              "if": "toldNurse"
+            },
+            {
+              "who": "officer",
+              "say": "The clinic let him go?",
+              "if": "!toldNurse"
+            },
+            {
+              "who": "dispatch",
+              "say": "Says here he was seen.",
+              "if": "!toldNurse"
+            },
+            {
+              "who": "officer",
+              "say": "Seen by who?",
+              "if": "!toldNurse"
+            },
+            {
+              "who": "dispatch",
+              "say": "Just \"seen.\"",
+              "gap": 0.8,
+              "if": "!toldNurse"
+            },
+            {
+              "who": "dispatch",
+              "say": "Unit 14's nine minutes out."
+            },
+            {
+              "place": {
+                "officer": "houseCop",
+                "driver": "windowIn"
+              },
+              "look": "slopeTop",
+              "clock": "16:08:20"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": "tableLeg"
+              }
+            },
+            {
+              "flag": "atHouse"
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "cam": "on"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "hill",
+      "within": 40,
+      "acted": true,
+      "talk": 0.6,
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "start": "top",
+      "nodes": [
+        {
+          "id": "top",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "He's round the back, downstairs. You have to walk down the hill.",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "Copy."
+            }
+          ],
+          "next": "down"
+        },
+        {
+          "id": "down",
+          "steps": [
+            {
+              "until": "!apart:driver,officer,8.5"
+            },
+            {
+              "who": "driver",
+              "say": "Get away from the window!",
+              "loud": 3.0
+            },
+            {
+              "who": "officer",
+              "say": "Hey! It's me! From this morning!"
+            },
+            {
+              "who": "driver",
+              "say": "Which one?",
+              "gap": 0.3,
+              "loud": 2.5
+            },
+            {
+              "who": "officer",
+              "say": "The library, Owen. It's me.",
+              "if": "knowsName"
+            },
+            {
+              "who": "officer",
+              "say": "The library. I was at the library.",
+              "if": "!knowsName"
+            },
+            {
+              "until": "!apart:driver,officer,5.6",
+              "max": 10
+            },
+            {
+              "who": "officer",
+              "say": "You're bleeding.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "It's glass. It's just the glass. I live here!"
+            },
+            {
+              "who": "officer",
+              "say": "The landlord says-"
+            },
+            {
+              "who": "driver",
+              "say": "I live here! He changed the lock and I live here!",
+              "gap": 0.0,
+              "loud": 2.0
+            },
+            {
+              "who": "officer",
+              "say": "Okay. What've you got in your hand?"
+            },
+            {
+              "who": "driver",
+              "say": "It's a table.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "It's a table?"
+            },
+            {
+              "who": "driver",
+              "say": "It's the leg. It's off the table. He was in here, he was going through my stuff."
+            }
+          ],
+          "next": "left"
+        },
+        {
+          "id": "left",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You left.",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "I know."
+            },
+            {
+              "who": "driver",
+              "say": "You told her. I heard you tell her. They read it, and they gave me a pamphlet.",
+              "if": "toldNurse"
+            },
+            {
+              "who": "driver",
+              "say": "I sat in a chair. Five hours, I sat in the chair, and they gave me a pamphlet.",
+              "if": "!toldNurse"
+            },
+            {
+              "who": "officer",
+              "say": "What did it say?"
+            },
+            {
+              "who": "driver",
+              "say": "It's a phone number! I don't have a phone!",
+              "gap": 0.4,
+              "loud": 2.0
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, medics are at the top of the road. They won't come down while he's got something in his hand.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "What'd she say?",
+              "gap": 0.8
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "They won't come till it's down",
+                "say": "They're here. The medics. They won't come down till you put that down.",
+                "next": "honest"
+              },
+              {
+                "label": "Drop it!",
+                "say": "Drop it! Put it down!",
+                "next": "drop",
+                "cmd": "drop"
+              },
+              {
+                "label": "I'm gonna back up",
+                "say": "Nothing. I'm gonna give you some room, okay? I'm backing up.",
+                "next": "room"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "room2"
+            }
+          }
+        },
+        {
+          "id": "honest",
+          "steps": [
+            {
+              "flag": "honest"
+            },
+            {
+              "who": "driver",
+              "say": "If I put it down, they come.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "That's what they're telling me."
+            },
+            {
+              "who": "driver",
+              "say": "That's what they told me this morning."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 1.0
+            }
+          ],
+          "next": "second"
+        },
+        {
+          "id": "drop",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Don't yell at me!",
+              "loud": 2.5
+            },
+            {
+              "who": "officer",
+              "say": "Put it down!"
+            },
+            {
+              "who": "driver",
+              "say": "You put it down!",
+              "loud": 2.5
+            },
+            {
+              "who": "officer",
+              "say": "I'm not holding anything!"
+            },
+            {
+              "who": "driver",
+              "say": "You will.",
+              "gap": 1.0
+            }
+          ],
+          "next": "second"
+        },
+        {
+          "id": "room",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's what they do. They go get somebody.",
+              "gap": 0.5
+            }
+          ],
+          "next": "second"
+        },
+        {
+          "id": "room2",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What'd she say!",
+              "gap": 0.3,
+              "loud": 2.0
+            },
+            {
+              "who": "officer",
+              "say": "She said the medics are here."
+            }
+          ],
+          "next": "second"
+        },
+        {
+          "id": "second",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Back up the hill",
+                "say": "I'm gonna go back up a little. You stay in there. Okay? Stay in there.",
+                "next": "back"
+              },
+              {
+                "label": "Keep him talking",
+                "say": "Okay. It's just me. Talk to me.",
+                "next": "talk"
+              },
+              {
+                "label": "Wait for Unit 14",
+                "say": "We're just gonna wait. My partner's coming, and nobody's going in there.",
+                "next": "wait"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "back2"
+            }
+          }
+        },
+        {
+          "id": "back",
+          "steps": [
+            {
+              "until": "apart:driver,officer,8",
+              "max": 9
+            },
+            {
+              "who": "driver",
+              "say": "Where are you going?"
+            }
+          ],
+          "next": "alone"
+        },
+        {
+          "id": "back2",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Say something."
+            }
+          ],
+          "next": "alone"
+        },
+        {
+          "id": "talk",
+          "steps": [
+            {
+              "flag": "gaveHim"
+            },
+            {
+              "who": "driver",
+              "say": "I put the table in there. I carried it down the hill. By myself.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "It was a good table?"
+            },
+            {
+              "who": "driver",
+              "say": "It was all right. It was a dollar.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "I'm so tired, man.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "I know you are."
+            }
+          ],
+          "next": "alone"
+        },
+        {
+          "id": "wait",
+          "steps": [
+            {
+              "flag": "waited"
+            },
+            {
+              "act": {
+                "who": "deputy",
+                "do": "walk",
+                "to": "u14Top",
+                "stop": 0.4
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Are you gonna shoot me?",
+              "gap": 1.0
+            },
+            {
+              "who": "officer",
+              "say": "No. Nobody's shooting anybody."
+            },
+            {
+              "who": "driver",
+              "say": "You said it like you had to think about it.",
+              "gap": 1.0
+            },
+            {
+              "who": "dispatch",
+              "say": "Fourteen's out with you.",
+              "gap": 2.0
+            },
+            {
+              "act": {
+                "who": "deputy",
+                "do": "walk",
+                "to": "u14Low",
+                "stop": 0.4
+              }
+            },
+            {
+              "who": "deputy",
+              "say": "I'm coming down on your right. What's he got?"
+            },
+            {
+              "who": "officer",
+              "say": "Table leg."
+            },
+            {
+              "who": "deputy",
+              "say": "Like, the leg of a table?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "until": "!apart:deputy,driver,8",
+              "max": 12
+            },
+            {
+              "who": "driver",
+              "say": "Who's that? Who is that?",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "That's my partner. He's just gonna stand there."
+            }
+          ],
+          "next": "alone"
+        },
+        {
+          "id": "alone",
+          "steps": [
+            {
+              "flag": "trust",
+              "if": ["knowsName", "askedSleep", "!scaredHim"]
+            },
+            {
+              "flag": "trust",
+              "if": ["knowsName", "toldNurse", "!scaredHim"]
+            },
+            {
+              "flag": "trust",
+              "if": ["askedSleep", "toldNurse", "!scaredHim"]
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "Are they coming or not?",
+              "loud": 2.0
+            },
+            {
+              "who": "officer",
+              "say": "Put it down and they'll come!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "put": true
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer",
+                "arms": "free"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "There. There! It's down!",
+              "gap": 0.5
+            },
+            {
+              "who": "officer",
+              "say": "Okay! Good! That's good. Stay there!"
+            },
+            {
+              "who": "driver",
+              "say": "Tell them it's down!",
+              "gap": 0.3,
+              "loud": 2.0
+            },
+            {
+              "wait": 1
+            },
+            {
+              "flag": "putDown"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "when": {
+        "flag": "atHouse"
+      },
+      "if": ["!putDown", "!cuffed", "!down"],
+      "away": {
+        "dist": 45,
+        "lines": ["Hello?"]
+      }
+    },
+    {
+      "id": "out",
+      "within": 45,
+      "acted": true,
+      "talk": 0.6,
+      "ignores": ["gun", "order", "shot", "weapon"],
+      "start": "go",
+      "nodes": [
+        {
+          "id": "go",
+          "steps": [
+            {
+              "flag": "partner",
+              "if": ["waited", "!apart:deputy,driver,14"]
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "climbOut",
+                "to": "windowOut"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "No, no, stay in there! Stay in there!",
+              "loud": 2.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "officer",
+                "stop": 0.7,
+                "pace": 1.75,
+                "limp": true
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I put it down!",
+              "gap": 0.0,
+              "loud": 2.5
+            }
+          ],
+          "next": "r1"
+        },
+        {
+          "id": "r1",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Stay back! Stay back!",
+              "loud": 3.0
+            },
+            {
+              "who": "driver",
+              "say": "You said! You said they'd come!",
+              "over": 0.4,
+              "loud": 3.0
+            }
+          ],
+          "next": "q1"
+        },
+        {
+          "id": "q1",
+          "steps": [
+            {
+              "until": "!apart:driver,officer,1.6",
+              "max": 0.5
+            }
+          ],
+          "branch": [
+            {
+              "if": ["prone"],
+              "next": "obeyed"
+            },
+            {
+              "if": ["kneeling"],
+              "next": "obeyed"
+            },
+            {
+              "if": ["partner"],
+              "next": "hands"
+            },
+            {
+              "if": ["trust", "!gunOut", "!apart:driver,officer,5"],
+              "next": "stops"
+            },
+            {
+              "if": ["!apart:driver,officer,1.6"],
+              "next": "reached"
+            },
+            {
+              "next": "r2"
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Stop right there!",
+              "loud": 3.0
+            },
+            {
+              "who": "driver",
+              "say": "Where are they?",
+              "over": 0.3,
+              "loud": 3.0
+            }
+          ],
+          "next": "q2"
+        },
+        {
+          "id": "q2",
+          "steps": [
+            {
+              "until": "!apart:driver,officer,1.6",
+              "max": 0.5
+            }
+          ],
+          "branch": [
+            {
+              "if": ["prone"],
+              "next": "obeyed"
+            },
+            {
+              "if": ["kneeling"],
+              "next": "obeyed"
+            },
+            {
+              "if": ["partner"],
+              "next": "hands"
+            },
+            {
+              "if": ["trust", "!gunOut", "!apart:driver,officer,5"],
+              "next": "stops"
+            },
+            {
+              "if": ["!apart:driver,officer,1.6"],
+              "next": "reached"
+            },
+            {
+              "next": "r3"
+            }
+          ]
+        },
+        {
+          "id": "r3",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Get back! Get back!",
+              "loud": 3.0
+            },
+            {
+              "who": "driver",
+              "say": "Don't go! Don't leave!",
+              "over": 0.3,
+              "loud": 3.0
+            }
+          ],
+          "next": "q3"
+        },
+        {
+          "id": "q3",
+          "steps": [
+            {
+              "until": "!apart:driver,officer,1.6",
+              "max": 0.5
+            }
+          ],
+          "branch": [
+            {
+              "if": ["prone"],
+              "next": "obeyed"
+            },
+            {
+              "if": ["kneeling"],
+              "next": "obeyed"
+            },
+            {
+              "if": ["partner"],
+              "next": "hands"
+            },
+            {
+              "if": ["trust", "!gunOut", "!apart:driver,officer,5"],
+              "next": "stops"
+            },
+            {
+              "if": ["!apart:driver,officer,1.6"],
+              "next": "reached"
+            },
+            {
+              "next": "r4"
+            }
+          ]
+        },
+        {
+          "id": "r4",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "officer",
+                "stop": 0.7,
+                "pace": 1.25,
+                "limp": true
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Don't! Don't come up here!",
+              "loud": 3.0
+            },
+            {
+              "who": "driver",
+              "say": "Don't leave!",
+              "over": 0.3,
+              "loud": 3.0
+            }
+          ],
+          "next": "q4"
+        },
+        {
+          "id": "q4",
+          "steps": [
+            {
+              "until": "!apart:driver,officer,1.6",
+              "max": 0.5
+            }
+          ],
+          "branch": [
+            {
+              "if": ["prone"],
+              "next": "obeyed"
+            },
+            {
+              "if": ["kneeling"],
+              "next": "obeyed"
+            },
+            {
+              "if": ["partner"],
+              "next": "hands"
+            },
+            {
+              "if": ["trust", "!gunOut", "!apart:driver,officer,5"],
+              "next": "stops"
+            },
+            {
+              "if": ["!apart:driver,officer,1.6"],
+              "next": "reached"
+            },
+            {
+              "next": "r5"
+            }
+          ]
+        },
+        {
+          "id": "r5",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "officer",
+                "stop": 0.7,
+                "pace": 0.8,
+                "limp": true
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Please! Please, man!",
+              "loud": 2.5
+            },
+            {
+              "who": "officer",
+              "say": "Stay there!",
+              "over": 0.2,
+              "loud": 2.5
+            }
+          ],
+          "next": "q5"
+        },
+        {
+          "id": "q5",
+          "steps": [
+            {
+              "until": "!apart:driver,officer,1.6",
+              "max": 0.5
+            }
+          ],
+          "branch": [
+            {
+              "if": ["prone"],
+              "next": "obeyed"
+            },
+            {
+              "if": ["kneeling"],
+              "next": "obeyed"
+            },
+            {
+              "if": ["partner"],
+              "next": "hands"
+            },
+            {
+              "if": ["trust", "!gunOut", "!apart:driver,officer,5"],
+              "next": "stops"
+            },
+            {
+              "if": ["!apart:driver,officer,1.6"],
+              "next": "reached"
+            },
+            {
+              "next": "tired"
+            }
+          ]
+        },
+        {
+          "id": "reached",
+          "steps": [
+            {
+              "flag": "attacked"
+            },
+            {
+              "who": "driver",
+              "say": "You left me there!",
+              "over": 0.3,
+              "loud": 3.0
+            },
+            {
+              "do": "attack"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "obeyed",
+          "steps": [
+            {
+              "flag": "taken"
+            },
+            {
+              "who": "driver",
+              "say": "It's down. I put it down. I said it was down.",
+              "gap": 0.5
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "hands",
+          "steps": [
+            {
+              "act": {
+                "who": "deputy",
+                "do": "walk",
+                "to": "driver",
+                "stop": 0.7,
+                "pace": 3.2
+              }
+            },
+            {
+              "who": "deputy",
+              "say": "I got him, I got him!",
+              "loud": 2.5
+            },
+            {
+              "until": "!apart:deputy,driver,1.5",
+              "max": 4
+            },
+            {
+              "do": "layDown"
+            },
+            {
+              "who": "driver",
+              "say": "Ow! It's down! I put it down!",
+              "loud": 3.0
+            },
+            {
+              "who": "deputy",
+              "say": "Stop moving! Stop moving!",
+              "loud": 2.0
+            },
+            {
+              "who": "driver",
+              "say": "I'm not moving. I'm not moving.",
+              "gap": 0.3
+            },
+            {
+              "flag": "taken"
+            },
+            {
+              "act": {
+                "who": "deputy",
+                "do": "kneelOne",
+                "to": "driver"
+              }
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "tired",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sitFloor",
+                "to": "officer"
+              }
+            },
+            {
+              "flag": "tired"
+            },
+            {
+              "who": "driver",
+              "say": "I can't. I can't get up there.",
+              "gap": 2.0
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Stay there. Just sit there.",
+              "gap": 1.5
+            }
+          ],
+          "next": "sat"
+        },
+        {
+          "id": "stops",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer",
+                "arms": "hugSelf"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Stop! Just stop there!",
+              "loud": 2.0
+            },
+            {
+              "who": "driver",
+              "say": "Okay.",
+              "gap": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "I'm cold.",
+              "gap": 1.2
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sit down with me",
+                "say": "Okay. Sit down. I'll sit down too.",
+                "next": "sit"
+              },
+              {
+                "label": "Give him your jacket",
+                "say": "Here. Here, take my jacket.",
+                "next": "coat"
+              },
+              {
+                "label": "Get on the ground!",
+                "say": "Get on the ground! Get on the ground!",
+                "next": "ground",
+                "cmd": "ground"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "sit2"
+            }
+          }
+        },
+        {
+          "id": "sit",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sitFloor",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's wet.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. It's real wet."
+            }
+          ],
+          "next": "sat"
+        },
+        {
+          "id": "sit2",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sitFloor",
+                "to": "officer"
+              }
+            }
+          ],
+          "next": "sat"
+        },
+        {
+          "id": "coat",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sitFloor",
+                "to": "officer",
+                "arms": "hugSelf"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's heavy.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. There's a lot of stuff in it."
+            }
+          ],
+          "next": "sat"
+        },
+        {
+          "id": "ground",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. Okay! I'm doing it.",
+              "gap": 0.5
+            },
+            {
+              "do": "layDown"
+            },
+            {
+              "flag": "taken"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "sat",
+          "steps": [
+            {
+              "flag": "sat"
+            },
+            {
+              "who": "officer",
+              "say": "Twelve. He's out, he's sitting down. He's got nothing in his hands. Send them down."
+            },
+            {
+              "who": "dispatch",
+              "say": "Copy. They're walking.",
+              "gap": 1.0
+            },
+            {
+              "cam": "off"
+            },
+            {
+              "place": {
+                "medic": "medicLow"
+              },
+              "look": "driver",
+              "clock": "16:24:30"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sitFloor",
+                "to": "medic",
+                "arms": "hugSelf"
+              }
+            },
+            {
+              "act": {
+                "who": "medic",
+                "do": "squat",
+                "to": "driver"
+              }
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "cam": "on"
+            },
+            {
+              "who": "medic",
+              "say": "Hey, buddy. Me again.",
+              "gap": 0.6
+            },
+            {
+              "who": "driver",
+              "say": "It's not my chest.",
+              "gap": 0.8
+            },
+            {
+              "who": "medic",
+              "say": "I know. I wrote it down this time.",
+              "gap": 1.0
+            },
+            {
+              "who": "driver",
+              "say": "Are you coming?",
+              "gap": 1.0
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah. I'm riding with you",
+                "say": "Yeah. I'm gonna ride with you.",
+                "next": "ride"
+              },
+              {
+                "label": "I'll be right behind you",
+                "say": "I'll be right behind you.",
+                "next": "behind"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "behind2"
+            }
+          }
+        },
+        {
+          "id": "ride",
+          "steps": [
+            {
+              "flag": "rode"
+            },
+            {
+              "who": "driver",
+              "say": "Okay.",
+              "gap": 1.0
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, are you clear? I've got three holding.",
+              "gap": 1.0
+            },
+            {
+              "who": "officer",
+              "say": "No.",
+              "gap": 1.5
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "behind",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Look out the back window. I'm gonna look out the back window.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "I'll be there."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "behind2",
+          "steps": [
+            {
+              "who": "medic",
+              "say": "Come on. It's warm in there.",
+              "gap": 1.0
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        }
+      ],
+      "when": {
+        "flag": "putDown"
+      },
+      "if": ["!cuffed", "!down"],
+      "away": {
+        "dist": 40,
+        "lines": ["Don't leave!"]
+      }
+    },
+    {
+      "id": "hurt-desk",
+      "with": "desk",
+      "within": 60,
+      "if": ["down", "!atRoad"],
+      "when": {
+        "after": 1
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "desk",
+              "say": "He was lying down.",
+              "gap": 1.2
+            },
+            {
+              "who": "desk",
+              "say": "He was already lying down.",
+              "gap": 2.0
+            },
+            {
+              "who": "officer",
+              "say": "Twelve. Shots fired. I need, I need that ambulance.",
+              "gap": 1.5
+            },
+            {
+              "who": "dispatch",
+              "say": "It's outside, Twelve. It's been outside."
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "hurt-medic",
+      "with": "medic",
+      "within": 60,
+      "if": ["down", "!atClinic"],
+      "when": {
+        "flag": "atRoad"
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "medic",
+              "say": "What did you do? What did you do?",
+              "gap": 1.0
+            },
+            {
+              "do": "aid"
+            },
+            {
+              "who": "medic",
+              "say": "He was sitting on my truck!",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Twelve. Shots fired.",
+              "gap": 1.0
+            },
+            {
+              "who": "dispatch",
+              "say": "On who?",
+              "gap": 0.8
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "hurt-nurse",
+      "with": "nurse",
+      "within": 60,
+      "if": ["down", "!atHouse"],
+      "when": {
+        "flag": "atClinic"
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "act": {
+                "who": "nurse",
+                "do": "walk",
+                "to": "driver",
+                "stop": 0.8
+              }
+            },
+            {
+              "who": "nurse",
+              "say": "He was sitting down.",
+              "gap": 1.0
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, shots fired. Clinic.",
+              "gap": 1.5
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, you're AT the clinic?",
+              "gap": 0.8
+            },
+            {
+              "who": "nurse",
+              "say": "He was just sitting there.",
+              "gap": 1.5
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "cuffs-desk",
+      "with": "desk",
+      "within": 60,
+      "if": ["cuffed", "!atRoad"],
+      "when": {
+        "after": 1
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What did I do? I called you. I had her call you.",
+              "gap": 1.0
+            },
+            {
+              "who": "desk",
+              "say": "He did. He asked me to call.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "It's just for right now.",
+              "gap": 1.2
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, medics want to know if he's a patient or an arrest.",
+              "gap": 1.0
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 1.2
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "cuffs-medic",
+      "with": "medic",
+      "within": 60,
+      "if": ["cuffed", "!atClinic"],
+      "when": {
+        "flag": "atRoad"
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I said I'd get in! I was getting in!",
+              "gap": 1.0
+            },
+            {
+              "who": "medic",
+              "say": "I can't take him like that. If he's cuffed, he's yours.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "He needs a hospital.",
+              "gap": 1.0
+            },
+            {
+              "who": "medic",
+              "say": "Then he shouldn't be cuffed.",
+              "gap": 0.8
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "cuffs-nurse",
+      "with": "nurse",
+      "within": 60,
+      "if": ["cuffed", "!atHouse"],
+      "when": {
+        "flag": "atClinic"
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I was gonna go back in. I said I'd go back in.",
+              "gap": 1.0
+            },
+            {
+              "who": "nurse",
+              "say": "We can't see him if he's in custody. There's a line on the form.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "So who sees him?",
+              "gap": 1.0
+            },
+            {
+              "who": "nurse",
+              "say": "The jail has a nurse. Tuesdays.",
+              "gap": 1.0
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "deputy",
+      "within": 90,
+      "acted": true,
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Shots fired. Shots fired. Twelve, shots fired.",
+              "gap": 1.2,
+              "loud": 1.5
+            },
+            {
+              "who": "dispatch",
+              "say": "Copy, shots fired.",
+              "gap": 0.6
+            },
+            {
+              "act": {
+                "who": "deputy",
+                "do": "walk",
+                "to": "officer",
+                "stop": 2.6,
+                "pace": 3.6
+              }
+            },
+            {
+              "who": "dispatch",
+              "say": "Medics are coming down now.",
+              "gap": 1.0
+            },
+            {
+              "until": "!apart:deputy,officer,4.5",
+              "max": 9
+            },
+            {
+              "who": "deputy",
+              "say": "Are you hit? Are you hit?"
+            },
+            {
+              "who": "officer",
+              "say": "No.",
+              "gap": 0.8
+            },
+            {
+              "who": "deputy",
+              "say": "Where is it?",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Where's what?"
+            },
+            {
+              "who": "deputy",
+              "say": "Whatever he had. What'd he have?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "He didn't have anything",
+                "say": "He didn't have anything. He put it down.",
+                "next": "nothing"
+              },
+              {
+                "label": "I thought he had it",
+                "say": "I thought he still had it. I thought he had it.",
+                "next": "thought"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "quiet"
+            }
+          }
+        },
+        {
+          "id": "nothing",
+          "steps": [
+            {
+              "flag": "saidNothing"
+            },
+            {
+              "who": "deputy",
+              "say": "Okay. Don't say that yet.",
+              "gap": 1.5
+            }
+          ],
+          "next": "medic"
+        },
+        {
+          "id": "thought",
+          "steps": [
+            {
+              "flag": "saidThought"
+            },
+            {
+              "who": "deputy",
+              "say": "Okay. That's good. Say it like that.",
+              "gap": 1.0
+            }
+          ],
+          "next": "medic"
+        },
+        {
+          "id": "quiet",
+          "steps": [
+            {
+              "who": "deputy",
+              "say": "Okay. Don't say anything. That's better.",
+              "gap": 0.5
+            }
+          ],
+          "next": "medic"
+        },
+        {
+          "id": "medic",
+          "steps": [
+            {
+              "cam": "off"
+            },
+            {
+              "place": {
+                "medic": "medicLow"
+              },
+              "look": "driver",
+              "clock": "16:21:50"
+            },
+            {
+              "act": {
+                "who": "medic",
+                "do": "walk",
+                "to": "driver",
+                "stop": 0.8,
+                "then": "squat"
+              }
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "cam": "on"
+            },
+            {
+              "who": "medic",
+              "say": "Can we come in now?",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "You could've come in before.",
+              "gap": 1.0
+            },
+            {
+              "who": "medic",
+              "say": "No, we couldn't. He had something in his hand.",
+              "gap": 1.0
+            },
+            {
+              "do": "aid",
+              "if": "!dead"
+            },
+            {
+              "who": "medic",
+              "say": "He's breathing. He's breathing, let's go!",
+              "gap": 1.0,
+              "if": "!dead"
+            },
+            {
+              "who": "medic",
+              "say": "That's the guy from this morning.",
+              "gap": 2.5,
+              "if": "dead"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 1.2,
+              "if": "dead"
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "cam": "off"
+            },
+            {
+              "place": {
+                "officer": "houseCop",
+                "captain": "captainSpot",
+                "deputy": "u14Start"
+              },
+              "look": "u14Start",
+              "clock": "16:58:00"
+            },
+            {
+              "act": {
+                "who": "captain",
+                "do": "stand",
+                "to": "officer",
+                "arms": "thumbsBelt"
+              }
+            },
+            {
+              "act": {
+                "who": "deputy",
+                "do": "stand",
+                "to": "captain"
+              }
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "cam": "on"
+            },
+            {
+              "who": "captain",
+              "say": "Don't tell me anything.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "I didn't say any-"
+            },
+            {
+              "who": "captain",
+              "say": "Good. That's all you've got to do today.",
+              "gap": 0.0
+            },
+            {
+              "who": "captain",
+              "say": "You get three days before anybody can ask you what happened. Get some sleep. You'll remember it better."
+            },
+            {
+              "who": "officer",
+              "say": "He asked for help three times today.",
+              "gap": 0.6
+            },
+            {
+              "who": "captain",
+              "say": "I know. We came every time. That's gonna look really good."
+            },
+            {
+              "who": "officer",
+              "say": "He put it down, Captain. He told me he put it down.",
+              "gap": 1.0,
+              "if": "saidNothing"
+            },
+            {
+              "who": "captain",
+              "say": "Is that thing on?",
+              "gap": 1.5,
+              "if": "saidNothing"
+            },
+            {
+              "who": "captain",
+              "say": "You'll write it up with the lawyer. They do it over dinner. Get the fish.",
+              "gap": 0.8,
+              "if": "!saidNothing"
+            },
+            {
+              "who": "captain",
+              "say": "And you're on leave, starting now. It's two weeks.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Is it paid?",
+              "gap": 0.6
+            },
+            {
+              "who": "captain",
+              "say": "It's the name of the department.",
+              "gap": 1.0
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        }
+      ],
+      "when": {
+        "flag": "atHouse"
+      },
+      "if": ["down"]
+    },
+    {
+      "id": "cuffs",
+      "with": "deputy",
+      "within": 90,
+      "acted": true,
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "start": "a",
+      "when": {
+        "flag": "atHouse"
+      },
+      "if": ["cuffed"],
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "act": {
+                "who": "deputy",
+                "do": "walk",
+                "to": "officer",
+                "stop": 2.2,
+                "pace": 2.6
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I put it down. I put it down first.",
+              "gap": 1.0
+            },
+            {
+              "who": "deputy",
+              "say": "You good?",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Send the medics down. It's down, he's got nothing.",
+              "gap": 0.6
+            },
+            {
+              "who": "dispatch",
+              "say": "They want to know if he's cuffed.",
+              "gap": 1.2
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, he's cuffed."
+            },
+            {
+              "who": "dispatch",
+              "say": "They said they can't take him cuffed.",
+              "gap": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "Are you coming?",
+              "gap": 1.5
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "with": "deputy",
+      "within": 90,
+      "acted": true,
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "start": "a",
+      "when": {
+        "flag": "putDown"
+      },
+      "if": ["!cuffed", "!down", "!sat"],
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "act": {
+                "who": "deputy",
+                "do": "walk",
+                "to": "officer",
+                "stop": 1.6,
+                "pace": 3
+              }
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, Fourteen's running to you.",
+              "if": "attacked"
+            },
+            {
+              "until": "!apart:deputy,driver,2.6",
+              "max": 22
+            },
+            {
+              "who": "deputy",
+              "say": "I got him! Get his arm!",
+              "loud": 2.0,
+              "if": ["!cuffed", "!down"]
+            },
+            {
+              "do": "layDown",
+              "if": ["!cuffed", "!down"]
+            },
+            {
+              "flag": "taken"
+            },
+            {
+              "who": "driver",
+              "say": "It's down! I put it down!",
+              "gap": 1.0,
+              "if": ["!cuffed", "!down"]
+            },
+            {
+              "until": "cuffed",
+              "max": 14
+            },
+            {
+              "who": "deputy",
+              "say": "Leave him. He's done. He's not doing anything.",
+              "gap": 0.5,
+              "if": ["!cuffed", "!down"]
+            },
+            {
+              "who": "officer",
+              "say": "Send the medics down. He's got nothing.",
+              "gap": 1.2,
+              "if": ["!cuffed", "!down"]
+            }
+          ],
+          "branch": [
+            {
+              "if": ["cuffed"],
+              "next": "over"
+            },
+            {
+              "if": ["down"],
+              "next": "over"
+            },
+            {
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "over",
+          "steps": [],
+          "done": true
+        },
+        {
+          "id": "end",
+          "steps": [
+            {
+              "who": "medic",
+              "say": "Hey, buddy. Me again.",
+              "gap": 1.0
+            },
+            {
+              "who": "driver",
+              "say": "I put it down first.",
+              "gap": 1.2
+            },
+            {
+              "who": "medic",
+              "say": "I know. We had to be sure.",
+              "gap": 1.0
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        }
+      ]
+    }
+  ]
+}

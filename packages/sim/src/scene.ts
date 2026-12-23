@@ -792,7 +792,12 @@ function placePeople(world: World, where: Record<string, string>, look?: string,
     }
     const p = personOf(world, who);
     if (!p || p.hp <= 0) continue;
-    if (p === world.driver && !world.driver.ragdoll) setState(world, 'standing');
+    if (p === world.driver && !['cuffed', 'down'].includes(p.state)) {
+      // Tased and still on the ground when the camera went dark: he has been helped up since.
+      world.driver.ragdoll = null;
+      world.driver.ragdolled = false;
+      setState(world, 'standing');
+    }
     endDoing(world, p, false);
     p.pos = at;
     if ('prevPos' in p) p.prevPos = { ...at };
