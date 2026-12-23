@@ -390,7 +390,6 @@ export function createJointedHand(which: 'L' | 'R'): JointedHand {
   const digits = new THREE.Mesh(digitsGeometry(left), handMaterial());
   hand.add(palm, digits);
   group.add(hand);
-  const M = mats();
   if (left) {
     // The wristwatch, over the end of the glove.
     const watch = new PartKit()
