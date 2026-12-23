@@ -56,16 +56,16 @@ place: `/ticket-stop.html?show=place` or `yard`, with `&eye=x,y,z&look=x,y,z`.
 
 The key is `driver` (the main suspect), `extra1`, `extra2` or a bystander's id.
 
-| Field       | Meaning                                                                                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `at`, `off` | start somewhere else than their start point                                                                                                                               |
-| `do`        | the body: `stand`, `sit` (with `h`, the seat's height: 0.45 a couch, 0.75 a bar stool), `sitFloor`, `crouch`, `lie`, `lean`. An arms word works here too                  |
-| `arms`      | `foldArms`, `hipHands`, `call` (phone at the ear: add `"hold": "phone"`), `drink`, `holdNose`, `holdArm`, `handsBack`, `carry`, `hover` (hand near the waistband), `free` |
-| `to`        | who or what they face: a person, `officer`, a piece's id, a point                                                                                                         |
-| `hold`      | in the right hand: see `/stage.html?show=holds` (`client/src/render/carryKit.ts`). A drink is sipped by itself                                                            |
-| `wear`      | a list, over their clothes: see `/stage.html?show=wears`                                                                                                                  |
-| `shy`       | looks away whenever you look at them                                                                                                                                      |
-| `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                         |
+| Field       | Meaning                                                                                                                                                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `at`, `off` | start somewhere else than their start point                                                                                                                                                                                  |
+| `do`        | the body: `stand`, `sit` (with `h`, the seat's height: 0.45 a couch, 0.75 a bar stool), `sitFloor`, `crouch`, `lie`, `lean`. An arms word works here too                                                                     |
+| `arms`      | `foldArms`, `hipHands`, `call` (phone at the ear: add `"hold": "phone"`), `drink`, `holdNose`, `holdArm`, `handsBack`, `carry`, `hover` (hand near the waistband), `photo` (taking a picture: add `"hold": "phoneUp"`), `free` |
+| `to`        | who or what they face: a person, `officer`, a piece's id, a point                                                                                                                                                            |
+| `hold`      | in the right hand: see `/stage.html?show=holds` (`client/src/render/carryKit.ts`). A drink is sipped by itself                                                                                                               |
+| `wear`      | a list, over their clothes: see `/stage.html?show=wears`                                                                                                                                                                     |
+| `shy`       | looks away whenever you look at them                                                                                                                                                                                         |
+| `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                                                                            |
 
 Whatever they are doing ends by itself when something stronger happens: an order that works, a shot,
 a taser, cuffs, a run, a fight. What they held falls to the ground; what they wear stays on.

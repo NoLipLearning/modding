@@ -40,7 +40,8 @@
       "exitAfter": [99, 99],
       "seat": "driverStand",
       "onFoot": true,
-      "staysInCar": false
+      "staysInCar": false,
+      "temper": "nervous"
     }
   },
   "intents": {

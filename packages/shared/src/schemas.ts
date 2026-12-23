@@ -594,6 +594,8 @@ const WearS = {
   hairdo: z.enum(HAIRDOS).optional(),
   /** Lines round the eyes and mouth. */
   old: z.boolean().optional(),
+  /** No shoes on. Flip-flops go on top with `wear`. */
+  barefoot: z.boolean().optional(),
   /** Man or woman; missing on a bystander: rolled from the seed. */
   sex: z.enum(SEXES).optional(),
 };

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
-import { CRASH_HOLDS, headphones } from './crashKit';
+import { CRASH_HOLDS, headphones, wornFlipFlop } from './crashKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
 import { CHUNK } from './sculpt/body';
 import { PAPERWORK } from './paperwork';
@@ -66,6 +66,8 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .build('hold:tongs'),
   ...PAPERWORK,
   ...CRASH_HOLDS,
+  /** The phone held up on its side to take a picture (with `photo` arms). */
+  phoneUp: () => buildItem('phone'),
   // Lying along +x, like the phone: they stick out of the fist toward the reader.
   papers: () =>
     new PartKit()
@@ -120,7 +122,10 @@ function inFist(kind: string): THREE.Group | null {
   if (!model) return null;
   const g = new THREE.Group();
   g.add(model);
-  if (LYING.includes(kind)) {
+  if (kind === 'phoneUp') {
+    // Above the fists and between them, the screen toward the holder.
+    model.position.set(0.1, -0.06, 0.12);
+  } else if (LYING.includes(kind)) {
     // Long side along the arm, face turned up toward the holder.
     model.quaternion.setFromRotationMatrix(
       new THREE.Matrix4().makeBasis(
@@ -137,8 +142,9 @@ function inFist(kind: string): THREE.Group | null {
   return g;
 }
 
+type WornOn = 'spine' | 'neck' | 'hips' | 'footL' | 'footR';
 type Worn = {
-  on: 'spine' | 'neck' | 'hips';
+  on: WornOn;
   make: () => THREE.Group;
   update?: (g: THREE.Group, t: number) => void;
 };
@@ -209,6 +215,8 @@ const q0 = new THREE.Quaternion();
 
 const WEARS: Record<string, Worn> = {
   headphones: { on: 'neck', make: headphones },
+  flipFlopL: { on: 'footL', make: wornFlipFlop },
+  flipFlopR: { on: 'footR', make: wornFlipFlop },
   backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },
   whiteBackpack: { on: 'spine', make: () => backpack(0xf2f0e8, 0xb8b4a8).build('wear:whiteBackpack') },
   /** The white one with raw steaks in it: a pink wet patch, and a drip down the side. */
@@ -303,10 +311,7 @@ export type Carry = {
 };
 
 /** The things one body carries. Models are built when they first change, never per frame. */
-export function createCarry(
-  hand: THREE.Object3D,
-  at: { spine: THREE.Object3D; neck: THREE.Object3D; hips: THREE.Object3D },
-): Carry {
+export function createCarry(hand: THREE.Object3D, at: Record<WornOn, THREE.Object3D>): Carry {
   let held: THREE.Group | null = null;
   let heldKind: string | undefined;
   let worn: { g: THREE.Group; update?: Worn['update'] }[] = [];

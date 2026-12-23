@@ -111,6 +111,7 @@ export type SculptColors = {
   hat?: Hat;
   glasses?: boolean;
   hairdo?: Hairdo;
+  barefoot?: boolean;
   /** Man or woman (missing: a man). */
   sex?: Sex;
 };
@@ -179,6 +180,7 @@ export function buildPalette(
     ...Object.fromEntries(wearColors(c, h).map((col, i) => [Slot.wear + i, col] as const)),
     [Slot.boneDark]: 0xc0a890,
   };
+  if (c.barefoot) hex[Slot.shoe] = hex[Slot.sole] = hex[Slot.lace] = c.skin;
   // The face is a drawn picture now (`render/faceKit.ts`); the features sculpted in stay skin.
   hex[Slot.pupil] = hex[Slot.brow] = hex[Slot.mouth] = c.skin;
   const col = new THREE.Color();

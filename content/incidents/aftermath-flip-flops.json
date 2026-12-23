@@ -40,7 +40,11 @@
       "exitAfter": [99, 99],
       "seat": "driverStand",
       "onFoot": true,
-      "staysInCar": false
+      "staysInCar": false,
+      "temper": "nervous",
+      "look": {
+        "barefoot": true
+      }
     }
   },
   "intents": {
@@ -683,6 +687,12 @@
               }
             },
             {
+              "act": {
+                "who": "driver",
+                "wear": "flipFlopR"
+              }
+            },
+            {
               "who": "driver",
               "say": "Thank you."
             },
@@ -1054,8 +1064,8 @@
         "kind": "carGlass",
         "at": "suspectCar",
         "off": {
-          "x": 2.4,
-          "z": -5.2
+          "x": 0.6,
+          "z": -5.4
         }
       }
     ],
@@ -1063,9 +1073,10 @@
       "driver": {
         "at": "suspectCar",
         "off": {
-          "x": 1.7,
-          "z": -0.6
-        }
+          "x": 0.3,
+          "z": -2.9
+        },
+        "wear": ["flipFlopL"]
       }
     }
   },

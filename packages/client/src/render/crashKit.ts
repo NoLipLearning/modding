@@ -81,14 +81,18 @@ export const CRASH_PIECES: Record<string, (p: SetParams) => THREE.Group | SetVie
       k.add(
         i % 9 === 4 ? amber : clear,
         new THREE.ConeGeometry(s, s * 1.4, 3),
-        [Math.cos(a) * r, 0.016, Math.sin(a) * r],
+        [Math.cos(a) * r, 0.022, Math.sin(a) * r],
         [H * (0.8 + 0.3 * jitter(i, 5)), jitter(i, 6) * 6.28, 0],
       );
     }
     return k.build('set:carGlass');
   },
   /** One flip-flop, the right way up. */
-  flipFlop: () => flipFlop(new PartKit()).build('set:flipFlop'),
+  flipFlop: () => {
+    const g = flipFlop(new PartKit()).build('set:flipFlop');
+    g.scale.setScalar(2.1); // the size of the feet here
+    return g;
+  },
 };
 
 export const CRASH_HOLDS: Record<string, () => THREE.Group> = {
@@ -134,4 +138,13 @@ export function headphones(): THREE.Group {
     k.tube(0xc23028, [0.03, 0.03, 0.04], [s * 0.095, 0.0, 0.1], [H, 0, s * 0.35], 12);
   }
   return k.build('wear:headphones');
+}
+
+/** A flip-flop on a bare foot, in the knee joint's own space (the drawn foot is big and round). */
+export function wornFlipFlop(): THREE.Group {
+  const k = new PartKit();
+  k.box(0x1f9a8a, [0.29, 0.034, 0.62], [0, -0.281, 0.097]);
+  for (const s of [-1, 1])
+    k.box(0xe05a2a, [0.036, 0.03, 0.27], [s * 0.066, -0.222, 0.2], [0.12, -s * 0.5, 0]);
+  return k.build('wear:flipFlop');
 }

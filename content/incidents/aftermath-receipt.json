@@ -40,7 +40,8 @@
       "exitAfter": [99, 99],
       "seat": "driverStand",
       "onFoot": true,
-      "staysInCar": false
+      "staysInCar": false,
+      "temper": "calm"
     }
   },
   "intents": {
@@ -518,6 +519,13 @@
         {
           "id": "follow",
           "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "hold": "folder",
+                "do": "free"
+              }
+            },
             {
               "act": {
                 "who": "driver",
@@ -1089,7 +1097,7 @@
         "at": "suspectCar",
         "off": {
           "x": 1.9,
-          "z": 1.6
+          "z": -1.2
         }
       },
       {
@@ -1098,19 +1106,21 @@
         "at": "suspectCar",
         "off": {
           "x": 1.4,
-          "z": -3.4
+          "z": -3.6
         },
         "rotY": 2
       }
     ],
     "people": {
       "driver": {
-        "hold": "phone",
         "at": "suspectCar",
         "off": {
-          "x": 1.7,
-          "z": 0.9
-        }
+          "x": -0.9,
+          "z": -3.3
+        },
+        "hold": "phoneUp",
+        "do": "photo",
+        "to": "suspectCar"
       }
     }
   },

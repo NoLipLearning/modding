@@ -395,6 +395,7 @@ const ARM_POSES: Record<Exclude<Arms, 'free' | 'drink'>, ArmAngles> = {
   handsBack: [0.55, -0.2, -0.7, 0.55, 0.2, -0.7],
   carry: [-0.6, -0.4, -1.0, -0.6, 0.4, -1.0],
   hover: [0.05, 0.15, -0.35, -0.12, 0.28, -0.95],
+  photo: [-0.95, -0.5, -0.85, -0.95, 0.5, -0.85],
 };
 const LOWERED: ArmAngles = [0.05, 0.1, -0.15, -0.35, 0.05, -1.2];
 const SIP: ArmAngles = [0.05, 0.1, -0.15, -1.25, 0.7, -1.4];
