@@ -488,12 +488,61 @@
               "who": "driver",
               "say": "Hey. Do you know whose building this is?",
               "acting": "spacedOut, lookAway@whose building"
-            },
+            }
+          ],
+          "next": "openA_1"
+        },
+        {
+          "id": "openA_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Are you hurt?",
+                "say": "Are you hurt?",
+                "acting": "driver:confused",
+                "next": "openA_2"
+              },
+              {
+                "label": "It's a restaurant",
+                "say": "It's a restaurant",
+                "acting": "driver:embarrassed",
+                "next": "openA_1a"
+              },
+              {
+                "label": "Yours, now",
+                "say": "Yours, now",
+                "acting": "driver:nervousLaugh",
+                "next": "openA_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "openA_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Are you hurt?",
-              "acting": "driver:confused"
-            },
+              "who": "driver",
+              "say": "Oh. Yeah. I smell that now.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "chase"
+        },
+        {
+          "id": "openA_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can't afford a building.",
+              "acting": "nervousLaugh"
+            }
+          ],
+          "next": "chase"
+        },
+        {
+          "id": "openA_2",
+          "steps": [
             {
               "who": "driver",
               "say": "No, I'm good. I feel really bad about the building, though.",
@@ -504,12 +553,64 @@
         },
         {
           "id": "openB",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir! Hands where I can see them!",
+                "say": "Sir! Hands where I can see them!",
+                "acting": "driver:confused, driver:doubleTake",
+                "next": "openB_1"
+              },
+              {
+                "label": "Hey, are you hurt?",
+                "say": "Hey, are you hurt?",
+                "acting": "driver:confused",
+                "next": "openB_0a"
+              },
+              {
+                "label": "Get your hands out the window!",
+                "say": "Get your hands out the window!",
+                "acting": "driver:alarmed",
+                "next": "openB_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "openB_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Sir! Hands where I can see them!",
-              "acting": "driver:confused, driver:doubleTake"
+              "who": "driver",
+              "say": "No, I'm good. Are you?",
+              "acting": "confused"
+            }
+          ],
+          "next": "chase"
+        },
+        {
+          "id": "openB_0b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "This one's got sauce on it.",
+              "acting": "sheepish"
             },
+            {
+              "who": "officer",
+              "say": "I don't care!"
+            },
+            {
+              "who": "driver",
+              "say": "Okay!",
+              "acting": "alarmed"
+            }
+          ],
+          "next": "chase"
+        },
+        {
+          "id": "openB_1",
+          "steps": [
             {
               "who": "driver",
               "say": "What? Sorry, what?",
@@ -538,12 +639,65 @@
             },
             {
               "wait": 2
+            }
+          ],
+          "next": "openC_2"
+        },
+        {
+          "id": "openC_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What?",
+                "say": "What?",
+                "acting": "driver:confused",
+                "next": "openC_3"
+              },
+              {
+                "label": "They're closed, man",
+                "say": "They're closed, man",
+                "acting": "driver:devastated",
+                "next": "openC_2a"
+              },
+              {
+                "label": "You already ordered?",
+                "say": "You already ordered?",
+                "acting": "driver:proud",
+                "next": "openC_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "openC_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Since when?",
+              "acting": "devastated"
             },
             {
               "who": "officer",
-              "say": "What?",
-              "acting": "driver:confused"
-            },
+              "say": "Since you came in."
+            }
+          ],
+          "next": "chase"
+        },
+        {
+          "id": "openC_2b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I ordered, I paid, I got it. Then this.",
+              "acting": "proud"
+            }
+          ],
+          "next": "chase"
+        },
+        {
+          "id": "openC_3",
+          "steps": [
             {
               "who": "driver",
               "say": "Number four. With the, no. No, I got it. I already got it.",
@@ -564,12 +718,64 @@
         },
         {
           "id": "chase",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Why didn't you stop?",
+                "say": "Why didn't you stop?",
+                "acting": "driver:innocent",
+                "next": "chase_1"
+              },
+              {
+                "label": "You're under arrest",
+                "say": "You're under arrest",
+                "acting": "driver:confused",
+                "next": "chase_0a"
+              },
+              {
+                "label": "You nearly killed somebody back there",
+                "say": "You nearly killed somebody back there",
+                "acting": "driver:alarmed",
+                "next": "chase_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "chase_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Why didn't you stop?",
-              "acting": "driver:innocent"
+              "who": "driver",
+              "say": "For the building?",
+              "acting": "confused"
             },
+            {
+              "who": "officer",
+              "say": "For the four miles before the building."
+            },
+            {
+              "who": "driver",
+              "say": "What four miles?",
+              "acting": "confused"
+            }
+          ],
+          "next": "chase_5"
+        },
+        {
+          "id": "chase_0b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Where? When?",
+              "acting": "alarmed"
+            }
+          ],
+          "next": "chase_5"
+        },
+        {
+          "id": "chase_1",
+          "steps": [
             {
               "who": "driver",
               "say": "I did stop. I'm stopped.",
@@ -587,12 +793,48 @@
             },
             {
               "wait": 2
+            }
+          ],
+          "next": "chase_5"
+        },
+        {
+          "id": "chase_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Two cars were behind you for four miles",
+                "say": "You had two police cars behind you for four miles.",
+                "acting": "driver:confused, driver:headBack@four miles",
+                "next": "chase_6"
+              },
+              {
+                "label": "What do you think those are?",
+                "say": "What do you think those are?",
+                "acting": "driver:confused",
+                "next": "chase_5a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "chase_5a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Police cars.",
+              "acting": "confused"
             },
             {
               "who": "officer",
-              "say": "You had two police cars behind you for four miles.",
-              "acting": "driver:confused, driver:headBack@four miles"
-            },
+              "say": "And who were they behind?"
+            }
+          ],
+          "next": "chase_6"
+        },
+        {
+          "id": "chase_6",
+          "steps": [
             {
               "who": "driver",
               "say": "Who did?",
@@ -641,11 +883,7 @@
                 "say": "You ran three red lights.",
                 "acting": "driver:innocent"
               }
-            ],
-            "silence": {
-              "after": 7,
-              "next": "music_ask"
-            }
+            ]
           }
         },
         {
@@ -655,17 +893,72 @@
               "who": "driver",
               "say": "I had my headphones on.",
               "acting": "sheepish, scratch"
-            },
+            }
+          ],
+          "next": "music_1"
+        },
+        {
+          "id": "music_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You didn't see the lights?",
+                "say": "You didn't see the lights?",
+                "acting": "driver:remembering",
+                "next": "music_2"
+              },
+              {
+                "label": "All that for a podcast?",
+                "say": "All that for a podcast?",
+                "acting": "driver:sheepish",
+                "next": "music_1a"
+              },
+              {
+                "label": "Which way did you want us to go around?",
+                "say": "Which way did you want us to go around?",
+                "acting": "driver:sheepish",
+                "next": "music_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "music_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You didn't see the lights?",
-              "acting": "driver:remembering"
-            },
+              "who": "driver",
+              "say": "How'd you know it was a podcast?",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "music_2"
+        },
+        {
+          "id": "music_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The left. I put my signal on.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "music_3"
+        },
+        {
+          "id": "music_2",
+          "steps": [
             {
               "who": "driver",
               "say": "I saw lights. I pulled over a little so you could get around.",
               "acting": "proud, roll@pulled over, bragging@get around"
-            },
+            }
+          ],
+          "next": "music_3"
+        },
+        {
+          "id": "music_3",
+          "steps": [
             {
               "who": "unit14",
               "say": "He did do that.",
@@ -681,12 +974,68 @@
               "who": "driver",
               "say": "It's just nuggets.",
               "acting": "pleading, pinch@nuggets"
+            }
+          ],
+          "next": "chase_putthefooddown_1"
+        },
+        {
+          "id": "chase_putthefooddown_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Put it down",
+                "say": "Put it down.",
+                "acting": "driver:sulking",
+                "next": "chase_putthefooddown_2"
+              },
+              {
+                "label": "Finish that one and put it down",
+                "say": "Finish that one and put it down",
+                "acting": "driver:grateful",
+                "next": "chase_putthefooddown_1a"
+              },
+              {
+                "label": "What kind of nuggets?",
+                "say": "What kind of nuggets?",
+                "acting": "driver:proud",
+                "next": "chase_putthefooddown_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "chase_putthefooddown_1a",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Thank you.",
+              "acting": "grateful"
+            }
+          ],
+          "next": "chase_putthefooddown_4"
+        },
+        {
+          "id": "chase_putthefooddown_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The spicy.",
+              "acting": "proud"
             },
             {
               "who": "officer",
-              "say": "Put it down.",
-              "acting": "driver:sulking"
-            },
+              "say": "Put the spicy down."
+            }
+          ],
+          "next": "chase_putthefooddown_2"
+        },
+        {
+          "id": "chase_putthefooddown_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Can I finish this one? It's already in my-",
@@ -697,7 +1046,13 @@
               "say": "Down!",
               "gap": 0,
               "acting": "driver:alarmed, driver:recoil"
-            },
+            }
+          ],
+          "next": "chase_putthefooddown_4"
+        },
+        {
+          "id": "chase_putthefooddown_4",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -714,6 +1069,37 @@
         },
         {
           "id": "chase_youranthreered",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "One, two, three",
+                "say": "One, two, three",
+                "acting": "driver:defiant",
+                "next": "chase_youranthreeredz"
+              },
+              {
+                "label": "I can show you the video",
+                "say": "I can show you the video",
+                "acting": "driver:defiant",
+                "next": "chase_youranthreered_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "chase_youranthreered_0b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Then you can show me which one was yellow.",
+              "acting": "defiant"
+            }
+          ],
+          "next": "building"
+        },
+        {
+          "id": "chase_youranthreeredz",
           "steps": [
             {
               "who": "driver",
@@ -739,22 +1125,86 @@
         },
         {
           "id": "building",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "So how'd you hit the building?",
+                "say": "So how'd you hit the building?",
+                "acting": "driver:remembering",
+                "next": "building_1"
+              },
+              {
+                "label": "What happened here?",
+                "say": "What happened here?",
+                "acting": "driver:sheepish",
+                "next": "building_1"
+              },
+              {
+                "label": "Did you even brake?",
+                "say": "Did you even brake?",
+                "acting": "driver:sheepish",
+                "next": "building_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "building_0b",
           "steps": [
             {
-              "who": "officer",
-              "say": "So how'd you hit the building?",
-              "acting": "driver:remembering"
-            },
+              "who": "driver",
+              "say": "I braked with the building.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "building_1"
+        },
+        {
+          "id": "building_1",
+          "steps": [
             {
               "who": "driver",
               "say": "They put the sauce at the bottom.",
               "acting": "resentful, judgmental@bottom"
-            },
+            }
+          ],
+          "next": "building_2"
+        },
+        {
+          "id": "building_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What?",
+                "say": "What?",
+                "acting": "driver:listening",
+                "next": "building_3"
+              },
+              {
+                "label": "The what?",
+                "say": "The what?",
+                "acting": "driver:irritated",
+                "next": "building_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "building_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "What?",
-              "acting": "driver:listening"
-            },
+              "who": "driver",
+              "say": "The sauce!",
+              "acting": "irritated"
+            }
+          ],
+          "next": "building_3"
+        },
+        {
+          "id": "building_3",
+          "steps": [
             {
               "who": "driver",
               "say": "In the bag. It's always at the bottom, so you gotta reach down there, and I looked up and it was, like, right there.",
@@ -763,11 +1213,38 @@
             {
               "who": "unit14",
               "say": "What kind of sauce?"
-            },
-            {
-              "who": "officer",
-              "say": "That doesn't matter."
-            },
+            }
+          ],
+          "next": "building_5"
+        },
+        {
+          "id": "building_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "That doesn't matter",
+                "say": "That doesn't matter.",
+                "next": "building_6"
+              },
+              {
+                "label": "Fourteen, not now",
+                "say": "Fourteen, not now",
+                "acting": "driver:sheepish",
+                "next": "building_6"
+              },
+              {
+                "label": "I kinda wanna know too",
+                "say": "I kinda wanna know too",
+                "acting": "driver:proud",
+                "next": "building_6"
+              }
+            ]
+          }
+        },
+        {
+          "id": "building_6",
+          "steps": [
             {
               "who": "driver",
               "say": "Honey mustard.",
@@ -790,13 +1267,61 @@
               "say": "Is that her? What'd she say about tickets?",
               "if": "var:record=suspended",
               "acting": "suspicious, cock@Is that her"
+            }
+          ],
+          "next": "rec_2"
+        },
+        {
+          "id": "rec_2",
+          "steps": [],
+          "branch": [
+            {
+              "if": "var:record=dui",
+              "next": "rec_2q"
+            },
+            {
+              "next": "rec_3"
+            }
+          ]
+        },
+        {
+          "id": "rec_2q",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How much have you had to drink?",
+                "say": "How much have you had to drink?",
+                "acting": "driver:innocent",
+                "next": "rec_3"
+              },
+              {
+                "label": "What's in the cup?",
+                "say": "What's in the cup?",
+                "acting": "driver:sheepish",
+                "next": "rec_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rec_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Root beer. On top.",
+              "acting": "sheepish"
             },
             {
               "who": "officer",
-              "say": "How much have you had to drink?",
-              "if": "var:record=dui",
-              "acting": "driver:innocent"
-            },
+              "say": "And under the root beer?"
+            }
+          ],
+          "next": "rec_3"
+        },
+        {
+          "id": "rec_3",
+          "steps": [
             {
               "who": "driver",
               "say": "Just the soda. And then before the soda, some beers.",
@@ -841,13 +1366,65 @@
               "who": "driver",
               "say": "Okay, so I didn't know about the chase. That part I knew about.",
               "acting": "bargaining, count@That part, guilty@knew about"
+            }
+          ],
+          "next": "warrant_3"
+        },
+        {
+          "id": "warrant_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Put the bag down and turn around",
+                "say": "Put the bag down and turn around.",
+                "acting": "driver:resigned",
+                "next": "warrant_4"
+              },
+              {
+                "label": "Don't get up",
+                "say": "Don't get up",
+                "acting": "driver:evasive",
+                "next": "warrant_3a"
+              },
+              {
+                "label": "Fourteen, get on that side",
+                "say": "Fourteen, get on that side",
+                "acting": "driver:alarmed",
+                "next": "warrant_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "warrant_3a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm not getting up.",
+              "acting": "evasive"
             },
             {
               "who": "officer",
-              "say": "Put the bag down and turn around.",
-              "acting": "driver:resigned"
+              "say": "Put the bag down and turn around."
             }
           ],
+          "next": "warrant_4"
+        },
+        {
+          "id": "warrant_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What's he getting on that side for?",
+              "acting": "alarmed"
+            }
+          ],
+          "next": "warrant_4"
+        },
+        {
+          "id": "warrant_4",
+          "steps": [],
           "branch": [
             {
               "if": "flee",
@@ -932,18 +1509,55 @@
               "who": "driver",
               "say": "Yeah. No, that's fair, if I did all that. Can you take the headphones off? They're still playing.",
               "acting": "resigned, nod@fair, sheepish@headphones"
-            },
+            }
+          ],
+          "next": "decide_turnaroundhand_1"
+        },
+        {
+          "id": "decide_turnaroundhand_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What is that?",
+                "say": "What is that?",
+                "acting": "driver:confused",
+                "next": "decide_turnaroundhand_2"
+              },
+              {
+                "label": "Let it play",
+                "say": "Let it play",
+                "acting": "driver:hopeful",
+                "next": "decide_turnaroundhand_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_turnaroundhand_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "What is that?",
-              "acting": "driver:confused"
-            },
+              "who": "driver",
+              "say": "Really? It's the good part. The guy's describing a lake.",
+              "acting": "hopeful"
+            }
+          ],
+          "next": "decide_turnaroundhand_3"
+        },
+        {
+          "id": "decide_turnaroundhand_2",
+          "steps": [
             {
               "who": "driver",
               "say": "It's a podcast. It's about sleep.",
               "acting": "embarrassed, whispering@sleep"
             }
           ],
+          "next": "decide_turnaroundhand_3"
+        },
+        {
+          "id": "decide_turnaroundhand_3",
+          "steps": [],
           "done": true
         },
         {
@@ -953,12 +1567,48 @@
               "who": "driver",
               "say": "Can I bring the bag?",
               "acting": "hopeful, leanIn"
+            }
+          ],
+          "next": "decide_sitonthecurbme_1"
+        },
+        {
+          "id": "decide_sitonthecurbme_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah, bring the bag",
+                "say": "Yeah, bring the bag.",
+                "acting": "driver:grateful, driver:nods",
+                "next": "decide_sitonthecurbme_2"
+              },
+              {
+                "label": "No, the bag's staying",
+                "say": "No, the bag's staying",
+                "acting": "driver:begging",
+                "next": "decide_sitonthecurbme_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_sitonthecurbme_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Can I bring one?",
+              "acting": "begging"
             },
             {
               "who": "officer",
-              "say": "Yeah, bring the bag.",
-              "acting": "driver:grateful, driver:nods"
-            },
+              "say": "One."
+            }
+          ],
+          "next": "decide_sitonthecurbme_5"
+        },
+        {
+          "id": "decide_sitonthecurbme_2",
+          "steps": [
             {
               "who": "driver",
               "say": "You want one?",
@@ -967,13 +1617,48 @@
             {
               "who": "unit14",
               "say": "I'll take one."
-            },
-            {
-              "who": "officer",
-              "say": "No, he won't.",
-              "acting": "driver:bitingBack"
             }
           ],
+          "next": "decide_sitonthecurbme_4"
+        },
+        {
+          "id": "decide_sitonthecurbme_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "No, he won't",
+                "say": "No, he won't.",
+                "acting": "driver:bitingBack",
+                "next": "decide_sitonthecurbme_5"
+              },
+              {
+                "label": "Take one, I don't care",
+                "say": "Take one, I don't care",
+                "acting": "driver:impressed",
+                "next": "decide_sitonthecurbme_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_sitonthecurbme_4a",
+          "steps": [
+            {
+              "who": "unit14",
+              "say": "Is that honey mustard?"
+            },
+            {
+              "who": "driver",
+              "say": "It's at the bottom.",
+              "acting": "proud"
+            }
+          ],
+          "next": "decide_sitonthecurbme_5"
+        },
+        {
+          "id": "decide_sitonthecurbme_5",
+          "steps": [],
           "done": true
         },
         {
@@ -983,31 +1668,57 @@
               "who": "driver",
               "say": "How many is that?",
               "acting": "dreading, count"
-            },
+            }
+          ],
+          "next": "decide_imwritingyoufo_1"
+        },
+        {
+          "id": "decide_imwritingyoufo_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Four miles' worth",
+                "say": "Four miles' worth.",
+                "acting": "driver:wincing",
+                "next": "decide_imwritingyoufo_2"
+              },
+              {
+                "label": "I lost count at the stop sign",
+                "say": "I lost count at the stop sign",
+                "acting": "driver:confused",
+                "next": "decide_imwritingyoufo_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_imwritingyoufo_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Four miles' worth.",
-              "acting": "driver:wincing"
-            },
+              "who": "driver",
+              "say": "There was a stop sign?",
+              "acting": "alarmed"
+            }
+          ],
+          "next": "decide_imwritingyoufo_3"
+        },
+        {
+          "id": "decide_imwritingyoufo_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Is it cheaper if it's all one ticket? Because it was kind of one thing.",
               "acting": "bargaining, temple@one ticket, thisBig@one thing"
             }
           ],
-          "end": 3,
-          "reason": "ticketed"
+          "next": "decide_imwritingyoufo_3"
         },
         {
-          "id": "music_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "You didn't hear the sirens?",
-              "acting": "driver:confused"
-            }
-          ],
-          "next": "music"
+          "id": "decide_imwritingyoufo_3",
+          "steps": [],
+          "end": 3,
+          "reason": "ticketed"
         }
       ],
       "broken": {

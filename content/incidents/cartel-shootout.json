@@ -783,13 +783,44 @@
       "nodes": [
         {
           "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's this about?",
+                "say": "What's this about?",
+                "acting": "driver:evasive",
+                "next": "start_1"
+              },
+              {
+                "label": "What the hell happened here?",
+                "say": "What the hell happened here?",
+                "acting": "driver:embarrassed",
+                "next": "start_1"
+              },
+              {
+                "label": "Who shot first?",
+                "say": "Who shot first?",
+                "acting": "driver:embarrassed",
+                "next": "start_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "start_0b",
           "steps": [
             {
-              "who": "officer",
-              "say": "What's this about?",
-              "acting": "driver:evasive"
+              "who": "driver",
+              "say": "I'd say it was a group thing.",
+              "acting": "embarrassed"
             }
           ],
+          "next": "start_1"
+        },
+        {
+          "id": "start_1",
+          "steps": [],
           "branch": [
             {
               "if": "var:kind=short",
@@ -807,17 +838,61 @@
               "who": "driver",
               "say": "It was a, there was a discrepancy.",
               "acting": "embarrassed, roll@there was a, forcedSmile@discrepancy"
-            },
+            }
+          ],
+          "next": "short_1"
+        },
+        {
+          "id": "short_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "A what?",
+                "say": "A what?",
+                "acting": "driver:embarrassed",
+                "next": "short_2"
+              },
+              {
+                "label": "All this over math?",
+                "say": "All this over math?",
+                "acting": "driver:sheepish",
+                "next": "short_2"
+              },
+              {
+                "label": "Forty what?",
+                "say": "Forty what?",
+                "acting": "driver:dreading, extra3:sheepish",
+                "next": "short_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "short_1b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "A what?",
-              "acting": "driver:embarrassed"
-            },
+              "who": "driver",
+              "say": "Forty. It got emotional.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "short_3"
+        },
+        {
+          "id": "short_2",
+          "steps": [
             {
               "who": "driver",
               "say": "We were forty short, and it got emotional.",
               "acting": "ashamed, count@forty short, chokingUp@emotional"
-            },
+            }
+          ],
+          "next": "short_3"
+        },
+        {
+          "id": "short_3",
+          "steps": [
             {
               "who": "extra3",
               "say": "It was forty-one.",
@@ -840,22 +915,86 @@
               "who": "driver",
               "say": "We hit the number.",
               "acting": "proud, slowNod"
-            },
+            }
+          ],
+          "next": "record_1"
+        },
+        {
+          "id": "record_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What number?",
+                "say": "What number?",
+                "acting": "driver:sheepish",
+                "next": "record_2"
+              },
+              {
+                "label": "Congratulations?",
+                "say": "Congratulations?",
+                "acting": "driver:exhausted",
+                "next": "record_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "record_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "What number?",
-              "acting": "driver:sheepish"
-            },
+              "who": "driver",
+              "say": "Thank you.",
+              "acting": "grateful"
+            }
+          ],
+          "next": "record_2"
+        },
+        {
+          "id": "record_2",
+          "steps": [
             {
               "who": "driver",
               "say": "The number. It's a good quarter, everybody was happy, and Lyle got his out, and then everybody got theirs out.",
               "acting": "bragging, count@good quarter, remembering@Lyle, ashamed@theirs out"
-            },
+            }
+          ],
+          "next": "record_3"
+        },
+        {
+          "id": "record_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You were celebrating?",
+                "say": "You were celebrating?",
+                "acting": "driver:embarrassed",
+                "next": "record_4"
+              },
+              {
+                "label": "So nobody was mad at anybody?",
+                "say": "So nobody was mad at anybody?",
+                "acting": "driver:sheepish",
+                "next": "record_3a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "record_3a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You were celebrating?",
-              "acting": "driver:embarrassed"
-            },
+              "who": "driver",
+              "say": "No! We had a banner.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "record_4"
+        },
+        {
+          "id": "record_4",
+          "steps": [
             {
               "who": "driver",
               "say": "It's been a really hard year.",
@@ -880,12 +1019,12 @@
                 "next": "tile",
                 "say": "What's in the containers?",
                 "acting": "driver:caught"
+              },
+              {
+                "label": "Say nothing",
+                "next": "bins"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "bins"
-            }
+            ]
           }
         },
         {
@@ -895,12 +1034,61 @@
               "who": "driver",
               "say": "Me. Well, regionally.",
               "acting": "proud, self@Me, sheepish@regionally"
-            },
+            }
+          ],
+          "next": "boss_1"
+        },
+        {
+          "id": "boss_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who's over you?",
+                "say": "Who's over you?",
+                "acting": "driver:dreading",
+                "next": "boss_2"
+              },
+              {
+                "label": "Regionally?",
+                "say": "Regionally?",
+                "acting": "driver:dreading",
+                "next": "boss_1a"
+              },
+              {
+                "label": "You wanna tell me about it down at the station?",
+                "say": "You wanna tell me about it down at the station?",
+                "acting": "driver:dreading",
+                "next": "boss_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "boss_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Who's over you?",
-              "acting": "driver:dreading"
-            },
+              "who": "driver",
+              "say": "The northeast.",
+              "acting": "proud"
+            }
+          ],
+          "next": "bins"
+        },
+        {
+          "id": "boss_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I wanna tell you about it nowhere.",
+              "acting": "dreading"
+            }
+          ],
+          "next": "bins"
+        },
+        {
+          "id": "boss_2",
+          "steps": [
             {
               "wait": 3
             },
@@ -919,17 +1107,75 @@
               "who": "driver",
               "say": "Tile.",
               "acting": "deadpan"
+            }
+          ],
+          "next": "tile_1"
+        },
+        {
+          "id": "tile_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Tile?",
+                "say": "Tile?",
+                "acting": "driver:deadpan",
+                "next": "tile_2"
+              },
+              {
+                "label": "If I open one, is it tile?",
+                "say": "If I open one, is it tile?",
+                "acting": "driver:caught",
+                "next": "tile_1a"
+              },
+              {
+                "label": "What kind of tile?",
+                "say": "What kind of tile?",
+                "acting": "driver:caught",
+                "next": "tile_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tile_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Depends which one.",
+              "acting": "caught"
+            }
+          ],
+          "next": "tile_3"
+        },
+        {
+          "id": "tile_1b",
+          "steps": [
+            {
+              "wait": 1
             },
             {
-              "who": "officer",
-              "say": "Tile?",
-              "acting": "driver:deadpan"
-            },
+              "who": "driver",
+              "say": "Bathroom.",
+              "acting": "caught"
+            }
+          ],
+          "next": "tile_2"
+        },
+        {
+          "id": "tile_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Mostly tile.",
               "acting": "evasive, lookAway@Mostly"
-            },
+            }
+          ],
+          "next": "tile_3"
+        },
+        {
+          "id": "tile_3",
+          "steps": [
             {
               "who": "lawyer",
               "say": "Stop talking!",
@@ -950,13 +1196,60 @@
               "say": "Is it over? Can I stand up?",
               "if": "!apart:hoa,officer,70",
               "acting": "terrified, scan"
+            }
+          ],
+          "next": "bins_2"
+        },
+        {
+          "id": "bins_2",
+          "steps": [],
+          "branch": [
+            {
+              "if": "!apart:hoa,officer,70",
+              "next": "bins_2q"
             },
             {
-              "who": "officer",
-              "say": "Yeah. You can stand up.",
-              "if": "!apart:hoa,officer,70",
-              "acting": "driver:relieved"
+              "next": "bins_3"
+            }
+          ]
+        },
+        {
+          "id": "bins_2q",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah. You can stand up",
+                "say": "Yeah. You can stand up.",
+                "acting": "driver:relieved",
+                "next": "bins_3"
+              },
+              {
+                "label": "Stay down one more minute, ma'am",
+                "say": "Stay down one more minute, ma'am",
+                "acting": "driver:grateful",
+                "if": "!apart:hoa,officer,70",
+                "next": "bins_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bins_2a",
+          "steps": [
+            {
+              "wait": 2
             },
+            {
+              "who": "hoa",
+              "say": "Okay. How about now?"
+            }
+          ],
+          "next": "bins_3"
+        },
+        {
+          "id": "bins_3",
+          "steps": [
             {
               "who": "hoa",
               "say": "So who do I talk to about the bins?",
