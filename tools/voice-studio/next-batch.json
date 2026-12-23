@@ -16438,12 +16438,6 @@
   },
   {
    "call": "traffic-stop",
-   "who": "s-barricaded-man",
-   "k": "driver/i-didnt-touch-it-c63b0b",
-   "t": "I didn't touch it."
-  },
-  {
-   "call": "traffic-stop",
    "who": "s-shoplifter",
    "k": "driver/can-we-do-this-outside-310340",
    "t": "Can we do this outside?"
@@ -26627,20 +26621,8 @@
   {
    "call": "gas-station-armed",
    "who": "s-gas-station-armed",
-   "k": "driver/its-a-bb-gun-its-a-7b6aa7",
-   "t": "It's a BB gun. It's a toy"
-  },
-  {
-   "call": "gas-station-armed",
-   "who": "s-gas-station-armed",
    "k": "driver/its-a-bb-gun-tell-her-308380",
    "t": "It's a BB gun, tell her it's a BB gun!"
-  },
-  {
-   "call": "gas-station-armed",
-   "who": "s-gas-station-armed",
-   "k": "driver/its-a-nine-millimeter-its-in-e31a65",
-   "t": "It's a nine millimeter. It's in my pants"
   },
   {
    "call": "gas-station-armed",
@@ -64743,12 +64725,6 @@
    "t": "Heading Home. To check them."
   },
   {
-   "call": "aftermath-receipt",
-   "who": "s-aftermath-receipt",
-   "k": "driver/heading-the-insurance-office-it-was-429f19",
-   "t": "Heading The insurance office. It was closed."
-  },
-  {
    "call": "birch-produce",
    "who": "s-birch-produce",
    "k": "driver/i-got-them-off-a-truck-842410",
@@ -64951,12 +64927,6 @@
    "who": "s-aftermath-drive-through",
    "k": "driver/heading-home-to-eat-ddabbf",
    "t": "Heading Home. To eat."
-  },
-  {
-   "call": "aftermath-flip-flops",
-   "who": "s-aftermath-flip-flops",
-   "k": "driver/heading-my-cousins-310bce",
-   "t": "Heading My cousin's."
   },
   {
    "call": "grill-incident",
@@ -65391,12 +65361,6 @@
    "t": "The church."
   },
   {
-   "call": "aftermath-receipt",
-   "who": "s-aftermath-receipt",
-   "k": "driver/the-insurance-office-it-was-closed-eb3036",
-   "t": "The insurance office. It was closed."
-  },
-  {
    "call": "test-drive",
    "who": "s-test-drive",
    "k": "driver/the-lake-long-night-55c62b",
@@ -65443,12 +65407,6 @@
    "who": "p-stolencar",
    "k": "driver/uh-its-mike-stevens-4055dc",
    "t": "Uh, it's Mike Stevens."
-  },
-  {
-   "call": "traffic-stop",
-   "who": "p-stolencar",
-   "k": "driver/uh-to-my-cousins-6a4d85",
-   "t": "Uh, To my cousin's."
   },
   {
    "call": "slumped-driver",
@@ -67215,24 +67173,6 @@
    "t": "What do I tell the kid's mother?"
   },
   {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-baggie-of-pills-its-just-cd1666",
-   "t": "A baggie of pills. It's just my gym stuff."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-baggie-of-pills-no-7bcf6f",
-   "t": "A baggie of pills. No."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-baggie-of-pills-you-dont-12b2cf",
-   "t": "A baggie of pills. You don't have to look."
-  },
-  {
    "call": "case-complaint-unit-12",
    "who": "s-case-complaint-unit-12",
    "k": "driver/a-concerned-taxpayer-455ce3",
@@ -67245,34 +67185,28 @@
    "t": "A cop believes me. That's new."
   },
   {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-couple-beers-i-dont-really-e9dde1",
-   "t": "A couple beers. I don't really drink."
+   "call": "aftermath-receipt",
+   "who": "s-aftermath-receipt",
+   "k": "driver/to-the-insurance-office-it-was-5e82b3",
+   "t": "To the insurance office. It was closed."
+  },
+  {
+   "call": "aftermath-receipt",
+   "who": "s-aftermath-receipt",
+   "k": "driver/heading-to-the-insurance-office-it-0698a7",
+   "t": "Heading to the insurance office. It was closed."
   },
   {
    "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-couple-beers-somebody-spilled-one-adc831",
-   "t": "A couple beers. Somebody spilled one on me."
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-the-one-with-1d2903",
+   "t": "Unit 12, copy, the one with the bag got away on foot. Units will keep an eye out."
   },
   {
    "call": "shared",
    "who": "x-suspect-answers",
    "k": "driver/a-couple-beers-that-was-a-48f20f",
    "t": "A couple beers. That was a while ago, though."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-couple-beers-why-do-i-f40dd7",
-   "t": "A couple beers. Why, do I look drunk?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-couple-i-dont-really-drink-0a633a",
-   "t": "A couple. I don't really drink."
   },
   {
    "call": "shared",
@@ -67295,62 +67229,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/a-couple-it-was-a-long-83a119",
-   "t": "A couple. It was a long night. Somebody spilled one on me."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-couple-it-was-a-long-bb165b",
-   "t": "A couple. It was a long night. I don't really drink."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-couple-it-was-a-long-ef68ae",
-   "t": "A couple. It was a long night. Why, do I look drunk?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-couple-somebody-spilled-one-on-ed64f0",
-   "t": "A couple. Somebody spilled one on me."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/a-couple-thats-all-215871",
    "t": "A couple. That's all."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-couple-why-do-i-look-df4c22",
-   "t": "A couple. Why, do I look drunk?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-few-i-dont-really-drink-eb0803",
-   "t": "A few. I don't really drink."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-few-somebody-spilled-one-on-bdb06e",
-   "t": "A few. Somebody spilled one on me."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-few-why-do-i-look-53570b",
-   "t": "A few. Why, do I look drunk?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-friends-house-yeah-280d1f",
-   "t": "A friend's house. Yeah."
   },
   {
    "call": "evidence-return",
@@ -67373,26 +67253,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/a-pitcher-it-was-for-everybody-ddfffc",
-   "t": "A pitcher. It was for everybody, but they left. Maybe."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-pitcher-it-was-for-everybody-e3c225",
-   "t": "A pitcher. It was for everybody, but they left. Mostly water. Water-adjacent."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/a-warning-wow-ill-treasure-it-8c1574",
    "t": "A warning. Wow. I'll treasure it."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/a-ways-out-yeah-6ef1a1",
-   "t": "A ways out. Yeah."
   },
   {
    "call": "shared",
@@ -67423,12 +67285,6 @@
    "who": "x-suspect-yelps",
    "k": "driver/agh-my-side-65e90d",
    "t": "Agh! My side!"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/ahmed-kowalski-thats-my-name-02bb02",
-   "t": "Ahmed Kowalski. That's my name."
   },
   {
    "call": "shared",
@@ -67591,24 +67447,6 @@
    "who": "x-suspect-answers",
    "k": "driver/back-off-man-a64160",
    "t": "Back off, man."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/back-there-to-dales-thats-it-65912c",
-   "t": "Back there. To Dale's. That's it. Just Back there. To Dale's."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/beers-and-then-shots-somebody-bought-496f3f",
-   "t": "Beers, and then shots. Somebody bought shots. Maybe."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/beers-and-then-shots-somebody-bought-d4ebf2",
-   "t": "Beers, and then shots. Somebody bought shots. Mostly water. Water-adjacent."
   },
   {
    "call": "grill-incident",
@@ -68015,20 +67853,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/dale-whitfield-thats-my-name-a96690",
-   "t": "Dale Whitfield. That's my name."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/dale-whitfield-why-37334c",
    "t": "Dale Whitfield. Why?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/dales-i-was-bringing-it-back-a2c741",
-   "t": "Dale's. I was bringing it back. Whose would it be?"
   },
   {
    "call": "shared",
@@ -68117,18 +67943,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/devon-hale-thats-my-name-ec7bed",
-   "t": "Devon Hale. That's my name."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/devon-okafor-thats-my-name-db867e",
-   "t": "Devon Okafor. That's my name."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/devon-okafor-why-9cf987",
    "t": "Devon Okafor. Why?"
   },
@@ -68161,12 +67975,6 @@
    "who": "x-suspect-answers",
    "k": "driver/dinner-long-night-2c9a30",
    "t": "Dinner. Long night."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/dinner-yeah-60357d",
-   "t": "Dinner. Yeah."
   },
   {
    "call": "shared",
@@ -68275,18 +68083,6 @@
    "who": "x-suspect-answers",
    "k": "driver/dude-wait-do-the-cuffs-come-6311fe",
    "t": "Dude. Wait. Do the cuffs come in another size."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/dwayne-crowe-thats-my-name-25300b",
-   "t": "Dwayne Crowe. That's my name."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/elm-heights-yeah-452255",
-   "t": "Elm Heights. Yeah."
   },
   {
    "call": "shared",
@@ -68399,26 +68195,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/fine-its-a-headlight-thats-out-92c5dd",
-   "t": "Fine. It's A headlight that's out. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/fine-its-a-left-turn-with-ce8daa",
-   "t": "Fine. It's A left turn with no signal. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/fine-its-a-ways-out-happy-a73d40",
    "t": "Fine. It's A ways out. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/fine-its-back-there-to-dales-f9239e",
-   "t": "Fine. It's Back there. To Dale's. Happy?"
   },
   {
    "call": "shared",
@@ -68441,18 +68219,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/fine-its-driving-with-no-headlights-853a91",
-   "t": "Fine. It's Driving with no headlights. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/fine-its-driving-with-your-high-bbec16",
-   "t": "Fine. It's Driving with your high beams on. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/fine-its-elm-heights-happy-fdc539",
    "t": "Fine. It's Elm Heights. Happy?"
   },
@@ -68467,18 +68233,6 @@
    "who": "x-suspect-answers",
    "k": "driver/fine-its-hector-fitzgerald-happy-f2be4c",
    "t": "Fine. It's Hector Fitzgerald. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/fine-its-home-to-check-them-d72550",
-   "t": "Fine. It's Home. To check them. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/fine-its-home-to-eat-happy-4c2259",
-   "t": "Fine. It's Home. To eat. Happy?"
   },
   {
    "call": "shared",
@@ -68507,12 +68261,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/fine-its-my-cousins-happy-9a19ee",
-   "t": "Fine. It's My cousin's. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/fine-its-my-place-happy-1dcae6",
    "t": "Fine. It's My place. Happy?"
   },
@@ -68531,32 +68279,14 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/fine-its-nowhere-really-happy-111cd5",
-   "t": "Fine. It's Nowhere, really. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/fine-its-sam-hale-happy-c8994e",
    "t": "Fine. It's Sam Hale. Happy?"
   },
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/fine-its-sitting-at-that-stop-d82517",
-   "t": "Fine. It's Sitting at that stop sign. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/fine-its-the-church-happy-b5aa26",
    "t": "Fine. It's The church. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/fine-its-the-insurance-office-it-d72336",
-   "t": "Fine. It's The insurance office. It was closed. Happy?"
   },
   {
    "call": "shared",
@@ -68575,24 +68305,6 @@
    "who": "x-suspect-answers",
    "k": "driver/fine-its-the-taco-place-happy-6c32f8",
    "t": "Fine. It's The taco place. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/fine-its-to-drop-off-somebodys-d4ad78",
-   "t": "Fine. It's To drop off somebody's food. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/fine-its-to-my-cousins-happy-a3a1e0",
-   "t": "Fine. It's To my cousin's. Happy?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/fine-its-to-the-store-happy-fbd8ae",
-   "t": "Fine. It's To the store. Happy?"
   },
   {
    "call": "shared",
@@ -68673,12 +68385,6 @@
    "t": "Forty-nine dollars. It was the quarter jar. It took her an hour."
   },
   {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/forty-nine-dollars-it-was-the-2d9c6e",
-   "t": "Forty-nine dollars. It was the quarter jar! Ask her! Actually, don't ask her."
-  },
-  {
    "call": "flamingo-violation",
    "who": "s-flamingo-violation",
    "k": "driver/forty-theres-two-in-the-garage-09642b",
@@ -68699,92 +68405,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/from-a-friends-house-81892c",
-   "t": "From A friend's house."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-a-ways-out-e5258a",
-   "t": "From A ways out."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-dinner-1a475f",
-   "t": "From Dinner."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-elm-heights-429be4",
-   "t": "From Elm Heights."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-getting-food-cd38a2",
-   "t": "From Getting food."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-it-was-here-when-i-fa8dcd",
-   "t": "From It was here when I checked in."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-my-apartment-622e9e",
-   "t": "From My apartment."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-my-place-989db2",
-   "t": "From My place."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-my-property-c8e190",
-   "t": "From My property."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-nowhere-c42670",
-   "t": "From Nowhere."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-the-church-66211d",
-   "t": "From The church."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-the-lake-f939f1",
-   "t": "From The lake."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/from-the-pawn-shop-it-was-2657f2",
    "t": "From the pawn shop. It was twelve dollars."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-the-restaurant-800d36",
-   "t": "From The restaurant."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/from-the-taco-place-09c715",
-   "t": "From The taco place."
   },
   {
    "call": "shared",
@@ -68873,12 +68495,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/getting-food-yeah-3306de",
-   "t": "Getting food. Yeah."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/gil-shoat-57a98c",
    "t": "Gil Shoat."
   },
@@ -68923,12 +68539,6 @@
    "who": "x-suspect-answers",
    "k": "driver/gordon-pettibone-spell-it-right-62315c",
    "t": "Gordon Pettibone. Spell it right."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/greg-alvarez-thats-my-name-da1be6",
-   "t": "Greg Alvarez. That's my name."
   },
   {
    "call": "shared",
@@ -69099,12 +68709,6 @@
    "t": "He swung first!. Ask anybody."
   },
   {
-   "call": "case-karaoke-night",
-   "who": "s-case-karaoke-night",
-   "k": "driver/he-swung-first-d7367f",
-   "t": "He swung first!."
-  },
-  {
    "call": "shared",
    "who": "x-suspect-answers",
    "k": "driver/he-swung-first-im-a-lover-4419a2",
@@ -69131,12 +68735,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/hector-duarte-thats-my-name-cbdbf1",
-   "t": "Hector Duarte. That's my name."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/hector-duarte-why-2dd950",
    "t": "Hector Duarte. Why?"
   },
@@ -69145,12 +68743,6 @@
    "who": "x-suspect-answers",
    "k": "driver/hector-fitzgerald-adb78c",
    "t": "Hector Fitzgerald."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/hector-fitzgerald-thats-my-name-8e822d",
-   "t": "Hector Fitzgerald. That's my name."
   },
   {
    "call": "shared",
@@ -69203,24 +68795,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/home-thats-it-just-home-4f2e04",
-   "t": "Home. That's it. Just Home."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/home-to-check-them-thats-it-a19946",
-   "t": "Home. To check them. That's it. Just Home. To check them."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/home-to-eat-thats-it-just-c8f777",
-   "t": "Home. To eat. That's it. Just Home. To eat."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/home-yeah-74a84f",
    "t": "Home. Yeah."
   },
@@ -69253,12 +68827,6 @@
    "who": "x-suspect-answers",
    "k": "driver/honestly-a-garage-on-elm-the-10ab78",
    "t": "Honestly? A garage on Elm. The door was open."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/honestly-i-found-it-it-was-ef8215",
-   "t": "Honestly? I found it. It was out on the street."
   },
   {
    "call": "shared",
@@ -69340,12 +68908,6 @@
   },
   {
    "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/i-cut-my-half-it-was-73299f",
-   "t": "I cut my half. It was like that."
-  },
-  {
-   "call": "shared",
    "who": "x-suspect-chat",
    "k": "driver/i-did-that-right-then-cb76fe",
    "t": "I did that right, then?"
@@ -69369,12 +68931,6 @@
    "t": "I don't have a gun! I've got a lanyard. That's a stapler."
   },
   {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/i-dont-have-a-gun-ive-b527e7",
-   "t": "I don't have a gun! I've got a lanyard. I know how it looks."
-  },
-  {
    "call": "cartel-shootout",
    "who": "s-cartel-shootout",
    "k": "driver/i-dont-have-a-gun-ive-e0452a",
@@ -69391,12 +68947,6 @@
    "who": "s-robbery-in-progress",
    "k": "driver/i-dont-have-one-9d196b",
    "t": "I don't have one."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/i-dont-know-i-just-got-618376",
-   "t": "I don't know. I just got here. I haven't sold any."
   },
   {
    "call": "shared",
@@ -69517,12 +69067,6 @@
    "who": "s-bake-sale",
    "k": "driver/i-made-them-last-night-d0c3d2",
    "t": "I made them. Last night."
-  },
-  {
-   "call": "checkout-time",
-   "who": "s-checkout-time",
-   "k": "driver/i-paid-for-the-whole-week-1bbd59",
-   "t": "I paid for the whole week."
   },
   {
    "call": "shared",
@@ -69951,40 +69495,16 @@
    "t": "It was a party. We had a good quarter. It's been a rough quarter."
   },
   {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/it-was-a-party-we-had-6620fe",
-   "t": "It was a party. We had a good quarter. We have a permit. Somewhere."
-  },
-  {
    "call": "cartel-shootout",
    "who": "s-cartel-shootout",
    "k": "driver/it-was-a-party-we-had-c2025a",
    "t": "It was a party. We had a good quarter."
   },
   {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/it-was-a-party-we-had-fda0e0",
-   "t": "It was a party. We had a good quarter. Very festive."
-  },
-  {
    "call": "motel-noise",
    "who": "s-motel-noise",
    "k": "driver/it-was-here-when-i-checked-ac7b56",
    "t": "It was here when I checked in."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/it-was-in-a-garage-on-e600ce",
-   "t": "It was in A garage. On Elm. I just kinda leaned in."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/it-was-in-a-garage-on-f6c7e9",
-   "t": "It was in A garage on Elm. The door was open."
   },
   {
    "call": "shared",
@@ -70025,32 +69545,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/its-a-company-one-we-all-3b3a24",
-   "t": "It's a company one. We all got one. That's a stapler."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-a-company-one-we-all-65d865",
-   "t": "It's a company one. We all got one What gun?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/its-a-company-one-we-all-d6bbda",
    "t": "It's a company one. We all got one. I know how it looks."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-a-concerned-citizen-485dc6",
-   "t": "It's A concerned citizen."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-a-concerned-taxpayer-c33774",
-   "t": "It's A concerned taxpayer."
   },
   {
    "call": "shared",
@@ -70085,26 +69581,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/its-a-taxpayer-9a31ce",
-   "t": "It's A taxpayer."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-ask-rick-7d22dc",
-   "t": "It's Ask Rick."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/its-at-home-probably-with-my-fed9fb",
    "t": "It's at home. Probably. With my will to live."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-bob-642fb6",
-   "t": "It's Bob."
   },
   {
    "call": "shared",
@@ -70181,12 +69659,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/its-brother-booker-57281f",
-   "t": "It's Brother Booker."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/its-bryce-ashcroft-cba4fc",
    "t": "It's Bryce Ashcroft."
   },
@@ -70213,18 +69685,6 @@
    "who": "x-suspect-answers",
    "k": "driver/its-chad-brewer-chads-my-real-86df3a",
    "t": "It's Chad Brewer. Chad's my real name, though."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-chaddington-its-my-channel-01279e",
-   "t": "It's Chaddington. It's my channel."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-chris-chris-smith-f0756b",
-   "t": "It's Chris. Chris Smith."
   },
   {
    "call": "shared",
@@ -70343,12 +69803,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/its-d-f-thats-all-you-feec56",
-   "t": "It's D. F. That's all you need."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/its-dale-booker-its-on-the-cae9c9",
    "t": "It's Dale Booker. It's on the license."
   },
@@ -70441,12 +69895,6 @@
    "who": "x-suspect-answers",
    "k": "driver/its-darryl-plunkett-sorry-911675",
    "t": "It's Darryl Plunkett. Sorry."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-dave-90ac0d",
-   "t": "It's Dave."
   },
   {
    "call": "shared",
@@ -70579,12 +70027,6 @@
    "who": "x-suspect-answers",
    "k": "driver/its-eleven-oh-four-659bb6",
    "t": "It's eleven-oh-four!"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-everybody-its-everybody-its-just-5c1c94",
-   "t": "It's Everybody. It's everybody. It's just you and the lady on the radio that's not here."
   },
   {
    "call": "shared",
@@ -70787,12 +70229,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/its-i-sold-it-i-dont-290996",
-   "t": "It's I sold it. I don't have it anymore."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/its-ian-crumble-sorry-i-dont-f9b9f6",
    "t": "It's Ian Crumble. Sorry. I don't know why I said that."
   },
@@ -70807,24 +70243,6 @@
    "who": "x-suspect-answers",
    "k": "driver/its-ian-willoughby-sorry-i-dont-efb619",
    "t": "It's Ian Willoughby. Sorry. I don't know why I said that."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-im-a-customer-thats-my-04b343",
-   "t": "It's I'm a customer. That's my name today."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-im-nobody-im-just-fishing-1e5db9",
-   "t": "It's I'm nobody. I'm just fishing."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-im-the-minister-just-put-9c4e32",
-   "t": "It's I'm the minister. Just put minister."
   },
   {
    "call": "cartel-shootout",
@@ -70843,12 +70261,6 @@
    "who": "x-suspect-answers",
    "k": "driver/its-jesse-kettle-sorry-8c129d",
    "t": "It's Jesse Kettle. Sorry."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-john-883466",
-   "t": "It's John."
   },
   {
    "call": "shared",
@@ -70873,36 +70285,6 @@
    "who": "x-suspect-answers",
    "k": "driver/its-junk-mail-its-coupons-6895f7",
    "t": "It's junk mail! It's coupons!"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-just-a-volunteer-dear-203c03",
-   "t": "It's Just a volunteer, dear."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-just-put-a-fisherman-6b6413",
-   "t": "It's Just put a fisherman."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-just-put-down-skip-fd6b6c",
-   "t": "It's Just put down Skip."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-just-put-family-341a2c",
-   "t": "It's Just put family."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-just-put-the-channel-name-cc1168",
-   "t": "It's Just put the channel name."
   },
   {
    "call": "shared",
@@ -71141,12 +70523,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/its-mark-just-mark-1b8f84",
-   "t": "It's Mark. Just Mark."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/its-martin-ashby-sorry-i-dont-14e34b",
    "t": "It's Martin Ashby. Sorry. I don't know why I said that."
   },
@@ -71183,12 +70559,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/its-matt-08b821",
-   "t": "It's Matt."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/its-merv-ashcroft-18f8f3",
    "t": "It's Merv Ashcroft."
   },
@@ -71207,32 +70577,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/its-mike-just-mike-05ad9f",
-   "t": "It's Mike. Just Mike."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/its-mine-its-in-the-folder-9b25f7",
    "t": "It's mine. It's in the folder."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-mister-alibi-no-thats-the-4f0abd",
-   "t": "It's Mister Alibi. No, that's the motel."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-mister-customer-5a27ec",
-   "t": "It's Mister Customer."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-mrs-moss-30fc3c",
-   "t": "It's Mrs. Moss."
   },
   {
    "call": "donut-heist",
@@ -71338,12 +70684,6 @@
   },
   {
    "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-occupant-its-on-all-my-14f607",
-   "t": "It's Occupant. It's on all my mail."
-  },
-  {
-   "call": "shared",
    "who": "x-suspect-chat",
    "k": "driver/its-okay-i-can-breathe-now-57bd39",
    "t": "It's okay. I can breathe now."
@@ -71365,12 +70705,6 @@
    "who": "x-suspect-answers",
    "k": "driver/its-owen-moss-sorry-94dc31",
    "t": "It's Owen Moss. Sorry."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-paul-no-thats-my-brother-be3038",
-   "t": "It's Paul. No, that's my brother."
   },
   {
    "call": "shared",
@@ -71425,18 +70759,6 @@
    "who": "x-suspect-answers",
    "k": "driver/its-randall-hollis-fd704f",
    "t": "It's Randall Hollis."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-reverend-928e6b",
-   "t": "It's Reverend."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-rick-6c91a2",
-   "t": "It's Rick."
   },
   {
    "call": "shared",
@@ -71567,18 +70889,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/its-smith-john-smith-795be4",
-   "t": "It's Smith. John Smith."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-steve-31f722",
-   "t": "It's Steve."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/its-steve-im-in-accounts-949498",
    "t": "It's Steve. I'm in accounts."
   },
@@ -71633,30 +70943,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/its-the-rep-just-put-the-048be0",
-   "t": "It's The rep. Just put the rep."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-the-resident-of-room-two-121f1d",
-   "t": "It's The resident of room two."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-the-treasurer-f62378",
-   "t": "It's The treasurer."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-thirteen-everybody-here-goes-by-26c136",
-   "t": "It's Thirteen. Everybody here goes by the number."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/its-todd-castellano-db63d8",
    "t": "It's Todd Castellano."
   },
@@ -71689,12 +70975,6 @@
    "who": "x-suspect-answers",
    "k": "driver/its-todd-van-sickle-3aa87f",
    "t": "It's Todd Van Sickle."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/its-tony-0f8217",
-   "t": "It's Tony."
   },
   {
    "call": "shared",
@@ -71867,20 +71147,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/jun-banerjee-thats-my-name-09235c",
-   "t": "Jun Banerjee. That's my name."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/jun-fitzgerald-531add",
    "t": "Jun Fitzgerald."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/jun-fitzgerald-thats-my-name-906d41",
-   "t": "Jun Fitzgerald. That's my name."
   },
   {
    "call": "shared",
@@ -71951,12 +71219,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/kevin-duarte-thats-my-name-27e73c",
-   "t": "Kevin Duarte. That's my name."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/kevin-duarte-why-09d1f7",
    "t": "Kevin Duarte. Why?"
   },
@@ -71989,12 +71251,6 @@
    "who": "x-suspect-answers",
    "k": "driver/kevin-whitfield-30cf41",
    "t": "Kevin Whitfield."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/kevin-whitfield-thats-my-name-788a39",
-   "t": "Kevin Whitfield. That's my name."
   },
   {
    "call": "shared",
@@ -72131,12 +71387,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/luis-brennan-thats-my-name-3742d6",
-   "t": "Luis Brennan. That's my name."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/luis-brennan-why-bf2136",
    "t": "Luis Brennan. Why?"
   },
@@ -72205,12 +71455,6 @@
    "who": "x-suspect-answers",
    "k": "driver/marcus-barrow-6cf16a",
    "t": "Marcus Barrow."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/marcus-hale-thats-my-name-a91ecb",
-   "t": "Marcus Hale. That's my name."
   },
   {
    "call": "shared",
@@ -72292,21 +71536,9 @@
   },
   {
    "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/mine-its-in-the-folder-why-66cc2f",
-   "t": "Mine. It's in the folder. Why?"
-  },
-  {
-   "call": "shared",
    "who": "x-suspect-chat",
    "k": "driver/move-left-youre-covering-the-comments-97334e",
    "t": "Move left? You're covering the comments."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/my-apartment-yeah-a029ab",
-   "t": "My apartment. Yeah."
   },
   {
    "call": "cartel-shootout",
@@ -72358,45 +71590,9 @@
   },
   {
    "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/my-cousin-marcuss-whose-would-it-18cfde",
-   "t": "My cousin Marcus's. Whose would it be?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/my-cousins-birthday-thing-yeah-909000",
-   "t": "My cousin's birthday thing. Yeah."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/my-cousins-thats-it-just-my-583705",
-   "t": "My cousin's. That's it. Just My cousin's."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/my-cousins-whose-would-it-be-ecbb79",
-   "t": "My cousin's. Whose would it be?"
-  },
-  {
-   "call": "shared",
    "who": "x-suspect-chat",
    "k": "driver/my-dad-never-said-that-once-ae8521",
    "t": "My dad never said that once. Thanks."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/my-dads-whose-would-it-be-126e2e",
-   "t": "My dad's. Whose would it be?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/my-girlfriends-place-yeah-40657f",
-   "t": "My girlfriend's place. Yeah."
   },
   {
    "call": "shared",
@@ -72415,12 +71611,6 @@
    "who": "x-suspect-yelps",
    "k": "driver/my-knee-oh-god-my-knee-9a3d6d",
    "t": "My knee! Oh God, my knee!"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/my-license-got-suspended-i-meant-106a0a",
-   "t": "My license got suspended. I meant to deal with that. Why, what'd they say?"
   },
   {
    "call": "shared",
@@ -72443,20 +71633,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/my-place-yeah-0b35df",
-   "t": "My place. Yeah."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/my-property-7bbc1f",
    "t": "My property."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/my-property-yeah-abe2c7",
-   "t": "My property. Yeah."
   },
   {
    "call": "shared",
@@ -72581,32 +71759,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/nope-my-license-got-suspended-i-be81ac",
-   "t": "Nope. My license got suspended. I meant to deal with that."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/nope-my-license-is-fine-totally-41c836",
    "t": "Nope. My license is fine. Totally fine."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/nope-the-registration-ran-out-ive-b3266d",
-   "t": "Nope. The registration ran out. I've been meaning to get to it."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/nope-there-might-be-a-warrant-c2fbd1",
-   "t": "Nope. There might be a warrant. Misunderstanding. Total misunderstanding."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/nope-this-car-isnt-exactly-mine-eb79da",
-   "t": "Nope. This car isn't exactly mine. It's complicated."
   },
   {
    "call": "shared",
@@ -72631,12 +71785,6 @@
    "who": "x-suspect-answers",
    "k": "driver/norm-pettit-its-on-the-envelope-2ecf64",
    "t": "Norm Pettit. It's on the envelope, if she kept it."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/not-mine-whose-would-it-be-fbeffc",
-   "t": "Not mine. Whose would it be?"
   },
   {
    "call": "shared",
@@ -72671,12 +71819,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/nothing-im-just-tired-there-was-2523bc",
-   "t": "Nothing. I'm just tired. There was a toast."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/nothing-its-just-my-gym-stuff-8a2ecd",
    "t": "Nothing. It's just my gym stuff."
   },
@@ -72703,24 +71845,6 @@
    "who": "x-suspect-answers",
    "k": "driver/nothing-with-dinner-d8aecb",
    "t": "Nothing. With dinner."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/nowhere-really-thats-it-just-nowhere-28fe23",
-   "t": "Nowhere, really. That's it. Just Nowhere, really."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/nowhere-special-thats-it-just-nowhere-7ca80b",
-   "t": "Nowhere special. That's it. Just Nowhere special."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/nowhere-yeah-62d861",
-   "t": "Nowhere. Yeah."
   },
   {
    "call": "case-do-not-disturb",
@@ -73091,26 +72215,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/okay-its-in-the-pond-i-94ec6d",
-   "t": "Okay. It's In the pond. I had to take it off, it got heavy."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/okay-its-in-the-water-i-56c5df",
-   "t": "Okay. It's In the water. I was wearing them and then I wasn't."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/okay-its-my-dads-i-just-64acbb",
    "t": "Okay, it's My dad's. I just didn't want trouble."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/okay-its-theyre-over-there-that-c462e4",
-   "t": "Okay. It's They're over there. That dark thing, by the ducks."
   },
   {
    "call": "shared",
@@ -73619,12 +72725,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/ray-hale-thats-my-name-d2f059",
-   "t": "Ray Hale. That's my name."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/really-wow-okay-thanks-ill-be-2e42e2",
    "t": "Really? Wow. Okay. Thanks. I'll be, uh, going. Far."
   },
@@ -73739,20 +72839,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/sam-banerjee-thats-my-name-8bdb56",
-   "t": "Sam Banerjee. That's my name."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/sam-hale-56eff2",
    "t": "Sam Hale."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/sam-hale-thats-my-name-929e0c",
-   "t": "Sam Hale. That's my name."
   },
   {
    "call": "shared",
@@ -74062,24 +73150,6 @@
   },
   {
    "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/some-i-dont-really-drink-5025f3",
-   "t": "Some. I don't really drink."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/some-somebody-spilled-one-on-me-81eb96",
-   "t": "Some. Somebody spilled one on me."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/some-why-do-i-look-drunk-0af554",
-   "t": "Some. Why, do I look drunk?"
-  },
-  {
-   "call": "shared",
    "who": "x-suspect-chat",
    "k": "driver/somebody-just-posted-my-real-name-4de202",
    "t": "Somebody just posted my real name."
@@ -74230,12 +73300,6 @@
   },
   {
    "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/terrence-vance-thats-my-name-a70d31",
-   "t": "Terrence Vance. That's my name."
-  },
-  {
-   "call": "shared",
    "who": "x-suspect-chat",
    "k": "driver/thanks-for-saying-that-42e4bc",
    "t": "Thanks for saying that."
@@ -74299,12 +73363,6 @@
    "who": "x-suspect-answers",
    "k": "driver/that-was-fireworks-it-was-for-79f7ab",
    "t": "That was fireworks. It was for a client. We have a permit. Somewhere."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/that-was-fireworks-it-was-for-88c588",
-   "t": "That was fireworks. It was for a client. It's been a rough quarter."
   },
   {
    "call": "shared",
@@ -75022,18 +74080,6 @@
   },
   {
    "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/the-casino-off-route-9-yeah-2167a0",
-   "t": "The casino off Route 9. Yeah."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/the-church-yeah-6b07ba",
-   "t": "The church. Yeah."
-  },
-  {
-   "call": "shared",
    "who": "x-suspect-chat",
    "k": "driver/the-city-took-his-ramp-away-c3a31c",
    "t": "The city took his ramp away on Monday. Said it wasn't built to code. He's a duck."
@@ -75051,18 +74097,6 @@
    "t": "The fight's over, man! You missed it!"
   },
   {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/the-insurance-office-it-was-closed-1c1048",
-   "t": "The insurance office. It was closed. That's it. Just The insurance office. It was closed."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/the-lake-yeah-14539f",
-   "t": "The lake. Yeah."
-  },
-  {
    "call": "motel-noise",
    "who": "s-motel-noise",
    "k": "driver/the-pawn-shop-it-was-twelve-fb7e0a",
@@ -75073,12 +74107,6 @@
    "who": "x-suspect-answers",
    "k": "driver/the-ramp-stays-no-more-bread-0f25cc",
    "t": "The ramp stays, no more bread, and he says sorry. That's it. That's all I want."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/the-registration-ran-out-ive-been-d353b8",
-   "t": "The registration ran out. I've been meaning to get to it. Why, what'd they say?"
   },
   {
    "call": "case-union-party",
@@ -75093,12 +74121,6 @@
    "t": "The resident of room two."
   },
   {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/the-restaurant-yeah-278f4d",
-   "t": "The restaurant. Yeah."
-  },
-  {
    "call": "bake-sale",
    "who": "s-bake-sale",
    "k": "driver/the-store-on-main-this-morning-c23291",
@@ -75109,12 +74131,6 @@
    "who": "x-suspect-answers",
    "k": "driver/the-taco-place-long-night-f13d76",
    "t": "The taco place. Long night."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/the-taco-place-yeah-f821fe",
-   "t": "The taco place. Yeah."
   },
   {
    "call": "shared",
@@ -75133,12 +74149,6 @@
    "who": "x-suspect-chat",
    "k": "driver/there-he-goes-no-running-start-b86037",
    "t": "There he goes. No running start."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/there-might-be-a-warrant-misunderstandin-c79042",
-   "t": "There might be a warrant. Misunderstanding. Total misunderstanding. Why, what'd they say?"
   },
   {
    "call": "shared",
@@ -75208,18 +74218,6 @@
   },
   {
    "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/theyre-in-the-pond-the-ducks-fcbe25",
-   "t": "They're In the pond. The ducks are on them."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/theyre-theyre-on-the-bench-i-8a93bd",
-   "t": "They're They're on the bench. I folded them, I'm not an animal."
-  },
-  {
-   "call": "shared",
    "who": "x-suspect-yelps",
    "k": "driver/theyre-too-tight-theyre-too-tight-47135b",
    "t": "They're too tight! They're too tight!"
@@ -75250,45 +74248,9 @@
   },
   {
    "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/this-car-isnt-exactly-mine-its-63d4ac",
-   "t": "This car isn't exactly mine. It's complicated. Why, what'd they say?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/to-drop-off-somebodys-food-thats-41bb25",
-   "t": "To drop off somebody's food. That's it. Just To drop off somebody's food."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/to-get-tacos-thats-it-just-b0bf80",
-   "t": "To get tacos. That's it. Just To get tacos."
-  },
-  {
-   "call": "shared",
    "who": "x-suspect-chat",
    "k": "driver/to-leave-early-now-i-subtract-9664d3",
    "t": "To leave early. Now I subtract five."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/to-my-cousins-thats-it-just-87247d",
-   "t": "To my cousin's. That's it. Just To my cousin's."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/to-my-moms-thats-it-just-149c71",
-   "t": "To my mom's. That's it. Just To my mom's."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/to-the-store-thats-it-just-fc09a4",
-   "t": "To the store. That's it. Just To the store."
   },
   {
    "call": "shared",
@@ -75419,26 +74381,8 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/two-glasses-i-dont-really-drink-2991a6",
-   "t": "Two glasses. I don't really drink."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/two-glasses-officer-593a99",
    "t": "Two glasses, officer."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/two-glasses-somebody-spilled-one-on-4db6c5",
-   "t": "Two glasses. Somebody spilled one on me."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/two-glasses-why-do-i-look-e6ee27",
-   "t": "Two glasses. Why, do I look drunk?"
   },
   {
    "call": "shared",
@@ -75499,156 +74443,6 @@
    "who": "x-suspect-answers",
    "k": "driver/ugh-why-tase-me-instead-seriously-87d84e",
    "t": "Ugh. WHY. Tase me instead. Seriously. Tase me."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-back-there-to-dales-65c45b",
-   "t": "Uh, Back there. To Dale's."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-home-to-check-them-45abc5",
-   "t": "Uh, Home. To check them."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-home-to-eat-88bf18",
-   "t": "Uh, Home. To eat."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-ahmed-kowalski-27a836",
-   "t": "Uh, it's Ahmed Kowalski."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-dale-whitfield-799c5e",
-   "t": "Uh, it's Dale Whitfield."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-devon-hale-8e1c2e",
-   "t": "Uh, it's Devon Hale."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-devon-okafor-ada955",
-   "t": "Uh, it's Devon Okafor."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-dwayne-crowe-608929",
-   "t": "Uh, it's Dwayne Crowe."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-greg-alvarez-2c91eb",
-   "t": "Uh, it's Greg Alvarez."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-hector-duarte-4523b4",
-   "t": "Uh, it's Hector Duarte."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-hector-fitzgerald-cbb462",
-   "t": "Uh, it's Hector Fitzgerald."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-jun-fitzgerald-48d1d0",
-   "t": "Uh, it's Jun Fitzgerald."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-kevin-whitfield-c253f1",
-   "t": "Uh, it's Kevin Whitfield."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-luis-brennan-fb13b3",
-   "t": "Uh, it's Luis Brennan."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-marcus-hale-3dfd57",
-   "t": "Uh, it's Marcus Hale."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-ray-hale-9f2074",
-   "t": "Uh, it's Ray Hale."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-sam-banerjee-05b7bd",
-   "t": "Uh, it's Sam Banerjee."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-sam-hale-0a1972",
-   "t": "Uh, it's Sam Hale."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-terrence-vance-17c880",
-   "t": "Uh, it's Terrence Vance."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-its-walt-nguyen-20b939",
-   "t": "Uh, it's Walt Nguyen."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-my-cousins-e53f28",
-   "t": "Uh, My cousin's."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-nowhere-really-033cf9",
-   "t": "Uh, Nowhere, really."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-the-insurance-office-it-was-9b48bb",
-   "t": "Uh, The insurance office. It was closed."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-to-drop-off-somebodys-food-1041fa",
-   "t": "Uh, To drop off somebody's food."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/uh-to-the-store-c5bf0e",
-   "t": "Uh, To the store."
   },
   {
    "call": "shared",
@@ -75718,12 +74512,6 @@
   },
   {
    "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/walt-nguyen-thats-my-name-090517",
-   "t": "Walt Nguyen. That's my name."
-  },
-  {
-   "call": "shared",
    "who": "x-suspect-chat",
    "k": "driver/was-that-aimed-at-me-de0d5e",
    "t": "Was that aimed at me?"
@@ -75739,18 +74527,6 @@
    "who": "s-cartel-shootout",
    "k": "driver/we-came-up-short-somebody-had-09baf0",
    "t": "We came up short. Somebody had to answer for it."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/we-came-up-short-somebody-had-4c55eb",
-   "t": "We came up short. Somebody had to answer for it. Very festive."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/we-came-up-short-somebody-had-86c222",
-   "t": "We came up short. Somebody had to answer for it. We have a permit. Somewhere."
   },
   {
    "call": "shared",
@@ -75883,12 +74659,6 @@
    "who": "x-suspect-answers",
    "k": "driver/where-would-i-even-hide-one-0604ca",
    "t": "Where would I even hide one?!"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/which-one-what-fine-19b67f",
-   "t": "Which one? What fine?."
   },
   {
    "call": "shared",
@@ -76157,18 +74927,6 @@
   {
    "call": "shared",
    "who": "x-suspect-answers",
-   "k": "driver/yeah-everybody-brought-theirs-thats-a-e0a51b",
-   "t": "Yeah. Everybody brought theirs. That's a stapler."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/yeah-everybody-brought-theirs-what-gun-f446b8",
-   "t": "Yeah. Everybody brought theirs What gun?"
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
    "k": "driver/yeah-felix-crump-465007",
    "t": "Yeah. Felix Crump."
   },
@@ -76213,12 +74971,6 @@
    "who": "x-suspect-chat",
    "k": "driver/yeah-i-can-read-what-it-049b5c",
    "t": "Yeah. I can read what it says."
-  },
-  {
-   "call": "shared",
-   "who": "x-suspect-answers",
-   "k": "driver/yeah-i-dont-have-a-gun-56ed64",
-   "t": "Yeah. I don't have a gun! I've got a lanyard."
   },
   {
    "call": "shared",
@@ -77375,12 +76127,6 @@
   {
    "call": "shared",
    "who": "officer",
-   "k": "officer/can-we-start-over-011dd9",
-   "t": "Can we start over?"
-  },
-  {
-   "call": "shared",
-   "who": "officer",
    "k": "officer/did-you-two-ever-give-the-fb7f64",
    "t": "Did you two ever give the bird a name?"
   },
@@ -77567,18 +76313,6 @@
   {
    "call": "shared",
    "who": "officer",
-   "k": "officer/thats-not-what-this-says-it-26f9f4",
-   "t": "That's not what this says. It says To drop off somebody's food."
-  },
-  {
-   "call": "shared",
-   "who": "officer",
-   "k": "officer/thats-not-what-this-says-it-321955",
-   "t": "That's not what this says. It says Home. To check them."
-  },
-  {
-   "call": "shared",
-   "who": "officer",
    "k": "officer/thats-not-what-this-says-it-328796",
    "t": "That's not what this says. It says Driving with your high beams on."
   },
@@ -77621,12 +76355,6 @@
   {
    "call": "shared",
    "who": "officer",
-   "k": "officer/thats-not-what-this-says-it-5cfd0b",
-   "t": "That's not what this says. It says Nowhere, really."
-  },
-  {
-   "call": "shared",
-   "who": "officer",
    "k": "officer/thats-not-what-this-says-it-604bb3",
    "t": "That's not what this says. It says My apartment."
   },
@@ -77651,12 +76379,6 @@
   {
    "call": "shared",
    "who": "officer",
-   "k": "officer/thats-not-what-this-says-it-b7d6fb",
-   "t": "That's not what this says. It says Back there. To Dale's."
-  },
-  {
-   "call": "shared",
-   "who": "officer",
    "k": "officer/thats-not-what-this-says-it-be83e3",
    "t": "That's not what this says. It says Elm Heights."
   },
@@ -77675,18 +76397,6 @@
   {
    "call": "shared",
    "who": "officer",
-   "k": "officer/thats-not-what-this-says-it-c8fa3a",
-   "t": "That's not what this says. It says The insurance office. It was closed."
-  },
-  {
-   "call": "shared",
-   "who": "officer",
-   "k": "officer/thats-not-what-this-says-it-cd7b96",
-   "t": "That's not what this says. It says To the store."
-  },
-  {
-   "call": "shared",
-   "who": "officer",
    "k": "officer/thats-not-what-this-says-it-cffa46",
    "t": "That's not what this says. It says The taco place."
   },
@@ -77695,18 +76405,6 @@
    "who": "officer",
    "k": "officer/thats-not-what-this-says-it-df47f0",
    "t": "That's not what this says. It says A friend's house."
-  },
-  {
-   "call": "shared",
-   "who": "officer",
-   "k": "officer/thats-not-what-this-says-it-e02f22",
-   "t": "That's not what this says. It says My cousin's."
-  },
-  {
-   "call": "shared",
-   "who": "officer",
-   "k": "officer/thats-not-what-this-says-it-e3c077",
-   "t": "That's not what this says. It says To my cousin's."
   },
   {
    "call": "shared",
@@ -77987,12 +76685,6 @@
   {
    "call": "shared",
    "who": "officer",
-   "k": "officer/what-are-you-worried-about-cd422f",
-   "t": "What are you worried about?"
-  },
-  {
-   "call": "shared",
-   "who": "officer",
    "k": "officer/what-bothered-you-about-the-coffee-4898de",
    "t": "What bothered you about the coffee?"
   },
@@ -78005,12 +76697,6 @@
   {
    "call": "shared",
    "who": "officer",
-   "k": "officer/what-did-you-leave-out-2aeec0",
-   "t": "What did you leave out?"
-  },
-  {
-   "call": "shared",
-   "who": "officer",
    "k": "officer/what-was-on-the-old-bag-fe8746",
    "t": "What was on the old bag?"
   },
@@ -78019,12 +76705,6 @@
    "who": "officer",
    "k": "officer/what-was-the-shooting-about-d8f672",
    "t": "What was the shooting about?"
-  },
-  {
-   "call": "shared",
-   "who": "officer",
-   "k": "officer/what-would-help-right-now-3e54ba",
-   "t": "What would help right now?"
   },
   {
    "call": "shared",
@@ -100159,6 +98839,108 @@
    "who": "b-birch-produce-pizza",
    "k": "civilian/help-help-me-somebody-3d8871",
    "t": "Help! Help me! Somebody!"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-bored",
+   "k": "driver/its-my-dads-922a57",
+   "t": "It's my dad's."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/three-beers-four-small-ones-that-aef875",
+   "t": "Three beers. Four. Small ones. That was a while ago, though."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/two-margaritas-large-ones-thats-all-e2be11",
+   "t": "Two margaritas. Large ones. That's all."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/alright-its-my-dads-da0e3e",
+   "t": "Alright. It's my dad's."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/heading-to-the-insurance-office-it-0698a7",
+   "t": "Heading to the insurance office. It was closed."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/three-beers-four-small-ones-thats-200263",
+   "t": "Three beers. Four. Small ones. That's all."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-answers",
+   "k": "driver/two-margaritas-large-ones-that-was-5ebaf8",
+   "t": "Two margaritas. Large ones. That was a while ago, though."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/borrowed-long-term-why-ac4d38",
+   "t": "Borrowed. Long-term. Why?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/a-friends-basically-why-f38c6a",
+   "t": "A friend's. Basically. Why?"
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/its-a-friends-basically-cfc8a5",
+   "t": "It's a friend's. Basically."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/its-borrowed-long-term-7b1f22",
+   "t": "It's borrowed. Long-term."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-drunk",
+   "k": "driver/honestly-three-beers-four-small-ones-25405e",
+   "t": "Honestly? Three beers. Four. Small ones."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/okay-its-a-friends-basically-i-4688bb",
+   "t": "Okay, it's a friend's. Basically. I just didn't want trouble."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/okay-its-borrowed-long-term-i-c4b6ff",
+   "t": "Okay, it's borrowed. Long-term. I just didn't want trouble."
+  },
+  {
+   "call": "traffic-stop",
+   "who": "p-stolencar",
+   "k": "driver/alright-its-a-friends-basically-b4219a",
+   "t": "Alright. It's a friend's. Basically."
+  },
+  {
+   "call": "ride-along",
+   "who": "s-ride-along",
+   "k": "driver/just-coming-from-the-gym-at-413f2b",
+   "t": "Just coming from the gym. At two in the morning. Don't ask."
+  },
+  {
+   "call": "ride-along",
+   "who": "s-ride-along",
+   "k": "driver/the-gym-at-two-in-the-ae2bae",
+   "t": "The gym. At two in the morning. Don't ask."
   }
  ]
 }
