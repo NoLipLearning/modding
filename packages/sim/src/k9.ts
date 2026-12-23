@@ -51,7 +51,7 @@ export const K9_NAME = 'K9 Unit 9';
 export const DOG_NAME = 'Sergeant Biscuit';
 /** How close you stand to pet him, how long it lasts, and how long before he will have more (seconds). */
 const PET_M = 1.7;
-const PET_CLOSE_M = 0.95;
+const PET_CLOSE_M = 0.88;
 const PET_S = 3;
 const PET_AGAIN_S = 2;
 /** How long he waits about after his sniff before he goes home. */
