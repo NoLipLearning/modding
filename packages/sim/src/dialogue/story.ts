@@ -63,6 +63,11 @@ export function rollStory(world: World, d: Driver, which: number): Story | null 
     world.opts?.record,
   );
   for (const [k, v] of Object.entries(cast?.vars ?? {})) vars[k] = rng.pick(v);
+  // First and last names go together as listed (the third first name has the third last name), so a
+  // call has a dozen full names, not a hundred, and every line that says one can be recorded.
+  const names = { ...def.vars, ...cast?.vars };
+  const at = names.first?.indexOf(vars.first ?? '') ?? -1;
+  if (at >= 0 && names.last) vars.last = names.last[at % names.last.length]!;
   // Vars may refer to vars ("{first} {last}"): fill twice so one level of nesting resolves.
   // Pinned vars (an on-view stop is for speeding) win over whatever was rolled.
   Object.assign(vars, world.opts?.storyVars);

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { loadLevel, type Intent } from '@ci/shared';
+import lines from '../../../content/voices/lines.json';
 import neighborhoodJson from '../../../content/levels/neighborhood.json';
 import { createWorld, emptyInput, step, type Driver, type World } from '../src/index';
 import { questionsFor, rollStory, storyText } from '../src/dialogue/story';
@@ -7,7 +8,7 @@ import { callOuts } from '../src/dialogue/talk';
 import { quickLines } from '../src/menu';
 import { heard, run } from './helpers';
 import { callLooks } from '../src/looks';
-import { ALL_INCIDENTS } from './content';
+import { ALL_INCIDENTS, CATALOG } from './content';
 
 /** Every call's story (docs/dialogue.md): data that holds together, and witnesses that can be asked. */
 
@@ -31,6 +32,21 @@ describe('call stories', () => {
         .map((i) => i.id)
         .sort(),
     );
+  });
+
+  test('every full name a driver can have is one the voice list knows', () => {
+    // First and last name used to be rolled apart: a hundred names per call, most of them never recorded.
+    const listed = new Set(lines.filter((l) => l.voice === 'driver').map((l) => l.text));
+    const incident = incidents.find((i) => i.id === 'traffic-stop')!;
+    const level = CATALOG.levels[incident.level]!;
+    const names = new Set<string>();
+    for (let seed = 1; seed <= 400; seed++) {
+      const w = createWorld(level, incident, { seed, driverMode: INTENTS[seed % 3]! });
+      const { first, last } = w.driver.story!.vars;
+      names.add(`${first} ${last}`);
+    }
+    expect(names.size).toBeLessThan(20);
+    expect([...names].filter((n) => !listed.has(`It's ${n}.`))).toEqual([]);
   });
 
   test.each(withStory.map((i) => [i.id, i] as const))(

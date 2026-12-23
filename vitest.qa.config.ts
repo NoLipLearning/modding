@@ -52,6 +52,10 @@ export default defineConfig({
       'packages/client/test/expressions.test.ts',
       'packages/sim/test/expressions.test.ts',
       'packages/client/test/npcSpeech.test.ts',
+      // Every person has a card, and a second suspect his own voice.
+      'packages/client/test/castSheet.test.ts',
+      // Every call's story holds together, and every name a driver can have is in the voice list.
+      'packages/sim/test/stories.test.ts',
       'packages/client/test/arcadeDialogue.test.ts',
       'packages/client/test/localTranscript.test.ts',
       // Every person's body, picture and voice are the same sex.
