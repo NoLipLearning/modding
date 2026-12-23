@@ -95,7 +95,8 @@ describe('K9 unit', () => {
       const res = w.events.find((e) => e.type === 'k9' && e.result !== 'arrived');
       const drugs = rollFinds(w, false).some((f) => f.kind === 'drugs');
       expect(res?.type === 'k9' && res.result).toBe(drugs ? 'alert' : 'clear');
-      expect(w.frames.at(-1)!.k9?.dog.mode).toBe(drugs ? 'sit' : 'stand');
+      // No drugs: he stands there, now and then drooling over somebody's lunch.
+      expect(drugs ? ['sit'] : ['stand', 'drool']).toContain(w.frames.at(-1)!.k9?.dog.mode);
     }
   });
 });

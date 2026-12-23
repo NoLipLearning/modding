@@ -159,6 +159,8 @@ export function issueCommand(world: World, id: CommandId, firm = false): void {
   const text = loud ? filled.toUpperCase() : filled;
   say(world, { type: 'cmd', id, text, group: info.group }, { how: info.group === 'order' ? 'cut' : 'wait' });
   if (info.group === 'radio') return radioCall(world, id);
+  // Hiding, he keeps his mouth shut and stays down.
+  if (d.hide?.phase === 'down' && commandTarget(world).kind === 'driver') return;
   // Held a moment longer: said firmly.
   const firmer = firm ? firmly(world, info.group) : 1;
   m.cmdTotal += 1;

@@ -511,7 +511,8 @@ export function backupInput(world: World, o: Officer): PlayerInput {
       busy ? `${BACKUP_NAME}, on scene. I've got cover, go ahead.` : `${BACKUP_NAME}, on scene.`,
     );
   }
-  if (d.escaped) {
+  // He can't see somebody who is hiding either.
+  if (d.escaped || d.hide?.phase === 'down') {
     moveTo(world, o, brain, input, me.pos, 3);
     return input;
   }

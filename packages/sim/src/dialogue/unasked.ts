@@ -94,7 +94,7 @@ export function updateUnasked(world: World): void {
   const { near, weapon } = officerNear(world);
   notice(world, near <= SILENCE_RANGE ? weapon : 0);
   if (u.back && world.t > u.back.until) u.back = null;
-  const able = CAN_TALK.includes(d.state) && !d.slump;
+  const able = CAN_TALK.includes(d.state) && !d.slump && d.hide?.phase !== 'down';
   if (!able || near > SILENCE_RANGE) {
     // Nobody to say it to: the remark is dropped, and the clock starts again when they are back.
     u.due = null;

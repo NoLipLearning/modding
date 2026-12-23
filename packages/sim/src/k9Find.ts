@@ -138,7 +138,8 @@ function startFor(world: World): Vec3 {
   return { ...o, y: 0 };
 }
 
-const armed = (world: World): boolean =>
+/** Somebody has a weapon in their hands. */
+export const armed = (world: World): boolean =>
   allSuspects(world).some((d) => d.hp > 0 && !d.escaped && (d.gunOut || d.knifeOut || d.state === 'armed'));
 
 /** Some runners throw what they don't want found on them. Only where a dog is here, or can be called. */
@@ -217,7 +218,7 @@ const quiet = (world: World, at: Vec3): boolean =>
   );
 
 /** Walks him to within `near` of `to`; true once there (or as near as he can get). */
-function goTo(world: World, to: Vec3, near: number, speed: number): boolean {
+export function goTo(world: World, to: Vec3, near: number, speed: number): boolean {
   const k = world.k9!;
   if (dist2d(k.dog.pos, to) <= near) return true;
   if (!k.path.length || world.t >= (k.pathAt ?? 0)) {

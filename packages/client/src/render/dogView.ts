@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { dogMotion, type Want } from './k9Motion';
+import { createDrool } from './dogDrool';
 import { toonUnique } from './style';
 
 /**
@@ -8,7 +9,8 @@ import { toonUnique } from './style';
  * with the starts, stops and corners eased, and times his paws to the ground he really covers.
  */
 
-export type DogMode = 'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean';
+export type DogMode =
+  'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean' | 'drool' | 'low';
 
 export type DogView = {
   root: THREE.Group;
@@ -130,7 +132,19 @@ export function wantFor(mode: DogMode, speed: number, turn: number, t: number, l
         happy: 0.9,
       };
     case 'bark':
-      return { ...base, look, lookUp: Math.max(0, Math.sin(t * 14)) * 0.8, happy: 0.2 };
+      return {
+        ...base,
+        sit: move === 'stand',
+        look,
+        lookUp: Math.max(0, Math.sin(t * 14)) * 0.8,
+        happy: 0.2,
+      };
+    case 'drool':
+      // Food: on his feet, eyes on the car and nothing else, tail going like mad.
+      return { ...base, lookUp: 0.35 + Math.sin(t * 2.2) * 0.1, happy: 1.35 };
+    case 'low':
+      // Hiding from gunfire: down on his haunches, head low, tail still.
+      return { ...base, sit: move === 'stand', lookUp: -1.6, happy: 0 };
     case 'walk':
       return { ...base, happy: 0.35 };
     default:
@@ -153,6 +167,7 @@ export function createDogView(scene?: THREE.Object3D): DogView {
   });
   const patchTex = k9Patch();
   const patch = new THREE.MeshLambertMaterial({ map: patchTex });
+  const drool = createDrool();
   let dog: ReturnType<typeof dogMotion> | null = null;
   let gone = false;
   let warm = true;
@@ -166,6 +181,7 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       dog!.body.add(o);
       o.bind(dog!.skeleton, new THREE.Matrix4());
     });
+    dog.bone.head!.add(drool.root);
     root.add(dog.root);
     warm = true;
   });
@@ -199,6 +215,7 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       const look = eyes
         ? Math.max(-0.9, Math.min(0.9, angle(Math.atan2(eyes.x - p.x, eyes.z - p.z) - p.yaw)))
         : 0;
+      drool.update(t, mode === 'drool');
       const want = wantFor(mode, speed, Math.max(-1, Math.min(1, p.vyaw * 0.35)), t, look);
       if (jump) for (let i = 0; i < 30; i++) dog.step(0.05, want);
       else if (dt > 0) dog.step(dt, want);
@@ -223,6 +240,7 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       coat.dispose();
       patch.dispose();
       patchTex.dispose();
+      drool.dispose();
       dog?.skeleton.dispose();
     },
   };

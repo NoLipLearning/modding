@@ -71,7 +71,7 @@ export const canAid = (w: World): boolean =>
     (w.driver.state === 'in_car' && w.driver.slump === 'overdose'));
 /**
  * Code 4 is allowed once the main suspect is cuffed, down, gone or helped, and no extra suspect is
- * still a danger (armed, or running). An extra who just stands there doesn't hold the call open.
+ * still a danger (armed, running, or hiding). An extra who just stands there doesn't hold the call open.
  */
 export const canClear = (w: World): boolean =>
   !w.mission.ended &&
@@ -79,7 +79,9 @@ export const canClear = (w: World): boolean =>
   !sceneHasCall(w) &&
   !unresolved(mainSuspect(w)) &&
   !extraSuspects(w).some(
-    (x) => unresolved(x) && (x.gunOut || x.knifeOut || x.state === 'armed' || x.state === 'flee'),
+    (x) =>
+      unresolved(x) &&
+      (x.gunOut || x.knifeOut || x.state === 'armed' || x.state === 'flee' || x.hide?.phase === 'down'),
   );
 
 function takedown(world: World): void {
