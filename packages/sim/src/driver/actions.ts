@@ -125,5 +125,12 @@ export function chase(world: World, to: Vec3, speed: number): number {
     d.pathAt = world.t + 0.5;
   }
   d.pos = { ...d.pos };
-  return walkStep(world, d.pos, d.path, speed * modStamina(world.t, world.opts.mods), BODY_RADIUS).yaw;
+  return walkStep(
+    world,
+    d.pos,
+    d.path,
+    speed * modStamina(world.t, world.opts.mods),
+    BODY_RADIUS,
+    d.state === 'flee',
+  ).yaw;
 }

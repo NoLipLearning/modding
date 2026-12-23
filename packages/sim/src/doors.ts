@@ -30,10 +30,11 @@ export function doorDistance(world: World, i: number, p: Vec3): number {
   return Math.hypot(p.x - c.x, p.z - c.z);
 }
 
-/** Pushes a circle out of every door panel. */
-export function collideDoors(world: World, p: Vec3, r: number): void {
+/** Pushes a circle out of every door panel. `barge`: open ones are knocked aside and never hold him up. */
+export function collideDoors(world: World, p: Vec3, r: number, barge = false): void {
   const defs = world.level.doors ?? [];
   defs.forEach((def, i) => {
+    if (barge && world.doors[i]!.open) return;
     const [a, b] = doorSegment(def, world.doors[i]!.angle);
     const c = closestOnSegment(p, a, b);
     const dx = p.x - c.x;
@@ -89,13 +90,12 @@ const doorEvent = (world: World, i: number, how?: 'peek' | 'kick') => {
  * Doors swing away from whoever opens them (plan W12), so walking through never means backing up
  * round the panel. Only a closed door picks its way; a gate keeps the way it was built.
  */
-function swingAway(world: World, i: number): void {
+function swingAway(world: World, i: number, from: Vec3 = world.officer.pos): void {
   const def = world.level.doors![i]!;
   const st = world.doors[i]!;
   if (def.kind === 'gate' || st.angle !== 0) return;
-  const o = world.officer;
   // A positive angle moves the panel toward -(sin rotY, cos rotY) from its closed line.
-  const side = -(o.pos.x - def.hinge.x) * Math.sin(def.rotY) - (o.pos.z - def.hinge.z) * Math.cos(def.rotY);
+  const side = -(from.x - def.hinge.x) * Math.sin(def.rotY) - (from.z - def.hinge.z) * Math.cos(def.rotY);
   const toward = Math.sign(side) === Math.sign(def.openAngle);
   if (toward) st.dir = -1;
   else delete st.dir;
@@ -165,6 +165,23 @@ export function kickDoor(world: World, i: number): boolean {
   st.fast = true;
   doorEvent(world, i, 'kick');
   return true;
+}
+
+/**
+ * Somebody running for it goes through the door in front of him: he turns the lock or puts his shoulder to it,
+ * and it swings away from him. Without this he ran on the spot against a locked door, or one opening on him.
+ */
+export function burstDoors(world: World, pos: Vec3): void {
+  (world.level.doors ?? []).forEach((def, i) => {
+    const st = world.doors[i]!;
+    if (st.open || def.kind === 'gate' || doorDistance(world, i, pos) > 0.9) return;
+    swingAway(world, i, pos);
+    st.locked = false;
+    st.peek = false;
+    st.open = true;
+    st.fast = true;
+    doorEvent(world, i);
+  });
 }
 
 /** Can the officer kick a door right now (the nearest one, if it's a closed door)? */

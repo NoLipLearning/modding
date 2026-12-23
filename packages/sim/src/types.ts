@@ -318,6 +318,8 @@ export type Driver = {
   reachGun?: boolean;
   /** Plan 13 step 12 wildcard: running for a weapon on the ground, here. */
   dashTo?: Vec3;
+  /** Where he is running to on a call that names no place for it (see `driver/runOff.ts`). */
+  runTo?: Vec3;
   fist?: DriverFists;
   /** Dec 19: how he builds up to a fight and struggles under force (see `driver/fight.ts`); plain data. */
   fight?: Fight;
