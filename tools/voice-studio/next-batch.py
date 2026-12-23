@@ -25,12 +25,15 @@ def main(batch: str, branch: str) -> None:
     says = {(c['id'], l['k']): l['t'] for c in sheet.values() for l in c['lines']}
     plain = lambda t: re.sub(r'\W+', ' ', t or '').strip().lower()
     hints = show('tools/voice-studio/voices.json')
-    lines, new, seen = [], {}, set()
+    lines, new, seen, waiting = [], {}, set(), 0
     for l in b['lines']:
         pid, k = l['character'], f'{l["voice"]}/{l["key"]}'
         text = game.get(k) if pid == 'officer' else says.get((pid, k))  # the sheet's own spelling: then the clip still counts after the merge
         if plain(text) != plain(l['text']):
             sys.exit(f'{pid} {k}: not said on {branch}, or in other words. Make the batch (and tools/cast-sheet.py) again.')
+        if l['voice'] == 'dispatch':  # Eric has not picked the dispatcher's new voice yet
+            waiting += 1
+            continue
         if (pid, k) in seen:  # the officer says it in two calls: one recording
             continue
         seen.add((pid, k))
@@ -42,7 +45,8 @@ def main(batch: str, branch: str) -> None:
     lines.sort(key=lambda l: b['calls'].index(l['call']))
     out = dict(calls=b['calls'], people=list(new.values()), lines=lines)
     (HERE / 'next-batch.json').write_text(json.dumps(out, indent=1, ensure_ascii=False) + '\n', encoding='utf8')
-    print(f'{len(lines)} lines, {len({l["who"] for l in lines})} people, new: {", ".join(new) or "nobody"}')
+    print(f'{len(lines)} lines, {len({l["who"] for l in lines})} people, new: {", ".join(new) or "nobody"}. '
+          f'Left out: {waiting} dispatch and Dozer lines, until that voice is picked.')
 
 
 if __name__ == '__main__':
