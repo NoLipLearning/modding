@@ -82,12 +82,21 @@ export function drawQuick(
   if (!lines.length) return;
   const fresh = followUps(w);
   const sel = q.sel;
-  const x = W / 2 + 104; // clear of someone standing at talking distance
   const rowH = fs(24);
   const y0 = Math.min(H / 2 + 6, bottom - (lines.length + 1) * rowH);
   // The key label's width (a rebound key can be longer than one letter): the other lines line up after it.
   ctx.font = `700 ${fs(18)}px ${DISPLAY}`;
   const indent = Math.max(28, ctx.measureText(`${talkKey}   `).width);
+  const widest = indent + Math.max(...lines.map((id) => ctx.measureText(lineLabel(w, id)).width));
+  // Clear of someone standing at talking distance, and a long line still ends on the screen.
+  const x = Math.min(W / 2 + 104, W - widest - 40);
+  // A choice in a scene is waiting for the player: a dark panel keeps it readable over anything.
+  if (sceneChoices(w).length) {
+    ctx.fillStyle = 'rgba(0,0,0,.62)';
+    ctx.beginPath();
+    ctx.roundRect(x - 16, y0 - fs(26), widest + 32, (lines.length + 1) * rowH + fs(14), 8);
+    ctx.fill();
+  }
   lines.forEach((id, i) => {
     const y = y0 + i * rowH;
     const label = lineLabel(w, id);

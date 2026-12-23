@@ -182,8 +182,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const wheelOpen = !!s.wheel?.open || !!s.wheel?.gear.open;
   const cues = s.cueHints && near && o.alive && !wheelOpen ? visibleCues(w) : [];
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
-  // Not under the controls list: the two used to print over each other.
-  if (s.wheel && near && o.alive && !wheelOpen && !s.paused && !s.showHelp)
+  // Not under the controls list, which used to print over it. A scene's choice stays to its right.
+  if (s.wheel && near && o.alive && !wheelOpen && !s.paused && (!s.showHelp || choosing))
     drawQuick(ctx, w, s.wheel.quick, barY - 50, keyLabel(k.talk));
   if (pr && !wheelOpen) drawPrompt(ctx, parsePrompt(pr), W / 2, barY - 6, { size: 19 });
   if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint);
