@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildCatalog, dist2d, type Vec3 } from '@ci/shared';
 import {
   callEnding,
+  canClear,
   computeReview,
   createWorld,
   emptyInput,
@@ -70,7 +71,7 @@ function follow(w: World): Partial<PlayerInput> {
 }
 
 /** The stop as it went: says nothing, so everything happens the way it did. */
-function asItWas(seed = 1, taser = true): World {
+function asItWas(seed = 1, taser = true, look: (w: World) => void = () => {}, talk = false): World {
   const w = make(seed);
   walkTo(w, 'driverDoor', 0.6);
   expect(
@@ -130,12 +131,22 @@ function asItWas(seed = 1, taser = true): World {
       () => face(w, w.driver.pos),
     ),
   ).toBe(true);
-  go(w, { ...face(w, w.driver.pos), interact: true });
+  if (talk) {
+    go(w, { ask: sceneChoices(w).find((x) => x.choice.label === 'Talk her out')!.id });
+    until(
+      w,
+      60,
+      () => flag(w, 'walkedOut') || sceneChoices(w).length > 0,
+      () => face(w, w.driver.pos),
+    );
+  }
+  const out = flag(w, 'walkedOut');
+  if (!out) go(w, { ...face(w, w.driver.pos), interact: true });
   expect(
     until(
       w,
       90,
-      () => flag(w, 'lastWarning'),
+      () => flag(w, 'lastWarning') || w.driver.state === 'kneeling',
       () => face(w, w.driver.pos, 0.3),
     ),
   ).toBe(true);
@@ -158,7 +169,7 @@ function asItWas(seed = 1, taser = true): World {
     until(
       w,
       300,
-      () => w.mission.ended,
+      () => (look(w), w.mission.ended),
       () => face(w, w.driver.pos),
     ),
   ).toBe(true);
@@ -270,6 +281,57 @@ describe('the eighty dollar ticket', () => {
     go(w, { interact: true });
     expect(until(w, 5, () => flag(w, 'pulledOut'))).toBe(true);
     expect(dist2d(w.driver.pos, t.pos)).toBeLessThan(4);
+  });
+
+  it.each(['engine', 'wheel', 'out'] as const)(
+    'an order at the window (%s) does not lose the stop',
+    (command) => {
+      const w = make(6);
+      walkTo(w, 'driverDoor', 0.6);
+      const at = () => face(w, w.driver.pos);
+      until(w, 14, () => false, at);
+      go(w, { ...at(), command });
+      until(w, 3, () => false, at);
+      expect(scenePlaying(w)).toBe(true);
+      // Told to get out before there is a ticket, she won't, and the talk goes on.
+      expect(flag(w, 'refused')).toBe(false);
+      expect(until(w, 120, () => flag(w, 'writeIt'), at)).toBe(true);
+    },
+  );
+
+  it('she drives off from a shove at the window', () => {
+    const w = make(8);
+    walkTo(w, 'driverDoor', 0.6);
+    until(
+      w,
+      12,
+      () => false,
+      () => face(w, w.driver.pos),
+    );
+    w.events.push({ t: w.t, type: 'shove' } as World['events'][number]);
+    expect(until(w, 30, () => flag(w, 'left:leave'))).toBe(true);
+  });
+
+  it('talked out of the truck, nobody was thrown on the ground, and nobody says so', () => {
+    const w = [11, 12, 13, 14, 15, 16]
+      .map((n) => asItWas(n, false, undefined, true))
+      .find((x) => flag(x, 'walkedOut'))!;
+    const all = texts(w);
+    expect(flag(w, 'tryKick')).toBe(false);
+    for (const t of ['hit the ground', 'roll to your back', 'kick', 'have to do that'])
+      expect(
+        all.some((x) => x.includes(t)),
+        t,
+      ).toBe(false);
+    expect(w.driver.loaded).toBe(true);
+  });
+
+  it('cannot be cleared while people are still talking', () => {
+    const w = asItWas(9, false, (x) => {
+      if (scenePlaying(x) && x.driver.state === 'cuffed') expect(canClear(x)).toBe(false);
+    });
+    expect(texts(w).some((t) => t.includes('not paying no tow'))).toBe(true);
+    expect(w.mission.objectives[CALL.objectives!.findIndex((o) => o.id === 'car')]).toBe('done');
   });
 
   it('comes out the same from the same keys', () => {

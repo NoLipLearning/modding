@@ -49,6 +49,10 @@ describe('current objective', () => {
     expect(currentObjective(st('active', 'active'), [true, false])).toBe(1);
     expect(currentObjective(st('done', 'active'), [false, true])).toBe(1);
   });
+  test('is one whose moment has come, before any required one', () => {
+    expect(currentObjective(st('active', 'active'), [false, true], [false, true])).toBe(1);
+    expect(currentObjective(st('active', 'done'), [false, true], [false, true])).toBe(0);
+  });
   test('is none once everything is done or failed', () => {
     expect(currentObjective(st('done', 'failed'), [false, false])).toBe(-1);
   });

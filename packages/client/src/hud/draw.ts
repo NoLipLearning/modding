@@ -237,7 +237,8 @@ function drawRadio(
   const lines = wrapLines(ctx, c.text, Math.min(620, W * 0.48), size);
   const lineH = size + Math.round(size * 0.4);
   ctx.font = `500 ${size}px "Barlow",sans-serif`;
-  const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + size * 1.6;
+  // Never narrower than its own heading and the skip key beside it.
+  const w = Math.max(size * 17, ...lines.map((l) => ctx.measureText(l).width + size * 1.6));
   const top = 26;
   const h = lines.length * lineH + size * 1.9;
   ctx.fillStyle = 'rgba(6,14,24,.6)';

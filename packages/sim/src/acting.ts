@@ -242,7 +242,7 @@ const DEFS: Record<Move, MoveDef> = {
     eyes: 'officer',
   },
   leanOut: {
-    keys: [[0, seat({ ...ON_SILL, elL: -0.7, spineX: 0.16, spineY: 0.5, headX: -0.24 })]],
+    keys: [[0, seat({ ...ON_SILL, elL: -1.75, spineX: 0.16, spineY: 0.5, headX: -0.24 })]],
     live: (o, t) => add(o, 'headX', 0.07 * now(t, 4.1, 0.9, 1)),
     eyes: 'officer',
   },

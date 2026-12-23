@@ -68,4 +68,23 @@ describe('the dark patrol SUV of the $80 ticket stop', () => {
     }
     expect(hits).toBe(0);
   });
+
+  test('has no see-through gaps in its glass or pillars, from outside or from the bench', () => {
+    const { body } = carGeometry('patrolSuv', true);
+    const g = new THREE.Group();
+    for (const geo of Object.values(body)) g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial()));
+    const hits = (from: THREE.Vector3, to: THREE.Vector3) => {
+      const ray = new THREE.Raycaster(from, to.clone().sub(from).normalize(), 0, from.distanceTo(to));
+      return ray.intersectObject(g, true).length;
+    };
+    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    // Out of the back window between the head rests, and out of the left rear window.
+    expect(hits(V(0, 1.5, -1.3), V(0, 1.5, -3))).toBeGreaterThan(0);
+    expect(hits(V(0.4, 1.35, -0.85), V(1.6, 1.35, -0.85))).toBeGreaterThan(0);
+    // The wedge ahead of each front door's window, from both faces.
+    for (const s of [-1, 1]) {
+      expect(hits(V(s * 1.6, 1.12, 1.1), V(s * 0.5, 1.12, 1.1))).toBeGreaterThan(0);
+      expect(hits(V(s * 0.5, 1.12, 1.1), V(s * 1.6, 1.12, 1.1))).toBeGreaterThan(0);
+    }
+  });
 });

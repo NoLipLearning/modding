@@ -147,6 +147,15 @@ const paused = (w: World): boolean => scenePlaying(w) && w.scene!.away.since >= 
 export const sceneHolds = (w: World): boolean =>
   (scenePlaying(w) && !paused(w)) ||
   (!!w.scene && !w.scene.free && !w.scene.done.length && !!w.incident.scenes?.some((s) => s.first));
+/**
+ * A real call's scene has the call: playing with the officer there, or about to go on. It can't be
+ * cleared from under the people talking, and the buttons that have nothing to do with it are away.
+ */
+export const sceneHasCall = (w: World): boolean => {
+  const s = w.scene;
+  if (!s || !w.incident.real || paused(w) || w.mission.ended) return false;
+  return s.on >= 0 || s.due >= 0 || (s.done.length > 0 && w.t < s.at + 0.6);
+};
 /** The suspect puts off anything he was about to do by himself (from the moment a scene is due). */
 export const sceneHeld = (w: World): boolean => scenePlaying(w) || sceneHolds(w) || (w.scene?.due ?? -1) >= 0;
 /** The bodycam is switched off mid-call. */

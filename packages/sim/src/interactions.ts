@@ -25,7 +25,7 @@ import { requestEms } from './ems';
 import { secretToUse, useSecret } from './secrets';
 import { spikeHint, useSpikes } from './spikes';
 import { reviveHint, updateOfficerDown } from './officerDown';
-import { sceneUse, useScene } from './scene';
+import { sceneHasCall, sceneUse, useScene } from './scene';
 import { playingDead } from './driver/wildcards';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
@@ -72,6 +72,7 @@ export const canAid = (w: World): boolean =>
 export const canClear = (w: World): boolean =>
   !w.mission.ended &&
   w.officer.alive &&
+  !sceneHasCall(w) &&
   !unresolved(mainSuspect(w)) &&
   !extraSuspects(w).some(
     (x) => unresolved(x) && (x.gunOut || x.knifeOut || x.state === 'armed' || x.state === 'flee'),

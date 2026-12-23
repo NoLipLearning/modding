@@ -212,6 +212,7 @@
       "id": "write",
       "text": "Write it up at your car, then take it to her",
       "optional": true,
+      "now": "writeIt",
       "done": {
         "any": [
           {
@@ -230,8 +231,37 @@
       "id": "follow",
       "text": "Get in your car and follow the truck",
       "optional": true,
+      "now": "ranOff",
       "done": {
         "flag": "inYard"
+      }
+    },
+    {
+      "id": "warned",
+      "text": "Use the taser, or wait it out",
+      "optional": true,
+      "now": "lastWarning",
+      "done": {
+        "any": [
+          {
+            "flag": "gaveUp"
+          },
+          {
+            "flag": "tasedInYard"
+          },
+          {
+            "event": "cuffed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "car",
+      "text": "Get her to the back of your car",
+      "optional": true,
+      "now": "inCustody",
+      "done": {
+        "flag": "inBack"
       }
     },
     {
@@ -383,6 +413,26 @@
       ]
     },
     {
+      "id": "tasedEarly",
+      "when": {
+        "all": [
+          {
+            "event": "tased"
+          },
+          {
+            "not": {
+              "flag": "inYard"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "tasedEarly"
+        }
+      ]
+    },
+    {
       "id": "tasedInYard",
       "when": {
         "all": [
@@ -459,7 +509,7 @@
     {
       "id": "warned",
       "name": "Just a Warning",
-      "text": "She got the light fixed the next day. The headlight on Unit Nine is still out.",
+      "text": "She got the light fixed the next day. The headlight is still out.",
       "when": {
         "flag": "letGo"
       }
@@ -529,16 +579,17 @@
             {
               "who": "driver",
               "say": "Hi.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "nod"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "So, what's going on with your truck?",
+              "gap": 0.3,
               "beats": [
                 {
                   "do": "point",
@@ -549,12 +600,12 @@
                   "do": "lookAway",
                   "on": "truck"
                 }
-              ],
-              "gap": 0.3
+              ]
             },
             {
               "who": "driver",
               "say": "It's been hit, and we're waiting to see if I can't find a bed for it, a short bed. It's drivable.",
+              "gap": 0.4,
               "beats": [
                 {
                   "do": "thumb",
@@ -573,8 +624,7 @@
                   "do": "nods",
                   "on": "drivable"
                 }
-              ],
-              "gap": 0.4
+              ]
             },
             {
               "who": "officer",
@@ -591,6 +641,15 @@
                   "on": "busted"
                 }
               ]
+            }
+          ],
+          "next": "license"
+        },
+        {
+          "id": "license",
+          "steps": [
+            {
+              "flag": "p:license"
             },
             {
               "who": "officer",
@@ -605,8 +664,7 @@
                   "do": "nod",
                   "on": "on you"
                 }
-              ],
-              "gap": 0.4
+              ]
             },
             {
               "act": {
@@ -635,6 +693,7 @@
             {
               "who": "officer",
               "say": "How long ago has it been like that?",
+              "gap": 0.4,
               "beats": [
                 {
                   "do": "palm",
@@ -645,8 +704,7 @@
                   "do": "lookAway",
                   "on": "like that"
                 }
-              ],
-              "gap": 0.4
+              ]
             },
             {
               "who": "driver",
@@ -665,6 +723,9 @@
         {
           "id": "six",
           "steps": [
+            {
+              "flag": "p:six"
+            },
             {
               "act": {
                 "who": "driver",
@@ -700,13 +761,13 @@
             {
               "who": "officer",
               "say": "Okay.",
+              "gap": 0.2,
               "beats": [
                 {
                   "who": "driver",
                   "do": "nod"
                 }
-              ],
-              "gap": 0.2
+              ]
             },
             {
               "who": "driver",
@@ -729,11 +790,20 @@
                   "on": "interstate"
                 }
               ]
+            }
+          ],
+          "next": "town"
+        },
+        {
+          "id": "town",
+          "steps": [
+            {
+              "flag": "p:town"
             },
             {
               "who": "officer",
               "say": "You live here in town?",
-              "gap": 1.0,
+              "gap": 3,
               "beats": [
                 {
                   "who": "driver",
@@ -745,6 +815,7 @@
             {
               "who": "driver",
               "say": "No, my name's Dobbins. I live out on Old Mill Road.",
+              "gap": 0.3,
               "beats": [
                 {
                   "do": "shake",
@@ -758,24 +829,24 @@
                   "do": "outThere",
                   "on": "Old Mill"
                 }
-              ],
-              "gap": 0.3
+              ]
             },
             {
               "who": "officer",
               "say": "Dobbins, huh?",
+              "gap": 0.4,
               "beats": [
                 {
                   "who": "driver",
                   "do": "chinUp",
                   "on": "huh"
                 }
-              ],
-              "gap": 0.4
+              ]
             },
             {
               "who": "driver",
               "say": "Yeah. Dobbins, huh.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "nods",
@@ -785,8 +856,7 @@
                   "do": "chinUp",
                   "on": "huh"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "act": {
@@ -828,6 +898,7 @@
             {
               "who": "driver",
               "say": "I'm his mother.",
+              "gap": 0.1,
               "beats": [
                 {
                   "do": "self",
@@ -837,8 +908,7 @@
                   "do": "chinUp",
                   "on": "mother"
                 }
-              ],
-              "gap": 0.1
+              ]
             },
             {
               "act": {
@@ -849,19 +919,28 @@
             {
               "who": "officer",
               "say": "Oh. Okay.",
+              "gap": 0.2,
               "beats": [
                 {
                   "who": "driver",
                   "do": "nod",
                   "on": "Okay"
                 }
-              ],
-              "gap": 0.2
+              ]
+            }
+          ],
+          "next": "papers"
+        },
+        {
+          "id": "papers",
+          "steps": [
+            {
+              "flag": "p:papers"
             },
             {
               "who": "officer",
               "say": "Driver's license and insurance.",
-              "gap": 0.6,
+              "gap": 1,
               "beats": [
                 {
                   "do": "give",
@@ -945,6 +1024,7 @@
             {
               "who": "driver",
               "say": "Well, y'all had a headlight out on one of your cop cars the other night.",
+              "gap": 0.2,
               "beats": [
                 {
                   "do": "leanIn",
@@ -964,12 +1044,12 @@
                   "do": "chinUp",
                   "on": "other night"
                 }
-              ],
-              "gap": 0.2
+              ]
             },
             {
               "who": "officer",
               "say": "We did?",
+              "gap": 0.1,
               "beats": [
                 {
                   "do": "palm"
@@ -978,12 +1058,12 @@
                   "who": "driver",
                   "do": "nods"
                 }
-              ],
-              "gap": 0.1
+              ]
             },
             {
               "who": "driver",
               "say": "Yeah, but I just thought I'd tell you.",
+              "gap": 0.1,
               "beats": [
                 {
                   "do": "nod",
@@ -993,23 +1073,23 @@
                   "do": "shrug",
                   "on": "just thought"
                 }
-              ],
-              "gap": 0.1
+              ]
             },
             {
               "who": "officer",
               "say": "We should have.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "palm",
                   "on": "should"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
               "say": "Yeah, I guess you should have.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "nod",
@@ -1020,8 +1100,7 @@
                   "do": "wave",
                   "on": "should have"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "act": {
@@ -1032,6 +1111,7 @@
             {
               "who": "officer",
               "say": "All right, sit tight for me.",
+              "gap": 0.2,
               "beats": [
                 {
                   "do": "stop",
@@ -1042,12 +1122,12 @@
                   "do": "drawBack",
                   "on": "for me"
                 }
-              ],
-              "gap": 0.2
+              ]
             },
             {
               "who": "driver",
               "say": "What are you going to do?",
+              "gap": 0.6,
               "beats": [
                 {
                   "hand": "left",
@@ -1061,14 +1141,13 @@
                   "do": "chinUp",
                   "on": "do"
                 }
-              ],
-              "gap": 0.6
+              ]
             }
           ],
           "fork": {
             "choices": [
               {
-                "label": "Write it up",
+                "label": "Go write it up",
                 "say": "I haven't decided yet.",
                 "next": "writing"
               },
@@ -1214,6 +1293,15 @@
             },
             {
               "wait": 1.2
+            }
+          ],
+          "next": "tape"
+        },
+        {
+          "id": "tape",
+          "steps": [
+            {
+              "flag": "p:tape"
             },
             {
               "who": "officer",
@@ -1289,6 +1377,7 @@
             {
               "who": "driver",
               "say": "I don't know if I can get the light. They've got lights on them, don't they? They do have lights in them, and they do work.",
+              "gap": 0.2,
               "beats": [
                 {
                   "do": "shrug",
@@ -1308,12 +1397,12 @@
                   "do": "nods",
                   "on": "do work"
                 }
-              ],
-              "gap": 0.2
+              ]
             },
             {
               "who": "officer",
               "say": "Well, it's broken.",
+              "over": 1.2,
               "beats": [
                 {
                   "do": "point",
@@ -1324,12 +1413,12 @@
                   "do": "nod",
                   "on": "broken"
                 }
-              ],
-              "over": 1.2
+              ]
             },
             {
               "who": "driver",
               "say": "Yeah, I know it's broken.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "nods",
@@ -1340,12 +1429,12 @@
                   "do": "wave",
                   "on": "broken"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "So if you hit your brake lights, that white bulb's gonna blind somebody at night.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "point",
@@ -1366,8 +1455,7 @@
                   "do": "brow",
                   "on": "somebody"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "act": {
@@ -1379,6 +1467,7 @@
             {
               "who": "driver",
               "say": "Oh, okay. Well, can I put red tape on it? Will that work?",
+              "gap": 0,
               "beats": [
                 {
                   "do": "nod",
@@ -1393,12 +1482,12 @@
                   "do": "leanIn",
                   "on": "Will that"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "Yeah, but I don't think, I don't think red tape's gonna help you there. You don't have enough plastic to tape over.",
+              "gap": 0.1,
               "beats": [
                 {
                   "do": "palm",
@@ -1422,8 +1511,7 @@
                   "do": "sag",
                   "on": "tape over"
                 }
-              ],
-              "gap": 0.1
+              ]
             },
             {
               "act": {
@@ -1434,6 +1522,7 @@
             {
               "who": "driver",
               "say": "Well, you know, I kind of hate to buy one if I'm gonna get the whole bed, and it's gonna have everything on it.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "headBack",
@@ -1452,12 +1541,12 @@
                   "do": "fling",
                   "on": "everything"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "I gotcha.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "palm"
@@ -1466,12 +1555,12 @@
                   "who": "driver",
                   "do": "nod"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
               "say": "You know, I just don't wanna spend the money.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "shake",
@@ -1481,12 +1570,12 @@
                   "do": "slap",
                   "on": "money"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "I understand.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "palm"
@@ -1495,8 +1584,7 @@
                   "who": "driver",
                   "do": "nod"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "act": {
@@ -1508,6 +1596,7 @@
             {
               "who": "driver",
               "say": "And you know, I don't drive it to Texas. I don't drive it in the city. I go to Dunmore, Harlow. I'm going right now to check on cattle.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "shake",
@@ -1537,8 +1626,7 @@
                   "do": "nods",
                   "on": "cattle"
                 }
-              ],
-              "gap": 0
+              ]
             }
           ],
           "fork": {
@@ -1565,6 +1653,9 @@
         {
           "id": "ticket",
           "steps": [
+            {
+              "flag": "ticketed"
+            },
             {
               "act": {
                 "who": "driver",
@@ -1636,6 +1727,7 @@
             {
               "who": "driver",
               "say": "So you don't even give a warning for this?",
+              "gap": 0,
               "beats": [
                 {
                   "do": "leanIn",
@@ -1650,8 +1742,7 @@
                   "do": "shake",
                   "on": "for this"
                 }
-              ],
-              "gap": 0
+              ]
             }
           ],
           "fork": {
@@ -1725,6 +1816,7 @@
             {
               "who": "officer",
               "say": "Well, I'm not gonna give you a warning for something you've been driving for six months.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "palm",
@@ -1744,8 +1836,7 @@
                   "do": "lookAway",
                   "on": "months"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "act": {
@@ -1757,6 +1848,7 @@
             {
               "who": "driver",
               "say": "But you've seen me in here. You've seen me in Harlow.",
+              "gap": 0,
               "beats": [
                 {
                   "hand": "left",
@@ -1773,12 +1865,12 @@
                   "do": "outThere",
                   "on": "Harlow"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "No, I haven't.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "stop"
@@ -1788,12 +1880,12 @@
                   "do": "drawBack",
                   "on": "haven't"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
               "say": "You had to have. I've been up here.",
+              "gap": 0,
               "beats": [
                 {
                   "hand": "left",
@@ -1805,19 +1897,18 @@
                   "do": "slap",
                   "on": "up here"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "Nope.",
+              "gap": 0,
               "beats": [
                 {
                   "who": "driver",
                   "do": "headBack"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
@@ -1854,6 +1945,7 @@
             {
               "who": "driver",
               "say": "Well, I don't wanna sign it, because I don't wanna do eighty dollars.",
+              "gap": 0.2,
               "beats": [
                 {
                   "do": "shake",
@@ -1869,12 +1961,12 @@
                   "do": "chop",
                   "on": "eighty"
                 }
-              ],
-              "gap": 0.2
+              ]
             },
             {
               "who": "officer",
               "say": "You don't want to sign it?",
+              "gap": 0,
               "beats": [
                 {
                   "do": "palm",
@@ -1885,12 +1977,12 @@
                   "do": "chinUp",
                   "on": "sign it"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
               "say": "No, because I don't think that I deserve to pay eighty dollars for something that is fixable, and I can fix it, if that's all you want to do.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "shake",
@@ -1919,8 +2011,7 @@
                   "do": "fling",
                   "on": "if that's"
                 }
-              ],
-              "gap": 0
+              ]
             }
           ],
           "fork": {
@@ -2422,13 +2513,269 @@
           "steps": [],
           "branch": [
             {
+              "if": "signed",
+              "next": "goOff"
+            },
+            {
+              "if": "letGo",
+              "next": "goOff"
+            },
+            {
+              "if": "wroteRefused",
+              "next": "goOff"
+            },
+            {
+              "if": "offered",
+              "next": "beyondSay"
+            },
+            {
               "if": "windowUp",
               "next": "through"
             },
             {
+              "if": "ticketed",
               "next": "why"
+            },
+            {
+              "if": "p:tape",
+              "next": "notYet4"
+            },
+            {
+              "if": "writeIt",
+              "next": "writing"
+            },
+            {
+              "if": "p:papers",
+              "next": "notYet3"
+            },
+            {
+              "if": "p:town",
+              "next": "notYet2"
+            },
+            {
+              "if": "p:six",
+              "next": "notYet1"
+            },
+            {
+              "if": "p:license",
+              "next": "notYet0"
+            },
+            {
+              "next": "notYetHi"
             }
           ]
+        },
+        {
+          "id": "notYetHi",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "What for?",
+              "gap": 0.3,
+              "beats": [
+                {
+                  "do": "leanIn"
+                },
+                {
+                  "face": "confused"
+                }
+              ]
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": null
+              }
+            }
+          ],
+          "next": "license"
+        },
+        {
+          "id": "notYet0",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I'm looking for it.",
+              "gap": 0.3,
+              "beats": [
+                {
+                  "do": "lookDown"
+                },
+                {
+                  "hand": "left",
+                  "do": "wave",
+                  "on": "looking"
+                }
+              ]
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": null
+              }
+            }
+          ],
+          "next": "license"
+        },
+        {
+          "id": "notYet1",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I'm fine right here.",
+              "gap": 0.3,
+              "beats": [
+                {
+                  "do": "nods",
+                  "on": "fine"
+                },
+                {
+                  "face": "smug"
+                }
+              ]
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": null
+              }
+            }
+          ],
+          "next": "town"
+        },
+        {
+          "id": "notYet2",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "No. What for?",
+              "gap": 0.3,
+              "beats": [
+                {
+                  "do": "shake",
+                  "on": "No"
+                },
+                {
+                  "do": "chinUp",
+                  "on": "What"
+                }
+              ]
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": null
+              }
+            }
+          ],
+          "next": "town"
+        },
+        {
+          "id": "notYet3",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I'm getting it.",
+              "gap": 0.3,
+              "beats": [
+                {
+                  "hand": "left",
+                  "do": "stop"
+                },
+                {
+                  "do": "lookDown",
+                  "on": "getting"
+                }
+              ]
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": null
+              }
+            }
+          ],
+          "next": "papers"
+        },
+        {
+          "id": "notYet4",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Out? For a light?",
+              "gap": 0.3,
+              "beats": [
+                {
+                  "do": "headBack",
+                  "on": "Out"
+                },
+                {
+                  "hand": "left",
+                  "do": "palm",
+                  "on": "light"
+                },
+                {
+                  "face": "disbelief"
+                }
+              ]
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": null
+              }
+            }
+          ],
+          "next": "tape"
+        },
+        {
+          "id": "goOff",
+          "steps": [
+            {
+              "drive": "leave"
+            },
+            {
+              "wait": 4
+            }
+          ],
+          "end": 4,
+          "reason": "ticketed"
         },
         {
           "id": "through",
@@ -2446,11 +2793,6 @@
           ],
           "fork": {
             "choices": [
-              {
-                "label": "Let her sign it",
-                "say": "You want to sign it? Sign it.",
-                "next": "signs2"
-              },
               {
                 "label": "Pull on the door",
                 "next": "handle",
@@ -2532,6 +2874,7 @@
             {
               "who": "driver",
               "say": "No, I'm not.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "shake",
@@ -2541,8 +2884,7 @@
                   "do": "lookAway",
                   "on": "not"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
@@ -2571,6 +2913,7 @@
             {
               "who": "officer",
               "say": "Step out. I'm giving you a lawful order to step out.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "beckon",
@@ -2589,8 +2932,7 @@
                   "do": "lookAway",
                   "on": "lawful"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "window": 1
@@ -2642,6 +2984,7 @@
             {
               "who": "officer",
               "say": "Step out.",
+              "gap": 0.2,
               "beats": [
                 {
                   "do": "beckon"
@@ -2650,22 +2993,22 @@
                   "who": "driver",
                   "do": "chinUp"
                 }
-              ],
-              "gap": 0.2
+              ]
             },
             {
               "who": "driver",
               "say": "No.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "shake"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "You're under arrest.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "point"
@@ -2675,12 +3018,12 @@
                   "do": "shake",
                   "on": "arrest"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
               "say": "No, I'm not.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "shake",
@@ -2690,12 +3033,12 @@
                   "do": "lookAway",
                   "on": "not"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "I'm placing you under arrest. Step out.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "point",
@@ -2710,8 +3053,7 @@
                   "do": "headBack",
                   "on": "under"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "act": {
@@ -2747,6 +3089,7 @@
             {
               "who": "officer",
               "say": "Step out.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "beckon"
@@ -2755,12 +3098,12 @@
                   "who": "driver",
                   "do": "chinUp"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
               "say": "No, I'm not.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "shake",
@@ -2770,8 +3113,7 @@
                   "do": "lookAway",
                   "on": "not"
                 }
-              ],
-              "gap": 0
+              ]
             }
           ],
           "next": "offer"
@@ -2779,6 +3121,9 @@
         {
           "id": "offer",
           "steps": [
+            {
+              "flag": "offered"
+            },
             {
               "window": 0.45
             },
@@ -3012,6 +3357,7 @@
       "orders": {
         "out": "early"
       },
+      "ignores": ["order"],
       "away": {
         "dist": 17,
         "lines": ["Are we done?", "I'm gonna go check on my cattle."]
@@ -3025,7 +3371,7 @@
     {
       "id": "gunOut",
       "within": 12,
-      "if": ["gunOut", "seated", "!left:leave", "!pulledOut"],
+      "if": ["gunOut", "!tasedHer", "seated", "!left:leave", "!pulledOut"],
       "ignores": ["gun", "order", "shot", "hit", "tased"],
       "start": "a",
       "nodes": [
@@ -3064,6 +3410,23 @@
             },
             {
               "wait": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "You tased me! In my own truck!",
+              "gap": 0.4,
+              "if": "tasedHer",
+              "beats": [
+                {
+                  "do": "leanIn",
+                  "on": "You"
+                },
+                {
+                  "hand": "left",
+                  "do": "slap",
+                  "on": "own truck"
+                }
+              ]
             },
             {
               "drive": "leave"
@@ -3130,6 +3493,68 @@
       "acted": true
     },
     {
+      "id": "hitEarly",
+      "within": 12,
+      "if": ["!gunOut", "!tasedHer", "seated", "!left:leave", "!pulledOut"],
+      "when": {
+        "any": [
+          {
+            "event": "spray"
+          },
+          {
+            "event": "punch"
+          },
+          {
+            "event": "shove"
+          },
+          {
+            "event": "beanbag"
+          }
+        ]
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel",
+                "face": "alarmed"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "What is wrong with you?",
+              "gap": 1.5,
+              "beats": [
+                {
+                  "do": "fling",
+                  "on": "wrong"
+                },
+                {
+                  "face": "disbelief"
+                }
+              ]
+            },
+            {
+              "window": 1
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "drive": "leave"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "acted": true
+    },
+    {
       "id": "drive",
       "within": 2000,
       "when": {
@@ -3161,6 +3586,9 @@
           "id": "a",
           "steps": [
             {
+              "flag": "ranOff"
+            },
+            {
               "who": "officer",
               "say": "Twelve, dispatch, got one taking off.",
               "gap": 3,
@@ -3178,12 +3606,12 @@
               "who": "officer",
               "say": "We're gonna be pulling into the gas company yard.",
               "gap": 0.2,
+              "if": ["nearYard", "!boxedIn"],
               "beats": [
                 {
                   "do": "radio"
                 }
-              ],
-              "if": "!boxedIn"
+              ]
             },
             {
               "until": "stopped",
@@ -3218,7 +3646,12 @@
             },
             {
               "who": "officer",
-              "say": "Negative."
+              "say": "Negative.",
+              "beats": [
+                {
+                  "do": "radio"
+                }
+              ]
             },
             {
               "who": "dispatch",
@@ -3381,7 +3814,7 @@
             },
             {
               "who": "driver",
-              "say": "I pulled in here thinking that you would not.",
+              "say": "I pulled in here so you'd quit.",
               "beats": [
                 {
                   "hand": "left",
@@ -3390,13 +3823,13 @@
                 },
                 {
                   "do": "shake",
-                  "on": "would not"
+                  "on": "quit"
                 }
               ]
             },
             {
               "who": "officer",
-              "say": "Would not what?",
+              "say": "Quit what?",
               "beats": [
                 {
                   "do": "palm",
@@ -3411,7 +3844,7 @@
             },
             {
               "who": "driver",
-              "say": "Follow me.",
+              "say": "Following me.",
               "beats": [
                 {
                   "do": "nod"
@@ -3538,7 +3971,8 @@
                 "label": "Give her the ticket",
                 "say": "Here. X's. Sign it.",
                 "next": "signOut",
-                "cmd": "ticket"
+                "cmd": "ticket",
+                "if": "ticketed"
               }
             ],
             "silence": {
@@ -3586,35 +4020,6 @@
               "beats": [
                 {
                   "do": "chinUp"
-                }
-              ]
-            },
-            {
-              "who": "officer",
-              "say": "That's all it was.",
-              "beats": [
-                {
-                  "do": "palm"
-                },
-                {
-                  "who": "driver",
-                  "do": "nod",
-                  "on": "was"
-                }
-              ]
-            },
-            {
-              "who": "driver",
-              "say": "It was eighty dollars, is what it was.",
-              "gap": 0.8,
-              "beats": [
-                {
-                  "do": "chop",
-                  "on": "eighty"
-                },
-                {
-                  "do": "shake",
-                  "on": "is what"
                 }
               ]
             },
@@ -3707,7 +4112,12 @@
             },
             {
               "who": "officer",
-              "say": "She won't get out."
+              "say": "She won't get out.",
+              "beats": [
+                {
+                  "do": "radio"
+                }
+              ]
             },
             {
               "who": "dispatch",
@@ -3735,7 +4145,8 @@
               {
                 "label": "Leave her in the truck",
                 "say": "Miss Dobbins, I'm mailing it to you.",
-                "next": "mailed"
+                "next": "mailed",
+                "if": "ticketed"
               }
             ],
             "silence": {
@@ -3871,6 +4282,7 @@
               "who": "officer",
               "say": "Put your hands behind your back!",
               "gap": 1.2,
+              "if": ["!cuffed"],
               "beats": [
                 {
                   "do": "point",
@@ -3882,6 +4294,7 @@
               "who": "driver",
               "say": "Leave me alone!",
               "gap": 0,
+              "if": ["!cuffed"],
               "beats": [
                 {
                   "do": "shake",
@@ -3893,6 +4306,7 @@
               "who": "officer",
               "say": "Put your hands behind your back!",
               "gap": 0,
+              "if": ["!cuffed"],
               "beats": [
                 {
                   "do": "point",
@@ -3904,12 +4318,14 @@
               "act": {
                 "who": "driver",
                 "do": "pullFree"
-              }
+              },
+              "if": ["!cuffed"]
             },
             {
               "who": "officer",
               "say": "Now!",
               "gap": 0.6,
+              "if": ["!cuffed"],
               "beats": [
                 {
                   "do": "point"
@@ -3920,15 +4336,18 @@
               "act": {
                 "who": "driver",
                 "do": "kick"
-              }
+              },
+              "if": ["!cuffed"]
             },
             {
-              "flag": "tryKick"
+              "flag": "tryKick",
+              "if": ["!cuffed"]
             },
             {
               "who": "driver",
               "say": "I said leave me alone! I mean it! Leave me alone!",
               "gap": 1.0,
+              "if": ["!cuffed"],
               "beats": [
                 {
                   "do": "shake",
@@ -3948,6 +4367,7 @@
               "who": "officer",
               "say": "Put your hands behind your back!",
               "gap": 2.4,
+              "if": ["!cuffed"],
               "beats": [
                 {
                   "do": "point",
@@ -3959,6 +4379,7 @@
               "who": "officer",
               "say": "Put your hands behind your back!",
               "gap": 3.0,
+              "if": ["!cuffed"],
               "beats": [
                 {
                   "do": "point",
@@ -3970,6 +4391,7 @@
               "who": "officer",
               "say": "Lay down and put your hands behind your back!",
               "gap": 0.6,
+              "if": ["!cuffed"],
               "beats": [
                 {
                   "do": "point",
@@ -3981,6 +4403,7 @@
               "who": "officer",
               "say": "Now!",
               "gap": 0.3,
+              "if": ["!cuffed"],
               "beats": [
                 {
                   "do": "point"
@@ -3992,12 +4415,14 @@
                 "who": "driver",
                 "do": "elbow",
                 "face": "defiant"
-              }
+              },
+              "if": ["!cuffed"]
             },
             {
               "who": "driver",
               "say": "I will stand up!",
               "gap": 0,
+              "if": ["!cuffed"],
               "beats": [
                 {
                   "do": "chinUp",
@@ -4012,6 +4437,7 @@
               "who": "officer",
               "say": "No, you will not. You're gonna get it again.",
               "gap": 0,
+              "if": ["tasedHer", "!cuffed"],
               "beats": [
                 {
                   "do": "stop",
@@ -4026,13 +4452,13 @@
                   "do": "drawBack",
                   "on": "again"
                 }
-              ],
-              "if": "tasedHer"
+              ]
             },
             {
               "who": "officer",
               "say": "No, you will not. You're gonna get tased.",
               "gap": 0.4,
+              "if": ["!tasedHer", "!cuffed"],
               "beats": [
                 {
                   "do": "stop",
@@ -4047,19 +4473,20 @@
                   "do": "drawBack",
                   "on": "tased"
                 }
-              ],
-              "if": "!tasedHer"
+              ]
             },
             {
-              "flag": "lastWarning"
+              "flag": "lastWarning",
+              "if": ["!cuffed"]
             },
             {
               "until": "tasedInYard",
-              "max": 9
+              "max": 9,
+              "if": ["!cuffed"]
             },
             {
               "wait": 6,
-              "if": "tasedInYard"
+              "if": ["tasedInYard", "!cuffed"]
             }
           ],
           "next": "gives"
@@ -4067,6 +4494,9 @@
         {
           "id": "gives",
           "steps": [
+            {
+              "flag": "gaveUp"
+            },
             {
               "act": {
                 "who": "driver",
@@ -4077,6 +4507,7 @@
               "who": "driver",
               "say": "All right! All right. God.",
               "gap": 0.5,
+              "if": "!cuffed",
               "beats": [
                 {
                   "do": "sag",
@@ -4086,8 +4517,7 @@
                   "do": "shake",
                   "on": "God"
                 }
-              ],
-              "if": "!cuffed"
+              ]
             },
             {
               "act": {
@@ -4111,13 +4541,13 @@
             {
               "who": "driver",
               "say": "Well, are you gonna do it or not?",
+              "if": "!cuffed",
               "beats": [
                 {
                   "do": "headBack",
                   "on": "are you"
                 }
-              ],
-              "if": "!cuffed"
+              ]
             },
             {
               "until": "cuffed",
@@ -4153,8 +4583,49 @@
       "within": 9,
       "if": "cuffed",
       "ignores": ["gun", "order", "hit", "tased", "cuffed"],
-      "start": "radio",
+      "start": "start",
       "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "branch": [
+            {
+              "if": ["walkedOut", "!tryKick"],
+              "next": "radioKind"
+            },
+            {
+              "next": "radio"
+            }
+          ]
+        },
+        {
+          "id": "radioKind",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "cuffedStand",
+                "face": "resentful"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Uh, one female in custody.",
+              "gap": 1.5,
+              "beats": [
+                {
+                  "do": "radio"
+                }
+              ]
+            },
+            {
+              "who": "dispatch",
+              "say": "Clear.",
+              "gap": 1.5
+            }
+          ],
+          "next": "why2"
+        },
         {
           "id": "radio",
           "steps": [
@@ -4179,33 +4650,40 @@
               "who": "officer",
               "say": "Uh, taser deployed, one female in custody.",
               "gap": 0.3,
+              "if": "tasedHer",
               "beats": [
                 {
                   "do": "radio"
                 }
-              ],
-              "if": "tasedHer"
+              ]
             },
             {
               "who": "officer",
               "say": "Uh, one female in custody.",
               "gap": 0.4,
+              "if": "!tasedHer",
               "beats": [
                 {
                   "do": "radio"
                 }
-              ],
-              "if": "!tasedHer"
+              ]
             },
             {
               "who": "dispatch",
               "say": "Clear.",
               "gap": 1.5
-            },
+            }
+          ],
+          "next": "why2"
+        },
+        {
+          "id": "why2",
+          "steps": [
             {
               "who": "officer",
               "say": "Why didn't you just sign the damn ticket?",
-              "gap": 4.0,
+              "gap": 3,
+              "if": "ticketed",
               "beats": [
                 {
                   "do": "shrug",
@@ -4221,6 +4699,8 @@
             {
               "who": "driver",
               "say": "Because I felt like nobody'd be there with me, because I have been in here forever with this thing, and I know I'm not going to pay for it.",
+              "if": "ticketed",
+              "gap": 0,
               "beats": [
                 {
                   "do": "shake",
@@ -4242,12 +4722,12 @@
                   "do": "shake",
                   "on": "not going"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "Do you realize you just got yourself in a whole lot more trouble?",
+              "gap": 0.8,
               "beats": [
                 {
                   "do": "point",
@@ -4262,8 +4742,7 @@
                   "do": "lookAway",
                   "on": "trouble"
                 }
-              ],
-              "gap": 0.8
+              ]
             },
             {
               "who": "driver",
@@ -4282,6 +4761,7 @@
             {
               "who": "officer",
               "say": "For running.",
+              "gap": 0.1,
               "beats": [
                 {
                   "do": "thumb",
@@ -4292,19 +4772,18 @@
                   "do": "drawBack",
                   "on": "running"
                 }
-              ],
-              "gap": 0.1
+              ]
             },
             {
               "who": "driver",
               "say": "Oh, I didn't run.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "shake",
                   "on": "didn't"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
@@ -4328,11 +4807,25 @@
                   "on": "would not"
                 }
               ]
+            }
+          ],
+          "branch": [
+            {
+              "if": ["walkedOut", "!tryKick"],
+              "next": "stand"
             },
+            {
+              "next": "roll"
+            }
+          ]
+        },
+        {
+          "id": "roll",
+          "steps": [
             {
               "who": "officer",
               "say": "Here, go ahead and, go ahead and roll to your, roll to your back.",
-              "gap": 1.0,
+              "gap": 1,
               "beats": [
                 {
                   "do": "beckon",
@@ -4402,6 +4895,7 @@
             {
               "who": "officer",
               "say": "Are you hurt?",
+              "gap": 0.2,
               "beats": [
                 {
                   "do": "palm"
@@ -4411,12 +4905,12 @@
                   "do": "lookDown",
                   "on": "hurt"
                 }
-              ],
-              "gap": 0.2
+              ]
             },
             {
               "who": "driver",
               "say": "Yeah, I'm hurt.",
+              "gap": 0.2,
               "beats": [
                 {
                   "do": "nods"
@@ -4424,19 +4918,18 @@
                 {
                   "face": "hurt"
                 }
-              ],
-              "gap": 0.2
+              ]
             },
             {
               "who": "officer",
               "say": "What hurts?",
+              "gap": 0,
               "beats": [
                 {
                   "who": "driver",
                   "do": "headBack"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
@@ -4471,6 +4964,7 @@
             {
               "who": "driver",
               "say": "You got a what on the way?",
+              "gap": 0.2,
               "beats": [
                 {
                   "do": "leanIn",
@@ -4480,8 +4974,7 @@
                   "face": "confused",
                   "on": "what"
                 }
-              ],
-              "gap": 0.2
+              ]
             },
             {
               "who": "officer",
@@ -4502,6 +4995,7 @@
             {
               "who": "driver",
               "say": "Ambulance? I don't need an ambulance!",
+              "gap": 0,
               "beats": [
                 {
                   "do": "headBack",
@@ -4514,12 +5008,13 @@
                 {
                   "face": "offended"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "Well, you got tased, so they gotta check you out.",
+              "if": "tasedHer",
+              "gap": 0,
               "beats": [
                 {
                   "do": "point",
@@ -4534,13 +5029,12 @@
                   "do": "lookDown",
                   "on": "tased"
                 }
-              ],
-              "if": "tasedHer",
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "Well, you hit the ground, so they gotta check you out.",
+              "if": "!tasedHer",
               "beats": [
                 {
                   "do": "point",
@@ -4555,8 +5049,7 @@
                   "do": "lookDown",
                   "on": "ground"
                 }
-              ],
-              "if": "!tasedHer"
+              ]
             },
             {
               "who": "driver",
@@ -4575,12 +5068,12 @@
             {
               "who": "officer",
               "say": "Yeah.",
+              "gap": 0.2,
               "beats": [
                 {
                   "do": "nod"
                 }
-              ],
-              "gap": 0.2
+              ]
             },
             {
               "who": "driver",
@@ -4608,6 +5101,7 @@
             {
               "who": "officer",
               "say": "Well, how do you want me to hold you up?",
+              "over": 0.6,
               "beats": [
                 {
                   "do": "shrug",
@@ -4618,12 +5112,12 @@
                   "do": "shake",
                   "on": "hold"
                 }
-              ],
-              "over": 0.6
+              ]
             },
             {
               "who": "driver",
               "say": "I don't know. Can you get me in front?",
+              "gap": 0,
               "beats": [
                 {
                   "do": "shake",
@@ -4636,12 +5130,12 @@
                 {
                   "face": "irritated"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "How about you just lean up against my leg, all right?",
+              "gap": 0,
               "beats": [
                 {
                   "do": "point",
@@ -4652,8 +5146,7 @@
                   "do": "lookAway",
                   "on": "my leg"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
@@ -4673,6 +5166,7 @@
             {
               "who": "officer",
               "say": "Yeah. Wait for them to get here.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "stop",
@@ -4683,8 +5177,7 @@
                   "do": "nod",
                   "on": "here"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
@@ -4742,13 +5235,13 @@
             {
               "who": "officer",
               "say": "Yeah, if you don't mind. Help me get her up.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "beckon",
                   "on": "Help"
                 }
-              ],
-              "gap": 0
+              ]
             }
           ],
           "fork": {
@@ -4823,11 +5316,17 @@
                   "on": "here"
                 }
               ]
-            },
+            }
+          ],
+          "next": "stand"
+        },
+        {
+          "id": "stand",
+          "steps": [
             {
               "who": "officer",
               "say": "Yeah, ten-four, she's in custody.",
-              "gap": 3.0,
+              "gap": 3,
               "beats": [
                 {
                   "do": "radio"
@@ -4865,6 +5364,7 @@
             {
               "who": "officer",
               "say": "Sir, you guys go stand over there.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "point",
@@ -4874,8 +5374,7 @@
                   "do": "stop",
                   "on": "Sir"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "act": {
@@ -4897,6 +5396,7 @@
               "who": "officer",
               "say": "All you do is sign the ticket.",
               "gap": 5.6,
+              "if": "ticketed",
               "beats": [
                 {
                   "do": "palm",
@@ -5016,6 +5516,7 @@
             {
               "who": "driver",
               "say": "Can I shut my pickup off and-",
+              "gap": 0,
               "beats": [
                 {
                   "do": "lookAway",
@@ -5025,12 +5526,12 @@
                   "do": "chinUp",
                   "on": "off"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "I'll, I'll, I'll turn it off for you. Come on.",
+              "over": 0.6,
               "beats": [
                 {
                   "do": "stop",
@@ -5045,8 +5546,7 @@
                   "do": "lookDown",
                   "on": "Come on"
                 }
-              ],
-              "over": 0.6
+              ]
             },
             {
               "until": "atUnit",
@@ -5056,6 +5556,7 @@
               "who": "officer",
               "say": "That's, that's the taser cord. They're gonna get that out of you, all right?",
               "gap": 0.5,
+              "if": "tasedHer",
               "beats": [
                 {
                   "do": "point",
@@ -5075,12 +5576,13 @@
                   "face": "alarmed",
                   "on": "out of you"
                 }
-              ],
-              "if": "tasedHer"
+              ]
             },
             {
               "who": "driver",
               "say": "Get it out of me?",
+              "if": "tasedHer",
+              "gap": 0,
               "beats": [
                 {
                   "do": "headBack"
@@ -5089,13 +5591,13 @@
                   "do": "lookDown",
                   "on": "me"
                 }
-              ],
-              "if": "tasedHer",
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "Yeah, there's two prongs in you.",
+              "if": "tasedHer",
+              "gap": 0,
               "beats": [
                 {
                   "do": "point",
@@ -5106,13 +5608,13 @@
                   "face": "disbelief",
                   "on": "prongs"
                 }
-              ],
-              "if": "tasedHer",
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
               "say": "Two prongs in me?",
+              "if": "tasedHer",
+              "gap": 0,
               "beats": [
                 {
                   "do": "chinUp",
@@ -5122,14 +5624,13 @@
                   "do": "lookDown",
                   "on": "me"
                 }
-              ],
-              "if": "tasedHer",
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
               "say": "Oh, cute.",
               "gap": 0.2,
+              "if": "tasedHer",
               "beats": [
                 {
                   "do": "nods"
@@ -5137,8 +5638,7 @@
                 {
                   "face": "sarcastic"
                 }
-              ],
-              "if": "tasedHer"
+              ]
             },
             {
               "who": "officer",
@@ -5182,6 +5682,9 @@
               "do": "load"
             },
             {
+              "flag": "inBack"
+            },
+            {
               "act": {
                 "who": "driver",
                 "do": "backSeat",
@@ -5209,6 +5712,7 @@
             {
               "who": "officer",
               "say": "That's, that's as much as we got.",
+              "over": 0.4,
               "beats": [
                 {
                   "do": "shrug"
@@ -5218,8 +5722,7 @@
                   "do": "sag",
                   "on": "we got"
                 }
-              ],
-              "over": 0.4
+              ]
             }
           ],
           "next": "argue"
@@ -5485,7 +5988,7 @@
             },
             {
               "who": "officer",
-              "say": "I am now.",
+              "say": "I'm third.",
               "gap": 1,
               "beats": [
                 {
@@ -5494,7 +5997,7 @@
                 {
                   "who": "driver",
                   "do": "headBack",
-                  "on": "now"
+                  "on": "third"
                 }
               ]
             },
@@ -5503,6 +6006,20 @@
             },
             {
               "wait": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Anyway.",
+              "gap": 0.5,
+              "beats": [
+                {
+                  "do": "brow"
+                },
+                {
+                  "who": "driver",
+                  "do": "chinUp"
+                }
+              ]
             }
           ],
           "next": "enforce2"
@@ -5539,6 +6056,7 @@
             {
               "who": "officer",
               "say": "You may not like the laws-",
+              "over": 0.4,
               "beats": [
                 {
                   "do": "stop",
@@ -5549,12 +6067,12 @@
                   "do": "shake",
                   "on": "laws"
                 }
-              ],
-              "over": 0.4
+              ]
             },
             {
               "who": "driver",
               "say": "And I bought groceries.",
+              "over": 0.4,
               "beats": [
                 {
                   "do": "leanIn",
@@ -5563,12 +6081,12 @@
                 {
                   "face": "offended"
                 }
-              ],
-              "over": 0.4
+              ]
             },
             {
               "who": "officer",
               "say": "You may not like the laws, but we are gonna enforce them. Whether that be in Millbrook, the county, or wherever. Okay?",
+              "over": 0.6,
               "beats": [
                 {
                   "do": "stop",
@@ -5592,8 +6110,7 @@
                   "do": "lookAway",
                   "on": "county"
                 }
-              ],
-              "over": 0.6
+              ]
             }
           ],
           "next": "enforce2"
@@ -5659,6 +6176,7 @@
             {
               "who": "driver",
               "say": "You're just, you're just picking on the Dobbinses.",
+              "over": 0.6,
               "beats": [
                 {
                   "do": "shake",
@@ -5672,12 +6190,12 @@
                   "do": "nods",
                   "on": "Dobbinses"
                 }
-              ],
-              "over": 0.6
+              ]
             },
             {
               "who": "officer",
               "say": "The citizens, the citizens of Millbrook. All right?",
+              "over": 0.4,
               "beats": [
                 {
                   "do": "palm",
@@ -5692,12 +6210,12 @@
                   "do": "headBack",
                   "on": "Millbrook"
                 }
-              ],
-              "over": 0.4
+              ]
             },
             {
               "who": "driver",
               "say": "The citizens of Millbrook.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "nods",
@@ -5706,12 +6224,12 @@
                 {
                   "face": "sarcastic"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "You break the law in Millbrook, we're gonna enforce it.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "point",
@@ -5726,8 +6244,7 @@
                   "do": "lookAway",
                   "on": "enforce"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "act": {
@@ -5739,16 +6256,17 @@
             {
               "who": "driver",
               "say": "Yeah.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "nod"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
               "say": "Whether you're a Dobbins or not.",
+              "gap": 0.2,
               "beats": [
                 {
                   "do": "point",
@@ -5759,8 +6277,7 @@
                   "do": "chinUp",
                   "on": "Dobbins"
                 }
-              ],
-              "gap": 0.2
+              ]
             },
             {
               "who": "driver",
@@ -5803,6 +6320,7 @@
               "who": "driver",
               "say": "You did this. You did not have to taser me.",
               "gap": 0.6,
+              "if": "tasedHer",
               "beats": [
                 {
                   "do": "leanIn",
@@ -5820,13 +6338,13 @@
                   "do": "chinUp",
                   "on": "taser"
                 }
-              ],
-              "if": "tasedHer"
+              ]
             },
             {
               "who": "driver",
               "say": "You did this. You did not have to do that.",
               "gap": 1,
+              "if": ["!tasedHer", "pulledOut"],
               "beats": [
                 {
                   "do": "leanIn",
@@ -5844,12 +6362,12 @@
                   "do": "chinUp",
                   "on": "that"
                 }
-              ],
-              "if": "!tasedHer"
+              ]
             },
             {
               "who": "officer",
               "say": "You wouldn't comply. You wouldn't get out. And then you tried to kick me. So, yes, I did.",
+              "if": "tryKick",
               "beats": [
                 {
                   "do": "point",
@@ -5877,13 +6395,13 @@
                   "do": "lookDown",
                   "on": "kick me"
                 }
-              ],
-              "if": "tryKick"
+              ]
             },
             {
               "who": "driver",
               "say": "Yeah, I tried to kick you, because I'm a country girl. Because no, I didn't like it.",
               "gap": 1.4,
+              "if": "tryKick",
               "beats": [
                 {
                   "do": "nods",
@@ -5904,12 +6422,13 @@
                   "do": "leanIn",
                   "on": "like it"
                 }
-              ],
-              "if": "tryKick"
+              ]
             },
             {
               "who": "officer",
               "say": "And you got tased because of it.",
+              "if": ["tryKick", "tasedHer", "!tasedEarly"],
+              "over": 0.4,
               "beats": [
                 {
                   "do": "point",
@@ -5920,14 +6439,13 @@
                   "do": "headBack",
                   "on": "tased"
                 }
-              ],
-              "if": ["tryKick", "tasedHer"],
-              "over": 0.4
+              ]
             },
             {
               "who": "driver",
               "say": "Yes, and I didn't like being thrown on the damn ground.",
               "gap": 0,
+              "if": "tryKick",
               "beats": [
                 {
                   "do": "nods",
@@ -5945,12 +6463,12 @@
                   "face": "furious",
                   "on": "thrown"
                 }
-              ],
-              "if": "tryKick"
+              ]
             },
             {
               "who": "officer",
               "say": "Well, next time, listen to what I'm telling you to do.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "point",
@@ -5965,8 +6483,7 @@
                   "do": "lookAway",
                   "on": "telling"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
@@ -6010,6 +6527,7 @@
             {
               "who": "driver",
               "say": "Sign an eighty dollar ticket that I had no business in even getting.",
+              "gap": 0,
               "beats": [
                 {
                   "do": "headBack",
@@ -6023,8 +6541,7 @@
                   "do": "nods",
                   "on": "getting"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "officer",
@@ -6079,17 +6596,18 @@
             {
               "who": "officer",
               "say": "Okay.",
+              "gap": 0,
               "beats": [
                 {
                   "who": "driver",
                   "do": "nod"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "who": "driver",
               "say": "And every time that we try to find-",
+              "gap": 0,
               "beats": [
                 {
                   "do": "shake",
@@ -6099,8 +6617,7 @@
                   "do": "headBack",
                   "on": "try"
                 }
-              ],
-              "gap": 0
+              ]
             },
             {
               "flag": "halfYear"
