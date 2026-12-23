@@ -1,6 +1,8 @@
 import { fistLook, shoveLook } from './handPunch';
 import type { HandPose as GestureHand } from './gestures';
-import { PAPERWORK } from './paperwork';
+import { handProp } from './handProps';
+import { createJointedHand, type JointedHand } from './handRig';
+import { POSES } from './handPoses';
 import * as THREE from 'three';
 import { createCasings } from './casings';
 import { createHandMotion, type HandPose } from './handMotion';
@@ -11,20 +13,7 @@ import { createTaserRig, type TaserState } from './taserModel';
 import { createSprayRig } from './sprayModel';
 import { buildLongGuns } from './longGunModel';
 import type { LongGunId } from '@ci/sim';
-import { buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL, mats } from './weaponModels';
-
-/**
- * A flat piece of paperwork in a fist held up to the lens: gripped by its near end, pointing ahead, its
- * face tilted back so the officer (and the bodycam) can read it.
- */
-const HOLD_TILT = 0.8;
-const HOLD_AT = new THREE.Matrix4()
-  .makeBasis(
-    new THREE.Vector3(0, Math.cos(HOLD_TILT), Math.sin(HOLD_TILT)),
-    new THREE.Vector3(0, -Math.sin(HOLD_TILT), Math.cos(HOLD_TILT)),
-    new THREE.Vector3(1, 0, 0),
-  )
-  .setPosition(0, 0.05, 0.03);
+import { buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL } from './weaponModels';
 
 export type ChestRig = {
   /** weapon 0 = holstered, 1 = pistol, 2 = taser, 3 = pepper spray; aim 0..1; recoil 0..1; bob from the camera rig. */
@@ -146,45 +135,19 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const offHand = new THREE.Mesh(handGeometry(HAND_SHAPES.point, true), handMaterial());
   offHand.frustumCulled = false;
   hand.add(offHand);
-  // Plan 13: a fist for each side (the big hook) and two open hands for the shove.
-  const fists = { L: new THREE.Group(), R: new THREE.Group() };
-  const fistMesh = {
-    L: new THREE.Mesh(handGeometry(HAND_SHAPES.fist, true), handMaterial()),
-    R: new THREE.Mesh(handGeometry(HAND_SHAPES.fist, false), handMaterial()),
-  };
-  const palms = [
-    new THREE.Mesh(handGeometry(HAND_SHAPES.open, true), handMaterial()),
-    new THREE.Mesh(handGeometry(HAND_SHAPES.open, false), handMaterial()),
-  ];
-  for (const k of ['L', 'R'] as const) {
-    fistMesh[k].frustumCulled = false;
-    // Knuckles forward: the fist's fingers point away from the camera.
-    fistMesh[k].rotation.set(-Math.PI / 2, 0, 0);
-    fists[k].add(fistMesh[k]);
-    fists[k].visible = false;
-    fists[k].scale.setScalar(1.25);
-    camera.add(fists[k]);
+  // The officer's empty hands, every joint of them (handRig.ts): the gestures, the big hook and the shove.
+  // One each side, taken by the first of those that wants it this frame.
+  const jointed: Record<'L' | 'R', JointedHand> = { L: createJointedHand('L'), R: createJointedHand('R') };
+  const taken = { L: false, R: false };
+  for (const j of [jointed.L, jointed.R]) {
+    j.group.visible = false;
+    camera.add(j.group);
   }
-  // The punching arm: a sleeve from the wrist back to the shoulder, so the hook reads as a whole
-  // arm swinging round and not a fist floating on its own (friends' playtest, Dec 10).
-  const punchArm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.075, 1, 10, 1, true), mats().sleeve);
-  punchArm.frustumCulled = false;
-  punchArm.visible = false;
-  camera.add(punchArm);
-  const armFrom = new THREE.Vector3();
-  const armTo = new THREE.Vector3();
-  const armDir = new THREE.Vector3();
-  const UP = new THREE.Vector3(0, 1, 0);
-  const shoveGroup = new THREE.Group();
-  shoveGroup.visible = false;
-  palms.forEach((m, i) => {
-    m.frustumCulled = false;
-    // Palms out, fingers up, at shoulder width.
-    m.rotation.set(0, i ? -0.25 : 0.25, 0);
-    m.position.set(i ? 0.2 : -0.2, -0.05, 0);
-    shoveGroup.add(m);
-  });
-  camera.add(shoveGroup);
+  const handQ = new THREE.Quaternion();
+  const handE = new THREE.Euler();
+  const NOSE_DOWN = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+  /** How far the left hand is off doing something else: it lets go of the pistol for that long. */
+  let leftAway = 0;
   // The suspect's bare hands for the fight over the gun: they reach in from the front and clamp on.
   const BARE: HandLook = { glove: 0xb9805a, skin: 0xb9805a, guard: 0xb9805a };
   const theirHands = new THREE.Group();
@@ -203,33 +166,15 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     theirHands.add(m);
   }
   vm.add(theirHands);
-  // Gesture hands, one mesh per shape and side, made the first time they are needed.
-  const gestureHands = new Map<string, THREE.Mesh>();
-  let handLook: HandLook | null = null;
-  const gestureHand = (shape: GestureHand['shape'], side: 'L' | 'R') => {
-    const key = `${shape}:${side}`;
-    let m = gestureHands.get(key);
-    if (!m) {
-      m = new THREE.Mesh(handGeometry(HAND_SHAPES[shape], side === 'L'), handMaterial());
-      m.frustumCulled = false;
-      m.visible = false;
-      if (handLook) paintHand(m.geometry, handLook);
-      gestureHands.set(key, m);
-      camera.add(m);
-    }
-    return m;
-  };
-
   // What a gesture hand holds, one per thing and side, made the first time it is needed.
   const gestureProps = new Map<string, THREE.Object3D>();
   const gestureProp = (kind: string, side: 'L' | 'R') => {
     const key = `${kind}:${side}`;
     let p = gestureProps.get(key);
     if (!p) {
-      p = PAPERWORK[kind]!();
-      p.traverse((o) => (o.frustumCulled = false));
-      p.applyMatrix4(HOLD_AT);
+      p = handProp(kind, side);
       gestureProps.set(key, p);
+      jointed[side].hand.add(p);
     }
     return p;
   };
@@ -327,11 +272,8 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     setHandLook(look) {
       hands.setLook(look);
       paintHand(offHand.geometry, look);
-      paintHand(fistMesh.L.geometry, look);
-      paintHand(fistMesh.R.geometry, look);
-      for (const m of palms) paintHand(m.geometry, look);
-      handLook = look;
-      for (const m of gestureHands.values()) paintHand(m.geometry, look);
+      jointed.L.setLook(look);
+      jointed.R.setLook(look);
     },
     settle: () => void (trig = slideKick = flashT = 0),
     pistolState(isEmpty) {
@@ -482,7 +424,10 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       }
       // The left hand comes up to support the pistol as it is aimed, and lets go to reload.
       if (weapon === 2) hands.pose(weapon, 0, taserParts.carry, tz.carryW);
-      else hands.pose(weapon, a * (1 - rl), carry, carryW);
+      else hands.pose(weapon, a * (1 - rl) * (1 - leftAway), carry, carryW);
+      const off = jointed.L.group.visible ? 1 : 0;
+      leftAway = dt === undefined ? off : leftAway + (off - leftAway) * Math.min(1, dt * 16);
+      for (const k of ['L', 'R'] as const) taken[k] = jointed[k].group.visible = false;
       vm.updateMatrix();
       // Whatever the pose, the tip never reaches the wall: this close, the whole tool comes back.
       if (weapon && move.wall < 1.5) {
@@ -545,44 +490,33 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       hand.quaternion.slerpQuaternions(OFF_HAND.qFrom, OFF_HAND.qTo, reach);
     },
     punch(u, side) {
-      const other = side === 'R' ? 'L' : 'R';
-      fists[other].visible = false;
       const f = fistLook(u, side);
-      const g = fists[side];
-      g.visible = f.visible;
-      punchArm.visible = f.visible;
       if (!f.visible) return 0;
-      g.position.set(f.x, f.y, f.z);
-      g.rotation.set(f.rx, f.ry, f.rz);
-      // Wrist to the shoulder, just below and beside the camera.
-      armFrom.set(f.x, f.y, f.z).addScaledVector(armDir.set(f.x, f.y, f.z).normalize(), -0.06);
-      armTo.set((side === 'R' ? 1 : -1) * 0.24, -0.42, 0.12);
-      armDir.subVectors(armTo, armFrom);
-      const len = armDir.length();
-      punchArm.position.copy(armFrom).addScaledVector(armDir, 0.5);
-      punchArm.scale.set(1, len, 1);
-      punchArm.quaternion.setFromUnitVectors(UP, armDir.divideScalar(len));
+      // Knuckles forward.
+      handQ.setFromEuler(handE.set(f.rx, f.ry, f.rz)).multiply(NOSE_DOWN);
+      jointed[side].pose(f, handQ, POSES.fist);
+      jointed[side].group.visible = taken[side] = true;
       return f.roll;
     },
     shove(u) {
       const s = shoveLook(u);
-      shoveGroup.visible = s.visible;
-      if (s.visible) shoveGroup.position.set(0, lerp(-0.55, -0.15, s.reach), lerp(-0.3, -0.5, s.reach));
+      if (!s.visible) return;
+      for (const k of ['L', 'R'] as const) {
+        if (taken[k]) continue;
+        const flip = k === 'R' ? 1 : -1;
+        const at = { x: 0.2 * flip, y: lerp(-0.6, -0.2, s.reach), z: lerp(-0.3, -0.52, s.reach) };
+        jointed[k].pose(at, handQ.setFromEuler(handE.set(0.15, Math.PI - 0.25 * flip, 0)), POSES.press);
+        jointed[k].group.visible = taken[k] = true;
+      }
     },
     gesture(hands) {
-      for (const m of gestureHands.values()) m.visible = false;
       for (const p of gestureProps.values()) p.visible = false;
       for (const h of hands) {
-        const m = gestureHand(h.shape, h.side);
-        m.visible = true;
-        m.position.set(h.x, h.y, h.z);
-        m.rotation.set(h.rx, h.ry, h.rz);
-        m.scale.setScalar(1.15);
-        if (h.holds) {
-          const p = gestureProp(h.holds, h.side);
-          p.visible = true;
-          m.add(p);
-        }
+        if (taken[h.side]) continue;
+        const j = jointed[h.side];
+        j.pose(h, handQ.set(...h.q), h.fingers);
+        j.group.visible = true;
+        if (h.holds) gestureProp(h.holds, h.side).visible = true;
       }
     },
     tug(t) {

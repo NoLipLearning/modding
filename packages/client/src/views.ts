@@ -192,6 +192,7 @@ function placeSuspect(
       z: d.pos.z,
       yaw: d.yaw,
       lookAt: d.gaze === undefined ? target : d.gaze,
+      voice: mouths.read(slot) & 3,
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
       ...((d.pose[6] ?? 0) > 0.58 && (d.pose[9] ?? 0) > 0.58 ? { armsHeld: true } : {}),
       ...(attentive && d.listening
@@ -599,19 +600,20 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (!c || c.gone) return;
         h.root.position.set(c.pos.x, c.pos.y, c.pos.z);
         h.root.rotation.set(0, c.yaw, 0);
+        const slot = speechScene + '/' + civDefs[i]?.id;
         h.applyLivePose(c.pose, {
           t: f.t,
           x: c.pos.x,
           z: c.pos.z,
           yaw: c.yaw,
           lookAt: c.gaze === undefined ? f.officer.pos : c.gaze,
+          voice: mouths.read(slot) & 3,
         });
         h.update(f.t);
         // Shot: no more faces from the script. The dead lie still, the hurt look it.
         const face = civFace(civHit[i], f.t);
         const performance = performanceAt(c.expression, f.t, face);
         if (!h.rig) act(h.pivots.neck, performance);
-        const slot = speechScene + '/' + civDefs[i]?.id;
         h.setFace(
           face,
           mouths.read(slot),

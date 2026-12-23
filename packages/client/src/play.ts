@@ -10,7 +10,11 @@ import {
   cuffLook,
   gestureDur,
   gestureLook,
-  RIGHT_HANDED,
+  blendHands,
+  HAND_OVER_S,
+  IDLES,
+  idleGesture,
+  varied,
   type GestureId,
   type HandPose,
 } from './render/gestures';
@@ -285,6 +289,7 @@ export function createPlay(d: PlayDeps) {
     fistAt = null;
     shoveAt = -1;
     yankAt = -1;
+    forgetHands();
     watching = -1;
     micStore.newCall();
     // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
@@ -452,13 +457,32 @@ export function createPlay(d: PlayDeps) {
   let yankSide = 1;
   /** Plan 13 step 5: the arm gesture playing now (`t` sim time it started). */
   let gest: { id: GestureId; t: number } | null = null;
+  /** The hands on screen, and those that were when the move changed: one runs over into the next. */
+  let handsOn: HandPose[] = [];
+  let handsFrom: { hands: HandPose[]; t: number } | null = null;
+  let handsDoing = '';
+  /** When the hands last did anything, for the small habits of standing about. */
+  let handsBusyAt = 0;
   let gunSeen = false;
   /** Proof pictures: hold one gesture at fraction `k`. */
   let gestureHold: { id: GestureId; k: number } | null = null;
+  const forgetHands = () => {
+    gest = handsFrom = null;
+    handsOn = [];
+    handsDoing = '';
+    handsBusyAt = 0;
+  };
+  /** Nobody is talking, running or fighting: a moment to look at a watch. */
+  const peaceful = (w: World) =>
+    !w.officer.wound &&
+    !gore.aiding() &&
+    !isFinished(w) &&
+    !captions.some((c) => c.until > w.t) &&
+    ['in_car', 'standing', 'kneeling', 'prone', 'down', 'cuffed'].includes(w.driver.state);
   const startGesture = (id: GestureId, t: number) => {
-    // A punch or shove already has the hands.
-    if (gest && t - gest.t < gestureDur(gest.id) * 0.5) return;
-    gest = { id, t };
+    // A move under half done is finished first (a habit gives way to anything).
+    if (gest && !IDLES.includes(gest.id) && t - gest.t < gestureDur(gest.id) * 0.5) return;
+    gest = { id: varied(id, t), t };
   };
   const mine = (e: SimEvent) => (e.oi ?? 0) === (net ? net.me : 0);
   const mateName = (e: SimEvent) => {
@@ -579,25 +603,43 @@ export function createPlay(d: PlayDeps) {
 
   /** Space: the radio line being read out (and any waiting behind it) is cut off and its strip goes away. */
   /** The gesture hands this frame: cuffing follows the sim's progress, the rest their own clocks. */
-  function handsNow(w: World, own: Pick<Officer, 'alive' | 'seated' | 'weapon'>): HandPose[] {
-    if (gestureHold)
-      return gestureLook(
-        gestureHold.id,
-        0,
-        own.weapon !== 0 && RIGHT_HANDED.has(gestureHold.id),
-        gestureHold.k,
-      );
-    if (w.officer.cuffProg > 0) return cuffLook(w.officer.cuffProg, w.t);
+  function handsNow(w: World, own: Pick<Officer, 'alive' | 'seated' | 'weapon' | 'pos' | 'vel'>): HandPose[] {
+    const armed = own.weapon !== 0;
+    if (gestureHold) return gestureLook(gestureHold.id, 0, { armed, k: gestureHold.k });
+    let next: HandPose[] = [];
+    let doing = '';
     const bandage = w.officer.wound?.bandage ?? 0;
-    if (bandage > 0) return bandageLook(bandage / BANDAGE_S, w.t);
-    if (!gest) return [];
-    const u = w.t - gest.t;
-    if (u > gestureDur(gest.id) || u < 0 || !own.alive || own.seated) {
-      gest = null;
-      return [];
+    if (gest && (w.t - gest.t > gestureDur(gest.id) || w.t < gest.t)) gest = null;
+    if (!own.alive || own.seated) gest = null;
+    if (w.officer.cuffProg > 0) {
+      next = cuffLook(w.officer.cuffProg, w.t);
+      doing = 'cuff';
+    } else if (bandage > 0) {
+      next = bandageLook(bandage / BANDAGE_S, w.t);
+      doing = 'bandage';
+    } else if (gest) {
+      next = gestureLook(gest.id, w.t - gest.t, { armed, seed: gest.t });
+      doing = `${gest.id}@${gest.t}`;
     }
-    // With a tool in the right hand, a right-hand gesture is done with the left.
-    return gestureLook(gest.id, u, own.weapon !== 0 && RIGHT_HANDED.has(gest.id));
+    // Standing about with nothing in hand: now and then a look at the watch, a tug at a glove.
+    const still = !armed && own.alive && !own.seated && Math.hypot(own.vel.x, own.vel.z) < 0.2;
+    if (doing || !still || w.t < handsBusyAt) handsBusyAt = w.t;
+    else {
+      const idle = idleGesture(w.t - handsBusyAt, handsBusyAt);
+      if (idle && peaceful(w)) gest = { id: idle, t: w.t };
+      else if (idle) handsBusyAt = w.t;
+    }
+    if (doing !== handsDoing) {
+      handsFrom = handsOn.length ? { hands: handsOn, t: w.t } : null;
+      handsDoing = doing;
+    }
+    if (handsFrom) {
+      const k = (w.t - handsFrom.t) / HAND_OVER_S;
+      if (k >= 1 || k < 0 || !own.alive) handsFrom = null;
+      else next = blendHands(handsFrom.hands, next, k);
+    }
+    handsOn = next;
+    return next;
   }
 
   function skipDispatch(): boolean {
@@ -1327,6 +1369,7 @@ export function createPlay(d: PlayDeps) {
       fistAt = null;
       shoveAt = -1;
       yankAt = -1;
+      forgetHands();
       watching = -1;
       captions = [];
       spokenLog.length = 0;

@@ -21,6 +21,9 @@ export default defineConfig({
       'packages/sim/test/raccoons.test.ts',
       // Gestures on the words, and none on calls that don't ask for them.
       'packages/sim/test/lineBeats.test.ts',
+      // Faces, gestures and glances on every line of the ordinary calls.
+      'packages/sim/test/lineActing.test.ts',
+      'packages/sim/test/filledLines.test.ts',
       'packages/sim/test/friends.test.ts',
       'packages/sim/test/streetReactions.test.ts',
       'packages/sim/test/replayGrip.test.ts',
@@ -54,6 +57,10 @@ export default defineConfig({
       'packages/client/test/expressions.test.ts',
       'packages/sim/test/expressions.test.ts',
       'packages/client/test/npcSpeech.test.ts',
+      // Every person has a card, and a second suspect his own voice.
+      'packages/client/test/castSheet.test.ts',
+      // Every call's story holds together, and every name a driver can have is in the voice list.
+      'packages/sim/test/stories.test.ts',
       'packages/client/test/arcadeDialogue.test.ts',
       'packages/client/test/localTranscript.test.ts',
       // Every person's body, picture and voice are the same sex.

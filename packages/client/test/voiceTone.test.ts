@@ -29,7 +29,7 @@ describe('men and women in the voices', () => {
       { driver: { sex: 'm' }, civilians: [{ sex: 'f' }, { sex: 'm' }], extras: [{ sex: 'f' }] },
     );
     expect(womanPick(voicePick('call/driver'))).toBe(false);
-    expect(womanPick(voicePick('call/extra0'))).toBe(true);
+    expect(womanPick(voicePick('call/extra1'))).toBe(true);
     expect(toneFor('call/mom', 'civilian')).toBe(1);
     expect(toneFor('call/son', 'civilian')).toBe(DOWN);
     expect(toneFor('dale', 'civilian')).toBe(DOWN); // the partner is a man

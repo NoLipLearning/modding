@@ -9,10 +9,6 @@ const key = (s: string) =>
     .replace(/^(hey |okay |ok |please )/, '')
     .replace(/ (buddy|please|sir|maam)$/, '');
 const aliases: Record<string, string[]> = {
-  worry: ['what worries you', 'what are you afraid of', 'whats bothering you', 'what are you scared of'],
-  need: ['what do you need', 'what do you need from me', 'what would help'],
-  truth: ['what are you leaving out', 'anything else', 'what else happened', 'anything youre not telling me'],
-  reset: ['lets start over', 'can we try again', 'lets try again'],
   promise: ['ill hear you out', 'i promise ill listen', 'i wont interrupt'],
   resume: ['where were we', 'you were saying', 'please continue', 'finish what you were saying'],
   open: [

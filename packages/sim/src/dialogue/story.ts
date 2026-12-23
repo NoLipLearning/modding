@@ -63,20 +63,25 @@ export function rollStory(world: World, d: Driver, which: number): Story | null 
     world.opts?.record,
   );
   for (const [k, v] of Object.entries(cast?.vars ?? {})) vars[k] = rng.pick(v);
+  // First and last names go together as listed (the third first name has the third last name), so a
+  // call has a dozen full names, not a hundred, and every line that says one can be recorded.
+  const names = { ...def.vars, ...cast?.vars };
+  const at = names.first?.indexOf(vars.first ?? '') ?? -1;
+  if (at >= 0 && names.last) vars.last = names.last[at % names.last.length]!;
   // Vars may refer to vars ("{first} {last}"): fill twice so one level of nesting resolves.
   // Pinned vars (an on-view stop is for speeding) win over whatever was rolled.
   Object.assign(vars, world.opts?.storyVars);
-  for (const k of Object.keys(vars)) vars[k] = fillText(fillText(vars[k]!, vars), vars);
+  for (const k of Object.keys(vars)) vars[k] = fillText(fillText(vars[k]!, vars, true), vars, true);
   // His personality is rolled once the record is known (a stoner leans to the drinking cast).
   d.personality = rollPersonality(world, d.intent, vars.record ?? '');
   for (const [k, v] of Object.entries(def.byType?.[d.personality?.id ?? ''] ?? {}))
     if (world.opts?.storyVars?.[k] === undefined) vars[k] = rng.pick(v);
   const lieMult = lieMultiplier(d);
   const facts = def.facts.map((f): StoryFact => {
-    const truth = fillText(typeof f.truth === 'string' ? f.truth : rng.pick(f.truth), vars);
+    const truth = fillText(typeof f.truth === 'string' ? f.truth : rng.pick(f.truth), vars, true);
     const odds = cast?.lies?.[f.id] ?? f.lieOdds;
     const forced = f.id === 'car' && world.twists.includes('liesCar');
-    const lies = (f.lie ?? []).map((l) => fillText(l, vars)).filter((l) => !sameAnswer(l, truth));
+    const lies = (f.lie ?? []).map((l) => fillText(l, vars, true)).filter((l) => !sameAnswer(l, truth));
     const lying = lies.length > 0 && (forced || rng.next() < (odds?.[d.intent] ?? 0) * lieMult);
     return {
       id: f.id,

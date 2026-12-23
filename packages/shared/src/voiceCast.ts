@@ -15,9 +15,12 @@ export type VoiceCast = {
 export const voiceCast = approved as VoiceCast;
 export type VocalReaction = 'gasp' | 'scream' | 'yelp';
 
-/** Stable within a call, even if the bystanders speak in a different order on replay. */
+/**
+ * `si`: 0 is the main suspect, 1 the first of the others ("extra1", as the calls and the cast sheet name
+ * him). Stable within a call, even if the bystanders speak in a different order on replay.
+ */
 export const suspectSlot = (incident: string, si = 0, personality?: string) =>
-  incident + '/' + (si ? 'extra' + (si - 1) : 'driver') + (!si && personality ? '#' + personality : '');
+  incident + '/' + (si ? 'extra' + si : 'driver') + (!si && personality ? '#' + personality : '');
 /** The body a slot names, without the rolled personality ("traffic-stop/driver#stoner" -> "traffic-stop/driver"). */
 export const bodySlot = (slot: string): string => slot.split('#')[0]!;
 /** `personality`: the main suspect's rolled type, so each kind of traffic-stop driver can have his own voice. */

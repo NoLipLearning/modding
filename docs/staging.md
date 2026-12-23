@@ -98,16 +98,16 @@ Flags the call raises: `flood`, `kibble` (food by the main person), `goHome` (th
 
 The key is `driver` (the main suspect), `extra1`, `extra2` or a bystander's id.
 
-| Field       | Meaning                                                                                                                                                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `at`, `off` | start somewhere else than their start point                                                                                                                                                                                    |
-| `do`        | the body: `stand`, `sit` (with `h`, the seat's height: 0.45 a couch, 0.75 a bar stool), `sitFloor`, `crouch`, `lie`, `lean`. An arms word works here too                                                                       |
-| `arms`      | `foldArms`, `hipHands`, `call` (phone at the ear: add `"hold": "phone"`), `drink`, `holdNose`, `holdArm`, `handsBack`, `carry`, `hover` (hand near the waistband), `photo` (taking a picture: add `"hold": "phoneUp"`), `free` |
-| `to`        | who or what they face: a person, `officer`, a piece's id, a point                                                                                                                                                              |
-| `hold`      | in the right hand: see `/stage.html?show=holds` (`client/src/render/carryKit.ts`). A drink is sipped by itself                                                                                                                 |
-| `wear`      | a list, over their clothes: see `/stage.html?show=wears`                                                                                                                                                                       |
-| `shy`       | looks away whenever you look at them                                                                                                                                                                                           |
-| `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                                                                              |
+| Field       | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `at`, `off` | start somewhere else than their start point                                                                                                                                                                                                                                                                                                                                                                                |
+| `do`        | the body: `stand`, `sit` (with `h`, the seat's height: 0.45 a couch, 0.75 a bar stool), `sitFloor`, `crouch`, `lie`, `lean`, `squat`, `kneelOne`, `sitCross`, `slouch` and `sitForward` (on a seat, with `h`), `leanOver` (forearms on a counter or car). An arms word works here too                                                                                                                                      |
+| `arms`      | `foldArms`, `hipHands`, `call` (phone at the ear: add `"hold": "phone"`), `drink`, `holdNose`, `holdArm`, `handsBack`, `carry`, `hover` (hand near the waistband), `photo` (taking a picture: add `"hold": "phoneUp"`), `clasped`, `oneHip`, `hugSelf`, `thinking`, `onHead` (oh no), `coverFace`, `coverEars`, `holdBelly`, `rubNeck`, `shadeEyes`, `thumbsBelt` (near the waistband: not for a suspect), `wring`, `free` |
+| `to`        | who or what they face: a person, `officer`, a piece's id, a point                                                                                                                                                                                                                                                                                                                                                          |
+| `hold`      | in the right hand: see `/stage.html?show=holds` (`client/src/render/carryKit.ts`). A drink is sipped by itself                                                                                                                                                                                                                                                                                                             |
+| `wear`      | a list, over their clothes: see `/stage.html?show=wears`                                                                                                                                                                                                                                                                                                                                                                   |
+| `shy`       | looks away whenever you look at them                                                                                                                                                                                                                                                                                                                                                                                       |
+| `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                                                                                                                                                                                                                                                                          |
 
 Wearing `bikeLock` means locked in place: they can't walk, run, kneel or lie down until an act does `"unwear": "bikeLock"`. With their hands up they can be cuffed where they stand.
 
@@ -128,7 +128,7 @@ a taser, cuffs, a run, a fight. What they held falls to the ground; what they we
 { "act": { "piece": "stool", "set": "gone" } }
 ```
 
-- **Once:** `point`, `shove`, `pat`, `wave`, `keys`, `tryHandle`. About a second and a half (`secs`
+- **Once:** `point`, `shove`, `pat`, `wave`, `keys`, `tryHandle`, `knock`, `salute`, `offer`, `fanFace`, `dustOff`, `throwHands`. About a second and a half (`secs`
   changes it), then back to what they were doing.
 - **`look`** needs `to`: eyes and head go there for 3 seconds (`secs`).
 - **`walk`** needs `to`: goes round walls and furniture, stops `stop` metres short, then does `then`.
@@ -162,13 +162,17 @@ the head without ending it. They work in the seat, standing, on the ground and i
 shot or a new state (an order that works, being cuffed) ends them, so say the next one after it.
 See them on `/stage.html?show=moves`, or one of them in time with `&move=kick&every=0.07`.
 
-| Where         | Moves                                                                                                                                                                                                                                                                                                                                                        |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Driver's seat | `sill` (forearm on the window sill), `leanOut` (further out, squinting up), `palms` (both hands out to you), `dig` (turned away, rummaging), `papers` (head down, leafing; hold `papers`), `readPaper` (sheet up by the face; hold `papers`), `sign` (hold `pen`), `wheel` (hand on the wheel, won't look)                                                   |
-| At the door   | `seatOut` (door open, sat facing out, arguing), `pullDoor` (1.6 s: reaches for the door, leans back in), `pulledOut` (1.4 s: seat to face down)                                                                                                                                                                                                              |
-| On the ground | `elbow` (sat propped on one arm, jabbing a finger), `kick` (1 s, hits at 0.4 s, back to `elbow`), `zapped` (4 s: stiff, limp, back up to `elbow`), `wristHeld` (after `pulledOut`: folded on the knees, wrist held out, behind the back by 5.4 s), `pullFree` (1.7 s: from there to `elbow`), `rollOver` (3 s: hands and knees, then face down, back to you) |
-| In cuffs      | `cuffedSit` (legs out), `lifted` (2.3 s: up to `cuffedStand`), `cuffedStand` (back to the officer, looks over a shoulder), `backSeat` (looks up at you), `backSeatAway` (won't look, head back now and then)                                                                                                                                                 |
-| Someone else  | `lift` (2.2 s: both hands under an arm, and up; same timing as `lifted`)                                                                                                                                                                                                                                                                                     |
+| Where             | Moves                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Driver's seat     | `sill` (forearm on the window sill), `leanOut` (further out, squinting up), `palms` (both hands out to you), `dig` (turned away, rummaging), `papers` (head down, leafing; hold `papers`), `readPaper` (sheet up by the face; hold `papers`), `sign` (hold `pen`), `wheel` (hand on the wheel, won't look)                                                   |
+| At the door       | `seatOut` (door open, sat facing out, arguing), `pullDoor` (1.6 s: reaches for the door, leans back in), `pulledOut` (1.4 s: seat to face down)                                                                                                                                                                                                              |
+| On the ground     | `elbow` (sat propped on one arm, jabbing a finger), `kick` (1 s, hits at 0.4 s, back to `elbow`), `zapped` (4 s: stiff, limp, back up to `elbow`), `wristHeld` (after `pulledOut`: folded on the knees, wrist held out, behind the back by 5.4 s), `pullFree` (1.7 s: from there to `elbow`), `rollOver` (3 s: hands and knees, then face down, back to you) |
+| In cuffs          | `cuffedSit` (legs out), `lifted` (2.3 s: up to `cuffedStand`), `cuffedStand` (back to the officer, looks over a shoulder), `backSeat` (looks up at you), `backSeatAway` (won't look, head back now and then)                                                                                                                                                 |
+| Someone else      | `lift` (2.2 s: both hands under an arm, and up; same timing as `lifted`)                                                                                                                                                                                                                                                                                     |
+| On foot           | `squareUp`, `backOff` (palms out), `begKneel`, `sob`, `laughBent`, `outOfBreath`, `dance`, `stagger`, `tantrum`, `retch`, `shiver`, `peek` (past you, both sides), `shadowBox`, `preach`, `flex`, `tieShoe`                                                                                                                                                  |
+| Up and down       | `sitDown` (1.8 s), `getUp` (2.4 s), `fallBack` (1.1 s, onto the backside), `hugKnees`                                                                                                                                                                                                                                                                        |
+| More in cuffs     | `cuffedKneel`, `cuffedSulk` (sat, chin on chest)                                                                                                                                                                                                                                                                                                             |
+| More at the wheel | `handsOnWheel` (ten and two), `headOnWheel`, `wheelDrum`                                                                                                                                                                                                                                                                                                     |
 
 A look may also pin `hairdo` (`short`, `long`, `buzz`, `bald`, `bun`, `curly`, `set`, `crop`, `bob`), `old: true` (lines in the face, a softer build) and the outfits
 `western`, `workwear`, `sweatshirt` and `quilted`, which nobody is given at random.
@@ -199,9 +203,15 @@ word, on top of whatever the body is doing (sitting, standing, cuffed). Anyone o
 | `hand` | `left` or `right`. In a driver's window the left hand is the one you see                    |
 
 - **Head and body:** `nod`, `nods`, `shake`, `chinUp`, `lookDown`, `lookAway`, `headBack` (what?!),
-  `leanIn`, `drawBack`, `sag`.
+  `leanIn`, `drawBack`, `sag`, `doubleTake`, `scan` (who is watching?), `lookUp` (Lord give me strength), `noNo`, `slowNod`,
+  `cock` (excuse me?), `recoil`, `flinch`, `bounce`, `shift` (weight to the other leg), `puff`, `laugh`, `twist` (unbelievable).
 - **Hands:** `shrug`, `palm`, `fling`, `chop`, `chops`, `point`, `self`, `thumb` (over the shoulder),
-  `outThere`, `wave` (forget it), `stop`, `slap`, `brow`, `give`, `beckon`, `write`, `radio`, `paper`.
+  `outThere`, `wave` (forget it), `stop`, `slap`, `brow`, `give`, `beckon`, `write`, `radio`, `paper`,
+  `openUp` (honest), `whoa`, `plead`, `rubHands`, `scratch`, `temple`, `facepalm`, `swear` (hand to God), `sweep` (done), `roll`
+  (and so on), `thisBig`, `pinch` (one little beer), `pointDown`, `clap`, `fistShake`, `count`, `wipeEyes`, `watch`, `rubNeckOnce`.
+
+Two hand gestures close together run into each other by themselves, and no two are the same size. People standing about do small
+things on their own every few seconds (`fidget` in `gestures.ts`). See them all: `/stage.html?show=beats`, one in time: `&beat=clap`.
 
 `"acted": true` on a scene gives every line without `beats` a few that fit its words, and lips that make
 the shapes of the words. `"beats": []` keeps someone still for that line, which is worth more than a
@@ -209,6 +219,29 @@ gesture on a punch line. Two or three a line is plenty. Cuffed or held arms stay
 head and chest still talk. Lines of ordinary calls, outside acted scenes, get one or two by themselves (code:
 `sim/src/dialogue/gestures.ts`), unless the person holds something, walks, is cuffed or has an arms word. To watch a call's opening frame by
 frame: `/talk.html?call=<id>&from=60`, then `frameAt(62.5)` in the console.
+
+### Acting: faces and gestures on every line of the ordinary calls
+
+The 52 ordinary calls carry the same thing in one short string, on a line or on an answer the player picks:
+
+```json
+{ "who": "driver", "say": "I had like two. With dinner.", "acting": "sheepish, count@two, clerk:eyeRoll" }
+```
+
+Names are faces (`FACES`) or gestures (`BEATS`), in the order they happen. `@words` waits for those words of
+the line (they can't hold a comma), and `who:` in front gives it to somebody listening. What a face does by itself:
+
+- It starts with its word, stays for the line and a little after, then melts back into the mood, or into
+  the face the scene had set with an act. A line with no face of its own goes on in the last one.
+- On an officer's line everything belongs to a listener, so name them.
+- One face and one or two gestures are plenty. Nothing on a punch line but a straight face.
+- A line without `acting` gets a face guessed from its words (`sim/src/dialogue/guessFace.ts`).
+
+By themselves people look at whoever is talking, a speaker looks at whoever they answer, and whoever waits
+for the player to pick something gets restless (`sim/src/dialogue/attention.ts`). Whatever a scene has them
+look at comes first. Real Calls get none of this: every glance there is copied from the video.
+`packages/sim/test/lineActing.test.ts` checks the names, words and people; `actingPlay.test.ts` plays every call
+and fails on a face that flickers or a suspect who never says a word.
 
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
 

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { suspectSlot, voiceCast } from '@ci/shared';
 import { describe, expect, test } from 'vitest';
 import { voicePick, voiceRate } from '../src/audio/voicePick';
 import { DOWN, UP, WOMAN_PITCH, WOMAN_SOUND } from '../src/audio/voiceTone';
@@ -46,5 +47,21 @@ describe('voice cast sheet', () => {
       .filter((c) => !existsSync(new URL(`../public/cast/img/${c.id}.webp`, import.meta.url)))
       .map((c) => c.id);
     expect(missing).toEqual([]);
+  });
+
+  test('a second suspect speaks with his own voice, not the next one along', () => {
+    // The calls, the sheet and the recordings number them from 1 ("extra1" is the first after the main suspect).
+    const { characters } = JSON.parse(
+      readFileSync(new URL('../public/cast/cast.json', import.meta.url), 'utf8'),
+    ) as { characters: { id: string; slot?: string }[] };
+    const extras = characters.flatMap((c) => {
+      const m = /^(.+)\/extra(\d)$/.exec(c.slot ?? '');
+      return m ? [{ id: c.id, call: m[1]!, si: Number(m[2]) }] : [];
+    });
+    expect(extras.length).toBeGreaterThan(5);
+    for (const { id, call, si } of extras) {
+      expect(suspectSlot(call, si)).toBe(`${call}/extra${si}`);
+      expect([undefined, id]).toContain(voiceCast.slots[suspectSlot(call, si)]);
+    }
   });
 });

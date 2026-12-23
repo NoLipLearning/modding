@@ -1,4 +1,6 @@
 import type { BeatName, LineBeat } from '@ci/shared';
+import { BEAT_DEFS as DEFS, type Reach } from './beatDefs';
+import { through } from './keys';
 import { POSE_KEYS, type PoseKey } from './skeleton';
 
 /**
@@ -14,175 +16,6 @@ import { POSE_KEYS, type PoseKey } from './skeleton';
  *   lookDown 124   lookAway 130 (hands on the wheel, straight ahead)   chop 136 (talks with a hand)
  *   point 176 (where to sign) and 206 (at the glass)   paper 158   radio 225
  */
-type Lean = readonly [t: number, headX: number, headY: number, spineX?: number, spineY?: number];
-/** Right arm, as [forward (negative is up), side (negative is out), elbow (negative bends)]. */
-type Reach = readonly [t: number, sh: number, out: number, el: number];
-type Beat = {
-  secs: number;
-  /** When the stroke lands (seconds in). */
-  hit: number;
-  /** Added to the head and chest. */
-  lean?: readonly Lean[];
-  /** Where the arm goes; it leaves what it was doing and goes back to it. */
-  arm?: readonly Reach[];
-  /** Both arms do it. */
-  both?: true;
-};
-
-const DEFS: Record<BeatName, Beat> = {
-  nod: { secs: 0.75, hit: 0.2, lean: [[0.2, 0.34, 0, 0.03], [0.4, -0.05, 0], [0.55, 0.12, 0]] }, // prettier-ignore
-  nods: { secs: 1.3, hit: 0.18, lean: [[0.18, 0.28, 0, 0.03], [0.38, -0.06, 0], [0.56, 0.26, 0, 0.03], [0.76, -0.04, 0], [0.94, 0.16, 0]] }, // prettier-ignore
-  shake: { secs: 1.15, hit: 0.16, lean: [[0.16, 0.05, 0.44], [0.4, 0.05, -0.44], [0.64, 0.05, 0.34], [0.86, 0.03, -0.2]] }, // prettier-ignore
-  chinUp: {
-    secs: 1.1,
-    hit: 0.22,
-    lean: [
-      [0.22, -0.3, 0, -0.08],
-      [0.8, -0.26, 0, -0.08],
-    ],
-  },
-  lookDown: {
-    secs: 1.5,
-    hit: 0.25,
-    lean: [
-      [0.25, 0.42, 0.1, 0.06],
-      [1.15, 0.4, 0.1, 0.06],
-    ],
-  },
-  lookAway: {
-    secs: 1.6,
-    hit: 0.3,
-    lean: [
-      [0.3, 0.02, -0.75, 0, -0.14],
-      [1.2, 0.02, -0.7, 0, -0.14],
-    ],
-  },
-  headBack: {
-    secs: 1.2,
-    hit: 0.3,
-    lean: [
-      [0.3, -0.42, -0.3, -0.12],
-      [0.75, -0.38, -0.3, -0.12],
-    ],
-  },
-  leanIn: {
-    secs: 1.5,
-    hit: 0.3,
-    lean: [
-      [0.3, -0.16, 0, 0.26],
-      [1.1, -0.14, 0, 0.24],
-    ],
-  },
-  drawBack: {
-    secs: 1.3,
-    hit: 0.2,
-    lean: [
-      [0.2, 0.08, 0.12, -0.2],
-      [0.85, 0.05, 0.12, -0.18],
-    ],
-  },
-  sag: {
-    secs: 1.6,
-    hit: 0.5,
-    lean: [
-      [0.3, -0.12, 0, -0.07],
-      [0.75, 0.3, 0, 0.16],
-      [1.25, 0.26, 0, 0.14],
-    ],
-  },
-  shrug: {
-    secs: 1.25,
-    hit: 0.28,
-    both: true,
-    lean: [[0.28, 0.1, 0.22, -0.05], [0.8, 0.06, 0.2, -0.04]], // prettier-ignore
-    arm: [[0.28, -0.5, -0.55, -1.7], [0.8, -0.45, -0.6, -1.6]], // prettier-ignore
-  },
-  palm: {
-    secs: 1.2,
-    hit: 0.3,
-    lean: [[0.3, 0.1, 0.08, 0.05], [0.8, 0.02, 0.05, 0.03]], // prettier-ignore
-    arm: [[0.3, -0.85, -0.25, -0.95], [0.8, -0.8, -0.35, -0.9]], // prettier-ignore
-  },
-  fling: {
-    secs: 1.15,
-    hit: 0.26,
-    both: true,
-    lean: [[0.26, -0.18, 0, -0.1], [0.65, 0.12, 0, 0.06]], // prettier-ignore
-    arm: [[0.26, -1.35, -0.65, -1.1], [0.65, -0.75, -0.5, -0.9]], // prettier-ignore
-  },
-  chop: {
-    secs: 0.85,
-    hit: 0.34,
-    lean: [[0.16, -0.08, 0], [0.34, 0.2, 0, 0.07]], // prettier-ignore
-    arm: [[0.16, -1.15, -0.1, -1.35], [0.34, -0.72, -0.1, -0.95], [0.55, -0.75, -0.1, -1.0]], // prettier-ignore
-  },
-  chops: {
-    secs: 1.5,
-    hit: 0.3,
-    lean: [[0.14, -0.06, 0], [0.3, 0.16, 0, 0.06], [0.5, -0.05, 0], [0.68, 0.16, 0, 0.06], [0.88, -0.04, 0], [1.06, 0.18, 0, 0.06]], // prettier-ignore
-    arm: [[0.14, -1.1, -0.1, -1.35], [0.3, -0.72, -0.1, -0.95], [0.5, -1.05, -0.12, -1.3], [0.68, -0.72, -0.12, -0.95], [0.88, -1.05, -0.14, -1.3], [1.06, -0.7, -0.14, -0.95]], // prettier-ignore
-  },
-  point: {
-    secs: 1.05,
-    hit: 0.28,
-    lean: [[0.28, 0.12, 0, 0.12], [0.7, 0.08, 0, 0.1]], // prettier-ignore
-    arm: [[0.18, -1.1, -0.05, -1.3], [0.28, -1.32, 0, -0.35], [0.7, -1.28, 0, -0.45]], // prettier-ignore
-  },
-  self: {
-    secs: 1.2,
-    hit: 0.3,
-    lean: [[0.3, 0.14, 0, 0.03], [0.85, 0.08, 0, 0.02]], // prettier-ignore
-    arm: [[0.3, -0.62, 0.55, -1.75], [0.85, -0.6, 0.55, -1.7]], // prettier-ignore
-  },
-  thumb: {
-    secs: 1.25,
-    hit: 0.32,
-    lean: [[0.32, -0.04, -0.5], [0.85, -0.02, -0.42]], // prettier-ignore
-    arm: [[0.32, -1.1, -0.55, -2.2], [0.55, -0.95, -0.7, -2.0], [0.85, -1.1, -0.6, -2.2]], // prettier-ignore
-  },
-  outThere: {
-    secs: 1.4,
-    hit: 0.34,
-    lean: [[0.34, 0, -0.55, 0, -0.12], [0.95, 0, -0.45, 0, -0.1]], // prettier-ignore
-    arm: [[0.34, -1.3, -0.55, -0.4], [0.95, -1.2, -0.7, -0.45]], // prettier-ignore
-  },
-  wave: {
-    secs: 1.05,
-    hit: 0.4,
-    lean: [[0.2, 0.06, 0.15], [0.45, 0, -0.3]], // prettier-ignore
-    arm: [[0.2, -1.0, 0.15, -1.5], [0.45, -1.0, -0.7, -0.7], [0.65, -0.9, -0.7, -0.8]], // prettier-ignore
-  },
-  stop: {
-    secs: 1.2,
-    hit: 0.25,
-    lean: [[0.25, 0, 0, -0.08], [0.85, 0, 0, -0.06]], // prettier-ignore
-    arm: [[0.25, -1.25, 0.05, -1.35], [0.85, -1.2, 0.05, -1.4]], // prettier-ignore
-  },
-  slap: {
-    secs: 0.95,
-    hit: 0.36,
-    lean: [[0.18, -0.14, 0, -0.04], [0.36, 0.2, 0, 0.1]], // prettier-ignore
-    arm: [[0.18, -1.2, -0.1, -1.4], [0.36, -0.62, -0.05, -0.72], [0.6, -0.62, -0.05, -0.72]], // prettier-ignore
-  },
-  brow: {
-    secs: 1.7,
-    hit: 0.4,
-    lean: [[0.4, 0.34, 0.05, 0.08], [1.2, 0.36, -0.05, 0.08]], // prettier-ignore
-    arm: [[0.4, -1.45, 0.4, -2.05], [0.8, -1.5, 0.3, -2.0], [1.2, -1.45, 0.42, -2.05]], // prettier-ignore
-  },
-  give: {
-    secs: 1.5,
-    hit: 0.4,
-    lean: [[0.4, 0.06, 0, 0.14], [1.05, 0.04, 0, 0.12]], // prettier-ignore
-    arm: [[0.4, -1.15, -0.1, -0.5], [1.05, -1.1, -0.1, -0.55]], // prettier-ignore
-  },
-  // The officer's own (seen as the hands in front of the bodycam).
-  beckon: { secs: 1.1, hit: 0.3 },
-  write: { secs: 2, hit: 0.3 },
-  radio: { secs: 2, hit: 0.2 },
-  paper: { secs: 1.6, hit: 0.4 },
-};
-
 export const beatInfo = (name: BeatName): { secs: number; hit: number } => DEFS[name];
 
 const ix = (k: PoseKey) => POSE_KEYS.indexOf(k);
@@ -191,57 +24,130 @@ const RIGHT = (['shRx', 'shRz', 'elR'] as const).map(ix);
 const LEFT = (['shLx', 'shLz', 'elL'] as const).map(ix);
 const ease = (k: number) => k * k * (3 - 2 * k);
 
-/** Column `c` of a track at `t`, easing from `edge` before its first key and back to it after the last. */
-function track(
-  keys: readonly (readonly (number | undefined)[])[],
-  c: number,
-  t: number,
-  secs: number,
-): number {
-  let [t0, v0] = [0, 0];
-  for (const k of keys) {
-    const v = k[c] ?? 0;
-    if (t < k[0]!) return v0 + (v - v0) * ease((t - t0) / (k[0]! - t0));
-    [t0, v0] = [k[0]!, v];
-  }
-  return t < secs ? v0 * (1 - ease((t - t0) / (secs - t0))) : 0;
-}
+/** Column `c` of a track at `t`: from nothing at the start, through its keys, back to nothing at `secs`. */
+const track = (keys: readonly (readonly (number | undefined)[])[], c: number, t: number, secs: number) =>
+  through(
+    keys.length + 2,
+    (i) => (i === 0 ? 0 : i > keys.length ? secs : keys[i - 1]![0]!),
+    (i) => (i === 0 || i > keys.length ? 0 : (keys[i - 1]![c] ?? 0)),
+    t,
+  );
 
 /** Which arms are free to do it: not cuffed, not propping the body up, not in somebody's grip. */
 export type FreeArms = 'both' | 'left' | 'right' | 'none';
 
+export type Lay = {
+  arms?: FreeArms;
+  hand?: 'left' | 'right';
+  /** How big this person makes it this time (1: as written). */
+  size?: number;
+  /** Seconds the hands stay up before going back, because the next gesture follows at once. */
+  hold?: number;
+};
+
+/** The elbow arrives this much after the shoulder: a hand is thrown, not placed. */
+const WHIP = 0.045;
+
+/** When the hands start going back (seconds into it), or undefined for one without hands. */
+export const armsUntil = (name: BeatName): number | undefined => DEFS[name].arm?.at(-1)![0];
+
+/** How long a beat takes in all, with its hold. */
+export const beatSecs = (name: BeatName, hold = 0): number => DEFS[name].secs + hold;
+
 /** Lays one beat, `t` seconds in, on top of the pose `out`. */
-export function layBeat(
-  out: number[],
-  name: BeatName,
-  t: number,
-  arms: FreeArms = 'both',
-  hand: 'left' | 'right' = 'right',
-): void {
+export function layBeat(out: number[], name: BeatName, t: number, how: Lay = {}): void {
+  const { arms = 'both', hand = 'right', size = 1, hold = 0 } = how;
   const b = DEFS[name];
-  if (t <= 0 || t >= b.secs) return;
-  if (b.lean) HEAD.forEach((i, c) => (out[i]! += track(b.lean!, c + 1, t, b.secs)));
+  if (t <= 0 || t >= b.secs + hold) return;
+  if (b.lean && t < b.secs) HEAD.forEach((i, c) => (out[i]! += size * track(b.lean!, c + 1, t, b.secs)));
+  if (b.legs && t < b.secs && onFeet(out)) bend(out, track(b.legs, 1, t, b.secs), track(b.legs, 2, t, b.secs), hand); // prettier-ignore
   if (!b.arm || arms === 'none') return;
-  const first = b.arm[0]![0];
-  const last = b.arm.at(-1)![0];
-  const w = t < first ? ease(t / first) : t > last ? 1 - ease((t - last) / (b.secs - last)) : 1;
-  // Going back: the last place it was, fading out.
-  const at = Math.min(Math.max(t, first), last);
-  const goal = [1, 2, 3].map((c) => heldAt(b.arm!, c, at));
   const use = arms === 'both' ? hand : arms;
-  for (const side of b.both && arms === 'both' ? (['left', 'right'] as const) : [use]) {
-    const keys = side === 'left' ? LEFT : RIGHT;
+  const off = use === 'left' ? 'right' : 'left';
+  reach(out, b.arm, use, t, b.secs, size, hold);
+  if (arms !== 'both') return;
+  if (b.both) reach(out, b.arm, off, t - OFF_HAND, b.secs - OFF_HAND, size, hold);
+  else if (b.other) reach(out, b.other, off, t, b.secs, size, hold);
+}
+/** Two hands never move as one: the second is a hair late. */
+const OFF_HAND = 0.03;
+
+function reach(
+  out: number[],
+  keys: readonly Reach[],
+  side: 'left' | 'right',
+  t: number,
+  secs: number,
+  size: number,
+  hold: number,
+): void {
+  const first = keys[0]![0];
+  const last = keys.at(-1)![0];
+  if (t <= 0 || t >= secs + hold) return;
+  const back = t - last - hold;
+  const w = (t < first ? ease(t / first) : back > 0 ? 1 - ease(back / (secs - last)) : 1) * Math.min(1, size);
+  (side === 'left' ? LEFT : RIGHT).forEach((i, c) => {
+    // Going back: the last place it was, fading out.
+    const at = Math.min(Math.max(t - (c === 2 ? WHIP : 0), first), last);
+    const goal = through(
+      keys.length,
+      (k) => keys[k]![0],
+      (k) => keys[k]![c + 1]!,
+      at,
+    );
     // Angles out to the side are mirrored on the left arm.
-    keys.forEach((i, c) => (out[i]! += (goal[c]! * (side === 'left' && c === 1 ? -1 : 1) - out[i]!) * w));
-  }
+    out[i]! += (goal * (side === 'left' && c === 1 ? -1 : 1) - out[i]!) * w;
+  });
 }
 
-function heldAt(keys: readonly Reach[], c: number, t: number): number {
-  for (let i = 1; i < keys.length; i++) {
-    const [a, b] = [keys[i - 1]!, keys[i]!];
-    if (t <= b[0]) return a[c]! + (b[c]! - a[c]!) * ease((t - a[0]) / (b[0] - a[0]));
+const [HIPS, LEAN, HIP_L, KNEE_L, HIP_R, KNEE_R] = (
+  ['hipsY', 'hipsRX', 'hipLx', 'kneeL', 'hipRx', 'kneeR'] as const
+).map(ix) as [number, number, number, number, number, number];
+/** Standing still, both feet under them: the only time the knees join in. */
+const onFeet = (p: readonly number[]) =>
+  p[HIPS]! > 0.88 && Math.abs(p[LEAN]!) < 0.2 && [HIP_L, HIP_R].every((i) => Math.abs(p[i]!) < 0.3);
+
+/** Bends both knees over the feet and drops the hips to match; `one` lets one leg go slack. */
+function bend(out: number[], both: number, one: number, side: 'left' | 'right'): void {
+  out[HIPS]! -= 0.97 * (1 - Math.cos(both / 2)) - 0.07 * both;
+  for (const [h, k] of [
+    [HIP_L, KNEE_L],
+    [HIP_R, KNEE_R],
+  ] as const) {
+    // prettier-ignore
+    out[h]! -= both / 2;
+    out[k]! += both;
   }
-  return keys.at(-1)![c]!;
+  const [h, k] = side === 'left' ? [HIP_R, KNEE_R] : [HIP_L, KNEE_L];
+  out[h]! -= one / 2;
+  out[k]! += one;
+}
+
+/** Someone's own size for a gesture: never quite the same twice, bigger when they are drunk or angry. */
+export function beatSize(seed: number, from: number, temper?: string): number {
+  const h = Math.imul(Math.round(from * 30) + 7919 * seed + 31, 0x9e3779b1) >>> 0;
+  const own = 0.82 + (0.3 * (h % 1000)) / 1000;
+  return own * (temper === 'drunk' ? 1.2 : temper === 'hostile' ? 1.12 : temper === 'nervous' ? 0.92 : 1);
+}
+
+/** Longest a hand waits in the air for its next gesture (seconds). */
+const LINGER = 0.9;
+/**
+ * Lets one gesture run into the next: where the same person's hands are wanted again soon, they stay
+ * up in between instead of dropping and starting over. `acts` in any order.
+ */
+export function joinBeats<T extends { at: number; who: string; do?: BeatName; hold?: number }>(
+  acts: T[],
+): T[] {
+  return acts.map((a) => {
+    const down = a.do && armsUntil(a.do);
+    if (!a.do || down === undefined) return a;
+    const next = acts
+      .filter((b) => b.who === a.who && b.at > a.at && b.do && armsUntil(b.do) !== undefined)
+      .reduce((n, b) => Math.min(n, b.at), Infinity);
+    const gap = next - (a.at + down);
+    return gap > 0 && gap < LINGER ? { ...a, hold: gap } : a;
+  });
 }
 
 /** When, in seconds from the start of a line `secs` long, the word or words `on` are said. */
@@ -260,10 +166,30 @@ const pick = (text: string, n: number) => {
 
 /** What words make hands and heads do, strongest first. */
 const SAID: readonly [RegExp, readonly BeatName[]][] = [
-  [/\b(no|nope|not|never|nobody|nothing|can't|don't|won't|didn't|haven't|isn't|wouldn't)\b/i, ['shake']],
+  [/\b(swear|swear to god|honest|honestly|on my mother|promise|the truth)\b/i, ['swear', 'openUp']],
+  [/\b(calm down|relax|easy|whoa|hold on|hang on|wait|back up)\b/i, ['whoa', 'stop']],
+  [/\b(please|begging|come on|sorry)\b/i, ['plead', 'openUp', 'leanIn']],
+  [/\b(i don't know|i dunno|no idea|not sure|i forget|can't remember)\b/i, ['shrug', 'scratch', 'openUp']],
+  [/\b(i think|think about it|crazy|insane|brain|smart|stupid|idiot)\b/i, ['temple', 'lookUp', 'twist']],
+  [
+    /\b(jesus|christ|oh my god|lord|unbelievable|ridiculous|seriously|kidding me)\b/i,
+    ['lookUp', 'facepalm', 'twist'],
+  ],
+  [/\b(ha ha|haha|hilarious|that's funny|that is funny)\b/i, ['laugh']],
+  [/\b(little|tiny|small|one beer|two beers|a couple|a bit)\b/i, ['pinch']],
+  [/\b(huge|giant|big|enormous)\b/i, ['thisBig']],
+  [/\b(first of all|secondly|number one|number two|for one thing|two things|three things)\b/i, ['count']],
+  [/\b(done|finished|it's over|none|zero|gone|that's it)\b/i, ['sweep', 'chop']],
+  [/\b(right here|this house|my property|my house|this spot)\b/i, ['pointDown']],
+  [/\b(and then|so then|blah|et cetera|and so on)\b/i, ['roll']],
+  [/\b(excuse me|what did you|say that again)\b/i, ['cock', 'doubleTake']],
+  [
+    /\b(no|nope|not|never|nobody|nothing|can't|don't|won't|didn't|haven't|isn't|wouldn't)\b/i,
+    ['shake', 'shake', 'noNo'],
+  ],
   [/\b(i don't know|probably|maybe|i guess|somehow|whatever|or something|what)\b/i, ['shrug', 'palm']],
   [/\b(over there|up here|out here|down there|the road|the street|the interstate|drive|driving|going to)\b/i, ['outThere', 'thumb']], // prettier-ignore
-  [/\b(yeah|yes|okay|all right|right|sure|exactly|mm-hm)\b/i, ['nod', 'nods']],
+  [/\b(yeah|yes|okay|all right|right|sure|exactly|mm-hm)\b/i, ['nod', 'nods', 'slowNod']],
   [/\b(every|everything|all|whole|eighty|hundred|six|always|any)\b/i, ['chop', 'chops']],
   [/\b(he|him|his|she|her|they|them|that guy)\b/i, ['outThere', 'thumb', 'headBack']],
   [
@@ -303,19 +229,31 @@ export function autoBeats(text: string, who: string, secs: number, listener?: st
   }
   if (!out.length && !officer && secs > 0.8) {
     const any: readonly BeatName[] = text.endsWith('?')
-      ? ['shrug', 'palm', 'leanIn', 'chinUp']
+      ? ['shrug', 'palm', 'leanIn', 'chinUp', 'openUp', 'cock']
       : text.endsWith('!')
-        ? ['fling', 'leanIn', 'chops']
-        : ['palm', 'shrug', 'chop', 'wave', 'nods', 'chinUp', 'headBack'];
+        ? ['fling', 'leanIn', 'chops', 'twist', 'openUp']
+        : [
+            'palm',
+            'shrug',
+            'chop',
+            'wave',
+            'nods',
+            'chinUp',
+            'headBack',
+            'openUp',
+            'roll',
+            'shift',
+            'lookUp',
+          ];
     out.push({ do: any[pick(text, any.length)]! });
   }
   if (listener && officer) {
     const last = text.split(' ').at(-1)!;
     const soft: readonly BeatName[] = text.endsWith('?')
-      ? ['leanIn', 'chinUp']
+      ? ['leanIn', 'chinUp', 'cock']
       : /!$/.test(text)
-        ? ['drawBack']
-        : ['nod', 'lookDown', 'lookAway', 'chinUp'];
+        ? ['drawBack', 'recoil', 'flinch']
+        : ['nod', 'lookDown', 'lookAway', 'chinUp', 'slowNod', 'shift', 'scan'];
     out.push({ do: soft[pick(text, soft.length)]!, who: listener, on: last });
   }
   return out;

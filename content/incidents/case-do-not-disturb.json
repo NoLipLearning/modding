@@ -375,15 +375,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm a resident! You can't knock on a resident!"
+              "say": "I'm a resident! You can't knock on a resident!",
+              "acting": "defiant, count@resident"
             },
             {
               "who": "sister",
-              "say": "You're a guest!"
+              "say": "You're a guest!",
+              "acting": "irritated, chop"
             },
             {
               "who": "driver",
-              "say": "After thirty days I'm a resident! Ronnie, tell her! Ronnie says I'm a resident!"
+              "say": "After thirty days I'm a resident! Ronnie, tell her! Ronnie says I'm a resident!",
+              "acting": "proud, self, bragging@Ronnie says"
             }
           ],
           "next": "who"
@@ -393,15 +396,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Say that again, Ronnie? He says you need a sheriff! He says, are you a sheriff?"
+              "say": "Say that again, Ronnie? He says you need a sheriff! He says, are you a sheriff?",
+              "acting": "confused, lightbulb@he says"
             },
             {
               "who": "officer",
-              "say": "No. I'm police."
+              "say": "No. I'm police.",
+              "acting": "driver:hopeful"
             },
             {
               "who": "driver",
-              "say": "He's not a sheriff, Ron!"
+              "say": "He's not a sheriff, Ron!",
+              "acting": "smug"
             }
           ],
           "next": "who"
@@ -417,19 +423,23 @@
             },
             {
               "who": "sister",
-              "say": "Look at this. This is what he paid with. It's a coupon."
+              "say": "Look at this. This is what he paid with. It's a coupon.",
+              "acting": "irritated, give, driver:guilty"
             },
             {
               "who": "officer",
-              "say": "For one night?"
+              "say": "For one night?",
+              "acting": "sister:slowNod"
             },
             {
               "who": "sister",
-              "say": "For half of one goddamn night!"
+              "say": "For half of one goddamn night!",
+              "acting": "furious, pinch@half, driver:offended"
             },
             {
               "who": "driver",
-              "say": "I can hear you talking about my finances!"
+              "say": "I can hear you talking about my finances!",
+              "acting": "offended"
             }
           ],
           "next": "who"
@@ -439,31 +449,38 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Who's in there with you?"
+              "say": "Who's in there with you?",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
-              "say": "My attorney! He's on the phone!"
+              "say": "My attorney! He's on the phone!",
+              "acting": "bragging, chinUp"
             },
             {
               "who": "sister",
-              "say": "It's his cousin."
+              "say": "It's his cousin.",
+              "acting": "deadpan, eyeRoll"
             },
             {
               "who": "driver",
-              "say": "He can be both!"
+              "say": "He can be both!",
+              "acting": "stubborn, openUp"
             },
             {
               "who": "officer",
-              "say": "Okay. Dale, how long have you been here?"
+              "say": "Okay. Dale, how long have you been here?",
+              "acting": "driver:evasive"
             },
             {
               "who": "sister",
-              "say": "Forty-one nights."
+              "say": "Forty-one nights.",
+              "acting": "exhausted, count"
             },
             {
               "who": "driver",
-              "say": "Don't answer that! Oh, shit. Yeah, no, she answered it."
+              "say": "Don't answer that! Oh, shit. Yeah, no, she answered it.",
+              "acting": "alarmed, stop, caught@Yeah"
             }
           ],
           "fork": {
@@ -471,17 +488,20 @@
               {
                 "label": "You have to leave, Dale",
                 "say": "Dale, you gotta come out of there.",
-                "next": "leave"
+                "next": "leave",
+                "acting": "driver:stubborn"
               },
               {
                 "label": "What does your lawyer say?",
                 "say": "What's your lawyer telling you?",
-                "next": "lawyer"
+                "next": "lawyer",
+                "acting": "driver:proud"
               },
               {
                 "label": "What's all this stuff?",
                 "say": "Whose plant is that?",
-                "next": "stuff"
+                "next": "stuff",
+                "acting": "driver:lovestruck"
               }
             ]
           }
@@ -491,22 +511,26 @@
           "steps": [
             {
               "who": "driver",
-              "say": "On what paperwork?"
+              "say": "On what paperwork?",
+              "acting": "suspicious, cock"
             },
             {
               "who": "officer",
-              "say": "On her saying so."
+              "say": "On her saying so.",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Ronnie? He says that's not a thing!"
+              "say": "Ronnie? He says that's not a thing!",
+              "acting": "smug, hopeful@not a thing, sister:disbelief"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Okay, he says it's a little bit of a thing."
+              "say": "Okay, he says it's a little bit of a thing.",
+              "acting": "sheepish, pinch@little bit"
             }
           ],
           "next": "wall"
@@ -516,18 +540,21 @@
           "steps": [
             {
               "who": "driver",
-              "say": "He says don't sign anything! He says don't open the door, and he says is there still coffee in the lobby!"
+              "say": "He says don't sign anything! He says don't open the door, and he says is there still coffee in the lobby!",
+              "acting": "proud, count@don't sign, sheepish@coffee"
             },
             {
               "who": "sister",
-              "say": "Why does he want to know about the coffee?"
+              "say": "Why does he want to know about the coffee?",
+              "acting": "suspicious, cock"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Never mind about the coffee!"
+              "say": "Never mind about the coffee!",
+              "acting": "caught, wave"
             }
           ],
           "next": "wall"
@@ -544,15 +571,18 @@
             },
             {
               "who": "driver",
-              "say": "That's Linda! Don't move Linda, she likes that light!"
+              "say": "That's Linda! Don't move Linda, she likes that light!",
+              "acting": "alarmed, stop, lovestruck@she likes"
             },
             {
               "who": "sister",
-              "say": "He gets mail here! I had to get him a box! I'm bringing him his mail!"
+              "say": "He gets mail here! I had to get him a box! I'm bringing him his mail!",
+              "acting": "furious, count@I had to get, fling@bringing him"
             },
             {
               "who": "driver",
-              "say": "And I appreciate that! I've said that!"
+              "say": "And I appreciate that! I've said that!",
+              "acting": "offended, whoa"
             },
             {
               "wait": 2
@@ -565,11 +595,13 @@
           "steps": [
             {
               "who": "officer",
-              "say": "What was that?"
+              "say": "What was that?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Pipes!"
+              "say": "Pipes!",
+              "acting": "panicked, sister:suspicious"
             },
             {
               "act": {
@@ -580,22 +612,26 @@
             },
             {
               "who": "sister",
-              "say": "That's not pipes. That's three."
+              "say": "That's not pipes. That's three.",
+              "acting": "suspicious, thumb, count@three"
             },
             {
               "who": "officer",
-              "say": "Who's in three?"
+              "say": "Who's in three?",
+              "acting": "sister:confused"
             },
             {
               "who": "sister",
-              "say": "Nobody. It's been empty since-"
+              "say": "Nobody. It's been empty since-",
+              "acting": "confused, stunned@since"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "Ronnie, stop talking. Ronnie. Stop. I can hear you twice."
+              "say": "Ronnie, stop talking. Ronnie. Stop. I can hear you twice.",
+              "acting": "whispering, shushing, facepalm@twice, sister:lightbulb@twice"
             }
           ],
           "fork": {
@@ -603,12 +639,14 @@
               {
                 "label": "Is Ronnie next door?",
                 "say": "Dale, is Ronnie in the next room?",
-                "next": "next"
+                "next": "next",
+                "acting": "driver:caught, sister:suspicious"
               },
               {
                 "label": "Knock on the wall",
                 "say": "Ronnie! Police! Is that you in there?",
-                "next": "knock"
+                "next": "knock",
+                "acting": "driver:panicked"
               }
             ],
             "silence": {
@@ -622,15 +660,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm not gonna answer that on advice of counsel."
+              "say": "I'm not gonna answer that on advice of counsel.",
+              "acting": "innocent, chinUp"
             },
             {
               "who": "officer",
-              "say": "Is that counsel next door?"
+              "say": "Is that counsel next door?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Hang on. Ronnie, are you allowed to be, he says don't answer that either!"
+              "say": "Hang on. Ronnie, are you allowed to be, he says don't answer that either!",
+              "acting": "confused, stop, embarrassed@answer that either"
             }
           ],
           "next": "real"
@@ -643,7 +684,8 @@
             },
             {
               "who": "driver",
-              "say": "He hung up. He hung up on me."
+              "say": "He hung up. He hung up on me.",
+              "acting": "stunned, hurt@on me"
             },
             {
               "act": {
@@ -653,7 +695,8 @@
             },
             {
               "who": "sister",
-              "say": "Is he in my room? Is there another one? Is there another one of you in my room?"
+              "say": "Is he in my room? Is there another one? Is there another one of you in my room?",
+              "acting": "mockShock, thumb, terrified@another one of you"
             }
           ],
           "next": "real"
@@ -663,30 +706,36 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Is he a real lawyer, Dale?"
+              "say": "Is he a real lawyer, Dale?",
+              "acting": "driver:offended"
             },
             {
               "who": "driver",
-              "say": "He's got a briefcase!"
+              "say": "He's got a briefcase!",
+              "acting": "defiant, chop"
             },
             {
               "who": "sister",
-              "say": "He was in the parking lot last week looking for his car keys in it!"
+              "say": "He was in the parking lot last week looking for his car keys in it!",
+              "acting": "disbelief, thumb"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "He took a class. He took part of a class."
+              "say": "He took a class. He took part of a class.",
+              "acting": "embarrassed, pinch@part"
             },
             {
               "who": "officer",
-              "say": "Okay. I need you to come out."
+              "say": "Okay. I need you to come out.",
+              "acting": "driver:pleading"
             },
             {
               "who": "driver",
-              "say": "Is today Thursday?"
+              "say": "Is today Thursday?",
+              "acting": "hopeful"
             }
           ],
           "fork": {
@@ -694,18 +743,21 @@
               {
                 "label": "Why, what's Friday?",
                 "say": "It's Thursday. Why?",
-                "next": "friday"
+                "next": "friday",
+                "acting": "driver:hopeful, sister:suspicious"
               },
               {
                 "label": "Today's the day, man",
                 "say": "It's Thursday, and you're leaving.",
-                "next": "out"
+                "next": "out",
+                "acting": "driver:devastated, sister:proud"
               },
               {
                 "label": "Open the door",
                 "say": "Open the door, Dale. Hands where I can see them.",
                 "cmd": "out",
-                "next": "out"
+                "next": "out",
+                "acting": "driver:panicked"
               }
             ]
           }
@@ -715,26 +767,31 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I just need Friday."
+              "say": "I just need Friday.",
+              "acting": "pleading, count@Friday"
             },
             {
               "who": "sister",
-              "say": "He says that every week!"
+              "say": "He says that every week!",
+              "acting": "fuming, fling"
             },
             {
               "who": "driver",
-              "say": "Because there's one every week!"
+              "say": "Because there's one every week!",
+              "acting": "innocent, openUp"
             },
             {
               "who": "officer",
-              "say": "What's Friday?"
+              "say": "What's Friday?",
+              "acting": "driver:remembering"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "It's just a good day to be here. You can see the bus from that window."
+              "say": "It's just a good day to be here. You can see the bus from that window.",
+              "acting": "remembering, lovestruck@bus, outThere@window"
             }
           ],
           "next": "out"
@@ -771,7 +828,8 @@
             },
             {
               "who": "driver",
-              "say": "Okay. I'm coming out. I've got a towel, and I've got a phone, and I don't have a lawyer."
+              "say": "Okay. I'm coming out. I've got a towel, and I've got a phone, and I don't have a lawyer.",
+              "acting": "resigned, count@towel, ashamed@don't have a lawyer"
             },
             {
               "act": {
@@ -782,11 +840,13 @@
             },
             {
               "who": "sister",
-              "say": "That's my towel."
+              "say": "That's my towel.",
+              "acting": "disgusted, driver:caught"
             },
             {
               "who": "driver",
-              "say": "It's been six weeks. I think it's our towel."
+              "say": "It's been six weeks. I think it's our towel.",
+              "acting": "innocent, cock, sheepish@our towel"
             }
           ],
           "fork": {
@@ -794,23 +854,27 @@
               {
                 "label": "One more night, then go",
                 "say": "Can he stay through Friday if he works it off?",
-                "next": "friday2"
+                "next": "friday2",
+                "acting": "driver:hopeful, sister:skeptical"
               },
               {
                 "label": "Pack it up. All of it",
                 "say": "Get your stuff. The plant too. Let's go.",
-                "next": "pack"
+                "next": "pack",
+                "acting": "driver:devastated, sister:relieved"
               },
               {
                 "label": "Go get Ronnie",
                 "say": "You sit there. I'm gonna go talk to Ronnie.",
-                "next": "ronnie2"
+                "next": "ronnie2",
+                "acting": "driver:alarmed"
               },
               {
                 "label": "Turn around, Dale",
                 "say": "Turn around, Dale. That's forty-one nights.",
                 "cmd": "behind",
-                "next": "arrest"
+                "next": "arrest",
+                "acting": "driver:resigned, sister:guilty"
               }
             ]
           }
@@ -820,34 +884,41 @@
           "steps": [
             {
               "who": "sister",
-              "say": "Doing what?"
+              "say": "Doing what?",
+              "acting": "skeptical, cock"
             },
             {
               "who": "driver",
-              "say": "I fixed the ice machine."
+              "say": "I fixed the ice machine.",
+              "acting": "proud"
             },
             {
               "who": "sister",
-              "say": "That was you?"
+              "say": "That was you?",
+              "acting": "stunned, impressed"
             },
             {
               "who": "driver",
-              "say": "It was just the plug. Somebody'd kicked the plug out."
+              "say": "It was just the plug. Somebody'd kicked the plug out.",
+              "acting": "embarrassed, shrug"
             },
             {
               "wait": 2
             },
             {
               "who": "sister",
-              "say": "Friday. And then I want the room, and I want whoever's in three."
+              "say": "Friday. And then I want the room, and I want whoever's in three.",
+              "acting": "resigned, count@Friday, stubborn@I want"
             },
             {
               "who": "driver",
-              "say": "I can't speak for Ronnie."
+              "say": "I can't speak for Ronnie.",
+              "acting": "innocent, whoa"
             },
             {
               "who": "sister",
-              "say": "You've been speaking for him all morning!"
+              "say": "You've been speaking for him all morning!",
+              "acting": "disbelief, fling"
             }
           ],
           "end": 5,
@@ -858,30 +929,36 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Where's my mail gonna go?"
+              "say": "Where's my mail gonna go?",
+              "acting": "dreading"
             },
             {
               "who": "officer",
-              "say": "You can change your address."
+              "say": "You can change your address.",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "To what?"
+              "say": "To what?",
+              "acting": "ashamed, lookDown"
             },
             {
               "wait": 2
             },
             {
               "who": "sister",
-              "say": "Leave the plant. I'll water the plant."
+              "say": "Leave the plant. I'll water the plant.",
+              "acting": "guilty, driver:hurt"
             },
             {
               "who": "driver",
-              "say": "You gotta talk to her a little."
+              "say": "You gotta talk to her a little.",
+              "acting": "pleading, pinch, lovestruck@her"
             },
             {
               "who": "sister",
-              "say": "I'm not gonna talk to it, Dale."
+              "say": "I'm not gonna talk to it, Dale.",
+              "acting": "disbelief, shake"
             },
             {
               "act": {
@@ -893,7 +970,8 @@
             },
             {
               "who": "driver",
-              "say": "Then I'm taking her."
+              "say": "Then I'm taking her.",
+              "acting": "stubborn, chinUp"
             }
           ],
           "end": 5,
@@ -904,23 +982,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "He's gone. I heard the window."
+              "say": "He's gone. I heard the window.",
+              "acting": "stunned, thumb"
             },
             {
               "who": "sister",
-              "say": "That window doesn't open!"
+              "say": "That window doesn't open!",
+              "acting": "disbelief, stop"
             },
             {
               "who": "driver",
-              "say": "Well, it does now!"
+              "say": "Well, it does now!",
+              "acting": "sheepish, openUp"
             },
             {
               "who": "officer",
-              "say": "Did he pay for that room?"
+              "say": "Did he pay for that room?",
+              "acting": "sister:furious"
             },
             {
               "who": "driver",
-              "say": "He said it was a professional courtesy."
+              "say": "He said it was a professional courtesy.",
+              "acting": "embarrassed, roll"
             },
             {
               "wait": 2
@@ -936,11 +1019,13 @@
             },
             {
               "who": "sister",
-              "say": "I'm getting my bat."
+              "say": "I'm getting my bat.",
+              "acting": "fuming"
             },
             {
               "who": "officer",
-              "say": "Ma'am. No. Nobody's getting a bat."
+              "say": "Ma'am. No. Nobody's getting a bat.",
+              "acting": "sister:sulking"
             }
           ],
           "end": 5,
@@ -951,15 +1036,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I want my lawyer!"
+              "say": "I want my lawyer!",
+              "acting": "defiant, chop"
             },
             {
               "who": "sister",
-              "say": "He went out the window!"
+              "say": "He went out the window!",
+              "acting": "disbelief, thumb"
             },
             {
               "who": "driver",
-              "say": "Then I want a different one!"
+              "say": "Then I want a different one!",
+              "acting": "stubborn, chinUp"
             },
             {
               "do": "handsUp",
@@ -982,11 +1070,13 @@
           "steps": [
             {
               "who": "sister",
-              "say": "Do I throw out the mail, or is that a crime?"
+              "say": "Do I throw out the mail, or is that a crime?",
+              "acting": "confused, cock"
             },
             {
               "who": "driver",
-              "say": "That's a federal crime! That one I do know!"
+              "say": "That's a federal crime! That one I do know!",
+              "acting": "proud, lightbulb@do know, point"
             }
           ],
           "done": true
@@ -1008,7 +1098,8 @@
           "steps": [
             {
               "who": "sister",
-              "say": "Oh God. He was just loud. He was always just loud."
+              "say": "Oh God. He was just loud. He was always just loud.",
+              "acting": "devastated, chokingUp@loud"
             }
           ],
           "done": true

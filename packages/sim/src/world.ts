@@ -69,6 +69,8 @@ import { updateUnasked } from './dialogue/unasked';
 import { updateBleed } from './bleed';
 import { noteTone, twoAtOnce } from './dialogue/delivery';
 import { doLineActs } from './dialogue/gestures';
+import { updateAttention } from './dialogue/attention';
+import { settleFaces } from './stage';
 import { newScene, sceneHeld, sceneKeys, scenePlaying, updateScene } from './scene';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
@@ -353,7 +355,9 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     d.prevPose = POSES.down.slice();
   }
   if (incident.roles.driver.slumped) {
-    d.slump = d.intent === 'flee' ? 'overdose' : d.intent === 'comply' ? 'drunk' : 'startled';
+    // Someone written as a drunk has only had a few, whatever he does next.
+    const drunk = d.intent === 'comply' || incident.roles.driver.temper === 'drunk';
+    d.slump = drunk ? 'drunk' : d.intent === 'flee' ? 'overdose' : 'startled';
     d.pose = POSES.slump.slice();
     d.blend = POSES.slump.slice();
     d.prevPose = POSES.slump.slice();
@@ -694,6 +698,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateScene(world);
   doLineActs(world);
+  settleFaces(world);
+  if (!world.incident.real) updateAttention(world);
   updateMission(world);
   if (!scenePlaying(world)) updateNudge(world, inputs);
   updateFloor(world);

@@ -577,19 +577,23 @@
             },
             {
               "who": "driver",
-              "say": "Chat! Chat, the cops are here! I told you! I told you they'd come! Say hi!"
+              "say": "Chat! Chat, the cops are here! I told you! I told you they'd come! Say hi!",
+              "acting": "starstruck, bragging@I told you, pointDown@here, clap"
             },
             {
               "who": "clerk",
-              "say": "Please. Please, he's got a gun."
+              "say": "Please. Please, he's got a gun.",
+              "acting": "terrified, plead"
             },
             {
               "who": "driver",
-              "say": "He's in on it! Marcus, tell him you're in on it!"
+              "say": "He's in on it! Marcus, tell him you're in on it!",
+              "acting": "laughing, point, clerk:terrified"
             },
             {
               "who": "clerk",
-              "say": "I'm not in on shit!"
+              "say": "I'm not in on shit!",
+              "acting": "disbelief, noNo"
             }
           ],
           "next": "gun"
@@ -606,23 +610,28 @@
             },
             {
               "who": "driver",
-              "say": "Do it again! Marcus, do the register again, he missed it!"
+              "say": "Do it again! Marcus, do the register again, he missed it!",
+              "acting": "bragging, roll, point"
             },
             {
               "who": "clerk",
-              "say": "I don't, sir, I don't know what you want me to do!"
+              "say": "I don't, sir, I don't know what you want me to do!",
+              "acting": "terrified, whoa, confused@don't know what"
             },
             {
               "who": "pizza",
-              "say": "Cops."
+              "say": "Cops.",
+              "acting": "deadpan"
             },
             {
               "who": "driver",
-              "say": "What?"
+              "say": "What?",
+              "acting": "irritated"
             },
             {
               "who": "pizza",
-              "say": "Cops. Behind you."
+              "say": "Cops. Behind you.",
+              "acting": "dreading, chinUp"
             }
           ],
           "next": "gun"
@@ -632,11 +641,13 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Police! Don't move!"
+              "say": "Police! Don't move!",
+              "acting": "driver:stunned, clerk:alarmed"
             },
             {
               "who": "driver",
-              "say": "It's a prank! It's a prank, bro, it's content!"
+              "say": "It's a prank! It's a prank, bro, it's content!",
+              "acting": "forcedSmile, whoa, nervousLaugh@content"
             }
           ],
           "fork": {
@@ -645,17 +656,20 @@
                 "label": "Put the gun down",
                 "say": "Put the gun down! Put it down now!",
                 "cmd": "drop",
-                "next": "drop"
+                "next": "drop",
+                "acting": "driver:caught, clerk:terrified"
               },
               {
                 "label": "Chad, look at me",
                 "say": "Hey. Hey, look at me. Not the phone. Me.",
-                "next": "look"
+                "next": "look",
+                "acting": "driver:spacedOut"
               },
               {
                 "label": "Marcus, are you hurt?",
                 "say": "You behind the counter. Are you hurt?",
-                "next": "marcus"
+                "next": "marcus",
+                "acting": "clerk:trembling, driver:offended"
               }
             ]
           }
@@ -665,15 +679,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "It's fake! It's a fake gun!"
+              "say": "It's fake! It's a fake gun!",
+              "acting": "nervousLaugh, forcedSmile@fake gun"
             },
             {
               "who": "officer",
-              "say": "Then put it down!"
+              "say": "Then put it down!",
+              "acting": "driver:offended"
             },
             {
               "who": "driver",
-              "say": "Okay, but you're making it weird! We've got four thousand people watching!"
+              "say": "Okay, but you're making it weird! We've got four thousand people watching!",
+              "acting": "irritated, bragging@four thousand, thisBig@four thousand"
             }
           ],
           "next": "real"
@@ -683,19 +700,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm looking! I'm looking at you!"
+              "say": "I'm looking! I'm looking at you!",
+              "acting": "nervousLaugh, forcedSmile"
             },
             {
               "who": "officer",
-              "say": "What's in your hand?"
+              "say": "What's in your hand?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "It's a prop. It's for the video. It's fine."
+              "say": "It's a prop. It's for the video. It's fine.",
+              "acting": "innocent, pinch@prop, forcedSmile"
             },
             {
               "who": "officer",
-              "say": "Okay. I want you to put it on the floor."
+              "say": "Okay. I want you to put it on the floor.",
+              "acting": "driver:evasive"
             }
           ],
           "next": "real"
@@ -705,15 +726,18 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "No. No, I'm okay. I just wanna go home."
+              "say": "No. No, I'm okay. I just wanna go home.",
+              "acting": "trembling, shake, tearful@go home"
             },
             {
               "who": "driver",
-              "say": "He's fine! He's doing great!"
+              "say": "He's fine! He's doing great!",
+              "acting": "forcedSmile, thumb"
             },
             {
               "who": "clerk",
-              "say": "I don't know this guy!"
+              "say": "I don't know this guy!",
+              "acting": "terrified, disbelief@this guy"
             }
           ],
           "next": "real"
@@ -723,19 +747,23 @@
           "steps": [
             {
               "who": "pizza",
-              "say": "Chad."
+              "say": "Chad.",
+              "acting": "dreading"
             },
             {
               "who": "driver",
-              "say": "Not now!"
+              "say": "Not now!",
+              "acting": "irritated, wave"
             },
             {
               "who": "pizza",
-              "say": "Which one is that?"
+              "say": "Which one is that?",
+              "acting": "whispering, dreading"
             },
             {
               "who": "driver",
-              "say": "What do you mean, which one?"
+              "say": "What do you mean, which one?",
+              "acting": "confused, dreading@which one"
             }
           ],
           "branch": [
@@ -760,14 +788,16 @@
             },
             {
               "who": "pizza",
-              "say": "The orange one's in the car. I'm looking at it. It's on the dash."
+              "say": "The orange one's in the car. I'm looking at it. It's on the dash.",
+              "acting": "terrified, point, driver:frozen@dash"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "Keep filming."
+              "say": "Keep filming.",
+              "acting": "forcedSmile, trembling"
             },
             {
               "act": {
@@ -777,11 +807,13 @@
             },
             {
               "who": "pizza",
-              "say": "No, dude. I don't think so."
+              "say": "No, dude. I don't think so.",
+              "acting": "dreading, shake, drawBack"
             },
             {
               "who": "clerk",
-              "say": "Oh my God. Oh my God."
+              "say": "Oh my God. Oh my God.",
+              "acting": "terrified, facepalm"
             },
             {
               "flag": "knowsReal"
@@ -794,22 +826,26 @@
           "steps": [
             {
               "who": "pizza",
-              "say": "Did you bring the painted one or the other one?"
+              "say": "Did you bring the painted one or the other one?",
+              "acting": "suspicious, cock"
             },
             {
               "who": "driver",
-              "say": "The painted one! It's the painted one!"
+              "say": "The painted one! It's the painted one!",
+              "acting": "panicked, lookDown"
             },
             {
               "who": "pizza",
-              "say": "Because they look the same."
+              "say": "Because they look the same.",
+              "acting": "skeptical, shrug"
             },
             {
               "wait": 2
             },
             {
               "who": "clerk",
-              "say": "He pointed it right at my face! He didn't say anything about paint!"
+              "say": "He pointed it right at my face! He didn't say anything about paint!",
+              "acting": "hurt, point@face, fuming@paint"
             }
           ],
           "next": "talk"
@@ -819,22 +855,26 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Chad. Nobody's laughing. Put it on the ground."
+              "say": "Chad. Nobody's laughing. Put it on the ground.",
+              "acting": "driver:hurt"
             },
             {
               "who": "driver",
-              "say": "You can't put a gun on me, I've got people watching this!"
+              "say": "You can't put a gun on me, I've got people watching this!",
+              "acting": "offended, bragging@watching"
             },
             {
               "who": "officer",
-              "say": "I don't care who's watching. Put it down."
+              "say": "I don't care who's watching. Put it down.",
+              "acting": "driver:stunned"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "They're saying it's fake. The chat's saying it's fake. Tell them it's not fake, or, I mean, no-"
+              "say": "They're saying it's fake. The chat's saying it's fake. Tell them it's not fake, or, I mean, no-",
+              "acting": "confused, listening@chat's, panicked@not fake, caught@no"
             }
           ],
           "fork": {
@@ -842,18 +882,21 @@
               {
                 "label": "Turn the stream off",
                 "say": "You with the phone. Turn it off.",
-                "next": "off"
+                "next": "off",
+                "acting": "pizza:caught, driver:alarmed"
               },
               {
                 "label": "Why'd you come here tonight?",
                 "say": "What'd you come in here for, Chad?",
-                "next": "why"
+                "next": "why",
+                "acting": "driver:evasive"
               },
               {
                 "label": "Last time. Drop it",
                 "say": "Last time. Drop the gun!",
                 "cmd": "drop",
-                "next": "last"
+                "next": "last",
+                "acting": "driver:panicked, clerk:terrified"
               }
             ]
           }
@@ -863,11 +906,13 @@
           "steps": [
             {
               "who": "pizza",
-              "say": "Okay."
+              "say": "Okay.",
+              "acting": "relieved"
             },
             {
               "who": "driver",
-              "say": "Don't turn it off! Do not turn it off! That's rent!"
+              "say": "Don't turn it off! Do not turn it off! That's rent!",
+              "acting": "panicked, stop, begging@rent"
             },
             {
               "act": {
@@ -878,22 +923,26 @@
             },
             {
               "who": "pizza",
-              "say": "It's off."
+              "say": "It's off.",
+              "acting": "resigned"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "Is it really off?"
+              "say": "Is it really off?",
+              "acting": "dreading, whispering"
             },
             {
               "who": "pizza",
-              "say": "Yeah."
+              "say": "Yeah.",
+              "acting": "slowNod"
             },
             {
               "who": "driver",
-              "say": "Okay. Okay. What do I do?"
+              "say": "Okay. Okay. What do I do?",
+              "acting": "spacedOut, terrified@what do I do"
             }
           ],
           "next": "down"
@@ -903,23 +952,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "For the video!"
+              "say": "For the video!",
+              "acting": "defiant, openUp"
             },
             {
               "who": "officer",
-              "say": "You told him to open the register."
+              "say": "You told him to open the register.",
+              "acting": "driver:caught, clerk:fuming"
             },
             {
               "who": "driver",
-              "say": "That's the bit! That's the, you open it and then I go, just kidding! And everybody laughs!"
+              "say": "That's the bit! That's the, you open it and then I go, just kidding! And everybody laughs!",
+              "acting": "irritated, roll@you open it, forcedSmile@just kidding, devastated@laughs"
             },
             {
               "who": "clerk",
-              "say": "You never said just kidding!"
+              "say": "You never said just kidding!",
+              "acting": "furious, point"
             },
             {
               "who": "driver",
-              "say": "I was getting to it!"
+              "say": "I was getting to it!",
+              "acting": "embarrassed, whoa"
             }
           ],
           "next": "down"
@@ -929,7 +983,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Oh, shit! Okay, okay, okay! Don't shoot me! Don't shoot me, I've got it by the, look, two fingers! Two fingers!"
+              "say": "Oh, shit! Okay, okay, okay! Don't shoot me! Don't shoot me, I've got it by the, look, two fingers! Two fingers!",
+              "acting": "terrified, pinch@two fingers, begging@shoot me"
             }
           ],
           "next": "down"
@@ -939,7 +994,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Slow. On the floor. Now step away from it."
+              "say": "Slow. On the floor. Now step away from it.",
+              "acting": "driver:trembling"
             },
             {
               "act": {
@@ -955,7 +1011,8 @@
             },
             {
               "who": "driver",
-              "say": "I'm stepping! I'm stepping away!"
+              "say": "I'm stepping! I'm stepping away!",
+              "acting": "trembling, nods"
             },
             {
               "do": "handsUp"
@@ -965,15 +1022,18 @@
             },
             {
               "who": "clerk",
-              "say": "Can I put my hands down?"
+              "say": "Can I put my hands down?",
+              "acting": "trembling"
             },
             {
               "who": "officer",
-              "say": "Yeah. Yeah, you can put them down."
+              "say": "Yeah. Yeah, you can put them down.",
+              "acting": "clerk:relieved"
             },
             {
               "who": "clerk",
-              "say": "I'd rather not yet."
+              "say": "I'd rather not yet.",
+              "acting": "dreading, shake"
             }
           ],
           "fork": {
@@ -982,13 +1042,15 @@
                 "label": "On your knees",
                 "say": "On your knees. Hands on your head.",
                 "cmd": "ground",
-                "next": "cuff"
+                "next": "cuff",
+                "acting": "driver:dreading"
               },
               {
                 "label": "Turn around",
                 "say": "Turn around. Hands behind your back.",
                 "cmd": "behind",
-                "next": "cuff"
+                "next": "cuff",
+                "acting": "driver:dreading, clerk:relieved"
               }
             ]
           }
@@ -998,27 +1060,33 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Is this gonna be on the news?"
+              "say": "Is this gonna be on the news?",
+              "acting": "dreading, hopeful@news"
             },
             {
               "who": "officer",
-              "say": "Turn around."
+              "say": "Turn around.",
+              "acting": "driver:sulking"
             },
             {
               "who": "driver",
-              "say": "Because my mom watches the news."
+              "say": "Because my mom watches the news.",
+              "acting": "ashamed, lookDown"
             },
             {
               "who": "pizza",
-              "say": "Do you want me to stay, or can I go? I've got his car."
+              "say": "Do you want me to stay, or can I go? I've got his car.",
+              "acting": "bored, thumb"
             },
             {
               "who": "officer",
-              "say": "Nobody's going anywhere."
+              "say": "Nobody's going anywhere.",
+              "acting": "pizza:disappointed"
             },
             {
               "who": "clerk",
-              "say": "Somebody's gotta watch the register. It's just me tonight."
+              "say": "Somebody's gotta watch the register. It's just me tonight.",
+              "acting": "exhausted, spacedOut@just me"
             },
             {
               "do": "handsUp",
@@ -1041,18 +1109,21 @@
           "steps": [
             {
               "who": "officer",
-              "say": "You alright?"
+              "say": "You alright?",
+              "acting": "clerk:spacedOut"
             },
             {
               "who": "clerk",
-              "say": "He bought gum. Before. He came in and he bought gum, and he was really nice."
+              "say": "He bought gum. Before. He came in and he bought gum, and he was really nice.",
+              "acting": "spacedOut, remembering@gum, stunned@really nice"
             },
             {
               "wait": 2
             },
             {
               "who": "clerk",
-              "say": "I gotta call my wife."
+              "say": "I gotta call my wife.",
+              "acting": "tearful, wipeEyes"
             }
           ],
           "done": true
@@ -1074,11 +1145,13 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "Oh my God. Oh my God. Is he dead?"
+              "say": "Oh my God. Oh my God. Is he dead?",
+              "acting": "stunned, terrified@dead"
             },
             {
               "who": "pizza",
-              "say": "I turned it off. I swear I turned it off."
+              "say": "I turned it off. I swear I turned it off.",
+              "acting": "guilty, whoa, tearful@swear"
             }
           ],
           "done": true
