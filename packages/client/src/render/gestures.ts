@@ -291,6 +291,9 @@ export function eventGesture(e: {
       return 'mantle';
     case 'secured':
       return 'dustOff';
+    // The medics are here: a wave to bring them over.
+    case 'emsArrived':
+      return 'hello';
     case 'roomCleared':
       return 'okay';
     case 'beat':
