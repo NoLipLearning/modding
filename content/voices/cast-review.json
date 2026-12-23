@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23 05:28",
+ "updated": "2026-12-23 08:53",
  "model": "VoxCPM2 voice design (style words before the line)",
  "loved": 156,
  "people": [
@@ -1970,6 +1970,66 @@
    ]
   },
   {
+   "id": "b-real-ten-dollars-of-regular-buddy",
+   "name": "Gil",
+   "group": "bystander",
+   "bio": "Was at the gas station when it caught fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A laid-back man in his thirties with a flat, sleepy voice",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 08:35",
+     "verdict": "pick",
+     "desc": "A laid-back man in his thirties with a flat, sleepy voice",
+     "seed": 382226652,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-real-ten-dollars-of-regular-clerk",
+   "name": "Station Attendant",
+   "group": "bystander",
+   "bio": "Was at the gas station when it caught fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A mild, careful man in his forties with a light, slightly nasal voice. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 08:34",
+     "verdict": "pick",
+     "desc": "A mild, careful man in his forties with a light, slightly nasal voice. Relaxed and conversational, with small pauses and breaths",
+     "seed": 1881000387,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "b-real-ten-dollars-of-regular-filmer",
+   "name": "Woman Filming",
+   "group": "bystander",
+   "bio": "Was at the gas station when it caught fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A loud woman in her thirties with a bright, carrying voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 08:33",
+     "verdict": "pick",
+     "desc": "A loud woman in her thirties with a bright, carrying voice",
+     "seed": 1810175338,
+     "note": "As written"
+    }
+   ]
+  },
+  {
    "id": "b-report-an-officer-neighbor",
    "name": "Desk sergeant",
    "group": "bystander",
@@ -3891,6 +3951,26 @@
      "desc": "A sturdy country woman in her sixties with a husky, weathered voice, blunt and dry, a slow plains drawl. Bigger and more expressive, full of character",
      "seed": 1857274406,
      "note": "Bigger"
+    }
+   ]
+  },
+  {
+   "id": "s-real-ten-dollars-of-regular",
+   "name": "Mr. Rudd",
+   "group": "suspect",
+   "bio": "Bought ten dollars of gas and would like to pump it.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A heavy working man in his late fifties with a rough, gravelly voice, short-tempered, an easy western drawl",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 08:33",
+     "verdict": "pick",
+     "desc": "A heavy working man in his late fifties with a rough, gravelly voice, short-tempered, an easy western drawl",
+     "seed": 889307349,
+     "note": "As written"
     }
    ]
   },
