@@ -397,6 +397,35 @@ export function setListener(pos: Vec3, fwd: Vec3, up: Vec3): void {
 }
 
 /** Where a sound goes: placed in the world when `at` is given, else straight into the bus. */
+let hum: GainNode | null = null;
+/** Four soft voices a hair out of tune with each other, through a filter that opens and closes slowly. */
+function startHum(c: AudioContext, to: AudioNode | null): GainNode {
+  const gain = c.createGain();
+  gain.gain.value = 0;
+  const low = c.createBiquadFilter();
+  low.type = 'lowpass';
+  low.frequency.value = 620;
+  low.connect(gain);
+  if (to) gain.connect(to);
+  const sway = (rate: number, depth: number, on: AudioParam) => {
+    const lfo = c.createOscillator();
+    const g = c.createGain();
+    lfo.frequency.value = rate;
+    g.gain.value = depth;
+    lfo.connect(g).connect(on);
+    lfo.start();
+  };
+  sway(0.13, 320, low.frequency);
+  [98, 98.7, 146.4, 233.6].forEach((f, i) => {
+    const o = c.createOscillator();
+    o.type = i < 2 ? 'triangle' : 'sine';
+    o.frequency.value = f;
+    sway(0.21 + i * 0.09, 14 + i * 9, o.detune);
+    o.connect(low);
+    o.start();
+  });
+  return gain;
+}
 function out(at: Vec3 | undefined, bus: AudioNode | null = sfxBus): AudioNode | null {
   if (!ctx || !bus) return null;
   if (!at) return bus;
@@ -653,6 +682,26 @@ export const sfx = {
       noiseHit(d, 0.03, 2600, 900, 0.4, 'bandpass', 1.4, start);
     }
   },
+  /** Petrol catching: a soft heavy whoomp, then air rushing in. */
+  fireUp(at?: Vec3) {
+    log('fireUp');
+    const d = out(at);
+    tone(d, 95, 0.55, 0.8, 'sine', 32);
+    noiseHit(d, 0.7, 900, 160, 0.75, 'lowpass', 0.7);
+    noiseHit(d, 1.1, 420, 240, 0.35, 'bandpass', 0.6, 0.15);
+  },
+  /** A quarter of a second of something burning: the roar, and a snap or two. */
+  fireBurn(at?: Vec3) {
+    const d = out(at);
+    noiseHit(d, 0.45, 520, 380, 0.2, 'bandpass', 0.5);
+    for (let i = 0; i < 3; i++)
+      if (Math.random() < 0.6) noiseHit(d, 0.02, 3800, 1800, 0.16, 'bandpass', 2.5, Math.random() * 0.25);
+  },
+  /** Patted out: a hiss. */
+  fireOut(at?: Vec3) {
+    log('fireOut');
+    noiseHit(out(at), 0.9, 4200, 1800, 0.16, 'highpass', 0.6);
+  },
   /** The bell over a shop door. */
   shopBell(at?: Vec3) {
     log('shopBell');
@@ -785,6 +834,20 @@ export const sfx = {
     const d = out(at);
     noiseHit(d, 0.7, 5200, 3800, 0.3, 'highpass', 0.8);
     noiseHit(d, 0.5, 2600, 2200, 0.18, 'bandpass', 2, 0.05);
+  },
+  /** A fistful of powder in the face: a soft slap of air, and the grit after it. */
+  powder(at?: Vec3) {
+    log('powder');
+    const d = out(at);
+    noiseHit(d, 0.22, 700, 260, 0.5, 'lowpass', 0.8);
+    noiseHit(d, 0.6, 3200, 1500, 0.16, 'bandpass', 0.9, 0.04);
+  },
+  /** What the powder sounds like from the inside: a low chord that never quite settles (0 to stop). */
+  tripHum(level: number) {
+    if (!ctx) return;
+    if (level <= 0 && !hum) return;
+    hum ??= startHum(ctx, sfxBus);
+    hum.gain.setTargetAtTime(Math.min(1, level) * 0.055, ctx.currentTime, 0.2);
   },
   /** Radio key-up: squelch, a bed of static for `dur` seconds, then the closing chirp. */
   radio(dur = 0) {

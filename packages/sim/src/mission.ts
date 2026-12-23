@@ -122,6 +122,7 @@ export function checkCondition(world: World, c: Condition): boolean {
   if ('near' in c) {
     const p = pointAt(world, c.near);
     if (!p) return false;
+    if (c.who) return Math.hypot(world.driver.pos.x - p.x, world.driver.pos.z - p.z) <= c.radius;
     // Any officer on the call counts (a solo call has just the one).
     // Any player on the call counts (a solo call has just the one); the AI backup doesn't.
     return (world.officers.length ? world.officers.filter((o) => !o.ai && !o.away) : [world.officer]).some(

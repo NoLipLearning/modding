@@ -17,6 +17,8 @@ export default defineConfig({
       'packages/sim/test/scene.test.ts',
       // The eighty dollar stop, window to back seat, and every way a player can wreck it.
       'packages/sim/test/eightyDollar.test.ts',
+      // The gas station fire: a taser by the pump lights him, the truck gets moved, and every other way out.
+      'packages/sim/test/tenDollars.test.ts',
       // The raccoon flood: the whole talk, every way out of it, and that all of them can be shot.
       'packages/sim/test/raccoons.test.ts',
       // Gestures on the words, and none on calls that don't ask for them.

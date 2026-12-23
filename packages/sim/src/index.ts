@@ -34,6 +34,7 @@ export {
   propAt,
   sceneAhead,
   sceneChoices,
+  sceneUse,
   sceneDark,
   sceneHolds,
   sceneIf,
@@ -44,6 +45,7 @@ export {
   type SceneState,
 } from './scene';
 export { collide, OFFICER_RADIUS } from './player';
+export { tripping, updateTrip, TRIP_FLY, TRIP_WIND, type TripState } from './trip';
 export * from './skeleton';
 export {
   raycast,

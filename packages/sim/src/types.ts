@@ -660,6 +660,8 @@ export type Vehicle = {
   route?: string;
   window?: number;
   windowTo?: number;
+  /** Somebody moving it for its driver: `officer`, or a bystander's id. */
+  by?: string;
   /** The railway's pickup, on its rail wheels (see `passing.ts`). */
   hirail?: true;
   /** Half its width and length, when it isn't the usual size. */
@@ -857,6 +859,8 @@ export type World = {
   wildcard?: Wildcard;
   /** Where the call's scene script has got to, on a call that has one (see `scene.ts`). */
   scene?: SceneState;
+  /** The powder, on a call that has some (see `trip.ts`). */
+  trip?: import('./trip').TripState;
   /** Plan 13 step 8: how hot the call has run (bad shooting in front of people). */
   heat?: HeatState;
   /** Plan 13 step 9: a grab for the officer's gun in progress, and whether one already happened. */
