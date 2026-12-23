@@ -109,13 +109,13 @@ describe('four new calls on the neighborhood map', () => {
     let n = 0;
     runUntil(
       w,
-      (x) => x.events.some((e) => e.type === 'beatSkipped'),
-      // He hears each calm word out before deciding anything, so this takes about a minute.
-      70,
+      (x) => x.mission.flags.includes('bladeDown') || x.driver.knifeOut,
+      // The whole talk, with nobody picking an answer: he puts it down at the end of it.
+      240,
       (x) => ({ ...still(x), ...(n++ % 90 === 0 ? { command: 'calm' } : {}) }),
     );
     expect(w.driver.knifeOut).toBe(false);
-    expect(w.events.some((e) => e.type === 'beatSkipped')).toBe(true);
+    expect(w.mission.flags).toContain('bladeDown');
   });
 
   test('left alone, a man in crisis who means harm pulls a knife', () => {

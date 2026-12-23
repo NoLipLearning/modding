@@ -3,6 +3,7 @@ import { buildCar } from './car';
 import type { CarType } from './carShapes';
 import { paint, PartKit, shine } from './partKit';
 import { ANCHOR_PIECES } from './anchorKit';
+import { POND_PIECES } from './pondKit';
 import { QUIK_FUEL_PIECES } from './quikFuelKit';
 import { CRASH_PIECES } from './crashKit';
 import { PUMP_PIECES } from './pumpCallKit';
@@ -285,6 +286,7 @@ const PIECES: Record<string, Make> = {
   ...RAIL_PIECES,
   ...ANCHOR_PIECES,
   ...QUIK_FUEL_PIECES,
+  ...POND_PIECES,
 };
 /** Every name a piece's `kind` may use. */
 export const SET_KINDS: readonly string[] = Object.keys(PIECES);

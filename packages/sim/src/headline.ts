@@ -461,14 +461,11 @@ const CALL_POOLS: Record<string, readonly Item[]> = {
   ],
   'person-in-crisis': [
     [
-      'Officer Sits on Bench, Listens; Department Reviews Bench Policy',
-      'The bench was found to be the most effective piece of equipment.',
+      'Man Found Safe in Park After Sister Calls',
+      'She called at five in the morning. He is with people who can help.',
     ],
-    ['Man in Park Connects With Help; Pigeons Applaud', 'The pigeons were not asked, but they were present.'],
-    [
-      "Park Visitor Hears 'Take Your Time,' Decides To",
-      'Officials call this the cheapest tool in the department. It was free.',
-    ],
+    ['Officer and Man Talk by Pond Until Help Arrives', 'Nobody was hurt.'],
+    ['Text Message Leads Police to Man in Park', 'A jogger stayed until he was found.'],
   ],
   'slumped-driver': [
     [

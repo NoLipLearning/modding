@@ -462,6 +462,7 @@ function listLines(): void {
       }
       const who = s.with ?? 'driver';
       if (s.away) said(who, s.away.lines);
+      if (s.close) said(who, s.close.lines);
       if (s.broken) said(who, Object.values(s.broken));
     }
     // What they yell when force is used on them.

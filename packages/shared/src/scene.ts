@@ -184,6 +184,11 @@ export const sceneSchema = <C extends z.ZodType>(condition: C) =>
       orders: z.record(z.string(), z.string()).optional(),
       /** The officer walks off further than `dist`: the scene waits, and these are said after him. */
       away: z.object({ dist: z.number().positive(), lines: Lines }).strict().optional(),
+      /**
+       * The officer comes closer than `dist`: one of these is said (once each, in order) and then nothing
+       * for a while, or until the officer backs off. Someone set on running does, if they stay that close.
+       */
+      close: z.object({ dist: z.number().positive(), lines: Lines }).strict().optional(),
       /** One of these is said when the player goes off script, by what they did (`any` for the rest). */
       broken: z.partialRecord(z.enum([...SCENE_CAUSES, 'any']), Lines).optional(),
       /** Things that would stop the scene, but don't stop this one. */

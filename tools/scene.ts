@@ -146,6 +146,7 @@ for (const f of files) {
             '',
             ...Object.entries(s.orders ?? {}).map(([o, n]) => `  ordered "${o}" -> ${n}`),
             ...(s.away?.lines ?? []).map((l) => `  walked off: ${l}`),
+            ...(s.close?.lines ?? []).map((l) => `  too close: ${l}`),
             ...Object.entries(s.broken ?? {}).flatMap(([c, ls]) =>
               ls!.map((l) => `  cut short (${c}): ${l}`),
             ),

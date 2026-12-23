@@ -43,11 +43,11 @@
       },
       {
         "k": "Caller",
-        "v": "A jogger: a man by the path is crying and holding something sharp"
+        "v": "His sister. He texted her at five in the morning and it scared her."
       },
       {
         "k": "History",
-        "v": "Family reported him missing last night. He stopped taking his medication."
+        "v": "Daniel, 34. Sitting by the pond. A jogger says he's holding a blade."
       },
       {
         "k": "Units",
@@ -59,15 +59,21 @@
   "roles": {
     "driver": {
       "look": {
-        "outfit": "hoodie"
+        "outfit": "hoodie",
+        "top": 4871528,
+        "bottom": 3356222,
+        "hair": 3877408,
+        "skin": 14196860,
+        "hairdo": "short",
+        "sex": "m"
       },
       "exitAfter": [0, 0],
       "seat": "suspectStart",
       "onFoot": true,
       "onSight": true,
-      "label": "Man in crisis",
+      "label": "Danny",
       "fleeTo": "parkExit",
-      "escapeRadio": "Unit 12, copy, he ran north out of the park. We'll get units looking. His family has been told."
+      "escapeRadio": "Unit 12, copy, he ran north out of the park. We'll get people looking. His sister's been told."
     }
   },
   "intents": {
@@ -110,56 +116,29 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, check on a man at {address}. Caller says he's crying by the path and holding something sharp. He may be the missing person from last night, Daniel, thirty-four."
+      "text": "Unit 12, {address}. Male, thirty-four, Daniel, by himself with a blade."
     },
     {
-      "at": 35,
-      "text": "Unit 12, his sister says he has never been violent. He likes to be called Danny."
+      "at": 22,
+      "text": "Twelve, his sister called it in. He sent her a text and it scared her. She calls him Danny."
     }
   ],
   "commandText": {
-    "calm": "Danny, I'm not here to hurt you. Take a breath with me. Nobody is in trouble.",
-    "explain": "My name is Officer Reyes. Your family is worried about you. I just want to make sure you're safe.",
-    "ems": "Dispatch, Unit 12, start E.M.S. and the crisis team to my location. Male in crisis, conscious."
+    "calm": "You're not in trouble, Danny. Take your time.",
+    "explain": "Your sister called us. She's worried about you. I'm just here to talk.",
+    "ems": "Twelve, can you start the medics to the park? He's awake and he's talking to me."
   },
   "lines": {
-    "agit": [
-      "Just leave me alone. Please.",
-      "I can't do this anymore.",
-      "Don't come any closer!",
-      "Did my sister send you?",
-      "You don't understand.",
-      "Why does anyone care now?",
-      "Please, just go away.",
-      "I'm so tired."
-    ],
-    "gunOut": ["Put that away! Please!", "You're scaring me.", "Please don't point that at me."],
-    "reach": [
-      "I've got something in my pocket. Don't...",
-      "It's just my phone. Just my phone.",
-      "Wait. I want to show you something."
-    ],
-    "recording": ["I just want to call my mom.", "Don't film me. Please.", "Is someone watching this?"],
-    "yelled": [
-      "Stop yelling at me!",
-      "Please don't shout.",
-      "I can't think when you yell.",
-      "Please, softer. My head's already too loud."
-    ],
-    "calmOk": ["Okay... okay. I'm breathing.", "Okay. I'll talk to you.", "Alright. I'm still here."],
-    "calmMeh": ["It doesn't matter.", "You're just doing your job.", "You don't know me."],
-    "explainOk": [
-      "She's worried? ...She really said that?",
-      "Okay. Maybe I can talk to someone.",
-      "She wants me to come home?"
-    ],
-    "explainNo": ["That won't change anything.", "You're just saying that.", "They sent you to say that."],
-    "stall": [
-      "I can't move. I can't...",
-      "Just let me sit here.",
-      "Give me a second. Please.",
-      "Could you just sit with me? Not close. Just... there."
-    ]
+    "agit": ["I just want to sit here.", "Please go away.", "I'm so tired."],
+    "stall": ["Just let me sit here.", "Give me a second. Please."],
+    "calmOk": ["Okay. I'm still here.", "Okay. I'll talk to you."],
+    "calmMeh": ["You're just doing your job.", "It doesn't matter."],
+    "explainOk": ["She really called?", "Okay. Maybe."],
+    "explainNo": ["That won't change anything.", "They don't need to come get me."],
+    "yelled": ["Please don't shout.", "I can't think when you yell."],
+    "reach": ["It's just my phone."],
+    "recording": ["Don't film me. Please."],
+    "gunOut": ["You're scaring me.", "Please don't point that at me."]
   },
   "talk": ["calm", "explain", "weapons"],
   "radio": ["backup", "ems"],
@@ -171,16 +150,11 @@
       "start": "callerStart",
       "exit": "callerExit",
       "odds": {
-        "calm": 0.5,
-        "freeze": 0.3,
-        "film": 0.2
+        "calm": 0.7,
+        "freeze": 0.3
       },
       "asHappened": "calm",
-      "say": [
-        "He's been sitting there for twenty minutes.",
-        "I think he's got a blade.",
-        "Is he going to be okay?"
-      ],
+      "say": ["Is he gonna be okay?", "I'm gonna stay back here."],
       "look": {
         "skin": 13738110,
         "top": 13650474,
@@ -194,10 +168,21 @@
       "id": "talk",
       "text": "Talk to him",
       "done": {
-        "event": "cmd",
-        "where": {
-          "group": "talk"
-        }
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          },
+          {
+            "event": "speak",
+            "where": {
+              "who": "officer"
+            },
+            "count": 3
+          }
+        ]
       }
     },
     {
@@ -219,9 +204,16 @@
     },
     {
       "id": "safe",
-      "text": "Keep him alive and detain him for an evaluation",
+      "text": "Get the blade away from him, and stay",
       "done": {
-        "event": "cuffed"
+        "any": [
+          {
+            "event": "cuffed"
+          },
+          {
+            "flag": "bladeDown"
+          }
+        ]
       },
       "failed": {
         "any": [
@@ -248,10 +240,7 @@
       "text": "Call E.M.S. and the crisis team",
       "optional": true,
       "done": {
-        "event": "cmd",
-        "where": {
-          "id": "ems"
-        }
+        "flag": "medics"
       }
     },
     {
@@ -275,7 +264,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at the park. I see him."
+            "text": "Twelve. I'm at the park. I see him."
           }
         }
       ]
@@ -296,7 +285,55 @@
       },
       "do": [
         {
-          "radio": "Unit 12, the crisis counselor is five minutes out."
+          "radio": "Twelve, the counselor's five minutes out."
+        }
+      ]
+    },
+    {
+      "id": "faces",
+      "when": {
+        "after": 0.2
+      },
+      "do": [
+        {
+          "act": {
+            "who": "driver",
+            "face": "tearful"
+          }
+        },
+        {
+          "act": {
+            "who": "jogger",
+            "face": "alarmed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drawn",
+      "when": {
+        "event": "reveal"
+      },
+      "do": [
+        {
+          "act": {
+            "who": "driver",
+            "hold": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ems",
+      "when": {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        }
+      },
+      "do": [
+        {
+          "flag": "medics"
         }
       ]
     }
@@ -336,8 +373,8 @@
           "flee": 1
         },
         "vars": {
-          "hurt": ["I cut my arm. A little"],
-          "hurtNear": ["Fresh cuts on his left forearm"]
+          "hurt": ["My arm. It's not deep"],
+          "hurtNear": ["His left sleeve is stained at the cuff"]
         },
         "lies": {
           "hurt": {
@@ -345,7 +382,8 @@
             "comply": 0.6,
             "flee": 0.8
           }
-        }
+        },
+        "id": "hurt"
       },
       {
         "weight": {
@@ -356,15 +394,16 @@
         "vars": {
           "hurt": ["I'm not hurt"],
           "hurtNear": [""]
-        }
+        },
+        "id": "not"
       }
     ],
     "facts": [
       {
         "id": "blade",
         "label": "In his hand",
-        "truth": "a box cutter",
-        "lie": ["nothing. It's nothing"],
+        "truth": "A box cutter. It's from work",
+        "lie": ["It's nothing"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.4,
@@ -375,24 +414,24 @@
           "near": "A box cutter in his right hand"
         },
         "callout": "Danny, I can see it. I'm not mad. Can you set it down for me?",
-        "confess": ["...It's {truth}. I'm sorry.", "It's {truth}. I don't know why I have it."]
+        "confess": ["It's a box cutter. I'm sorry."]
       },
       {
         "id": "hurt",
         "label": "Is he hurt",
         "truth": "{hurt}",
-        "lie": ["I'm not hurt"],
+        "lie": ["I'm fine"],
         "evidence": {
           "near": "{hurtNear}"
         },
-        "callout": "I can see your arm, Danny. Let's get that looked at. Okay?",
-        "confess": ["...Yeah. {truth}."]
+        "callout": "I can see your sleeve, Danny. Let's get that looked at.",
+        "confess": ["Yeah. My arm."]
       },
       {
         "id": "meds",
         "label": "His medication",
-        "truth": "not for a couple of weeks",
-        "lie": ["yeah. Every day"],
+        "truth": "Not for a couple of weeks",
+        "lie": ["Yeah. Every day"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.5,
@@ -401,8 +440,8 @@
         "evidence": {
           "dispatch": "his family says he stopped taking it"
         },
-        "callout": "Your sister says you stopped. That's okay. When did you stop?",
-        "confess": ["{truth}. They make me feel like nothing.", "...{truth}. I'm sorry."]
+        "callout": "Your sister says you stopped. That's okay.",
+        "confess": ["I stopped. I couldn't feel anything on it."]
       }
     ],
     "common": [],
@@ -411,11 +450,7 @@
         "id": "name",
         "label": "Danny?",
         "text": "Hey. Are you Danny? I'm here to help.",
-        "truth": [
-          "...Yeah. I'm Danny.",
-          "Who told you that? ...Yeah. Danny.",
-          "...Yeah. Danny. Nobody uses it anymore."
-        ],
+        "truth": ["Yeah. I'm Danny.", "Danny, yeah."],
         "opens": ["blade", "hurt"]
       },
       {
@@ -423,8 +458,8 @@
         "label": "What's in your hand?",
         "text": "What have you got in your hand there, Danny?",
         "fact": "blade",
-        "truth": ["{claim}.", "It's {claim}.", "{claim}. It's the only thing I had in my pocket."],
-        "lie": ["{claim}.", "{claim}. Don't worry about it."]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "hurt",
@@ -432,7 +467,7 @@
         "text": "Are you hurt anywhere?",
         "fact": "hurt",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. I'm fine. Everybody keeps asking."],
+        "lie": ["{claim}."],
         "opens": ["meds"]
       },
       {
@@ -440,44 +475,42 @@
         "label": "Taking your meds?",
         "text": "Have you been taking your medication?",
         "fact": "meds",
-        "truth": ["{claim}.", "Honestly? {claim}."],
-        "lie": ["{claim}.", "{claim}. Every single day."]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "sister",
         "label": "Your sister",
         "text": "Your sister's worried about you. She called us.",
-        "truth": [
-          "She did? ...She always worries.",
-          "Is she mad? I didn't want her to see me like this.",
-          "She worries too much. She's right though. Don't tell her."
-        ]
+        "truth": ["She did?", "Is she mad?"]
       }
     ],
     "witnesses": {
       "jogger": [
-        "He's had the blade out the whole time. He keeps looking at his arm.",
-        "He's been holding a blade for twenty minutes. He hasn't moved."
+        "He's been there since I came around the first time. He's got something in his hand. He hasn't moved."
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On November 27th, at approximately 6:48 a.m., an officer responded to Millbrook Park after a caller reported a man in distress holding a sharp object. The following video was captured by the officer's body-worn camera. It may contain disturbing content.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 27th, at approximately 6:48 a.m., an officer responded to Millbrook Park after a woman reported that she was worried about her brother. The following video was captured by the officer's body-worn camera. It may contain disturbing content.",
   "place": "Millbrook Park",
   "endings": [
     {
       "id": "aid",
       "name": "Someone Listened",
-      "text": "E.M.S. took Daniel in. He said you were the first person all week who asked how he was.",
+      "text": "Daniel was taken to the hospital. The officer rode with him.",
       "when": {
-        "outcome": ["Medical aid", "Taken to hospital"],
+        "flag": "medics",
+        "cuffed": false,
+        "fled": false,
         "shotsMax": 0,
-        "dead": false
+        "dead": false,
+        "officerDown": false
       }
     },
     {
       "id": "talked",
       "name": "Talked Down",
-      "text": "You put your gun away and just listened. He handed you the knife handle first.",
+      "text": "He put the blade down and walked back with the officer. His sister was waiting by the road with a coat.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -509,5 +542,950 @@
       "text": "Daniel's sister had asked for someone to talk to him.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "jogger",
+      "with": "jogger",
+      "within": 4.5,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "He's just down there. I didn't go up to him. Should I have gone up to him?"
+            },
+            {
+              "who": "officer",
+              "say": "No. No, you did good. Just stay back here for me, okay?"
+            },
+            {
+              "who": "jogger",
+              "say": "Okay."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "pond",
+      "within": 6,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["first", "quiet"]
+        },
+        {
+          "id": "first",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You don't have to come over here."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. I'll stop right here, then."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "quiet",
+          "steps": [],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey. Are you Danny?"
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "who": "driver",
+              "say": "Who told you that?"
+            },
+            {
+              "who": "officer",
+              "say": "Your sister called us."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer",
+                "secs": 5
+              }
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "who": "driver",
+              "say": "She's up?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. She's up."
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "officer",
+              "say": "I'm gonna stay over here, okay? I'm not gonna come any closer than this."
+            },
+            {
+              "who": "driver",
+              "say": "You can do whatever you want."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's in your hand?",
+                "next": "hand",
+                "say": "What have you got in your hand there?"
+              },
+              {
+                "label": "How long have you been out here?",
+                "next": "long",
+                "say": "How long have you been out here?"
+              },
+              {
+                "label": "(Say nothing)",
+                "next": "nothing"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "nothing"
+            }
+          }
+        },
+        {
+          "id": "hand",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's nothing."
+            },
+            {
+              "who": "officer",
+              "say": "I can see it, Danny. I'm not mad at you. I just wanna know what it is."
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "who": "driver",
+              "say": "It's a box cutter. It's from work."
+            }
+          ],
+          "next": "night"
+        },
+        {
+          "id": "long",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Since it was dark. I don't know. I couldn't sleep, so I walked."
+            },
+            {
+              "who": "officer",
+              "say": "You walked here from your place?"
+            },
+            {
+              "who": "driver",
+              "say": "It's not that far."
+            }
+          ],
+          "next": "night"
+        },
+        {
+          "id": "nothing",
+          "steps": [
+            {
+              "wait": 4
+            },
+            {
+              "who": "driver",
+              "say": "Most people would be talking right now."
+            },
+            {
+              "who": "officer",
+              "say": "Do you want me to?"
+            },
+            {
+              "who": "driver",
+              "say": "No. It's fine."
+            }
+          ],
+          "next": "night"
+        },
+        {
+          "id": "night",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Did something happen last night?"
+            },
+            {
+              "who": "driver",
+              "say": "No. That's the thing, nothing happened. Everybody thinks it's gotta be something."
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "exhausted"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I'm just really tired."
+            },
+            {
+              "who": "officer",
+              "say": "How long have you been tired like that?"
+            },
+            {
+              "who": "driver",
+              "say": "A while."
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Are you thinking about suicide?",
+                "next": "direct",
+                "say": "Danny, are you thinking about killing yourself?"
+              },
+              {
+                "label": "Are you hurt anywhere?",
+                "next": "hurt",
+                "say": "Are you hurt anywhere?"
+              },
+              {
+                "label": "You've got a lot to live for.",
+                "next": "lot",
+                "say": "You've got a lot to live for, man.",
+                "if": "!lot"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "still"
+            }
+          }
+        },
+        {
+          "id": "still",
+          "steps": [],
+          "branch": [
+            {
+              "if": "flee",
+              "next": "gone"
+            },
+            {
+              "next": "stay"
+            }
+          ]
+        },
+        {
+          "id": "gone",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm gonna go. I'm just gonna go."
+            },
+            {
+              "do": "run"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "stay",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "You can go if you have to go."
+            },
+            {
+              "who": "officer",
+              "say": "I don't have to go."
+            }
+          ],
+          "next": "meds"
+        },
+        {
+          "id": "direct",
+          "steps": [
+            {
+              "wait": 4
+            },
+            {
+              "who": "driver",
+              "say": "I don't know."
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. I was. Earlier."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. I'm glad you told me that."
+            },
+            {
+              "who": "driver",
+              "say": "Are you gonna make a big thing out of it?"
+            },
+            {
+              "who": "officer",
+              "say": "No. I'm just gonna stay here with you."
+            }
+          ],
+          "next": "meds"
+        },
+        {
+          "id": "hurt",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My arm. It's not bad.",
+              "if": "version:hurt"
+            },
+            {
+              "who": "officer",
+              "say": "Can I get somebody to take a look at it?",
+              "if": "version:hurt"
+            },
+            {
+              "wait": 2.6,
+              "if": "version:hurt"
+            },
+            {
+              "who": "driver",
+              "say": "In a minute.",
+              "if": "version:hurt"
+            },
+            {
+              "who": "driver",
+              "say": "No. I didn't do anything. I just had it out.",
+              "if": "version:not"
+            }
+          ],
+          "next": "meds"
+        },
+        {
+          "id": "lot",
+          "steps": [
+            {
+              "flag": "lot"
+            },
+            {
+              "wait": 3.4
+            },
+            {
+              "who": "driver",
+              "say": "You don't know me, man."
+            },
+            {
+              "who": "officer",
+              "say": "No. You're right. I don't. I'm sorry."
+            },
+            {
+              "wait": 2.6
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "meds",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Have you been taking anything? Any medication?"
+            },
+            {
+              "who": "driver",
+              "say": "I stopped. Like two weeks ago."
+            },
+            {
+              "who": "officer",
+              "say": "How come?"
+            },
+            {
+              "who": "driver",
+              "say": "It makes everything, I couldn't feel anything. Good or bad. I couldn't cry at my dad's thing."
+            },
+            {
+              "wait": 3.4
+            },
+            {
+              "who": "officer",
+              "say": "I'm sorry about your dad."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer",
+                "secs": 5
+              }
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "driver",
+              "say": "Is she mad?"
+            },
+            {
+              "who": "officer",
+              "say": "Who, your sister?"
+            },
+            {
+              "who": "driver",
+              "say": "I sent her this text. I shouldn't have sent it."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "She's not mad. She's scared.",
+                "next": "scared",
+                "say": "She's not mad at you. She's scared."
+              },
+              {
+                "label": "I'm glad you sent it.",
+                "next": "glad",
+                "say": "I'm glad you sent it."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "glad_ask"
+            }
+          }
+        },
+        {
+          "id": "scared",
+          "steps": [
+            {
+              "wait": 3.4
+            },
+            {
+              "who": "driver",
+              "say": "Yeah."
+            },
+            {
+              "who": "officer",
+              "say": "She asked me if you had a coat on."
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "tearful"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I don't."
+            }
+          ],
+          "next": "down"
+        },
+        {
+          "id": "glad_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I'm glad you sent it."
+            }
+          ],
+          "next": "glad"
+        },
+        {
+          "id": "glad",
+          "steps": [
+            {
+              "wait": 3.4
+            },
+            {
+              "who": "driver",
+              "say": "Why?"
+            },
+            {
+              "who": "officer",
+              "say": "Because if you didn't, nobody would've known you were out here."
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "tearful"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Okay."
+            }
+          ],
+          "next": "down"
+        },
+        {
+          "id": "down",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Danny, can you put that down for me? Just on the grass there."
+            },
+            {
+              "wait": 4
+            }
+          ],
+          "branch": [
+            {
+              "if": ["fight", "lot"],
+              "next": "cant"
+            },
+            {
+              "if": ["flee", "lot"],
+              "next": "gone"
+            },
+            {
+              "next": "then"
+            }
+          ]
+        },
+        {
+          "id": "cant",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "hurt"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "No. No, I want you to go. I want everybody to just go."
+            },
+            {
+              "wait": 1
+            },
+            {
+              "do": "reach"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "then",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "And then what?"
+            },
+            {
+              "who": "officer",
+              "say": "Then we sit here a minute. And then there's some people I want you to talk to, and I'll go with you."
+            },
+            {
+              "who": "driver",
+              "say": "You'll go with me?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. I'll go with you."
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": null
+              }
+            },
+            {
+              "act": {
+                "piece": "blade",
+                "set": "here"
+              }
+            },
+            {
+              "wait": 2.2
+            },
+            {
+              "act": {
+                "piece": "blade",
+                "set": "gone"
+              }
+            },
+            {
+              "act": {
+                "piece": "bladeAway",
+                "set": "here"
+              }
+            },
+            {
+              "do": "disarm"
+            },
+            {
+              "flag": "bladeDown"
+            },
+            {
+              "wait": 1
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Do you want to call her?",
+                "next": "call",
+                "say": "Thank you. Do you want to call her?"
+              },
+              {
+                "label": "Let's wait here for the medics.",
+                "next": "medics",
+                "say": "Thank you. Let's just wait here for the medics, okay?"
+              },
+              {
+                "label": "I have to put cuffs on you.",
+                "next": "cuff",
+                "say": "I have to put cuffs on you, Danny."
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "call_ask"
+            }
+          }
+        },
+        {
+          "id": "call_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Thank you. Do you want to call her?"
+            }
+          ],
+          "next": "call"
+        },
+        {
+          "id": "call",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Not yet."
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "who": "driver",
+              "say": "Can you tell her I'm okay?"
+            },
+            {
+              "who": "officer",
+              "say": "I'll tell her you're with me."
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "officer",
+              "say": "My car's just up there. It's got heat. You wanna walk up with me?"
+            },
+            {
+              "who": "driver",
+              "say": "Can we go slow?"
+            },
+            {
+              "who": "officer",
+              "say": "We can go as slow as you want."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "playerStart",
+                "stop": 2
+              }
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        },
+        {
+          "id": "medics",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Do they have to do the siren?"
+            },
+            {
+              "who": "officer",
+              "say": "I'll ask them not to."
+            },
+            {
+              "who": "officer",
+              "say": "Twelve. Have the medics come in quiet, please."
+            },
+            {
+              "who": "dispatch",
+              "say": "Copy, twelve. Quiet."
+            },
+            {
+              "flag": "medics"
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "Are you gonna stay till they get here?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        },
+        {
+          "id": "cuff",
+          "steps": [
+            {
+              "wait": 2.6
+            },
+            {
+              "who": "driver",
+              "say": "I put it down."
+            },
+            {
+              "who": "officer",
+              "say": "I know you did."
+            },
+            {
+              "who": "driver",
+              "say": "Okay."
+            },
+            {
+              "do": "kneel"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "close": {
+        "dist": 2.7,
+        "lines": ["Can you go back a little? Please.", "Please."]
+      },
+      "broken": {
+        "gun": ["Please don't do that."],
+        "tased": ["I was putting it down."],
+        "cuffed": ["Okay."],
+        "order": ["Okay. Okay."],
+        "shot": ["Oh. Okay."]
+      },
+      "away": {
+        "dist": 13,
+        "lines": ["Yeah. Okay."]
+      }
+    },
+    {
+      "id": "gunOut",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "He hasn't done anything! He's just sitting there!"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "with": "jogger",
+      "within": 25,
+      "if": ["gunOut", "!armed"],
+      "ignores": ["gun", "order", "ran"]
+    },
+    {
+      "id": "tased",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "jogger",
+              "say": "Oh my God. Why would you do that?"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "with": "jogger",
+      "within": 25,
+      "if": "!armed",
+      "when": {
+        "event": "tased"
+      }
+    },
+    {
+      "id": "shot",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "No. No, no. I called you to help him."
+            }
+          ],
+          "done": true
+        }
+      ],
+      "with": "jogger",
+      "within": 30,
+      "if": "!armed",
+      "when": {
+        "event": "shot"
+      }
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "bench",
+        "kind": "parkBench",
+        "at": "suspectStart",
+        "off": {
+          "x": -1.59,
+          "z": -3.04
+        },
+        "rotY": -2.615
+      },
+      {
+        "id": "blade",
+        "kind": "boxCutterDown",
+        "at": "suspectStart",
+        "off": {
+          "x": -1.42,
+          "z": -3.74
+        },
+        "rotY": 0.8,
+        "gone": true
+      },
+      {
+        "id": "bladeAway",
+        "kind": "boxCutterDown",
+        "at": "suspectStart",
+        "off": {
+          "x": -0.81,
+          "z": -4.38
+        },
+        "rotY": -0.5,
+        "gone": true
+      },
+      {
+        "id": "water",
+        "kind": "stool",
+        "at": "suspectStart",
+        "off": {
+          "x": -6.8,
+          "z": -12.0
+        },
+        "gone": true
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "suspectStart",
+        "off": {
+          "x": -1.8,
+          "z": -3.4
+        },
+        "to": "water",
+        "do": "sitFloor",
+        "hold": "boxCutter"
+      },
+      "jogger": {
+        "to": "driver",
+        "arms": "foldArms",
+        "wear": ["headphones"]
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Oh. Oh.", "It hurts. It really hurts."],
+      "hit": ["Ow. Please don't.", "Stop. Please stop."],
+      "tased": ["Aah! Stop! Please!", "Aah! Please, stop!"],
+      "sprayed": ["Aah! I can't see. I can't see."],
+      "held": ["I'm not doing anything. I'm not doing anything.", "You're hurting me."],
+      "running": ["Leave me alone. Please.", "I just want to be by myself! Please!"],
+      "charging": ["Just go! Please just go!"],
+      "givesUp": ["Okay. I'm just gonna sit down."]
+    },
+    "jogger": {
+      "shot": ["Aah! Oh God!"],
+      "hit": ["Ow! Hey!"],
+      "scared": ["I'm going. I'm going, I'm sorry."]
+    }
+  }
 }

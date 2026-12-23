@@ -59,20 +59,21 @@ with the file.
 
 ## The scene
 
-| Field            | What it does                                                                                                                                                                             |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | Its name, for people reading the file.                                                                                                                                                   |
-| `with`           | Who it is with: `driver` (the main suspect, the default even when he is on foot), `extra1` to `extra3`, or a bystander's id.                                                             |
-| `within`         | It starts when an officer is this close to them, in metres. Default 4. Use 2.6 for a car window.                                                                                         |
-| `if`             | It only starts while this is true (see Conditions).                                                                                                                                      |
-| `when`           | It only starts once this has happened, in the condition language `triggers` use: `{ "event": "tased" }`, `{ "after": 40 }`, `{ "near": "barDoor", "radius": 3 }`.                        |
-| `first`          | `true`: the talk keys do nothing until it starts. Only for a call that is built around its opening.                                                                                      |
-| `start`, `nodes` | The part it starts at, and its parts.                                                                                                                                                    |
-| `orders`         | An order with its own part: `{ "ground": "noWay" }`. The order is given and he does it or not by the usual rules, then the part `noWay` plays. Use `if: "kneeling"` in it to tell which. |
-| `broken`         | What the person it is with says when it stops early, by cause. One line each time.                                                                                                       |
-| `away`           | The officer walks off further than `dist`: the scene waits, and these are said after them, in order. It picks up where it was when they come back.                                       |
-| `ignores`        | Causes that don't stop it, such as `["gun"]` for a scene where guns are already out.                                                                                                     |
-| `props`          | Loose things the scene moves (only a cake so far; ask for more).                                                                                                                         |
+| Field            | What it does                                                                                                                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | Its name, for people reading the file.                                                                                                                                                        |
+| `with`           | Who it is with: `driver` (the main suspect, the default even when he is on foot), `extra1` to `extra3`, or a bystander's id.                                                                  |
+| `within`         | It starts when an officer is this close to them, in metres. Default 4. Use 2.6 for a car window.                                                                                              |
+| `if`             | It only starts while this is true (see Conditions).                                                                                                                                           |
+| `when`           | It only starts once this has happened, in the condition language `triggers` use: `{ "event": "tased" }`, `{ "after": 40 }`, `{ "near": "barDoor", "radius": 3 }`.                             |
+| `first`          | `true`: the talk keys do nothing until it starts. Only for a call that is built around its opening.                                                                                           |
+| `start`, `nodes` | The part it starts at, and its parts.                                                                                                                                                         |
+| `orders`         | An order with its own part: `{ "ground": "noWay" }`. The order is given and he does it or not by the usual rules, then the part `noWay` plays. Use `if: "kneeling"` in it to tell which.      |
+| `broken`         | What the person it is with says when it stops early, by cause. One line each time.                                                                                                            |
+| `away`           | The officer walks off further than `dist`: the scene waits, and these are said after them, in order. It picks up where it was when they come back.                                            |
+| `close`          | The officer comes closer than `dist`: one of these is said (once each, in order), then nothing for six seconds, or until they back off. Someone set on running does, if they stay that close. |
+| `ignores`        | Causes that don't stop it, such as `["gun"]` for a scene where guns are already out.                                                                                                          |
+| `props`          | Loose things the scene moves (only a cake so far; ask for more).                                                                                                                              |
 
 Each scene plays once. Only one plays at a time: the first in the list whose moment has come. So put
 the opening first, and the "after" scenes (cuffed, tased, a second person) below it. A scene waits up to

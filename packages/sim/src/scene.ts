@@ -63,6 +63,8 @@ export type SceneState = {
   pose?: string;
   /** Walked off: since when, when the next line to their back is due, and how many were said. */
   away: { since: number; next: number; said: number };
+  /** Crowded (`close`): since when the officer has been too near, until when he is silent, lines said. */
+  close?: { since: number; hush: number; said: number };
   /** How much of the event list has been read. */
   seen: number;
   /** An order with its own part was given: that part is next, once the order has been said. */
@@ -84,6 +86,10 @@ const AWAY = 12;
 /** He has to have walked off for this long before anyone remarks on it. */
 const AWAY_FIRST = 2.5;
 const AWAY_EVERY = 11;
+/** Crowded: how long he says nothing, how soon he goes on once given room, and when a runner has had enough. */
+const HUSH = 6;
+const ROOM = 1.5;
+const CROWDED_RUN = 8;
 /** The longest a scene waits for people to stop chatting before it starts over them. */
 const START_WAIT = 4;
 /** The pause between one scene and the next. */
@@ -614,6 +620,37 @@ function walkedOff(world: World, def: SceneScript): boolean {
   return true;
 }
 
+/** Whether the officer has come too close for him to go on (`close`): he says so, and goes quiet. */
+function crowded(world: World, def: SceneScript): boolean {
+  if (!def.close) return false;
+  const s = world.scene!;
+  const c = (s.close ??= { since: -1, hush: 0, said: 0 });
+  const who = def.with ?? 'driver';
+  if (distanceTo(world, person(world, who)!.pos) >= def.close.dist) {
+    c.since = -1;
+    c.hush = Math.min(c.hush, world.t + ROOM);
+  } else if (c.since < 0 && (world.floor.now.talk?.until ?? 0) <= world.t) {
+    c.since = world.t;
+    const line = def.close.lines[c.said];
+    if (line) {
+      c.said++;
+      c.hush = world.t + speak(world, who, line) + HUSH;
+    }
+  } else if (
+    c.since >= 0 &&
+    who === 'driver' &&
+    world.driver.intent === 'flee' &&
+    world.t - c.since > CROWDED_RUN
+  ) {
+    s.at = world.t + act(world, 'run');
+    return true;
+  }
+  if (world.t >= c.hush) return false;
+  // Nobody is waiting for an answer meanwhile.
+  if (s.forkAt >= 0) s.forkAt = world.t;
+  return true;
+}
+
 /** Things that say a scene is meant for after the calm part of a call. */
 const LATE = ['cuffed', 'down', 'prone', 'kneeling', 'handsUp', 'armed', 'gunOut', 'fight'];
 
@@ -665,6 +702,7 @@ function begin(world: World): void {
   s.drawn = armedPlayer(world);
   s.seen = world.events.length;
   s.due = -1;
+  delete s.close;
   s.at = Math.max(world.t, f.now.talk?.until ?? 0) + GAP;
   go(world, def.start);
 }
@@ -719,7 +757,7 @@ export function updateScene(world: World): void {
     finish(world, 'broken');
     return;
   }
-  if (walkedOff(world, def)) return;
+  if (walkedOff(world, def) || crowded(world, def)) return;
   if (s.jump !== undefined && (world.floor.now.talk?.until ?? 0) <= world.t) {
     go(world, s.jump);
     delete s.jump;

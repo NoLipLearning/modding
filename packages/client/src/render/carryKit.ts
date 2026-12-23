@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
 import { CRASH_HOLDS, headphones, wornFlipFlop } from './crashKit';
+import { boxCutter } from './pondKit';
 import { bikeLock, PUMP_HOLDS, sock } from './pumpCallKit';
 import { pinchedPistol, waistGrip } from './quikFuelKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
@@ -73,6 +74,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
   ...CRASH_HOLDS,
   ...PUMP_HOLDS,
   pinchedPistol,
+  boxCutter,
   /** The phone held up on its side to take a picture (with `photo` arms). */
   phoneUp: () => buildItem('phone'),
   // Lying along +x, like the phone: they stick out of the fist toward the reader.
@@ -112,6 +114,7 @@ const LYING: readonly string[] = [
   'baggie',
   'tongs',
   'pinchedPistol',
+  'boxCutter',
   'envelope',
   'folder',
   ...Object.keys(PAPERWORK),
