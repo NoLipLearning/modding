@@ -133,8 +133,12 @@ describe('people interrupt back', () => {
   const butts = (w: World) => of(w, 'interrupt').filter((e) => e.by === 'driver');
 
   test('hostile and drunk people sometimes cut into a long line; calm and nervous people never do', () => {
+    // "Calm down" often works the first time, so a hostile person gets few chances: ask enough of them.
     const count = (temper: Temper) =>
-      [1, 2, 3, 4].reduce((n, seed) => n + butts(lecture(temper, seed)).length, 0);
+      Array.from({ length: 30 }, (_, i) => i + 1).reduce(
+        (n, seed) => n + butts(lecture(temper, seed)).length,
+        0,
+      );
     expect(count('hostile')).toBeGreaterThan(0);
     expect(count('drunk')).toBeGreaterThan(0);
     expect(count('calm')).toBe(0);
