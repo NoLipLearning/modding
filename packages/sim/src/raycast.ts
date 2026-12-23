@@ -1,4 +1,4 @@
-import { bodyOf } from './bodies';
+import { HANDLER, bodyOf } from './bodies';
 import { crewPose } from './fireCrewPose';
 import { dot, heightAt, normalize, sub, type Level, type Vec3, type Zone } from '@ci/shared';
 import { geometryNow } from './stopCar';
@@ -263,6 +263,21 @@ export function raycast(
         best = { kind: 'civilian', id: `fire:${i}`, zone: v.zone, part: v.part, local, p, n, dist: t };
       }
     });
+  // The K9 handler, the same way.
+  const k9 = world.k9;
+  if (opts.civilians !== false && k9 && k9.phase !== 'waiting' && k9.phase !== 'gone') {
+    const h = k9.handler;
+    const skel = bodyOf(world, HANDLER) ?? forwardKinematics(POSES.idle, h.pos, h.yaw);
+    for (const v of hitVolumes(skel, big)) {
+      const t = rayCapsule(origin, rd, v.a, v.b, v.r);
+      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+      const p = at(origin, rd, t);
+      const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
+      const j = skel[v.pivot];
+      const local = applyT(j.R, sub(p, j.p));
+      best = { kind: 'civilian', id: HANDLER, zone: v.zone, part: v.part, local, p, n, dist: t };
+    }
+  }
   // Partners on a co-op call: a stray round can find one (plan O9). Only checked when the caller
   // says which officer fired; the hit is tagged `officer:<index>`.
   if (opts.shooter !== undefined)

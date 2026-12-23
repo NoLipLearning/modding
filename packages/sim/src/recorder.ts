@@ -1,4 +1,4 @@
-import { bodyFrame } from './bodies';
+import { HANDLER, bodyFrame } from './bodies';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
 import { crewFrame, fireFrame } from './fireCrew';
@@ -348,7 +348,12 @@ export function recordFrame(world: World): void {
               mode: world.k9.dog.mode,
               ...(world.k9.find?.item && !world.k9.chase ? { item: world.k9.find.item } : {}),
             },
-            handler: { pos: { ...world.k9.handler.pos }, yaw: world.k9.handler.yaw },
+            handler: {
+              pos: { ...world.k9.handler.pos },
+              yaw: world.k9.handler.yaw,
+              ...(world.k9.handler.down ? { down: true } : {}),
+              ...bodyFrame(world, HANDLER),
+            },
           },
         }
       : {}),

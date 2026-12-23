@@ -51,6 +51,9 @@ const RISE_MOST = 3;
 /** Faster than this (m/s) was somebody being put somewhere, not running. */
 const FASTEST = 7;
 
+/** The K9 handler's id, for a round and for the body. */
+export const HANDLER = 'k9:handler';
+
 type Person = {
   pos: Vec3;
   yaw: number;
@@ -87,6 +90,12 @@ function personAt(world: World, id: string): Found | undefined {
           down: m.act === 'down' || m.act === 'fallen',
           pose: () => crewPose(m.act, world.t - m.since, fi),
         }
+      : undefined;
+  }
+  if (id === HANDLER) {
+    const k = world.k9;
+    return k && k.phase !== 'waiting' && k.phase !== 'gone'
+      ? { who: k.handler, down: !!k.handler.down, pose: () => POSES.idle }
       : undefined;
   }
   const c = world.civilians.find((x) => x.id === id);
@@ -197,6 +206,11 @@ function standUp(world: World, id: string, rd: Ragdoll): void {
     w.react = { mode: 'duck', delay: 0, t: 1.2, then: 6, speed: 3, from: { x, z } };
     return;
   }
+  if (id === HANDLER && world.k9) {
+    world.k9.handler.yaw = yaw;
+    delete world.k9.handler.down;
+    return;
+  }
   const c = world.civilians.find((q) => q.id === id);
   if (!c) return;
   c.yaw = yaw;
@@ -208,6 +222,7 @@ function standUp(world: World, id: string, rd: Ragdoll): void {
 const everyone = (world: World): [string, Vec3][] => [
   ...world.civilians.map((c): [string, Vec3] => [c.id, c.pos]),
   ...world.walkers.map((w, i): [string, Vec3] => [`walker:${i}`, w.pos]),
+  ...(world.k9 ? [[HANDLER, world.k9.handler.pos] as [string, Vec3]] : []),
   ...(world.ems?.medics ?? []).map((m, i): [string, Vec3] => [`medic:${i}`, m.pos]),
   ...(world.fireCrew?.men ?? []).map((m, i): [string, Vec3] => [`fire:${i}`, m.pos]),
 ];

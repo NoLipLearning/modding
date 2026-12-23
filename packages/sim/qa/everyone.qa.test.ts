@@ -14,6 +14,7 @@ import {
 import type { Vec3 } from '@ci/shared';
 import { eyeOf } from '../src/player';
 import { raycast } from '../src/raycast';
+import { P } from '../src/ragdoll/body';
 import { newCar } from '../src/vehicle';
 import { CATALOG } from '../test/content';
 
@@ -48,10 +49,18 @@ const KNOWN: { who: string; tools: readonly Tool[]; why: string }[] = [
   { who: 'passer-by', tools: ['spray', 'punch', 'shove'], why: 'only bullets and probes find them' },
   { who: 'medic', tools: ['spray', 'punch', 'shove'], why: 'only bullets and probes find them' },
   { who: 'firefighter', tools: ['spray', 'punch', 'shove'], why: 'only bullets and probes find them' },
-  { who: 'partner', tools: ['beanbag', 'spray', 'shove', 'car'], why: 'partners take rounds, probes and fists' },
-  { who: 'Unit 14', tools: ['beanbag', 'spray', 'shove', 'car'], why: 'partners take rounds, probes and fists' },
+  {
+    who: 'partner',
+    tools: ['beanbag', 'spray', 'shove', 'car'],
+    why: 'partners take rounds, probes and fists',
+  },
+  {
+    who: 'Unit 14',
+    tools: ['beanbag', 'spray', 'shove', 'car'],
+    why: 'partners take rounds, probes and fists',
+  },
   { who: 'K9 dog', tools: TOOLS, why: 'rounds pass through him (being built, Dec 23)' },
-  { who: 'K9 handler', tools: TOOLS, why: 'rounds pass through them' },
+  { who: 'K9 handler', tools: ['spray', 'punch', 'shove', 'car'], why: 'only bullets and probes find them' },
 ];
 
 type Someone = { pos: Vec3; hp?: number };
@@ -174,13 +183,12 @@ const PEOPLE: Record<string, () => Case> = {
   'K9 handler'() {
     const w = k9();
     const h = w.k9!.handler;
-    return { w, who: h as Someone, state: () => 'up' };
+    return { w, who: h, state: () => (h.down ? 'down' : 'up'), aimed: 'k9:handler' };
   },
 };
 
 /** Stands the officer where nothing is in the way, uses the tool once, and says what it did to them. */
-function use(tool: Tool, make: () => Case): { did: boolean; text: string } {
-  const c = make();
+function use(tool: Tool, c: Case): { did: boolean; text: string } {
   const { w, who } = c;
   const o = w.officers[0]!;
   const hands = tool === 'punch' || tool === 'shove';
@@ -246,10 +254,50 @@ function use(tool: Tool, make: () => Case): { did: boolean; text: string } {
 
 describe.each(Object.keys(PEOPLE))('every tool does something to: %s', (who) => {
   test.each(TOOLS)('%s', (tool) => {
-    const r = use(tool, PEOPLE[who]!);
+    const r = use(tool, PEOPLE[who]!());
     const known = KNOWN.find((k) => k.who === who && k.tools.includes(tool));
     if (known)
-      expect(r.did, `${tool} on ${who} works now (${r.text}). Delete it from KNOWN in this file.`).toBe(false);
+      expect(r.did, `${tool} on ${who} works now (${r.text}). Delete it from KNOWN in this file.`).toBe(
+        false,
+      );
     else expect(r.did, `${tool} does nothing to ${who} (${r.text})`).toBe(true);
+  });
+});
+
+/** How far the head is above the hips (m) of somebody who is limp, or null while they are posed. */
+function limp(c: Case): number | null {
+  const id = c.aimed ?? '';
+  const rd =
+    id === 'driver'
+      ? ([c.w.driver, ...c.w.extras].find((d) => (d as Someone) === c.who)?.ragdoll ?? null)
+      : (c.w.bodies?.[id]?.rd ?? null);
+  if (!rd) return null;
+  return rd.pos[P.head * 3 + 1]! - rd.pos[P.pelvis * 3 + 1]!;
+}
+
+const FALLERS = Object.keys(PEOPLE).filter((p) => p !== 'partner' && p !== 'Unit 14' && p !== 'K9 dog');
+/** Winded, not wounded: back on their feet after a while. Rioters are out of the round; a medic's shift is over. */
+const GET_UP = ['bystander', 'passer-by', 'firefighter', 'K9 handler'];
+
+// "Funny comes from the ragdolls" (Eric, Dec 23): everyone goes down loose, nobody plays a stiff pose.
+describe.each(FALLERS)('goes down as a limp body: %s', (who) => {
+  test.each(['pistol', 'shotgun', 'beanbag'] as const)('%s', (tool) => {
+    const c = PEOPLE[who]!();
+    use(tool, c);
+    // A suspect may take a round standing up; two more settle it.
+    for (let n = 0; n < 4 && !limp(c); n++) use(tool, c);
+    expect(limp(c), `${who} is posed, not limp, after the ${tool}`).not.toBeNull();
+    if (GET_UP.includes(who) && tool === 'beanbag') {
+      run(c.w, 12);
+      expect(c.state(), `${who} never got up from a beanbag`).not.toBe('down');
+      expect(limp(c)).toBeNull();
+      return;
+    }
+    if (tool === 'beanbag') return;
+    run(c.w, 3);
+    const b = limp(c)!;
+    expect(b, `${who} got up from the ${tool}`).not.toBeNull();
+    // Lying on the floor, or draped over whatever they landed on.
+    expect(b, `${who} is still upright`).toBeLessThan(0.5);
   });
 });
