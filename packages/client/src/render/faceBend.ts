@@ -36,59 +36,172 @@ vec3 bendHead(vec3 p){
   p.z+=lean*max(0.,y)*max(0.,y)*4.;
   return p;
 }`;
-export function createBend() {
-  const A = { value: new THREE.Vector4(0, 1, 0, 0) },
-    B = { value: new THREE.Vector4() },
-    C = { value: new THREE.Vector4() };
-  return {
-    /** Everything under the head joint bends with it. `head` is the space the numbers above are in. */
-    wear(meshes: THREE.Mesh[], head: THREE.Mesh) {
-      head.updateWorldMatrix(true, false);
-      const inv = head.matrixWorld.clone().invert();
-      for (const m of meshes) {
-        m.updateWorldMatrix(true, false);
-        const to = { value: inv.clone().multiply(m.matrixWorld) };
-        const from = { value: to.value.clone().invert() };
-        const dress = (src: THREE.Material) => {
-          const mat = src.clone();
-          const before = src.onBeforeCompile,
-            key = src.customProgramCacheKey();
-          mat.onBeforeCompile = (s, r) => {
-            before.call(mat, s, r);
-            Object.assign(s.uniforms, { uBendA: A, uBendB: B, uBendC: C, uToHead: to, uFromHead: from });
-            s.vertexShader =
-              GLSL +
-              '\n' +
-              s.vertexShader
-                .replace(
-                  '#include <beginnormal_vertex>',
-                  `vec3 bP=(uToHead*vec4(position,1.)).xyz, bQ=bendHead(bP);
+
+/** The numbers one bent material reads, kept with it for as long as the game runs. */
+type Bent = {
+  mat: THREE.Material;
+  from: THREE.Material;
+  a: { value: THREE.Vector4 };
+  b: { value: THREE.Vector4 };
+  c: { value: THREE.Vector4 };
+  to: { value: THREE.Matrix4 };
+  back: { value: THREE.Matrix4 };
+};
+/**
+ * Bent copies nobody is wearing just now, by the material they copy. They are handed on rather than
+ * thrown away: a body that comes and goes builds nothing, and its shader is never built a second time.
+ */
+const spare = new WeakMap<THREE.Material, Bent[]>();
+let built = 0;
+/** For tests: how many bent materials have ever been made. */
+export const bentMade = (): number => built;
+
+function bent(src: THREE.Material): Bent {
+  const free = spare.get(src)?.pop();
+  if (free) return free;
+  built++;
+  const mat = src.clone();
+  const k: Bent = {
+    mat,
+    from: src,
+    a: { value: new THREE.Vector4(0, 1, 0, 0) },
+    b: { value: new THREE.Vector4() },
+    c: { value: new THREE.Vector4() },
+    to: { value: new THREE.Matrix4() },
+    back: { value: new THREE.Matrix4() },
+  };
+  const before = src.onBeforeCompile;
+  const key = src.customProgramCacheKey();
+  mat.onBeforeCompile = (s, r) => {
+    before.call(mat, s, r);
+    Object.assign(s.uniforms, { uBendA: k.a, uBendB: k.b, uBendC: k.c, uToHead: k.to, uFromHead: k.back });
+    s.vertexShader =
+      GLSL +
+      '\n' +
+      s.vertexShader
+        .replace(
+          '#include <beginnormal_vertex>',
+          `vec3 bP=(uToHead*vec4(position,1.)).xyz, bQ=bendHead(bP);
 vec3 objectNormal=normal;
 { vec3 n=normalize(mat3(uToHead)*normal), a=normalize(abs(n.y)<.9?cross(n,vec3(0.,1.,0.)):cross(n,vec3(1.,0.,0.))), b=cross(n,a);
   vec3 u=bendHead(bP+a*.002)-bQ, v=bendHead(bP+b*.002)-bQ;
   objectNormal=normalize(transpose(mat3(uToHead))*cross(u,v)); }`,
-                )
-                .replace(
-                  '#include <begin_vertex>',
-                  '#include <begin_vertex>\ntransformed+=(uFromHead*vec4(bQ,1.)).xyz-(uFromHead*vec4(bP,1.)).xyz;',
-                );
-            if (!s.vertexShader.includes('vec3 objectNormal=normal'))
-              s.vertexShader = s.vertexShader.replace(
-                'transformed+=',
-                'vec3 bP=(uToHead*vec4(position,1.)).xyz, bQ=bendHead(bP);\ntransformed+=',
-              );
-          };
-          mat.customProgramCacheKey = () => key + '/bend';
-          return mat;
-        };
-        m.material = Array.isArray(m.material) ? m.material.map(dress) : dress(m.material);
-        m.frustumCulled = false;
+        )
+        .replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\ntransformed+=(uFromHead*vec4(bQ,1.)).xyz-(uFromHead*vec4(bP,1.)).xyz;',
+        );
+    if (!s.vertexShader.includes('vec3 objectNormal=normal'))
+      s.vertexShader = s.vertexShader.replace(
+        'transformed+=',
+        'vec3 bP=(uToHead*vec4(position,1.)).xyz, bQ=bendHead(bP);\ntransformed+=',
+      );
+  };
+  mat.customProgramCacheKey = () => key + '/bend';
+  return k;
+}
+
+const smooth = (a: number, b: number, x: number) => {
+  const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+/** The same bend as the shader's, for the few places that need to know where a spot on the head has gone. */
+export function bendPoint(b: Bend, p: THREE.Vector3): THREE.Vector3 {
+  const x = p.x;
+  const y = p.y;
+  const ax = Math.abs(x);
+  const s = x < 0 ? -1 : 1;
+  const bump = (px: number, cy: number, cx: number, r: number) =>
+    Math.exp(-((px - cx) ** 2 + (y - cy) ** 2) / (r * r));
+  const front = smooth(-0.05, 0.05, p.z);
+  const wj = (1 - smooth(MOUTH_Y - 0.02, MOUTH_Y + 0.012, y)) * front * smooth(-0.075, -0.015, y);
+  p.y -= b.jaw * wj;
+  p.z -= b.jaw * 0.28 * wj;
+  p.x *= 1 - 0.8 * b.jaw * wj;
+  const c = bump(ax, 0.115, 0.066, 0.046) * front;
+  const puff = x < 0 ? b.puffR : b.puffL;
+  p.y += b.sq * 0.011 * c;
+  p.z += (b.sq * 0.012 + puff * 0.016) * c;
+  p.x += s * (b.sq * 0.007 + puff * 0.024) * c;
+  p.z += b.brow * 0.008 * Math.exp(-(((y - 0.235) / 0.02) ** 2)) * front * (1 - smooth(0.08, 0.115, ax));
+  p.z += b.pucker * 0.014 * bump(x, MOUTH_Y, 0, 0.035) * front;
+  const up = smooth(-0.05, 0.03, y);
+  const th = 1 + (1 / Math.sqrt(b.st) - 1) * up;
+  p.y += p.y * (b.st - 1) * up;
+  p.x = p.x * th + b.wob * Math.sin(y * 42 - (b.t % 100) * 70) * up;
+  p.z = p.z * th + b.lean * Math.max(0, y) ** 2 * 4;
+  return p;
+}
+
+const _head = new THREE.Matrix4();
+const isMesh = (o: THREE.Object3D): o is THREE.Mesh => (o as THREE.Mesh).isMesh;
+export function createBend() {
+  const worn = new Map<THREE.Mesh, Bent[]>();
+  const put = (m: THREE.Mesh, list: Bent[]) => {
+    const on = Array.isArray(m.material) ? m.material : [m.material];
+    // Whoever changed the material since keeps their change.
+    if (list.every((k, i) => on[i] === k.mat)) {
+      m.material = Array.isArray(m.material) ? list.map((k) => k.from) : list[0]!.from;
+    }
+    for (const k of list) {
+      const l = spare.get(k.from);
+      if (l) l.push(k);
+      else spare.set(k.from, [k]);
+    }
+    worn.delete(m);
+  };
+  const fit = (m: THREE.Mesh, list: Bent[], inv: THREE.Matrix4) => {
+    m.updateWorldMatrix(true, false);
+    for (const k of list) {
+      k.to.value.copy(inv).multiply(m.matrixWorld);
+      k.back.value.copy(k.to.value).invert();
+    }
+  };
+  return {
+    /**
+     * Everything hanging off `neck` bends with the head from now on: skin, hair, beard, hat, glasses,
+     * whatever a wound is made of. What has left it since (a hat shot off) goes back to its own stiff
+     * self. Called every picture; costs nothing when nothing came or went.
+     */
+    dress(neck: THREE.Object3D, head: THREE.Object3D, refit = false) {
+      let inv: THREE.Matrix4 | undefined;
+      const frame = () => {
+        if (!inv) {
+          head.updateWorldMatrix(true, false);
+          inv = _head.copy(head.matrixWorld).invert();
+        }
+        return inv;
+      };
+      for (const [m, list] of worn) {
+        let o: THREE.Object3D | null = m;
+        while (o && o !== neck) o = o.parent;
+        if (!o) put(m, list);
+        else if (refit) fit(m, list, frame());
       }
+      neck.traverse((m) => {
+        if (!isMesh(m)) return;
+        const list = worn.get(m);
+        const on = Array.isArray(m.material) ? m.material : [m.material];
+        if (list && list.length === on.length && list.every((k, i) => k.mat === on[i])) return;
+        if (list) put(m, list);
+        const now = (Array.isArray(m.material) ? m.material : [m.material]).map(bent);
+        worn.set(m, now);
+        m.material = Array.isArray(m.material) ? now.map((k) => k.mat) : now[0]!.mat;
+        fit(m, now, frame());
+      });
     },
     set(b: Bend) {
-      A.value.set(b.jaw, b.st, b.sq, b.brow);
-      B.value.set(b.wob, b.t % 100, b.puffL, b.puffR);
-      C.value.set(b.pucker, b.lean, 0, 0);
+      for (const list of worn.values())
+        for (const k of list) {
+          k.a.value.set(b.jaw, b.st, b.sq, b.brow);
+          k.b.value.set(b.wob, b.t % 100, b.puffL, b.puffR);
+          k.c.value.set(b.pucker, b.lean, 0, 0);
+        }
     },
+    /** Hands every bent material back for the next body. */
+    undress() {
+      for (const [m, list] of worn) put(m, list);
+    },
+    worn: () => worn.size,
   };
 }

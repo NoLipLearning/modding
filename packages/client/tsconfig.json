@@ -8,7 +8,7 @@
   },
   "include": [
     "src",
-    "src/preview/*.json",
+    "src/audio/*.json",
     "test",
     "e2e",
     "firsthour",

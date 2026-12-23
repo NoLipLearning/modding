@@ -3,7 +3,7 @@
  * any other at any moment. The game's expressions set where the controls are heading, each time a
  * little differently; the recording moves the mouth and picks the moments the brows and head hit.
  */
-import type { Expression } from '@ci/sim';
+import type { Expression, Face } from '@ci/sim';
 import { readLip, type LipTrack } from '../audio/lipSync';
 import { motion, shape } from './expressionStyles';
 
@@ -41,6 +41,8 @@ export const REST = {
   tear: 0,
   sweat: 0,
   blush: 0,
+  drunk: 0, // the red nose
+  gone: 0, // out cold: crosses for eyes, a slack mouth
 };
 export type Controls = typeof REST;
 const names = Object.keys(REST) as (keyof Controls)[];
@@ -97,9 +99,77 @@ const EXTRA: Partial<Record<Expression, Partial<Controls>>> = {
   defiant: { pucker: 0.2, sneer: 0.25, st: 1.02 },
   hurt: { clench: 1, sq: 1, nose: 0.8, open: 0.12, tear: 0.3, st: 0.95 },
 };
+/** The moods the game keeps a person in when no line asks for an expression. */
+const MOODS: Record<Exclude<Face, 'calm'>, Partial<Controls>> = {
+  nervous: {
+    tl: 0.55,
+    tr: 0.55,
+    bl: 0.4,
+    br: 0.4,
+    white: 0.4,
+    pupil: 0.85,
+    smile: -0.35,
+    wide: 0.82,
+    pucker: 0.12,
+    bite: 0.25,
+    sweat: 0.9,
+    tremble: 0.35,
+  },
+  drunk: {
+    el: 0.52,
+    er: 0.42,
+    bl: 0.35,
+    br: -0.15,
+    smile: 0.45,
+    slant: 0.7,
+    pupil: 1.12,
+    roll: 0.07,
+    blush: 0.8,
+    drunk: 1,
+  },
+  hostile: {
+    bl: -0.75,
+    br: -0.75,
+    tl: -0.75,
+    tr: -0.75,
+    el: 0.8,
+    er: 0.8,
+    sq: 0.3,
+    nose: 0.65,
+    smile: -0.5,
+    clench: 0.2,
+    sneer: 0.25,
+    lean: 0.05,
+  },
+  pain: {},
+  out: { gone: 1, open: 0.24, smile: -0.25, wide: 0.9, slant: 0.25, el: 0.6, er: 0.6 },
+};
+/** Being hurt is not one face held: teeth, then a groan, then eyes to the sky. */
+const HURTS: Partial<Controls>[] = [
+  {},
+  { open: 0.5, clench: 0.1, bl: 0.4, br: 0.4, tl: 0.9, tr: 0.9 },
+  { el: 0.75, er: 0.75, white: 0.6, pupil: 0.7, sq: 0.2, gy: 0.7, open: 0.3, clench: 0.3, tl: 1, tr: 1 },
+  { el: 0.06, er: 0.06, pucker: 0.6, clench: 0, puffL: 0.7, puffR: 0.7 },
+];
+export type Mood = Expression | Face;
+/** One of four dumb resting faces, a different one from person to person; older people look unimpressed. */
+export const restingFace = (quirk: number, old: boolean): Partial<Controls> =>
+  old
+    ? { el: 0.76, er: 0.72, smile: -0.12, wide: 0.92, bl: 0.12, slant: 0.1 }
+    : (
+        [
+          { smile: 0.55, wide: 1.2, slant: 0.75, bl: 0.3, br: 0.08 },
+          { el: 1.1, er: 0.66, bl: 0.7, br: -0.25, smile: 0.35, slant: -0.5, open: 0.2, tongue: 0.9 },
+          { el: 0.5, er: 0.44, bl: -0.25, br: -0.2, smile: -0.05, slant: 0.55, gy: -0.15 },
+          { smile: 1, wide: 1.25, open: 0.42, sq: 0.45, bl: 0.4, br: 0.4 },
+        ] as Partial<Controls>[]
+      )[quirk & 3]!;
 export const EXPRESSIONS = Object.keys(shape) as Expression[];
-export function aim(name: Expression | 'calm'): Controls {
-  if (name === 'calm') return { ...REST };
+export function aim(name: Mood, rest: Partial<Controls> = {}): Controls {
+  if (name === 'calm') return { ...REST, ...rest };
+  if (name === 'pain') return aim('hurt');
+  if (name in MOODS) return { ...REST, ...MOODS[name as keyof typeof MOODS] };
+  name = name as Expression;
   const [a, b, la, lb, sa, sb, half, curve, slant] = shape[name];
   const m = motion[name];
   const eye = (v: number) => clamp(v, 0, 1.3);
@@ -146,6 +216,8 @@ const QUICK: Partial<Record<keyof Controls, [w: number, bounce: number, ease: nu
   sweat: [3, 1, 0.2],
   blush: [2.5, 1, 0.2],
   tremble: [6, 1, 0.05],
+  drunk: [4, 1, 0.1],
+  gone: [11, 1, 0.12],
 };
 const USUAL: [number, number, number] = [15, 0.7, 0.035];
 
@@ -166,24 +238,35 @@ export type Mouth = {
 const QUIET: Mouth = { jaw: 0, open: 0, wide: 0, round: 0, shut: 0, bite: 0, teeth: 0, tongue: 0, loud: 0 };
 export type ActorFrame = Controls & { lip: Mouth; shake: number; t: number; talk: number };
 export type Input = {
-  mood: Expression | 'calm';
-  /** 0 to 1.3: how strongly. */
+  mood: Mood;
+  /** 0 to 1.3: how strongly, over the mood underneath. */
   level?: number;
+  /** The mood the expression came out of and goes back to. */
+  under?: Face;
+  /** Eyes drawn to somebody on their left or right (-1 to 1). */
+  look?: number;
+  /** How open the mouth is by loudness alone (0 to 1), while the sounds are still being worked out. */
+  rough?: number;
+  /** How badly each side of the face is hurt (0 to 1): the eye swells shut, the cheek hangs. */
+  hurtL?: number;
+  hurtR?: number;
   lips?: LipTrack | null;
   /** Seconds into the recording, by the audio clock; below 0 just before it starts. */
   at?: number;
   /** Being tased: everything shakes and clenches. */
   shock?: boolean;
 };
-export function createActor(seed: number) {
+export function createActor(seed: number, resting: Partial<Controls> = {}) {
   const rnd = random(seed * 7919 + 17);
   const near = (k: number) => (rnd() * 2 - 1) * k;
   const now = { ...REST },
     mid = { ...REST },
     v = Object.fromEntries(names.map((k) => [k, 0])) as Controls;
   let t = 0,
-    mood: Expression | 'calm' = 'calm',
-    want = { ...REST },
+    mood: Mood = 'calm',
+    under: Face = 'calm',
+    want = aim('calm', resting),
+    below = want,
     drift = 0,
     turnOver = 0,
     lookAt = 0,
@@ -192,15 +275,20 @@ export function createActor(seed: number) {
     twice = false,
     shock = 0,
     talk = 0,
-    lastAt = 0;
+    lastAt = 0,
+    /** Since this line's mouth took over from whatever it was doing. */
+    into = 0,
+    lastLips: LipTrack | null = null;
   const glance = { x: 0, y: 0 };
   /** Short pushes on top of the expression: a brow flash, a nod. */
-  let hits: { from: number; len: number; c: Partial<Controls> }[] = [];
+  let hits: { from: number; len: number; c: Partial<Controls>; hurt?: boolean }[] = [];
   const lip = { ...QUIET };
   /** The same expression, played another way: stronger here, lopsided there, sometimes mirrored. */
-  function take(level: number, flip: boolean) {
-    const a = aim(mood);
-    const s = level * (0.88 + rnd() * 0.24);
+  function take(mood: Mood, flip: boolean) {
+    const a = aim(mood, resting);
+    if (mood === 'pain') Object.assign(a, HURTS[Math.floor(rnd() * HURTS.length)]);
+    if (mood === 'out') return a;
+    const s = mood === 'calm' ? 1 : 0.88 + rnd() * 0.24;
     const o = { ...a };
     for (const k of names) o[k] = REST[k] + (a[k] - REST[k]) * s;
     if (flip) {
@@ -262,21 +350,23 @@ export function createActor(seed: number) {
     t += STEP;
     const at = input.at ?? 0;
     const speaking = !!input.lips && at > 0 && at < input.lips.n / 100;
-    talk += ((speaking ? 1 : 0) - talk) * 0.02;
-    if (input.mood !== mood || t > drift) {
+    talk += ((speaking || input.rough ? 1 : 0) - talk) * 0.02;
+    if (input.mood !== mood || (input.under ?? 'calm') !== under || t > drift) {
       const fresh = input.mood !== mood;
       mood = input.mood;
+      under = input.under ?? 'calm';
       if (fresh) {
         flip = rnd() < 0.5;
-        hits = [];
+        hits = hits.filter((h) => h.hurt);
         // A big change is wound up: a blink and a dip the other way, then the face.
-        if (mood !== 'calm') {
+        if (mood !== 'calm' && mood !== 'out') {
           blinkFrom = t;
           hits.push({ from: t, len: 0.16, c: { pitch: 0.05, st: -0.03, bl: -0.25, br: -0.25 } });
         }
         turnOver = t;
       }
-      want = take(input.level ?? 1, flip);
+      want = take(mood, flip);
+      below = mood === under ? want : take(under, false);
       drift = t + 0.9 + rnd() * 1.5;
     }
     if (speaking) for (const b of input.lips!.beats) if (b.t > lastAt && b.t <= at) hit(0.45 + 0.75 * b.k);
@@ -294,11 +384,26 @@ export function createActor(seed: number) {
       twice = !twice && rnd() < 0.18;
       nextBlink = t + (twice ? 0.3 : 1.6 + rnd() * 3.4);
     }
+    const level = input.level ?? 1,
+      still = mood === 'out' ? 0 : 1,
+      look = input.look ?? 0;
     shock += ((input.shock ? 1 : 0) - shock) * (input.shock ? 0.06 : 0.018);
     for (const k of names) {
-      let to = want[k];
-      if (k === 'gx') to = clamp(to + glance.x * (Math.abs(want.gx) > 0.5 ? 0.3 : 1), -1.1, 1.1);
-      if (k === 'gy') to = clamp(to + glance.y * (Math.abs(want.gy) > 0.5 ? 0.3 : 1), -1.1, 1.1);
+      let to = below[k] + (want[k] - below[k]) * level;
+      if (k === 'gx')
+        to = clamp(to + (look * 0.8 + glance.x * still) * (Math.abs(want.gx) > 0.5 ? 0.3 : 1), -1.1, 1.1);
+      if (k === 'gy') to = clamp(to + glance.y * still * (Math.abs(want.gy) > 0.5 ? 0.3 : 1), -1.1, 1.1);
+      const l = input.hurtL ?? 0,
+        r = input.hurtR ?? 0;
+      if (still && (l || r)) {
+        if (k === 'el') to *= 1 - 0.75 * l;
+        else if (k === 'er') to *= 1 - 0.75 * r;
+        else if (k === 'bl') to -= 0.5 * l;
+        else if (k === 'br') to -= 0.5 * r;
+        else if (k === 'puffL') to += 0.6 * l;
+        else if (k === 'puffR') to += 0.6 * r;
+        else if (k === 'slant') to += 0.9 * (r - l); // the hurt corner hangs
+      }
       for (const h of hits) {
         const a = (t - h.from) / h.len;
         if (a > 0 && a < 1 && h.c[k]) to += h.c[k]! * Math.sin(Math.PI * a) ** 2 * 1.35;
@@ -318,18 +423,27 @@ export function createActor(seed: number) {
       const o: ActorFrame = { ...now, lip, shake: shock, t, talk };
       const at = input.at ?? 0;
       const L = input.lips;
-      const on = !!L && at > -LEAD && at < L.n / 100;
+      const on = !!L && mood !== 'out' && at > -LEAD && at < L.n / 100;
+      if (L !== lastLips) into = 0;
+      lastLips = L ?? null;
+      into += dt;
+      // A line that starts with no warning (or has just been worked out) is joined over a few pictures.
+      const join = at <= 0 ? 1 : 1 - Math.exp(-dt * (30 + 900 * Math.max(0, into - 0.05)));
+      const rough = mood === 'out' ? 0 : (input.rough ?? 0);
+      const guess: Partial<Mouth> = { jaw: 0.75 * rough, open: 0.85 * rough, loud: rough };
       // The mouth is in place for the first sound before it is heard, not on it.
       const ready = clamp((at + LEAD) / LEAD);
       for (const k of Object.keys(QUIET) as (keyof Mouth)[]) {
         const to = on ? readLip(L![k], Math.max(0, at)) * ready * ready * (3 - 2 * ready) : 0;
         // The track is already smooth and already on time: only the end of a cut-off line needs easing.
-        lip[k] = on ? to : lip[k] * Math.exp(-dt * 18);
+        if (on) lip[k] += (to - lip[k]) * join;
+        else if (rough) lip[k] += ((guess[k] ?? 0) - lip[k]) * (1 - Math.exp(-dt * 40));
+        else lip[k] *= Math.exp(-dt * 18);
       }
       // A blink: quick down, slower up.
       const b = t - blinkFrom;
       const k =
-        b < 0 || b > 0.26
+        mood === 'out' || b < 0 || b > 0.26
           ? 0
           : b < 0.075
             ? Math.sin((b / 0.075) * (Math.PI / 2)) ** 2
@@ -338,6 +452,8 @@ export function createActor(seed: number) {
       o.er *= 1 - k;
       o.bl -= 0.18 * k;
       o.br -= 0.18 * k;
+      // The dead and the unconscious are quite still.
+      if (mood === 'out') return o;
       // Never quite still, never in a loop.
       o.yaw +=
         0.016 * Math.sin(t * 0.83 + seed) + 0.011 * Math.sin(t * 1.71) + 0.02 * talk * Math.sin(t * 2.63);
@@ -360,6 +476,26 @@ export function createActor(seed: number) {
         o.gx += shock * 0.3 * Math.sin(t * 53);
       }
       return o;
+    },
+    /** Hit just now: the whole face screws up, stretches and springs back. */
+    flinch(k: number) {
+      hits.push({
+        from: t,
+        len: 0.42,
+        hurt: true,
+        c: {
+          sq: k,
+          nose: 0.8 * k,
+          el: -0.7 * k,
+          er: -0.7 * k,
+          bl: -0.7 * k,
+          br: -0.7 * k,
+          open: 0.45 * k,
+          clench: 0.5 * k,
+          st: -0.09 * k,
+        },
+      });
+      shock = Math.max(shock, Math.min(1, 0.7 * k));
     },
     /** Which way the last change turned (for tests). */
     get since() {

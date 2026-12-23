@@ -3,6 +3,7 @@ import type { ActorFrame } from './faceActing';
 import { MOUTH_Y } from './faceBend';
 
 const INK = '#17100d';
+const BLOOD = '#8e0f12';
 const U = 1600;
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -11,11 +12,38 @@ const sm = (a: number, b: number, x: number) => {
   return k * k * (3 - 2 * k);
 };
 type Pt = [number, number];
-export type FaceStyle = { fem?: boolean; old?: boolean; brow?: string; browW?: number; dark?: boolean };
+export type FaceStyle = {
+  fem?: boolean;
+  old?: boolean;
+  brow?: string;
+  browW?: number;
+  dark?: boolean;
+  /** One buck tooth hanging out of the resting grin. */
+  tooth?: boolean;
+};
+/** A wound on or by the face, in the head's own units: it runs, and the run bends with the skin. */
+export type Bleed = {
+  x: number;
+  y: number;
+  /** Seconds since the round went in. */
+  age: number;
+  /** Which way is down on this head just now (it may be lying on its side). */
+  dx: number;
+  dy: number;
+  k: number;
+  /** How big the hole itself is: a run starts at its lip. */
+  r: number;
+};
 const px = (x: number) => (0.5 + x / 0.2) * 320;
 const py = (y: number) => (0.5 - (y - 0.16) / 0.24) * 384;
 
-export function drawFace(g: CanvasRenderingContext2D, a: ActorFrame, st: FaceStyle, rubber: number) {
+export function drawFace(
+  g: CanvasRenderingContext2D,
+  a: ActorFrame,
+  st: FaceStyle,
+  rubber: number,
+  blood?: { runs: readonly Bleed[]; /** Blood in the mouth, 0 to 1. */ mouth: number },
+) {
   const k = g.canvas.width / 320;
   g.setTransform(k, 0, 0, k, 0, 0);
   g.clearRect(0, 0, 320, 384);
@@ -58,6 +86,35 @@ export function drawFace(g: CanvasRenderingContext2D, a: ActorFrame, st: FaceSty
     g.globalAlpha = 1;
   };
 
+  for (const w of blood?.runs ?? []) {
+    // Under the ink, so the eyes and mouth stay readable through it.
+    const far = w.r + 0.08 * w.k * (1 - Math.exp(-w.age / 2.2));
+    for (const [side, len, wide] of [
+      [-0.011, 0.6, 0.0065],
+      [0.002, 1, 0.009],
+      [0.013, 0.42, 0.005],
+    ] as const) {
+      const sx = w.x + side * w.dy,
+        sy = w.y - side * w.dx;
+      const ex = sx + w.dx * far * len,
+        ey = sy + w.dy * far * len;
+      g.strokeStyle = BLOOD;
+      g.lineWidth = wide * U;
+      g.beginPath();
+      g.moveTo(px(sx), py(sy));
+      g.quadraticCurveTo(px((sx + ex) / 2 + side * 0.3), py((sy + ey) / 2), px(ex), py(ey));
+      g.stroke();
+      ell(ex, ey, wide * 0.72, wide * 0.8, BLOOD);
+    }
+  }
+  if (a.drunk > 0.03) {
+    const b = g.createRadialGradient(px(0), py(0.124), 1, px(0), py(0.124), 0.036 * U);
+    b.addColorStop(0, `rgba(214,58,58,${0.75 * clamp(a.drunk)})`);
+    b.addColorStop(1, 'rgba(214,58,58,0)');
+    g.fillStyle = b;
+    g.fillRect(px(-0.036), py(0.16), 0.072 * U, 0.072 * U);
+  }
+  const gone = clamp(a.gone);
   for (const s of [1, -1]) {
     const lift = s > 0 ? a.bl : a.br,
       tilt = s > 0 ? a.tl : a.tr,
@@ -93,7 +150,7 @@ export function drawFace(g: CanvasRenderingContext2D, a: ActorFrame, st: FaceSty
       g.closePath();
       g.clip();
     };
-    if (shut < 0.97) {
+    if (shut < 0.97 && gone < 0.5) {
       g.save();
       cut();
       if (white > 0.02) {
@@ -121,7 +178,22 @@ export function drawFace(g: CanvasRenderingContext2D, a: ActorFrame, st: FaceSty
       if (a.pupil > 1.05) ell(sx + 0.006, sy - 0.008, 0.003, 0.0032, '#fff');
       g.restore();
     }
-    const lash = sm(0.04, 0.22, shut);
+    if (gone >= 0.5) {
+      // Out cold: crosses, drawn in as the eyes give up.
+      const h = 0.0165 * sm(0.5, 0.95, gone);
+      for (const d of [1, -1])
+        brush(
+          [
+            [ex - h, ey + d * h],
+            [ex, ey],
+            [ex + h, ey - d * h],
+          ],
+          0.0085,
+          INK,
+          0.6,
+        );
+    }
+    const lash = gone >= 0.5 ? 0 : sm(0.04, 0.22, shut);
     brush(
       [
         [ex - 0.027, top - arch * 0.75],
@@ -133,7 +205,7 @@ export function drawFace(g: CanvasRenderingContext2D, a: ActorFrame, st: FaceSty
       0.45,
       lash,
     );
-    if (st.fem) {
+    if (st.fem && gone < 0.5) {
       const y = mix(ey + wy * 0.55, top - arch * 0.75, sm(0.1, 0.6, shut));
       for (const j of [0, 1])
         brush(
@@ -374,6 +446,43 @@ export function drawFace(g: CanvasRenderingContext2D, a: ActorFrame, st: FaceSty
   g.strokeStyle = INK;
   g.lineWidth = mix(0.0075, 0.006, inside) * U * (1 + 0.15 * L.shut);
   g.stroke();
+  if (st.tooth && !talk && inside < 0.4 && a.smile > 0.25 && gone < 0.3) {
+    g.fillStyle = '#fffbe8';
+    g.strokeStyle = INK;
+    g.lineWidth = 0.003 * U;
+    g.globalAlpha = sm(0.25, 0.4, a.smile);
+    g.beginPath();
+    g.roundRect(px(cx - 0.014), py((lo * 3 + (l[1] + r[1]) / 2) / 4 - 0.001), 0.019 * U, 0.021 * U, 3);
+    g.fill();
+    g.stroke();
+    g.globalAlpha = 1;
+  }
+  if (blood && blood.mouth > 0.02) {
+    // Out of the corner that hangs, so it moves with every word.
+    const e = a.slant > 0 ? l : r,
+      out = Math.sign(e[0] - cx);
+    const k = clamp(blood.mouth);
+    brush(
+      [
+        [e[0] - out * 0.004, e[1]],
+        [e[0] + out * 0.003, e[1] - 0.02 * k],
+        [e[0] + out * 0.001, e[1] - 0.046 * k],
+      ],
+      0.0085,
+      BLOOD,
+      0.55,
+    );
+    ell(e[0] + out * 0.001, e[1] - 0.046 * k, 0.0042, 0.005, BLOOD);
+    if (inside > 0.1) {
+      g.save();
+      outline();
+      g.clip();
+      g.globalAlpha = 0.55 * k * inside;
+      g.fillStyle = BLOOD;
+      g.fillRect(px(l[0]), py(hi + 0.02), half * 2 * U, 0.12 * U);
+      g.restore();
+    }
+  }
   // F and V, or a bitten lip: top teeth on the bottom lip.
   const nip = clamp(Math.max(L.bite, a.bite * (1 - talk)));
   if (nip > 0.04) {

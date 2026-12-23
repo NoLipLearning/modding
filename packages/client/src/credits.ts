@@ -73,6 +73,12 @@ export const CREDITS: readonly Credit[] = [
     url: 'https://github.com/hexgrad/kokoro',
   },
   {
+    what: 'Lip sync word list (CMU Pronouncing Dictionary)',
+    who: 'Carnegie Mellon University',
+    licence: 'BSD-style',
+    url: 'https://github.com/cmusphinx/pocketsphinx',
+  },
+  {
     what: 'Fonts: Barlow, Barlow Condensed, IBM Plex Mono',
     who: 'Jeremy Tribby; IBM',
     licence: 'SIL Open Font License 1.1',

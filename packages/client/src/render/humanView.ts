@@ -9,6 +9,7 @@ import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
 import { CHUNK, variantFor } from './sculpt/body';
 import { addWear, type Wear } from './outfitKit';
+import { createFaceRig, liveFaces, type FaceRig } from './faceRig';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
 
@@ -94,7 +95,13 @@ export type HumanView = {
     opening?: number,
     eyes?: import('./attention').Eyes,
     performance?: import('./expression').Performance,
+    /** The line they are in the middle of saying, and whether they are being tased. */
+    more?: { speaking?: import('../audio/mouthTrack').Speaking; shock?: boolean },
   ): void;
+  /** The living face, when faces are live: it turns the neck itself, so nothing else has to. */
+  readonly rig: FaceRig | null;
+  /** Where a spot in a pivot's space is once the face has stretched it (only the head stretches). */
+  bent(pivot: THREE.Object3D, local: THREE.Vector3): THREE.Vector3;
   disposePerformance(): void;
   /** What the call's stage has them holding and wearing (see `carryKit.ts`). */
   carry: Carry;
@@ -236,6 +243,20 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   };
   fitTrunk();
   bodyMeshes.push(...face.meshes);
+  const rig: FaceRig | null = liveFaces()
+    ? createFaceRig({
+        seed: made,
+        quirk: (c.top ^ c.hair ^ (c.bottom >> 3)) & 3,
+        neck,
+        root,
+        head: () => sculpt.head,
+        mesh: face.meshes[0]!,
+      })
+    : null;
+  rig?.dressAs(c.skin, c.sex === 'f' && !c.vest, !!c.old);
+  let clock = 0;
+  /** Whether anybody asked for a face since the last picture; if not, the body gets on with its own. */
+  let asked = false;
   // Held things sit in the middle of the big mitt, a size up so they are not lost in it.
   const held = group(R.hand, 0, -0.1, 0.02);
   held.scale.setScalar(1.4);
@@ -332,6 +353,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     if (!on) free = true; // pivots may have been moved onto the bones
   };
 
+  rig?.dress();
   return {
     root,
     get head() {
@@ -347,8 +369,19 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     markFree() {
       free = true;
     },
+    rig,
+    bent(pivot, local) {
+      if (!rig || pivot !== neck) return local;
+      const k = sculpt.head.scale.x;
+      return rig.bent(local.clone().divideScalar(k)).multiplyScalar(k);
+    },
     carve(pivot, local, radius, seed, later) {
       sculpt.carve(pivot, local, radius, seed, later);
+      if (rig && pivot === 'neck') {
+        const k = sculpt.head.scale.x;
+        rig.wound(local.x / k, local.y / k, local.z / k, clock, radius / BODY_SCALE / k);
+      }
+      if (pivot === 'neck' || pivot === 'spine') rig?.cough(clock);
       // Anything worn over the hole (an apron, a name tag, a tie) is shot off with it, or it would
       // float over the wound and hide it.
       const home = pivots[pivot as PivotName];
@@ -388,6 +421,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           item.obj.scale.set(1, 1, 1);
         }
       flying.length = 0;
+      rig?.heal();
     },
     sculptShown() {
       return !(character && wantCharacter);
@@ -402,9 +436,21 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       lostNow = lost ?? [];
       applyLost();
     },
-    disposePerformance: face.disposePerformance,
-    setFace(f, opening, eyes, performance) {
-      face.set(f, opening, eyes, performance);
+    disposePerformance() {
+      face.disposePerformance();
+      rig?.release();
+    },
+    setFace(f, opening, eyes, performance, more) {
+      if (!rig) return face.set(f, opening, eyes, performance);
+      asked = true;
+      rig.step(clock, {
+        face: f,
+        eyes,
+        performance,
+        opening: ((opening ?? 0) & 3) / 3,
+        neck: !ragdoll,
+        ...more,
+      });
     },
     setCharacter(rig) {
       if (character && character !== rig) character.object.removeFromParent();
@@ -444,9 +490,13 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         bodyMeshes.push(...sculpt.meshes);
         shape = nextShape;
       } else sculpt.setLook(colors);
-      face.setSkin(colors.skin);
-      face.setFem(colors.sex === 'f' && !colors.vest);
-      face.setOld(!!colors.old);
+      const fem = colors.sex === 'f' && !colors.vest;
+      if (rig) rig.dressAs(colors.skin, fem, !!colors.old);
+      else {
+        face.setSkin(colors.skin);
+        face.setFem(fem);
+        face.setOld(!!colors.old);
+      }
       face.sync();
       if (nextWear !== wearing || flying.length) {
         for (const m of wear.meshes) {
@@ -462,6 +512,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         bodyMeshes.push(...wear.meshes);
         wearing = nextWear;
       }
+      rig?.dress(true);
     },
     knockOff(t, dx, dz, what = 'hat') {
       let any = false;
@@ -487,6 +538,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       showCharacter();
     },
     update(t) {
+      clock = t;
       // A stump rides the joint it replaced (ragdolls move the joints about).
       for (const [limb, stump] of stumps)
         if (stump.visible) {
@@ -514,6 +566,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         }
       }
       if (character && wantCharacter) character.update(t, ragdoll, lastPose);
+      // Passers-by, drivers, partners: nobody tells them what to feel, but they blink and look about.
+      if (rig && !asked) rig.step(t, { neck: !ragdoll });
+      asked = false;
     },
     applySkeleton(skel) {
       life.reset();
@@ -529,6 +584,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       }
     },
     jolt(t, k, dx, dz) {
+      if (Math.abs(t - clock) < 0.3) rig?.flinch(k);
       life.hit(t, k, dx, dz);
     },
     applyLivePose(a, f) {

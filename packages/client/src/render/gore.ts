@@ -347,6 +347,7 @@ export function createGore(
   };
   /** Wounds that keep squirting for a couple of seconds (the over-the-top option). */
   const spurts: {
+    owner: HumanView;
     pivot: THREE.Object3D;
     local: THREE.Vector3;
     dir: THREE.Vector3;
@@ -683,6 +684,7 @@ export function createGore(
             spurts.length < 6
           )
             spurts.push({
+              owner: driver,
               pivot,
               local: pivot.worldToLocal(exitWorld.clone()),
               dir: new THREE.Vector3(e.dir.x, e.dir.y, e.dir.z),
@@ -781,7 +783,7 @@ export function createGore(
         if (s.next <= 0) {
           s.next = 0.32;
           s.pivot.updateWorldMatrix(true, false);
-          const at = s.pivot.localToWorld(s.local.clone());
+          const at = s.pivot.localToWorld(s.owner.bent(s.pivot, s.local).clone());
           // Each pulse is weaker than the last.
           emit(at, { x: s.dir.x * 0.6, y: 0.75, z: s.dir.z * 0.6 }, 10 * (s.left / 2.6), 1.2 + s.left);
         }
