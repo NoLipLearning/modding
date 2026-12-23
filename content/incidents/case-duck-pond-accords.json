@@ -9,12 +9,12 @@
     "slot": 7,
     "title": "The Duck Pond Accords",
     "teaser": "A man, a pond and a list of demands written on a bread bag. The ducks have representation now.",
-    "blurb": "Kevin Lund, the Mayor's brother-in-law, has taken off his clothes and occupied the duck pond 'on behalf of the ducks'. He has demands. The Mayor's office has called twice to ask that this be handled 'gently, and off camera'.",
+    "blurb": "Kevin Lund, the Mayor's brother-in-law, is in the duck pond in his underwear and won't come out. He has written something on a bread bag. The Mayor's office has called twice about your camera.",
     "endings": [
       {
         "id": "accords",
         "name": "The Accords",
-        "text": "Terms were agreed on a napkin: one new bench, no more bread with raisins, and pants. Kevin went home a hero to exactly forty ducks.",
+        "text": "The ramp stayed. There is now a sign about bread.",
         "when": {
           "cuffed": false,
           "fled": false,
@@ -25,7 +25,7 @@
       {
         "id": "towel",
         "name": "Wrapped in a Towel",
-        "text": "Kevin went into custody in a park-issued towel. The Mayor's office has asked for the footage. All of it. Immediately.",
+        "text": "Kevin Lund was arrested at the duck pond. The Mayor's office requested the footage before he was dry.",
         "when": {
           "cuffed": true,
           "shotsMax": 0
@@ -34,7 +34,7 @@
       {
         "id": "migration",
         "name": "Migration Season",
-        "text": "Kevin escaped north in nothing but a duck float. Sightings have been reported in three counties. The ducks have not been told.",
+        "text": "He ran north out of the park. The board was still there the next morning. Somebody had sanded it.",
         "when": {
           "fled": true
         }
@@ -42,7 +42,7 @@
       {
         "id": "fowlPlay",
         "name": "Fowl Play",
-        "text": "It did not go gently, and it did not go off camera. The Mayor has called a press conference about the pond.",
+        "text": "It went badly at the pond. The Mayor has said he likes ducks.",
         "when": {}
       }
     ]
@@ -75,17 +75,18 @@
   "roles": {
     "driver": {
       "label": "Kevin",
-      "temper": "drunk"
+      "temper": "drunk",
+      "escapeRadio": "Twelve, copy, northbound out of the park. No pants."
     }
   },
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, the Mayor's office asks you to respond to {address}. The Mayor's brother-in-law is in his underwear in the duck pond. They ask that it be handled gently. And off camera."
+      "text": "Unit twelve, the Mayor's office wants somebody at {address}. It's his brother-in-law. He's in the duck pond."
     },
     {
       "at": 40,
-      "text": "Unit 12, the Mayor's office calls back to say 'more gently'."
+      "text": "Twelve, they called again. They want to know if you can turn your camera off."
     }
   ],
   "civilians": {
@@ -98,13 +99,7 @@
         "calm": 0.2
       },
       "asHappened": "refuse",
-      "say": [
-        "The Mayor would like this to not be a thing.",
-        "Is your camera on? Can it be... less on?",
-        "He's family. Technically. By marriage. The Mayor regrets the marriage.",
-        "I'm here to observe. And to delete things.",
-        "Please don't let him read the demands out loud."
-      ]
+      "say": ["Could you lower your voice?", "He's family. By marriage.", "We'd love to keep this small."]
     }
   },
   "objectives": {
@@ -116,10 +111,10 @@
     "vars": {
       "first": ["Kevin"],
       "last": ["Lund"],
-      "alias": ["Ambassador of the Ducks", "Duck Rep. Kevin. Duck Rep."],
+      "alias": ["Put down ambassador", "I'm with the ducks. Put that"],
       "clothes": [
-        "in the pond. The ducks are using them as a raft",
-        "folded on the bench. Neatly. I'm not an animal"
+        "in the pond. The ducks are on them",
+        "they're on the bench. I folded them, I'm not an animal"
       ]
     },
     "facts": [
@@ -127,23 +122,24 @@
         "id": "clothes",
         "label": "His clothes",
         "truth": "{clothes}",
-        "lie": ["I'm dressed. In principle"],
+        "lie": ["This is what I came in"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
           "flee": 0.7
         },
         "evidence": {
-          "near": "Jeans floating in the pond, a duck on them"
+          "near": "Jeans floating in the pond, a duck on them",
+          "witness": "Jeans floating in the pond, a duck on them"
         },
-        "callout": "There's a duck sitting on your jeans, Kevin.",
-        "confess": ["They're {truth}.", "Fine. {truth}."]
+        "callout": "There's jeans floating out there, Kevin.",
+        "confess": ["Yeah. {truth}.", "They're {truth}."]
       },
       {
         "id": "demands",
         "label": "His demands",
-        "truth": "a bench, no raisin bread and an apology from the Mayor",
-        "lie": ["no demands. I'm just swimming"],
+        "truth": "the ramp stays, no more bread, and he says sorry",
+        "lie": ["Nothing! I'm just swimming!"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.3,
@@ -152,8 +148,8 @@
         "evidence": {
           "witness": "the aide says he wrote demands on a bread bag"
         },
-        "callout": "The aide says you've got demands on a bread bag. Let's hear them.",
-        "confess": ["{truth}. Non-negotiable. Mostly.", "Okay. {truth}. The ducks drafted it."]
+        "callout": "He says you've got demands on a bread bag.",
+        "confess": ["Okay! {truth}!", "{truth}. That's it. That's all I want."]
       },
       {
         "id": "name",
@@ -168,8 +164,8 @@
         "evidence": {
           "witness": "the aide says it's Kevin Lund, the Mayor's brother-in-law"
         },
-        "callout": "The Mayor's aide knows exactly who you are, Kevin.",
-        "confess": ["Fine. {truth}. Don't tell my sister."]
+        "callout": "He says you're Kevin Lund.",
+        "confess": ["{truth}! You want me to say it louder?", "It's {truth}."]
       }
     ],
     "common": [],
@@ -180,7 +176,7 @@
         "text": "Are you Kevin?",
         "fact": "name",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "I'm {claim}. Kevin is a land name."],
+        "lie": ["{claim}."],
         "opens": ["demands"]
       },
       {
@@ -188,8 +184,8 @@
         "label": "Your demands?",
         "text": "What are your demands, Kevin?",
         "fact": "demands",
-        "truth": ["{claim}.", "{claim}. It's all on the bread bag."],
-        "lie": ["{claim}.", "{claim}. Backstroke."],
+        "truth": ["{claim}!"],
+        "lie": ["{claim}"],
         "opens": ["clothes"]
       },
       {
@@ -199,13 +195,715 @@
         "fact": "clothes",
         "truth": ["{claim}."],
         "lie": ["{claim}."]
+      },
+      {
+        "id": "drinking",
+        "label": "Anything to drink?",
+        "text": "Have you had anything to drink today, Kevin?",
+        "truth": ["A box of wine. It's not a big box.", "Some! After!"]
+      },
+      {
+        "id": "license",
+        "label": "Got ID?",
+        "text": "You got any ID on you? Anywhere?",
+        "gives": "license",
+        "truth": ["Where would I have a license? Look at me!", "It's in the jeans. Go ask the duck."],
+        "lie": ["I ate it."]
+      },
+      {
+        "id": "why",
+        "label": "Why the pond?",
+        "text": "Okay, but why are you in the pond?",
+        "truth": ["Because nobody else was gonna do it!", "You see his foot? That's why!"]
       }
     ],
     "witnesses": {
-      "jogger": [
-        "That's Kevin Lund. The Mayor's brother-in-law. He wrote demands on a bread bag. Please make this go away."
-      ]
+      "jogger": ["The Mayor would like this to be over. He'd like that very much."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 6th, at approximately 11:30 a.m., an officer responded to Millbrook Park at the request of the Mayor's office regarding a family member in the duck pond. The following video was captured by the officer's body-worn camera, against the Mayor's wishes."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 6th, at approximately 11:30 a.m., an officer responded to Millbrook Park at the request of the Mayor's office regarding a family member in the duck pond. The following video was captured by the officer's body-worn camera, against the Mayor's wishes.",
+  "commandText": {
+    "explain": "Kevin, nobody's mad about the ramp. You just can't stand in the pond in your underwear."
+  },
+  "lines": {
+    "agit": [
+      "They took his goddamn ramp!",
+      "The Mayor laughed at me!",
+      "I'm not leaving till he comes down here!",
+      "Is that still on? Good!"
+    ],
+    "gunOut": [
+      "Whoa! Not near the ducks!",
+      "I'm in my underwear!",
+      "You wanna shoot me on camera? Go ahead!"
+    ],
+    "refuse": ["No! I'm occupying!", "You're not touching my board.", "Search what? Look at me!"],
+    "stall": [
+      "He's almost up. Wait. Wait.",
+      "Let me get my pants from under them.",
+      "I'm waiting for the Mayor."
+    ],
+    "recording": ["Get closer! Get the ramp in it!", "My name's Kevin Lund!", "You send that to the news!"],
+    "yelled": [
+      "I can go louder than that!",
+      "You're gonna scare him back in!",
+      "Don't yell at me, yell at Parks!"
+    ],
+    "calmOk": [
+      "Okay. Okay. You're alright. You listen.",
+      "I'm cold. I'm really cold.",
+      "Alright. For the duck. Not for the Mayor."
+    ],
+    "calmMeh": [
+      "I'm calm! I'm a calm person in a pond!",
+      "You didn't see him fall.",
+      "Easy for you to say, you've got pants."
+    ],
+    "explainOk": [
+      "Nobody's touching the board? You swear?",
+      "Okay. Kids come here. Okay.",
+      "Yeah. I should get dressed."
+    ],
+    "explainNo": ["That's what the city said!", "He sent you!", "Not until it's in writing!"]
+  },
+  "grading": {
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! For a duck! You shot me over a duck!", "Aah! Oh, God, it's cold! It's so cold!"],
+      "hit": ["Ow! Get that on camera! Get that!", "Ow! I'm slipping! I'm slipping!"],
+      "tased": ["Aah! Aah, I'm in the water!", "Aah! Oh my god! Oh my god!"],
+      "sprayed": ["Aah! Don't get it in the pond! They drink that!"],
+      "held": [
+        "Ow! There's goose shit! My face is in goose shit!",
+        "You're crushing me! He's crushing me! Are you getting this?"
+      ],
+      "running": ["Nobody touch the ramp!", "Tell the Mayor I said hi!"],
+      "givesUp": ["Okay! Okay. I surrender. The ducks don't."]
+    },
+    "jogger": {
+      "shot": ["Aah! I'm staff! I'm only staff!"],
+      "hit": ["Ow! Do you know who I work for?"],
+      "scared": ["I was never here. I'm going to my car. I was never here."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "pond",
+      "acted": true,
+      "within": 9,
+      "start": "start",
+      "away": {
+        "dist": 12,
+        "lines": [
+          "You're with him! I knew it! You're with the Mayor!",
+          "That's fine! I've got all day! I took the week off!"
+        ]
+      },
+      "broken": {
+        "gun": [
+          "You're gonna shoot over a pond? There's families in here!",
+          "Don't scare him! He can't run! He's got the foot!"
+        ],
+        "tased": ["Aah! Aah, the water! The water!", "Okay! Get me out! Get me out of here!"],
+        "cuffed": [
+          "Get the camera! Get this! This is what he does to people!",
+          "Somebody watch the board! Somebody stay with the board!"
+        ],
+        "order": [
+          "Not till I hear it from him! Get him on the phone!",
+          "Alright! Alright, I'm moving! I can't feel my feet!"
+        ]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["nothing", "left", "demands"]
+        },
+        {
+          "id": "nothing",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "Officer. Hi. Hello. So, this is nothing."
+            },
+            {
+              "who": "driver",
+              "say": "It's not nothing!"
+            },
+            {
+              "who": "jogger",
+              "say": "It's a family matter. He's having a, it's a swim."
+            },
+            {
+              "who": "driver",
+              "say": "I'm occupying!"
+            }
+          ],
+          "next": "camera"
+        },
+        {
+          "id": "left",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Get away from the edge! That's his side! Everybody on that side, back up!"
+            },
+            {
+              "who": "jogger",
+              "say": "Nobody's on that side, Kevin."
+            },
+            {
+              "who": "driver",
+              "say": "You were on that side!"
+            }
+          ],
+          "next": "camera"
+        },
+        {
+          "id": "demands",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I've got demands! I wrote them down! They're on the bag!"
+            },
+            {
+              "who": "jogger",
+              "say": "Kevin, we talked about the word demands."
+            },
+            {
+              "who": "driver",
+              "say": "They're requests! And I'm demanding them!"
+            }
+          ],
+          "next": "camera"
+        },
+        {
+          "id": "camera",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "Is that on?"
+            },
+            {
+              "who": "officer",
+              "say": "Is what on?"
+            },
+            {
+              "who": "jogger",
+              "say": "The camera. Could it be off? Could it be, is there a setting where it's less on?"
+            },
+            {
+              "who": "driver",
+              "say": "It's on? Good! Good! My name's Kevin Lund! I'm the Mayor's brother-in-law!"
+            },
+            {
+              "who": "jogger",
+              "say": "Oh, no. No, no, no."
+            },
+            {
+              "who": "driver",
+              "say": "He's married to my sister! He's scared of ducks! He told me that at Easter!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Kevin, come out of the water",
+                "say": "Kevin! Come on out of the water.",
+                "next": "come"
+              },
+              {
+                "label": "I can't turn it off",
+                "say": "I can't turn it off, sir.",
+                "next": "cant"
+              },
+              {
+                "label": "What are you doing in there?",
+                "say": "What are you doing in there, Kevin?",
+                "next": "what"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cant",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "The Mayor would really appreciate it."
+            },
+            {
+              "who": "officer",
+              "say": "I can't do that."
+            },
+            {
+              "who": "jogger",
+              "say": "Do you like golf? Do you golf at all?"
+            },
+            {
+              "who": "driver",
+              "say": "He's bribing him! Get that! Did you get that?"
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "come",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No!"
+            },
+            {
+              "who": "officer",
+              "say": "It's cold, man."
+            },
+            {
+              "who": "driver",
+              "say": "I can't feel it! I can't feel anything from here down!"
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "what",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "They took his goddamn ramp!"
+            },
+            {
+              "who": "officer",
+              "say": "Whose ramp?"
+            },
+            {
+              "who": "jogger",
+              "say": "It's a board. It was a piece of a board."
+            },
+            {
+              "who": "driver",
+              "say": "It was a ramp! I built it! I sanded it! They came out Monday with a truck, and two guys, and a clipboard, and they said it's not up to code! For a duck!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What duck?",
+                "say": "What duck are we talking about?",
+                "next": "duck"
+              },
+              {
+                "label": "What do you want, Kevin?",
+                "say": "What's on the bag? Read me the bag.",
+                "next": "bag"
+              },
+              {
+                "label": "How much have you had?",
+                "say": "How much have you had to drink?",
+                "next": "drunk"
+              }
+            ]
+          }
+        },
+        {
+          "id": "duck",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Him! The brown one! His foot goes sideways! He can't get up over the concrete, he tries, he gets halfway up and he falls back in! You watch him do that one time! You watch him do that and then you go eat dinner!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "who": "jogger",
+              "say": "I've explained to him there are other ponds."
+            },
+            {
+              "who": "driver",
+              "say": "He can't walk to another pond!"
+            }
+          ],
+          "next": "mayor"
+        },
+        {
+          "id": "bag",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "One! Leave the ramp! Two! No more bread, it's bad for them, nobody knows that! Three, I can't read three, it got wet!"
+            },
+            {
+              "who": "jogger",
+              "say": "Three was an apology."
+            },
+            {
+              "who": "driver",
+              "say": "An apology!"
+            }
+          ],
+          "next": "mayor"
+        },
+        {
+          "id": "drunk",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Some!"
+            },
+            {
+              "who": "jogger",
+              "say": "He's had a long week."
+            },
+            {
+              "who": "driver",
+              "say": "I had a box of wine! It's not about the wine! The wine was after!"
+            }
+          ],
+          "next": "mayor"
+        },
+        {
+          "id": "mayor",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Did you talk to the Mayor about it?"
+            },
+            {
+              "who": "driver",
+              "say": "I told him Sunday! I told him at the table! I told him all about it, about the foot, and he laughed! He's got a mouthful of my sister's lasagna, and he's laughing!"
+            },
+            {
+              "who": "jogger",
+              "say": "He was laughing at something else."
+            },
+            {
+              "who": "driver",
+              "say": "What? What was he laughing at?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "jogger",
+              "say": "I wasn't there."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who can fix the ramp?",
+                "say": "Can the city put the ramp back?",
+                "next": "fix"
+              },
+              {
+                "label": "He's stuck now, Kevin",
+                "say": "Kevin. He can't get by you. You're standing in front of it.",
+                "next": "stuck"
+              },
+              {
+                "label": "Get out, or I come get you",
+                "say": "Get out of the water or I'm coming in there.",
+                "cmd": "out",
+                "next": "order"
+              }
+            ]
+          }
+        },
+        {
+          "id": "fix",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "It'd have to go through Parks."
+            },
+            {
+              "who": "officer",
+              "say": "Can you call Parks?"
+            },
+            {
+              "who": "jogger",
+              "say": "I can call them. I don't know that they'd, it's a duck."
+            },
+            {
+              "who": "driver",
+              "say": "Say that to him! Say it to his face!"
+            },
+            {
+              "who": "officer",
+              "say": "Just call them, please."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "jogger",
+              "say": "Yes. Hi. It's the Mayor's office. It's about the board."
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "stuck",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What?"
+            },
+            {
+              "who": "officer",
+              "say": "You're blocking the ramp."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Oh, shit. I'm sorry. I'm sorry, buddy, go ahead. Go ahead."
+            },
+            {
+              "who": "jogger",
+              "say": "Is he talking to me?"
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "order",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Then come in! It's nice! It's horrible! Come on in!"
+            },
+            {
+              "who": "jogger",
+              "say": "Please don't go in. That's two people in the pond."
+            },
+            {
+              "who": "officer",
+              "say": "Kevin. Come here. I'm not touching the board. Nobody's touching the board."
+            },
+            {
+              "who": "driver",
+              "say": "You promise?"
+            },
+            {
+              "who": "officer",
+              "say": "I promise. Come on."
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "out",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "flag": "out"
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay. Watch it, it's slippery. I think I cut my foot."
+            },
+            {
+              "who": "jogger",
+              "say": "Can we get something on him? Can we put a coat on him?"
+            },
+            {
+              "who": "driver",
+              "say": "I don't want your coat! I want a bench, too! Put the bench back on there!"
+            },
+            {
+              "who": "officer",
+              "say": "Where are your clothes?"
+            },
+            {
+              "who": "driver",
+              "say": "They're using them."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Leave the ramp, go home",
+                "say": "The board stays. You go home and dry off. Deal?",
+                "next": "deal"
+              },
+              {
+                "label": "He's not going to jail?",
+                "say": "Sir, is he being charged with something?",
+                "next": "aide"
+              },
+              {
+                "label": "Turn around, Kevin",
+                "say": "Turn around, Kevin. You can't be out here like that.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "deal",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "And no bread."
+            },
+            {
+              "who": "officer",
+              "say": "I can't do anything about the bread."
+            },
+            {
+              "who": "driver",
+              "say": "Can you put up a sign?"
+            },
+            {
+              "who": "officer",
+              "say": "You can put up a sign."
+            },
+            {
+              "who": "jogger",
+              "say": "Can he? Is that a permit?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "He's up. Look. Look, he's up on it. Don't look at him, he doesn't like it."
+            },
+            {
+              "who": "jogger",
+              "say": "Officer. About the camera."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "aide",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "No. God, no. We'd like none of this to have occurred."
+            },
+            {
+              "who": "driver",
+              "say": "It occurred! I'm soaking wet!"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. So take him home."
+            },
+            {
+              "who": "jogger",
+              "say": "In my car?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Has it got the heated seats?"
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "No, no. You can't arrest him. There'd be a record."
+            },
+            {
+              "who": "driver",
+              "say": "Yes! Yes! Put it on the record!"
+            },
+            {
+              "who": "officer",
+              "say": "Turn around."
+            },
+            {
+              "who": "driver",
+              "say": "Spell it right! It's Lund! L, U, N, D! Like the pond, but it's not!"
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "acted": true,
+      "within": 9,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "So who gets a copy of that?"
+            },
+            {
+              "who": "officer",
+              "say": "Of what?"
+            },
+            {
+              "who": "jogger",
+              "say": "The video."
+            },
+            {
+              "who": "officer",
+              "say": "I don't know. Whoever asks."
+            },
+            {
+              "who": "driver",
+              "say": "I'm asking! I'm asking for it!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "acted": true,
+      "with": "jogger",
+      "within": 16,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "Oh my God. Oh my God, I have to make a call."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ]
 }

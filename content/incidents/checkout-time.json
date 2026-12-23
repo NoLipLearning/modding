@@ -7,23 +7,31 @@
   "when": ["day"],
   "clock": "11:40:00",
   "place": "the Alibi Inn",
-  "site": { "kind": "motel2" },
+  "site": {
+    "kind": "motel2"
+  },
   "lockedDoors": ["bathDoor"],
   "briefing": {
     "rows": [
-      { "k": "Time", "v": "11:40 · Day shift" },
-      { "k": "Location", "v": "Alibi Inn, room 2, Elm St" },
+      {
+        "k": "Time",
+        "v": "11:40 · Day shift"
+      },
+      {
+        "k": "Location",
+        "v": "Alibi Inn, room 2, Elm St"
+      },
       {
         "k": "Caller",
-        "v": "Night manager: a guest has locked himself in the bathroom and refuses to check out"
+        "v": "Night manager: a guest has locked himself in the bathroom and won't check out"
       },
       {
         "k": "History",
-        "v": "Checkout was Tuesday. It is not Tuesday. He has paid for one night, in coins."
+        "v": "He checked in Monday and paid for one night, in quarters."
       },
       {
         "k": "Units",
-        "v": "You, Unit 12. Backup Unit 14 is at the Alibi Inn already, for unrelated reasons."
+        "v": "You, Unit 12. Unit 14 is nearby."
       }
     ],
     "caption": "Refusal to vacate · Alibi Inn, room 2 · December 4, 2026, 11:40"
@@ -32,96 +40,75 @@
     "driver": {
       "label": "Guest in room 2",
       "fleeTo": "backYard",
-      "escapeRadio": "Unit 12, copy, he left room 2 in a towel and the ice bucket. Units are checking the vending machines.",
-      "look": { "top": 15132390, "outfit": "robe" }
+      "escapeRadio": "Twelve, copy, out the back in a robe.",
+      "look": {
+        "top": 15132390,
+        "outfit": "robe"
+      }
     }
   },
-  "intents": { "fight": 0.15, "comply": 0.6, "flee": 0.25 },
+  "intents": {
+    "fight": 0.15,
+    "comply": 0.6,
+    "flee": 0.25
+  },
   "twists": [
-    { "id": "stall", "odds": 0.35, "intents": ["comply", "flee", "fight"] },
-    { "id": "fakeSurrender", "odds": 0.2, "intents": ["fight"] },
-    { "id": "waistband", "odds": 0.2, "intents": ["fight", "flee"] }
+    {
+      "id": "stall",
+      "odds": 0.35,
+      "intents": ["comply", "flee", "fight"]
+    },
+    {
+      "id": "fakeSurrender",
+      "odds": 0.2,
+      "intents": ["fight"]
+    },
+    {
+      "id": "waistband",
+      "odds": 0.2,
+      "intents": ["fight", "flee"]
+    }
   ],
-  "reachItem": { "fight": "knife", "comply": "phone", "flee": "phone" },
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, refusal to vacate at {address}. Male guest has barricaded himself in the bathroom. Checkout was Tuesday. Manager is waiting outside the room."
+      "text": "Unit twelve, Alibi Inn, {address}. Guest in room two won't check out. He's locked himself in the bathroom."
     },
     {
       "at": 32,
-      "text": "Unit 12, manager advises he has now ordered room service. They do not have room service."
+      "text": "Twelve, the manager called back. She says it's another night if he goes past noon."
     }
   ],
   "commandText": {
-    "explain": "Sir, it's the police. Checkout was Tuesday. You can leave with your things now, or leave with me. Your call.",
-    "calm": "Hey. Nobody's mad. Well, the manager's mad. Open the door and let's sort this out."
+    "explain": "Sir, if you open the door and leave, you just owe her money. That's not jail."
   },
   "lines": {
     "agit": [
-      "I'm not leaving! I have a do not disturb sign!",
-      "This is my room. I've grown as a person in this room.",
-      "Tuesday is a social construct!",
-      "I paid for one night. I just took it slowly.",
-      "The sign says late checkout available. I'm available!",
-      "You can't evict me from a bathroom. It's the most private room there is.",
-      "I have rights! Tenant rights! Guest rights! Bath rights!",
-      "I've used every towel. Where am I supposed to go, with no towels?",
-      "There's a guy in room 3 who's been here since 2014!",
-      "I'm on the toilet. Legally that's sanctuary."
+      "I'm almost out of here!",
+      "Everything's fine in here!",
+      "Tell her to stop with the key!",
+      "It was like that when I got here!"
     ],
-    "gunOut": [
-      "Over a late checkout?! Seriously?!",
-      "Okay! Okay! I'll leave a review! A good one!",
-      "Don't shoot the bathroom! It's the nicest part!",
-      "It's eleven-oh-four!"
-    ],
-    "reach": [
-      "Hold on, my key card. It's warm. Don't ask.",
-      "Let me grab my little shampoos. I'm keeping the little shampoos.",
-      "Wait, my phone. I'm filming my rights."
-    ],
-    "recording": [
-      "Film the do not disturb sign! It was on the door!",
-      "Yeah, record it. Alibi Inn, one star, police in the bathroom.",
-      "Get my good side. It's the side by the towel rail."
-    ],
-    "stall": [
-      "Give me five minutes. I'm finishing a bath. A long one.",
-      "I'll come out after the show ends. It's a marathon.",
-      "Not until someone brings me the free breakfast. There's a sign."
-    ],
-    "refuse": [
-      "You're not searching me. I'm wearing a towel.",
-      "No. Everything in my pockets came from the minibar. Which is a chair.",
-      "Search what? It's a robe. It's the hotel's robe. Is that theft? Don't answer."
-    ],
-    "yelled": [
-      "Don't yell! The walls are paper! Room 3 can hear you!",
-      "Okay! Indoor voice! Motel voice!",
-      "Shouting is a breach of quiet hours. I read the card."
-    ],
-    "calmOk": [
-      "Okay. Okay. I'm coming out. Nobody look at the tub.",
-      "Fine. I'll go. Can I keep the soap?",
-      "Alright. Thank you for not kicking the door. Everyone kicks the door."
-    ],
-    "calmMeh": [
-      "I'm calm. I'm in a bath. I'm the calmest man in the building.",
-      "Whatever. I'm relaxed. This is a spa now.",
-      "I'm calm. The water's cold, but I'm calm."
-    ],
+    "gunOut": ["I'm in a bathroom!", "I'm in a robe! I don't have a gun!", "Okay! Okay! I'm not moving!"],
+    "refuse": ["You can't come in here!", "No. Trust me. No.", "Search what? It's a bathroom!"],
+    "stall": ["Five minutes!", "I just gotta do one thing first!", "Can somebody hand me a towel?"],
+    "yelled": ["I can hear you! It's a thin door!", "Stop yelling, I'm concentrating!", "Okay! Okay!"],
+    "calmOk": ["Okay. Okay, I'm gonna open it.", "Alright. Stand back, though.", "You're nicer than she is."],
+    "calmMeh": ["I am calm! I'm just wet!", "You come in here and be calm.", "It's not a calm situation!"],
     "explainOk": [
-      "Leave with my things or leave with you. Okay. Things it is.",
-      "Fine. That's fair. Nobody explained it like that. They just slid notes under the door.",
-      "Alright. Can I at least finish the little shampoo?"
+      "So I just owe her? That's it? Okay.",
+      "Alright. I'm coming out. Get back from the door.",
+      "Okay. That's better than I thought."
     ],
     "explainNo": [
-      "It's not Tuesday in my heart!",
-      "I'm a guest! Guests stay!",
-      "Arrest the checkout time!",
-      "Call me when it's Tuesday again!",
-      "The ice machine believes in me!"
+      "I can't leave! You don't understand!",
+      "She's gonna charge me for the towels!",
+      "I know what day it is!"
     ]
   },
   "civilians": {
@@ -129,64 +116,113 @@
       "sex": "f",
       "name": "Night manager",
       "say": [
-        "Room 2. Checked in Monday. Checked out never.",
-        "I've slid eleven notes under the door. He slid back a breakfast order.",
-        "The door's open, I used my key. The bathroom's another story.",
-        "He's got the shower going so he can't hear me. It's been going since Wednesday.",
-        "I'm the night manager. It's noon. Think about that.",
-        "We don't ask questions here. But I'm asking this one."
+        "He paid in quarters.",
+        "That's another night, if he goes past noon.",
+        "I've got people waiting on this room."
       ],
-      "look": { "skin": 12884072, "top": 4210816, "bottom": 2763828, "hair": 2104368 }
+      "look": {
+        "skin": 12884072,
+        "top": 4210816,
+        "bottom": 2763828,
+        "hair": 2104368
+      }
     }
   },
   "objectives": {
-    "sister": { "text": "Talk to the night manager, then send her back to the office" },
-    "contact": { "text": "Talk to the guest through the bathroom door" },
-    "clear": { "text": "Clear the room", "done": { "event": "roomCleared", "count": 2 } },
-    "custody": { "text": "Get him out of the room" }
+    "sister": {
+      "text": "Talk to the night manager, then send her back to the office"
+    },
+    "contact": {
+      "text": "Talk to the guest through the bathroom door"
+    },
+    "clear": {
+      "text": "Clear the room",
+      "done": {
+        "event": "roomCleared",
+        "count": 2
+      }
+    },
+    "custody": {
+      "text": "Get him out of the room"
+    }
   },
   "triggers": {
     "arrive": {
       "do": [
         {
-          "say": { "who": "officer", "text": "Unit 12, on scene at the Alibi Inn. Room 2. Checkout dispute." }
+          "say": {
+            "who": "officer",
+            "text": "Twelve, I'm at the Alibi. Room two."
+          }
         }
       ]
     },
-    "door": {
+    "door": null,
+    "door2": null,
+    "comesOut": {
+      "when": {
+        "flag": "doorOpen"
+      },
+      "do": [
+        {
+          "unlock": "bathDoor"
+        }
+      ]
+    },
+    "sawBox": {
+      "when": {
+        "near": "bathDoorFront",
+        "radius": 1.8
+      },
+      "do": [
+        {
+          "flag": "sawBox"
+        }
+      ]
+    },
+    "talkedOpen": {
+      "when": {
+        "all": [
+          {
+            "near": "bathDoorFront",
+            "radius": 2.6
+          },
+          {
+            "any": [
+              {
+                "event": "cmd",
+                "where": {
+                  "id": "calm"
+                }
+              },
+              {
+                "event": "cmd",
+                "where": {
+                  "id": "explain"
+                }
+              }
+            ]
+          },
+          {
+            "not": {
+              "event": "door",
+              "where": {
+                "how": "kick"
+              }
+            }
+          }
+        ]
+      },
       "do": [
         {
           "say": {
             "who": "driver",
-            "text": "Housekeeping? I said no housekeeping! The sign is on the handle!"
+            "text": "Fine. It's unlocked. Don't look at the towels. Any of them."
           }
         },
-        { "flag": "heard" }
-      ]
-    },
-    "door2": {
-      "do": [
-        { "say": { "who": "driver", "text": "I'm not coming out! I've paid for this bathroom! Some of it!" } }
-      ]
-    },
-    "comesOut": { "when": { "flag": "doorOpen" }, "do": [{ "unlock": "bathDoor" }] },
-    "sawBox": { "when": { "near": "bathDoorFront", "radius": 1.8 }, "do": [{ "flag": "sawBox" }] },
-    "talkedOpen": {
-      "when": {
-        "all": [
-          { "near": "bathDoorFront", "radius": 2.6 },
-          {
-            "any": [
-              { "event": "cmd", "where": { "id": "calm" } },
-              { "event": "cmd", "where": { "id": "explain" } }
-            ]
-          },
-          { "not": { "event": "door", "where": { "how": "kick" } } }
-        ]
-      },
-      "do": [
-        { "say": { "who": "driver", "text": "Fine. It's unlocked. Don't look at the towels. Any of them." } },
-        { "unlock": "bathDoor" }
+        {
+          "unlock": "bathDoor"
+        }
       ]
     }
   },
@@ -201,11 +237,11 @@
     "vars": {
       "first": ["Duane", "Rodney", "Clint", "Wesley", "Barry", "Norm", "Gil", "Lonnie"],
       "last": ["Haskett", "Pruneda", "Voss", "Kimble", "Atterbury", "Lusk", "Shoat", "Dade"],
-      "alias": ["Mister Room Two", "a guest", "Do Not Disturb"],
+      "alias": ["Smith. John Smith", "Mister Alibi. No, that's the motel", "Rick"],
       "nights": [
-        "four. Monday, Tuesday, the other one, and this one",
-        "three, but one of them was really long",
-        "since Monday. I lost count when the TV ran out of channels"
+        "since Monday. So, four",
+        "four. I was gonna say something",
+        "three and a half. I got in late Monday"
       ]
     },
     "facts": [
@@ -213,37 +249,51 @@
         "id": "nights",
         "label": "Nights stayed",
         "truth": "{nights}",
-        "lie": ["just the one"],
-        "lieOdds": { "fight": 0.7, "comply": 0.4, "flee": 0.8 },
-        "evidence": { "witness": "the manager says he checked in Monday and paid for one night" },
-        "callout": "The manager says you paid for one night. On Monday.",
-        "confess": ["Okay. {truth}.", "{truth}. Time flies in a motel."]
+        "lie": ["One. I just got here"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the manager says he checked in Monday and paid for one night"
+        },
+        "callout": "She says you've been here since Monday.",
+        "confess": ["Okay. {truth}.", "Alright, {truth}."]
       },
       {
         "id": "paid",
         "label": "Paid",
-        "truth": "forty-nine dollars, in quarters",
-        "lie": ["the whole week, up front"],
-        "lieOdds": { "fight": 0.8, "comply": 0.5, "flee": 0.8 },
+        "truth": "forty-nine dollars. It was the quarter jar",
+        "lie": ["I paid for the whole week"],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.5,
+          "flee": 0.8
+        },
         "evidence": {
           "witness": "the manager says he paid forty-nine dollars in quarters",
           "search": "a paper sleeve of quarters, two short"
         },
-        "callout": "She says forty-nine dollars. In quarters.",
-        "confess": ["Fine. {truth}. It was a lot of quarters.", "{truth}. It took her an hour to count it."]
+        "callout": "She says you paid for one night, in quarters.",
+        "confess": ["Yeah. {truth}.", "{truth}. It took her an hour."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
         "lie": ["{alias}"],
-        "lieOdds": { "fight": 0.5, "comply": 0.2, "flee": 0.7 },
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.7
+        },
         "evidence": {
           "license": "{first} {last}",
           "search": "a motel key card and a license that says {first} {last}"
         },
-        "callout": "Your license says {truth}.",
-        "confess": ["Fine. It's {truth}.", "...{truth}. Don't put it on the review."]
+        "callout": "That's not what you signed in under.",
+        "confess": ["It's {truth}.", "Okay, {truth}. I didn't want him finding me."]
       }
     ],
     "common": [],
@@ -253,8 +303,8 @@
         "label": "How long?",
         "text": "How many nights have you been here?",
         "fact": "nights",
-        "truth": ["{claim}.", "{claim}. It's been a journey."],
-        "lie": ["{claim}.", "{claim}. Honest."],
+        "truth": ["{claim}."],
+        "lie": ["{claim}!"],
         "opens": ["paid"]
       },
       {
@@ -263,22 +313,14 @@
         "text": "How much did you pay for the room?",
         "fact": "paid",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. In spirit."]
+        "lie": ["{claim}! Ask her! Actually, don't ask her."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "It's in my robe pocket. Here.",
-          "Yeah. It's a little damp.",
-          "Here. That photo was before the motel."
-        ],
-        "lie": [
-          "It's in the car. I sold the car.",
-          "Not on me. I'm in a towel.",
-          "It went down the drain. Like my week."
-        ],
+        "truth": ["It's on the bed. In my pants. No, my pants are in here.", "Hang on, it's wet."],
+        "lie": ["I lost it.", "It's at my old place. He's got the locks changed."],
         "gives": "license"
       },
       {
@@ -287,29 +329,29 @@
         "text": "What's your name?",
         "fact": "name",
         "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}.", "Uh... {claim}."]
+        "lie": ["{claim}."]
       },
       {
         "id": "why",
         "label": "Why stay?",
         "text": "Why won't you leave?",
         "truth": [
-          "My wife changed the locks. This is the only lock I've got.",
-          "It's quiet. Apart from room 3. And the ice machine. And you.",
-          "The water pressure. You don't understand. Nobody understands."
+          "My roommate changed the locks!",
+          "I told you, I can't let go of it!",
+          "I was gonna leave. I was gonna leave Tuesday, and then it was Tuesday."
         ]
       }
     ],
     "witnesses": {
-      "sister": ["He paid in quarters on Monday. One night.", "He's been using the ice bucket as a hat."]
+      "sister": ["Checked in Monday. One night. Forty-nine dollars, all quarters."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:40 a.m., an officer responded to the Alibi Inn after a guest refused to check out of room 2. Checkout was Tuesday. The following video was captured by the officer's body-worn camera. The Alibi Inn has since introduced a checkout time.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:40 a.m., an officer responded to the Alibi Inn, where a guest had declined to check out. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "talked",
       "name": "Late Checkout",
-      "text": "You talked him out of the bathroom. He asked for a late checkout. The manager laughed for a full minute.",
+      "text": "He came out. The water was shut off at two. Room two is now listed as having a view.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -321,7 +363,7 @@
     {
       "id": "cuffed",
       "name": "Checked Out",
-      "text": "You cuffed him in the motel bathroom. The manager added the cuffs to his bill.",
+      "text": "One man was arrested in a robe. The robe was added to his bill.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -330,7 +372,7 @@
     {
       "id": "fled",
       "name": "Skipped the Bill",
-      "text": "He went out the bathroom window and didn't pay. The Alibi Inn considers this a normal stay.",
+      "text": "He left through the back in the motel's robe. He owes for three nights and a sink.",
       "when": {
         "fled": true
       }
@@ -338,8 +380,687 @@
     {
       "id": "noVacancy",
       "name": "Permanently Vacated",
-      "text": "It went wrong in room 2. The room is listed again. It's cheaper now.",
+      "text": "It went wrong in room two. The water ran until Friday.",
       "when": {}
+    }
+  ],
+  "pain": {
+    "driver": {
+      "shot": [
+        "Aah! Oh God! I owe her three nights! That's it! That's all I did!",
+        "Aah! Oh, God! Get the towel! Get the towel!"
+      ],
+      "hit": ["Ow! I'm wet! I'm slipping!", "Ow! Okay! I'll pay for it!"],
+      "tased": ["Aah! Aah, water! There's water!", "Aah! Okay! Okay!"],
+      "sprayed": ["Aah! In here? There's no window in here!"],
+      "held": ["It's soaking! The floor's soaking!", "Ow! The robe! The robe's coming open!"],
+      "running": ["I'll send her a check!", "I'm checked out! I'm checked out!"],
+      "givesUp": ["Okay. Okay! It's off the wall. I give up. It's off the wall."]
+    },
+    "sister": {
+      "shot": ["Oh my God! I run this place!"],
+      "hit": ["Ow! That's going on your bill too!"],
+      "scared": ["I'll be in the office. I'm locking the office."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "bathroom",
+      "acted": true,
+      "within": 5,
+      "start": "start",
+      "away": {
+        "dist": 8,
+        "lines": ["Did they leave? Hello?", "Hey, if you're going, bring me another towel!"]
+      },
+      "broken": {
+        "gun": [
+          "It's a towel! I swear to God, it's a towel!",
+          "Okay! I'm letting go! It's gonna flood, but I'm letting go!"
+        ],
+        "tased": ["Aah! Aah, I'm standing in water! I'm standing in water!", "Okay! Stop!"],
+        "cuffed": [
+          "Somebody's gotta hold that. I'm serious, somebody's gotta hold it.",
+          "This isn't even my robe."
+        ],
+        "order": ["I can't! I'm holding it!", "Okay! Okay, I'm doing it, but you're gonna get wet!"]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["key", "noService", "fine"]
+        },
+        {
+          "id": "key",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Sir! The police are here!"
+            },
+            {
+              "who": "driver",
+              "say": "No they're not!"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, we are."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I'm in the shower!"
+            },
+            {
+              "who": "sister",
+              "say": "He's been in the shower since nine."
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "noService",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No housekeeping! I said no housekeeping!"
+            },
+            {
+              "who": "officer",
+              "say": "It's the police."
+            },
+            {
+              "who": "driver",
+              "say": "No police either!"
+            },
+            {
+              "who": "sister",
+              "say": "See? This is what I get. All morning, this is what I get."
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "fine",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Everything's fine!"
+            },
+            {
+              "who": "officer",
+              "say": "I didn't say anything yet."
+            },
+            {
+              "who": "driver",
+              "say": "Okay! Well, it is!"
+            },
+            {
+              "who": "sister",
+              "say": "He keeps saying that."
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "what",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. What's going on with him?"
+            },
+            {
+              "who": "sister",
+              "say": "He paid for Monday. He paid for one night, in quarters, I had to count it, and it's Thursday."
+            },
+            {
+              "who": "driver",
+              "say": "I'm checking out! I'm almost checked out!"
+            },
+            {
+              "who": "officer",
+              "say": "Sir, come on out and talk to me."
+            },
+            {
+              "who": "driver",
+              "say": "I can't right now!"
+            },
+            {
+              "who": "officer",
+              "say": "Why not?"
+            },
+            {
+              "who": "driver",
+              "say": "'Cause I'm holding something!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What are you holding?",
+                "say": "What are you holding?",
+                "next": "holding"
+              },
+              {
+                "label": "Show me your hands",
+                "say": "Sir, come out with your hands where I can see them.",
+                "cmd": "out",
+                "next": "hands"
+              },
+              {
+                "label": "He just needs to leave?",
+                "say": "Ma'am, you just want him out of here?",
+                "next": "leave"
+              }
+            ]
+          }
+        },
+        {
+          "id": "holding",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "A towel!"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Put the towel down and come out."
+            },
+            {
+              "who": "driver",
+              "say": "I can't put it down!"
+            },
+            {
+              "who": "sister",
+              "say": "That's my towel."
+            }
+          ],
+          "next": "noise"
+        },
+        {
+          "id": "hands",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can't! I can't use my hands!"
+            },
+            {
+              "who": "officer",
+              "say": "Sir, what's in your hands?"
+            },
+            {
+              "who": "driver",
+              "say": "It's a towel! It's a towel, don't shoot me over a towel!"
+            },
+            {
+              "who": "sister",
+              "say": "That's my towel."
+            }
+          ],
+          "next": "noise"
+        },
+        {
+          "id": "leave",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "I want him out and I want three nights. Plus the towels. Plus he's been making coffee in there, I can smell it."
+            },
+            {
+              "who": "driver",
+              "say": "I'm not paying for the coffee! The coffee's free!"
+            },
+            {
+              "who": "sister",
+              "say": "The coffee's free in the lobby!"
+            }
+          ],
+          "next": "noise"
+        },
+        {
+          "id": "noise",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Whoa, whoa, whoa. No, no, no."
+            },
+            {
+              "who": "officer",
+              "say": "What was that?"
+            },
+            {
+              "who": "driver",
+              "say": "Nothing! Everything's fine!"
+            },
+            {
+              "who": "sister",
+              "say": "What the hell did you do?"
+            },
+            {
+              "who": "driver",
+              "say": "I didn't do anything! It was already like that!"
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is that water?",
+                "say": "Is that water?",
+                "next": "water"
+              },
+              {
+                "label": "Open the door, now",
+                "say": "Open the door. Now.",
+                "next": "open"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "water"
+            }
+          }
+        },
+        {
+          "id": "water",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "That's water. That's water! Sir! That's coming out on my carpet!"
+            },
+            {
+              "who": "driver",
+              "say": "That's from the shower!"
+            },
+            {
+              "who": "sister",
+              "say": "The shower's on the other side!"
+            },
+            {
+              "who": "driver",
+              "say": "It's a lot of water, okay? I took a big shower!"
+            }
+          ],
+          "next": "truth"
+        },
+        {
+          "id": "open",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "If I open it, it's gonna come out!"
+            },
+            {
+              "who": "officer",
+              "say": "What's gonna come out?"
+            },
+            {
+              "who": "driver",
+              "say": "Is there carpet out there? Is that carpet?"
+            },
+            {
+              "who": "sister",
+              "say": "Yes, it's carpet!"
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Then don't open it."
+            }
+          ],
+          "next": "truth"
+        },
+        {
+          "id": "truth",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Sir. What broke?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "The sink."
+            },
+            {
+              "who": "sister",
+              "say": "What do you mean, the sink?"
+            },
+            {
+              "who": "driver",
+              "say": "It came off! I was shaving, and I leaned on it, I just leaned on it like a normal person, and it came off the wall!"
+            },
+            {
+              "who": "sister",
+              "say": "That's a two-hundred-dollar sink!"
+            },
+            {
+              "who": "driver",
+              "say": "It was held on with goddamn gum! I'm looking right at it!"
+            },
+            {
+              "who": "sister",
+              "say": "It's caulk!"
+            },
+            {
+              "who": "driver",
+              "say": "It's pink!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where's the shut-off?",
+                "say": "Ma'am, where do you shut the water off?",
+                "next": "shut"
+              },
+              {
+                "label": "How long have you been holding it?",
+                "say": "How long have you been in there holding it?",
+                "next": "long"
+              },
+              {
+                "label": "Let go and come out",
+                "say": "Let go of it and come out here.",
+                "next": "come"
+              }
+            ]
+          }
+        },
+        {
+          "id": "shut",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "In the back. Behind the ice machine."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Can you go turn it off?"
+            },
+            {
+              "who": "sister",
+              "say": "Then the whole place has no water."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, look at the floor."
+            },
+            {
+              "who": "driver",
+              "say": "Please turn it off! My arms are really tired!"
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "long",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Since nine!"
+            },
+            {
+              "who": "officer",
+              "say": "You've been standing there for two and a half hours."
+            },
+            {
+              "who": "driver",
+              "say": "I thought it'd stop!"
+            },
+            {
+              "who": "sister",
+              "say": "I knocked! I knocked at nine-thirty, and you said you were fine!"
+            },
+            {
+              "who": "driver",
+              "say": "You were yelling at me about the quarters!"
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "come",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You want me to just let go?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Let go and unlock the door."
+            },
+            {
+              "who": "sister",
+              "say": "Do not let go!"
+            },
+            {
+              "who": "driver",
+              "say": "Okay, which one is it? She says don't!"
+            },
+            {
+              "who": "officer",
+              "say": "Sir. I'm telling you, let go."
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "out",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "flag": "out"
+            },
+            {
+              "who": "driver",
+              "say": "Alright. Okay. Watch your feet."
+            },
+            {
+              "who": "sister",
+              "say": "Oh my God. Oh my God, my carpet."
+            },
+            {
+              "who": "driver",
+              "say": "I was gonna fix it. I was gonna go get some stuff and fix it, and then you started in with the key."
+            },
+            {
+              "who": "officer",
+              "say": "Why didn't you just tell her?"
+            },
+            {
+              "who": "driver",
+              "say": "Because I don't have three nights! My roommate changed the locks, I've got like nine dollars and a robe!"
+            },
+            {
+              "who": "sister",
+              "say": "That's my robe!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Work something out",
+                "say": "Can he pay you back a little at a time?",
+                "next": "work"
+              },
+              {
+                "label": "You gotta go, man",
+                "say": "Okay. Get your stuff. You can't stay here.",
+                "next": "go"
+              },
+              {
+                "label": "You're under arrest",
+                "say": "Turn around. You owe her for three nights and a sink.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "work",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "With what?"
+            },
+            {
+              "who": "driver",
+              "say": "I can do drywall. I do drywall! That's my job, I do drywall!"
+            },
+            {
+              "who": "sister",
+              "say": "Can you do carpet?"
+            },
+            {
+              "who": "driver",
+              "say": "I can take it out."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "sister",
+              "say": "Room five's got a hole in it."
+            },
+            {
+              "who": "driver",
+              "say": "From what?"
+            },
+            {
+              "who": "sister",
+              "say": "You fix five, and you do my carpet, and you're out of here Sunday."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. So we're good? Somebody should still get that water."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Go where?"
+            },
+            {
+              "who": "officer",
+              "say": "You got anybody you can call?"
+            },
+            {
+              "who": "driver",
+              "say": "I called my roommate. He said try the motel."
+            },
+            {
+              "who": "sister",
+              "say": "He can't stay here!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Come on. Get your stuff, I'll walk you out to the front."
+            },
+            {
+              "who": "driver",
+              "say": "Can I keep the robe on? My pants are under the sink."
+            },
+            {
+              "who": "sister",
+              "say": "The robe is thirty dollars."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For a sink?"
+            },
+            {
+              "who": "officer",
+              "say": "For three nights. Turn around."
+            },
+            {
+              "who": "driver",
+              "say": "It was held on with gum!"
+            },
+            {
+              "who": "sister",
+              "say": "Is somebody gonna get that water? Hello? Officer?"
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "acted": true,
+      "within": 8,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "That's a night, and a night, and a night, plus the sink, plus the robe."
+            },
+            {
+              "who": "driver",
+              "say": "Put it on my card."
+            },
+            {
+              "who": "sister",
+              "say": "You don't have a card! You gave me quarters!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "acted": true,
+      "with": "sister",
+      "within": 12,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "What did you do that for? He was checking out!"
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ]
 }

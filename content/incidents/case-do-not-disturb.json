@@ -9,12 +9,12 @@
     "slot": 12,
     "title": "Do Not Disturb",
     "teaser": "Forty-one nights. No payment. One sign on the door, and a lawyer on speakerphone who will not hang up.",
-    "blurb": "Dale Ruckus checked into room 2 at the Alibi Inn for one night in October. That was forty-one nights ago. He has stopped paying, started calling himself a 'resident', and put a hand-written sign on the bathroom door: TENANT RIGHTS. His lawyer is on speakerphone. His lawyer is also his cousin.",
+    "blurb": "Dale Ruckus checked into the Alibi Inn for one night in October. That was forty-one nights ago. There is a sign on the bathroom door that says TENANT RIGHTS. His lawyer is also his cousin.",
     "endings": [
       {
         "id": "checkedOut",
         "name": "Checked Out",
-        "text": "You talked Dale out of the bathroom. He left a one-star review and a forwarding address. It's room 3.",
+        "text": "Dale left on Friday, after the four fifteen bus. The plant stayed.",
         "when": {
           "cuffed": false,
           "fled": false,
@@ -25,7 +25,7 @@
       {
         "id": "evicted",
         "name": "Evicted With Prejudice",
-        "text": "You cuffed Dale in a towel. His cousin the lawyer has filed a motion. The motion is a napkin.",
+        "text": "Dale Ruckus was arrested in a towel. His attorney could not be located. He was in room three.",
         "when": {
           "cuffed": true,
           "shotsMax": 0
@@ -34,7 +34,7 @@
       {
         "id": "lateCheckout",
         "name": "Late Checkout",
-        "text": "Dale went out the bathroom window with the ice bucket. He has since checked into another motel under the name 'Tenant Rights'.",
+        "text": "He went out the bathroom window. He gets his mail at another motel now.",
         "when": {
           "fled": true
         }
@@ -42,7 +42,7 @@
       {
         "id": "noVacancy",
         "name": "No Vacancy",
-        "text": "It went wrong in a motel bathroom. The Alibi Inn now lists the incident as an amenity.",
+        "text": "It went wrong in room two. Mail is still arriving.",
         "when": {}
       }
     ]
@@ -76,7 +76,7 @@
     "driver": {
       "label": "Dale",
       "temper": "hostile",
-      "escapeRadio": "Unit 12, copy, Dale Ruckus left through the bathroom window with the ice bucket. He is believed to be looking for a new motel."
+      "escapeRadio": "Twelve, copy, out the bathroom window. With what?"
     }
   },
   "intents": {
@@ -87,110 +87,80 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, civil standby at {address}. The guest in room 2 has not paid in forty-one nights and has barricaded the bathroom."
+      "text": "Unit twelve, Alibi Inn, {address}, room two. Guest won't leave. She says it's been forty-one nights."
     },
     {
       "at": 40,
-      "text": "Unit 12, a man claiming to be his lawyer just called dispatch. He asked if we validate parking."
+      "text": "Twelve, somebody called here saying he's the guest's lawyer. It came from the motel."
     }
   ],
   "lines": {
     "agit": [
-      "I'm a resident! Residents have rights!",
-      "Read the sign! TENANT RIGHTS! It's in marker!",
-      "My lawyer is listening! Say hi, Ronnie!",
-      "Forty-one nights is a lease, officer. Look it up.",
-      "I've got the shower running and a lot of opinions.",
-      "You can't evict a man mid-shampoo."
+      "Read the sign on the door!",
+      "I've got mail here!",
+      "You need a sheriff!",
+      "Ronnie's writing this down!"
     ],
     "gunOut": [
-      "Whoa! It's a motel, not a war!",
-      "Ronnie, he's got a gun! Ronnie? Ronnie, are you on mute?",
-      "I'm in a towel, man! Put it down!"
-    ],
-    "reach": [
-      "I'm getting my lease. It's on a napkin.",
-      "Hold on, it's my phone. My lawyer's on it.",
-      "Just the remote. I'm not leaving without the remote."
-    ],
-    "recording": [
-      "Good, film this. Ronnie, we're getting it on tape.",
-      "This is going on my review. One star. For you.",
-      "Make sure you get the sign in the shot."
-    ],
-    "stall": [
-      "Five more minutes. It's a late checkout.",
-      "I'm waiting for my lawyer to call back. He went to lunch.",
-      "Let me rinse. You can't evict a man with conditioner in."
+      "I'm in a towel!",
+      "That's excessive! Ronnie says that's excessive!",
+      "Okay! I'm putting the phone down!"
     ],
     "refuse": [
-      "You're not searching a tenant's towel.",
-      "Everything in this room is mine now. Squatter's math.",
-      "Ronnie says no searches. Ronnie, say no searches."
+      "Do you have a warrant? He says ask if you have a warrant.",
+      "No. It's my home.",
+      "You can't search a residence!"
     ],
+    "stall": ["I'm on hold with my lawyer.", "Let me get some pants.", "Give me till Friday!"],
     "yelled": [
-      "Inside voice! This is my home!",
-      "Yelling at a resident? That's harassment. Ronnie, write that down.",
-      "I can't hear you over my rights."
+      "This is a quiet building!",
+      "He heard that! It's on speaker!",
+      "I'll have you know there's neighbors!"
     ],
     "calmOk": [
-      "Alright. Alright. The water's gone cold anyway.",
-      "Okay, I'll come out. Don't look at the towel.",
-      "Fine. You're nicer than the manager."
+      "Okay. I'm listening. Ronnie, be quiet.",
+      "Alright. You seem like a decent guy.",
+      "Okay. I'm turning the phone off."
     ],
     "calmMeh": [
-      "I'm calm. I'm a calm tenant.",
-      "Calm's not the issue. The rent is the issue.",
-      "Whatever. I'm still a resident."
+      "I'm calm! I live here!",
+      "You be calm. You're the one trespassing.",
+      "I was having a nice morning."
     ],
     "explainOk": [
-      "Forty-one nights is a lot of nights. I lost count after the free breakfast stopped.",
-      "Okay. Ronnie says I should probably just leave. Ronnie's not a real lawyer.",
-      "Fine. I'll check out. Do I get my deposit back?"
+      "So it's not a criminal thing? Okay.",
+      "Alright. That's more than Ronnie told me.",
+      "Okay. I'm coming out. Don't look at the towel."
     ],
     "explainNo": [
-      "I know my rights. I read them on a napkin.",
-      "Ronnie says this is a landmark case.",
-      "I'm not leaving. I've got mail coming here now."
+      "That's not what Ronnie says!",
+      "It's the law! It's thirty days!",
+      "Show me where it says that!"
     ]
   },
   "civilians": {
     "sister": {
       "sex": "f",
       "say": [
-        "Forty-one nights. He paid for one. With a coupon.",
-        "He's put up a sign on the bathroom door. It says TENANT RIGHTS.",
-        "He's had his cousin on speakerphone since Tuesday. The cousin says he's a lawyer.",
-        "He asked for fresh towels yesterday. Through the door. Politely.",
-        "We're the Alibi Inn. We've seen everything. We haven't seen this."
+        "He came to the lobby in that towel.",
+        "He tipped the maid. I don't have a maid.",
+        "I gave him a key to the ice machine."
       ]
     }
   },
   "story": {
     "vars": {
-      "first": [
-        "Dale"
-      ],
-      "last": [
-        "Ruckus"
-      ],
-      "alias": [
-        "The Tenant",
-        "Resident of room 2",
-        "Mister Do Not Disturb"
-      ],
-      "nights": [
-        "forty-one"
-      ]
+      "first": ["Dale"],
+      "last": ["Ruckus"],
+      "alias": ["The resident of room two", "Occupant. It's on all my mail"],
+      "nights": ["forty-one"]
     },
     "facts": [
       {
         "id": "nights",
         "label": "Nights stayed",
-        "truth": "{nights} nights. I stopped counting at the free waffles",
-        "lie": [
-          "one night. Just the one"
-        ],
+        "truth": "forty-one. It went by so fast",
+        "lie": ["One night. Just the one"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -199,19 +169,14 @@
         "evidence": {
           "witness": "the night manager says he has been in room 2 for {nights} nights"
         },
-        "callout": "The manager says you've been here {nights} nights.",
-        "confess": [
-          "...{truth}.",
-          "Okay. {truth}."
-        ]
+        "callout": "She's got you down for forty-one nights.",
+        "confess": ["Okay. {truth}.", "{truth}."]
       },
       {
         "id": "paid",
         "label": "Paid",
-        "truth": "one night, with a coupon",
-        "lie": [
-          "I paid. Ronnie has the receipt"
-        ],
+        "truth": "one night. With a coupon",
+        "lie": ["I'm all paid up. Ronnie's got the receipt"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -221,19 +186,14 @@
           "witness": "the night manager says he paid for one night with a coupon",
           "search": "a motel coupon for one free night, used, and a napkin titled LEASE"
         },
-        "callout": "The coupon was for one night, Dale.",
-        "confess": [
-          "Fine. {truth}.",
-          "{truth}. It was a good coupon."
-        ]
+        "callout": "She says you paid with a coupon.",
+        "confess": ["Alright. {truth}.", "It was {truth}. It was a good coupon."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.2,
@@ -243,11 +203,8 @@
           "license": "{first} {last}",
           "search": "ID in the wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}.",
-          "{truth}. Room 2. Resident."
-        ]
+        "callout": "There's mail out here with your name on it.",
+        "confess": ["{truth}.", "It's {truth}. You can't open that mail, though."]
       }
     ],
     "common": [],
@@ -257,43 +214,27 @@
         "label": "How long?",
         "text": "How long have you been in this room?",
         "fact": "nights",
-        "truth": [
-          "{claim}.",
-          "Honestly? {claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Give or take a month."
-        ],
-        "opens": [
-          "paid"
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}!"],
+        "opens": ["paid"]
       },
       {
         "id": "paid",
         "label": "Paid?",
         "text": "Have you paid for the room?",
         "fact": "paid",
-        "truth": [
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Probably."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}!"]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID?",
         "truth": [
-          "It's on the sink. Under the soap.",
-          "Here. It's a little damp."
+          "It's out there. It's under the plant.",
+          "It's got my old address on it. This is my address."
         ],
-        "lie": [
-          "My ID is my lease. My lease is a napkin.",
-          "Ronnie has it. Ronnie's in Florida."
-        ],
+        "lie": ["Ronnie says I don't have to."],
         "gives": "license"
       },
       {
@@ -301,22 +242,644 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}."]
+      },
+      {
+        "id": "why",
+        "label": "Why won't you leave?",
+        "text": "Why won't you just check out like everybody else?",
         "truth": [
-          "{claim}.",
-          "It's {claim}. Resident."
-        ],
-        "lie": [
-          "{claim}.",
-          "Call me {claim}."
+          "I've got rights! They're on the door!",
+          "I like it here! Is that a crime? Ronnie, is that a crime?"
         ]
       }
     ],
     "witnesses": {
-      "sister": [
-        "He checked in for one night in October. He's still here. He put a sign on the bathroom door.",
-        "He paid with a coupon. It was for one night. He says it 'rolled over'."
-      ]
+      "sister": ["Forty-one nights. One coupon. He's got a plant now."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 10th, at approximately 11:58 a.m., an officer responded to the Alibi Inn regarding a guest who had refused to vacate his room for forty-one nights. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 10th, at approximately 11:58 a.m., an officer responded to the Alibi Inn regarding a guest who had refused to vacate his room for forty-one nights. The following video was captured by the officer's body-worn camera.",
+  "commandText": {
+    "explain": "Dale, nobody's trying to take you to jail. She just needs the room back."
+  },
+  "grading": {
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! I'm shot! Ronnie! Is that legal?", "Aah! Oh, God, that's a lot! That's a lot of blood!"],
+      "hit": ["Ow! That's battery! That's assault, or battery!", "Ow! My tooth! That's a good tooth!"],
+      "tased": ["Aah! Aah, the tile! The tile's wet!", "Aah! I rest! I rest!"],
+      "sprayed": ["Aah! There's no window in here! Open the door!"],
+      "held": ["The towel! Watch the towel!", "Ow! I'm a resident! You can't do this to a resident!"],
+      "running": ["I know my rights!", "Tell her I'll be back for the plant!"],
+      "givesUp": ["Okay. Okay. I plead whatever it is."]
+    },
+    "sister": {
+      "shot": ["Oh my God! I'm just the night girl!"],
+      "hit": ["Ow! I don't get paid enough for this!"],
+      "scared": ["I'm going to the office, and I'm staying in the office."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "bath",
+      "acted": true,
+      "within": 5,
+      "start": "start",
+      "away": {
+        "dist": 8,
+        "lines": ["He's leaving! We won! Ronnie, we won!", "Is she still out there? Don't tell her I asked."]
+      },
+      "broken": {
+        "gun": [
+          "Ronnie! He's got a gun! What do I do? Ronnie?",
+          "I'm in a towel! Where would I even put it?"
+        ],
+        "tased": ["Aah! Aah, objection! Ow! Objection!", "I'm on the tile! I'm on the tile!"],
+        "cuffed": ["Somebody water Linda.", "This is an illegal, Ronnie, what is this? What do I call this?"],
+        "order": ["Let me run that by Ronnie!", "Okay! I'm doing it! But I don't agree with it!"]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["resident", "ronnie", "coupon"]
+        },
+        {
+          "id": "resident",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm a resident! You can't knock on a resident!"
+            },
+            {
+              "who": "sister",
+              "say": "You're a guest!"
+            },
+            {
+              "who": "driver",
+              "say": "After thirty days I'm a resident! Ronnie, tell her! Ronnie says I'm a resident!"
+            }
+          ],
+          "next": "who"
+        },
+        {
+          "id": "ronnie",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Say that again, Ronnie? He says you need a sheriff! He says, are you a sheriff?"
+            },
+            {
+              "who": "officer",
+              "say": "No. I'm police."
+            },
+            {
+              "who": "driver",
+              "say": "He's not a sheriff, Ron!"
+            }
+          ],
+          "next": "who"
+        },
+        {
+          "id": "coupon",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Look at this. This is what he paid with. It's a coupon."
+            },
+            {
+              "who": "officer",
+              "say": "For one night?"
+            },
+            {
+              "who": "sister",
+              "say": "For half of one goddamn night!"
+            },
+            {
+              "who": "driver",
+              "say": "I can hear you talking about my finances!"
+            }
+          ],
+          "next": "who"
+        },
+        {
+          "id": "who",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Who's in there with you?"
+            },
+            {
+              "who": "driver",
+              "say": "My attorney! He's on the phone!"
+            },
+            {
+              "who": "sister",
+              "say": "It's his cousin."
+            },
+            {
+              "who": "driver",
+              "say": "He can be both!"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Dale, how long have you been here?"
+            },
+            {
+              "who": "sister",
+              "say": "Forty-one nights."
+            },
+            {
+              "who": "driver",
+              "say": "Don't answer that! Oh, shit. Yeah, no, she answered it."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "You have to leave, Dale",
+                "say": "Dale, you gotta come out of there.",
+                "next": "leave"
+              },
+              {
+                "label": "What does your lawyer say?",
+                "say": "What's your lawyer telling you?",
+                "next": "lawyer"
+              },
+              {
+                "label": "What's all this stuff?",
+                "say": "Whose plant is that?",
+                "next": "stuff"
+              }
+            ]
+          }
+        },
+        {
+          "id": "leave",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "On what paperwork?"
+            },
+            {
+              "who": "officer",
+              "say": "On her saying so."
+            },
+            {
+              "who": "driver",
+              "say": "Ronnie? He says that's not a thing!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Okay, he says it's a little bit of a thing."
+            }
+          ],
+          "next": "wall"
+        },
+        {
+          "id": "lawyer",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He says don't sign anything! He says don't open the door, and he says is there still coffee in the lobby!"
+            },
+            {
+              "who": "sister",
+              "say": "Why does he want to know about the coffee?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Never mind about the coffee!"
+            }
+          ],
+          "next": "wall"
+        },
+        {
+          "id": "stuff",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's Linda! Don't move Linda, she likes that light!"
+            },
+            {
+              "who": "sister",
+              "say": "He gets mail here! I had to get him a box! I'm bringing him his mail!"
+            },
+            {
+              "who": "driver",
+              "say": "And I appreciate that! I've said that!"
+            },
+            {
+              "wait": 2
+            }
+          ],
+          "next": "wall"
+        },
+        {
+          "id": "wall",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What was that?"
+            },
+            {
+              "who": "driver",
+              "say": "Pipes!"
+            },
+            {
+              "who": "sister",
+              "say": "That's not pipes. That's three."
+            },
+            {
+              "who": "officer",
+              "say": "Who's in three?"
+            },
+            {
+              "who": "sister",
+              "say": "Nobody. It's been empty since-"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Ronnie, stop talking. Ronnie. Stop. I can hear you twice."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is Ronnie next door?",
+                "say": "Dale, is Ronnie in the next room?",
+                "next": "next"
+              },
+              {
+                "label": "Knock on the wall",
+                "say": "Ronnie! Police! Is that you in there?",
+                "next": "knock"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "next"
+            }
+          }
+        },
+        {
+          "id": "next",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm not gonna answer that on advice of counsel."
+            },
+            {
+              "who": "officer",
+              "say": "Is that counsel next door?"
+            },
+            {
+              "who": "driver",
+              "say": "Hang on. Ronnie, are you allowed to be, he says don't answer that either!"
+            }
+          ],
+          "next": "real"
+        },
+        {
+          "id": "knock",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "He hung up. He hung up on me."
+            },
+            {
+              "who": "sister",
+              "say": "Is he in my room? Is there another one? Is there another one of you in my room?"
+            }
+          ],
+          "next": "real"
+        },
+        {
+          "id": "real",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Is he a real lawyer, Dale?"
+            },
+            {
+              "who": "driver",
+              "say": "He's got a briefcase!"
+            },
+            {
+              "who": "sister",
+              "say": "He was in the parking lot last week looking for his car keys in it!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "He took a class. He took part of a class."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. I need you to come out."
+            },
+            {
+              "who": "driver",
+              "say": "Is today Thursday?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Why, what's Friday?",
+                "say": "It's Thursday. Why?",
+                "next": "friday"
+              },
+              {
+                "label": "Today's the day, man",
+                "say": "It's Thursday, and you're leaving.",
+                "next": "out"
+              },
+              {
+                "label": "Open the door",
+                "say": "Open the door, Dale. Hands where I can see them.",
+                "cmd": "out",
+                "next": "out"
+              }
+            ]
+          }
+        },
+        {
+          "id": "friday",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I just need Friday."
+            },
+            {
+              "who": "sister",
+              "say": "He says that every week!"
+            },
+            {
+              "who": "driver",
+              "say": "'Cause there's one every week!"
+            },
+            {
+              "who": "officer",
+              "say": "What's Friday?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "It's just a good day to be here. You can see the bus from that window."
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "out",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "flag": "out"
+            },
+            {
+              "who": "driver",
+              "say": "Okay. I'm coming out. I've got a towel, and I've got a phone, and I don't have a lawyer."
+            },
+            {
+              "who": "sister",
+              "say": "That's my towel."
+            },
+            {
+              "who": "driver",
+              "say": "It's been six weeks. I think it's our towel."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "One more night, then go",
+                "say": "Can he stay through Friday if he works it off?",
+                "next": "friday2"
+              },
+              {
+                "label": "Pack it up. All of it",
+                "say": "Get your stuff. The plant too. Let's go.",
+                "next": "pack"
+              },
+              {
+                "label": "Go get Ronnie",
+                "say": "You sit there. I'm gonna go talk to Ronnie.",
+                "next": "ronnie2"
+              },
+              {
+                "label": "Turn around, Dale",
+                "say": "Turn around, Dale. That's forty-one nights.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "friday2",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Doing what?"
+            },
+            {
+              "who": "driver",
+              "say": "I fixed the ice machine."
+            },
+            {
+              "who": "sister",
+              "say": "That was you?"
+            },
+            {
+              "who": "driver",
+              "say": "It was just the plug. Somebody'd kicked the plug out."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "sister",
+              "say": "Friday. And then I want the room, and I want whoever's in three."
+            },
+            {
+              "who": "driver",
+              "say": "I can't speak for Ronnie."
+            },
+            {
+              "who": "sister",
+              "say": "You've been speaking for him all morning!"
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "pack",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Where's my mail gonna go?"
+            },
+            {
+              "who": "officer",
+              "say": "You can change your address."
+            },
+            {
+              "who": "driver",
+              "say": "To what?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "sister",
+              "say": "Leave the plant. I'll water the plant."
+            },
+            {
+              "who": "driver",
+              "say": "You gotta talk to her a little."
+            },
+            {
+              "who": "sister",
+              "say": "I'm not gonna talk to it, Dale."
+            },
+            {
+              "who": "driver",
+              "say": "Then I'm taking her."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "ronnie2",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He's gone. I heard the window."
+            },
+            {
+              "who": "sister",
+              "say": "That window doesn't open!"
+            },
+            {
+              "who": "driver",
+              "say": "Well, it does now!"
+            },
+            {
+              "who": "officer",
+              "say": "Did he pay for that room?"
+            },
+            {
+              "who": "driver",
+              "say": "He said it was a professional courtesy."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "sister",
+              "say": "I'm getting my bat."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am. No. Nobody's getting a bat."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I want my lawyer!"
+            },
+            {
+              "who": "sister",
+              "say": "He went out the window!"
+            },
+            {
+              "who": "driver",
+              "say": "Then I want a different one!"
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "acted": true,
+      "within": 8,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Do I throw out the mail, or is that a crime?"
+            },
+            {
+              "who": "driver",
+              "say": "That's a federal crime! That one I do know!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "acted": true,
+      "with": "sister",
+      "within": 16,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Oh God. He was just loud. He was always just loud."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ]
 }

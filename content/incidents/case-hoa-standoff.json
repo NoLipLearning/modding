@@ -35,16 +35,13 @@
   },
   "roles": {
     "driver": {
-      "exitAfter": [
-        0,
-        0
-      ],
+      "exitAfter": [0, 0],
       "seat": "suspectStart",
       "onFoot": true,
       "onSight": true,
       "label": "Gordon (the barricaded man)",
       "fleeTo": "backYard",
-      "escapeRadio": "Unit 12, copy, he went out the side door toward the park. Units are setting up a perimeter.",
+      "escapeRadio": "Twelve, copy, out the side toward the park. Units are setting up.",
       "temper": "hostile"
     }
   },
@@ -62,35 +59,21 @@
     {
       "id": "fakeSurrender",
       "odds": 1,
-      "intents": [
-        "fight"
-      ]
+      "intents": ["fight"]
     },
     {
       "id": "pullAway",
       "odds": 0.3,
-      "intents": [
-        "comply",
-        "flee"
-      ]
+      "intents": ["comply", "flee"]
     }
   ],
-  "lockedDoors": [
-    "frontDoor",
-    "bed2Door"
-  ],
+  "lockedDoors": ["frontDoor", "bed2Door"],
   "beats": [
     {
       "id": "reach",
-      "after": [
-        6,
-        12
-      ],
+      "after": [6, 12],
       "requires": {
-        "states": [
-          "standing",
-          "hands_up"
-        ],
+        "states": ["standing", "hands_up"],
         "maxCompliance": 65
       }
     }
@@ -103,91 +86,50 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, barricaded subject at {address}. Male, forty-one, locked himself in over a homeowners' association fine. He owns a handgun. Sister is waiting out front."
+      "text": "Unit twelve, barricaded subject, {address}. Male, forty-one. He owns a handgun. His sister's out front."
     },
     {
       "at": 30,
-      "text": "Unit 12, the HOA board has sent a second letter. It is addressed to you."
+      "text": "Twelve, it started with a letter from the homeowners association. That's all I've got."
     }
   ],
   "commandText": {
-    "explain": "Mark, it's the police. Your sister called because she's scared for you. Come out with your hands empty and we can talk.",
-    "calm": "Mark, nobody wants this to go bad tonight. Put whatever you have down and talk to me."
+    "explain": "Gordon, your sister called because she's scared for you. I'm here to make sure everybody's okay."
   },
   "lines": {
     "agit": [
-      "I have read the bylaws. I have read them out loud.",
-      "The flamingos were here first!",
-      "Section nine says nothing about flamingos!",
-      "I'm not coming out until the board apologizes.",
-      "You're being used by the board, officer.",
-      "This is my yard. This is my hill."
+      "Get off my porch!",
+      "I read every one of them! Every one!",
+      "I've lived here nine years!",
+      "Did you read it? Did anybody read it?"
     ],
     "gunOut": [
-      "You come in here, it's on you!",
-      "Don't make me do something stupid!",
-      "You think I'm scared of you?"
+      "Don't! Don't point that at the house!",
+      "I'm by the window! I can see you!",
+      "Is that for me?"
     ],
-    "reach": [
-      "You want to see? Here!",
-      "I'm getting my phone!",
-      "Stay back, I'm just grabbing something!"
-    ],
-    "recording": [
-      "I'm calling my lawyer. I'm calling him right now.",
-      "My neighbors are watching you!",
-      "Everybody's gonna know what you did here.",
-      "Put that on the news! I'd like a better headline.",
-      "I want a refund on my week."
-    ],
-    "yelled": [
-      "Stop yelling in my house!",
-      "You're making this worse!",
-      "Quit shouting at me!",
-      "My neighbors will hear! I like them! Quiet down!",
-      "My sister yells like that. Great. Now there's two."
-    ],
-    "calmOk": [
-      "...Okay. I'm putting it down.",
-      "Okay. I'm listening.",
-      "Alright... what do you want me to do?"
-    ],
+    "refuse": ["No. I'm staying in here.", "You're not coming in.", "I'm not opening it."],
+    "stall": ["I need a minute.", "Just let me think.", "Don't rush me!"],
+    "yelled": ["Stop yelling!", "Everybody's yelling at me!", "I can hear you fine!"],
+    "calmOk": ["Okay. I'm listening.", "Alright. What do you want me to do?", "Okay. I'm sitting down."],
     "calmMeh": [
-      "You don't know what this week's been like.",
-      "Talking won't fix anything.",
-      "You'll just take me in anyway."
+      "Don't talk to me like I'm a kid.",
+      "I am calm. My voice is shot, that's all.",
+      "You go calm down. It's not your house."
     ],
     "explainOk": [
-      "Is she okay? ...Tell her I'm sorry.",
-      "I didn't mean for it to get like this.",
+      "Is she okay? Is she cold?",
+      "I didn't mean for it to go like this.",
       "Okay. I'll come to the door."
     ],
     "explainNo": [
-      "She's lying to you!",
-      "That's not what happened!",
-      "She's twisting everything!",
-      "I lost my job, not my mind! Okay, maybe some of it.",
-      "She's overreacting. She cried at the toaster commercial."
-    ],
-    "stall": [
-      "I'm not coming out. Forget it.",
-      "I'm staying in here.",
-      "Give me a minute. Just a minute.",
-      "Not until you say please. In writing.",
-      "I need to find my shoes. They're a long way from here."
+      "She signed it!",
+      "You don't know what kind of month I've had!",
+      "Then why'd you bring all that?"
     ]
   },
-  "talk": [
-    "calm",
-    "explain",
-    "weapons",
-    "arrest"
-  ],
-  "radio": [
-    "backup",
-    "ems",
-    "shotsFired"
-  ],
+  "talk": ["calm", "explain", "weapons", "arrest"],
+  "radio": ["backup", "ems", "shotsFired"],
   "civilians": [
     {
       "id": "sister",
@@ -201,11 +143,7 @@
         "panic": 0.2
       },
       "asHappened": "calm",
-      "say": [
-        "It is a seventy-five dollar fine. He is acting like it is a hundred.",
-        "Please do not shoot the flamingos. They are not involved.",
-        "The HOA president is on a cruise. He will be back Tuesday. He sent a letter."
-      ],
+      "say": ["He's not like this.", "He taught me how to drive.", "Please don't scare him."],
       "look": {
         "skin": 13738110,
         "top": 6978106,
@@ -310,46 +248,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at Park Lane. Talking to the sister."
-          }
-        }
-      ]
-    },
-    {
-      "id": "door",
-      "when": {
-        "near": "frontStep",
-        "radius": 2.2
-      },
-      "do": [
-        {
-          "say": {
-            "who": "driver",
-            "text": "I hear you out there! Get off my porch!"
-          }
-        },
-        {
-          "flag": "heard"
-        }
-      ]
-    },
-    {
-      "id": "door2",
-      "when": {
-        "all": [
-          {
-            "flag": "heard"
-          },
-          {
-            "after": 20
-          }
-        ]
-      },
-      "do": [
-        {
-          "say": {
-            "who": "driver",
-            "text": "I'm not coming out! You hear me? I'm not coming out!"
+            "text": "Twelve, I'm on Park Lane. I'm with the sister."
           }
         }
       ]
@@ -370,7 +269,7 @@
       },
       "do": [
         {
-          "radio": "Unit 14 is two minutes out. Hold the perimeter if you can."
+          "radio": "Fourteen's two minutes out, twelve. Hold the front if you can."
         }
       ]
     }
@@ -379,16 +278,13 @@
     "wording": {
       "explained": "Explained why you were there",
       "notExplained": "Never explained why you were there"
-    }
+    },
+    "goodEndings": ["cuffed", "talked"]
   },
   "story": {
     "vars": {
-      "drank": [
-        "two beers and a speech"
-      ],
-      "smell": [
-        "Smells of beer, red-faced, still holding the HOA letter"
-      ]
+      "drank": ["a couple beers. Two. I couldn't finish the second one"],
+      "smell": ["Smells of beer, red-faced, still holding the HOA letter"]
     },
     "cast": [
       {
@@ -398,15 +294,9 @@
           "flee": 1
         },
         "vars": {
-          "gun": [
-            "in the nightstand"
-          ],
-          "gunSeen": [
-            "his sister says he keeps it in the nightstand"
-          ],
-          "gunFound": [
-            ""
-          ],
+          "gun": ["in the nightstand"],
+          "gunSeen": ["his sister says he keeps it in the nightstand"],
+          "gunFound": [""],
           "sister": [
             "He's got the gun in his nightstand. He said he'd use it if I called anybody.",
             "He said he'd shoot me if I called you. It's in the nightstand. Please don't hurt him."
@@ -419,9 +309,7 @@
         "id": "gun",
         "label": "Where the gun is",
         "truth": "{gun}",
-        "lie": [
-          "I sold it. I don't have a gun anymore"
-        ],
+        "lie": ["I sold it. I don't have it anymore"],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.3,
@@ -432,18 +320,13 @@
           "search": "{gunFound}"
         },
         "callout": "Your sister says you've still got it. Where's the gun?",
-        "confess": [
-          "...It's {truth}.",
-          "Okay. {truth}. I wasn't gonna..."
-        ]
+        "confess": ["It's {truth}.", "Okay. {truth}. I haven't touched it."]
       },
       {
         "id": "threat",
         "label": "Threatened his sister",
-        "truth": "I said I'd shoot her if she called. I didn't mean it",
-        "lie": [
-          "I never said anything to her"
-        ],
+        "truth": "I said I'd shoot her if she called. I said it. I didn't mean it",
+        "lie": ["I never said anything to her"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.4,
@@ -453,18 +336,13 @@
           "witness": "his sister says he threatened to shoot her if she called"
         },
         "callout": "She says you threatened to shoot her. Did you?",
-        "confess": [
-          "{truth}. God. I didn't mean it.",
-          "...Yeah. {truth}."
-        ]
+        "confess": ["{truth}.", "Yeah. {truth}."]
       },
       {
         "id": "drinking",
         "label": "Drinking",
         "truth": "{drank}",
-        "lie": [
-          "one beer"
-        ],
+        "lie": ["One beer"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.4,
@@ -474,10 +352,7 @@
           "near": "{smell}"
         },
         "callout": "I can smell it on you. How much tonight?",
-        "confess": [
-          "{truth}. It's been a bad week.",
-          "Fine. {truth}."
-        ]
+        "confess": ["{truth}.", "Fine. {truth}."]
       }
     ],
     "common": [],
@@ -487,60 +362,37 @@
         "label": "Where's the gun?",
         "text": "Where's your gun right now?",
         "fact": "gun",
-        "truth": [
-          "{claim}.",
-          "It's {claim}.",
-          "{claim}. It's in a drawer. Next to the spoons."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Months ago.",
-          "{claim}. Who told you that? The couch?"
-        ]
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "threat",
         "label": "Threaten her?",
         "text": "Did you threaten your sister tonight?",
         "fact": "threat",
-        "truth": [
-          "{claim}.",
-          "{claim}. I was loud. I'm sorry."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}! She's being dramatic.",
-          "{claim}. Words were exchanged. Mostly mine."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "drinking",
         "label": "Been drinking?",
         "text": "How much have you had to drink tonight?",
         "fact": "drinking",
-        "truth": [
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Maybe two."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "job",
         "label": "Rough week?",
         "text": "Your sister says it's been a rough week. Want to tell me about it?",
         "truth": [
-          "Twelve years. Twelve years, and they let me go with a cardboard box.",
-          "They let me go. Twelve years. Nobody even said thanks.",
-          "It was a good job. They had a pizza Friday. Nobody's mentioned the pizza."
+          "Twelve years, and they gave me a printer box.",
+          "They let me go on the ninth. I haven't told anybody. I guess I'm telling you."
         ]
       }
     ],
     "witnesses": {
-      "sister": [
-        "{sister}"
-      ]
+      "sister": ["It's in his nightstand. He said he'd shoot me if I called. Please don't hurt him."]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 11:05 p.m., an officer responded to a house on Park Lane, where a man had barricaded himself inside after a dispute with his homeowners' association. The following video was captured by the officer's body-worn camera.",
@@ -550,12 +402,12 @@
     "slot": 6,
     "title": "The HOA Standoff",
     "teaser": "A man, a locked door and a letter about his lawn flamingos. The last case of the first file. Bring a clipboard.",
-    "blurb": "Gordon has locked himself in over a $75 fine for his flamingos. His sister is out front holding the letter. The HOA board has asked the department to \"send a message\". The message is that you are a police officer.",
+    "blurb": "Gordon has locked himself in over a seventy-five dollar fine. His sister is out front with a copy of the letter. The HOA board has asked the department to send a message.",
     "endings": [
       {
         "id": "compliance",
         "name": "Notice of Compliance",
-        "text": "He came out with his hands up and the flamingos still in the yard. The HOA is \"reviewing the language\".",
+        "text": "He came out without his shoes. The fine is under review. His sister recused herself.",
         "when": {
           "cuffed": true,
           "shotsMax": 0
@@ -564,7 +416,7 @@
       {
         "id": "variance",
         "name": "Variance Granted",
-        "text": "He slipped out the side. No arrest, no fine, no flamingos moved. The board is calling an emergency meeting.",
+        "text": "He went out the side. The fourth notice is still on the door. There is now a fifth.",
         "when": {
           "fled": true
         }
@@ -572,7 +424,7 @@
       {
         "id": "fine",
         "name": "Fine Assessed",
-        "text": "He is in custody and somebody has been fined. Nobody can agree on who. The flamingos are pink and unbothered.",
+        "text": "He is in custody. The seventy-five dollars is still due on the first.",
         "when": {
           "cuffed": true
         }
@@ -580,9 +432,713 @@
       {
         "id": "lien",
         "name": "A Lien on the Property",
-        "text": "It went badly. The house is now a scene and a line in a lawyer's file. The HOA is \"monitoring the situation\".",
+        "text": "It went badly on Park Lane. The board has asked who will be mowing the lawn.",
         "when": {}
       }
     ]
-  }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! God. Oh, God. Denise!", "Aah! Okay. Okay. I'm down."],
+      "hit": ["Ow! Alright! Alright!", "Ow! I'm not fighting you!"],
+      "tased": ["Aah! Aah, okay!", "Aah! Stop! Please!"],
+      "sprayed": ["Aah! I can't see! Denise, I can't see!"],
+      "held": ["My shoulder! My shoulder!", "Okay, okay! I quit!"],
+      "running": ["Leave me alone! Just leave me alone!"],
+      "givesUp": ["Alright. I'm done. I'm so tired."]
+    },
+    "sister": {
+      "shot": ["Oh! Oh my God, I'm bleeding! Gordy!"],
+      "hit": ["Ow! I'm the one who called you!"],
+      "scared": ["Please. Please, somebody just stop."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "front",
+      "acted": true,
+      "within": 9,
+      "start": "start",
+      "away": {
+        "dist": 14,
+        "lines": [
+          "Where'd you go? Are you still there?",
+          "That's what I thought. That's what everybody does."
+        ]
+      },
+      "broken": {
+        "gun": [
+          "You brought a gun? Then what do you care if I've got one!",
+          "I see it. I see it. Don't point that near her!"
+        ],
+        "tased": ["Aah! God!", "Okay. I'm down. I'm down."],
+        "cuffed": [
+          "It's in the nightstand. I didn't touch it.",
+          "Tell her I'm sorry. She won't hear it from me."
+        ],
+        "order": ["I'm thinking!", "Okay. I'm doing it slow."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["denise", "reading"]
+        },
+        {
+          "id": "denise",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "You're the police? Okay. Okay. Don't, he's not a bad person, so just don't go up there with your gun out."
+            },
+            {
+              "who": "officer",
+              "say": "Is he alone in there?"
+            },
+            {
+              "who": "sister",
+              "say": "Yes. It's just him. It's over a letter."
+            }
+          ],
+          "next": "gun"
+        },
+        {
+          "id": "reading",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Seventy-five dollars! For how I waved!"
+            },
+            {
+              "who": "sister",
+              "say": "He's been reading it out the window. He reads it, and then he goes away, and then he comes back and reads it again."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, come over here by me. Is anybody else in there?"
+            },
+            {
+              "who": "sister",
+              "say": "No."
+            }
+          ],
+          "next": "gun"
+        },
+        {
+          "id": "gun",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Does he have a gun?"
+            },
+            {
+              "who": "sister",
+              "say": "In the nightstand. He's never, it's for the house. He's never even had it out."
+            },
+            {
+              "who": "officer",
+              "say": "Did he say he was gonna use it?"
+            },
+            {
+              "who": "sister",
+              "say": "He said don't call you."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am. What did he say?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "sister",
+              "say": "He said he'd shoot me if I called. He didn't mean it. He doesn't talk like that, I've never heard him talk like that."
+            }
+          ],
+          "next": "door"
+        },
+        {
+          "id": "door",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Denise! Who's that? Did you call them?"
+            },
+            {
+              "who": "sister",
+              "say": "Gordy, just come out!"
+            },
+            {
+              "who": "driver",
+              "say": "I told you not to call them!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Gordon, I just want to talk",
+                "say": "Gordon, it's the police. I just wanna talk to you.",
+                "next": "talk"
+              },
+              {
+                "label": "Where's the gun, Gordon?",
+                "say": "Gordon, where's the gun right now?",
+                "next": "where"
+              },
+              {
+                "label": "Come out with your hands up",
+                "say": "Gordon! Come out with your hands up!",
+                "cmd": "out",
+                "next": "order"
+              }
+            ]
+          }
+        },
+        {
+          "id": "talk",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "About what?"
+            },
+            {
+              "who": "officer",
+              "say": "About what's going on tonight."
+            },
+            {
+              "who": "driver",
+              "say": "You wanna know what's going on? You got a minute? Because nobody's had a minute!"
+            },
+            {
+              "flag": "heard"
+            }
+          ],
+          "next": "letter"
+        },
+        {
+          "id": "where",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Why? What'd she tell you?"
+            },
+            {
+              "who": "officer",
+              "say": "She told me you've got one. I just need to know where it is."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "It's in the bedroom. I'm not in the bedroom."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Stay out of the bedroom for me. Okay? Stay out here where I can hear you."
+            },
+            {
+              "flag": "heard"
+            }
+          ],
+          "next": "letter"
+        },
+        {
+          "id": "order",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Or what? What are you gonna do, fine me?"
+            },
+            {
+              "who": "sister",
+              "say": "Don't yell at him! He's been yelled at all week!"
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, get back."
+            }
+          ],
+          "next": "letter"
+        },
+        {
+          "id": "letter",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You know what I got today? You know what came today? It's a violation for how I waved!"
+            },
+            {
+              "who": "officer",
+              "say": "How you waved?"
+            },
+            {
+              "who": "driver",
+              "say": "At the president! It says it here! It says, unfriendly gesture from a front porch! I was getting my mail! I had mail in my hand!"
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "who": "driver",
+              "say": "That's four! That's four in a month!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "That's a crazy thing to fine",
+                "say": "Gordon, that's ridiculous. I'd be mad too.",
+                "next": "agree"
+              },
+              {
+                "label": "What else happened this month?",
+                "say": "What else has been going on this month?",
+                "next": "month"
+              },
+              {
+                "label": "It's only seventy-five bucks",
+                "say": "It's seventy-five dollars, man.",
+                "next": "only"
+              }
+            ]
+          }
+        },
+        {
+          "id": "agree",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Thank you."
+            },
+            {
+              "who": "officer",
+              "say": "I mean it. I wouldn't pay it either."
+            },
+            {
+              "who": "driver",
+              "say": "You're the first person. You're the first person that said that."
+            }
+          ],
+          "next": "job"
+        },
+        {
+          "id": "month",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "They let me go. On the ninth."
+            }
+          ],
+          "next": "job"
+        },
+        {
+          "id": "only",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I know how much it is!"
+            },
+            {
+              "who": "sister",
+              "say": "That's what I said! That's exactly what I said, and he locked the door!"
+            },
+            {
+              "who": "driver",
+              "say": "It's not the money!"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Okay. Then what is it?"
+            }
+          ],
+          "next": "job"
+        },
+        {
+          "id": "job",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Twelve years I was there. And they gave me a box. It's a printer box, it says printer on the side. And I come home and I've got that on the door."
+            },
+            {
+              "who": "officer",
+              "say": "That's a lot, man."
+            },
+            {
+              "who": "driver",
+              "say": "And I go, okay, I'll call my sister. And then I looked at who signed it."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Who signed it?"
+            },
+            {
+              "who": "driver",
+              "say": "Ask her."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you sign it?",
+                "say": "Ma'am, did you sign that letter?",
+                "next": "sign"
+              },
+              {
+                "label": "Forget the letter, come out",
+                "say": "Let's forget about the letter. I want you to come out and sit down.",
+                "next": "skip"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "sign"
+            }
+          }
+        },
+        {
+          "id": "sign",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "I'm on the board. I'm the secretary. I sign all of them."
+            },
+            {
+              "who": "officer",
+              "say": "You signed it."
+            },
+            {
+              "who": "sister",
+              "say": "He wasn't calling me back! I called him every day for two weeks! I thought if it had my name on it he'd call me up and scream at me!"
+            },
+            {
+              "who": "driver",
+              "say": "You could've come over!"
+            },
+            {
+              "who": "sister",
+              "say": "You told me not to come over!"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "I didn't mean it."
+            }
+          ],
+          "next": "come"
+        },
+        {
+          "id": "skip",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I don't wanna sit down! She signed it!"
+            },
+            {
+              "who": "sister",
+              "say": "I was trying to get you to call me!"
+            },
+            {
+              "who": "driver",
+              "say": "With a fucking fine?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "sister",
+              "say": "You weren't picking up!"
+            }
+          ],
+          "next": "come"
+        },
+        {
+          "id": "come",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Gordon. Where's the gun?"
+            },
+            {
+              "who": "driver",
+              "say": "It's in the nightstand. I didn't touch it. I looked at it. I didn't touch it."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. That's good. Leave it right there, and you come to the front door with nothing in your hands."
+            },
+            {
+              "who": "driver",
+              "say": "Am I going to jail?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Not if you come out now",
+                "say": "You come out now, and we just talk. That's what I want.",
+                "next": "no"
+              },
+              {
+                "label": "I don't know yet",
+                "say": "I don't know. I'm not gonna lie to you.",
+                "next": "honest"
+              },
+              {
+                "label": "You threatened her",
+                "say": "You said you'd shoot her, Gordon. We gotta deal with that.",
+                "next": "threat"
+              }
+            ]
+          }
+        },
+        {
+          "id": "no",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Is Denise still out there?"
+            },
+            {
+              "who": "sister",
+              "say": "I'm right here."
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "honest",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Well. Everybody else lied."
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "threat",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I know I did. I know. I heard it come out and I couldn't, I don't know. I've got a bad throat, I've been yelling all day."
+            },
+            {
+              "who": "sister",
+              "say": "I'm not pressing anything. I'm not."
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "out",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Open the door slow. Hands where I can see them."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "flag": "out"
+            },
+            {
+              "do": "handsUp"
+            },
+            {
+              "who": "driver",
+              "say": "Okay. I'm coming. I don't have shoes on."
+            },
+            {
+              "who": "officer",
+              "say": "That's fine. Keep coming. Right here to me."
+            },
+            {
+              "who": "sister",
+              "say": "Gordy."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, stay there. Just one second. Stay there."
+            },
+            {
+              "who": "driver",
+              "say": "You look cold."
+            },
+            {
+              "who": "sister",
+              "say": "I'm in my pajamas."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sit him down and talk",
+                "say": "Have a seat on the step for me. You're okay.",
+                "next": "sit"
+              },
+              {
+                "label": "Cuff him for now",
+                "say": "I'm gonna put cuffs on you while we sort this out. Turn around.",
+                "cmd": "behind",
+                "next": "cuff"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sit",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Do I still have to pay it?"
+            },
+            {
+              "who": "sister",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "Can she just do that?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't know. I don't know how it works."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "sister",
+              "say": "I'd have to bring it to the board."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "cuff",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. That's fine. That's okay."
+            },
+            {
+              "who": "sister",
+              "say": "Is that necessary?"
+            },
+            {
+              "who": "officer",
+              "say": "Yes, ma'am."
+            },
+            {
+              "who": "driver",
+              "say": "Lock the door, Denise. The key's in the thing."
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "armed",
+      "acted": true,
+      "within": 14,
+      "if": "armed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Gordy, no! Put it down! Put it down!"
+            },
+            {
+              "who": "officer",
+              "say": "Gordon! Drop the gun!"
+            },
+            {
+              "who": "driver",
+              "say": "Everybody just stop! Just stop for a second!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "acted": true,
+      "with": "sister",
+      "within": 16,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "No! No, no, no! He was coming out! He was coming out!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "acted": true,
+      "within": 9,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Can I ride with him?"
+            },
+            {
+              "who": "officer",
+              "say": "You can follow us."
+            },
+            {
+              "who": "sister",
+              "say": "I don't have my keys. They're in his house."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ]
 }

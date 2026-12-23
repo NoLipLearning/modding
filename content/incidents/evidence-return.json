@@ -22,15 +22,15 @@
       },
       {
         "k": "Caller",
-        "v": "Desk sergeant: a man is trying to post a stolen leaf blower through the evidence drop slot"
+        "v": "Desk sergeant: a man is forcing something into the evidence drop"
       },
       {
         "k": "History",
-        "v": "The slot is the size of an envelope. The leaf blower is the size of a leaf blower. He has been at it for twenty minutes."
+        "v": "The slot is for envelopes. He has been there twenty minutes."
       },
       {
         "k": "Units",
-        "v": "You, Unit 12. The evidence clerk went home at five."
+        "v": "You, Unit 12. The evidence clerk leaves at five."
       }
     ],
     "caption": "Suspicious person · Paid Leave PD lobby · December 4, 2026, 18:20"
@@ -38,7 +38,7 @@
   "roles": {
     "driver": {
       "label": "Man with a leaf blower",
-      "escapeRadio": "Unit 12, copy, he ran out of the lobby with the leaf blower. Which was the thing he was returning.",
+      "escapeRadio": "Twelve, copy. So he's left the station.",
       "look": {
         "top": 5737262
       }
@@ -75,81 +75,56 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, at {address}. Male is attempting to return a stolen leaf blower through the evidence drop slot. It will not fit. He is trying anyway."
+      "text": "Unit twelve, can you go to the front lobby? The desk says there's a man doing something to the wall."
     },
     {
       "at": 34,
-      "text": "Unit 12, desk sergeant advises he has now tried the night deposit box for the bank next door. It also did not fit."
+      "text": "Twelve, the desk is asking if you're coming."
     }
   ],
   "commandText": {
-    "explain": "Sir, that slot is for envelopes. If that thing is stolen, you hand it to me, and we talk about where it came from."
+    "explain": "Sir, that slot's for envelopes. Hand it to me and tell me where it came from."
   },
   "lines": {
     "agit": [
-      "It says evidence drop! I'm dropping evidence!",
-      "I'm returning it! That's the opposite of stealing!",
-      "It'll fit if I take the nozzle off. Everything fits without the nozzle.",
-      "I'm doing the right thing! Slowly! Badly!",
-      "You can't arrest me for giving it back! That's un-stealing!",
-      "My conscience told me to bring it here. My conscience didn't measure the slot.",
-      "It's not stolen. It's borrowed with no plan to ask.",
-      "I found it! In a garage! That I was in!",
-      "This is a drop-off! Like a library!",
-      "Whose leaf blower? Nobody's. It's an orphan leaf blower."
+      "It says evidence on it!",
+      "It was going in fine a minute ago!",
+      "Do you know how far I carried this?",
+      "I could've just thrown it in the lake."
     ],
-    "gunOut": [
-      "In the lobby?! I'm returning things!",
-      "Okay! Okay! Take it! Take the leaf blower!",
-      "This is why nobody returns anything!",
-      "I'm giving stuff BACK!"
-    ],
+    "gunOut": ["Whoa! Whoa!", "I'm in a police station!", "I'm returning a leaf blower!"],
     "reach": [
-      "Hold on, the receipt. Not my receipt. Somebody's receipt.",
-      "Let me get my phone, I've got a photo of where it came from.",
-      "Wait, the nozzle. The nozzle is in my pocket."
+      "It's my phone. It's my mom calling.",
+      "Hold on. I'm just getting my wallet.",
+      "Let me just get this end."
     ],
     "recording": [
-      "Film this! Film me being honest!",
-      "Yeah, record it. Man returns item, gets arrested. Viral.",
-      "Get the leaf blower in the shot. It's the victim here."
+      "Good, record it. Get the slot.",
+      "Yeah, get this. Get what you're doing to me.",
+      "Did you get me bringing it in?"
     ],
-    "refuse": [
-      "You're not searching me. My pockets are full of nozzle.",
-      "No. The bag is also returned property. Probably.",
-      "I don't consent to the leaf blower being searched. It's been through enough."
-    ],
-    "stall": [
-      "Give me one more try. I think it'll go in sideways.",
-      "Hang on, I'm writing a note to go with it. An apology.",
-      "I'll leave once it's in the slot. That's the deal I made with God."
-    ],
+    "refuse": ["No. I came here to return something.", "I'd rather not.", "There's nothing in there, man."],
+    "stall": ["Hang on. Let me try it one more time.", "Give me a second.", "I'm going. I'm just, hang on."],
     "yelled": [
-      "Don't yell! I came here voluntarily!",
-      "Okay! Okay! I'm putting the blower down!",
-      "Shouting won't make the slot bigger!"
+      "Don't yell at me! I'm the one returning it!",
+      "I'm letting go! I'm letting go!",
+      "What are you yelling at me for?"
     ],
     "calmOk": [
-      "Okay. Here. Take it. I just wanted it to go home.",
-      "Fine. It's from 42 Elm. The garage was open. I'm sorry.",
-      "Alright. Thank you. My mum said I had to bring it back."
+      "Fine. Here.",
+      "Well, thank you. That's all I wanted.",
+      "Alright. I shouldn't have leaned in there."
     ],
-    "calmMeh": [
-      "I'm calm. I'm returning a leaf blower. It's very zen.",
-      "Whatever. I'm calm. The slot's not.",
-      "I'm calm. My arms are tired. It's heavy."
-    ],
+    "calmMeh": ["I am calm! It's stuck!", "Don't tell me to calm down.", "I'll calm down when it goes in."],
     "explainOk": [
-      "Hand it to you. Right. That's simpler. Here.",
-      "Okay. That makes more sense than the slot.",
-      "Fine. It came from a garage on Elm. I'll show you which one."
+      "Well, it should say that on the sign.",
+      "Fine. But I'm not going to the store for an envelope.",
+      "Alright. Then take it, it's heavy."
     ],
     "explainNo": [
-      "The sign says evidence drop! It's my right to drop!",
-      "If I hand it to you, that's a confession!",
-      "I'm not talking. I'm just returning.",
-      "Envelopes only? Where does it say that? Oh. There.",
-      "You'll lose it! The police lose everything!"
+      "It says evidence on it.",
+      "I'm not talking about it. I'm just dropping it off.",
+      "Am I in trouble or not?"
     ]
   },
   "civilians": {
@@ -196,7 +171,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, I'm in the lobby. There's a man fighting the evidence slot."
+            "text": "Twelve, I'm in the lobby."
           }
         }
       ]
@@ -204,7 +179,7 @@
     "ran": {
       "do": [
         {
-          "radio": "Unit 12, copy, foot pursuit from our own front door. Units are, technically, right here."
+          "radio": "Twelve, he's running from where?"
         }
       ]
     }
@@ -220,11 +195,11 @@
     "vars": {
       "first": ["Kyle", "Shane", "Dwayne", "Corey", "Brent", "Travis", "Darryl", "Wade"],
       "last": ["Hubbard", "Fennimore", "Ostrowski", "Plunkett", "Tibbs", "Yardley", "Coyle", "Sorensen"],
-      "alias": ["a good Samaritan", "The Returner", "Somebody's nephew"],
+      "alias": ["John", "Chris. Chris Smith", "Matt"],
       "where": [
-        "a garage on Elm. The door was open. That's basically an invitation",
-        "my neighbour's shed. He has three. Nobody needs three",
-        "a yard sale. Nobody was at the yard sale. It was a yard"
+        "a garage on Elm. The door was open",
+        "a garage. On Elm. I just kinda leaned in",
+        "over on Elm. It was right inside the garage"
       ]
     },
     "facts": [
@@ -232,34 +207,34 @@
         "id": "where",
         "label": "Where it came from",
         "truth": "{where}",
-        "lie": ["I've always had it. It's a family blower"],
+        "lie": ["I found it. It was out on the street"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.35,
           "flee": 0.8
         },
         "evidence": {
-          "witness": "the desk sergeant says a leaf blower was reported stolen on Elm this morning",
-          "search": "a printout of a stolen-property report: one leaf blower, yellow, Elm Street"
+          "witness": "the desk sergeant says a yellow leaf blower was stolen on Elm this morning",
+          "search": "nothing but his phone, with four missed calls from Mom"
         },
-        "callout": "A yellow leaf blower was reported stolen on Elm this morning.",
-        "confess": ["Okay. {truth}.", "...{truth}. I felt bad. I came back."]
+        "callout": "We had one stolen on Elm this morning. A yellow one.",
+        "confess": ["Okay. {truth}.", "It was in {truth}."]
       },
       {
         "id": "tries",
         "label": "Tries at the slot",
-        "truth": "about thirty. Thirty-one with the nozzle off",
-        "lie": ["just the once"],
+        "truth": "a while. Fifteen, twenty minutes",
+        "lie": ["I just got here"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
           "flee": 0.7
         },
         "evidence": {
-          "witness": "the desk sergeant says he has been at the slot for twenty minutes"
+          "witness": "the desk sergeant says he's been at the slot for twenty minutes"
         },
-        "callout": "The desk says twenty minutes at the slot.",
-        "confess": ["Fine. {truth}.", "{truth}. It's a stubborn slot."]
+        "callout": "The desk says you've been at it twenty minutes.",
+        "confess": ["Yeah. {truth}.", "Okay. {truth}."]
       },
       {
         "id": "name",
@@ -275,8 +250,8 @@
           "license": "{first} {last}",
           "search": "a license in his bag says {first} {last}"
         },
-        "callout": "Your license says {truth}.",
-        "confess": ["Fine. {truth}.", "...{truth}. Don't tell my mum."]
+        "callout": "That's not what your license says.",
+        "confess": ["Yeah. {truth}.", "It's {truth}. Sorry."]
       }
     ],
     "common": [],
@@ -287,7 +262,7 @@
         "text": "Where did the leaf blower come from?",
         "fact": "where",
         "truth": ["{claim}.", "Honestly? {claim}."],
-        "lie": ["{claim}.", "{claim}. Since birth."],
+        "lie": ["{claim}."],
         "opens": ["tries"]
       },
       {
@@ -296,22 +271,14 @@
         "text": "How many times have you tried that slot?",
         "fact": "tries",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Maybe two."]
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Here. I'm a returner, not a criminal.",
-          "Yeah. Bag. Front pocket. Under the nozzle.",
-          "Here. That's my good photo."
-        ],
-        "lie": [
-          "I left it at home. With my conscience.",
-          "Not on me. Everything I own is a leaf blower.",
-          "It's in the slot. I tried that too."
-        ],
+        "truth": ["Yeah. Here.", "Hang on, it's in my back pocket."],
+        "lie": ["I don't have it on me.", "It's at home."],
         "gives": "license"
       },
       {
@@ -320,30 +287,26 @@
         "text": "What's your name?",
         "fact": "name",
         "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}.", "Uh... {claim}."]
+        "lie": ["{claim}."]
       },
       {
         "id": "why",
         "label": "Why here?",
         "text": "Why bring it to the police station?",
-        "truth": [
-          "It felt like the honest thing. Then it felt like a trap. Then I was already here.",
-          "I couldn't take it back myself. He's got a dog. The dog saw me.",
-          "My mum made me. She's in the car. She's watching."
-        ]
+        "truth": ["My mom told me to.", "I felt bad. I don't know. I had it in the kitchen and I felt bad."]
       }
     ],
     "witnesses": {
-      "clerk": ["A yellow leaf blower was reported stolen on Elm this morning. That one's yellow."],
-      "shopper": ["He's been at the slot since I got here. He apologised to it."]
+      "clerk": ["There's a report on that. Yellow leaf blower, Elm Street, this morning."],
+      "shopper": ["He was already doing that when I sat down."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 6:20 p.m., an officer responded to the station's own lobby, where a man was attempting to return a stolen leaf blower through the evidence drop slot. The following video was captured by the officer's body-worn camera. The slot has since been labelled more clearly.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 6:20 p.m., an officer was sent to the lobby of the officer's own station, where a man was attempting to return a leaf blower. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "talked",
       "name": "Returned to Sender",
-      "text": "You talked him into handing the leaf blower in at the front desk. He asked for a receipt. You gave him one.",
+      "text": "The leaf blower was returned to its owner. The wall is being looked at.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -355,7 +318,7 @@
     {
       "id": "cuffed",
       "name": "Self Delivery",
-      "text": "You arrested a man for returning stolen goods. Technically a crime. Morally a mess.",
+      "text": "One man was arrested for returning stolen property. The owner can have it back after the trial.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -364,7 +327,7 @@
     {
       "id": "fled",
       "name": "Blown Away",
-      "text": "He ran with the leaf blower. It was never going to fit anyway.",
+      "text": "He ran out of a police station. The leaf blower was still in the wall.",
       "when": {
         "fled": true
       }
@@ -372,8 +335,722 @@
     {
       "id": "evidence",
       "name": "Exhibit A",
-      "text": "It went wrong outside your own station. The camera on the drop slot caught everything.",
+      "text": "The lobby was closed for the evening. There is a second report on the leaf blower now.",
       "when": {}
+    }
+  ],
+  "pain": {
+    "driver": {
+      "shot": [
+        "Aah! Are you kidding me? You shot me! In the police station!",
+        "Aah! Why? I brought it back! I brought it back!"
+      ],
+      "hit": ["Ow! What was that for?", "Ow! Okay! I'm not touching it!"],
+      "tased": ["Aah! Aah, I let go! I let go!", "Aah! Stop! Stop!"],
+      "sprayed": ["Aah! It's in my eyes! What did I do?"],
+      "held": ["Ow! My elbow doesn't go that way!", "I came here! I came here on my own!"],
+      "running": ["Forget it! I'm never doing this again!"],
+      "givesUp": ["Fine. Fine! Take me in. I'm already here."]
+    },
+    "shopper": {
+      "shot": ["Ow! Oh God! I just came for a form!"],
+      "hit": ["Hey! I'm filling out a form!"],
+      "scared": ["I'll come back. I can come back tomorrow."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "slot",
+      "acted": true,
+      "within": 4,
+      "start": "start",
+      "away": {
+        "dist": 9,
+        "lines": ["Where are you going? It's still stuck!", "Hey! Somebody's gotta take this!"]
+      },
+      "broken": {
+        "gun": ["Whoa! It's a leaf blower! It's a leaf blower!", "Okay! I'm letting go! I let go!"],
+        "tased": ["Aah! Aah, my arm!", "Okay! Okay! Stop!"],
+        "cuffed": [
+          "This is unbelievable. I was bringing it back! I was bringing it back!",
+          "Can somebody call my mom?"
+        ],
+        "order": ["I'm holding something!", "Fine. Fine, I'm doing it."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["scrape", "desk", "help"]
+        },
+        {
+          "id": "scrape",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "It goes in! It went in a second ago! Who the hell makes a slot like this?"
+            },
+            {
+              "who": "officer",
+              "say": "What are you doing?"
+            },
+            {
+              "who": "driver",
+              "say": "What does it look like? I'm turning something in."
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "desk",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "You're up. I'm on the phone."
+            },
+            {
+              "who": "officer",
+              "say": "You're not on the phone."
+            },
+            {
+              "who": "clerk",
+              "say": "I'm about to be. Can you go see what he's doing?"
+            },
+            {
+              "who": "officer",
+              "say": "Hey, man. What are you doing?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm turning something in. That's what it's for, isn't it?"
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "help",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Finally. Push on that end."
+            },
+            {
+              "who": "officer",
+              "say": "What is it?"
+            },
+            {
+              "who": "driver",
+              "say": "It's a leaf blower. You push and I turn it."
+            },
+            {
+              "who": "officer",
+              "say": "I'm not gonna push it."
+            },
+            {
+              "who": "driver",
+              "say": "Then what did you come over here for?"
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "what",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "That slot's for envelopes."
+            },
+            {
+              "who": "driver",
+              "say": "It says evidence!"
+            },
+            {
+              "who": "officer",
+              "say": "Right, but it's, you put it in an envelope first. Then you put the envelope in."
+            },
+            {
+              "who": "driver",
+              "say": "So I gotta go buy an envelope? I'm trying to do a good thing here and I gotta go to the store?"
+            },
+            {
+              "who": "officer",
+              "say": "Is that evidence?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "That's your job. I found it, I brought it in. You're welcome."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where'd you find it?",
+                "say": "Where'd you find it?",
+                "next": "where"
+              },
+              {
+                "label": "Let go of it for me",
+                "say": "Let go of it for a second.",
+                "next": "letgo"
+              },
+              {
+                "label": "Whose name is on it?",
+                "say": "There's a name on it. Is that you?",
+                "next": "tape"
+              }
+            ]
+          }
+        },
+        {
+          "id": "where",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Outside! It was outside. Does it matter?"
+            },
+            {
+              "who": "officer",
+              "say": "Okay, but outside where? Whose house was it in front of?"
+            },
+            {
+              "who": "driver",
+              "say": "On Elm. Near the street, right there where anybody could take it."
+            },
+            {
+              "who": "officer",
+              "say": "You thought it was trash."
+            },
+            {
+              "who": "driver",
+              "say": "I thought somebody should do something about it. And I did."
+            }
+          ],
+          "next": "elm"
+        },
+        {
+          "id": "letgo",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No! I almost got it! It went in a second ago!"
+            },
+            {
+              "who": "officer",
+              "say": "Let go of it, please."
+            },
+            {
+              "who": "driver",
+              "say": "It's gonna fall."
+            },
+            {
+              "who": "officer",
+              "say": "Sir. Let go."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "See, now it's stuck. It wasn't stuck when I was holding it."
+            },
+            {
+              "who": "officer",
+              "say": "Where'd it come from?"
+            },
+            {
+              "who": "driver",
+              "say": "Elm! I found it on Elm!"
+            }
+          ],
+          "next": "elm"
+        },
+        {
+          "id": "tape",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "So what? It came like that."
+            },
+            {
+              "who": "officer",
+              "say": "It came with a name on it?"
+            },
+            {
+              "who": "driver",
+              "say": "I didn't put it there!"
+            },
+            {
+              "who": "officer",
+              "say": "Where'd you get it?"
+            },
+            {
+              "who": "driver",
+              "say": "Over on Elm. It was just sitting there, and nobody was watching it."
+            }
+          ],
+          "next": "elm"
+        },
+        {
+          "id": "elm",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "We had one go missing on Elm."
+            },
+            {
+              "who": "officer",
+              "say": "A leaf blower?"
+            },
+            {
+              "who": "clerk",
+              "say": "This morning. Yellow. I got the thing right here, I was gonna give it to you."
+            },
+            {
+              "who": "officer",
+              "say": "When were you gonna give it to me?"
+            },
+            {
+              "who": "clerk",
+              "say": "You just walked in."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "shopper",
+              "say": "Sorry. Did you say Elm?"
+            },
+            {
+              "who": "clerk",
+              "say": "Sir, I'll be with you in a minute."
+            },
+            {
+              "who": "shopper",
+              "say": "No, I live on Elm."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "shopper",
+              "say": "That's mine. That's my leaf blower."
+            },
+            {
+              "who": "driver",
+              "say": "Says who?"
+            },
+            {
+              "who": "shopper",
+              "say": "It's got my name on it."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "You said you found it",
+                "say": "You said you found it.",
+                "next": "found"
+              },
+              {
+                "label": "Did you know it was gone?",
+                "say": "You didn't notice it was gone?",
+                "next": "notice"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "found"
+            }
+          }
+        },
+        {
+          "id": "found",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I did! I found it! It was in his garage!"
+            },
+            {
+              "who": "shopper",
+              "say": "You were in my garage?"
+            },
+            {
+              "who": "driver",
+              "say": "The door was wide open! I didn't go in in, I leaned. Who leaves a door open like that?"
+            }
+          ],
+          "next": "back"
+        },
+        {
+          "id": "notice",
+          "steps": [
+            {
+              "who": "shopper",
+              "say": "I called about it this morning. Then I went out to look for it, and that's when I saw the bike was gone."
+            },
+            {
+              "who": "officer",
+              "say": "What bike?"
+            },
+            {
+              "who": "shopper",
+              "say": "That's what I'm here for. The bike."
+            }
+          ],
+          "next": "back"
+        },
+        {
+          "id": "back",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I brought it back! Why is nobody saying that? I walked in here on my own two feet and I brought it back!"
+            },
+            {
+              "who": "shopper",
+              "say": "Why didn't you bring it to my house?"
+            },
+            {
+              "who": "driver",
+              "say": "With that dog? You need to do something about that dog."
+            },
+            {
+              "who": "shopper",
+              "say": "He's friendly."
+            },
+            {
+              "who": "driver",
+              "say": "He came right at me! And I dropped it, and I still went back for it!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you take the bike?",
+                "say": "Did you take his bike?",
+                "next": "bike"
+              },
+              {
+                "label": "Why today?",
+                "say": "What made you bring it back?",
+                "next": "why"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bike",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Oh, so now I took a bike!"
+            }
+          ],
+          "random": ["bikeNo", "bikeYes"]
+        },
+        {
+          "id": "bikeNo",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You sure?"
+            },
+            {
+              "who": "driver",
+              "say": "What would I do with a bike? I had both hands on the leaf blower! Think about it!"
+            },
+            {
+              "who": "shopper",
+              "say": "So somebody else was in there too?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "You wanna leave that garage door down, sir."
+            }
+          ],
+          "next": "settle"
+        },
+        {
+          "id": "bikeYes",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "What color?"
+            },
+            {
+              "who": "shopper",
+              "say": "Red."
+            },
+            {
+              "who": "driver",
+              "say": "Well, that's outside."
+            },
+            {
+              "who": "officer",
+              "say": "It's outside?"
+            },
+            {
+              "who": "driver",
+              "say": "Locked up out front. How the hell else was I supposed to get here? You ever try to get one of those on the bus? They won't let you."
+            },
+            {
+              "who": "shopper",
+              "say": "You locked it?"
+            },
+            {
+              "who": "driver",
+              "say": "Well, yeah. It's a nice bike."
+            },
+            {
+              "flag": "bike"
+            }
+          ],
+          "next": "settle"
+        },
+        {
+          "id": "why",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Because it's the right thing to do! And my mom saw it in the kitchen."
+            },
+            {
+              "who": "officer",
+              "say": "You live with your mom?"
+            },
+            {
+              "who": "driver",
+              "say": "That's not, she said either I take it back or she's calling you guys. So I took it back. And this is what I get."
+            },
+            {
+              "who": "shopper",
+              "say": "Is it still full? I had just filled it."
+            },
+            {
+              "who": "driver",
+              "say": "I didn't even use it! I don't have a yard!"
+            }
+          ],
+          "next": "settle"
+        },
+        {
+          "id": "settle",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Sarge, you want a report on this?"
+            },
+            {
+              "who": "clerk",
+              "say": "What time is it?"
+            },
+            {
+              "who": "officer",
+              "say": "Six twenty-five."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "It's up to him. If he's got his stuff back, he's got his stuff back."
+            },
+            {
+              "who": "officer",
+              "say": "Sir, do you wanna press charges?"
+            },
+            {
+              "who": "shopper",
+              "say": "I just want it out of the wall."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Help him pull it out",
+                "say": "Okay. You pull, I'll hold the flap.",
+                "next": "pull"
+              },
+              {
+                "label": "He still took it",
+                "say": "You still took it, man. Turn around for me.",
+                "cmd": "behind",
+                "next": "arrest"
+              },
+              {
+                "label": "Go home. Both of you",
+                "say": "Alright. Take your stuff and go home. You too.",
+                "next": "home"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pull",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Turn it. No, turn it. The other way. Now you see what I was dealing with?"
+            },
+            {
+              "who": "shopper",
+              "say": "Please don't crack it."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Okay. There. It's out."
+            },
+            {
+              "who": "clerk",
+              "say": "That slot's for envelopes. There's a mark on it now."
+            },
+            {
+              "who": "shopper",
+              "say": "Thank you. Is somebody still gonna do my form?"
+            },
+            {
+              "who": "driver",
+              "say": "Nobody's gonna say thank you to me? Nobody?"
+            },
+            {
+              "who": "officer",
+              "say": "Give me your name first."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "home",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's it? That's all I get?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Go."
+            },
+            {
+              "who": "shopper",
+              "say": "How am I supposed to get it home? I walked here."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I could carry it."
+            },
+            {
+              "who": "shopper",
+              "say": "No, that's okay."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I brought it back!"
+            },
+            {
+              "who": "officer",
+              "say": "I know you did."
+            },
+            {
+              "who": "driver",
+              "say": "I should've just kept the damn thing!"
+            },
+            {
+              "who": "clerk",
+              "say": "Take him around the side, the front one's sticking."
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "acted": true,
+      "within": 6,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "shopper",
+              "say": "Can I take that, or is it evidence now?"
+            },
+            {
+              "who": "clerk",
+              "say": "It's evidence now."
+            },
+            {
+              "who": "shopper",
+              "say": "But it's mine."
+            },
+            {
+              "who": "clerk",
+              "say": "You can fill out a form."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "acted": true,
+      "within": 8,
+      "when": {
+        "event": "tased"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "In the lobby? Come on."
+            },
+            {
+              "who": "shopper",
+              "say": "I'm gonna wait outside."
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ]
 }

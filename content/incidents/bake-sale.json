@@ -22,15 +22,15 @@
       },
       {
         "k": "Caller",
-        "v": "Bake sale organiser: a man is refusing to leave the table after being accused of selling store-bought cookies"
+        "v": "Bake sale organizer: a man has been asked to leave twice and won't"
       },
       {
         "k": "History",
-        "v": "The cookies are perfectly round. All of them. The organiser has seen the plastic tray in his car."
+        "v": "She says he's selling store-bought cookies. She's seen the box."
       },
       {
         "k": "Units",
-        "v": "You, Unit 12. Backup Unit 14 is already at the bake sale, buying."
+        "v": "You, Unit 12. Unit 14 is nearby."
       }
     ],
     "caption": "Disturbance · Church bake sale · December 4, 2026, 11:15"
@@ -38,7 +38,7 @@
   "roles": {
     "driver": {
       "label": "Man with the cookies",
-      "escapeRadio": "Unit 12, copy, he ran off behind the church with the cookies. Units are aware. Several units are hungry.",
+      "escapeRadio": "Twelve, copy, he's running. Behind the church, you said?",
       "temper": null,
       "onSight": true
     }
@@ -51,82 +51,45 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, disturbance at {address}. Bake sale. A male is accused of passing off store-bought cookies as homemade. He is refusing to leave the table and is, quote, guarding the evidence."
+      "text": "Unit twelve, disturbance at {address}. It's a bake sale. Caller says there's a man at one of the tables and he won't leave."
     },
     {
       "at": 34,
-      "text": "Unit 12, organiser advises he has now offered to bake a fresh batch on site. They do not have an oven."
+      "text": "Twelve, caller wants to know how long you'll be."
     }
   ],
   "commandText": {
-    "explain": "Sir, Paid Leave Police. It's a church bake sale. The sign says homemade. If they're from a shop, you take them home and nobody gets arrested over a cookie."
+    "explain": "Sir, it's their sale, and they're asking you to go. Take the cookies and nobody's in trouble."
   },
   "lines": {
     "agit": [
-      "They're homemade! I made them! At home! In a shop!",
-      "Perfectly round is a skill! It's called talent!",
-      "I've been baking these for years. Every year. Since the shop opened.",
-      "She's jealous! Her brownies are flat!",
-      "You can't prove a cookie's history!",
-      "I took them out of the box at home! That's homemade!",
-      "What's the difference? Love! I put love in the bag!",
-      "It's a church! Where's the forgiveness?",
-      "Taste one! Go on! That's homemade, that is!",
-      "I'm not leaving! My cookies are outselling her lemon bars!"
+      "You haven't even tried one, boss.",
+      "It's cookies! Everybody likes cookies!",
+      "Okay, but keep it down, she's right inside.",
+      "What do you want? You want the whole tray? Take the tray."
     ],
-    "gunOut": [
-      "At a bake sale?! At a church?!",
-      "Okay! Okay! Take the cookies! They're on the house!",
-      "Over a cookie?! Forgive me!",
-      "It's a church, man! It's a church!"
-    ],
+    "gunOut": ["Whoa, whoa. Okay! Okay!", "There's kids here, man!", "I'm not doing anything!"],
     "reach": [
-      "Hold on, a napkin. They're a bit crumbly. Like real ones.",
-      "Let me get my phone, I've got a photo of my oven.",
-      "Wait, the recipe. It's in my pocket. It's the back of a box."
+      "Hang on, I'm just getting my phone.",
+      "It's my wallet. It's just my wallet.",
+      "Let me just get the lid."
     ],
     "recording": [
-      "Film the cookies! Look how round they are! That's skill!",
-      "Yeah, record it. Persecuted at a bake sale.",
-      "Get my good side. And the price tag. Two dollars, homemade."
+      "Do you have to film this?",
+      "Is that thing on? Come on.",
+      "Please don't put this anywhere."
     ],
     "stall": [
-      "Let me sell the last dozen, then I'll go.",
-      "Give me a minute, I'm finishing a sale.",
-      "One more customer. She's very interested."
+      "Two minutes, boss. Two minutes.",
+      "Hold on. Let me just wrap these up.",
+      "One second. Okay? One second."
     ],
-    "refuse": [
-      "You're not searching my car! There's nothing in there! Especially not a plastic tray!",
-      "No. My bag is personal. And full of receipts. Personal receipts.",
-      "Don't touch the tin. It's a family tin. From the shop."
-    ],
-    "yelled": [
-      "Don't shout! It's a church!",
-      "Okay! Okay! Bake sale voice!",
-      "Shouting at a bake sale. Shame on you. I'll pray for you."
-    ],
-    "calmOk": [
-      "Okay. Fine. They're from a shop. But I chose them with love.",
-      "Alright. I'll go. Can I at least take my two dollars?",
-      "Fine. I'll go. Don't tell my mother."
-    ],
-    "calmMeh": [
-      "I'm calm. I'm at a church. I'm very calm.",
-      "Whatever. I'm relaxed. My cookies speak for themselves.",
-      "I'm calm. I'm just sticking to my recipe."
-    ],
-    "explainOk": [
-      "Take them home and nobody gets arrested. That's... reasonable.",
-      "Okay. Fair. They're from the shop on Main. I'm sorry.",
-      "Alright. Next year I'll actually bake. Probably."
-    ],
-    "explainNo": [
-      "They are homemade! At home! I opened them at home!",
-      "The sign doesn't say whose home!",
-      "Arrest the lemon bars! They're suspicious too!",
-      "I'm not going anywhere until somebody tastes one!",
-      "That's not a bake sale rule, that's a bake sale opinion!"
-    ]
+    "refuse": ["No. Why do you need to do that?", "You're not going in my car.", "I'd rather you didn't."],
+    "yelled": ["Okay, boss! Okay!", "They can hear you inside.", "Alright, alright. I heard you."],
+    "calmOk": ["Okay. Yeah, you're right.", "Alright. I'll go.", "Yeah. Okay. I'm sorry."],
+    "calmMeh": ["I am calm.", "I'm fine. I'm just standing here.", "You don't have to talk to me like that."],
+    "explainOk": ["Okay. That's fair.", "Yeah. No, I get it.", "Alright. I'll take them home."],
+    "explainNo": ["I'm not in anybody's way.", "I paid for the table.", "She's just mad. That's all this is."]
   },
   "civilians": [
     {
@@ -255,7 +218,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at the church. It's a bake sale. I'm told it's serious."
+            "text": "Twelve, I'm at the church."
           }
         }
       ]
@@ -265,58 +228,55 @@
     "wording": {
       "explained": "Explained the bake sale rules",
       "notExplained": "Never explained why he had to leave"
-    }
+    },
+    "goodEndings": ["cuffed", "talked"]
   },
   "story": {
     "vars": {
       "first": ["Gerald", "Douglas", "Martin", "Roger", "Ian", "Clive", "Kevin", "Malcolm"],
       "last": ["Butterworth", "Crumble", "Ashby", "Partridge", "Pembleton", "Royce", "Sugden", "Willoughby"],
-      "alias": ["a humble baker", "Brother Cookie", "a parishioner"],
+      "alias": ["Bob", "Mike. Just Mike", "Dave"],
       "made": [
-        "the shop on Main. Family Value Pack. Two for five",
-        "the big shop. Aisle nine. I took them out of the tray at home",
-        "a shop. A nice one. With an oven in the back, probably"
+        "the store on Main. This morning, when they opened",
+        "the store. The big one, out by the highway",
+        "I got them at the store. I took them out of the box in the car"
       ],
-      "sold": [
-        "thirty-eight dollars. More than the lemon bars",
-        "about forty. I've been very popular",
-        "twenty-six, plus a pledge"
-      ]
+      "sold": ["about forty dollars", "thirty-eight, I think", "twenty-six dollars. Maybe a little more"]
     },
     "facts": [
       {
         "id": "made",
         "label": "Where they're from",
         "truth": "{made}",
-        "lie": ["my own oven, from my nan's recipe"],
+        "lie": ["I made them. Last night"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.35,
           "flee": 0.8
         },
         "evidence": {
-          "witness": "the organiser saw a plastic shop tray in his car",
-          "search": "a plastic tray with 'Family Value Pack' on it"
+          "witness": "the organizer saw a store tray in his car",
+          "search": "a store receipt from eight this morning, six trays of cookies"
         },
-        "callout": "There's a shop tray in your car. Family Value Pack.",
-        "confess": ["Fine. {truth}.", "...{truth}. They're very good, though."]
+        "callout": "She saw the store tray in your car.",
+        "confess": ["Okay. {truth}.", "Alright, alright. {truth}."]
       },
       {
         "id": "sold",
         "label": "Money taken",
         "truth": "{sold}",
-        "lie": ["nothing yet. I'm doing it for the church"],
+        "lie": ["I just got here. I haven't sold any"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.4,
           "flee": 0.7
         },
         "evidence": {
-          "witness": "the organiser says he has been selling them for two dollars each all morning",
-          "search": "a jar with thirty-eight dollars and a button"
+          "witness": "the organizer says he's been selling them all morning",
+          "search": "a jar with about forty dollars in it"
         },
-        "callout": "Your jar's got about forty dollars in it.",
-        "confess": ["Okay. {truth}.", "{truth}. It's all going to the church. Most of it."]
+        "callout": "That jar's got about forty dollars in it.",
+        "confess": ["Okay, {truth}.", "{truth}. It's all theirs, I'm not keeping it."]
       },
       {
         "id": "name",
@@ -332,8 +292,8 @@
           "license": "{first} {last}",
           "search": "a license in his wallet says {first} {last}"
         },
-        "callout": "Your license says {truth}.",
-        "confess": ["Fine. {truth}.", "...{truth}. Baker."]
+        "callout": "That's not what your license says.",
+        "confess": ["Yeah. {truth}.", "It's {truth}. Sorry. I don't know why I said that."]
       }
     ],
     "common": [],
@@ -344,7 +304,7 @@
         "text": "Where did the cookies come from?",
         "fact": "made",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. With love."],
+        "lie": ["{claim}."],
         "opens": ["sold"]
       },
       {
@@ -352,33 +312,25 @@
         "label": "How much taken?",
         "text": "How much have you made selling them?",
         "fact": "sold",
-        "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. For the roof fund."]
+        "truth": ["{claim}.", "I don't know. {claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "why",
         "label": "Why fake it?",
         "text": "Why not just bake some?",
         "truth": [
-          "I can't bake. I burnt water once. In a kettle.",
-          "Margaret wins every year. Every year. I just wanted to win once.",
-          "My oven's been broken since 2019. I'm too proud to say."
+          "My oven's broke.",
+          "I was gonna. I got home late and I fell asleep on the couch.",
+          "My wife signed me up. I didn't even know till Thursday."
         ]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Here. Careful, there are crumbs in my wallet.",
-          "Yeah. Here. I'm a man of the church.",
-          "Here. That's from before I started baking."
-        ],
-        "lie": [
-          "It's in the car. Don't look in the car.",
-          "Not on me. I came to bake, not to be identified.",
-          "I left it at home. Where I bake."
-        ],
+        "truth": ["Yeah. Hang on. Here.", "Here you go. That's my old address."],
+        "lie": ["It's in the car.", "I don't have it on me."],
         "gives": "license"
       },
       {
@@ -387,19 +339,19 @@
         "text": "What's your name?",
         "fact": "name",
         "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}.", "Uh... {claim}. Baker."]
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "clerk": ["I saw the tray in his car. 'Family Value Pack'. In a church car park."]
+      "clerk": ["He had the store tray right there in the front seat. I walked past it."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:15 a.m., an officer responded to the bake sale at the First Church of the Deductible, after a man was accused of selling store-bought cookies as homemade. The following video was captured by the officer's body-worn camera. The lemon bars were also investigated.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:15 a.m., an officer responded to a bake sale at the First Church of the Deductible, where a man had refused to leave a table. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "talked",
       "name": "Homemade-ish",
-      "text": "You talked him into relabeling the cookies 'home-adjacent'. They sold out.",
+      "text": "He stayed ten more minutes. The pastor had two.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -411,7 +363,7 @@
     {
       "id": "cuffed",
       "name": "Store-Bought Arrest",
-      "text": "You cuffed a man over store-bought cookies. The church prayed for him. And for you, louder.",
+      "text": "One man was arrested over cookies. The department returned the forty dollars to the church by check.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -420,7 +372,7 @@
     {
       "id": "fled",
       "name": "Fled with the Evidence",
-      "text": "He ran off with the cookies. The church has since forgiven him. The bake sale committee has not.",
+      "text": "He ran. His wife was told he had gone to get ice.",
       "when": {
         "fled": true
       }
@@ -428,8 +380,621 @@
     {
       "id": "sinful",
       "name": "Unholy",
-      "text": "It went wrong on the church lawn. The bake sale raised a record amount from people who came to look.",
+      "text": "The bake sale closed early. The cookies are in evidence.",
       "when": {}
+    }
+  ],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Oh my God! Oh my God, over this?", "Aah, God! Somebody get my wife! Get my wife!"],
+      "hit": ["Ow! What is the matter with you?", "Okay! Okay, I'm leaving! I'm leaving!"],
+      "tased": ["Aah! Aah, okay! Okay! Okay!", "Aah! Please! Please!"],
+      "sprayed": ["Aah! My eyes, I can't see! It's in my mouth!"],
+      "held": ["Ow! Ow, my wrist! I'm not fighting you!", "Not on the grass! Everybody can see me!"],
+      "running": ["I'm going! She told me to go, I'm going!"],
+      "givesUp": ["Okay. Okay, you got me. I'm sorry."]
+    },
+    "clerk": {
+      "shot": ["Oh! Oh, dear God!"],
+      "hit": ["Don't you put your hands on me!"],
+      "scared": ["Lord, Lord, Lord. Okay. I'm going inside."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "table",
+      "acted": true,
+      "within": 4,
+      "start": "start",
+      "away": {
+        "dist": 9,
+        "lines": ["Is that it? Am I good?", "Are you getting her? Don't get her."]
+      },
+      "broken": {
+        "gun": ["Whoa. Hey. Hey! There's kids here!", "Okay, okay, I'll go. I'll go right now."],
+        "tased": ["Aah! God! Okay! Okay!", "Stop, stop, stop! I'm not doing anything!"],
+        "cuffed": ["Are you serious right now?", "Okay. Can you just walk me out the back way?"],
+        "order": ["Okay, what, what do you want me to do?", "Alright. I heard you."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["askedTwice", "tenDollars", "offer"]
+        },
+        {
+          "id": "askedTwice",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Thank you for coming. It's him. I've asked him, I've asked him nicely, two times now, and he just keeps selling them."
+            },
+            {
+              "who": "driver",
+              "say": "'Cause people want them! Boss, there was a line. There was a line out to the sidewalk."
+            },
+            {
+              "who": "clerk",
+              "say": "There was no line."
+            },
+            {
+              "who": "pizza",
+              "say": "Is it still two dollars?"
+            },
+            {
+              "who": "driver",
+              "say": "Two dollars, or I'll do you three for five. Take the big one, take that one."
+            },
+            {
+              "who": "clerk",
+              "say": "Don't buy that."
+            }
+          ],
+          "next": "who"
+        },
+        {
+          "id": "tenDollars",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Are you here about the cookies?"
+            },
+            {
+              "who": "officer",
+              "say": "Somebody called about a disturbance."
+            },
+            {
+              "who": "pizza",
+              "say": "Oh. That's probably him, then. He's got change for a ten, if you need it."
+            },
+            {
+              "who": "driver",
+              "say": "And he bought two! Tell him how they were. Tell him."
+            },
+            {
+              "who": "clerk",
+              "say": "Officer. Over here. I'm the one who called."
+            }
+          ],
+          "next": "who"
+        },
+        {
+          "id": "offer",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Hey, boss! There he is. How are you doing, you hungry?"
+            },
+            {
+              "who": "officer",
+              "say": "I'm okay."
+            },
+            {
+              "who": "driver",
+              "say": "They're two dollars, but you're working, you're out here working, I'm not gonna charge you. Here."
+            },
+            {
+              "who": "clerk",
+              "say": "Do not give him a cookie."
+            }
+          ],
+          "next": "who"
+        },
+        {
+          "id": "who",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. What's going on?"
+            },
+            {
+              "who": "clerk",
+              "say": "He's selling store cookies."
+            },
+            {
+              "who": "officer",
+              "say": "He's what?"
+            },
+            {
+              "who": "clerk",
+              "say": "It's a homemade sale. It's on the sign. I was up at five in the morning doing lemon bars, I did six dozen, and he walks in with a, with a tray."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, that's not really something I can-"
+            },
+            {
+              "who": "driver",
+              "say": "Boss, try one. Just try one, and then you tell me what's wrong with it.",
+              "gap": 0
+            },
+            {
+              "who": "clerk",
+              "say": "It's on the sign."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Okay, hang on. Sir, she wants you to leave."
+            },
+            {
+              "who": "driver",
+              "say": "Absolutely. A hundred percent. Can I leave you a couple, though? For the car?"
+            },
+            {
+              "who": "officer",
+              "say": "No, sir. She doesn't want the table here, she doesn't want you here. She wants you to leave now."
+            },
+            {
+              "who": "driver",
+              "say": "No, I know, and I'm going. I've just, I've got somebody coming by first."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you make these?",
+                "say": "Did you make these?",
+                "next": "made"
+              },
+              {
+                "label": "Pack it up, please",
+                "say": "Go ahead and pack it up for me.",
+                "next": "pack"
+              },
+              {
+                "label": "Who's coming?",
+                "say": "Who's coming by?",
+                "next": "coming"
+              }
+            ]
+          }
+        },
+        {
+          "id": "made",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Did I make them? Look at them! Yeah, I made them, I was up all night with these."
+            },
+            {
+              "who": "clerk",
+              "say": "Oh, come on."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. How long do they go in for?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "In the oven? Like, how many minutes?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, in the oven."
+            },
+            {
+              "who": "driver",
+              "say": "Till they're done. You can smell it. You know what, take two, take one for your partner."
+            }
+          ],
+          "next": "sticker"
+        },
+        {
+          "id": "pack",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Ten minutes. Boss, ten minutes, and I'll fold up the table, I'll fold up her table, I'll sweep the lawn, whatever you guys need."
+            },
+            {
+              "who": "clerk",
+              "say": "It's not your table."
+            },
+            {
+              "who": "officer",
+              "say": "What happens in ten minutes?"
+            },
+            {
+              "who": "driver",
+              "say": "Nothing. Nothing happens."
+            }
+          ],
+          "next": "sticker"
+        },
+        {
+          "id": "coming",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My wife. She's inside doing the coffee. She's gonna bring some people out."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. You want me to go get her?"
+            },
+            {
+              "who": "driver",
+              "say": "No. No, no. Please don't go in there."
+            },
+            {
+              "flag": "wife"
+            }
+          ],
+          "next": "sticker"
+        },
+        {
+          "id": "sticker",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "There's a sticker on this."
+            },
+            {
+              "who": "driver",
+              "say": "That's the price. That's just what I, no. Give me that one, I'll get you a better one."
+            },
+            {
+              "who": "pizza",
+              "say": "It says four ninety-nine."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Shit. That's off the tray. Sorry."
+            },
+            {
+              "who": "officer",
+              "say": "Where'd the tray come from?"
+            },
+            {
+              "who": "driver",
+              "say": "The tray's from the store."
+            },
+            {
+              "who": "clerk",
+              "say": "I saw it in his car. I wasn't looking, I was out there getting the chairs, and it was right on the seat with the receipt."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "So you bought them",
+                "say": "So you bought them.",
+                "next": "bought"
+              },
+              {
+                "label": "Why not just tell people?",
+                "say": "So why didn't you just say that?",
+                "next": "tell"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "bought"
+            }
+          }
+        },
+        {
+          "id": "bought",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "This morning. Yeah."
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "who": "driver",
+              "say": "My oven's broke. It's been broke since like October. And my wife goes and signs me up, she tells everybody it's my grandmother's recipe."
+            },
+            {
+              "who": "officer",
+              "say": "Is it?"
+            },
+            {
+              "who": "driver",
+              "say": "My grandmother worked for the phone company."
+            }
+          ],
+          "next": "secret"
+        },
+        {
+          "id": "tell",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "When? When was I gonna say it? She told the pastor."
+            },
+            {
+              "who": "officer",
+              "say": "Who did?"
+            },
+            {
+              "who": "driver",
+              "say": "My wife. She signed me up. She's been telling everybody it's my grandmother's recipe, she's been telling people for a week."
+            }
+          ],
+          "next": "secret"
+        },
+        {
+          "id": "secret",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "She told me there was a secret to it."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, I heard her say that."
+            },
+            {
+              "who": "clerk",
+              "say": "She told me it was nutmeg."
+            },
+            {
+              "who": "driver",
+              "say": "I don't know where she got nutmeg."
+            },
+            {
+              "who": "pizza",
+              "say": "I can kinda taste it."
+            },
+            {
+              "who": "officer",
+              "say": "Sir, can you just give us a second?"
+            },
+            {
+              "who": "pizza",
+              "say": "Sure. Do I pay you, or?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Let him stand here ten minutes",
+                "say": "Ma'am, can he just stand here for ten minutes? He won't sell any.",
+                "next": "stay"
+              },
+              {
+                "label": "You need to go now",
+                "say": "Alright. She asked you to leave, so you gotta leave.",
+                "next": "leave"
+              },
+              {
+                "label": "Arrest him",
+                "say": "Turn around for me. Hands behind your back.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stay",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "And do what?"
+            },
+            {
+              "who": "driver",
+              "say": "I can just stand here."
+            },
+            {
+              "who": "clerk",
+              "say": "Until when?"
+            },
+            {
+              "who": "driver",
+              "say": "Till they come by. She's gonna bring the pastor over, he's gonna eat one, and then I'm gone. I swear to God. Sorry."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "Ten minutes. It's on the sign, that's all I'm saying. And I want that tray off my tablecloth."
+            },
+            {
+              "who": "driver",
+              "say": "You're the best, Margaret. You want one? They're good. No? Okay."
+            },
+            {
+              "who": "pizza",
+              "say": "So I can't get another one?"
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "Hey, could you, sorry. Could you not be here when she comes out? It's just gonna be a whole thing."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Okay."
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        },
+        {
+          "id": "leave",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Now?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Now."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Can we go around the back, though? She's right inside that door."
+            },
+            {
+              "who": "clerk",
+              "say": "What am I supposed to tell her?"
+            },
+            {
+              "who": "driver",
+              "say": "Tell her I went to get ice."
+            },
+            {
+              "who": "clerk",
+              "say": "We have ice."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Then I don't know, Margaret. Tell her whatever you want."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For cookies?"
+            },
+            {
+              "who": "officer",
+              "say": "For not leaving when they asked you. Turn around."
+            },
+            {
+              "who": "driver",
+              "say": "I was going! I said ten minutes, I was gonna go!"
+            },
+            {
+              "who": "clerk",
+              "say": "Oh, I don't, he doesn't need to go to jail. I just wanted him to go home."
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "jar",
+      "acted": true,
+      "within": 6,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "What do I do with his money?"
+            },
+            {
+              "who": "driver",
+              "say": "It goes to the roof. Just put it in with the roof money."
+            },
+            {
+              "who": "clerk",
+              "say": "There's forty dollars in here."
+            },
+            {
+              "who": "driver",
+              "say": "I know. Please don't tell my wife I'm out here like this."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "acted": true,
+      "within": 8,
+      "when": {
+        "event": "tased"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Oh my Lord. Did you have to do that?"
+            },
+            {
+              "who": "pizza",
+              "say": "Is he okay? He's not getting up."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "afterGun",
+      "acted": true,
+      "with": "clerk",
+      "within": 10,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Everybody get back inside! Get the kids inside!"
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ]
 }
