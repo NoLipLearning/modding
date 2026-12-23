@@ -85,5 +85,10 @@ costs you time, in the form "do this, because that happened".
 - Look at a new call's pictures on more than one run (Dec 23): some seeds gave the driver a cap that sank into the hairdo, all but the brim.
   A look that a call pins still has its hat rolled, unless the call names the hairdo.
 - See-through ground patches get no shadow from `Batch` (Dec 23), so people on them seem to float: set `receiveShadow` on flat ground pieces.
+- A call's conversation loading is not the same as it finishing. In two of the 22 oddball calls (Dec 23) the man told to come
+  out was boxed in by his own kitchen table, and the talk went on as if he had. `packages/sim/qa/oddball.ts` walks up, opens doors and talks to the
+  end; add a new conversation to its list. Start people where `findPath` finds a way out.
+- Letters on a see-through sheet need `MeshLambertMaterial`: by day `dayLook.ts` turns every `MeshBasicMaterial` with a
+  picture into a solid sign board, and the paper goes black.
 - Test a tool that commits on a PC with no git name (Dec 23): Eric's PC never had one, so Send did 7 minutes of work and then failed at the
   commit, with 18,000 files left unsaved on the game branch. Every machine we test on has a name set, so nobody saw it.
