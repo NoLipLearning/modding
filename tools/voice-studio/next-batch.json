@@ -2644,6 +2644,48 @@
    "t": "Twelve, how are those raccoons coming?"
   },
   {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/get-back-get-back-from-it-3fc166",
+   "t": "Get back! Get back from it!",
+   "how": "yelling, panicked, high"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/i-said-stay-away-from-the-593eec",
+   "t": "I said stay away from the grill!",
+   "how": "yelling, panicked, high"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/no-no-no-youre-not-taking-3193fd",
+   "t": "No, no, no. You're not taking it!",
+   "how": "yelling, panicked, high"
+  },
+  {
+   "call": "grill-incident",
+   "who": "s-grill-incident",
+   "k": "driver/oh-shit-no-that-wasnt-the-e3d587",
+   "t": "Oh, shit. No. That wasn't the rub.",
+   "how": "worried, caught out"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/what-do-you-mean-that-wasnt-f91619",
+   "t": "What do you mean, that wasn't the rub?",
+   "how": "confused, wary"
+  },
+  {
+   "call": "grill-incident",
+   "who": "officer",
+   "k": "officer/what-was-that-what-did-you-dba896",
+   "t": "What was that? What did you just throw at me?",
+   "how": "startled, raised voice"
+  },
+  {
    "call": "real-eighty-dollar-ticket",
    "who": "s-real-eighty-dollar-ticket",
    "k": "driver/hi-683af6",

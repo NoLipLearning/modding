@@ -498,6 +498,8 @@ function listLines(): void {
       if (s.close) said(who, s.close.lines, type);
       if (s.broken) said(who, Object.values(s.broken), type);
     }
+    for (const st of [...(inc.trip?.throw ?? []), ...(inc.trip?.after ?? [])])
+      if (st.say) said(st.say.who, st.say.text);
     // What they yell when force is used on them.
     for (const [who, by] of Object.entries(inc.pain ?? {}))
       said(who.startsWith('type:') ? 'driver' : who, Object.values(by), typed(who));
