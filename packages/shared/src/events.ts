@@ -120,8 +120,7 @@ export type SimEvent =
         pellets?: { dir: Vec3; hit: Hit }[];
       }
     >
-  /** `partial`: only one of the two probes landed (a jolt, not a fall). */
-  | E<'taser', { hit: boolean; a: Vec3; b: Vec3; partial?: boolean; critter?: true }>
+  | E<'taser', { hit: boolean; a: Vec3; b: Vec3; critter?: true }>
   | E<'tased'>
   /**
    * The powder on a call with a `trip` (sim/src/trip.ts): it leaves his hand (`at`, thrown at `to`), then

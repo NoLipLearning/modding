@@ -212,7 +212,7 @@ export function createLife(seed: number) {
       going += ((gait.moving ? 1 : 0) - going) * (1 - Math.exp(-8 * dt));
 
       const upright = !locked && (pose[0] ?? 0) > 0.8 && Math.abs(pose[1] ?? 0) < 0.3;
-      if ((pose[0] ?? 0) > 0.3 && Math.abs(pose[1] ?? 0) < 0.6 && going > 0.02) {
+      if (!locked && (pose[0] ?? 0) > 0.3 && Math.abs(pose[1] ?? 0) < 0.6 && going > 0.02) {
         const { run } = gait;
         const k = going * Math.min(1, 0.35 + speed / 1.6);
         const s = Math.sin(gait.phase);
