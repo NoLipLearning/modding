@@ -248,7 +248,7 @@ export function sayOnCue(
         gain: 0,
       });
     if (m) stop = m.stop;
-    if (slot && mouths.shaped) {
+    if (slot) {
       const quiet = stop;
       const still = mouths.mime(slot, text, seconds, () => performance.now() / 1000);
       stop = () => {

@@ -219,6 +219,8 @@ const PROPPED: readonly Move[] = ['elbow', 'kick'];
 function freeArms(s: StageBody, pose: readonly number[]): FreeArms {
   // Both upper arms behind the body: cuffed, or hands behind the back.
   if (pose[ix('shLx')]! > 0.42 && pose[ix('shRx')]! > 0.42) return 'none';
+  // Hands up, or behind the head: they stay there, whatever is being said.
+  if (pose[ix('elL')]! < -1.45 && pose[ix('elR')]! < -1.45 && pose[ix('shLz')]! > 0.8) return 'none';
   if (s.move && GRIPPED.includes(s.move.name)) return 'none';
   if (s.move && PROPPED.includes(s.move.name)) return 'left';
   return s.hold ? 'left' : 'both';
@@ -233,7 +235,7 @@ export function layBeats(world: World, p: Person, out: number[]): void {
     delete s.beats;
     return;
   }
-  const arms = freeArms(s, out);
+  const arms = 'phoneOut' in p && p.phoneOut ? 'none' : freeArms(s, out);
   for (const b of s.beats) layBeat(out, b.do, world.t - b.from, arms, b.hand);
 }
 
