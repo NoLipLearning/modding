@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'vitest';
-import type { DriverMode, World, WorldOpts } from '../src/index';
+import {
+  createWorld,
+  damageDriver,
+  emptyInput,
+  step,
+  type DriverMode,
+  type World,
+  type WorldOpts,
+} from '../src/index';
+import { CATALOG } from '../test/content';
 import { callOf, talkAt } from './talkAt';
 
 /** The calls at people's homes, the donut shop and the four story cases (Dec 23): every choice is reached and answered. */
@@ -86,3 +95,18 @@ test.each(['welfare-check', 'gamer-welfare', 'case-the-will'])(
     expect(w.frames.some((f) => f.driver.face === 'out')).toBe(false);
   },
 );
+
+test('the gamer sits and plays until he is shot, then he is down like anyone', () => {
+  const w = createWorld(CATALOG.levels['neighborhood']!, callOf('gamer-welfare'), {
+    seed: 2,
+    driverMode: 'comply',
+  });
+  const run = (secs: number) => {
+    for (let i = 0; i < secs * 30; i++) step(w, emptyInput(w));
+  };
+  run(3);
+  expect(w.driver.stage).toMatchObject({ busy: true, body: 'sitFloor' });
+  damageDriver(w, 'torso', { part: 1, dir: { x: 0, y: 0, z: 1 } });
+  run(1);
+  expect(w.driver.stage?.busy).toBe(false);
+});
