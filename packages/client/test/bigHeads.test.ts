@@ -87,4 +87,30 @@ describe('the big heads of the grill call', () => {
     v.setLook(LOOK);
     expect(headSize(v)).toBeCloseTo(size, 3);
   });
+
+  it('an apron shot off him stays off when his head changes, and comes back the right size', () => {
+    const { v } = person({ build: 'heavy', outfit: 'apron' });
+    const pristine = shapes(v.root);
+    const skirt = () => {
+      const box = new THREE.Vector3();
+      v.root.updateMatrixWorld(true);
+      return Math.max(
+        0,
+        ...v.pivots
+          .hips!.children.filter((o) => (o as THREE.Mesh).geometry?.type === 'BoxGeometry')
+          .map((o) => new THREE.Box3().setFromObject(o).getSize(box).y),
+      );
+    };
+    expect(skirt()).toBeGreaterThan(0.3);
+    v.setBig(true);
+    v.carve('hips', { x: 0, y: -0.12, z: 0.2 }, 0.08, 7);
+    expect(skirt()).toBeLessThan(0.05);
+    v.setBig(false);
+    expect(skirt()).toBeLessThan(0.05);
+    v.setBig(true);
+    expect(skirt()).toBeLessThan(0.05);
+    v.setBig(false);
+    v.heal();
+    expect(shapes(v.root)).toEqual(pristine);
+  });
 });
