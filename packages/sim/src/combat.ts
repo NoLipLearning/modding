@@ -219,11 +219,12 @@ export function hitCivilian(
     // A passer-by: no story role, so they simply go down where they stand (and the review counts it).
     const w = world.walkers[wi];
     if (!w) return;
-    if (w.down) return hitAgain(world, id, zone, weapon, blow);
+    const dead = dmg >= 60;
+    if (w.down) return hitAgain(world, id, zone, weapon, { blow, by, dead });
     if (weapon === 'taser') w.tased = tasedNow(world, w.pos, w.yaw);
-    else dropPerson(world, id, FALLS[weapon], { zone, blow, dead: dmg >= 60, up: weapon !== 'pistol' });
+    else dropPerson(world, id, FALLS[weapon], { zone, blow, dead, up: weapon !== 'pistol' && !dead });
     w.down = true;
-    world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead: dmg >= 60, by, weapon });
+    world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead, by, weapon });
     return;
   }
   if (id === HANDLER) return shootHandler(world, zone, dmg, by, weapon, blow);
@@ -233,7 +234,7 @@ export function hitCivilian(
   if (!c) return;
   if (c.state !== 'down') return damageCivilian(world, c, zone, dmg, by, weapon, blow);
   c.hp -= dmg;
-  hitAgain(world, id, zone, weapon, blow);
+  hitAgain(world, id, zone, weapon, { blow, by, dead: c.hp <= 0 });
 }
 
 export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {

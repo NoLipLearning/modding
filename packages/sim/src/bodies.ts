@@ -154,16 +154,23 @@ export function dropPerson(
 /** How each thing that is not a taser puts somebody down. */
 export const FALLS = { pistol: 'shot', beanbag: 'beanbag', spray: 'beanbag' } as const;
 
-/** Somebody already on the ground is hit again: the body jolts, and a round means they stay there. */
+/**
+ * Somebody already on the ground is hit again: the body jolts. A round, or one hit too many (`dead`), means
+ * they stay there; for somebody who was only winded that is news, so it is logged as a hit of its own.
+ */
 export function hitAgain(
   world: World,
   id: string,
   zone: Zone,
   weapon: keyof typeof FALLS | 'taser',
-  blow?: Blow,
+  { blow, by, dead }: { blow?: Blow; by: 'officer' | 'driver'; dead: boolean },
 ): void {
-  if (weapon === 'taser' || weapon === 'spray') return;
-  dropPerson(world, id, FALLS[weapon], { zone, blow, up: weapon !== 'pistol' && !!world.bodies?.[id]?.upAt });
+  // Strapped to the gurney: there is nowhere to fall.
+  if (weapon === 'taser' || weapon === 'spray' || (world.ems?.held && world.ems.patient === id)) return;
+  const winded = world.bodies?.[id]?.upAt !== undefined;
+  const up = winded && weapon !== 'pistol' && !dead;
+  dropPerson(world, id, FALLS[weapon], { zone, blow, dead, up });
+  if (winded && !up) world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead, by, weapon });
 }
 
 /** The body is no longer theirs to lie in: lifted onto the gurney, or cleared away. */

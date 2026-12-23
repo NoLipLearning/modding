@@ -299,6 +299,9 @@ function assess(world: World, e: EmsCall): EmsOutcome {
 function treat(world: World, e: EmsCall): void {
   if (world.t - e.since < TREAT_S) return;
   const [a, b] = e.medics as [Medic, Medic];
+  // Only winded, and back on their feet while the crew was still looking: nobody to carry.
+  const up = civOf(world, e.patient);
+  if (e.outcome === 'transport' && up && up.state !== 'down') e.outcome = 'release';
   if (e.outcome === 'transport') {
     setPhase(world, e, 'load');
     // The one at the gurney keeps hold of it; the other turns to him.
@@ -474,7 +477,7 @@ export function shootMedic(
   const e = world.ems;
   const m = e?.medics[i];
   if (!e || !m || m.gone) return;
-  if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, blow);
+  if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, { blow, by, dead: dmg >= 60 });
   const first = !e.medics.some((x) => x.down);
   if (weapon !== 'taser') dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead: dmg >= 60 });
   m.down = true;

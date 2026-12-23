@@ -5,6 +5,7 @@ import {
   createWorld,
   emptyInput,
   hordeCivilians,
+  issueCommand,
   restore,
   snapshot,
   spawnAmbient,
@@ -25,6 +26,14 @@ const run = (w: World, s: number) => {
 function bar(seed = 3): World {
   const inc = { ...catalog.incidents.find((i) => i.id === 'bar-fight')!, scenes: undefined };
   const w = createWorld(catalog.levels[inc.level]!, inc, { seed, driverMode: 'comply', twists: 'none' });
+  run(w, 1);
+  return w;
+}
+/** Patrol, with people walking about. */
+function street(): World {
+  const inc = catalog.incidents.find((i) => i.id === 'drunk-disorderly')!;
+  const w = createWorld(catalog.levels[inc.level]!, inc, { seed: 3, driverMode: 'comply', patrol: true });
+  spawnAmbient(w, 0, 6);
   run(w, 1);
   return w;
 }
@@ -117,20 +126,13 @@ describe('one limp body for everyone (Eric, Dec 23)', () => {
   });
 
   test('a passer-by on patrol falls limp, is hittable, and gets up from a beanbag', () => {
-    const inc = catalog.incidents.find((i) => i.id === 'drunk-disorderly')!;
-    const make = () => {
-      const w = createWorld(catalog.levels[inc.level]!, inc, { seed: 3, driverMode: 'comply', patrol: true });
-      spawnAmbient(w, 0, 6);
-      run(w, 1);
-      return w;
-    };
-    const w = make();
+    const w = street();
     hitCivilian(w, 'walker:0', 'head', 100, 'officer', 'pistol', { part: 0, dir: DIR });
     run(w, 12);
     expect(w.walkers[0]!.down).toBe(true);
     expect(w.frames.at(-1)!.walkers![0]!.body).toHaveLength(45);
     expect(height(w, 'walker:0', P.head)).toBeLessThan(0.6);
-    const v = make();
+    const v = street();
     hitCivilian(v, 'walker:0', 'torso', 0, 'officer', 'beanbag', { part: 1, dir: DIR });
     run(v, 12);
     expect(v.walkers[0]!.down).toBeFalsy();
@@ -180,5 +182,61 @@ describe('one limp body for everyone (Eric, Dec 23)', () => {
     run(w, 3);
     run(v, 3);
     expect(Array.from(v.bodies![c.id]!.rd.pos)).toEqual(Array.from(w.bodies![c.id]!.rd.pos));
+  });
+
+  describe('the dead do not get up again', () => {
+    const HEAD = { part: 0, dir: DIR, weapon: 'beanbag' as const };
+    test('a beanbag to the head of a passer-by', () => {
+      const w = street();
+      hitCivilian(w, 'walker:0', 'head', 70, 'officer', 'beanbag', HEAD);
+      run(w, 12);
+      expect(w.walkers[0]!.down).toBe(true);
+    });
+    test('two on a bystander, and the second one is logged', () => {
+      const w = bar();
+      const c = w.civilians.find((x) => x.state === 'idle')!;
+      hitCivilian(w, c.id, 'head', 70, 'officer', 'beanbag', HEAD);
+      run(w, 1);
+      hitCivilian(w, c.id, 'head', 70, 'officer', 'beanbag', HEAD);
+      run(w, 12);
+      expect(c.state).toBe('down');
+      const hits = w.events.flatMap((e) => (e.type === 'civilianHit' ? [e.dead] : []));
+      expect(hits).toEqual([false, true]);
+    });
+  });
+
+  test('beanbagged, then shot on the ground: the review hears about the round, once', () => {
+    const w = bar();
+    const c = w.civilians.find((x) => x.state === 'idle')!;
+    hitCivilian(w, c.id, 'torso', 0, 'officer', 'beanbag', { part: 1, dir: DIR });
+    run(w, 1);
+    for (let i = 0; i < 3; i++) hitCivilian(w, c.id, 'torso', 20, 'officer', 'pistol', { part: 1, dir: DIR });
+    const hits = w.events.flatMap((e) => (e.type === 'civilianHit' ? [e.weapon] : []));
+    expect(hits).toEqual(['beanbag', 'pistol']);
+  });
+
+  test('shot on the gurney: no second body falls off it', () => {
+    const w = bar();
+    const c = w.civilians.find((x) => x.state === 'idle')!;
+    hitCivilian(w, c.id, 'torso', 34, 'officer', 'pistol', { part: 1, dir: DIR });
+    w.ems = { held: true, patient: c.id } as never;
+    delete w.bodies![c.id];
+    hitCivilian(w, c.id, 'torso', 34, 'officer', 'pistol', { part: 1, dir: DIR });
+    expect(w.bodies![c.id]).toBeUndefined();
+  });
+
+  test('back on their feet while the medics are looking at them: they are not carried off', () => {
+    const inc = catalog.incidents.find((i) => i.id === 'noise-complaint')!;
+    const w = createWorld(catalog.levels[inc.level]!, inc, { seed: 3, driverMode: 'comply', twists: 'none' });
+    run(w, 1);
+    const c = w.civilians.find((x) => x.state !== 'gone')!;
+    hitCivilian(w, c.id, 'torso', 20, 'officer', 'pistol', { part: 1, dir: DIR });
+    issueCommand(w, 'ems');
+    for (let i = 0; i < 160 * 30 && w.ems?.phase !== 'treat'; i++) step(w, emptyInput(w));
+    expect(w.ems).toMatchObject({ phase: 'treat', patient: c.id, outcome: 'transport' });
+    w.bodies![c.id]!.upAt = w.t;
+    run(w, 15);
+    expect(w.ems!.held).toBeFalsy();
+    expect(c.state).not.toBe('down');
   });
 });

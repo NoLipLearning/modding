@@ -700,8 +700,10 @@ export function shootFireman(
   const c = world.fireCrew;
   const m = c?.men[i];
   if (!c || !m || m.gone) return;
-  if (m.act === 'down') return hitAgain(world, `fire:${i}`, zone, weapon, blow);
-  world.events.push({ t: world.t, type: 'civilianHit', id: `fire:${i}`, zone, dead: dmg >= 60, by, weapon });
+  if (m.act === 'down') return hitAgain(world, `fire:${i}`, zone, weapon, { blow, by, dead: dmg >= 60 });
+  // The helmet takes the rest: only a round kills one.
+  const dead = weapon === 'pistol' && dmg >= 60;
+  world.events.push({ t: world.t, type: 'civilianHit', id: `fire:${i}`, zone, dead, by, weapon });
   m.path = [];
   if (weapon === 'taser') {
     // Facing whoever did it, and back up when the cycle is over.
@@ -715,7 +717,7 @@ export function shootFireman(
     knock(world, c, m, ahead(m.pos, m.yaw, 1));
     return;
   }
-  dropPerson(world, `fire:${i}`, 'shot', { zone, blow, dead: dmg >= 60 });
+  dropPerson(world, `fire:${i}`, 'shot', { zone, blow, dead });
   doing(world, m, 'down');
   const near = c.men.findIndex((x) => x !== m && !x.gone && x.act !== 'down');
   if (near >= 0) yell(world, c, near, null);
