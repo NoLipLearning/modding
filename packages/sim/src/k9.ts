@@ -1,6 +1,6 @@
 import { dist2d, type Vec3 } from '@ci/shared';
 import { K9_HINT, makeBrain, type Brain } from './brain';
-import { radio } from './mission';
+import { officerSay, radio } from './mission';
 import { pointAt } from './points';
 import { createRng } from './rng';
 import { rollFinds } from './search';
@@ -15,7 +15,7 @@ import { DT, type World } from './types';
  * Chosen from the seed with its own dice, so it never moves the call's main random stream.
  */
 
-export type K9Mode = 'stand' | 'walk' | 'sniff' | 'sit' | 'bark';
+export type K9Mode = 'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play';
 export type K9Phase = 'waiting' | 'approach' | 'sniff' | 'result' | 'leaving' | 'gone';
 
 export type K9Unit = {
@@ -29,6 +29,11 @@ export type K9Unit = {
   path: Vec3[];
   /** Where it came from (and goes back to). */
   home: Vec3;
+  /** Being petted until then, and by whom (officer index). */
+  petUntil?: number;
+  petBy?: number;
+  /** How many times he has been petted on this call. */
+  pets?: number;
   /** Drugs on the driver: the dog will alert. */
   hit: boolean;
   /** Plan 16 N1: traits and a short memory. */
@@ -42,14 +47,33 @@ const TROT = 2.6;
 const SNIFF = 1.1;
 const RING_M = 2.9;
 export const K9_NAME = 'K9 Unit 9';
-const DOGS = ['Brisket', 'Sergeant Biscuit', 'Lawsuit', 'Probable Cause', 'Chief'];
+/** One dog, one name, every time (Eric's K9 plan, Dec 23). */
+export const DOG_NAME = 'Sergeant Biscuit';
+/** How close you stand to pet him, how long it lasts, and how long before he will have more (seconds). */
+const PET_M = 1.7;
+const PET_CLOSE_M = 0.88;
+const PET_S = 3;
+const PET_AGAIN_S = 2;
+/** How long he waits about after his sniff before he goes home. */
+const STAY_S = 20;
+/** Said while petting him, in turn. */
+export const PET_LINES = [
+  "Hey, buddy. Yeah. Who's a good boy.",
+  "You're the only one here doing any work, you know that?",
+  'Okay. Okay. Not the mouth.',
+  "Don't tell the others I like you.",
+];
 
-/** The dog's name for this call (the same for every player). */
-export const dogName = (world: World): string => DOGS[(world.seed >>> 3) % DOGS.length]!;
-
-/** Decides once, on the first tick, whether this stop gets a dog. `?k9=1` forces it (tests, previews). */
+/**
+ * Decides once, on the first tick, whether this stop gets a dog. `?k9=1` forces it (tests, previews);
+ * `opts.k9` false keeps him away (a shift that has had him already, a first shift). Never on a Real Call.
+ */
 export function planK9(world: World, force = false): void {
   if (world.k9 !== undefined || !isStop(world)) return;
+  if (world.opts.k9 === false || (world.incident.real && !force)) {
+    world.k9 = null;
+    return;
+  }
   const roll = createRng((world.seed ^ 0x9d09) >>> 0).next();
   if (!force && roll >= K9_CHANCE) {
     world.k9 = null;
@@ -116,10 +140,63 @@ function heel(world: World): void {
   const d = dist2d(h.pos, k.dog.pos);
   if (d > 1.6) {
     const t = Math.min(1, (d - 1.6) / d);
-    h.pos.x += (k.dog.pos.x - h.pos.x) * t;
-    h.pos.z += (k.dog.pos.z - h.pos.z) * t;
+    const x = h.pos.x + (k.dog.pos.x - h.pos.x) * t;
+    const z = h.pos.z + (k.dog.pos.z - h.pos.z) * t;
+    // He gives the dog more lead rather than walk into the stopped car.
+    const car = pointAt(world, 'suspectCar');
+    const inCar = car && ((x - car.x) / RING_M) ** 2 + ((z - car.z) / (RING_M * 1.3)) ** 2 < 0.62;
+    if (!inCar) {
+      h.pos.x = x;
+      h.pos.z = z;
+    }
   }
   h.yaw = Math.atan2(k.dog.pos.x - h.pos.x, k.dog.pos.z - h.pos.z);
+}
+
+/** True when this officer can pet him right now: he is done working, close by, in front of them, and nobody is a danger. */
+export function canPet(world: World): boolean {
+  const k = world.k9;
+  const o = world.officer;
+  if (!k || (k.phase !== 'result' && k.phase !== 'leaving') || !o.alive || o.down || o.seated) return false;
+  if (world.t < (k.petUntil ?? -99) + PET_AGAIN_S || dist2d(o.pos, k.dog.pos) > PET_M) return false;
+  const d = dist2d(o.pos, k.dog.pos) || 1;
+  const facing = (-Math.sin(o.yaw) * (k.dog.pos.x - o.pos.x) - Math.cos(o.yaw) * (k.dog.pos.z - o.pos.z)) / d;
+  if (facing < 0.4) return false;
+  return ![world.driver, ...world.extras].some(
+    (d) => d.gunOut || d.knifeOut || d.state === 'armed' || d.state === 'flee' || d.state === 'struggling',
+  );
+}
+
+export function petDog(world: World): void {
+  const k = world.k9!;
+  k.petUntil = world.t + PET_S;
+  k.petBy = world.officers.indexOf(world.officer);
+  k.pets = (k.pets ?? 0) + 1;
+  k.dog.mode = 'pet';
+  world.events.push({ t: world.t, type: 'k9', result: 'pet' });
+  officerSay(world, PET_LINES[((world.seed >>> 3) + k.pets) % PET_LINES.length]!);
+}
+
+/** Holds everything while he is petted: he turns to whoever is doing it. True while it lasts. */
+function beingPetted(world: World): boolean {
+  const k = world.k9!;
+  if (k.petUntil === undefined || k.dog.mode !== 'pet') return false;
+  if (world.t < k.petUntil) {
+    const o = world.officers[k.petBy ?? 0];
+    if (o) {
+      k.dog.yaw = Math.atan2(o.pos.x - k.dog.pos.x, o.pos.z - k.dog.pos.z);
+      // He comes in under the hand.
+      if (dist2d(o.pos, k.dog.pos) > PET_CLOSE_M) {
+        k.dog.pos.x += Math.sin(k.dog.yaw) * SNIFF * DT;
+        k.dog.pos.z += Math.cos(k.dog.yaw) * SNIFF * DT;
+      }
+    }
+    k.since += DT;
+    return true;
+  }
+  // After a pet he is off duty: a play bow if he is staying, or on his way.
+  k.dog.mode = k.phase === 'leaving' ? 'walk' : 'play';
+  return false;
 }
 
 function setPhase(world: World, phase: K9Phase): void {
@@ -130,12 +207,13 @@ function setPhase(world: World, phase: K9Phase): void {
 export function updateK9(world: World): void {
   const k = world.k9;
   if (!k || k.phase === 'gone') return;
+  if (beingPetted(world)) return heel(world);
   switch (k.phase) {
     case 'waiting':
       if (world.t < k.at) return;
       // A call that is already over (or a suspect who has gone) doesn't need a dog.
       if (world.mission.ended || world.driver.escaped) return setPhase(world, 'gone');
-      radio(world, `${K9_NAME} on scene. ${dogName(world)} is going to have a sniff round the vehicle.`);
+      radio(world, `${K9_NAME} on scene. ${DOG_NAME} is going to have a sniff round the vehicle.`);
       world.events.push({ t: world.t, type: 'k9', result: 'arrived' });
       k.path = [ring(world)[0]!];
       setPhase(world, 'approach');
@@ -143,32 +221,32 @@ export function updateK9(world: World): void {
       break;
     case 'approach':
       if (step(world, TROT)) {
-        k.path = ring(world).slice(1);
+        const last = ring(world).at(-1)!;
+        const door = pointAt(world, 'driverDoor') ?? last;
+        // Round the car, then in to the driver's door on his own feet.
+        k.path = [
+          ...ring(world).slice(1),
+          { x: door.x + (last.x - door.x) * 0.2, y: 0, z: door.z + (last.z - door.z) * 0.2 },
+        ];
         k.dog.mode = 'sniff';
         setPhase(world, 'sniff');
       }
       break;
     case 'sniff':
       if (step(world, SNIFF)) {
-        const door = pointAt(world, 'driverDoor') ?? k.dog.pos;
-        k.dog.pos = {
-          x: door.x + (k.dog.pos.x - door.x) * 0.2,
-          y: 0,
-          z: door.z + (k.dog.pos.z - door.z) * 0.2,
-        };
         k.dog.mode = k.hit ? 'sit' : 'stand';
         world.events.push({ t: world.t, type: 'k9', result: k.hit ? 'alert' : 'clear' });
         radio(
           world,
           k.hit
-            ? `${K9_NAME}: positive alert on the driver's side. ${dogName(world)} says that's probable cause.`
-            : `${K9_NAME}: nothing. ${dogName(world)} would like it noted he is still a good boy.`,
+            ? `${K9_NAME}: positive alert on the driver's side. ${DOG_NAME} says that's probable cause.`
+            : `${K9_NAME}: nothing. ${DOG_NAME} would like it noted he is still a good boy.`,
         );
         setPhase(world, 'result');
       }
       break;
     case 'result':
-      if (world.t - k.since > 10) {
+      if (world.t - k.since > STAY_S) {
         k.path = [{ ...k.home }];
         k.dog.mode = 'walk';
         setPhase(world, 'leaving');

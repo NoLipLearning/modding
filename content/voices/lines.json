@@ -16654,21 +16654,6 @@
  },
  {
   "voice": "dispatch",
-  "key": "k9-unit-9-nothing-brisket-would-05e688",
-  "text": "K9 Unit 9: nothing. Brisket would like it noted he is still a good boy."
- },
- {
-  "voice": "dispatch",
-  "key": "k9-unit-9-on-scene-brisket-4a8bb8",
-  "text": "K9 Unit 9 on scene. Brisket is going to have a sniff round the vehicle."
- },
- {
-  "voice": "dispatch",
-  "key": "k9-unit-9-positive-alert-on-152059",
-  "text": "K9 Unit 9: positive alert on the driver's side. Brisket says that's probable cause."
- },
- {
-  "voice": "dispatch",
   "key": "logged-as-a-wellness-check-all-f02a69",
   "text": "Logged as a wellness check. All is well. Very well rested."
  },
@@ -20506,6 +20491,21 @@
   "voice": "dispatch",
   "key": "you-want-the-color-30693d",
   "text": "You want the color?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-on-scene-sergeant-56b758",
+  "text": "K9 Unit 9 on scene. Sergeant Biscuit is going to have a sniff round the vehicle."
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-nothing-sergeant-biscuit-3a1743",
+  "text": "K9 Unit 9: nothing. Sergeant Biscuit would like it noted he is still a good boy."
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-positive-alert-on-73af61",
+  "text": "K9 Unit 9: positive alert on the driver's side. Sergeant Biscuit says that's probable cause."
  },
  {
   "voice": "driver",
@@ -111294,5 +111294,25 @@
   "voice": "officer",
   "key": "youve-had-this-car-since-tuesday-e6c7a6",
   "text": "You've had this car since Tuesday. That's why I'm here."
+ },
+ {
+  "voice": "officer",
+  "key": "hey-buddy-yeah-whos-a-good-af4fc3",
+  "text": "Hey, buddy. Yeah. Who's a good boy."
+ },
+ {
+  "voice": "officer",
+  "key": "youre-the-only-one-here-doing-1d8db4",
+  "text": "You're the only one here doing any work, you know that?"
+ },
+ {
+  "voice": "officer",
+  "key": "okay-okay-not-the-mouth-8c82f3",
+  "text": "Okay. Okay. Not the mouth."
+ },
+ {
+  "voice": "officer",
+  "key": "dont-tell-the-others-i-like-163503",
+  "text": "Don't tell the others I like you."
  }
 ]

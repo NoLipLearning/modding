@@ -11,6 +11,7 @@ import {
   gestureDur,
   gestureLook,
   blendHands,
+  petAt,
   HAND_OVER_S,
   IDLES,
   idleGesture,
@@ -469,6 +470,8 @@ export function createPlay(d: PlayDeps) {
   let gest: { id: GestureId; t: number } | null = null;
   /** The hands on screen, and those that were when the move changed: one runs over into the next. */
   let handsOn: HandPose[] = [];
+  /** Where the K9's head is this frame, for the hand that pets him. */
+  const crownAt = new THREE.Vector3();
   let handsFrom: { hands: HandPose[]; t: number } | null = null;
   let handsDoing = '';
   /** When the hands last did anything, for the small habits of standing about. */
@@ -629,6 +632,8 @@ export function createPlay(d: PlayDeps) {
       doing = 'bandage';
     } else if (gest) {
       next = gestureLook(gest.id, w.t - gest.t, { armed, seed: gest.t });
+      const crown = gest.id === 'pet' && d.views.dogCrown(crownAt);
+      if (crown) next = petAt(next, w.t - gest.t, d.views.camera.worldToLocal(crown));
       doing = `${gest.id}@${gest.t}`;
     }
     // Standing about with nothing in hand: now and then a look at the watch, a tug at a glove.
@@ -1042,7 +1047,7 @@ export function createPlay(d: PlayDeps) {
         );
         break;
       case 'k9':
-        if (e.result === 'alert') quietVoice(['dog_growl'], undefined, 0.9, 0.2);
+        if (e.result === 'alert') quietVoice(['dog_bark'], undefined, 0.9, 0.2);
         else if (e.result === 'arrived') quietVoice(['dog_bark'], undefined, 0.9, 0.3);
         break;
       case 'shooter':
