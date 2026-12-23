@@ -66,7 +66,7 @@ burning from the moment it is set `here`; `out` puts it out and leaves the scorc
 | `nozzleDown`, `phoneAndWallet`          | dropped on the ground: a pump nozzle on its hose, and what was in his pockets         |
 | `tailgateDown`                          | the back of a pickup let down; set it at the truck's back edge, where the truck stops |
 
-In the hand: `nozzle`, `extinguisher`. On the feet: `sandalL`, `sandalR`. To see it all: `/fuel-stop.html`
+In the hand: `nozzle`, `extinguisher`. On the feet: `sandalL`, `sandalR`, `flipFlopL`, `flipFlopR`, `sockL` (part of the sculpted leg, so they bleed and come off with it). To see it all: `/fuel-stop.html`
 (`eye=x,y,z&look=x,y,z`, `fire=1`, `moved=1`, `gate=1`).
 
 ### The chase endings and the test drive
