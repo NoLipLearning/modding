@@ -645,9 +645,7 @@ function yelling(world: World, c: FireCrew): void {
             : world.t - c.since < 2.5
               ? 'arrive'
               : 'work';
-  const up = c.men
-    .map((m, i) => ({ m, i }))
-    .filter(({ m }) => !m.gone && !flat(m) && m.act !== 'down');
+  const up = c.men.map((m, i) => ({ m, i })).filter(({ m }) => !m.gone && !flat(m) && m.act !== 'down');
   if (up.length) {
     // Somebody who still has something to say about it, or else a scream (they never run out of those).
     const { i } = world.rng.pick(up);

@@ -62,6 +62,11 @@ const AT_SIDES: readonly (readonly [number, number])[] = [
   [9, 0.12],
   [11, -0.3],
 ];
+/** On their back the neck and spine come forward: arched, the head would go through the floor. */
+const ON_BACK: readonly (readonly [number, number])[] = [
+  [2, 0],
+  [4, 0.2],
+];
 const HIPS = 0;
 const TIP = 1;
 const LEGS = [12, 13, 14, 15];
@@ -97,7 +102,8 @@ export function tasedPose(from: readonly number[], s: number, back: boolean): nu
     // Legs that were bent under them are thrown straight.
     for (const i of LEGS) out[i] = out[i]! * (1 - tip);
   }
-  if (end > 0) for (const [i, v] of AT_SIDES) out[i] = out[i]! + (v - out[i]!) * (lies ? ease(s / 0.14) : tip);
+  const down = lies ? ease(s / 0.14) : tip;
+  for (const [i, v] of end > 0 ? AT_SIDES : ON_BACK) out[i] = out[i]! + (v - out[i]!) * down;
   // The charge stops: the whole of them goes slack.
   const slack = ease((s - TASED.cycle) / TASED.slack);
   return slack > 0 ? mix(out, end < 0 ? POSES.down : POSES.prone, slack) : out;
@@ -105,7 +111,9 @@ export function tasedPose(from: readonly number[], s: number, back: boolean): nu
 
 /** How hard they shake, 0 to 1: hardest at the start, and over when the cycle is. */
 export const tasedPower = (s: number): number =>
-  s < 0 || s >= TASED.cycle ? 0 : Math.min(1, s / 0.06, (TASED.cycle - s) / 0.25) * (1 - 0.4 * (s / TASED.cycle));
+  s < 0 || s >= TASED.cycle
+    ? 0
+    : Math.min(1, s / 0.06, (TASED.cycle - s) / 0.25) * (1 - 0.4 * (s / TASED.cycle));
 
 /** How far each joint shakes (radians), in the order of a pose. The hips stay where they are. */
 const SHAKE: Record<(typeof POSE_KEYS)[number], number> = {

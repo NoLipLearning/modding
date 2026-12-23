@@ -12,7 +12,7 @@ function zap(back: boolean, tased: boolean) {
   const at = new THREE.Vector3();
   const was = new THREE.Vector3();
   const box = new THREE.Box3();
-  let [travel, lift] = [0, 0];
+  let [travel, lift, sunk] = [0, 0, 0];
   for (let i = 0; i < FPS * 6; i++) {
     const s = i / FPS - 0.5;
     const on = s >= 0;
@@ -31,16 +31,19 @@ function zap(back: boolean, tased: boolean) {
     was.copy(at);
     if (i % 6) continue;
     box.setFromObject(h.pivots.kneeL!).union(new THREE.Box3().setFromObject(h.pivots.kneeR!));
+    if (s > 1.2 && s < 5) sunk = Math.min(sunk, box.setFromObject(h.pivots.neck!, true).min.y);
     if (on && s < 0.5) lift = Math.max(lift, box.min.y);
   }
-  return { speed: travel / 3.5, lift };
+  return { speed: travel / 3.5, lift, sunk };
 }
 
 describe('tased, as drawn', () => {
   test.each([true, false])('shakes hard on the ground and does not hop (backwards: %s)', (back) => {
-    const { speed, lift } = zap(back, true);
+    const { speed, lift, sunk } = zap(back, true);
     expect(speed).toBeGreaterThan(0.3);
     expect(speed).toBeGreaterThan(20 * zap(back, false).speed);
     expect(lift).toBeLessThan(0.06);
+    // Nor does the head go through the floor.
+    expect(sunk).toBeGreaterThan(-0.03);
   });
 });

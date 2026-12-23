@@ -22,13 +22,7 @@ import { shootMedic } from './ems';
 import { shootFireman } from './fireCrew';
 import { reeling } from './fists';
 import { SHOT_YELPS, SPRAY_LINES, painOf, yelp } from './driver/yelps';
-import {
-  armedQuits,
-  shotStaggers,
-  sprayBlinds,
-  takeHurt,
-  type Hurt,
-} from './driver/fight';
+import { armedQuits, shotStaggers, sprayBlinds, takeHurt, type Hurt } from './driver/fight';
 
 export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
 export const officerForward = (w: World): Vec3 => {

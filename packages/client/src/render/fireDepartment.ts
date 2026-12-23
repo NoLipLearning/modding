@@ -323,7 +323,14 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const y = yelling.get(i);
       const loud = y && f.t >= y.from && f.t < y.until;
       const open = loud ? 2 + (Math.sin((f.t - y.from) * 19) > -0.3 ? 1 : 0) : choking ? 2 : 0;
-      h.setFace(m.act === 'down' ? 'out' : m.act === 'panic' || m.act === 'tased' || loud || choking ? 'pain' : undefined, open);
+      h.setFace(
+        m.act === 'down'
+          ? 'out'
+          : m.act === 'panic' || m.act === 'tased' || loud || choking
+            ? 'pain'
+            : undefined,
+        open,
+      );
       if (dt <= 0) return;
       if (legs && grid && !grid.dry && grid.depthAt(m.x, m.z) > 0.006)
         for (let n = due(`f${i}`, 5, dt); n > 0; n--) {

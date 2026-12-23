@@ -35,7 +35,11 @@ describe('who the driver is', () => {
       const w = stop(id);
       expect(w.driver.story!.vars.reason).toBe(stopWithScenes.story!.byType![id]!.reason![0]);
       atWindow(w);
-      run(w, 20);
+      // He answers what the player says to him, and says nothing more until the player does.
+      for (let i = 0; i < 20 * 30; i++) {
+        const open = sceneChoices(w);
+        step(w, { ...emptyInput(w), ...(open.length ? { ask: open[0]!.id } : {}) });
+      }
       expect(driverSaid(w).length).toBeGreaterThan(1);
     });
   test('one you lit up yourself was speeding, whoever he is', () => {

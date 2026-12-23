@@ -164,3 +164,6 @@ costs you time, in the form "do this, because that happened".
   A new kind of person who can be tased gets a `tased` field and `tasedPose`, never a reaction of their own. The shaking is laid on after the springs in
   `render/life.ts` (`tasedShake`), because the springs smooth away anything that fast. A twitch in a ragdoll must push the body as much one way as the
   other (`convulse`): the old one kicked the limbs upwards 30 times a second and threw every tased man half a metre to a metre into the air.
+- Better writing took the player's part away: the rewritten calls (Dec 22) had the officer say nearly everything by himself, with the first
+  choice after half a minute or more, and Eric stopped playing them ("it just plays without me"). Count the choices when you rewrite a talk,
+  not only how it reads: `packages/sim/qa/choices.qa.test.ts`.

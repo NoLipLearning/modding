@@ -277,7 +277,9 @@ export function recordFrame(world: World): void {
     ...(shot?.t === world.t ? { atShot: shot.state } : {}),
     t: world.t,
     officer: officerFrame(o, world.t),
-    ...(world.officers.length > 1 ? { others: world.officers.slice(1).map((o) => officerFrame(o, world.t)) } : {}),
+    ...(world.officers.length > 1
+      ? { others: world.officers.slice(1).map((o) => officerFrame(o, world.t)) }
+      : {}),
     driver,
     ...(extras.length ? { extras } : {}),
     groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
