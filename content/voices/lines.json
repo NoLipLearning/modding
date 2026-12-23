@@ -6391,8 +6391,8 @@
  },
  {
   "voice": "dispatch",
-  "key": "alright-this-is-it-go-talk-c63d6f",
-  "text": "Alright, this is it. Go talk to 'em. T to talk, hold T and you get the whole list. I'm staying here, my knee's bad."
+  "key": "alright-this-is-it-go-talk-f5b069",
+  "text": "Alright, this is it. Go talk to them. T to talk, hold T and you get the whole list. I'm staying here, my knee's bad."
  },
  {
   "voice": "dispatch",
@@ -29128,11 +29128,6 @@
  },
  {
   "voice": "driver",
-  "key": "its-steve-just-steve-cb2e7f",
-  "text": "It's Steve. Just Steve.."
- },
- {
-  "voice": "driver",
   "key": "its-stuart-dunleavy-with-a-capital-563cce",
   "text": "It's Stuart Dunleavy. With a capital everything."
  },
@@ -30304,6 +30299,11 @@
   "voice": "driver",
   "key": "just-started-93b5d4",
   "text": "Just started."
+ },
+ {
+  "voice": "driver",
+  "key": "just-steve-f514e1",
+  "text": "Just Steve."
  },
  {
   "voice": "driver",
@@ -40466,11 +40466,6 @@
  },
  {
   "voice": "driver",
-  "key": "steve-just-steve-730a4e",
-  "text": "Steve. Just Steve.."
- },
- {
-  "voice": "driver",
   "key": "stop-asking-me-the-same-thing-06ab4e",
   "text": "Stop asking me the same thing!"
  },
@@ -47016,8 +47011,8 @@
  },
  {
   "voice": "driver",
-  "key": "yeah-call-everybody-get-em-all-1bc492",
-  "text": "Yeah, call everybody. Get 'em all down here."
+  "key": "yeah-call-everybody-get-them-all-e17176",
+  "text": "Yeah, call everybody. Get them all down here."
  },
  {
   "voice": "driver",

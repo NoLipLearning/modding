@@ -429,7 +429,7 @@
     "vars": {
       "first": ["Ricky", "Dale", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle"],
       "last": ["Mercer", "Doyle", "Pratt", "Kowalski", "Reyes", "Haskins", "Booker", "Lund"],
-      "alias": ["Steve. Just Steve"],
+      "alias": ["Just Steve"],
       "drank": ["Six, maybe. We were doing shots at one point."],
       "smell": ["Reeks of beer and tequila, can't stand still"]
     },
