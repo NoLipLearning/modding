@@ -4,16 +4,11 @@ import { HAND_SHAPES, type Curl, type HandShape, type Vec } from './handSculpt';
 /** The finger poses the gestures move between (see gestures.ts). Joints in degrees, knuckle first. */
 const D = Math.PI / 180;
 const c = (a: number, b: number, d: number): Curl => [a * D, b * D, d * D];
-const TIGHT: readonly [Curl, Curl, Curl, Curl] = [
-  c(82, 98, 52),
-  c(85, 100, 52),
-  c(87, 100, 52),
-  c(88, 96, 50),
-];
+const TIGHT: readonly [Curl, Curl, Curl, Curl] = [c(80, 88, 34), c(82, 89, 34), c(84, 89, 34), c(86, 87, 34)];
 /** Thumbs: laid over the curled fingers, relaxed at the side, straight out, along the finger. */
 const OVER: readonly [Vec, Vec, Vec] = [[0.5, 0.45, 0.75], [-0.25, 0.55, 0.8], [-0.85, 0.35, 0.35]]; // prettier-ignore
 const EASY: readonly [Vec, Vec, Vec] = [[0.75, 0.6, 0.3], [0.45, 0.87, 0.2], [0.25, 0.95, 0.18]]; // prettier-ignore
-const OUT: readonly [Vec, Vec, Vec] = [[0.9, 0.42, 0.1], [0.98, 0.2, -0.05], [0.98, 0.1, -0.18]]; // prettier-ignore
+const OUT: readonly [Vec, Vec, Vec] = [[0.85, 0.5, 0.12], [0.84, 0.54, -0.02], [0.78, 0.62, -0.12]]; // prettier-ignore
 const ALONG: readonly [Vec, Vec, Vec] = [[0.45, 0.85, 0.3], [0.12, 0.98, 0.12], [0.02, 1, 0.06]]; // prettier-ignore
 const MEET: readonly [Vec, Vec, Vec] = [[0.5, 0.5, 0.72], [0.12, 0.72, 0.68], [0.02, 0.9, 0.45]]; // prettier-ignore
 

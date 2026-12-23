@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, test } from 'vitest';
-import { bonesOf, HAND_SHAPES, sculptHand, type HandShape } from '../src/render/handSculpt';
+import { HAND_SHAPES, sculptHand, type HandShape } from '../src/render/handSculpt';
 import { HAND_PLACES } from '../src/render/handGrips';
+import { stillHand } from '../src/render/handRig';
 import { GRIP } from '../src/render/weaponModels';
 
 const SHAPES = Object.entries(HAND_SHAPES) as [string, HandShape][];
@@ -85,18 +86,17 @@ describe('sculpted hands', () => {
     ] as const;
     for (const [name, shape, left, place, boxes] of cases) {
       let worst = 0;
-      for (const bone of bonesOf(shape))
-        for (let s = 0; s <= 8; s++) {
-          const t = s / 8;
-          const p = new THREE.Vector3(
-            (bone.a[0] + (bone.b[0] - bone.a[0]) * t) * (left ? -1 : 1),
-            bone.a[1] + (bone.b[1] - bone.a[1]) * t,
-            bone.a[2] + (bone.b[2] - bone.a[2]) * t,
-          )
-            .applyQuaternion(place.quat)
-            .add(place.pos);
-          // The middle of a finger must not be more than a few millimetres under the tool's surface.
-          for (const b of boxes) if (inside(p, b, 0.004)) worst++;
+      // The middle line of every finger as it is drawn: the average of each ring round it.
+      const p = stillHand(shape, left)[1]!.getAttribute('position');
+      const DIGIT = p.count / 5;
+      for (let f = 0; f < 5; f++)
+        for (let r = 0; r < 22; r++) {
+          const c = new THREE.Vector3();
+          for (let k = 0; k < 12; k++)
+            c.add(new THREE.Vector3().fromBufferAttribute(p, f * DIGIT + r * 12 + k));
+          c.divideScalar(12).applyQuaternion(place.quat).add(place.pos);
+          // It must not be more than a few millimetres under the tool's surface.
+          for (const b of boxes) if (inside(c, b, 0.004)) worst++;
         }
       expect(worst, name).toBe(0);
     }

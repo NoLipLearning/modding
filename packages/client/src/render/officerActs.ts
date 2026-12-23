@@ -1,6 +1,16 @@
 import { POSES } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 
+/** What a partner's body does for the hands a line asks for: an arm out at someone, or an open hand. */
+const POINTS =
+  'point pointHip pointDown pointAway thumbBack outThere thumb stop stopBoth handsUp turnRound wag watching beckon crook shoo dropIt hello'.split(
+    ' ',
+  );
+const PALMS =
+  'palm shrug fling chop chops give paper handOut easyNow count self okay thumbsUp crossWrists ticket keyTwist wheel'.split(
+    ' ',
+  );
+
 /**
  * Plan 13 step 13: what a co-op partner (and your own officer in the incident video) is seen doing
  * with their arms, read from the same events the bodycam hands play from: the pitcher's wind-up and
@@ -37,9 +47,9 @@ export function actOf(e: SimEvent): { oi: number; act: OfficerAct } | null {
   if (e.type === 'shove') return { oi, act: { kind: 'shove', hand: 'R', t: e.t } };
   if (e.type === 'jump') return { oi, act: { kind: 'jump', hand: 'R', t: e.t } };
   if (e.type === 'beat') {
-    const kind = ['point', 'outThere', 'thumb', 'stop', 'beckon'].includes(e.do)
+    const kind = POINTS.includes(e.hands ?? e.do ?? '')
       ? 'point'
-      : ['palm', 'shrug', 'fling', 'chop', 'chops', 'give', 'paper'].includes(e.do)
+      : PALMS.includes(e.hands ?? e.do ?? '')
         ? 'palm'
         : null;
     return kind && { oi, act: { kind, hand: 'L', t: e.t } };
