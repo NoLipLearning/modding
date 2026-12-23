@@ -136,3 +136,40 @@ describe('everybody acts, not only suspects', () => {
     expect(Object.keys(w.acting ?? {}).length).toBeLessThanOrEqual(w.walkers.length);
   });
 });
+
+/** Eric, Dec 23, of a picture of the ambulance crew: "why is the medic in the bed". */
+describe('the medics and their stretcher', () => {
+  test.each([
+    [1.8, 0],
+    [2.5, -4],
+    [-3, 3],
+  ])('nobody walks in it or leans into it (patient at %d, %d)', (x, z) => {
+    const w = call(3);
+    run(w, 2);
+    Object.assign(w.driver, { state: 'down', wounded: true, hp: 70 });
+    w.driver.pos.x += x;
+    w.driver.pos.z += z;
+    issueCommand(w, 'ems');
+    let inside = 0;
+    let loaded = false;
+    for (let i = 0; i < 80 * 30; i++) {
+      step(w, emptyInput(w));
+      const e = w.ems!;
+      loaded ||= e.held;
+      if (!e.gurney.visible) continue;
+      const g = e.gurney;
+      const at = (m: { pos: { x: number; z: number } }) => {
+        const [dx, dz] = [m.pos.x - g.pos.x, m.pos.z - g.pos.z];
+        const [s, c] = [Math.sin(g.yaw), Math.cos(g.yaw)];
+        return { along: Math.abs(dx * s + dz * c), side: Math.abs(dx * c - dz * s) };
+      };
+      // How far a body 15 cm deep reaches into a stretcher 2.08 m long and 66 cm wide.
+      const lead = at(e.medics[0]!);
+      if (!e.medics[0]!.gone && Math.min(1.19 - lead.along, 0.48 - lead.side) > 0.05) inside++;
+      if (e.phase !== 'board') expect(at(e.medics[1]!).along).toBeGreaterThan(1.3);
+    }
+    expect(loaded).toBe(true);
+    // Brushing past as it swings round is all right; walking along inside it is not.
+    expect(inside / 30).toBeLessThan(0.3);
+  });
+});

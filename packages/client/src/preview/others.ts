@@ -1,6 +1,6 @@
 // PREVIEW ONLY: the people who aren't suspects, up close, in a real call with the real rules.
 // /others.html?show=medic|handler|walker|fire&n=0 (which of them). `frameAt(seconds)` plays on and draws; the
-// camera stays in front of them. &far=2.2 stands further off, &act=chat waits for a passer-by doing that.
+// camera stays in front of them. &far=2.2 stands further off, &round=1.5 to their side, &act=chat waits for a passer-by doing that.
 import { buildCatalog } from '@ci/shared';
 import {
   createShift,
@@ -100,11 +100,12 @@ for (let i = 0; i < 30 * 240 && !there(); i++) {
   one();
 }
 const t0 = w.t;
+const round = Number(q.get('round') ?? 0.35);
 const far = Number(q.get('far') ?? 1.9);
 const frameAt = (t: number): string => {
   while (w.t < t0 + t) one();
   const b = body()!;
-  const [dx, dz] = [Math.sin(b.yaw + 0.35), Math.cos(b.yaw + 0.35)];
+  const [dx, dz] = [Math.sin(b.yaw + round), Math.cos(b.yaw + round)];
   const h = Number(q.get('h') ?? 1.35);
   views.camera.position.set(b.pos.x + dx * far, h + 0.1, b.pos.z + dz * far);
   views.camera.lookAt(b.pos.x, h - 0.22, b.pos.z);

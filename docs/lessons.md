@@ -169,3 +169,5 @@ costs you time, in the form "do this, because that happened".
   not only how it reads: `packages/sim/qa/choices.qa.test.ts`.
 - A feature built on `Driver` reaches only suspects. Faces and gestures skipped medics, firefighters, the K9 handler and passers-by for that reason
   (Eric, Dec 23). Make new person features work through `actorOf` (`sim/src/stage.ts`), which finds anybody, and test one of each kind.
+- Two things that move together need a check that they do not share the same space. The ambulance crew walked inside their own stretcher for
+  seconds and nobody saw it until Eric asked "why is the medic in the bed" (Dec 23). Look at a picture from the side, not only the front.

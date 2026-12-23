@@ -9,7 +9,9 @@ import type { EmsOutcome } from './ems';
 /** The ambulance crew on foot (see `ems.ts`): walking round walls and parked cars, and their poses and lines. */
 
 /** How far ahead of the medic pushing it the gurney's middle is. */
-export const GURNEY_REACH = 1.15;
+export const GURNEY_REACH = 1.4;
+/** Half the gurney's width and length. */
+export const GURNEY_HALF = { x: 0.33, z: 1.04 };
 /** Brisk: playtest said the crew felt slow, and an emergency should feel urgent. */
 const WALK = 3.1;
 const PUSH = 2.6;
@@ -168,6 +170,41 @@ function aroundCars(world: World, from: Vec3, path: Vec3[]): Vec3[] {
   return out.concat(todo);
 }
 
+/** How fast he gets out of its way: a quick step, not a jump. */
+const ASIDE = 3.4;
+/** Whoever isn't pushing walks beside the gurney, never in it (Eric, Dec 23: "why is the medic in the bed"). */
+export function besideGurney(world: World, m: Medic, g: { pos: Vec3; yaw: number }): void {
+  const [s, c] = [Math.sin(g.yaw), Math.cos(g.yaw)];
+  const [dx, dz] = [m.pos.x - g.pos.x, m.pos.z - g.pos.z];
+  const side = dx * c - dz * s;
+  const along = dx * s + dz * c;
+  const wide = GURNEY_HALF.x + RADIUS - Math.abs(side);
+  const long = GURNEY_HALF.z + RADIUS - Math.abs(along);
+  // He starts to move over a little before the front of it reaches him.
+  if (wide <= 0 || long <= (along > 0 ? -0.5 : 0)) return;
+  // Out past its side; round the foot of it only when that is much nearer. The head end has the other medic.
+  const out = side < 0 ? -1 : 1;
+  const ways = [
+    ...(along > 0 && long > 0 && long < wide * 0.5 ? [[0, 1, long] as const] : []),
+    [out, 0, wide] as const,
+    [-out, 0, wide + 2 * Math.abs(side)] as const,
+  ];
+  for (const [x, z, room] of ways) {
+    const step = Math.min(room, ASIDE * DT);
+    const [ux, uz] = [x * c + z * s, z * c - x * s];
+    const to = { x: m.pos.x + ux * step, y: m.pos.y, z: m.pos.z + uz * step };
+    if (!standable(world, { x: to.x + ux * RADIUS, y: 0, z: to.z + uz * RADIUS })) continue;
+    collideCars(world, to, RADIUS);
+    m.pos.x = to.x;
+    m.pos.z = to.z;
+    return;
+  }
+}
+
+/** How fast they turn: with a stretcher in front it swings round, it doesn't whip. */
+const TURN = 6;
+const TURN_PUSHING = 3;
+
 export function animate(world: World, m: Medic): void {
   let target: readonly number[] = POSES.idle;
   let walking = false;
@@ -195,7 +232,9 @@ export function animate(world: World, m: Medic): void {
       target = MEDIC_POSES.lift;
       break;
   }
-  m.yaw = wrapAngle(m.yaw + wrapAngle(yawT - m.yaw) * (1 - Math.exp(-6 * DT)));
+  m.yaw = wrapAngle(
+    m.yaw + wrapAngle(yawT - m.yaw) * (1 - Math.exp(-(m.act === 'push' ? TURN_PUSHING : TURN) * DT)),
+  );
   for (let i = 0; i < target.length; i++) m.blend[i] = damp(m.blend[i] ?? 0, target[i] ?? 0, 6, DT);
   const out = m.blend.slice();
   // The walk cycle (legs with knees, arm swing) is drawn on screen by the client's life layer.
