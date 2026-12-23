@@ -24,7 +24,7 @@ export function layOnHill(q: THREE.Quaternion, x: number, z: number): THREE.Quat
   return q.premultiply(tilt.setFromUnitVectors(UP, normal));
 }
 
-const TONES = [0x6b5a35, 0x7a6436, 0x5d5a33, 0x86662f, 0x6f5230].map((c) => new THREE.Color(c));
+const TONES = [0x6b5a35, 0x705d36, 0x665734, 0x756136, 0x6d5833].map((c) => new THREE.Color(c));
 /** The hill itself: one mesh over every square of the grid that isn't flat at 0, in leaf-litter colours. */
 export function hillGeometry(l: Level): THREE.BufferGeometry | null {
   const t = l.terrain;

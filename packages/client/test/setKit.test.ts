@@ -35,8 +35,9 @@ describe('what calls dress their scenes with', () => {
     }
   });
 
-  // (Not the parked car: it is the town's own car, and its plate needs a real page to draw on.)
-  test.each(SET_KINDS.filter((k) => k !== 'parkedCar'))(
+  // (Not the parked car, the ambulance or its gurney: they are the game's own, and draw on a real page.)
+  const OWN = ['parkedCar', 'ambulance', 'gurney'];
+  test.each(SET_KINDS.filter((k) => !OWN.includes(k)))(
     'piece %s stands on the ground and is cheap',
     (kind) => {
       const { group } = buildSet(kind)!;
@@ -58,10 +59,10 @@ describe('what calls dress their scenes with', () => {
   });
 
   test('changing what is held and worn thirty times leaves nothing behind', () => {
-    const joints = [0, 1, 2, 3, 4, 5].map(() => new THREE.Group());
-    const [hand, spine, neck, hips, footL, footR] = joints as THREE.Group[] &
-      Record<0 | 1 | 2 | 3 | 4 | 5, THREE.Group>;
-    const carry = createCarry(hand, { spine, neck, hips, footL, footR });
+    const joints = [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Group());
+    const [hand, spine, neck, hips, footL, footR, handL] = joints as THREE.Group[] &
+      Record<0 | 1 | 2 | 3 | 4 | 5 | 6, THREE.Group>;
+    const carry = createCarry(hand, { spine, neck, hips, footL, footR, handL });
     const root = new THREE.Group();
     const litter = createLitter(root);
     const count = () => joints.reduce((n, j) => n + j.children.length, root.children.length);

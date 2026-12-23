@@ -4,7 +4,7 @@ import { Batch, quadGeo, triGeo } from './batch';
 import type { SetParams, SetView } from './setKit';
 import { toon } from './style';
 import { groundY } from './terrain';
-import { done, flat, ground, patch, shingle, signMat, V } from './ticketPlace';
+import { done as finish, flat, ground, patch, shingle, signMat, V } from './ticketPlace';
 
 /**
  * The places of "Third Time Today" (`content/levels/hillside.json`): a library lobby, a road through
@@ -18,46 +18,88 @@ const jit = (i: number, k: number) => {
   const v = Math.sin(i * 73.3 + k * 219.1) * 43758.5453;
   return v - Math.floor(v);
 };
-const LEAVES = [0xc98a22, 0xb5561f, 0xd9a92e, 0x8f3a1d, 0xa87a24] as const;
-const BARK = [0x4f453c, 0x5f5548, 0x443a33] as const;
+/** Finished, with whatever was sunk into the ground (roots, the feet of stones) cut off flat just under it. */
+function done(b: Batch, name: string): THREE.Group {
+  const g = finish(b, name);
+  g.traverse((o) => {
+    const at = (o as THREE.Mesh).geometry?.attributes.position;
+    if (at) for (let i = 0; i < at.count; i++) if (at.getY(i) < -0.02) at.setY(i, -0.02);
+  });
+  return g;
+}
+const LEAVES = [0xb08a3c, 0x96553a, 0xc2a04a, 0x7d4434, 0x8f7038] as const;
+/** What lies on the ground has gone redder and browner. */
+const FALLEN = [0x7c4d42, 0x8c6350, 0x684238, 0xa38a5c, 0x5e463a] as const;
+const PINE = [0x3c4a38, 0x44543c] as const;
+const BARK = [0x4b4742, 0x5a554e, 0x423e3a] as const;
 const ROCK = [0x77786f, 0x686a63, 0x858479] as const;
 const MOSS = [0x5c6b38, 0x4c5c30] as const;
 const CONCRETE = 0x9b9a92;
-const GREY_BOARD = 0x8b9195;
+const GREY_BOARD = 0x8c8a86;
 const GREEN_ROOF = 0x3f6250;
 const WHITE = 0xe9e7df;
 const GLASS = 0x26333c;
 
-/** One tree in October: a thin crooked trunk, bare arms, and what leaves are left. */
+/** One tree in October: thin and crooked, with what leaves are left; one in five is a pine, and many are bare. */
 function autumn(b: Batch, x: number, y: number, z: number, h: number, seed: number): void {
   const bark = toon(BARK[seed % 3]!);
-  const r = 0.07 + h * 0.012;
+  const r = 0.05 + h * 0.009;
+  if (seed % 5 === 2) {
+    b.add(bark, new THREE.CylinderGeometry(r * 0.5, r, h, 6, 1, true), x, y + h / 2 - 0.1, z);
+    for (let i = 0; i < 5; i++) {
+      const k = i / 5;
+      b.add(
+        toon(PINE[(seed + i) % 2]!),
+        new THREE.ConeGeometry(h * 0.19 * (1.1 - k), h * 0.24, 7),
+        x,
+        y + h * (0.24 + k * 0.72),
+        z,
+        { ry: seed + i },
+      );
+    }
+    return;
+  }
   const lean = (jit(seed, 1) - 0.5) * 0.12;
-  b.add(bark, new THREE.CylinderGeometry(r * 0.4, r, h, 6), x, y + h / 2 - 0.1, z, { rz: lean, ry: seed });
-  for (let i = 0; i < 4; i++) {
-    const a = seed * 2.1 + i * 1.7;
-    const at = h * (0.45 + i * 0.12);
+  const topAt = (u: number) => -lean * h * (u - 0.5);
+  b.add(bark, new THREE.CylinderGeometry(r * 0.35, r, h, 6, 1, true), x, y + h / 2 - 0.1, z, { rz: lean });
+  const bare = seed % 3 === 1;
+  for (let i = 0; i < 7; i++) {
+    const a = seed * 2.1 + i * 2.4;
+    const u = 0.4 + i * 0.085;
+    const len = h * (0.3 - i * 0.025);
+    const [cx, cz] = [Math.cos(a), Math.sin(a)];
     b.add(
       bark,
-      new THREE.CylinderGeometry(r * 0.12, r * 0.35, h * 0.3, 4),
-      x + Math.cos(a) * h * 0.09 - lean * (at - h / 2),
-      y + at + h * 0.08,
-      z + Math.sin(a) * h * 0.09,
-      { ry: -a, rz: -0.85 },
+      new THREE.CylinderGeometry(r * 0.08, r * 0.3, len, 3, 1, true),
+      x + topAt(u) + cx * len * 0.36,
+      y + h * u + len * 0.33,
+      z + cz * len * 0.36,
+      { ry: -a, rz: -0.82 },
+    );
+    if (bare) continue;
+    // A handful of leaves out at the end of each arm.
+    const s = h * (0.065 + jit(seed, 10 + i) * 0.045);
+    b.add(
+      toon(LEAVES[(seed + (i >> 1)) % 5]!),
+      new THREE.IcosahedronGeometry(s, 0).scale(1.35, 0.75, 1.35),
+      x + topAt(u) + cx * len * 0.72,
+      y + h * u + len * 0.68,
+      z + cz * len * 0.72,
+      { ry: a, rx: a },
     );
   }
-  // Every fourth one has dropped the lot.
-  if (seed % 4 === 3) return;
-  for (let i = 0; i < 5; i++) {
-    const a = seed + i * 2.4;
-    const k = i ? 0.15 : 0;
+}
+/** A low yellow bush, the sort that stands at the edge of a wood. */
+function brush(b: Batch, x: number, y: number, z: number, seed: number): void {
+  for (let i = 0; i < 4; i++) {
+    const s = 0.28 + jit(seed, 20 + i) * 0.3;
     b.add(
-      toon(LEAVES[(seed + i) % 5]!),
-      new THREE.IcosahedronGeometry(h * (0.13 + jit(seed, 10 + i) * 0.07), 1),
-      x + Math.cos(a) * h * k,
-      y + h * (0.68 + i * 0.07),
-      z + Math.sin(a) * h * k,
-      { ry: a, rx: a },
+      toon(LEAVES[(seed + i) % 3 ? 2 : 0]!),
+      new THREE.IcosahedronGeometry(s, 0).scale(1.2, 0.8, 1.2),
+      x + (jit(seed, 24 + i) - 0.5) * 1.3,
+      y + s * 0.8 + i * 0.22,
+      z + (jit(seed, 28 + i) - 0.5) * 1.3,
+      { ry: i + seed },
     );
   }
 }
@@ -71,7 +113,9 @@ function fallWood(p: SetParams): THREE.Group {
   for (let i = 0; i < n; i++) {
     const x = (jit(i + seed * 50, 2) - 0.5) * w;
     const z = (jit(i + seed * 50, 3) - 0.5) * d;
-    autumn(b, x, groundY(num(p.x, 0) + x, num(p.z, 0) + z), z, 7 + jit(i + seed * 50, 4) * 7, i + seed * 7);
+    const y = groundY(num(p.x, 0) + x, num(p.z, 0) + z);
+    if (i % 4 === 3) brush(b, x, y, z, i + seed * 7);
+    else autumn(b, x, y, z, 8 + jit(i + seed * 50, 4) * 7, i + seed * 7);
   }
   return done(b, 'fallWood');
 }
@@ -87,16 +131,21 @@ function leafLitter(p: SetParams): THREE.Group {
   const w = num(p.w, 10);
   const d = num(p.d, 10);
   const seed = num(p.seed, 1);
-  const n = Math.min(2600, Math.round(w * d * num(p.thick, 5)));
+  const n = Math.min(3600, Math.round(w * d * num(p.thick, 5)));
+  // On flat ground: the brown of what fell before (`floor`).
+  if (p.floor) {
+    b.add(flat(0x574a42, 0), patch(w * 1.15, d * 1.15, seed, 0.12), 0, 0.002, 0);
+    b.add(flat(0x604c43, 0), patch(w * 0.8, d * 0.7, seed + 1, 0.3), 0, 0.003, 0);
+  }
   const [ox, oz] = [num(p.x, 0), num(p.z, 0)];
   const e = 0.2;
   for (let i = 0; i < n; i++) {
     const x = (jit(i + seed * 91, 5) - 0.5) * w;
     const z = (jit(i + seed * 91, 6) - 0.5) * d;
-    const s = 0.05 + jit(i, 7) * 0.07;
+    const s = 0.04 + jit(i, 7) * 0.05;
     const y = groundY(ox + x, oz + z);
     b.add(
-      toon(LEAVES[i % 5]!),
+      toon(FALLEN[i % 5]!),
       triGeo(V(-s, 0, -s * 0.6), V(s, 0, -s * 0.3), V(0, 0, s), V(0, 1, 0)),
       x,
       y + 0.015 + (i % 5) * 0.003,
@@ -165,12 +214,12 @@ function boulders(p: SetParams): THREE.Group {
   return done(b, 'boulders');
 }
 
-/** Boards along a wall: thin dark lines every `step` metres, on the side facing `s` of z or x. */
-function boards(b: Batch, w: number, y0: number, y1: number, at: number, along: 'x' | 'z'): void {
-  const line = toon(0x6f757a);
-  for (let y = y0 + 0.22; y < y1; y += 0.22)
-    if (along === 'x') b.box(line, w, 0.02, 0.012, 0, y, at);
-    else b.box(line, 0.012, 0.02, w, at, y, 0);
+/** Upright boards on a wall: thin dark lines, from `a` to `c` along x or z, between two heights. */
+function boards(b: Batch, a: number, c: number, y0: number, y1: number, at: number, along: 'x' | 'z'): void {
+  const line = toon(0x6c6a67);
+  for (let k = a + 0.24; k < c - 0.05; k += 0.24)
+    if (along === 'x') b.box(line, 0.018, y1 - y0, 0.012, k, (y0 + y1) / 2, at);
+    else b.box(line, 0.012, y1 - y0, 0.018, at, (y0 + y1) / 2, k);
 }
 /** A window in a wall facing +z or -z (`s`), or +x / -x with `side`. */
 function pane(
@@ -214,10 +263,20 @@ function hillHouse(p: SetParams): THREE.Group {
   const back = -D / 2;
   // Upper floor.
   b.box(wall, W, eave - top + 0.1, D, 0, (eave + top) / 2, 0);
-  boards(b, W, top, eave, back - 0.005, 'x');
-  boards(b, W, top, eave, -back + 0.005, 'x');
-  boards(b, D, top, eave, W / 2 + 0.005, 'z');
-  boards(b, D, top, eave, -W / 2 - 0.005, 'z');
+  boards(b, -W / 2, W / 2, top, eave, back - 0.005, 'x');
+  boards(b, -W / 2, W / 2, top, eave, -back + 0.005, 'x');
+  boards(b, -D / 2, D / 2, top, eave, W / 2 + 0.005, 'z');
+  boards(b, -D / 2, D / 2, top, eave, -W / 2 - 0.005, 'z');
+  // At the back the boards go down to a foot of concrete, round the window.
+  for (const [x0, x1, lo, hi] of [
+    [-W / 2, 1.85, 0.3, top],
+    [3.75, W / 2, 0.3, top],
+    [1.85, 3.75, 1.98, top],
+    [1.85, 3.75, 0.3, 0.6],
+  ] as const) {
+    b.box(wall, x1 - x0, hi - lo + 0.02, 0.05, (x0 + x1) / 2, (lo + hi) / 2, back - 0.01);
+    boards(b, x0, x1, lo, hi, back - 0.04, 'x');
+  }
   // Basement: concrete, with the room cut out of it (x 0.6 to 4.6, z -4 to -0.6).
   const T = 0.2;
   b.box(base, 6.6 - T, top, D, -W / 2 + (6.6 - T) / 2, top / 2, 0);
@@ -264,7 +323,7 @@ function hillHouse(p: SetParams): THREE.Group {
   b.add(toon(0x3a342a), new THREE.CircleGeometry(0.24, 7), 1.5, 1.35, -0.75, { ry: Math.PI });
   b.box(toon(0xb9b4a6), 0.95, 0.2, 1.9, 1.0, 0.12, back + 2.1);
   b.box(toon(0x4a5a78), 0.9, 0.1, 1.1, 1.02, 0.26, back + 2.3, undefined, 0.2);
-  b.add(toon(0x7a5230), new THREE.BoxGeometry(1.1, 0.05, 0.7), 3.9, 0.42, back + 2.5, { rz: 1.15, ry: 0.5 });
+  b.add(toon(0x7a5230), new THREE.BoxGeometry(1.1, 0.05, 0.7), 3.9, 0.53, back + 2.5, { rz: 1.15, ry: 0.5 });
   for (const [x, z] of [
     [3.55, 2.2],
     [3.7, 2.9],
@@ -366,59 +425,64 @@ function hillHouse(p: SetParams): THREE.Group {
   return done(b, 'hillHouse');
 }
 
-/** What lies about the lower yard: bins and bags, screens, a bike, a fire ring and a green chair. */
+/** What lies about the lower yard, along the back wall at z -4 (it stands at the house's own middle). */
 function yardJunk(): THREE.Group {
   const b = new Batch();
-  const black = toon(0x22242a);
-  for (const [x, z] of [
-    [-1.9, 0.6],
-    [-1.15, 0.55],
-  ] as const) {
-    b.add(black, new THREE.CylinderGeometry(0.3, 0.24, 0.95, 10), x, 0.48, z);
-    b.add(toon(0x33363e), new THREE.CylinderGeometry(0.33, 0.33, 0.06, 10), x, 0.98, z);
-  }
-  for (const [x, z, s] of [
-    [-2.6, 0.3, 0.36],
-    [-2.3, -0.3, 0.3],
-    [-0.5, 0.35, 0.32],
-  ] as const)
-    b.add(black, new THREE.IcosahedronGeometry(s, 1).scale(1, 0.8, 1), x, s * 0.7, z, { ry: x });
-  // Two window screens, flat on the leaves.
+  const black = toon(0x26262a);
   for (const [x, z, r] of [
-    [2.6, -0.5, 0.4],
-    [3.3, -1.3, 1.1],
+    [1.25, -4.5, 0.1],
+    [0.55, -4.45, -0.15],
   ] as const) {
-    b.box(toon(0xc9ccca), 0.8, 0.03, 1.1, x, 0.04, z, undefined, r);
-    b.box(toon(0x50565a), 0.7, 0.035, 1.0, x, 0.042, z, undefined, r);
+    b.box(black, 0.56, 0.95, 0.56, x, 0.49, z, undefined, r);
+    b.box(toon(0x37373c), 0.62, 0.07, 0.62, x, 0.98, z, undefined, r);
   }
-  // The bike, leant on nothing.
-  const tyre = toon(0x1d1d20);
+  // White bags on and round the bins.
+  const bag = toon(0xd9d8d4);
+  for (const [x, y, z, s] of [
+    [1.2, 1.16, -4.5, 0.26],
+    [0.55, 1.12, -4.45, 0.22],
+    [0.0, 0.24, -4.6, 0.3],
+    [0.75, 0.2, -5.15, 0.25],
+    [-1.6, 0.16, -5.5, 0.2],
+  ] as const) {
+    b.add(bag, new THREE.IcosahedronGeometry(s, 1).scale(1.15, 0.8, 1), x, y, z, { ry: x * 5 });
+    b.add(bag, new THREE.ConeGeometry(s * 0.25, s * 0.5, 5), x, y + s * 0.85, z);
+  }
+  // Window screens: one leant on the bins, two lying where they were thrown.
+  const rim = toon(0xc9ccca);
+  const mesh = toon(0x4c5052);
+  b.add(rim, new THREE.BoxGeometry(0.85, 1.05, 0.03), 1.35, 0.5, -5.0, { rx: 0.28 });
+  b.add(mesh, new THREE.BoxGeometry(0.75, 0.95, 0.035), 1.35, 0.5, -5.0, { rx: 0.28 });
+  for (const [x, z, r] of [
+    [-0.4, -6.7, 0.3],
+    [4.7, -7.5, 1.0],
+  ] as const) {
+    b.box(rim, 0.95, 0.03, 1.2, x, 0.035, z, undefined, r);
+    b.box(mesh, 0.85, 0.035, 1.1, x, 0.037, z, undefined, r);
+  }
+  // A bike against the second window.
+  const tyre = toon(0x242426);
+  const bx = -0.95;
   for (const x of [-0.5, 0.5])
-    b.add(tyre, new THREE.TorusGeometry(0.31, 0.03, 6, 16), 0.6 + x, 0.33, 0.5, { rx: 0.18 });
-  const frame = toon(0x8a2f2a);
-  b.add(frame, new THREE.BoxGeometry(0.75, 0.04, 0.04), 0.62, 0.68, 0.43);
-  b.add(frame, new THREE.BoxGeometry(0.04, 0.5, 0.04), 0.4, 0.55, 0.45, { rz: 0.25 });
-  b.add(frame, new THREE.BoxGeometry(0.7, 0.04, 0.04), 0.7, 0.5, 0.46, { rz: 0.65 });
-  b.box(tyre, 0.24, 0.05, 0.12, 0.33, 0.84, 0.4);
-  b.box(tyre, 0.05, 0.05, 0.5, 1.02, 0.92, 0.38);
-  // The fire ring and the chair somebody sat in.
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    b.add(
-      toon(ROCK[i % 3]!),
-      new THREE.DodecahedronGeometry(0.2, 0),
-      0.4 + Math.cos(a) * 0.75,
-      0.1,
-      -5 + Math.sin(a) * 0.75,
-      { ry: i },
-    );
-  }
-  b.add(toon(0x2a2624), new THREE.CylinderGeometry(0.6, 0.6, 0.03, 12), 0.4, 0.03, -5);
-  const green = toon(0x2f6a43);
-  b.box(green, 0.55, 0.04, 0.5, 2, 0.42, -4.6, undefined, 0.7);
-  b.add(green, new THREE.BoxGeometry(0.55, 0.6, 0.04), 2.18, 0.74, -4.4, { ry: 0.7, rx: 0.2 });
+    b.add(tyre, new THREE.TorusGeometry(0.31, 0.026, 6, 18), bx + x, 0.33, -4.42, { rx: -0.16 });
+  const frame = toon(0x6e3a36);
+  b.add(frame, new THREE.BoxGeometry(0.62, 0.035, 0.035), bx + 0.05, 0.68, -4.36);
+  b.add(frame, new THREE.BoxGeometry(0.035, 0.5, 0.035), bx - 0.2, 0.54, -4.38, { rz: 0.25 });
+  b.add(frame, new THREE.BoxGeometry(0.66, 0.035, 0.035), bx + 0.12, 0.5, -4.39, { rz: 0.65 });
+  b.add(frame, new THREE.BoxGeometry(0.035, 0.62, 0.035), bx + 0.42, 0.6, -4.38, { rz: 0.25 });
+  b.box(tyre, 0.24, 0.05, 0.12, bx - 0.27, 0.84, -4.35);
+  b.box(tyre, 0.05, 0.05, 0.46, bx + 0.36, 0.92, -4.4);
+  // A green mat at the door, an old iron fire ring, a flat stone, a green chair.
+  b.box(toon(0x4f5f50), 1.5, 0.05, 1.0, -3.2, 0.03, -4.7, undefined, 0.08);
+  b.add(toon(0x4a322a), new THREE.TorusGeometry(0.4, 0.09, 6, 14), 0.9, 0.1, -7.2, { rx: Math.PI / 2 });
+  for (const r of [0, Math.PI / 2])
+    b.box(toon(0x4a322a), 0.75, 0.05, 0.05, 0.9, 0.12, -7.2, undefined, r + 0.3);
+  b.add(toon(0x9a8f7e), new THREE.CylinderGeometry(0.28, 0.3, 0.05, 10), 0.6, 0.03, -6.0);
+  const green = toon(0x4a6a52);
+  b.box(green, 0.55, 0.04, 0.5, -2.2, 0.42, -8.6, undefined, 0.7);
+  b.add(green, new THREE.BoxGeometry(0.55, 0.6, 0.04), -2.02, 0.74, -8.4, { ry: 0.7, rx: 0.2 });
   for (const s of [-1, 1])
-    b.add(toon(0x9aa0a4), new THREE.BoxGeometry(0.03, 0.62, 0.03), 2 + s * 0.2, 0.22, -4.6 - s * 0.16, {
+    b.add(toon(0x9aa0a4), new THREE.BoxGeometry(0.03, 0.62, 0.03), -2.2 + s * 0.2, 0.22, -8.6 - s * 0.16, {
       rx: 0.6 * s,
     });
   return done(b, 'yardJunk');
@@ -448,12 +512,13 @@ function windowGlass(): THREE.Group {
 function libraryLobby(): THREE.Group {
   const b = new Batch();
   const [W, D, H] = [8, 7, 2.9];
-  const wall = toon(0xcfc8b4);
+  const lit = (hex: number, k = 0.28) => toon(hex, { raw: false, emissive: hex, emissiveIntensity: k });
+  const wall = lit(0xcbc3b2);
   const steel = toon(0x3d5f50);
   const wood = toon(0x9a6c3c);
-  b.box(toon(0x6d7178), W, 0.03, D, 0, 0.015, 0);
-  for (let i = 0; i < 9; i++) b.box(toon(0x656a71), 0.03, 0.032, D, -W / 2 + 0.5 + i * 0.88, 0.016, 0);
-  b.box(toon(0xd9d8d0), W, 0.1, D, 0, H + 0.05, 0);
+  b.box(lit(0x75726c, 0.2), W, 0.03, D, 0, 0.015, 0);
+  for (let i = 0; i < 9; i++) b.box(lit(0x6b6862, 0.2), 0.03, 0.032, D, -W / 2 + 0.5 + i * 0.88, 0.016, 0);
+  b.box(lit(0xd9d6cc, 0.5), W, 0.1, D, 0, H + 0.05, 0);
   for (const x of [-2, 2]) b.box(toon(0xffffff, { raw: true }), 1.2, 0.04, 0.6, x, H - 0.01, 0);
   b.box(wall, W, H, 0.2, 0, H / 2, -D / 2 - 0.1);
   b.box(wall, 0.2, H, D, W / 2 + 0.1, H / 2, 0);
@@ -484,7 +549,7 @@ function libraryLobby(): THREE.Group {
   b.box(wall, W, H - 2.3, 0.2, 0, (H + 2.3) / 2, z + 0.1);
   const day = toon(0xdfe8ea, { raw: true });
   b.box(day, 4.8, 2.3, 0.03, 0, 1.15, z + 0.14);
-  b.box(toon(0xb9a468, { raw: true }), 4.8, 0.7, 0.035, 0, 0.35, z + 0.138);
+  b.box(toon(0x9a7a58, { raw: true }), 4.8, 0.7, 0.035, 0, 0.35, z + 0.138);
   for (const x of [-2.4, -1.2, 0, 1.2, 2.4]) b.box(steel, x ? 0.1 : 0.16, 2.3, 0.12, x, 1.15, z + 0.06);
   for (const y of [0.12, 2.26]) b.box(steel, 4.8, 0.14, 0.12, 0, y, z + 0.06);
   b.box(steel, 4.8, 0.07, 0.1, 0, 1.0, z + 0.06);
@@ -513,7 +578,7 @@ function libraryLobby(): THREE.Group {
     0,
   );
   text(
-    'NO SHOES\nNO SHIRT\nASK US ABOUT\nOUR COAT RACK',
+    'NO SHOES\nNO SHIRT\nNO SLEEPING',
     '#5a1f1a',
     '#efe9dc',
     0.7,
@@ -524,6 +589,32 @@ function libraryLobby(): THREE.Group {
     -Math.PI / 2,
   );
   text('ASK HERE', '#ffffff', '#3d5f50', 0.9, 0.24, -W / 2 + 0.02, 2.32, hz, Math.PI / 2);
+  // A wet mat in front of the doors, the notice board, a plant that has given up.
+  b.box(toon(0x3b3a38), 2.4, 0.02, 1.1, 0, 0.042, z - 0.75);
+  b.box(wood, 0.05, 1.0, 1.5, W / 2 - 0.03, 1.6, -0.1);
+  for (let i = 0; i < 7; i++)
+    b.box(
+      toon([0xe8e2cc, 0xd8c070, 0xb8ccd4, 0xd89a8a][i % 4]!),
+      0.02,
+      0.26,
+      0.2,
+      W / 2 - 0.06,
+      1.38 + (i % 2) * 0.4,
+      -0.62 + Math.floor(i / 2) * 0.34,
+    );
+  b.add(toon(0x7a4a38), new THREE.CylinderGeometry(0.22, 0.17, 0.4, 10), -3.4, 0.22, 2.9);
+  for (let i = 0; i < 7; i++)
+    b.add(
+      toon(0x5c6b3c),
+      new THREE.ConeGeometry(0.05, 0.75, 4),
+      -3.4 + Math.cos(i) * 0.12,
+      0.72,
+      2.9 + Math.sin(i) * 0.12,
+      {
+        rz: Math.cos(i) * -0.45,
+        rx: Math.sin(i) * 0.45,
+      },
+    );
   // The late box, a row of chairs, a rack of leaflets.
   b.box(toon(0x4a6f8a), 0.7, 1.1, 0.6, W / 2 - 0.45, 0.55, 1.2);
   b.box(toon(0x1f2a33), 0.05, 0.12, 0.42, W / 2 - 0.81, 0.92, 1.2);
@@ -540,8 +631,8 @@ function libraryLobby(): THREE.Group {
 function clinicFront(p: SetParams): THREE.Group {
   const b = new Batch();
   const W = num(p.w, 44);
-  const brick = toon(0x8c5240);
-  const course = toon(0x78443a);
+  const brick = toon(0x7d584a);
+  const course = toon(0x6b4a40);
   b.box(brick, W, 4.6, 8, 0, 2.3, -4);
   for (let y = 0.3; y < 4.4; y += 0.3) b.box(course, W, 0.025, 0.012, 0, y, 0.004);
   b.box(toon(0xd8d4c8), W + 0.4, 0.4, 8.4, 0, 4.8, -4);
@@ -592,6 +683,25 @@ function ambulance(): SetView {
   const group = new THREE.Group();
   group.name = 'set:ambulance';
   const { lightMats } = buildAmbulance(group);
+  // Open at the back: what is inside, the two doors swung round, and the step he sits on.
+  const b = new Batch();
+  const back = -2.44;
+  b.box(toon(0xd9dcd6, { raw: true }), 1.5, 1.45, 0.02, 0, 1.38, back);
+  b.box(toon(0xb4b9b4), 0.42, 1.2, 0.03, -0.52, 1.4, back - 0.005);
+  b.box(toon(0xc77a3a), 0.36, 0.3, 0.04, -0.52, 1.25, back - 0.01);
+  b.box(toon(0x3a5a8a), 0.36, 0.22, 0.04, -0.52, 1.65, back - 0.01);
+  b.box(toon(0x4a5560), 0.6, 0.35, 0.04, 0.35, 0.95, back - 0.005);
+  b.box(toon(0xefe9d2, { raw: true }), 0.9, 0.06, 0.03, 0, 2.02, back - 0.01);
+  for (const s of [-1, 1]) {
+    b.add(toon(0xe8e8e2), new THREE.BoxGeometry(0.06, 1.5, 0.78), s * 0.93, 1.38, back - 0.36, {
+      ry: s * -0.35,
+    });
+    b.add(toon(GLASS), new THREE.BoxGeometry(0.075, 0.4, 0.42), s * 0.93, 1.75, back - 0.36, {
+      ry: s * -0.35,
+    });
+  }
+  b.box(toon(0x8f959a), 1.5, 0.08, 0.36, 0, 0.42, back - 0.16);
+  group.add(done(b, 'ambulanceBack'));
   return {
     group,
     update: (_set, _since, t) => {

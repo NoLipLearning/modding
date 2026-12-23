@@ -297,7 +297,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   knifeModel.position.set(0, -0.015, 0.03);
   knife.add(knifeModel);
   knife.visible = false;
-  const carry = createCarry(held, { spine, neck, hips, footL: LL.knee, footR: RL.knee });
+  const carry = createCarry(held, { spine, neck, hips, footL: LL.knee, footR: RL.knee, handL: L.hand });
   const phone = group(held, 0, 0, 0);
   const phoneModel = buildItem('phone', false);
   phoneModel.quaternion.setFromRotationMatrix(
