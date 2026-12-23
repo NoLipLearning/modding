@@ -28,20 +28,17 @@
       "seatTells": ["grip", "glance"],
       "tellEvery": [3, 7],
       "lines": {
-        "idle": [
-          "Okay. Okay, you're okay. {to himself}",
-          "Just sit here. Just sit here and don't touch anything."
-        ],
+        "idle": ["Okay. Okay, you're okay.", "Just sit here. Just sit here and don't touch anything."],
         "out": ["Do I close the door, or leave it?"],
         "arrest": ["Wait, for real? Okay. Okay, what do I do with my hands?"],
         "ticket": ["Okay. Where do I pay it?"],
         "warn": ["Thank you. Thank you, I really appreciate it."],
         "explain": ["Okay. I really didn't know."],
         "recordBad": ["That can't be right. Can you check it again?"],
-        "chatInsult": ["I'm sorry. I don't know what I did."],
-        "chatThanks": ["You're welcome. Thank you, too."],
-        "chatSorry": ["No, it's okay. It's my fault."],
-        "chatSmall": ["I'm good. I think I'm good."]
+        "chatInsult": ["I'm sorry. I don't know what I did.", "Okay. I don't know what to say to that."],
+        "chatThanks": ["You're welcome. Thank you, too.", "Yeah, of course. Sorry."],
+        "chatSorry": ["No, it's okay. It's my fault.", "It's fine, it's fine. I'm just sweating."],
+        "chatSmall": ["I'm good. I think I'm good.", "I work at the library. It's a lot quieter than this."]
       }
     },
     {
@@ -79,10 +76,19 @@
         "warn": ["Good. That's the right call."],
         "explain": ["That sign's behind a tree. You know that sign's behind a tree?"],
         "recordBad": ["That's old. That's been handled."],
-        "chatInsult": ["What's your badge number? No, say it slow."],
-        "chatThanks": ["Yeah. Alright."],
-        "chatSorry": ["You should be. It's fine, but you should be."],
-        "chatSmall": ["I'm sitting on the side of the road, how do you think I'm doing?"]
+        "chatInsult": [
+          "What's your badge number? No, say it slow.",
+          "You wanna say that again with your camera on?"
+        ],
+        "chatThanks": ["Yeah. Alright.", "Mm hm. Keep going."],
+        "chatSorry": [
+          "You should be. It's fine, but you should be.",
+          "Put that in writing and I'll look at it."
+        ],
+        "chatSmall": [
+          "I'm sitting on the side of the road, how do you think I'm doing?",
+          "I've got a thing at nine. So let's move it along."
+        ]
       }
     },
     {
@@ -122,10 +128,13 @@
         "recordBad": ["That's not me. That's the all capitals name."],
         "licenseRefuse": ["I don't have to show you that. I can show you why I don't have to."],
         "licenseRelent": ["Fine. Under protest."],
-        "chatInsult": ["That's going in the notes."],
-        "chatThanks": ["You're welcome. Sir."],
-        "chatSorry": ["Okay. I appreciate that. Nobody ever says that."],
-        "chatSmall": ["I'm fine. I'm recording this in my head."]
+        "chatInsult": ["That's going in the notes.", "That's just an opinion. You're not a judge."],
+        "chatThanks": ["You're welcome. Sir.", "I don't accept thanks on the record."],
+        "chatSorry": [
+          "Okay. I appreciate that. Nobody ever says that.",
+          "Apology noted. I'm writing it down."
+        ],
+        "chatSmall": ["I'm fine. I'm recording this in my head.", "I don't do small talk with the state."]
       }
     },
     {
@@ -164,10 +173,10 @@
         "warn": ["For real? Thanks, man. For real."],
         "explain": ["Oh, yeah. No, I get that."],
         "recordBad": ["Huh. I thought I did that."],
-        "chatInsult": ["That's okay. You're probably tired."],
-        "chatThanks": ["Yeah, of course, man."],
-        "chatSorry": ["You're good. You're good."],
-        "chatSmall": ["I'm good, man. How are you?"]
+        "chatInsult": ["That's okay. You're probably tired.", "Whoa. That was kinda mean."],
+        "chatThanks": ["Yeah, of course, man.", "No, thank you, man. For real."],
+        "chatSorry": ["You're good. You're good.", "Oh, it's cool. I forgot what you did."],
+        "chatSmall": ["I'm good, man. How are you?", "You ever just drive around? It's nice."]
       }
     },
     {
@@ -208,10 +217,16 @@
         "warn": ["Oh. Okay, cool. Thanks."],
         "explain": ["They got it. I got it, too."],
         "recordBad": ["You can't say that out loud, that's my information."],
-        "chatInsult": ["They heard that. I'm just telling you, they heard that."],
-        "chatThanks": ["Yeah. No problem."],
-        "chatSorry": ["It's fine. They liked it, honestly."],
-        "chatSmall": ["I'm good. I've been driving around for like five hours."]
+        "chatInsult": [
+          "They heard that. I'm just telling you, they heard that.",
+          "Okay, wow. He just said that, you guys. On camera."
+        ],
+        "chatThanks": ["Yeah. No problem.", "Aw, okay. That was kinda nice."],
+        "chatSorry": ["It's fine. They liked it, honestly.", "He said sorry! Somebody clip that."],
+        "chatSmall": [
+          "I'm good. I've been driving around for like five hours.",
+          "It's been a slow night. Until, like, now."
+        ]
       }
     },
     {
@@ -248,10 +263,10 @@
         "warn": ["Thank you. Thank you, I'm going."],
         "explain": ["Yeah, yep, got it."],
         "recordBad": ["I'll pay it. Can I pay it right now?"],
-        "chatInsult": ["Okay. Sure. Can we keep going?"],
-        "chatThanks": ["Yeah, you too. Are we good?"],
-        "chatSorry": ["No, it's fine, let's just go."],
-        "chatSmall": ["I'm late. How are you?"]
+        "chatInsult": ["Okay. Sure. Can we keep going?", "I don't have time to be insulted!"],
+        "chatThanks": ["Yeah, you too. Are we good?", "Yep. You're welcome. Can we go?"],
+        "chatSorry": ["No, it's fine, let's just go.", "It's fine! It's fine, just write fast!"],
+        "chatSmall": ["I'm late. How are you?", "I can't chat. I'm so late. I'm so, so late."]
       }
     },
     {
@@ -293,10 +308,22 @@
         "recordBad": ["There's a reason for that. It's kind of a long one."],
         "licenseRefuse": ["I have it, I just wanna tell you why it's in this wallet."],
         "licenseRelent": ["Okay. Here. I'll tell you after."],
-        "chatInsult": ["Okay, I think you're saying that 'cause you don't know the whole thing."],
-        "chatThanks": ["Of course. People don't usually ask."],
-        "chatSorry": ["No, no, you've got a job to do. I had a job like that."],
-        "chatSmall": ["You really wanna know? 'Cause it's been a day."]
+        "chatInsult": [
+          "Okay, I think you're saying that 'cause you don't know the whole thing.",
+          "Well, that hurts, because I've been very open with you."
+        ],
+        "chatThanks": [
+          "Of course. People don't usually ask.",
+          "Of course. Anything you need. Not anything, but, you know."
+        ],
+        "chatSorry": [
+          "No, no, you've got a job to do. I had a job like that.",
+          "No, don't be sorry! Nobody's sorry here. Nothing happened."
+        ],
+        "chatSmall": [
+          "You really wanna know? 'Cause it's been a day.",
+          "Beautiful night. I haven't been anywhere tonight. But it's beautiful."
+        ]
       }
     },
     {
@@ -336,10 +363,10 @@
         "recordBad": ["I thought that went away."],
         "licenseRefuse": ["I think it's at home. I don't know."],
         "licenseRelent": ["Fine, it's right here."],
-        "chatInsult": ["Okay. Nice one."],
-        "chatThanks": ["Yeah, whatever, it's fine."],
-        "chatSorry": ["It's fine. I don't really care."],
-        "chatSmall": ["I'm tired. That's pretty much it."]
+        "chatInsult": ["Okay. Nice one.", "Good one."],
+        "chatThanks": ["Yeah, whatever, it's fine.", "Sure."],
+        "chatSorry": ["It's fine. I don't really care.", "Whatever. It's fine."],
+        "chatSmall": ["I'm tired. That's pretty much it.", "My phone's at four percent."]
       }
     },
     {
@@ -370,10 +397,7 @@
       "seatTells": ["grip", "glance"],
       "tellEvery": [6, 12],
       "lines": {
-        "idle": [
-          "My lord. My lord! No. My lord. {trying it different ways}",
-          "I should've waited for the shower."
-        ],
+        "idle": ["My lord. My lord! No. My lord.", "I should've waited for the shower."],
         "out": ["Okay. Watch the handle, it's sticky."],
         "arrest": ["Wait, for the syrup?"],
         "ticket": ["Thank you. That's fair."],
@@ -382,10 +406,13 @@
         "recordBad": ["That's not, I can explain that one."],
         "licenseRefuse": ["I would, but I'm gonna get it all over everything."],
         "licenseRelent": ["Okay, here. Hold it by the edge."],
-        "chatInsult": ["Okay. Wow. I've had worse, that was in a paper."],
-        "chatThanks": ["Oh. You're welcome. Thank you."],
-        "chatSorry": ["It's okay. It does look bad."],
-        "chatSmall": ["I'm good. I died pretty well, I think."]
+        "chatInsult": [
+          "Okay. Wow. I've had worse, that was in a paper.",
+          "I've had worse reviews than that."
+        ],
+        "chatThanks": ["Oh. You're welcome. Thank you.", "You're too kind. You really are."],
+        "chatSorry": ["It's okay. It does look bad.", "Apology accepted. That was very honest, thank you."],
+        "chatSmall": ["I'm good. I died pretty well, I think.", "We open Friday. I'm not sleeping much."]
       }
     },
     {
@@ -416,10 +443,19 @@
         "warn": ["You're the best. I mean it."],
         "explain": ["I hear what you're saying. I'm hearing it."],
         "recordBad": ["That's Craig's. That's not even mine."],
-        "chatInsult": ["That's not nice. I've been nice."],
-        "chatThanks": ["No, thank you. Thank you."],
-        "chatSorry": ["Hey. Hey, no. Come here. It's okay."],
-        "chatSmall": ["I'm so good. I'm so good, how are you?"]
+        "chatInsult": [
+          "That's not nice. I've been nice.",
+          "That's not nice. My brother's a cop. He's not, but he could've been."
+        ],
+        "chatThanks": ["No, thank you. Thank you.", "You're a good guy. You got a good face."],
+        "chatSorry": [
+          "Hey. Hey, no. Come here. It's okay.",
+          "No, no, come here. You're alright. I'm not mad."
+        ],
+        "chatSmall": [
+          "I'm so good. I'm so good, how are you?",
+          "I had the fish. You ever have the fish there?"
+        ]
       }
     },
     {
@@ -443,17 +479,17 @@
       "lieOdds": 1,
       "seatTells": ["glance", "clock"],
       "lines": {
-        "idle": ["Just go home. Just go home, go home. {under his breath}"],
+        "idle": ["Just go home. Just go home, go home."],
         "out": ["What for? You said it was the light."],
         "arrest": ["Can I just call my daughter? One call."],
         "ticket": ["Okay. Thank you. I'll take care of it."],
         "warn": ["Thank you. Okay. Thank you."],
         "explain": ["Okay. I'll get it fixed. Can I go?"],
         "recordBad": ["That's not what happened. That's not how it went."],
-        "chatInsult": ["Okay, man."],
-        "chatThanks": ["Yeah. Alright."],
-        "chatSorry": ["Don't worry about it."],
-        "chatSmall": ["I'm just tired. I just wanna go home."]
+        "chatInsult": ["Okay, man.", "Alright. No need for that."],
+        "chatThanks": ["No problem, man.", "Sure. No problem, officer."],
+        "chatSorry": ["Don't worry about it.", "Don't worry about it. We're good. Are we good?"],
+        "chatSmall": ["I'm just tired. I just wanna go home.", "Just heading home. Long day."]
       }
     },
     {
@@ -477,17 +513,20 @@
       "lieOdds": 1,
       "seatTells": ["glance"],
       "lines": {
-        "idle": ["Why'd I say Junior? There's no Junior. {to himself}", "Come on, stop ringing."],
+        "idle": ["Why'd I say Junior? There's no Junior.", "Come on, stop ringing."],
         "out": ["Okay. Mind the robe, it's stuck in the door."],
         "arrest": ["That's fair. I kind of figured."],
         "ticket": ["Does that go to me, or does it go to the car?"],
         "warn": ["Seriously? Okay. Wow. Thank you."],
         "explain": ["No, you're right. I should've stopped."],
         "recordBad": ["It's not stolen stolen. I was bringing it back."],
-        "chatInsult": ["That's fair."],
-        "chatThanks": ["You're welcome, sir."],
-        "chatSorry": ["No, no, this one's on me."],
-        "chatSmall": ["I'm okay. Kind of a long day. How's yours?"]
+        "chatInsult": ["That's fair.", "Hey, come on. My grandma talks nicer than that."],
+        "chatThanks": ["You're welcome, sir.", "Yeah, you're welcome. I guess."],
+        "chatSorry": ["No, no, this one's on me.", "It's cool. Just, can we do this quick?"],
+        "chatSmall": [
+          "I'm okay. Kind of a long day. How's yours?",
+          "I like the seats. They go all the way back."
+        ]
       }
     }
   ]

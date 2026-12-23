@@ -146,7 +146,7 @@ describe('silence is a move', () => {
 
   test('saying something before the six seconds are up is just a conversation', () => {
     const w = talking('nervous');
-    for (const q of ['name', 'from', 'headed', 'owner']) {
+    for (const q of ['name', 'from', 'going', 'car']) {
       step(w, { ...look(w), ask: q });
       heard(w);
       run(w, 2, aimAtDriver(w));

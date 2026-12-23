@@ -5,9 +5,10 @@ import { computeReview, createWorld, emptyInput, step, toRecording, type World }
 import { level, heard, run } from './helpers';
 import { quickLines, visibleCues } from '../src/menu';
 
-const traffic = IncidentSchema.parse(trafficJson);
-const world = (seed: number, driverMode: 'fight' | 'comply' | 'flee' = 'comply') =>
-  createWorld(level, traffic, { seed, driverMode });
+// The plain stop: here a test asks the questions, not the driver's own conversation.
+const traffic = IncidentSchema.parse({ ...trafficJson, scenes: undefined });
+const world = (seed: number, driverMode: 'fight' | 'comply' | 'flee' = 'comply', personality?: string) =>
+  createWorld(level, traffic, { seed, driverMode, ...(personality ? { personality } : {}) });
 
 /** The driver out of the car, hands up, the officer a step away: ready to talk. */
 function face(w: World): void {
@@ -72,7 +73,11 @@ describe('stories', () => {
 
 describe('asking, lying and getting caught', () => {
   test('an honest answer gives the real name, and the license backs it up', () => {
-    const w = world(seedWhere((x) => !fact(x, 'name').lying));
+    const w = world(
+      seedWhere((x) => !fact(x, 'name').lying),
+      undefined,
+      'nervous', // hands it over the first time he is asked
+    );
     face(w);
     ask(w, 'name');
     expect(said(w).some((t) => t.includes(fact(w, 'name').truth))).toBe(true);

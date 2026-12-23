@@ -15,7 +15,7 @@ import {
   visibleCues,
   type World,
 } from '../src/index';
-import { incident, level, makeWorld, heard, run } from './helpers';
+import { incident, level, makeWorld, heard, run, stopWithScenes } from './helpers';
 
 const say = (w: World, command: CommandId) => {
   step(w, { ...emptyInput(w), command });
@@ -39,7 +39,9 @@ describe('personalities: the roll', () => {
   test('six or more exist and each has the lines a stop needs', () => {
     expect(PERSONALITIES.length).toBeGreaterThanOrEqual(6);
     for (const p of PERSONALITIES) {
-      expect(p.lines.greet?.length).toBeGreaterThan(0);
+      expect(p.lines.idle?.length).toBeGreaterThan(0);
+      // What they say at the window is in their own conversation.
+      expect(stopWithScenes.scenes!.some((x) => x.id === p.id)).toBe(true);
       expect(p.vibe.length).toBeGreaterThan(5);
     }
   });
@@ -49,28 +51,22 @@ describe('personalities: the roll', () => {
     setClassicTypesOnly(false);
     const seen = new Map<string, number>();
     for (let seed = 1; seed <= 400; seed++) {
-      const a = makeWorld({ seed });
-      expect(idOf(makeWorld({ seed }))).toBe(idOf(a));
+      const a = makeWorld({ seed, driverMode: 'random' });
+      expect(idOf(makeWorld({ seed, driverMode: 'random' }))).toBe(idOf(a));
       seen.set(idOf(a)!, (seen.get(idOf(a)!) ?? 0) + 1);
     }
     setClassicTypesOnly(true);
     for (const p of PERSONALITIES) expect(seen.get(p.id) ?? 0).toBeGreaterThan(5);
   });
 
-  test('weights follow the record and the intent: a stoner leans drinking, a first-timer is rarely wanted', () => {
-    const count = (record: string, id: string) => {
-      let n = 0;
-      let all = 0;
-      for (let seed = 1; seed <= 8000; seed++) {
-        const w = makeWorld({ seed });
-        if (w.driver.story!.vars.record !== record) continue;
-        all++;
-        if (idOf(w) === id) n++;
-      }
-      return n / Math.max(1, all);
-    };
-    expect(count('dui', 'stoner')).toBeGreaterThan(count('warrant', 'stoner'));
-    expect(count('clean', 'nervous')).toBeGreaterThan(count('stolen', 'nervous'));
+  test('weights follow the record and the intent: drunk, wanted and stolen-car drivers have a type of their own', () => {
+    const own: Record<string, string> = { dui: 'drunk', warrant: 'wanted', stolen: 'stolencar' };
+    for (let seed = 1; seed <= 400; seed++) {
+      const w = makeWorld({ seed });
+      const type = own[w.driver.story!.vars.record!];
+      if (type) expect(idOf(w)).toBe(type);
+      else expect(Object.values(own)).not.toContain(idOf(w));
+    }
   });
 
   test('rolling a personality leaves the intent, twists and story alone', () => {
@@ -79,7 +75,9 @@ describe('personalities: the roll', () => {
       const b = makeWorld({ seed, personality: 'streamer' });
       expect(b.driver.intent).toBe(a.driver.intent);
       expect(b.twists).toEqual(a.twists);
-      expect(b.driver.story!.vars).toEqual(a.driver.story!.vars);
+      // Only what goes with the type differs: why you stopped them, and where from and to.
+      const rest = ({ reason: _r, from: _f, going: _g, ...v }: Record<string, string>) => v;
+      expect(rest(b.driver.story!.vars)).toEqual(rest(a.driver.story!.vars));
     }
   });
 
@@ -101,28 +99,15 @@ describe('personalities: the roll', () => {
 });
 
 describe('personalities: at the window', () => {
-  test('each greeting fires when the officer reaches the window, and not before', () => {
+  test('the notebook says what they are like once you have reached the window, and not before', () => {
     for (const p of PERSONALITIES) {
       const w = makeWorld({ seed: 7, personality: p.id });
       run(w, 3);
-      expect(spoken(w).some((t) => p.lines.greet!.includes(t))).toBe(false);
       expect(vibeNote(w)).toBeNull();
       atWindow(w);
       run(w, 1);
-      expect(spoken(w).some((t) => p.lines.greet!.includes(t))).toBe(true);
       expect(vibeNote(w)).toBe(p.vibe);
     }
-  });
-
-  test('"why" comes back dressed in the personality', () => {
-    const w = makeWorld({ seed: 7, personality: 'nervous' });
-    honest(w);
-    atWindow(w);
-    run(w, 1);
-    ask(w, 'why');
-    const said = spoken(w).at(-1)!;
-    const p = def('nervous').lines;
-    expect([...p.whyPrefix!, ...p.whySuffix!].some((l) => said.includes(l))).toBe(true);
   });
 
   test('the traveler refuses the license once, then hands it over after the stop is explained', () => {

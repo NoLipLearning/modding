@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { beforeAll, describe, expect, test } from 'vitest';
 import type { SimEvent } from '@ci/shared';
 import {
   BACK_OPEN_S,
@@ -44,33 +44,42 @@ const untilQuestion = (w: World) =>
     (x) => look(x),
   );
 
-describe('people start things', () => {
-  for (const p of PERSONALITIES) {
-    test(`${p.id}: brings up at least two things and asks a question in a two-minute stop`, () => {
-      const w = stop(p.id);
-      wait(w, 120);
-      const mine = of(w, 'unasked');
-      expect(mine.filter((e) => e.kind === 'line').length).toBeGreaterThanOrEqual(2);
-      expect(mine.filter((e) => e.kind === 'question').length).toBeGreaterThanOrEqual(1);
-      // Never twice the same thing, and never closer together than the gap.
-      const said = spoken(w).filter((e) => mine.some((m) => m.t === e.t && e.type === 'speak'));
-      expect(new Set(said.map((e) => e.text)).size).toBe(said.length);
-      for (let i = 1; i < mine.length; i++)
-        if (mine[i]!.kind !== 'comment' && mine[i - 1]!.kind !== 'comment')
-          expect(mine[i]!.t - mine[i - 1]!.t).toBeGreaterThanOrEqual(UNASKED_EVERY - 0.04);
-      // Nothing is started while someone else has the floor.
-      for (const m of mine) {
-        const over = spoken(w).find((e) => e.t < m.t && e.t + (e.dur ?? 0) > m.t);
-        expect(over).toBeUndefined();
-      }
-    });
-  }
+// The drivers' own are in their conversations now, so these two are made up.
+const MADE_UP = {
+  unasked: ['Is it always this slow?', 'My seat belt was on, by the way.', 'I like that light bar.'],
+  questionsBack: [
+    {
+      ask: 'You do this every night?',
+      answers: [
+        { label: 'Most nights', say: 'Most nights, yeah.', reply: 'Better you than me.', anger: -5 },
+        { label: 'Not your concern', say: "Don't worry about it.", reply: 'I was only asking.', anger: 5 },
+      ],
+    },
+  ],
+};
+beforeAll(() => {
+  for (const id of ['chief', 'hurry'])
+    Object.assign(
+      PERSONALITIES.find((p) => p.id === id)!,
+      MADE_UP,
+    );
+});
 
-  test('every personality has lines of its own and a question with quick answers', () => {
-    for (const p of PERSONALITIES) {
-      expect(p.unasked?.length ?? 0).toBeGreaterThanOrEqual(3);
-      expect(p.questionsBack?.length ?? 0).toBeGreaterThanOrEqual(1);
-    }
+describe('people start things', () => {
+  test('someone with things on their mind brings them up, never twice and never too close together', () => {
+    const w = stop('chief');
+    wait(w, 120);
+    const mine = of(w, 'unasked');
+    expect(mine.filter((e) => e.kind === 'line').length).toBeGreaterThanOrEqual(2);
+    expect(mine.filter((e) => e.kind === 'question').length).toBeGreaterThanOrEqual(1);
+    const said = spoken(w).filter((e) => mine.some((m) => m.t === e.t && e.type === 'speak'));
+    expect(new Set(said.map((e) => e.text)).size).toBe(said.length);
+    for (let i = 1; i < mine.length; i++)
+      if (mine[i]!.kind !== 'comment' && mine[i - 1]!.kind !== 'comment')
+        expect(mine[i]!.t - mine[i - 1]!.t).toBeGreaterThanOrEqual(UNASKED_EVERY - 0.04);
+    // Nothing is started while someone else has the floor.
+    for (const m of mine)
+      expect(spoken(w).find((e) => e.t < m.t && e.t + (e.dur ?? 0) > m.t)).toBeUndefined();
   });
 
   test('a question puts its answers on the quick list, and answering it gets a reply', () => {
