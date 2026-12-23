@@ -1,3 +1,4 @@
+import { landed } from './tase';
 import type { Aabb2, Box } from '@ci/shared';
 import { BODY_SCALE } from '../skeleton';
 import type { Rng } from '../rng';
@@ -17,8 +18,6 @@ const GROUND_FRICTION = 0.35;
 const BOX_FRICTION = 0.25;
 /** Max push-out per substep, so deep overlaps ease out instead of exploding. */
 const MAX_PUSH = 0.03;
-/** A tased body is on the ground by now (s): it needs less work to stay rigid. */
-const LANDED = 1.8;
 const SLEEP_MOVE = 0.002;
 const SLEEP_TIME = 0.5;
 const NEARBY = 4;
@@ -468,7 +467,7 @@ export function stepRagdoll(
     budget.fill(MAX_PUSH);
     contact.fill(0);
     // A rigid (tased) body needs more solver passes to hold its shape exactly while it falls.
-    const iterations = stiff ? ITERATIONS * (rd.tased && t > rd.tased.at + LANDED ? 2 : 4) : ITERATIONS;
+    const iterations = stiff ? ITERATIONS * (rd.tased && landed(rd.tased, t) ? 2 : 4) : ITERATIONS;
     for (let it = 0; it < iterations; it++) {
       solveConstraints(rd, stiff, contact);
       if (rd.handsBehind) handsBehind(rd);

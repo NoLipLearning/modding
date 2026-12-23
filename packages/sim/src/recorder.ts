@@ -70,7 +70,7 @@ export type Recording = {
 
 type Look = { skin: number; top: number; bottom: number; hair: number };
 
-function officerFrame(o: Officer, t: number): Frame['officer'] {
+function officerFrame(world: World, o: Officer): Frame['officer'] {
   return {
     pos: { ...o.pos },
     vel: { ...o.vel },
@@ -86,7 +86,7 @@ function officerFrame(o: Officer, t: number): Frame['officer'] {
     lean: o.lean,
     ...(o.seated ? { seated: true } : {}),
     ...(o.down ? { lying: true } : {}),
-    ...(o.down?.tased ? tasedFrame({ at: o.down.at, back: !!o.down.back }, t) : {}),
+    ...bodyFrame(world, `officer:${world.officers.indexOf(o)}`),
     ...(o.longGun ? { lg: o.longGun.id } : {}),
   };
 }
@@ -277,9 +277,9 @@ export function recordFrame(world: World): void {
   world.frames.push({
     ...(shot?.t === world.t ? { atShot: shot.state } : {}),
     t: world.t,
-    officer: officerFrame(o, world.t),
+    officer: officerFrame(world, o),
     ...(world.officers.length > 1
-      ? { others: world.officers.slice(1).map((o) => officerFrame(o, world.t)) }
+      ? { others: world.officers.slice(1).map((o) => officerFrame(world, o)) }
       : {}),
     driver,
     ...(extras.length ? { extras } : {}),
@@ -318,7 +318,7 @@ export function recordFrame(world: World): void {
               pos: { ...w.pos },
               yaw: w.yaw,
               phase: w.phase,
-              ...(w.down ? { down: true, ...tasedFrame(w.tased, world.t) } : {}),
+              ...(w.down ? { down: true } : {}),
               ...(pose ? { pose } : {}),
               ...bodyFrame(world, `walker:${i}`),
             };
@@ -332,7 +332,6 @@ export function recordFrame(world: World): void {
       ...(c.stride ? { stride: { ...c.stride } } : {}),
       phone: c.phoneOut,
       gone: c.state === 'gone',
-      ...(c.state === 'down' ? tasedFrame(c.tased, world.t) : {}),
       ...bodyFrame(world, c.id),
       ...stageFrame(c.stage, world.t),
     })),
@@ -371,7 +370,7 @@ export function recordFrame(world: World): void {
                 pos: { ...m.pos },
                 yaw: m.yaw,
                 pose: m.pose.slice(),
-                ...(m.down ? { down: true, ...tasedFrame(m.tased, world.t) } : {}),
+                ...(m.down ? { down: true } : {}),
                 ...bodyFrame(world, `medic:${i}`),
               })),
             gurney: world.ems.gurney.visible

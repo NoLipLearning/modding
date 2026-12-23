@@ -3,14 +3,15 @@ import { geometryNow } from '../stopCar';
 import { DT, type World } from '../types';
 import { forwardKinematics } from '../skeleton';
 import { driverSkeleton } from '../raycast';
-import { P, createRagdoll, lockShape, particlesFromSkeleton, type Ragdoll } from './body';
+import { P, createRagdoll, type Ragdoll } from './body';
 import { stepRagdoll } from './solver';
-import { applyImpulse, cartwheel, convulse, pushBody, topple } from './forces';
-import { TASED, lockedPose, tasedNow, tasedPower } from '../tased';
+import { applyImpulse, cartwheel, pushBody } from './forces';
+import { release, shock, shockStep } from './tase';
 import { DEFAULT_RAGDOLL_STYLE } from './styles';
 import { struggleDrive } from '../driver/struggle';
 import { driverSay } from '../driver/actions';
 
+/** `tase` locks a body instead of knocking it about (`tase.ts`). */
 export type RagdollKind = 'tase' | 'beanbag' | 'shot' | 'fall' | 'takedown';
 /** `sweep`: it takes the feet out from under them as well. */
 export type Push = { particle: number; dir: Vec3; speed: number; sweep?: boolean };
@@ -152,81 +153,25 @@ export function hitBody(
   spin(w, rd, boost);
 }
 
-/** How fast a locked body starts to go over (radians a second), and the most a runner is carried along (m/s). */
-const TOPPLE = 1.5;
-const CARRY = 2.6;
-
-/**
- * The taser (see `tased.ts`): he locks where he stands, shaking, goes over like a plank and shakes on the
- * ground until the cycle ends. The same for everyone, every time: no dice, no bigger one now and then. One
- * who is on the ground already locks as he lies.
- */
+/** The taser (see `tase.ts`): the suspect's body, as he stands, gets the shock everybody gets. */
 function tased(w: World): boolean {
   const d = w.driver;
-  const up = !d.ragdoll;
-  const lying = up && Math.abs(d.pose[1] ?? 0) > 0.6;
-  const vx = (d.pos.x - d.prevPos.x) / DT;
-  const vz = (d.pos.z - d.prevPos.z) / DT;
-  const k = Math.min(1, CARRY / Math.max(CARRY, Math.hypot(vx, vz)));
-  const { back } = tasedNow(w, d.pos, d.yaw);
-  const running = Math.hypot(vx, vz) > 1.5;
-  const rd = (d.ragdoll ??= createRagdoll(
+  const lying = !!d.ragdoll || Math.abs(d.pose[1] ?? 0) > 0.6;
+  d.ragdoll ??= createRagdoll(
     driverSkeleton(w),
     forwardKinematics(d.prevPose, d.prevPos, d.prevYaw),
     styleOf(w),
-  ));
+  );
   d.ragdolled = true;
-  rd.limp.fill(0);
-  // Wires in him while he is still on his feet from the last cycle: it goes on where it was.
-  if (rd.tased && !rd.tased.over) return true;
-  rd.tased = {
-    at: up && !lying ? w.t : w.t - TASED.lock - TASED.fall,
-    // Running, he goes the way he was going.
-    back: back && !running,
+  shock(w, d.ragdoll, {
+    id: `driver:${w.si}`,
     yaw: d.yaw,
-    pose: lockedPose(d.pose),
-    vx: vx * k,
-    vz: vz * k,
-    over: false,
-  };
-  rd.sleeping = false;
+    pose: d.pose,
+    vx: (d.pos.x - d.prevPos.x) / DT,
+    vz: (d.pos.z - d.prevPos.z) / DT,
+    lying,
+  });
   return true;
-}
-
-/** One tick of the current: held up by his own locked muscles, then over he goes, then shaking on the ground. */
-function tasedStep(w: World): void {
-  const d = w.driver;
-  const rd = d.ragdoll!;
-  const z = rd.tased!;
-  const s = w.t - z.at;
-  if (d.state !== 'tased' || s >= TASED.cycle + TASED.fall + TASED.lock) {
-    delete rd.tased;
-    rd.stiffUntil = Math.min(rd.stiffUntil, w.t);
-    return;
-  }
-  if (s < TASED.lock) {
-    // A runner's last steps carry him a little before he locks.
-    const go = 0.18 * Math.exp(-s * 7);
-    const x = rd.pos[P.pelvis * 3]! + z.vx * go;
-    const zz = rd.pos[P.pelvis * 3 + 2]! + z.vz * go;
-    rd.drive = {
-      target: particlesFromSkeleton(
-        forwardKinematics(z.pose, { x, y: heightAt(w.level, x, zz), z: zz }, z.yaw),
-      ),
-      strength: 1,
-    };
-  } else {
-    rd.drive = null;
-    if (!z.over) {
-      z.over = true;
-      lockShape(rd);
-      rd.stiffUntil = w.t + w.equipment.taser.tasedFor - d.t;
-      const way = z.back ? -1 : 1;
-      if (s < TASED.lock + TASED.fall)
-        topple(rd, Math.sin(z.yaw) * way, Math.cos(z.yaw) * way, TOPPLE, z.vx * 0.25, z.vz * 0.25);
-    }
-  }
-  convulse(rd, d.t, tasedPower(d.t) * styleOf(w).twitch, s < TASED.lock);
 }
 
 /** Knock-back for a bullet hit at `part` along `dir`. `fall` (non-fatal knock-down) is gentler. */
@@ -293,7 +238,10 @@ export function updateRagdollFollow(w: World): void {
   if (!rd) return;
   struggleDrive(w);
   // The whole cycle shakes him, easing off as the charge runs down.
-  if (rd.tased) tasedStep(w);
+  if (rd.tased) {
+    if (d.state === 'tased') shockStep(w, rd);
+    else release(rd, w.t);
+  }
   rd.handsBehind = d.state === 'cuffed';
   // Eric (Dec 18): cuffed suspects spun without end every time. The cuffs now only chain the wrists
   // together (see handsBehind in solver.ts), so the body comes to rest by itself.

@@ -66,9 +66,10 @@ const MAX_UP = 0.45;
  * Each part swings to and fro about where it is (this tick's swing takes last tick's back out), and the
  * swings add up to nothing, so it can't throw him anywhere. It used to kick him upwards thirty times a
  * second, and he jumped a metre in the air (Eric, Dec 23). `t` is seconds into the cycle, `held` while
- * his muscles still keep him on his feet (they stop each swing by themselves).
+ * his muscles still keep him on his feet (they stop each swing by themselves), `up` the fastest any part
+ * may rise.
  */
-export function convulse(rd: Ragdoll, t: number, power: number, held: boolean): void {
+export function convulse(rd: Ragdoll, t: number, power: number, held: boolean, up = MAX_UP): void {
   rd.sleeping = false;
   rd.calmTime = 0;
   const swing = (k: number, a: number, axis: number, at: number) => {
@@ -85,20 +86,39 @@ export function convulse(rd: Ragdoll, t: number, power: number, held: boolean): 
   SHAKES.forEach(([i], k) => {
     for (let x = 0; x < 3; x++) rd.prev[i * 3 + x]! -= (add[k]![x]! - mean[x]!) * H;
   });
-  for (let o = 1; o < rd.pos.length; o += 3) rd.prev[o] = Math.max(rd.prev[o]!, rd.pos[o]! - MAX_UP * H);
+  for (let o = 1; o < rd.pos.length; o += 3) rd.prev[o] = Math.max(rd.prev[o]!, rd.pos[o]! - up * H);
 }
 
-/** Sets a rigid body going over about its feet: `w` radians a second toward (dx, dz), carried along by (vx, vz). */
-export function topple(rd: Ragdoll, dx: number, dz: number, w: number, vx: number, vz: number): void {
-  const fx = (rd.pos[P.footL * 3]! + rd.pos[P.footR * 3]!) / 2;
-  const fy = Math.min(rd.pos[P.footL * 3 + 1]!, rd.pos[P.footR * 3 + 1]!);
-  const fz = (rd.pos[P.footL * 3 + 2]! + rd.pos[P.footR * 3 + 2]!) / 2;
+/**
+ * Sets a rigid body going over about the parts it stands on (`on`): `w` radians a second toward (dx, dz),
+ * carried along by (vx, vz).
+ */
+export function topple(
+  rd: Ragdoll,
+  dx: number,
+  dz: number,
+  w: number,
+  vx: number,
+  vz: number,
+  on: readonly number[],
+): void {
+  const mid = (x: number) => on.reduce((sum, i) => sum + rd.pos[i * 3 + x]!, 0) / on.length;
+  const [fx, fy, fz] = [mid(0), mid(1), mid(2)];
   for (let o = 0; o < rd.pos.length; o += 3) {
     const y = rd.pos[o + 1]! - fy;
     const along = (rd.pos[o]! - fx) * dx + (rd.pos[o + 2]! - fz) * dz;
     rd.prev[o] = rd.pos[o]! - (dx * w * y + vx) * H;
     rd.prev[o + 1] = rd.pos[o + 1]! + w * along * H;
     rd.prev[o + 2] = rd.pos[o + 2]! - (dz * w * y + vz) * H;
+  }
+}
+
+/** Sets the whole body turning on the spot, `w` radians a second. */
+export function twirl(rd: Ragdoll, w: number): void {
+  const [px, pz] = [rd.pos[P.pelvis * 3]!, rd.pos[P.pelvis * 3 + 2]!];
+  for (let o = 0; o < rd.pos.length; o += 3) {
+    rd.prev[o]! -= (rd.pos[o + 2]! - pz) * w * H;
+    rd.prev[o + 2]! += (rd.pos[o]! - px) * w * H;
   }
 }
 
