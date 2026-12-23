@@ -197,7 +197,11 @@ export function callLooks(
   };
   const dressedDriver = mine(driver, undefined, pinned?.top !== undefined || (!!cast && !pinned));
   const extras = (incident.roles.extras ?? []).map((x, i) =>
-    mine({ ...(x.look ?? rollLook(seed, `extra:${i}`)), sex: x.look?.sex ?? 'm' }, dressed[`extra${i + 1}`], !!x.look),
+    mine(
+      { ...(x.look ?? rollLook(seed, `extra:${i}`)), sex: x.look?.sex ?? 'm' },
+      dressed[`extra${i + 1}`],
+      !!x.look,
+    ),
   );
   const civilians = (incident.civilians ?? []).map((c) => {
     // Horde slots copy one bystander's look; the cast dresses each one fresh.

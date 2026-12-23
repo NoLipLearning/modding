@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { personOf } from '../src/stage';
-import { TAKE_GAP } from '../src/dialogue/takes';
+import { speakerNow } from '../src/dialogue/attention';
+import { holdStill, TAKE_GAP } from '../src/dialogue/takes';
 import { calls, people, play } from './actingPlay';
 
 /** Every take in a call: who, when, and whether they were the one talking. */
@@ -42,5 +43,32 @@ describe('big reactions', () => {
   it('nobody clowns about in the calls that are no joke', () => {
     for (const id of ['person-in-crisis', 'slumped-driver', 'welfare-check'])
       expect(all.find((c) => c.id === id)?.takes ?? [], id).toEqual([]);
+  });
+
+  it('while one is held, nobody but the one talking starts moving their hands', () => {
+    const moved: string[] = [];
+    let held = 0;
+    for (const id of ['donut-heist', 'pump-dispute', 'domestic-3b', 'bake-sale']) {
+      const had = new Map<string, unknown>();
+      play(id, 2, (w) => {
+        const still = holdStill(w) && !w.scene?.acts?.length;
+        if (still) held++;
+        for (const who of people(w)) {
+          const b = personOf(w, who)?.stage?.beats;
+          if (
+            b &&
+            b !== had.get(who) &&
+            !had.get(who) &&
+            still &&
+            who !== speakerNow(w) &&
+            who !== w.scene?.took?.who
+          )
+            moved.push(`${id} ${who} ${w.t.toFixed(1)}`);
+          had.set(who, b);
+        }
+      });
+    }
+    expect(held).toBeGreaterThan(30);
+    expect(moved).toEqual([]);
   });
 });

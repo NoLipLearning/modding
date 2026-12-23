@@ -56,7 +56,17 @@ const DOING: Partial<Record<string, PoseName>> = {
   plead: 'flat',
 };
 /** How the fingers close on what is held: thin flat things are pinched, trays and pads carried, the rest gripped. */
-const PINCHED = ['pen', 'keys', 'licence', 'papers', 'envelope', 'baggie', 'pinchedPistol', 'cookie', 'receipt'];
+const PINCHED = [
+  'pen',
+  'keys',
+  'licence',
+  'papers',
+  'envelope',
+  'baggie',
+  'pinchedPistol',
+  'cookie',
+  'receipt',
+];
 const CARRIED = ['clipboard', 'folder', 'pizzaBox', 'box', 'tray', 'book', 'notebook'];
 export function gripFor(hold: string): PoseName {
   if (PINCHED.includes(hold)) return 'pinch';
@@ -65,7 +75,7 @@ export function gripFor(hold: string): PoseName {
 }
 
 /** Size and place of the jointed hand on the arm, matched to the mitten it stands in for. */
-const SIZE = 2.15;
+const SIZE = 2.15 / 2.2; // for each unit of the mitten's own scale
 const LIFT = -0.02;
 const FEM = 0.86;
 /** Fingers get there about this fast (per second). */
@@ -136,8 +146,6 @@ export function createPersonHands(
       to.setXYZ(i, r + (1 - r) * k, g + (1 - g) * k * 0.8, b + (1 - b) * k * 0.8);
     }
     to.needsUpdate = true;
-    const k = SIZE * (fem() ? FEM : 1);
-    mesh.scale.setScalar(k);
     mesh.position.set(0, LIFT, 0.01);
   };
   const show = (h: Hand, want: boolean) => {
@@ -164,9 +172,17 @@ export function createPersonHands(
       hands.forEach((h, i) => {
         show(h, want);
         if (!want || h.hurt || !h.mesh) return;
+        // Bigger hands (the grill call's trip) are bigger fingers too.
+        h.mesh.scale.setScalar(SIZE * h.mitt!.scale.x * (fem() ? FEM : 1));
         const act = use.doing?.[i];
         const name: PoseName =
-          i && use.hold ? gripFor(use.hold) : act ? (DOING[act] ?? 'open') : use.bent[i]! > 0.7 ? 'open' : 'loose';
+          i && use.hold
+            ? gripFor(use.hold)
+            : act
+              ? (DOING[act] ?? 'open')
+              : use.bent[i]! > 0.7
+                ? 'open'
+                : 'loose';
         const goal = POSES[name];
         let moved = false;
         for (let j = 0; j < POSE_N; j++) {

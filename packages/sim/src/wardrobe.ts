@@ -69,7 +69,9 @@ export const WARDROBE: Record<string, Record<string, Wear>> = {
     pizza: { outfit: 'polo', top: 0xe0382e, bottom: 0x2a3f66, hat: 'cap' },
   },
   'checkout-time': { sister: { outfit: 'cardigan', top: 0x7a4ab0, bottom: 0x2a2c34, glasses: true } },
-  'room-four': { grandson: { outfit: 'hoodie', top: 0xd8b83a, bottom: 0x3a4a5a, hat: 'beanie', glasses: true } },
+  'room-four': {
+    grandson: { outfit: 'hoodie', top: 0xd8b83a, bottom: 0x3a4a5a, hat: 'beanie', glasses: true },
+  },
   'motel-noise': {
     neighbor: { outfit: 'robe', top: 0x9ad0c0, bottom: 0x5a7a7a, hairdo: 'curly' },
     mom: { outfit: 'polo', top: 0x3a5aa0, bottom: 0xb8a070, hairdo: 'bald', glasses: true },

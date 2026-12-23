@@ -11,7 +11,10 @@ import { CHUNK } from './sculpt/body';
  * touched, held or hidden in the hands, but not entered.
  */
 type Part = 'neck' | 'spine';
-type Pivots = Record<Part | 'shoulderL' | 'elbowL' | 'handL' | 'shoulderR' | 'elbowR' | 'handR', THREE.Object3D>;
+type Pivots = Record<
+  Part | 'shoulderL' | 'elbowL' | 'handL' | 'shoulderR' | 'elbowR' | 'handR',
+  THREE.Object3D
+>;
 
 /** Points along the hand and forearm (their own joint's space), how fat the arm is there, how far it may sink in. */
 const HAND: readonly (readonly [y: number, r: number])[] = [
