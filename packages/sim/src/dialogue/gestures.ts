@@ -36,6 +36,7 @@ const SAFE_SUSPECT: Partial<Record<BeatName, BeatName>> = {
   pointDown: 'chop',
   flinch: 'drawBack',
   recoil: 'drawBack',
+  puff: 'chinUp',
 };
 const TALKS: readonly DriverState[] = ['in_car', 'standing', 'hands_up', 'kneeling'];
 const CIV_TALKS: readonly Civilian['state'][] = ['idle', 'argue', 'film', 'cower'];
@@ -107,7 +108,7 @@ const FIDGETS = {
   bystander: ['shift', 'scan', 'rubNeckOnce', 'watch', 'scratch', 'lookDown', 'shift', 'lookAway', 'sag'],
   calm: ['shift', 'lookDown', 'scan', 'shift', 'sag'],
   nervous: ['scan', 'shift', 'lookDown', 'scan', 'lookAway'],
-  hostile: ['puff', 'chinUp', 'headBack', 'shift', 'cock'],
+  hostile: ['twist', 'chinUp', 'headBack', 'shift', 'cock'],
   drunk: ['shift', 'sag', 'lookUp', 'lookDown', 'scan'],
 } as const satisfies Record<string, readonly BeatName[]>;
 /** Everyone does one about this often (seconds), each at their own moment. */
@@ -133,7 +134,7 @@ function fidget(world: World): void {
     if (d ? d.state !== 'standing' : (p as Civilian).state !== 'idle') return;
     const list = FIDGETS[d ? d.temper.kind : 'bystander'];
     const turn = (tick + n * 67) / every;
-    actBeat(world, who, { do: list[(turn * 5 + n * 3 + who.length) % list.length]! });
+    actBeat(world, who, { do: list[(turn * 7 + n * 3 + who.length) % list.length]! });
   });
 }
 

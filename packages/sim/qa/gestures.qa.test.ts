@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld, emptyInput, step, type World } from '../src/index';
-import { canGesture, lineActs } from '../src/dialogue/gestures';
+import { canGesture, doLineActs, lineActs } from '../src/dialogue/gestures';
 import { POSE_KEYS, POSES } from '../src/skeleton';
-import { actBeat, layBeats } from '../src/stage';
+import { actBeat, layBeats, type StageBody } from '../src/stage';
 import { CATALOG } from '../test/content';
 
 /** People talk with their hands on ordinary calls too, and never in a way that hides a real danger. */
@@ -65,6 +65,25 @@ describe('gestures on ordinary lines', () => {
     ];
     expect([...did.get('driver')!].filter((b) => never.includes(b))).toEqual([]);
   });
+
+  it.each(['calm', 'nervous', 'hostile', 'drunk'] as const)(
+    'a %s suspect left alone varies what they do',
+    (kind) => {
+      const did = new Set<string>();
+      const call = CATALOG.incidents.find((i) => i.id === 'noise-complaint')!;
+      const w = createWorld(CATALOG.levels[call.level]!, call, { seed: 4, driverMode: 'comply' });
+      Object.assign(w.driver, { state: 'standing' });
+      w.driver.temper.kind = kind;
+      delete w.scene;
+      for (let i = 0; i < 40 * 30; i++) {
+        w.t = i / 30;
+        delete w.driver.stage;
+        doLineActs(w);
+        for (const b of (w.driver.stage as StageBody | undefined)?.beats ?? []) did.add(b.do);
+      }
+      expect(did.size).toBeGreaterThanOrEqual(3);
+    },
+  );
 
   it('nobody does it in the crisis call', () => {
     const call = CATALOG.incidents.find((i) => i.id === 'person-in-crisis')!;
