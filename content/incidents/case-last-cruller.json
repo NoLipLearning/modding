@@ -8,13 +8,13 @@
     "rank": 10,
     "slot": 11,
     "title": "The Last Cruller",
-    "teaser": "A retired officer, a box of crullers, and thirty-one years of paid leave he says the department still owes him.",
-    "blurb": "Gary Pruitt served the Paid Leave PD for thirty-one years, nineteen of them on leave. Tonight he walked into Probable Cause Donuts, vaulted the counter and claimed the last box of crullers 'under the old pension agreement'. He knows every procedure you are about to use. He wrote half of them.",
+    "teaser": "A retired officer is behind the counter with the last box of crullers. He won't come out.",
+    "blurb": "Gary Pruitt gave the department thirty-one years, nineteen of them on leave. He was promised coffee and a pastry for life. Tonight he went over the counter for it. He knows every procedure you're about to use, and he has notes.",
     "endings": [
       {
         "id": "pension",
         "name": "Pension Honored",
-        "text": "You talked Gary out from behind the counter. The shop gave him the crullers. The department gave him a plaque. The plaque is also a cruller.",
+        "text": "Gary was taken home. The shop sends him a box on the first of the month. The department was sent the bill.",
         "when": {
           "cuffed": false,
           "fled": false,
@@ -25,7 +25,7 @@
       {
         "id": "booked",
         "name": "Booked a Legend",
-        "text": "You cuffed Gary Pruitt. He corrected your cuffing technique the whole way to the car. He was right every time.",
+        "text": "Gary was arrested. He found two errors in the report.",
         "when": {
           "cuffed": true,
           "shotsMax": 0
@@ -34,7 +34,7 @@
       {
         "id": "glazedGetaway",
         "name": "The Glazed Getaway",
-        "text": "Gary went out the back with the box. He knows every alley in this town. He mapped them, on paid leave, in 1998.",
+        "text": "Gary left through the back on one leg. Three officers lost sight of him.",
         "when": {
           "fled": true
         }
@@ -42,7 +42,7 @@
       {
         "id": "review",
         "name": "Review Board",
-        "text": "It went badly, in a donut shop, with a retired cop. The review board met for six minutes and spent five of them on the crullers.",
+        "text": "The review board met for six minutes. A box of crullers was provided.",
         "when": {}
       }
     ]
@@ -59,15 +59,15 @@
       },
       {
         "k": "Caller",
-        "v": "Clerk: a retired officer is behind the counter and will not give back the crullers"
+        "v": "Clerk: a man with a badge is behind her counter and won't come out"
       },
       {
         "k": "Subject",
-        "v": "Gary Pruitt, 67. Thirty-one years of service, nineteen of them on paid leave."
+        "v": "Gary Pruitt, 67. Thirty-one years with the department, nineteen of them on leave"
       },
       {
         "k": "Units",
-        "v": "You, Unit 12. Backup Unit 14 is at his own retirement party."
+        "v": "You, Unit 12"
       }
     ],
     "caption": "Case file 11: The Last Cruller · Probable Cause Donuts · December 9, 2026, 02:05"
@@ -76,483 +76,138 @@
     "driver": {
       "label": "Gary",
       "temper": "calm",
-      "escapeRadio": "Unit 12, copy, Gary Pruitt went out the back with the crullers. He is using the alleys. He knows the alleys.",
-      "look": null
+      "escapeRadio": "Copy, Unit 12. Three units are looking for a man on one leg.",
+      "look": {
+        "top": 3820131,
+        "bottom": 6971984,
+        "hair": 13026235,
+        "skin": 14723980,
+        "hairdo": "short",
+        "outfit": "workwear",
+        "old": true,
+        "sex": "m"
+      }
     }
   },
   "intents": {
-    "fight": 0.1,
-    "comply": 0.55,
-    "flee": 0.35
+    "fight": 0.05,
+    "comply": 0.75,
+    "flee": 0.2
   },
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, disturbance at {address}. A retired officer has taken the last box of crullers and says the department owes him."
+      "text": "Unit 12, Probable Cause Donuts on Main. Clerk says there's a man behind her counter with a badge and he won't come out. He's not one of ours. He might be one of ours."
     },
     {
       "at": 40,
-      "text": "Unit 12, records confirm Gary Pruitt retired in 2019. His leave has not technically ended."
+      "text": "Twelve, it's Gary Pruitt. He's retired. Go easy."
     }
   ],
   "lines": {
     "agit": [
-      "Thirty-one years, and they wouldn't give me one cruller.",
-      "I trained the man who trained you. Stand down.",
-      "These are evidence. I'm holding them as evidence.",
-      "I know the procedure, son. I wrote the procedure.",
-      "The pension said 'in perpetuity'. That includes crullers.",
-      "Do you know what they gave me when I retired? A pen. It didn't work."
+      "Thirty-one years.",
+      "I trained half that building.",
+      "I asked nicely the first time.",
+      "Don't put your hand on your belt like that."
     ],
     "gunOut": [
-      "You're drawing on me? Your grip's wrong.",
-      "Put that away before you hurt your career.",
-      "I've had worse pointed at me. By my wife."
+      "Put that away before somebody writes you up.",
+      "That's not what that's for, kid.",
+      "You drew that over a donut. Think about the paperwork."
     ],
     "reach": [
-      "Easy, I'm getting my old badge.",
-      "It's my reading glasses. I can't see the crullers without them.",
-      "Just my wallet. I'm paying for one. On principle."
+      "Easy. I'm getting my glasses.",
+      "It's my wallet. I'm showing you my card.",
+      "I'm just leaning. I'm leaning on it."
     ],
     "recording": [
-      "Make sure the camera gets my good side. It's the side with the cruller.",
-      "I was on camera before cameras were cameras.",
-      "Tell the review board I said hello. They know me."
+      "Is that thing on your chest? We had notebooks.",
+      "You turn that on before you walk in. Not after.",
+      "Good. Then it's on the record. Coffee and a pastry."
     ],
     "stall": [
-      "Let me finish this one. Then we'll talk procedure.",
-      "Give me a minute. I'm savoring.",
-      "I'll come quietly after the box is empty."
+      "Let me just stand here a minute.",
+      "I'm going. I'm thinking about it.",
+      "You go ahead. I'm right behind you."
     ],
     "refuse": [
-      "You don't search a thirty-one-year man. It's tradition.",
-      "My pockets are full of crullers and pride.",
-      "Get a warrant. I'll sign it. I still have the stamp."
+      "You need a reason to search me. Tell me your reason.",
+      "They're not for sale. I asked.",
+      "No. And you write down that I said no."
     ],
     "yelled": [
-      "Don't shout in a donut shop. It's practically a chapel.",
-      "I taught recruits not to yell. Look how that turned out.",
-      "Volume isn't authority, rookie."
+      "You don't need to yell. I'm right here.",
+      "That's your loud voice? Alright.",
+      "Son. There's a lady working."
     ],
-    "calmOk": [
-      "Alright. Alright. You've got a good voice for this.",
-      "Okay. I'm coming around the counter. Slowly. Like the old days.",
-      "Fine. You remind me of me. That's not a compliment."
-    ],
+    "calmOk": ["Alright. You've got a good voice for this.", "Okay, kid.", "Fair enough. Fair enough."],
     "calmMeh": [
-      "I'm calm. I've been calm since 1994.",
-      "Calm is my natural state. It's the crullers that are upset.",
-      "Sure, kid."
+      "I'm calm. Look at my hands.",
+      "Sure, kid.",
+      "I was calming people down before you were born."
     ],
     "explainOk": [
-      "The clerk called? ...She's right. I'd have called too.",
-      "You're right. A cop doesn't take the last cruller. I forgot that one.",
-      "Alright. Write it up. Spell my name right."
+      "She called it in? I'd have called it in.",
+      "Alright. Write it up.",
+      "That's fair. That's how I'd have done it."
     ],
     "explainNo": [
-      "They owe me. Read the agreement. Page forty.",
-      "Nobody explains anything to me. I explain to them.",
-      "I've heard that speech. I gave that speech."
+      "I gave that speech. I know how it ends.",
+      "You didn't tell me my rights yet.",
+      "It's not robbery. It's a benefit."
     ]
   },
-  "civilians": [
-    {
-      "id": "clerk",
-      "name": "Clerk",
+  "civilians": {
+    "clerk": {
       "sex": "f",
-      "start": "clerkStart",
-      "exit": "storeExit",
-      "odds": {
-        "calm": 0.4,
-        "freeze": 0.4,
-        "panic": 0.2
-      },
-      "asHappened": "freeze",
       "say": [
-        "He showed me a badge from 1988. It's laminated twice.",
-        "He says he's 'holding the crullers in trust'.",
-        "He's been very polite. He said please before vaulting the counter.",
-        "I'd let him have them, but my manager counts."
-      ]
-    },
-    {
-      "id": "pizza",
-      "name": "Night baker",
-      "sex": "m",
-      "start": "storeExit",
-      "exit": "storeExit",
-      "odds": {
-        "calm": 0.7,
-        "freeze": 0.3
-      },
+        "I'd just like to go back there at some point.",
+        "He said please.",
+        "He's been on one foot for like twenty minutes."
+      ],
       "asHappened": "calm",
+      "odds": {
+        "calm": 0.8,
+        "freeze": 0.2
+      },
       "look": {
-        "skin": 10453621,
-        "top": 14423100,
-        "bottom": 3355443,
-        "hair": 2763306
-      },
-      "say": [
-        "I made those crullers. He called them 'adequate'.",
-        "He knew where the back door was before I did.",
-        "He asked if we still give cops a discount. We never did."
-      ],
-      "chance": 0.25,
-      "gag": "A delivery driver turns up with a hot pizza for the wrong address."
+        "top": 14256808,
+        "bottom": 2829619,
+        "hair": 2038295,
+        "skin": 10250824,
+        "sex": "f"
+      }
     },
-    {
-      "id": "delivery",
-      "name": "Delivery Driver",
-      "sex": "f",
-      "odds": {
-        "calm": 0.6,
-        "film": 0.4
-      },
-      "asHappened": "calm",
-      "say": [
-        "Hi. Sorry. Is one of you Kyle?",
-        "It says leave it with the officer. I think that's you?",
-        "Can somebody just take this? I've got two more in the car.",
-        "It's been paid for. It's a pad thai. I can't take it back.",
-        "He's not picking up. I've called him like four times."
-      ],
-      "chance": 0.06,
-      "gag": "A food delivery driver walks into the scene looking for an address.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "podcaster",
-      "name": "Podcaster",
-      "sex": "f",
-      "odds": {
-        "film": 0.8,
-        "refuse": 0.2
-      },
-      "asHappened": "film",
-      "say": [
-        "Episode forty-one. The officer approaches. The tension is... palpable.",
-        "Sponsored by a mattress. The officer is not sponsored. Yet.",
-        "Could you repeat that, but slower, and with more mystery?",
-        "This is going to be a six-part series. You're in part four.",
-        "I'm not a reporter. I'm a storyteller. With ads."
-      ],
-      "chance": 0.06,
-      "gag": "A true crime podcaster starts narrating the call into a microphone.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "appMom",
-      "name": "Neighborhood App Mom",
-      "sex": "f",
-      "odds": {
-        "film": 0.6,
-        "refuse": 0.4
-      },
-      "asHappened": "film",
-      "say": [
-        "I'm putting this on the app. What do I put?",
-        "Somebody's already saying it's a coyote. It's not a coyote, is it?",
-        "Is this about the thing with the garbage cans?",
-        "There's forty comments on here. Everybody wants to know who it is.",
-        "Can you just tell me yes or no? Is it a coyote?"
-      ],
-      "chance": 0.06,
-      "gag": "A neighbor shows up to post the call on the neighborhood app.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "sovereign",
-      "name": "Sovereign Bystander",
+    "pizza": {
       "sex": "m",
-      "odds": {
-        "refuse": 0.8,
-        "film": 0.2
-      },
-      "asHappened": "refuse",
-      "say": [
-        "I'm not standing here. I'm traveling.",
-        "Am I being detained? Am I free to go? I don't want to go, I'm just asking.",
-        "I don't have a license. I have a letter.",
-        "You don't have my permission to look at me.",
-        "That's not my name. That's the name they gave me."
-      ],
-      "chance": 0.05,
-      "gag": "A bystander announces he does not consent to the sidewalk.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "detector",
-      "name": "Metal Detector Guy",
-      "sex": "m",
-      "odds": {
-        "calm": 0.7,
-        "freeze": 0.3
-      },
-      "asHappened": "calm",
-      "say": [
-        "Don't mind me. It's beeping near you. Probably your badge.",
-        "Found a quarter. Carry on.",
-        "This is the best spot in town. Lot of dropped keys around police.",
-        "I'm looking for my wedding ring. Different marriage.",
-        "Beep. Beep. Okay, that was me. Sorry."
-      ],
-      "chance": 0.05,
-      "gag": "A man with a metal detector sweeps right through the scene.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "candidate",
-      "name": "Council Candidate",
-      "sex": "m",
-      "odds": {
-        "refuse": 0.5,
-        "calm": 0.5
-      },
-      "asHappened": "calm",
-      "say": [
-        "Hi! Doug Pemberton, I'm running for city council. Is this a bad time?",
-        "Can I get a picture? You don't have to stop, just do what you're doing.",
-        "What's your name? Are you registered here, or?",
-        "I'll just leave a couple of these. It's a magnet. It's for your fridge.",
-        "Who's that on the ground? Do they live in the district?"
-      ],
-      "chance": 0.05,
-      "gag": "A city council candidate turns up to shake hands at the scene.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "tourist",
-      "name": "Tourist",
-      "sex": "f",
-      "odds": {
-        "freeze": 0.4,
-        "film": 0.6
-      },
-      "asHappened": "film",
-      "say": [
-        "Excuse me, is this the famous street? From the show?",
-        "Can I get a photo with you? Arrest pose? No?",
-        "Which way to the waterfront? There is a waterfront? No?",
-        "In my country, the police also do this. Similar, but with hats.",
-        "Is this a tour? Do I pay at the end?"
-      ],
-      "chance": 0.05,
-      "gag": "A lost tourist asks for directions in the middle of the call.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "hoaPresident",
-      "name": "HOA President",
-      "sex": "m",
-      "odds": {
-        "refuse": 0.6,
-        "film": 0.4
-      },
-      "asHappened": "refuse",
-      "say": [
-        "Hello? Who said you could put that tape there?",
-        "How long is that car gonna be there? It's just, there's a rule.",
-        "I'm not trying to be difficult. I'm asking who approved it.",
-        "I emailed the police about this in March. Nobody wrote me back.",
-        "You're on the grass. Could you both just step off the grass?"
-      ],
-      "chance": 0.05,
-      "gag": "The HOA president arrives to cite the crime scene for its colors.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "cryptoBro",
-      "name": "Crypto Bro",
-      "sex": "m",
-      "odds": {
-        "film": 0.7,
-        "calm": 0.3
-      },
-      "asHappened": "film",
-      "say": [
-        "Yo, quick question. You guys get a pension, right? Can you take it out early?",
-        "I'm not selling anything. I'm just telling you what I did.",
-        "It's down right now. That's good. You want it to be down.",
-        "Bro, my cousin put in four hundred bucks. Ask me what he's got now.",
-        "Can I borrow your phone? I'm locked out of mine. It's kind of urgent."
-      ],
-      "chance": 0.05,
-      "gag": "A man in a puffer vest tries to pitch everyone on his coin.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "conspiracyUncle",
-      "name": "Conspiracy Uncle",
-      "sex": "m",
-      "odds": {
-        "calm": 0.5,
-        "refuse": 0.5
-      },
-      "asHappened": "calm",
-      "say": [
-        "You know who else had a bodycam? Birds. Think about it.",
-        "The donut shop and the police station share a parking lot. Coincidence?",
-        "I'm not saying it's aliens. I'm saying Paid Leave PD has a lot of paid leave.",
-        "Do your own research. I did. It took nine minutes.",
-        "That's not a fire hydrant. That's a listening device for dogs."
-      ],
-      "chance": 0.05,
-      "gag": "An uncle in a lawn chair explains what is really going on.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "influencer",
-      "name": "Influencer",
-      "sex": "m",
-      "odds": {
-        "film": 0.9,
-        "refuse": 0.1
-      },
-      "asHappened": "film",
-      "say": [
-        "Hey guys, so I'm at, what is this? What's going on here?",
-        "Can you do that again? I wasn't recording.",
-        "Can you move a little? You're in the light.",
-        "They're asking if you're single. The chat's asking.",
-        "No, no, don't look at me. Just do your thing. Look over there."
-      ],
-      "chance": 0.06,
-      "gag": "An influencer turns the call into a live stream with a ring light.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "manager",
-      "name": "Wants The Manager",
-      "sex": "m",
-      "odds": {
-        "refuse": 0.7,
-        "film": 0.3
-      },
-      "asHappened": "refuse",
-      "say": [
-        "Excuse me. Who's in charge here? Is it you?",
-        "I've been standing here for ten minutes. Nobody's said one word to me.",
-        "I want your name. And I want the name of whoever's over you.",
-        "I pay taxes on this street. I can stand here.",
-        "No, I'll wait. I'm fine. I'll just wait right here till somebody comes."
-      ],
-      "chance": 0.06,
-      "gag": "A customer demands to speak to the police officer's manager.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "stoner",
-      "name": "Very Calm Guy",
-      "sex": "m",
-      "odds": {
-        "calm": 0.9,
-        "freeze": 0.1
-      },
-      "asHappened": "calm",
-      "say": [
-        "Whoa. Are you guys real cops?",
-        "Is everybody okay? It doesn't look okay, man.",
-        "I'm not here. I'm just walking to the store.",
-        "Can you turn the lights off? They're, like, really going.",
-        "What street is this? No, for real, what street is this?"
-      ],
-      "chance": 0.05,
-      "gag": "An extremely relaxed man wanders over to vibe with the situation.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "gymGuy",
-      "name": "Gym Guy",
-      "sex": "m",
-      "odds": {
-        "calm": 0.5,
-        "film": 0.5
-      },
-      "asHappened": "calm",
-      "say": [
-        "You need a hand? I can hold somebody. I can hold somebody for you.",
-        "You're gonna hurt your back like that. Bend your knees.",
-        "What's that, like one sixty? One seventy?",
-        "I'm just cooling down. I'm not doing anything.",
-        "Bro, did you see that? That was fast. That was kind of fast."
-      ],
-      "chance": 0.05,
-      "gag": "A man mid-workout offers to help restrain anyone, for the reps.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "nosyNeighbor",
-      "name": "Nosy Neighbor",
-      "sex": "f",
-      "odds": {
-        "film": 0.4,
-        "calm": 0.6
-      },
-      "asHappened": "calm",
-      "say": [
-        "So what happened? You can tell me. I'm basically a detective.",
-        "I knew it. I knew it the day they bought that boat.",
-        "I've been watching this house through a gap in my blinds since 2019.",
-        "Write down that I'm not surprised. Underline it.",
-        "Is it drugs? Please say it's drugs. I've told everyone it's drugs."
-      ],
-      "chance": 0.06,
-      "gag": "A neighbor in curlers leans in to collect gossip.",
-      "start": "storeExit",
-      "exit": "storeExit"
-    },
-    {
-      "id": "unionRep",
-      "name": "Police Union Rep",
-      "sex": "f",
-      "odds": {
-        "calm": 0.6,
-        "refuse": 0.4
-      },
-      "asHappened": "calm",
-      "say": [
-        "Don't say anything. Whatever it was, don't say anything yet.",
-        "Hi. I'm with the union. Did you fire your weapon tonight, yes or no? Don't tell me.",
-        "Are you hurt? Is your back hurt? Say your back hurts.",
-        "Is that thing on? Is it on right now? Okay. Lovely evening.",
-        "I've already got the form filled out. I just need a time."
-      ],
-      "chance": 0.05,
-      "gag": "A Paid Leave PD union rep shows up to check on the officer's feelings.",
-      "start": "storeExit",
-      "exit": "storeExit"
+      "name": "Night baker",
+      "say": ["They're better warm.", "Did he say anything about them?", "I do the crullers by hand."],
+      "chance": 1,
+      "look": {
+        "skin": 14262908,
+        "top": 15921126,
+        "bottom": 3816774,
+        "hair": 2760472,
+        "outfit": "apron",
+        "sex": "m"
+      }
     }
-  ],
+  },
   "story": {
     "vars": {
       "first": ["Gary"],
       "last": ["Pruitt"],
-      "alias": ["Officer Pruitt, retired", "Badge four-oh-one", "The Pension"],
-      "why": ["the department promised me coffee and pastries for life, and I'm collecting"],
-      "crumbs": [
-        "Glaze on his cuffs, a box of crullers under one arm, a badge from 1988 pinned to his jacket"
-      ]
+      "alias": ["Officer Pruitt"],
+      "why": ["They told me coffee and a pastry for life. I'm here for the pastry"],
+      "crumbs": ["an old badge pinned to his jacket, and he's got one hand on the counter"]
     },
     "facts": [
       {
         "id": "why",
         "label": "Why",
         "truth": "{why}",
-        "lie": ["I'm not taking anything. I'm auditing"],
+        "lie": ["I'm not taking them. I'm looking after them"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -560,27 +215,27 @@
         },
         "evidence": {
           "near": "{crumbs}",
-          "witness": "the clerk says he claimed the crullers under an old pension agreement"
+          "witness": "the clerk says he told her the department would pay"
         },
-        "callout": "The clerk says you claimed them under a pension agreement.",
-        "confess": ["Fine. {truth}.", "Alright. {truth}. Read page forty."]
+        "callout": "She says you told her the department would pay.",
+        "confess": ["The chief promised me. He probably doesn't remember."]
       },
       {
         "id": "weapon",
         "label": "Badge",
-        "truth": "an old badge from 1988. It doesn't open anything anymore",
-        "lie": ["my badge. It's still valid"],
+        "truth": "It's my old badge. It's no good anymore",
+        "lie": ["That's my badge. That's still good"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
           "flee": 0.7
         },
         "evidence": {
-          "witness": "the clerk saw him flash a laminated badge",
-          "search": "a badge from 1988, laminated twice, and a pension letter"
+          "witness": "the clerk saw a badge",
+          "search": "a badge from 1988 and a retired card"
         },
-        "callout": "That badge expired when you retired, Gary.",
-        "confess": ["...{truth}.", "Yeah. {truth}. I keep it anyway."]
+        "callout": "That says nineteen eighty-eight.",
+        "confess": ["They let you keep it. It doesn't do anything."]
       },
       {
         "id": "name",
@@ -596,8 +251,8 @@
           "license": "{first} {last}",
           "search": "ID in the wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": ["Fine. It's {truth}.", "{truth}. Badge four-oh-one. Retired."]
+        "callout": "It says retired on here.",
+        "confess": ["Gary. Just Gary."]
       }
     ],
     "common": [],
@@ -607,24 +262,24 @@
         "label": "Why?",
         "text": "Why the crullers, sir?",
         "fact": "why",
-        "truth": ["{claim}.", "Simple. {claim}."],
-        "lie": ["{claim}.", "{claim}. Write that down."],
+        "truth": ["{claim}."],
+        "lie": ["{claim}."],
         "opens": ["weapon"]
       },
       {
         "id": "weapon",
         "label": "What's that badge?",
-        "text": "What's that you're showing everyone?",
+        "text": "What's that badge?",
         "fact": "weapon",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Look at the lamination."]
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID, sir?",
-        "truth": ["Here. Retired card. It still gets me into the gym.", "Here you go. Careful, it's sticky."],
-        "lie": ["My face is my ID in this town.", "I left it in my locker. In 2019."],
+        "truth": ["Here. That's my retired card."],
+        "lie": ["They know me here. They used to know me here."],
         "gives": "license"
       },
       {
@@ -632,139 +287,912 @@
         "label": "Name?",
         "text": "What's your name, sir?",
         "fact": "name",
-        "truth": ["{claim}.", "It's {claim}. You've heard of me."],
-        "lie": ["{claim}.", "Call me {claim}."]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
       "clerk": [
-        "He came in at two, showed me a badge from 1988 and climbed over the counter.",
-        "He took the last box of crullers and said the department would cover it."
+        "He came in at two. He asked for one, I said no, and he went over the counter. He was nice about it."
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 9th, at approximately 2:05 a.m., an officer responded to Probable Cause Donuts on Main Street, where a retired member of this department had taken possession of a box of crullers. The following video was captured by the officer's body-worn camera.",
-  "commandText": {
-    "explain": "You're being detained for robbing a donut shop. With bread. Put the bread down and this goes easier."
-  },
-  "objectives": [
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 9th, at approximately 2:05 a.m., an officer responded to a disturbance at Probable Cause Donuts involving a retired member of the department. The following video was captured by the officer's body-worn camera.",
+  "scenes": [
     {
-      "id": "contact",
-      "text": "Make contact with the suspect",
-      "done": {
-        "any": [
-          {
-            "event": "cmd",
-            "where": {
-              "group": "order"
+      "id": "counter",
+      "within": 8,
+      "start": "start",
+      "acted": true,
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["parked", "polite", "number"]
+        },
+        {
+          "id": "parked",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You parked in front of the door."
+            },
+            {
+              "who": "officer",
+              "say": "Sir, I need you to-"
+            },
+            {
+              "who": "driver",
+              "say": "You don't park in front of the door. You park past it. Who trained you?",
+              "gap": 0
             }
-          },
-          {
-            "event": "cmd",
-            "where": {
-              "group": "talk"
+          ],
+          "next": "main"
+        },
+        {
+          "id": "polite",
+          "steps": [
+            {
+              "act": {
+                "who": "clerk",
+                "do": "look",
+                "to": "officer",
+                "secs": 6
+              }
+            },
+            {
+              "who": "clerk",
+              "say": "He's been really polite. I want to say that first."
+            },
+            {
+              "who": "officer",
+              "say": "What's he doing back there?"
+            },
+            {
+              "who": "clerk",
+              "say": "I don't know. He's just been standing there."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "number",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Four-oh-one."
+            },
+            {
+              "who": "officer",
+              "say": "Sorry?"
+            },
+            {
+              "who": "driver",
+              "say": "That's my number. What's yours?"
+            },
+            {
+              "who": "officer",
+              "say": "Twelve."
+            },
+            {
+              "who": "driver",
+              "say": "Who's got twelve? Twelve was Hobart."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I need you to come out from behind there."
+            },
+            {
+              "who": "driver",
+              "say": "I'm fine right here."
+            },
+            {
+              "who": "officer",
+              "say": "She works back there, sir."
+            },
+            {
+              "who": "driver",
+              "say": "She's welcome to come back. I haven't touched anything of hers."
+            },
+            {
+              "who": "clerk",
+              "say": "He took the crullers."
+            },
+            {
+              "who": "driver",
+              "say": "I'm holding the crullers."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What do you want with them?",
+                "next": "want",
+                "say": "What do you want with the crullers?"
+              },
+              {
+                "label": "You were really on the job?",
+                "next": "job",
+                "say": "You were really on the job?"
+              },
+              {
+                "label": "Did you jump that counter?",
+                "next": "jump",
+                "say": "Did you jump that counter?"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "want_ask"
             }
           }
-        ]
-      }
-    },
-    {
-      "id": "victim-clerk",
-      "text": "Get the clerk away from the counter",
-      "done": {
-        "event": "civilianLeft",
-        "where": {
-          "id": "clerk"
+        },
+        {
+          "id": "want_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What do you want with the crullers?"
+            }
+          ],
+          "next": "want"
+        },
+        {
+          "id": "want",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I asked for one. One. I had the money in my hand, and she says those are for the morning order."
+            },
+            {
+              "who": "clerk",
+              "say": "They are."
+            },
+            {
+              "who": "driver",
+              "say": "Thirty-one years I've been coming in here."
+            },
+            {
+              "who": "clerk",
+              "say": "I've been here since March."
+            }
+          ],
+          "next": "join"
+        },
+        {
+          "id": "job",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Thirty-one years."
+            },
+            {
+              "who": "officer",
+              "say": "No kidding."
+            },
+            {
+              "who": "driver",
+              "say": "Well. Twelve, and then I had a thing with my back."
+            }
+          ],
+          "next": "join"
+        },
+        {
+          "id": "jump",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I went over it."
+            },
+            {
+              "who": "clerk",
+              "say": "He said excuse me."
+            },
+            {
+              "who": "driver",
+              "say": "You put your hand there and you swing the legs. They don't teach that now."
+            }
+          ],
+          "next": "join"
+        },
+        {
+          "id": "join",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Alright, Gary. Come on out and we'll talk about it."
+            },
+            {
+              "who": "driver",
+              "say": "They told me coffee and a pastry for life. That was the deal. The chief said it at my party, he had his arm around me."
+            },
+            {
+              "who": "officer",
+              "say": "Is that written down somewhere?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "offended"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "He said it out loud! There was a cake!"
+            },
+            {
+              "who": "pizza",
+              "say": "Did you try one yet?",
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "who": "driver",
+              "say": "What?",
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "who": "pizza",
+              "say": "The cruller. You've had them twenty minutes. Did you try one?",
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "who": "driver",
+              "say": "It's fine.",
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "wait": 2,
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "who": "pizza",
+              "say": "Fine how?",
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "who": "officer",
+              "say": "Sir, can you give us a second?",
+              "if": "!apart:pizza,driver,14"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, last time. Come out.",
+                "next": "lasttime",
+                "say": "Sir, last time. Come out."
+              },
+              {
+                "label": "Nobody owes you a donut, man.",
+                "next": "owes",
+                "say": "Nobody owes you a donut, man."
+              },
+              {
+                "label": "Gary, are you stuck?",
+                "next": "stuck",
+                "say": "Gary, are you stuck?"
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "last_ask"
+            }
+          }
+        },
+        {
+          "id": "last_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Sir, last time. Come out."
+            }
+          ],
+          "next": "lasttime"
+        },
+        {
+          "id": "lasttime",
+          "steps": [
+            {
+              "wait": 3.4
+            },
+            {
+              "who": "driver",
+              "say": "Give me a minute."
+            },
+            {
+              "who": "officer",
+              "say": "You've had a minute."
+            },
+            {
+              "who": "driver",
+              "say": "I know how long a minute is."
+            }
+          ],
+          "next": "turn"
+        },
+        {
+          "id": "owes",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No?"
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "What do they give you now? When you go?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't know. I just started."
+            },
+            {
+              "who": "driver",
+              "say": "I got a pen."
+            }
+          ],
+          "next": "turn"
+        },
+        {
+          "id": "stuck",
+          "steps": [
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "I'm not stuck."
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "next": "cant"
+        },
+        {
+          "id": "turn",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Just walk around. It's right there."
+            },
+            {
+              "wait": 4
+            }
+          ],
+          "next": "cant"
+        },
+        {
+          "id": "cant",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "embarrassed"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I can't."
+            },
+            {
+              "who": "officer",
+              "say": "What do you mean, you can't?"
+            },
+            {
+              "who": "driver",
+              "say": "It's my knee. It went when I landed. I heard it go."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "You've been standing on it this whole time?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm not standing on it. I'm standing on the other one."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. Let's get you out of there.",
+                "next": "out",
+                "say": "Okay. Let's get you out of there."
+              },
+              {
+                "label": "I still gotta cuff you, Gary.",
+                "next": "cuff",
+                "say": "I still gotta cuff you, Gary."
+              },
+              {
+                "label": "I'll call you a medic.",
+                "next": "medic",
+                "say": "I'll call you a medic."
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "out_ask"
+            }
+          }
+        },
+        {
+          "id": "out_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. Let's get you out of there."
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "out",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What's in front of the gate?"
+            },
+            {
+              "who": "pizza",
+              "say": "That's my flour. That's fifty pounds each.",
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "who": "officer",
+              "say": "Can you move it?",
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "who": "pizza",
+              "say": "I just put it there.",
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "do": "walk",
+                "to": "sacks",
+                "stop": 0.9
+              },
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "wait": 2.6,
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "who": "clerk",
+              "say": "It's flour. Hang on. It's really heavy.",
+              "if": "apart:pizza,driver,14"
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "do": "walk",
+                "to": "sacks",
+                "stop": 0.9
+              },
+              "if": "apart:pizza,driver,14"
+            },
+            {
+              "wait": 2.6,
+              "if": "apart:pizza,driver,14"
+            },
+            {
+              "act": {
+                "piece": "sacks",
+                "set": "gone"
+              }
+            },
+            {
+              "act": {
+                "piece": "sacksAside",
+                "set": "here"
+              }
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "barDoor",
+                "stop": 2.6
+              }
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "Don't hold my arm. Just walk next to me."
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "who": "driver",
+              "say": "A little closer than that."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "You can have one. I'll put it down as broken."
+            },
+            {
+              "who": "driver",
+              "say": "No, it's for the order."
+            },
+            {
+              "who": "pizza",
+              "say": "Somebody eat one!",
+              "if": "!apart:pizza,driver,14"
+            },
+            {
+              "wait": 1.6
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        },
+        {
+          "id": "cuff",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Behind the back?"
+            },
+            {
+              "who": "officer",
+              "say": "That's how we do it."
+            },
+            {
+              "who": "driver",
+              "say": "I'll fall over."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Front, then."
+            },
+            {
+              "do": "handsUp"
+            },
+            {
+              "who": "driver",
+              "say": "You double-lock them. No, there's a little, use the pin. The other end. There."
+            },
+            {
+              "who": "officer",
+              "say": "Got it."
+            },
+            {
+              "who": "driver",
+              "say": "Everybody forgets that."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "medic",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Don't put it out on the radio."
+            },
+            {
+              "who": "officer",
+              "say": "I have to."
+            },
+            {
+              "who": "driver",
+              "say": "Then don't say my name. Say male, sixties."
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, I need a medic at the donut shop. Male, sixties."
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "dispatch",
+              "say": "Is that Gary?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Tell her no."
+            },
+            {
+              "wait": 1.4
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
         }
+      ],
+      "broken": {
+        "gun": ["Finger off the trigger. Off it. Put it along the side."],
+        "tased": ["Okay. Okay. Is the box alright?"],
+        "cuffed": ["You didn't ask me if I was hurt. You ask that first."],
+        "any": ["Easy, kid. Easy."]
       },
-      "failed": {
-        "event": "civilianHit",
-        "where": {
-          "id": "clerk"
+      "away": {
+        "dist": 13,
+        "lines": ["You writing this down? You should be writing.", "That's not how you clear a call!"]
+      }
+    },
+    {
+      "id": "gunOut",
+      "with": "clerk",
+      "within": 24,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "if": ["gunOut", "!armed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "He's got a bad knee! He can't even go anywhere!"
+            }
+          ],
+          "done": true
         }
-      }
+      ]
     },
     {
-      "id": "custody",
-      "text": "Take the bread bandit into custody",
-      "done": {
-        "event": "cuffed"
+      "id": "tased",
+      "with": "clerk",
+      "within": 24,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "if": "!armed",
+      "when": {
+        "event": "tased"
       },
-      "failed": {
-        "any": [
-          {
-            "event": "escaped"
-          },
-          {
-            "event": "down",
-            "where": {
-              "dead": true
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1.3
+            },
+            {
+              "who": "clerk",
+              "say": "He's an old man! He's sixty-seven!"
             }
-          },
-          {
-            "event": "bledOut"
-          },
-          {
-            "event": "officerDown"
-          }
-        ]
-      }
+          ],
+          "done": true
+        }
+      ]
     },
     {
-      "id": "search",
-      "text": "Pat him down for more bread",
-      "done": {
-        "event": "search"
+      "id": "ran",
+      "with": "clerk",
+      "within": 40,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "when": {
+        "event": "flee"
       },
-      "failed": {
-        "any": [
-          {
-            "event": "escaped"
-          },
-          {
-            "event": "down",
-            "where": {
-              "dead": true
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "I thought you said it was your knee!"
+            },
+            {
+              "who": "pizza",
+              "say": "He's taking the back stairs. There's no back stairs.",
+              "if": "!apart:pizza,clerk,14"
             }
-          },
-          {
-            "event": "officerDown"
-          }
-        ]
-      },
-      "optional": true
+          ],
+          "done": true
+        }
+      ]
     },
     {
-      "id": "home",
-      "text": "Go home safe",
-      "done": {
-        "event": "end"
+      "id": "shot",
+      "with": "clerk",
+      "within": 40,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "if": "!armed",
+      "when": {
+        "event": "shot"
       },
-      "failed": {
-        "event": "officerDown"
-      }
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "clerk",
+              "say": "No! No, he used to work with you!"
+            },
+            {
+              "who": "pizza",
+              "say": "Oh my God.",
+              "if": "!apart:pizza,clerk,14"
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ],
-  "triggers": [
+  "stage": {
+    "pieces": [
+      {
+        "id": "box",
+        "kind": "crullerBox",
+        "at": "clerkStart",
+        "off": {
+          "x": 0.6,
+          "y": 0.93,
+          "z": -1.05
+        }
+      },
+      {
+        "id": "sacks",
+        "kind": "flourSacks",
+        "at": "clerkStart",
+        "off": {
+          "x": 4.1,
+          "z": -0.9
+        },
+        "rotY": 0.1
+      },
+      {
+        "id": "sacksAside",
+        "kind": "flourSacks",
+        "at": "clerkStart",
+        "off": {
+          "x": 4.6,
+          "z": 0.9
+        },
+        "rotY": 1.3,
+        "gone": true
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "clerkStart",
+        "off": {
+          "x": 0,
+          "z": 0
+        },
+        "to": "officer"
+      },
+      "clerk": {
+        "at": "clerkStart",
+        "off": {
+          "x": 1.9,
+          "z": -2.6
+        },
+        "to": "driver",
+        "arms": "foldArms"
+      },
+      "pizza": {
+        "at": "clerkStart",
+        "off": {
+          "x": 3.2,
+          "z": 2.0
+        },
+        "to": "driver",
+        "arms": "hipHands"
+      }
+    }
+  },
+  "reachItem": {
+    "fight": "phone",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "twists": [
     {
-      "id": "radio-90",
+      "id": "stall",
+      "odds": 0.3,
+      "intents": ["fight", "comply", "flee"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": ["comply", "flee"]
+    }
+  ],
+  "commandText": {
+    "explain": "She called us because you're behind her counter, sir. Come on out here and tell me about it."
+  },
+  "triggers": {
+    "arrive": {
       "when": {
-        "all": [
-          {
-            "after": 90
-          },
-          {
-            "not": {
-              "event": "end"
-            }
-          }
-        ]
+        "after": 3
       },
       "do": [
         {
-          "radio": "Unit 14 is two minutes out. They ask if the pink ones are safe."
+          "say": {
+            "who": "officer",
+            "text": "Twelve, I'm here."
+          }
         }
       ]
+    },
+    "radio-90": {
+      "do": [
+        {
+          "radio": "Fourteen's two minutes out."
+        }
+      ]
+    },
+    "faces": null
+  },
+  "objectives": {
+    "contact": {
+      "text": "Find out what he wants"
+    },
+    "custody": {
+      "text": "Take him into custody",
+      "optional": true
+    },
+    "search": {
+      "text": "Pat him down"
     }
-  ]
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Aah, you didn't even warn me!", "Oh. Oh, that's not good, kid. That's not good."],
+      "hit": ["Ow! That's an open hand? Who taught you that?", "My knee! Watch the knee!"],
+      "tased": ["Aah! Aah, my knee! My knee!", "Aah! That's enough!"],
+      "sprayed": ["Aah! You're too close! You're too close with that!"],
+      "held": [
+        "You're on the bad leg! You're on the bad one!",
+        "I taught this! I taught this and it doesn't hurt this much!"
+      ],
+      "running": ["I know a way out!", "I'm still faster than you!"],
+      "charging": ["Get back, kid! Get back!"],
+      "givesUp": ["Alright. Alright, kid. You got me."]
+    },
+    "clerk": {
+      "shot": ["Aah! Why? I didn't do anything!"],
+      "hit": ["Ow! I'm on the wrong side!"],
+      "scared": ["I'm just getting my purse. I'm just getting my purse."]
+    },
+    "pizza": {
+      "shot": ["Aah! Not the arm! That's my rolling arm!"],
+      "hit": ["Ow! Watch the flour!"],
+      "scared": ["I'll be in the back. I'm in the back."]
+    }
+  }
 }

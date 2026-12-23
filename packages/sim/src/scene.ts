@@ -230,8 +230,10 @@ function word(w: World, text: string): boolean {
   if (kind === 'apart') {
     // "apart:kara,driver,8": the two of them are at least that many metres from each other.
     const [a, b, m] = arg.split(',');
-    const [pa, pb] = [person(w, a!), person(w, b!)];
-    return !pa || !pb || dist2d(pa.pos, pb.pos) >= Number(m);
+    // "officer" is whichever player stands closest.
+    const spots = (who: string) =>
+      who === 'officer' ? players(w).map((o) => o.pos) : [person(w, who)?.pos].filter((p) => !!p);
+    return !spots(a!).some((x) => spots(b!).some((y) => dist2d(x, y) < Number(m)));
   }
   switch (text) {
     case 'drunk':

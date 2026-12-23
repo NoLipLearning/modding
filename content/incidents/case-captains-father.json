@@ -91,9 +91,9 @@
     }
   },
   "intents": {
-    "fight": 0,
+    "fight": 0.03,
     "comply": 0.75,
-    "flee": 0.25
+    "flee": 0.22
   },
   "dispatch": [
     {
@@ -1139,6 +1139,11 @@
     "twists": []
   },
   "twists": [
+    {
+      "id": "stall",
+      "odds": 0.3,
+      "intents": ["comply", "flee"]
+    },
     {
       "id": "pullAway",
       "odds": 0.3,

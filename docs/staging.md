@@ -62,6 +62,11 @@ place: `/ticket-stop.html?show=place` or `yard`, with `&eye=x,y,z&look=x,y,z`.
 | `carFoil`, `carBottle`, `carInsulin`, `aidBag`      | the slumped driver's front seat, one per story (`version`), and the first-aid bag on the curb                                                                   |
 | `crossingArm`, `weedyRails`                         | the barrier across the lane, from its hinge (`set`: `up`), and sixty metres of rust and grass over the rails                                                    |
 | `crumpledOnes`, `twelveCents`, `pennyDish`          | small things for a counter: set `off.y` to its height                                                                                                           |
+| `phoneDown`, `coffeeCups`, `crullerBox`, `pinkOnes` | more counter things: a phone, paper cups, an open box of crullers, a few pink donuts. Set `off.y` to the height                                         |
+| `caneDown`, `takeout`, `breadDown`, `flourSacks`    | on the floor: a cane, days of takeout, a baguette, two sacks                                                                                                    |
+| `tvGame`                                            | a game on a TV that is already there, moving. Put it a hair in front of the screen                                                                              |
+| `halfHedge`                                         | a hedge cut in half at the waist, clippings on the lawn                                                                                                         |
+| `orangeCord`                                        | an extension cord from its plug end, `len` metres; `tug` pulls it a foot                                                                                        |
 | `binderOpen`, `receipts`, `sneaker`, `pumpLock`     | on the ground by a pump, and the lock hanging open on it                                                                                                        |
 | `gumAndFive`, `counterPistol`                       | for the Quik Fuel counter: a five and a pack of gum, and a pistol lying on its side. The man there wears `waistGrip` and holds `pinchedPistol`                  |
 | `coatRack`, `weddingTable`, `regularsWall`, `barTv` | The Anchor: a coat stand in a veil, two coasters and wings for a table top, a dozen frames for a wall, the game on a bracket (lift the last three with `off.y`) |
@@ -84,7 +89,7 @@ The key is `driver` (the main suspect), `extra1`, `extra2` or a bystander's id.
 | `shy`       | looks away whenever you look at them                                                                                                                                                                                           |
 | `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                                                                              |
 
-Wearing `bikeLock` means locked in place: they can't walk, run, kneel or lie down until an act does `"unwear": ["bikeLock"]`. With their hands up they can be cuffed where they stand.
+Wearing `bikeLock` means locked in place: they can't walk, run, kneel or lie down until an act does `"unwear": "bikeLock"`. With their hands up they can be cuffed where they stand.
 
 Each staged bystander can be named as a target as `spot:<id>`, the place where they started.
 
@@ -108,6 +113,7 @@ a taser, cuffs, a run, a fight. What they held falls to the ground; what they we
 - **`look`** needs `to`: eyes and head go there for 3 seconds (`secs`).
 - **`walk`** needs `to`: goes round walls and furniture, stops `stop` metres short, then does `then`.
   If there is no way there they stay put. With `wary` they only move while you aren't looking at them.
+- **A sound from a piece:** any piece can be `set` to `buzz` (hedge trimmer), `knock` (stale bread on a counter) or `bell` (shop door). It is heard from where the piece is.
 - **`hold`, `put`, `wear`, `unwear`:** `put` sets down what they hold, at their feet or on `to`.
 - **`face`:** the face they pull from now on, whatever they are doing or saying, until the next one
   (`null`: their own again). Names: `/stage.html?show=faces`. The script's own: `yelling`, `defiant`

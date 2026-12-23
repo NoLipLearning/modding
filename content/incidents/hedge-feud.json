@@ -466,7 +466,10 @@
               "say": "He said good morning."
             },
             {
-              "flag": "buzz"
+              "act": {
+                "piece": "cord",
+                "set": "buzz"
+              }
             },
             {
               "wait": 1.6

@@ -710,7 +710,10 @@
           "id": "bell",
           "steps": [
             {
-              "flag": "bell"
+              "act": {
+                "piece": "pinks",
+                "set": "bell"
+              }
             },
             {
               "act": {
@@ -797,7 +800,10 @@
               }
             },
             {
-              "flag": "knock"
+              "act": {
+                "piece": "pinks",
+                "set": "knock"
+              }
             },
             {
               "wait": 1.4
@@ -839,7 +845,10 @@
               }
             },
             {
-              "flag": "knock"
+              "act": {
+                "piece": "pinks",
+                "set": "knock"
+              }
             },
             {
               "wait": 2.4

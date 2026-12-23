@@ -156,7 +156,7 @@ One of these words, or a flag's name. Put `!` in front for "not". A list means a
   `cast` (give the entries an `id` if they have none)
 - An earlier scene was cut short (a gun, a shot): `broke:window`, the scene's `id`. For the scene that picks up
   what is left, so the call can't get stuck
-- Two people out of each other's earshot: `apart:kara,driver,8` (at least 8 metres)
+- Two people out of each other's earshot: `apart:kara,driver,8` (at least 8 metres; `officer` works too, for the nearest player)
 
 ## What the player can do in the middle of it
 

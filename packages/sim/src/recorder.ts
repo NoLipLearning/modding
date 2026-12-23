@@ -84,7 +84,10 @@ function officerFrame(o: Officer): Frame['officer'] {
   };
 }
 
-function suspectFrame(d: Driver, t: number): Frame['driver'] {
+/** The main suspect fell before the call began (a welfare check). */
+const startedDown = (w: World): boolean => !w.si && !!w.incident.roles.driver.startsDown;
+
+function suspectFrame(d: Driver, t: number, startedDown = false): Frame['driver'] {
   return {
     pos: { ...d.pos },
     yaw: d.yaw,
@@ -95,7 +98,7 @@ function suspectFrame(d: Driver, t: number): Frame['driver'] {
     doorAngle: d.doorAngle,
     ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     ...(d.lost?.length ? { lost: d.lost.map((l) => ({ ...l, at: { ...l.at } })) } : {}),
-    face: faceOf(d),
+    face: faceOf(d, startedDown),
     ...(d.reaction && !d.slump && d.hp > 0 && t < (d.reaction.release ?? d.reaction.until)
       ? { expression: d.reaction }
       : {}),
@@ -237,7 +240,7 @@ export function rememberShot(world: World, si: number): void {
     t: world.t,
     state: {
       si,
-      driver: suspectFrame(world.driver, world.t),
+      driver: suspectFrame(world.driver, world.t, startedDown(world)),
       groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
     },
   });
@@ -249,7 +252,7 @@ export function recordFrame(world: World): void {
     if (world.horde) trimHordeFrames(world);
     else thinFrames(world);
   const o = world.officers[0] ?? world.officer;
-  const driver = suspectFrame(world.driver, world.t);
+  const driver = suspectFrame(world.driver, world.t, startedDown(world));
   const line = world.floor.now.talk;
   const extras = world.extras.map((d) => suspectFrame(d, world.t));
   if (line?.conv && line.until > world.t && line.who.startsWith('officer:')) {

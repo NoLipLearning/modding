@@ -10,8 +10,10 @@ export type Face = 'calm' | 'nervous' | 'drunk' | 'hostile' | 'pain' | 'out';
 export const FACES: readonly Face[] = ['calm', 'nervous', 'drunk', 'hostile', 'pain', 'out'];
 
 /** The face a suspect wears right now. */
-export function faceOf(d: Driver): Face {
-  if (d.state === 'down' || d.hp <= 0) return 'out';
+export function faceOf(d: Driver, startedDown = false): Face {
+  // Someone who fell before the call is awake on the floor and talks: his eyes are open.
+  const awake = startedDown && d.hp > 0 && !d.ragdoll && !d.wounds.some((w) => w > 0);
+  if ((d.state === 'down' && !awake) || d.hp <= 0) return 'out';
   if (d.state === 'tased' || d.state === 'struggling' || d.flinch > 0 || d.wounds.some((w) => w > 0))
     return 'pain';
   return d.temper.kind;

@@ -59,8 +59,8 @@ export const trimmer = (): THREE.Group =>
       .box(ORANGE, [0.1, 0.12, 0.24], [0, 0.06, 0.04])
       .box(0x23252a, [0.04, 0.14, 0.05], [0, 0.17, 0.02], [0.3, 0, 0])
       .box(0x23252a, [0.04, 0.04, 0.2], [0, 0.23, 0.08])
-      .box(0xb8bdc4, [0.05, 0.016, 0.56], [0, 0.05, 0.44])
-      .box(0x6a7078, [0.085, 0.01, 0.52], [0, 0.05, 0.43])
+      .box(0xb8bdc4, [0.05, 0.016, 0.52], [0, 0.05, 0.42])
+      .box(0x6a7078, [0.085, 0.01, 0.48], [0, 0.05, 0.41])
       .build('hold:trimmer'),
   );
 
@@ -135,15 +135,16 @@ export const HOME_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView
     const group = new THREE.Group();
     group.name = 'set:tvGame';
     const back = new PartKit();
-    back.add(shine(0x1a3f66, 0.9), new THREE.BoxGeometry(1.0, 0.56, 0.01), [0, 0.36, 0]);
-    back.add(shine(0x2e7a3a, 0.8), new THREE.BoxGeometry(1.0, 0.16, 0.012), [0, 0.16, 0]);
+    back.add(shine(0x1a3f66, 0.9), new THREE.BoxGeometry(1.0, 0.56, 0.01), [0, 0.31, 0]);
+    back.add(shine(0x2e7a3a, 0.8), new THREE.BoxGeometry(1.0, 0.16, 0.012), [0, 0.11, 0]);
     for (let i = 0; i < 3; i++)
-      back.add(shine(0xb8a070, 0.8), new THREE.BoxGeometry(0.06, 0.2, 0.014), [-0.36 + i * 0.36, 0.3, 0]);
+      back.add(shine(0xb8a070, 0.8), new THREE.BoxGeometry(0.06, 0.2, 0.014), [-0.36 + i * 0.36, 0.25, 0]);
     group.add(back.build('set:tvGame:back', false));
     const men = [0xff5040, 0x50b0ff, 0xffe060].map((c, i) => {
       const m = new PartKit()
         .add(shine(c, 1.5), new THREE.BoxGeometry(0.05, 0.08, 0.016), [0, 0, 0])
         .build(`set:tvGame:${i}`, false);
+      m.position.y = 0.15;
       group.add(m);
       return m;
     });
@@ -153,7 +154,7 @@ export const HOME_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView
         men.forEach((m, i) =>
           m.position.set(
             0.42 * Math.sin(t * (1.1 + i * 0.5) + i * 2),
-            0.2 + 0.05 * Math.abs(Math.sin(t * 5 + i)),
+            0.15 + 0.05 * Math.abs(Math.sin(t * 5 + i)),
             0.004,
           ),
         ),
@@ -192,22 +193,14 @@ export const HOME_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView
   breadDown: () => baguette().build('set:breadDown'),
   /** Six pink ones on a tray. */
   pinkOnes: () => {
+    const dough = new THREE.MeshLambertMaterial({ color: 0xd9a35c });
+    const icing = new THREE.MeshLambertMaterial({ color: 0xff7fb4 });
     const k = new PartKit().box(0xd8dce2, [0.5, 0.015, 0.34], [0, 0.008, 0]);
     for (let i = 0; i < 6; i++) {
       const x = -0.16 + (i % 3) * 0.16;
       const z = i < 3 ? -0.08 : 0.08;
-      k.add(
-        new THREE.MeshLambertMaterial({ color: 0xd9a35c }),
-        new THREE.TorusGeometry(0.045, 0.025, 7, 14),
-        [x, 0.035, z],
-        [H, 0, 0],
-      );
-      k.add(
-        new THREE.MeshLambertMaterial({ color: 0xff7fb4 }),
-        new THREE.TorusGeometry(0.045, 0.021, 7, 14),
-        [x, 0.045, z],
-        [H, 0, 0],
-      );
+      k.add(dough, new THREE.TorusGeometry(0.045, 0.025, 7, 14), [x, 0.035, z], [H, 0, 0]);
+      k.add(icing, new THREE.TorusGeometry(0.045, 0.021, 7, 14), [x, 0.045, z], [H, 0, 0]);
     }
     return k.build('set:pinkOnes');
   },
