@@ -120,6 +120,15 @@ costs you time, in the form "do this, because that happened".
   is in use, and give small rounded boxes to `Batch`, which draws them square past 44 m. `npx playwright test townBudget` shows the numbers.
 - What a test compares between two players has to come from the sim (Dec 23): the co-op check failed half the time because a radio line that waited for
   this computer's own sound to finish was left out of `lines()`. Both games agreed all along.
+- Say a suspect's label through `calledInText` (Dec 23): lowercasing it gave "the mr. rudd falls to the ground" in the video and "the dale" on the review.
+- A script that lets a player do something must have a way on when that player goes down or drops out half way (Dec 23): the truck in the gas
+  station fire stopped in the flames and the tailgate opened in empty air. `packages/sim/qa/coopNew.ts` plays two players against copies rebuilt from
+  snapshots and compares every field; add a new call to its list.
+- Loudness is judged at the end of the whole chain, not on the file (Dec 23): each voice was evened out only against itself, so civilians came out 14 to
+  20 dB under the officer, and placing a voice in the world costs it another 7 to 9 dB in Chrome. `npm run line-lengths` now brings every voice to
+  one absolute level and `PLACED_MAKE_UP` gives back what the placing takes. A new recording run needs that command.
+- A queue that lets people talk over the radio has to say the radio line again (Dec 23): the sim times both lanes apart, the speaker has one voice, and
+  most dispatch lines on ordinary calls were cut off before 60% was heard. A sound made of short puffs on a beat chuffs: overlap them (`noiseSwell`).
 - The raccoons (Dec 23): grown as soft shapes (`raccoonMesh.ts`), moved by `raccoonRig.ts`, placed by `raccoonView.ts`; look at `/raccoons.html?show=crowd|dead`.
   The rules say where they are ten times a second. Easing towards the last spot made their speed pulse and drew them 29 cm behind the bullet;
   carrying on the way they were going, on a spring, fixed both. A new move starts from where the body is and how fast it is going, never a cross-fade.
@@ -129,3 +138,7 @@ costs you time, in the form "do this, because that happened".
   only sets how low the hips are and where the legs rest: don't swing legs in a pose.
 - **A small bounce can shake something else that swings.** The new steps moved the body 3 to 5 cm, in time with the soft head's own
   wobble (`createSlosh`), which made it several times bigger. After changing how a body moves, measure the head too, not only the part you changed.
+- **A suspect needs a way to run that exists on this map.** Eleven town calls named no place to run to, so he was moved on to an old road up to
+  74 m away in one tick, and behind a shut door he jogged on the spot for ever (Dec 23). `sim/src/driver/runOff.ts` picks the spot, `burstDoors`
+  opens the door, and `qa/runOff.qa.test.ts` runs every call: nobody moves more than 1.2 m in a tick and everybody gets away.
+- `npm run line-lengths` puts every voice at one absolute level. Evening voices out only among themselves left civilians 14 dB under the drivers.

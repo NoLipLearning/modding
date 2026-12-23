@@ -1840,6 +1840,8 @@ export function createApp(screen: HTMLCanvasElement) {
       video: () => video.info(),
       /** The Patrol Shift under way (or just finished), if any. */
       shift: () => play.shift ?? lastShift,
+      /** Test only: what the frames of the drive to a call build ahead, all at once; ms for each frame's share. */
+      warmAll: () => play.warmAll(),
       /** Test only: a new-player bot plays from now on (null: the keyboard again), as a persona. */
       autopilot: (seed: number | null, persona: PersonaId = 'rookie') => {
         play.autopilot = seed === null ? null : rookieBot(seed, PERSONAS[persona] ?? PERSONAS.rookie);

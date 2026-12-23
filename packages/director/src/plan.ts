@@ -1,6 +1,6 @@
 import { partnerCuts, type CamCut } from './partnerCams';
 import { dogCut, DOG_CHASE_LINES, DOG_FIND_LINES, DOG_PET_LINES, HIDE_LINES } from './dogCam';
-import { aboutPerson, type SimEvent } from '@ci/shared';
+import { aboutPerson, calledFirst, calledInText, type SimEvent } from '@ci/shared';
 import { headlineFor, type Recording, type Review } from '@ci/sim';
 import { buildTimeline, type Chapter, type Marker } from './timeline';
 import { pressStatement } from './spin';
@@ -123,7 +123,7 @@ const hold = (f: Draft): Freeze => ({
 });
 
 /** The opening words of the closing card, by kind of call and how it ended. */
-function summaryLead(scene: Scene, r: Review, P: Picker): string {
+function summaryLead(scene: Scene, r: Review, P: Picker, hurt = false): string {
   const call =
     scene === 'welfare' ? 'The welfare check' : scene === 'slumped' ? 'The medical check' : 'The call';
   if (r.officerDown)
@@ -142,7 +142,7 @@ function summaryLead(scene: Scene, r: Review, P: Picker): string {
       `Incident summary. ${call} ended in a fatality.`,
       'Incident summary. This incident resulted in a loss of life.',
     ]);
-  if (r.injured)
+  if (r.injured || hurt)
     return P('lead', [
       'Incident summary. Someone was hurt.',
       `Incident summary. ${call} ended with an injury.`,
@@ -167,42 +167,61 @@ function summaryLead(scene: Scene, r: Review, P: Picker): string {
   ]);
 }
 
+/** The last thing to hurt the officer who died was a raccoon. */
+function felledByRaccoons(ev: Recording['events']): boolean {
+  const down = ev.find((e) => e.type === 'officerDown');
+  if (!down) return false;
+  const hurt = ev.filter(
+    (e) =>
+      (e.type === 'officerHit' || e.type === 'critterBite') &&
+      e.t <= down.t &&
+      (e.oi ?? 0) === (down.oi ?? 0),
+  );
+  return hurt.at(-1)?.type === 'critterBite';
+}
+/** The taser set him alight (the gas station fire). */
+const burned = (rec: Recording) => rec.events.some((e) => e.type === 'flag' && e.name === 'onFire');
+
 function summaryLines(rec: Recording, r: Review): string[] {
   const ev = rec.events;
-  const who = noun(rec);
+  const the = calledInText(rec.suspect);
+  const The = calledFirst(rec.suspect);
   const knife = rec.weapon === 'knife';
   const sum: string[] = [];
   if (r.officerDown)
     sum.push(
-      ev.some((e) => e.type === 'officerHit' && e.by === 'knife')
-        ? 'The officer was stabbed and later died of his injuries.'
-        : 'The officer was struck by gunfire and later died of his injuries.',
+      felledByRaccoons(ev)
+        ? 'The officer was overrun by raccoons and later died of his injuries.'
+        : ev.some((e) => e.type === 'officerHit' && e.by === 'knife')
+          ? 'The officer was stabbed and later died of his injuries.'
+          : 'The officer was struck by gunfire and later died of his injuries.',
     );
-  if (r.dead) sum.push(`The ${who} was pronounced dead at the scene.`);
+  if (r.dead) sum.push(`${The} was pronounced dead at the scene.`);
   else if (r.injured)
     sum.push(
       rec.aided
-        ? `The ${who} was treated at the scene and taken to a hospital.`
-        : `The ${who} was injured. No medical aid was requested by the officer.`,
+        ? `${The} was treated at the scene and taken to a hospital.`
+        : `${The} was injured. No medical aid was requested by the officer.`,
     );
+  if (burned(rec)) sum.push(`${The} was burned when the officer's taser lit the gasoline.`);
   if (r.fled)
     sum.push(
       ev.some((e) => e.type === 'escaped' && e.car)
-        ? `The ${who} drove away and remains at large.`
-        : `The ${who} escaped on foot and remains at large.`,
+        ? `${The} drove away and remains at large.`
+        : `${The} escaped on foot and remains at large.`,
     );
   if (rec.needsAid && !r.dead && !r.injured)
     sum.push(
       rec.aided
-        ? `The ${who} received medical aid at the scene and was taken to a hospital.`
-        : `The ${who} needed medical aid. None was requested by the officer.`,
+        ? `${The} received medical aid at the scene and was taken to a hospital.`
+        : `${The} needed medical aid. None was requested by the officer.`,
     );
-  if (r.cuffed && !r.injured) sum.push(`The ${who} was taken into custody without injury.`);
+  if (r.cuffed && !r.injured) sum.push(`${The} was taken into custody without injury.`);
   if (knife && rec.intent === 'fight') sum.push('A kitchen knife was recovered.');
   else if (!knife && (rec.intent === 'fight' || rec.twists?.includes('waistband')))
     sum.push('A loaded handgun was recovered.');
   else if (ev.some((e) => e.type === 'reveal' && e.item === 'phone'))
-    sum.push(`No weapon was recovered. The object in the ${who}'s hand was a cell phone.`);
+    sum.push(`No weapon was recovered. The object in ${the}'s hand was a cell phone.`);
   else sum.push('No weapon was recovered.');
   const force =
     r.shots > 0 || ev.some((e) => e.type === 'taser' || e.type === 'beanbag' || e.type === 'takedown');
@@ -217,7 +236,7 @@ function summaryLines(rec: Recording, r: Review): string[] {
 }
 
 /** What the narration calls the suspect ("driver" in older recordings). */
-const noun = (rec: Recording) => (rec.suspect ?? 'Driver').toLowerCase().replace(/^the /, '');
+const noun = (rec: Recording) => calledInText(rec.suspect).replace(/^the /, '');
 
 /** Officer-to-driver distance at time t, from the recorded frames (0 if none). */
 function distanceAt(rec: Recording, t: number): number {
@@ -248,10 +267,15 @@ export function buildPlan(
     said.add(line);
     return line;
   };
+  const the = calledInText(rec.suspect);
+  const The = calledFirst(rec.suspect);
   /** A line about the suspect the event happened to, reworded when that suspect is a woman. */
   const S = (e: { si?: number }, text: string) =>
     e.si
-      ? aboutPerson(text.replaceAll(noun(rec), 'second suspect'), rec.extraSexes?.[e.si - 1])
+      ? aboutPerson(
+          text.replaceAll(The, 'The second suspect').replaceAll(the, 'the second suspect'),
+          rec.extraSexes?.[e.si - 1],
+        )
       : aboutPerson(text, rec.suspectSex);
   const ev = rec.events;
   const first = <T extends SimEvent['type']>(
@@ -321,7 +345,7 @@ export function buildPlan(
               )
             : P('cmd', [
                 'The officer gives verbal commands.',
-                'The officer gives the driver commands.',
+                `The officer gives ${the} commands.`,
                 'The officer begins giving commands.',
                 'The officer issues clear, lawful commands.',
                 'The officer gives commands, in a calm and professional tone, according to the officer.',
@@ -354,11 +378,11 @@ export function buildPlan(
               text: S(
                 reach,
                 P('reach', [
-                  `The ${who} turns toward the kitchen counter and reaches for something.`,
-                  `The ${who} moves to the counter and reaches for an object.`,
-                  `The ${who} steps toward the counter. His hands leave the officer's view.`,
-                  `The ${who} turns his back and reaches toward the counter.`,
-                  `The ${who} goes for the counter, against instructions.`,
+                  `${The} turns toward the kitchen counter and reaches for something.`,
+                  `${The} moves to the counter and reaches for an object.`,
+                  `${The} steps toward the counter. His hands leave the officer's view.`,
+                  `${The} turns his back and reaches toward the counter.`,
+                  `${The} goes for the counter, against instructions.`,
                 ]),
               ),
             }
@@ -367,11 +391,11 @@ export function buildPlan(
               text: S(
                 reach,
                 P('reach', [
-                  `The ${who} turns away and reaches for something.`,
-                  `The ${who} moves a hand toward a pocket.`,
-                  `The ${who} reaches toward his waistband.`,
-                  `The ${who}'s hand disappears from view.`,
-                  `The ${who} reaches for an object the officer cannot see.`,
+                  `${The} turns away and reaches for something.`,
+                  `${The} moves a hand toward a pocket.`,
+                  `${The} reaches toward his waistband.`,
+                  `${The}'s hand disappears from view.`,
+                  `${The} reaches for an object the officer cannot see.`,
                 ]),
               ),
             }),
@@ -436,16 +460,19 @@ export function buildPlan(
   const os = ev.filter(
     (e): e is Extract<SimEvent, { type: 'shot' }> => e.type === 'shot' && e.by === 'officer',
   );
-  const s0 = os[0];
+  // Rounds fired at raccoons are not rounds fired at her.
+  const vermin = os.find((e) => e.critter);
+  if (vermin) vo.push({ t: vermin.t, text: 'The officer opens fire on the raccoons.' });
+  const s0 = os.find((e) => !e.critter);
   if (s0) {
-    const burst = os.filter((e) => e.t - s0.t < 4).length;
+    const burst = os.filter((e) => !e.critter && e.t >= s0.t && e.t - s0.t < 4).length;
     const dist = distanceAt(rec, s0.t);
     fz.push({
       t: s0.t,
       target: 'chest',
       color: WHITE,
       label: 'FIRST ROUND FIRED',
-      text: `The officer fires ${burst === 1 ? 'one round' : `${burst} rounds`}.${s0.justified ? '' : ` At this moment, no weapon is visible in the ${who}'s hands.`}`,
+      text: `The officer fires ${burst === 1 ? 'one round' : `${burst} rounds`}.${s0.justified ? '' : ` At this moment, no weapon is visible in ${the}'s hands.`}`,
     });
     fz.push({
       t: s0.t,
@@ -453,7 +480,7 @@ export function buildPlan(
       color: WHITE,
       label: 'ANGLE 2 · 3D RECONSTRUCTION FROM INCIDENT LOG',
       orbit: { dist, shot: s0 },
-      text: `Reconstruction: when the first round was fired, the officer and the ${who} were about ${feet(dist)} feet apart.`,
+      text: `Reconstruction: when the first round was fired, the officer and ${the} were about ${feet(dist)} feet apart.`,
     });
   }
   let lastShot = -9;
@@ -473,7 +500,7 @@ export function buildPlan(
       target: 'hand',
       color: RED,
       label: `${WHO} FIRES`,
-      text: `The ${who} fires at the officer.`,
+      text: `${The} fires at the officer.`,
     });
   const st = first('stab', (e) => e.hit);
   if (st)
@@ -482,7 +509,7 @@ export function buildPlan(
       target: 'hand',
       color: RED,
       label: `${WHO} ATTACKS`,
-      text: `The ${who} slashes at the officer with the knife.`,
+      text: `${The} slashes at the officer with the knife.`,
     });
   const tz = first('tased');
   if (tz)
@@ -491,7 +518,12 @@ export function buildPlan(
       target: 'chest',
       color: YELLOW,
       label: 'TASER DEPLOYED',
-      text: S(tz, `The officer deploys a taser, and the ${who} falls to the ground.`),
+      text: S(
+        tz,
+        ev.some((e) => e.type === 'flag' && e.name === 'onFire' && Math.abs(e.t - tz.t) < 1)
+          ? `The officer deploys a taser beside a gas pump, and ${the} catches fire.`
+          : `The officer deploys a taser, and ${the} falls to the ground.`,
+      ),
     });
   const fl = first('flee');
   if (fl)
@@ -500,21 +532,21 @@ export function buildPlan(
       text: S(
         fl,
         fl.car
-          ? `The ${who} leaves at speed.`
+          ? `${The} leaves at speed.`
           : P('flee', [
-              `The ${who} runs.`,
-              `The ${who} bolts and runs.`,
-              `The ${who} takes off on foot.`,
-              `The ${who} flees on foot, ending the conversation.`,
-              `The ${who} leaves at speed.`,
-              `The ${who} chooses to run.`,
+              `${The} runs.`,
+              `${The} bolts and runs.`,
+              `${The} takes off on foot.`,
+              `${The} flees on foot, ending the conversation.`,
+              `${The} leaves at speed.`,
+              `${The} chooses to run.`,
             ]),
       ),
     });
   const hid = first('hide');
   if (hid) vo.push({ t: hid.t, text: P('hide', HIDE_LINES) });
   const td = first('takedown', (e) => e.ok);
-  if (td) vo.push({ t: td.t, text: S(td, `The officer takes the ${who} to the ground.`) });
+  if (td) vo.push({ t: td.t, text: S(td, `The officer takes ${the} to the ground.`) });
   const dn = first('down');
   if (dn)
     fz.push({
@@ -522,7 +554,7 @@ export function buildPlan(
       target: 'chest',
       color: WHITE,
       label: `${WHO} STRUCK`,
-      text: S(dn, dn.dead ? `The ${who} is struck and falls.` : `The ${who} is struck and goes down.`),
+      text: S(dn, dn.dead ? `${The} is struck and falls.` : `${The} is struck and goes down.`),
     });
   const dr = first('drop');
   if (dr)
@@ -536,8 +568,9 @@ export function buildPlan(
       t: od.t + 0.3,
       target: null,
       color: WHITE,
-      label: 'OFFICER STRUCK',
-      text: 'The officer is struck and goes down.',
+      ...(felledByRaccoons(ev)
+        ? { label: 'OFFICER OVERRUN', text: 'The officer is overrun by raccoons and goes down.' }
+        : { label: 'OFFICER STRUCK', text: 'The officer is struck and goes down.' }),
     });
   const ai = first('aid');
   if (ai)
@@ -546,10 +579,10 @@ export function buildPlan(
       text:
         scene === 'welfare' || scene === 'slumped' || rec.needsAid
           ? P('aid', [
-              `The officer finds the ${who} in need of help, requests emergency medical services and begins first aid.`,
+              `The officer finds ${the} in need of help, requests emergency medical services and begins first aid.`,
               'The officer calls for an ambulance and starts first aid.',
               'The officer radios for medics and begins first aid.',
-              `The officer requests an ambulance and starts working on the ${who}.`,
+              `The officer requests an ambulance and starts working on ${the}.`,
               'The officer calls it in and begins first aid, as trained.',
             ])
           : P('aid', [
@@ -578,7 +611,7 @@ export function buildPlan(
       t: et.t,
       text:
         et.patient === 'driver'
-          ? `The ${who} is taken to hospital by ambulance.`
+          ? `${The} is taken to hospital by ambulance.`
           : 'The injured bystander is taken to hospital by ambulance.',
     });
   const cf = first('cuffed');
@@ -588,10 +621,10 @@ export function buildPlan(
       text: S(
         cf,
         P('cuffed', [
-          `The ${who} is taken into custody at ${clock(cf.t)}.`,
-          `At ${clock(cf.t)}, the ${who} is handcuffed.`,
-          `At ${clock(cf.t)}, the ${who} is placed in handcuffs.`,
-          `The ${who} is detained at ${clock(cf.t)}.`,
+          `${The} is taken into custody at ${clock(cf.t)}.`,
+          `At ${clock(cf.t)}, ${the} is handcuffed.`,
+          `At ${clock(cf.t)}, ${the} is placed in handcuffs.`,
+          `${The} is detained at ${clock(cf.t)}.`,
           `Custody is established at ${clock(cf.t)}.`,
         ]),
       ),
@@ -608,9 +641,9 @@ export function buildPlan(
         ? S(
             punch,
             P('punchBad', [
-              `The officer delivers a closed-fist strike to a ${who} who had already stopped resisting.`,
-              `The officer punches the ${who}, who was, at that moment, complying.`,
-              `The officer throws a punch. The ${who} had his hands up. The department is reviewing the wind-up.`,
+              `The officer delivers a closed-fist strike to ${the}, who had already stopped resisting.`,
+              `The officer punches ${the}, who was, at that moment, complying.`,
+              `The officer throws a punch. ${The} had his hands up. The department is reviewing the wind-up.`,
             ]),
           )
         : P('punch', [
@@ -631,32 +664,32 @@ export function buildPlan(
             target: 'hand',
             color: RED,
             label: 'WEAPON TAKEN',
-            text: `The ${who} grabs the officer's weapon and wins the struggle for it.`,
+            text: `${The} grabs the officer's weapon and wins the struggle for it.`,
           }
         : {
             t: gr.t + 0.3,
             target: 'hand',
             color: YELLOW,
             label: 'WEAPON RETAINED',
-            text: `The ${who} grabs for the officer's weapon. The officer keeps it.`,
+            text: `${The} grabs for the officer's weapon. The officer keeps it.`,
           },
     );
   const WILD_LINES: Record<string, [string, string, string]> = {
-    fakeQuit: ['FAKE SURRENDER', `The ${who} appears to give up. One hand never comes all the way up.`, ''],
+    fakeQuit: ['FAKE SURRENDER', `${The} appears to give up. One hand never comes all the way up.`, ''],
     secondGun: [
       'SECOND WEAPON',
-      `The ${who} goes for a second handgun, kept in an ankle holster.`,
+      `${The} goes for a second handgun, kept in an ankle holster.`,
       'The search turns up a second handgun in an ankle holster.',
     ],
     tough: [
       'UNUSUALLY TOUGH',
-      `The ${who} shrugs off hits that would stop most people. He is not wearing a shirt.`,
+      `${The} shrugs off hits that would stop most people. He is not wearing a shirt.`,
       '',
     ],
     playsDead: [
       'NOT DEAD',
-      `The ${who}, believed down, gets back up.`,
-      `The ${who} was pretending. The officer cuffs him anyway.`,
+      `${The}, believed down, gets back up.`,
+      `${The} was pretending. The officer cuffs him anyway.`,
     ],
     friend: [
       'SECOND PERSON',
@@ -665,7 +698,7 @@ export function buildPlan(
     ],
     runsForWeapon: [
       'RUNS FOR WEAPON',
-      `The ${who} runs for a baseball bat on the ground.`,
+      `${The} runs for a baseball bat on the ground.`,
       'The officer gets to the bat first.',
     ],
   };
@@ -729,7 +762,7 @@ export function buildPlan(
   const summary = summaryLines(rec, review);
   const news = headlineFor(review);
   const press = pressStatement(rec, review, P);
-  const outroText = `${summaryLead(scene, review, P)} ${summary.join(' ')} ${press.spoken} Local coverage: ${news.headline}. This video was generated from the incident log of a game session.`;
+  const outroText = `${summaryLead(scene, review, P, burned(rec))} ${summary.join(' ')} ${press.spoken} Local coverage: ${news.headline}. This video was generated from the incident log of a game session.`;
   const slow = freezes
     .filter((f) => !f.orbit)
     .map((f): [number, number] => [Math.max(0, f.t - SLOW_LEAD), f.t])

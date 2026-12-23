@@ -107,6 +107,8 @@ const BULK = 1.12;
 /** Metres from the camera to the next skin down. */
 const TIERS = [2.5, 6.5] as const;
 const CLOSE_UPS = 6;
+/** One lying still takes the coarsest skin from here on: a yard full of dead ones was twice the town to draw. */
+const STILL = 2;
 
 /** How one is moving when all there is to go by is a single list, as after a jump in the video. */
 const going = (d: readonly number[], i: number): [number, number, number, number] => {
@@ -226,8 +228,8 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
     c.move = moveOf(c, pose, t);
 
     const far = Math.hypot(c.at[0] - eye.x, c.at[1] - eye.y, c.at[2] - eye.z);
-    const edge = (k: 0 | 1) => TIERS[k] + (c.tier <= k ? 0.4 : 0);
-    c.tier = far < edge(0) && closeUps < CLOSE_UPS ? 0 : far < edge(1) ? 1 : 2;
+    const edge = (k: 0 | 1) => (rest && k ? STILL : TIERS[k]) + (c.tier <= k ? 0.4 : 0);
+    c.tier = !rest && far < edge(0) && closeUps < CLOSE_UPS ? 0 : far < edge(1) ? 1 : 2;
     if (!c.tier) closeUps++;
     const it = c.drawn;
     it.tier = c.tier;

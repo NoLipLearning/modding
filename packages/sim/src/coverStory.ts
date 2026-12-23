@@ -1,4 +1,4 @@
-import { aboutPerson, type SimEvent } from '@ci/shared';
+import { aboutPerson, calledInText, type SimEvent } from '@ci/shared';
 import type { Recording } from './recorder';
 import type { Review } from './review';
 
@@ -18,7 +18,12 @@ function pick(seed: number, salt: string, list: readonly string[]): string {
   return list[h % list.length]!;
 }
 
-const fill = (s: string, who: string, n = 0) => s.replaceAll('{who}', who).replaceAll('{n}', String(n));
+const fill = (s: string, who: string, n = 0) =>
+  s
+    .replaceAll('The {who}', who.replace(/^the /, 'The '))
+    .replaceAll('the {who}', who)
+    .replaceAll('{who}', who)
+    .replaceAll('{n}', String(n));
 
 const LINES = {
   partnerShot: [
@@ -96,7 +101,7 @@ type Civ = Extract<SimEvent, { type: 'civilianHit' }>;
 export function coverStory(rec: Recording, r: Omit<Review, 'ia'>): string {
   const ev = rec.events;
   const seed = rec.seed ?? 0;
-  const suspect = (rec.suspect ?? 'driver').toLowerCase();
+  const suspect = calledInText(rec.suspect);
   const say = (key: keyof typeof LINES, who = suspect, n = 0) => {
     const text = pick(seed, key, LINES[key]);
     // "his choice", "his own comfort": the suspect. The clean lines' "himself" is the officer.

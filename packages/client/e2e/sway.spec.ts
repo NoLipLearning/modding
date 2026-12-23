@@ -17,6 +17,8 @@ test('a tool pulls in against a wall and never pokes through it, facing it or wa
   errors,
 }) => {
   test.setTimeout(600_000);
+  // About 350 drawn frames, and only where the tool is matters: a small picture (same shape) is all software drawing can manage.
+  await page.setViewportSize({ width: 320, height: 180 });
   await openGame(page);
   await street(page);
   for (const tool of [1, 2, 3] as const) {

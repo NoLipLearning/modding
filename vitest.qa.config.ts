@@ -39,6 +39,8 @@ export default defineConfig({
       'packages/client/test/ankle.test.ts',
       'packages/director/test/plan.test.ts',
       'packages/director/test/adaptive.test.ts',
+      // The video of the newer calls says who and what was really there.
+      'packages/director/test/newCalls.test.ts',
       // Traffic and patrol.
       'packages/sim/test/laneSide.test.ts',
       'packages/client/test/bloodPools.test.ts',
@@ -82,6 +84,8 @@ export default defineConfig({
       'packages/sim/test/netcode.test.ts',
       'packages/sim/test/shiftNet.test.ts',
       'packages/sim/test/coop.test.ts',
+      // A resync leaves the blood, the hands and the markers as they are.
+      'packages/client/test/resyncScene.test.ts',
     ],
   },
 });

@@ -87,4 +87,30 @@ describe('the big heads of the grill call', () => {
     v.setLook(LOOK);
     expect(headSize(v)).toBeCloseTo(size, 3);
   });
+
+  it('a bow tie shot off him stays off when his head changes, and comes back the right size', () => {
+    const { v } = person({ build: 'heavy', outfit: 'bartender' });
+    const pristine = shapes(v.root);
+    const tie = () => {
+      const box = new THREE.Vector3();
+      v.root.updateMatrixWorld(true);
+      return Math.max(
+        0,
+        ...v.pivots
+          .spine!.children.filter((o) => (o as THREE.Mesh).geometry?.type === 'BoxGeometry')
+          .map((o) => new THREE.Box3().setFromObject(o).getSize(box).y),
+      );
+    };
+    expect(tie()).toBeGreaterThan(0.02);
+    v.setBig(true);
+    v.carve('spine', { x: 0, y: 0.57, z: 0.17 }, 0.08, 7);
+    expect(tie()).toBeLessThan(0.005);
+    v.setBig(false);
+    expect(tie()).toBeLessThan(0.005);
+    v.setBig(true);
+    expect(tie()).toBeLessThan(0.005);
+    v.setBig(false);
+    v.heal();
+    expect(shapes(v.root)).toEqual(pristine);
+  });
 });

@@ -11,12 +11,18 @@ import { toon, toonUnique } from './style';
  */
 
 const rbCache = new Map<string, THREE.BufferGeometry>();
-/** A rounded box, shared by size. */
+/**
+ * A rounded box, shared by size. Handed out as a plain geometry marked `rounded`: three.js copies a
+ * `RoundedBoxGeometry` by building a whole new one first and then overwriting it, and the town copies
+ * thousands of them, which was half the time a building took to appear.
+ */
 export function rb(w: number, h: number, d: number, r = 0.004): THREE.BufferGeometry {
   const key = `${w}|${h}|${d}|${r}`;
   let g = rbCache.get(key);
   if (!g) {
-    g = new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
+    const made = new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
+    g = new THREE.BufferGeometry().copy(made);
+    g.userData = { rounded: true };
     rbCache.set(key, g);
   }
   return g;
