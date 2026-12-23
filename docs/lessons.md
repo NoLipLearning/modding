@@ -148,3 +148,5 @@ costs you time, in the form "do this, because that happened".
   74 m away in one tick, and behind a shut door he jogged on the spot for ever (Dec 23). `sim/src/driver/runOff.ts` picks the spot, `burstDoors`
   opens the door, and `qa/runOff.qa.test.ts` runs every call: nobody moves more than 1.2 m in a tick and everybody gets away.
 - `npm run line-lengths` puts every voice at one absolute level. Evening voices out only among themselves left civilians 14 dB under the drivers.
+- **Moving someone through an opening: check his limbs against the wall, not the picture from the front.** People are short (hips at 0.5 m), so Owen went
+  through the wall under a 0.62 m sill and nobody saw it round the corner (Dec 23). `thirdTime.test.ts` ("out of the window") measures every limb; copy it.

@@ -8,6 +8,7 @@ import {
   createWorld,
   headlineFor,
   emptyInput,
+  forwardKinematics,
   restore,
   sceneChoices,
   snapshot,
@@ -159,6 +160,57 @@ describe('third time today', () => {
     expect(flag(w, 'trust')).toBe(false);
     finish(w, facing);
     expect(w.mission.ended, `${sceneId(w)} ${w.scene?.node} ${w.driver.state}`).toBeTruthy();
+  });
+
+  it('out of the window: over the sill, never through the wall, down in a heap, up and round to you', () => {
+    // The wall and its opening, as in the level (tools: make-level.py): sill 0.62 m up, top 1.97 m.
+    const [inside, outside, sill, top] = [-3.8, -4, 0.62, 1.97];
+    const LIMBS = [
+      ['hips', 'neck', 0.1],
+      ['shoulderL', 'elbowL', 0.04],
+      ['elbowL', 'handL', 0.03],
+      ['shoulderR', 'elbowR', 0.04],
+      ['elbowR', 'handR', 0.03],
+      ['hipL', 'kneeL', 0.05],
+      ['kneeL', 'footL', 0.03],
+      ['hipR', 'kneeR', 0.05],
+      ['kneeR', 'footR', 0.03],
+    ] as const;
+    const w = make(6);
+    toWindow(w, COLD);
+    play(w, [], (x) => !!x.driver.stage?.move, 30, facing);
+    w.officer.pos.x = 5.9;
+    w.officer.pos.z = -7.2;
+    const bad: string[] = [];
+    let [low, yaw, spin] = [9, w.driver.yaw, 0];
+    const from = w.t;
+    while (w.t - from < 3.2) {
+      go(w, facing(w));
+      const d = w.driver;
+      const t = (w.t - from).toFixed(2);
+      const at = forwardKinematics(d.pose, d.pos, d.yaw);
+      low = Math.min(low, at.hips.p.y);
+      // The middle of his head: a whole head's breadth from being buried.
+      const head = at.neck.p.y + at.neck.R[4]! * 0.31;
+      if (head < 0.14) bad.push(`${t} head ${head.toFixed(2)}`);
+      for (const [a, b, r] of LIMBS) {
+        const [p, q] = [at[a].p, at[b].p];
+        for (const z of [inside, outside]) {
+          if (p.z > z === q.z > z) continue;
+          const y = p.y + ((q.y - p.y) * (z - p.z)) / (q.z - p.z);
+          if (y - r < sill || y + r > top) bad.push(`${t} ${a}-${b} ${y.toFixed(2)} at ${z}`);
+        }
+        if (Math.min(p.y, q.y) < -0.06)
+          bad.push(`${t} ${a}-${b} ${Math.min(p.y, q.y).toFixed(2)} in the ground`);
+      }
+      const turned = Math.abs(Math.atan2(Math.sin(d.yaw - yaw), Math.cos(d.yaw - yaw)));
+      spin = Math.max(spin, turned);
+      yaw = d.yaw;
+    }
+    expect(bad).toEqual([]);
+    expect(low).toBeLessThan(0.32);
+    // No spinning round on his belly in one go.
+    expect(spin).toBeLessThan(0.2);
   });
 
   it('shot on the hill: about nine seconds after he shows, and both answers have their ending', () => {

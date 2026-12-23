@@ -96,8 +96,25 @@ type XZ = { x: number; z: number };
 
 const TURNED: Partial<Record<Gesture, number>> = { shove: 0.55, tryHandle: 1.2, pat: 1.6 };
 const GESTURE_S = 1.5;
-/** When a body goes through the window in `climbOut` and `tumbleOut` (seconds into it, moreMoves.ts). */
-const CLIMB = { climbOut: [0.5, 1.9], tumbleOut: [0.35, 1.15] } as const;
+/**
+ * How far out through the window a body is in `climbOut` and `tumbleOut`: [seconds into it, share of the way]
+ * (moreMoves.ts has the pose that goes with each). The wall is a bit under halfway.
+ */
+const CLIMB = {
+  climbOut: [[0.5, 0], [1.2, 0.5], [1.9, 1]],
+  tumbleOut: [[0, 0], [0.3, 0.17], [0.65, 0.33], [0.95, 0.5], [1.2, 0.66], [1.42, 0.8], [1.65, 0.9], [2.35, 1]],
+} as const; // prettier-ignore
+/** Down in a heap until here (seconds into `tumbleOut`); then he looks for whoever is out there. */
+const FALLEN = 1.95;
+/** The share of the way out at `t`. */
+function climbed(name: keyof typeof CLIMB, t: number): number {
+  const keys = CLIMB[name];
+  const i = keys.findIndex((k) => t < k[0]);
+  if (i < 0) return 1;
+  if (!i) return 0;
+  const [a, b] = [keys[i - 1]!, keys[i]!];
+  return a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]);
+}
 /** How long a look lasts unless told otherwise (seconds). */
 const LOOK_S = 3;
 /** They turn to the officer inside this distance (metres), as bystanders always have. */
@@ -524,9 +541,7 @@ export function actedPose(
   const facing = s.to ? placeOf(world, s.to) : undefined;
   if (s.move.at && facing) {
     // Out through the opening to the spot outside, whatever the wall says.
-    const [a, b] = CLIMB[name === 'tumbleOut' ? name : 'climbOut'];
-    const k = Math.min(1, Math.max(0, (t - a) / (b - a)));
-    const e = k * k * (3 - 2 * k);
+    const e = climbed(name === 'tumbleOut' ? name : 'climbOut', t);
     p.pos = {
       x: s.move.at.x + (facing.x - s.move.at.x) * e,
       y: p.pos.y,
@@ -536,7 +551,12 @@ export function actedPose(
   const seated = pose[ix('hipsY')]! > 0.6 && pose[ix('hipLx')]! < -1.2 && pose[ix('hipRx')]! < -1.2;
   const toOfficer = angleTo(p.pos, officer);
   let yaw = p.yaw;
-  if (facing) yaw = angleTo(p.pos, facing);
+  if (s.move.at && facing) {
+    // Straight out, whatever is out there; on the ground outside he comes round to face it.
+    const out = angleTo(s.move.at, facing);
+    const k = name === 'tumbleOut' ? Math.min(1, Math.max(0, (t - FALLEN) / 1.1)) : 0;
+    yaw = out + (eyes === 'officer' ? turn(toOfficer - out) * k * k * (3 - 2 * k) : 0);
+  } else if (facing) yaw = angleTo(p.pos, facing);
   // In a seat the hips stay put: only as far round as a person can twist.
   else if (seated)
     yaw = eyes === 'officer' ? car + Math.max(-0.7, Math.min(0.7, turn(toOfficer - car))) : car;
