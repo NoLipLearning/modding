@@ -144,6 +144,7 @@ export const CRASH_PIECES: Record<string, (p: SetParams) => THREE.Group | SetVie
 };
 
 export const CRASH_HOLDS: Record<string, () => THREE.Group> = {
+  flipFlop: () => flipFlop(new PartKit()).build('hold:flipFlop'),
   /** A paper bag from the drive-through, with a box of nuggets sticking out of the top. */
   foodBag: () =>
     new PartKit()
