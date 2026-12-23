@@ -3,7 +3,7 @@ import { K9_HINT, makeBrain, type Brain } from './brain';
 import { officerSay, radio } from './mission';
 import { isCrisis, updateCalm, type K9Calm } from './k9Calm';
 import { updateChase } from './k9Chase';
-import { updateFind, type K9Find } from './k9Find';
+import { dropFind, updateFind, type K9Find } from './k9Find';
 import { findPath } from './nav';
 import { pointAt } from './points';
 import { createRng } from './rng';
@@ -44,6 +44,8 @@ export type K9Unit = {
   /** When he first saw somebody run, and how often an officer has sent him. */
   sawRun?: number;
   sent?: number;
+  /** He gave up on a chase: his handler won't start another. */
+  tired?: true;
   /** Sitting with somebody frightened (k9Calm.ts), and everybody he has done that for. */
   calm?: K9Calm;
   calmed?: string[];
@@ -187,6 +189,7 @@ export function canPet(world: World): boolean {
   const o = world.officer;
   if (
     !k ||
+    isCrisis(world) ||
     k.chase ||
     k.calm ||
     k.find ||
@@ -247,6 +250,7 @@ export function updateK9(world: World): void {
   if (!k || k.phase === 'gone') return;
   if (updateChase(world)) {
     delete k.calm;
+    dropFind(world);
     return;
   }
   if (beingPetted(world)) return heel(world);

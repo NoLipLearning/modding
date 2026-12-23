@@ -312,6 +312,19 @@ function done(world: World, mode: 'play' | 'stand'): void {
   k.dog.mode = mode;
 }
 
+/** Called off after a runner: whatever is in his mouth is dropped, and he looks for the real thing again later. */
+export function dropFind(world: World): void {
+  const f = world.k9!.find;
+  if (!f) return;
+  if (f.leg === 'over') {
+    delete world.k9!.find;
+    return;
+  }
+  delete f.item;
+  f.leg = 'seek';
+  f.since = world.t;
+}
+
 /** Nose down for the last couple of metres. */
 function noseTo(world: World, to: Vec3): boolean {
   const near = dist2d(world.k9!.dog.pos, to) < 2.4;

@@ -6,7 +6,7 @@ import { officerSay, radio } from './mission';
 import { findPath } from './nav';
 import { P } from './ragdoll/body';
 import { startRagdoll } from './ragdoll/control';
-import { asSuspect, suspectAt } from './suspects';
+import { allSuspects, asSuspect, suspectAt } from './suspects';
 import { DT, type Driver, type World } from './types';
 import { walkStep } from './walk';
 
@@ -22,9 +22,9 @@ const SPRINT = 6.6;
 const BITE_M = 0.85;
 /** The handler sends him by himself after this long. */
 const HANDLER_SENDS_S = 3.5;
-/** A chase he can't finish is called off. */
 /** From his ankles to the dog's middle, while he pulls. */
 const PULL_M = 0.62;
+/** A chase he can't finish is called off. */
 const GIVE_UP_S = 25;
 /** How long he hangs on to the pants if nobody comes with the cuffs. */
 const HOLD_S = 25;
@@ -46,11 +46,10 @@ export const CAUGHT_LINES = [
 export function runner(world: World): number {
   // Nobody sets a dog on the man by the pond.
   if (isCrisis(world)) return -1;
-  for (let i = 0; i <= world.extras.length; i++) {
-    const d = suspectAt(world, i);
-    if (d && d.state === 'flee' && !d.escaped && !d.gunOut && !d.knifeOut && d.hp > 0) return i;
-  }
-  return -1;
+  const runs = (d: Driver): boolean =>
+    d.state === 'flee' && !d.escaped && !d.gunOut && !d.knifeOut && d.hp > 0;
+  // An officer's order comes in the turn of the suspect it is about: that one first.
+  return runs(world.driver) ? world.si : allSuspects(world).findIndex(runs);
 }
 
 /** Where the cloth is: between his ankles. */
@@ -83,6 +82,7 @@ function send(world: World, who: number): void {
 export function sendDog(world: World): void {
   const n = world.k9!.sent ?? 0;
   world.k9!.sent = n + 1;
+  delete world.k9!.tired;
   send(world, runner(world));
   officerSay(world, SEND_LINES[((world.seed >>> 4) + n) % SEND_LINES.length]!);
 }
@@ -106,7 +106,7 @@ export function updateChase(world: World): boolean {
       return false;
     }
     k.sawRun ??= world.t;
-    if (world.t - k.sawRun < HANDLER_SENDS_S) return false;
+    if (k.tired || world.t - k.sawRun < HANDLER_SENDS_S) return false;
     send(world, who);
   }
   const c = k.chase!;
@@ -118,7 +118,9 @@ export function updateChase(world: World): boolean {
   const dog = k.dog;
   if (c.caught < 0) {
     // He stopped, fell or pulled something: that is the officers' business again.
-    if (d.state !== 'flee' || d.gunOut || d.knifeOut || world.t - c.at > GIVE_UP_S) {
+    // Beaten once, his handler doesn't send him again. An officer still can.
+    if (world.t - c.at > GIVE_UP_S) k.tired = true;
+    if (d.state !== 'flee' || d.gunOut || d.knifeOut || k.tired) {
       letGo(world, 'stand');
       return true;
     }
@@ -141,6 +143,12 @@ export function updateChase(world: World): boolean {
       driverSay(world, CAUGHT_LINES[(world.seed >>> 5) % CAUGHT_LINES.length]!, true);
     });
     radio(world, CAUGHT_RADIO);
+    return true;
+  }
+  // Back on his feet, or something in his hand: the dog lets go and gets clear, and the pants come up.
+  if (d.gunOut || d.knifeOut || ['flee', 'rising', 'armed', 'reaching', 'standing'].includes(d.state)) {
+    delete d.pantsDown;
+    letGo(world, 'stand');
     return true;
   }
   // Hanging on: he backs off with the cloth in his teeth, always at the ankles.

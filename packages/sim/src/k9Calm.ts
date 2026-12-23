@@ -22,6 +22,8 @@ export type K9Calm = {
   /** Who: "s0" is the main suspect, "s1" the next one, "c:<id>" a bystander. */
   who: string;
   phase: 'go' | 'lean' | 'back';
+  /** When he set off (this time). */
+  goAt: number;
   pathAt: number;
   /** Which side of them he sits on (a direction from them). */
   side: { x: number; z: number };
@@ -52,6 +54,8 @@ const COMPLY_ADDS = 20;
 const COMPLY_TOP = 70;
 /** A bystander has pulled themselves together after this long. */
 const SETTLE_S = 8;
+/** He gives up walking to somebody after this long. */
+const GO_S = 15;
 const FIRST_LINE_S = 1.2;
 const SECOND_LINE_S = 7;
 /** On the person-in-crisis call he waits this far off until there is nothing in anybody's hand. */
@@ -327,6 +331,7 @@ export function updateCalm(world: World): boolean {
     k.calm = {
       who,
       phase: 'go',
+      goAt: world.t,
       pathAt: 0,
       side: sideOf((d ?? c)!),
       leaned: 0,
@@ -341,8 +346,12 @@ export function updateCalm(world: World): boolean {
   const t = targetOf(world, calm.who);
   // At the pond he stays with him to the end.
   const done = calm.leaned > LEAN_S + (calm.said < 2 ? LEAN_MORE_S : 0) && !isCrisis(world);
-  if (calm.phase !== 'back' && (done || danger(world) || !sittable(world, t))) {
+  // A shut door in the way, or somebody who keeps walking off: he leaves them be.
+  const lost = calm.phase === 'go' && world.t - calm.goAt > GO_S;
+  if (lost && !isCrisis(world)) k.calmed = [...(k.calmed ?? []), calm.who];
+  if (calm.phase !== 'back' && (done || lost || danger(world) || !sittable(world, t))) {
     calm.phase = 'back';
+    calm.goAt = world.t;
     calm.pathAt = 0;
     k.path = [];
   }
@@ -354,7 +363,7 @@ export function updateCalm(world: World): boolean {
       y: 0,
       z: h.z + ((k.dog.pos.z - h.z) / (d || 1)) * 1.2,
     };
-    if (d > 1.3 && !walkTo(world, calm, at)) return true;
+    if (d > 1.3 && world.t - calm.goAt < GO_S && !walkTo(world, calm, at)) return true;
     k.dog.mode = calm.leaned > 0 && !isCrisis(world) ? 'play' : 'sit';
     delete k.calm;
     k.path = [];
@@ -374,6 +383,7 @@ export function updateCalm(world: World): boolean {
   };
   if (calm.phase === 'lean' && dist2d(k.dog.pos, spot) > LEFT_M) {
     calm.phase = 'go';
+    calm.goAt = world.t;
     calm.pathAt = 0;
   }
   if (calm.phase === 'go') {
