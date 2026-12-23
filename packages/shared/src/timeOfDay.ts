@@ -38,7 +38,7 @@ export function runsAt(when: readonly TimeOfDay[] | undefined, time: TimeOfDay):
 }
 
 /** Places drawn in whatever light the call happens in; the rest have a sky of their own. */
-const DRAWN_BY_CALL: readonly string[] = ['neighborhood', 'church-road', 'last-chance'];
+const DRAWN_BY_CALL: readonly string[] = ['neighborhood', 'church-road', 'last-chance', 'half-acre'];
 
 /**
  * The light a call played on its own (not in a shift) is drawn in: a call that only happens by day

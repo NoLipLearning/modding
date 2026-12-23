@@ -91,6 +91,26 @@ In the hand: `nozzle`, `extinguisher`. On the feet: `sandalL`, `sandalR`. To see
 A driver who stands `at` `suspectCar` after a chase must be behind it (`off.z` below -2.5): the front of
 the car is inside whatever building it hit.
 
+### The raccoon yard
+
+`firWood` (a belt of forest along x: `len`, `d`, `seed`), `firTree` (`h`, `seed`), `burlTree`, `ferns` (`w`, `d`, `n`), `shingleShed`,
+`woodsHouse`, `backDeck`, `mossLog`, `woodsFloor` (`w`, `d`, `moss`) and `kibble`. To see them standing in place, and every
+raccoon pose: `/raccoons.html?show=place`, `poses`, `crowd` or `lady`, with `&eye=x,y,z&look=x,y,z`.
+
+### Raccoons
+
+`critters` in a call's file puts a swarm in its yard (rules: `sim/src/critters.ts`). They beg until the flag
+`flood` goes up or one is hurt, then all `count` of them come, `up` at a time.
+
+| Field                | Meaning                                                                                                     |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `count`, `up`, `big` | how many in all, at most at once, and how many are old males with no tail                                   |
+| `spots`, `from`      | circles they sit in at first (`x`, `z`, `r`, `n`), and where the rest run in                                |
+| `carYaw`             | how the patrol car stands at the level's point `patrolCar`; it has ammunition and bandages during the flood |
+
+Flags the call raises: `flood`, `kibble` (food by the main person), `goHome` (they leave for good). Flags it gets back:
+`flood`, `raccoonsDone`. Events for triggers: `critterWave` (`n` 1 to 3), `critterBite`, `critterHit`, `crittersCleared`.
+
 ## People: how they are when you arrive
 
 The key is `driver` (the main suspect), `extra1`, `extra2` or a bystander's id.

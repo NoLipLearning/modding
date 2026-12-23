@@ -1,5 +1,6 @@
 import type { SceneState } from './scene';
 import type { OfficerJump } from './jump';
+import type { Critters } from './critters';
 import type { K9Mode, K9Unit } from './k9';
 import type { Wildcard } from './driver/wildcards';
 import type { Shooter } from './driver/shootout';
@@ -603,6 +604,8 @@ export type Frame = {
   extras?: Frame['driver'][];
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
   k9?: { dog: { pos: Vec3; yaw: number; mode: K9Mode }; handler: { pos: Vec3; yaw: number } };
+  /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
+  critters?: { up: number[]; dead: number[] };
   ems?: {
     medics: { pos: Vec3; yaw: number; pose: number[]; down?: boolean }[];
     gurney: { pos: Vec3; yaw: number } | null;
@@ -872,6 +875,8 @@ export type World = {
   backup?: BackupCall;
   /** The ambulance called on the radio (see `ems.ts`), once it has been. */
   ems?: EmsCall;
+  /** The call's raccoons (see `critters.ts`); missing on a call without any. */
+  critters?: Critters;
   /** The K9 unit on a traffic stop (see `k9.ts`): undefined until decided, null when there is none. */
   k9?: K9Unit | null;
 };

@@ -719,6 +719,35 @@ export function createGore(
           flesh.p.z + e.dir.z * k * 1.7,
           (0.03 + Math.random() * 0.05) * amount(),
         );
+      } else if (e.type === 'critterHit') {
+        // A raccoon: small, but there is a surprising amount of it.
+        if (amount() <= 0) return;
+        const wet = e.by !== 'taser' && e.by !== 'punch' && (e.dead || e.by !== 'beanbag');
+        if (!wet) return;
+        const big = !!e.burst;
+        if (particles) {
+          emit(e.p, { x: e.dir.x * 0.7, y: 0.9, z: e.dir.z * 0.7 }, big ? 46 : 16, big ? 4.2 : 2.6);
+          puff(e.p, big ? 0.6 : 0.3);
+          const cam = eye();
+          if (cam && big && cam.distanceTo(e.p as THREE.Vector3) < 1.6)
+            lens.hit(cam.distanceTo(e.p as THREE.Vector3), Math.round(e.t * 30));
+        }
+        lumps.throw(e.p, e.dir, big ? 12 : 3, hash32(e.t, e.n), 0x8d8478, particles);
+        const turn = Math.atan2(-e.dir.z, e.dir.x);
+        splat(e.p.x + e.dir.x * 0.3, e.p.z + e.dir.z * 0.3, big ? 0.34 : 0.17);
+        for (let i = 0; i < (big ? 6 : 2); i++) {
+          const far = 0.4 + Math.random() * (big ? 1.5 : 0.8);
+          const off = (Math.random() - 0.5) * (big ? 1.3 : 0.5);
+          splat(
+            e.p.x + e.dir.x * far + e.dir.z * off,
+            e.p.z + e.dir.z * far - e.dir.x * off,
+            0.06,
+            turn,
+            1.5,
+          );
+        }
+      } else if (e.type === 'shot' && e.hit?.kind === 'world' && e.hit.tag?.startsWith('critter:')) {
+        // The raccoon takes it (see `critterHit`), not the scenery.
       } else if (e.type === 'shot' && e.hit?.kind === 'world') {
         impacts.hit(e, particles);
       } else if (e.type === 'spray') {

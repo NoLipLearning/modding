@@ -1,6 +1,15 @@
 import { rememberShot } from './recorder';
 import { normalize, type Hit, type Level, type Vec3 } from '@ci/shared';
-import { damageDriver, hitCivilian, noteForce, partnerHit, threatNow } from './combat';
+import {
+  atCritters,
+  critterShot,
+  damageDriver,
+  hitCivilian,
+  noteForce,
+  partnerHit,
+  threatNow,
+  VERMIN,
+} from './combat';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { raycast, type RayHit } from './raycast';
 import { asSuspect, targetSuspect } from './suspects';
@@ -31,6 +40,7 @@ function passes(world: World, hit: RayHit, tags: readonly string[]): boolean {
   if (hit.kind !== 'world') return tags.includes('person');
   const tag = hit.tag;
   if (tag === 'ground') return false;
+  if (tag.startsWith('critter:')) return true;
   if (tag.startsWith('door:')) return tags.includes('door');
   if (tag.startsWith('furniture')) return tags.includes('furniture');
   if (tag === 'wall') return tags.includes('wall:inner') && innerWall(world.level, hit.p, hit.n);
@@ -55,7 +65,13 @@ function sharedHit(h: RayHit | null): Hit {
 }
 
 const personOf = (h: RayHit): string | null =>
-  h.kind === 'driver' ? `s${h.si ?? 0}` : h.kind === 'civilian' ? h.id : null;
+  h.kind === 'driver'
+    ? `s${h.si ?? 0}`
+    : h.kind === 'civilian'
+      ? h.id
+      : h.tag.startsWith('critter:')
+        ? h.tag
+        : null;
 
 /** Everything one round strikes, in order, with the share of its damage left at each. */
 export function rifleTrace(world: World, eye: Vec3, dir: Vec3): { hit: RayHit; scale: number }[] {
@@ -80,9 +96,13 @@ export function rifleTrace(world: World, eye: Vec3, dir: Vec3): { hit: RayHit; s
     }
     if (who) seen.add(who);
     out.push({ hit, scale });
-    if (pierced >= rf.pierce.max || !passes(world, hit, rf.pierce.tags)) break;
-    pierced++;
-    scale *= rf.pierce.keep;
+    // A raccoon barely slows it down: a line of them goes in one round.
+    const small = hit.kind === 'world' && hit.tag.startsWith('critter:');
+    if ((!small && pierced >= rf.pierce.max) || !passes(world, hit, rf.pierce.tags)) break;
+    if (!small) {
+      pierced++;
+      scale *= rf.pierce.keep;
+    }
     origin = next;
     left -= step;
   }
@@ -107,16 +127,21 @@ export function fireRifle(world: World, eye: Vec3, fwd: Vec3): void {
   const onSuspect = trace.find((s) => s.hit.kind === 'driver')?.hit as
     Extract<RayHit, { kind: 'driver' }> | undefined;
   const si = onSuspect ? (onSuspect.si ?? 0) : targetSuspect(world);
+  const pest = atCritters(
+    world,
+    trace.map((s) => s.hit),
+  );
   asSuspect(world, si, () => {
-    const th = threatNow(world);
+    const th = pest ? VERMIN : threatNow(world);
     rememberShot(world, si);
-    noteForce(world, 'shot');
+    if (!pest) noteForce(world, 'shot');
     world.events.push({
       t: world.t,
       type: 'shot',
       by: 'officer',
       weapon: 'pistol',
       gun: 'rifle',
+      ...(pest ? { critter: true } : {}),
       from: eye,
       dir,
       justified: th.threat,
@@ -139,6 +164,7 @@ export function fireRifle(world: World, eye: Vec3, fwd: Vec3): void {
       );
     else if (hit.kind === 'civilian')
       hitCivilian(world, hit.id, hit.zone, rf.damage[hit.zone] * scale, 'officer');
+    else if (critterShot(world, hit, 'rifle', dir, 3)) continue;
     else if (hit.tag.startsWith('officer:'))
       partnerHit(world, Number(hit.tag.slice(8)), world.officers.indexOf(world.officer));
   }

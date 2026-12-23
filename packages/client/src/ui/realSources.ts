@@ -22,6 +22,12 @@ export const REAL_SOURCES: Readonly<Record<string, readonly { title: string; url
       url: 'https://www.youtube.com/watch?v=slSGkJWiEA0',
     },
   ],
+  'real-raccoon-flood': [
+    {
+      title: 'a hundred raccoons in a yard (13 min, with a narrator)',
+      url: 'https://www.youtube.com/watch?v=7Jvj9DFGjB8',
+    },
+  ],
 };
 
 /** One line per Real Call: its name, and the video behind it. */
