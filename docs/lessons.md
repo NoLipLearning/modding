@@ -103,3 +103,6 @@ costs you time, in the form "do this, because that happened".
 - Anything stuck on a head has to bend with it (Dec 23): faces are rubber now (`faceRig.ts`), so hats, glasses, beards and wounds hang from the
   neck pivot and are picked up by themselves. Work out a spot on the head with `HumanView.bent`, not from the pivot alone. Look at every mood, hat
   and wound at `/faces.html?show=moods|wear|hurt|crowd` (add `&faces=old` for the flat faces).
+- The officer's own hands (Dec 23): moves are keys in `gestureKeys.ts`, smoothed by a spring in `handMath.ts` and drawn by one bending hand
+  and arm a side (`handRig.ts`). Look at them all at `/hands.html?play`, or in a call with `/talk.html` and `handAt('wag', 0.5)`. Write a
+  hand's turn as quaternions along the short way round: blending two directions flipped the hand over in one frame, which only a test saw.
