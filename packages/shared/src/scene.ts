@@ -160,7 +160,7 @@ export type SceneStep = z.infer<typeof SceneStepSchema>;
 export const SceneChoiceSchema = z
   .object({
     /** What the player reads (short). */
-    label: z.string().min(1).max(34),
+    label: z.string().min(1).max(44),
     /** What the officer then says; left out, he says nothing and just does it. */
     say: z.string().optional(),
     beats: z.array(LineBeatSchema).optional(),
@@ -171,6 +171,8 @@ export const SceneChoiceSchema = z
     use: z.literal(true).optional(),
     /** With `use`: the point, person or piece it is done at, when that isn't whoever the scene is with. */
     at: z.string().optional(),
+    /** Asked once, then gone: for a side question that comes back to the same choice. */
+    once: z.literal(true).optional(),
     next: z.string(),
     ...Only,
   })

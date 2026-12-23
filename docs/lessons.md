@@ -169,3 +169,6 @@ costs you time, in the form "do this, because that happened".
   the front: the gas nozzle looked fine from one and floated behind the wrist from the other. `/stage.html?show=holds&only=nozzle` shows it.
 - A jump in time inside a call says when and where it goes (`later` on the `cam` step). Without it the player reads "Camera switched off by the officer".
 - Two slabs of a car that share a face flicker into a broken black line, because the outline is drawn from depth. Let one overlap the other clearly.
+- Better writing took the player's part away: the rewritten calls (Dec 22) had the officer say nearly everything by himself, with the first
+  choice after half a minute or more, and Eric stopped playing them ("it just plays without me"). Count the choices when you rewrite a talk,
+  not only how it reads: `packages/sim/qa/choices.qa.test.ts`.

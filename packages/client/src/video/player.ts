@@ -12,7 +12,16 @@ import {
   type Freeze,
   type VideoPlan,
 } from '@ci/director';
-import { callLooks, darkAt, headlineFor, laterAt, POSES, type Frame, type Recording, type Review } from '@ci/sim';
+import {
+  callLooks,
+  darkAt,
+  headlineFor,
+  laterAt,
+  POSES,
+  type Frame,
+  type Recording,
+  type Review,
+} from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { smokeSeen } from '../render/smokeEye';
 import { createFireSound, WET_S, yellerName } from '../audio/fireSound';

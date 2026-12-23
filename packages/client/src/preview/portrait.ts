@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { callLooks, POSES, rollLook, type Look } from '@ci/sim';
 import { CATALOG } from '../content';
+import { CREW_LOOKS } from '../render/fireCrewKit';
 import { createHumanView, type HumanColors } from '../render/humanView';
 
 type Spec = { id: string; look?: { incident: string; who: string; seed: number }; group: string };
@@ -45,6 +46,8 @@ const DEPT: Record<string, HumanColors> = {
 
 function lookFor(s: Spec): HumanColors | null {
   if (DEPT[s.id]) return DEPT[s.id]!;
+  const crew = /^b-fire-(\d+)$/.exec(s.id);
+  if (crew) return CREW_LOOKS[Number(crew[1])] ?? null;
   if (!s.look) return null;
   const { incident, who, seed } = s.look;
   if (who.startsWith('walkon:')) {

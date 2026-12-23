@@ -78,6 +78,8 @@ export type SceneState = {
   at: number;
   /** Since when the player has had a choice in front of them (-1: no choice open). */
   forkAt: number;
+  /** Choices that can be made only once (`once`), and have been. */
+  used?: string[];
   /** The officer the scene is talking to (whoever last made a choice, or walked up). */
   by: number;
   /** Since when a scene has been ready to start and waiting for a gap in the talk (-1: none is). */
@@ -186,7 +188,7 @@ export const sceneHolds = (w: World): boolean =>
   (scenePlaying(w) && !paused(w)) ||
   (!!w.scene && !w.scene.free && !w.scene.done.length && !!w.incident.scenes?.some((s) => s.first));
 /** How long (seconds) a man who means to fight or run waits for the officer to answer. */
-const PATIENCE = 14;
+const PATIENCE = 20;
 /**
  * The officer has stood there with a choice open and said nothing, and he is one who was never going to
  * go quietly: he stops waiting. (A scene of a real call plays as it happened.)
@@ -329,7 +331,9 @@ export function sceneChoices(w: World): { id: string; choice: SceneChoice }[] {
   const s = w.scene;
   if (!s || s.on < 0 || s.forkAt < 0 || s.away.since >= 0) return [];
   return (nodeNow(w).fork?.choices ?? []).flatMap((choice, i) =>
-    sceneIf(w, choice.if) ? [{ id: `scene:${s.node}:${i}`, choice }] : [],
+    sceneIf(w, choice.if) && !s.used?.includes(`${s.on}:${s.node}:${i}`)
+      ? [{ id: `scene:${s.node}:${i}`, choice }]
+      : [],
   );
 }
 /** One of the choices open now, by its id. */
@@ -552,6 +556,7 @@ function doBeats(world: World): void {
 function choose(world: World, c: SceneChoice): void {
   const s = world.scene!;
   s.by = world.oiTag;
+  if (c.once) (s.used ??= []).push(`${s.on}:${s.node}:${nodeNow(world).fork!.choices.indexOf(c)}`);
   const id = c.cmd as CommandId | undefined;
   let said = 0;
   if (id && COMMANDS[id]?.group === 'radio') {
