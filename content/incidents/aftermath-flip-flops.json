@@ -586,7 +586,7 @@
             },
             {
               "who": "driver",
-              "say": "You get on the ground! It's all glass!"
+              "say": "You get on the ground! It's all fucking glass!"
             }
           ],
           "next": "ask"
@@ -767,7 +767,7 @@
             },
             {
               "who": "unit14",
-              "say": "It smells terrible, too."
+              "say": "It smells like shit, too."
             },
             {
               "who": "driver",

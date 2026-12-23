@@ -833,7 +833,7 @@
       "tased": ["Aah! Aah, I object! I object!", "Aah! Okay! Okay! I'll sign it!"],
       "sprayed": ["Aah! My eyes! That's a chemical! That's a chemical weapon!"],
       "held": ["You have no jurisdiction! Ow! My arm!", "I'm not resisting! I'm stating my objection!"],
-      "running": ["I'm free to go! I'm leaving 'cause I'm free to go!"],
+      "running": ["I'm free to go! I'm leaving because I'm free to go!"],
       "givesUp": ["Fine. Under protest. I'm getting down under protest."]
     },
     "type:stoner": {
@@ -3241,7 +3241,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I can't turn it off, there's forty people on here."
+              "say": "I can't turn it off, there's sixty people on here."
             },
             {
               "who": "officer",
@@ -3250,7 +3250,7 @@
             },
             {
               "who": "driver",
-              "say": "Yeah, 'cause of you. It's going up.",
+              "say": "Yeah, because of you. It's going up.",
               "if": "eleven"
             },
             {
@@ -3283,7 +3283,7 @@
             },
             {
               "who": "driver",
-              "say": "It's forty now. Can you stay there? Right there's really good."
+              "say": "It's sixty now. Can you stay there? Right there's really good."
             },
             {
               "who": "officer",
@@ -4095,7 +4095,7 @@
             },
             {
               "who": "driver",
-              "say": "The lake. I've been out there three nights, 'cause you can only do it when it's dark and there's no boats."
+              "say": "The lake. I've been out there three nights, because you can only do it when it's dark and there's no boats."
             },
             {
               "who": "officer",
@@ -4155,7 +4155,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Really? Okay. So that's Tuesday. That's Wednesday. That's, I don't know what that is, that might be a duck."
+              "say": "Really? Okay. So that's Sunday. That's Monday. That's, I don't know what that is, that might be a duck."
             },
             {
               "who": "officer",
@@ -4167,7 +4167,7 @@
             },
             {
               "who": "officer",
-              "say": "You wrote it like forty times."
+              "say": "You wrote it like thirty times."
             },
             {
               "who": "driver",
@@ -4575,7 +4575,7 @@
             },
             {
               "who": "driver",
-              "say": "That's a two hundred dollar ladder."
+              "say": "That's a two hundred dollar fucking ladder."
             }
           ],
           "next": "run"
@@ -5736,7 +5736,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "That's fair. Do you need me to sign it?"
+              "say": "Yeah, okay. Do you need me to sign it?"
             },
             {
               "who": "officer",
@@ -5762,7 +5762,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Okay. I'm a little stiff, I have to lay there for like forty minutes."
+              "say": "Okay. I'm a little stiff, I have to lay there for like half an hour."
             },
             {
               "who": "officer",
@@ -6214,7 +6214,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Okay. That's fair. And then I just keep going?"
+              "say": "Okay. Sure. And then I just keep going?"
             },
             {
               "wait": 3
@@ -6606,7 +6606,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "No. That's my cousin. He uses my name."
+              "say": "No. That's my brother. He uses my name."
             },
             {
               "who": "officer",
@@ -7180,7 +7180,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "That's fair. The lid's on the floor, tell her. The lid's fine."
+              "say": "Yeah. Okay. The lid's on the floor, tell her. The lid's fine."
             }
           ],
           "done": true
@@ -7240,7 +7240,7 @@
             },
             {
               "who": "driver",
-              "say": "I'm on paper till March."
+              "say": "I'm on paper till June."
             },
             {
               "do": "reach"
@@ -7311,7 +7311,7 @@
             },
             {
               "who": "driver",
-              "say": "Okay, 'cause I've still got his wrench."
+              "say": "Okay, because I've still got his wrench."
             }
           ],
           "done": true

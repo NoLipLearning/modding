@@ -362,7 +362,7 @@
           "comply": 0.2,
           "flee": 0.5
         },
-        "confess": ["Is it 'cause of the three days?"]
+        "confess": ["Is it because of the three days?"]
       },
       {
         "id": "from",
@@ -431,7 +431,7 @@
         "label": "Know why I stopped you?",
         "text": "Do you know why I stopped you?",
         "fact": "reason",
-        "truth": ["Is it 'cause of the three days?", "Dale called you, didn't he."],
+        "truth": ["Is it because of the three days?", "Dale called you, didn't he."],
         "lie": ["No idea. I just pulled out.", "Is it the balloons?"],
         "opens": ["license"]
       },
