@@ -706,23 +706,17 @@
         "text": "Do you know why I stopped you?",
         "fact": "reason",
         "truth": [
-          "{claim}? Yeah. In my defense, the road was empty.",
-          "Let me guess. {claim}. Or you're behind on the monthly number.",
-          "{claim}? Fair. Tell the chief I said hi. He loves these.",
-          "It's {claim}, isn't it. I knew it as soon as I saw the lights. My heart knew.",
-          "Yeah, {claim}. I'm aware. I've been aware for about four miles.",
-          "{claim}. Look, the GPS lady told me to. Write her up.",
-          "{claim}? Okay. But in fairness, I didn't think anyone was working tonight."
+          "Yeah. I know what I did.",
+          "Yeah, I've got a pretty good idea.",
+          "I think so. I saw you right after I did it.",
+          "Yeah. I was kind of hoping you didn't see that."
         ],
         "lie": [
-          "No idea, officer. I was just a man, driving, with no idea.",
-          "I was going exactly the speed of traffic. The traffic was me.",
-          "Honestly, I thought you were just waving.",
-          "Not a clue. Was I supposed to be somewhere else?",
-          "I thought the lights meant you wanted to race.",
-          "Is this about the thing? Because I can explain the thing. What thing? No thing.",
-          "Officer, I'm a careful driver. I've only hit, like, two things. Ever.",
-          "My cousin's a cop. Well, a mall cop. Well, he applied."
+          "No. Why, what'd I do?",
+          "I don't know. Was it something back at the light?",
+          "No, sir.",
+          "I wasn't speeding, if that's what you're gonna say.",
+          "I honestly don't know. I was just driving."
         ],
         "opens": ["license"]
       },
@@ -732,8 +726,8 @@
         "text": "Any problems with your license or registration I should know about?",
         "fact": "record",
         "needs": ["license"],
-        "truth": ["{claim}.", "Look. {claim}.", "{claim}. That's it."],
-        "lie": ["{claim}.", "Nope. {claim}. Why, what did dispatch say?", "{claim}. Why would you even ask?"]
+        "truth": ["{claim}.", "{claim}. That's it."],
+        "lie": ["{claim}.", "Nope. {claim}.", "{claim}. Why, what'd they say?"]
       }
     ],
     "common": ["why", "license", "name", "car", "record", "from", "going", "drinking", "stash"]

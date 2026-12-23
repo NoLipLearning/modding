@@ -436,9 +436,12 @@ function listLines(): void {
           ? ['dispatch']
           : who === 'driver' || /^extra\d$/.test(who)
             ? ['driver', `${inc.id}/${who}`]
-            : who === 'unit14'
-              ? ['civilian']
-              : ['civilian', `${inc.id}/${who}`];
+            : ['civilian', `${inc.id}/${who}`];
+    // A scene or a yelp for one kind of traffic-stop driver is that driver's own ("traffic-stop/driver#nervous").
+    const typed = (when: unknown): string | undefined =>
+      strings(when)
+        .find((c) => c.startsWith('type:'))
+        ?.slice(5);
     const vars: Record<string, string>[] = [];
     const level = levels.get(inc.level);
     if (inc.story && level)
@@ -447,26 +450,29 @@ function listLines(): void {
           const w = createWorld(level, inc, { seed, driverMode: 'comply', ...(record ? { record } : {}) });
           if (w.driver.story) vars.push(w.driver.story.vars);
         }
-    const said = (who: string, words: unknown): void => {
-      const [voice, slot] = role(who);
+    const said = (who: string, words: unknown, type?: string): void => {
+      const [voice, body] = role(who);
+      const slot = who === 'driver' && type ? `${body}#${type}` : body;
       for (const t of strings(words))
         if (!t.includes('{')) add(voice, t, slot);
         else
           for (const t2 of new Set(vars.map((v) => fillText(t, v))))
             if (!t2.includes('{')) add(voice, t2, slot);
     };
-    for (const s of inc.scenes) {
+    for (const s of inc.scenes ?? []) {
+      const type = typed(s.if);
       for (const n of s.nodes) {
-        for (const st of n.steps) if ('say' in st) said(st.who, st.say);
+        for (const st of n.steps) if ('say' in st) said(st.who, st.say, type);
         for (const c of n.fork?.choices ?? []) if (c.say) said('officer', c.say);
       }
       const who = s.with ?? 'driver';
-      if (s.away) said(who, s.away.lines);
-      if (s.close) said(who, s.close.lines);
-      if (s.broken) said(who, Object.values(s.broken));
+      if (s.away) said(who, s.away.lines, type);
+      if (s.close) said(who, s.close.lines, type);
+      if (s.broken) said(who, Object.values(s.broken), type);
     }
     // What they yell when force is used on them.
-    for (const [who, by] of Object.entries(inc.pain ?? {})) said(who, Object.values(by));
+    for (const [who, by] of Object.entries(inc.pain ?? {}))
+      said(who.startsWith('type:') ? 'driver' : who, Object.values(by), typed(who));
   }
   // 1d. Fixed lines in the game's code that only come up now and then.
   for (const kinds of [[], ['gun'], ['knife'], ['drugs'], ['knife', 'drugs']] as const)

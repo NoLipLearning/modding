@@ -142,6 +142,9 @@ DEPT = [
     ('radio-units', 'Other units on the radio (Unit 14 and co.)', 'civilian',
      'The other patrol cars: pursuit updates and radio chatter. Uses the bystander voice.',
      'Pursuits and spike-strip runs'),
+    ('unit14', 'Officer from Unit 14', 'civilian',
+     'The other officer who turns up on a call to help. Easygoing, a little slow, says what he sees.',
+     'Calls where a second car comes'),
     ('medic', 'Medics', 'medic', 'The ambulance crew: arrive, check the patient, call it or clear.', 'Any call where someone is hurt'),
     ('narrator', 'Narrator', 'narrator',
      'The voice of the critical-incident video and the radio ads (Gary Pruitt, Attorney at Law; Honest Dale\'s Used Cars).',
@@ -152,6 +155,13 @@ for cid, name, voice, bio, where in DEPT:
     c['calls'] = []
 chars['dispatch']['sex'] = 'f'
 chars['dozer']['sex'] = 'm'
+chars['unit14']['slot'] = 'walkon/unit14'  # turns up on any call, one voice
+
+PHONES = {
+    'mom': "the nervous driver's mother. Worried, bossy, loves him, will not hang up.",
+    'dad': "the bored teenager's father. Woken up, gruff, thinks his car was stolen.",
+    'gloria': "a church lady in her sixties whose car was taken. Annoyed, polite, mostly wants her dish back.",
+}
 
 for p in personalities:
     greet = (p.get('lines', {}).get('greet') or [''])[0]
@@ -161,6 +171,14 @@ for p in personalities:
 
 for iid, d in incidents.items():
     role = (d.get('roles') or {}).get('driver') or {}
+    if iid == 'traffic-stop':
+        # The drivers' own cards are above; what is left is whoever they have on the phone.
+        for sc in d.get('scenes') or []:
+            for st in (st for n in sc['nodes'] for st in n['steps'] if str(st.get('who')).startswith('phone:') and 'say' in st):
+                who = st['who']
+                char(f"b-{iid}-{who.replace(':', '-')}", group='bystander', name=f'{who[6:].title()} (on the phone)',
+                     voice='civilian', call=title(d), bio='A voice out of a phone: ' + PHONES.get(who[6:], 'someone the driver knows.'),
+                     quote=st['say'], where=title(d), slot=f'{iid}/{who}', sex='m' if who == 'phone:dad' else 'f')
     if iid in ('traffic-stop',):
         continue
     label = role.get('label') or ('Driver' if iid.startswith('aftermath-') else 'Suspect')
@@ -312,6 +330,10 @@ for k in sorted(clips):
 def slot_card(slot):
     """Whose card a scene's speaker is on ("shoplifter/extra1", "bar-fight/otherMan")."""
     inc, _, who = slot.partition('/')
+    if '#' in who:
+        return 'p-' + who.split('#')[1]
+    if who == 'unit14':
+        return 'unit14'
     if who == 'driver':
         return 's-' + inc
     return ('s-' if who.startswith('extra') else 'b-') + inc + '-' + who.replace(':', '-')

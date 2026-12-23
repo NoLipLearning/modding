@@ -179,7 +179,6 @@ for (const [line, name] of Object.entries<Expression>({
   "Alright. I'll find my pants.": 'embarrassed',
   "I'm fine. I'm just... horizontal.": 'sarcastic',
   "Are we doing a staring thing? I'm great at this.": 'frozen',
-  'I thought the lights meant you wanted to race.': 'goofy',
 }))
   performances.set(line, name);
 export const expressionFor = (text: string) => performances.get(text);
