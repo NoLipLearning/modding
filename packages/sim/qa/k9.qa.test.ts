@@ -128,7 +128,7 @@ describe('Sergeant Biscuit', () => {
     w.opts.k9 = true;
     delete w.k9;
     for (let i = 0; i < 90; i++) stepShift(s, idle(s));
-    expect(w.k9?.phase).toBe('approach');
+    expect(shiftWorld(s).k9?.phase).toBe('approach');
     endMission(w, 0.1, 'cleared');
     for (let i = 0; i < 30 * 20 && s.call; i++) stepShift(s, idle(s));
     expect(s.calls[0]!.k9).toBe(true);
