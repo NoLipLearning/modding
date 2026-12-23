@@ -255,8 +255,8 @@ export function layBeats(world: World, p: Person, out: number[]): void {
 
 function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
   const d = act.do;
-  // Nobody walks off while still sitting in the car.
-  if (d === 'walk' && 'state' in p && p.state === 'in_car') return;
+  // Nobody walks off while still sitting in the car, or lying hurt on the floor.
+  if (d === 'walk' && 'state' in p && (p.state === 'in_car' || p.state === 'down')) return;
   s.busy = true;
   if (act.h !== undefined) s.h = act.h;
   if (!d) return;

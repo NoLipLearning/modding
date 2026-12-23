@@ -38,7 +38,10 @@
       "temper": null,
       "escapeRadio": "Twelve, copy, northbound out of the park. What's he wearing?",
       "look": {
-        "top": 15790320
+        "top": 15790320,
+        "bottom": 14198904,
+        "skin": 14198904,
+        "outfit": "tank"
       }
     }
   },

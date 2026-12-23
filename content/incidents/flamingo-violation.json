@@ -1,130 +1,51 @@
 {
   "id": "flamingo-violation",
-  "longGun": "unwarranted",
   "base": "hedge-feud",
-  "mission": 29,
   "title": "Flamingo violation, Park Lane",
   "when": ["day"],
-  "clock": "10:30:00",
+  "longGun": "unwarranted",
+  "site": { "kind": "barricade" },
   "place": "Park Lane",
+  "clock": "10:30:00",
+  "level": "neighborhood",
   "briefing": {
     "rows": [
-      {
-        "k": "Time",
-        "v": "10:30 · Day shift"
-      },
-      {
-        "k": "Location",
-        "v": "1180 Park Lane"
-      },
-      {
-        "k": "Caller",
-        "v": "HOA president: a resident won't take down his plastic flamingos"
-      },
-      {
-        "k": "History",
-        "v": "One lawn ornament per house, in beige. She has fined him three times."
-      },
-      {
-        "k": "Units",
-        "v": "You, Unit 12. Unit 14 is nearby."
-      }
+      { "k": "Time", "v": "10:30 · Day shift" },
+      { "k": "Location", "v": "1180 Park Lane" },
+      { "k": "Caller", "v": "HOA president: a resident won't take down his plastic flamingos" },
+      { "k": "History", "v": "One lawn ornament per house, in beige. She has fined him three times." },
+      { "k": "Units", "v": "You, Unit 12. Unit 14 is nearby." }
     ],
     "caption": "HOA complaint · 1180 Park Lane · December 4, 2026, 10:30"
   },
   "roles": {
     "driver": {
+      "exitAfter": [0, 0],
+      "seat": "suspectStart",
+      "onFoot": true,
       "label": "Flamingo Man",
+      "fleeTo": "backYard",
+      "onSight": true,
       "escapeRadio": "Twelve, copy, out the side door. What's he carrying?"
     }
   },
-  "civilians": {
-    "sister": {
-      "sex": "f",
-      "name": "HOA President",
-      "odds": {
-        "refuse": 0.5,
-        "film": 0.3,
-        "calm": 0.2
-      },
-      "asHappened": "refuse",
-      "say": [
-        "It's section nine.",
-        "He's been like this since the doormat.",
-        "I have a meeting at eleven, officer."
-      ],
-      "look": {
-        "skin": 15453831,
-        "top": 15132390,
-        "bottom": 12632256,
-        "hair": 15658734
-      }
+  "intents": { "fight": 0.15, "comply": 0.55, "flee": 0.3 },
+  "asHappened": { "intent": "comply", "twists": [] },
+  "twists": [
+    { "id": "waistband", "odds": 0.12, "intents": ["fight"] },
+    { "id": "fakeSurrender", "odds": 0.25, "intents": ["fight"] },
+    { "id": "pullAway", "odds": 0.3, "intents": ["comply", "flee"] }
+  ],
+  "maxTwists": 1,
+  "lockedDoors": ["frontDoor", "bed2Door"],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [6, 12],
+      "requires": { "states": ["standing", "hands_up"], "maxCompliance": 65 }
     }
-  },
-  "objectives": {
-    "sister": {
-      "text": "Talk to the HOA president, then send her back home"
-    },
-    "contact": {
-      "text": "Get the flamingo man to talk to you"
-    },
-    "custody": {
-      "text": "Detain him if he won't calm down",
-      "optional": true
-    }
-  },
-  "triggers": {
-    "arrive": {
-      "do": [
-        {
-          "say": {
-            "who": "officer",
-            "text": "Twelve, I'm on Park Lane."
-          }
-        }
-      ]
-    },
-    "door": null,
-    "door2": null,
-    "backup": {
-      "do": [
-        {
-          "radio": "Fourteen's about two minutes out from you, twelve."
-        }
-      ]
-    },
-    "comesOut": {
-      "when": {
-        "flag": "out"
-      },
-      "do": [
-        {
-          "unlock": "frontDoor"
-        }
-      ]
-    },
-    "sawCar": {
-      "when": {
-        "near": "streetExit",
-        "radius": 3.5
-      },
-      "do": [
-        {
-          "flag": "sawCar"
-        }
-      ]
-    }
-  },
-  "grading": {
-    "wording": {
-      "explained": "Explained why you were there",
-      "notExplained": "Never explained why you were there"
-    },
-    "goodEndings": ["cuffed", "talked"]
-  },
-  "commandText": {
-    "explain": "Sir, I'm not here to take your flamingos. Open the door, come talk to me, and nobody's under arrest."
-  },
+  ],
+  "reachItem": { "fight": "knife", "comply": "phone", "flee": "phone" },
   "dispatch": [
     {
       "at": 1.2,
@@ -135,6 +56,9 @@
       "text": "Twelve, caller's asking if you're there yet. She says it's forty-two, if you need that."
     }
   ],
+  "commandText": {
+    "explain": "Sir, I'm not here to take your flamingos. Open the door, come talk to me, and nobody's under arrest."
+  },
   "lines": {
     "agit": [
       "It's a flock!",
@@ -167,6 +91,88 @@
       "Not until I get her back!"
     ]
   },
+  "talk": ["calm", "explain", "weapons", "arrest"],
+  "radio": ["backup", "ems", "shotsFired"],
+  "civilians": [
+    {
+      "id": "sister",
+      "name": "HOA President",
+      "sex": "f",
+      "start": "sisterStart",
+      "exit": "streetExit",
+      "odds": { "refuse": 0.5, "film": 0.3, "calm": 0.2 },
+      "asHappened": "refuse",
+      "look": { "skin": 15453831, "top": 15132390, "bottom": 12632256, "hair": 15658734 },
+      "say": [
+        "It's section nine.",
+        "He's been like this since the doormat.",
+        "I have a meeting at eleven, officer."
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "sister",
+      "text": "Talk to the HOA president, then send her back home",
+      "done": { "event": "civilianLeft", "where": { "id": "sister" } },
+      "failed": { "event": "civilianHit", "where": { "id": "sister" } }
+    },
+    {
+      "id": "contact",
+      "text": "Get the flamingo man to talk to you",
+      "done": {
+        "any": [
+          { "event": "cmd", "where": { "group": "order" } },
+          { "event": "cmd", "where": { "group": "talk" } },
+          { "event": "speak", "where": { "who": "officer" } }
+        ]
+      }
+    },
+    {
+      "id": "clear",
+      "text": "Clear the house",
+      "done": { "event": "roomCleared", "count": 5 },
+      "failed": { "event": "officerDown" },
+      "optional": true
+    },
+    {
+      "id": "custody",
+      "text": "Detain him if he won't calm down",
+      "done": { "event": "cuffed" },
+      "failed": {
+        "any": [
+          { "event": "escaped" },
+          { "event": "down", "where": { "dead": true } },
+          { "event": "bledOut" },
+          { "event": "officerDown" }
+        ]
+      },
+      "optional": true
+    },
+    { "id": "home", "text": "Go home safe", "done": { "event": "end" }, "failed": { "event": "officerDown" } }
+  ],
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": { "after": 2.5 },
+      "do": [{ "say": { "who": "officer", "text": "Twelve, I'm on Park Lane." } }]
+    },
+    {
+      "id": "backup",
+      "when": { "all": [{ "after": 150 }, { "not": { "event": "end" } }] },
+      "do": [{ "radio": "Fourteen's about two minutes out from you, twelve." }]
+    },
+    { "id": "comesOut", "when": { "flag": "out" }, "do": [{ "unlock": "frontDoor" }] },
+    { "id": "sawBox", "when": { "near": "kitchenTable", "radius": 1.8 }, "do": [{ "flag": "sawBox" }] },
+    { "id": "sawCar", "when": { "near": "streetExit", "radius": 3.5 }, "do": [{ "flag": "sawCar" }] }
+  ],
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were there",
+      "notExplained": "Never explained why you were there"
+    },
+    "goodEndings": ["cuffed", "talked"]
+  },
   "story": {
     "vars": {
       "count": [
@@ -181,11 +187,7 @@
         "label": "How many",
         "truth": "{count}",
         "lie": ["One. It's one flock"],
-        "lieOdds": {
-          "fight": 0.6,
-          "comply": 0.3,
-          "flee": 0.7
-        },
+        "lieOdds": { "fight": 0.6, "comply": 0.3, "flee": 0.7 },
         "evidence": {
           "witness": "the HOA president counted forty-two",
           "near": "Pink flamingos cover the whole front lawn, and one on the roof"
@@ -198,11 +200,7 @@
         "label": "The fine",
         "truth": "I ripped it up and mailed it back to her",
         "lie": ["What fine?"],
-        "lieOdds": {
-          "fight": 0.7,
-          "comply": 0.4,
-          "flee": 0.7
-        },
+        "lieOdds": { "fight": 0.7, "comply": 0.4, "flee": 0.7 },
         "evidence": {
           "witness": "the HOA president says she fined him three times and he mailed the last one back inside a flamingo"
         },
@@ -240,40 +238,28 @@
         ]
       }
     ],
-    "witnesses": {
-      "sister": ["Forty-two. I have it by date, if you need it by date."]
-    }
+    "witnesses": { "sister": ["Forty-two. I have it by date, if you need it by date."] }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 10:30 a.m., an officer responded to Park Lane, where a resident was in violation of section nine of the homeowners' bylaws. The following video was captured by the officer's body-worn camera.",
+  "mission": 29,
   "endings": [
     {
       "id": "talked",
       "name": "Flamingo Amnesty",
       "text": "The flamingos stayed. The HOA president returned eleven of them the next day.",
-      "when": {
-        "cuffed": false,
-        "fled": false,
-        "dead": false,
-        "officerDown": false,
-        "shotsMax": 0
-      }
+      "when": { "cuffed": false, "fled": false, "dead": false, "officerDown": false, "shotsMax": 0 }
     },
     {
       "id": "cuffed",
       "name": "Lawn Order",
       "text": "One man was arrested over lawn ornaments. The next morning there were forty-one.",
-      "when": {
-        "cuffed": true,
-        "shotsMax": 0
-      }
+      "when": { "cuffed": true, "shotsMax": 0 }
     },
     {
       "id": "fled",
       "name": "Flight of the Flamingo",
       "text": "He ran with one under his arm. The rest are still on the lawn.",
-      "when": {
-        "fled": true
-      }
+      "when": { "fled": true }
     },
     {
       "id": "pink",
@@ -288,83 +274,44 @@
         "id": "flock",
         "kind": "flamingoFlock",
         "at": "frontStep",
-        "off": {
-          "x": 2.6,
-          "z": -1.7
-        },
+        "off": { "x": 2.6, "z": -1.7 },
         "rotY": 1.5708,
-        "params": {
-          "n": 40,
-          "w": 4.2,
-          "d": 4.6
-        }
+        "params": { "n": 40, "w": 4.2, "d": 4.6 }
       },
       {
         "id": "roof",
         "kind": "flamingo",
         "at": "frontStep",
-        "off": {
-          "x": -2.2,
-          "y": 3.25,
-          "z": 0.2
-        },
+        "off": { "x": -2.2, "y": 3.25, "z": 0.2 },
         "rotY": 1.5708
       },
       {
         "id": "car",
         "kind": "parkedCar",
         "at": "streetExit",
-        "off": {
-          "x": 2.4,
-          "z": 1.5
-        },
-        "params": {
-          "color": 15262420,
-          "plate": "HOA-0009",
-          "type": "sedan"
-        },
-        "solid": {
-          "w": 1.9,
-          "h": 1.4,
-          "d": 4.7
-        }
+        "off": { "x": 2.4, "z": 1.5 },
+        "params": { "color": 15262420, "plate": "HOA-0009", "type": "sedan" },
+        "solid": { "w": 1.9, "h": 1.4, "d": 4.7 }
       },
       {
         "id": "gloria",
         "kind": "flamingo",
         "at": "streetExit",
-        "off": {
-          "x": 2.4,
-          "y": 0.32,
-          "z": 0.9
-        },
+        "off": { "x": 2.4, "y": 0.32, "z": 0.9 },
         "scale": 0.8
       },
       {
         "id": "box",
         "kind": "flamingo",
         "at": "frontStep",
-        "off": {
-          "x": 4.6,
-          "z": 1.6
-        },
+        "off": { "x": 4.6, "z": 1.6 },
         "rotY": 1.5708,
         "gone": true
       }
     ],
     "people": {
-      "driver": {
-        "at": "frontStep",
-        "off": {
-          "x": -2.0,
-          "z": 2.1
-        },
-        "to": "officer"
-      },
-      "sister": {
-        "hold": "clipboard",
-        "to": "officer"
-      }
+      "driver": { "at": "frontStep", "off": { "x": -2, "z": 1.1 }, "to": "officer" },
+      "sister": { "hold": "clipboard", "to": "officer" }
     }
   },
   "pain": {
@@ -406,11 +353,7 @@
         "order": ["Tell her first!", "Fine. I'm doing it. I'm doing it."]
       },
       "nodes": [
-        {
-          "id": "start",
-          "steps": [],
-          "random": ["section", "shouting"]
-        },
+        { "id": "start", "steps": [], "random": ["section", "shouting"] },
         {
           "id": "section",
           "steps": [
@@ -418,106 +361,46 @@
               "who": "sister",
               "say": "Good. Section nine. One ornament per household, beige, and he's got forty-two of them."
             },
-            {
-              "who": "driver",
-              "say": "I can hear you!"
-            },
-            {
-              "act": {
-                "who": "sister",
-                "do": "point",
-                "to": "driver"
-              }
-            },
+            { "who": "driver", "say": "I can hear you!" },
+            { "act": { "who": "sister", "do": "point", "to": "driver" } },
             {
               "who": "sister",
               "say": "He can hear me. He's been in there since I got here, yelling at me through the door."
             },
-            {
-              "who": "officer",
-              "say": "Okay. Is he-"
-            },
-            {
-              "who": "driver",
-              "say": "Tell her to get the hell off my grass!",
-              "gap": 0
-            }
+            { "who": "officer", "say": "Okay. Is he-" },
+            { "who": "driver", "say": "Tell her to get the hell off my grass!", "gap": 0 }
           ],
           "next": "ask"
         },
         {
           "id": "shouting",
           "steps": [
-            {
-              "who": "driver",
-              "say": "They're a flock! A flock is one!"
-            },
-            {
-              "act": {
-                "who": "sister",
-                "do": "point",
-                "to": "flock"
-              }
-            },
-            {
-              "who": "sister",
-              "say": "It is not one, it's forty-two! I count them every morning!"
-            },
-            {
-              "who": "driver",
-              "say": "It's a flock!"
-            },
-            {
-              "who": "officer",
-              "say": "Hey. Hey! One at a time. Who called?"
-            },
-            {
-              "who": "sister",
-              "say": "I called. I'm the president of the homeowners association."
-            }
+            { "who": "driver", "say": "They're a flock! A flock is one!" },
+            { "act": { "who": "sister", "do": "point", "to": "flock" } },
+            { "who": "sister", "say": "It is not one, it's forty-two! I count them every morning!" },
+            { "who": "driver", "say": "It's a flock!" },
+            { "who": "officer", "say": "Hey. Hey! One at a time. Who called?" },
+            { "who": "sister", "say": "I called. I'm the president of the homeowners association." }
           ],
           "next": "ask"
         },
         {
           "id": "ask",
           "steps": [
-            {
-              "who": "officer",
-              "say": "Okay. So this is about the flamingos."
-            },
-            {
-              "who": "sister",
-              "say": "I want him arrested."
-            },
-            {
-              "who": "officer",
-              "say": "For the flamingos?"
-            },
+            { "who": "officer", "say": "Okay. So this is about the flamingos." },
+            { "who": "sister", "say": "I want him arrested." },
+            { "who": "officer", "say": "For the flamingos?" },
             {
               "who": "sister",
               "say": "Section nine. I've fined him three times, and he mailed the last one back to me ripped up inside of a flamingo."
             },
-            {
-              "who": "driver",
-              "say": "Did you ask her where they're going?"
-            },
-            {
-              "who": "sister",
-              "say": "Don't listen to that."
-            }
+            { "who": "driver", "say": "Did you ask her where they're going?" },
+            { "who": "sister", "say": "Don't listen to that." }
           ],
           "fork": {
             "choices": [
-              {
-                "label": "Talk to him",
-                "say": "Sir, can you open the door?",
-                "next": "door"
-              },
-              {
-                "label": "Going where?",
-                "say": "Where what's going?",
-                "next": "going"
-              },
+              { "label": "Talk to him", "say": "Sir, can you open the door?", "next": "door" },
+              { "label": "Going where?", "say": "Where what's going?", "next": "going" },
               {
                 "label": "I can't arrest him for that",
                 "say": "Ma'am, I can't arrest somebody for lawn ornaments.",
@@ -529,28 +412,16 @@
         {
           "id": "door",
           "steps": [
-            {
-              "who": "driver",
-              "say": "No! Not till somebody writes down what I'm saying!"
-            },
-            {
-              "who": "officer",
-              "say": "Okay. What are you saying?"
-            }
+            { "who": "driver", "say": "No! Not till somebody writes down what I'm saying!" },
+            { "who": "officer", "say": "Okay. What are you saying?" }
           ],
           "next": "stolen"
         },
         {
           "id": "going",
           "steps": [
-            {
-              "who": "driver",
-              "say": "Thank you! Thank you! Finally!"
-            },
-            {
-              "who": "sister",
-              "say": "Oh, for God's sake."
-            }
+            { "who": "driver", "say": "Thank you! Thank you! Finally!" },
+            { "who": "sister", "say": "Oh, for God's sake." }
           ],
           "next": "stolen"
         },
@@ -561,10 +432,7 @@
               "who": "sister",
               "say": "Then what can you do? Because I pay taxes on this street, I pay more than he does, and I have to look at that every single morning."
             },
-            {
-              "who": "driver",
-              "say": "Good! Look at them!"
-            }
+            { "who": "driver", "say": "Good! Look at them!" }
           ],
           "next": "stolen"
         },
@@ -575,37 +443,14 @@
               "who": "driver",
               "say": "Somebody's stealing them! Every week! I go to bed, I get up, and there's one gone!"
             },
-            {
-              "who": "officer",
-              "say": "Somebody's stealing your flamingos."
-            },
-            {
-              "who": "driver",
-              "say": "I had forty-three yesterday!"
-            },
-            {
-              "who": "sister",
-              "say": "He has forty-two."
-            },
-            {
-              "who": "driver",
-              "say": "I know I have forty-two! I had forty-three!"
-            },
-            {
-              "who": "officer",
-              "say": "Okay. Okay, sir, how do you even keep track?"
-            },
-            {
-              "who": "driver",
-              "say": "They've got names!"
-            },
-            {
-              "wait": 2
-            },
-            {
-              "who": "sister",
-              "say": "You see what I'm dealing with."
-            }
+            { "who": "officer", "say": "Somebody's stealing your flamingos." },
+            { "who": "driver", "say": "I had forty-three yesterday!" },
+            { "who": "sister", "say": "He has forty-two." },
+            { "who": "driver", "say": "I know I have forty-two! I had forty-three!" },
+            { "who": "officer", "say": "Okay. Okay, sir, how do you even keep track?" },
+            { "who": "driver", "say": "They've got names!" },
+            { "wait": 2 },
+            { "who": "sister", "say": "You see what I'm dealing with." }
           ],
           "fork": {
             "choices": [
@@ -614,11 +459,7 @@
                 "say": "Ma'am, how do you know it's forty-two?",
                 "next": "number"
               },
-              {
-                "label": "Who'd want to steal one?",
-                "say": "Who'd steal a flamingo?",
-                "next": "who"
-              },
+              { "label": "Who'd want to steal one?", "say": "Who'd steal a flamingo?", "next": "who" },
               {
                 "label": "What's in your car?",
                 "say": "Ma'am, what's that in your back seat?",
@@ -631,205 +472,85 @@
         {
           "id": "number",
           "steps": [
-            {
-              "who": "sister",
-              "say": "I told you. I count them."
-            },
-            {
-              "who": "officer",
-              "say": "When'd you count them today?"
-            },
-            {
-              "who": "sister",
-              "say": "Seven. A little before seven."
-            },
-            {
-              "who": "officer",
-              "say": "So it was already forty-two."
-            },
-            {
-              "who": "sister",
-              "say": "Section nine doesn't say forty-three either, officer."
-            }
+            { "who": "sister", "say": "I told you. I count them." },
+            { "who": "officer", "say": "When'd you count them today?" },
+            { "who": "sister", "say": "Seven. A little before seven." },
+            { "who": "officer", "say": "So it was already forty-two." },
+            { "who": "sister", "say": "Section nine doesn't say forty-three either, officer." }
           ],
           "next": "peek"
         },
         {
           "id": "who",
           "steps": [
-            {
-              "who": "driver",
-              "say": "That's what I'm asking you! You're the police!"
-            },
+            { "who": "driver", "say": "That's what I'm asking you! You're the police!" },
             {
               "who": "sister",
               "say": "Nobody would steal those. They're four dollars at the hardware store."
             },
-            {
-              "who": "driver",
-              "say": "She knows what they cost!"
-            }
+            { "who": "driver", "say": "She knows what they cost!" }
           ],
           "next": "peek"
         },
         {
           "id": "peek",
           "steps": [
-            {
-              "who": "driver",
-              "say": "Look in her car."
-            },
-            {
-              "who": "sister",
-              "say": "There's nothing in my car."
-            },
-            {
-              "act": {
-                "who": "sister",
-                "do": "look",
-                "to": "car"
-              }
-            },
-            {
-              "who": "driver",
-              "say": "Then why'd you park all the way up there? You never park up there!"
-            },
-            {
-              "who": "sister",
-              "say": "Officer, I've got a meeting at eleven. Can we do the arrest part?"
-            }
+            { "who": "driver", "say": "Look in her car." },
+            { "who": "sister", "say": "There's nothing in my car." },
+            { "act": { "who": "sister", "do": "look", "to": "car" } },
+            { "who": "driver", "say": "Then why'd you park all the way up there? You never park up there!" },
+            { "who": "sister", "say": "Officer, I've got a meeting at eleven. Can we do the arrest part?" }
           ],
           "fork": {
             "choices": [
-              {
-                "label": "Look in her car",
-                "say": "Ma'am, what's in the car?",
-                "next": "car"
-              },
+              { "label": "Look in her car", "say": "Ma'am, what's in the car?", "next": "car" },
               {
                 "label": "Sir, come out here",
                 "say": "Sir, unlock the door and come out here.",
                 "next": "out"
               }
             ],
-            "silence": {
-              "after": 7,
-              "next": "car"
-            }
+            "silence": { "after": 7, "next": "car" }
           }
         },
         {
           "id": "out",
           "steps": [
-            {
-              "who": "driver",
-              "say": "I'm not coming out there with her!"
-            },
-            {
-              "who": "officer",
-              "say": "Sir. Come out and show me what you're talking about."
-            },
-            {
-              "wait": 2
-            },
-            {
-              "flag": "out"
-            },
-            {
-              "wait": 0.6
-            },
-            {
-              "act": {
-                "who": "driver",
-                "do": "walk",
-                "to": "frontStep",
-                "stop": 0.4
-              }
-            },
-            {
-              "until": "!apart:driver,officer,4.5",
-              "max": 8
-            },
-            {
-              "act": {
-                "who": "driver",
-                "do": "point",
-                "to": "car"
-              }
-            },
-            {
-              "who": "driver",
-              "say": "There. There! In the back! That's Gloria!"
-            }
+            { "who": "driver", "say": "I'm not coming out there with her!" },
+            { "who": "officer", "say": "Sir. Come out and show me what you're talking about." },
+            { "wait": 2 },
+            { "flag": "out" },
+            { "wait": 0.6 },
+            { "act": { "who": "driver", "do": "walk", "to": "frontStep", "stop": 0.4 } },
+            { "wait": 5 },
+            { "act": { "who": "driver", "do": "point", "to": "car" } },
+            { "who": "driver", "say": "There. There! In the back! That's Gloria!" }
           ],
           "next": "car"
         },
         {
           "id": "car",
           "steps": [
-            {
-              "flag": "sawIt"
-            },
-            {
-              "who": "sister",
-              "say": "That's evidence."
-            },
-            {
-              "who": "officer",
-              "say": "Ma'am, that's a flamingo. You've got it in a seat belt."
-            },
-            {
-              "act": {
-                "who": "sister",
-                "do": "walk",
-                "to": "car",
-                "stop": 1.9,
-                "then": "foldArms"
-              }
-            },
-            {
-              "who": "sister",
-              "say": "I'm documenting it. I took it as a, it's a sample."
-            },
-            {
-              "who": "driver",
-              "say": "She's got Gloria!"
-            },
-            {
-              "who": "officer",
-              "say": "You took it out of his yard?"
-            },
-            {
-              "who": "sister",
-              "say": "It was very close to the sidewalk."
-            },
+            { "flag": "sawIt" },
+            { "who": "sister", "say": "That's evidence." },
+            { "who": "officer", "say": "Ma'am, that's a flamingo. You've got it in a seat belt." },
+            { "act": { "who": "sister", "do": "walk", "to": "car", "stop": 1.9, "then": "foldArms" } },
+            { "who": "sister", "say": "I'm documenting it. I took it as a, it's a sample." },
+            { "who": "driver", "say": "She's got Gloria!" },
+            { "who": "officer", "say": "You took it out of his yard?" },
+            { "who": "sister", "say": "It was very close to the sidewalk." },
             {
               "who": "driver",
               "say": "My wife bought that one! That's the first one! You took the goddamn first one?"
             },
-            {
-              "who": "sister",
-              "say": "They all look the same!"
-            },
-            {
-              "who": "driver",
-              "say": "How many have you got?"
-            },
-            {
-              "wait": 3
-            },
-            {
-              "who": "sister",
-              "say": "I'd have to look at the file."
-            }
+            { "who": "sister", "say": "They all look the same!" },
+            { "who": "driver", "say": "How many have you got?" },
+            { "wait": 3 },
+            { "who": "sister", "say": "I'd have to look at the file." }
           ],
           "fork": {
             "choices": [
-              {
-                "label": "Give it back to him",
-                "say": "Ma'am, go get it and give it back.",
-                "next": "back"
-              },
+              { "label": "Give it back to him", "say": "Ma'am, go get it and give it back.", "next": "back" },
               {
                 "label": "Do you want to press charges?",
                 "say": "Sir, do you wanna press charges?",
@@ -846,68 +567,19 @@
         {
           "id": "back",
           "steps": [
-            {
-              "who": "sister",
-              "say": "And then you'll deal with the rest of them?"
-            },
-            {
-              "who": "officer",
-              "say": "Just go get it, please."
-            },
-            {
-              "act": {
-                "who": "sister",
-                "do": "walk",
-                "to": "car",
-                "stop": 1.6
-              }
-            },
-            {
-              "wait": 3.5
-            },
-            {
-              "act": {
-                "piece": "gloria",
-                "set": "gone"
-              }
-            },
-            {
-              "act": {
-                "who": "sister",
-                "do": "walk",
-                "to": "box",
-                "stop": 0.7
-              }
-            },
-            {
-              "who": "sister",
-              "say": "This is going in the minutes."
-            },
-            {
-              "who": "driver",
-              "say": "Put her by the mailbox! She goes by the mailbox!"
-            },
-            {
-              "wait": 2
-            },
-            {
-              "act": {
-                "piece": "box",
-                "set": "here"
-              }
-            },
-            {
-              "who": "sister",
-              "say": "There. Forty-three. Are you happy? Now it's forty-three."
-            },
-            {
-              "who": "officer",
-              "say": "Where are the other ones?"
-            },
-            {
-              "who": "sister",
-              "say": "I said I'd have to look at the file."
-            }
+            { "who": "sister", "say": "And then you'll deal with the rest of them?" },
+            { "who": "officer", "say": "Just go get it, please." },
+            { "act": { "who": "sister", "do": "walk", "to": "car", "stop": 1.6 } },
+            { "wait": 3.5 },
+            { "act": { "piece": "gloria", "set": "gone" } },
+            { "act": { "who": "sister", "do": "walk", "to": "box", "stop": 0.7 } },
+            { "who": "sister", "say": "This is going in the minutes." },
+            { "who": "driver", "say": "Put her by the mailbox! She goes by the mailbox!" },
+            { "wait": 2 },
+            { "act": { "piece": "box", "set": "here" } },
+            { "who": "sister", "say": "There. Forty-three. Are you happy? Now it's forty-three." },
+            { "who": "officer", "say": "Where are the other ones?" },
+            { "who": "sister", "say": "I said I'd have to look at the file." }
           ],
           "end": 4,
           "reason": "cleared"
@@ -915,37 +587,17 @@
         {
           "id": "press",
           "steps": [
-            {
-              "who": "driver",
-              "say": "For Gloria?"
-            },
-            {
-              "who": "officer",
-              "say": "She took your property. So, yeah, if you want to."
-            },
-            {
-              "who": "sister",
-              "say": "I am the president of this association!"
-            },
+            { "who": "driver", "say": "For Gloria?" },
+            { "who": "officer", "say": "She took your property. So, yeah, if you want to." },
+            { "who": "sister", "say": "I am the president of this association!" },
             {
               "who": "driver",
               "say": "I want them all back. I want them all back by tonight, and I want the doormat."
             },
-            {
-              "who": "officer",
-              "say": "What doormat?"
-            },
-            {
-              "who": "sister",
-              "say": "He knows what he did with that doormat."
-            },
-            {
-              "wait": 2
-            },
-            {
-              "who": "officer",
-              "say": "Okay. Everybody go get what's not theirs."
-            }
+            { "who": "officer", "say": "What doormat?" },
+            { "who": "sister", "say": "He knows what he did with that doormat." },
+            { "wait": 2 },
+            { "who": "officer", "say": "Okay. Everybody go get what's not theirs." }
           ],
           "end": 4,
           "reason": "cleared"
@@ -953,44 +605,18 @@
         {
           "id": "less",
           "steps": [
-            {
-              "who": "driver",
-              "say": "Take down who?"
-            },
-            {
-              "who": "officer",
-              "say": "Just, some. Whatever you're okay with."
-            },
-            {
-              "who": "driver",
-              "say": "You come out here and pick, then. You tell me which one."
-            },
-            {
-              "act": {
-                "who": "sister",
-                "do": "point",
-                "to": "roof"
-              }
-            },
-            {
-              "who": "sister",
-              "say": "The roof. Start with the roof."
-            },
-            {
-              "who": "driver",
-              "say": "She's not touching the roof!"
-            },
-            {
-              "wait": 2
-            },
+            { "who": "driver", "say": "Take down who?" },
+            { "who": "officer", "say": "Just, some. Whatever you're okay with." },
+            { "who": "driver", "say": "You come out here and pick, then. You tell me which one." },
+            { "act": { "who": "sister", "do": "point", "to": "roof" } },
+            { "who": "sister", "say": "The roof. Start with the roof." },
+            { "who": "driver", "say": "She's not touching the roof!" },
+            { "wait": 2 },
             {
               "who": "officer",
               "say": "Okay. Ma'am, give him that one back, and he'll think about the roof."
             },
-            {
-              "who": "driver",
-              "say": "I'll think about it. I'm not gonna do it. But I'll think about it."
-            }
+            { "who": "driver", "say": "I'll think about it. I'm not gonna do it. But I'll think about it." }
           ],
           "end": 4,
           "reason": "cleared"
@@ -1006,44 +632,20 @@
       "nodes": [
         {
           "id": "a",
-          "steps": [
-            {
-              "who": "sister",
-              "say": "Thank you. That's all I wanted."
-            }
-          ],
-          "branch": [
-            {
-              "if": "sawIt",
-              "next": "seen"
-            },
-            {
-              "next": "notSeen"
-            }
-          ]
+          "steps": [{ "who": "sister", "say": "Thank you. That's all I wanted." }],
+          "branch": [{ "if": "sawIt", "next": "seen" }, { "next": "notSeen" }]
         },
         {
           "id": "seen",
           "steps": [
-            {
-              "who": "officer",
-              "say": "You're still giving that one back."
-            },
-            {
-              "who": "sister",
-              "say": "To who? He's going with you."
-            }
+            { "who": "officer", "say": "You're still giving that one back." },
+            { "who": "sister", "say": "To who? He's going with you." }
           ],
           "done": true
         },
         {
           "id": "notSeen",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "Forty-two! Count them when I'm gone! Somebody count them!"
-            }
-          ],
+          "steps": [{ "who": "driver", "say": "Forty-two! Count them when I'm gone! Somebody count them!" }],
           "done": true
         }
       ]
@@ -1053,19 +655,12 @@
       "acted": true,
       "with": "sister",
       "within": 12,
-      "when": {
-        "event": "shot"
-      },
+      "when": { "event": "shot" },
       "start": "a",
       "nodes": [
         {
           "id": "a",
-          "steps": [
-            {
-              "who": "sister",
-              "say": "I said arrest! I said arrest him!"
-            }
-          ],
+          "steps": [{ "who": "sister", "say": "I said arrest! I said arrest him!" }],
           "done": true
         }
       ]

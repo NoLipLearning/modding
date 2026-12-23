@@ -42,7 +42,9 @@
       "label": "Karaoke guest",
       "escapeRadio": "Twelve, copy, he's running. What's he wearing?",
       "look": {
-        "top": 12597547
+        "top": 12597547,
+        "outfit": "tank",
+        "bottom": 3817304
       }
     }
   },

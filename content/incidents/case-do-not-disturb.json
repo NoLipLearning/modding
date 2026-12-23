@@ -76,7 +76,11 @@
     "driver": {
       "label": "Dale",
       "temper": "hostile",
-      "escapeRadio": "Twelve, copy, out the bathroom window. With what?"
+      "escapeRadio": "Twelve, copy, out the bathroom window. With what?",
+      "look": {
+        "top": 15132398,
+        "outfit": "robe"
+      }
     }
   },
   "intents": {

@@ -214,7 +214,7 @@
           "witness": "a choir member says every table pays her a cut",
           "search": "a cash box with a ledger labelled CUTS"
         },
-        "callout": "He says every table pays you a cut.",
+        "callout": "The choir says every table pays you a cut.",
         "confess": ["It's {truth}.", "{truth}. You can count it. I have."]
       },
       {

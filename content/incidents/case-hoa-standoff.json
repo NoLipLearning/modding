@@ -490,7 +490,7 @@
         "at": "frontStep",
         "off": {
           "x": -2.0,
-          "z": 2.1
+          "z": 1.1
         },
         "to": "officer",
         "hold": "papers"
@@ -1055,8 +1055,7 @@
               }
             },
             {
-              "until": "!apart:driver,officer,4.5",
-              "max": 8
+              "wait": 5
             },
             {
               "act": {

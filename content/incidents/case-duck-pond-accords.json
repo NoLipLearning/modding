@@ -76,7 +76,13 @@
     "driver": {
       "label": "Kevin",
       "temper": "drunk",
-      "escapeRadio": "Twelve, copy, northbound out of the park. No pants."
+      "escapeRadio": "Twelve, copy, northbound out of the park. No pants.",
+      "look": {
+        "top": 3828378,
+        "bottom": 14198904,
+        "skin": 14198904,
+        "outfit": "tee"
+      }
     }
   },
   "dispatch": [

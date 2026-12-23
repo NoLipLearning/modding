@@ -35,10 +35,11 @@ const table = (cloth: number, w = 1.5, d = 0.7): PartKit => {
 const letters = (text: string, w: number, h: number, hex = 0x20242c): THREE.Mesh => {
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({
-      // (Tests have no canvas: no picture.)
+    // (Not MeshBasic: by day that turns into a solid sign board. Tests have no canvas: no picture.)
+    new THREE.MeshLambertMaterial({
       map: typeof document === 'undefined' ? null : paintTexture(text, hex, w / h),
       transparent: true,
+      depthWrite: false,
     }),
   );
   m.userData.letters = true;
