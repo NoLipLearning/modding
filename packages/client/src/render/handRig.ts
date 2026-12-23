@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { DEFAULT_HAND_LOOK, handMaterial, paintHand, sculptHand, type HandLook } from './handSculpt';
 import type { HandShape, Vec } from './handSculpt';
 import { PartKit } from './partKit';
-import { mats } from './weaponModels';
 import { cuffMesh, elbowMesh, limbMesh, placeCuff, solveArm, spanLimb } from './handSleeve';
 
 /**
