@@ -295,6 +295,11 @@ function onScene(world: World, c: FireCrew, car: Vehicle | null): void {
   if (car && c.alight && !fireOf(world, c)?.piece && world.rng.next() < LOSE) c.doomed = true;
 }
 
+/** This is one of the times it beats them (for looking at it in the preview, and for the tests). */
+export const doomCrew = (world: World): void => {
+  if (world.fireCrew?.phase === 'work') world.fireCrew.doomed = true;
+};
+
 /** Everybody round to the other side: a big step round the ring, all the same way, whatever they are holding. */
 function swap(world: World, c: FireCrew): void {
   const live = blaze(world, c);

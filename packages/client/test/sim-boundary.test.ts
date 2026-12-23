@@ -233,7 +233,7 @@ const ALLOWED = new Set([
 ]);
 
 /** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films. */
-const PREVIEW_ONLY: Record<string, string[]> = { '../src/preview/fire.ts': ['lightFire'] };
+const PREVIEW_ONLY: Record<string, string[]> = { '../src/preview/fire.ts': ['lightFire', 'doomCrew'] };
 
 function simImports(src: string): string[] {
   const out: string[] = [];
