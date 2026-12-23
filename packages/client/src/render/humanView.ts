@@ -10,13 +10,16 @@ import { createSculptBody } from './sculpt';
 import { chunkOf, variantFor } from './sculpt/body';
 import { hatFit } from './sculpt/bigHead';
 import { addWear, type Wear } from './outfitKit';
-import { createFaceRig, liveFaces, type FaceRig } from './faceRig';
+import { viewerNear, createFaceRig, liveFaces, type FaceRig } from './faceRig';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
 
 const _torn = new THREE.Vector3();
 const _tornB = new THREE.Vector3();
 import { createLife, type LifeInput } from './life';
+import { armClear, clearArms } from './armClear';
+import { createPersonHands, type HandUse } from './personHands';
+import { createBodyActing } from './bodyActing';
 
 export type HumanColors = {
   skin: number;
@@ -157,7 +160,10 @@ let made = 0;
 
 export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanView {
   const life = createLife(++made * 7919);
+  const acting = createBodyActing(made);
+  const around = armClear();
   let colors = c;
+  let variant = variantFor(c);
   const root = new THREE.Group();
   root.scale.setScalar(BODY_SCALE); // box rig is authored at 1.96 m; sim skeleton applies the same scale
   root.userData.person = true;
@@ -209,6 +215,12 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   };
   let sculpt = createSculptBody(c, pivots);
   meshes.push(...sculpt.meshes);
+  const fingers = createPersonHands(
+    { L: L.hand, R: R.hand },
+    (side) => sculpt.meshes.find((m) => m.parent === (side === 'L' ? L.hand : R.hand)),
+    () => colors.sex === 'f' && !colors.vest,
+  );
+  let doing: HandUse['doing'];
   const mounts = {
     hips,
     spine,
@@ -374,6 +386,40 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   phone.add(phoneModel);
   phone.visible = false;
 
+  /** Corners of a small thing in the hand (a phone, a glass), in the hand's space: they stay out of the face too. */
+  let propKey = '';
+  let propPoints: THREE.Vector3[] = [];
+  const propCorners = (): THREE.Vector3[] => {
+    const key = phone.visible ? 'phone' : (carry.kind() ?? '');
+    if (key === propKey) return propPoints;
+    propKey = key;
+    propPoints = [];
+    held.updateMatrix();
+    const box = new THREE.Box3();
+    held.traverseVisible((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry.computeBoundingBox();
+      const m = new THREE.Matrix4();
+      for (let q: THREE.Object3D = mesh; q !== R.hand; q = q.parent!) {
+        q.updateMatrix();
+        m.premultiply(q.matrix);
+      }
+      box.union(mesh.geometry.boundingBox!.clone().applyMatrix4(m));
+    });
+    const size = box.getSize(new THREE.Vector3());
+    if (box.isEmpty() || Math.max(size.x, size.y, size.z) > 0.4) return propPoints;
+    for (let i = 0; i < 8; i++)
+      propPoints.push(
+        new THREE.Vector3(
+          i & 1 ? box.max.x : box.min.x,
+          i & 2 ? box.max.y : box.min.y,
+          i & 4 ? box.max.z : box.min.z,
+        ),
+      );
+    return propPoints;
+  };
+
   // Rest offsets: applySkeleton moves pivots freely, applyPose puts them back.
   const restPos = new Map<PivotName, THREE.Vector3>();
   for (const [name] of PARENTS) restPos.set(name, pivots[name].position.clone());
@@ -452,6 +498,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       const [w, h] = sculpt.scaleOf(pivot);
       digs.push({ pivot, x: local.x / w, y: local.y / h, z: local.z / w, r: radius, seed });
       sculpt.carve(pivot, local, radius, seed, later);
+      if (pivot === 'handL' || pivot === 'handR') fingers.wound(pivot === 'handL' ? 'L' : 'R');
       if (rig && pivot === 'neck') {
         const k = sculpt.head.scale.x;
         rig.wound(local.x / k, local.y / k, local.z / k, clock, radius / BODY_SCALE / k);
@@ -484,6 +531,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     heal() {
       digs.length = 0;
       sculpt.heal();
+      fingers.heal();
       for (const m of wear.meshes)
         if (m.userData.torn) {
           m.scale.copy(m.userData.torn as THREE.Vector3);
@@ -539,7 +587,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (!!colors.big === on) return;
       colors = { ...colors, big: on || undefined };
       const wounds = digs.slice();
+      variant = variantFor(colors);
       reshape();
+      fingers.dress();
       shape = shapeKey(colors);
       const nextWear = wearKey(colors);
       // Knocked off already: a hat that is on the ground stays there.
@@ -579,6 +629,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         big: undefined,
         ...look,
       };
+      variant = variantFor(colors);
       const nextShape = shapeKey(colors);
       const nextWear = wearKey(colors);
       if (nextShape !== shape) {
@@ -586,6 +637,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         reshape();
         shape = nextShape;
       } else sculpt.setLook(colors);
+      fingers.dress();
       const fem = colors.sex === 'f' && !colors.vest;
       if (rig) rig.dressAs(colors.skin, fem, !!colors.old);
       else {
@@ -632,6 +684,18 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           stump.quaternion.copy(pv.quaternion);
         }
       sculpt.update(t);
+      const mine = !(character && wantCharacter);
+      const hold = gun.visible ? 'gun' : knife.visible ? 'knife' : phone.visible ? 'phone' : carry.kind();
+      fingers.step(
+        t,
+        mine && viewerNear(root.position),
+        {
+          ...(hold ? { hold } : {}),
+          ...(doing ? { doing } : {}),
+          bent: [Math.abs(L.el.rotation.x), Math.abs(R.el.rotation.x)],
+        },
+        mine,
+      );
       carry.update(t);
       face.sync(); // a wound on the head takes the face with it
       for (const f of flying) {
@@ -657,6 +721,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     applySkeleton(skel) {
       life.reset();
+      doing = undefined;
+      acting.reset();
       free = true;
       ragdoll = true;
       for (const [name, parent] of PARENTS) {
@@ -674,6 +740,40 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     applyLivePose(a, f) {
       this.applyPose(life.apply(a, f));
+      doing = f.fingers;
+      const clear = () => {
+        clearArms(pivots, variant, gun.visible || knife.visible ? [] : propCorners(), around, f.t);
+      };
+      if (!f.acting) {
+        acting.reset();
+        return clear();
+      }
+      const o = acting.step(a, { ...f, voice: f.voice ?? 0, ...f.acting });
+      hips.position.x = o.hipsX;
+      hips.position.y += o.hipsY;
+      hips.rotation.y = o.hipsYaw;
+      hips.rotation.z = o.hipsRoll;
+      for (const l of [LL, RL]) {
+        l.hip.rotation.x += o.thigh;
+        l.hip.rotation.y = o.legYaw;
+        l.hip.rotation.z = o.legRoll;
+        l.knee.rotation.x += o.knee;
+      }
+      spine.rotation.x += o.spineX;
+      spine.rotation.y += o.spineYaw;
+      spine.rotation.z = o.spineRoll;
+      neck.rotation.x += o.neckX;
+      neck.rotation.y += o.neckYaw;
+      neck.rotation.z = o.neckRoll;
+      for (const [arm, [x, z, el]] of [
+        [L, o.arms[0]],
+        [R, o.arms[1]],
+      ] as const) {
+        arm.sh.rotation.x += x;
+        arm.sh.rotation.z += z;
+        arm.el.rotation.x += el;
+      }
+      clear();
     },
     applyPose(a) {
       ragdoll = false;
@@ -687,17 +787,17 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         }
       }
       const v = (i: number) => a[i] ?? 0;
-      hips.position.y = hipHeight(v(0));
-      hips.rotation.x = v(1);
+      hips.position.set(0, hipHeight(v(0)), 0);
+      hips.rotation.set(v(1), 0, 0);
       spine.rotation.set(v(2), v(3), 0);
       neck.rotation.set(v(4), v(5), 0);
       L.sh.rotation.set(v(6), 0, v(7));
       L.el.rotation.x = v(8);
       R.sh.rotation.set(v(9), 0, v(10));
       R.el.rotation.x = v(11);
-      LL.hip.rotation.x = v(12);
+      LL.hip.rotation.set(v(12), 0, 0);
       LL.knee.rotation.x = v(13);
-      RL.hip.rotation.x = v(14);
+      RL.hip.rotation.set(v(14), 0, 0);
       RL.knee.rotation.x = v(15);
     },
   };

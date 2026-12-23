@@ -30,6 +30,9 @@ export default defineConfig({
       'packages/sim/test/streetReactions.test.ts',
       'packages/sim/test/replayGrip.test.ts',
       'packages/client/test/heldGun.test.ts',
+      // Hands stay out of faces and never snap; nobody in a call wears anybody else's top.
+      'packages/client/test/peopleHands.test.ts',
+      'packages/sim/test/wardrobe.test.ts',
       'packages/director/test/plan.test.ts',
       'packages/director/test/adaptive.test.ts',
       // The video of the newer calls says who and what was really there.
