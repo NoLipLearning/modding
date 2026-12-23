@@ -133,3 +133,5 @@ costs you time, in the form "do this, because that happened".
   only sets how low the hips are and where the legs rest: don't swing legs in a pose.
 - **A small bounce can shake something else that swings.** The new steps moved the body 3 to 5 cm, in time with the soft head's own
   wobble (`createSlosh`), which made it several times bigger. After changing how a body moves, measure the head too, not only the part you changed.
+- The hill call's yard turned black for single frames (Dec 23): one huge ground square lay a centimetre under the leaves. Under anything
+  thin, lay big ground lower and cut it into smaller squares, and look at every frame of a clip, not at every tenth.
