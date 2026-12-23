@@ -267,6 +267,13 @@ function arrive(world: World, c: Civilian): number {
   return c.yaw;
 }
 
+/** Somebody has calmed them down (the K9): off the floor, and they listen the first time from now on. */
+export function civSettle(world: World, c: Civilian): void {
+  c.scared = false;
+  if (c.behavior === 'panic' || c.behavior === 'freeze') c.behavior = 'calm';
+  if (c.state === 'cower') setState(world, c, 'idle');
+}
+
 /** An order aimed at a civilian. Reluctant people need telling more than once. */
 export function civilianOrder(world: World, c: Civilian, id: OrderId): void {
   if (!civActive(c)) return;

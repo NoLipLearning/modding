@@ -15,7 +15,7 @@ import {
 } from './anatomy';
 import { bigScale, type BigKind } from './bigHead';
 import { allocGrid, meshGrid, type Grid, type MeshData } from './mesher';
-import { buildPalette, SLOT_COUNT, type SculptColors } from './palette';
+import { buildPalette, Slot, SLOT_COUNT, type SculptColors } from './palette';
 import type { Build, Outfit } from '@ci/shared';
 import { carveGrid, probeGrid, sampleGrid, soakColors, SOAK_SECONDS, type Soak } from './carve';
 
@@ -182,6 +182,8 @@ export type SculptBody = {
   colorAt(pivot: JointName, local: THREE.Vector3Like): THREE.Color | null;
   /** How far a spot is from the skin of the part on `pivot`, in rig units (negative inside it). */
   depth(pivot: JointName, local: THREE.Vector3Like): number;
+  /** Pants round the ankles (the K9 had them), or back up. */
+  setPants(down: boolean): void;
   /**
    * Tears a ragged crater out of the segment on `pivot`: `local` is in that pivot's space (rig
    * units, as `pivots[...]` use), `radius` in metres. The same seed always digs the same hole.
@@ -403,6 +405,9 @@ export function variantFor(c: SculptColors): Variant {
 const _down = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 
+/** What is under the pants. */
+const BOXERS = [0xf2f0ea, 0xe87aa0, 0x5fa8e0, 0xe2c23a, 0xd84a3a];
+
 export function createSculptBody(
   c: SculptColors,
   pivots: Partial<Record<PivotName, THREE.Object3D>>,
@@ -411,6 +416,20 @@ export function createSculptBody(
   const width = BUILD_WIDTH[c.build ?? 'average'];
   const q = quality;
   const palette = buildPalette(c);
+  /** With the pants round the ankles (`setPants`): underwear on the hips and thighs, bare shins, cloth at the hem. */
+  let down: { hips: Float32Array; shins: Float32Array } | null = null;
+  const underwear = () => {
+    const hips = palette.slice(),
+      shins = palette.slice();
+    const boxers = new THREE.Color(BOXERS[lookSeed(c) % BOXERS.length]!);
+    for (const slot of [Slot.bottom, Slot.bottomSeam, Slot.bottomHem]) boxers.toArray(hips, slot * 3);
+    for (const slot of [Slot.bottom, Slot.bottomSeam])
+      shins.set(palette.subarray(Slot.skin * 3, Slot.skin * 3 + 3), slot * 3);
+    return { hips, shins };
+  };
+  /** The colours a part is painted with. */
+  const colorsOf = (seg: SegmentName) =>
+    !down ? palette : /^hip/.test(seg) ? down.hips : /^knee/.test(seg) ? down.shins : palette;
   const parts = new Map<SegmentName, Part>();
   const meshes: THREE.Mesh[] = [];
   for (const seg of SEGMENTS) {
@@ -456,7 +475,7 @@ export function createSculptBody(
     geo.setAttribute('normal', new THREE.BufferAttribute(data.normal, 3));
     geo.setIndex(new THREE.BufferAttribute(data.index, 1));
     const color = new THREE.BufferAttribute(new Float32Array(data.vertexCount * 3), 3);
-    paint(color.array as Float32Array, data.slots, palette);
+    paint(color.array as Float32Array, data.slots, colorsOf(p.seg.name));
     geo.setAttribute('color', color);
     geo.boundingSphere = p.built.sphere.clone();
     p.wound?.geo.dispose();
@@ -494,13 +513,29 @@ export function createSculptBody(
       pos,
       p.wound.slots.array as Float32Array,
       p.soaks,
-      palette,
+      colorsOf(p.seg.name),
       clock,
       _down.set(0, -1, 0).applyQuaternion(p.mesh.getWorldQuaternion(_q).invert()),
       p.mesh.scale.y / p.mesh.scale.x,
     );
     p.wound.color.needsUpdate = true;
     p.soakedAt = clock;
+  };
+
+  const repaint = () => {
+    for (const p of parts.values()) {
+      paint(p.baseColor.array as Float32Array, p.built.mesh.slots, colorsOf(p.seg.name));
+      p.baseColor.needsUpdate = true;
+      if (p.wound) {
+        paint(
+          p.wound.color.array as Float32Array,
+          p.wound.slots.array as Float32Array<ArrayBuffer>,
+          colorsOf(p.seg.name),
+        );
+        p.wound.color.needsUpdate = true;
+        stain(p);
+      }
+    }
   };
 
   return {
@@ -511,20 +546,15 @@ export function createSculptBody(
       slots: (headPart.wound?.slots.array ?? headPart.built.mesh.slots) as Float32Array,
     }),
     setLook(look) {
+      c = look;
       buildPalette(look, palette);
-      for (const p of parts.values()) {
-        paint(p.baseColor.array as Float32Array, p.built.mesh.slots, palette);
-        p.baseColor.needsUpdate = true;
-        if (p.wound) {
-          paint(
-            p.wound.color.array as Float32Array,
-            p.wound.slots.array as Float32Array<ArrayBuffer>,
-            palette,
-          );
-          p.wound.color.needsUpdate = true;
-          stain(p);
-        }
-      }
+      if (down) down = underwear();
+      repaint();
+    },
+    setPants(isDown) {
+      if (isDown === !!down) return;
+      down = isDown ? underwear() : null;
+      repaint();
     },
     update(t) {
       clock = t;
@@ -551,7 +581,11 @@ export function createSculptBody(
           !(t >= newest + SOAK_SECONDS && p.soakedAt < newest + SOAK_SECONDS)
         )
           continue;
-        paint(p.wound.color.array as Float32Array, p.wound.slots.array as Float32Array<ArrayBuffer>, palette);
+        paint(
+          p.wound.color.array as Float32Array,
+          p.wound.slots.array as Float32Array<ArrayBuffer>,
+          colorsOf(p.seg.name),
+        );
         stain(p);
       }
     },
@@ -583,12 +617,8 @@ export function createSculptBody(
           }
       if (best < 0) return null;
       const s = g.slot[best]! * 3;
-      return new THREE.Color().setRGB(
-        palette[s]!,
-        palette[s + 1]!,
-        palette[s + 2]!,
-        THREE.LinearSRGBColorSpace,
-      );
+      const pal = colorsOf(p.seg.name);
+      return new THREE.Color().setRGB(pal[s]!, pal[s + 1]!, pal[s + 2]!, THREE.LinearSRGBColorSpace);
     },
     depth(pivot, at) {
       const p = parts.get(segmentOf(pivot));
