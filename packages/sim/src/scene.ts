@@ -22,7 +22,7 @@ import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
-import { autoBeats, officerBeat, strokeAt, wordTime } from './beats';
+import { autoBeats, joinBeats, officerBeat, strokeAt, wordTime } from './beats';
 import { actBeat, runAct } from './stage';
 import { sendPassing } from './passing';
 import { driveOff, stopCar, stopCarMoving } from './stopCar';
@@ -57,6 +57,7 @@ export type SceneState = {
     hands?: HandName;
     face?: FaceName | null;
     hand?: 'left' | 'right';
+    hold?: number;
   }[];
   /** The next step can't happen before this; between scenes, the next one can't start before it. */
   at: number;
@@ -432,7 +433,7 @@ function planBeats(
   // Acted by the scene, not by the ordinary rules (gestures.ts).
   if (written || def?.acted) delete world.floor.acts;
   if (!beats.length) return;
-  s.acts = [
+  s.acts = joinBeats([
     ...(s.acts ?? []),
     ...beats.map((b) => ({
       at: world.t + Math.max(0, wordTime(text, b.on, secs) + (b.late ?? 0) - strokeAt(b)),
@@ -442,7 +443,7 @@ function planBeats(
       ...(b.face !== undefined ? { face: b.face } : {}),
       ...(b.hand ? { hand: b.hand } : {}),
     })),
-  ];
+  ]);
 }
 
 function doBeats(world: World): void {

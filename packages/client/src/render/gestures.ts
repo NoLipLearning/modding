@@ -298,7 +298,7 @@ export function eventGesture(e: {
     case 'roomCleared':
       return 'okay';
     case 'beat':
-      return e.hands ?? BEAT_HANDS[e.do!] ?? null;
+      return e.hands ?? BEAT_HANDS[e.do!] ?? GESTURE_IDS.find((g) => g === e.do) ?? null;
     default:
       return null;
   }

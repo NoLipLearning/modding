@@ -108,3 +108,40 @@ test.each([30, 60, 120])('planted foot stays within 2 cm at %i fps', (fps) => {
     expect(worst).toBeLessThan(0.02);
   }
 });
+
+describe('talking', () => {
+  /** How far the head gets on a quick nod of `size`, and how late (seconds) it is at the bottom. */
+  const nod = (size: number) => {
+    const life = createLife(1);
+    let [low, when] = [0, 0];
+    for (let t = 0; t < 2; t += 1 / 60) {
+      const dip = t > 1 && t < 1.4 ? size * Math.sin(((t - 1) / 0.4) * Math.PI) : 0;
+      const out = life.apply(
+        POSE.map((v, i) => (i === 4 ? dip : v)),
+        at(t),
+      );
+      if (out[4]! > low) [low, when] = [out[4]!, t];
+    }
+    return { low, late: when - 1.2 };
+  };
+
+  test('a quick nod is seen, and on time', () => {
+    const { low, late } = nod(0.34);
+    expect(low).toBeGreaterThan(0.34 * 0.75);
+    expect(low).toBeLessThan(0.34 * 1.2);
+    expect(late).toBeLessThan(0.1);
+  });
+
+  test('the head dips when the voice gets loud, and rests when it stops', () => {
+    const run = (voice: (t: number) => number) => {
+      const life = createLife(1);
+      const heads: number[] = [];
+      for (let t = 0; t < 4; t += 1 / 60) heads.push(life.apply(POSE, { ...at(t), voice: voice(t) })[4]!);
+      return heads;
+    };
+    const quiet = run(() => 0);
+    const said = run((t) => (t > 1 && t < 1.25 ? 3 : 0));
+    expect(Math.max(...said.map((v, i) => v - quiet[i]!))).toBeGreaterThan(0.08);
+    expect(said.at(-1)!).toBeCloseTo(quiet.at(-1)!, 2);
+  });
+});
