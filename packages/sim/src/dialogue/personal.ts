@@ -1,23 +1,11 @@
 import { dist2d } from '@ci/shared';
-import answers from '../../../../content/dialogue/personalAnswers.json' with { type: 'json' };
-import voices from '../../../../content/dialogue/speakingStyles.json' with { type: 'json' };
 import { TRAITS, hashId, remembers, type Trait } from '../brain';
 import type { World } from '../types';
 
-export const inquiries = ['worry', 'need', 'truth', 'reset'] as const;
-export type Inquiry = (typeof inquiries)[number];
 export const questions = {
-  worry: ['What worries you?', 'What are you worried about?'],
-  need: ['What would help?', 'What would help right now?'],
-  truth: ['Missing detail', 'What did you leave out?'],
-  reset: ['Start over', 'Can we start over?'],
   promise: ['Hear them out', "I'll hear you out."],
   resume: ['Pick up again', 'Where were we?'],
 } as const;
-export const isInquiry = (s: string): s is Inquiry => inquiries.some((q) => q === s);
-export const bodies: Record<string, Record<Inquiry, string[]>> = answers;
-export const styles: Record<Inquiry, Record<Trait, string[]>> = voices;
-
 // One stable leaning per NPC, with situational changes. No saved personality or RNG draw.
 export function manner(w: World): Trait {
   const d = w.driver;
@@ -35,38 +23,6 @@ export function manner(w: World): Trait {
     }
   }
   return pick;
-}
-// Keep the game and offline recording list on the same set of speakable pairs.
-export function fitsReply(lead: string, text: string, brief = false): boolean {
-  if (lead.includes('?') && text.includes('?')) return false;
-  const firstPair = (line: string) =>
-    line
-      .toLowerCase()
-      .replace(/[.,?!]/g, '')
-      .split(/\s+/)
-      .slice(0, 2)
-      .join(' ');
-  if (firstPair(lead) === firstPair(text)) return false;
-  return !brief || (lead + ' ' + text).split(/\s+/).length <= 11;
-}
-export function personalAnswer(w: World, label: string, q: Inquiry): string {
-  const choices = bodies[label]![q];
-  const style = manner(w);
-  const list = styles[q][style];
-  const seed = hashId([w.seed, label, q, w.floor.exchange?.listened ? 'heard' : 'detail'].join('|'));
-  const text = choices[seed % choices.length]!;
-  const t = w.driver.brain?.traits;
-  // Keep most quick answers short. Extra detail is more likely after listening.
-  const threshold = 0.12 + 0.42 * (t?.chatty ?? 0.5) + (w.floor.exchange?.listened ? 0.14 : 0);
-  if (!canLead(label, style)) return text;
-  if (!w.floor.exchange?.extended && (Math.floor(seed / 100) % 100) / 100 >= threshold) return text;
-  // Try other lines in this same voice before falling back to the bare answer.
-  const offset = Math.floor(seed / choices.length);
-  for (let i = 0; i < list.length; i++) {
-    const lead = list[(offset + i) % list.length]!;
-    if (fitsReply(lead, text, !w.floor.exchange?.extended)) return lead + ' ' + text;
-  }
-  return text;
 }
 // Only optional conversation is suspended. Ordinary gameplay orders keep their own priority.
 export function distraction(w: World, oi: number): 'end' | 'pause' | undefined {
@@ -125,19 +81,6 @@ export function callback(w: World, chat: string): string | undefined {
   }
 }
 
-// Keep grief, a missing family member and other vulnerable moments free of throwaway jokes.
-const tender = new Set([
-  'The empty chair',
-  'The first receipt',
-  'Room two',
-  'The folder',
-  'The difference',
-  'The comment',
-  'The blue sedan',
-]);
-export function canLead(label: string, style: Trait) {
-  return !tender.has(label) || (style !== 'weird' && style !== 'rude' && style !== 'dumb');
-}
 export const smallTalk: Record<Trait, Record<'small' | 'thanks' | 'sorry' | 'insult', string[]>> = {
   bold: {
     small: [

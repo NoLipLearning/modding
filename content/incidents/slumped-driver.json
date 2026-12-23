@@ -647,7 +647,8 @@
             },
             {
               "who": "driver",
-              "say": "I'm up. I'm up. I was resting."
+              "say": "I'm up. I'm up. I was resting.",
+              "acting": "delirious, whoa"
             }
           ],
           "branch": [
@@ -678,7 +679,8 @@
             },
             {
               "who": "driver",
-              "say": "What? What, I'm up. I'm up."
+              "say": "What? What, I'm up. I'm up.",
+              "acting": "confused, scan"
             }
           ],
           "branch": [
@@ -705,22 +707,26 @@
             },
             {
               "who": "officer",
-              "say": "Whoa, whoa, it's in drive! Put your foot down! Put your foot down!"
+              "say": "Whoa, whoa, it's in drive! Put your foot down! Put your foot down!",
+              "acting": "driver:alarmed"
             },
             {
               "who": "driver",
-              "say": "Shit! What's moving? Is that me?"
+              "say": "Shit! What's moving? Is that me?",
+              "acting": "panicked, scan"
             },
             {
               "who": "officer",
-              "say": "Okay. Okay, I got it. I got it. It's in park."
+              "say": "Okay. Okay, I got it. I got it. It's in park.",
+              "acting": "driver:stunned"
             },
             {
               "wait": 2.2
             },
             {
               "who": "officer",
-              "say": "Give me the keys, man. Just hand me the keys."
+              "say": "Give me the keys, man. Just hand me the keys.",
+              "acting": "driver:delirious"
             },
             {
               "act": {
@@ -730,7 +736,8 @@
             },
             {
               "who": "driver",
-              "say": "Where are we?"
+              "say": "Where are we?",
+              "acting": "confused, scan"
             }
           ],
           "next": "where"
@@ -740,25 +747,29 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Did I leave it on?"
+              "say": "Did I leave it on?",
+              "acting": "confused"
             },
             {
               "who": "officer",
-              "say": "You left it in drive. I put it in park."
+              "say": "You left it in drive. I put it in park.",
+              "acting": "driver:stunned"
             },
             {
               "wait": 1.2
             },
             {
               "who": "driver",
-              "say": "Huh."
+              "say": "Huh.",
+              "acting": "spacedOut"
             },
             {
               "wait": 1.2
             },
             {
               "who": "driver",
-              "say": "Where are we?"
+              "say": "Where are we?",
+              "acting": "confused, scan"
             }
           ],
           "next": "where"
@@ -768,21 +779,25 @@
           "steps": [
             {
               "who": "officer",
-              "say": "You're on the side of the road. It's two in the morning. What's your name?"
+              "say": "You're on the side of the road. It's two in the morning. What's your name?",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "I'm fine. I was just gonna sit here a minute."
+              "say": "I'm fine. I was just gonna sit here a minute.",
+              "acting": "innocent, wave"
             },
             {
               "who": "officer",
               "say": "Okay. What's your name, though?",
-              "if": "version:drink"
+              "if": "version:drink",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
               "say": "It's not two.",
-              "if": "version:drink"
+              "if": "version:drink",
+              "acting": "skeptical, shake"
             }
           ],
           "branch": [
@@ -942,19 +957,23 @@
             },
             {
               "who": "driver",
-              "say": "What? Get off, what are you doing?"
+              "say": "What? Get off, what are you doing?",
+              "acting": "panicked, drawBack, whoa"
             },
             {
               "who": "officer",
-              "say": "You weren't breathing. I gave you Narcan."
+              "say": "You weren't breathing. I gave you Narcan.",
+              "acting": "driver:stunned"
             },
             {
               "who": "driver",
-              "say": "No, I was sleeping. I was asleep."
+              "say": "No, I was sleeping. I was asleep.",
+              "acting": "stubborn, shake"
             },
             {
               "who": "officer",
-              "say": "You were blue, man."
+              "say": "You were blue, man.",
+              "acting": "driver:stunned"
             },
             {
               "wait": 1.8
@@ -967,11 +986,13 @@
             },
             {
               "who": "driver",
-              "say": "I feel sick."
+              "say": "I feel sick.",
+              "acting": "gagging, sag"
             },
             {
               "who": "officer",
-              "say": "Yeah. That's the Narcan. It does that."
+              "say": "Yeah. That's the Narcan. It does that.",
+              "acting": "driver:gagging"
             }
           ],
           "next": "pills"
@@ -981,22 +1002,26 @@
           "steps": [
             {
               "who": "officer",
-              "say": "What'd you take tonight?"
+              "say": "What'd you take tonight?",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
-              "say": "Nothing. I'm tired."
+              "say": "Nothing. I'm tired.",
+              "acting": "evasive, exhausted@I'm tired"
             },
             {
               "who": "officer",
-              "say": "There's foil on the seat next to you."
+              "say": "There's foil on the seat next to you.",
+              "acting": "driver:caught"
             },
             {
               "wait": 2.6
             },
             {
               "who": "driver",
-              "say": "That's not from today."
+              "say": "That's not from today.",
+              "acting": "caught, shake"
             }
           ],
           "fork": {
@@ -1004,12 +1029,14 @@
               {
                 "label": "I'm not mad. What was it?",
                 "next": "honest",
-                "say": "I'm not mad at you. What was it?"
+                "say": "I'm not mad at you. What was it?",
+                "acting": "driver:guilty"
               },
               {
                 "label": "Hey. Stay awake",
                 "next": "nod",
-                "say": "Hey. Stay awake."
+                "say": "Hey. Stay awake.",
+                "acting": "driver:exhausted"
               }
             ],
             "silence": {
@@ -1023,7 +1050,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Hey. Stay awake."
+              "say": "Hey. Stay awake.",
+              "acting": "driver:exhausted"
             }
           ],
           "next": "nod"
@@ -1033,23 +1061,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "A guy sold me two of them. Blue ones."
+              "say": "A guy sold me two of them. Blue ones.",
+              "acting": "ashamed, pinch"
             },
             {
               "who": "officer",
-              "say": "Did you take both of them?"
+              "say": "Did you take both of them?",
+              "acting": "driver:ashamed"
             },
             {
               "who": "driver",
-              "say": "I think so. Is one still there?"
+              "say": "I think so. Is one still there?",
+              "acting": "confused, hopeful@still there"
             },
             {
               "who": "officer",
-              "say": "I don't see one."
+              "say": "I don't see one.",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "Then yeah."
+              "say": "Then yeah.",
+              "acting": "resigned"
             }
           ],
           "next": "pills2"
@@ -1059,15 +1092,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm awake."
+              "say": "I'm awake.",
+              "acting": "delirious"
             },
             {
               "who": "officer",
-              "say": "No, you're not. Look at me. How many did you take?"
+              "say": "No, you're not. Look at me. How many did you take?",
+              "acting": "driver:delirious"
             },
             {
               "who": "driver",
-              "say": "Two."
+              "say": "Two.",
+              "acting": "guilty"
             }
           ],
           "next": "pills2"
@@ -1077,35 +1113,43 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Did you drive here like this?"
+              "say": "Did you drive here like this?",
+              "acting": "driver:guilty"
             },
             {
               "who": "driver",
-              "say": "I pulled over. I felt it, and I pulled over."
+              "say": "I pulled over. I felt it, and I pulled over.",
+              "acting": "stubborn, chop"
             },
             {
               "who": "officer",
-              "say": "Okay. That was good. Keep talking to me."
+              "say": "Okay. That was good. Keep talking to me.",
+              "acting": "driver:relieved"
             },
             {
               "who": "driver",
-              "say": "About what?"
+              "say": "About what?",
+              "acting": "confused"
             },
             {
               "who": "officer",
-              "say": "I don't care. Where do you work?"
+              "say": "I don't care. Where do you work?",
+              "acting": "driver:exhausted"
             },
             {
               "who": "driver",
-              "say": "I start at six."
+              "say": "I start at six.",
+              "acting": "exhausted"
             },
             {
               "who": "officer",
-              "say": "You're not going to work, man."
+              "say": "You're not going to work, man.",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
-              "say": "I can't miss another one."
+              "say": "I can't miss another one.",
+              "acting": "dreading, shake, chokingUp@another one"
             }
           ],
           "next": "decide"
@@ -1121,27 +1165,33 @@
             },
             {
               "who": "officer",
-              "say": "How much did you have tonight?"
+              "say": "How much did you have tonight?",
+              "acting": "driver:sheepish"
             },
             {
               "who": "driver",
-              "say": "Couple."
+              "say": "Couple.",
+              "acting": "innocent, shrug"
             },
             {
               "who": "officer",
-              "say": "Couple of what?"
+              "say": "Couple of what?",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
-              "say": "Whiskey. I don't know, Tony was pouring."
+              "say": "Whiskey. I don't know, Tony was pouring.",
+              "acting": "sheepish, amused@Tony was pouring, shrug"
             },
             {
               "who": "officer",
-              "say": "And then you got in the car and drove."
+              "say": "And then you got in the car and drove.",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "It's like a mile."
+              "say": "It's like a mile.",
+              "acting": "innocent, thumb"
             }
           ],
           "fork": {
@@ -1149,13 +1199,15 @@
               {
                 "label": "You could've killed somebody",
                 "next": "killed",
-                "say": "You could've killed somebody."
+                "say": "You could've killed somebody.",
+                "acting": "driver:alarmed"
               },
               {
                 "label": "Step out of the car",
                 "next": "handle",
                 "say": "Step out of the car.",
-                "cmd": "out"
+                "cmd": "out",
+                "acting": "driver:dreading"
               }
             ],
             "silence": {
@@ -1169,7 +1221,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Step out of the car."
+              "say": "Step out of the car.",
+              "acting": "driver:dreading"
             }
           ],
           "next": "handle"
@@ -1188,23 +1241,28 @@
             },
             {
               "who": "driver",
-              "say": "Did I hit something?"
+              "say": "Did I hit something?",
+              "acting": "alarmed, dreading"
             },
             {
               "who": "officer",
-              "say": "No. I don't think so."
+              "say": "No. I don't think so.",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
-              "say": "Can you look? Can you just look at the front?"
+              "say": "Can you look? Can you just look at the front?",
+              "acting": "pleading, point"
             },
             {
               "who": "officer",
-              "say": "I looked when I walked up. There's nothing on it."
+              "say": "I looked when I walked up. There's nothing on it.",
+              "acting": "driver:relieved"
             },
             {
               "who": "driver",
-              "say": "Can you look again?"
+              "say": "Can you look again?",
+              "acting": "dreading, begging"
             }
           ],
           "next": "drink2"
@@ -1214,18 +1272,21 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Yeah."
+              "say": "Yeah.",
+              "acting": "forcedSmile, nods"
             },
             {
               "wait": 2.6
             },
             {
               "who": "officer",
-              "say": "That's the window. The handle's lower. Lower. There."
+              "say": "That's the window. The handle's lower. Lower. There.",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "I know where it is."
+              "say": "I know where it is.",
+              "acting": "offended"
             },
             {
               "do": "exit"
@@ -1248,30 +1309,36 @@
             },
             {
               "who": "driver",
-              "say": "Are you gonna call my dad?"
+              "say": "Are you gonna call my dad?",
+              "acting": "embarrassed, lookDown"
             },
             {
               "who": "officer",
-              "say": "You're a grown man. Why would I call your dad?"
+              "say": "You're a grown man. Why would I call your dad?",
+              "acting": "driver:embarrassed"
             },
             {
               "who": "driver",
-              "say": "It's his car."
+              "say": "It's his car.",
+              "acting": "embarrassed"
             },
             {
               "wait": 1
             },
             {
               "who": "driver",
-              "say": "He gave me money for a cab."
+              "say": "He gave me money for a cab.",
+              "acting": "ashamed, thumb"
             },
             {
               "who": "officer",
-              "say": "Where's the money?"
+              "say": "Where's the money?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Tony was pouring."
+              "say": "Tony was pouring.",
+              "acting": "sheepish, shrug"
             }
           ],
           "next": "decide"
@@ -1287,19 +1354,23 @@
             },
             {
               "who": "officer",
-              "say": "Did you take something tonight? Have anything to drink?"
+              "say": "Did you take something tonight? Have anything to drink?",
+              "acting": "driver:trembling"
             },
             {
               "who": "driver",
-              "say": "No. I need the, it's the. I can't."
+              "say": "No. I need the, it's the. I can't.",
+              "acting": "trembling, shake, confused@it's the."
             },
             {
               "who": "officer",
-              "say": "You're sweating right through your shirt. What do you need?"
+              "say": "You're sweating right through your shirt. What do you need?",
+              "acting": "driver:trembling"
             },
             {
               "who": "driver",
-              "say": "Juice."
+              "say": "Juice.",
+              "acting": "trembling"
             }
           ],
           "fork": {
@@ -1307,12 +1378,14 @@
               {
                 "label": "Are you diabetic?",
                 "next": "pen",
-                "say": "Are you diabetic?"
+                "say": "Are you diabetic?",
+                "acting": "driver:confused"
               },
               {
                 "label": "Don't lie to me. What is it?",
                 "next": "word",
-                "say": "Don't lie to me. What'd you take?"
+                "say": "Don't lie to me. What'd you take?",
+                "acting": "driver:hurt"
               }
             ],
             "silence": {
@@ -1326,7 +1399,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Are you diabetic?"
+              "say": "Are you diabetic?",
+              "acting": "driver:trembling"
             }
           ],
           "next": "pen"
@@ -1339,19 +1413,23 @@
             },
             {
               "who": "driver",
-              "say": "Yeah. Yeah. It dropped."
+              "say": "Yeah. Yeah. It dropped.",
+              "acting": "trembling, nods, lookDown@dropped"
             },
             {
               "who": "officer",
-              "say": "Is this your insulin? Do you want this?"
+              "say": "Is this your insulin? Do you want this?",
+              "acting": "driver:alarmed"
             },
             {
               "who": "driver",
-              "say": "No, don't, not that. That makes it worse."
+              "say": "No, don't, not that. That makes it worse.",
+              "acting": "alarmed, shake"
             },
             {
               "who": "officer",
-              "say": "Okay. Okay. Sugar. You need sugar."
+              "say": "Okay. Okay. Sugar. You need sugar.",
+              "acting": "driver:relieved"
             }
           ],
           "next": "sugar2"
@@ -1361,18 +1439,21 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm not. I'm not lying, I can't find the word."
+              "say": "I'm not. I'm not lying, I can't find the word.",
+              "acting": "trembling, shake, hurt@not lying"
             },
             {
               "wait": 2.4
             },
             {
               "who": "officer",
-              "say": "There's a pen on the seat. Is that insulin? Are you diabetic?"
+              "say": "There's a pen on the seat. Is that insulin? Are you diabetic?",
+              "acting": "driver:lightbulb"
             },
             {
               "who": "driver",
-              "say": "That's the word."
+              "say": "That's the word.",
+              "acting": "relieved, nod"
             }
           ],
           "next": "sugar2"
@@ -1390,19 +1471,23 @@
             },
             {
               "who": "officer",
-              "say": "I've got a soda in my car. Can you drink something for me?"
+              "say": "I've got a soda in my car. Can you drink something for me?",
+              "acting": "driver:hopeful"
             },
             {
               "who": "driver",
-              "say": "Is it diet?"
+              "say": "Is it diet?",
+              "acting": "suspicious, cock"
             },
             {
               "who": "officer",
-              "say": "No."
+              "say": "No.",
+              "acting": "driver:relieved"
             },
             {
               "who": "driver",
-              "say": "Okay. Yeah. Please."
+              "say": "Okay. Yeah. Please.",
+              "acting": "relieved, nods, pleading@Please"
             },
             {
               "flag": "soda"
@@ -1419,20 +1504,23 @@
                 "label": "Come sit on the curb",
                 "next": "curb",
                 "say": "Come on. Come sit down over here with me.",
-                "cmd": "out"
+                "cmd": "out",
+                "acting": "driver:confused"
               },
               {
                 "label": "Get medical here now",
                 "next": "medical",
                 "say": "Twelve, I need medical here now.",
                 "cmd": "ems",
-                "if": "!called"
+                "if": "!called",
+                "acting": "driver:confused"
               },
               {
                 "label": "You're under arrest",
                 "next": "arrest",
                 "say": "You're under arrest. Hands behind your back.",
-                "cmd": "arrest"
+                "cmd": "arrest",
+                "acting": "driver:stunned"
               }
             ],
             "silence": {
@@ -1447,12 +1535,14 @@
             {
               "who": "driver",
               "say": "Okay. My legs aren't, hang on.",
-              "if": "seated"
+              "if": "seated",
+              "acting": "confused, lookDown"
             },
             {
               "who": "driver",
               "say": "Yeah. Okay.",
-              "if": "standing"
+              "if": "standing",
+              "acting": "trembling, nod"
             },
             {
               "do": "exit"
@@ -1463,7 +1553,8 @@
             },
             {
               "who": "officer",
-              "say": "I got you. Watch your step."
+              "say": "I got you. Watch your step.",
+              "acting": "driver:trembling"
             },
             {
               "act": {
@@ -1482,7 +1573,8 @@
             },
             {
               "who": "driver",
-              "say": "I'm sorry. I'm sorry about this."
+              "say": "I'm sorry. I'm sorry about this.",
+              "acting": "ashamed, chokingUp@sorry about this"
             },
             {
               "wait": 3
@@ -1498,22 +1590,26 @@
             {
               "who": "officer",
               "say": "Here. Small sips.",
-              "if": "soda"
+              "if": "soda",
+              "acting": "driver:grateful"
             },
             {
               "who": "driver",
               "say": "It's warm.",
-              "if": "soda"
+              "if": "soda",
+              "acting": "disgusted"
             },
             {
               "who": "officer",
               "say": "It's been in my car since Monday. Drink it.",
-              "if": "soda"
+              "if": "soda",
+              "acting": "driver:confused"
             },
             {
               "who": "officer",
               "say": "Just sit. They're coming.",
-              "if": "called"
+              "if": "called",
+              "acting": "driver:exhausted"
             },
             {
               "flag": "sat"
@@ -1527,7 +1623,8 @@
             {
               "who": "driver",
               "say": "I'm gonna get out. I need some air.",
-              "if": "seated"
+              "if": "seated",
+              "acting": "gagging, puff"
             },
             {
               "do": "exit"
@@ -1535,7 +1632,8 @@
             {
               "who": "driver",
               "say": "I need a minute.",
-              "if": "standing"
+              "if": "standing",
+              "acting": "exhausted, whoa"
             }
           ],
           "done": true
@@ -1548,11 +1646,13 @@
             },
             {
               "who": "officer",
-              "say": "Okay, stay with me. They're on the way."
+              "say": "Okay, stay with me. They're on the way.",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "Who is?"
+              "say": "Who is?",
+              "acting": "confused, scan"
             }
           ],
           "next": "decide"
@@ -1562,11 +1662,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "For what? I was parked."
+              "say": "For what? I was parked.",
+              "acting": "disbelief, openUp"
             },
             {
               "who": "officer",
-              "say": "You were in drive."
+              "say": "You were in drive.",
+              "acting": "driver:caught"
             },
             {
               "do": "exit"
@@ -1607,34 +1709,41 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Keep your eyes open for me."
+              "say": "Keep your eyes open for me.",
+              "acting": "driver:exhausted"
             },
             {
               "who": "driver",
-              "say": "What day is it?"
+              "say": "What day is it?",
+              "acting": "confused"
             },
             {
               "who": "officer",
-              "say": "What day do you think it is?"
+              "say": "What day do you think it is?",
+              "acting": "driver:confused"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "Can I put my head down?"
+              "say": "Can I put my head down?",
+              "acting": "exhausted, lookDown"
             },
             {
               "who": "officer",
-              "say": "No. Keep looking at me."
+              "say": "No. Keep looking at me.",
+              "acting": "driver:exhausted"
             },
             {
               "who": "driver",
-              "say": "You've got a light in my face, man."
+              "say": "You've got a light in my face, man.",
+              "acting": "wincing, drawBack"
             },
             {
               "who": "officer",
-              "say": "Yeah. That's on purpose."
+              "say": "Yeah. That's on purpose.",
+              "acting": "driver:wincing"
             }
           ],
           "done": true
@@ -1652,22 +1761,26 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Can you turn my car off?"
+              "say": "Can you turn my car off?",
+              "acting": "exhausted, chinUp"
             },
             {
               "who": "officer",
-              "say": "It's off."
+              "say": "It's off.",
+              "acting": "driver:relieved"
             },
             {
               "who": "driver",
-              "say": "Okay. Okay."
+              "say": "Okay. Okay.",
+              "acting": "relieved, nods"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Is it locked?"
+              "say": "Is it locked?",
+              "acting": "dreading"
             }
           ],
           "done": true

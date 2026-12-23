@@ -120,7 +120,7 @@ test('finishing a case stamps it, names the ending, and a different run finds an
   await playCase(page, 'case-mailbox-bandit', 'comply');
   const first = (await page.locator('#caseClosed h2').textContent())!;
   await expect(page.locator('#caseClosed')).toContainText('New ending');
-  await expect(page.locator('#caseClosed')).toContainText('1 of 4 endings found');
+  await expect(page.locator('#caseClosed')).toContainText('1 of 5 endings found');
   await page.evaluate(() => window.__ci.input({ pitch: 0 }));
   await shot(page, 'case-review');
   let save = await readSave(page);
@@ -135,7 +135,7 @@ test('finishing a case stamps it, names the ending, and a different run finds an
 
   await page.evaluate(() => window.__ci.toMenu());
   await menuTo(page, 'cases');
-  await expect(page.locator('.caseCard.open .caseCount').first()).toContainText('2 of 4 endings found');
+  await expect(page.locator('.caseCard.open .caseCount').first()).toContainText('2 of 5 endings found');
   await expect(page.locator('.caseCard.open .caseStamp').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -160,7 +160,7 @@ test('a case in play: its named people, set mood and briefing', async ({ page, e
   });
   expect(info.title).toBe('Case: The Mailbox Bandit');
   expect(info.mood).toBe('nervous');
-  expect(info.extras).toEqual([['Lookout (his mom)', 'calm']]);
+  expect(info.extras).toEqual([['Lady by the Door', 'calm']]);
   await page.evaluate(() => {
     window.__ci.input({ pitch: 0 });
     window.__ci.advance(4);

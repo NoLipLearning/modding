@@ -47,6 +47,10 @@ export type StageBody = {
   move?: { name: Move; from: number; yaw: number };
   /** The face the script asked for. */
   face?: ExpressionCue;
+  /** That face came with a line and fades after it; `base` is the one the script had set before it. */
+  passing?: { base?: ExpressionCue['name'] };
+  /** Watching whoever is talking (dialogue/attention.ts), not something the stage has them look at. */
+  attends?: true;
   /** Small gestures on the words being said, and since when (beats.ts). */
   beats?: { do: BeatName; from: number; hand?: 'left' | 'right'; hold?: number }[];
   shy?: boolean;
@@ -61,6 +65,8 @@ export type StageFrame = {
   hold?: string;
   wear?: readonly string[];
   gaze?: { x: number; z: number } | null;
+  /** The gaze is only somebody listening, not one the scene asked for: they may glance away. */
+  attends?: boolean;
   expression?: ExpressionCue;
 };
 export type PieceState = { set: string; t: number };
@@ -180,6 +186,7 @@ const FACE_STAYS = 100_000;
 function pullFace(world: World, s: StageBody, name: ExpressionCue['name'] | null): void {
   const t = world.t;
   const old = s.face;
+  delete s.passing;
   if (!name) {
     if (old) s.face = { ...old, release: t + 0.6 };
     return;
@@ -194,6 +201,59 @@ function pullFace(world: World, s: StageBody, name: ExpressionCue['name'] | null
     held: true,
     ...(old && (old.release ?? 0) > t ? { previous: last as ExpressionCue } : {}),
   };
+}
+
+/**
+ * A face that goes with a line: it stays until `until` and then melts back into the mood underneath, or
+ * into the face the script had set. The same face again only stays longer.
+ */
+export function faceUntil(world: World, who: string, name: ExpressionCue['name'], until: number): void {
+  const p = personOf(world, who);
+  if (!p || p.hp <= 0) return;
+  const s = bodyOf(p);
+  // A second thought in the same instant: the first was never seen, so don't ease out of it.
+  if (s.passing && s.face?.from === world.t && s.face.name !== name) {
+    const { base: under } = s.passing;
+    if (s.face.previous) s.face = { ...s.face.previous };
+    else delete s.face;
+    if (!s.face || !under) delete s.passing;
+  }
+  const old = s.face;
+  const base = s.passing ? s.passing.base : old && (old.release ?? 0) > world.t ? old.name : undefined;
+  if (old?.name === name && (old.release ?? 0) > world.t + FADE) {
+    if (s.passing) s.face = { ...old, release: Math.max(old.release ?? 0, until + FADE) };
+    return;
+  }
+  pullFace(world, s, name);
+  s.face = { ...s.face!, until: Math.max(until, world.t + 0.6), release: until + FADE };
+  s.passing = base ? { base } : {};
+}
+/** How long a face takes to leave (the client's fade, expression.ts). */
+const FADE = 0.85;
+
+/** They only just pulled a face: another on top would be a flicker. */
+export const faceFresh = (world: World, who: string): boolean => {
+  const from = personOf(world, who)?.stage?.face?.from ?? -1;
+  return from < world.t && world.t - from < 0.35;
+};
+
+/** The line's own face is still on them. */
+export const facePassing = (world: World, who: string): ExpressionCue | undefined => {
+  const s = personOf(world, who)?.stage;
+  return s?.passing && s.face && (s.face.release ?? 0) > world.t ? s.face : undefined;
+};
+
+/** Once a tick: back to the face the script had set, when a line's own has had its time. */
+export function settleFaces(world: World): void {
+  for (const p of [world.driver, ...world.extras, ...world.civilians]) {
+    const s = p.stage;
+    if (!s?.passing || !s.face || world.t < (s.face.release ?? 0) - FADE) continue;
+    if (s.passing.base) pullFace(world, s, s.passing.base);
+    else if (world.t >= (s.face.release ?? 0)) {
+      delete s.face;
+      delete s.passing;
+    }
+  }
 }
 
 /** Someone does a small thing, or changes face, on a word. */

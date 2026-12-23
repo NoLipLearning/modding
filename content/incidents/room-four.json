@@ -4,20 +4,34 @@
   "title": "Room 4, Alibi Inn",
   "when": ["night", "dusk"],
   "longGun": "unwarranted",
-  "site": { "kind": "motel4" },
+  "site": {
+    "kind": "motel4"
+  },
   "place": "the Alibi Inn",
   "clock": "02:10:00",
   "level": "neighborhood",
   "briefing": {
     "rows": [
-      { "k": "Time", "v": "02:10 · Night shift" },
-      { "k": "Location", "v": "Alibi Inn, room 4, Elm St" },
+      {
+        "k": "Time",
+        "v": "02:10 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Alibi Inn, room 4, Elm St"
+      },
       {
         "k": "Caller",
         "v": "Guest in room 3: tape across the door of room 4, a loud thud, then nothing for an hour"
       },
-      { "k": "History", "v": "The room was rented for a film shoot. The manager didn't ask what kind." },
-      { "k": "Units", "v": "You, Unit 12. E.M.S. is on standby three blocks away." }
+      {
+        "k": "History",
+        "v": "The room was rented for a film shoot. The manager didn't ask what kind."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. E.M.S. is on standby three blocks away."
+      }
     ],
     "caption": "Welfare check · Alibi Inn, room 4 · December 4, 2026, 02:10"
   },
@@ -28,25 +42,49 @@
       "onFoot": true,
       "label": "Guest in room 4",
       "startsDown": true,
-      "look": { "top": 9055202 }
+      "look": {
+        "top": 9055202
+      }
     }
   },
-  "intents": { "fight": 0, "comply": 1, "flee": 0 },
-  "asHappened": { "intent": "comply", "twists": [] },
+  "intents": {
+    "fight": 0,
+    "comply": 1,
+    "flee": 0
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
   "twists": [
-    { "id": "grandson", "odds": 0.45, "intents": ["comply"] },
-    { "id": "pullAway", "odds": 0.25, "intents": ["comply"] }
+    {
+      "id": "grandson",
+      "odds": 0.45,
+      "intents": ["comply"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.25,
+      "intents": ["comply"]
+    }
   ],
   "maxTwists": 2,
   "lockedDoors": ["roomDoor"],
   "beats": [],
-  "reachItem": { "fight": "knife", "comply": "phone", "flee": "phone" },
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
   "dispatch": [
     {
       "at": 1.2,
       "text": "Unit twelve, welfare check, Alibi Inn, room four. Caller in three heard a thud. There's tape on the door and nobody's answering."
     },
-    { "at": 40, "text": "Twelve, it's rented for a film shoot. I don't know what kind." }
+    {
+      "at": 40,
+      "text": "Twelve, it's rented for a film shoot. I don't know what kind."
+    }
   ],
   "commandText": {
     "explain": "Sir, somebody next door heard a thud and got worried. I'm just making sure you're alive."
@@ -105,9 +143,18 @@
       "sex": "m",
       "start": "suspectStart",
       "exit": "hallExit",
-      "odds": { "refuse": 0.5, "calm": 0.3, "freeze": 0.2 },
+      "odds": {
+        "refuse": 0.5,
+        "calm": 0.3,
+        "freeze": 0.2
+      },
       "asHappened": "refuse",
-      "look": { "skin": 15125927, "top": 2105376, "bottom": 2763828, "hair": 6045722 },
+      "look": {
+        "skin": 15125927,
+        "top": 2105376,
+        "bottom": 2763828,
+        "hair": 6045722
+      },
       "say": [
         "Is the blood still wet? It's gotta look wet.",
         "You walked right through the tape. That was amazing.",
@@ -116,61 +163,187 @@
     }
   ],
   "objectives": [
-    { "id": "contact", "text": "Knock on room 4", "done": { "flag": "knocked" } },
+    {
+      "id": "contact",
+      "text": "Knock on room 4",
+      "done": {
+        "flag": "knocked"
+      }
+    },
     {
       "id": "resident",
       "text": "Check on the guest",
-      "done": { "near": "victimStart", "radius": 2.2 },
-      "failed": { "event": "officerDown" }
+      "done": {
+        "near": "victimStart",
+        "radius": 2.2
+      },
+      "failed": {
+        "event": "officerDown"
+      }
     },
     {
       "id": "help",
       "text": "Get him medical help",
-      "done": { "all": [{ "event": "aid" }, { "event": "cmd", "where": { "id": "ems" } }] },
-      "failed": { "any": [{ "event": "bledOut" }, { "event": "officerDown" }] }
+      "done": {
+        "all": [
+          {
+            "event": "aid"
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "id": "ems"
+            }
+          }
+        ]
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
     },
     {
       "id": "grandson",
       "text": "Get the film student out of the way",
-      "done": { "event": "civilianLeft", "where": { "id": "grandson" } },
-      "failed": { "event": "civilianHit", "where": { "id": "grandson" } },
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "grandson"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "grandson"
+        }
+      },
       "optional": true
     },
-    { "id": "home", "text": "Go home safe", "done": { "event": "end" }, "failed": { "event": "officerDown" } }
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
   ],
   "triggers": [
     {
       "id": "knock",
-      "when": { "after": 3 },
-      "do": [{ "say": { "who": "officer", "text": "Police! Is anybody in there?" } }, { "flag": "knocked" }]
+      "when": {
+        "after": 3
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Police! Is anybody in there?"
+          }
+        },
+        {
+          "flag": "knocked"
+        }
+      ]
     },
     {
       "id": "noAnswer",
-      "when": { "all": [{ "after": 10 }, { "flag": "knocked" }] },
-      "do": [{ "say": { "who": "officer", "text": "It's locked, and there's tape on it. I'm going in." } }]
+      "when": {
+        "all": [
+          {
+            "after": 10
+          },
+          {
+            "flag": "knocked"
+          }
+        ]
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "It's locked, and there's tape on it. I'm going in."
+          }
+        }
+      ]
     },
     {
       "id": "emsEta",
-      "when": { "event": "cmd", "where": { "id": "ems" } },
-      "do": [{ "radio": "Unit 12, E.M.S. is responding to {address}. Stay with him." }]
+      "when": {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        }
+      },
+      "do": [
+        {
+          "radio": "Unit 12, E.M.S. is responding to {address}. Stay with him."
+        }
+      ]
     },
     {
       "id": "backupClose",
-      "when": { "all": [{ "after": 150 }, { "not": { "event": "end" } }] },
-      "do": [{ "radio": "Unit 14 is two minutes out. Hold what you've got." }]
+      "when": {
+        "all": [
+          {
+            "after": 150
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out. Hold what you've got."
+        }
+      ]
     },
     {
       "id": "cameraOff",
-      "when": { "flag": "cameraOff" },
-      "do": [{ "act": { "piece": "camera", "set": "off" } }]
+      "when": {
+        "flag": "cameraOff"
+      },
+      "do": [
+        {
+          "act": {
+            "piece": "camera",
+            "set": "off"
+          }
+        }
+      ]
     }
   ],
   "grading": {
-    "procedure": { "explain": false, "weapons": false, "search": false },
-    "wording": { "resolved": "Got him medical help without force" },
+    "procedure": {
+      "explain": false,
+      "weapons": false,
+      "search": false
+    },
+    "wording": {
+      "resolved": "Got him medical help without force"
+    },
     "goodEndings": ["aided", "ems"],
     "extras": [
-      { "event": "cmd", "where": { "id": "ems" }, "absent": true, "text": "Never called E.M.S.", "pts": -10 }
+      {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        },
+        "absent": true,
+        "text": "Never called E.M.S.",
+        "pts": -10
+      }
     ]
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 2:10 a.m., an officer responded to the Alibi Inn, where a guest had heard a thud. The following video was captured by the officer's body-worn camera.",
@@ -180,25 +353,40 @@
       "id": "wrap",
       "name": "That's a Wrap",
       "text": "He was taken out on a gurney. They did it in one take.",
-      "when": { "outcome": ["Medical aid", "Taken to hospital"], "shotsMax": 0, "dead": false }
+      "when": {
+        "outcome": ["Medical aid", "Taken to hospital"],
+        "shotsMax": 0,
+        "dead": false
+      }
     },
     {
       "id": "arrested",
       "name": "Found Footage",
       "text": "A man with a bad back was arrested in corn syrup. The footage is evidence. The director has asked for it back.",
-      "when": { "cuffed": true, "shotsMax": 0 }
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
     },
     {
       "id": "walkedOff",
       "name": "Walked Off Set",
       "text": "He limped out the back covered in blood. There were four more calls.",
-      "when": { "fled": true }
+      "when": {
+        "fled": true
+      }
     },
     {
       "id": "cleared",
       "name": "Closed Set",
       "text": "The officer left. He was on the floor until nine.",
-      "when": { "cuffed": false, "fled": false, "dead": false, "officerDown": false, "shotsMax": 0 }
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
     },
     {
       "id": "bloodbath",
@@ -244,31 +432,53 @@
       }
     ],
     "common": [],
-    "witnesses": { "grandson": ["He did the fall three times. The third one was amazing."] }
+    "witnesses": {
+      "grandson": ["He did the fall three times. The third one was amazing."]
+    }
   },
   "stage": {
     "pieces": [
-      { "id": "syrup", "kind": "cornSyrup", "at": "victimStart", "off": { "x": 0.1, "z": -0.15 } },
+      {
+        "id": "syrup",
+        "kind": "cornSyrup",
+        "at": "victimStart",
+        "off": {
+          "x": 0.1,
+          "z": -0.15
+        }
+      },
       {
         "id": "camera",
         "kind": "tripodCamera",
         "at": "victimStart",
-        "off": { "x": 1.75, "z": -0.25 },
+        "off": {
+          "x": 1.75,
+          "z": -0.25
+        },
         "rotY": -1.45
       },
       {
         "id": "tape",
         "kind": "doorNote",
         "at": "frontStep",
-        "off": { "x": 0.88, "y": 1.35, "z": 0.45 },
+        "off": {
+          "x": 0.88,
+          "y": 1.35,
+          "z": 0.45
+        },
         "rotY": -1.5708,
-        "params": { "text": "FILMING\nDO NOT ENTER" }
+        "params": {
+          "text": "FILMING\nDO NOT ENTER"
+        }
       }
     ],
     "people": {
       "grandson": {
         "at": "victimStart",
-        "off": { "x": 2.35, "z": -0.1 },
+        "off": {
+          "x": 2.35,
+          "z": -0.1
+        },
         "to": "camera",
         "hold": "clipboard"
       }
@@ -313,57 +523,151 @@
         "order": ["I can't. I'm really, I literally can't.", "Okay. I can do the one arm."]
       },
       "nodes": [
-        { "id": "start", "steps": [], "random": ["dead", "student", "step"] },
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["dead", "student", "step"]
+        },
         {
           "id": "dead",
           "steps": [
-            { "wait": 3 },
-            { "who": "officer", "say": "Oh my God. Sir? Sir, can you hear me?" },
-            { "wait": 2 },
-            { "who": "driver", "say": "Is he still rolling?" },
-            { "who": "officer", "say": "What?" },
-            { "who": "driver", "say": "Is he rolling? Don't look down. Is the red light on?" }
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Oh my God. Sir? Sir, can you hear me?",
+              "acting": "driver:deadpan, grandson:mockShock"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Is he still rolling?",
+              "acting": "whispering"
+            },
+            {
+              "who": "officer",
+              "say": "What?",
+              "acting": "driver:deadpan"
+            },
+            {
+              "who": "driver",
+              "say": "Is he rolling? Don't look down. Is the red light on?",
+              "acting": "whispering, dreading@Don't look"
+            }
           ],
           "next": "what"
         },
         {
           "id": "student",
           "steps": [
-            { "act": { "who": "grandson", "do": "wave", "to": "officer" } },
-            { "who": "grandson", "say": "No, no, no, no! You're in it! You're in the shot!" },
-            { "who": "officer", "say": "Get your hands up! Get away from him!" },
-            { "act": { "who": "grandson", "hold": null } },
-            { "who": "grandson", "say": "Okay! Okay! They're up! He's fine! It's corn syrup!" },
-            { "who": "driver", "say": "I'm not fine." },
-            { "who": "grandson", "say": "He's fine!" }
+            {
+              "act": {
+                "who": "grandson",
+                "do": "wave",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "grandson",
+              "say": "No, no, no, no! You're in it! You're in the shot!",
+              "acting": "wailing, facepalm, fling"
+            },
+            {
+              "who": "officer",
+              "say": "Get your hands up! Get away from him!",
+              "acting": "grandson:terrified"
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "hold": null
+              }
+            },
+            {
+              "who": "grandson",
+              "say": "Okay! Okay! They're up! He's fine! It's corn syrup!",
+              "acting": "terrified, whoa, forcedSmile@He's fine"
+            },
+            {
+              "who": "driver",
+              "say": "I'm not fine.",
+              "acting": "deadpan"
+            },
+            {
+              "who": "grandson",
+              "say": "He's fine!",
+              "acting": "forcedSmile, wave"
+            }
           ],
           "next": "what"
         },
         {
           "id": "step",
           "steps": [
-            { "who": "driver", "say": "Don't step in that." },
-            { "who": "officer", "say": "Jesus!" },
-            { "who": "driver", "say": "Sorry. It's just really hard to get it to look like that." }
+            {
+              "who": "driver",
+              "say": "Don't step in that.",
+              "acting": "judgmental"
+            },
+            {
+              "who": "officer",
+              "say": "Jesus!",
+              "acting": "driver:proud"
+            },
+            {
+              "who": "driver",
+              "say": "Sorry. It's just really hard to get it to look like that.",
+              "acting": "embarrassed, proud@look like that"
+            }
           ],
           "next": "what"
         },
         {
           "id": "what",
           "steps": [
-            { "who": "officer", "say": "What the hell is this? What's going on in here?" },
-            { "who": "grandson", "say": "It's a movie! It's a student film! We've got a permit!" },
-            { "who": "officer", "say": "You've got a permit?" },
-            { "who": "grandson", "say": "I've got an email." }
+            {
+              "who": "officer",
+              "say": "What the hell is this? What's going on in here?",
+              "acting": "grandson:proud"
+            },
+            {
+              "who": "grandson",
+              "say": "It's a movie! It's a student film! We've got a permit!",
+              "acting": "bragging, openUp, thisBig@movie"
+            },
+            {
+              "who": "officer",
+              "say": "You've got a permit?",
+              "acting": "grandson:caught"
+            },
+            {
+              "who": "grandson",
+              "say": "I've got an email.",
+              "acting": "sheepish, pinch"
+            }
           ],
           "fork": {
             "choices": [
-              { "label": "Are you hurt?", "say": "You on the floor. Are you actually hurt?", "next": "hurt" },
-              { "label": "Whose blood is that?", "say": "Is any of that blood real?", "next": "blood" },
+              {
+                "label": "Are you hurt?",
+                "say": "You on the floor. Are you actually hurt?",
+                "next": "hurt",
+                "acting": "driver:wincing, grandson:dreading"
+              },
+              {
+                "label": "Whose blood is that?",
+                "say": "Is any of that blood real?",
+                "next": "blood",
+                "acting": "grandson:proud"
+              },
               {
                 "label": "Turn the camera off",
                 "say": "Turn that off. Turn it off right now.",
-                "next": "camera"
+                "next": "camera",
+                "acting": "grandson:panicked"
               }
             ]
           }
@@ -371,55 +675,150 @@
         {
           "id": "hurt",
           "steps": [
-            { "who": "driver", "say": "It's my back." },
-            { "who": "grandson", "say": "He does his own stunts!" },
             {
               "who": "driver",
-              "say": "I fell off the bed. It was supposed to be off the bed and onto the pillows, and somebody moved the pillows."
+              "say": "It's my back.",
+              "acting": "wincing"
             },
-            { "act": { "who": "grandson", "do": "point", "to": "driver" } },
-            { "who": "grandson", "say": "They were in the shot!" }
+            {
+              "who": "grandson",
+              "say": "He does his own stunts!",
+              "acting": "proud, point"
+            },
+            {
+              "who": "driver",
+              "say": "I fell off the bed. It was supposed to be off the bed and onto the pillows, and somebody moved the pillows.",
+              "acting": "wincing, resentful@somebody moved, grandson:caught"
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "do": "point",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "grandson",
+              "say": "They were in the shot!",
+              "acting": "stubborn, openUp"
+            }
           ],
           "next": "hour"
         },
         {
           "id": "blood",
           "steps": [
-            { "who": "grandson", "say": "No! It's corn syrup and food coloring! You can taste it!" },
-            { "who": "driver", "say": "Don't taste it. It's been on the floor." },
-            { "who": "officer", "say": "So nobody's bleeding." },
-            { "who": "driver", "say": "I don't know. I can't really tell what's me." }
+            {
+              "who": "grandson",
+              "say": "No! It's corn syrup and food coloring! You can taste it!",
+              "acting": "bragging, noNo"
+            },
+            {
+              "who": "driver",
+              "say": "Don't taste it. It's been on the floor.",
+              "acting": "disgusted"
+            },
+            {
+              "who": "officer",
+              "say": "So nobody's bleeding.",
+              "acting": "driver:confused"
+            },
+            {
+              "who": "driver",
+              "say": "I don't know. I can't really tell what's me.",
+              "acting": "confused"
+            }
           ],
           "next": "hour"
         },
         {
           "id": "camera",
           "steps": [
-            { "who": "grandson", "say": "This is the last card! I can't, we don't get the room back!" },
-            { "who": "officer", "say": "Turn it off." },
-            { "who": "grandson", "say": "Can I turn it off in, like, one minute?" },
-            { "who": "driver", "say": "Just turn it off, Theo. I can't get up." },
-            { "act": { "piece": "camera", "set": "off" } }
+            {
+              "who": "grandson",
+              "say": "This is the last card! I can't, we don't get the room back!",
+              "acting": "panicked, whoa, pinch@last card"
+            },
+            {
+              "who": "officer",
+              "say": "Turn it off.",
+              "acting": "grandson:devastated"
+            },
+            {
+              "who": "grandson",
+              "say": "Can I turn it off in, like, one minute?",
+              "acting": "bargaining, pinch"
+            },
+            {
+              "who": "driver",
+              "say": "Just turn it off, Theo. I can't get up.",
+              "acting": "exhausted"
+            },
+            {
+              "act": {
+                "piece": "camera",
+                "set": "off"
+              }
+            }
           ],
           "next": "hour"
         },
         {
           "id": "hour",
           "steps": [
-            { "who": "officer", "say": "How long have you been lying there?" },
-            { "who": "driver", "say": "What time is it?" },
-            { "who": "officer", "say": "Two fifteen." },
-            { "wait": 2 },
-            { "who": "driver", "say": "He said ten minutes." },
-            { "who": "officer", "say": "When?" },
-            { "who": "driver", "say": "At one." },
             {
               "who": "officer",
-              "say": "You've been laying on this floor for over an hour? Did anybody call an ambulance?"
+              "say": "How long have you been lying there?",
+              "acting": "driver:confused, grandson:caught"
             },
-            { "who": "grandson", "say": "I was going to! I was gonna do it right after this take!" },
-            { "who": "driver", "say": "You said you called!" },
-            { "who": "grandson", "say": "I said I was gonna call!" }
+            {
+              "who": "driver",
+              "say": "What time is it?",
+              "acting": "confused"
+            },
+            {
+              "who": "officer",
+              "say": "Two fifteen.",
+              "acting": "driver:stunned"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "He said ten minutes.",
+              "acting": "disappointed, grandson:caught"
+            },
+            {
+              "who": "officer",
+              "say": "When?",
+              "acting": "driver:remembering"
+            },
+            {
+              "who": "driver",
+              "say": "At one.",
+              "acting": "deadpan"
+            },
+            {
+              "who": "officer",
+              "say": "You've been laying on this floor for over an hour? Did anybody call an ambulance?",
+              "acting": "driver:stunned, grandson:guilty"
+            },
+            {
+              "who": "grandson",
+              "say": "I was going to! I was gonna do it right after this take!",
+              "acting": "panicked, whoa, forcedSmile@this take"
+            },
+            {
+              "who": "driver",
+              "say": "You said you called!",
+              "acting": "hurt, grandson:caught"
+            },
+            {
+              "who": "grandson",
+              "say": "I said I was gonna call!",
+              "acting": "evasive, stop"
+            }
           ],
           "fork": {
             "choices": [
@@ -427,19 +826,42 @@
                 "label": "Call medics",
                 "say": "Dispatch, twelve, I need medics at the Alibi. Room four.",
                 "cmd": "ems",
-                "next": "ems"
+                "next": "ems",
+                "acting": "driver:relieved, grandson:alarmed"
               },
-              { "label": "Can you move your legs?", "say": "Can you move your feet for me?", "next": "legs" },
-              { "label": "Why didn't you call?", "say": "Why didn't you call anybody?", "next": "why" }
+              {
+                "label": "Can you move your legs?",
+                "say": "Can you move your feet for me?",
+                "next": "legs",
+                "acting": "driver:dreading"
+              },
+              {
+                "label": "Why didn't you call?",
+                "say": "Why didn't you call anybody?",
+                "next": "why",
+                "acting": "grandson:guilty"
+              }
             ]
           }
         },
         {
           "id": "legs",
           "steps": [
-            { "who": "driver", "say": "Yeah. A little. The left one goes. If I laugh, it's really bad." },
-            { "who": "officer", "say": "Okay. Don't laugh." },
-            { "who": "grandson", "say": "Can he do the left one again? That looked great." }
+            {
+              "who": "driver",
+              "say": "Yeah. A little. The left one goes. If I laugh, it's really bad.",
+              "acting": "wincing, amused@laugh"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Don't laugh.",
+              "acting": "driver:bitingBack"
+            },
+            {
+              "who": "grandson",
+              "say": "Can he do the left one again? That looked great.",
+              "acting": "starstruck, cock"
+            }
           ],
           "next": "ice"
         },
@@ -448,41 +870,92 @@
           "steps": [
             {
               "who": "grandson",
-              "say": "It's twelve hundred dollars! For an ambulance! The whole movie's four hundred!"
+              "say": "It's twelve hundred dollars! For an ambulance! The whole movie's four hundred!",
+              "acting": "disbelief, thisBig, chokingUp@four hundred"
             },
-            { "who": "driver", "say": "What did you spend four hundred on?" },
-            { "who": "grandson", "say": "The tape!" }
+            {
+              "who": "driver",
+              "say": "What did you spend four hundred on?",
+              "acting": "suspicious"
+            },
+            {
+              "who": "grandson",
+              "say": "The tape!",
+              "acting": "proud, point"
+            }
           ],
           "next": "ice"
         },
         {
           "id": "ems",
           "steps": [
-            { "who": "driver", "say": "Oh, thank God." },
+            {
+              "who": "driver",
+              "say": "Oh, thank God.",
+              "acting": "relieved"
+            },
             {
               "who": "grandson",
-              "say": "How long do they take? Do they come with the lights on? Could they come in with the lights on?"
+              "say": "How long do they take? Do they come with the lights on? Could they come in with the lights on?",
+              "acting": "lightbulb, count, starstruck@lights on?"
             },
-            { "who": "officer", "say": "Back up." }
+            {
+              "who": "officer",
+              "say": "Back up.",
+              "acting": "grandson:sulking"
+            }
           ],
           "next": "ice"
         },
         {
           "id": "ice",
           "steps": [
-            { "who": "officer", "say": "Who else is in here?" },
-            { "who": "driver", "say": "Just Greg. He went to get me ice." },
-            { "who": "officer", "say": "Who's Greg?" },
-            { "who": "grandson", "say": "He's the killer." },
-            { "wait": 2 },
-            { "who": "officer", "say": "He's what?" },
+            {
+              "who": "officer",
+              "say": "Who else is in here?",
+              "acting": "driver:remembering"
+            },
             {
               "who": "driver",
-              "say": "He's my roommate. He's really nice. If he comes in, he's got a mask on, he can't really see out of it, so just talk to him."
+              "say": "Just Greg. He went to get me ice.",
+              "acting": "grateful"
             },
-            { "who": "officer", "say": "How long ago did he go?" },
-            { "wait": 3 },
-            { "who": "driver", "say": "Greg?" }
+            {
+              "who": "officer",
+              "say": "Who's Greg?",
+              "acting": "driver:amused, grandson:lightbulb"
+            },
+            {
+              "who": "grandson",
+              "say": "He's the killer.",
+              "acting": "proud, slowNod"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "He's what?",
+              "acting": "driver:amused"
+            },
+            {
+              "who": "driver",
+              "say": "He's my roommate. He's really nice. If he comes in, he's got a mask on, he can't really see out of it, so just talk to him.",
+              "acting": "lovestruck, sheepish@mask on"
+            },
+            {
+              "who": "officer",
+              "say": "How long ago did he go?",
+              "acting": "driver:spacedOut"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Greg?",
+              "acting": "spacedOut"
+            }
           ],
           "next": "settle"
         },
@@ -491,26 +964,34 @@
           "steps": [
             {
               "who": "grandson",
-              "say": "Officer, hypothetically. If you came in again, but you said freeze."
+              "say": "Officer, hypothetically. If you came in again, but you said freeze.",
+              "acting": "scheming, rubHands, whispering"
             },
-            { "who": "driver", "say": "Theo." }
+            {
+              "who": "driver",
+              "say": "Theo.",
+              "acting": "exhausted"
+            }
           ],
           "fork": {
             "choices": [
               {
                 "label": "Go flag down the medics",
                 "say": "You. Go outside and wave the medics in. Go.",
-                "next": "flag"
+                "next": "flag",
+                "acting": "grandson:proud"
               },
               {
                 "label": "I'll stay with him",
                 "say": "I'm gonna stay right here with you. Okay?",
-                "next": "stay"
+                "next": "stay",
+                "acting": "driver:grateful"
               },
               {
                 "label": "You're both under arrest",
                 "say": "You taped off a room and left a man on the floor. Turn around.",
-                "next": "both"
+                "next": "both",
+                "acting": "grandson:mockShock, driver:alarmed"
               }
             ]
           }
@@ -518,44 +999,137 @@
         {
           "id": "flag",
           "steps": [
-            { "who": "grandson", "say": "Can I take the camera?" },
-            { "who": "officer", "say": "No." },
-            { "who": "grandson", "say": "Can I take my phone?" },
-            { "who": "officer", "say": "Go!" },
-            { "act": { "who": "grandson", "do": "walk", "to": "frontStep", "stop": 0.3 } },
-            { "wait": 2 },
-            { "who": "driver", "say": "He's a really good director. He's just nineteen." },
-            { "who": "officer", "say": "Don't talk. Just breathe." },
-            { "who": "driver", "say": "Was it scary? When you came in?" },
-            { "who": "officer", "say": "Yeah." },
-            { "who": "driver", "say": "Yeah? Good. That's good." }
+            {
+              "who": "grandson",
+              "say": "Can I take the camera?",
+              "acting": "hopeful, cock"
+            },
+            {
+              "who": "officer",
+              "say": "No.",
+              "acting": "grandson:sulking"
+            },
+            {
+              "who": "grandson",
+              "say": "Can I take my phone?",
+              "acting": "bargaining, pinch"
+            },
+            {
+              "who": "officer",
+              "say": "Go!",
+              "acting": "grandson:panicked"
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "do": "walk",
+                "to": "frontStep",
+                "stop": 0.3
+              }
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "He's a really good director. He's just nineteen.",
+              "acting": "proud, amused@nineteen"
+            },
+            {
+              "who": "officer",
+              "say": "Don't talk. Just breathe.",
+              "acting": "driver:resigned"
+            },
+            {
+              "who": "driver",
+              "say": "Was it scary? When you came in?",
+              "acting": "hopeful"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "acting": "driver:proud"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah? Good. That's good.",
+              "acting": "starstruck, relieved@good"
+            }
           ],
           "done": true
         },
         {
           "id": "stay",
           "steps": [
-            { "who": "driver", "say": "Thanks. My hand's cold." },
-            { "who": "officer", "say": "Which one?" },
-            { "who": "driver", "say": "The one that's in the syrup." },
-            { "act": { "who": "grandson", "do": "walk", "to": "driver", "stop": 1, "then": "stand" } },
-            { "act": { "who": "grandson", "hold": "towel" } },
+            {
+              "who": "driver",
+              "say": "Thanks. My hand's cold.",
+              "acting": "grateful"
+            },
+            {
+              "who": "officer",
+              "say": "Which one?",
+              "acting": "driver:confused"
+            },
+            {
+              "who": "driver",
+              "say": "The one that's in the syrup.",
+              "acting": "embarrassed"
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "do": "walk",
+                "to": "driver",
+                "stop": 1,
+                "then": "stand"
+              }
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "hold": "towel"
+              }
+            },
             {
               "who": "grandson",
-              "say": "I've got a towel. It's red, though. It's supposed to be white. It was white."
+              "say": "I've got a towel. It's red, though. It's supposed to be white. It was white.",
+              "acting": "sheepish, give, confused@supposed to be white"
             },
-            { "wait": 2 },
-            { "who": "driver", "say": "Somebody tell room three I'm sorry. I think I hit the wall." }
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Somebody tell room three I'm sorry. I think I hit the wall.",
+              "acting": "guilty"
+            }
           ],
           "done": true
         },
         {
           "id": "both",
           "steps": [
-            { "who": "grandson", "say": "For what?" },
-            { "who": "officer", "say": "You left him there!" },
-            { "who": "grandson", "say": "He said he was fine!" },
-            { "who": "driver", "say": "I was in character!" }
+            {
+              "who": "grandson",
+              "say": "For what?",
+              "acting": "mockShock, openUp"
+            },
+            {
+              "who": "officer",
+              "say": "You left him there!",
+              "acting": "grandson:caught"
+            },
+            {
+              "who": "grandson",
+              "say": "He said he was fine!",
+              "acting": "disbelief, point"
+            },
+            {
+              "who": "driver",
+              "say": "I was in character!",
+              "acting": "defiant"
+            }
           ],
           "done": true
         }
@@ -567,14 +1141,31 @@
       "within": 8,
       "if": "!cuffed",
       "with": "grandson",
-      "when": { "any": [{ "event": "reveal" }, { "event": "reach" }] },
+      "when": {
+        "any": [
+          {
+            "event": "reveal"
+          },
+          {
+            "event": "reach"
+          }
+        ]
+      },
       "start": "a",
       "nodes": [
         {
           "id": "a",
           "steps": [
-            { "who": "grandson", "say": "That's Greg! That's Greg! He's got ice!" },
-            { "who": "driver", "say": "Greg, take the mask off! He can't hear me. He can't hear in it." }
+            {
+              "who": "grandson",
+              "say": "That's Greg! That's Greg! He's got ice!",
+              "acting": "alarmed, stop, relieved@got ice"
+            },
+            {
+              "who": "driver",
+              "say": "Greg, take the mask off! He can't hear me. He can't hear in it.",
+              "acting": "exhausted, irritated@hear in it"
+            }
           ],
           "done": true
         }
@@ -585,12 +1176,20 @@
       "acted": true,
       "with": "grandson",
       "within": 16,
-      "when": { "event": "shot" },
+      "when": {
+        "event": "shot"
+      },
       "start": "a",
       "nodes": [
         {
           "id": "a",
-          "steps": [{ "who": "grandson", "say": "That's real. Oh my God. That one's real." }],
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "That's real. Oh my God. That one's real.",
+              "acting": "devastated, facepalm"
+            }
+          ],
           "done": true
         }
       ]

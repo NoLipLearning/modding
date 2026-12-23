@@ -200,6 +200,29 @@ head and chest still talk. Lines of ordinary calls, outside acted scenes, get on
 `sim/src/dialogue/gestures.ts`), unless the person holds something, walks, is cuffed or has an arms word. To watch a call's opening frame by
 frame: `/talk.html?call=<id>&from=60`, then `frameAt(62.5)` in the console.
 
+### Acting: faces and gestures on every line of the ordinary calls
+
+The 52 ordinary calls carry the same thing in one short string, on a line or on an answer the player picks:
+
+```json
+{ "who": "driver", "say": "I had like two. With dinner.", "acting": "sheepish, count@two, clerk:eyeRoll" }
+```
+
+Names are faces (`FACES`) or gestures (`BEATS`), in the order they happen. `@words` waits for those words of
+the line (they can't hold a comma), and `who:` in front gives it to somebody listening. What a face does by itself:
+
+- It starts with its word, stays for the line and a little after, then melts back into the mood, or into
+  the face the scene had set with an act. A line with no face of its own goes on in the last one.
+- On an officer's line everything belongs to a listener, so name them.
+- One face and one or two gestures are plenty. Nothing on a punch line but a straight face.
+- A line without `acting` gets a face guessed from its words (`sim/src/dialogue/guessFace.ts`).
+
+By themselves people look at whoever is talking, a speaker looks at whoever they answer, and whoever waits
+for the player to pick something gets restless (`sim/src/dialogue/attention.ts`). Whatever a scene has them
+look at comes first. Real Calls get none of this: every glance there is copied from the video.
+`packages/sim/test/lineActing.test.ts` checks the names, words and people; `actingPlay.test.ts` plays every call
+and fails on a face that flickers or a suspect who never says a word.
+
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
 
 ## Adding a model

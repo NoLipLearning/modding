@@ -1,5 +1,7 @@
 import type { Driver, World } from '../types';
 import type { SpokenEvent } from './floor';
+import { guessFace, plainFace } from './guessFace';
+import { faceFresh, facePassing, faceUntil, personOf } from '../stage';
 import { expressionFor, type Expression, type ExpressionCue } from './expressions';
 
 const endings: Partial<Record<Expression, Expression>> = {
@@ -27,6 +29,7 @@ const calmDown = new Set<Expression>([
   'ashamed',
 ]);
 const comic = new Set<Expression>(['goofy', 'amused', 'sarcastic', 'smug', 'innocent', 'deadpan', 'eyeRoll']);
+const faceOfLine = (text: string) => expressionFor(text) ?? guessFace(text);
 type Person = Pick<Driver, 'brain' | 'mood' | 'reaction'>;
 // The caller supplies only the actual spoken turn. No private story flags or RNG.
 export function nextReaction(
@@ -55,19 +58,7 @@ export function nextReaction(
           : bold > 0.68
             ? 'forcedSmile'
             : 'evasive';
-    } else if (q === 'check:truth') {
-      name = angry || rude > 0.7 ? 'offended' : nervous > 0.6 ? 'sheepish' : 'sideeye';
-      finish = bold > 0.7 ? 'deadpan' : 'embarrassed';
-    } else if (q === 'check:worry') {
-      name = stressed ? 'trembling' : 'confused';
-      finish = nervous > 0.6 ? 'pleading' : 'sheepish';
-    } else if (
-      q === 'check:need' ||
-      q === 'check:reset' ||
-      q === 'check:resume' ||
-      q === 'check:help' ||
-      q === 'check:heard'
-    ) {
+    } else if (q === 'check:resume' || q === 'check:help' || q === 'check:heard') {
       name = prev && calmDown.has(prev.name) ? 'trembling' : 'sheepish';
       finish = 'relieved';
     } else if (q === 'check:listen' || q === 'check:promise') {
@@ -97,7 +88,7 @@ export function nextReaction(
               : 'confused';
     }
   } else {
-    name = expressionFor(turn.line);
+    name = faceOfLine(turn.line);
     if (prev?.challenged) {
       name = angry ? 'furious' : stressed || nervous > 0.63 ? 'panicked' : (name ?? 'evasive');
       finish = angry ? 'resentful' : bold > 0.7 ? 'forcedSmile' : 'guilty';
@@ -144,7 +135,25 @@ export function nextReaction(
     ...(previous ? { previous } : {}),
   };
 }
+/** How long a line's face outlasts the line (seconds). */
+export const LINGER = 2.4;
 export function reactToTurn(world: World, e: SpokenEvent, duration: number) {
+  if (e.type === 'speak' && !world.incident.real) {
+    const who =
+      e.who === 'civilian' ? (e.civ ?? '') : e.who === 'driver' ? (e.si ? `extra${e.si}` : 'driver') : '';
+    // Still in the face of their last line: it goes on. A bystander's comes from the words.
+    const p = who ? personOf(world, who) : undefined;
+    const own = p && 'temper' in p ? p : undefined;
+    const guess = faceOfLine(e.text);
+    // A suspect's guessed face is his reaction's business (below); only plain talk needs one here.
+    const face = own
+      ? guess
+        ? undefined
+        : plainFace(e.text, own.temper.kind)
+      : (guess ?? plainFace(e.text));
+    const name = facePassing(world, who)?.name ?? face;
+    if (who && name && !faceFresh(world, who)) faceUntil(world, who, name, world.t + duration + LINGER);
+  }
   const turn =
     e.type === 'ask'
       ? { ask: e.id }

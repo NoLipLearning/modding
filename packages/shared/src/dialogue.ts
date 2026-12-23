@@ -184,12 +184,17 @@ export const CommonDialogueSchema = z
 export type CommonDialogue = z.infer<typeof CommonDialogueSchema>;
 
 /** Fills {name} placeholders from `vars`; unknown names are left as they are. */
-export function fillText(text: string, vars: Readonly<Record<string, string>>): string {
+export function fillText(text: string, vars: Readonly<Record<string, string>>, piece = false): string {
   // A value that opens a sentence gets its capital letter ("Honestly? Nothing.").
-  return text.replace(/\{(\w+)\}/g, (m, k: string, at: number) => {
-    const v = vars[k];
-    if (v === undefined) return m;
-    return at === 0 || /[.!?]\s+$/.test(text.slice(0, at)) ? v.charAt(0).toUpperCase() + v.slice(1) : v;
+  // One that ends its own sentence takes the line's full stop with it ("Small ones." not "Small ones..").
+  return text.replace(/\{(\w+)\}([.,!?]?)/g, (_, k: string, after: string, at: number) => {
+    const known = vars[k];
+    if (known === undefined) return `{${k}}${after}`;
+    const v =
+      /[.!?]$/.test(known) && after ? (after === ',' ? known.slice(0, -1) + ',' : known) : known + after;
+    return (at === 0 && !piece) || /[.!?]\s+$/.test(text.slice(0, at))
+      ? v.charAt(0).toUpperCase() + v.slice(1)
+      : v;
   });
 }
 

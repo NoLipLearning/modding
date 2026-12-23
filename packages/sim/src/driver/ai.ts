@@ -189,7 +189,7 @@ export function escape(world: World, car = false): void {
     // One of several got away: the call goes on with the others.
     radio(
       world,
-      `Unit 12, copy, the ${extra.label.toLowerCase()} got away on foot. Units will keep an eye out.`,
+      `Unit 12, copy, the ${extra.label.toLowerCase().replace(/^the /, '')} got away on foot. Units will keep an eye out.`,
     );
     return;
   }
