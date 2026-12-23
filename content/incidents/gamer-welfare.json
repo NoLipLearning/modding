@@ -147,6 +147,19 @@
     "grandson": null
   },
   "triggers": {
+    "jitters": {
+      "when": {
+        "after": 0.2
+      },
+      "do": [
+        {
+          "act": {
+            "who": "driver",
+            "twitch": 0.35
+          }
+        }
+      ]
+    },
     "knock": {
       "do": [
         {
@@ -726,7 +739,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "tearful"
+                "face": "tearful",
+                "twitch": 0
               }
             },
             {
