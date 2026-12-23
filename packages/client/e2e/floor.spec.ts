@@ -1,4 +1,4 @@
-import { expect, openGame, test } from './fixtures';
+import { expect, noScript, openGame, test } from './fixtures';
 
 /** The parts of the world this test reads and sets. */
 type FW = {
@@ -24,6 +24,7 @@ test('lines take their turns, captions follow them, and cutting in breaks a capt
   test.slow();
   await openGame(page);
   await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
+  await noScript(page);
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   /** Captions as they stand right after the game has drawn its next frame (it reads new lines then). */
   const shown = () =>
@@ -164,8 +165,9 @@ test('short reactions are heard and captioned, and hold nothing up', async ({ pa
   // Talk until someone reacts; the game draws it on its next frame. Some drivers never do (about half
   // the seeds), and new lines change which, so a quiet one is swapped for the next.
   let reacted = false;
-  for (const seed of [7, 3, 6, 12, 14, 24]) {
+  for (const seed of [7, 24, 10, 9, 1, 3, 6, 12]) {
     await page.evaluate((n) => window.__ci.start({ seed: n, driverMode: 'comply' }), seed);
+    await noScript(page, true);
     await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
     reacted = await talk(6);
     if (reacted) break;
@@ -213,6 +215,7 @@ test('a question over an answer cuts it off, and the person reacts', async ({ pa
   test.slow();
   await openGame(page);
   await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
+  await noScript(page);
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   const frame = <T>(read: () => T) =>
     page.evaluate(
@@ -299,6 +302,7 @@ test('left in silence after a question, the person says something about it', asy
   test.slow();
   await openGame(page);
   await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
+  await noScript(page);
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   const out = await page.evaluate(() => {
     const ci = window.__ci;
@@ -344,55 +348,50 @@ test('left in silence after a question, the person says something about it', asy
   expect(errors).toEqual([]);
 });
 
-test('the person asks the officer something, and the quick answers show up to pick from', async ({
+test('a call talks to the officer, and the answers to pick from show up in the quick list', async ({
   page,
   errors,
 }) => {
   test.slow();
   await openGame(page);
-  await page.evaluate(() =>
-    window.__ci.start({ seed: 11, driverMode: 'comply', stop: { personality: 'chief' } }),
-  );
+  await page.evaluate(() => window.__ci.start({ seed: 11, mission: 'traffic-stop', driverMode: 'comply' }));
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
-  const asked = await page.evaluate(() => {
+  /** Which choice of the conversation is open, or null. */
+  type SW = FW & { scene?: { on: number; node: string; forkAt: number } };
+  const open = await page.evaluate(() => {
     const ci = window.__ci;
-    const w = ci.world() as unknown as FW & { floor: { unasked: { back: unknown } } };
-    w.driver.exitAt = 0;
-    w.driver.beatAt = 9999;
-    for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
-    w.officer.pos = { x: w.driver.pos.x + 2.2, y: 0, z: w.driver.pos.z };
+    const w = ci.world() as unknown as SW;
+    // At the driver's window; say nothing until it is the officer's turn.
+    w.officer.pos = { x: w.driver.pos.x + 1.5, y: 0, z: w.driver.pos.z };
     const yaw = Math.atan2(-(w.driver.pos.x - w.officer.pos.x), -(w.driver.pos.z - w.officer.pos.z));
     w.officer.yaw = yaw;
     ci.input({ yaw, pitch: -0.05 });
-    // Stand there and say nothing until they ask something.
-    for (let i = 0; i < 30 * 90 && !w.floor.unasked.back; i++) ci.advance(1 / 30);
-    return w.events.filter((e) => e.type === 'unasked').length;
+    for (let i = 0; i < 30 * 60 && !(w.scene && w.scene.forkAt >= 0); i++) ci.advance(1 / 30);
+    return w.scene && w.scene.forkAt >= 0 ? w.scene.node : null;
   });
+  expect(open).toBeTruthy();
+  const choices = () =>
+    page.evaluate(() => window.__ci.wheel().quick.lines.filter((id) => id.startsWith('ask:scene:')));
   // The list under the crosshair is refreshed when a frame is drawn.
-  await expect
-    .poll(() =>
-      page.evaluate(() => window.__ci.wheel().quick.lines.filter((id) => id.startsWith('ask:back:')).length),
-    )
-    .toBeGreaterThanOrEqual(2);
-  const out = await page.evaluate(() => {
+  await expect.poll(async () => (await choices()).length).toBeGreaterThanOrEqual(2);
+  const pick = (await choices())[1]!.slice('ask:'.length);
+  const out = await page.evaluate((ask) => {
     const ci = window.__ci;
-    const w = ci.world() as unknown as FW & { floor: { freeAt: { talk: number } } };
-    const yaw = w.officer.yaw;
-    const look = { yaw, pitch: -0.05 };
-    // Wait for the question to finish, then give the second answer.
-    for (let i = 0; i < 300 && w.t < w.floor.freeAt.talk; i++) ci.advance(1 / 30);
-    ci.input({ ...look, ask: 'back:1' });
+    const w = ci.world() as unknown as SW;
+    const look = { yaw: w.officer.yaw, pitch: -0.05 };
+    const n = w.events.length;
+    ci.input({ ...look, ask });
     ci.advance(1 / 30);
     ci.input(look);
-    for (let i = 0; i < 30 * 12; i++) ci.advance(1 / 30);
-    return { answered: w.events.some((e) => e.type === 'answered') };
-  });
-  expect(asked).toBeGreaterThan(0);
+    ci.advance(10);
+    const later = w.events.slice(n);
+    const q = later.findIndex((e) => e.type === 'speak' && e.who === 'officer');
+    return {
+      asked: later[q]?.text,
+      answered: q >= 0 && later.slice(q + 1).some((e) => e.type === 'speak' && e.who === 'driver'),
+    };
+  }, pick);
+  expect(out.asked).toBeTruthy();
   expect(out.answered).toBe(true);
-  await expect
-    .poll(() =>
-      page.evaluate(() => window.__ci.wheel().quick.lines.filter((id) => id.startsWith('ask:back:')).length),
-    )
-    .toBe(0);
   expect(errors).toEqual([]);
 });

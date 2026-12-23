@@ -197,3 +197,16 @@ export async function menuTo(
   // Settings opens on its Quick tab; the tests work with every setting.
   if (screen === 'settings') await page.locator('#setTabAll').click();
 }
+
+/**
+ * The call under way without its scripted conversation (docs/scenes.md), so a test decides who says
+ * what: the same bench the sim's own tests use. Call it right after starting the call.
+ * `smallTalk`: as one of the case calls, the ones whose people still check in and ask things back.
+ */
+export async function noScript(page: Page, smallTalk = false): Promise<void> {
+  await page.evaluate((smallTalk) => {
+    const w = window.__ci.world() as unknown as { incident: object; scene?: unknown };
+    w.incident = { ...w.incident, scenes: undefined, ...(smallTalk ? { id: 'case-union-party' } : {}) };
+    delete w.scene;
+  }, smallTalk);
+}

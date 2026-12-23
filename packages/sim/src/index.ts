@@ -44,7 +44,15 @@ export {
 } from './scene';
 export { collide, OFFICER_RADIUS } from './player';
 export * from './skeleton';
-export { raycast, lineOfSight, driverSkeleton, suspectSkeleton, walkerIndex, type RayHit } from './raycast';
+export {
+  raycast,
+  lineOfSight,
+  driverSkeleton,
+  suspectSkeleton,
+  walkerId,
+  walkerIndex,
+  type RayHit,
+} from './raycast';
 export { someoneInView } from './civilians/target';
 export {
   issueCommand,

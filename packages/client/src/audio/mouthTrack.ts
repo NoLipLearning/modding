@@ -1,3 +1,6 @@
+import type { LipTrack } from './lipSync';
+import { lipsFor } from './lips';
+
 /** Read a short window from the decoded dialogue before it is mixed with other sounds.
  * The four steps share face textures. No analyser nodes or work on silent NPCs. */
 export function mouthStep(samples: Float32Array, hz: number, at: number): number {
@@ -51,8 +54,17 @@ export function lipsOf(text: string): { lips: number; open: number }[] {
   return out;
 }
 
+/** What a mouth should be doing now: the line's sounds and how far into them it is, or just how loud. */
+export type Speaking = { track: LipTrack | null; at: number; rough: number };
+/** A picture takes a moment to reach the screen, so the mouth is drawn for slightly later than now. */
+const AHEAD = 0.025;
+
+/** Officers have no slot of their own: whichever of them spoke last has this mouth. */
+export const OFFICER_MOUTH = 'officer';
+
 export class MouthTrack {
   private readonly active = new Map<string, () => number>();
+  private readonly lines = new Map<string, { track: LipTrack | null; at: () => number }>();
   start(
     slot: string,
     clock: () => number,
@@ -62,13 +74,29 @@ export class MouthTrack {
     length: number,
     rate: number,
     text = '',
+    /** What the recording is called, so its mouth is only worked out once. Left out: loudness alone. */
+    key?: string,
+    /** Seconds of the line already gone when it started. */
+    late = 0,
+    /** When it starts on `clock` (now, if left out). */
+    began = clock(),
   ) {
     const lips = lipsOf(text);
     // AudioBufferSourceNode.start can detach getChannelData's backing array.
     // Save only the small envelope, never a second copy of the recording.
     const steps = new Uint8Array(Math.ceil(length * 50) + 1);
     for (let i = 0; i < steps.length; i++) steps[i] = mouthStep(pcm, hz, from + i / 50);
-    const began = clock();
+    const line = {
+      track: null as LipTrack | null,
+      at: () => late + (clock() - began + AHEAD) * rate,
+    };
+    if (key) {
+      // The whole line, even when it is joined part way: the words only fit all of it.
+      const a = Math.max(0, Math.floor((from - late) * hz));
+      const b = Math.ceil((from + length) * hz);
+      lipsFor(key, text, { pcm: pcm.subarray(a, b), hz }, (t) => (line.track = t));
+    }
+    this.lines.set(slot, line);
     const current = () => {
       const elapsed = (clock() - began) * rate;
       if (elapsed < 0 || elapsed >= length) return 0;
@@ -79,9 +107,12 @@ export class MouthTrack {
       return lip.lips === LIPS.shut ? 0 : open + lip.lips * 4;
     };
     this.active.set(slot, current);
-    return () => {
-      if (this.active.get(slot) === current) this.active.delete(slot);
-    };
+    return () => this.shut(slot, current);
+  }
+  private shut(slot: string, current: () => number) {
+    if (this.active.get(slot) !== current) return;
+    this.active.delete(slot);
+    this.lines.delete(slot);
   }
   /** A line with no recording yet: the mouth goes by its letters. Returns how to stop it. */
   mime(slot: string, text: string, seconds: number, clock: () => number) {
@@ -91,16 +122,24 @@ export class MouthTrack {
       const lip = lips[Math.floor(((clock() - began) / seconds) * lips.length)];
       return lip?.open ? lip.open + lip.lips * 4 : 0;
     };
+    const line = { track: null as LipTrack | null, at: () => clock() - began + AHEAD };
+    lipsFor(`${text}|${seconds.toFixed(1)}`, text, { seconds }, (t) => (line.track = t));
+    this.lines.set(slot, line);
     this.active.set(slot, current);
-    return () => {
-      if (this.active.get(slot) === current) this.active.delete(slot);
-    };
+    return () => this.shut(slot, current);
+  }
+  /** The line this person is in the middle of, for a face that knows its sounds. */
+  speaking(slot: string): Speaking | undefined {
+    const l = this.lines.get(slot);
+    if (!l) return;
+    return { track: l.track, at: l.at(), rough: l.track ? 0 : (this.read(slot) & 3) / 3 };
   }
   read(slot: string) {
     return this.active.get(slot)?.() ?? 0;
   }
   clear() {
     this.active.clear();
+    this.lines.clear();
   }
 }
 export const mouths = new MouthTrack();

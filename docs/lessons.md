@@ -100,3 +100,6 @@ costs you time, in the form "do this, because that happened".
   already shouting as the reference (`tools/voice-studio/takes.py`, which also makes several takes of a line: `<key>-t2`, `-t3`).
 - A passing sound check can be luck (Dec 23): the dialogue score passed on two hand-picked seeds while a typical stop had dispatch talking over
   people three times. New line lengths moved the timing and it failed. When a seeded check fails after a change of length, look at 20 seeds first.
+- Anything stuck on a head has to bend with it (Dec 23): faces are rubber now (`faceRig.ts`), so hats, glasses, beards and wounds hang from the
+  neck pivot and are picked up by themselves. Work out a spot on the head with `HumanView.bent`, not from the pivot alone. Look at every mood, hat
+  and wound at `/faces.html?show=moods|wear|hurt|crowd` (add `&faces=old` for the flat faces).

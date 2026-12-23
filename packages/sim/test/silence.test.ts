@@ -190,7 +190,9 @@ describe('the twenty-second prompt', () => {
       // gentle way of asking whether the officer is still there.)
       if (!level || ['ride-along', 'grill-incident', 'person-in-crisis'].includes(incident.id)) continue;
       const w = createWorld(level, incident, { seed: 3, driverMode: 'comply' });
-      for (let i = 0; i < 30 * 200 && !of(w, 'silence').some((e) => e.kind === 'prompt'); i++) {
+      // (A written scene carries itself for up to three and a half minutes with its real recordings;
+      // the twenty seconds only start once it has gone quiet.)
+      for (let i = 0; i < 30 * 300 && !of(w, 'silence').some((e) => e.kind === 'prompt'); i++) {
         const d = w.driver;
         w.officer.pos = { x: d.pos.x + 2, y: w.officer.pos.y, z: d.pos.z + 0.5 };
         step(w, { ...emptyInput(w), ...aimAtDriver(w) });

@@ -15,6 +15,7 @@ test('flashlight, backup and orders build no new shaders mid-call', async ({ pag
   // Let a few frames draw so every program the scene starts with is built.
   await page.waitForTimeout(1500);
   const before = await page.evaluate(() => window.__ci.programs());
+  const namesBefore = await page.evaluate(() => window.__ci.programNames());
   const step = async (input: object, seconds: number) => {
     await page.evaluate(
       ([i, s]) => {
@@ -34,7 +35,10 @@ test('flashlight, backup and orders build no new shaders mid-call', async ({ pag
   // Look back down the road so Unit 14's car and its light bar are drawn as he pulls up.
   await step({ yaw: 0, pitch: -0.02 }, 24);
   const after = await page.evaluate(() => window.__ci.programs());
-  expect(after - before, `programs before ${before}, after ${after}`).toBe(0);
+  const fresh = (await page.evaluate(() => window.__ci.programNames())).filter(
+    (n) => !namesBefore.includes(n),
+  );
+  expect(after - before, `programs before ${before}, after ${after}: ${fresh.join(' ; ')}`).toBe(0);
   expect(errors).toEqual([]);
 });
 
