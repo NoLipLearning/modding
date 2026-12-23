@@ -1,4 +1,4 @@
-import { type Vec3 } from '@ci/shared';
+import { heightAt, type Vec3 } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { collide } from './player';
 import { collideDoors, doorDistance } from './doors';
@@ -30,7 +30,6 @@ export function walkStep(
     pos.x += (dx / d) * stepLen;
     pos.z += (dz / d) * stepLen;
   }
-  pos.y = 0;
   (world.level.doors ?? []).forEach((def, i) => {
     const st = world.doors[i]!;
     if (st.open || st.locked || def.kind === 'gate') return;
@@ -42,5 +41,6 @@ export function walkStep(
   });
   collide(pos, radius, geometryNow(world).solids, world.level.bounds);
   collideDoors(world, pos, radius);
+  pos.y = heightAt(world.level, pos.x, pos.z);
   return { yaw: Math.atan2(dx, dz), arrived: path.length === 0 };
 }

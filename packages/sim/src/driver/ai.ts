@@ -4,7 +4,7 @@ import { suspectFists, tickDriverFists } from '../fists';
 import { bleedOutSeconds } from '../bleed';
 import { HUNCH_TURN, torsoHurt, woundPose } from './woundPose';
 import { modReachItem } from '../modifiers';
-import { clamp, damp, dist2d, lerp, wrapAngle, type Vec3 } from '@ci/shared';
+import { clamp, damp, dist2d, heightAt, lerp, wrapAngle, type Vec3 } from '@ci/shared';
 import { pointAt } from '../points';
 import { POSES } from '../skeleton';
 import { endMission, radio } from '../mission';
@@ -19,7 +19,7 @@ import { pulledOut } from '../acting';
 import { drivingAway, stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist, updateJumpOut } from './twists';
-import { lineOfSight } from '../raycast';
+import { above, lineOfSight } from '../raycast';
 import { onGurney } from '../ems';
 import { emsCared } from '../emsPatient';
 import {
@@ -174,7 +174,7 @@ function waitingForOfficer(world: World, dist: number): boolean {
   // A runner in a shootout doesn't wait to be seen: the gunfire is his cue.
   if (shootoutRunner(world)) return false;
   const o = world.officer;
-  if (dist > 12 || !lineOfSight(world, { ...d.pos, y: 1.6 }, { ...o.pos, y: 1.6 })) return true;
+  if (dist > 12 || !lineOfSight(world, above(world, d.pos, 1.6), above(world, o.pos, 1.6))) return true;
   const beat = world.incident.beats.find((b) => b.id === 'reach');
   d.beatAt = beat ? world.t + world.rng.range(beat.after[0], beat.after[1]) : 1e9;
   driverSay(world, freshLine(world, 'agit'), true);
@@ -559,6 +559,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       if (d.pos.z < 10.5 && d.pos.x < -3.4) dx = Math.max(dx, 0.3);
       const speed = (d.legHits > 0 ? 2.6 : fleeSpeed(world, 4.9)) * blindRunner.mul;
       d.pos = { x: clamp(d.pos.x + dx * speed * DT, -12, 7.5), y: 0, z: d.pos.z + dz * speed * DT };
+      d.pos.y = heightAt(world.level, d.pos.x, d.pos.z);
       yawT = Math.atan2(dx, dz);
       d.runPhase += DT * 11;
       if (d.legHits >= 1 && world.rng.next() < DT * 1.5) {

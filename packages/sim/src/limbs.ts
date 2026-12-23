@@ -1,4 +1,4 @@
-import type { Vec3 } from '@ci/shared';
+import { heightAt, type Vec3 } from '@ci/shared';
 import { BLEED_MAX } from './bleed';
 import { dropGun } from './driver/actions';
 import { raycast, type RayHit } from './raycast';
@@ -64,7 +64,7 @@ export function takeLimb(world: World, limb: Limb, part: number, from: Vec3, dir
   const flat = Math.hypot(dir.x, dir.z) || 1;
   const fx = dir.x / flat;
   const fz = dir.z / flat;
-  const start = { x: from.x, y: 0.3, z: from.z };
+  const start = { x: from.x, y: heightAt(world.level, from.x, from.z) + 0.3, z: from.z };
   const wall = raycast(world, start, { x: fx, y: 0, z: fz }, THROW_M + 0.2, {
     driver: false,
     civilians: false,

@@ -233,6 +233,18 @@ export const LevelSchema = z.object({
   lights: z.array(LightS).optional(),
   /** What's drawn under everything: the original roadside scene (default) or a plain lot. */
   ground: z.enum(['route', 'plain']).optional(),
+  /**
+   * Hills: heights (m, 0 or more) on a square grid from the corner `at`, one row per step along z. People, bodies,
+   * shots and the drawn ground all follow it. Left out, the level is flat. Cars and paths ignore it.
+   */
+  terrain: z
+    .object({
+      at: XZ,
+      cell: z.number().positive(),
+      heights: z.array(z.array(z.number().min(0)).min(2)).min(2),
+    })
+    .refine((t) => t.heights.every((r) => r.length === t.heights[0]!.length), 'every row needs the same length')
+    .optional(),
   interior: InteriorS.optional(),
   /**
    * Buildings copied in from other level files, moved by `at`: their walls, rooms, furniture,

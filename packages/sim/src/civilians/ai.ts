@@ -13,7 +13,7 @@ import {
 import { civilianHint, makeBrain } from '../brain';
 import { hashSeed } from '../modifiers';
 import { POSES } from '../skeleton';
-import { lineOfSight } from '../raycast';
+import { above, lineOfSight } from '../raycast';
 import { findPath } from '../nav';
 import { walkStep } from '../walk';
 import { pointAt } from '../points';
@@ -132,7 +132,7 @@ function frightened(world: World, c: Civilian): boolean {
   return (
     (d.gunOut || d.knifeOut) &&
     dist2d(c.pos, d.pos) < 10 &&
-    lineOfSight(world, { ...c.pos, y: 1.5 }, { ...d.pos, y: 1.3 })
+    lineOfSight(world, above(world, c.pos, 1.5), above(world, d.pos, 1.3))
   );
 }
 

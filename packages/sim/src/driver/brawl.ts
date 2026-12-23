@@ -1,6 +1,6 @@
 import { dist2d } from '@ci/shared';
 import { civActive, civSay } from '../civilians/ai';
-import { lineOfSight } from '../raycast';
+import { above, lineOfSight } from '../raycast';
 import { POSES } from '../skeleton';
 import { DT, type World } from '../types';
 import { chase, driverSay } from './actions';
@@ -39,7 +39,7 @@ export function brawl(world: World, dist: number): { pose: number[]; yaw: number
   const o = world.officer;
   const c = world.civilians.find((x) => x.id === d.brawl);
   // He notices the officer only once he's close: from the street, the fight goes on.
-  if (d.brawlSeenAt < 0 && dist < NOTICE_M && lineOfSight(world, { ...d.pos, y: 1.6 }, { ...o.pos, y: 1.6 }))
+  if (d.brawlSeenAt < 0 && dist < NOTICE_M && lineOfSight(world, above(world, d.pos, 1.6), above(world, o.pos, 1.6)))
     d.brawlSeenAt = world.t;
   const over =
     !c ||
