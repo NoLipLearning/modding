@@ -2854,6 +2854,9 @@
               "loud": 2.5
             },
             {
+              "wait": 1.4
+            },
+            {
               "act": {
                 "who": "driver",
                 "do": "walk",
