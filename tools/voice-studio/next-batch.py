@@ -1,6 +1,9 @@
 """Hand Voice Studio lines that are written but not in the game yet, so they can be recorded first.
 
-  python3 tools/voice-studio/next-batch.py <batch.json> <git branch the lines are on>
+  python3 tools/voice-studio/next-batch.py <batch.json> <git branch the lines are on> [ready.json ...]
+
+A ready.json is a whole call in next-batch.json's own shape, made by its own script (the Real Calls are not on the cast
+sheet). Those calls go first. A line may say `how` it is said ("shouting, out of breath"): style words over the voice.
 
 Writes tools/voice-studio/next-batch.json. Merge that file into the game branch: the studio reads it from there and shows a
 "Record new calls" button. Only lines from the newest file are recorded, so run this again whenever the words change. Once the
@@ -15,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
-def main(batch: str, branch: str) -> None:
+def main(batch: str, branch: str, *ready: str) -> None:
     def show(path: str, at: str = branch):
         return json.loads(subprocess.run(['git', 'show', f'{at}:{path}'], capture_output=True, check=True, cwd=HERE).stdout)
     b = json.loads(Path(batch).read_text(encoding='utf8'))
@@ -43,9 +46,16 @@ def main(batch: str, branch: str) -> None:
             new[pid] = {**{x: c[x] for x in ('id', 'group', 'name', 'call', 'bio', 'quote', 'where', 'slot', 'sex', 'look') if x in c},
                         'hint': hints[pid], 'lines': []}
     lines.sort(key=lambda l: b['calls'].index(l['call']))
-    out = dict(calls=b['calls'], people=list(new.values()), lines=lines)
+    calls, people = list(b['calls']), list(new.values())
+    for f in reversed(ready):
+        d = json.loads(Path(f).read_text(encoding='utf8'))
+        if lost := {l['who'] for l in d['lines']} - set(sheet) - {p['id'] for p in d['people']}:
+            sys.exit(f'{f}: nobody knows {", ".join(sorted(lost))}.')
+        calls, people, mine = d['calls'] + calls, d['people'] + people, {(l['who'], l['k']) for l in d['lines']}
+        lines = d['lines'] + [l for l in lines if (l['who'], l['k']) not in mine]
+    out = dict(calls=calls, people=people, lines=lines)
     (HERE / 'next-batch.json').write_text(json.dumps(out, indent=1, ensure_ascii=False) + '\n', encoding='utf8')
-    print(f'{len(lines)} lines, {len({l["who"] for l in lines})} people, new: {", ".join(new) or "nobody"}. '
+    print(f'{len(lines)} lines, {len({l["who"] for l in lines})} people, new: {", ".join(p["id"] for p in people) or "nobody"}. '
           f'Left out: {waiting} dispatch and Dozer lines, until that voice is picked.')
 
 
