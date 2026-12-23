@@ -908,6 +908,11 @@
  },
  {
   "voice": "civilian",
+  "key": "can-i-at-least-stand-upwind-a65334",
+  "text": "Can I at least stand upwind?"
+ },
+ {
+  "voice": "civilian",
   "key": "can-i-borrow-your-phone-im-a08f39",
   "text": "Can I borrow your phone? I'm locked out of mine. It's kind of urgent."
  },
@@ -1079,6 +1084,11 @@
   "slots": [
    "pump-dispute/clerk"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "can-we-do-this-somewhere-else-306279",
+  "text": "Can we do this somewhere else?"
  },
  {
   "voice": "civilian",
@@ -5322,6 +5332,22 @@
  },
  {
   "voice": "civilian",
+  "key": "i-cant-see-am-i-dead-439a97",
+  "text": "I can't see! Am I dead?",
+  "slots": [
+   "fire/9"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-cant-see-any-of-you-fb573f",
+  "text": "I can't see any of you!",
+  "slots": [
+   "fire/0"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-cant-see-shit-60bf66",
   "text": "I can't see shit!",
   "slots": [
@@ -5861,6 +5887,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-have-asthma-cd6ab0",
+  "text": "I have asthma!"
+ },
+ {
+  "voice": "civilian",
   "key": "i-have-the-bylaws-right-here-3ffb8f",
   "text": "I have the bylaws right here. Laminated. All ninety pages."
  },
@@ -6304,6 +6335,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-quit-smoking-for-this-470469",
+  "text": "I quit smoking for this?",
+  "slots": [
+   "fire/10"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-really-dont-5339ee",
   "text": "I really don't.",
   "slots": [
@@ -6451,6 +6490,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-swallowed-it-i-swallowed-some-cd37ea",
+  "text": "I swallowed it! I swallowed some!",
+  "slots": [
+   "fire/8"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-swung-back-out-of-respect-510543",
   "text": "I swung back out of respect."
  },
@@ -6482,6 +6529,11 @@
   "slots": [
    "motel-noise/neighbor"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-think-i-just-ate-some-af35fd",
+  "text": "I think I just ate some of that."
  },
  {
   "voice": "civilian",
@@ -7436,6 +7488,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-gonna-throw-up-9f3185",
+  "text": "I'm gonna throw up!",
+  "slots": [
+   "fire/6"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-gonna-wait-outside-91376f",
   "text": "I'm gonna wait outside.",
   "slots": [
@@ -8209,6 +8269,11 @@
  },
  {
   "voice": "civilian",
+  "key": "is-anybody-else-tasting-pennies-2d60f6",
+  "text": "Is anybody else tasting pennies?"
+ },
+ {
+  "voice": "civilian",
   "key": "is-anyone-gonna-eat-that-donut-ca8992",
   "text": "Is anyone gonna eat that donut? I'm asking for a witness."
  },
@@ -8657,6 +8722,14 @@
   "voice": "civilian",
   "key": "is-this-an-official-visit-because-21eb02",
   "text": "Is this an official visit? Because that needs forty-eight hours' notice."
+ },
+ {
+  "voice": "civilian",
+  "key": "is-this-bad-for-you-dfe695",
+  "text": "Is this bad for you?",
+  "slots": [
+   "fire/9"
+  ]
  },
  {
   "voice": "civilian",
@@ -9131,6 +9204,11 @@
  },
  {
   "voice": "civilian",
+  "key": "its-going-right-in-my-mouth-8945b1",
+  "text": "It's going right in my mouth!"
+ },
+ {
+  "voice": "civilian",
   "key": "its-got-a-full-size-spare-49359f",
   "text": "It's got a full size spare!",
   "slots": [
@@ -9169,6 +9247,19 @@
   "text": "It's in his shoe.",
   "slots": [
    "case-pump-three/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "its-in-my-eyes-its-in-39838e",
+  "text": "It's in my eyes! It's in my eyes!"
+ },
+ {
+  "voice": "civilian",
+  "key": "its-in-my-lungs-its-in-34925a",
+  "text": "It's in my lungs! It's in my lungs!",
+  "slots": [
+   "fire/1"
   ]
  },
  {
@@ -10135,6 +10226,14 @@
   "text": "My jacket's in your truck.",
   "slots": [
    "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "my-mask-is-in-the-truck-ee6899",
+  "text": "My mask is in the truck!",
+  "slots": [
+   "fire/4"
   ]
  },
  {
@@ -11108,6 +11207,11 @@
  },
  {
   "voice": "civilian",
+  "key": "oh-my-god-that-smells-e64a43",
+  "text": "Oh my God, that smells."
+ },
+ {
+  "voice": "civilian",
   "key": "oh-my-god-the-boat-is-d82c60",
   "text": "Oh my God. The boat? Is this about the boat?",
   "slots": [
@@ -11234,6 +11338,14 @@
   "text": "Oh, thank you.",
   "slots": [
    "pump-dispute/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "oh-that-is-nasty-fa61fd",
+  "text": "Oh, that is nasty!",
+  "slots": [
+   "fire/3"
   ]
  },
  {
@@ -13148,6 +13260,11 @@
   "slots": [
    "free-refill/otherMan"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "thats-in-my-hair-now-thats-e583a1",
+  "text": "That's in my hair now. That's just in my hair."
  },
  {
   "voice": "civilian",
@@ -15105,6 +15222,11 @@
  },
  {
   "voice": "civilian",
+  "key": "what-is-that-is-that-plastic-5ffccf",
+  "text": "What is that? Is that plastic?"
+ },
+ {
+  "voice": "civilian",
   "key": "what-is-the-matter-with-you-e639d1",
   "text": "What is the matter with you?",
   "slots": [
@@ -15313,6 +15435,14 @@
  },
  {
   "voice": "civilian",
+  "key": "where-did-everybody-go-2076b8",
+  "text": "Where did everybody go?",
+  "slots": [
+   "fire/11"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "where-do-we-fill-these-55ddd8",
   "text": "Where do we fill these?",
   "slots": [
@@ -15326,6 +15456,11 @@
   "slots": [
    "test-drive/dale"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "whered-you-go-i-cant-see-f5f4df",
+  "text": "Where'd you go? I can't see you."
  },
  {
   "voice": "civilian",
@@ -15388,6 +15523,14 @@
   "text": "Who did that?",
   "slots": [
    "fire/4"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "who-has-the-air-does-anybody-1a72fc",
+  "text": "Who has the air? Does anybody have air?",
+  "slots": [
+   "fire/0"
   ]
  },
  {
@@ -15896,6 +16039,11 @@
   "voice": "civilian",
   "key": "you-got-a-napkin-e6c37f",
   "text": "You got a napkin?"
+ },
+ {
+  "voice": "civilian",
+  "key": "you-guys-are-making-it-worse-2c5967",
+  "text": "You guys are making it worse!"
  },
  {
   "voice": "civilian",
@@ -27862,6 +28010,11 @@
  },
  {
   "voice": "driver",
+  "key": "can-i-at-least-stand-upwind-a65334",
+  "text": "Can I at least stand upwind?"
+ },
+ {
+  "voice": "driver",
   "key": "can-i-be-arrested-tomorrow-tomorrows-983e83",
   "text": "Can I be arrested tomorrow? Tomorrow's wide open."
  },
@@ -28289,6 +28442,11 @@
   "voice": "driver",
   "key": "can-we-do-this-outside-the-f98315",
   "text": "Can we do this outside? The light's bad."
+ },
+ {
+  "voice": "driver",
+  "key": "can-we-do-this-somewhere-else-306279",
+  "text": "Can we do this somewhere else?"
  },
  {
   "voice": "driver",
@@ -43422,6 +43580,11 @@
  },
  {
   "voice": "driver",
+  "key": "i-have-asthma-cd6ab0",
+  "text": "I have asthma!"
+ },
+ {
+  "voice": "driver",
   "key": "i-have-it-on-video-its-b6ea85",
   "text": "I have it on video! It's mostly my thumb, but it's on video!"
  },
@@ -45239,6 +45402,11 @@
   "voice": "driver",
   "key": "i-texted-her-in-game-chat-4e0791",
   "text": "I texted her. In game chat."
+ },
+ {
+  "voice": "driver",
+  "key": "i-think-i-just-ate-some-af35fd",
+  "text": "I think I just ate some of that."
  },
  {
   "voice": "driver",
@@ -50790,6 +50958,11 @@
  },
  {
   "voice": "driver",
+  "key": "is-anybody-else-tasting-pennies-2d60f6",
+  "text": "Is anybody else tasting pennies?"
+ },
+ {
+  "voice": "driver",
   "key": "is-colleen-gonna-see-that-2c22c5",
   "text": "Is Colleen gonna see that?"
  },
@@ -54632,6 +54805,11 @@
  },
  {
   "voice": "driver",
+  "key": "its-going-right-in-my-mouth-8945b1",
+  "text": "It's going right in my mouth!"
+ },
+ {
+  "voice": "driver",
   "key": "its-gonna-be-one-of-these-ab8e7e",
   "text": "It's gonna be one of these.",
   "slots": [
@@ -55011,6 +55189,11 @@
   "voice": "driver",
   "key": "its-in-my-belt-im-not-35b00f",
   "text": "It's in my belt. I'm not touching it."
+ },
+ {
+  "voice": "driver",
+  "key": "its-in-my-eyes-its-in-39838e",
+  "text": "It's in my eyes! It's in my eyes!"
  },
  {
   "voice": "driver",
@@ -67343,6 +67526,11 @@
  },
  {
   "voice": "driver",
+  "key": "oh-my-god-that-smells-e64a43",
+  "text": "Oh my God, that smells."
+ },
+ {
+  "voice": "driver",
   "key": "oh-nice-124710",
   "text": "Oh, nice.",
   "slots": [
@@ -79068,6 +79256,11 @@
  },
  {
   "voice": "driver",
+  "key": "thats-in-my-hair-now-thats-e583a1",
+  "text": "That's in my hair now. That's just in my hair."
+ },
+ {
+  "voice": "driver",
   "key": "thats-it-702cc3",
   "text": "That's it?",
   "slots": [
@@ -87343,6 +87536,11 @@
  },
  {
   "voice": "driver",
+  "key": "what-is-that-is-that-plastic-5ffccf",
+  "text": "What is that? Is that plastic?"
+ },
+ {
+  "voice": "driver",
   "key": "what-is-that-what-is-that-c3c9ca",
   "text": "What is that? What is that? I can't see!"
  },
@@ -88044,6 +88242,11 @@
   "slots": [
    "case-hoa-standoff/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "whered-you-go-i-cant-see-f5f4df",
+  "text": "Where'd you go? I can't see you."
  },
  {
   "voice": "driver",
@@ -93829,6 +94032,11 @@
   "voice": "driver",
   "key": "you-guys-are-fast-you-cheat-cf6f7f",
   "text": "You guys are fast. You cheat, though, you got cars."
+ },
+ {
+  "voice": "driver",
+  "key": "you-guys-are-making-it-worse-2c5967",
+  "text": "You guys are making it worse!"
  },
  {
   "voice": "driver",

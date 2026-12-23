@@ -65,6 +65,7 @@ import { backupInput, updateBackupArrival } from './backup';
 import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
 import { updateFires } from './fires';
+import { updateSmoke } from './smoke';
 import { updateFireCrew } from './fireCrew';
 import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
 import { updateReactions } from './dialogue/beats';
@@ -653,6 +654,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateWalkers(world);
   updateFires(world);
   updateFireCrew(world);
+  updateSmoke(world);
   if (world.opts.patrol) {
     // Nothing to record between calls; keep the last few frames so the view can draw them.
     updateFloor(world);

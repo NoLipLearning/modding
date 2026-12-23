@@ -5,6 +5,9 @@ import {
   ENGINE,
   FIRE_CREW,
   lightFire,
+  smokeAt,
+  SMOKE_LINES,
+  smokeReach,
   step,
   stateHash,
   type World,
@@ -98,5 +101,42 @@ describe('the fire department', () => {
     expect(w.fires).toHaveLength(1);
     step(w, emptyInput(w));
     expect(w.fireCrew?.phase).toBe('enRoute');
+  });
+
+  test('the smoke rolls over everybody: they cough and complain, and stop once it has gone', () => {
+    const incident = CATALOG.incidents.find((i) => i.id === 'shoplifter')!;
+    const w = createWorld(CATALOG.levels[incident.level]!, incident, {
+      seed: 3,
+      driverMode: 'comply',
+      twists: 'none',
+    });
+    for (let i = 0; i < 60; i++) step(w, emptyInput(w));
+    const p = w.civilians[0]!.pos;
+    const f = lightFire(w, { x: p.x + 2, y: 0, z: p.z + 2, size: 1.2, cause: 'bin' })!;
+    let widest = 0;
+    let clear = 0;
+    for (let i = 0; i < 30 * 160 && clear < 30 * 10; i++) {
+      step(w, emptyInput(w));
+      const out = f.outAt === undefined ? undefined : w.t - f.outAt;
+      const reach = smokeReach(f.size, w.t - f.litAt, out);
+      widest = Math.max(widest, reach);
+      if (reach === 0) clear++;
+      // Nobody coughs in clean air.
+      for (const e of w.events)
+        if (e.type === 'cough' && e.t === w.t) expect(smokeAt(w, e.at.x, e.at.z)).toBeGreaterThan(0);
+    }
+    const coughs = w.events.filter((e) => e.type === 'cough');
+    const who = new Set(coughs.map((e) => e.who));
+    expect(widest).toBeGreaterThan(12);
+    expect(coughs.length).toBeGreaterThan(30);
+    expect([...who].filter((n) => n.startsWith('fire:')).length).toBeGreaterThan(5);
+    expect(who.has(w.civilians[0]!.id)).toBe(true);
+    const said = w.events.flatMap((e) =>
+      e.type === 'speak' && (SMOKE_LINES as readonly string[]).includes(e.text) ? [e.text] : [],
+    );
+    expect(said.length).toBeGreaterThan(2);
+    expect(new Set(said).size).toBe(said.length);
+    expect(clear).toBe(30 * 10);
+    expect(coughs.at(-1)!.t).toBeLessThan(w.t - 9);
   });
 });

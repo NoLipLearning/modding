@@ -20,14 +20,15 @@ const AT_ONCE = 3;
 
 /** What a fire and the fire department sound like, live and in the incident video. */
 export function createFireSound(): {
-  event(e: SimEvent, ear: Vec3): void;
+  /** `call`: the call's id, which with somebody's name on it is their voice. */
+  event(e: SimEvent, ear: Vec3, call: string): void;
   /** The steady noises: swells a quarter of a second apart that hand over, so they stop by themselves. */
   update(f: Frame): void;
 } {
   let beat = -1;
   let busy: number[] = [];
   return {
-    event(e, ear) {
+    event(e, ear, call) {
       if (e.type === 'fire') {
         if (e.phase === 'out') sfx.fireOut(e.at);
         else sfx.fireUp(e.at);
@@ -35,6 +36,11 @@ export function createFireSound(): {
         synth.log('soaked');
         const d = synth.out({ ...e.at, y: 1 });
         synth.noiseHit(d, 0.5, 2600, 500, e.man === undefined ? 0.5 : 0.3, 'bandpass', 0.6);
+      } else if (e.type === 'cough') {
+        // The one wearing the camera coughs right behind the microphone.
+        const own = e.who.startsWith('officer') && Math.hypot(e.at.x - ear.x, e.at.z - ear.z) < 0.6;
+        const slot = e.who.startsWith('fire:') ? fireSlot(Number(e.who.slice(5))) : `${call}/${e.who}`;
+        sfx.voice(['cough'], own ? undefined : e.at, own ? 0.5 : 0.75, 0, voicePick(slot));
       } else if (e.type === 'yell') {
         busy = busy.filter((t) => t > e.t && t < e.t + 8);
         if (busy.length >= AT_ONCE) return;

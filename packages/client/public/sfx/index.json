@@ -6,6 +6,11 @@
   "click": [
    "click.m4a"
   ],
+  "cough": [
+   "cough_1.m4a",
+   "cough_2.m4a",
+   "cough_3.m4a"
+  ],
   "cuff": [
    "cuff.m4a"
   ],

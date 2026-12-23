@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { SmokeLook } from './smokeEye';
 import { renderTime } from './timeOfDay';
 import { OUTLINE_HEX } from './style';
 import { LENS_DROPS, LENS_GLSL } from './lensDrops';
@@ -10,7 +11,7 @@ const QUAD_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.x
 
 /** Chest-camera look: fisheye, chromatic edges, bloom, laggy exposure, compression smear, grain, vignette. */
 const POST_FS = /* glsl */ `
-uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom,uBloomCut,uMip,uSat,uTrip,uWet;
+uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom,uBloomCut,uMip,uSat,uTrip,uWet,uSmoke;uniform vec3 uSmokeCol;uniform vec2 uSmokeLens;uniform mat4 uSmokeEye;uniform vec4 uSmokeBanks[4];
 varying vec2 vUv;
 ${LENS_GLSL}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -24,6 +25,30 @@ float outline(vec2 uv){
   float zn=min(min(min(c,l),min(r,u)),d);
   float e=max(-(l+r-2.*c),-(u+d-2.*c))/zn;
   return smoothstep(.07,.14,e)*(1.-smoothstep(45.,110.,zn));
+}
+/* Smoke lying over the ground (smokeEye.ts): a low dome round each fire, thickest in the middle. What is
+   seen through it is lost by how much of it the eye looks through, from inside or from down the road, and
+   the ink lines go with it. In soft steps, like the solid puffs that roll about in it. */
+float smoke(vec2 uv){
+  vec3 v=vec3((uv.x*2.-1.)*uSmokeLens.x,(uv.y*2.-1.)*uSmokeLens.y,-1.);
+  vec3 dir=mat3(uSmokeEye)*v;vec3 eye=uSmokeEye[3].xyz;
+  float far=min(lz(uv),90.),sum=0.;
+  for(int i=0;i<4;i++){
+    vec4 b=uSmokeBanks[i];
+    if(b.z<=0.)continue;
+    vec3 size=vec3(b.z,min(5.5,b.z*.7),b.z);
+    vec3 o=(eye-vec3(b.x,0.,b.y))/size,d=dir/size;
+    float dd=dot(d,d),od=dot(o,d),oo=dot(o,o),q=od*od-dd*(oo-1.);
+    if(q<=0.)continue;
+    q=sqrt(q);
+    float t0=max(0.,(-od-q)/dd),t1=min(far,(-od+q)/dd);
+    if(t1<=t0)continue;
+    sum+=((1.-oo)*(t1-t0)-od*(t1*t1-t0*t0)-dd*(t1*t1*t1-t0*t0*t0)/3.)*length(dir)*b.w;
+  }
+  vec2 s=uv*vec2(uRes.x/uRes.y,1.)*3.;
+  float roll=sin(s.x*1.3+uTime*.35+sin(s.y*1.7-uTime*.22)*1.4)*.5+sin(s.y*2.3-uTime*.3+sin(s.x*2.1+uTime*.17))*.5;
+  float k=1.-exp(-sum*(.36+.08*roll));
+  return min(.93,mix(k,floor(k*7.+.5)/7.,.5));
 }
 /* The powder (sim/src/trip.ts): the picture breathes and swims, and every colour slides round the wheel,
    in slow bands that follow light and dark. Slow on purpose: nothing here flickers. */
@@ -93,6 +118,10 @@ void main(){
     c=mix(c,clamp(hue(v,1.15*sin(turn*.8)),0.,1.),min(.85,uTrip));
   }
   c=mix(c,uOutlineCol,outline(uG)*uOutline);
+  if(uSmoke>0.){
+    float k=smoke(uG);
+    c=mix(c,uSmokeCol,k);
+  }
   float g=hash(gl_FragCoord.xy+fract(uTime*7.)*91.)-.5;
   c+=g*uGrain*(1.15-l);
   c=floor(c*60.)/60.;
@@ -126,6 +155,8 @@ export type PostParams = {
   trip?: number;
   /** 0-1: how wet the lens is, hosed by the fire department. */
   wet?: number;
+  /** The smoke lying about, and the camera looking into it (smokeEye.ts); none when left out. */
+  smoke?: SmokeLook | null;
   /** Blood on the lens (lensDrops data); none when left out. */
   drops?: Float32Array;
 };
@@ -178,6 +209,11 @@ export function createBodycamPass(
       uSat: { value: 0.86 },
       uTrip: { value: 0 },
       uWet: { value: 0 },
+      uSmoke: { value: 0 },
+      uSmokeCol: { value: new THREE.Color() },
+      uSmokeLens: { value: new THREE.Vector2() },
+      uSmokeEye: { value: new THREE.Matrix4() },
+      uSmokeBanks: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
       uDrops: { value: Array.from({ length: LENS_DROPS }, () => new THREE.Vector4(0, 0, 0, -1)) },
     },
     vertexShader: QUAD_VS,
@@ -233,6 +269,8 @@ export function createBodycamPass(
       u.uDistort!.value = p.recon ? 0 : LENS_K * (p.fx ?? 1);
       // The grade is tuned for night; by day the sensor is less noisy and only real highlights bloom.
       const time = renderTime();
+      const pale = time === 'day' ? 1 : time === 'dusk' ? 0.72 : 0.44;
+      (u.uSmokeCol!.value as THREE.Color).setRGB(0.71 * pale, 0.72 * pale, 0.73 * pale);
       u.uGrain!.value = p.recon ? 0.03 : time === 'day' ? 0.03 : time === 'dusk' ? 0.045 : 0.055;
       u.uBloomCut!.value = time === 'day' ? 0.45 : time === 'dusk' ? 0.15 : 0;
       // Colour: a cheap sensor washes out in the dark and holds its colour in sunlight.
@@ -241,6 +279,12 @@ export function createBodycamPass(
       // The comfort setting calms the swimming, but the colours never go quite back.
       u.uTrip!.value = p.recon ? 0 : (p.trip ?? 0) * (0.35 + 0.65 * (p.fx ?? 1));
       u.uWet!.value = p.recon ? 0 : (p.wet ?? 0);
+      u.uSmoke!.value = p.smoke ? 1 : 0;
+      if (p.smoke) {
+        u.uSmokeLens!.value = p.smoke.lens;
+        u.uSmokeEye!.value = p.smoke.eye;
+        u.uSmokeBanks!.value = p.smoke.banks;
+      }
       u.uBloom!.value = bloom ? 1 : 0;
       (u.uDrops!.value as THREE.Vector4[]).forEach((v, i) =>
         p.drops ? v.fromArray(p.drops, i * 4) : v.set(0, 0, 0, -1),

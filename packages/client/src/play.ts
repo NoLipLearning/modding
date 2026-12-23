@@ -98,6 +98,7 @@ import { resolveKeys } from './keys';
 import { setListener, sfx, sting } from './audio/sfx';
 import { createCarRadio } from './audio/carRadio';
 import { createPieceMusic, musicPiece } from './audio/pieceMusic';
+import { smokeSeen } from './render/smokeEye';
 import { createFireSound, WET_S, yellerName } from './audio/fireSound';
 import { createPieceSounds } from './audio/pieceSounds';
 import { tickAcoustics } from './audio/acoustics';
@@ -841,7 +842,7 @@ export function createPlay(d: PlayDeps) {
     }
     if (e.type === 'officerUp' && e.by === (net ? net.me : 0) && !e.backup && !e.self)
       startGesture('revive', e.t);
-    fireSound.event(e, w.officer.pos);
+    fireSound.event(e, w.officer.pos, w.incident.id);
     switch (e.type) {
       case 'soaked':
         if (e.man === undefined && mine(e)) wetAt = e.t;
@@ -1690,6 +1691,7 @@ export function createPlay(d: PlayDeps) {
             recon: false,
             drops: gore.lens,
             trip,
+            smoke: smokeSeen(w.frames.at(-1), cam),
             wet: Math.max(0, 1 - Math.max(0, w.t - wetAt) / WET_S),
             fade:
               camOff?.black || sceneDark(w)

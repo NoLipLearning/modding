@@ -943,6 +943,7 @@ export type World = {
   fires?: Fire[];
   fireWatch?: FireWatch;
   fireCrew?: FireCrew;
+  smoke?: import('./smoke').Smoke;
   /** The call's raccoons (see `critters.ts`); missing on a call without any. */
   critters?: Critters;
   /** The K9 unit on a traffic stop (see `k9.ts`): undefined until decided, null when there is none. */

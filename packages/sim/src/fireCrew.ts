@@ -620,6 +620,10 @@ function yell(world: World, c: FireCrew, man: number, when: YellWhen | null): bo
   return true;
 }
 
+/** Number `man` yells something for the moment, if they still have something to say about it. */
+export const yellFrom = (world: World, man: number, when: YellWhen): boolean =>
+  !!world.fireCrew && yell(world, world.fireCrew, man, when);
+
 function yelling(world: World, c: FireCrew): void {
   if (world.t < c.nextYell) return;
   const f = fireOf(world, c);

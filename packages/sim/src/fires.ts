@@ -45,6 +45,34 @@ const CATCH_S = 2.5;
 /** A taser's wires this near a pump are near enough for the fumes. */
 const FUMES = 1.1;
 
+/** The smoke rolls out this fast, hangs this long once the fire is out, and takes this long to thin. */
+const ROLL_S = 14;
+const HANG_S = 34;
+export const THIN_S = 14;
+
+/**
+ * How far the smoke of a fire reaches along the ground (metres), 0 when there is none left: out over the
+ * road while it burns, and half as far again over everybody once they have drowned it. The rules (who
+ * coughs) and the picture both ask this, so whoever looks like they are in it is in it.
+ */
+export function smokeReach(size: number, age: number, out?: number): number {
+  const before = (5.5 + size * 2.8) * Math.min(1, (age - (out ?? 0)) / ROLL_S);
+  if (out === undefined) return before;
+  if (out > HANG_S + THIN_S) return 0;
+  return before * (1 + 0.55 * Math.min(1, out / 7)) * Math.min(1, (HANG_S + THIN_S - out) / THIN_S);
+}
+
+/** How deep in the smoke somebody standing at `x, z` is: 0 clear of it, 1 in the thick of it. */
+export function smokeAt(world: World, x: number, z: number): number {
+  let deep = 0;
+  for (const f of world.fires ?? []) {
+    const out = f.outAt === undefined ? undefined : world.t - f.outAt;
+    const r = smokeReach(f.size, world.t - f.litAt, out);
+    if (r > 0) deep = Math.max(deep, Math.min(1, (1 - Math.hypot(f.x - x, f.z - z) / r) * 2.5));
+  }
+  return deep;
+}
+
 export const burning = (f: Fire): boolean => f.outAt === undefined;
 
 export function lightFire(

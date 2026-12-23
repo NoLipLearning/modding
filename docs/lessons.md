@@ -155,4 +155,8 @@ costs you time, in the form "do this, because that happened".
   taser: that sent the engine early and it boxed in the truck in the gas station call. Serious calls get no fire crew.
 - Water to reuse (a creek, a burst pipe): `render/water/waterGrid.ts`. `place` it, `add` water, `update` it; it runs downhill, stops at walls and
   keeps its volume. It is for looking at only: never let a rule read it, or co-op players drift apart.
-- See-through smoke lets the ink outlines of everything behind it show. Puffs are solid lumpy clouds that shrink away (`render/smokePuffs.ts`).
+- One look for every liquid (Eric, Dec 23): `render/liquid.ts`. Blood set it (solid deep colour, round lumpy edge, no foam or white rim); water is the
+  same recipe in blue. A new liquid is a new colour there, not a new material.
+- See-through smoke lets the ink outlines of everything behind it show. Puffs are solid lumpy clouds that shrink away (`render/smokePuffs.ts`), and the
+  haze between them is laid on in the bodycam pass after the outlines (`smoke()` in `bodycamPass.ts`). `smokeReach` in `sim/src/fires.ts` is how far it
+  goes, for the picture and for who coughs (`sim/src/smoke.ts`).

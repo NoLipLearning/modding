@@ -2,6 +2,7 @@ import { createFabricFlecks } from './fabricFlecks';
 import { createBloodTrail, startPool, poolOutline, type Pool, type WoundSpot } from './bloodTrail';
 import * as THREE from 'three';
 import { groundY } from './terrain';
+import { LIQUID, liquidMaterial, splashBlobs, splashStreak } from './liquid';
 import { toonUnique } from './style';
 import { BODY_SCALE, HIT_PARTS, type JointName } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
@@ -121,7 +122,7 @@ export function createGore(
           alphaTest: 0.5,
           transparent: false,
         })
-      : new THREE.PointsMaterial({ color: 0x6a0202, size: 0.05 }),
+      : new THREE.PointsMaterial({ color: LIQUID.blood.air, size: 0.05 }),
   );
   points.frustumCulled = false;
   scene.add(points);
@@ -136,14 +137,7 @@ export function createGore(
           polygonOffset: true,
           polygonOffsetFactor: -2,
         })
-      : toonUnique({
-          color: comic ? 0xd01212 : 0x3a0000,
-          raw: true,
-          roughness: 0.18,
-          metalness: 0.05,
-          polygonOffset: true,
-          polygonOffsetFactor: -2,
-        });
+      : liquidMaterial(comic ? 0xd01212 : LIQUID.blood.pool);
   const inkMat = new THREE.MeshBasicMaterial({
     color: 0x1c0000,
     polygonOffset: true,
@@ -159,29 +153,8 @@ export function createGore(
     polygonOffset: true,
     polygonOffsetFactor: -2,
   });
-  /** Splashes: blobs with a lumpy rim (perfect circles read as red dots, not blood). */
-  const blobs = [0, 1, 2, 3].map((v) => {
-    const g = new THREE.CircleGeometry(1, 22);
-    const a = g.attributes.position!;
-    for (let i = 1; i < a.count; i++) {
-      const k = comic
-        ? i % 2
-          ? 1.15 + ((hash32(v, i) % 1000) / 1000) * 0.5
-          : 0.5
-        : 0.62 + ((hash32(v, i) % 1000) / 1000) * 0.55;
-      a.setXY(i, a.getX(i) * k, a.getY(i) * k);
-    }
-    // Close the rim on itself.
-    a.setXY(a.count - 1, a.getX(1), a.getY(1));
-    return g;
-  });
-  /** A streak of flung blood: a drop with a long thin tail behind it (the tail points back along +x). */
-  const streak = new THREE.CircleGeometry(1, 18);
-  const sp = streak.attributes.position!;
-  for (let i = 1; i < sp.count; i++) {
-    const x = sp.getX(i);
-    if (x > 0) sp.setXY(i, x * 4.5, sp.getY(i) * (1 - x) * (1 - x));
-  }
+  const blobs = splashBlobs(comic);
+  const streak = splashStreak();
   const disc = new THREE.CircleGeometry(1, 12);
   /** An exit wound's torn edge: a circle with every other rim point pulled in. */
   const jagged = new THREE.CircleGeometry(1, 14);

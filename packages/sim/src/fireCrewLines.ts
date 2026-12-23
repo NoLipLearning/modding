@@ -13,6 +13,8 @@ export type YellWhen =
   | 'hit'
   /** It is out, and only the captain has noticed. */
   | 'out'
+  /** Somebody has breathed in. */
+  | 'smoke'
   /** Packing up. */
   | 'pack'
   /** The engine is going without them. */
@@ -92,11 +94,40 @@ export const FIRE_YELLS: readonly Yell[] = [
     "I'm here! I'm here! What do we got?",
     "It's Kevin's hose! Kevin has the hose!",
   ),
+  // In the smoke they made.
+  ...y(0, 'smoke', 'Who has the air? Does anybody have air?', "I can't see any of you!"),
+  ...y(1, 'smoke', "It's in my lungs! It's in my lungs!"),
+  ...y(3, 'smoke', 'Oh, that is nasty!'),
+  ...y(4, 'smoke', 'My mask is in the truck!'),
+  ...y(6, 'smoke', "I'm gonna throw up!"),
+  ...y(8, 'smoke', 'I swallowed it! I swallowed some!'),
+  ...y(9, 'smoke', 'Is this bad for you?', "I can't see! Am I dead?"),
+  ...y(10, 'smoke', 'I quit smoking for this?'),
+  ...y(11, 'smoke', 'Where did everybody go?'),
   ...y(2, 'hit', 'Gah! My eyes!'),
   ...y(4, 'hit', 'Who did that?'),
   ...y(8, 'hit', "I'm drowning!"),
   ...y(11, 'hit', 'What was that? What was that?'),
 ];
+
+/**
+ * What anybody else says, standing in it. A cough comes first, so these are what you get out between
+ * two of them. Said by suspects and bystanders alike.
+ */
+export const SMOKE_LINES = [
+  "It's going right in my mouth!",
+  "It's in my eyes! It's in my eyes!",
+  'Can we do this somewhere else?',
+  'Oh my God, that smells.',
+  "Where'd you go? I can't see you.",
+  'What is that? Is that plastic?',
+  'I have asthma!',
+  "That's in my hair now. That's just in my hair.",
+  'Can I at least stand upwind?',
+  'I think I just ate some of that.',
+  'Is anybody else tasting pennies?',
+  'You guys are making it worse!',
+] as const;
 
 /** Men and women on the crew, by number (everyone in the game has one, for their body and their voice). */
 export const FIRE_SEX: readonly ('m' | 'f')[] = ['m', 'm', 'f', 'f', 'm', 'm', 'm', 'f', 'm', 'm', 'f', 'm'];

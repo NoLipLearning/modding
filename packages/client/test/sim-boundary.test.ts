@@ -16,6 +16,8 @@ const ALLOWED = new Set([
   'FIRE_CREW',
   'FIRE_SEX',
   'crewPose',
+  // Read-only: how far a fire's smoke reaches.
+  'smokeReach',
   'THROW_AT',
   'ENGINE_HALF',
   'jetAt',

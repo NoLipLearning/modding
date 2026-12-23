@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GRAVITY } from '@ci/sim';
-import { toonUnique } from '../style';
+import { LIQUID, liquidMaterial } from '../liquid';
 
 /**
  * Water in the air: drops that are thrown, fall under gravity on their own, and burst where they land.
@@ -13,7 +13,8 @@ export type Drops = {
   throw(x: number, y: number, z: number, vx: number, vy: number, vz: number, r: number, until?: number): void;
   /** A burst of small ones going up and out. */
   burst(x: number, y: number, z: number, n: number, speed: number, r?: number): void;
-  update(dt: number): void;
+  /** `eye`: where it is seen from. One right in front of the camera is drawn small, not as a great blue melon. */
+  update(dt: number, eye?: { x: number; y: number; z: number }): void;
   clear(): void;
   count(): number;
 };
@@ -27,8 +28,8 @@ export function createDrops(
   const W = 10;
   const a = new Float32Array(max * W);
   let n = 0;
-  const mat = toonUnique({ color: 0xbfe2f2, emissive: 0x274552 });
-  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat, max);
+  const mat = liquidMaterial(LIQUID.water.air, true);
+  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), mat, max);
   mesh.name = 'waterDrops';
   mesh.frustumCulled = false;
   mesh.castShadow = false;
@@ -71,7 +72,7 @@ export function createDrops(
         );
       }
     },
-    update(dt) {
+    update(dt, eye) {
       for (let i = 0; i < n; i++) {
         const o = i * W;
         a[o + 7]! -= dt;
@@ -96,9 +97,11 @@ export function createDrops(
         const v = dir.length();
         q.setFromUnitVectors(FWD, v > 1e-3 ? dir.divideScalar(v) : FWD);
         // Thin and tight as it leaves, fatter as the air breaks it up.
-        const r = a[o + 6]! * (a[o + 8] ? 1 : Math.min(1, 0.45 + a[o + 9]! * 1.1));
+        const off = eye ? Math.hypot(a[o]! - eye.x, a[o + 1]! - eye.y, a[o + 2]! - eye.z) : 9;
+        const small = Math.min(1, 0.12 + off * 0.3);
+        const r = small * a[o + 6]! * (a[o + 8] ? 1 : Math.min(1, 0.45 + a[o + 9]! * 1.1));
         // Drawn out along the way it is going, so a stream has no gaps in it.
-        s.set(r, r, r + a[o + 6]! * v * Math.max(0.14, 0.32 - a[o + 9]! * 0.35));
+        s.set(r, r, r + small * a[o + 6]! * v * Math.max(0.2, 0.34 - a[o + 9]! * 0.3));
         mesh.setMatrixAt(i, m4.compose(p.set(a[o]!, a[o + 1]!, a[o + 2]!), q, s));
       }
       mesh.instanceMatrix.needsUpdate = true;

@@ -14,7 +14,8 @@ export type Puffs = {
     z: number,
     o: { up?: number; vx?: number; vz?: number; r?: number; grow?: number; life?: number; color?: number },
   ): void;
-  update(dt: number): void;
+  /** `eye`: where it is seen from. A puff that would swallow the camera shrinks out of its way. */
+  update(dt: number, eye?: { x: number; y: number; z: number }): void;
   clear(): void;
   count(): number;
 };
@@ -74,7 +75,7 @@ export function createPuffs(max: number): Puffs {
       c.set(color).toArray(tint, n * 3);
       n++;
     },
-    update(dt) {
+    update(dt, eye) {
       for (let i = 0; i < n; i++) {
         const o = i * W;
         a[o + 8]! += dt;
@@ -105,9 +106,11 @@ export function createPuffs(max: number): Puffs {
           (a[o + 6]! + (a[o + 7]! - a[o + 6]!) * (1 - (1 - k) ** 2.5)) *
           Math.min(1, (1 - k) * 3.2) *
           Math.min(1, k * 14);
+        const off = eye ? Math.hypot(a[o]! - eye.x, a[o + 1]! - eye.y, a[o + 2]! - eye.z) : 9;
+        const room = Math.min(1, Math.max(0, off - 1.3) / (r * 2.4 + 0.3));
         // Each turned its own way (its size to come is as good a number as any), and rolling slowly.
         q.setFromAxisAngle(UP, a[o + 7]! * 97 + a[o + 8]! * 0.25);
-        m4.compose(p.set(a[o]!, a[o + 1]!, a[o + 2]!), q, s.set(r, r * 0.86, r));
+        m4.compose(p.set(a[o]!, a[o + 1]!, a[o + 2]!), q, s.set(r * room, r * 0.86 * room, r * room));
         mesh.setMatrixAt(i, m4);
       }
       (mesh.instanceColor!.array as Float32Array).set(tint.subarray(0, n * 3));

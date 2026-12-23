@@ -14,6 +14,7 @@ import {
 } from '@ci/director';
 import { callLooks, darkAt, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
+import { smokeSeen } from '../render/smokeEye';
 import { createFireSound, WET_S, yellerName } from '../audio/fireSound';
 import { createPieceSounds } from '../audio/pieceSounds';
 import { raccoonChatter, raccoonEvent } from '../audio/raccoonSounds';
@@ -357,7 +358,7 @@ export function createVideoPlayer(d: VideoDeps) {
     d.views.officerAct(e);
     tools.event(e, live, camIdx);
     if (!live) return;
-    fireSound.event(e, d.views.camera.position);
+    fireSound.event(e, d.views.camera.position, rec!.incidentId);
     if (e.type === 'shot') {
       const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;
       if (mate) {
@@ -1090,6 +1091,7 @@ export function createVideoPlayer(d: VideoDeps) {
         recon: orbit,
         fade: camOff?.black || (dark && !secOn) ? 1 : 0,
         drops: d.gore.lens,
+        smoke: smokeSeen(f, cam),
         wet: dashOn || dog || secOn ? 0 : Math.max(0, 1 - Math.max(0, t - wetAt) / WET_S),
       },
       dt,
