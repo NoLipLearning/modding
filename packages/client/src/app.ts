@@ -30,6 +30,7 @@ import {
   spawnAmbient,
   driverSkeleton,
   hitVolumes,
+  tripping,
   officerEye,
   lineOfSight,
   toRecording,
@@ -1968,7 +1969,7 @@ export function createApp(screen: HTMLCanvasElement) {
       driverHitParts: () => {
         const w = play.world;
         if (!w) return [];
-        return hitVolumes(driverSkeleton(w)).map((h) => ({
+        return hitVolumes(driverSkeleton(w), tripping(w)).map((h) => ({
           zone: h.zone,
           x: (h.a.x + h.b.x) / 2,
           y: (h.a.y + h.b.y) / 2,

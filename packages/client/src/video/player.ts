@@ -943,6 +943,8 @@ export function createVideoPlayer(d: VideoDeps) {
     const live = phase === 'play' && !frozen && !paused;
     const dark = !reconstruction && !dashOn && darkAt(rec.events, t);
     if (f && fo) {
+      // The camera wasn't on anything: the official footage shows everyone as they are.
+      d.views.setBig(false);
       d.views.applyFrame(f);
       if (live) raccoonChatter(f.critters, f.t, f.officer.pos);
       d.views.sceneProps.apply(incident, rec.events, t);
