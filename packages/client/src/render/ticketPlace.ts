@@ -89,12 +89,13 @@ const signMat = (text: string, ink: string, board: string, w: number, h: number)
 const BRICK = 0x7a4630;
 const RED_BRICK = 0x6a2c24;
 const brick = (hex: number) => toon(hex, { map: brickTex() });
-const shingle = (hex: number) => toon(hex, { map: typeof document === 'undefined' ? null : shingleTex() });
+export const shingle = (hex: number) =>
+  toon(hex, { map: typeof document === 'undefined' ? null : shingleTex() });
 const rib = (hex: number) => toon(hex, { map: ribTex() });
 const white = () => toon(0xe8e6de);
 const glass = () => toon(0x1c2833);
 
-const done = (b: Batch, name: string): THREE.Group => {
+export const done = (b: Batch, name: string): THREE.Group => {
   const g = new THREE.Group();
   g.name = `set:${name}`;
   b.flush(g, true);
@@ -102,7 +103,7 @@ const done = (b: Batch, name: string): THREE.Group => {
 };
 
 /** A gable roof whose ridge runs along z: `w` across, `d` long, from `eave` up to `ridge`, overhanging by `o`. */
-function gable(
+export function gable(
   b: Batch,
   m: THREE.Material,
   w: number,
@@ -401,7 +402,7 @@ function yardPole(p: SetParams): THREE.Group {
 }
 
 /** A flat shape on the ground with a ragged outline. `edge` is how ragged, 0 to 1. */
-function patch(w: number, d: number, seed: number, edge: number, n = 26): THREE.BufferGeometry {
+export function patch(w: number, d: number, seed: number, edge: number, n = 26): THREE.BufferGeometry {
   const pts: THREE.Vector2[] = [];
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
@@ -410,10 +411,10 @@ function patch(w: number, d: number, seed: number, edge: number, n = 26): THREE.
   }
   return new THREE.ShapeGeometry(new THREE.Shape(pts)).rotateX(-Math.PI / 2);
 }
-const flat = (hex: number, lift: number) =>
+export const flat = (hex: number, lift: number) =>
   toon(hex, { polygonOffset: true, polygonOffsetFactor: -lift, polygonOffsetUnits: -lift });
 /** Things painted or spread on the ground throw no shadow. */
-const ground = (g: THREE.Group) => {
+export const ground = (g: THREE.Group) => {
   for (const o of g.children) {
     o.castShadow = false;
     // Batches leave see-through parts out of the shadows, so people stood on the clay as if floating.

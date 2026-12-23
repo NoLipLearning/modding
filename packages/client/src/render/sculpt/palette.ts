@@ -144,6 +144,40 @@ function pick<T>(h: number, salt: number, list: readonly T[]): T {
   return list[(Math.imul(h ^ (salt * 0x9e3779b1), 2246822519) >>> 8) % list.length]!;
 }
 
+const SLIPPER_COLORS = [0xf0b0c8, 0xf0f0ec, 0x7a5a3a];
+/** Shoe, sole and laces, to go with the shape (`shoeFor` in body.ts). */
+function shoeColors(c: SculptColors, h: number): Record<number, number> {
+  const pair = (shoe: number, sole: number, lace = 0xe8e6de) => ({
+    [Slot.shoe]: shoe,
+    [Slot.sole]: sole,
+    [Slot.lace]: lace,
+  });
+  if (c.vest) return pair(0x1a1a1e, 0x0a0a0c, 0x3a3a40);
+  switch (c.outfit) {
+    case 'western':
+      return pair(0x6a3a20, 0x2a170c, 0x6a3a20);
+    case 'workwear':
+    case 'hivis':
+      return pair(0xa0703a, 0x3a2414, 0xd8b030);
+    case 'biker':
+      return pair(0x1c1a1a, 0x0c0c0c, 0x5a5a5a);
+    case 'suit':
+    case 'bartender':
+    case 'cardigan':
+      return c.sex === 'f'
+        ? pair(pick(h, 2, [0x8a1f2a, 0x1c1c1e, 0x3a4a6a]), 0x2a1c14)
+        : pair(pick(h, 2, [0x2a2220, 0x6a3418]), 0x0c0806);
+    case 'robe': {
+      const fluff = pick(h, 7, SLIPPER_COLORS);
+      return pair(fluff, shade(fluff, 0.6));
+    }
+    default: {
+      const shoe = pick(h, 2, [0x26262a, 0xe2e0d8, 0xb02a2a, 0x2a4a8a, 0x3a6a4a, 0x26262a]);
+      return pair(shoe, 0xf0eee6, shoe === 0xe2e0d8 ? 0x5a6a8a : 0xf4f2ea);
+    }
+  }
+}
+
 /** Linear RGB triples per slot (the colour space vertex colours are read in). */
 export function buildPalette(
   c: SculptColors,
@@ -161,13 +195,7 @@ export function buildPalette(
     [Slot.bottomHem]: shade(c.bottom, 0.85),
     [Slot.hair]: c.hair,
     [Slot.hairDim]: shade(c.hair, 0.85),
-    [Slot.shoe]: c.vest
-      ? 0x141416
-      : c.outfit === 'western' || c.outfit === 'workwear'
-        ? 0x6a3a20
-        : pick(h, 2, [0x1c1c1e, 0xe2e0d8, 0x6a3a20, 0x2a4a8a, 0x1c1c1e]),
-    [Slot.sole]: 0xd4d0c8,
-    [Slot.lace]: 0xcfcfcf,
+    ...shoeColors(c, h),
     [Slot.eyeWhite]: 0xf4f0e6,
     [Slot.iris]: pick(h, 1, [0x2c4a6a, 0x3a2410, 0x2c5a3a, 0x3a2410]),
     [Slot.pupil]: 0x16100c,

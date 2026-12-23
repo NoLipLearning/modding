@@ -10,7 +10,7 @@ import { APRON_COLORS, type SculptColors } from './sculpt/palette';
 /**
  * Outfits and wearables (character plan C8): small shapes added onto the sculpted body, in the same
  * chunky toon style as the officer's belt gear. The body itself carries the colours; these are the
- * apron's skirt, a bow tie, a robe's skirt and slippers (vests, ties, collars and the like are sculpted
+ * apron's skirt, a bow tie, a robe's skirt (vests, ties, collars and the like are sculpted
  * into the trunk: anatomy.ts, `wearOver`). Hats and glasses are `loose`: a head hit knocks
  * them off and they tumble on their own (see `humanView.knockOff`). Geometry and materials are
  * shared, none of it casts shadows, so a crowd stays cheap.
@@ -85,7 +85,6 @@ const GLASSES_Y = 0.185;
 const GLASSES_Z = 0.15;
 
 const CAP_COLORS = [0xd23a3a, 0x2f5d7a, 0x1c1c20, 0x3e5a36, 0xf0f0ec, 0xe0a020];
-const SLIPPER_COLORS = [0xf0b0c8, 0xf0f0ec, 0x7a5a3a];
 
 export function addWear(c: SculptColors, at: DetailMounts): Wear {
   const out: Wear = { meshes: [], loose: [] };
@@ -135,8 +134,6 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
       // A skirt of towelling round the hips and thighs, not two flat boards (they stood off the legs
       // like a sandwich board from the side).
       add(cyl(fx(0.2), fx(0.235), 0.5, 14), c.top, at.hips, 0, -0.2, 0).scale.z = 0.78;
-      const slip = tint(SLIPPER_COLORS, 7);
-      for (const k of at.knees) add(box(0.11, 0.06, 0.2), slip, k, 0, -0.47, 0.05);
       break;
     }
     default:

@@ -598,6 +598,8 @@ const WearS = {
   old: z.boolean().optional(),
   /** No shoes on. Flip-flops go on top with `wear`. */
   barefoot: z.boolean().optional(),
+  /** In our uniform: another officer who is only there to talk (an acting part, not a partner). */
+  vest: z.boolean().optional(),
   /** Man or woman; missing on a bystander: rolled from the seed. */
   sex: z.enum(SEXES).optional(),
 };
@@ -772,6 +774,24 @@ export const IncidentSchema = z
      */
     passing: z
       .object({ from: XZ, to: XZ, top: z.number().positive(), clear: z.number().positive() })
+      .strict()
+      .optional(),
+    /**
+     * Raccoons (see sim `critters.ts`): `count` in the whole call, `up` at most at once. They sit round the
+     * `spots` until the call raises the flag `flood` or one is hurt, then more run in at `from`. The flag
+     * `kibble` drops food by the main person; `goHome` sends them off for good. `raccoonsDone` is raised
+     * when the last one is dead. `big`: how many are old males with no tail. `carYaw`: how the patrol car
+     * stands at the level's `patrolCar` point.
+     */
+    critters: z
+      .object({
+        count: z.number().int().min(1).max(150),
+        up: z.number().int().min(1).max(70),
+        spots: z.array(XZ.extend({ r: z.number().positive(), n: z.number().int().min(1) })).min(1),
+        from: z.array(XZ).min(1),
+        big: z.number().int().min(0).optional(),
+        carYaw: z.number().optional(),
+      })
       .strict()
       .optional(),
     /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */

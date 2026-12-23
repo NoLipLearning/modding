@@ -3,6 +3,7 @@ import { act, performanceAt } from './render/expression';
 import { eyeState } from './render/attention';
 import * as THREE from 'three';
 import { createDogView, type DogView } from './render/dogView';
+import { createRaccoonView, type RaccoonView } from './render/raccoonView';
 import { createGroundLimbs } from './render/groundLimbs';
 import { createSceneProps } from './render/sceneProps';
 import type { TimeOfDay } from '@ci/shared';
@@ -369,6 +370,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     { skin: 0x7a5038, top: 0x26375a, bottom: 0x1b1f27, hair: 0x0f0c0a, gloves: true },
   ];
   /** The K9 unit on a traffic stop: the dog and its handler, made on first sight. */
+  let raccoons: RaccoonView | null = null;
   let k9Dog: DogView | null = null;
   let k9Handler: HumanView | null = null;
   const gurney = buildGurney(scene);
@@ -795,6 +797,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           gaze: eyes,
         });
       });
+      if (f.critters) raccoons ??= createRaccoonView(scene);
+      raccoons?.apply(f.critters, f.t);
       if (f.k9 && !k9Dog) {
         k9Dog = createDogView(scene);
         k9Handler = createHumanView(

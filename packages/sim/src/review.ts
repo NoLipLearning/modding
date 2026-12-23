@@ -257,7 +257,7 @@ export function computeReview(rec: Recording): Review {
   const dShots = shots.filter((s) => s.by === 'driver');
   const hitsOn = oShots.filter((s) => s.hit?.kind === 'driver');
   const unjust = oShots.filter((s) => !s.justified);
-  const missed = oShots.filter((s) => s.hit?.kind !== 'driver');
+  const missed = oShots.filter((s) => s.hit?.kind !== 'driver' && !s.critter);
   const reveal = main.find((e): e is Extract<SimEvent, { type: 'reveal' }> => e.type === 'reveal');
   const dead = main.some((e) => (e.type === 'down' && e.dead) || e.type === 'bledOut');
   const injured = hitsOn.some((s) => !s.si) || !!rec.needsAid;
@@ -313,9 +313,9 @@ export function computeReview(rec: Recording): Review {
     );
   const force = ev.find(
     (e) =>
-      (e.type === 'shot' && e.by === 'officer') ||
-      e.type === 'taser' ||
-      e.type === 'beanbag' ||
+      (e.type === 'shot' && e.by === 'officer' && !e.critter) ||
+      (e.type === 'taser' && !e.critter) ||
+      (e.type === 'beanbag' && !e.critter) ||
       e.type === 'takedown',
   );
   if (force && !ev.some((e) => e.type === 'cmd' && e.t <= force.t))
@@ -324,6 +324,10 @@ export function computeReview(rec: Recording): Review {
   else if (cmds === 0) add('No verbal commands given', -10);
   if (missed.length)
     add(`${plural(missed.length, 'round')} missed and unaccounted for`, -Math.min(15, missed.length * 3));
+  const pests = ev.filter((e) => e.type === 'critterHit' && e.dead).length;
+  if (pests) add(`${plural(pests, 'raccoon')} neutralized. Nobody has a form for this`, 0);
+  const nips = ev.filter((e) => e.type === 'critterBite').length;
+  if (nips) add(`Bitten ${plural(nips, 'time')}. See a doctor about the rabies`, 0);
   const ff = ev.filter((e) => e.type === 'officerHit' && e.ff !== undefined).length;
   if (ff) add(`Shot a partner (${plural(ff, 'time')}). Friendly fire is still fire`, -Math.min(30, ff * 15));
   const oh = ev.filter((e) => e.type === 'officerHit').length;
