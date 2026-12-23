@@ -287,6 +287,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         slumped(world);
         break;
       }
+      // Locked up behind the wheel: he goes nowhere until the cycle is over.
+      if (zapped(world, d)) break;
       if (drivingAway(world)) {
         d.yaw = ahead;
         break;
