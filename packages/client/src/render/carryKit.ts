@@ -347,6 +347,7 @@ export const WEAR_KINDS: readonly string[] = Object.keys(WEARS);
 export type Carry = {
   /** What is in the right hand (undefined: nothing). */
   hold(kind: string | undefined): void;
+  kind(): string | undefined;
   wear(kinds: readonly string[] | undefined): void;
   update(t: number): void;
 };
@@ -365,6 +366,7 @@ export function createCarry(hand: THREE.Object3D, at: Record<WornOn, THREE.Objec
       held = kind ? inFist(kind) : null;
       if (held) hand.add(held);
     },
+    kind: () => heldKind,
     wear(kinds) {
       const key = kinds?.join() ?? '';
       if (key === wornKey) return;
