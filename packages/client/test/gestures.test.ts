@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, test } from 'vitest';
+import { forwardKinematics, POSES as BODY_POSES } from '@ci/sim';
+import { HANDS, type HandName } from '@ci/shared';
 import {
   bandageLook,
   blendHands,
@@ -17,6 +19,7 @@ import {
 } from '../src/render/gestures';
 import { HAND_PROPS } from '../src/render/handProps';
 import { createJointedHand, drawDigits, POSE_N } from '../src/render/handRig';
+import { ARMS_SCALE, FORE, SHOULDER, solveArm, UPPER } from '../src/render/handSleeve';
 import { POSES } from '../src/render/handPoses';
 import { createChestRig } from '../src/render/viewmodel';
 
@@ -68,6 +71,63 @@ describe("the officer's own hands", () => {
         const bend = (arm.angleTo(Y.clone().applyQuaternion(q)) * 180) / Math.PI;
         expect(bend, g).toBeLessThan(100);
       }
+  });
+
+  test("the arms are the officer's own: his shoulders, his bones, and hardly ever stretched", () => {
+    // In metres, against the skeleton everyone else in the game has (Eric, Dec 23).
+    const m = (n: number) => n * ARMS_SCALE;
+    const body = forwardKinematics(BODY_POSES.idle, { x: 0, y: 0, z: 0 }, 0);
+    const at = (k: 'shoulderL' | 'shoulderR' | 'elbowR') => new THREE.Vector3().copy(body[k].p);
+    expect(m(SHOULDER[0])).toBeCloseTo(at('shoulderL').distanceTo(at('shoulderR')) / 2, 1);
+    expect(1.35 + m(SHOULDER[1])).toBeCloseTo(at('shoulderR').y, 1);
+    expect(m(UPPER)).toBeCloseTo(at('shoulderR').distanceTo(at('elbowR')), 2);
+    let longest = 0;
+    const [W, S, E, back] = [0, 1, 2, 3].map(() => new THREE.Vector3()) as [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3]; // prettier-ignore
+    for (const g of GESTURE_IDS)
+      for (const hands of frames(g))
+        for (const h of hands) {
+          back.set(0, -1, 0).applyQuaternion(new THREE.Quaternion(...h.q));
+          solveArm(h.side === 'R' ? 1 : -1, W.set(h.x, h.y, h.z).addScaledVector(back, 0.03), back, 0, S, E);
+          longest = Math.max(longest, (W.distanceTo(E) + E.distanceTo(S)) / (UPPER + FORE));
+        }
+    expect(longest).toBeLessThan(1.25);
+  });
+
+  test('bare hands trail a turn and settle again, and stay put with the camera effects off', () => {
+    const turn = (fx: number) => {
+      const camera = new THREE.PerspectiveCamera();
+      const rig = createChestRig(camera);
+      const arms = camera.children.find((c) => Math.abs(c.scale.x - ARMS_SCALE) < 1e-6)!;
+      let most = 0;
+      for (let i = 0; i < 120; i++) {
+        rig.moving({ yaw: Math.min(i, 20) * 0.05, pitch: 0, speed: 0, wall: Infinity, fx });
+        rig.set(0, 0, 0, 0, 0, false, 0, 1 / 60);
+        most = Math.max(most, Math.abs(arms.rotation.y));
+      }
+      return { most, end: Math.abs(arms.rotation.y) };
+    };
+    const on = turn(1);
+    expect(on.most).toBeGreaterThan(0.02);
+    expect(on.end).toBeLessThan(0.001);
+    expect(turn(0).most).toBe(0);
+  });
+
+  test('two hands on a pistol: the elbows mirror each other and do not jump about', () => {
+    const elbow = (flip: 1 | -1, x: number, y: number, z: number) => {
+      const E = new THREE.Vector3();
+      solveArm(flip, new THREE.Vector3(x, y, z), null, 0, new THREE.Vector3(), E);
+      return E;
+    };
+    let was = elbow(1, 0.13, -0.2, -0.33);
+    for (let i = 0; i <= 40; i++) {
+      const k = i / 40;
+      const at = [0.13 - 0.11 * k, -0.2 + 0.1 * k, -0.33 - 0.08 * k] as const;
+      const right = elbow(1, ...at);
+      const left = elbow(-1, -at[0], at[1], at[2]);
+      expect(left.setX(-left.x).distanceTo(right)).toBeLessThan(1e-6);
+      expect(right.distanceTo(was)).toBeLessThan(0.02);
+      was = right;
+    }
   });
 
   test('a finger keeps its length however it is bent, and a left hand is a right one mirrored', () => {
@@ -165,4 +225,12 @@ describe("the officer's own hands", () => {
     all();
     expect(count()).toBe(first);
   });
+});
+
+test('every move a line can ask for is drawn, and lands when the game rules say it does', () => {
+  for (const [id, lands] of Object.entries(HANDS)) {
+    expect(GESTURE_IDS, id).toContain(id);
+    expect(gestureContact(id as (typeof GESTURE_IDS)[number]), id).toBe(lands);
+    expect(eventGesture({ type: 'beat', hands: id as HandName })).toBe(id);
+  }
 });

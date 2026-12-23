@@ -1,5 +1,5 @@
 import type { Vec3 } from './math';
-import type { BeatName } from './stage';
+import type { BeatName, HandName } from './stage';
 import type { CivilianBehavior, RADIO_IDS, TALK_IDS } from './schemas';
 
 export type Zone = 'head' | 'torso' | 'arm' | 'leg';
@@ -346,8 +346,8 @@ export type SimEvent =
   | E<'officerStagger'>
   /** Plan 13 step 4: a hop, a climb onto a ledge, a landing from a height. */
   | E<'jump'>
-  /** The officer does something with their hands on a word of a scene's line (stage.ts, BEATS). */
-  | E<'beat', { do: BeatName }>
+  /** The officer does something with their hands on a word of a scene's line (stage.ts, BEATS and HANDS). */
+  | E<'beat', { do?: BeatName; hands?: HandName }>
   /**
    * Plan 13 step 9: a grab for the officer's gun: the lunge (tell), the tug, and how it ended. During
    * the tug he yanks in surges ('yank'), the pistol may go off into the ground between them ('bang',
