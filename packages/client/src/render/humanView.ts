@@ -101,7 +101,7 @@ export type HumanView = {
     more?: {
       speaking?: import('../audio/mouthTrack').Speaking;
       shock?: boolean;
-      gaze?: { x: number; z: number } | null;
+      gaze?: { x: number; z: number; y?: number } | null;
     },
   ): void;
   /** The living face, when faces are live: it turns the neck itself, so nothing else has to. */

@@ -42,7 +42,9 @@ export type LifeInput = {
   /** Body yaw, as set on the view's root. */
   yaw: number;
   /** Where to look (world x/z), or null to look straight ahead. */
-  lookAt: { x: number; z: number } | null;
+  lookAt: { x: number; z: number; y?: number; head?: number } | null;
+  /** How high their own eyes are, to look up or down at somebody (left out: level). */
+  eyes?: number;
   /** The hands are busy (a raised gun, a gurney): walk with the legs only, no arm swing. */
   armsHeld?: boolean;
   listener?: { since: number; personality?: string };
@@ -68,6 +70,7 @@ export function createLife(seed: number) {
   let speed = 0;
   let stride = 0;
   let look = 0;
+  let tilt = 0;
   const ph = (seed % 997) * 0.37;
 
   return {
@@ -99,7 +102,7 @@ export function createLife(seed: number) {
         lastZ = f.z;
         stride = 0;
         speed = 0;
-        look = 0;
+        look = tilt = 0;
         return pose;
       }
       lastT = f.t;
@@ -186,15 +189,23 @@ export function createLife(seed: number) {
 
       // Head (and a little of the chest) turns to watch the target.
       let want = 0;
+      let nod = 0;
       if (f.lookAt && (pose[0] ?? 0) > 0.45) {
         const dx = f.lookAt.x - f.x;
         const dz = f.lookAt.z - f.z;
         if (dx * dx + dz * dz < 14 * 14) {
           const rel = wrapAngle(Math.atan2(dx, dz) - f.yaw);
-          if (Math.abs(rel) < 2.2) want = Math.max(-1.1, Math.min(1.1, rel));
+          const head = f.lookAt.head ?? 1;
+          if (Math.abs(rel) < 2.2) want = Math.max(-1.1, Math.min(1.1, rel)) * head;
+          // Down at somebody on the ground, up at somebody standing over them.
+          if (Math.abs(rel) < 1.6 && f.lookAt.y !== undefined && f.eyes !== undefined)
+            nod =
+              Math.max(-0.4, Math.min(0.5, 0.7 * Math.atan2(f.eyes - f.lookAt.y, Math.hypot(dx, dz)))) * head;
         }
       }
       look += (want - look) * (1 - Math.exp(-5 * dt));
+      tilt += (nod - tilt) * (1 - Math.exp(-5 * dt));
+      out[4]! += tilt;
       out[5]! += look * 0.75;
       out[3]! += look * 0.25;
 
