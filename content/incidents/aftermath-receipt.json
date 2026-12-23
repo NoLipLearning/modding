@@ -386,16 +386,44 @@
       "I'm not refusing, I'm asking.",
       "It's all in the folder."
     ],
-    "gunOut": ["Whoa! Okay! Please don't!", "I'm cooperating! I'm being very cooperative!"],
-    "reach": ["That's my pen.", "It's my card. It's my insurance card."],
-    "recording": ["Oh, good. Could I get a copy of that?"],
-    "stall": ["Let me just take one more.", "One moment. I'm writing down the time."],
-    "refuse": ["I'd rather you didn't. It's in order.", "Is there a form for that?"],
-    "yelled": ["There's no need to shout.", "Alright! I heard you!"],
-    "calmOk": ["Thank you. I appreciate that.", "Okay. I'll wait here."],
-    "calmMeh": ["I am calm.", "I'm fine, thank you."],
-    "explainOk": ["Yes. I can see how that looks.", "Okay. That's fair."],
-    "explainNo": ["I wouldn't say ran.", "I'd like to talk to somebody else about it."]
+    "gunOut": [
+      "Whoa! Okay! Please don't!",
+      "I'm cooperating! I'm being very cooperative!",
+      "Oh! Oh, dear. My hands are up. Can you see them?"
+    ],
+    "reach": [
+      "That's my pen.",
+      "It's my card. It's my insurance card.",
+      "I'm just getting a second sheet of paper."
+    ],
+    "recording": [
+      "Oh, good. Could I get a copy of that?",
+      "Please do. I've been taking pictures, too.",
+      "Will that show the time?"
+    ],
+    "stall": [
+      "Let me just take one more.",
+      "One moment. I'm writing down the time.",
+      "I'm nearly finished. I just need the plate."
+    ],
+    "refuse": [
+      "I'd rather you didn't. It's in order.",
+      "Is there a form for that?",
+      "I'd want to call my insurance first."
+    ],
+    "yelled": ["There's no need to shout.", "Alright! I heard you!", "You're making my writing shake."],
+    "calmOk": ["Thank you. I appreciate that.", "Okay. I'll wait here.", "Yes. Alright. I'm sorry."],
+    "calmMeh": ["I am calm.", "I'm fine, thank you.", "This is just how I talk."],
+    "explainOk": [
+      "Yes. I can see how that looks.",
+      "Okay. That's fair.",
+      "Oh. Oh, I see. I didn't know that."
+    ],
+    "explainNo": [
+      "I wouldn't say ran.",
+      "I'd like to talk to somebody else about it.",
+      "I left a note. It was a very clear note."
+    ]
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. Following a vehicle pursuit that ended in a collision, the driver, uninjured, requested a tow and an itemized receipt. The following video was captured by the officer's body-worn camera.",
   "endings": [

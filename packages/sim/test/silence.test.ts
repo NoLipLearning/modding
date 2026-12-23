@@ -185,8 +185,10 @@ describe('the twenty-second prompt', () => {
     let checked = 0;
     for (const incident of catalog.incidents) {
       const level = catalog.levels[incident.level];
-      // (The grill call is one long scene in which he asks it himself, in his own words.)
-      if (!level || ['ride-along', 'grill-incident'].includes(incident.id)) continue;
+      // (The grill call is one long scene in which he asks it himself, in his own words. The
+      // man at the pond must never get a joke or a nag: his scene has its own quiet, and its own
+      // gentle way of asking whether the officer is still there.)
+      if (!level || ['ride-along', 'grill-incident', 'person-in-crisis'].includes(incident.id)) continue;
       const w = createWorld(level, incident, { seed: 3, driverMode: 'comply' });
       for (let i = 0; i < 30 * 200 && !of(w, 'silence').some((e) => e.kind === 'prompt'); i++) {
         const d = w.driver;

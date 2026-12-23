@@ -386,16 +386,49 @@
       "I'm looking for something.",
       "I'm putting them back!"
     ],
-    "gunOut": ["Whoa! Okay! Don't step back, there's one behind you!", "Don't shoot! They'll break!"],
-    "reach": ["It's just another gnome!", "I'm getting the little one. He's by the wheel."],
-    "recording": ["Did you get the bottoms? Can you zoom in on the bottoms?"],
-    "stall": ["Let me just finish this row.", "One second. One's rolling."],
-    "refuse": ["I don't have any on me.", "They're all in the road, man. That's all there is."],
-    "yelled": ["Okay! I'm right here!", "Don't yell. I'm trying to count."],
-    "calmOk": ["Okay. I'll stop.", "Alright. Sorry."],
-    "calmMeh": ["I'm calm. I've just got a lot of these left.", "I'm alright."],
-    "explainOk": ["Yeah. I should've knocked.", "They all go back. I promise."],
-    "explainNo": ["You'd have done it, too.", "They'd have said no!"]
+    "gunOut": [
+      "Whoa! Okay! Don't step back, there's one behind you!",
+      "Don't shoot! They'll break!",
+      "I'm putting him down! I'm putting him down slow!"
+    ],
+    "reach": [
+      "It's just another gnome!",
+      "I'm getting the little one. He's by the wheel.",
+      "It's his hat. It came off.",
+      "Hang on, I've got one in my jacket."
+    ],
+    "recording": [
+      "Did you get the bottoms? Can you zoom in on the bottoms?",
+      "Can you not get my face? Get the gnomes.",
+      "Is my mom gonna see that?"
+    ],
+    "stall": [
+      "Let me just finish this row.",
+      "One second. One's rolling.",
+      "Watch your foot. No, other foot."
+    ],
+    "refuse": [
+      "I don't have any on me.",
+      "They're all in the road, man. That's all there is.",
+      "I mean, there's one in my pocket. It's just the head."
+    ],
+    "yelled": ["Okay! I'm right here!", "Don't yell. I'm trying to count.", "Sorry! Sorry. I'm sorry."],
+    "calmOk": ["Okay. I'll stop.", "Alright. Sorry.", "Okay. Yeah. I'm done."],
+    "calmMeh": [
+      "I'm calm. I've just got a lot of these left.",
+      "I'm alright.",
+      "I was fine till they started rolling."
+    ],
+    "explainOk": [
+      "Yeah. I should've knocked.",
+      "They all go back. I promise.",
+      "Yeah. I know. I know it's stealing."
+    ],
+    "explainNo": [
+      "You'd have done it, too.",
+      "They'd have said no!",
+      "I was gonna bring them back! Most of them!"
+    ]
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. Following a vehicle pursuit that ended in a collision, the vehicle's trunk opened, revealing a large quantity of garden gnomes reported stolen from the Elm Heights area. The following video was captured by the officer's body-worn camera.",
   "endings": [

@@ -295,7 +295,7 @@ function el(tag, attrs, ...kids) {
   for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k);
   return e;
 }
-const ICON = { dispatch: '📻', narrator: '🎙️', 'x-suspect-yelps': '😫', 'x-suspect-chat': '💬', 'x-suspect-answers': '🗂️', 'x-bystander-crowd': '👥' };
+const ICON = { dispatch: '📻', unit14: '🚓', narrator: '🎙️', 'x-suspect-yelps': '😫', 'x-suspect-chat': '💬', 'x-suspect-answers': '🗂️', 'x-bystander-crowd': '👥' };
 
 function lineRow(c, l) {
   const n = noteOf(c.id);
@@ -444,7 +444,8 @@ function feedback(c) {
 
 function card(c) {
   const n = noteOf(c.id);
-  const img = ICON[c.id] ? el('div', { class: 'pic' }, ICON[c.id]) : el('div', { class: 'pic', style: `background-image:url(cast/img/${c.id}.webp)`, role: 'img', 'aria-label': c.name });
+  const icon = ICON[c.id] || (c.slot && c.slot.includes('/phone:') ? '📱' : '');
+  const img = icon ? el('div', { class: 'pic' }, icon) : el('div', { class: 'pic', style: `background-image:url(cast/img/${c.id}.webp)`, role: 'img', 'aria-label': c.name });
   const models = Object.entries(c.models).sort((a, b) => b[1] - a[1]).map(([m, k]) => el('span', { class: 'tag ' + m }, `${MODEL_NAME[m]} ${k}`));
   const who = el('div', { class: 'who' },
     el('div', { class: 'name' }, c.name),

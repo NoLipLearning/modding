@@ -455,16 +455,40 @@
       "He said take your time!",
       "I put gas in it."
     ],
-    "gunOut": ["Whoa! It's just a car!", "Okay! Okay, hands are up!"],
-    "reach": ["Hang on, he gave me a paper.", "It's the keys. It's just the keys."],
-    "recording": ["Do you have to film this?"],
-    "stall": ["Can I get my stuff out first?", "One second. I gotta find my other shoe."],
-    "refuse": ["It's not my car, man. Ask him.", "There's nothing in there. It's my clothes."],
-    "yelled": ["Okay! Okay, you don't have to yell.", "I heard you!"],
-    "calmOk": ["Okay. I'll take it back.", "Alright. Yeah. Sorry."],
-    "calmMeh": ["I'm calm. I just didn't sleep great.", "I'm fine."],
-    "explainOk": ["Yeah. Three days is a lot.", "Okay, that's fair."],
-    "explainNo": ["He never said when!", "It's not stolen if he gave me the keys!"]
+    "gunOut": [
+      "Whoa! It's just a car!",
+      "Okay! Okay, hands are up!",
+      "Oh my God. I'll give it back! I'll give it back!"
+    ],
+    "reach": [
+      "Hang on, he gave me a paper.",
+      "It's the keys. It's just the keys.",
+      "I'm just getting my phone charger."
+    ],
+    "recording": [
+      "Do you have to film this?",
+      "Is this going on the internet?",
+      "Can you not get the back seat?"
+    ],
+    "stall": [
+      "Can I get my stuff out first?",
+      "One second. I gotta find my other shoe.",
+      "Let me just fold this blanket."
+    ],
+    "refuse": [
+      "It's not my car, man. Ask him.",
+      "There's nothing in there. It's my clothes.",
+      "I'd rather you didn't. It's kind of my bedroom right now."
+    ],
+    "yelled": ["Okay! Okay, you don't have to yell.", "I heard you!", "Please don't yell, I just woke up."],
+    "calmOk": ["Okay. I'll take it back.", "Alright. Yeah. Sorry.", "Okay. Yeah. Just tell me where to go."],
+    "calmMeh": ["I'm calm. I just didn't sleep great.", "I'm fine.", "I'm good. I'm just thinking."],
+    "explainOk": ["Yeah. Three days is a lot.", "Okay, that's fair.", "No, I get it. I'd be mad, too."],
+    "explainNo": [
+      "He never said when!",
+      "It's not stolen if he gave me the keys!",
+      "He said take your time! That's what he said!"
+    ]
   },
   "endings": [
     {

@@ -101,16 +101,48 @@
       "Everybody's having a good time!",
       "Do you know who I am?"
     ],
-    "gunOut": ["Whoa, whoa! I'll go! I'll go!", "What's that for? What did I do?"],
-    "reach": ["Hold on, I got it written down.", "No, no, hang on, I got their names on here."],
-    "recording": ["Are we on TV? Hi, hon.", "Is that on? Is that on right now?"],
-    "stall": ["One more. Just one more.", "I'm not done talking."],
-    "refuse": ["I'm not going nowhere. This is my bar.", "You can't search a mayor."],
-    "yelled": ["Don't yell, I'm right here.", "There's people eating!"],
-    "calmOk": ["Okay. You're right. You're a good cop.", "Alright. I'll go."],
-    "calmMeh": ["I'm calm. I'm the calmest one here.", "I am down. I'm sitting down."],
-    "explainOk": ["She wants me gone? ...Okay.", "I'll walk. I can walk."],
-    "explainNo": ["She can't ban me. I'm on the wall!", "I'm a regular!"]
+    "gunOut": [
+      "Whoa, whoa! I'll go! I'll go!",
+      "What's that for? What did I do?",
+      "Hey, hey, hey. I'm unarmed. Look. Look at me."
+    ],
+    "reach": [
+      "Hold on, I got it written down.",
+      "No, no, hang on, I got their names on here.",
+      "It's my phone. I gotta call my campaign guy."
+    ],
+    "recording": [
+      "Are we on TV? Hi, hon.",
+      "Is that on? Is that on right now?",
+      "Get my good side. No, the other one."
+    ],
+    "stall": ["One more. Just one more.", "I'm not done talking.", "Let me finish this and then we'll talk."],
+    "refuse": [
+      "I'm not going nowhere. This is my bar.",
+      "You can't search a mayor.",
+      "No, sir. I got rights, I looked them up."
+    ],
+    "yelled": [
+      "Don't yell, I'm right here.",
+      "There's people eating!",
+      "Whoa. Okay. Somebody's had a long day."
+    ],
+    "calmOk": ["Okay. You're right. You're a good cop.", "Alright. I'll go.", "Fine. Fine. I'm going."],
+    "calmMeh": [
+      "I'm calm. I'm the calmest one here.",
+      "I am down. I'm sitting down.",
+      "This is me calm. Ask my ex-wife."
+    ],
+    "explainOk": [
+      "She wants me gone? ...Okay.",
+      "I'll walk. I can walk.",
+      "Did I do that? Aw, shit. Tell her I'm sorry."
+    ],
+    "explainNo": [
+      "She can't ban me. I'm on the wall!",
+      "I'm a regular!",
+      "That's not how it happened, and I was there."
+    ]
   },
   "civilians": {
     "otherMan": {

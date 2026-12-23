@@ -88,15 +88,31 @@
       "I'll go when it goes up.",
       "You go, if you're in such a hurry."
     ],
-    "stall": ["Just give it another minute.", "Hold on. Listen."],
-    "reach": ["That's my glasses.", "It's just the thermos."],
-    "recording": ["You can film it. I stopped where you're supposed to."],
-    "gunOut": ["Whoa! I'm waiting! I'm just waiting!", "Put that away!"],
-    "yelled": ["I'm old, I'm not deaf!", "Alright, alright!"],
-    "calmOk": ["Alright. I'll go.", "You're probably right."],
-    "calmMeh": ["I'm fine. I'm in no rush.", "I'm sitting down, aren't I?"],
-    "explainOk": ["Two thousand nine? Nobody told me.", "Well, that explains the grass."],
-    "explainNo": ["Then why's it down?", "The lights are on. Look at the lights."]
+    "stall": ["Just give it another minute.", "Hold on. Listen.", "You go on ahead. I'll be along."],
+    "reach": ["That's my glasses.", "It's just the thermos.", "I'm just turning my hearing aid up."],
+    "recording": [
+      "You can film it. I stopped where you're supposed to.",
+      "Is that a camera? I thought that was a radio.",
+      "Go ahead. My daughter never believes me."
+    ],
+    "gunOut": ["Whoa! I'm waiting! I'm just waiting!", "Put that away!", "Good Lord. Over a train?"],
+    "yelled": [
+      "I'm old, I'm not deaf!",
+      "Alright, alright!",
+      "You don't have to holler at me."
+    ],
+    "calmOk": ["Alright. I'll go.", "You're probably right.", "Okay, son. Okay."],
+    "calmMeh": ["I'm fine. I'm in no rush.", "I'm sitting down, aren't I?", "I've been calm since noon."],
+    "explainOk": [
+      "Two thousand nine? Nobody told me.",
+      "Well, that explains the grass.",
+      "Huh. Well, I'll be damned."
+    ],
+    "explainNo": [
+      "Then why's it down?",
+      "The lights are on. Look at the lights.",
+      "A light's a light. You stop."
+    ]
   },
   "story": {
     "vars": {

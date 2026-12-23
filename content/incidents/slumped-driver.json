@@ -100,15 +100,23 @@
       "Can you get that light out of my face?",
       "I was gonna go home."
     ],
-    "stall": ["Give me a second.", "I'm getting up. I'm getting up."],
-    "reach": ["It's my phone.", "Where's my keys?"],
-    "recording": ["Is that on?"],
-    "gunOut": ["Don't shoot! I was asleep!", "Please. I don't have anything."],
-    "yelled": ["Okay! I'm awake!", "Don't yell. Please don't yell."],
-    "calmOk": ["Okay. I'm awake.", "Yeah. I hear you."],
-    "calmMeh": ["I just wanna go home.", "I'm fine, man."],
-    "explainOk": ["Okay. You can check me.", "Yeah. I shouldn't be driving."],
-    "explainNo": ["I wasn't driving. I was stopped.", "I was just resting."]
+    "stall": ["Give me a second.", "I'm getting up. I'm getting up.", "Hang on. My leg's asleep."],
+    "reach": ["It's my phone.", "Where's my keys?", "I'm just turning the radio off."],
+    "recording": ["Is that on?", "How long have you been filming me?", "Aw, man. Don't show my work."],
+    "gunOut": ["Don't shoot! I was asleep!", "Please. I don't have anything.", "What? What did I do?"],
+    "yelled": ["Okay! I'm awake!", "Don't yell. Please don't yell.", "What? What? I'm up!"],
+    "calmOk": ["Okay. I'm awake.", "Yeah. I hear you.", "Alright. Sorry. You scared me."],
+    "calmMeh": ["I just wanna go home.", "I'm fine, man.", "I am calm. I was asleep."],
+    "explainOk": [
+      "Okay. You can check me.",
+      "Yeah. I shouldn't be driving.",
+      "No, you're right. That's on me."
+    ],
+    "explainNo": [
+      "I wasn't driving. I was stopped.",
+      "I was just resting.",
+      "I closed my eyes for one second."
+    ]
   },
   "talk": ["calm", "weapons", "explain", "arrest"],
   "radio": ["backup", "ems"],

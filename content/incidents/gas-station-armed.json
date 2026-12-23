@@ -99,15 +99,35 @@
   ],
   "lines": {
     "agit": ["Everybody just hold on.", "I'm just buying gum.", "Don't come any closer!", "I need to think."],
-    "gunOut": ["You're gonna shoot me?", "Whoa! Put that down!"],
-    "reach": ["I'm not reaching, I'm not reaching!", "Don't move! I'm just, hold on!"],
-    "recording": ["Is that camera on? Turn it off.", "Is this gonna be on the news?"],
-    "stall": ["I need a minute!", "Can I just go sit in my car?"],
-    "yelled": ["Stop yelling at me!", "I can't think when you yell!"],
-    "calmOk": ["Okay. I hear you.", "Okay. Tell me what to do."],
-    "calmMeh": ["You keep saying calm down.", "I'm trying. I'm trying."],
-    "explainOk": ["Okay, I'll put it down.", "I wasn't gonna hurt anybody."],
-    "explainNo": ["I never pointed it at anyone!", "She's telling it wrong."]
+    "gunOut": ["You're gonna shoot me?", "Whoa! Put that down!", "Hey. Hey! Mine's not even loaded!"],
+    "reach": [
+      "I'm not reaching, I'm not reaching!",
+      "Don't move! I'm just, hold on!",
+      "It's in my belt. I'm not touching it."
+    ],
+    "recording": [
+      "Is that camera on? Turn it off.",
+      "Is this gonna be on the news?",
+      "My wife's gonna see this, isn't she."
+    ],
+    "stall": ["I need a minute!", "Can I just go sit in my car?", "Hold on. Just, hold on a second."],
+    "yelled": ["Stop yelling at me!", "I can't think when you yell!", "I heard you the first time!"],
+    "calmOk": ["Okay. I hear you.", "Okay. Tell me what to do.", "Alright. Alright. I'm calming down."],
+    "calmMeh": [
+      "You keep saying calm down.",
+      "I'm trying. I'm trying.",
+      "You try being calm. You didn't see her cut in."
+    ],
+    "explainOk": [
+      "Okay, I'll put it down.",
+      "I wasn't gonna hurt anybody.",
+      "Yeah. No, yeah. It was stupid."
+    ],
+    "explainNo": [
+      "I never pointed it at anyone!",
+      "She's telling it wrong.",
+      "I was there first. Ask anybody."
+    ]
   },
   "talk": ["calm", "weapons", "explain", "arrest"],
   "radio": ["backup", "ems", "shotsFired"],

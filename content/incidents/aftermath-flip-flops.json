@@ -388,16 +388,40 @@
       "Back up! I need room!",
       "You guys are fast. You cheat, though, you got cars."
     ],
-    "gunOut": ["Don't shoot! I'm not even running!", "Okay! Okay, I'm staying here!"],
-    "reach": ["It's my shoe! I'm just getting my shoe!"],
-    "recording": ["Don't film my feet, man."],
-    "stall": ["Hold on, there's one still in there.", "Give me a second. Ow."],
-    "refuse": ["What do you think I've got? I'm wearing shorts.", "No. Get my shoe first."],
-    "yelled": ["I'm right here! I didn't get very far!", "Okay! Ow! Okay!"],
-    "calmOk": ["Alright. I'm done.", "Okay. You got me."],
-    "calmMeh": ["I'm calm. My foot's not.", "Yeah, yeah."],
-    "explainOk": ["Yeah. That was dumb.", "Okay. I shouldn't have run."],
-    "explainNo": ["You'd run, too!", "I wasn't running, I was leaving!"]
+    "gunOut": [
+      "Don't shoot! I'm not even running!",
+      "Okay! Okay, I'm staying here!",
+      "Whoa, whoa! I'm barefoot! Look at me!"
+    ],
+    "reach": [
+      "It's my shoe! I'm just getting my shoe!",
+      "There's a rock in my foot, hold on.",
+      "I'm just gonna rub my ankle."
+    ],
+    "recording": [
+      "Don't film my feet, man.",
+      "You got that? You got me falling?",
+      "Aw, come on. Turn it off."
+    ],
+    "stall": [
+      "Hold on, there's one still in there.",
+      "Give me a second. Ow.",
+      "Can I just sit here a second?"
+    ],
+    "refuse": [
+      "What do you think I've got? I'm wearing shorts.",
+      "No. Get my shoe first.",
+      "Nah. I'm good. Thanks, though."
+    ],
+    "yelled": ["I'm right here! I didn't get very far!", "Okay! Ow! Okay!", "I stopped! I already stopped!"],
+    "calmOk": ["Alright. I'm done.", "Okay. You got me.", "Yeah. Okay. I'm not going anywhere."],
+    "calmMeh": ["I'm calm. My foot's not.", "Yeah, yeah.", "I'll be calm when it stops bleeding."],
+    "explainOk": ["Yeah. That was dumb.", "Okay. I shouldn't have run.", "No, you're right. I panicked."],
+    "explainNo": [
+      "You'd run, too!",
+      "I wasn't running, I was leaving!",
+      "Nobody told me to stop. I heard a noise and I went."
+    ]
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. Following a vehicle pursuit that ended in a collision, the driver attempted to flee on foot while wearing flip-flops. The following video was captured by the officer's body-worn camera.",
   "endings": [

@@ -93,19 +93,40 @@
       "I'm not paying for something I didn't get.",
       "Go look at it! Go look at the pump!"
     ],
-    "gunOut": ["Over four dollars?", "Whoa, whoa! I'll pay! I'll pay!"],
-    "reach": ["It's my wallet!", "Hang on, I might have some change."],
-    "recording": ["Oh, great. Film it. Everybody film it."],
-    "stall": ["Just give me a minute.", "I'm thinking!"],
+    "gunOut": ["Over four dollars?", "Whoa, whoa! I'll pay! I'll pay!", "Are you serious? It's gas!"],
+    "reach": [
+      "It's my wallet!",
+      "Hang on, I might have some change.",
+      "I'm getting my card. The other card."
+    ],
+    "recording": [
+      "Oh, great. Film it. Everybody film it.",
+      "Can you not? My boss is on Facebook.",
+      "Fine. Get the pump in it, though."
+    ],
+    "stall": ["Just give me a minute.", "I'm thinking!", "Let me just check my bank real quick."],
     "refuse": [
       "No. You're not going through my pockets in here.",
-      "There's nothing in them. That's the, no."
+      "There's nothing in them. That's the, no.",
+      "You don't need to look in there. I told you what I've got."
     ],
-    "yelled": ["Don't yell at me in front of everybody!", "Okay! I heard you!"],
-    "calmOk": ["Okay. Fine.", "Alright. Sorry."],
-    "calmMeh": ["I'm calm. The pump's still wrong.", "I'm not even mad."],
-    "explainOk": ["Okay. Yeah. I'll figure it out.", "Fine. I'll pay it."],
-    "explainNo": ["It's not my fault it kept going!", "Why don't you go talk to the pump?"]
+    "yelled": [
+      "Don't yell at me in front of everybody!",
+      "Okay! I heard you!",
+      "I'm standing right here, man."
+    ],
+    "calmOk": ["Okay. Fine.", "Alright. Sorry.", "Yeah, okay. My bad."],
+    "calmMeh": [
+      "I'm calm. The pump's still wrong.",
+      "I'm not even mad.",
+      "I'd be calmer if it stopped at twenty."
+    ],
+    "explainOk": ["Okay. Yeah. I'll figure it out.", "Fine. I'll pay it.", "Alright. That's fair, I guess."],
+    "explainNo": [
+      "It's not my fault it kept going!",
+      "Why don't you go talk to the pump?",
+      "I said twenty. I said it out loud."
+    ]
   },
   "civilians": {
     "clerk": {

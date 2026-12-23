@@ -381,16 +381,40 @@
   },
   "lines": {
     "agit": ["What chase?", "I was just driving!", "I thought you wanted to get past me."],
-    "gunOut": ["Whoa, whoa! It's chicken!", "Okay! I don't want trouble!"],
-    "reach": ["It's the sauce. It's just the sauce.", "That's my phone."],
-    "recording": ["Do I have something on my face?"],
-    "stall": ["Can I just finish these?", "One second, my hands are greasy."],
-    "refuse": ["What do you wanna search me for? I only went for food.", "No, man. Come on."],
-    "yelled": ["I can hear you now! They're off!", "Okay! You don't have to yell!"],
-    "calmOk": ["Okay. I'll sit.", "Yeah. Sorry about all this."],
-    "calmMeh": ["I'm pretty calm.", "I'm fine. I'm just hungry."],
-    "explainOk": ["That was me? The whole time?", "Okay. Yeah. That's bad."],
-    "explainNo": ["Nobody was chasing me.", "I pulled over! I pulled over a little!"]
+    "gunOut": [
+      "Whoa, whoa! It's chicken!",
+      "Okay! I don't want trouble!",
+      "Oh, shit! Okay! I'm putting the box down!"
+    ],
+    "reach": ["It's the sauce. It's just the sauce.", "That's my phone.", "I'm just getting a napkin."],
+    "recording": [
+      "Do I have something on my face?",
+      "You're filming this? I've got sauce on me.",
+      "Can you get my order number in there?"
+    ],
+    "stall": ["Can I just finish these?", "One second, my hands are greasy.", "There's like two left, man."],
+    "refuse": [
+      "What do you wanna search me for? I only went for food.",
+      "No, man. Come on.",
+      "You can smell what I've got."
+    ],
+    "yelled": [
+      "I can hear you now! They're off!",
+      "Okay! You don't have to yell!",
+      "What? Oh. Sorry. Sorry."
+    ],
+    "calmOk": ["Okay. I'll sit.", "Yeah. Sorry about all this.", "Yeah, okay. I'm good."],
+    "calmMeh": ["I'm pretty calm.", "I'm fine. I'm just hungry.", "I was calm till I saw the car."],
+    "explainOk": [
+      "That was me? The whole time?",
+      "Okay. Yeah. That's bad.",
+      "Oh, no. Oh, that's all me, isn't it."
+    ],
+    "explainNo": [
+      "Nobody was chasing me.",
+      "I pulled over! I pulled over a little!",
+      "I had my music on. That's not a crime."
+    ]
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. Following a vehicle pursuit that ended in a collision with a building, an officer made contact with the driver. The following video was captured by the officer's body-worn camera.",
   "endings": [

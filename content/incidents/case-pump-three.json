@@ -1078,16 +1078,44 @@
       "Nobody ever checked it! Nine years!",
       "I'm not hurting anybody."
     ],
-    "gunOut": ["Whoa! I'm locked to this thing!", "Don't! I can't go anywhere!"],
-    "reach": ["It's a receipt! It's just a receipt!"],
-    "recording": ["Good. Get the pump. Get the number on it."],
-    "stall": ["I'm not in a hurry.", "I've waited nine years."],
-    "refuse": ["Not till he says it.", "No. The binder stays with me."],
-    "yelled": ["You don't have to yell. I'm right here. I'm not going anywhere.", "Okay!"],
-    "calmOk": ["Okay. Alright.", "You've been decent about it."],
-    "calmMeh": ["I'm calm. My feet hurt.", "I'm alright."],
-    "explainOk": ["Alright. I hear you.", "That's fair. I shouldn't have used the lock."],
-    "explainNo": ["That's what corporate said!", "It's not the money!"]
+    "gunOut": [
+      "Whoa! I'm locked to this thing!",
+      "Don't! I can't go anywhere!",
+      "Hey! It's a bike lock and a binder, that's all it is!"
+    ],
+    "reach": [
+      "It's a receipt! It's just a receipt!",
+      "I'm just turning the page.",
+      "It's my sandwich. I packed a sandwich."
+    ],
+    "recording": [
+      "Good. Get the pump. Get the number on it.",
+      "Is it getting the numbers? Come closer.",
+      "Good. Somebody should."
+    ],
+    "stall": ["I'm not in a hurry.", "I've waited nine years.", "I'll be here. Obviously."],
+    "refuse": [
+      "Not till he says it.",
+      "No. The binder stays with me.",
+      "You can look, but you can't take it."
+    ],
+    "yelled": [
+      "You don't have to yell. I'm right here. I'm not going anywhere.",
+      "Okay!",
+      "Yelling doesn't work on me. I've got grandkids."
+    ],
+    "calmOk": ["Okay. Alright.", "You've been decent about it.", "Okay. Yeah. Thank you."],
+    "calmMeh": ["I'm calm. My feet hurt.", "I'm alright.", "I am calm. I've been calm for nine years."],
+    "explainOk": [
+      "Alright. I hear you.",
+      "That's fair. I shouldn't have used the lock.",
+      "No, that's reasonable. I don't like it, but it's reasonable."
+    ],
+    "explainNo": [
+      "That's what corporate said!",
+      "It's not the money!",
+      "I've got it written down. You want to see it written down?"
+    ]
   },
   "triggers": {
     "arrive": {
