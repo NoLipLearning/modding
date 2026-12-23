@@ -122,7 +122,13 @@ test('ten calls in a row: the scene does not grow and little is left on the grap
   await openGame(page);
   await page.locator('#playBtn').waitFor();
   await startShift(page, 'day', 33);
-  const mem = () => page.evaluate(() => window.__ci.memory()) as Promise<Mem>;
+  // Counted once the town is back on screen after the call: it goes back in on the next drawn frame,
+  // which a slow machine may not have reached yet (it then counted 2,280 things instead of 3,850).
+  const mem = () =>
+    page.evaluate(async () => {
+      for (let i = 0; i < 3; i++) await new Promise((next) => requestAnimationFrame(next));
+      return window.__ci.memory();
+    }) as Promise<Mem>;
   await playCall(page, 0);
   const one = await mem();
   const ids = [];
