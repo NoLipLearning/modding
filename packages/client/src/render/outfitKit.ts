@@ -3,6 +3,7 @@ import type { Hat, Outfit } from '@ci/shared';
 import { std } from './materials';
 import type { DetailMounts } from './humanDetail';
 import { lookSeed, variantFor, BUILD_WIDTH } from './sculpt/body';
+import type { HairStyle } from './sculpt/anatomy';
 import { APRON_COLORS, type SculptColors } from './sculpt/palette';
 
 /**
@@ -30,8 +31,33 @@ const box = (w: number, h: number, d: number) =>
   shared(`b${w}|${h}|${d}`, () => new THREE.BoxGeometry(w, h, d));
 const cyl = (rt: number, rb: number, h: number, seg = 10) =>
   shared(`c${rt}|${rb}|${h}|${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg));
-const dome = (r: number) =>
-  shared(`d${r}`, () => new THREE.SphereGeometry(r, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2));
+/** Half a ball, squared off a little so it has shoulders like a real crown (radius 1). */
+const crown = () =>
+  shared('crown', () => {
+    const g = new THREE.SphereGeometry(1, 20, 9, 0, Math.PI * 2, 0, Math.PI / 2);
+    const p = g.attributes.position!;
+    for (let i = 0; i < p.count; i++) {
+      const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+      const l = (Math.hypot(x, z) ** 2.7 + y ** 2.7) ** (1 / 2.7);
+      p.setXYZ(i, x / l, y / l, z / l);
+    }
+    g.computeVertexNormals();
+    return g;
+  });
+/** A cap's bill: a half-moon that starts under the crown and dips at the sides (crown radius 1). */
+const bill = () =>
+  shared('bill', () => {
+    const half = new THREE.Shape();
+    half.absellipse(0, 0, 0.86, 1, Math.PI, 0, true);
+    const g = new THREE.ExtrudeGeometry(half, { depth: 0.07, bevelEnabled: false, curveSegments: 14 });
+    g.rotateX(Math.PI / 2);
+    const p = g.attributes.position!;
+    for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - 0.12 * p.getX(i) ** 2 - 0.1 * p.getZ(i));
+    g.computeVertexNormals();
+    return g;
+  });
+const ring = (r: number, tube: number, sides = 24) =>
+  shared(`r${r}|${tube}|${sides}`, () => new THREE.TorusGeometry(r, tube, 6, sides));
 const mats = new Map<number, THREE.Material>();
 const mat = (hex: number) => {
   let m = mats.get(hex);
@@ -40,12 +66,21 @@ const mat = (hex: number) => {
 };
 
 /** Where things sit, in the rig's units (the root scales the 1.96 m rig to the sim's height). */
-const HEAD_TOP = 0.3; // neck group: crown of the head
-const HEAD_Y = 0.17; // neck group: middle of the head
-const FACE_Z = 0.105; // neck group: front of the face
-/** Glasses sit over the eyes (head centre y 0.183, eyes at x ±0.051, face front z ~0.14). */
-const GLASSES_Y = 0.186;
-const GLASSES_Z = 0.146;
+/** Where a hat's edge sits: over the hairline, clear of raised brows. */
+const HAT_Y = 0.262;
+/** How big a head of hair is there: half its width, half its depth, and how high it goes (see headSdf). */
+const HAIR: Partial<Record<HairStyle, [w: number, d: number, top: number]>> = {
+  buzz: [0.127, 0.14, 0.34],
+  curly: [0.153, 0.158, 0.388],
+  set: [0.156, 0.154, 0.394],
+  crop: [0.136, 0.15, 0.37],
+  bob: [0.143, 0.154, 0.366],
+};
+const SHORT: [number, number, number] = [0.138, 0.156, 0.37];
+/** Glasses sit over the eyes (at x ±0.061 on the drawn face; the face is at z ~0.14 there). */
+const EYE_X = 0.061;
+const GLASSES_Y = 0.185;
+const GLASSES_Z = 0.15;
 
 const CAP_COLORS = [0xd23a3a, 0x2f5d7a, 0x1c1c20, 0x3e5a36, 0xf0f0ec, 0xe0a020];
 const SLIPPER_COLORS = [0xf0b0c8, 0xf0f0ec, 0x7a5a3a];
@@ -114,19 +149,31 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
   };
   if (c.hat) {
     const g = loose('hat');
-    hat(c.hat, g, tint(CAP_COLORS, 11), add);
-    // A woman's long hair is wider than a man's short cut: the hat sits on it instead of sinking in.
-    if (v.fem && v.hair !== 'bun')
-      for (const m of g.children) {
-        m.position.x *= 1.14;
-        m.position.z *= 1.14;
-        m.scale.multiply(new THREE.Vector3(1.14, 1.04, 1.14));
-      }
+    const hair = v.fem && v.hair === 'curly' ? ([0.18, 0.17, 0.4] as const) : (HAIR[v.hair] ?? SHORT);
+    hat(c.hat, g, tint(CAP_COLORS, 11), add, hair);
   }
   if (c.glasses) {
+    // Open frames, so the eyes still do the talking: round ones or square ones.
     const g = loose('glasses');
-    for (const s of [1, -1]) add(box(0.046, 0.032, 0.01), 0x111114, g, s * 0.052, GLASSES_Y, GLASSES_Z);
-    add(box(0.024, 0.008, 0.01), 0x111114, g, 0, GLASSES_Y + 0.006, GLASSES_Z + 0.006);
+    const square = (seed >>> 5) % 2 === 0;
+    const rim = [0x111114, 0x5a2a1a, 0x1c2a4a][(seed >>> 9) % 3]!;
+    for (const s of [1, -1]) {
+      const r = add(
+        square ? ring(0.042, 0.0048, 4) : ring(0.035, 0.004),
+        rim,
+        g,
+        s * EYE_X,
+        GLASSES_Y,
+        GLASSES_Z,
+      );
+      r.rotation.order = 'YXZ';
+      r.rotation.y = s * 0.3;
+      if (square) r.rotation.z = Math.PI / 4;
+      // The arms go back over the ears.
+      const arm = add(box(0.005, 0.008, 0.15), rim, g, s * 0.114, GLASSES_Y + 0.008, 0.07);
+      arm.rotation.y = -s * 0.2;
+    }
+    add(box(0.05, 0.007, 0.007), rim, g, 0, GLASSES_Y + 0.008, GLASSES_Z + 0.012);
   }
   return out;
 }
@@ -140,28 +187,49 @@ type Add = (
   z: number,
 ) => THREE.Object3D;
 
-function hat(kind: Hat, g: THREE.Object3D, color: number, add: Add): void {
-  const top = HEAD_TOP - 0.05;
+/** A hat, cut to fit the hair it goes over. */
+function hat(
+  kind: Hat,
+  g: THREE.Object3D,
+  color: number,
+  add: Add,
+  [w, d, top]: readonly [number, number, number],
+): void {
+  const hi = top - HAT_Y;
+  const back = -0.005; // the hair sits a touch behind the middle of the head
+  const cap = (hex: number, room: number, y = HAT_Y) =>
+    add(crown(), hex, g, 0, y, back).scale.set(w + room, hi + (HAT_Y - y) + room, d + room);
+  /** A band right round the head. */
+  const band = (hex: number, room: number, y: number, h: number) =>
+    add(cyl(1, 1, 1, 24), hex, g, 0, y, back).scale.set(w + room, h, d + room);
   switch (kind) {
     case 'cap':
-      add(dome(0.115), color, g, 0, top, 0).scale.set(1, 0.75, 1.05);
-      add(box(0.16, 0.012, 0.1), color, g, 0, top + 0.005, 0.15);
+      cap(color, 0.01);
+      add(bill(), color, g, 0, HAT_Y + 0.014, back + d * 0.62).scale.set(w * 1.06, w * 0.9, d * 1.12);
+      add(crown(), color, g, 0, top + 0.008, back).scale.setScalar(0.011);
       break;
     case 'visor':
-      add(cyl(0.118, 0.118, 0.035, 12), color, g, 0, top + 0.01, 0).scale.set(1, 1, 1.05);
-      add(box(0.17, 0.012, 0.11), color, g, 0, top + 0.0, 0.16);
+      band(color, 0.008, HAT_Y + 0.012, 0.036);
+      add(bill(), color, g, 0, HAT_Y + 0.012, back + d * 0.62).scale.set(w * 1.08, w * 0.9, d * 1.15);
       break;
     case 'beanie':
-      add(dome(0.122), color, g, 0, top - 0.01, 0).scale.set(1, 1.05, 1.05);
-      add(cyl(0.124, 0.124, 0.04, 12), color, g, 0, top - 0.005, 0).scale.set(1, 1, 1.05);
+      cap(color, 0.012);
+      band(color, 0.019, HAT_Y + 0.01, 0.042);
       break;
-    case 'hardhat':
-      add(dome(0.13), 0xf2c500, g, 0, top, 0).scale.set(1, 0.85, 1.1);
-      add(cyl(0.16, 0.16, 0.012, 14), 0xf2c500, g, 0, top + 0.004, 0.01);
+    case 'hardhat': {
+      const shell = 0xf2c500;
+      cap(shell, 0.022);
+      band(shell, 0.044, HAT_Y + 0.004, 0.011);
+      // The ridge down the middle.
+      add(crown(), shell, g, 0, HAT_Y, back).scale.set(0.022, hi + 0.033, d + 0.028);
       break;
+    }
     case 'headlamp':
-      add(cyl(0.118, 0.118, 0.025, 12), 0x1c1c20, g, 0, HEAD_Y + 0.07, 0).scale.set(1, 1, 1.05);
-      add(cyl(0.03, 0.03, 0.03, 8), 0xfff6c0, g, 0, HEAD_Y + 0.07, FACE_Z + 0.02).rotation.x = Math.PI / 2;
+      band(0x1c1c20, 0.006, HAT_Y + 0.012, 0.026);
+      add(cyl(0.03, 0.034, 0.03, 14), 0x2a2a30, g, 0, HAT_Y + 0.012, back + d + 0.016).rotation.x =
+        Math.PI / 2;
+      add(cyl(0.025, 0.025, 0.004, 14), 0xfff6c0, g, 0, HAT_Y + 0.012, back + d + 0.033).rotation.x =
+        Math.PI / 2;
       break;
   }
 }

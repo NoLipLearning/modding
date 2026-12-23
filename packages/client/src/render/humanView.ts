@@ -98,7 +98,11 @@ export type HumanView = {
     eyes?: import('./attention').Eyes,
     performance?: import('./expression').Performance,
     /** The line they are in the middle of saying, and whether they are being tased. */
-    more?: { speaking?: import('../audio/mouthTrack').Speaking; shock?: boolean },
+    more?: {
+      speaking?: import('../audio/mouthTrack').Speaking;
+      shock?: boolean;
+      gaze?: { x: number; z: number } | null;
+    },
   ): void;
   /** The living face, when faces are live: it turns the neck itself, so nothing else has to. */
   readonly rig: FaceRig | null;
@@ -589,7 +593,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       }
     },
     jolt(t, k, dx, dz) {
-      if (Math.abs(t - clock) < 0.3) rig?.flinch(k);
+      if (Math.abs(t - clock) < 0.3) rig?.flinch(k, dx, dz);
       life.hit(t, k, dx, dz);
     },
     applyLivePose(a, f) {

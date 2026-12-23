@@ -79,11 +79,71 @@ export type FaceInput = {
   /** Off while the body is a falling ragdoll: its neck belongs to the fall. */
   neck?: boolean;
   shock?: boolean;
+  /** Who they are watching (world), for eyes that stay on them while the head catches up. */
+  gaze?: { x: number; z: number } | null;
 };
 type Hurt = { x: number; y: number; z: number; t: number; k: number; r: number };
 const _p = new THREE.Vector3();
 const _q = new THREE.Quaternion();
+const _scale = new THREE.Vector3();
 const _down = new THREE.Vector3();
+const _way = new THREE.Vector3();
+/** The eyes above the neck joint, in metres. */
+const EYES = 0.29;
+
+/**
+ * Everything soft on a head is a weight on a spring, dragged about by the skull: it hangs back when they
+ * set off, swings past when they stop, bounces as they run and slops about when they hit the floor.
+ */
+export function createSlosh() {
+  const at = new THREE.Vector3();
+  const from = new THREE.Vector3();
+  const off = new THREE.Vector3();
+  const v = new THREE.Vector3();
+  const speed = new THREE.Vector3();
+  const W = 25;
+  const Z = 0.2;
+  const STEP = 1 / 240;
+  let first = true;
+  let owed = 0;
+  return {
+    /** How far the soft parts are behind the skull (metres, world). */
+    off,
+    reset() {
+      first = true;
+      off.set(0, 0, 0);
+      v.set(0, 0, 0);
+    },
+    knock(x: number, y: number, z: number) {
+      v.x += x;
+      v.y += y;
+      v.z += z;
+    },
+    step(dt: number, x: number, y: number, z: number) {
+      from.copy(at);
+      at.set(x, y, z);
+      if (first || from.distanceToSquared(at) > 0.25) {
+        first = false;
+        speed.set(0, 0, 0);
+        return;
+      }
+      if (dt <= 0) return;
+      // Only a change of speed drags it: a steady walk leaves it where it is.
+      _way.copy(at).sub(from).divideScalar(dt);
+      v.x -= _way.x - speed.x;
+      v.y -= _way.y - speed.y;
+      v.z -= _way.z - speed.z;
+      speed.copy(_way);
+      owed = Math.min(owed + dt, 0.1);
+      for (; owed >= STEP; owed -= STEP) {
+        v.addScaledVector(off, -W * W * STEP).multiplyScalar(1 - 2 * Z * W * STEP);
+        off.addScaledVector(v, STEP);
+      }
+      const far = off.length();
+      if (far > 0.12) off.multiplyScalar(0.12 / far);
+    },
+  };
+}
 
 export function createFaceRig(o: {
   seed: number;
@@ -129,7 +189,10 @@ export function createFaceRig(o: {
     puffR: 0,
     pucker: 0,
     lean: 0,
+    sway: 0,
+    flap: 0,
   };
+  const slosh = createSlosh();
   let frame: ActorFrame | null = null;
   /** The body has gone for good: healing it must not dress it again. */
   let gone = false;
@@ -180,11 +243,37 @@ export function createFaceRig(o: {
       if (jump) hurts = hurts.filter((h) => h.t <= t);
       const face = i.face ?? 'calm';
       const p = face === 'pain' || face === 'out' ? undefined : i.performance;
+      // Where the head is and which way it faces, as last drawn.
+      const world = o.neck.matrixWorld;
+      world.decompose(_p, _q, _scale);
+      _q.invert();
+      let look = i.eyes === 1 || i.eyes === -1 ? i.eyes : 0;
+      let lookY = 0;
+      if (i.gaze) {
+        // Watching the officer means the lens on their chest; anybody else, their face.
+        const you = Math.hypot(i.gaze.x - crowd.eye.x, i.gaze.z - crowd.eye.z) < 0.7;
+        _way.set(you ? crowd.eye.x : i.gaze.x, you ? crowd.eye.y : _p.y + EYES, you ? crowd.eye.z : i.gaze.z);
+        _way.sub(_p).y -= EYES;
+        _way.applyQuaternion(_q);
+        const side = Math.atan2(_way.x, _way.z);
+        const flat = Math.hypot(_way.x, _way.z);
+        const seen = Math.abs(side) < 1.9 && flat > 0.15 && _way.length() < 12;
+        look = seen ? Math.max(-1, Math.min(1, side / 0.6)) : 0;
+        lookY = seen ? Math.max(-1, Math.min(1, Math.atan2(_way.y, flat) / 0.55)) : 0;
+      }
+      if (jump) slosh.reset();
+      _way.set(0, 0.5, 0).applyMatrix4(world);
+      slosh.step(jump ? 0 : dt, _way.x, _way.y, _way.z);
+      const drag = _way
+        .copy(slosh.off)
+        .applyQuaternion(_q)
+        .multiplyScalar(2.2 * RUBBER);
       const input: Input = {
         mood: p ? p.name : face,
         under: face,
         level: p ? p.strength : 1,
-        look: i.eyes === 1 || i.eyes === -1 ? i.eyes : 0,
+        look,
+        lookY,
         lips: i.speaking?.track ?? null,
         at: i.speaking?.at ?? 0,
         rough: i.speaking ? i.speaking.rough : (i.opening ?? 0),
@@ -192,7 +281,7 @@ export function createFaceRig(o: {
         hurtL,
         hurtR,
       };
-      if (jump) for (let k = 0; k < 6; k++) actor.update(0.1, { ...input, lips: null, rough: 0 });
+      if (jump) for (let k = 0; k < 14; k++) actor.update(0.1, { ...input, lips: null, rough: 0 });
       const a = actor.update(jump ? 0 : dt, input);
       frame = a;
       if (i.neck !== false && face !== 'out') {
@@ -206,7 +295,9 @@ export function createFaceRig(o: {
       const jaw = Math.min(1.35, L.jaw * 0.95 + L.open * 0.12 + a.open * (1 - 0.4 * a.talk) + 0.08 * a.shake);
       shown = {
         jaw: (0.018 + 0.042 * RUBBER) * Math.max(0, jaw) * (1 + 0.25 * a.shake * RUBBER),
-        st: 1 + (a.st - 1) * (0.4 + 1.3 * RUBBER) + 0.05 * RUBBER * (L.jaw - 0.25 * L.shut),
+        st:
+          Math.max(0.8, Math.min(1.25, 1 + (a.st - 1) * (0.4 + 1.3 * RUBBER) + 0.9 * drag.y)) +
+          0.05 * RUBBER * (L.jaw - 0.25 * L.shut),
         sq: a.sq * 0.9 + 0.8 * Math.max(0, a.smile) * (1 - 0.3 * a.talk) + 0.2 * L.wide,
         brow: Math.max(0, -(a.bl + a.br) / 2),
         wob: a.shake * 0.006 * RUBBER,
@@ -214,7 +305,9 @@ export function createFaceRig(o: {
         puffL: Math.min(1 - 0.4 * hurtL, a.puffL + 0.22 * L.round + 0.3 * L.shut * RUBBER),
         puffR: Math.min(1 - 0.4 * hurtR, a.puffR + 0.22 * L.round + 0.3 * L.shut * RUBBER),
         pucker: Math.min(1, L.round + a.pucker * 0.8),
-        lean: 0,
+        lean: drag.z,
+        sway: drag.x,
+        flap: 0.28 * drag.y,
       };
       const now = input.mood;
       if (jump || now !== mood) due = 0;
@@ -233,8 +326,15 @@ export function createFaceRig(o: {
       bend.set(shown);
     },
     /** A round, a fist or a fall: `k` 1 is a pistol round. */
-    flinch(k: number) {
-      actor.flinch(Math.min(1.3, k));
+    flinch(k: number, dx = 0, dz = 0) {
+      const l = Math.hypot(dx, dz);
+      k = Math.min(1.3, k);
+      o.neck.getWorldQuaternion(_q).invert();
+      _way.set(l ? dx / l : 0, 0, l ? dz / l : 0);
+      slosh.knock(-1.5 * k * _way.x, -0.9 * k, -1.5 * k * _way.z);
+      _way.applyQuaternion(_q);
+      if (l) actor.flinch(k, _way.x, _way.z);
+      else actor.flinch(k);
     },
     /** Something was torn out of the head at this spot (the head mesh's own units). */
     wound(x: number, y: number, z: number, t: number, r: number) {
