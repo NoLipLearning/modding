@@ -766,6 +766,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     layBeats(world, d, out);
   });
   // On top of the swing of the arms, not instead of it.
-  twitchPose(out, SEED, world.t, twitchy(d));
+  // Not halfway through a window or in the heap under it: a jerk there puts a hand through the ground.
+  const through = d.stage?.move?.name === 'tumbleOut' || d.stage?.move?.name === 'climbOut';
+  twitchPose(out, SEED, world.t, through ? 0 : twitchy(d));
   d.pose = out;
 }

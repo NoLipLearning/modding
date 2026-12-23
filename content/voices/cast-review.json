@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23 12:21",
+ "updated": "2026-12-23 15:32",
  "model": "VoxCPM2 voice design (style words before the line)",
  "loved": 156,
  "people": [
@@ -2050,6 +2050,106 @@
    ]
   },
   {
+   "id": "b-real-third-time-today-captain",
+   "name": "Captain",
+   "group": "bystander",
+   "bio": "He would rather not know yet.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his early sixties with a smooth, deep, unhurried voice, never surprised",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 15:01",
+     "verdict": "pick",
+     "desc": "A man in his early sixties with a smooth, deep, unhurried voice, never surprised",
+     "seed": 2061695617,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-real-third-time-today-deputy",
+   "name": "Unit 14",
+   "group": "bystander",
+   "bio": "The other officer on duty.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A relaxed man in his thirties with a low, flat voice. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 15:00",
+     "verdict": "pick",
+     "desc": "A relaxed man in his thirties with a low, flat voice. Relaxed and conversational, with small pauses and breaths",
+     "seed": 712732071,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "b-real-third-time-today-desk",
+   "name": "Librarian",
+   "group": "bystander",
+   "bio": "He asked her what time it was, and then he lay down.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A careful woman in her fifties with a low, dry, hushed library voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 14:57",
+     "verdict": "pick",
+     "desc": "A careful woman in her fifties with a low, dry, hushed library voice",
+     "seed": 595069083,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-real-third-time-today-medic",
+   "name": "Medic",
+   "group": "bystander",
+   "bio": "He has a form for the chest.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A heavy, friendly man in his forties with a warm, slow, slightly bored voice",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 14:58",
+     "verdict": "pick",
+     "desc": "A heavy, friendly man in his forties with a warm, slow, slightly bored voice",
+     "seed": 189580931,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-real-third-time-today-nurse",
+   "name": "Nurse",
+   "group": "bystander",
+   "bio": "She gave away his room.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A brisk woman in her thirties with a clear, cheerful, tired voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 14:59",
+     "verdict": "pick",
+     "desc": "A brisk woman in her thirties with a clear, cheerful, tired voice",
+     "seed": 1128301384,
+     "note": "As written"
+    }
+   ]
+  },
+  {
    "id": "b-report-an-officer-neighbor",
    "name": "Desk sergeant",
    "group": "bystander",
@@ -4010,6 +4110,26 @@
      "verdict": "pick",
      "desc": "A heavy working man in his late fifties with a rough, gravelly voice, short-tempered, an easy western drawl",
      "seed": 889307349,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "s-real-third-time-today",
+   "name": "Owen",
+   "group": "suspect",
+   "bio": "He has asked for help three times today.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man around fifty with a soft, light tenor voice gone hoarse from no sleep, quick and polite, plain American accent, words running into each other",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 14:58",
+     "verdict": "pick",
+     "desc": "A man around fifty with a soft, light tenor voice gone hoarse from no sleep, quick and polite, plain American accent, words running into each other",
+     "seed": 643362120,
      "note": "As written"
     }
    ]
