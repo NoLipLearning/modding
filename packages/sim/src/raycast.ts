@@ -1,6 +1,7 @@
 import { dot, normalize, sub, type Vec3, type Zone } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { boxesNearRay } from './colliderGrid';
+import { CRITTER_TAG } from './critters';
 import { doorSegment } from './doors';
 import { partLost } from './limbs';
 import { applyT, forwardKinematics, hitVolumes, POSES, type Skeleton } from './skeleton';
@@ -138,7 +139,7 @@ export function raycast(
   origin: Vec3,
   dir: Vec3,
   maxDist: number,
-  opts: { driver?: boolean; civilians?: boolean; shooter?: number } = {},
+  opts: { driver?: boolean; civilians?: boolean; shooter?: number; critters?: boolean } = {},
 ): RayHit | null {
   const rd = normalize(dir);
   let best: RayHit | null = null;
@@ -219,6 +220,29 @@ export function raycast(
         tag: `officer:${oi}`,
       };
     });
+  // Raccoons stop a round too: tagged `critter:<id>`, and only for somebody pulling a trigger.
+  if (world.critters && (opts.critters || opts.shooter !== undefined))
+    for (const c of world.critters.list) {
+      if (c.st === 'dead') continue;
+      const s = c.size;
+      const up = c.st === 'beg' ? 1 : 0;
+      const l = up ? 0.04 : 0.22 * s;
+      const fx = Math.sin(c.yaw) * l;
+      const fz = Math.cos(c.yaw) * l;
+      const y = c.y + 0.2 * s;
+      const a = { x: c.x - fx, y, z: c.z - fz };
+      const b = { x: c.x + fx, y: y + up * 0.36 * s, z: c.z + fz };
+      const t = rayCapsule(origin, rd, a, b, 0.19 * s);
+      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+      const p = at(origin, rd, t);
+      best = {
+        kind: 'world',
+        p,
+        n: normalize(sub(p, closestOnSegment(p, a, b))),
+        dist: t,
+        tag: `${CRITTER_TAG}${c.id}`,
+      };
+    }
   const solid = geometryNow(world).colliders;
   for (const i of boxesNearRay(solid, origin, rd, maxDist)) {
     const c = solid[i]!;

@@ -1,3 +1,4 @@
+import { crittersInFront, hurtCritter, scareCritters } from './critters';
 import { carried, carryHit, PROP_KINDS } from './horde';
 import { castFor } from './cast';
 import { dist2d, type Vec3 } from '@ci/shared';
@@ -202,7 +203,10 @@ function shove(world: World, o: Officer, f: OfficerFists): void {
     c.stagger = SHOVE.stagger;
     pushBack(world, c.pos, o, SHOVE.push);
   }
-  noteForce(world, 'shove');
+  const small = crittersInFront(world, o, SHOVE.reach + 0.8, SHOVE.cone * 2);
+  scareCritters(world, small, o.pos, 1.2);
+  hit += small.length;
+  if (!small.length) noteForce(world, 'shove');
   world.events.push({
     t: world.t,
     type: 'shove',
@@ -228,6 +232,23 @@ export function pushBack(world: World, p: { x: number; y: number; z: number }, o
 }
 
 function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
+  const small = crittersInFront(world, o, PUNCH.reach + 0.5, PUNCH.cone)[0];
+  if (small) {
+    f.nextAt = world.t + PUNCH.recover;
+    const dir = { x: -Math.sin(o.yaw), y: 0.4, z: -Math.cos(o.yaw) };
+    hurtCritter(world, small.id, 'punch', dir);
+    world.events.push({
+      t: world.t,
+      type: 'punch',
+      by: 'officer',
+      hand: f.hand,
+      phase: 'land',
+      hit: true,
+      target: 'critter',
+      ...tag(world),
+    });
+    return;
+  }
   noteForce(world, 'punch');
   // Nearest person in front of him, suspect or bystander.
   type Target =
