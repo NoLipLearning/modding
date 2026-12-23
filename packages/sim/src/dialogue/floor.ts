@@ -341,6 +341,16 @@ const radioSpeaking = (world: World): boolean => {
   return !!r && r.until - world.t > 0.3;
 };
 
+/** Dispatch finishing up: with this much left (s), an answer waits for the last word instead of landing on it. */
+const RADIO_TAIL = 1.2;
+const underRadioTail = (world: World, e: SpokenEvent): boolean => {
+  const r = world.floor.now.radio;
+  const left = r ? r.until - world.t : 0;
+  // A check-in is paced to the player's taps: it never waits.
+  if (e.type !== 'speak' || e.who === 'officer' || e.checkin || laneOf(e) !== 'talk') return false;
+  return left > 0 && left <= RADIO_TAIL;
+};
+
 export type SayOpts = {
   /**
    * `listen`: wait for the current speaker even when asking a question.
@@ -454,6 +464,7 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
     hush === 'wait' ||
     world.t < readyAt ||
     (how === 'remark' && lane === 'talk' && radioSpeaking(world)) ||
+    underRadioTail(world, e) ||
     f.waiting.some((w) => w.lane === lane && (aside || !w.aside)) ||
     (lane === 'radio' && (aside ? sceneBusy(world) : radioHeld(world, world.t)));
   if (!busy) {
@@ -540,6 +551,7 @@ export function updateFloor(world: World): void {
       const readyAt = next.beat === undefined ? f.freeAt[lane] : f.endedAt[lane] + next.beat;
       if (world.t < readyAt && (next.beat === undefined || world.t <= next.keepUntil)) break;
       if (lane === 'radio' && !next.aside && radioHeld(world, next.asked)) break;
+      if (underRadioTail(world, next.e) && world.t <= next.keepUntil) break;
       // A passing remark never starts under dispatch: it waits, and is let go if the radio runs long.
       if (isRemark(next) && world.t <= next.keepUntil && radioSpeaking(world)) {
         const j = f.waiting.findIndex((w) => w.lane === lane && !isRemark(w));
