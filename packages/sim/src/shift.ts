@@ -1048,7 +1048,7 @@ function startOnView(shift: Shift, carId: string): void {
     address: 'on view',
     seed: Math.floor(shift.rng.next() * 2 ** 31),
     // A car you lit up for speeding was stopped for speeding.
-    storyVars: { reason: ON_VIEW_REASON },
+    storyVars: { reason: ON_VIEW_REASON, stop: 'patrol' },
     state: 'enRoute',
     offeredAt: shift.t,
     acceptedAt: shift.t,

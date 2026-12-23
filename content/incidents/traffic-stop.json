@@ -244,21 +244,7 @@
         "Banerjee"
       ],
       "alias": ["Mark Cole", "Jay Hollis", "Darnell Price", "Mike Stevens", "Tony Reyes"],
-      "reason": [
-        "doing 58 in a 35",
-        "a taillight that's out",
-        "rolling the stop sign back there",
-        "drifting over the center line",
-        "expired tags",
-        "no seatbelt",
-        "window tint so dark I thought the car was driving itself",
-        "going 22 in a 45, which is somehow more suspicious",
-        "high beams so bright I saw my whole life flash",
-        "a left turn with no signal",
-        "a muffler that sounds like it owes somebody money",
-        "a missing front plate",
-        "a headlight that's out, and the other one looks tired"
-      ],
+      "reason": ["doing 58 in a 35"],
       "from": [
         "work",
         "my girlfriend's place",
@@ -281,7 +267,46 @@
         "to my ex's, to win her back with this rotisserie chicken",
         "wherever the road takes me, which was here, apparently",
         "to the airport. My flight was yesterday"
-      ]
+      ],
+      "stop": ["mission"]
+    },
+    "byType": {
+      "nervous": {
+        "reason": ["a taillight that's out"]
+      },
+      "chief": {
+        "reason": ["doing 58 in a 35"]
+      },
+      "traveler": {
+        "reason": ["a missing front plate"]
+      },
+      "stoner": {
+        "reason": ["sitting at that stop sign"]
+      },
+      "streamer": {
+        "reason": ["drifting over the center line"]
+      },
+      "hurry": {
+        "reason": ["rolling the stop sign back there"]
+      },
+      "over": {
+        "reason": ["a left turn with no signal"]
+      },
+      "bored": {
+        "reason": ["driving with no headlights"]
+      },
+      "theater": {
+        "reason": ["driving with your high beams on"]
+      },
+      "drunk": {
+        "reason": ["going 22 in a 45"]
+      },
+      "wanted": {
+        "reason": ["a headlight that's out"]
+      },
+      "stolencar": {
+        "reason": ["rolling the stop sign back there"]
+      }
     },
     "cast": [
       {
@@ -702,9 +727,7 @@
       "name": "Let Off with a Warning",
       "text": "A warning and a speech about seatbelts. He nodded the whole time. He wasn't listening.",
       "when": {
-        "outcome": [
-          "Warning issued"
-        ]
+        "outcome": ["Warning issued"]
       }
     },
     {
@@ -712,9 +735,7 @@
       "name": "Ticket Written",
       "text": "One ticket, signed angrily. He says he'll fight it in court. He won't.",
       "when": {
-        "outcome": [
-          "Citation issued"
-        ]
+        "outcome": ["Citation issued"]
       }
     },
     {
@@ -722,9 +743,7 @@
       "name": "Booked",
       "text": "What started as a taillight ended in handcuffs. It's always the taillight.",
       "when": {
-        "outcome": [
-          "Arrested"
-        ],
+        "outcome": ["Arrested"],
         "shotsMax": 0
       }
     },
@@ -749,6 +768,6835 @@
       "name": "Roadside Incident",
       "text": "It went wrong on the side of Route 9. Every stop now starts with the officer sighing.",
       "when": {}
+    }
+  ],
+  "pain": {
+    "type:nervous": {
+      "shot": ["Aah! Aah! Why? What did I do wrong?", "I'm bleeding. I'm sorry, I'm getting it everywhere."],
+      "hit": ["Ow! Sorry! Sorry!", "Okay, okay, please don't!"],
+      "tased": ["Aah! Aah, I'm sorry! I'm sorry!", "Aah! I didn't move! I didn't move!"],
+      "sprayed": ["Aah, my eyes! I can't see my hands! Are my hands up?"],
+      "held": ["Ow, ow, that's my wrist! Sorry!", "I'm not moving! I'm not even moving!"],
+      "running": ["I'm sorry! I don't know why I'm running!"],
+      "givesUp": ["Okay. Okay, I'm stopped. I'm all the way stopped."]
+    },
+    "type:chief": {
+      "shot": [
+        "Aah! God! You shot me! You actually shot me!",
+        "You're done. You hear me? Oh, God. You're done."
+      ],
+      "hit": ["Hey! Get your hands off me!", "Ow! Son of a bitch!"],
+      "tased": ["Aah! Aah, son of a bitch!", "Aah! Turn it off! Turn it off!"],
+      "sprayed": ["Aah! What is that? What the hell did you put in my eyes?"],
+      "held": ["Watch the shoulder! I told you about the shoulder!", "You're gonna be so sorry. Ow!"],
+      "running": ["I'm not running! I'm going to see your boss!"],
+      "givesUp": ["Alright! Alright. Enough. Enough."]
+    },
+    "type:traveler": {
+      "shot": [
+        "Aah! I didn't consent to that! Oh, God. Oh, God.",
+        "You shot me. I want your name. I want your, aah, your full name."
+      ],
+      "hit": ["Ow! That's battery! That's battery!", "Do not touch me! I said do not touch me!"],
+      "tased": ["Aah! Aah, I object! I object!", "Aah! Okay! Okay! I'll sign it!"],
+      "sprayed": ["Aah! My eyes! That's a chemical! That's a chemical weapon!"],
+      "held": ["You have no jurisdiction! Ow! My arm!", "I'm not resisting! I'm stating my objection!"],
+      "running": ["I'm free to go! I'm leaving 'cause I'm free to go!"],
+      "givesUp": ["Fine. Under protest. I'm getting down under protest."]
+    },
+    "type:stoner": {
+      "shot": ["Aah! Ow! Dude, what the hell?", "Oh, man. Oh, man, that's a lot. That's coming out of me."],
+      "hit": ["Ow! What was that for?", "Hey, hey, hey! Not cool, man!"],
+      "tased": ["Aah! Aah, why! Why!", "Aah! Okay, man! Okay!"],
+      "sprayed": ["Aah! My eyes were already bad! Ow! Ow!"],
+      "held": [
+        "Ow, okay, I'm down. I'm so down, man, get off.",
+        "My face is on the road. My whole face is on the road."
+      ],
+      "running": ["I don't even wanna run, man! Stop chasing me!"],
+      "givesUp": ["Okay. Okay. I'm gonna sit down. Can I sit down?"]
+    },
+    "type:streamer": {
+      "shot": [
+        "Aah! He shot me! You guys, he shot me!",
+        "Somebody call somebody. Oh my God. Is anybody calling?"
+      ],
+      "hit": ["Ow! He hit me! You all saw that, he hit me!", "Bro! What is wrong with you?"],
+      "tased": ["Aah! Aah, oh my God!", "Aah! Turn it off! Turn it off!"],
+      "sprayed": ["Aah! I can't see the screen! I can't see anything!"],
+      "held": ["Get off! Get off me! That's my phone, you're on my phone!", "Ow! I'm live! I'm still live!"],
+      "running": ["I'm running! I'm running, I don't know where I'm going!"],
+      "givesUp": ["Okay, okay! I'm done, I'm on the ground."]
+    },
+    "type:hurry": {
+      "shot": [
+        "Aah! Oh my God! I've got a delivery!",
+        "I'm bleeding. I'm really bleeding. How long is this gonna be?"
+      ],
+      "hit": ["Ow! Okay! Can we not?", "Hey! I don't have time for this!"],
+      "tased": ["Aah! Aah, come on! Come on!", "Aah! Fine! Fine! I'm stopped!"],
+      "sprayed": ["Aah! I have to drive! How am I supposed to drive?"],
+      "held": ["Okay, okay, just do it, do it fast!", "Ow! Which arm do you need? Take it!"],
+      "running": ["I'll be right back! I swear to God, I'll be right back!"],
+      "givesUp": ["Okay, I'm stopping. I'm stopped. Now what?"]
+    },
+    "type:over": {
+      "shot": [
+        "Aah! Why? I was getting to it! I was getting to it!",
+        "Okay, that's, that's gone in one side. Oh, boy. Oh, boy."
+      ],
+      "hit": ["Ow! I wasn't finished!", "Hey! All I said was, ow!"],
+      "tased": ["Aah! Aah, let me finish!", "Aah! Okay! That's it! That's the whole story!"],
+      "sprayed": ["Aah! Oh, that burns! That's worse than the pool thing!"],
+      "held": [
+        "That arm doesn't go that way, I had a thing with it in high school!",
+        "Ow! Okay, so just, if you lift your knee!"
+      ],
+      "running": ["I can explain this part! I can explain why I'm running!"],
+      "givesUp": ["Okay. I'm down. Let me just tell you why I got up."]
+    },
+    "type:bored": {
+      "shot": ["Aah! What the hell! What the hell!", "I want my dad. Oh my God, call my dad."],
+      "hit": ["Ow! Dude!", "What is your problem?"],
+      "tased": ["Aah! Aah, stop! Stop!", "Aah! Ow! Are you serious?"],
+      "sprayed": ["Aah! Oh my God, that's so gross! It's in my mouth!"],
+      "held": ["Get off! You're so heavy, get off!", "Ow! I'm not even fighting you!"],
+      "running": ["Leave me alone! Oh my God, leave me alone!"],
+      "givesUp": ["Fine. Whatever. I'm down. I'm down."]
+    },
+    "type:theater": {
+      "shot": [
+        "Aah! No, no, that's real! That one's real!",
+        "It's warm. Oh, God, it's warm. It's not supposed to be warm."
+      ],
+      "hit": ["Ow! My face! I need my face!", "You're not supposed to actually hit!"],
+      "tased": ["Aah! Aah, oh, God!", "Aah! Cut! Stop! Stop!"],
+      "sprayed": ["Aah! My eyes! I can't, oh, it's in the syrup, it's running!"],
+      "held": ["Not the shirt! It's rented! Ow!", "You're hurting me! You're really hurting me!"],
+      "running": ["Don't shoot! It's a costume! It's a costume!"],
+      "givesUp": ["Okay. I'm down. I'm staying down. I know how to do this."]
+    },
+    "type:drunk": {
+      "shot": ["Aah! What was that? What was that? Was that me?", "Oh, no. Oh, no, look at my shirt."],
+      "hit": ["Ow! Hey! We were getting along!", "Why would you do that?"],
+      "tased": ["Aah! Aah, I'm sober! I'm sober!", "Aah! It was six! It was six beers!"],
+      "sprayed": ["Aah! Oh, God, I'm gonna throw up! I'm gonna throw up!"],
+      "held": ["Okay, okay! You're squishing me!", "I'm just gonna lay here. Ow. I'm just gonna lay here."],
+      "running": ["I'm walking! This is just how I walk!"],
+      "givesUp": ["I gotta sit down. Everything's going around."]
+    },
+    "type:wanted": {
+      "shot": ["Aah! Aah, God!", "I got a kid. I got a kid, please."],
+      "hit": ["Ow! Okay! Okay!", "Get off me!"],
+      "tased": ["Aah! Aah, okay! Okay!", "Aah! I'm down! I'm down!"],
+      "sprayed": ["Aah! I can't see! I can't see!"],
+      "held": ["My arm, my arm! You're breaking my arm!", "I'm not going! I can't go!"],
+      "running": ["Leave me alone! Just let me go!"],
+      "givesUp": ["Okay. Okay. I'm done. Don't shoot me."]
+    },
+    "type:stolencar": {
+      "shot": ["Aah! Ow! Over somebody's car?", "Oh, God. I'm bleeding on her seat."],
+      "hit": ["Ow! Okay, I get it!", "Okay! Okay, you're mad!"],
+      "tased": ["Aah! Aah, take it! Take the car!", "Aah! Sorry! Sorry!"],
+      "sprayed": ["Aah! Oh, that's bad! Oh, that's really bad!"],
+      "held": ["Okay, okay, you got me!", "Ow, my ribs! You got me, you can stop!"],
+      "running": ["I'm sorry! Tell her I'm sorry!"],
+      "givesUp": ["Alright. Alright, you win. I can't run on that much chicken."]
+    }
+  },
+  "stopCar": {
+    "routes": {
+      "creep": {
+        "ahead": 1.1,
+        "top": 0.55
+      },
+      "off": {
+        "ahead": 130,
+        "top": 24,
+        "away": true
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "nervous",
+      "within": 2.6,
+      "if": "type:nervous",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "branch": [
+            {
+              "if": "var:stop=patrol",
+              "next": "patrol"
+            },
+            {
+              "next": "pick"
+            }
+          ]
+        },
+        {
+          "id": "patrol",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Was I speeding? I had it on thirty-five. I thought I had it on thirty-five."
+            },
+            {
+              "who": "officer",
+              "say": "You were at fifty-eight."
+            },
+            {
+              "who": "driver",
+              "say": "Oh my God."
+            },
+            {
+              "who": "officer",
+              "say": "You can put your arms down."
+            },
+            {
+              "who": "driver",
+              "say": "Are you sure?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Can I get your license?"
+            }
+          ],
+          "next": "lean"
+        },
+        {
+          "id": "pick",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey there. You can, uh, you can bring your arms in."
+            },
+            {
+              "who": "driver",
+              "say": "Are you sure?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, you're alright."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. I'm bringing them in now. This one first."
+            }
+          ],
+          "next": "light"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I didn't know if you wanted me to stop right there or find a place, so I kept going till there was a place."
+            },
+            {
+              "who": "officer",
+              "say": "That's fine."
+            },
+            {
+              "who": "driver",
+              "say": "Was it too far, though?"
+            },
+            {
+              "who": "officer",
+              "say": "No. You can put your arms down."
+            }
+          ],
+          "next": "light"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "How you doing?"
+            },
+            {
+              "who": "driver",
+              "say": "My hands are empty."
+            },
+            {
+              "who": "officer",
+              "say": "I can see that."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, good. Can I bring them in? My elbow's on the metal part."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, go ahead."
+            }
+          ],
+          "next": "light"
+        },
+        {
+          "id": "light",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You know you've got a taillight out?"
+            },
+            {
+              "who": "driver",
+              "say": "Which one is it?"
+            },
+            {
+              "who": "officer",
+              "say": "The left one."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Am I under arrest?"
+            },
+            {
+              "who": "officer",
+              "say": "No. It's a taillight."
+            },
+            {
+              "who": "driver",
+              "say": "'Cause I checked them. I walked all the way around it before I left, I had somebody push the brake for me and everything."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Can I get your license?"
+            }
+          ],
+          "next": "lean"
+        },
+        {
+          "id": "lean",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah. It's in my back pocket, so I'm gonna have to lean."
+            },
+            {
+              "who": "officer",
+              "say": "Go ahead."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, I'm leaning."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "phone:mom",
+              "say": "Is he talking to you?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Who's that?"
+            },
+            {
+              "who": "driver",
+              "say": "That's just the radio."
+            },
+            {
+              "who": "phone:mom",
+              "say": "Honey, who's there with you?"
+            },
+            {
+              "who": "driver",
+              "say": "Mom, I told you I'd call you back."
+            },
+            {
+              "who": "phone:mom",
+              "say": "You did say that, and then you didn't hang up."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Ma'am, this is the police",
+                "next": "lean_maamthisisthep",
+                "say": "Ma'am, this is the police."
+              },
+              {
+                "label": "Hang up the phone for me",
+                "next": "lean_hangupthephone",
+                "say": "Hang up the phone for me."
+              },
+              {
+                "label": "Say nothing",
+                "next": "quiet"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "quiet"
+            }
+          }
+        },
+        {
+          "id": "lean_maamthisisthep",
+          "steps": [
+            {
+              "who": "phone:mom",
+              "say": "I know who it is, I can hear you. What did he do?"
+            },
+            {
+              "who": "officer",
+              "say": "He's got a taillight out.",
+              "if": "!var:stop=patrol"
+            },
+            {
+              "who": "phone:mom",
+              "say": "That's his father. I told his father about that light in October.",
+              "if": "!var:stop=patrol"
+            },
+            {
+              "who": "officer",
+              "say": "He was speeding a little.",
+              "if": "var:stop=patrol"
+            },
+            {
+              "who": "phone:mom",
+              "say": "He doesn't speed. He won't even go around the mailman.",
+              "if": "var:stop=patrol"
+            },
+            {
+              "who": "driver",
+              "say": "Mom, please don't."
+            }
+          ],
+          "next": "address"
+        },
+        {
+          "id": "lean_hangupthephone",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I have to reach over there to do it."
+            },
+            {
+              "who": "officer",
+              "say": "That's fine, go ahead."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, I'm reaching for the phone."
+            },
+            {
+              "who": "phone:mom",
+              "say": "Don't you reach for anything!"
+            },
+            {
+              "who": "driver",
+              "say": "He told me to!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Everybody just hold on a second."
+            }
+          ],
+          "next": "address"
+        },
+        {
+          "id": "quiet",
+          "steps": [
+            {
+              "who": "phone:mom",
+              "say": "Is he still there?"
+            },
+            {
+              "who": "driver",
+              "say": "Yes. He's standing right here."
+            },
+            {
+              "who": "phone:mom",
+              "say": "Well, what's he doing?"
+            },
+            {
+              "who": "driver",
+              "say": "He's just kind of looking at me."
+            }
+          ],
+          "next": "address"
+        },
+        {
+          "id": "address",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Here. That's my license. That's the old address on there, I'm at my girlfriend's now, but my mom doesn't-"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "phone:mom",
+              "say": "Doesn't what?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "I'm gonna go run this. Sit tight."
+            },
+            {
+              "who": "driver",
+              "say": "Do you want my arms back out?"
+            },
+            {
+              "who": "officer",
+              "say": "No. No, you're fine."
+            },
+            {
+              "wait": 4
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:record=suspended",
+              "next": "susp"
+            },
+            {
+              "if": "var:record=expired",
+              "next": "exp"
+            },
+            {
+              "next": "clean"
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Nothing on him."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "susp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's suspended. Unpaid tickets."
+            },
+            {
+              "who": "officer",
+              "say": "It says you're suspended."
+            },
+            {
+              "who": "driver",
+              "say": "No, I paid that. Mom, did you pay that?"
+            },
+            {
+              "who": "phone:mom",
+              "say": "Was I supposed to pay that?"
+            },
+            {
+              "who": "driver",
+              "say": "I sent you a picture of it!"
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "exp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+            },
+            {
+              "who": "officer",
+              "say": "Your registration ran out in March."
+            },
+            {
+              "who": "phone:mom",
+              "say": "I put that on the fridge. I put it right on the fridge where you'd see it."
+            },
+            {
+              "who": "driver",
+              "say": "I don't look at that fridge anymore, though."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'll give you a warning",
+                "next": "decide_illgiveyouawar",
+                "say": "I'll give you a warning.",
+                "cmd": "warn"
+              },
+              {
+                "label": "I'm gonna write you for it",
+                "next": "decide_imgonnawriteyo",
+                "say": "I'm gonna write you for it.",
+                "cmd": "ticket"
+              },
+              {
+                "label": "Go ahead and step out for me",
+                "next": "decide_goaheadandstep",
+                "say": "Go ahead and step out for me.",
+                "cmd": "out"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_illgiveyouawar",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. Thank you. Do I sign something?"
+            },
+            {
+              "who": "officer",
+              "say": "No, you're good."
+            },
+            {
+              "who": "driver",
+              "say": "So I just drive now?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "phone:mom",
+              "say": "Honey, whose house is it?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Do you have to go right this second?"
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "decide_imgonnawriteyo",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. Is it a lot?"
+            },
+            {
+              "who": "officer",
+              "say": "It's like a hundred bucks."
+            },
+            {
+              "who": "phone:mom",
+              "say": "How much did he say?"
+            },
+            {
+              "who": "driver",
+              "say": "It's fine, Mom. I've got it."
+            },
+            {
+              "who": "phone:mom",
+              "say": "Who pushed the brake for you?",
+              "if": "!var:stop=patrol"
+            }
+          ],
+          "end": 2,
+          "reason": "ticketed"
+        },
+        {
+          "id": "decide_goaheadandstep",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Out of the car? Like all the way out?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "phone:mom",
+              "say": "Why is he getting out? Honey, why are you getting out?"
+            },
+            {
+              "who": "driver",
+              "say": "I don't know, he didn't say why!"
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["Oh God. Okay, okay, they're up! Mom, hang up! Hang up the phone!"],
+        "tased": ["Aah! I didn't do anything! I didn't do anything!"],
+        "cuffed": ["Okay. Okay, what did I do?"],
+        "any": ["Did I do it wrong?"]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["Are you coming back?", "Mom, he left. I don't know, he just left."]
+      }
+    },
+    {
+      "id": "chief",
+      "within": 2.6,
+      "if": "type:chief",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah, what is it?"
+            },
+            {
+              "who": "officer",
+              "say": "Hey there. License and registration for me."
+            },
+            {
+              "who": "driver",
+              "say": "Are you new?"
+            },
+            {
+              "who": "officer",
+              "say": "Sir, I clocked you at fifty-eight back there."
+            },
+            {
+              "who": "driver",
+              "say": "I asked if you were new."
+            }
+          ],
+          "next": "speed"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is Dunmore working tonight?"
+            },
+            {
+              "who": "officer",
+              "say": "Who?"
+            },
+            {
+              "who": "driver",
+              "say": "Your chief. Chief Dunmore."
+            },
+            {
+              "who": "officer",
+              "say": "I don't know, sir. I'm out here."
+            },
+            {
+              "who": "driver",
+              "say": "He's working. He's always working."
+            }
+          ],
+          "next": "speed"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "You gonna say something, or are you just gonna shine that at me?"
+            },
+            {
+              "who": "officer",
+              "say": "You know how fast you were going?"
+            },
+            {
+              "who": "driver",
+              "say": "I've got a feeling you're about to tell me."
+            }
+          ],
+          "next": "speed"
+        },
+        {
+          "id": "speed",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "It's a thirty-five through here. You were doing fifty-eight."
+            },
+            {
+              "who": "driver",
+              "say": "I was going with traffic."
+            },
+            {
+              "who": "officer",
+              "say": "You were the traffic, sir."
+            },
+            {
+              "who": "driver",
+              "say": "Well, they've all gone now."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "You know I know your chief, right? I've been in his house. I know his wife, I know the dogs, I've got the code to the garage."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. I still need your license."
+            },
+            {
+              "who": "driver",
+              "say": "I'm just telling you who you're talking to."
+            },
+            {
+              "who": "officer",
+              "say": "Who am I talking to?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I put the hot tub in."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "You put in his hot tub",
+                "next": "speed_youputinhishot",
+                "say": "You put in his hot tub."
+              },
+              {
+                "label": "I still need the license",
+                "next": "speed_istillneedthel",
+                "say": "I still need the license."
+              },
+              {
+                "label": "Say nothing",
+                "next": "quiet"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "quiet"
+            }
+          }
+        },
+        {
+          "id": "speed_youputinhishot",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's a six-person, with the lights. He's very happy with it."
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "who": "driver",
+              "say": "You can ask him."
+            }
+          ],
+          "next": "license"
+        },
+        {
+          "id": "speed_istillneedthel",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'd call him first. I would. That's me looking out for you."
+            },
+            {
+              "who": "officer",
+              "say": "Sir. Your license."
+            },
+            {
+              "who": "driver",
+              "say": "Fine. Just put down that I said it."
+            }
+          ],
+          "next": "license"
+        },
+        {
+          "id": "quiet",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "It wasn't just a job, either. We had a beer after. I mean, he had one."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "He went inside and got it."
+            }
+          ],
+          "next": "license"
+        },
+        {
+          "id": "license",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Here. Tell him it's the tub guy. He'll know."
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, can you run one for me?"
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:record=suspended",
+              "next": "susp"
+            },
+            {
+              "if": "var:record=expired",
+              "next": "exp"
+            },
+            {
+              "next": "clean"
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Nothing on him."
+            },
+            {
+              "who": "driver",
+              "say": "See? That's what I said."
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "susp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's suspended. Unpaid tickets."
+            },
+            {
+              "who": "driver",
+              "say": "He said he'd look at those."
+            },
+            {
+              "who": "officer",
+              "say": "Who said that?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Nobody said it."
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "exp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+            },
+            {
+              "who": "driver",
+              "say": "The van's registered. This is my wife's, this is on her."
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is the chief still up there?",
+                "next": "ask_isthechiefstil",
+                "say": "Dispatch, is the chief still up there?"
+              },
+              {
+                "label": "I'll take my chances",
+                "next": "career",
+                "say": "I'll take my chances."
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "career_ask"
+            }
+          }
+        },
+        {
+          "id": "ask_isthechiefstil",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "He's in his office with the light off. Why?"
+            },
+            {
+              "who": "officer",
+              "say": "I've got a guy says he put in his hot tub."
+            },
+            {
+              "who": "dispatch",
+              "say": "Stand by."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "He's gonna laugh."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, chief wants to know when he's coming back to fix it."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "It's the seal. I told him it's the seal, I told him he can't run it with the lid on."
+            },
+            {
+              "who": "dispatch",
+              "say": "He says it's in the basement now."
+            },
+            {
+              "who": "driver",
+              "say": "What's in the basement?"
+            },
+            {
+              "who": "officer",
+              "say": "The water, I think."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I can do Thursday. Tell him I can come Thursday."
+            },
+            {
+              "who": "officer",
+              "say": "I'm not telling him that."
+            },
+            {
+              "who": "driver",
+              "say": "No. Okay, don't tell him Thursday."
+            },
+            {
+              "flag": "tub"
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "career",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's fine. That's between you and him."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I see him Sunday, is all. I see him most Sundays."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Slow it down. You're free to go",
+                "next": "decide_slowitdownyour",
+                "say": "Slow it down. You're free to go.",
+                "cmd": "warn"
+              },
+              {
+                "label": "I'm writing you for the speed",
+                "next": "decide_imwritingyoufo",
+                "say": "I'm writing you for the speed.",
+                "cmd": "ticket"
+              },
+              {
+                "label": "Step out of the car, sir",
+                "next": "decide_stepoutoftheca",
+                "say": "Step out of the car, sir.",
+                "cmd": "out"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_slowitdownyour",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "So we're good."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Slow down."
+            },
+            {
+              "who": "driver",
+              "say": "You don't have to tell him you saw me.",
+              "if": "tub"
+            },
+            {
+              "who": "driver",
+              "say": "I'll let him know you were polite.",
+              "if": "!tub"
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "decide_imwritingyoufo",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You're actually writing it."
+            },
+            {
+              "who": "officer",
+              "say": "Yes, sir."
+            },
+            {
+              "who": "driver",
+              "say": "Is that a seven?"
+            },
+            {
+              "who": "officer",
+              "say": "It's a one."
+            },
+            {
+              "who": "driver",
+              "say": "That doesn't look like a one."
+            },
+            {
+              "who": "officer",
+              "say": "Sign there for me."
+            }
+          ],
+          "end": 2,
+          "reason": "ticketed"
+        },
+        {
+          "id": "decide_stepoutoftheca",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm not getting out in my socks."
+            },
+            {
+              "who": "officer",
+              "say": "Where are your shoes?"
+            },
+            {
+              "who": "driver",
+              "say": "Don't worry about the shoes."
+            },
+            {
+              "who": "officer",
+              "say": "Sir, step out."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "career_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I'll take my chances."
+            }
+          ],
+          "next": "career"
+        }
+      ],
+      "broken": {
+        "gun": ["Hey, hey! Put that down! I know your chief!"],
+        "tased": ["Aah! Son of a bitch! Okay, okay!"],
+        "cuffed": ["You're making a mistake. I'm telling you that for you."],
+        "any": ["Okay, that's not necessary."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["Where are you going? Are you calling him?", "Tell him I said hi. If you're calling him."]
+      }
+    },
+    {
+      "id": "traveler",
+      "within": 2.6,
+      "if": "type:traveler",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Can you roll that down for me?"
+            },
+            {
+              "who": "driver",
+              "say": "It is down."
+            },
+            {
+              "who": "officer",
+              "say": "Can you roll it down more?"
+            },
+            {
+              "who": "driver",
+              "say": "I can hear you fine like this."
+            }
+          ],
+          "next": "plate"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Am I being detained?"
+            },
+            {
+              "who": "officer",
+              "say": "I just walked up."
+            },
+            {
+              "who": "driver",
+              "say": "That's not an answer."
+            },
+            {
+              "who": "officer",
+              "say": "It's a traffic stop, sir. So yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Then I'm gonna need the time."
+            }
+          ],
+          "next": "plate"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's for you."
+            },
+            {
+              "who": "officer",
+              "say": "What is this?"
+            },
+            {
+              "who": "driver",
+              "say": "You can go ahead and read it."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Sir, I'm not gonna read all this."
+            },
+            {
+              "who": "driver",
+              "say": "Then I'm putting down that you refused."
+            }
+          ],
+          "next": "plate"
+        },
+        {
+          "id": "plate",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You were doing fifty-eight back there.",
+              "if": "var:stop=patrol"
+            },
+            {
+              "who": "driver",
+              "say": "According to who?",
+              "if": "var:stop=patrol"
+            },
+            {
+              "who": "officer",
+              "say": "Your plate's cardboard."
+            },
+            {
+              "who": "driver",
+              "say": "That's not a plate. That's a notice."
+            },
+            {
+              "who": "officer",
+              "say": "So where's the real one?"
+            },
+            {
+              "who": "driver",
+              "say": "I sent it back."
+            },
+            {
+              "who": "officer",
+              "say": "You sent it back to who?"
+            },
+            {
+              "who": "driver",
+              "say": "To the state. I sent it certified, they signed for it, I've got the little green card in here somewhere."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Do you have a driver's license?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm not driving."
+            },
+            {
+              "who": "officer",
+              "say": "You're in the driver's seat."
+            },
+            {
+              "who": "driver",
+              "say": "Driving's commercial. That's when you get paid for it. Are you getting paid to be out here?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, then. So one of us is."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "What's that?"
+            },
+            {
+              "who": "driver",
+              "say": "What's what?"
+            },
+            {
+              "who": "officer",
+              "say": "On your leg."
+            },
+            {
+              "who": "driver",
+              "say": "That's not mine."
+            },
+            {
+              "who": "officer",
+              "say": "It's got your picture on it."
+            },
+            {
+              "who": "driver",
+              "say": "No. That's the person. I'm the man. Those are two separate, it's in here, hang on."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hand me that, please",
+                "next": "plate_handmethatplea",
+                "say": "Hand me that, please."
+              },
+              {
+                "label": "Who made the binder?",
+                "next": "plate_whomadethebind",
+                "say": "Who made the binder?"
+              },
+              {
+                "label": "You can take the ticket or get out",
+                "next": "choice2",
+                "say": "I can write you for the plate, or I can take you out of the car."
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "choice2_ask"
+            }
+          }
+        },
+        {
+          "id": "plate_handmethatplea",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I don't consent to that."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Hand it to me anyway."
+            },
+            {
+              "who": "driver",
+              "say": "Under protest. You have to say it back."
+            },
+            {
+              "who": "officer",
+              "say": "Say what back?"
+            },
+            {
+              "who": "driver",
+              "say": "That I said under protest."
+            },
+            {
+              "who": "officer",
+              "say": "You said under protest."
+            },
+            {
+              "who": "driver",
+              "say": "Thank you."
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "plate_whomadethebind",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I did. My wife did the tabs."
+            },
+            {
+              "who": "officer",
+              "say": "What's she think about all this?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "She's not traveling with me right now."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Here. Just take it."
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "choice2",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is that a threat?"
+            },
+            {
+              "who": "officer",
+              "say": "Those are just the two things I can do."
+            },
+            {
+              "who": "driver",
+              "say": "What's the ticket?"
+            },
+            {
+              "who": "officer",
+              "say": "For the plate? Like a hundred bucks."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "And then I'd just go home."
+            },
+            {
+              "who": "officer",
+              "say": "And then you'd just go home."
+            },
+            {
+              "who": "driver",
+              "say": "I'm not agreeing with you."
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "run",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Twelve, can you run one for me?"
+            },
+            {
+              "wait": 4
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:record=suspended",
+              "next": "susp"
+            },
+            {
+              "if": "var:record=expired",
+              "next": "exp"
+            },
+            {
+              "next": "clean"
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. He renewed it in August."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "You renewed it in August?"
+            },
+            {
+              "who": "driver",
+              "say": "That was before I read up on it."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "susp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's suspended. Unpaid tickets."
+            },
+            {
+              "who": "driver",
+              "say": "You can't suspend it. I never entered into it."
+            },
+            {
+              "who": "officer",
+              "say": "Did you pay the tickets?"
+            },
+            {
+              "who": "driver",
+              "say": "I mailed them back."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "exp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+            },
+            {
+              "who": "driver",
+              "say": "Right. 'Cause I sent it back."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Get a real plate. You can go",
+                "next": "decide_getarealplatey",
+                "say": "Get a real plate. You can go.",
+                "cmd": "warn"
+              },
+              {
+                "label": "I'm writing you for the plate",
+                "next": "decide_imwritingyoufo",
+                "say": "Sign at the bottom there. It's not saying you did it.",
+                "cmd": "ticket"
+              },
+              {
+                "label": "Open the door and step out",
+                "next": "decide_openthedoorand",
+                "say": "Open the door and step out.",
+                "cmd": "out"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_getarealplatey",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "So you're acknowledging it."
+            },
+            {
+              "who": "officer",
+              "say": "I'm not acknowledging anything. Get a plate."
+            },
+            {
+              "who": "driver",
+              "say": "Can I have my sheet back?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Here."
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "decide_imwritingyoufo",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What happens if I put under duress on it?"
+            },
+            {
+              "who": "officer",
+              "say": "You can put whatever you want."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Do you have a smaller pen?"
+            },
+            {
+              "who": "officer",
+              "say": "No. That's the pen."
+            }
+          ],
+          "end": 2,
+          "reason": "ticketed"
+        },
+        {
+          "id": "decide_openthedoorand",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I don't consent."
+            },
+            {
+              "who": "officer",
+              "say": "I know. Step out."
+            },
+            {
+              "who": "driver",
+              "say": "I'm opening it. I want it noted I'm the one opening it, that's me, not you."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "choice2_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I can write you for the plate, or I can take you out of the car."
+            }
+          ],
+          "next": "choice2"
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa! Okay! Okay, I consent! I consent!"],
+        "tased": ["Aah! Stop, stop! I'll get out! I'll get out!"],
+        "cuffed": ["I'm not resisting. I want that on there. I'm not resisting."],
+        "any": ["I'm noting that. I'm writing that down."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["So am I free to go?", "He's walking away. The time is, I don't know what time it is."]
+      }
+    },
+    {
+      "id": "stoner",
+      "within": 2.6,
+      "if": "type:stoner",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "branch": [
+            {
+              "if": "var:stop=patrol",
+              "next": "patrol"
+            },
+            {
+              "next": "pick"
+            }
+          ]
+        },
+        {
+          "id": "patrol",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You know how fast you were going?"
+            },
+            {
+              "who": "driver",
+              "say": "Was it slow?"
+            },
+            {
+              "who": "officer",
+              "say": "It was fifty-eight."
+            },
+            {
+              "who": "driver",
+              "say": "That's crazy. It felt so slow."
+            }
+          ],
+          "next": "license"
+        },
+        {
+          "id": "pick",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You were sitting at that stop sign a while."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, it was a long one."
+            },
+            {
+              "who": "officer",
+              "say": "What was?"
+            },
+            {
+              "who": "driver",
+              "say": "The light."
+            },
+            {
+              "who": "officer",
+              "say": "It's a stop sign."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Yeah, that makes sense."
+            }
+          ],
+          "next": "license"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Hey, man. Is this about the sign?"
+            },
+            {
+              "who": "officer",
+              "say": "What about the sign?"
+            },
+            {
+              "who": "driver",
+              "say": "I don't know. I stopped at it, though. I know I stopped."
+            },
+            {
+              "who": "officer",
+              "say": "You stopped for about four minutes."
+            },
+            {
+              "who": "driver",
+              "say": "Is that, what is it supposed to be?"
+            }
+          ],
+          "next": "license"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "pose": "eat"
+            },
+            {
+              "who": "officer",
+              "say": "Hey there."
+            },
+            {
+              "who": "driver",
+              "say": "One sec, sorry."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Hi."
+            },
+            {
+              "who": "officer",
+              "say": "You were stopped back there for like four minutes."
+            },
+            {
+              "who": "driver",
+              "say": "Nobody was coming, though."
+            }
+          ],
+          "next": "license"
+        },
+        {
+          "id": "license",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Can I get your license?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, for sure. Can you hold this?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "I don't, okay."
+            },
+            {
+              "who": "driver",
+              "say": "You gotta watch the bottom. It's coming out the bottom."
+            },
+            {
+              "wait": 4
+            },
+            {
+              "who": "driver",
+              "say": "It's usually in here. Did I give it to you already?"
+            },
+            {
+              "who": "officer",
+              "say": "No. You gave me a burrito."
+            },
+            {
+              "who": "driver",
+              "say": "Right, right."
+            },
+            {
+              "who": "officer",
+              "say": "Have you smoked anything today?"
+            },
+            {
+              "who": "driver",
+              "say": "Like today today?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "No. I mean kind of earlier, but I was at home for that."
+            },
+            {
+              "who": "officer",
+              "say": "I can smell it in the car."
+            },
+            {
+              "who": "driver",
+              "say": "That's just the seats. I bought it like that, the guy told me it'd air out."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where is it?",
+                "next": "license_whereisit",
+                "say": "Where is it?"
+              },
+              {
+                "label": "Are you okay to drive?",
+                "next": "license_areyouokaytodr",
+                "say": "Are you okay to drive?"
+              },
+              {
+                "label": "Say nothing",
+                "next": "hold"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "hold"
+            }
+          }
+        },
+        {
+          "id": "license_whereisit",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Where's what?"
+            },
+            {
+              "who": "officer",
+              "say": "The weed."
+            },
+            {
+              "who": "driver",
+              "say": "I don't have any on me."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "It's in the burrito bag. Is it worse if I tell you, or is it better?"
+            },
+            {
+              "who": "officer",
+              "say": "It's about the same."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Then yeah, it's in the bag."
+            },
+            {
+              "flag": "weed"
+            }
+          ],
+          "next": "found"
+        },
+        {
+          "id": "license_areyouokaytodr",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I mean, I got this far."
+            },
+            {
+              "who": "officer",
+              "say": "That's not a yes."
+            },
+            {
+              "who": "driver",
+              "say": "No, I know. I'm thinking about it."
+            }
+          ],
+          "next": "found"
+        },
+        {
+          "id": "hold",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "You're kind of squeezing it, man."
+            },
+            {
+              "who": "officer",
+              "say": "Sorry."
+            },
+            {
+              "who": "driver",
+              "say": "No, you're good. You can have some if you want, I just don't have, like, a fork."
+            },
+            {
+              "who": "officer",
+              "say": "I'm good."
+            }
+          ],
+          "next": "found"
+        },
+        {
+          "id": "found",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Oh, here it is. It was under my leg. That's so weird."
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, can you run one for me?"
+            },
+            {
+              "wait": 4
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:record=suspended",
+              "next": "susp"
+            },
+            {
+              "if": "var:record=expired",
+              "next": "exp"
+            },
+            {
+              "next": "clean"
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Nothing on him."
+            },
+            {
+              "who": "driver",
+              "say": "Oh, nice."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "susp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's suspended. Unpaid tickets."
+            },
+            {
+              "who": "driver",
+              "say": "Those are in the glove box. I was saving them up so I could go in one time."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "exp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+            },
+            {
+              "who": "driver",
+              "say": "March? That's, okay. When is it now?"
+            },
+            {
+              "who": "officer",
+              "say": "Not March."
+            },
+            {
+              "who": "driver",
+              "say": "But it's close to March, right?"
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Call somebody to come get you",
+                "next": "decide_callsomebodyto",
+                "say": "Call somebody to come get you.",
+                "cmd": "warn"
+              },
+              {
+                "label": "I'm writing you a ticket",
+                "next": "decide_imwritingyouat",
+                "say": "I'm writing you a ticket.",
+                "cmd": "ticket"
+              },
+              {
+                "label": "Step out for me",
+                "next": "decide_stepoutforme",
+                "say": "Step out for me.",
+                "cmd": "out"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_callsomebodyto",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My sister can come. She's gonna be so mad, though. She was already mad."
+            },
+            {
+              "who": "officer",
+              "say": "Call your sister."
+            },
+            {
+              "who": "driver",
+              "say": "Okay."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Can I get my burrito back?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Here. Sorry."
+            },
+            {
+              "who": "driver",
+              "say": "No, it's okay, it was like that."
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "decide_imwritingyouat",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For stopping?",
+              "if": "!var:stop=patrol"
+            },
+            {
+              "who": "officer",
+              "say": "For stopping for four minutes.",
+              "if": "!var:stop=patrol"
+            },
+            {
+              "who": "driver",
+              "say": "Okay. That's fair, I guess. What's the most you can do?",
+              "if": "!var:stop=patrol"
+            },
+            {
+              "who": "officer",
+              "say": "What do you mean?",
+              "if": "!var:stop=patrol"
+            },
+            {
+              "who": "driver",
+              "say": "Like how long.",
+              "if": "!var:stop=patrol"
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Can you put it in the bag? My hands are kind of greasy.",
+              "if": "var:stop=patrol"
+            },
+            {
+              "who": "officer",
+              "say": "I'm not putting it in the bag.",
+              "if": "var:stop=patrol"
+            },
+            {
+              "who": "driver",
+              "say": "No, yeah. The seat's fine.",
+              "if": "var:stop=patrol"
+            }
+          ],
+          "end": 2,
+          "reason": "ticketed"
+        },
+        {
+          "id": "decide_stepoutforme",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Sure. Do you want me to take that back?"
+            },
+            {
+              "who": "officer",
+              "say": "Just leave it. I've got it."
+            },
+            {
+              "who": "driver",
+              "say": "You can set it on the roof. I do that all the time."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa, whoa! Hey. Hey, man, I'll go, I'll go, I didn't know!"],
+        "tased": ["Aah! Ow, ow, ow! Why?"],
+        "cuffed": ["Oh. Oh, okay. We're doing that."],
+        "any": ["Okay, okay. You're the boss."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["He took my burrito.", "Hey, are you coming back with that?"]
+      }
+    },
+    {
+      "id": "streamer",
+      "within": 2.6,
+      "if": "type:streamer",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay, it's a cop. It's a cop, you guys, he's right here."
+            },
+            {
+              "who": "officer",
+              "say": "Who are you talking to?"
+            },
+            {
+              "who": "driver",
+              "say": "My stream."
+            },
+            {
+              "who": "officer",
+              "say": "Can you not do that right now?"
+            },
+            {
+              "who": "driver",
+              "say": "I kind of can't not."
+            }
+          ],
+          "next": "stop"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey there."
+            },
+            {
+              "who": "driver",
+              "say": "Hang on, can you stand more over here? It's just your belt. That's all they can see."
+            },
+            {
+              "who": "officer",
+              "say": "Who's they?"
+            },
+            {
+              "who": "driver",
+              "say": "It's like eleven people."
+            },
+            {
+              "flag": "eleven"
+            }
+          ],
+          "next": "stop"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He's coming, he's coming, everybody shut up. Hi, officer."
+            },
+            {
+              "who": "officer",
+              "say": "Who's in there with you?"
+            },
+            {
+              "who": "driver",
+              "say": "Nobody. It's on the phone. They can't get out."
+            }
+          ],
+          "next": "stop"
+        },
+        {
+          "id": "stop",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You went over the line back there. Twice.",
+              "if": "!var:stop=patrol"
+            },
+            {
+              "who": "officer",
+              "say": "You were doing fifty-eight in a thirty-five.",
+              "if": "var:stop=patrol"
+            },
+            {
+              "who": "driver",
+              "say": "Did I?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Okay, they're saying I did."
+            },
+            {
+              "who": "officer",
+              "say": "Were you looking at that while you were driving?"
+            },
+            {
+              "who": "driver",
+              "say": "No. I look at it like a mirror, I just check it. I'm not reading the whole, some of these are really long."
+            },
+            {
+              "who": "officer",
+              "say": "License."
+            },
+            {
+              "who": "driver",
+              "say": "He wants my license. I'm not showing it, don't worry, I'm not doing the address thing again."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Dylan, don't."
+            },
+            {
+              "who": "officer",
+              "say": "What'd he say?"
+            },
+            {
+              "who": "driver",
+              "say": "Nothing. He's my roommate, he's being an asshole, it's a whole thing about the dishes."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Read it to me",
+                "next": "stop_readittome",
+                "say": "Read it to me."
+              },
+              {
+                "label": "Turn it off",
+                "next": "stop_turnitoff",
+                "say": "Turn it off."
+              },
+              {
+                "label": "How many people is that?",
+                "next": "face",
+                "say": "How many people is that?"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "face_ask"
+            }
+          }
+        },
+        {
+          "id": "stop_readittome",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's just, he put, does he know about the. And that's it, he didn't finish."
+            },
+            {
+              "who": "officer",
+              "say": "Do I know about the what?"
+            },
+            {
+              "who": "driver",
+              "say": "He's typing."
+            },
+            {
+              "wait": 4
+            },
+            {
+              "who": "driver",
+              "say": "He does this. He does this with the rent, too."
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "stop_turnitoff",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can't turn it off, there's forty people on here."
+            },
+            {
+              "who": "officer",
+              "say": "You said eleven.",
+              "if": "eleven"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, 'cause of you. It's going up.",
+              "if": "eleven"
+            },
+            {
+              "who": "officer",
+              "say": "Then turn it face down."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Guys, I gotta put you on your face for a second."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "It's really quiet now. I don't like it."
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "face",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It was eleven. One of them's my aunt."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "It's forty now. Can you stay there? Right there's really good."
+            },
+            {
+              "who": "officer",
+              "say": "I'm not here for them. Give me the license."
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "run",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah. Here."
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, can you run one for me?"
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:record=suspended",
+              "next": "susp"
+            },
+            {
+              "if": "var:record=expired",
+              "next": "exp"
+            },
+            {
+              "next": "clean"
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Nothing on him."
+            },
+            {
+              "who": "driver",
+              "say": "He said valid. Did you hear that? Eat shit, Dylan."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "susp",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Dylan, I swear to God."
+            },
+            {
+              "who": "officer",
+              "say": "What'd he say?"
+            },
+            {
+              "who": "driver",
+              "say": "He put the word suspended."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's suspended. Unpaid tickets."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "He does live with me, so he sees the mail."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "exp",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Somebody put, look at the sticker."
+            },
+            {
+              "who": "officer",
+              "say": "On the plate?"
+            },
+            {
+              "who": "driver",
+              "say": "Don't look at the sticker."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+            },
+            {
+              "who": "driver",
+              "say": "Who are you? Who is that? You just made an account."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Put the phone away and drive",
+                "next": "decide_putthephoneawa",
+                "say": "Put the phone away and drive.",
+                "cmd": "warn"
+              },
+              {
+                "label": "I'm writing you a ticket",
+                "next": "decide_imwritingyouat",
+                "say": "I'm writing you a ticket.",
+                "cmd": "ticket"
+              },
+              {
+                "label": "Step out of the car",
+                "next": "decide_stepoutoftheca",
+                "say": "Step out of the car.",
+                "cmd": "out"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_putthephoneawa",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's it?"
+            },
+            {
+              "who": "officer",
+              "say": "That's it. Put it in the glove box."
+            },
+            {
+              "who": "driver",
+              "say": "Could you say it again, though? Like the same thing, but this way?"
+            },
+            {
+              "who": "officer",
+              "say": "Have a good one."
+            },
+            {
+              "who": "driver",
+              "say": "No, that's okay, I think I got it."
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "decide_imwritingyouat",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. He's writing it. He's just writing."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "They don't like this part. It's going down."
+            },
+            {
+              "who": "officer",
+              "say": "Sign at the bottom."
+            },
+            {
+              "who": "driver",
+              "say": "My aunt wants to know if you're allowed to do that."
+            }
+          ],
+          "end": 2,
+          "reason": "ticketed"
+        },
+        {
+          "id": "decide_stepoutoftheca",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Should I bring them?"
+            },
+            {
+              "who": "officer",
+              "say": "Leave the phone."
+            },
+            {
+              "who": "driver",
+              "say": "They're not gonna be able to hear, though."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "face_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "How many people is that?"
+            }
+          ],
+          "next": "face"
+        }
+      ],
+      "broken": {
+        "gun": ["He's got a gun out! He's got a gun, I'm not doing anything! Is everybody seeing this?"],
+        "tased": ["Aah! Oh my God! Okay, okay!"],
+        "cuffed": ["Wait, somebody end it. Somebody press the, you guys can't press it."],
+        "any": ["Okay, okay. I heard you."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": [
+          "He's just leaving. I don't know. I don't know, you guys.",
+          "Are you coming back, or can I do a different thing?"
+        ]
+      }
+    },
+    {
+      "id": "hurry",
+      "within": 2.6,
+      "if": "type:hurry",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I know, I know, I didn't stop. Can you just write it?",
+              "if": "!var:stop=patrol"
+            },
+            {
+              "who": "driver",
+              "say": "I know, I know, I was going too fast. Can you just write it?",
+              "if": "var:stop=patrol"
+            },
+            {
+              "who": "officer",
+              "say": "I haven't asked you anything yet."
+            },
+            {
+              "who": "driver",
+              "say": "Right, but can you do it while you ask me?"
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "How long does this take? Like a ballpark."
+            },
+            {
+              "who": "officer",
+              "say": "Hey there."
+            },
+            {
+              "who": "driver",
+              "say": "Hey. Is it ten minutes? It can't be ten minutes."
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You know you didn't stop back there?",
+              "if": "!var:stop=patrol"
+            },
+            {
+              "who": "driver",
+              "say": "I stopped a little.",
+              "if": "!var:stop=patrol"
+            },
+            {
+              "who": "officer",
+              "say": "You know how fast you were going?",
+              "if": "var:stop=patrol"
+            },
+            {
+              "who": "driver",
+              "say": "I know it was over.",
+              "if": "var:stop=patrol"
+            },
+            {
+              "who": "officer",
+              "say": "That's not-"
+            },
+            {
+              "who": "driver",
+              "say": "No, I know. Here. Here's the license, here's the insurance, that's my gym card, what else?",
+              "gap": 0
+            }
+          ],
+          "next": "what"
+        },
+        {
+          "id": "what",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What's the hurry?"
+            },
+            {
+              "who": "driver",
+              "say": "It says I'm four minutes away. It's been saying four minutes for like twenty minutes, and he can see it, he just sits there and he watches the little car."
+            },
+            {
+              "who": "officer",
+              "say": "Who does?"
+            },
+            {
+              "who": "driver",
+              "say": "The customer. I'm the little car."
+            },
+            {
+              "who": "officer",
+              "say": "What've you got in there?"
+            },
+            {
+              "who": "driver",
+              "say": "It's food. I don't look in it, I'm not supposed to look in it."
+            },
+            {
+              "who": "officer",
+              "say": "Where's it going?"
+            },
+            {
+              "who": "driver",
+              "say": "Just into town."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where in town?",
+                "next": "what_whereintown",
+                "say": "Where in town?"
+              },
+              {
+                "label": "Turn the bag around",
+                "next": "turn",
+                "say": "Turn the bag around."
+              },
+              {
+                "label": "Okay. Sit tight",
+                "next": "what_okaysittight",
+                "say": "Okay. Sit tight."
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "turn_ask"
+            }
+          }
+        },
+        {
+          "id": "what_whereintown",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's off Main. It's like, you know where the flag is?"
+            },
+            {
+              "who": "officer",
+              "say": "That's the station."
+            },
+            {
+              "who": "driver",
+              "say": "Is that what that is?"
+            }
+          ],
+          "next": "dozer"
+        },
+        {
+          "id": "turn",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's got the guy's name on it. I feel like that's private."
+            },
+            {
+              "who": "officer",
+              "say": "Turn it around."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "That's my station."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah."
+            }
+          ],
+          "next": "dozer"
+        },
+        {
+          "id": "what_okaysittight",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm sitting. I'm super tight."
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, can you run one for me?"
+            },
+            {
+              "who": "dispatch",
+              "say": "Stand by. Twelve, Dozer wants to know if you've seen a guy with food."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "What kind of food?"
+            },
+            {
+              "who": "dispatch",
+              "say": "He said wings."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I didn't wanna say."
+            }
+          ],
+          "next": "dozer2"
+        },
+        {
+          "id": "dozer",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Who's it for?"
+            },
+            {
+              "who": "driver",
+              "say": "It says Dozer. It says, leave with Dozer."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I wasn't gonna say anything. I didn't want it to be like a thing where I'm saying it."
+            }
+          ],
+          "next": "dozer2"
+        },
+        {
+          "id": "dozer2",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He already took a star off, I'm not even there yet, and he took a-"
+            },
+            {
+              "who": "officer",
+              "say": "Give me your license.",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "You have it. I gave you everything. Can we please just-"
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, stand by. I'm looking for it.",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "Okay, I've got it. Twelve, can you run one for me?"
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:record=suspended",
+              "next": "susp"
+            },
+            {
+              "if": "var:record=expired",
+              "next": "exp"
+            },
+            {
+              "next": "clean"
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Nothing on him."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "dispatch",
+              "say": "Is that the food?"
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "susp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's suspended. Unpaid tickets."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "dispatch",
+              "say": "Dozer says let him finish the delivery."
+            },
+            {
+              "who": "officer",
+              "say": "Say again?"
+            },
+            {
+              "who": "dispatch",
+              "say": "That's what he said. I'm just telling you what he said."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "exp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+            },
+            {
+              "who": "driver",
+              "say": "I can do it on my phone. I'll do it at the next light, I'll do it right now."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Go. Stop at the signs",
+                "next": "decide_gostopatthesig",
+                "say": "Go. Stop at the signs.",
+                "cmd": "warn"
+              },
+              {
+                "label": "I'm still writing it",
+                "next": "decide_imstillwriting",
+                "say": "I'm still writing it.",
+                "cmd": "ticket"
+              },
+              {
+                "label": "Step out of the car",
+                "next": "decide_stepoutoftheca",
+                "say": "Step out of the car.",
+                "cmd": "out"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_gostopatthesig",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Thank you. Is it the front door? There's like two doors."
+            },
+            {
+              "who": "officer",
+              "say": "Go around the side."
+            },
+            {
+              "who": "driver",
+              "say": "The side with the dumpster?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. That's it."
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "decide_imstillwriting",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's fine. Can you put that it was you guys that held me up? There's a box for it, on the app."
+            },
+            {
+              "who": "officer",
+              "say": "What box?"
+            },
+            {
+              "who": "driver",
+              "say": "It just says reason."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Sign there."
+            }
+          ],
+          "end": 2,
+          "reason": "ticketed"
+        },
+        {
+          "id": "decide_stepoutoftheca",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Can I put it on zero? On the heat? It'll cook it."
+            },
+            {
+              "who": "officer",
+              "say": "Step out."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay, he's gonna be so mad, though."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "turn_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Turn the bag around."
+            }
+          ],
+          "next": "turn"
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa! Hey! It's food! It's just food! It's for you guys!"],
+        "tased": ["Aah! Ow! Okay, okay, I'm late, I'm just late!"],
+        "cuffed": ["No, no, wait. Who's gonna take it?"],
+        "any": ["Okay. Okay, sorry. I'm stopped."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": [
+          "Is that it? Can I go? He's walking away, can I go?",
+          "Come on, come on. Three minutes. It says three now."
+        ]
+      }
+    },
+    {
+      "id": "over",
+      "within": 2.6,
+      "if": "type:over",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "branch": [
+            {
+              "if": "var:stop=patrol",
+              "next": "openA"
+            },
+            {
+              "next": "pick"
+            }
+          ]
+        },
+        {
+          "id": "pick",
+          "steps": [],
+          "random": ["openA", "openB", "openC", "lake"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay, so I know what this is, and can I just say something before you say it?"
+            },
+            {
+              "who": "officer",
+              "say": "Hey there."
+            },
+            {
+              "who": "driver",
+              "say": "Hey. So what happened was my brother-in-law."
+            }
+          ],
+          "next": "story"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You didn't signal back there."
+            },
+            {
+              "who": "driver",
+              "say": "Which one? 'Cause there's the turn, and then there's the one before that, and that wasn't a turn, I was just looking at a house."
+            },
+            {
+              "who": "officer",
+              "say": "The turn."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. That one I'll give you."
+            }
+          ],
+          "next": "story"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You didn't signal back there."
+            },
+            {
+              "who": "driver",
+              "say": "I was about to. I had my hand on it, and then there was this noise."
+            },
+            {
+              "who": "officer",
+              "say": "What noise?"
+            },
+            {
+              "who": "driver",
+              "say": "Just a road noise. It's fine."
+            },
+            {
+              "flag": "noise"
+            }
+          ],
+          "next": "story"
+        },
+        {
+          "id": "lake",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You drifted onto the shoulder back there."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, so it's gonna sound like I was asleep, but I was just thinking with my eyes shut."
+            },
+            {
+              "who": "officer",
+              "say": "Where are you coming from?"
+            },
+            {
+              "who": "driver",
+              "say": "The lake. I've been out there three nights, 'cause you can only do it when it's dark and there's no boats."
+            },
+            {
+              "who": "officer",
+              "say": "Do what?"
+            },
+            {
+              "who": "driver",
+              "say": "The laser. You put it on one side, down low, and you drive all the way around, and it's still there. It shouldn't be there!"
+            },
+            {
+              "who": "officer",
+              "say": "Is that a weapon?"
+            },
+            {
+              "who": "driver",
+              "say": "No, it's a laser. If it was a ball, there'd be a hump. In the water. I measured it, I've got a notebook, and there's no hump."
+            },
+            {
+              "who": "officer",
+              "say": "Have you slept?"
+            },
+            {
+              "who": "driver",
+              "say": "They've got the water in a glass, right? What shape is it in the glass? It's flat. It's flat in the glass, it's flat in the lake!"
+            },
+            {
+              "who": "officer",
+              "say": "Sir. When did you last sleep?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Show me the notebook",
+                "next": "lake_showmethenoteb",
+                "say": "Show me the notebook."
+              },
+              {
+                "label": "You can't drive like this",
+                "next": "asleep",
+                "say": "You can't drive like this."
+              },
+              {
+                "label": "It's round, sir",
+                "next": "lake_itsroundsir",
+                "say": "It's round, sir."
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "asleep_ask"
+            }
+          }
+        },
+        {
+          "id": "lake_showmethenoteb",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Really? Okay. So that's Tuesday. That's Wednesday. That's, I don't know what that is, that might be a duck."
+            },
+            {
+              "who": "officer",
+              "say": "This just says no hump."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah! Every time!"
+            },
+            {
+              "who": "officer",
+              "say": "You wrote it like forty times."
+            },
+            {
+              "who": "driver",
+              "say": "'Cause I checked it like forty times!"
+            }
+          ],
+          "next": "lakerun"
+        },
+        {
+          "id": "asleep",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm fine. I had a coffee at the, what's today?"
+            },
+            {
+              "who": "officer",
+              "say": "It doesn't matter. When'd you sleep?"
+            },
+            {
+              "who": "driver",
+              "say": "I closed my eyes at a red light. That was good, that really helped."
+            }
+          ],
+          "next": "lakerun"
+        },
+        {
+          "id": "lake_itsroundsir",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Did you check?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't need to check."
+            },
+            {
+              "who": "driver",
+              "say": "That's what everybody says! Nobody checks! My wife said it, and I said, did you check, and she said go sleep at the lake!"
+            }
+          ],
+          "next": "lakerun"
+        },
+        {
+          "id": "lakerun",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Let me see your license."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, can you run one for me?"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Nothing on him.",
+              "if": "var:record=clean"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's suspended. Unpaid tickets.",
+              "if": "var:record=suspended"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Registration's expired, though. That was March.",
+              "if": "var:record=expired"
+            },
+            {
+              "who": "driver",
+              "say": "Ask her. Ask her if she's ever seen a hump."
+            },
+            {
+              "who": "officer",
+              "say": "I'm not gonna ask her that."
+            }
+          ],
+          "next": "lakeend"
+        },
+        {
+          "id": "lakeend",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Call your wife to come get you",
+                "next": "lakeend_callyourwifeto",
+                "say": "Call your wife to come get you.",
+                "cmd": "warn"
+              },
+              {
+                "label": "I'm writing you a ticket",
+                "next": "lakeend_imwritingyouat",
+                "say": "I'm writing you a ticket.",
+                "cmd": "ticket"
+              },
+              {
+                "label": "Step out for me",
+                "next": "lakeend_stepoutforme",
+                "say": "Step out for me.",
+                "cmd": "out"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lakeend_callyourwifeto",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "She's gonna ask if I found it."
+            },
+            {
+              "who": "officer",
+              "say": "Did you find it?"
+            },
+            {
+              "who": "driver",
+              "say": "There's no hump!"
+            },
+            {
+              "who": "officer",
+              "say": "Then tell her that. Give me the keys till she gets here."
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "lakeend_imwritingyouat",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For the laser?"
+            },
+            {
+              "who": "officer",
+              "say": "For the driving."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. 'Cause the laser's legal. I looked it up, you just can't point it at planes."
+            }
+          ],
+          "end": 2,
+          "reason": "ticketed"
+        },
+        {
+          "id": "lakeend_stepoutforme",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Sure. Can you hold the notebook? Don't lose my page."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "story",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Can I get your license?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. So I'm at my brother-in-law's, right, and he's had my ladder since Easter, and I finally said, I'm just gonna come and get it."
+            },
+            {
+              "who": "officer",
+              "say": "Sir. Your license."
+            },
+            {
+              "who": "driver",
+              "say": "I'm getting it. It's just so you know where I'm at, mentally. He didn't even help me carry it, he stood there with a sandwich."
+            },
+            {
+              "who": "officer",
+              "say": "Where are you headed now?"
+            },
+            {
+              "who": "driver",
+              "say": "Home. I just gotta put the ladder away and go to bed."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "What ladder?"
+            },
+            {
+              "who": "driver",
+              "say": "On the roof."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "There's no ladder on the roof",
+                "next": "story_theresnoladder",
+                "say": "There's no ladder on the roof."
+              },
+              {
+                "label": "How'd you tie it down?",
+                "next": "story_howdyoutieitdo",
+                "say": "How'd you tie it down?"
+              },
+              {
+                "label": "Say nothing",
+                "next": "look"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "look"
+            }
+          }
+        },
+        {
+          "id": "story_theresnoladder",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No, it's on there, I tied it."
+            },
+            {
+              "who": "officer",
+              "say": "There's some straps."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Oh my God."
+            }
+          ],
+          "next": "ladder"
+        },
+        {
+          "id": "story_howdyoutieitdo",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Good. I did it good, I went through the windows and back around, and then I shook it, and it didn't go anywhere."
+            },
+            {
+              "who": "officer",
+              "say": "Take a look for me."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Oh my God."
+            }
+          ],
+          "next": "ladder"
+        },
+        {
+          "id": "look",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What are you looking at?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "No. No, no, no, no."
+            }
+          ],
+          "next": "ladder"
+        },
+        {
+          "id": "ladder",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "All units, we've got a ladder in the road, out by the overpass. Caller says it's across both lanes."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "That could be anybody's."
+            },
+            {
+              "who": "officer",
+              "say": "Is it yours?"
+            },
+            {
+              "who": "driver",
+              "say": "What color is it? Ask her what color it is."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Twelve. What color's the ladder?",
+                "next": "ladder_twelvewhatcolo",
+                "say": "Twelve. What color's the ladder?"
+              },
+              {
+                "label": "Did you hear anything back there?",
+                "next": "ladder_didyouhearanyt",
+                "say": "Did you hear anything back there?"
+              },
+              {
+                "label": "Is anybody hurt?",
+                "next": "hurt",
+                "say": "Dispatch, is anybody hurt?"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "hurt_ask"
+            }
+          }
+        },
+        {
+          "id": "ladder_twelvewhatcolo",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "You want the color?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "dispatch",
+              "say": "She says it's orange."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Mine's more of a red."
+            },
+            {
+              "who": "officer",
+              "say": "Sir."
+            },
+            {
+              "who": "driver",
+              "say": "It's faded."
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "ladder_didyouhearanyt",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "There was a bang, but I thought that was the road."
+            },
+            {
+              "who": "officer",
+              "say": "When was this?"
+            },
+            {
+              "who": "driver",
+              "say": "The first one or the second one?"
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "hurt",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Negative. She says a truck went over it."
+            },
+            {
+              "who": "driver",
+              "say": "Went over it, or went around it?"
+            },
+            {
+              "who": "dispatch",
+              "say": "Over it."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "That's a two hundred dollar ladder."
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "run",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Here's my license. He's gonna say I broke it. That's the first thing he's gonna say."
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, can you run one for me?"
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:record=suspended",
+              "next": "susp"
+            },
+            {
+              "if": "var:record=expired",
+              "next": "exp"
+            },
+            {
+              "next": "clean"
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Nothing on him."
+            },
+            {
+              "who": "driver",
+              "say": "And he doesn't even need a ladder, he lives in a condo."
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "who": "driver",
+              "say": "It's one floor!"
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "susp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's suspended. Unpaid tickets."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, so that goes back to a different thing. That goes back to when my wife had the boot."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "exp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+            },
+            {
+              "who": "driver",
+              "say": "March was bad. I don't wanna get into March, but it was bad."
+            },
+            {
+              "who": "officer",
+              "say": "That's okay."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Go home. Use your signal",
+                "next": "decide_gohomeuseyours",
+                "say": "Go home. Use your signal.",
+                "cmd": "warn"
+              },
+              {
+                "label": "I'm writing you for the ladder",
+                "next": "decide_imwritingyoufo",
+                "say": "I'm writing you for the ladder.",
+                "cmd": "ticket"
+              },
+              {
+                "label": "Step out for me",
+                "next": "decide_stepoutforme",
+                "say": "Step out for me.",
+                "cmd": "out"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_gohomeuseyours",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Can I go back and get it?"
+            },
+            {
+              "who": "officer",
+              "say": "Somebody's picking it up."
+            },
+            {
+              "who": "driver",
+              "say": "Is it bent, though? Could you ask if it's bent?"
+            },
+            {
+              "who": "officer",
+              "say": "Go home, sir."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "So when he calls me, what do I say?"
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "decide_imwritingyoufo",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is there a ticket for a ladder?"
+            },
+            {
+              "who": "officer",
+              "say": "It's an unsecured load."
+            },
+            {
+              "who": "driver",
+              "say": "I did secure it, though. It just didn't stay that way."
+            },
+            {
+              "who": "officer",
+              "say": "Sign at the bottom."
+            },
+            {
+              "who": "driver",
+              "say": "Is there a place where I can write what happened? How much room is there?"
+            }
+          ],
+          "end": 2,
+          "reason": "ticketed"
+        },
+        {
+          "id": "decide_stepoutforme",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah. Okay, so mind the strap, it swings."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "asleep_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You can't drive like this."
+            }
+          ],
+          "next": "asleep"
+        },
+        {
+          "id": "hurt_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Dispatch, is anybody hurt?"
+            }
+          ],
+          "next": "hurt"
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa, whoa, okay! I was just telling you! I was just telling you what happened!"],
+        "tased": ["Aah! Aah, God! Okay! I'll shut up, I'll shut up!"],
+        "cuffed": ["Okay. Can I just tell you the end of it?"],
+        "any": ["I'm almost done. I'm almost at the part."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["Oh. Okay. I'll wait here, then.", "So that's what happened. Hello?"]
+      }
+    },
+    {
+      "id": "bored",
+      "within": 2.6,
+      "if": "type:bored",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "branch": [
+            {
+              "if": "var:stop=patrol",
+              "next": "patrol"
+            },
+            {
+              "next": "pick"
+            }
+          ]
+        },
+        {
+          "id": "pick",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "patrol",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You know how fast you were going?"
+            },
+            {
+              "who": "driver",
+              "say": "Not really, no."
+            },
+            {
+              "who": "officer",
+              "say": "Fifty-eight."
+            },
+            {
+              "who": "driver",
+              "say": "Is that bad?"
+            },
+            {
+              "who": "officer",
+              "say": "It's a thirty-five."
+            }
+          ],
+          "next": "car"
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey there. You know your headlights are off?"
+            },
+            {
+              "who": "driver",
+              "say": "They're off right now?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Okay."
+            }
+          ],
+          "next": "off"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Are you gonna be a while?"
+            },
+            {
+              "who": "officer",
+              "say": "Your lights are off."
+            },
+            {
+              "who": "driver",
+              "say": "I could see, though."
+            }
+          ],
+          "next": "off"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You gonna get that?"
+            },
+            {
+              "who": "driver",
+              "say": "No, I'm good."
+            },
+            {
+              "who": "officer",
+              "say": "You've got no lights on. You know that?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, I kind of noticed."
+            }
+          ],
+          "next": "off"
+        },
+        {
+          "id": "off",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "How come they're off?"
+            },
+            {
+              "who": "driver",
+              "say": "I had them off for the driveway and then I guess I forgot."
+            }
+          ],
+          "next": "car"
+        },
+        {
+          "id": "car",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "How old are you?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm nineteen. Everybody asks me that."
+            },
+            {
+              "who": "officer",
+              "say": "Whose car is this?"
+            },
+            {
+              "who": "driver",
+              "say": "It's like, mine and my dad's."
+            },
+            {
+              "who": "officer",
+              "say": "Does he know you've got it?"
+            },
+            {
+              "who": "driver",
+              "say": "He's asleep right now, so."
+            },
+            {
+              "sound": "phone"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Is that him?"
+            },
+            {
+              "who": "driver",
+              "say": "That's just my friend."
+            },
+            {
+              "who": "officer",
+              "say": "It says Dad."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, that's what we call him."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, that plate you're out with just got called in stolen. Like a minute ago."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "dispatch",
+              "say": "It's the owner, he's on the other line. He's pretty worked up."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "He called the cops?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Oh my God. I was gonna bring it back. I was gonna be back before he even got up, I measured where the seat was and everything."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Answer the phone",
+                "next": "car_answerthephone",
+                "say": "Answer the phone."
+              },
+              {
+                "label": "Where were you going?",
+                "next": "car_wherewereyougo",
+                "say": "Where were you going?"
+              },
+              {
+                "label": "Say nothing",
+                "next": "nevermind"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "nevermind"
+            }
+          }
+        },
+        {
+          "id": "car_answerthephone",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. Please don't make me do that."
+            },
+            {
+              "who": "officer",
+              "say": "Answer it or I will."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "pose": "phone"
+            },
+            {
+              "who": "driver",
+              "say": "Hey, Dad."
+            },
+            {
+              "who": "phone:dad",
+              "say": "Where are you? Somebody took my car."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "What? That's crazy."
+            },
+            {
+              "who": "phone:dad",
+              "say": "I went out to get the paper and it's gone. I'm on with the police right now."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Wow."
+            },
+            {
+              "who": "phone:dad",
+              "say": "Are you home?"
+            },
+            {
+              "who": "driver",
+              "say": "No. I'm just out."
+            },
+            {
+              "who": "phone:dad",
+              "say": "Well, be careful. There's somebody out there stealing cars."
+            },
+            {
+              "pose": "none"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "flag": "dadcalled"
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "car_wherewereyougo",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Nowhere. There's this girl who works at the, it doesn't matter."
+            },
+            {
+              "who": "officer",
+              "say": "Did you see her?"
+            },
+            {
+              "who": "driver",
+              "say": "I was gonna park where she'd see it, and then I didn't."
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "nevermind",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What happens if he calls back and says never mind?"
+            },
+            {
+              "who": "officer",
+              "say": "Is he gonna say never mind?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "He's never said that in my life, no."
+            }
+          ],
+          "next": "run"
+        },
+        {
+          "id": "run",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Give me your license."
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:record=suspended",
+              "next": "susp"
+            },
+            {
+              "if": "var:record=expired",
+              "next": "exp"
+            },
+            {
+              "next": "clean"
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Nothing on him."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "susp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's suspended. Unpaid tickets."
+            },
+            {
+              "who": "driver",
+              "say": "He doesn't know about that one, either."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "exp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, that's him, though. That's literally his job."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Call him and tell him",
+                "next": "decide_callhimandtell",
+                "say": "Call him and tell him."
+              },
+              {
+                "label": "I'm writing you a ticket",
+                "next": "decide_imwritingyouat",
+                "say": "I'm writing you a ticket.",
+                "cmd": "ticket"
+              },
+              {
+                "label": "It's reported stolen. Step out",
+                "next": "decide_itsreportedsto",
+                "say": "It's reported stolen. Step out.",
+                "cmd": "out"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_callhimandtell",
+          "steps": [
+            {
+              "pose": "phone"
+            },
+            {
+              "who": "driver",
+              "say": "Dad. It's me."
+            },
+            {
+              "who": "phone:dad",
+              "say": "Did you find it?"
+            },
+            {
+              "who": "driver",
+              "say": "No. I mean kind of. It's me, I've got it."
+            },
+            {
+              "wait": 4
+            },
+            {
+              "who": "phone:dad",
+              "say": "Did you move the seat?"
+            },
+            {
+              "who": "driver",
+              "say": "I can put it back."
+            },
+            {
+              "who": "phone:dad",
+              "say": "Put the cop on."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, this is Unit Twelve."
+            },
+            {
+              "who": "phone:dad",
+              "say": "How long can you keep him?"
+            },
+            {
+              "who": "officer",
+              "say": "He's nineteen, sir. I can't really keep him."
+            },
+            {
+              "who": "phone:dad",
+              "say": "Okay. Well, tell him to bring milk."
+            },
+            {
+              "pose": "none"
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "decide_imwritingyouat",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Does it come to the house?"
+            },
+            {
+              "who": "officer",
+              "say": "It's in your name."
+            },
+            {
+              "who": "driver",
+              "say": "We've got the same name, though."
+            },
+            {
+              "who": "officer",
+              "say": "Then I'd get to the mailbox first."
+            }
+          ],
+          "end": 2,
+          "reason": "ticketed"
+        },
+        {
+          "id": "decide_itsreportedsto",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's not stolen, it's my dad's."
+            },
+            {
+              "who": "officer",
+              "say": "That's who called."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, but like, are you arresting me arresting me?"
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa! What the hell? I'm not even doing anything!"],
+        "tased": ["Aah! Ow! What the hell, dude!"],
+        "cuffed": ["Are you serious right now?"],
+        "any": ["Okay, relax. God."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["So can I go, or?", "Bye, I guess."]
+      }
+    },
+    {
+      "id": "theater",
+      "within": 2.6,
+      "if": "type:theater",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "branch": [
+            {
+              "if": "var:stop=patrol",
+              "next": "openB"
+            },
+            {
+              "next": "pick"
+            }
+          ]
+        },
+        {
+          "id": "pick",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey there. You had your brights on back-"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Is that blood?"
+            },
+            {
+              "who": "driver",
+              "say": "Is what blood?"
+            }
+          ],
+          "next": "hands"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Hi. Was I speeding? I felt like I might've been speeding."
+            },
+            {
+              "who": "officer",
+              "say": "Let me see your hands."
+            },
+            {
+              "who": "driver",
+              "say": "Sure. Why, is there-"
+            }
+          ],
+          "next": "hands"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Sorry, I was trying to do the wipers, and I think I got the brights instead."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Sir, what's on your hands?"
+            },
+            {
+              "who": "driver",
+              "say": "What do you mean?"
+            }
+          ],
+          "next": "hands"
+        },
+        {
+          "id": "hands",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "It's on your shirt. It's all down your shirt."
+            },
+            {
+              "who": "driver",
+              "say": "Oh. No, no, no, no. That's corn syrup."
+            },
+            {
+              "who": "officer",
+              "say": "It's what?"
+            },
+            {
+              "who": "driver",
+              "say": "It's corn syrup and food coloring. I'm in a play, I die in it."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Where are you coming from?"
+            },
+            {
+              "who": "driver",
+              "say": "The church. We rent the basement. We had dress rehearsal, and the shower's got somebody's bike in it, so I just got in the car."
+            },
+            {
+              "who": "officer",
+              "say": "What's that on the seat?"
+            },
+            {
+              "who": "driver",
+              "say": "That's a sword."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Don't touch it",
+                "next": "hands_donttouchit",
+                "say": "Don't touch it. Keep your hands where I can see them.",
+                "cmd": "hands"
+              },
+              {
+                "label": "What's the play?",
+                "next": "play",
+                "say": "What's the play?"
+              },
+              {
+                "label": "Taste it",
+                "next": "hands_tasteit",
+                "say": "Taste it."
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "play_ask"
+            }
+          }
+        },
+        {
+          "id": "hands_donttouchit",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I wasn't going to. It's wood."
+            },
+            {
+              "who": "officer",
+              "say": "Hands."
+            },
+            {
+              "who": "driver",
+              "say": "They're right here. They're kind of stuck to the wheel, but they're here."
+            }
+          ],
+          "next": "doug"
+        },
+        {
+          "id": "play",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Do you know much theater?"
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "It's about a king. I'm not the king, I'm the third guy, I run in and I go, my lord, and then I get stabbed."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Okay. So you die."
+            },
+            {
+              "who": "driver",
+              "say": "I die, yeah. But he gets the speech. I'm on the floor for the speech."
+            }
+          ],
+          "next": "doug"
+        },
+        {
+          "id": "hands_tasteit",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Right now?"
+            },
+            {
+              "who": "officer",
+              "say": "You said it's corn syrup."
+            },
+            {
+              "who": "driver",
+              "say": "It's been on there since like six, I pumped gas."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Yeah, that's syrup. There's some gas in it."
+            }
+          ],
+          "next": "doug"
+        },
+        {
+          "id": "doug",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Is there somebody I can call who'd tell me that's true?"
+            },
+            {
+              "who": "driver",
+              "say": "You could call the king."
+            },
+            {
+              "who": "officer",
+              "say": "What's his name?"
+            },
+            {
+              "who": "driver",
+              "say": "Doug. He won't pick up, though. He doesn't do that for anybody."
+            },
+            {
+              "who": "officer",
+              "say": "Give me your license."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "I can't read this. It's all red."
+            },
+            {
+              "who": "driver",
+              "say": "Sorry. There's a napkin somewhere. No, that's got it on it too."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, can you run one for me? It's kind of hard to read."
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:record=suspended",
+              "next": "susp"
+            },
+            {
+              "if": "var:record=expired",
+              "next": "exp"
+            },
+            {
+              "next": "clean"
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Nothing on him."
+            }
+          ],
+          "next": "copy"
+        },
+        {
+          "id": "susp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's suspended. Unpaid tickets."
+            },
+            {
+              "who": "driver",
+              "say": "That's from the last show. There was nowhere to park."
+            }
+          ],
+          "next": "copy"
+        },
+        {
+          "id": "exp",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+            },
+            {
+              "who": "driver",
+              "say": "March was tech week. I didn't do anything in March."
+            }
+          ],
+          "next": "copy"
+        },
+        {
+          "id": "copy",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, somebody drove by and says he's covered in blood."
+            },
+            {
+              "who": "officer",
+              "say": "It's corn syrup."
+            },
+            {
+              "who": "dispatch",
+              "say": "Copy."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "dispatch",
+              "say": "How do you know?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "He told me."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Go home and wash that off",
+                "next": "decide_gohomeandwasht",
+                "say": "Go home and wash that off.",
+                "cmd": "warn"
+              },
+              {
+                "label": "I'm writing you a ticket",
+                "next": "decide_imwritingyouat",
+                "say": "I'm writing you a ticket.",
+                "cmd": "ticket"
+              },
+              {
+                "label": "Step out of the car. Slow",
+                "next": "decide_stepoutoftheca",
+                "say": "Step out of the car. Slow.",
+                "cmd": "out"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_gohomeandwasht",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Would you ever come? It's Friday and Saturday."
+            },
+            {
+              "who": "officer",
+              "say": "I work Fridays."
+            },
+            {
+              "who": "driver",
+              "say": "There's a two o'clock on Sunday."
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "who": "driver",
+              "say": "You don't have to stay for the second half. I'm not in it."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Drive safe."
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "decide_imwritingyouat",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's fair. Do you need me to sign it?"
+            },
+            {
+              "who": "officer",
+              "say": "Don't touch it."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Just say you got it."
+            },
+            {
+              "who": "driver",
+              "say": "I got it."
+            }
+          ],
+          "end": 2,
+          "reason": "ticketed"
+        },
+        {
+          "id": "decide_stepoutoftheca",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. I'm a little stiff, I have to lay there for like forty minutes."
+            },
+            {
+              "who": "officer",
+              "say": "Leave the sword."
+            },
+            {
+              "who": "driver",
+              "say": "It's not mine. It's Doug's."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "play_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What's the play?"
+            }
+          ],
+          "next": "play"
+        }
+      ],
+      "broken": {
+        "gun": ["It's not real! It's not real, it's corn syrup! Oh my God, please!"],
+        "tased": ["Aah! Aah! It's fake! It's fake!"],
+        "cuffed": ["Okay. You're gonna get it on you. I'm just telling you, it doesn't come out."],
+        "any": ["Okay! Okay, I'm holding still."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["Should I stay like this?", "He went to get somebody. He's getting somebody, isn't he?"]
+      }
+    },
+    {
+      "id": "drunk",
+      "within": 2.6,
+      "if": "type:drunk",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "branch": [
+            {
+              "if": "var:stop=patrol",
+              "next": "openP"
+            },
+            {
+              "next": "pick"
+            }
+          ]
+        },
+        {
+          "id": "pick",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openP",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You know how fast you were going?"
+            },
+            {
+              "who": "driver",
+              "say": "The regular amount."
+            },
+            {
+              "who": "officer",
+              "say": "You were at fifty-eight."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. And is that, what's the regular amount?"
+            }
+          ],
+          "next": "drink"
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey there. How's it going?"
+            },
+            {
+              "who": "driver",
+              "say": "Good. Good, how are you?"
+            },
+            {
+              "who": "officer",
+              "say": "You know why I stopped you?"
+            },
+            {
+              "who": "driver",
+              "say": "No, sir. I was being so careful."
+            },
+            {
+              "who": "officer",
+              "say": "You were doing twenty-two. It's a forty-five."
+            },
+            {
+              "who": "driver",
+              "say": "So is that too slow, or is that-"
+            },
+            {
+              "who": "officer",
+              "say": "It's pretty slow.",
+              "gap": 0
+            }
+          ],
+          "next": "drink"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm so glad you're here."
+            },
+            {
+              "who": "officer",
+              "say": "Why's that?"
+            },
+            {
+              "who": "driver",
+              "say": "I don't know. Just in general."
+            },
+            {
+              "who": "officer",
+              "say": "You were doing twenty-two back there."
+            },
+            {
+              "who": "driver",
+              "say": "Well, it's dark."
+            }
+          ],
+          "next": "drink"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "License and registration."
+            },
+            {
+              "who": "officer",
+              "say": "That's what I say."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. No, I know. I was getting ready for it."
+            },
+            {
+              "who": "officer",
+              "say": "You were going about twenty-two."
+            },
+            {
+              "who": "driver",
+              "say": "Thank you."
+            }
+          ],
+          "next": "drink"
+        },
+        {
+          "id": "drink",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "How much have you had to drink?"
+            },
+            {
+              "who": "driver",
+              "say": "Nothing at all."
+            },
+            {
+              "who": "officer",
+              "say": "Nothing?"
+            },
+            {
+              "who": "driver",
+              "say": "I had like two. With dinner."
+            },
+            {
+              "who": "officer",
+              "say": "Where'd you eat?"
+            },
+            {
+              "who": "driver",
+              "say": "What do you mean?"
+            },
+            {
+              "who": "officer",
+              "say": "You said dinner."
+            },
+            {
+              "who": "driver",
+              "say": "I didn't really, it was more like there was food there. Other people were having dinner."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "So how many was it really?",
+                "next": "drink_sohowmanywasit",
+                "say": "So how many was it really?"
+              },
+              {
+                "label": "Can I get your license?",
+                "next": "card",
+                "say": "Can I get your license?",
+                "cmd": "license"
+              },
+              {
+                "label": "Whose idea was it to drive?",
+                "next": "drink_whoseideawasit",
+                "say": "Whose idea was it to drive?"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "card_ask"
+            }
+          }
+        },
+        {
+          "id": "drink_sohowmanywasit",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I told you. Three."
+            },
+            {
+              "who": "officer",
+              "say": "You said two."
+            },
+            {
+              "who": "driver",
+              "say": "Two and then one. The one was from before, though, so I don't count it with these."
+            },
+            {
+              "who": "officer",
+              "say": "So four."
+            },
+            {
+              "who": "driver",
+              "say": "Who said four? Did Craig say four?"
+            }
+          ],
+          "next": "rolling"
+        },
+        {
+          "id": "card",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yep. Yep, there you go."
+            },
+            {
+              "who": "officer",
+              "say": "That's a debit card."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah."
+            },
+            {
+              "who": "officer",
+              "say": "I need your license, man."
+            },
+            {
+              "who": "driver",
+              "say": "That's what I, oh. Shit. Hang on."
+            }
+          ],
+          "next": "rolling"
+        },
+        {
+          "id": "drink_whoseideawasit",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Everybody said don't. So I waited."
+            },
+            {
+              "who": "officer",
+              "say": "How long did you wait?"
+            },
+            {
+              "who": "driver",
+              "say": "I waited till they stopped saying it."
+            }
+          ],
+          "next": "rolling"
+        },
+        {
+          "id": "rolling",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Is the car in park?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, it's in park."
+            },
+            {
+              "drive": "creep"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "It's rolling."
+            },
+            {
+              "who": "driver",
+              "say": "No, it's not. That's you."
+            },
+            {
+              "who": "officer",
+              "say": "Sir, put your foot on the brake!"
+            },
+            {
+              "who": "driver",
+              "say": "Oh, shit. Shit. Sorry. I'm sorry."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Put it in park."
+            },
+            {
+              "who": "driver",
+              "say": "I did. I'm doing it now."
+            },
+            {
+              "who": "officer",
+              "say": "Give me the keys."
+            },
+            {
+              "who": "driver",
+              "say": "They're in the car."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Step out. Let's do some tests",
+                "next": "decide_stepoutletsdos",
+                "say": "Step out for me. We're gonna do a couple of tests.",
+                "cmd": "out"
+              },
+              {
+                "label": "I'll follow you home",
+                "next": "decide_illfollowyouho",
+                "say": "I'll follow you home.",
+                "cmd": "warn"
+              },
+              {
+                "label": "I'm writing you for the speed",
+                "next": "decide_imwritingyoufo",
+                "say": "I'm writing you for the speed.",
+                "cmd": "ticket"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_stepoutletsdos",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is it like a written test?"
+            },
+            {
+              "who": "officer",
+              "say": "No. Come on out."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "That's the window."
+            },
+            {
+              "who": "driver",
+              "say": "I know it's the window. I'm getting some air first."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "next": "walk"
+        },
+        {
+          "id": "decide_illfollowyouho",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Really? You'd do that?"
+            },
+            {
+              "who": "officer",
+              "say": "How far is it?"
+            },
+            {
+              "who": "driver",
+              "say": "It's right here. It's like, what road is this?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Okay, no. Forget it. Step out of the car."
+            },
+            {
+              "who": "driver",
+              "say": "But you already said it!"
+            },
+            {
+              "who": "officer",
+              "say": "I know I did. Step out."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "next": "walk"
+        },
+        {
+          "id": "decide_imwritingyoufo",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. That's fair. And then I just keep going?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Thank you. Good night. Is it that pedal?"
+            }
+          ],
+          "end": 3,
+          "reason": "ticketed"
+        },
+        {
+          "id": "walk",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Stand on that white line. Nine steps, heel to toe, and then turn around."
+            },
+            {
+              "who": "driver",
+              "say": "Heel to toe. Okay. Which one's first?"
+            },
+            {
+              "who": "officer",
+              "say": "The heel."
+            },
+            {
+              "who": "driver",
+              "say": "No, I mean which foot."
+            },
+            {
+              "who": "officer",
+              "say": "Either one."
+            },
+            {
+              "who": "driver",
+              "say": "One. Two. Four. You're standing on it."
+            },
+            {
+              "who": "officer",
+              "say": "I'm not on the line."
+            },
+            {
+              "who": "driver",
+              "say": "You're kind of on it. I'll go around."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "You're supposed to turn around."
+            },
+            {
+              "who": "driver",
+              "say": "You said nine!"
+            },
+            {
+              "who": "officer",
+              "say": "That was like fourteen."
+            },
+            {
+              "who": "driver",
+              "say": "Then I did extra."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Turn around. Hands behind you",
+                "next": "walk_turnaroundhand",
+                "say": "Turn around. Hands behind you.",
+                "cmd": "arrest"
+              },
+              {
+                "label": "Go sit on the curb",
+                "next": "walk_gositonthecurb",
+                "say": "Go sit on the curb."
+              }
+            ]
+          }
+        },
+        {
+          "id": "walk_turnaroundhand",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Did I not pass?"
+            },
+            {
+              "who": "officer",
+              "say": "No, sir."
+            },
+            {
+              "who": "driver",
+              "say": "Can I go again? I know how it goes now."
+            },
+            {
+              "who": "officer",
+              "say": "Hands behind your back."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Craig's gonna be so nice about it. That's the worst part."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "walk_gositonthecurb",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is that part of it?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. That's the last part."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, good. I'm good at this one."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "card_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Can I get your license?"
+            }
+          ],
+          "next": "card"
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa, no, no! I'll take the ride! I'll take the ride!"],
+        "tased": ["Aah! Okay! It was six! It was six!"],
+        "cuffed": ["Can you leave one off? I'm gonna fall over."],
+        "any": ["Okay. Okay, okay, okay. Yes, sir."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["Take your time. I'm just gonna be real normal over here.", "Is he gone? Is that it?"]
+      }
+    },
+    {
+      "id": "wanted",
+      "within": 2.6,
+      "if": "type:wanted",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "branch": [
+            {
+              "if": "var:stop=patrol",
+              "next": "openP"
+            },
+            {
+              "next": "pick"
+            }
+          ]
+        },
+        {
+          "id": "pick",
+          "steps": [],
+          "random": ["openA", "openB"]
+        },
+        {
+          "id": "openP",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You know how fast you were going?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. I was over. I know I was over."
+            }
+          ],
+          "next": "name"
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey there. You've got a headlight out."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, okay. Can I just go home? I'm right up here."
+            },
+            {
+              "who": "officer",
+              "say": "Where's right up here?"
+            },
+            {
+              "who": "driver",
+              "say": "Like five minutes."
+            }
+          ],
+          "next": "name"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What'd I do?"
+            },
+            {
+              "who": "officer",
+              "say": "Your headlight's out."
+            },
+            {
+              "who": "driver",
+              "say": "That's it?"
+            },
+            {
+              "who": "officer",
+              "say": "That's it so far."
+            }
+          ],
+          "next": "name"
+        },
+        {
+          "id": "name",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "License and registration."
+            },
+            {
+              "who": "driver",
+              "say": "I don't have it on me. I left it in my other jacket."
+            },
+            {
+              "who": "officer",
+              "say": "What's your name?"
+            },
+            {
+              "who": "driver",
+              "say": "Mark. Mark Cole."
+            },
+            {
+              "who": "officer",
+              "say": "How do you spell Cole?"
+            },
+            {
+              "who": "driver",
+              "say": "How do you spell it?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Just the normal way. C, O."
+            },
+            {
+              "who": "officer",
+              "say": "Date of birth?"
+            },
+            {
+              "who": "driver",
+              "say": "June ninth, ninety-one."
+            },
+            {
+              "who": "officer",
+              "say": "So how old does that make you?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Thirty-six."
+            },
+            {
+              "who": "officer",
+              "say": "You sure?"
+            },
+            {
+              "who": "driver",
+              "say": "I don't count it every day, man. I just had a birthday."
+            },
+            {
+              "who": "officer",
+              "say": "In June."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. In June."
+            },
+            {
+              "who": "officer",
+              "say": "Is there anything in there with your name on it? A bill or something?"
+            },
+            {
+              "who": "driver",
+              "say": "No. It's all at the house."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, your registered owner's got a felony warrant. Aggravated assault."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, are you by yourself out there?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Can you turn that down?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hands on the wheel. Both of them",
+                "next": "kid",
+                "say": "Hands on the wheel. Both of them.",
+                "cmd": "hands"
+              },
+              {
+                "label": "Is that you?",
+                "next": "name_isthatyou",
+                "say": "Is that you?"
+              },
+              {
+                "label": "Is there a gun in the car?",
+                "next": "name_isthereagunint",
+                "say": "Is there a gun in the car?"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "kid_ask"
+            }
+          }
+        },
+        {
+          "id": "kid",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "They're on the wheel."
+            },
+            {
+              "who": "officer",
+              "say": "Both of them."
+            },
+            {
+              "who": "driver",
+              "say": "I got a kid, man. She's asleep. She's got the neighbor sitting with her, and I said an hour."
+            },
+            {
+              "who": "officer",
+              "say": "Keep them there."
+            },
+            {
+              "who": "driver",
+              "say": "I told her an hour."
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "name_isthatyou",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. That's my cousin. He uses my name."
+            },
+            {
+              "who": "officer",
+              "say": "You told me your name was Mark."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Shit."
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "name_isthereagunint",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Why are you asking me that?"
+            },
+            {
+              "who": "officer",
+              "say": "Is there a gun in the car?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm not gonna do anything. I'm just sitting here. I'm not doing anything."
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "out",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Turn the car off and step out for me."
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "branch": [
+            {
+              "if": "flee",
+              "next": "flee"
+            },
+            {
+              "if": "fight",
+              "next": "fight"
+            },
+            {
+              "next": "comply"
+            }
+          ]
+        },
+        {
+          "id": "comply",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Can I call her first?"
+            },
+            {
+              "who": "officer",
+              "say": "You can call from the station."
+            },
+            {
+              "who": "driver",
+              "say": "She's gonna wake up, and it's gonna be Mrs. Ortiz sitting there."
+            },
+            {
+              "who": "officer",
+              "say": "Step out."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay. I'm coming out."
+            },
+            {
+              "do": "exit"
+            },
+            {
+              "who": "officer",
+              "say": "Turn around. Hands behind your back."
+            },
+            {
+              "who": "driver",
+              "say": "Can you ask somebody to go by there? Just to tell her?"
+            },
+            {
+              "who": "officer",
+              "say": "I'll ask."
+            },
+            {
+              "who": "driver",
+              "say": "You're really gonna ask?"
+            },
+            {
+              "who": "officer",
+              "say": "I said I'll ask."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "flee",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can't do it, man."
+            },
+            {
+              "who": "officer",
+              "say": "Don't. Hey, don't!"
+            },
+            {
+              "who": "driver",
+              "say": "I'm sorry. I can't, I'm sorry."
+            },
+            {
+              "drive": "off"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "fight",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You should've just let me go home."
+            },
+            {
+              "who": "officer",
+              "say": "Keep your hands where I can see them."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "It was a headlight, man."
+            },
+            {
+              "do": "reach"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "kid_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hands on the wheel. Both of them."
+            }
+          ],
+          "next": "kid"
+        }
+      ],
+      "broken": {
+        "gun": ["Don't shoot, don't shoot! They're up! My hands are up!"],
+        "tased": ["Aah! Aah, okay! Okay, I'm done!"],
+        "cuffed": ["Okay. Not so tight. Please."],
+        "any": ["Hold on. Just hold on a second."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["Where are you going? Who are you calling?", "Come on. Come on, come on."]
+      }
+    },
+    {
+      "id": "stolencar",
+      "within": 2.6,
+      "if": "type:stolencar",
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "branch": [
+            {
+              "if": "var:stop=patrol",
+              "next": "openP"
+            },
+            {
+              "next": "pick"
+            }
+          ]
+        },
+        {
+          "id": "pick",
+          "steps": [],
+          "random": ["openA", "openB"]
+        },
+        {
+          "id": "openP",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You know how fast you were going?"
+            },
+            {
+              "who": "driver",
+              "say": "No, it's in a weird place on this one."
+            },
+            {
+              "who": "officer",
+              "say": "What is?"
+            },
+            {
+              "who": "driver",
+              "say": "The speed thing."
+            }
+          ],
+          "next": "whose"
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey there. You didn't stop at that sign."
+            },
+            {
+              "who": "driver",
+              "say": "Yes, I did. No, I didn't. Sorry."
+            }
+          ],
+          "next": "whose"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Hi, officer. Beautiful night."
+            },
+            {
+              "who": "officer",
+              "say": "You ran the stop sign."
+            },
+            {
+              "who": "driver",
+              "say": "The brakes are kind of soft. I'm not used to them."
+            }
+          ],
+          "next": "whose"
+        },
+        {
+          "id": "whose",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Is this your car?"
+            },
+            {
+              "who": "driver",
+              "say": "It's my cousin's."
+            },
+            {
+              "who": "officer",
+              "say": "What's your cousin's name?"
+            },
+            {
+              "who": "driver",
+              "say": "Why, is he in trouble?"
+            },
+            {
+              "who": "officer",
+              "say": "No. What's his name?"
+            },
+            {
+              "who": "driver",
+              "say": "We just call him Junior."
+            },
+            {
+              "who": "officer",
+              "say": "Is that Junior's robe?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "He's in a choir. He's really good."
+            },
+            {
+              "who": "officer",
+              "say": "And the cushion?"
+            },
+            {
+              "who": "driver",
+              "say": "He's not tall."
+            },
+            {
+              "sound": "phone"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "You can just ignore that."
+            },
+            {
+              "who": "officer",
+              "say": "Is that your phone?"
+            },
+            {
+              "who": "driver",
+              "say": "It's Junior's. He forgets it."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Answer it. On speaker",
+                "next": "whose_answeritonspea",
+                "say": "Answer it. On speaker."
+              },
+              {
+                "label": "Let it ring",
+                "next": "rings"
+              },
+              {
+                "label": "What's Junior's last name?",
+                "next": "whose_whatsjuniorsla",
+                "say": "What's Junior's last name?"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "rings"
+            }
+          }
+        },
+        {
+          "id": "whose_answeritonspea",
+          "steps": [
+            {
+              "pose": "phone"
+            },
+            {
+              "who": "driver",
+              "say": "Hello?"
+            },
+            {
+              "who": "phone:gloria",
+              "say": "Who is this?"
+            },
+            {
+              "who": "driver",
+              "say": "Who's this?"
+            },
+            {
+              "who": "phone:gloria",
+              "say": "This is Gloria. This is my phone I'm calling. You're in my car."
+            },
+            {
+              "who": "driver",
+              "say": "I think you've got the wrong number."
+            },
+            {
+              "who": "phone:gloria",
+              "say": "I can hear my blinker!"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "I was gonna bring it back."
+            },
+            {
+              "who": "phone:gloria",
+              "say": "When?"
+            },
+            {
+              "who": "driver",
+              "say": "I don't know. Like tomorrow."
+            },
+            {
+              "who": "phone:gloria",
+              "say": "I need it tomorrow."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, this is the police. I've got your car here."
+            },
+            {
+              "who": "phone:gloria",
+              "say": "Oh, good. Is my dish in there? It's a blue dish with a lid."
+            },
+            {
+              "who": "officer",
+              "say": "Is there a dish?"
+            },
+            {
+              "who": "driver",
+              "say": "There was some food in it."
+            },
+            {
+              "who": "phone:gloria",
+              "say": "Did he eat it?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Was that chicken?"
+            },
+            {
+              "who": "phone:gloria",
+              "say": "That was for the Hendersons!"
+            },
+            {
+              "pose": "none"
+            }
+          ],
+          "next": "hit"
+        },
+        {
+          "id": "rings",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "He'll call back."
+            },
+            {
+              "who": "officer",
+              "say": "Junior's gonna call his own phone?"
+            },
+            {
+              "who": "driver",
+              "say": "To find it. That's what I'd do."
+            },
+            {
+              "sound": "phone"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "It says church office."
+            },
+            {
+              "who": "driver",
+              "say": "He's really involved."
+            }
+          ],
+          "next": "hit"
+        },
+        {
+          "id": "whose_whatsjuniorsla",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's the same as mine."
+            },
+            {
+              "who": "officer",
+              "say": "What's yours?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Can I ask, is this about the stop sign still?"
+            }
+          ],
+          "next": "hit"
+        },
+        {
+          "id": "hit",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, that plate's coming back stolen. Out of the church lot, about an hour ago."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "The keys were in it."
+            },
+            {
+              "who": "officer",
+              "say": "That doesn't make it yours."
+            },
+            {
+              "who": "driver",
+              "say": "No, I know. I'm just saying they were in it, and it was running, and the heat was on. It's cold out."
+            },
+            {
+              "who": "officer",
+              "say": "Turn the car off for me."
+            }
+          ],
+          "branch": [
+            {
+              "if": "flee",
+              "next": "flee"
+            },
+            {
+              "if": "fight",
+              "next": "fight"
+            },
+            {
+              "next": "comply"
+            }
+          ]
+        },
+        {
+          "id": "comply",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. Do you want the seat back how she had it?"
+            },
+            {
+              "who": "officer",
+              "say": "Just get out."
+            },
+            {
+              "who": "driver",
+              "say": "I moved it way back. She's not gonna be able to reach."
+            },
+            {
+              "who": "officer",
+              "say": "Sir. Out."
+            },
+            {
+              "do": "exit"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hands behind your back",
+                "next": "comply_handsbehindyou",
+                "say": "Hands behind your back.",
+                "cmd": "arrest"
+              },
+              {
+                "label": "Why'd you take it?",
+                "next": "comply_whydyoutakeit",
+                "say": "Why'd you take it?"
+              }
+            ]
+          }
+        },
+        {
+          "id": "comply_handsbehindyou",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's fair. The lid's on the floor, tell her. The lid's fine."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "comply_whydyoutakeit",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I missed the bus. The next one's not till six."
+            },
+            {
+              "who": "officer",
+              "say": "So you stole a car."
+            },
+            {
+              "who": "driver",
+              "say": "I sat in it first. I sat there a while. I thought somebody'd come."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "flee",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm just gonna move it over a little."
+            },
+            {
+              "who": "officer",
+              "say": "Turn the car off."
+            },
+            {
+              "who": "driver",
+              "say": "I'm really sorry about this. I'm sorry!"
+            },
+            {
+              "drive": "off"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "fight",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can't get another one of these, man. I can't."
+            },
+            {
+              "who": "officer",
+              "say": "Another what?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I'm on paper till March."
+            },
+            {
+              "do": "reach"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["No, no, don't! It's not even my car! It's a church lady's car!"],
+        "tased": ["Aah! Okay! It's Gloria's! It's Gloria's!"],
+        "cuffed": ["Okay. That's fair. That's fair."],
+        "any": ["Okay, okay. I'm not doing anything."]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["Should I just wait here?", "I'll just, I'll be here, I guess."]
+      }
+    },
+    {
+      "id": "nervous-cuffed",
+      "within": 5,
+      "if": ["type:nervous", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Can somebody tell my mom I'm okay? She's still on there."
+            },
+            {
+              "who": "phone:mom",
+              "say": "I can hear you, honey."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Bye, Mom."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "chief-cuffed",
+      "within": 5,
+      "if": ["type:chief", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is he gonna see this? The camera thing, does he watch those?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't know. Probably not."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Okay, 'cause I've still got his wrench."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "traveler-cuffed",
+      "within": 5,
+      "if": ["type:traveler", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Somebody has to get the binder. You can't just leave it, there's originals in there."
+            },
+            {
+              "who": "officer",
+              "say": "I'll grab it."
+            },
+            {
+              "who": "driver",
+              "say": "Don't let it, the back rings don't close. Hold it flat."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "stoner-cuffed",
+      "within": 5,
+      "if": ["type:stoner", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is there a camera back there? In the back?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. I might fall asleep. I just don't want people to think I'm dead."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "streamer-cuffed",
+      "within": 5,
+      "if": ["type:streamer", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is it still going? Can you see if it's still going?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "It says four hundred."
+            },
+            {
+              "who": "driver",
+              "say": "Four hundred people? I've never had four hundred."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "hurry-cuffed",
+      "within": 5,
+      "if": ["type:hurry", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Somebody has to take it. It has to go to somebody or I pay for it."
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, Dozer says bring it with you."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "There's two sauces. Tell him there's two in there, he's gonna say there was one."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "over-cuffed",
+      "within": 5,
+      "if": ["type:over", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You know who's gonna have to come get me, right?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Your brother-in-law?"
+            },
+            {
+              "who": "driver",
+              "say": "He's the only one with a truck."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "bored-cuffed",
+      "within": 5,
+      "if": ["type:bored", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is he gonna be there? When we get there?"
+            },
+            {
+              "who": "officer",
+              "say": "Probably."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Can you drive kind of slow, then?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "theater-cuffed",
+      "within": 5,
+      "if": ["type:theater", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "unit14",
+              "say": "Twelve, I just drove past you. Is that guy alive?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. It's corn syrup."
+            },
+            {
+              "who": "unit14",
+              "say": "What is?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "It's a play. It's pretty good, actually."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "drunk-cuffed",
+      "within": 5,
+      "if": ["type:drunk", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You're really nice, you know that? The last guy was so mean."
+            },
+            {
+              "who": "officer",
+              "say": "What last guy?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "There wasn't a last guy."
+            },
+            {
+              "who": "officer",
+              "say": "Watch your head."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "wanted-cuffed",
+      "within": 5,
+      "if": ["type:wanted", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What's your real name?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "You already know it."
+            },
+            {
+              "who": "officer",
+              "say": "I need you to say it."
+            },
+            {
+              "who": "driver",
+              "say": "What time is it?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't know. Late."
+            },
+            {
+              "who": "driver",
+              "say": "Is it past an hour?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "stolencar-cuffed",
+      "within": 5,
+      "if": ["type:stolencar", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is there gonna be food there?"
+            },
+            {
+              "who": "officer",
+              "say": "Where?"
+            },
+            {
+              "who": "driver",
+              "say": "At the jail."
+            },
+            {
+              "who": "officer",
+              "say": "I think they do a sandwich."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Okay."
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ]
 }

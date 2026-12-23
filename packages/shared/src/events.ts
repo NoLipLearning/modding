@@ -132,8 +132,9 @@ export type SimEvent =
   | E<'drip', { pos: Vec3; size: number; n: number }>
   /** `after`: seconds on the ground before the bleeding killed them (the aid clock ran out). */
   | E<'bledOut', { after?: number }>
-  | E<'flee'>
-  | E<'escaped'>
+  /** `car`: in the car, not on foot. */
+  | E<'flee', { car?: true }>
+  | E<'escaped', { car?: true }>
   | E<'takedown', { ok: boolean }>
   | E<'cuffed'>
   | E<'secured'>

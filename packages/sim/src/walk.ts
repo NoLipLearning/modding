@@ -1,4 +1,5 @@
-import { levelGeometry, type Vec3 } from '@ci/shared';
+import { type Vec3 } from '@ci/shared';
+import { geometryNow } from './stopCar';
 import { collide } from './player';
 import { collideDoors, doorDistance } from './doors';
 import { DT, type World } from './types';
@@ -39,7 +40,7 @@ export function walkStep(
       world.events.push({ t: world.t, type: 'door', id: def.id, open: true });
     }
   });
-  collide(pos, radius, levelGeometry(world.level).solids, world.level.bounds);
+  collide(pos, radius, geometryNow(world).solids, world.level.bounds);
   collideDoors(world, pos, radius);
   return { yaw: Math.atan2(dx, dz), arrived: path.length === 0 };
 }

@@ -180,7 +180,12 @@ function summaryLines(rec: Recording, r: Review): string[] {
         ? `The ${who} was treated at the scene and taken to a hospital.`
         : `The ${who} was injured. No medical aid was requested by the officer.`,
     );
-  if (r.fled) sum.push(`The ${who} escaped on foot and remains at large.`);
+  if (r.fled)
+    sum.push(
+      ev.some((e) => e.type === 'escaped' && e.car)
+        ? `The ${who} drove away and remains at large.`
+        : `The ${who} escaped on foot and remains at large.`,
+    );
   if (rec.needsAid && !r.dead && !r.injured)
     sum.push(
       rec.aided
@@ -489,14 +494,16 @@ export function buildPlan(
       t: fl.t,
       text: S(
         fl,
-        P('flee', [
-          `The ${who} runs.`,
-          `The ${who} bolts and runs.`,
-          `The ${who} takes off on foot.`,
-          `The ${who} flees on foot, ending the conversation.`,
-          `The ${who} leaves at speed.`,
-          `The ${who} chooses to run.`,
-        ]),
+        fl.car
+          ? `The ${who} leaves at speed.`
+          : P('flee', [
+              `The ${who} runs.`,
+              `The ${who} bolts and runs.`,
+              `The ${who} takes off on foot.`,
+              `The ${who} flees on foot, ending the conversation.`,
+              `The ${who} leaves at speed.`,
+              `The ${who} chooses to run.`,
+            ]),
       ),
     });
   const td = first('takedown', (e) => e.ok);

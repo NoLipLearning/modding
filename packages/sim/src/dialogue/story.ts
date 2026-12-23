@@ -69,6 +69,8 @@ export function rollStory(world: World, d: Driver, which: number): Story | null 
   for (const k of Object.keys(vars)) vars[k] = fillText(fillText(vars[k]!, vars), vars);
   // His personality is rolled once the record is known (a stoner leans to the drinking cast).
   d.personality = rollPersonality(world, d.intent, vars.record ?? '');
+  for (const [k, v] of Object.entries(def.byType?.[d.personality?.id ?? ''] ?? {}))
+    if (world.opts?.storyVars?.[k] === undefined) vars[k] = rng.pick(v);
   const lieMult = lieMultiplier(d);
   const facts = def.facts.map((f): StoryFact => {
     const truth = fillText(typeof f.truth === 'string' ? f.truth : rng.pick(f.truth), vars);

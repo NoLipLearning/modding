@@ -1,4 +1,5 @@
 import { levelGeometry, type Aabb2, type Level } from '@ci/shared';
+import { geometryNow } from './stopCar';
 import { bandaging, limping } from './officerWounds';
 import { DT, type Officer, type PlayerInput, type World } from './types';
 
@@ -55,7 +56,7 @@ export function solidTops(level: Level): number[] {
 
 /** The solids that block someone whose feet are at `y` (low ones they stand on or step over). */
 export function blockingSolids(world: World, y: number): readonly Aabb2[] {
-  const g = levelGeometry(world.level);
+  const g = geometryNow(world);
   if (y < 0.01) {
     const t = solidTops(world.level);
     return t.every((h) => h > JUMP.step) ? g.solids : g.solids.filter((_, i) => t[i]! > JUMP.step);
@@ -66,7 +67,7 @@ export function blockingSolids(world: World, y: number): readonly Aabb2[] {
 
 /** Ground height under a point for feet at `y` (the tallest top that is not above a step). */
 export function groundAt(world: World, x: number, z: number, y: number, r = 0.2): number {
-  const g = levelGeometry(world.level);
+  const g = geometryNow(world);
   const t = solidTops(world.level);
   let best = 0;
   g.solids.forEach((s, i) => {
@@ -139,7 +140,7 @@ export function updateJump(world: World, input: PlayerInput, big = false): boole
 function tryMantle(world: World, o: Officer, j: OfficerJump): boolean {
   const fx = -Math.sin(o.yaw);
   const fz = -Math.cos(o.yaw);
-  const g = levelGeometry(world.level);
+  const g = geometryNow(world);
   const t = solidTops(world.level);
   for (let i = 0; i < g.solids.length; i++) {
     const h = t[i]! - o.pos.y;

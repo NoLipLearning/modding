@@ -1,4 +1,5 @@
-import { dot, levelGeometry, normalize, sub, type Vec3, type Zone } from '@ci/shared';
+import { dot, normalize, sub, type Vec3, type Zone } from '@ci/shared';
+import { geometryNow } from './stopCar';
 import { boxesNearRay } from './colliderGrid';
 import { doorSegment } from './doors';
 import { partLost } from './limbs';
@@ -218,7 +219,7 @@ export function raycast(
         tag: `officer:${oi}`,
       };
     });
-  const solid = levelGeometry(world.level).colliders;
+  const solid = geometryNow(world).colliders;
   for (const i of boxesNearRay(solid, origin, rd, maxDist)) {
     const c = solid[i]!;
     const r = rayBox(origin, rd, c.center, c.half);

@@ -166,7 +166,9 @@ export const YELP_LINES = [
  */
 export function painOf(world: World, kind: PainKind, shared: readonly string[], who?: string) {
   const id = who ?? (world.si ? `extra${world.si}` : 'driver');
-  return world.incident.pain?.[id]?.[kind] ?? shared;
+  const pain = world.incident.pain;
+  const type = id === 'driver' ? pain?.[`type:${world.driver.personality?.id}`] : undefined;
+  return type?.[kind] ?? pain?.[id]?.[kind] ?? shared;
 }
 
 /** One from a list with no dice spent: the same tick gives the same yelp on every machine. */

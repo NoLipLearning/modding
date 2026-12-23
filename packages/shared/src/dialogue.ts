@@ -97,6 +97,8 @@ export const CastSchema = z
 export const StorySchema = z
   .object({
     vars: z.record(z.string(), VarValues).optional(),
+    /** Vars that go with who the driver turns out to be, by personality id (what he was stopped for). */
+    byType: z.record(z.string(), z.record(z.string(), VarValues)).optional(),
     /** Evidence the officer has from the start (the plate return in the dispatch call). */
     known: z.array(z.enum(EVIDENCE_SOURCES)).optional(),
     /** Versions of the suspect; one is picked by intent. */

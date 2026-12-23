@@ -15,7 +15,7 @@ import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBA
 import { brawl } from './brawl';
 import { actedPose, cuffedArms, endDoing, runAct, seatedArms, stageTick } from '../stage';
 import { pulledOut } from '../acting';
-import { stopCarMoving, stopCarYaw } from '../stopCar';
+import { drivingAway, stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist, updateJumpOut } from './twists';
 import { lineOfSight } from '../raycast';
@@ -226,9 +226,9 @@ function revive(world: World): void {
   driverSay(world, world.rng.pick(REVIVED), true);
 }
 
-function escape(world: World): void {
+export function escape(world: World, car = false): void {
   world.driver.escaped = true;
-  world.events.push({ t: world.t, type: 'escaped' });
+  world.events.push({ t: world.t, type: 'escaped', ...(car ? { car: true as const } : {}) });
   const extra = world.driver.extra;
   if (extra) {
     // One of several got away: the call goes on with the others.
@@ -240,8 +240,10 @@ function escape(world: World): void {
   }
   radio(
     world,
-    world.incident.roles.driver.escapeRadio ??
-      'Unit 12, copy, suspect fled on foot northbound. Units are setting up a perimeter.',
+    car
+      ? 'Copy, Twelve. He drove off. I have the plate, units are looking for the car.'
+      : (world.incident.roles.driver.escapeRadio ??
+          'Unit 12, copy, suspect fled on foot northbound. Units are setting up a perimeter.'),
   );
   endMission(world, 3, 'escaped');
 }
@@ -281,6 +283,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       yawT = ahead;
       if (d.slump) {
         slumped(world);
+        break;
+      }
+      if (drivingAway(world)) {
+        d.yaw = ahead;
         break;
       }
       if (sceneHeld(world)) {

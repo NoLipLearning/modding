@@ -1,4 +1,5 @@
 import { apply } from '../skeleton';
+import { stopCarMoving } from '../stopCar';
 import { temperTag } from './temper';
 import { driverSkeleton } from '../raycast';
 import { eyeOf } from '../player';
@@ -65,7 +66,8 @@ export function driverSay(
 }
 
 export function startExit(world: World): void {
-  if (world.driver.state !== 'in_car') return;
+  // Nobody steps out of a moving car. Standing (somebody is in front of it), he can still be got out.
+  if (world.driver.state !== 'in_car' || stopCarMoving(world)) return;
   setState(world, 'exiting');
   world.events.push({ t: world.t, type: 'exit' });
 }

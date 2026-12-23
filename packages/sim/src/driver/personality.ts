@@ -106,7 +106,9 @@ export function rollPersonality(world: World, intent: Intent, record: string): P
     nextTell: -1,
     nextIdle: -1,
     calmUntil: 0,
-    ...(rng.next() < HOOK_ODDS ? { hook: HOOKS[Math.floor(rng.next() * HOOKS.length)]!.id } : {}),
+    ...(rng.next() < HOOK_ODDS && HOOKS.length
+      ? { hook: HOOKS[Math.floor(rng.next() * HOOKS.length)]!.id }
+      : {}),
   };
 }
 
