@@ -1050,6 +1050,7 @@ export function createPlay(d: PlayDeps) {
         sfx.camOff();
         break;
       case 'scene':
+        if (e.cue === 'place' && e.yaw !== undefined) input.face(e.yaw);
         sceneSound(e, driverAt(w, e));
         break;
       case 'punch':

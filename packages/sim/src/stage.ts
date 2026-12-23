@@ -41,10 +41,19 @@ export type StageBody = {
   /** Who or what they are turned to. */
   to?: string;
   once?: { do: Gesture; until: number; to?: string };
-  walk?: { to: string; stop: number; path: Vec3[]; pathAt: number; then?: string; wary?: boolean };
+  walk?: {
+    to: string;
+    stop: number;
+    path: Vec3[];
+    pathAt: number;
+    then?: string;
+    wary?: boolean;
+    pace?: number;
+    limp?: boolean;
+  };
   look?: { to: string; until: number };
   /** A whole-body move (acting.ts), since when, and the heading they had then. */
-  move?: { name: Move; from: number; yaw: number };
+  move?: { name: Move; from: number; yaw: number; at?: Vec3 };
   /** The face the script asked for. */
   face?: ExpressionCue;
   /** That face came with a line and fades after it; `base` is the one the script had set before it. */
@@ -78,6 +87,8 @@ type XZ = { x: number; z: number };
 
 const TURNED: Partial<Record<Gesture, number>> = { shove: 0.55, tryHandle: 1.2, pat: 1.6 };
 const GESTURE_S = 1.5;
+/** When a body goes through the window in `climbOut` (seconds into it, moreMoves.ts). */
+const CLIMB = [0.5, 1.9] as const;
 /** How long a look lasts unless told otherwise (seconds). */
 const LOOK_S = 3;
 /** They turn to the officer inside this distance (metres), as bystanders always have. */
@@ -338,7 +349,12 @@ function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
   // Anything but a glance ends the move they were in the middle of.
   if (d !== 'look') delete s.move;
   if (isMove(d)) {
-    s.move = { name: d, from: world.t, yaw: p.yaw };
+    s.move = {
+      name: d,
+      from: world.t,
+      yaw: p.yaw,
+      ...(d === 'climbOut' ? { at: { ...p.pos } } : {}),
+    };
     s.body = 'stand';
     s.arms = 'free';
     for (const k of ['walk', 'once'] as const) delete s[k];
@@ -356,6 +372,8 @@ function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
       pathAt: 0,
       ...(act.then ? { then: act.then } : {}),
       ...(act.wary ? { wary: true } : {}),
+      ...(act.pace ? { pace: act.pace } : {}),
+      ...(act.limp ? { limp: true } : {}),
     };
   } else if (isGesture(d))
     s.once = {
@@ -444,7 +462,7 @@ export function stageTick(
   else if (!settled && near) yaw = angleTo(p.pos, officer);
   if (s.hidesBack && world.officer.alive && dist2d(officer, p.pos) < 16) yaw = angleTo(p.pos, officer);
   const frozen = !!s.walk?.wary && staredAt(world, p);
-  if (s.walk && !frozen) yaw = walking(world, p, s, speed, radius) ?? yaw;
+  if (s.walk && !frozen) yaw = walking(world, p, s, s.walk.pace ?? speed, radius) ?? yaw;
   if (s.shy && near && staredAt(world, p)) {
     // Suddenly very interested in something over there.
     const a = angleTo(p.pos, officer) + 1.5;
@@ -488,6 +506,16 @@ export function actedPose(
   const looked = s.look ? placeOf(world, s.look.to) : undefined;
   const officer = world.officer.pos;
   const facing = s.to ? placeOf(world, s.to) : undefined;
+  if (s.move.at && facing) {
+    // Out through the opening to the spot outside, whatever the wall says.
+    const k = Math.min(1, Math.max(0, (t - CLIMB[0]) / (CLIMB[1] - CLIMB[0])));
+    const e = k * k * (3 - 2 * k);
+    p.pos = {
+      x: s.move.at.x + (facing.x - s.move.at.x) * e,
+      y: p.pos.y,
+      z: s.move.at.z + (facing.z - s.move.at.z) * e,
+    };
+  }
   const seated = pose[ix('hipsY')]! > 0.6 && pose[ix('hipLx')]! < -1.2 && pose[ix('hipRx')]! < -1.2;
   const toOfficer = angleTo(p.pos, officer);
   let yaw = p.yaw;

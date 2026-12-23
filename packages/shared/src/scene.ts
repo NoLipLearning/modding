@@ -117,6 +117,12 @@ export const SceneStepSchema = z.union([
   z.object({ pose: z.enum(SCENE_POSES), ...Only }).strict(),
   /** The bodycam goes dark, or comes back. */
   z.object({ cam: z.enum(['off', 'on']), ...Only }).strict(),
+  /**
+   * While the bodycam is dark: puts people somewhere else (`officer` is every officer, side by side), for
+   * a call that carries on at another place or later in the day. `look`: what the officers then face.
+   * Whoever is moved stands up, with nothing going on.
+   */
+  z.object({ place: z.record(z.string(), z.string()), look: z.string().optional(), ...Only }).strict(),
   /** Moves a prop from the scene's `props`. */
   z.object({ prop: z.string(), to: At, ...Only }).strict(),
   z.object({ sound: z.enum(SCENE_SOUNDS), ...Only }).strict(),

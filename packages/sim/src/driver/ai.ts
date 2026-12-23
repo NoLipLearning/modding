@@ -703,6 +703,13 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     const mv = dist2d(d.pos, d.prevPos) / DT;
     d.runPhase += DT * (3 + mv * 2.2);
     stride(out, d.runPhase, clamp(mv / 3, 0.25, 1));
+    if (d.stage?.walk?.limp) {
+      // The left leg swings through stiff, and he drops onto it.
+      out[12]! *= 0.4;
+      out[13] = Math.min(out[13]!, 0.3);
+      out[0]! -= Math.max(0, -Math.sin(d.runPhase)) * 0.07;
+      out[2]! += 0.16;
+    }
   }
   woundPose(d, out, world.t, d.state === 'flee' || charging || walking ? d.runPhase : null);
   if (d.state === 'tased' && d.t < 1.2) for (let i = 2; i < 12; i++) out[i]! += world.rng.range(-0.08, 0.08);

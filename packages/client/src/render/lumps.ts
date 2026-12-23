@@ -1,5 +1,6 @@
 import { goreStyle } from './goreStyle';
 import * as THREE from 'three';
+import { groundY } from './terrain';
 import { toonUnique } from './style';
 import { rng } from './sculpt/sdf';
 
@@ -132,7 +133,7 @@ export function createLumps(scene: THREE.Scene, boxes: () => readonly LumpBox[] 
       const vy = dir.y * speed + 0.4 + r() * 1.8;
       const vz = dir.z * speed + (r() - 0.5) * 1.6;
       const x0 = from.x + (r() - 0.5) * 0.04;
-      const y0 = Math.max(LUMP_Y, from.y + (r() - 0.5) * 0.04);
+      const y0 = Math.max(groundY(from.x, from.z) + LUMP_Y, from.y + (r() - 0.5) * 0.04);
       const z0 = from.z + (r() - 0.5) * 0.04;
       // Mostly chunks, with the odd big one (playtest: "needs to be more chunky").
       const sc = (0.5 + r() * 0.9) * (r() < 0.2 ? 1.8 : 1) * (goreStyle() === 'max' ? 1.35 : 1);
@@ -186,12 +187,13 @@ export function createLumps(scene: THREE.Scene, boxes: () => readonly LumpBox[] 
   /** One fixed step of one lump: gravity, the ground, and the level's boxes. */
   function stepLump(i: number, world: readonly LumpBox[]): void {
     const o = i * 3;
+    const floor = groundY(lp[o]!, lp[o + 2]!) + LUMP_Y;
     if (flying[i] === 2) {
       // Sliding down a wall, slower and slower, until it has gone far enough or reaches the ground.
       lp[o + 1]! -= SLIDE_SPEED * STEP;
       writeStreak(i);
-      if (lp[o + 1]! <= LUMP_Y || stuckY[i]! - lp[o + 1]! > 0.25 + ls[o]! * 0.35) {
-        lp[o + 1] = Math.max(LUMP_Y, lp[o + 1]!);
+      if (lp[o + 1]! <= floor || stuckY[i]! - lp[o + 1]! > 0.25 + ls[o]! * 0.35) {
+        lp[o + 1] = Math.max(floor, lp[o + 1]!);
         rest(i);
       }
       return;
@@ -251,7 +253,7 @@ export function createLumps(scene: THREE.Scene, boxes: () => readonly LumpBox[] 
       }
       bounced[i] = 1;
     }
-    if (flying[i] === 1 && lp[o + 1]! <= LUMP_Y && lv[o + 1]! < 0) land(LUMP_Y);
+    if (flying[i] === 1 && lp[o + 1]! <= floor && lv[o + 1]! < 0) land(floor);
   }
   return {
     throw: throwLumps,

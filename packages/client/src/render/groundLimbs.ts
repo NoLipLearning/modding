@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { groundY, layOnHill } from './terrain';
 
 /**
  * Limbs lying on the ground (plan 08, step L8). The rules say which limb came off and where it
@@ -46,7 +47,7 @@ export function createGroundLimbs(scene: THREE.Scene) {
           new THREE.MeshStandardMaterial({ color: l.look[s.wear], roughness: 0.8 }),
         );
         limb.rotation.set(0, l.ry, Math.PI / 2, 'YXZ');
-        limb.position.set(l.at.x, s.r + 0.01, l.at.z);
+        limb.position.set(l.at.x, groundY(l.at.x, l.at.z) + s.r + 0.01, l.at.z);
         limb.castShadow = true;
         // The torn end, and what ran out of it.
         const end = new THREE.Mesh(
@@ -66,11 +67,10 @@ export function createGroundLimbs(scene: THREE.Scene) {
           }),
         );
         pool.rotation.x = -Math.PI / 2;
-        pool.position.set(
-          l.at.x - Math.cos(l.ry) * s.len * 0.5,
-          0.012,
-          l.at.z + Math.sin(l.ry) * s.len * 0.5,
-        );
+        const px = l.at.x - Math.cos(l.ry) * s.len * 0.5;
+        const pz = l.at.z + Math.sin(l.ry) * s.len * 0.5;
+        layOnHill(pool.quaternion, px, pz);
+        pool.position.set(px, groundY(px, pz) + 0.012, pz);
         group.add(limb, pool);
       }
     },

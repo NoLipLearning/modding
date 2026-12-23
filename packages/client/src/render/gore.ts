@@ -1,6 +1,7 @@
 import { createFabricFlecks } from './fabricFlecks';
 import { createBloodTrail, startPool, poolOutline, type Pool, type WoundSpot } from './bloodTrail';
 import * as THREE from 'three';
+import { groundY } from './terrain';
 import { toonUnique } from './style';
 import { BODY_SCALE, HIT_PARTS } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
@@ -312,7 +313,8 @@ export function createGore(
     const nx = wn.x;
     const nz = wn.z;
     const hit = found.point.clone();
-    hit.y = Math.max(0.25, hit.y);
+    const floor = groundY(hit.x, hit.z);
+    hit.y = Math.max(floor + 0.25, hit.y);
     const face = new THREE.Quaternion().setFromUnitVectors(FORWARD, new THREE.Vector3(nx, 0, nz).normalize());
     const along = new THREE.Vector3(-nz, 0, nx).normalize();
     const n = Math.round((style === 'max' ? 16 : 8) * amount());
@@ -324,7 +326,7 @@ export function createGore(
       const at = hit
         .clone()
         .addScaledVector(along, Math.cos(a) * spread)
-        .setY(Math.max(0.05, hit.y + Math.sin(a) * spread * 0.8));
+        .setY(Math.max(floor + 0.05, hit.y + Math.sin(a) * spread * 0.8));
       const lift = 0.012 + i * 0.0004;
       if (comic) {
         const ink = wallMark(blobs[i % 4]!, inkMat);
@@ -341,7 +343,7 @@ export function createGore(
         const run = wallMark(strip, blood);
         run.quaternion.copy(face);
         run.position.copy(at).addScaledVector(new THREE.Vector3(nx, 0, nz), lift + 0.001);
-        run.scale.set(r * 0.28, Math.min(at.y - 0.02, (big ? 0.7 : 0.15) + Math.random() * 0.5), 1);
+        run.scale.set(r * 0.28, Math.min(at.y - floor - 0.02, (big ? 0.7 : 0.15) + Math.random() * 0.5), 1);
       }
     }
   };
@@ -788,7 +790,7 @@ export function createGore(
         pos[i * 3]! += vel[i * 3]! * dt;
         pos[i * 3 + 1]! += vel[i * 3 + 1]! * dt;
         pos[i * 3 + 2]! += vel[i * 3 + 2]! * dt;
-        if (pos[i * 3 + 1]! < 0.01) {
+        if (pos[i * 3 + 1]! < groundY(pos[i * 3]!, pos[i * 3 + 2]!) + 0.01) {
           if (Math.random() < 0.45) splat(pos[i * 3]!, pos[i * 3 + 2]!, 0.025 + Math.random() * 0.06);
           life[i] = 0;
           pos[i * 3 + 1] = -200;

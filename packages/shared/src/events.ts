@@ -189,7 +189,13 @@ export type SimEvent =
    */
   | E<
       'scene',
-      { cue: 'camOff' | 'camOn' | 'prop' | 'sound'; id?: string; at?: { x: number; y: number; z: number } }
+      {
+        cue: 'camOff' | 'camOn' | 'prop' | 'sound' | 'place';
+        id?: string;
+        at?: { x: number; y: number; z: number };
+        /** `place`: the officers were put somewhere else, looking this way. */
+        yaw?: number;
+      }
     >
   /** `left`: seconds that were left on the aid clock when first aid stopped the bleeding. */
   | E<'aid', { left?: number }>

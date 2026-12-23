@@ -65,7 +65,6 @@ export function someoneInView(world: World): boolean {
   // Seen through car glass counts; otherwise the head or chest has to be in clear sight.
   if (d.state === 'in_car') return true;
   return (
-    lineOfSight(world, eye, above(world, d.pos, 1.55)) ||
-    lineOfSight(world, eye, above(world, d.pos, 1.0))
+    lineOfSight(world, eye, above(world, d.pos, 1.55)) || lineOfSight(world, eye, above(world, d.pos, 1.0))
   );
 }

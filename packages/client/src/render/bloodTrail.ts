@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { groundY, layOnHill } from './terrain';
 
 /**
  * The blood trail behind a wounded person on the move. The rules say where each drop falls (a
@@ -38,10 +39,10 @@ export function createBloodTrail(
       used++;
       // Turned and stretched by the drop's number, so the same trail always looks the same.
       spin.setFromAxisAngle(up, n * 2.399);
-      q.copy(flat).multiply(spin);
+      layOnHill(q.copy(flat).multiply(spin), x, z);
       const s = size * (amount() > 0.5 ? 1 : 0.7);
       m.compose(
-        new THREE.Vector3(x, 0.009 + (n % 5) * 0.0006, z),
+        new THREE.Vector3(x, groundY(x, z) + 0.009 + (n % 5) * 0.0006, z),
         q,
         new THREE.Vector3(s * (1 + (n % 3) * 0.25), s, 1),
       );
@@ -83,7 +84,7 @@ export function startPool(
 ): Pool {
   const originX = x,
     originZ = z;
-  let low = 0.6;
+  let low = 0.6 + groundY(x, z);
   for (const w of wounds) {
     w.pivot.updateWorldMatrix(true, false);
     w.pivot.localToWorld(spot.copy(w.local));
@@ -97,7 +98,8 @@ export function startPool(
   m.rotation.x = -Math.PI / 2;
   // Vary the silhouette without a new geometry or an ever higher stack of decals.
   m.rotation.z = (x * 7.17 + z * 3.1) % (Math.PI * 2);
-  m.position.set(x, 0.011 + (layer % 8) * 0.0005, z);
+  layOnHill(m.quaternion, x, z);
+  m.position.set(x, groundY(x, z) + 0.011 + (layer % 8) * 0.0005, z);
   m.scale.setScalar(0.05);
   if (!reuse) scene.add(m);
   const k = Math.min(3, Math.max(0.4, bleed));

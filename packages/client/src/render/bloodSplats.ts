@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { groundY, layOnHill } from './terrain';
 
 /**
  * The blood splashed on the ground round whoever was hit. Each splash used to be a mesh of its own
@@ -88,8 +89,8 @@ export function createBloodSplats(
       shapeOf[i] = shape;
       e.set(-Math.PI / 2, 0, turn ?? Math.random() * Math.PI * 2);
       m.compose(
-        p.set(x, 0.008 + Math.random() * 0.003, z),
-        q.setFromEuler(e),
+        p.set(x, groundY(x, z) + 0.008 + Math.random() * 0.003, z),
+        layOnHill(q.setFromEuler(e), x, z),
         sc.set(s * (turn === undefined ? 1 + Math.random() * 0.6 : stretch), s, 1),
       );
       put(blood[shape]!, i, m);

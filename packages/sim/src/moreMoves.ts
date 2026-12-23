@@ -9,7 +9,7 @@ type More =
   | 'squareUp' | 'backOff' | 'begKneel' | 'sob' | 'laughBent' | 'outOfBreath' | 'dance' | 'stagger'
   | 'tantrum' | 'retch' | 'shiver' | 'peek' | 'shadowBox' | 'preach' | 'flex' | 'tieShoe' | 'sitDown'
   | 'getUp' | 'fallBack' | 'hugKnees' | 'cuffedKneel' | 'cuffedSulk' | 'handsOnWheel' | 'headOnWheel'
-  | 'wheelDrum'; // prettier-ignore
+  | 'wheelDrum' | 'climbOut'; // prettier-ignore
 
 const { sin, abs } = Math;
 /** Knees over the feet, bent by `b`, hips dropped to match (a little less: the toes tip down). */
@@ -551,5 +551,87 @@ export const MORE_MOVES: Record<More, MoveDef> = {
     },
     turn: 'ahead',
     eyes: 'own',
+  },
+  /** Out over a low window sill, one leg and then the other (it carries him to its `to`, see stage.ts). */
+  climbOut: {
+    keys: [
+      [
+        0,
+        pose({
+          spineX: 0.25,
+          headX: -0.1,
+          shLx: -1.1,
+          shLz: 0.5,
+          elL: -0.4,
+          shRx: -1.1,
+          shRz: -0.5,
+          elR: -0.4,
+        }),
+      ],
+      [
+        0.55,
+        pose({
+          ...crouched(0.2),
+          spineX: 0.65,
+          headX: -0.25,
+          shLx: -1.3,
+          shLz: 0.6,
+          elL: -0.3,
+          shRx: -1.3,
+          shRz: -0.6,
+          elR: -0.3,
+          hipLx: -1.7,
+          kneeL: 1.5,
+        }),
+      ],
+      [
+        1.1,
+        pose({
+          hipsY: 0.95,
+          spineX: 0.8,
+          headX: -0.4,
+          shLx: -0.8,
+          shLz: 0.9,
+          elL: -0.3,
+          shRx: -0.9,
+          shRz: -0.8,
+          elR: -0.3,
+          hipLx: -0.9,
+          kneeL: 0.5,
+          hipRx: 0.5,
+          kneeR: 1.6,
+        }),
+      ],
+      [
+        1.6,
+        pose({
+          ...crouched(0.7),
+          spineX: 0.75,
+          headX: -0.4,
+          shLx: -0.7,
+          shLz: 0.7,
+          elL: -0.5,
+          shRx: -0.5,
+          shRz: -0.7,
+          elR: -0.4,
+        }),
+      ],
+      [
+        2.2,
+        pose({
+          ...crouched(0.15),
+          spineX: 0.25,
+          headX: -0.1,
+          shLx: -0.15,
+          shLz: 0.25,
+          elL: -0.4,
+          shRx: -0.1,
+          shRz: -0.25,
+          elR: -0.4,
+        }),
+      ],
+    ],
+    eyes: 'officer',
+    rate: 11,
   },
 };

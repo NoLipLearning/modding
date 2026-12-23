@@ -2,6 +2,7 @@ import { createCarry, type Carry } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import { buildItem } from './itemModels';
 import * as THREE from 'three';
+import { groundY } from './terrain';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
 import { BODY_SCALE, hipHeight, RIG, type Joint, type JointName, type Skeleton, type Face } from '@ci/sim';
 import type { CharacterRig } from './character';
@@ -561,15 +562,16 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       for (const f of flying) {
         const dt = Math.min(Math.max(t - f.last, 0), 0.1);
         f.last = t;
-        if (!dt || f.obj.position.y <= 0.03) continue;
+        const floor = groundY(f.obj.position.x, f.obj.position.z) + 0.03;
+        if (!dt || f.obj.position.y <= floor) continue;
         f.v.y -= 9.8 * dt;
         f.obj.position.addScaledVector(f.v, dt);
         f.obj.rotation.x += f.spin.x * dt;
         f.obj.rotation.y += f.spin.y * dt;
         f.obj.rotation.z += f.spin.z * dt;
-        if (f.obj.position.y <= 0.03) {
+        if (f.obj.position.y <= floor) {
           // Landed: flat on the ground, where it fell.
-          f.obj.position.y = 0.03;
+          f.obj.position.y = floor;
           f.obj.rotation.x = Math.round(f.obj.rotation.x / Math.PI) * Math.PI;
           f.obj.rotation.z = 0;
         }

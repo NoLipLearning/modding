@@ -1,5 +1,6 @@
 import {
   dist2d,
+  heightAt,
   isPhoneVoice,
   readActing,
   type BeatName,
@@ -21,10 +22,10 @@ import { say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropPhone, pullOut, setState, startExit } from './driver/actions';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
 import { hashSeed } from './modifiers';
-import { POSE_KEYS, type PoseKey } from './skeleton';
+import { POSE_KEYS, POSES, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
 import { autoBeats, beatInfo, joinBeats, officerBeat, strokeAt, wordTime } from './beats';
-import { actBeat, faceFresh, faceUntil, runAct } from './stage';
+import { actBeat, endDoing, faceFresh, faceUntil, personOf, placeOf, runAct } from './stage';
 import { canAct, canGesture, safeBeat } from './dialogue/gestures';
 import { faceTrouble, whileWaiting } from './dialogue/attention';
 import { LINGER } from './dialogue/reactions';
@@ -750,6 +751,36 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
   return BETWEEN;
 }
 
+/** Puts people somewhere else while nobody can see it (`place`). */
+function placePeople(world: World, where: Record<string, string>, look?: string): void {
+  for (const [who, name] of Object.entries(where)) {
+    const to = placeOf(world, name);
+    if (!to) continue;
+    const at = { x: to.x, y: heightAt(world.level, to.x, to.z), z: to.z };
+    if (who === 'officer') {
+      const l = look ? placeOf(world, look) : undefined;
+      const yaw = l ? Math.atan2(at.x - l.x, at.z - l.z) : world.officer.yaw;
+      players(world).forEach((o, i) => {
+        // Side by side, not inside each other.
+        o.pos = { x: at.x + Math.cos(yaw) * i * 0.9, y: at.y, z: at.z - Math.sin(yaw) * i * 0.9 };
+        o.yaw = yaw;
+        o.pitch = 0;
+      });
+      world.events.push({ t: world.t, type: 'scene', cue: 'place', yaw });
+      continue;
+    }
+    const p = personOf(world, who);
+    if (!p || p.hp <= 0) continue;
+    if (p === world.driver && !world.driver.ragdoll) setState(world, 'standing');
+    endDoing(world, p, false);
+    p.pos = at;
+    if ('prevPos' in p) p.prevPos = { ...at };
+    p.path = [];
+    p.pose = POSES.idle.slice();
+    p.blend = POSES.idle.slice();
+  }
+}
+
 /** Runs one step. Returns how long until the next one may happen. */
 function run(world: World, st: SceneStep): number {
   const s = world.scene!;
@@ -766,7 +797,8 @@ function run(world: World, st: SceneStep): number {
       s.dark = true;
       world.events.push({ t: world.t, type: 'scene', cue: 'camOff' });
     }
-  } else if ('prop' in st)
+  } else if ('place' in st) placePeople(world, st.place, st.look);
+  else if ('prop' in st)
     world.events.push({ t: world.t, type: 'scene', cue: 'prop', id: st.prop, at: st.to });
   else if ('sound' in st) world.events.push({ t: world.t, type: 'scene', cue: 'sound', id: st.sound });
   else if ('act' in st) runAct(world, st.act);

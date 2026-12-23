@@ -243,7 +243,10 @@ export const LevelSchema = z.object({
       cell: z.number().positive(),
       heights: z.array(z.array(z.number().min(0)).min(2)).min(2),
     })
-    .refine((t) => t.heights.every((r) => r.length === t.heights[0]!.length), 'every row needs the same length')
+    .refine(
+      (t) => t.heights.every((r) => r.length === t.heights[0]!.length),
+      'every row needs the same length',
+    )
     .optional(),
   interior: InteriorS.optional(),
   /**

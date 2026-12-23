@@ -10,7 +10,7 @@ import {
   reachableSeat,
   type World,
 } from '@ci/sim';
-import type { Vec3 } from '@ci/shared';
+import { heightAt, type Vec3 } from '@ci/shared';
 import { W, H } from '../render/renderer';
 
 /** Where a world point lands on the screen, or null when it is behind the camera. */
@@ -68,13 +68,14 @@ export function useTarget(w: World): UseTarget | null {
     if (dist > PERSON_RANGE) return;
     const low = d.state === 'prone' || d.state === 'down' || d.state === 'tased' || d.state === 'struggling';
     const inCar = d.state === 'in_car';
-    const y0 = inCar ? 0.6 : 0;
-    const y1 = inCar ? 1.5 : low ? 0.6 : d.state === 'kneeling' ? 1.25 : 1.85;
+    const hill = heightAt(w.level, d.pos.x, d.pos.z);
+    const y0 = inCar ? 0.6 : hill;
+    const y1 = (inCar ? 0 : hill) + (inCar ? 1.5 : low ? 0.6 : d.state === 'kneeling' ? 1.25 : 1.85);
     const r = low ? 0.9 : 0.45;
     const mid: Vec3 = { x: d.pos.x, y: (y0 + y1) / 2, z: d.pos.z };
     const a = angleTo(w, mid);
     if (a > Math.max(AIM_RAD, Math.atan(0.5 / Math.max(dist, 0.5)))) return;
-    const seen = [mid.y, 1.55, 1.75].some((y) => lineOfSight(w, eye, { ...mid, y }));
+    const seen = [mid.y, hill + 1.55, hill + 1.75].some((y) => lineOfSight(w, eye, { ...mid, y }));
     if (!inCar && !seen) return;
     offer(
       { kind: 'person', id: i === 0 ? 'driver' : `extra${i}`, box: corners(d.pos.x, d.pos.z, r, r, y0, y1) },

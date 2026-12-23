@@ -83,7 +83,6 @@ export function coverPoints(level: Level): Vec3[] {
   return out;
 }
 
-
 /** True when a spot is hidden from the officer. */
 function hidden(world: World, p: Vec3): boolean {
   return !lineOfSight(world, above(world, p, CHEST_Y), eyeOf(world.officer));

@@ -1,6 +1,7 @@
 import type { Frame } from '@ci/sim';
 import { buildSet, type SetView } from './setKit';
 import * as THREE from 'three';
+import { hillGeometry, setTerrain } from './terrain';
 import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
 import { litLevel, renderTime } from './timeOfDay';
 import { dimLit, flatShadows } from './dayLook';
@@ -73,6 +74,7 @@ export function buildLevelView(
   only?: { props: Level['props']; lights: NonNullable<Level['lights']>; parent: THREE.Group },
 ): LevelView {
   setWorldAniso(maxAniso);
+  setTerrain(level);
   // A shift set at day or dusk swaps in the town's daytime sky and light; otherwise the level's own
   // (night for the town, the story calls' own skies, where a strong "moon" is the sun).
   const time = renderTime();
@@ -207,6 +209,17 @@ export function buildLevelView(
       root,
       false,
     ).rotation.x = -Math.PI / 2;
+    const hill = hillGeometry(level);
+    if (hill) {
+      const land = mesh(
+        hill,
+        toonUnique({ color: 0xffffff, raw: true, vertexColors: true }),
+        V(0, 0, 0),
+        root,
+        false,
+      );
+      land.receiveShadow = true;
+    }
     buildStreets(level, root, maxAniso);
     edges = buildEdges(level, root, props);
     shops = buildShops(level, root, props);
