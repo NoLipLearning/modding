@@ -1,4 +1,4 @@
-import { expect, openGame, test } from './fixtures';
+import { expect, noScript, openGame, test } from './fixtures';
 
 type Fact = {
   id: string;
@@ -23,6 +23,7 @@ test('asking questions fills the notebook and a lie can be called out', async ({
   test.slow();
   await openGame(page);
   await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
+  await noScript(page);
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   await page.evaluate(() => {
     const ci = window.__ci;
@@ -139,6 +140,7 @@ test('a bystander can be asked what they saw, and it goes in the notebook', asyn
   test.slow();
   await openGame(page);
   await page.evaluate(() => window.__ci.start({ seed: 4, mission: 'bar-fight', driverMode: 'fight' }));
+  await noScript(page);
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   await page.evaluate(() => {
     const ci = window.__ci;

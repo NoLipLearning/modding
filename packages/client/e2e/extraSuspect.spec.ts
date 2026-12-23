@@ -1,4 +1,4 @@
-import { expect, openGame, test } from './fixtures';
+import { expect, noScript, openGame, test } from './fixtures';
 
 test('the shoplifting call has a lookout: he is drawn, takes orders, and shows on the review', async ({
   page,
@@ -7,6 +7,7 @@ test('the shoplifting call has a lookout: he is drawn, takes orders, and shows o
   test.slow();
   await openGame(page);
   await page.evaluate(() => window.__ci.start({ seed: 7, mission: 'shoplifter', driverMode: 'comply' }));
+  await noScript(page);
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   const at = await page.evaluate(() => {
     const ci = window.__ci;
