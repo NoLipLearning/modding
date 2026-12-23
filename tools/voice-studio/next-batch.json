@@ -2062,6 +2062,72 @@
    "t": "Traffic stop on Church Road."
   },
   {
+   "call": "real-eighty-dollar-ticket",
+   "who": "dispatch",
+   "k": "dispatch/twelve-go-ahead-with-your-stop-fecd30",
+   "t": "Twelve, go ahead with your stop."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "dispatch",
+   "k": "dispatch/twelve-hows-that-ticket-coming-210372",
+   "t": "Twelve, how's that ticket coming?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "dispatch",
+   "k": "dispatch/twelve-are-you-still-with-that-78adbc",
+   "t": "Twelve, are you still with that truck?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "dispatch",
+   "k": "dispatch/copy-it-was-a-taillight-twelve-93a273",
+   "t": "Copy. It was a taillight, Twelve?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "dispatch",
+   "k": "dispatch/twelve-whats-your-status-fd82fd",
+   "t": "Twelve, what's your status?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "dispatch",
+   "k": "dispatch/is-it-locked-f8198c",
+   "t": "Is it locked?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "dispatch",
+   "k": "dispatch/clear-5c6e12",
+   "t": "Clear."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "dispatch",
+   "k": "dispatch/twelve-would-you-like-any-deputies-54add7",
+   "t": "Twelve, would you like any deputies to-"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "dispatch",
+   "k": "dispatch/would-you-like-any-deputies-to-15cda3",
+   "t": "Would you like any deputies to still continue that way?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "dispatch",
+   "k": "dispatch/e-m-s-has-been-advised-d36811",
+   "t": "E.M.S. has been advised."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "dispatch",
+   "k": "dispatch/nine-to-twelve-9674ce",
+   "t": "Nine to Twelve."
+  },
+  {
    "call": "bar-fight",
    "who": "b-bar-fight-lawyer",
    "k": "civilian/can-i-get-another-one-of-7d826a",
@@ -3194,6 +3260,18 @@
    "who": "officer",
    "k": "officer/you-with-the-nose-can-you-366f1c",
    "t": "You with the nose. Can you stand up?"
+  },
+  {
+   "call": "bar-fight",
+   "who": "dispatch",
+   "k": "dispatch/fourteens-a-minute-out-5674b6",
+   "t": "Fourteen's a minute out."
+  },
+  {
+   "call": "bar-fight",
+   "who": "dispatch",
+   "k": "dispatch/fourteens-on-the-way-to-you-795de7",
+   "t": "Fourteen's on the way to you. Four minutes."
   },
   {
    "call": "bar-fight",
@@ -4352,6 +4430,18 @@
    "who": "officer",
    "k": "officer/when-did-you-put-it-on-19becf",
    "t": "When did you put it on?"
+  },
+  {
+   "call": "grill-incident",
+   "who": "dispatch",
+   "k": "dispatch/twelve-caller-says-theres-a-dog-63ca17",
+   "t": "Twelve, caller says there's a dog now. She didn't say what about it."
+  },
+  {
+   "call": "grill-incident",
+   "who": "dispatch",
+   "k": "dispatch/twelve-copy-he-ran-off-between-06526c",
+   "t": "Twelve, copy, he ran off between the trailers. He still has the tongs?"
   },
   {
    "call": "grill-incident",
@@ -5627,6 +5717,24 @@
   },
   {
    "call": "domestic-3b",
+   "who": "dispatch",
+   "k": "dispatch/fourteens-coming-to-you-five-minutes-a04f78",
+   "t": "Fourteen's coming to you. Five minutes."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "dispatch",
+   "k": "dispatch/fourteens-two-minutes-out-116233",
+   "t": "Fourteen's two minutes out."
+  },
+  {
+   "call": "domestic-3b",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-alder-court-three-b-9e0933",
+   "t": "Unit twelve, Alder Court, three B. Neighbor's got a male and female yelling and something breaking. We've been there twice this year."
+  },
+  {
+   "call": "domestic-3b",
    "who": "radio-units",
    "k": "civilian/im-going-37a610",
    "t": "I'm going."
@@ -6689,6 +6797,24 @@
   },
   {
    "call": "shoplifter",
+   "who": "dispatch",
+   "k": "dispatch/twelve-clerk-says-theres-a-second-734fba",
+   "t": "Twelve, clerk says there's a second guy at the door. She thinks he's with him."
+  },
+  {
+   "call": "shoplifter",
+   "who": "dispatch",
+   "k": "dispatch/twelve-copy-hes-running-units-are-b90ca2",
+   "t": "Twelve, copy, he's running. Units are heading your way."
+  },
+  {
+   "call": "shoplifter",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-shoplifting-at-the-corner-eab7f0",
+   "t": "Unit twelve, shoplifting at the corner store, two twenty Main. Grey hoodie, white backpack. Clerk says he's still inside."
+  },
+  {
+   "call": "shoplifter",
    "who": "officer",
    "k": "officer/whats-in-the-bag-d41862",
    "t": "What's in the bag?"
@@ -7628,6 +7754,18 @@
    "who": "officer",
    "k": "officer/whose-name-is-on-the-lease-12a67e",
    "t": "Whose name is on the lease?"
+  },
+  {
+   "call": "noise-complaint",
+   "who": "dispatch",
+   "k": "dispatch/twelve-shes-calling-again-she-says-cb5bed",
+   "t": "Twelve, she's calling again. She says you're standing right there."
+  },
+  {
+   "call": "noise-complaint",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-noise-complaint-alder-court-fd9341",
+   "t": "Unit twelve, noise complaint, Alder Court, three B. Three C called it in. She called yesterday too."
   },
   {
    "call": "noise-complaint",
@@ -8591,6 +8729,12 @@
   },
   {
    "call": "barricaded-man",
+   "who": "dispatch",
+   "k": "dispatch/twelve-his-names-mark-shes-telling-491d28",
+   "t": "Twelve, his name's Mark. She's telling us back bedroom, nobody else inside."
+  },
+  {
+   "call": "barricaded-man",
    "who": "radio-units",
    "k": "civilian/hes-in-the-back-bedroom-062b6f",
    "t": "He's in the back bedroom."
@@ -9502,6 +9646,690 @@
    "t": "You tried every car in the alley."
   },
   {
+   "call": "alley-prowler",
+   "who": "dispatch",
+   "k": "dispatch/twelve-callers-coming-down-i-told-b94848",
+   "t": "Twelve, caller's coming down. I told him not to."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-dont-both-say-the-14ac7d",
+   "t": "All units, don't both say the other guy did it. They're comparing them now."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-forget-the-pursuit-he-35f9e5",
+   "t": "All units, forget the pursuit. He stopped. He hit a building."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-if-you-hit-your-222116",
+   "t": "All units, if you hit your partner, that's still a use of force form."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-if-youve-got-leave-b4ee95",
+   "t": "All units, if you've got leave paperwork for a shooting, that goes to the second window now. Second window."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-internal-affairs-is-on-2ff2e6",
+   "t": "All units, internal affairs is on the third floor today. So, you know. Third floor."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-press-conference-got-moved-9adf42",
+   "t": "All units, press conference got moved to four. If you were there Friday, don't come."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-pursuits-over-he-stopped-96fa5e",
+   "t": "All units, pursuit's over. He stopped on his own. Fire's on the way."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-pursuits-over-hes-stopped-258ab2",
+   "t": "All units, pursuit's over, he's stopped. Who was that? That was good."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-somebody-left-the-back-6eae3b",
+   "t": "All units, somebody left the back door of the jail open. Can whoever's closest go look?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-somebodys-partner-is-out-879bf9",
+   "t": "All units, somebody's partner is out here in the parking lot. Did somebody leave their partner?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-stop-putting-fish-in-19142a",
+   "t": "All units, stop putting fish in that microwave. I'm not saying it again."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-that-training-at-seven-e7450a",
+   "t": "All units, that training at seven is mandatory. They're taking names this time."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-bathroom-on-the-b0f623",
+   "t": "All units, the bathroom on the second floor is closed till further notice."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-dogs-out-for-232039",
+   "t": "All units, the dog's out for the rest of the week. So's his handler."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-front-lots-closed-f83075",
+   "t": "All units, the front lot's closed. Somebody hit the gate."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-mayors-car-is-cb5eac",
+   "t": "All units, the mayor's car is not stolen. He found it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-printers-down-tickets-95af89",
+   "t": "All units, the printer's down. Tickets are by hand till they fix it. Press hard."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-theres-a-lady-from-31de1a",
+   "t": "All units, there's a lady from Channel Six in the lobby. Use the back door."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-two-to-a-car-581fdc",
+   "t": "All units, two to a car means two reports. Not one report with two names on it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-whoevers-got-the-good-18822a",
+   "t": "All units, whoever's got the good stapler, I'm not mad. Just put it back."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-whos-got-the-keys-d63dcd",
+   "t": "All units, who's got the keys to the tank? It's blocking the ambulance."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/cars-right-there-f-to-get-89ea79",
+   "t": "Car's right there. F to get in. Take your time, I'm not in a rush."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-get-those-off-the-ddfd97",
+   "t": "Copy, twelve. Get those off the road before somebody hits them."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-ill-let-the-sergeant-76d39d",
+   "t": "Copy, twelve. I'll let the sergeant know."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-nobody-hurt-c63322",
+   "t": "Copy, twelve. Nobody hurt."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-one-in-custody-61145d",
+   "t": "Copy, twelve. One in custody."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-stay-off-the-road-c36fb3",
+   "t": "Copy, twelve. Stay off the road, please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/okay-twelve-ive-got-you-i-a55a07",
+   "t": "Okay, twelve, I've got you. I was about to give it to fourteen."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/okay-twelve-youre-clear-c2ff85",
+   "t": "Okay, twelve. You're clear."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-is-everybody-okay-twelve-9d58df",
+   "t": "Twelve, is everybody okay? Twelve?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-ive-got-the-market-manager-7f8df7",
+   "t": "Twelve, I've got the market manager on the phone. She's out by the fruit."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-your-callers-still-inside-the-73bd68",
+   "t": "Twelve, your caller's still inside the laundromat. She says she's by the change machine."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-youre-clear-fourteens-asking-if-cde0f5",
+   "t": "Twelve, you're clear. Fourteen's asking if they still need to come."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eight-he-says-hes-a-aee977",
+   "t": "Unit eight, he says he's a judge. Is he a judge?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eight-somebodys-been-in-the-8d257f",
+   "t": "Unit eight, somebody's been in the chief's yard again. He wants it logged."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eight-that-lemonade-stand-its-09df5c",
+   "t": "Unit eight, that lemonade stand. It's kids. I know. She keeps calling, so just drive by."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eight-theres-a-man-here-c528e4",
+   "t": "Unit eight, there's a man here says you've got his wallet."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eight-two-cars-one-parking-2ba6b9",
+   "t": "Unit eight, two cars, one parking spot. They're both still in it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eight-your-cameras-showing-off-546add",
+   "t": "Unit eight, your camera's showing off again."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eleven-a-lady-called-about-625714",
+   "t": "Unit eleven, a lady called about you. Can you call me when you're parked?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eleven-her-ex-took-the-5dd67c",
+   "t": "Unit eleven, her ex took the couch. She wants to know if you can go get the couch."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eleven-shoplifter-at-the-pharmacy-047b90",
+   "t": "Unit eleven, shoplifter at the pharmacy. They let him go. They want a report anyway."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eleven-the-family-wants-to-2cce97",
+   "t": "Unit eleven, the family wants to know when they get the dog back."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eleven-welfare-check-she-says-4e997f",
+   "t": "Unit eleven, welfare check. She says her husband went in the garage and he won't come out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-eleven-you-signed-in-for-add167",
+   "t": "Unit eleven, you signed in for a training this morning. Were you at the training?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-five-disturbance-at-the-laundromat-0001a8",
+   "t": "Unit five, disturbance at the laundromat. He's folding everybody's clothes and they want him to stop."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-five-he-called-back-he-58a072",
+   "t": "Unit five, he called back. He doesn't want us to come now. Go anyway."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-five-hows-the-other-guy-db37e2",
+   "t": "Unit five, how's the other guy? They're asking me how the other guy is."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-five-ive-got-you-down-0822ba",
+   "t": "Unit five, I've got you down as on leave. Are you working or are you on leave?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-five-open-line-from-a-9a4cf5",
+   "t": "Unit five, open line from a house on Birch. I can hear a cat."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-five-theres-a-guy-out-6f2a63",
+   "t": "Unit five, there's a guy out front of the station selling sunglasses. I think they're ours."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-five-they-want-to-know-193ada",
+   "t": "Unit five, they want to know who's paying for the door."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-four-go-check-on-him-d2ce1b",
+   "t": "Unit four, go check on him, please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-four-guy-at-the-mall-2daa23",
+   "t": "Unit four, guy at the mall says he's one of us. Find out if he's one of us."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-four-that-radar-gun-you-22829b",
+   "t": "Unit four, that radar gun you signed out. Is it still with you?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-four-thats-a-civil-matter-80e79a",
+   "t": "Unit four, that's a civil matter. I don't care what he told you, it's a fence."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-four-the-bowling-alleys-trying-db8077",
+   "t": "Unit four, the bowling alley's trying to close and there's a guy still on lane three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-four-the-guy-you-arrested-ebfd92",
+   "t": "Unit four, the guy you arrested, is he still in your car?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-fourteen-i-can-hear-you-7ab75c",
+   "t": "Unit fourteen, I can hear you. I just don't know what you want."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-fourteen-negative-you-just-had-873b49",
+   "t": "Unit fourteen, negative. You just had lunch."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-fourteen-say-again-you-broke-099fd1",
+   "t": "Unit fourteen, say again? You broke up."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-fourteen-thats-not-a-code-616512",
+   "t": "Unit fourteen, that's not a code. What are you trying to tell me?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-nine-a-mans-asleep-in-512e1b",
+   "t": "Unit nine, a man's asleep in the display bed at the furniture store. They want him gone by six."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-nine-caller-says-somebodys-been-98b123",
+   "t": "Unit nine, caller says somebody's been using his name. He doesn't know who. He just found out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-nine-i-still-need-that-cd5068",
+   "t": "Unit nine, I still need that report from Tuesday."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-nine-is-he-still-in-7603a4",
+   "t": "Unit nine, is he still in it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-nine-no-the-other-tuesday-9a1c01",
+   "t": "Unit nine, no, the other Tuesday."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-nine-phone-theft-at-the-5022f3",
+   "t": "Unit nine, phone theft at the park. It was a raccoon. I'm just reading you what it says."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-nine-we-found-your-taser-1fc4b1",
+   "t": "Unit nine, we found your taser. It was in the break room."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-nine-you-cant-tow-him-a4ccd7",
+   "t": "Unit nine, you can't tow him if he's in it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-one-evidence-is-short-a-8e7b27",
+   "t": "Unit one, evidence is short a hundred and forty dollars again. They're asking everybody."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-one-ive-got-your-wife-0c3c2e",
+   "t": "Unit one, I've got your wife on the other line. You want me to tell her something?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-one-theres-smoke-at-the-adc6e4",
+   "t": "Unit one, there's smoke at the high school. It's the science room. It's fine, they said it's fine."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-seven-call-the-lawyer-before-46120f",
+   "t": "Unit seven, call the lawyer before you write anything down. He said before."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-seven-copy-no-injuries-what-36559c",
+   "t": "Unit seven, copy, no injuries. What about before you got there?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-seven-its-the-lady-with-71c503",
+   "t": "Unit seven, it's the lady with the moon again. Can you go sit with her a minute?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-seven-man-versus-parking-meter-7a489e",
+   "t": "Unit seven, man versus parking meter, Harbor and Second. He won."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-seven-neighbor-dispute-on-cedar-753bf3",
+   "t": "Unit seven, neighbor dispute on Cedar. He says the guy keeps looking at him."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-seven-stolen-bike-hes-following-e5762f",
+   "t": "Unit seven, stolen bike. He's following the guy on foot, so try and get there."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-seven-the-hospital-called-hes-d12c30",
+   "t": "Unit seven, the hospital called. He's fine. He's still pressing charges."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-six-are-you-still-at-7e14eb",
+   "t": "Unit six, are you still at the donut shop?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-six-caller-says-its-the-d14b95",
+   "t": "Unit six, caller says it's the government. Same caller. Just let him talk."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-six-caller-wont-say-what-eb32a1",
+   "t": "Unit six, caller won't say what it is. He just wants somebody to come by."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-six-she-says-a-mans-8f1b57",
+   "t": "Unit six, she says a man's been jogging behind her for a mile. Could be he's just jogging."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-six-your-mics-stuck-we-a1dc85",
+   "t": "Unit six, your mic's stuck. We can hear you eating."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-six-youve-been-on-lunch-e15c63",
+   "t": "Unit six, you've been on lunch for two hours."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-ten-a-guys-trying-to-a34b69",
+   "t": "Unit ten, a guy's trying to turn himself in and nobody's at the desk. Can you go be at the desk?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-ten-are-you-coming-back-b5af73",
+   "t": "Unit ten, are you coming back for this prisoner or not?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-ten-how-many-rounds-was-42742b",
+   "t": "Unit ten, how many rounds was that? I've got two different numbers here."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-ten-i-need-a-time-0444ed",
+   "t": "Unit ten, I need a time on that. Your report says noon and it was dark out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-ten-librarys-got-a-guy-10b0d4",
+   "t": "Unit ten, library's got a guy who won't give a book back."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-ten-the-mayors-locked-out-57487f",
+   "t": "Unit ten, the mayor's locked out of his car."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-three-are-they-moving-she-93840e",
+   "t": "Unit three, are they moving? She said ten minutes half an hour ago."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-three-is-the-goose-still-160356",
+   "t": "Unit three, is the goose still there? I've got people calling about the goose."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-three-that-was-the-wrong-08c908",
+   "t": "Unit three, that was the wrong house. It's the one across the street."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-three-theres-a-goose-in-911989",
+   "t": "Unit three, there's a goose in the road at Fifth and Main. It's not moving."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-three-was-that-you-that-741d1f",
+   "t": "Unit three, was that you that hit the gate?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-three-wedding-partys-blocking-main-5c1a32",
+   "t": "Unit three, wedding party's blocking Main. Bride says ten minutes."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-three-your-body-camera-from-c9faf7",
+   "t": "Unit three, your body camera from Sunday, did you turn that in? They can't find it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-i-got-two-different-7aaa50",
+   "t": "Unit twelve, I got two different stories on that last one. Can you guys talk to each other?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-i-had-you-somewhere-a9b7ac",
+   "t": "Unit twelve, I had you somewhere else on the map. Never mind."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-is-that-both-of-3002b1",
+   "t": "Unit twelve, is that both of you? I've only got one of you signed in."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-one-at-a-time-abaa96",
+   "t": "Unit twelve, one at a time. I can't hear either one of you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-one-of-you-is-fb56ce",
+   "t": "Unit twelve, one of you is sitting on the mic."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-which-one-of-yous-7cea1f",
+   "t": "Unit twelve, which one of you's driving? Okay. Just asking."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-twelve-your-other-cars-still-b51104",
+   "t": "Unit twelve, your other car's still running at the last one. Did you both ride back?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-two-did-you-get-my-adbc2d",
+   "t": "Unit two, did you get my message? Okay. Did you read it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-two-fender-bender-at-the-cec19c",
+   "t": "Unit two, fender bender at the car wash. They were both inside it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-two-noise-complaint-its-the-27efe1",
+   "t": "Unit two, noise complaint, it's the ice cream truck. She says he's just sitting there with the music on."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-two-suspicious-person-on-oak-7f37e0",
+   "t": "Unit two, suspicious person on Oak, long coat. Caller thinks it might be kids."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-two-that-siren-complaint-was-66febd",
+   "t": "Unit two, that siren complaint was about you. Two in the morning, you were just sitting there."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-two-theres-a-mime-at-45c3a1",
+   "t": "Unit two, there's a mime at the plaza and a man wants him arrested. No, he didn't say for what."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-two-they-towed-your-car-ca1dbd",
+   "t": "Unit two, they towed your car. You were in the chief's spot."
+  },
+  {
    "call": "shared",
    "who": "dale",
    "k": "civilian/come-on-get-back-behind-the-2fe14f",
@@ -9572,6 +10400,84 @@
    "who": "dale",
    "k": "civilian/you-want-me-to-do-the-fc53b6",
    "t": "You want me to do the talking?"
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/alright-this-is-it-go-talk-f5b069",
+   "t": "Alright, this is it. Go talk to them. T to talk, hold T and you get the whole list. I'm staying here, my knee's bad."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/follow-the-arrow-l-is-your-5f9175",
+   "t": "Follow the arrow. L is your lights. Hold it down if you want the siren. You don't need the siren."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/get-off-the-road-get-behind-ce351e",
+   "t": "Get off the road! Get behind the car! Behind it!"
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/huh-okay-that-worked-ive-never-2177cd",
+   "t": "Huh. Okay. That worked. I've never seen that work."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/its-quiet-dont-say-its-quiet-823d02",
+   "t": "It's quiet. Don't say it's quiet. I know I said it."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/oh-no-no-thats-a-pursuit-0b7b88",
+   "t": "Oh, no. No, that's a pursuit. They want the spikes. Hit Y, and get to the marker. Go, go."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/okay-side-of-the-road-face-5b8949",
+   "t": "Okay, side of the road. Face across it and hit F. Then get out of the road. I'm serious, get out of the road."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/that-wasnt-bad-ive-seen-worse-8dd9a2",
+   "t": "That wasn't bad. I've seen worse. I've done worse. Don't write that down."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/thats-us-hit-y-and-answer-464788",
+   "t": "That's us. Hit Y and answer it. If you don't, it goes to Fourteen, and then I gotta hear about it."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/the-strips-in-the-trunk-back-24b0fe",
+   "t": "The strip's in the trunk. Back of the car, F. Move my lunch."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/where-are-you-going-the-cars-67c9a8",
+   "t": "Where are you going? The car's back there. F at the door."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/you-done-okay-hit-z-when-99764b",
+   "t": "You done? Okay, hit Z when you're done. That's Code Four. Then we gotta watch the tape."
+  },
+  {
+   "call": "shared",
+   "who": "dozer",
+   "k": "dispatch/you-gotta-say-something-to-him-bbc941",
+   "t": "You gotta say something to him. T. Just say anything."
   },
   {
    "call": "shared",
@@ -11234,6 +12140,2778 @@
    "who": "w-unionRep",
    "k": "civilian/ive-already-got-the-form-filled-c0857d",
    "t": "I've already got the form filled out. I just need a time."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/a-pursuit-not-ours-thank-god-1db1d3",
+   "t": "A pursuit. Not ours, thank God. They want a spike strip. Y, then drive to the marker. Fast."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-a-citizen-called-in-92be4c",
+   "t": "All units, a citizen called in to compliment an officer. We are tracing the call."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-a-man-at-the-bc6282",
+   "t": "All units, a man at the front desk would like to report a crime. Please, somebody, take this one."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-be-advised-mandatory-team-76635e",
+   "t": "All units be advised, mandatory team building tonight. Bring a friend. Do not bring a friend."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-disregard-the-pursuit-the-b585c5",
+   "t": "All units, disregard the pursuit. The vehicle has stopped. In a building."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-friendly-fire-is-still-3ba2b1",
+   "t": "All units, friendly fire is still on. It was never off. Please stop asking if it is off."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-if-you-took-the-c2d15a",
+   "t": "All units, if you took the patrol car with the cup holder, bring it back. It has the cup holder."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-internal-affairs-is-holding-0f86e5",
+   "t": "All units, internal affairs is holding a bake sale. Everything is free. Nobody is going."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-lost-and-found-has-d32400",
+   "t": "All units, lost and found has a single glove. If you are missing one glove, come get your glove."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-new-policy-the-new-39e36f",
+   "t": "All units, new policy: the new policy memo will be summarized in a follow-up memo."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-paid-leave-pd-reminds-978adb",
+   "t": "All units, Paid Leave PD reminds you that paid leave is a benefit, not a goal. It is a very nice benefit."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-pursuit-is-over-the-25e465",
+   "t": "All units, pursuit is over. The vehicle stopped on its own. Fire is on the way."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-pursuit-is-over-vehicle-f61aa1",
+   "t": "All units, pursuit is over. Vehicle is stopped. Nice work, somebody."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-reminder-riding-two-to-a14a35",
+   "t": "All units, reminder: riding two to a car is a partnership, not a hostage situation. Please stop telling dispatch otherwise."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-reminder-shift-change-is-fe7c69",
+   "t": "All units, reminder: shift change is when the shift changes. We are not offering clarification."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-1180-park-f51ad6",
+   "t": "All units, shots fired, 1180 Park Lane. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-alder-court-cd683f",
+   "t": "All units, shots fired, Alder Court 3B. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-elm-st-359f1b",
+   "t": "All units, shots fired, Elm St. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-harbor-plaza-2dd945",
+   "t": "All units, shots fired, Harbor Plaza, 220 Main St. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-main-st-695dad",
+   "t": "All units, shots fired, Main St. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-millbrook-park-49dca5",
+   "t": "All units, shots fired, Millbrook Park. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-quik-fuel-b7cbfd",
+   "t": "All units, shots fired, Quik Fuel on Alder Street. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-route-9-0fc15b",
+   "t": "All units, shots fired, Route 9. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-the-alley-04c291",
+   "t": "All units, shots fired, the alley behind Main St. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-the-anchor-be8b3b",
+   "t": "All units, shots fired, The Anchor, 216 Main St. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-the-church-42702a",
+   "t": "All units, shots fired, the church. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-the-crash-085aae",
+   "t": "All units, shots fired, the crash. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-the-harbor-1a58b2",
+   "t": "All units, shots fired, the harbor pier. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-the-rail-d2f137",
+   "t": "All units, shots fired, the rail crossing. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-the-station-a16d3b",
+   "t": "All units, shots fired, the station. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-the-storage-ab445a",
+   "t": "All units, shots fired, the storage yard on Mill Ln. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-shots-fired-the-trailer-05ef42",
+   "t": "All units, shots fired, the trailer court. Units responding code three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-someone-is-asking-for-161c98",
+   "t": "All units, someone is asking for the officer who handled \"the thing last week.\" Please advise which thing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-someone-set-the-station-59ef3e",
+   "t": "All units, someone set the station microwave to \"lieutenant.\" Nobody knows what it does."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-buddy-system-is-d437f0",
+   "t": "All units, the buddy system is back. Please pick a buddy. Please do not pick dispatch."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-chief-has-gone-dbdc14",
+   "t": "All units, the chief has gone viral again. Do not watch it. Everyone has watched it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-de-escalation-workshop-8c36a6",
+   "t": "All units, the de-escalation workshop is cancelled due to a fight about the de-escalation workshop."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-department-has-purchased-6124dc",
+   "t": "All units, the department has purchased a tank. Nobody knows why. Please do not ask the tank."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-department-reminds-you-091494",
+   "t": "All units, the department reminds you that blaming your partner is not in the report template. Yet."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-department-softball-team-b044e6",
+   "t": "All units, the department softball team lost again. Morale has been reassigned."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-evidence-room-scale-a78054",
+   "t": "All units, the evidence room scale is broken. All weights are now \"a lot.\""
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-k-9-is-3366f3",
+   "t": "All units, the K-9 is off duty. He has asked not to be called a good boy until Monday."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-lieutenant-would-like-f5d890",
+   "t": "All units, the lieutenant would like to remind you he is available for questions. He is not."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-new-radios-arrive-1fffb5",
+   "t": "All units, the new radios arrive tomorrow. This radio would like you to know it heard that."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-press-office-asks-e45684",
+   "t": "All units, the press office asks that you stop calling it \"an oopsie\" on camera."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-sergeant-would-like-bec4ca",
+   "t": "All units, the sergeant would like his chair back. He knows it was you. He does not know which you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-supply-closet-is-f7ae7b",
+   "t": "All units, the supply closet is out of everything except the supply closet."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-the-vending-machine-is-802e49",
+   "t": "All units, the vending machine is not accepting coins. Repeat, not accepting coins. Previous message withdrawn."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-unit-14-is-requesting-2489b2",
+   "t": "All units, Unit 14 is requesting a snack run. Unit 14 is denied. Unit 14 is going anyway."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-whoever-took-the-good-796737",
+   "t": "All units, whoever took the good stapler, the good stapler has been reported missing. Again."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/attention-all-units-someone-left-a-1b349a",
+   "t": "Attention all units. Someone left a casserole in the briefing room. It is no longer a casserole."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/attention-all-units-the-chief-will-53adea",
+   "t": "Attention all units: the chief will hold a press conference this afternoon to announce a press conference."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/attention-the-break-room-fridge-purge-a3b62e",
+   "t": "Attention: the break room fridge purge is at noon. Your yogurt is in the purge. It was always in the purge."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-carpooling-to-calls-saves-31ed9b",
+   "t": "Be advised, carpooling to calls saves the department eleven dollars a year. Thank you for your sacrifice."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-city-council-approved-our-cf3b57",
+   "t": "Be advised, city council approved our budget increase. All of it is earmarked for a second tank."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-last-weeks-body-camera-961090",
+   "t": "Be advised, last week's body camera footage has been lost. Not lost lost. Department lost."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-one-of-you-has-38f8c0",
+   "t": "Be advised, one of you has been eating in the cruiser. Dispatch can hear it over the radio. Dispatch is hungry."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-the-drone-program-is-e3cb97",
+   "t": "Be advised, the drone program is suspended after the drone was arrested for trespassing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-the-new-guidelines-document-177bbb",
+   "t": "Be advised, the new guidelines document is the old guidelines document, with a nicer cover."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-the-new-slogan-well-e90e93",
+   "t": "Be advised, the new slogan \"Well, We Showed Up\" tested very well with a focus group of us."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-the-paid-leave-waitlist-19c8e7",
+   "t": "Be advised, the paid leave waitlist is now three weeks. Please schedule your incidents accordingly."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-the-parking-lot-is-8df2cd",
+   "t": "Be advised, the parking lot is full of parking. Plan accordingly."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-the-station-cat-has-d719c2",
+   "t": "Be advised, the station cat has been promoted to Sergeant. Salary unchanged."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/be-advised-there-is-a-pigeon-18d7be",
+   "t": "Be advised, there is a pigeon on the dispatch window. The pigeon is not a unit."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/caller-says-the-name-is-stitched-07ff42",
+   "t": "Caller says the name is stitched inside the bag."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/cars-right-there-rookie-f-to-7524d5",
+   "t": "Car's right there, rookie. F to get in. I'll wait. I'm great at waiting."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/cars-that-way-rookie-f-at-4e82ac",
+   "t": "Car's that way, rookie. F at the door. Walking there takes a week."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-if-youre-transporting-call-in-746efc",
+   "t": "Copy. If you're transporting, call in your mileage."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-stay-off-the-roadway-i-5344e3",
+   "t": "Copy. Stay off the roadway. I mean it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-stay-off-the-roadway-ill-968d3c",
+   "t": "Copy. Stay off the roadway. I'll get the next unit in position."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-force-used-start-your-5fc6ec",
+   "t": "Copy, Twelve. Force used. Start your paperwork."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-ill-close-it-out-1300f4",
+   "t": "Copy, Twelve. I'll close it out on my end."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-ill-keep-the-channel-01dbce",
+   "t": "Copy, Twelve. I'll keep the channel clear."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-mark-down-what-time-9b2a6e",
+   "t": "Copy, Twelve. Mark down what time you used force."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-nobody-hurt-slow-night-43e680",
+   "t": "Copy, Twelve. Nobody hurt. Slow night."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-that-was-quick-750efd",
+   "t": "Copy, Twelve. That was quick."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-medic-7-has-007f82",
+   "t": "Copy, Unit 12. Medic 7 has cleared. Starting another unit."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-medic-7-is-7e2b49",
+   "t": "Copy, Unit 12. Medic 7 is en route to you, about forty-five seconds out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-medic-7-is-7e6160",
+   "t": "Copy, Unit 12. Medic 7 is still en route, about 5 seconds out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-medic-7-is-a07b0b",
+   "t": "Copy, Unit 12. Medic 7 is still en route, about 15 seconds out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-unit-14-is-02e264",
+   "t": "Copy, Unit 12. Unit 14 is still en route, about 5 seconds out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-unit-14-is-1751c9",
+   "t": "Copy, Unit 12. Unit 14 is en route to you, about twenty seconds out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-watch-your-step-picking-those-b81145",
+   "t": "Copy. Watch your step picking those up."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-has-a-lovely-new-chair-6d4f2a",
+   "t": "Dispatch has a lovely new chair. The chair squeaks. Please enjoy this broadcast."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-is-out-of-the-good-f85eda",
+   "t": "Dispatch is out of the good pens. Dispatch is now using the other pens."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-notes-it-is-very-quiet-0ecc86",
+   "t": "Dispatch notes it is very quiet. Dispatch is not saying that out loud. Dispatch just said it out loud."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-notes-the-coffee-machine-has-5d3ed9",
+   "t": "Dispatch notes the coffee machine has been upgraded to \"acceptable.\" Morale is up four percent."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-reminds-all-units-i-smelled-7efe0c",
+   "t": "Dispatch reminds all units: \"I smelled something\" is not probable cause for the food truck."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-reminds-partnered-units-that-th-bfdb85",
+   "t": "Dispatch reminds partnered units that the passenger does not control the radio. The passenger knows what they did."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-to-all-units-the-break-19a067",
+   "t": "Dispatch to all units. The break room microwave has been declared a crime scene. Please stop heating fish."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-to-all-units-the-k-360b52",
+   "t": "Dispatch to all units: the K-9 has bitten his handler again. Both are now on paid leave."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-to-all-units-todays-password-af2c51",
+   "t": "Dispatch to all units: today's password is \"password.\" Please change it. Please do not change it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/dispatch-to-the-whole-crew-whoever-a8d1a1",
+   "t": "Dispatch to the whole crew: whoever keeps keying up just to breathe, we know it is you. All of you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/follow-the-arrow-l-for-the-f9ae90",
+   "t": "Follow the arrow. L for the lights if you want to feel important. Hold it for the siren."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/got-your-copy-twelve-i-almost-f97646",
+   "t": "Got your copy, Twelve. I almost gave that one to Fourteen."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/got-your-copy-twelve-i-was-39b89c",
+   "t": "Got your copy, Twelve. I was about to give that one to Fourteen."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/headquarters-confirms-the-building-is-no-6070fb",
+   "t": "Headquarters confirms the building is not haunted. The building is, however, very old."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/headquarters-reminds-all-units-that-the-139929",
+   "t": "Headquarters reminds all units that the suggestion box is a box, not a policy."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/headquarters-reminds-all-units-that-the-6a81e1",
+   "t": "Headquarters reminds all units that the evidence room is not a snack room. The donuts in bag 114 are evidence."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/headquarters-reminds-all-units-to-hydrat-f3cdf1",
+   "t": "Headquarters reminds all units to hydrate. Headquarters is currently drinking coffee."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/headquarters-reminds-all-units-to-switch-ef2d2c",
+   "t": "Headquarters reminds all units to switch on your body camera, or at least look like you meant to."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/ive-got-the-market-manager-on-4c572d",
+   "t": "I've got the market manager on the line. She's waiting by the fruit stand."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-nothing-brisket-would-05e688",
+   "t": "K9 Unit 9: nothing. Brisket would like it noted he is still a good boy."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-on-scene-brisket-4a8bb8",
+   "t": "K9 Unit 9 on scene. Brisket is going to have a sniff round the vehicle."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/logged-as-a-wellness-check-all-f02a69",
+   "t": "Logged as a wellness check. All is well. Very well rested."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/logged-unit-do-not-get-saved-352169",
+   "t": "Logged. Unit, do not get saved on the clock."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/now-that-is-policing-nobody-chased-b35477",
+   "t": "Now THAT is policing. Nobody chased anybody. Write that down. Actually don't."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/off-the-road-behind-the-car-69503c",
+   "t": "Off the road! Behind the car! Let the strip do the work, that's what we pay it for."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/please-be-advised-the-department-wellnes-9b88fc",
+   "t": "Please be advised, the department wellness hour has been moved to the same hour as everything else."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/please-stop-using-the-word-quiet-afced7",
+   "t": "Please stop using the word \"quiet.\" We have talked about this."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/public-works-says-the-meter-has-e725f6",
+   "t": "Public Works says the meter has a clean record."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/quiet-i-love-quiet-quiet-means-638439",
+   "t": "Quiet. I love quiet. Quiet means nobody is filming us."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/reminder-from-hr-you-are-allowed-c13d94",
+   "t": "Reminder from HR: you are allowed to feel your feelings between the hours of two and two-fifteen."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/reminder-the-department-values-you-the-740391",
+   "t": "Reminder: the department values you. The department also values the printer. The printer is down."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/reminder-the-mandatory-fun-seminar-is-b11eb1",
+   "t": "Reminder: the mandatory fun seminar is mandatory. The fun is optional."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/reminder-the-new-cruisers-have-arrived-447bb7",
+   "t": "Reminder: the new cruisers have arrived. They are the old cruisers. We washed them."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/reminder-there-is-no-quota-please-d5a53a",
+   "t": "Reminder: there is no quota. Please meet the quota that does not exist by Friday."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/reminder-to-partnered-units-i-thought-b0dfc8",
+   "t": "Reminder to partnered units: \"I thought you had it\" is not a tactic. It is a training video."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/side-of-the-road-face-across-9ed246",
+   "t": "Side of the road, face across it, F. Then get off the road. I mean it. I am not filling in that form."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/strips-in-the-trunk-rookie-back-46e0ae",
+   "t": "Strip's in the trunk, rookie. Back of our car. F. It's next to the donuts."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/that-videos-going-in-the-training-bffb26",
+   "t": "That video's going in the training reel. Under 'what not to do', but still. Fame."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/thats-us-y-to-answer-or-bb4718",
+   "t": "That's us. Y to answer. Or don't, and Unit 14 gets the glory. He loves glory."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/the-callers-still-inside-spin-cycle-ae425e",
+   "t": "The caller's still inside Spin Cycle. Listen for the change machine."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/the-captain-wishes-to-remind-everyone-48292b",
+   "t": "The captain wishes to remind everyone that \"It is what it is\" is not an incident category."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/the-department-psychologist-is-in-today-e6fa7d",
+   "t": "The department psychologist is in today. She has asked to be left alone."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/the-department-wishes-to-remind-you-6ac06d",
+   "t": "The department wishes to remind you that the slogan is \"To Protect and Pause.\" Please pause responsibly."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/the-manager-says-to-look-under-c3d37d",
+   "t": "The manager says to look under the handwritten sign."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-i-need-a-head-count-a10d10",
+   "t": "Twelve, I need a head count. Everybody breathing?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-i-need-a-head-count-adec10",
+   "t": "Twelve, I need a head count. Is everybody with you?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-youre-back-in-service-ce07d0",
+   "t": "Twelve, you're back in service."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-youre-back-in-service-try-94980d",
+   "t": "Twelve, you're back in service. Try not to make the news."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-youre-clear-backup-wants-credit-b91924",
+   "t": "Twelve, you're clear. Backup wants credit for showing up."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/twelve-youre-clear-ill-get-the-c7c7e6",
+   "t": "Twelve, you're clear. I'll get the other unit's number for your report."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-10-the-library-reports-a-ca1b50",
+   "t": "Unit 10, the library reports a book returned forty years late. The fine is now a house."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-10-the-mayor-locked-his-f3f24e",
+   "t": "Unit 10, the mayor locked his keys in his car. Again. Bring the long stick."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-11-a-caller-asks-if-a68ab5",
+   "t": "Unit 11, a caller asks if it is illegal to be this tired. It is not. Advise him to hydrate."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-11-a-mom-called-not-51cfbc",
+   "t": "Unit 11, a mom called. Not your mom. A mom. She says you were rude."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-11-a-woman-reports-her-28fb5b",
+   "t": "Unit 11, a woman reports her husband has been \"in the garage for six years.\" Welfare check, low priority."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-a-man-claiming-to-a68146",
+   "t": "Unit 12, a man claiming to be his lawyer just called dispatch. He asked if we validate parking."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-a-vehicle-is-occupying-f79584",
+   "t": "Unit 12, a vehicle is occupying the Chief's reserved space at Main St near Oak St. The Chief has been very calm about it. The Chief is not calm about it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-animal-control-says-theyll-550b97",
+   "t": "Unit 12, animal control says they'll be there after lunch. They did not say whose lunch."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-armed-subject-at-the-90a670",
+   "t": "Unit 12, armed subject at the Quik Fuel on Alder. Multiple callers are watching it live. Several are tipping."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-armed-subject-at-the-a5f350",
+   "t": "Unit 12, armed subject at the Quik Fuel on Alder. Clerk says he showed a handgun."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-at-paid-leave-pd-ed8010",
+   "t": "Unit 12, at Paid Leave PD, front lobby. Male is attempting to return a stolen leaf blower through the evidence drop slot. It will not fit. He is trying anyway."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-backup-is-two-minutes-5e3968",
+   "t": "Unit 12, backup is two minutes out. They stopped for gas. And donuts."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-barricaded-subject-at-1180-9b0809",
+   "t": "Unit 12, barricaded subject at 1180 Park Lane. Male, forty-one, threatened his sister and locked himself in. He owns a handgun. Sister is waiting out front."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-barricaded-subject-at-1180-f9102e",
+   "t": "Unit 12, barricaded subject at 1180 Park Lane. Male, forty-one, locked himself in over a homeowners' association fine. He owns a handgun. Sister is waiting out front."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-bartender-says-he-has-b9b7fa",
+   "t": "Unit 12, bartender says he has now married two strangers and a coat rack."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-be-advised-the-organizations-05f2cf",
+   "t": "Unit 12, be advised, the organization's quarterly meeting may have gone badly. Expect four. Expect them to be armed."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-be-advised-the-subject-c9e647",
+   "t": "Unit 12, be advised: the subject is seventy-four and has been described by two callers as 'the boss'."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-be-advised-the-vehicle-36153b",
+   "t": "Unit 12, be advised the vehicle is registered to the Chief's brother-in-law. Dispatch has no comment. Dispatch has been asked to have no comment."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-caller-adds-it-has-f73eac",
+   "t": "Unit 12, caller adds it has been the same song for two hours."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-caller-advises-he-has-d35371",
+   "t": "Unit 12, caller advises he has started the song again. It is the key change. She asks you to hurry."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-caller-advises-the-man-ce99f9",
+   "t": "Unit 12, caller advises the man has offered to rent him the unit back. Weekly."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-caller-advises-the-resident-885dcc",
+   "t": "Unit 12, caller advises the resident has added a flamingo to the roof. She would like that noted."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-caller-in-3c-reports-8bb523",
+   "t": "Unit 12, caller in 3C reports a male and female shouting in 3B, something breaking. Resident is Troy Becker. Two prior calls to that unit."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-caller-says-gary-has-23f528",
+   "t": "Unit 12, caller says Gary has put a sign in his window. It says 'MY SIDE'."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-caller-says-he-just-278e3c",
+   "t": "Unit 12, caller says he just got into a car and got out again. Seemed disappointed."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-case-the-influencer-hostage-fe575f",
+   "t": "Unit 12, case: the influencer hostage situation at Quik Fuel, 4100 Main St. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-case-the-will-to-63f3e9",
+   "t": "Unit 12, case: the will to live at 12 Alder Court. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-case-who-stole-the-fe05d6",
+   "t": "Unit 12, case: who stole the chief's parking spot at Main St near Oak St. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-check-on-a-man-815f68",
+   "t": "Unit 12, check on a man at Millbrook Park, Oak St. Caller says he's crying by the path and holding something sharp. He may be the missing person from last night, Daniel, thirty-four."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-check-the-welfare-of-e0a18e",
+   "t": "Unit 12, check the welfare of a motorist at Mill Rd at the rail crossing. Vehicle has been stopped at the crossing for forty minutes. Caller says the driver is slumped over the wheel. There is no train."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-civil-standby-at-alibi-676e3d",
+   "t": "Unit 12, civil standby at Alibi Inn, room 2. The guest in room 2 has not paid in forty-one nights and has barricaded the bathroom."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-clerk-advises-he-is-aecf09",
+   "t": "Unit 12, clerk advises he is now reading the sign out loud to other customers. Slowly."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-clerk-advises-the-baguette-96a79e",
+   "t": "Unit 12, clerk advises the baguette is extremely stale. She heard it hit the counter. Treat it as a weapon."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-clerk-says-he-has-1b5919",
+   "t": "Unit 12, clerk says he has now asked for the manager, the regional manager and the Pope."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-confirm-shots-fired-all-74df32",
+   "t": "Unit 12, confirm, shots fired? All units stand by."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-dale-ruckus-left-98d043",
+   "t": "Unit 12, copy, Dale Ruckus left through the bathroom window with the ice bucket. He is believed to be looking for a new motel."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-delphine-moss-left-3fcb23",
+   "t": "Unit 12, copy, Delphine Moss left the lawn with the cash box. She is believed to be heading for the next bake sale."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-dennis-fogg-left-8e435e",
+   "t": "Unit 12, copy, Dennis Fogg left the lobby with the complaint forms. All of them. Again."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-foot-pursuit-from-3966db",
+   "t": "Unit 12, copy, foot pursuit from our own front door. Units are, technically, right here."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-foot-pursuit-southbound-902b28",
+   "t": "Unit 12, copy, foot pursuit southbound on Main. Units are heading your way."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-gary-pruitt-went-e8ec97",
+   "t": "Unit 12, copy, Gary Pruitt went out the back with the crullers. He is using the alleys. He knows the alleys."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-gary-went-out-8cebf1",
+   "t": "Unit 12, copy, Gary went out the side door with the hedge trimmer. Units are setting up around the cul-de-sac."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-left-out-53218a",
+   "t": "Unit 12, copy, he left out the back with the mug. The mug is store property. Units are aware."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-left-room-a0f48a",
+   "t": "Unit 12, copy, he left room 2 in a towel and the ice bucket. Units are checking the vending machines."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-ran-north-78fcbb",
+   "t": "Unit 12, copy, he ran north out of the park. Mostly naked. Units will find him. Easily."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-ran-north-d4327e",
+   "t": "Unit 12, copy, he ran north out of the park. We'll get units looking. His family has been told."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-ran-off-321bd5",
+   "t": "Unit 12, copy, he ran off behind the church with the cookies. Units are aware. Several units are hungry."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-ran-off-775920",
+   "t": "Unit 12, copy, he ran off behind the station without paying. Four dollars and twelve cents. Units are aware."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-ran-off-db0574",
+   "t": "Unit 12, copy, he ran off between the trailers with the tongs. Units are aware. The brisket remains."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-ran-out-3b1792",
+   "t": "Unit 12, copy, he ran out of the room still holding the microphone. It is still plugged in. Units are following the cable."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-ran-out-a82108",
+   "t": "Unit 12, copy, he ran out the back of the bar into the alley. Unit 14 will check the lot."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-ran-out-ad115b",
+   "t": "Unit 12, copy, he ran out of the lobby with the leaf blower. Which was the thing he was returning."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-ran-south-384a30",
+   "t": "Unit 12, copy, he ran south out of the alley. Units will keep an eye out for a guy in a headlamp."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-ran-south-abc9e3",
+   "t": "Unit 12, copy, he ran south on Main with the backpack. Units will keep an eye out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-stumbled-out-88963f",
+   "t": "Unit 12, copy, he stumbled out the back. Unit 14 will check the alley. He's not fast."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-went-out-2e538e",
+   "t": "Unit 12, copy, he went out the side door with an armful of flamingos. Units are aware. They're very visible."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-went-out-cfc80a",
+   "t": "Unit 12, copy, he went out the side door toward the park. Units are setting up a perimeter."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-he-went-over-83c797",
+   "t": "Unit 12, copy, he went over the back fence with a lamp and a rug. Units are aware."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-last-seen-on-c4ac6b",
+   "t": "Unit 12, copy. Last seen on foot near Spin Cycle."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-last-seen-on-f7fff8",
+   "t": "Unit 12, copy. Last seen on foot near Birch Market."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-one-went-over-a36381",
+   "t": "Unit 12, copy, one went over the back fence into Elm Heights. The HOA is already pursuing. On foot. With a clipboard."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-suspect-fled-on-fb943c",
+   "t": "Unit 12, copy, suspect fled on foot northbound. Units are setting up a perimeter."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-suspect-fled-out-5ecc81",
+   "t": "Unit 12, copy, suspect fled out the back of Alder Court. Units are checking the alley."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-suspect-fled-out-da6a4c",
+   "t": "Unit 12, copy, suspect fled out the back with a box of the pink ones. Units are following a trail of sprinkles."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-suspect-ran-out-3a8a61",
+   "t": "Unit 12, copy, suspect ran out behind the station. Units are checking the lot."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-the-complainant-left-7b07bc",
+   "t": "Unit 12, copy, the complainant left the lobby. He took a complaint form. He took all the complaint forms."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-the-fisherman-ran-1b4a7c",
+   "t": "Unit 12, copy, the fisherman ran off down the boardwalk with his rod. Units are aware. He left the shoe."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-the-host-ran-bd0dca",
+   "t": "Unit 12, copy, the host ran out the back still holding the aux cord. Units are checking the alley."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-the-lookout-got-39c4cd",
+   "t": "Unit 12, copy, the lookout got away on foot. Units will keep an eye out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-the-lookout-his-43615d",
+   "t": "Unit 12, copy, the lookout (his mom) got away on foot. Units will keep an eye out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-the-second-robber-3005bc",
+   "t": "Unit 12, copy, the second robber got away on foot. Units will keep an eye out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-the-third-robber-9fd448",
+   "t": "Unit 12, copy, the third robber got away on foot. Units will keep an eye out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-copy-the-union-rep-916488",
+   "t": "Unit 12, copy, the union rep left out the back with the speaker. He says this is a walkout."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-customer-dispute-at-quik-492d74",
+   "t": "Unit 12, customer dispute at Quik Fuel, 4100 Main St. Male refusing to pay for four dollars and twelve cents of gas. Clerk says he is 'doing math at her'."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-customer-refusing-to-leave-763b2d",
+   "t": "Unit 12, customer refusing to leave at Probable Cause Donuts, Main St. Male has been on one coffee since nine this morning and is demanding his forty-first refill. Sign says free refills."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-dealer-plate-dealer-plate-2a7cf8",
+   "t": "Unit 12, dealer plate. Dealer plate, Honest Dale's. Dealer has now reported it stolen. He says the test drive is over."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-dealer-plate-dealer-plate-32507f",
+   "t": "Unit 12, dealer plate. Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-dealer-plate-honest-dales-c4b734",
+   "t": "Unit 12, dealer plate, Honest Dale's. Dale says nobody by that name has paid for anything."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-desk-sergeant-advises-he-31f3b2",
+   "t": "Unit 12, desk sergeant advises he has now tried the night deposit box for the bank next door. It also did not fit."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-desk-sergeant-advises-he-d0ea11",
+   "t": "Unit 12, desk sergeant advises he has started reading the complaint out loud. It has chapters."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-disorderly-person-at-millbrook-0a0c0e",
+   "t": "Unit 12, disorderly person at Millbrook Park, Oak St. Male in his underwear by the duck pond. Caller says he's 'blessing the ducks'."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-dispatch-is-required-to-8785ff",
+   "t": "Unit 12, dispatch is required to remind you that the union contract covers parties. Article nine."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-dispute-at-u-hide-e54ccd",
+   "t": "Unit 12, dispute at U-Hide-It Self Storage, Mill Ln. Caller bought unit 13 at auction today and says a man is living inside it. Caller describes him as 'part of the lot'."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-disturbance-at-first-church-2176a0",
+   "t": "Unit 12, disturbance at First Church of the Deductible, Church St. A baker reports raisins in her brownies and is naming the bake-sale organizer."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-disturbance-at-first-church-558bc9",
+   "t": "Unit 12, disturbance at First Church of the Deductible, Church St. Bake sale. A male is accused of passing off store-bought cookies as homemade. He is refusing to leave the table and is, quote, guarding the evidence."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-disturbance-at-probable-cause-ef933d",
+   "t": "Unit 12, disturbance at Probable Cause Donuts, Main St. A retired officer has taken the last box of crullers and says the department owes him."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-disturbance-at-sunset-trailer-db1ff1",
+   "t": "Unit 12, disturbance at Sunset Trailer Court, Mill Rd. Two male neighbours arguing over ownership of a brisket at the shared grill. One is holding tongs in a threatening manner."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-disturbance-in-our-own-dd8321",
+   "t": "Unit 12, disturbance in our own lobby. Male wants to report an officer for, quote, attitude. Desk sergeant asks that you deal with it, since you're the officer."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-do-you-copy-ab7af7",
+   "t": "Unit 12, do you copy?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-domestic-disturbance-at-58-300801",
+   "t": "Unit 12, domestic disturbance at 58 Birch Ave. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-drunk-and-disorderly-at-fd918a",
+   "t": "Unit 12, drunk and disorderly at The Anchor, 216 Main St. Bartender says a regular is refusing to leave and has started marrying people. Nobody asked him to."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-0baad1",
+   "t": "Unit 12, E.M.S. is responding to 58 Birch Ave. They're bringing a vegetable."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-36cef9",
+   "t": "Unit 12, E.M.S. is responding to Alibi Inn, room 4. Stay with him."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-5d8f4d",
+   "t": "Unit 12, E.M.S. is responding to 310 Main St. They're bringing a vegetable."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-6ee979",
+   "t": "Unit 12, E.M.S. is responding to Mill Rd at the rail crossing. Keep checking his breathing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-817bf9",
+   "t": "Unit 12, E.M.S. is responding to Elm St by the Alibi Inn. Keep checking his breathing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-a7784b",
+   "t": "Unit 12, E.M.S. is responding to Pine Court, Elm Heights. Keep checking his breathing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-a88b56",
+   "t": "Unit 12, E.M.S. is responding to 310 Main St. Stay with him."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-a940ab",
+   "t": "Unit 12, E.M.S. is responding to Main St near Cedar St. Keep checking his breathing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-ac84cf",
+   "t": "Unit 12, E.M.S. is responding to Birch Ave near 5th St. Keep checking his breathing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-b7fc72",
+   "t": "Unit 12, E.M.S. is responding to Main St near Oak St. Keep checking his breathing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-e64f8e",
+   "t": "Unit 12, E.M.S. is responding to 58 Birch Ave. Stay with him."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-e-m-s-is-ef4dbc",
+   "t": "Unit 12, E.M.S. is responding to 12 Alder Court. Stay with him."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-fight-in-progress-at-3e7b67",
+   "t": "Unit 12, fight in progress at The Anchor, 216 Main St. Two males, one bleeding from the face. The bartender says one of them picked up a bottle."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-fight-in-progress-at-eaedd3",
+   "t": "Unit 12, fight in progress at The Anchor, 216 Main St. Karaoke night. Two males, one bleeding, one still holding the microphone."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-fleet-services-advises-that-69f7fc",
+   "t": "Unit 12, fleet services advises that tyres work best with air in them. Stand by."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-fleet-services-has-changed-277731",
+   "t": "Unit 12, fleet services has changed your tyres. It took four men and a form. Try to keep these ones."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-for-your-information-the-ccd332",
+   "t": "Unit 12, for your information, the last train through that crossing was in 2009. It was also late."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-grill-incident-at-sunset-a1b5f8",
+   "t": "Unit 12, grill incident at Sunset Trailer Court, Mill Rd. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-harbor-master-advises-he-35f666",
+   "t": "Unit 12, harbor master advises he has now caught a second shoe. It does not match."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-his-mother-asks-you-6bbbf7",
+   "t": "Unit 12, his mother asks you to tell him to eat a vegetable."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-his-sister-says-he-9eaca4",
+   "t": "Unit 12, his sister says he has never been violent. He likes to be called Danny."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-hoa-complaint-at-1180-8ece79",
+   "t": "Unit 12, HOA complaint at 1180 Park Lane. Caller is the HOA president and is demanding an arrest over lawn flamingos. Resident has locked himself in. There are, quote, dozens."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-i-have-nothing-to-cf681c",
+   "t": "Unit 12, I have nothing to run. Get a license from him first."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-main-street-merchants-report-bd8940",
+   "t": "Unit 12, Main Street merchants report you are blocking a sidewalk sale. They'd like you to buy something."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-manager-advises-a-third-620e40",
+   "t": "Unit 12, manager advises a third neighbour has now claimed the brisket. He was not there."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-manager-advises-he-has-848401",
+   "t": "Unit 12, manager advises he has now ordered room service. They do not have room service."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-manager-advises-the-room-3c2387",
+   "t": "Unit 12, manager advises the room was booked under the name Steven Spielbird. E.M.S. is standing by."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-medic-7-is-on-b0fe62",
+   "t": "Unit 12, Medic 7 is on scene with you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-medic-7-is-staging-18c44b",
+   "t": "Unit 12, Medic 7 is staging nearby. Advise when the scene is secure."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-neighbor-dispute-at-1180-ce6a8c",
+   "t": "Unit 12, neighbor dispute at 1180 Park Lane. Caller says the resident, Gary, cut her hedge in half with a trimmer and locked himself in. Caller is waiting out front."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-no-the-siren-does-d031c3",
+   "t": "Unit 12, no, the siren does not have a volume knob. Please stop asking."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-noise-complaint-at-alibi-0a7717",
+   "t": "Unit 12, noise complaint at Alibi Inn, room 4. One male, one karaoke machine, one song. Caller says it is the same song. Caller has started singing along against her will."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-noise-complaint-at-alibi-95afae",
+   "t": "Unit 12, noise complaint at Alibi Inn, room 2. One male, one karaoke machine, one song. Caller says it is the same song. Caller has started singing along against her will."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-noise-complaint-at-apt-74ecfc",
+   "t": "Unit 12, noise complaint at Apt 3B, 12 Alder Court, unit 3B. Caller says, quote, it's the police and they're loud. Every other unit is... at that address."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-noise-complaint-at-apt-8a78f0",
+   "t": "Unit 12, noise complaint at Apt 3B, 12 Alder Court, unit 3B. Caller says the bass is moving her furniture. It is two in the afternoon on a Tuesday."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-organiser-advises-he-has-a76f4c",
+   "t": "Unit 12, organiser advises he has now offered to bake a fresh batch on site. They do not have an oven."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-parked-car-at-birch-4ad5b7",
+   "t": "Unit 12, parked car at Birch Ave near 5th St, engine running, driver slumped over the wheel. Caller couldn't wake him. Check his welfare."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-parked-car-at-elm-b8d9d3",
+   "t": "Unit 12, parked car at Elm St by the Alibi Inn, engine running, driver slumped over the wheel. Caller couldn't wake him. Check his welfare."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-parked-car-at-elm-f396ee",
+   "t": "Unit 12, parked car at Elm St by the harbor, engine running, driver slumped over the wheel. Caller couldn't wake him. Check his welfare."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-parked-car-at-main-1b6dc7",
+   "t": "Unit 12, parked car at Main St near Oak St, engine running, driver slumped over the wheel. Caller couldn't wake him. Check his welfare."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-parked-car-at-main-5baa33",
+   "t": "Unit 12, parked car at Main St near Cedar St, engine running, driver slumped over the wheel. Caller couldn't wake him. Check his welfare."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-parked-car-at-pine-c7aadd",
+   "t": "Unit 12, parked car at Pine Court, Elm Heights, engine running, driver slumped over the wheel. Caller couldn't wake him. Check his welfare."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-person-in-crisis-at-710f5b",
+   "t": "Unit 12, person in crisis at The end of the harbor pier. Male fisherman refusing to leave the end of the pier. Harbor master says he has been there three days. He has a knife for bait. Approach with care."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-plate-comes-back-clean-36d842",
+   "t": "Unit 12, plate comes back clean. No warrants."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-plate-returns-to-a-49d51e",
+   "t": "Unit 12, plate returns to a gray sedan, registered owner Marcus Hale. Warrant confirmed."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-plate-returns-to-marcus-de4d16",
+   "t": "Unit 12, plate returns to Marcus Hale. Photo on file matches your driver. No cousin listed."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-prowler-at-alley-behind-5ae2e3",
+   "t": "Unit 12, prowler at Alley behind Main St. Older male in a headlamp and a cardigan, trying car doors. Says he's looking for his Buick."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-prowler-checking-car-doors-4b8c15",
+   "t": "Unit 12, prowler checking car doors at U-Hide-It Self Storage, Mill Ln. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-records-confirm-gary-pruitt-c84188",
+   "t": "Unit 12, records confirm Gary Pruitt retired in 2019. His leave has not technically ended."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-records-show-a-walter-090cb7",
+   "t": "Unit 12, records show a Walter Hindsight sold a 1987 Buick in 1991. Dispatch would like to note the last name."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-refusal-to-vacate-at-e20624",
+   "t": "Unit 12, refusal to vacate at Alibi Inn, room 2. Male guest has barricaded himself in the bathroom. Checkout was Tuesday. Manager is waiting outside the room."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-reminder-that-the-speed-674ff7",
+   "t": "Unit 12, reminder that the speed limit applies to you. Spiritually."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-respond-to-quik-fuel-4ae158",
+   "t": "Unit 12, respond to Quik Fuel, 4100 Main St. A man has chained himself to pump three with a bike lock. He says the pump owes him a dollar eighty-three."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-ride-along-your-first-5eafb7",
+   "t": "Unit 12, ride-along: your first call at Birch Ave near 5th St. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-ride-along-your-first-91ecf5",
+   "t": "Unit 12, ride-along: your first call at Pine Court, Elm Heights. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-robbery-in-progress-at-4b47b1",
+   "t": "Unit 12, robbery in progress at Probable Cause Donuts, Main St. Male suspect armed with a baked good, possibly a baguette. He wants the pink ones."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-robbery-in-progress-at-983ec8",
+   "t": "Unit 12, robbery in progress at the Quik Fuel on Alder. Three subjects, all armed. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-robbery-in-progress-at-deb12a",
+   "t": "Unit 12, robbery in progress at the quik fuel at Quik Fuel, 4100 Main St. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-room-4-at-alibi-911f50",
+   "t": "Unit 12, room 4 at Alibi Inn, room 4. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-sergeant-dozer-asks-if-1d07a4",
+   "t": "Unit 12, Sergeant Dozer asks if you are lost. He says he is asking for a friend. He has no friends."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-shoplifting-in-progress-at-12ac10",
+   "t": "Unit 12, shoplifting in progress at Harbor Plaza, 220 Main St, the corner store. White backpack, grey hoodie. Clerk says he's still inside."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-shots-fired-at-ridgeview-a2cff9",
+   "t": "Unit 12, shots fired at Ridgeview Commerce Park, top of Main. Multiple armed subjects. Caller says they are 'very organized'."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-sister-says-he-is-6580af",
+   "t": "Unit 12, sister says he is in the back bedroom. No one else is inside."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-slumped-driver-at-birch-df6073",
+   "t": "Unit 12, slumped driver at Birch Ave near 5th St. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-slumped-driver-at-elm-3280de",
+   "t": "Unit 12, slumped driver at Elm St by the Alibi Inn. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-stuck-at-the-crossing-1faa0a",
+   "t": "Unit 12, stuck at the crossing at Mill Rd at the rail crossing. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-suspicious-person-at-alley-256a78",
+   "t": "Unit 12, suspicious person at Alley behind Main St. Caller says a man in a headlamp is trying every car door. He's still there."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-suspicious-person-at-behind-86fcc9",
+   "t": "Unit 12, suspicious person at Behind the Alibi Inn, Elm St. Caller says a man in a headlamp is trying every car door. He's still there."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-suspicious-person-at-u-4cd016",
+   "t": "Unit 12, suspicious person at U-Hide-It Self Storage, Mill Ln. Caller says a man in a headlamp is trying every car door. He's still there."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-bartender-says-he-fbbd38",
+   "t": "Unit 12, the bartender says he is not allowed to unplug the machine. He has been told it is \"a liability\"."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-buildings-owner-is-8d8bd0",
+   "t": "Unit 12, the building's owner is on the phone. She would like to know who is paying for the window."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-clerk-says-he-10d2af",
+   "t": "Unit 12, the clerk says he is now reading receipts aloud. From 2017."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-clerk-says-he-a6fb36",
+   "t": "Unit 12, the clerk says he is getting agitated. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-crisis-counselor-is-b7fcc1",
+   "t": "Unit 12, the crisis counselor is five minutes out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-desk-sergeant-asks-fb5fb0",
+   "t": "Unit 12, the desk sergeant asks that you not make it four hundred and two."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-hoa-board-has-302c77",
+   "t": "Unit 12, the HOA board has sent a second letter. It is addressed to you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-jogger-says-the-368ebe",
+   "t": "Unit 12, the jogger says the ducks seem fine with it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-lights-are-not-8bd7e2",
+   "t": "Unit 12, the lights are not a horn. Please stop honking with the lights."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-mailbox-bandit-is-f054d0",
+   "t": "Unit 12, the Mailbox Bandit is at Harbor Plaza, 220 Main St, the corner store. White backpack, grey hoodie. Clerk says it is full of envelopes."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-mayors-office-asks-f571be",
+   "t": "Unit 12, the Mayor's office asks you to respond to Millbrook Park, Oak St. The Mayor's brother-in-law is in his underwear in the duck pond. They ask that it be handled gently. And off camera."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-mayors-office-calls-cc0565",
+   "t": "Unit 12, the Mayor's office calls back to say 'more gently'."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-neighbour-says-the-090f98",
+   "t": "Unit 12, the neighbour says the grandson arrived with a folder. A folder, Unit 12. Use your judgment."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-pursuit-units-report-65a4cc",
+   "t": "Unit 12, the pursuit units report a sandal in the road. One sandal."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-tow-company-asks-a09bd4",
+   "t": "Unit 12, the tow company asks if he really wants a receipt. He does. Twice."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-the-vehicle-is-stopped-39a62b",
+   "t": "Unit 12, the vehicle is stopped at a building on Elm St. Driver is getting out. Make contact."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-to-the-front-lobby-a1d159",
+   "t": "Unit 12, to the front lobby. Dennis Fogg is filing complaint four hundred and one. It names you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-traffic-stop-at-elm-c2a438",
+   "t": "Unit 12, traffic stop at Elm St by the harbor. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-is-on-8b0ad9",
+   "t": "Unit 12, Unit 14 is on scene with you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-0540f8",
+   "t": "Unit 12, Unit 14. We are behind a stolen hearse and we cannot stop him. Can you get spikes across Alder St past Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-079630",
+   "t": "Unit 12, Unit 14. We are behind a stolen mobility shop van and we cannot stop him. Can you get spikes across Main St by Quik Fuel? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-0eb7e9",
+   "t": "Unit 12, Unit 14. We are behind a stolen ice cream van and we cannot stop him. Can you get spikes across Cedar St past Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-2654cf",
+   "t": "Unit 12, Unit 14. We are behind a stolen ice cream van and we cannot stop him. Can you get spikes across Elm St at Alder St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-2ea0c2",
+   "t": "Unit 12, Unit 14. We are behind the mayor's car and we cannot stop him. Can you get spikes across Alder St past Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-33c6c2",
+   "t": "Unit 12, Unit 14. We are behind a stolen mobility shop van and we cannot stop him. Can you get spikes across Alder St past Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-4207b7",
+   "t": "Unit 12, Unit 14. We are behind a stolen hearse and we cannot stop him. Can you get spikes across Cedar St past Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-477b28",
+   "t": "Unit 12, Unit 14. We are behind the mayor's car and we cannot stop him. Can you get spikes across Main St by Quik Fuel? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-47ec05",
+   "t": "Unit 12, Unit 14. We are behind a stolen hearse and we cannot stop him. Can you get spikes across Main St at Mill Ln? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-5fd97f",
+   "t": "Unit 12, Unit 14. We are behind a stolen hearse and we cannot stop him. Can you get spikes across Elm St at Alder St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-6f1bcf",
+   "t": "Unit 12, Unit 14. We are behind a stolen mobility shop van and we cannot stop him. Can you get spikes across 5th St at Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-6fcdf6",
+   "t": "Unit 12, Unit 14. We are behind the mayor's car and we cannot stop him. Can you get spikes across Cedar St past Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-78aea9",
+   "t": "Unit 12, Unit 14. We are behind the mayor's car and we cannot stop him. Can you get spikes across Elm St at Alder St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-9077d4",
+   "t": "Unit 12, Unit 14. We are behind the mayor's car and we cannot stop him. Can you get spikes across 5th St at Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-944798",
+   "t": "Unit 12, Unit 14. We are behind a stolen mobility shop van and we cannot stop him. Can you get spikes across Elm St at Alder St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-9a3a0f",
+   "t": "Unit 12, Unit 14. We are behind a stolen hearse and we cannot stop him. Can you get spikes across Main St by Quik Fuel? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-a0b94c",
+   "t": "Unit 12, Unit 14. We are behind a stolen ice cream van and we cannot stop him. Can you get spikes across Main St by Quik Fuel? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-db638b",
+   "t": "Unit 12, Unit 14. We are behind a stolen ice cream van and we cannot stop him. Can you get spikes across Main St at Mill Ln? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-e1b4dc",
+   "t": "Unit 12, Unit 14. We are behind a stolen mobility shop van and we cannot stop him. Can you get spikes across Main St at Mill Ln? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-e7177e",
+   "t": "Unit 12, Unit 14. We are behind a stolen ice cream van and we cannot stop him. Can you get spikes across 5th St at Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-ed3585",
+   "t": "Unit 12, Unit 14. We are behind a stolen ice cream van and we cannot stop him. Can you get spikes across Alder St past Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-efacf0",
+   "t": "Unit 12, Unit 14. We are behind a stolen hearse and we cannot stop him. Can you get spikes across 5th St at Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-fba127",
+   "t": "Unit 12, Unit 14. We are behind a stolen mobility shop van and we cannot stop him. Can you get spikes across Cedar St past Main St? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-unit-14-we-are-fd892c",
+   "t": "Unit 12, Unit 14. We are behind the mayor's car and we cannot stop him. Can you get spikes across Main St at Mill Ln? You have about a minute. Please."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-update-the-hostage-has-036c6e",
+   "t": "Unit 12, update: the \"hostage\" has told the chat \"this is fine.\" Dispatch cannot confirm this is fine."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-update-the-older-woman-7064a6",
+   "t": "Unit 12, update: the older woman by the door is his mother. Dispatch has been asked to say she is \"not a person of interest\". She is a person of interest."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-we-have-reports-from-e0dab3",
+   "t": "Unit 12, we have reports from Elm Heights. Somebody's been taking garden gnomes. A lot of garden gnomes."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-welfare-check-at-12-4fc24f",
+   "t": "Unit 12, welfare check at 12 Alder Court. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-welfare-check-at-12-5b7e49",
+   "t": "Unit 12, welfare check at 12 Alder Court. A neighbour hasn't seen Mr. Abernathy in two days. No answer at the door."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-welfare-check-at-12-5e7f40",
+   "t": "Unit 12, welfare check at 12 Alder Court. A neighbor hasn't seen the elderly man in that apartment for two days. No answer when she knocked."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-welfare-check-at-12-832034",
+   "t": "Unit 12, welfare check at 12 Alder Court. Caller is his mother in Ohio. He hasn't answered his phone in three days, but she can see he's online."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-welfare-check-at-310-20d2f3",
+   "t": "Unit 12, welfare check at 310 Main St. Can you take it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-welfare-check-at-310-3822a4",
+   "t": "Unit 12, welfare check at 310 Main St. A neighbor hasn't seen the elderly man in that apartment for two days. No answer when she knocked."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-welfare-check-at-310-b0c42a",
+   "t": "Unit 12, welfare check at 310 Main St. Caller is his mother in Ohio. He hasn't answered his phone in three days, but she can see he's online."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-welfare-check-at-58-26ddf6",
+   "t": "Unit 12, welfare check at 58 Birch Ave. A neighbor hasn't seen the elderly man in that apartment for two days. No answer when she knocked."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-welfare-check-at-58-77d2ce",
+   "t": "Unit 12, welfare check at 58 Birch Ave. Caller is his mother in Ohio. He hasn't answered his phone in three days, but she can see he's online."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-welfare-check-at-alibi-0b6682",
+   "t": "Unit 12, welfare check at Alibi Inn, room 4. Caller reports tape across the door, a loud thud, and no answer for an hour. Caller says it is probably a film shoot. Probably."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-well-reassign-unit-14-1cdfac",
+   "t": "Unit 12, we'll reassign. Unit 14, take the grill incident at Trailer Court."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-well-reassign-unit-14-a04876",
+   "t": "Unit 12, we'll reassign. Unit 14, take the slumped driver at Elm Motel."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-well-reassign-unit-14-a52da9",
+   "t": "Unit 12, we'll reassign. Unit 14, take the case: the will to live at Alder Court."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-well-reassign-unit-14-b8d04e",
+   "t": "Unit 12, we'll reassign. Unit 14, take the ride-along: your first call at Pine Court."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-well-reassign-unit-14-b90f64",
+   "t": "Unit 12, we'll reassign. Unit 14, take the welfare check at Alder Court."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-mom-called-the-16d3e9",
+   "t": "Unit 12, your mom called the non-emergency line. She says you looked thin on the news."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-is-a-331b6f",
+   "t": "Unit 12, your plate is a dealer plate. Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-is-a-d3b6c4",
+   "t": "Unit 12, your plate is a dealer plate. Dealer plate, Honest Dale's. Dealer has now reported it stolen. He says the test drive is over."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-06d561",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Ray Vance, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-08a0d5",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Dwayne Vance, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-16ee99",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Marcus Hale, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-17e06e",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Marcus Vance, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-3a7eea",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered to Ahmed Kowalski."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-4b422e",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Ray Crowe, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-4db2d4",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Devon Hale, no warrants. Sergeant Dozer is on board. Unit 12, try to impress him."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-80bca1",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered to Marcus Brennan."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-81f0a5",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered to Dale Banerjee."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-9b7aba",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered to Kevin Fitzgerald."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-a6d15e",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered to Devon Alvarez."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-aa0282",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Terrence Hale, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-b36797",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered to Sam Whitfield."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-lincoln-adam-b4f762",
+   "t": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. That plate is a hit. The vehicle is reported stolen. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-0780d7",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered to Ahmed Kowalski."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-389865",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered to Devon Alvarez."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-3fa429",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered owner, Marcus Vance, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-49fb6b",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered owner, Ray Vance, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-5a3c80",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered to Sam Whitfield."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-5ece83",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered owner, Marcus Crowe, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-684b23",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered owner, Terrence Hale, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-6d52c6",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered owner, Ray Hale, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-6fcf68",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered owner, Marcus Hale, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-7ac14f",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered owner, Ray Crowe, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-833f21",
+   "t": "Unit 12, your plate returns to a gray sedan. That plate is a hit. The vehicle is reported stolen. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-8351d5",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered to Dale Banerjee."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-acbb7e",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered owner, Terrence Crowe, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-c4b7bf",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered to Kevin Fitzgerald."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-ca87fa",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered owner, Dwayne Vance, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-d6ebc3",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered owner, Dwayne Crowe, active felony warrant for aggravated assault. Use caution."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-plate-returns-to-d93a44",
+   "t": "Unit 12, your plate returns to a gray sedan. Registered to Marcus Brennan."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-is-en-route-if-1fd321",
+   "t": "Unit 14 is en route if you need a second unit. E.T.A. six minutes."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-is-en-route-to-392372",
+   "t": "Unit 14 is en route to back you. E.T.A. five minutes."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-is-en-route-to-417475",
+   "t": "Unit 14 is en route to back you. E.T.A. four minutes."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-is-en-route-to-614e51",
+   "t": "Unit 14 is en route to back you. E.T.A. four minutes. Dale says to check the mileage."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-is-one-minute-out-342a21",
+   "t": "Unit 14 is one minute out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-is-two-minutes-out-4d8b8f",
+   "t": "Unit 14 is two minutes out. Hold the perimeter if you can."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-is-two-minutes-out-53ee4f",
+   "t": "Unit 14 is two minutes out. Hold what you've got."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-is-two-minutes-out-89f730",
+   "t": "Unit 14 is two minutes out. They ask if the pink ones are safe."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-is-two-minutes-out-8bf1ea",
+   "t": "Unit 14 is two minutes out. They're bringing a tape measure."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-is-two-minutes-out-9a10c1",
+   "t": "Unit 14 is two minutes out. They're asking if they should bring a bigger trunk."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-is-two-minutes-out-a0a58e",
+   "t": "Unit 14 is two minutes out."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-reports-a-squirrel-in-ad87f7",
+   "t": "Unit 14 reports a squirrel in the evidence room. Evidence is, quote, \"mostly fine.\""
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-case-the-23b6a6",
+   "t": "Unit 14, take the case: the will to live at 12 Alder Court."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-case-the-99aacf",
+   "t": "Unit 14, take the case: the influencer hostage situation at Quik Fuel, 4100 Main St."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-case-who-f0d547",
+   "t": "Unit 14, take the case: who stole the chief's parking spot at Main St near Oak St."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-domestic-disturbance-c56ddf",
+   "t": "Unit 14, take the domestic disturbance at 58 Birch Ave."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-grill-incident-8f9243",
+   "t": "Unit 14, take the grill incident at Sunset Trailer Court, Mill Rd."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-prowler-checking-48d25a",
+   "t": "Unit 14, take the prowler checking car doors at U-Hide-It Self Storage, Mill Ln."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-ride-along-027cda",
+   "t": "Unit 14, take the ride-along: your first call at Birch Ave near 5th St."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-ride-along-813365",
+   "t": "Unit 14, take the ride-along: your first call at Pine Court, Elm Heights."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-robbery-in-a52167",
+   "t": "Unit 14, take the robbery in progress at the quik fuel at Quik Fuel, 4100 Main St."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-room-4-2f7ea3",
+   "t": "Unit 14, take the room 4 at Alibi Inn, room 4."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-slumped-driver-79c72e",
+   "t": "Unit 14, take the slumped driver at Elm St by the Alibi Inn."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-slumped-driver-dbe8be",
+   "t": "Unit 14, take the slumped driver at Birch Ave near 5th St."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-stuck-at-db6bc6",
+   "t": "Unit 14, take the stuck at the crossing at Mill Rd at the rail crossing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-traffic-stop-d538e9",
+   "t": "Unit 14, take the traffic stop at Elm St by the harbor."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-take-the-welfare-check-cd3941",
+   "t": "Unit 14, take the welfare check at 310 Main St."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-14-up-you-get-i-416ed1",
+   "t": "Unit 14. Up you get. I am not doing your paperwork as well."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-2-a-mime-is-refusing-032474",
+   "t": "Unit 2, a mime is refusing to answer questions. Note it as cooperative."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-2-reports-of-a-suspicious-79625f",
+   "t": "Unit 2, reports of a suspicious man in a trench coat. It is three kids. Bring juice boxes."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-2-the-ice-cream-truck-40f2be",
+   "t": "Unit 2, the ice cream truck is playing its song backwards. Caller is scared. So are we."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-2-your-cruiser-was-towed-0a3302",
+   "t": "Unit 2, your cruiser was towed from the no-parking zone in front of the station. By us."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-3-a-goose-is-directing-c9976d",
+   "t": "Unit 3, a goose is directing traffic at Fifth and Main. Do not engage the goose."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-3-a-wedding-party-is-7a2fcd",
+   "t": "Unit 3, a wedding party is blocking the road. The bride says she has right of way. She does not. Good luck."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-3-please-stop-asking-dispatch-2289b1",
+   "t": "Unit 3, please stop asking dispatch for a raise over the radio. Raise requests go through the form."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-3-update-on-the-goose-bcfcbb",
+   "t": "Unit 3, update on the goose. The goose has a partner now."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-4-a-man-is-dressed-167b38",
+   "t": "Unit 4, a man is dressed as a police officer at the mall. Determine if he is better at it than you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-4-reports-the-radar-gun-82f414",
+   "t": "Unit 4 reports the radar gun is reading \"lol.\" Please return it to the evidence locker, where it was found."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-4-the-bowling-alley-says-c38776",
+   "t": "Unit 4, the bowling alley says a man has been on lane three since Tuesday. He is winning."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-5-a-man-at-the-b9365c",
+   "t": "Unit 5, a man at the laundromat is folding other people's laundry. Very well. Caller is torn."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-5-a-man-is-selling-ac39d1",
+   "t": "Unit 5, a man is selling \"police-grade\" sunglasses outside the station. They are ours. Get them back."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-5-caller-says-her-cat-ccdbf6",
+   "t": "Unit 5, caller says her cat called 911. Please speak to the cat. Gently."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-5-your-plant-is-dying-d845f3",
+   "t": "Unit 5, your plant is dying. Please advise."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-6-a-jogger-reports-being-d4e628",
+   "t": "Unit 6, a jogger reports being followed by a slower jogger. Stand by."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-6-caller-wants-to-report-0b993e",
+   "t": "Unit 6, caller wants to report that he is fine. He wanted someone to know."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-6-reports-a-very-loud-d1ac28",
+   "t": "Unit 6 reports a very loud noise at the donut shop. It is the donut shop. It is always the donut shop."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-7-a-man-insists-the-f23f3a",
+   "t": "Unit 7, a man insists the parking meter \"started it.\" Take a statement from the meter."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-7-caller-says-the-moon-37ff2b",
+   "t": "Unit 7, caller says the moon is \"too close tonight.\" Please confirm the moon is where we left it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-7-man-reports-his-neighbor-bd7d5a",
+   "t": "Unit 7, man reports his neighbor is \"looking at him too normally.\" Handle with sensitivity."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-8-a-child-has-sold-fb4023",
+   "t": "Unit 8, a child has sold lemonade without a permit. Please, for the love of God, do nothing."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-8-a-lawn-gnome-has-474d89",
+   "t": "Unit 8, a lawn gnome has been placed on the chief's lawn. A threat assessment is under way."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-8-the-community-outreach-barbecue-6b88e5",
+   "t": "Unit 8, the community outreach barbecue is at noon. Bring the good tongs. Not the evidence tongs."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-9-a-raccoon-has-stolen-85eccf",
+   "t": "Unit 9, a raccoon has stolen a phone and is, quote, \"posting.\" Retrieve the phone. Ignore the posts."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-9-caller-says-someone-stole-2a34e1",
+   "t": "Unit 9, caller says someone stole his identity. He would like it returned, but only the good parts."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-9-your-report-is-due-accd96",
+   "t": "Unit 9, your report is due. Your report was also due yesterday. Your report is not a thing you can outrun."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-a-mime-cannot-give-consent-459c10",
+   "t": "Unit, a mime cannot give consent verbally. Use your judgement."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-the-chief-says-buy-two-a98fae",
+   "t": "Unit, the chief says buy two and look the other way."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-the-hot-dog-is-licensed-4d1b4f",
+   "t": "Unit, the hot dog is licensed. Move along."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/units-be-advised-the-vending-machine-e9053a",
+   "t": "Units be advised, the vending machine at headquarters is accepting coins again. Repeat, coins."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/units-on-this-shift-hr-asks-b4c8ae",
+   "t": "Units on this shift, HR asks that you settle seating disputes with a coin toss, not a foot pursuit."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/units-there-is-a-charity-bake-6e58b7",
+   "t": "Units, there is a charity bake sale. There is also a charity bake sale scandal. Details at noon."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/update-on-12-alder-court-caller-1c601a",
+   "t": "Update on 12 Alder Court: caller says take your time, it has calmed down. Caller then screamed. Do not take your time."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/update-on-12-alder-court-caller-8d8024",
+   "t": "Update on 12 Alder Court: caller is now filming the scene and asks that you come in from the left. Better light."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/update-on-elm-st-by-the-3a2254",
+   "t": "Update on Elm St by the Alibi Inn: caller has made coffee for the responding officer. Do not drink the coffee."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/update-on-elm-st-by-the-836cf6",
+   "t": "Update on Elm St by the Alibi Inn: caller has asked for \"the nice officer from last time\". There was no last time."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/update-on-pine-court-elm-heights-02fc1b",
+   "t": "Update on Pine Court, Elm Heights: caller says the situation is \"escalating vibes-wise\". We do not know what that means either."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/update-on-pine-court-elm-heights-498881",
+   "t": "Update on Pine Court, Elm Heights: caller has made coffee for the responding officer. Do not drink the coffee."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/update-on-pine-court-elm-heights-a510aa",
+   "t": "Update on Pine Court, Elm Heights: caller has asked for \"the nice officer from last time\". There was no last time."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/update-on-pine-court-elm-heights-d78399",
+   "t": "Update on Pine Court, Elm Heights: caller has hung up. Caller has called back. Caller has hung up again. Proceed."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/update-on-sunset-trailer-court-mill-4ce85d",
+   "t": "Update on Sunset Trailer Court, Mill Rd: caller wants to know if you can turn the siren off when you arrive. The neighbours are sleeping."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/update-on-sunset-trailer-court-mill-6254ea",
+   "t": "Update on Sunset Trailer Court, Mill Rd: caller called back to ask if you are coming. We said yes. We said it confidently."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/were-here-get-out-and-go-41a472",
+   "t": "We're here. Get out and go talk to them. T to talk, hold T for the list. I'll guard the car."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/when-it-is-handled-z-for-2fa3c1",
+   "t": "When it is handled, Z for Code 4. Then we watch the tape and see how bad it was."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/you-can-just-talk-to-people-bde24c",
+   "t": "You can just talk to people, you know. T. Words. You have them."
   }
  ]
 }

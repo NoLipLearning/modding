@@ -82,10 +82,20 @@ The live log is the bar along the bottom; click it to open.
 
 **New calls before they are in the game:** `python3 tools/voice-studio/next-batch.py <batch.json> <branch>` writes
 `next-batch.json`. Once that is in the game branch the studio shows _Record new calls_: those lines only, call by call, in
-the voices people already have; the officer's, radio and any-suspect lines in the role's shared voice. New people get three voices to pick from first; then press it again. A
+the voices people already have; the officer's, radio and any-suspect lines in the role's shared voice. New people get three voices to pick from first; then press it again. Several batch files can go in at once, and the lists of
+finished calls must go in again each time. A
 line's `how` ("shouting, out of breath") goes to the model as style words over the voice; if they are heard in the clip, the
 second take is made without them. A finished call from another script goes in as an extra `ready.json`, first in line. The
 clips land where they always do, so Send works before or after the calls are merged. Delete the file when they are in.
+
+**By itself overnight:** _All steps > Carry on by itself_ (or `POST /api/batch-make {"keep": true}`). When a job ends the studio
+asks GitHub every 3 minutes for a newer game, reads the lists again and records what is new, without a restart. Someone with
+no voice, or one of the wrong sex, gets the best of three tries (right sex, clean, words right), logged as `CHOSEN FOR YOU`
+and tagged on their page; the other two stay there to pick from. A failed clip is tried twice, not all night. It keeps the PC
+awake, and ends with Stop or after 6 hours with nothing new.
+
+**Dispatch** speaks in `tools/voice-studio/dispatch.wav`, a voice designed from words (Eric, Dec 23). Sgt. Dozer is a person
+like any other, with a man's voice of his own.
 
 **Word check:** after each new clip a second program (faster-whisper, on the processor) writes down what it hears and
 compares it with the script. It installs itself the first time the app opens (about 500 MB, in `Vox2\wordcheck`, never in
