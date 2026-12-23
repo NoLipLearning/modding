@@ -23,6 +23,7 @@ import { civilianOrder } from './civilians/ai';
 import { aboutSuspectText, mainSuspect } from './suspects';
 import { requestBackup } from './backup';
 import { callDog } from './k9Find';
+import { callFleet } from './fleet';
 import { requestEms } from './ems';
 import { gainEvidence } from './dialogue/talk';
 import { explainSay, handsOnWheel, personalSay } from './driver/personality';
@@ -86,6 +87,16 @@ export const COMMANDS: Record<CommandId, CommandInfo> = {
   laptop: { group: 'radio', label: 'Run license', text: 'Running his license on the laptop.' },
   ems: { group: 'radio', label: 'Request EMS', text: 'Unit 12, requesting E.M.S. to my location.' },
   k9: { group: 'radio', label: 'Call the K9', text: 'Unit 12, can you send the K9 to my location?' },
+  ammo: {
+    group: 'radio',
+    label: 'More ammo',
+    text: "Unit 12, I'm low on ammo. Can somebody bring me some?",
+  },
+  repair: {
+    group: 'radio',
+    label: 'Fix my car',
+    text: "Unit 12, my car's pretty beat up. Can fleet take a look?",
+  },
   shotsFired: { group: 'radio', label: 'Shots fired', text: 'Unit 12, shots fired! Shots fired!' },
 };
 
@@ -469,6 +480,10 @@ export function radioCall(world: World, id: CommandId): void {
       break;
     case 'k9':
       callDog(world);
+      break;
+    case 'ammo':
+    case 'repair':
+      callFleet(world, id);
       break;
     case 'shotsFired':
       radio(

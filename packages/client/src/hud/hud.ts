@@ -77,7 +77,7 @@ export function helpLines(k: KeyMap): string[] {
     'YOU NEED THESE',
     `  ${L('forward')} ${L('left')} ${L('back')} ${L('right')}  move · mouse to look`,
     `  ${L('use')}  doors, get in and out of the car · hold ${L('use')} to cuff`,
-    `  ${L('talk')}  talk · hold ${L('talk')} for the full list`,
+    `  ${L('talk')}  talk · hold ${L('talk')} for the full list, more ammo or a car repair`,
     `  ${L('answer')}  answer the radio`,
     `  ${L('light')}  flashlight · in the car: lights, hold for siren`,
     `  Left mouse  fire · Right mouse  draw and raise`,

@@ -106,12 +106,13 @@ describe('wheel choices per call', () => {
       driverMode: 'comply',
     });
     expect(talkFor(plain)).toEqual(TALK);
-    expect(radioFor(plain)).toEqual(RADIO);
+    expect(radioFor(plain)).toEqual([...RADIO, 'ammo']);
     const narrow = createWorld(level, incident({ talk: ['calm', 'weapons'], radio: ['backup', 'ems'] }), {
       seed: 1,
       driverMode: 'comply',
     });
     expect(talkFor(narrow)).toEqual(['calm', 'weapons']);
-    expect(radioFor(narrow)).toEqual(['backup', 'ems']);
+    // Fleet services come to every ordinary call, whatever else its radio page leaves out.
+    expect(radioFor(narrow)).toEqual(['backup', 'ems', 'ammo']);
   });
 });
