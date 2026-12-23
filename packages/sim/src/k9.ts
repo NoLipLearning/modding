@@ -1,10 +1,15 @@
 import { dist2d, type Vec3 } from '@ci/shared';
 import { K9_HINT, makeBrain, type Brain } from './brain';
 import { officerSay, radio } from './mission';
+import { isCrisis, updateCalm, type K9Calm } from './k9Calm';
+import { updateChase } from './k9Chase';
+import { updateFind, type K9Find } from './k9Find';
+import { findPath } from './nav';
 import { pointAt } from './points';
 import { createRng } from './rng';
 import { rollFinds } from './search';
 import { isStop } from './stop';
+import { mainSuspect } from './suspects';
 import { DT, type World } from './types';
 
 /**
@@ -15,7 +20,7 @@ import { DT, type World } from './types';
  * Chosen from the seed with its own dice, so it never moves the call's main random stream.
  */
 
-export type K9Mode = 'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play';
+export type K9Mode = 'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean';
 export type K9Phase = 'waiting' | 'approach' | 'sniff' | 'result' | 'leaving' | 'gone';
 
 export type K9Unit = {
@@ -34,6 +39,21 @@ export type K9Unit = {
   petBy?: number;
   /** How many times he has been petted on this call. */
   pets?: number;
+  /** After a runner (k9Chase.ts): which suspect, since when, and when he got him (-1: still running). */
+  chase?: { who: number; at: number; pathAt: number; caught: number };
+  /** When he first saw somebody run, and how often an officer has sent him. */
+  sawRun?: number;
+  sent?: number;
+  /** Sitting with somebody frightened (k9Calm.ts), and everybody he has done that for. */
+  calm?: K9Calm;
+  calmed?: string[];
+  /** An officer radioed for him (k9Find.ts), and he is on his way to them. */
+  asked?: true;
+  toOfficer?: true;
+  /** What he is nosing out (k9Find.ts), what he has found already, and when he next looks for a way there. */
+  find?: K9Find;
+  found?: string[];
+  pathAt?: number;
   /** Drugs on the driver: the dog will alert. */
   hit: boolean;
   /** Plan 16 N1: traits and a short memory. */
@@ -43,8 +63,8 @@ export type K9Unit = {
 /** Share of traffic stops that get a dog. */
 export const K9_CHANCE = 0.35;
 const ARRIVE_S = 30;
-const TROT = 2.6;
-const SNIFF = 1.1;
+export const TROT = 2.6;
+export const SNIFF = 1.1;
 const RING_M = 2.9;
 export const K9_NAME = 'K9 Unit 9';
 /** One dog, one name, every time (Eric's K9 plan, Dec 23). */
@@ -56,6 +76,8 @@ const PET_S = 3;
 const PET_AGAIN_S = 2;
 /** How long he waits about after his sniff before he goes home. */
 const STAY_S = 20;
+/** Called out on purpose, he stays longer. */
+const STAY_ASKED_S = 60;
 /** Said while petting him, in turn. */
 export const PET_LINES = [
   "Hey, buddy. Yeah. Who's a good boy.",
@@ -69,8 +91,8 @@ export const PET_LINES = [
  * `opts.k9` false keeps him away (a shift that has had him already, a first shift). Never on a Real Call.
  */
 export function planK9(world: World, force = false): void {
-  if (world.k9 !== undefined || !isStop(world)) return;
-  if (world.opts.k9 === false || (world.incident.real && !force)) {
+  if (world.k9 !== undefined) return;
+  if (!(isStop(world) || isCrisis(world)) || world.opts.k9 === false || (world.incident.real && !force)) {
     world.k9 = null;
     return;
   }
@@ -79,7 +101,7 @@ export function planK9(world: World, force = false): void {
     world.k9 = null;
     return;
   }
-  const car = pointAt(world, 'suspectCar');
+  const car = isCrisis(world) ? mainSuspect(world).pos : pointAt(world, 'suspectCar');
   const patrol = pointAt(world, 'patrolCar') ?? pointAt(world, 'playerStart');
   if (!car || !patrol) {
     world.k9 = null;
@@ -89,15 +111,20 @@ export function planK9(world: World, force = false): void {
   const away = { x: patrol.x - car.x, z: patrol.z - car.z };
   const len = Math.hypot(away.x, away.z) || 1;
   const home = { x: patrol.x + (away.x / len) * 9, y: 0, z: patrol.z + (away.z / len) * 9 };
-  world.k9 = {
+  world.k9 = k9Unit(world, force ? 1 : ARRIVE_S, home);
+}
+
+/** The dog and his handler, due at `at`, getting out at `home`. */
+export function k9Unit(world: World, at: number, home: Vec3): K9Unit {
+  return {
     phase: 'waiting',
-    at: force ? 1 : ARRIVE_S,
+    at,
     since: 0,
     dog: { pos: { ...home }, yaw: 0, mode: 'stand' },
     handler: { pos: { x: home.x + 0.8, y: 0, z: home.z }, yaw: 0 },
     path: [],
     home,
-    hit: rollFinds(world, false).some((f) => f.kind === 'drugs'),
+    hit: !isCrisis(world) && rollFinds(world, false).some((f) => f.kind === 'drugs'),
     brain: makeBrain(world.seed, 'k9', K9_HINT),
   };
 }
@@ -139,7 +166,8 @@ function heel(world: World): void {
   const h = k.handler;
   const d = dist2d(h.pos, k.dog.pos);
   if (d > 1.6) {
-    const t = Math.min(1, (d - 1.6) / d);
+    // Left behind by a chase or a hug, he walks to catch up.
+    const t = Math.min(d - 1.6, 4.5 * DT) / d;
     const x = h.pos.x + (k.dog.pos.x - h.pos.x) * t;
     const z = h.pos.z + (k.dog.pos.z - h.pos.z) * t;
     // He gives the dog more lead rather than walk into the stopped car.
@@ -157,7 +185,17 @@ function heel(world: World): void {
 export function canPet(world: World): boolean {
   const k = world.k9;
   const o = world.officer;
-  if (!k || (k.phase !== 'result' && k.phase !== 'leaving') || !o.alive || o.down || o.seated) return false;
+  if (
+    !k ||
+    k.chase ||
+    k.calm ||
+    k.find ||
+    (k.phase !== 'result' && k.phase !== 'leaving') ||
+    !o.alive ||
+    o.down ||
+    o.seated
+  )
+    return false;
   if (world.t < (k.petUntil ?? -99) + PET_AGAIN_S || dist2d(o.pos, k.dog.pos) > PET_M) return false;
   const d = dist2d(o.pos, k.dog.pos) || 1;
   const facing = (-Math.sin(o.yaw) * (k.dog.pos.x - o.pos.x) - Math.cos(o.yaw) * (k.dog.pos.z - o.pos.z)) / d;
@@ -207,7 +245,13 @@ function setPhase(world: World, phase: K9Phase): void {
 export function updateK9(world: World): void {
   const k = world.k9;
   if (!k || k.phase === 'gone') return;
+  if (updateChase(world)) {
+    delete k.calm;
+    return;
+  }
   if (beingPetted(world)) return heel(world);
+  if (!k.find && updateCalm(world)) return;
+  if (updateFind(world)) return heel(world);
   switch (k.phase) {
     case 'waiting':
       if (world.t < k.at) return;
@@ -246,8 +290,8 @@ export function updateK9(world: World): void {
       }
       break;
     case 'result':
-      if (world.t - k.since > STAY_S) {
-        k.path = [{ ...k.home }];
+      if (world.t - k.since > (k.asked ? STAY_ASKED_S : STAY_S)) {
+        k.path = findPath(world.level, k.dog.pos, k.home) ?? [{ ...k.home }];
         k.dog.mode = 'walk';
         setPhase(world, 'leaving');
       }

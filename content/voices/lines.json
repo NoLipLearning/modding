@@ -111314,5 +111314,245 @@
   "voice": "officer",
   "key": "dont-tell-the-others-i-like-163503",
   "text": "Don't tell the others I like you."
+ },
+ {
+  "voice": "officer",
+  "key": "get-him-get-him-biscuit-ce5985",
+  "text": "Get him! Get him, Biscuit!"
+ },
+ {
+  "voice": "officer",
+  "key": "biscuit-go-960a27",
+  "text": "Biscuit! Go!"
+ },
+ {
+  "voice": "officer",
+  "key": "sir-thats-a-dog-you-cant-c70de9",
+  "text": "Sir, that's a dog. You can't outrun a dog."
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-sergeant-biscuit-has-4b8f43",
+  "text": "K9 Unit 9: Sergeant Biscuit has him by the pants. It's just the pants. We think."
+ },
+ {
+  "voice": "driver",
+  "key": "ow-hes-got-my-pants-hes-c36511",
+  "text": "Ow! He's got my pants! He's got my pants!"
+ },
+ {
+  "voice": "driver",
+  "key": "okay-okay-my-pants-get-him-8bd7e8",
+  "text": "Okay! Okay! My pants! Get him off my pants!"
+ },
+ {
+  "voice": "driver",
+  "key": "dude-my-pants-im-not-wearing-accc82",
+  "text": "Dude, my pants! I'm not wearing the good ones!"
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-can-you-send-the-afd911",
+  "text": "Unit 12, can you send the K9 to my location?"
+ },
+ {
+  "voice": "officer",
+  "key": "hey-i-saw-you-throw-that-fa2a48",
+  "text": "Hey! I saw you throw that!"
+ },
+ {
+  "voice": "officer",
+  "key": "what-was-that-whatd-you-just-2a3794",
+  "text": "What was that? What'd you just throw?"
+ },
+ {
+  "voice": "officer",
+  "key": "thats-a-flip-flop-biscuit-c9c1c5",
+  "text": "That's a flip-flop, Biscuit."
+ },
+ {
+  "voice": "officer",
+  "key": "is-that-a-hot-dog-where-beec72",
+  "text": "Is that a hot dog? Where did you get a hot dog?"
+ },
+ {
+  "voice": "officer",
+  "key": "tongs-okay-thank-you-go-look-ea4fcd",
+  "text": "Tongs. Okay. Thank you. Go look again."
+ },
+ {
+  "voice": "officer",
+  "key": "no-thats-a-beer-can-thats-e9f55e",
+  "text": "No, that's a beer can. That's just the street."
+ },
+ {
+  "voice": "driver",
+  "key": "ive-never-seen-that-before-in-c61a69",
+  "text": "I've never seen that before in my life."
+ },
+ {
+  "voice": "driver",
+  "key": "somebody-must-have-dropped-that-58e452",
+  "text": "Somebody must have dropped that."
+ },
+ {
+  "voice": "driver",
+  "key": "oh-hey-hi-buddy-69c362",
+  "text": "Oh. Hey. Hi, buddy."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-okay-youre-heavy-84d828",
+  "text": "Okay. Okay, you're heavy."
+ },
+ {
+  "voice": "driver",
+  "key": "hes-just-leaning-on-me-hi-79421e",
+  "text": "He's just leaning on me. Hi."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-im-okay-what-do-you-c0dd70",
+  "text": "Okay. I'm okay. What do you wanna know?"
+ },
+ {
+  "voice": "driver",
+  "key": "can-he-stay-ill-talk-just-10ffac",
+  "text": "Can he stay? I'll talk. Just, can he stay?"
+ },
+ {
+  "voice": "driver",
+  "key": "you-shouldve-sent-him-over-first-25cd55",
+  "text": "You should've sent him over first."
+ },
+ {
+  "voice": "civilian",
+  "key": "hi-puppy-hi-oh-my-god-5f4f0c",
+  "text": "Hi, puppy. Hi. Oh my God, hi."
+ },
+ {
+  "voice": "civilian",
+  "key": "oh-youre-so-warm-okay-okay-3dfdd4",
+  "text": "Oh, you're so warm. Okay. Okay."
+ },
+ {
+  "voice": "civilian",
+  "key": "are-you-supposed-to-be-over-d85368",
+  "text": "Are you supposed to be over here?"
+ },
+ {
+  "voice": "civilian",
+  "key": "sorry-i-can-talk-now-what-56f4e4",
+  "text": "Sorry. I can talk now. What do you need?"
+ },
+ {
+  "voice": "civilian",
+  "key": "nobody-else-came-over-just-him-778ddf",
+  "text": "Nobody else came over. Just him."
+ },
+ {
+  "voice": "civilian",
+  "key": "im-okay-dont-take-him-yet-b75e07",
+  "text": "I'm okay. Don't take him yet, though."
+ },
+ {
+  "voice": "driver",
+  "key": "hey-buddy-7faf20",
+  "text": "Hey, buddy."
+ },
+ {
+  "voice": "driver",
+  "key": "hi-youre-warm-1ac356",
+  "text": "Hi. You're warm."
+ },
+ {
+  "voice": "driver",
+  "key": "can-he-stay-ff95ad",
+  "text": "Can he stay?"
+ },
+ {
+  "voice": "driver",
+  "key": "hes-just-sitting-here-51f76a",
+  "text": "He's just sitting here."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-the-k9s-on-f3a414",
+  "text": "Copy, Unit 12. The K9's on his way. He was already in the car."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-k9-unit-9-is-447303",
+  "text": "Unit 12, K9 Unit 9 is coming to you. That's him barking."
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9s-asleep-im-not-waking-him-9e1c63",
+  "text": "K9's asleep. I'm not waking him up, you wake him up."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-negative-on-the-k9-e60430",
+  "text": "Unit 12, negative on the K9."
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-were-here-where-d8b179",
+  "text": "K9 Unit 9, we're here. Where do you want him?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-on-scene-nobody-1c0ce1",
+  "text": "K9 Unit 9 on scene. Nobody feed him. I mean it this time."
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-biscuits-got-a-795bd8",
+  "text": "K9 Unit 9: Biscuit's got a baggie over here. He'd like everybody to come and look."
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-biscuit-found-the-86789c",
+  "text": "K9 Unit 9: Biscuit found the gun. Can somebody with thumbs come and get it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-knife-on-the-357f47",
+  "text": "K9 Unit 9: knife on the ground, by the dog. Can somebody grab that, please?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-on-scene-no-1a99cb",
+  "text": "K9 Unit 9 on scene. No sniffing. Sergeant Biscuit's just here to sit. He's the only one of us who took the class."
+ },
+ {
+  "voice": "narrator",
+  "key": "this-footage-is-from-sergeant-biscuit-2c95ff",
+  "text": "This footage is from Sergeant Biscuit. His camera has never malfunctioned."
+ },
+ {
+  "voice": "narrator",
+  "key": "the-k9s-camera-was-on-the-965e6b",
+  "text": "The K9's camera was on the whole time. It was the only one that was."
+ },
+ {
+  "voice": "narrator",
+  "key": "sergeant-biscuit-also-wears-a-camera-d6d343",
+  "text": "Sergeant Biscuit also wears a camera. The department was not aware it worked."
+ },
+ {
+  "voice": "narrator",
+  "key": "the-officer-places-a-hand-on-1e1958",
+  "text": "The officer places a hand on the K9. The contact was found to be within policy."
+ },
+ {
+  "voice": "narrator",
+  "key": "the-k9s-camera-also-recorded-this-f89135",
+  "text": "The K9's camera also recorded this. It was submitted as evidence."
+ },
+ {
+  "voice": "narrator",
+  "key": "the-officer-debriefs-the-k9-7d6794",
+  "text": "The officer debriefs the K9."
  }
 ]

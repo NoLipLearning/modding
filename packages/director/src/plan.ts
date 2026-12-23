@@ -1,4 +1,5 @@
 import { partnerCuts, type CamCut } from './partnerCams';
+import { dogCut, DOG_CHASE_LINES, DOG_PET_LINES } from './dogCam';
 import { aboutPerson, type SimEvent } from '@ci/shared';
 import { headlineFor, type Recording, type Review } from '@ci/sim';
 import { buildTimeline, type Chapter, type Marker } from './timeline';
@@ -47,6 +48,8 @@ export type VideoPlan = {
   secCuts?: [number, number][];
   /** Co-op only: stretches shown from the partner with the best view (see partnerCams.ts). */
   camCuts?: CamCut[];
+  /** The one stretch shown from the K9's chest camera, when he had a moment on this call (see dogCam.ts). */
+  dogCut?: [number, number];
   intro: { text: string; hold: number };
   freezes: Freeze[];
   voiceovers: { t: number; text: string }[];
@@ -714,6 +717,12 @@ export function buildPlan(
     .slice(0, MAX_FREEZES);
   for (const f of inTime) if (!ranked.includes(f)) vo.push({ t: f.t, text: f.text });
   const freezes = ranked.sort((a, b) => a.t - b.t || fz.indexOf(a) - fz.indexOf(b)).map(hold);
+  const dog = dogCut(
+    rec,
+    freezes.filter((f) => weight(f) > 0).map((f) => f.t),
+  );
+  if (dog)
+    vo.push({ t: dog.cut[0], text: P('dogCam', dog.kind === 'chase' ? DOG_CHASE_LINES : DOG_PET_LINES) });
   const summary = summaryLines(rec, review);
   const news = headlineFor(review);
   const press = pressStatement(rec, review, P);
@@ -732,13 +741,14 @@ export function buildPlan(
     ...buildTimeline(rec),
     highlights: hl.filter((h) => h.t <= rec.duration).sort((a, b) => a.t - b.t),
     slow,
-    dashCuts: dashCuts(rec),
-    secCuts: secCuts(rec),
+    dashCuts: clearOf(dashCuts(rec), dog?.cut),
+    secCuts: clearOf(secCuts(rec), dog?.cut),
+    ...(dog ? { dogCut: dog.cut } : {}),
     ...(rec.officers && rec.officers.length > 1 ? { camCuts: partnerCuts(rec) } : {}),
     intro: { text: introText, hold: Math.min(INTRO_CARD_S, Math.max(4, speechSecondsLong(introText))) },
     freezes,
     voiceovers: vo.filter((v) => v.t <= rec.duration).sort((a, b) => a.t - b.t),
-    ...highlightCut(rec, freezes),
+    ...highlightCut(rec, freezes, dog?.cut),
     summary,
     press: press.lines,
     news: { paper: news.paper, headline: news.headline, sub: news.sub },
@@ -768,6 +778,7 @@ const span = (list: [number, number][]) => list.reduce((s, [a, b]) => s + b - a,
 function highlightCut(
   rec: Recording,
   freezes: Freeze[],
+  dog?: [number, number],
 ): { windows: [number, number][]; skips: [number, number][] } {
   const end = rec.duration;
   const actions = rec.events.filter((e) => ACTION.includes(e.type)).map((e) => e.t);
@@ -776,6 +787,7 @@ function highlightCut(
     [Math.max(0, end - 3), end],
     ...actions.map((t): [number, number] => [t - 2.5, t + 3]),
     ...freezes.map((f): [number, number] => [f.t - 2.5, f.t + 1]),
+    ...(dog ? [dog] : []),
   ];
   const talk = rec.events.filter((e) => TALK.includes(e.type));
   const firstTalk = talk.slice(0, 4).map((e) => e.t);
@@ -805,6 +817,14 @@ function highlightCut(
 
 /** Seconds of footage left after the skips (before speed changes). */
 export const cutFootage = (plan: VideoPlan): number => plan.duration - span(plan.skips);
+
+/** Other cameras' cuts end where the dog's begins, and are left out when that leaves only a flash. */
+const clearOf = (cuts: [number, number][], dog?: [number, number]): [number, number][] =>
+  dog
+    ? cuts
+        .map(([a, b]): [number, number] => (b > dog[0] && a < dog[1] ? [a, dog[0]] : [a, b]))
+        .filter(([a, b]) => b - a >= 1.1)
+    : cuts;
 
 /** Wide dashcam shots: the car-door arrival (or the start of the call), and a foot chase leaving the bodycam's view. */
 function dashCuts(rec: Recording): [number, number][] {
