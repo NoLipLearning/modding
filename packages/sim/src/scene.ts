@@ -883,6 +883,30 @@ function leave(world: World, n: SceneNode): boolean {
   return true;
 }
 
+/**
+ * The line that follows with nothing that takes time before it: a face pulled or a flag raised on the way
+ * does not stop somebody cutting in, and nor does the script going straight on to its next part.
+ */
+function lineNext(
+  world: World,
+  n: SceneNode,
+  from: number,
+): Extract<SceneStep, { say: unknown }> | undefined {
+  for (let hops = 0; hops < 3; hops++) {
+    for (const st of n.steps.slice(from)) {
+      if (!sceneIf(world, st.if)) continue;
+      if ('say' in st) return st;
+      if (!('act' in st || 'flag' in st || 'pose' in st)) return undefined;
+    }
+    const on = n.fork ? undefined : n.next;
+    const then = on && sceneNow(world)?.nodes.find((x) => x.id === on);
+    if (!then) return undefined;
+    n = then;
+    from = 0;
+  }
+  return undefined;
+}
+
 export function updateScene(world: World): void {
   const s = world.scene;
   if (!s || world.mission.endReason === 'scene') return;
@@ -928,13 +952,11 @@ export function updateScene(world: World): void {
     if ('say' in st && st.gap !== undefined && world.t < s.at + st.gap - GAP) return;
     const wait = run(world, st) + ('say' in st ? GAP : 0);
     s.step++;
+    const next = 'say' in st ? lineNext(world, n, s.step) : undefined;
     // Cut off: the next line starts on the last word of this one.
-    const next = n.steps[s.step];
-    const cutIn = 'say' in st && next && 'say' in next && next.gap !== undefined && next.gap < GAP;
-    s.at = world.t + wait - (cutIn ? GAP - next.gap! : 0);
+    s.at = world.t + wait - (next?.gap !== undefined && next.gap < GAP ? GAP - next.gap : 0);
     // Talked over: the next line starts while this one is still being said.
-    if ('say' in st && next && 'say' in next && next.over !== undefined && sceneIf(world, next.if))
-      s.at = Math.max(world.t + 0.2, world.t + wait - GAP - next.over);
+    if (next?.over !== undefined) s.at = Math.max(world.t + 0.2, world.t + wait - GAP - next.over);
   }
 }
 

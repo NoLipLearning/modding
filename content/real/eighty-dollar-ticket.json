@@ -1087,7 +1087,7 @@
                   "do": "nods"
                 }
               ],
-              "gap": 0.1
+              "over": 0.95
             },
             {
               "who": "driver",
@@ -1395,7 +1395,7 @@
                   "on": "light"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             },
             {
               "act": {
@@ -1442,7 +1442,7 @@
                   "on": "broken"
                 }
               ],
-              "over": 1.2
+              "over": 1.3
             },
             {
               "who": "driver",
@@ -1570,7 +1570,7 @@
                   "on": "everything"
                 }
               ],
-              "gap": 0
+              "over": 0.75
             },
             {
               "who": "officer",
@@ -1613,7 +1613,7 @@
                   "do": "nod"
                 }
               ],
-              "over": 0.2
+              "over": 1.35
             },
             {
               "act": {
@@ -1771,7 +1771,7 @@
                   "on": "for this"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             }
           ],
           "fork": {
@@ -1840,7 +1840,8 @@
                   "do": "chinUp",
                   "on": "truthful"
                 }
-              ]
+              ],
+              "over": 0.95
             },
             {
               "who": "officer",
@@ -1865,7 +1866,7 @@
                   "on": "months"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             },
             {
               "act": {
@@ -1909,7 +1910,7 @@
                   "on": "haven't"
                 }
               ],
-              "over": 0.2
+              "over": 0.85
             },
             {
               "who": "driver",
@@ -1937,7 +1938,7 @@
                   "do": "headBack"
                 }
               ],
-              "gap": 0
+              "over": 1.15
             },
             {
               "who": "officer",
@@ -2006,7 +2007,7 @@
                   "on": "sign it"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             },
             {
               "who": "driver",
@@ -2875,8 +2876,7 @@
                   "do": "headBack",
                   "on": "under arrest"
                 }
-              ],
-              "loud": 0.8
+              ]
             },
             {
               "who": "officer",
@@ -2892,8 +2892,7 @@
                   "do": "shake",
                   "on": "vehicle"
                 }
-              ],
-              "loud": 0.8
+              ]
             },
             {
               "act": {
@@ -2929,8 +2928,7 @@
                   "who": "driver",
                   "do": "chinUp"
                 }
-              ],
-              "loud": 0.8
+              ]
             },
             {
               "who": "driver",
@@ -2965,8 +2963,7 @@
                   "on": "lawful"
                 }
               ],
-              "gap": 0,
-              "loud": 0.8
+              "gap": 0
             },
             {
               "window": 1
@@ -3028,8 +3025,7 @@
                 }
               ],
               "gap": 0.2,
-              "take": 2,
-              "loud": 0.8
+              "take": 2
             },
             {
               "who": "driver",
@@ -3055,8 +3051,7 @@
                   "on": "arrest"
                 }
               ],
-              "gap": 0,
-              "loud": 0.8
+              "gap": 0
             },
             {
               "who": "driver",
@@ -3092,8 +3087,7 @@
                   "on": "under"
                 }
               ],
-              "gap": 0,
-              "loud": 0.8
+              "gap": 0
             },
             {
               "act": {
@@ -3104,7 +3098,6 @@
             {
               "who": "driver",
               "say": "You are full of shit, because you're not placing me under no damn arrest.",
-              "gap": 0,
               "beats": [
                 {
                   "do": "leanIn",
@@ -3124,7 +3117,8 @@
                   "do": "slap",
                   "on": "damn"
                 }
-              ]
+              ],
+              "over": 0.75
             },
             {
               "who": "officer",
@@ -3139,8 +3133,7 @@
                 }
               ],
               "gap": 0,
-              "take": 3,
-              "loud": 0.8
+              "take": 3
             },
             {
               "who": "driver",
@@ -3216,7 +3209,6 @@
             {
               "who": "driver",
               "say": "Oh, shut up and give me that and I'll sign it.",
-              "gap": 0.2,
               "beats": [
                 {
                   "do": "headBack",
@@ -3237,7 +3229,8 @@
                   "do": "chop",
                   "on": "sign it"
                 }
-              ]
+              ],
+              "over": 0.75
             }
           ],
           "fork": {
@@ -3322,8 +3315,7 @@
                   "do": "chinUp"
                 }
               ],
-              "take": 4,
-              "loud": 0.8
+              "take": 4
             },
             {
               "who": "driver",
@@ -3333,7 +3325,7 @@
                   "do": "shake"
                 }
               ],
-              "over": 0.2,
+              "over": 0.3,
               "take": 4
             },
             {
@@ -3350,8 +3342,7 @@
                   "do": "drawBack",
                   "on": "beyond"
                 }
-              ],
-              "loud": 0.8
+              ]
             }
           ],
           "next": "beyond"
@@ -3390,8 +3381,7 @@
                   "do": "chinUp"
                 }
               ],
-              "take": 5,
-              "loud": 0.8
+              "take": 5
             },
             {
               "who": "officer",
@@ -3401,8 +3391,7 @@
                 {
                   "do": "radio"
                 }
-              ],
-              "loud": 0.8
+              ]
             },
             {
               "drive": "leave"
@@ -4465,7 +4454,8 @@
                 {
                   "face": "alarmed"
                 }
-              ]
+              ],
+              "loud": 2.2
             },
             {
               "until": "pulledOut",
@@ -4494,7 +4484,6 @@
             {
               "who": "driver",
               "say": "Leave me alone!",
-              "gap": 0,
               "beats": [
                 {
                   "do": "shake",
@@ -4502,6 +4491,7 @@
                 }
               ],
               "if": ["!cuffed"],
+              "over": 1.35,
               "loud": 2.2
             },
             {
@@ -4514,7 +4504,7 @@
                 }
               ],
               "if": ["!cuffed"],
-              "over": 0.2,
+              "over": 0.75,
               "take": 3,
               "loud": 3
             },
@@ -4650,7 +4640,6 @@
             {
               "who": "officer",
               "say": "No, you will not. You're gonna get it again.",
-              "gap": 0,
               "beats": [
                 {
                   "do": "stop",
@@ -4667,12 +4656,12 @@
                 }
               ],
               "if": ["tasedHer", "!cuffed"],
+              "over": 0.45,
               "loud": 3
             },
             {
               "who": "officer",
               "say": "No, you will not. You're gonna get tased.",
-              "gap": 0.4,
               "beats": [
                 {
                   "do": "stop",
@@ -4689,6 +4678,7 @@
                 }
               ],
               "if": ["!tasedHer", "!cuffed"],
+              "over": 0.45,
               "loud": 3
             },
             {
@@ -5335,7 +5325,7 @@
                   "on": "hold"
                 }
               ],
-              "over": 0.6
+              "over": 0.7
             },
             {
               "who": "driver",
@@ -5353,7 +5343,7 @@
                   "face": "irritated"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             },
             {
               "who": "officer",
@@ -5369,7 +5359,7 @@
                   "on": "my leg"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             },
             {
               "who": "driver",
@@ -5674,12 +5664,12 @@
                   "on": "Nobody"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             },
             {
               "who": "dispatch",
               "say": "Would you like any deputies to still continue that way?",
-              "over": 0.2
+              "over": 0.3
             },
             {
               "who": "officer",
@@ -5749,7 +5739,7 @@
                   "on": "off"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             },
             {
               "who": "officer",
@@ -5769,7 +5759,7 @@
                   "on": "Come on"
                 }
               ],
-              "over": 0.6
+              "over": 0.7
             },
             {
               "until": "atUnit",
@@ -5814,7 +5804,7 @@
                 }
               ],
               "if": "tasedHer",
-              "over": 0.2
+              "over": 1.55
             },
             {
               "who": "officer",
@@ -5945,7 +5935,7 @@
                   "on": "we got"
                 }
               ],
-              "over": 0.4
+              "over": 0.5
             }
           ],
           "next": "argue"
@@ -6017,7 +6007,7 @@
                   "on": "had to do"
                 }
               ],
-              "over": 0.2
+              "over": 0.85
             },
             {
               "act": {
@@ -6290,7 +6280,7 @@
                   "on": "laws"
                 }
               ],
-              "over": 0.4
+              "over": 0.5
             },
             {
               "who": "driver",
@@ -6304,7 +6294,7 @@
                   "face": "offended"
                 }
               ],
-              "over": 0.4
+              "over": 0.5
             },
             {
               "who": "officer",
@@ -6333,7 +6323,7 @@
                   "on": "county"
                 }
               ],
-              "over": 0.6
+              "over": 0.7
             }
           ],
           "next": "enforce2"
@@ -6413,7 +6403,7 @@
                   "on": "Dobbinses"
                 }
               ],
-              "over": 0.6
+              "over": 0.7
             },
             {
               "who": "officer",
@@ -6433,7 +6423,7 @@
                   "on": "Millbrook"
                 }
               ],
-              "over": 0.4
+              "over": 0.5
             },
             {
               "who": "driver",
@@ -6447,7 +6437,7 @@
                   "face": "sarcastic"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             },
             {
               "who": "officer",
@@ -6467,7 +6457,7 @@
                   "on": "enforce"
                 }
               ],
-              "over": 0.2
+              "over": 1.55
             },
             {
               "act": {
@@ -6663,7 +6653,7 @@
                 }
               ],
               "if": ["tryKick", "tasedHer", "!tasedEarly"],
-              "over": 0.4
+              "over": 0.5
             },
             {
               "who": "driver",
@@ -6687,7 +6677,7 @@
                 }
               ],
               "if": "tryKick",
-              "over": 0.2
+              "over": 0.3
             },
             {
               "who": "officer",
@@ -6707,7 +6697,7 @@
                   "on": "telling"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             },
             {
               "who": "officer",
@@ -6765,7 +6755,7 @@
                   "on": "getting"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             },
             {
               "who": "officer",
@@ -6794,7 +6784,7 @@
                   "on": "half a year"
                 }
               ],
-              "over": 0.2
+              "over": 0.3
             },
             {
               "act": {
@@ -6841,7 +6831,7 @@
                   "on": "try"
                 }
               ],
-              "over": 0.4
+              "over": 0.5
             },
             {
               "who": "dispatch",

@@ -81,3 +81,36 @@ describe('the $80 fight', () => {
     expect(new Set(takes).size).toBe(takes.length);
   });
 });
+
+describe('cutting in', () => {
+  it('a face pulled on the way, or the next part of the script, does not hold up somebody cutting in', () => {
+    const inc = structuredClone(call);
+    const long = 'All right, I got E.M.S. on the way. Just hang tight.';
+    inc.scenes = [
+      {
+        id: 't',
+        start: 'a',
+        within: 99,
+        nodes: [
+          {
+            id: 'a',
+            steps: [
+              { who: 'officer', say: long },
+              { act: { who: 'driver', face: 'furious' } },
+              { who: 'driver', say: "No, I'm not.", over: 0.8 },
+              { who: 'officer', say: long },
+            ],
+            next: 'b',
+          },
+          { id: 'b', steps: [{ who: 'driver', say: "No, I'm not.", over: 0.8 }], done: true },
+        ],
+      },
+    ] as unknown as typeof inc.scenes;
+    const w = createWorld(REAL.levels[inc.level]!, inc, { seed: 1, driverMode: 'asHappened' });
+    for (let i = 0; i < 30 * 15; i++) step(w, emptyInput(w));
+    const l = w.events.flatMap((e) => (e.type === 'speak' ? [e] : []));
+    expect(l.length).toBe(4);
+    for (const i of [1, 3]) expect(l[i]!.t - (l[i - 1]!.t + l[i - 1]!.dur!)).toBeCloseTo(-0.8, 0);
+    for (const i of [1, 3]) expect(l[i]!.over).toBe(true);
+  });
+});
