@@ -113,3 +113,5 @@ costs you time, in the form "do this, because that happened".
 - Before calling a red browser check "old noise", read its error in the GitHub e2e log and play that one thing on the live build (Dec 23): of the
   checks red since Dec 21, five were only out of date (a tap of T now asks the first question, not "hands"; a case has five endings) and the "scene
   grows over ten calls" one counted before the town was drawn again. Checks nobody trusts hide the real break.
+- A sculpted body costs a second or more to build, so never sculpt it while somebody plays (Dec 23): `tools/k9/bake.mjs` bakes the K9 into one file.
+  Judge his moves with numbers (`packages/client/test/k9Dog.test.ts`): how fast a planted paw slides, not how a still looks.

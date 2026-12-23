@@ -59296,6 +59296,48 @@
   {
    "call": "shared",
    "who": "dispatch",
+   "k": "dispatch/k9-unit-9-on-scene-sergeant-56b758",
+   "t": "K9 Unit 9 on scene. Sergeant Biscuit is going to have a sniff round the vehicle."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-nothing-sergeant-biscuit-3a1743",
+   "t": "K9 Unit 9: nothing. Sergeant Biscuit would like it noted he is still a good boy."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-positive-alert-on-73af61",
+   "t": "K9 Unit 9: positive alert on the driver's side. Sergeant Biscuit says that's probable cause."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/hey-buddy-yeah-whos-a-good-af4fc3",
+   "t": "Hey, buddy. Yeah. Who's a good boy."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/youre-the-only-one-here-doing-1d8db4",
+   "t": "You're the only one here doing any work, you know that?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/okay-okay-not-the-mouth-8c82f3",
+   "t": "Okay. Okay. Not the mouth."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/dont-tell-the-others-i-like-163503",
+   "t": "Don't tell the others I like you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
    "k": "dispatch/all-units-dont-both-say-the-14ac7d",
    "t": "All units, don't both say the other guy did it. They're comparing them now."
   },
@@ -62578,18 +62620,6 @@
   {
    "call": "shared",
    "who": "dispatch",
-   "k": "dispatch/k9-unit-9-nothing-brisket-would-05e688",
-   "t": "K9 Unit 9: nothing. Brisket would like it noted he is still a good boy."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-on-scene-brisket-4a8bb8",
-   "t": "K9 Unit 9 on scene. Brisket is going to have a sniff round the vehicle."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
    "k": "dispatch/logged-as-a-wellness-check-all-f02a69",
    "t": "Logged as a wellness check. All is well. Very well rested."
   },
@@ -64998,12 +65028,6 @@
    "who": "officer",
    "k": "officer/unit-12-run-a-license-for-8be1e3",
    "t": "Unit 12, run a license for me. Name on it is Kevin Duarte."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-positive-alert-on-152059",
-   "t": "K9 Unit 9: positive alert on the driver's side. Brisket says that's probable cause."
   },
   {
    "call": "shared",
@@ -78056,18 +78080,6 @@
    "t": "I already told you! Are you deaf?"
   },
   {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-on-scene-probable-bb0f82",
-   "t": "K9 Unit 9 on scene. Probable Cause is going to have a sniff round the vehicle."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-on-scene-lawsuit-aba19f",
-   "t": "K9 Unit 9 on scene. Lawsuit is going to have a sniff round the vehicle."
-  },
-  {
    "call": "traffic-stop",
    "who": "p-wanted",
    "k": "driver/i-left-it-at-home-man-660d6c",
@@ -78092,22 +78104,10 @@
    "t": "Okay! Okay! My hands are up!"
   },
   {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-on-scene-sergeant-56b758",
-   "t": "K9 Unit 9 on scene. Sergeant Biscuit is going to have a sniff round the vehicle."
-  },
-  {
    "call": "traffic-stop",
    "who": "p-drunk",
    "k": "driver/you-asked-me-that-somebody-asked-213e64",
    "t": "You asked me that. Somebody asked me that."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-on-scene-chief-f798f2",
-   "t": "K9 Unit 9 on scene. Chief is going to have a sniff round the vehicle."
   },
   {
    "call": "traffic-stop",
@@ -78242,12 +78242,6 @@
    "t": "No, man. Nothing. I swear."
   },
   {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-nothing-probable-cause-733b70",
-   "t": "K9 Unit 9: nothing. Probable Cause would like it noted he is still a good boy."
-  },
-  {
    "call": "traffic-stop",
    "who": "p-wanted",
    "k": "driver/yeah-call-everybody-get-them-all-e17176",
@@ -78356,12 +78350,6 @@
    "t": "You already asked me that."
   },
   {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-nothing-sergeant-biscuit-3a1743",
-   "t": "K9 Unit 9: nothing. Sergeant Biscuit would like it noted he is still a good boy."
-  },
-  {
    "call": "traffic-stop",
    "who": "p-wanted",
    "k": "driver/whatever-man-c1fbf5",
@@ -78378,12 +78366,6 @@
    "who": "p-nervous",
    "k": "driver/wait-for-real-okay-okay-what-7c3f65",
    "t": "Wait, for real? Okay. Okay, what do I do with my hands?"
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-positive-alert-on-fa2e83",
-   "t": "K9 Unit 9: positive alert on the driver's side. Lawsuit says that's probable cause."
   },
   {
    "call": "traffic-stop",
@@ -78456,18 +78438,6 @@
    "who": "s-stuck-at-crossing",
    "k": "driver/i-just-told-you-a6ec21",
    "t": "I just told you."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-positive-alert-on-fa0f85",
-   "t": "K9 Unit 9: positive alert on the driver's side. Chief says that's probable cause."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-nothing-lawsuit-would-89d6fc",
-   "t": "K9 Unit 9: nothing. Lawsuit would like it noted he is still a good boy."
   },
   {
    "call": "traffic-stop",
@@ -78606,18 +78576,6 @@
    "who": "s-case-captains-father",
    "k": "driver/you-already-asked-me-that-b00cfa",
    "t": "You already asked me that."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-positive-alert-on-5ecf34",
-   "t": "K9 Unit 9: positive alert on the driver's side. Probable Cause says that's probable cause."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-nothing-chief-would-6c5215",
-   "t": "K9 Unit 9: nothing. Chief would like it noted he is still a good boy."
   },
   {
    "call": "traffic-stop",
@@ -78762,12 +78720,6 @@
    "who": "s-case-bake-sale-cartel",
    "k": "driver/you-already-asked-me-that-b00cfa",
    "t": "You already asked me that."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-positive-alert-on-73af61",
-   "t": "K9 Unit 9: positive alert on the driver's side. Sergeant Biscuit says that's probable cause."
   },
   {
    "call": "traffic-stop",

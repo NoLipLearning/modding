@@ -2,7 +2,7 @@ import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
 import { eyeState } from './render/attention';
 import * as THREE from 'three';
-import { createDogView, type DogView } from './render/dogView';
+import { createDogView, loadDog, type DogView } from './render/dogView';
 import { createRaccoonView, type RaccoonView } from './render/raccoonView';
 import { createGroundLimbs } from './render/groundLimbs';
 import { createSceneProps } from './render/sceneProps';
@@ -351,6 +351,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   /** The K9 unit on a traffic stop: the dog and its handler, made on first sight. */
   let raccoons: RaccoonView | null = null;
   let k9Dog: DogView | null = null;
+  void loadDog();
   let k9Handler: HumanView | null = null;
   const gurney = buildGurney(scene);
   gurney.visible = false;
@@ -777,9 +778,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         k9Dog.root.visible = k9Handler.root.visible = !!f.k9;
         if (f.k9) {
           const { dog, handler } = f.k9;
-          k9Dog.root.position.set(dog.pos.x, 0, dog.pos.z);
-          k9Dog.root.rotation.set(0, dog.yaw, 0);
-          k9Dog.update(f.t, dog.mode);
+          k9Dog.update(f.t, dog.mode, { x: dog.pos.x, z: dog.pos.z, yaw: dog.yaw }, camera.position);
           k9Handler.root.position.set(handler.pos.x, 0, handler.pos.z);
           k9Handler.root.rotation.set(0, handler.yaw, 0);
           k9Handler.applyLivePose(POSES.idle, {

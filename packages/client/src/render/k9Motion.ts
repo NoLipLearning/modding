@@ -1,9 +1,10 @@
-// PREVIEW ONLY: the young shepherd with a skeleton. Every joint is solved each frame from where the paws must be,
-// so planted feet stay put, and every change between moves is eased.
 import * as THREE from 'three';
-import { realDog } from './k9Dogs';
-import type { Prim, V } from './k9Sculpt';
 
+/**
+ * How the K9 moves. Every joint is solved each frame from where his paws must be, so planted feet stay
+ * put, and every change between moves is eased. The model he drives is `public/models/k9.bin`, made by
+ * `tools/k9/bake.mjs` from the sculpt in `src/preview/k9Dogs.ts`.
+ */
 export type Move = 'stand' | 'walk' | 'trot' | 'run';
 export type Want = {
   move: Move;
@@ -15,24 +16,10 @@ export type Want = {
   lookUp?: number;
   happy?: number;
   turn?: number;
-};
-type RigData = {
-  parts: Prim[];
-  torso: Prim[];
-  skin: THREE.Mesh;
-  cloth: THREE.Mesh[];
-  head: THREE.Group;
-  H: THREE.Vector3;
-  nb: V;
-  A: V;
-  on: (t: number, u: number, x?: number) => V;
-  tp: V[];
-  size: number;
-  x: number;
-  Y: (y: number) => number;
+  /** The real speed over the ground (m/s): the paws are timed to match it, so they never skate. */
+  speed?: number;
 };
 const TAU = Math.PI * 2;
-const v3 = (a: V) => new THREE.Vector3(...a);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const wrap1 = (x: number) => x - Math.floor(x);
 /** A smooth follower with no overshoot (d = 1) or a little bounce (d < 1). */
@@ -104,48 +91,25 @@ const GAIT: Record<Exclude<Move, 'stand'>, Gait> = {
     neck: 0.38,
   },
 };
-export type Rigged = {
+export type DogMotion = {
   root: THREE.Group;
   bone: Record<string, THREE.Bone>;
+  /** Moves him on by `dt` seconds; returns how far his feet carry him. */
   step(dt: number, want: Want): number;
   speed: number;
+  /** Which paws are planted: left front, right front, left hind, right hind. */
   down: boolean[];
 };
 
-export function rigPup(ink = 0, res = 0.0085): Rigged {
-  const src = realDog('puppy', 'stand', 0, res),
-    R = src.userData.rig as RigData,
-    { Y, x: X } = R;
+/** Joints in a flat list under one group: each is placed in the dog's own space, not its parent's. */
+export function dogMotion(joints: Record<string, readonly number[]>, size: number) {
   const root = new THREE.Group(),
     body = new THREE.Group();
-  body.scale.setScalar(R.size);
+  body.scale.setScalar(size);
   root.add(body);
-  // ---- joints at rest ----
-  const rest: Record<string, THREE.Vector3> = {
-    pelvis: v3(R.A),
-    spine: v3(R.on(0.5, 0)),
-    chest: v3(R.on(0.85, 0)),
-    neck: v3(R.nb),
-    head: R.H.clone().add(new THREE.Vector3(0, -0.045, -0.035)),
-    ear: new THREE.Vector3(-0.112, 0.105, -0.02).add(R.H),
-    t0: v3(R.tp[0]!),
-    t1: v3(R.tp[1]!),
-    t2: v3(R.tp[2]!),
-  };
-  const F = [Y(0.45), Y(0.3), Y(0.06)],
-    B = [Y(0.46), Y(0.31), Y(0.165), 0.045];
-  for (const [n, q] of [
-    ['L', 1],
-    ['R', -1],
-  ] as const) {
-    rest['fa' + n] = new THREE.Vector3(q * X * 1.02, F[0], 0.165);
-    rest['fb' + n] = new THREE.Vector3(q * X * 1.12, F[1], 0.135);
-    rest['fc' + n] = new THREE.Vector3(q * X * 1.1, F[2], 0.15);
-    rest['ha' + n] = new THREE.Vector3(q * X, B[0], -0.2);
-    rest['hb' + n] = new THREE.Vector3(q * X * 1.18, B[1], -0.15);
-    rest['hc' + n] = new THREE.Vector3(q * X * 1.12, B[2], -0.262);
-    rest['hd' + n] = new THREE.Vector3(q * X * 1.1, B[3], -0.24);
-  }
+  const rest = Object.fromEntries(
+    Object.entries(joints).map(([n, p]) => [n, new THREE.Vector3(p[0], p[1], p[2])]),
+  ) as Record<string, THREE.Vector3>;
   const names = Object.keys(rest),
     bones = names.map((n) => {
       const b = new THREE.Bone();
@@ -158,56 +122,6 @@ export function rigPup(ink = 0, res = 0.0085): Rigged {
     bones,
     names.map((n) => new THREE.Matrix4().makeTranslation(rest[n]!.clone().negate())),
   );
-  // ---- skin: each point follows the nearest parts, softly shared at the joints ----
-  const inkM = new THREE.MeshBasicMaterial({ color: 0x141a2e, side: THREE.BackSide });
-  inkM.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace(
-      '#include <project_vertex>',
-      `#include <project_vertex>\nmvPosition.xyz += normalize(transformedNormal) * ${ink.toFixed(5)}; gl_Position = projectionMatrix * mvPosition;`,
-    );
-  };
-  const bind = (m: THREE.Mesh, parts: Prim[], line: boolean) => {
-    const g = m.geometry.clone(),
-      p = g.attributes.position!,
-      si: number[] = [],
-      sw: number[] = [];
-    for (let i = 0; i < p.count; i++) {
-      const a: V = [p.getX(i), p.getY(i), p.getZ(i)],
-        w = new Map<number, number>();
-      const ds = parts.map((q) =>
-          (/L$/.test(q.bone) && a[0] < -0.004) || (/R$/.test(q.bone) && a[0] > 0.004) ? 9 : q.d(...a),
-        ),
-        lo = Math.min(...ds);
-      parts.forEach((q, j) => {
-        const k = names.indexOf(q.bone),
-          rigid = q.bone === 'head' || q.bone === 'ear';
-        w.set(k, Math.max(w.get(k) ?? 0, Math.exp(-(ds[j]! - lo) * (rigid ? 170 : 85))));
-      });
-      const top = [...w].sort((c, d) => d[1] - c[1]).slice(0, 4),
-        sum = top.reduce((c, d) => c + d[1], 0);
-      for (let q = 0; q < 4; q++) {
-        si.push(top[q]?.[0] ?? 0);
-        sw.push((top[q]?.[1] ?? 0) / sum);
-      }
-    }
-    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
-    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
-    for (const mat of line && ink ? [m.material as THREE.Material, inkM] : [m.material as THREE.Material]) {
-      const o = new THREE.SkinnedMesh(g, mat);
-      o.frustumCulled = false;
-      o.castShadow = mat !== inkM;
-      body.add(o);
-      o.bind(skeleton, new THREE.Matrix4());
-    }
-  };
-  if (ink) (R.skin.material as THREE.MeshToonMaterial).color.set(0xffffff);
-  bind(R.skin, R.parts, true);
-  R.cloth.forEach((c, i) => bind(c, R.torso, i === 0));
-  const face = R.head;
-  bone.head!.add(face);
-  face.position.sub(rest.head!);
-  const eyes = face.children.filter((c) => c.name === 'eye');
-
   // ---- state ----
   const G: Gait = { ...GAIT.walk, off: [...GAIT.walk.off] };
   const offS: Spring[] = [],
@@ -259,7 +173,7 @@ export function rigPup(ink = 0, res = 0.0085): Rigged {
     T.z = P.z + Math.sin(a) * d;
     return new THREE.Vector3((P.x + T.x) / 2, P.y + Math.cos(k) * l1, P.z + Math.sin(k) * l1);
   };
-  const out: Rigged = { root, bone, speed: 0, down: [], step };
+  const out: DogMotion = { root, bone, speed: 0, down: [], step };
   function tick(dt: number, W: Want) {
     t += dt;
     const go = w.go.to(W.move === 'stand' ? 0 : 1, dt),
@@ -276,8 +190,13 @@ export function rigPup(ink = 0, res = 0.0085): Rigged {
       happy = w.happy.to(W.happy ?? 0.35, dt),
       turn = w.turn.to(W.turn ?? 0, dt);
     const S = G.stride * go;
-    ph += (dt / G.T) * mix(0.75, 1, go);
-    out.speed = (S / (G.duty * G.T)) * mix(0.75, 1, go) * R.size;
+    // How much of a stride goes by: from the gait's own pace, or from the speed he is really moving at.
+    const rate =
+      W.speed === undefined
+        ? mix(0.75, 1, go) / G.T
+        : Math.min(3.6, (W.speed * G.duty) / (G.stride * Math.max(0.3, go) * size));
+    ph += dt * rate;
+    out.speed = (S / G.duty) * rate * size;
     const c1 = (o = 0) => Math.cos(TAU * (ph + o)),
       c2 = (o = 0) => Math.cos(2 * TAU * (ph + o)),
       still = 1 - go;
@@ -286,14 +205,14 @@ export function rigPup(ink = 0, res = 0.0085): Rigged {
     // ---- spine ----
     const gather = c1(0.06) * G.flex * go;
     const py =
-      R.A[1] -
+      rest.pelvis!.y -
       0.004 -
       G.low * go -
       c2(0.06) * G.bob * go * mix(1, 0.4, G.flex) +
-      sit * (0.128 - R.A[1]) +
+      sit * (0.128 - rest.pelvis!.y) +
       bow * 0.012 -
       gather * 0.006;
-    const pz = R.A[2] + sit * 0.06 + shift * 0.003 - bow * 0.03,
+    const pz = rest.pelvis!.z + sit * 0.06 + shift * 0.003 - bow * 0.03,
       sway = c1(0.1) * G.sway * go;
     const pPitch = -sit * 0.62 + bow * 0.3 + sniff * 0.05 - gather * 0.34,
       cPitch =
@@ -378,7 +297,7 @@ export function rigPup(ink = 0, res = 0.0085): Rigged {
       const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), side);
       tq.premultiply(yaw);
       // The tail rests on the floor instead of going through it.
-      const seg = v3(R.tp[i + 1]!).sub(v3(R.tp[i]!)),
+      const seg = rest['t' + (i + 1)]!.clone().sub(rest['t' + i]!),
         base = tq.clone(),
         low = (a: number) => seg.clone().applyQuaternion(base.clone().multiply(quat(a))).y + tp.y - 0.042;
       if (low(0) < 0) {
@@ -483,7 +402,10 @@ export function rigPup(ink = 0, res = 0.0085): Rigged {
     }
     const b = wrap1(t / 3.3) * 3.3,
       shut = Math.max(0, 1 - Math.abs(b - 1.1) / 0.09);
-    for (const o of eyes) o.scale.y = 1 - 0.9 * shut;
+    for (const e of ['eyeL', 'eyeR']) {
+      put(e, from('head', H, hq, e), hq);
+      bone[e]!.scale.y = 1 - 0.9 * shut;
+    }
   }
   function step(dt: number, W: Want) {
     const n = Math.max(1, Math.ceil(dt * 240));
@@ -494,5 +416,5 @@ export function rigPup(ink = 0, res = 0.0085): Rigged {
     }
     return d;
   }
-  return out;
+  return { ...out, motion: out, body, skeleton };
 }

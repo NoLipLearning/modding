@@ -154,7 +154,7 @@ export type WorldOpts = {
   driverMode: DriverMode;
   ragdoll?: RagdollStyle;
   twists?: TwistMode;
-  /** Force a K9 unit onto a traffic stop, arriving at once (tests and previews). */
+  /** True: force a K9 unit onto a traffic stop, arriving at once (tests and previews). False: no K9 on this call. */
   k9?: boolean;
   /** Weapon numbers; defaults to content/equipment/default.json. */
   equipment?: Equipment;

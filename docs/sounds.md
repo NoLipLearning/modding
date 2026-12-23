@@ -59,5 +59,5 @@ and normalizes to -3 dB peak. Part A all matched by order; for Part B the plan w
 Wired in the game (`sfx.voice(names)` in `audio/sfx.ts`, silent when no recording exists; hooks in `play.ts`): suspect shot = `shot_gasp`/`shot_cry`/`pain_*`;
 punch or shove lands = `hit_grunt_*`/`hit_yelp_sharp`/`punch_taken`; a suspect's punch swing = `punch_effort`; takedown = `winded_gasp` (or `resist_grunt` when it fails);
 someone goes down = `dying_groan`/`winded_gasp`; you get hit = `officer_hurt`; cuffs = `cuffed_sigh` (the 1-in-20 spin = `cuffed_spin_wheee`/`cuffed_tantrum`); tased = `taser_scream_*`/`taser_mama` plus `taser_stutter`
-(instead of the synthesized scream); shooter surrenders = `surrender_*`, flees = `fear_squeal`/`fear_gasp`; a suspect sees the gun (mood 'gun') = `fear_gasp`/`fear_nervous_laugh`; K9 arrives = `dog_bark`, alerts = `dog_growl`.
+(instead of the synthesized scream); shooter surrenders = `surrender_*`, flees = `fear_squeal`/`fear_gasp`; a suspect sees the gun (mood 'gun') = `fear_gasp`/`fear_nervous_laugh`; K9 arrives or alerts = `dog_bark`.
 Still unwired (no game event to hang them on yet): `partner_shot_me` (friendly fire), `dog_bitten_scream` (K9 bite).

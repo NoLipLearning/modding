@@ -1,11 +1,45 @@
 import * as THREE from 'three';
-import { rigPup, type Want } from './k9Rig';
+import { dogMotion, type Want } from '../render/k9Motion';
+import { k9Patch, readDog } from '../render/dogView';
+import { toonUnique } from '../render/style';
+import { bakePup } from './k9Bake';
 import { pupStage } from './k9Stage';
 /** Films the young shepherd: `window.frame(i)` draws frame i at 60 a second (frames must be asked for in order). */
 const q = new URLSearchParams(location.search),
   FPS = 60;
 const { R, S, cam } = pupStage(document.body, innerWidth, innerHeight, 1);
-const dog = rigPup(0.0024, +(q.get('res') ?? 0.0085));
+const made = bakePup(+(q.get('res') ?? 0.0105));
+(window as unknown as { baked: () => string }).baked = () => {
+  let s = '';
+  for (const b of made) s += String.fromCharCode(b);
+  return btoa(s);
+};
+const model = readDog(made.buffer as ArrayBuffer);
+console.log(JSON.stringify(model.head.parts), made.length);
+const dog = dogMotion(model.head.joints, model.head.size);
+const coat = toonUnique({ raw: true, smooth: true, vertexColors: true });
+const line = new THREE.MeshBasicMaterial({ color: 0x141a2e, side: THREE.BackSide });
+line.onBeforeCompile = (m) => {
+  m.vertexShader = m.vertexShader.replace(
+    '#include <project_vertex>',
+    `vec3 lineN = objectNormal;
+#ifdef USE_SKINNING
+lineN = (skinMatrix * vec4(objectNormal, 0.)).xyz;
+#endif
+#include <project_vertex>
+mvPosition.xyz += normalize(normalMatrix * lineN) * 0.0024; gl_Position = projectionMatrix * mvPosition;`,
+  );
+};
+const patch = new THREE.MeshLambertMaterial({ map: k9Patch() });
+model.geos.forEach((g, i) => {
+  for (const m of i ? [patch] : [coat, line]) {
+    const o = new THREE.SkinnedMesh(g, m);
+    o.castShadow = m === coat;
+    o.frustumCulled = false;
+    dog.body.add(o);
+    o.bind(dog.skeleton, new THREE.Matrix4());
+  }
+});
 S.add(dog.root);
 const mat = new THREE.MeshBasicMaterial({ color: 0x8fb53d });
 for (let i = -6; i < 90; i++) {
@@ -50,12 +84,12 @@ const advance = () => {
   const t = n / FPS,
     b = beats.filter((e) => e[0] <= t).at(-1)!;
   const turn = still ? 0 : (b[2] ?? 0);
-  yaw += (turn * dog.speed * 2.4) / FPS;
+  yaw += (turn * dog.motion.speed * 2.4) / FPS;
   const d = dog.step(1 / FPS, still ?? { ...b[1], turn });
   x += Math.sin(yaw) * d;
   z += Math.cos(yaw) * d;
   const k = 1 - Math.exp(-7 / FPS);
-  cx += (x + dog.speed * 0.12 - cx) * k;
+  cx += (x + dog.motion.speed * 0.12 - cx) * k;
   cz += (z - cz) * k;
 };
 const draw = () => {
@@ -85,7 +119,7 @@ const draw = () => {
     dog.root.rotation.y = yaw;
     dog.root.updateMatrixWorld(true);
     for (const [k, b] of Object.entries(dog.bone)) (out[k] ??= []).push(b.getWorldPosition(v).toArray());
-    (out.down ??= []).push(dog.down.map(Number));
+    (out.down ??= []).push(dog.motion.down.map(Number));
   }
   return out;
 };

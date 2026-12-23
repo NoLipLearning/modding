@@ -268,8 +268,11 @@ export function eventGesture(e: {
   how?: string;
   id?: string;
   do?: BeatName;
+  result?: unknown;
 }): GestureId | null {
   switch (e.type) {
+    case 'k9':
+      return e.result === 'pet' ? 'pet' : null;
     case 'ask':
       return commandGesture(e.id ?? '');
     case 'search':
