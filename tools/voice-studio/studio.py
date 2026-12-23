@@ -46,9 +46,10 @@ PORT = int(os.getenv('PD_PORT', '8766'))  # the rented machine exposes this port
 REPO = E.REPO
 SR = E.SR
 DEFAULTS = dict(precision='bf16', graphs=False, voices=E.VOICES, order='heard', words=True, power=100)
+NIGHT_HOURS, NIGHT_LOOK = 6, float(os.getenv('PD_LOOK', '180'))  # by itself: stops after this many hours with nothing new, looks this often (s)
 POWER = (100, 60, 35, 15)  # how much of the graphics card making voices may use, in percent
-# People who keep one shared voice: you (the officer, one voice for both co-op players), dispatch (Kokoro, Eric's
-# Dec 19 pick), the radio units (many callers in one card). Traffic-stop drivers share one slot in the game today.
+# People who keep one shared voice: you (the officer, one voice for both co-op players), dispatch
+# (a designed voice, dispatch.wav), the radio units (many callers in one card). Traffic-stop drivers share one slot in the game today.
 # The sound test's four ways: two card modes, and the model's normal or "relaxed" settings (its guide: a cfg nearer
 # 1.5 is more relaxed and natural, more steps add detail).
 SOUND = [dict(id='turbo', label='Turbo', precision='fp16', cfg=E.CFG, steps=E.STEPS),
@@ -57,7 +58,7 @@ SOUND = [dict(id='turbo', label='Turbo', precision='fp16', cfg=E.CFG, steps=E.ST
          dict(id='standard-relaxed', label='Standard, relaxed', precision='bf16', cfg=1.6, steps=24)]
 # One hand-written voice direction per person (sex, age, texture, manner).
 DIRECTIONS: dict[str, str] = json.loads((Path(__file__).parent / 'voices.json').read_text(encoding='utf8'))
-NOT_CAST = {'officer', 'dispatch', 'dozer', 'radio-units'}
+NOT_CAST = {'officer', 'dispatch', 'radio-units'}
 # Ready-made sound types for the Lab and for each person's own yelp, gasp and scream (the game plays
 # reaction/yelp, reaction/gasp and reaction/scream for a cast person when they are hurt).
 PRESETS = {
@@ -157,6 +158,10 @@ class Studio:
         self.game_cache: tuple[float, dict] | None = None
         self.plan_cache: tuple = ()
         self.hashes: dict[tuple, str] = {}
+        self.night = 0.0  # carrying on by itself: until this time (0: off)
+        self.looked = 0.0  # when it last asked GitHub for new lists
+        self.list_seen = ''  # the version of the game those lists are from
+        self.asked: dict[str, int] = {}  # what it has tried by itself, so one stubborn clip is not made all night
         self.pitches: dict[str, tuple] = {}  # per person: (voice clip's time and size, pitch)
         (out / 'lab').mkdir(parents=True, exist_ok=True)
         (out / 'cast').mkdir(exist_ok=True)
@@ -214,6 +219,8 @@ class Studio:
                         self.stop_ev.clear()  # a Stop pressed with nothing running must not block the next Lab take
                         if self.picked:
                             self.start('making samples', self.sample_picked)
+                        elif self.night and time.time() - self.looked > NIGHT_LOOK:
+                            self.safely(self.carry_on)
                     continue
                 self.stop_ev.clear()
                 self.pause_ev.clear()
@@ -222,6 +229,8 @@ class Studio:
                 self.stop_ev.clear()
                 self.pause_ev.clear()
                 self.touch()
+                if self.night:  # the hours with nothing new count from here, however long the job took
+                    self.night = time.time() + NIGHT_HOURS * 3600
                 self.live.set(task='', current=None, paused=False)
                 self.task = ''
                 continue
@@ -485,6 +494,8 @@ class Studio:
                 live.set(state=label, current=dict(name=it.name, text=it.text, attempt=it.attempt))
                 who = it.name.split('/')[1] if it.name.startswith('cast/') else it.name.split('/')[0]
                 live.log(f'{st["done"] + 1}/{total} {who}: {it.text}')
+                if it.attempt == first.get(it.name):
+                    self.ask_once(f'{it.name} {it.sig}')
                 t = time.perf_counter()
                 try:
                     a = model.make(it.text, it.ref, it.seed, style=it.style, **self.recipe())
@@ -613,7 +624,7 @@ class Studio:
             res.append(dict({k: v for k, v in r.items() if k[0] != '_'},
                         made=sum(f'cast/{pid}/{k}' in have for k in r['_keys']),
                         reactions=[x for x in REACTIONS if f'cast/{pid}/reaction/{x}' in have],
-                        voice=a.get('voice'), desc=a.get('desc') or r['desc'], vsex=a.get('sex'), wrong=wrong,
+                        voice=a.get('voice'), desc=a.get('desc') or r['desc'], vsex=a.get('sex'), wrong=wrong, chosen=bool(a.get('chosen')),
                         tries=tries.get(pid, []), trying=pid in self.trying,
                         when=max([a.get('picked') or '', (a.get('history') or [{}])[-1].get('when') or '', *(t.get('when') or '' for t in tries.get(pid, []))]),
                         installed=slots.get(r['_slot']) == pid, _robot=not a.get('voice') and REAL in note_words(a.get('note') or ''), verdict=a.get('verdict'), note=a.get('note') or '',
@@ -649,7 +660,7 @@ class Studio:
             return got
 
         have = {}
-        for d in ('cast', *E.VOICES, 'dispatch'):
+        for d in ('cast', *E.VOICES):
             have.update(made(self.out / d))
         batch = self.batch
         if batch is None:  # the 7,000 or so lines made in the shared voices before this app
@@ -720,7 +731,7 @@ class Studio:
                 self.live.log(f'New take of {name}: {it.text}')
             self.quick.put(run)
             return ''
-        if name.split('/')[0] not in E.VOICES + ['dispatch'] or '..' in name:
+        if name.split('/')[0] not in E.VOICES or '..' in name:
             return 'No such line.'
         with self.jlock:
             if name in E.read_json(self.out / 'flagged.json', {}):
@@ -1027,7 +1038,7 @@ class Studio:
         self.live.log(f'Making {len(items)} clips for {len({i.name.split("/")[1] for i in items})} people, most-heard first.')
         self.make_all(items, 'making people\'s own voices')
 
-    def batch_items(self) -> list[Item]:
+    def batch_items(self, live=None) -> list[Item]:
         """What is still to record of the new calls, call by call: each person in the voice they have. The officer, the
         radio units and what any suspect or bystander can say have no person of their own: those are made in the role's voice."""
         lines = E.next_batch().get('lines', [])
@@ -1037,7 +1048,7 @@ class Studio:
         own = self.cast_rows()
         role = {l['k']: at[l['who'], l['k']] for l in reversed(lines) if l['who'] not in own}
         if role:
-            items += [(role[i.name], i) for i in self.plan_make(sorted({k.split('/')[0] for k in role})) if i.name in role]
+            items += [(role[i.name], i) for i in self.plan_make(sorted({k.split('/')[0] for k in role}), live) if i.name in role]
         return [i for _, i in sorted(items, key=lambda x: x[0])]
 
     def batch_now(self) -> dict | None:
@@ -1059,11 +1070,115 @@ class Studio:
         return dict(calls=b['calls'], total=len(b['lines']), left=len(left), ready=sum(l['who'] not in ids for l in left),
                     need=[dict(id=p['id'], name=p['name'], tries=bool(p['tries'] or p['trying'])) for p in need])
 
+    # ------------------------------------------------------------------ by itself overnight
+    def keep_going(self, on: bool) -> None:
+        """Carry on without anybody there: when a job ends, look for new lists every few minutes and record them."""
+        if on != bool(self.night):
+            self.live.log('Carrying on by itself: new lists are recorded as they come in, and people without a voice get one chosen for them.'
+                          if on else 'No longer carrying on by itself.')
+        self.night, self.looked = time.time() + NIGHT_HOURS * 3600 if on else 0.0, 0.0
+        self.asked = {}
+        self.live.set(night=on)
+
+    def awake(self, on: bool) -> None:
+        """Keep the PC from going to sleep, or let it again. No setting of his is touched: it ends with the app."""
+        if os.name == 'nt':
+            with contextlib.suppress(Exception):
+                import ctypes
+                ctypes.windll.kernel32.SetThreadExecutionState(0x80000001 if on else 0x80000000)
+
+    def new_lists(self) -> None:
+        """Take the lists from the game branch again if it moved. Everything worked out from them goes with the old ones."""
+        now_ = E.news()
+        if not now_ or now_ == self.list_seen:
+            return
+        with self.dlock:
+            E.reread()
+            self.cast_cache = self.rows = self.heard = None
+            self.left = 0
+            self.cast_data()
+        self.list_seen, self.game_cache = now_, None
+        self.touch()
+
+    def ask_once(self, what: str) -> None:
+        self.asked[what] = self.asked.get(what, 0) + 1
+
+    def carry_on(self) -> None:
+        self.looked, stops = time.time(), self.stops
+        if time.time() > self.night:
+            self.live.log(f'Nothing new for {NIGHT_HOURS} hours.')
+            self.keep_going(False)
+            self.awake(False)
+            return
+        self.awake(True)
+        self.new_lists()
+        b = self.batch_now()
+        if not b:
+            return
+        todo = [f'{i.name} {i.sig}' for i in self.batch_items(Quiet())] + [f'voice {p["id"]}' for p in b['need']]
+        if any(self.asked.get(t, 0) < 2 for t in todo):  # a clip that failed is tried once more, not all night
+            if self.night:  # Stop may have been pressed meanwhile
+                self.night = time.time() + NIGHT_HOURS * 3600
+                if self.stops != stops:
+                    self.night = 0.0
+                    return
+                self.start('recording the new calls', self.run_batch)
+
+    def choose_voices(self) -> None:
+        """Nobody is there to pick: whoever in the new calls has no voice, or one of the wrong sex, gets the best of three.
+        The other two stay in the tries, so Eric can still take another one."""
+        checker = E.Checker(self.live, self.ear)
+        for p in self.batch_now()['need']:
+            self.checkpoint()
+            if not self.night:
+                return
+            if self.asked.get(f'voice {p["id"]}', 0) > 1:
+                continue
+            self.ask_once(f'voice {p["id"]}')
+            try:
+                self.choose_voice(p['id'], checker)
+            except Stop:
+                raise
+            except Exception as e:  # one person must not keep the others from being recorded
+                self.live.log(f'No voice chosen for {p["name"]}: {type(e).__name__}: {str(e)[:200]}', 'error')
+
+    def choose_voice(self, pid: str, checker) -> None:
+        import soundfile as sf
+        gen, was = self.vgen.get(pid, 0), self.actors().get(pid, {})
+        q = next(x for x in self.people() if x['id'] == pid)
+        if q['trying'] or q['voice'] and not q['wrong']:  # being made, or he picked meanwhile
+            return
+        fresh = lambda: [t for t in self.tries().get(pid, []) if (self.out / t['file']).exists()]
+        if not fresh():
+            self.audition(pid, self.right_sex_words(q) if q['wrong'] else '')
+        line, best = audition_line(self.char(pid)), None
+        for t in fresh():
+            a = sf.read(str(self.out / t['file']), dtype='float32')[0]
+            bad = len(checker.check(a, line)) + (0 if self.fake or is_kid(t['desc']) else 2 * off_sex(pitch(a), q['sex']))
+            if best is None or bad < best[0]:  # as written comes first, so it wins a tie
+                best = (bad, t)
+        if not best or best[0] > 1:
+            self.live.log(f'{q["name"]}: none of the tries is good enough to choose without you. Pick one in the People tab.', 'warn')
+            return
+        now_ = self.actors().get(pid, {})
+        if self.vgen.get(pid, 0) != gen or [now_.get(k) for k in ('picked', 'seed', 'redo')] != [was.get(k) for k in ('picked', 'seed', 'redo')]:
+            return  # Eric picked, or asked for a redo, while these were made: his word goes
+        if err := self.pick_voice(pid, best[1]['file'], best[1]['desc'], q['sex']):
+            self.live.log(f'{q["name"]}: {err}', 'warn')
+            return
+        self.edit_actors(lambda d: d[pid].update(chosen=True))
+        self.live.log(f'CHOSEN FOR YOU: {q["name"]} ({best[1]["label"].lower()}). Change it in the People tab any time.')
+
     def run_batch(self) -> None:
         """Record the new calls. Whoever has no voice yet, or one of the wrong sex, gets three to pick from; their lines wait."""
+        self.new_lists()
         self.hear_voices()
+        if not self.batch_now():
+            return
+        if self.night:
+            self.choose_voices()
         for p in self.batch_now()['need']:
-            if not p['tries']:
+            if not p['tries'] and not self.night:
                 q = next(x for x in self.people() if x['id'] == p['id'])
                 self.live.log(f'{p["name"]} needs a voice: three to pick from are on the way in the People tab. Then press Record new calls again.')
                 self.ask_tries(p['id'], self.right_sex_words(q) if q['wrong'] else '')
@@ -1071,6 +1186,11 @@ class Studio:
         if not items:
             self.live.log('New calls: nothing to record until a voice is picked.')
             return
+        if self.night:  # what failed before goes last, so it never stands in front of the rest
+            items.sort(key=lambda i: self.asked.get(f'{i.name} {i.sig}', 0))
+            items = [i for i in items if self.asked.get(f'{i.name} {i.sig}', 0) < 2]
+            if not items:
+                return
         self.live.log(f'Recording {len(items)} lines of the new calls, call by call.')
         self.make_all(items, 'recording the new calls')
 
@@ -1338,7 +1458,7 @@ class Studio:
     def ref_path(self, ref: str | None):
         if not ref or ref == 'designed':
             return None
-        if ref in E.VOICES + ['dispatch']:
+        if ref in E.VOICES:
             return ref
         if ref.startswith('person:'):
             a = self.actors().get(ref[7:])
@@ -1347,7 +1467,7 @@ class Studio:
         return str(p) if p.exists() else None
 
     def voice_choices(self) -> list[dict]:
-        ch = [dict(id=v, label=f'Game voice: {v}') for v in E.VOICES + ['dispatch']]
+        ch = [dict(id=v, label=f'Game voice: {v}') for v in E.VOICES]
         for p in sorted((self.out / 'voices').glob('*.wav')):
             ch.append(dict(id=p.stem, label=f'Saved voice: {p.stem}'))
         names = {c['id']: c.get('name') for c in self.cast_data().get('characters', [])}
@@ -1624,7 +1744,7 @@ class Studio:
         kept take, or a voice sample to copy from. A person keeps the old ones until every one of their new lines is made, so nobody goes quiet."""
         used, rows = self.in_the_game()
         flagged = E.read_json(self.out / 'flagged.json', {})
-        roles = set(E.VOICES) | {'dispatch'}
+        roles = set(E.VOICES)
         clips: dict[str, list[Path]] = {}
 
         bare = {k.split('/', 1)[1] for k in used}
@@ -1721,7 +1841,7 @@ class Studio:
         """Role clips (engine "send") plus, on the new voices branch, every person's own voice, and the
         Kokoro version of every line VoxCPM now voices removed (VoxCPM already wins; this drops the dead copy)."""
         live = self.live
-        args = self.args()
+        args = self.args(E.VOICES)  # everything that is recorded goes in, also in voices not ticked for the next job
         args.save = True
 
         def before():
@@ -2103,7 +2223,11 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 ids = b.get('ids') or ([p['id'] for p in st.people() if p['verdict'] == 'love' and not p['wrong']] if b.get('loved') else None)
                 err = st.start('making people\'s own voices', lambda: st.run_cast(ids, bool(b.get('reactions', True)), lim))
             elif name == 'batch-make':
+                if 'keep' in b:
+                    st.keep_going(bool(b['keep']))
                 err = st.start('recording the new calls', st.run_batch)
+            elif name == 'keep-going':
+                st.keep_going(bool(b.get('on')))
             elif name == 'sample':
                 err = st.start('sample everyone', lambda: st.sample_everyone(int(b.get('n', 3))))
             elif name == 'verdict':
@@ -2158,6 +2282,8 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 if st.task or st.trying:
                     st.live.log('The Stop button was pressed' + (' while the voice model was loading.' if str(st.live.s.get('state')).startswith('loading the voice') else '.'))
                 st.stops += 1
+                if st.night:  # Stop means stop, not a break of three minutes
+                    st.keep_going(False)
                 st.stop_ev.set()  # also ends a Lab run; the worker clears it again when nothing is running
                 st.pause_ev.clear()
             elif name in ('flag-keep', 'flag-redo'):
@@ -2267,7 +2393,7 @@ def main(argv=None) -> int:
     try:  # close by itself when the window has been gone a while and nothing is running
         while True:
             time.sleep(5)
-            idle = st.ear.state != 'installing' and not st.task and st.quick.empty() and not st.trying and not st.picked
+            idle = st.ear.state != 'installing' and not st.night and not st.task and st.quick.empty() and not st.trying and not st.picked
             if idle and time.time() - st.ping > 90 and not a.no_window:
                 st.live.log('Window closed and nothing running: the studio is shutting down.')
                 break

@@ -28,7 +28,7 @@ Same model, same voice reference clips (`Vox2\GameBatch\references\<voice>.wav`)
 (cfg 2.0, 10 steps, the PD-All.py seed rule: crc32 of the line key). Nothing quality-related is turned down. The speed comes from:
 
 1. **Fewer lines.** Only lines in today's game list (read straight from the game branch on GitHub) that have
-   no VoxCPM clip yet. Dispatch stays Kokoro (Eric, Dec 19). Lines already made by PD-All.py in
+   no VoxCPM clip yet. Dispatch is VoxCPM too (Eric, Dec 23). Lines already made by PD-All.py in
    `Vox2\GameBatch\wav\<voice>\<key>.wav` are reused by option 5, not remade. On Dec 20 that was 7,130 of the
    7,397 lines the game needs, leaving 267 to make. One take per line.
 2. **No repeated work.** The model loads once. Each voice's reference clip is encoded once and reused,
