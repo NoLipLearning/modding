@@ -1,3 +1,4 @@
+import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
 import { crewFrame, fireFrame } from './fireCrew';
 import { faceOf } from './faces';
@@ -68,7 +69,7 @@ export type Recording = {
 
 type Look = { skin: number; top: number; bottom: number; hair: number };
 
-function officerFrame(o: Officer): Frame['officer'] {
+function officerFrame(o: Officer, t: number): Frame['officer'] {
   return {
     pos: { ...o.pos },
     vel: { ...o.vel },
@@ -84,6 +85,7 @@ function officerFrame(o: Officer): Frame['officer'] {
     lean: o.lean,
     ...(o.seated ? { seated: true } : {}),
     ...(o.down ? { lying: true } : {}),
+    ...(o.down?.tased ? tasedFrame({ at: o.down.at, back: !!o.down.back }, t) : {}),
     ...(o.longGun ? { lg: o.longGun.id } : {}),
   };
 }
@@ -103,6 +105,7 @@ function suspectFrame(d: Driver, t: number, startedDown = false): Frame['driver'
     doorAngle: d.doorAngle,
     ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     ...(d.pantsDown ? { pantsDown: true as const } : {}),
+    ...(d.zapped && d.state === 'in_car' ? tasedFrame(d.zapped, t) : {}),
     ...(d.lost?.length ? { lost: d.lost.map((l) => ({ ...l, at: { ...l.at } })) } : {}),
     face: faceOf(d, startedDown),
     ...(d.reaction && !d.slump && d.hp > 0 && t < (d.reaction.release ?? d.reaction.until)
@@ -280,8 +283,10 @@ export function recordFrame(world: World): void {
   world.frames.push({
     ...(shot?.t === world.t ? { atShot: shot.state } : {}),
     t: world.t,
-    officer: officerFrame(o),
-    ...(world.officers.length > 1 ? { others: world.officers.slice(1).map(officerFrame) } : {}),
+    officer: officerFrame(o, world.t),
+    ...(world.officers.length > 1
+      ? { others: world.officers.slice(1).map((o) => officerFrame(o, world.t)) }
+      : {}),
     driver,
     ...(extras.length ? { extras } : {}),
     groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
@@ -319,7 +324,7 @@ export function recordFrame(world: World): void {
               pos: { ...w.pos },
               yaw: w.yaw,
               phase: w.phase,
-              ...(w.down ? { down: true } : {}),
+              ...(w.down ? { down: true, ...tasedFrame(w.tased, world.t) } : {}),
               ...(pose ? { pose } : {}),
             };
           }),
@@ -332,6 +337,7 @@ export function recordFrame(world: World): void {
       ...(c.stride ? { stride: { ...c.stride } } : {}),
       phone: c.phoneOut,
       gone: c.state === 'gone',
+      ...(c.state === 'down' ? tasedFrame(c.tased, world.t) : {}),
       ...stageFrame(c.stage, world.t),
     })),
     ...(world.pieces ? { pieces: world.pieces } : {}),
@@ -363,7 +369,7 @@ export function recordFrame(world: World): void {
                 pos: { ...m.pos },
                 yaw: m.yaw,
                 pose: m.pose.slice(),
-                ...(m.down ? { down: true } : {}),
+                ...(m.down ? { down: true, ...tasedFrame(m.tased, world.t) } : {}),
               })),
             gurney: world.ems.gurney.visible
               ? { pos: { ...world.ems.gurney.pos }, yaw: world.ems.gurney.yaw }

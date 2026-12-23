@@ -938,7 +938,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       live = f.t;
       this.applyPose(life.apply(a, f));
       live = null;
-      const signing = f.folded === 'signing';
+      // A taser undoes crossed arms.
+      const folded = f.tased === undefined ? f.folded : undefined;
+      const signing = folded === 'signing';
       doing = signing ? ['write', null] : f.fingers;
       if (signing && !pen) L.hand.add((pen = penInLeft(handSize())));
       if (pen) pen.visible = signing;
@@ -954,7 +956,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         settle(f.t);
       };
       const clear = () => {
-        fold.apply([L, R], f.folded, [!!f.fingers?.[0], !!f.fingers?.[1]], f.t);
+        fold.apply([L, R], folded, [!!f.fingers?.[0], !!f.fingers?.[1]], f.t);
         clearArms(pivots, variant, gun.visible || knife.visible ? [] : propCorners(), around, f.t);
       };
       steps.pose(hips, legs);
