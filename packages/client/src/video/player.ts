@@ -15,6 +15,7 @@ import {
 import { callLooks, darkAt, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { createPieceSounds } from '../audio/pieceSounds';
+import { raccoonChatter, raccoonEvent } from '../audio/raccoonSounds';
 import { sceneSound } from '../audio/sceneSound';
 import { isPhoneVoice, suspectSlot, siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
@@ -295,6 +296,7 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'settled' ||
       e.type === 'aid' ||
       e.type === 'drip' ||
+      e.type === 'critterHit' ||
       (e.type === 'taser' && !d.wires) ||
       (e.type === 'spray' && !d.mist)
     )
@@ -335,7 +337,7 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.type === 'radio')
       captions.push({ who: 'DISPATCH', text: e.text, until: e.t + heldFor(e, 4.5) });
     if (captions.length > 2) captions.shift();
-    if (e.type === 'officerHit' && (e.oi ?? 0) === camIdx) lastHit = e.t;
+    if ((e.type === 'officerHit' || e.type === 'critterBite') && (e.oi ?? 0) === camIdx) lastHit = e.t;
     if (delayImpact && e.t === delayImpact.t) pendingImpact.push(e);
     else impactEffects(e, live);
     d.views.officerAct(e);
@@ -363,7 +365,8 @@ export function createVideoPlayer(d: VideoDeps) {
       d.views.flashes.flash(d.chest.muzzleWorld(), 0);
       sfx.shot();
       flash = 0.6;
-    } else if (e.type === 'taser') sfx.taser();
+    } else if (e.type.startsWith('critter')) raccoonEvent(e);
+    else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();
     else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
@@ -941,6 +944,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const dark = !reconstruction && !dashOn && darkAt(rec.events, t);
     if (f && fo) {
       d.views.applyFrame(f);
+      if (live) raccoonChatter(f.critters, f.t, f.officer.pos);
       d.views.sceneProps.apply(incident, rec.events, t);
       d.views.applyTeammates(f, true);
       const r = rig.update(fo, 0);

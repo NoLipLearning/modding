@@ -2,6 +2,7 @@ import type { GestureId } from './render/gestures';
 import { showSearchToast } from './ui/searchToast';
 import { showCode4Toast } from './ui/code4Toast';
 import { createHordeHud, hordeFound } from './hordeHud';
+import { createRaccoonHud } from './raccoonHud';
 import { buildItemSet } from './render/itemModels';
 import {
   callTime,
@@ -385,6 +386,7 @@ export function createApp(screen: HTMLCanvasElement) {
   fillCredits(document.getElementById('creditsBody'));
   // Plan 13: "Mandatory Overtime". Five clicks on the title's badge within 3 s, or the dev menu.
   const hordeHud = createHordeHud(() => graphicsMemory());
+  const raccoonHud = createRaccoonHud();
   // Hosting a co-op room still in the lobby: the whole room goes into the arena together.
   const startHordeRun = () =>
     coop.isHost && (coop.status === 'lobby' || coop.status === 'ended')
@@ -1585,6 +1587,7 @@ export function createApp(screen: HTMLCanvasElement) {
       settings.bugClips && mode === 'play' && !!play.world,
       mode === 'play' && play.input.paused,
     );
+    raccoonHud.update(mode === 'play' ? (play.world ?? null) : null);
     if (mode === 'play') {
       hordeHud.update(play.world ?? null, play.world?.t ?? 0, play.coop?.me ?? 0);
       if (play.world) readSearchEvents(play.world);

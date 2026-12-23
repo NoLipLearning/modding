@@ -1,3 +1,4 @@
+import { raccoonChatter, raccoonEvent } from './audio/raccoonSounds';
 import { contextualAction } from './mic/conversation';
 import { createVoiceWarmer } from './audio/predict';
 import * as THREE from 'three';
@@ -1026,6 +1027,25 @@ export function createPlay(d: PlayDeps) {
         else if (e.phase === 'flee')
           reaction(w, e, 'gasp', (p) => quietVoice(['fear_squeal', 'fear_gasp'], undefined, 0.9, 0.1, p));
         break;
+      // Raccoons: each event is heard and seen the same for everybody; only the one bitten feels it.
+      case 'critterHit':
+        raccoonEvent(e);
+        gore.applyEvent(e, d.views.driver);
+        if (mine(e) && e.by !== 'car') sfx.hitConfirm();
+        break;
+      case 'critterFood':
+      case 'critterWave':
+        raccoonEvent(e);
+        break;
+      case 'critterBite':
+        raccoonEvent(e);
+        if (!mine(e)) break;
+        damage = 0.7;
+        hitMarks.push({ x: e.at.x, z: e.at.z, age: 0 });
+        chest.rattle(0.5);
+        sfx.voice(['officer_hurt'], undefined, 0.8, 0.8);
+        input.kick(0.03 * d.settings.camFx, (Math.random() - 0.5) * 0.08 * d.settings.camFx);
+        break;
       case 'camOff':
         sfx.camOff();
         break;
@@ -1424,6 +1444,7 @@ export function createPlay(d: PlayDeps) {
       const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + k * DT) : w.frames[n - 1];
       if (f) {
         d.views.applyFrame(f);
+        raccoonChatter(f.critters, f.t, f.officer.pos);
         d.views.strips.setGhost(stripGhost(w, net ? net.me : 0));
         const own = net ? ownFrame(f) : f.officer;
         // Other players, and the backup officer once he's on the call.
