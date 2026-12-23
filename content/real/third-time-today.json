@@ -3252,7 +3252,7 @@
             {
               "act": {
                 "who": "driver",
-                "face": "exhausted",
+                "face": "tearful",
                 "twitch": 0.55
               }
             },
@@ -3293,7 +3293,7 @@
             {
               "act": {
                 "who": "driver",
-                "face": "exhausted",
+                "face": "tearful",
                 "twitch": 0.45
               }
             },
