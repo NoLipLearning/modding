@@ -54,7 +54,8 @@ export function actOf(e: SimEvent): { oi: number; act: OfficerAct } | null {
         : null;
     return kind && { oi, act: { kind, hand: 'L', t: e.t } };
   }
-  if (HANDS_ON.has(e.type)) return { oi, act: { kind: 'reach', hand: 'R', t: e.t } };
+  if (HANDS_ON.has(e.type) || (e.type === 'k9' && e.result === 'pet'))
+    return { oi, act: { kind: 'reach', hand: 'R', t: e.t } };
   return null;
 }
 

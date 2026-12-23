@@ -268,9 +268,12 @@ export function eventGesture(e: {
   how?: string;
   id?: string;
   do?: BeatName;
+  result?: unknown;
   hands?: HandName;
 }): GestureId | null {
   switch (e.type) {
+    case 'k9':
+      return e.result === 'pet' ? 'pet' : null;
     case 'ask':
       return commandGesture(e.id ?? '');
     case 'search':
@@ -353,3 +356,22 @@ const ORDER_HANDS: Record<string, GestureId> = {
 /** Which gesture an officer command shows (left hand while the gun is up). */
 export const commandGesture = (id: string): GestureId | null =>
   Object.hasOwn(ORDER_HANDS, id) ? ORDER_HANDS[id]! : null;
+
+/** Where the petting keys (gestureKeys.ts `pet`) expect the spot between the K9's ears, from the lens. */
+const PET_AT = [0.1, -0.12, -0.6] as const;
+/** As far from the lens as the petting wrist goes: an arm is only so long. */
+const PET_FAR = 0.64;
+
+/** The petting hand moved to where his head really is (`crown`, seen from the lens): he looks about, and so do you. */
+export function petAt(hands: HandPose[], u: number, crown: { x: number; y: number; z: number }): HandPose[] {
+  const ease = (x: number) => Math.max(0, Math.min(1, x)) ** 2 * (3 - 2 * Math.max(0, Math.min(1, x)));
+  const k = ease(u / 0.6) * ease((DUR.pet - u) / 0.5);
+  return hands.map((h) => {
+    const x = h.x + (crown.x - PET_AT[0]) * k,
+      y = h.y + (crown.y - PET_AT[1]) * k,
+      z = h.z + (crown.z - PET_AT[2]) * k;
+    const far = Math.hypot(x, y, z);
+    const s = far > PET_FAR ? 1 + (PET_FAR / far - 1) * k : 1;
+    return { ...h, x: x * s, y: y * s, z: z * s };
+  });
+}
