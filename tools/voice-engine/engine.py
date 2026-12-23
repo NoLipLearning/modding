@@ -1161,6 +1161,14 @@ def npm_run(live: 'Live', npm: str, *cmd: str) -> int:
     return r.returncode
 
 
+def author() -> list[str]:
+    """Git refuses to commit on a PC that never told it a name. Then use the game's own GitHub name, for this
+    commit only: no git setting is changed."""
+    if git('config', 'user.name').stdout.strip() and git('config', 'user.email').stdout.strip():
+        return []
+    return ['-c', 'user.name=NoLipLearning', '-c', 'user.email=65476327+NoLipLearning@users.noreply.github.com']
+
+
 def save_to_github(live: Live, npm: str, before=None) -> int:
     """Commit ONLY the voice files on a new voices/<date> branch made from the latest game, push it and open the
     pull request page. Your own branch and edits are left as they were."""
@@ -1169,6 +1177,7 @@ def save_to_github(live: Live, npm: str, before=None) -> int:
         return 1
     start = git('rev-parse', '--abbrev-ref', 'HEAD').stdout.strip()
     branch = 'voices/engine-' + time.strftime('%Y%m%d-%H%M')
+    aside = 'stash@{0}'  # where your own edits are
     stashed = bool(git('status', '--porcelain', '--untracked-files=no').stdout.strip())
     if stashed and git('stash', 'push', '--quiet', '-m', 'put aside by the voice engine').returncode:
         live.log('Could not put your unsaved edits aside. Save or discard them, then try again.', 'error')
@@ -1188,9 +1197,14 @@ def save_to_github(live: Live, npm: str, before=None) -> int:
             live.log('Nothing new to save.')
             return 0
         n = len(git('diff', '--cached', '--name-only').stdout.split())
-        c = git('commit', '-m', f'Voice lines from the voice engine ({n} files)')
+        c = git(*author(), 'commit', '-m', f'Voice lines from the voice engine ({n} files)')
         if c.returncode:
             live.log('Commit failed: ' + c.stderr[:300], 'error')
+            # Put the prepared files aside, or all of them would land on the player's own branch as unsaved edits.
+            if not git('stash', 'push', '--quiet', '-m', f'voice clips prepared for {branch}').returncode:
+                aside = 'stash@{1}'
+            live.log('The prepared files are set aside in "git stash list". The recordings themselves are safe in the '
+                     'output folder, so you can also just press Send again.', 'warn')
             return 1
         live.log(f'Saved {n} files on {branch}. Pushing to GitHub (sign in if a window asks)...')
         if git('push', '-u', 'origin', branch).returncode:
@@ -1202,7 +1216,7 @@ def save_to_github(live: Live, npm: str, before=None) -> int:
         return 0
     finally:
         git('switch', '--quiet', start)
-        if stashed and git('stash', 'pop', '--quiet').returncode:
+        if stashed and git('stash', 'pop', '--quiet', aside).returncode:
             live.log('Your put-aside edits are safe: see "git stash list".', 'warn')
 
 
