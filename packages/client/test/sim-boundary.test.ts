@@ -12,6 +12,9 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
  * call; on a co-op call, build the server's world and step it with the server's ticks).
  */
 const ALLOWED = new Set([
+  // Read-only: is a real call's scene playing, and which choices are open (to hide key hints while people talk).
+  'sceneHasCall',
+  'sceneChoices',
   // The Spike Strip mission's list of endings (read-only text, for the end report).
   'CHASE_ENDINGS',
   // Read-only: the check-in wheel's topic and choices, the back-answers on offer, and which voice says a line.
