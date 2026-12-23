@@ -1,4 +1,5 @@
 import { bandaging, updateWounds } from './officerWounds';
+import { placeCritters, updateCritters } from './critters';
 import { planK9, updateK9 } from './k9';
 import { updateSecrets } from './secrets';
 import {
@@ -389,6 +390,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   d.brain = driverBrain(world, d, 'driver');
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.
   placeStopCar(world);
+  placeCritters(world);
   startStage(world);
   if (opts.horde) startHorde(world);
   return world;
@@ -688,6 +690,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateEms(world);
   planK9(world, !!world.opts.k9);
   updateK9(world);
+  updateCritters(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateScene(world);
   doLineActs(world);
@@ -784,6 +787,9 @@ export function stateHash(world: World): string {
     ...world.extras.flatMap((x) => [x.state, x.pos.x, x.pos.z, x.intent]),
     ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0]),
     ...world.walkers.flatMap((w) => [w.pos.x, w.pos.z, w.life?.phase ?? '', w.life?.goal?.dest ?? -1]),
+    ...(world.critters
+      ? [world.critters.rng, world.critters.killed, ...world.critters.list.flatMap((c) => [c.x, c.z, c.st])]
+      : []),
     world.strips?.length ?? 0,
     world.pursuit?.phase ?? '',
     world.crashes?.length ?? 0,

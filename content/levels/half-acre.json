@@ -1,0 +1,921 @@
+{
+  "version": 1,
+  "id": "half-acre",
+  "bounds": {
+    "minX": -22,
+    "maxX": 20,
+    "minZ": -35,
+    "maxZ": 28
+  },
+  "solids": [
+    {
+      "minX": -19,
+      "maxX": -8,
+      "minZ": -8,
+      "maxZ": 6
+    },
+    {
+      "minX": -17.5,
+      "maxX": -8.5,
+      "minZ": -12,
+      "maxZ": -8
+    },
+    {
+      "minX": 7.1,
+      "maxX": 12.1,
+      "minZ": -4.5,
+      "maxZ": 1.5
+    },
+    {
+      "minX": -3.4,
+      "maxX": -1.6,
+      "minZ": -18.9,
+      "maxZ": -17.1
+    },
+    {
+      "minX": 6.18,
+      "maxX": 6.82,
+      "minZ": -21.32,
+      "maxZ": -20.68
+    },
+    {
+      "minX": 11.68,
+      "maxX": 12.32,
+      "minZ": -14.32,
+      "maxZ": -13.68
+    },
+    {
+      "minX": -9.32,
+      "maxX": -8.68,
+      "minZ": -25.32,
+      "maxZ": -24.68
+    },
+    {
+      "minX": -5.12,
+      "maxX": -4.4799999999999995,
+      "minZ": 9.18,
+      "maxZ": 9.82
+    },
+    {
+      "minX": 7.279999999999999,
+      "maxX": 7.92,
+      "minZ": 10.18,
+      "maxZ": 10.82
+    },
+    {
+      "minX": -13.32,
+      "maxX": -12.68,
+      "minZ": -19.32,
+      "maxZ": -18.68
+    },
+    {
+      "minX": 14.18,
+      "maxX": 14.82,
+      "minZ": 5.68,
+      "maxZ": 6.32
+    },
+    {
+      "minX": 2.18,
+      "maxX": 2.82,
+      "minZ": -29.32,
+      "maxZ": -28.68
+    },
+    {
+      "minX": 4.65,
+      "maxX": 6.55,
+      "minZ": 4.9,
+      "maxZ": 9.5
+    }
+  ],
+  "colliders": [
+    {
+      "center": {
+        "x": -13.5,
+        "y": 1.8,
+        "z": -1.0
+      },
+      "half": {
+        "x": 5.5,
+        "y": 1.8,
+        "z": 7.0
+      },
+      "tag": "building"
+    },
+    {
+      "center": {
+        "x": -13.0,
+        "y": 1.0,
+        "z": -10.0
+      },
+      "half": {
+        "x": 4.5,
+        "y": 1.0,
+        "z": 2.0
+      },
+      "tag": "fence"
+    },
+    {
+      "center": {
+        "x": 9.6,
+        "y": 1.5,
+        "z": -1.5
+      },
+      "half": {
+        "x": 2.5,
+        "y": 1.5,
+        "z": 3.0
+      },
+      "tag": "building"
+    },
+    {
+      "center": {
+        "x": -2.5,
+        "y": 7.0,
+        "z": -18.0
+      },
+      "half": {
+        "x": 0.8999999999999999,
+        "y": 7.0,
+        "z": 0.8999999999999986
+      },
+      "tag": "tree"
+    },
+    {
+      "center": {
+        "x": 6.5,
+        "y": 5.3999999999999995,
+        "z": -21.0
+      },
+      "half": {
+        "x": 0.3200000000000003,
+        "y": 5.3999999999999995,
+        "z": 0.3200000000000003
+      },
+      "tag": "tree"
+    },
+    {
+      "center": {
+        "x": 12.0,
+        "y": 4.5,
+        "z": -14.0
+      },
+      "half": {
+        "x": 0.3200000000000003,
+        "y": 4.5,
+        "z": 0.3200000000000003
+      },
+      "tag": "tree"
+    },
+    {
+      "center": {
+        "x": -9.0,
+        "y": 5.1,
+        "z": -25.0
+      },
+      "half": {
+        "x": 0.3200000000000003,
+        "y": 5.1,
+        "z": 0.3200000000000003
+      },
+      "tag": "tree"
+    },
+    {
+      "center": {
+        "x": -4.8,
+        "y": 4.8,
+        "z": 9.5
+      },
+      "half": {
+        "x": 0.3200000000000003,
+        "y": 4.8,
+        "z": 0.3200000000000003
+      },
+      "tag": "tree"
+    },
+    {
+      "center": {
+        "x": 7.6,
+        "y": 5.1,
+        "z": 10.5
+      },
+      "half": {
+        "x": 0.3200000000000003,
+        "y": 5.1,
+        "z": 0.3200000000000003
+      },
+      "tag": "tree"
+    },
+    {
+      "center": {
+        "x": -13.0,
+        "y": 4.2,
+        "z": -19.0
+      },
+      "half": {
+        "x": 0.3200000000000003,
+        "y": 4.2,
+        "z": 0.3200000000000003
+      },
+      "tag": "tree"
+    },
+    {
+      "center": {
+        "x": 14.5,
+        "y": 4.8,
+        "z": 6.0
+      },
+      "half": {
+        "x": 0.3200000000000003,
+        "y": 4.8,
+        "z": 0.3200000000000003
+      },
+      "tag": "tree"
+    },
+    {
+      "center": {
+        "x": 2.5,
+        "y": 4.8,
+        "z": -29.0
+      },
+      "half": {
+        "x": 0.31999999999999984,
+        "y": 4.8,
+        "z": 0.3200000000000003
+      },
+      "tag": "tree"
+    },
+    {
+      "center": {
+        "x": 5.6,
+        "y": 0.7,
+        "z": 7.2
+      },
+      "half": {
+        "x": 0.9499999999999997,
+        "y": 0.7,
+        "z": 2.3
+      },
+      "tag": "car"
+    }
+  ],
+  "props": [
+    {
+      "kind": "set",
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": -4
+      },
+      "rotY": 0,
+      "params": {
+        "model": "woodsFloor",
+        "w": 110,
+        "d": 100
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": -20
+      },
+      "rotY": 0,
+      "params": {
+        "model": "woodsFloor",
+        "w": 42,
+        "d": 32,
+        "moss": true,
+        "rag": true,
+        "lift": 3,
+        "seed": 2
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 1.5,
+        "y": 0,
+        "z": 12
+      },
+      "rotY": 0,
+      "params": {
+        "model": "woodsFloor",
+        "w": 11,
+        "d": 40,
+        "rag": true,
+        "lift": 6,
+        "seed": 4
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 1.6,
+        "y": 0,
+        "z": 14
+      },
+      "rotY": 0,
+      "params": {
+        "model": "woodsFloor",
+        "w": 6,
+        "d": 22,
+        "rag": true,
+        "lift": 9,
+        "seed": 7
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -0.5,
+        "y": 0,
+        "z": -3
+      },
+      "rotY": 0,
+      "params": {
+        "model": "woodsFloor",
+        "w": 4.5,
+        "d": 14,
+        "rag": true,
+        "lift": 9,
+        "seed": 9
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -13.5,
+        "y": 0,
+        "z": -1
+      },
+      "rotY": 0,
+      "params": {
+        "model": "woodsHouse"
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -13,
+        "y": 0,
+        "z": -10
+      },
+      "rotY": 0,
+      "params": {
+        "model": "backDeck"
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 9.6,
+        "y": 0,
+        "z": -1.5
+      },
+      "rotY": 0,
+      "params": {
+        "model": "shingleShed"
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -2.5,
+        "y": 0,
+        "z": -18
+      },
+      "rotY": 0.4,
+      "params": {
+        "model": "burlTree"
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 6.5,
+        "y": 0,
+        "z": -21
+      },
+      "rotY": 3,
+      "params": {
+        "model": "firTree",
+        "h": 18,
+        "seed": 3
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 12,
+        "y": 0,
+        "z": -14
+      },
+      "rotY": 5,
+      "params": {
+        "model": "firTree",
+        "h": 15,
+        "seed": 5
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -9,
+        "y": 0,
+        "z": -25
+      },
+      "rotY": 8,
+      "params": {
+        "model": "firTree",
+        "h": 17,
+        "seed": 8
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -4.8,
+        "y": 0,
+        "z": 9.5
+      },
+      "rotY": 11,
+      "params": {
+        "model": "firTree",
+        "h": 16,
+        "seed": 11
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 7.6,
+        "y": 0,
+        "z": 10.5
+      },
+      "rotY": 13,
+      "params": {
+        "model": "firTree",
+        "h": 17,
+        "seed": 13
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -13,
+        "y": 0,
+        "z": -19
+      },
+      "rotY": 17,
+      "params": {
+        "model": "firTree",
+        "h": 14,
+        "seed": 17
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 14.5,
+        "y": 0,
+        "z": 6
+      },
+      "rotY": 19,
+      "params": {
+        "model": "firTree",
+        "h": 16,
+        "seed": 19
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 2.5,
+        "y": 0,
+        "z": -29
+      },
+      "rotY": 23,
+      "params": {
+        "model": "firTree",
+        "h": 16,
+        "seed": 23
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 3.4,
+        "y": 0,
+        "z": -13.5
+      },
+      "rotY": 0.5,
+      "params": {
+        "model": "mossLog",
+        "len": 3.2
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -7.5,
+        "y": 0,
+        "z": -16.2
+      },
+      "rotY": -0.7,
+      "params": {
+        "model": "mossLog",
+        "len": 2.6
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 9.5,
+        "y": 0,
+        "z": -25
+      },
+      "rotY": 1.2,
+      "params": {
+        "model": "mossLog",
+        "len": 3.6
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 7.6,
+        "y": 0,
+        "z": 4
+      },
+      "rotY": 0,
+      "params": {
+        "model": "ferns",
+        "w": 3,
+        "d": 2,
+        "seed": 1
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 13.5,
+        "y": 0,
+        "z": -7
+      },
+      "rotY": 0,
+      "params": {
+        "model": "ferns",
+        "w": 4,
+        "d": 5,
+        "seed": 2
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -6.8,
+        "y": 0,
+        "z": 3.5
+      },
+      "rotY": 0,
+      "params": {
+        "model": "ferns",
+        "w": 2,
+        "d": 7,
+        "seed": 3
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -16,
+        "y": 0,
+        "z": 8.5
+      },
+      "rotY": 0,
+      "params": {
+        "model": "ferns",
+        "w": 8,
+        "d": 3,
+        "seed": 4
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 5.6,
+        "y": 0,
+        "z": 17.5
+      },
+      "rotY": 0,
+      "params": {
+        "model": "ferns",
+        "w": 2,
+        "d": 8,
+        "seed": 5
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -3.4,
+        "y": 0,
+        "z": 17
+      },
+      "rotY": 0,
+      "params": {
+        "model": "ferns",
+        "w": 2.4,
+        "d": 9,
+        "seed": 6
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -18,
+        "y": 0,
+        "z": -22
+      },
+      "rotY": 0,
+      "params": {
+        "model": "ferns",
+        "w": 5,
+        "d": 12,
+        "seed": 7
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 17,
+        "y": 0,
+        "z": -20
+      },
+      "rotY": 0,
+      "params": {
+        "model": "ferns",
+        "w": 5,
+        "d": 14,
+        "seed": 8
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": -33
+      },
+      "rotY": 0,
+      "params": {
+        "model": "ferns",
+        "w": 30,
+        "d": 4,
+        "seed": 9
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -3,
+        "y": 0,
+        "z": -8.6
+      },
+      "rotY": 0,
+      "params": {
+        "model": "kibble"
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -11,
+        "y": 0,
+        "z": -13.6
+      },
+      "rotY": 0,
+      "params": {
+        "model": "kibble",
+        "r": 2,
+        "n": 110
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 1.5,
+        "y": 0,
+        "z": 6
+      },
+      "rotY": 0,
+      "params": {
+        "model": "kibble",
+        "r": 0.9,
+        "n": 30
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 5.6,
+        "y": 0,
+        "z": 7.2
+      },
+      "rotY": 3.0916,
+      "params": {
+        "model": "parkedCar",
+        "color": 11901810,
+        "plate": "HLF-0038"
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": -43
+      },
+      "rotY": 0,
+      "params": {
+        "model": "firWood",
+        "len": 80,
+        "d": 15,
+        "seed": 1
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -30,
+        "y": 0,
+        "z": -3
+      },
+      "rotY": 1.5708,
+      "params": {
+        "model": "firWood",
+        "len": 70,
+        "d": 15,
+        "seed": 2
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 28,
+        "y": 0,
+        "z": -3
+      },
+      "rotY": 1.5708,
+      "params": {
+        "model": "firWood",
+        "len": 70,
+        "d": 15,
+        "seed": 3
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -15,
+        "y": 0,
+        "z": 36
+      },
+      "rotY": 0,
+      "params": {
+        "model": "firWood",
+        "len": 26,
+        "d": 14,
+        "seed": 4
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": 18,
+        "y": 0,
+        "z": 36
+      },
+      "rotY": 0,
+      "params": {
+        "model": "firWood",
+        "len": 26,
+        "d": 14,
+        "seed": 5
+      }
+    }
+  ],
+  "points": {
+    "playerStart": {
+      "x": 0.4,
+      "y": 0,
+      "z": 13.6
+    },
+    "patrolCar": {
+      "x": 2.3,
+      "y": 0,
+      "z": 17.5
+    },
+    "herStart": {
+      "x": 0.9,
+      "y": 0,
+      "z": 7.6
+    },
+    "driverSeat": {
+      "x": 0.9,
+      "y": 0,
+      "z": 7.6
+    },
+    "driverStand": {
+      "x": 0.9,
+      "y": 0,
+      "z": 7.6
+    },
+    "deputyStart": {
+      "x": -1.7,
+      "y": 0,
+      "z": 10.6
+    },
+    "backLook": {
+      "x": -3.4,
+      "y": 0,
+      "z": -6.8
+    },
+    "deputyBack": {
+      "x": -5.9,
+      "y": 0,
+      "z": -5.6
+    },
+    "herSafe": {
+      "x": -7.3,
+      "y": 0,
+      "z": 0.8
+    },
+    "deputyGone": {
+      "x": -0.8,
+      "y": 0,
+      "z": 25
+    },
+    "menuCam": {
+      "x": 2.5,
+      "y": 1.5,
+      "z": 0.2
+    },
+    "menuLook": {
+      "x": -3,
+      "y": 0.6,
+      "z": -17
+    },
+    "burl": {
+      "x": -2.5,
+      "y": 0,
+      "z": -15.5
+    }
+  },
+  "sites": [
+    {
+      "id": "half-acre-yard",
+      "address": "Hatchery Lane, last house on the left",
+      "kinds": ["raccoonYard"],
+      "yaw": 0
+    }
+  ],
+  "env": {
+    "background": "#a9c8e6",
+    "fog": {
+      "color": "#b9cdb8",
+      "density": 0.006
+    },
+    "hemi": {
+      "sky": "#d6e6ef",
+      "ground": "#7a7a52",
+      "intensity": 1.45
+    },
+    "moon": {
+      "color": "#fff0cf",
+      "intensity": 2.6,
+      "pos": {
+        "x": 24,
+        "y": 44,
+        "z": 20
+      }
+    }
+  },
+  "ground": "plain",
+  "surfaces": [
+    {
+      "kind": "gravel",
+      "area": {
+        "minX": -1.4,
+        "maxX": 4.6,
+        "minZ": 3,
+        "maxZ": 28
+      }
+    }
+  ],
+  "lots": [],
+  "buildings": [],
+  "landmarks": [],
+  "edges": []
+}

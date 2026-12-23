@@ -1,3 +1,4 @@
+import { critterIndex, crittersInFront, hurtCritter, scareCritters, type HurtBy } from './critters';
 import { stopCar, stopCarWindow } from './stopCar';
 import { rememberShot } from './recorder';
 import { fakeDown, wildDamage } from './driver/wildcards';
@@ -305,6 +306,24 @@ export function tasePartner(world: World, oi: number, by: number): void {
   world.events.push({ t: world.t, type: 'officerFell', ...(oi > 0 ? { oi } : {}) });
 }
 
+/** What the review says of a round spent on a raccoon: nothing. */
+export const VERMIN = { threat: true, reason: 'raccoons' };
+
+/** Rounds fired at raccoons, or that went wide of them once they are all over the place: nobody grades those. */
+export function atCritters(world: World, hits: readonly (RayHit | null)[]): boolean {
+  if (!world.critters || hits.some((h) => h && h.kind !== 'world')) return false;
+  if (hits.some((h) => h?.kind === 'world' && critterIndex(h.tag) >= 0)) return true;
+  return world.critters.flood && !world.critters.cleared;
+}
+
+/** A round (or the taser's probes) that found a raccoon. */
+export function critterShot(world: World, hit: RayHit, by: HurtBy, dir: Vec3, dmg = 1): boolean {
+  const id = hit.kind === 'world' ? critterIndex(hit.tag) : -1;
+  if (id < 0) return false;
+  hurtCritter(world, id, by, dir, hit.p, dmg);
+  return true;
+}
+
 export function officerFire(world: World): void {
   const o = world.officer;
   if (!o.alive || world.t < o.nextShot || world.t < o.reloadUntil) return;
@@ -330,15 +349,17 @@ export function officerFire(world: World): void {
     const hit = raycast(world, eye, dir, gun.range, { shooter });
     // The shot is judged on the suspect it hit, or the one it was aimed at.
     const si = hit?.kind === 'driver' ? (hit.si ?? 0) : targetSuspect(world);
+    const pest = atCritters(world, [hit]);
     asSuspect(world, si, () => {
-      const th = threatNow(world);
+      const th = pest ? VERMIN : threatNow(world);
       rememberShot(world, si);
-      noteForce(world, 'shot');
+      if (!pest) noteForce(world, 'shot');
       world.events.push({
         t: world.t,
         type: 'shot',
         by: 'officer',
         weapon: 'pistol',
+        ...(pest ? { critter: true } : {}),
         from: eye,
         dir,
         justified: th.threat,
@@ -352,6 +373,7 @@ export function officerFire(world: World): void {
     if (hit?.kind === 'civilian') hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer');
     if (hit?.kind === 'world' && hit.tag.startsWith('officer:'))
       partnerHit(world, Number(hit.tag.slice(8)), shooter);
+    if (hit) critterShot(world, hit, 'gun', dir);
   } else if (o.weapon === 2) {
     if (o.taser <= 0) {
       // The probes are still in him: the trigger sends another cycle down the wires.
@@ -363,9 +385,10 @@ export function officerFire(world: World): void {
     const tz = world.equipment.taser;
     o.taser = 0;
     o.nextShot = world.t + tz.fireInterval;
-    noteForce(world, 'taser');
     // Eric (Dec 12): the taser works on everybody, partners included.
     const hit = raycast(world, eye, fwd, tz.range, { shooter: world.officers.indexOf(o) });
+    const zapped = !!hit && critterShot(world, hit, 'taser', fwd);
+    if (!zapped) noteForce(world, 'taser');
     const si = hit?.kind === 'driver' ? (hit.si ?? 0) : 0;
     const st = suspectAt(world, si)!.state;
     // Through the open window of a car that can leave, it hurts (the seat holds them up).
@@ -384,7 +407,8 @@ export function officerFire(world: World): void {
     world.events.push({
       t: world.t,
       type: 'taser',
-      hit: hitDriver || hitCop,
+      hit: hitDriver || hitCop || zapped,
+      ...(zapped ? { critter: true } : {}),
       a: eye,
       b,
       ...(partial ? { partial: true } : {}),
@@ -420,7 +444,9 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
   }
   o.pepper -= 1;
   o.nextShot = world.t + pz.fireInterval;
-  noteForce(world, 'spray');
+  const stung = crittersInFront(world, o, pz.range, pz.cone * 1.6);
+  scareCritters(world, stung, o.pos, 7);
+  if (!stung.length) noteForce(world, 'spray');
   const cosCone = Math.cos(pz.cone);
   /** Distance to a point if it is inside the cone and in view, else -1. */
   const inCone = (p: Vec3): number => {

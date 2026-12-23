@@ -1,0 +1,1843 @@
+{
+  "id": "real-raccoon-flood",
+  "walkOns": false,
+  "title": "One Third of Them",
+  "mission": 3,
+  "level": "half-acre",
+  "site": {
+    "kind": "raccoonYard"
+  },
+  "place": "Hatchery Lane",
+  "when": ["day"],
+  "clock": "15:26:40",
+  "longGun": "warranted",
+  "real": {
+    "blurb": "She fed the raccoons for 38 years. Then they told their friends. Now there are a hundred of them, and she wants a waiver.",
+    "basis": "The talk is rebuilt from a real call about a yard full of raccoons, start to finish. Nobody shot one there: that part is ours. So are the names, faces, voices and places."
+  },
+  "critters": {
+    "count": 96,
+    "up": 40,
+    "big": 4,
+    "carYaw": 3.1416,
+    "spots": [
+      {
+        "x": 0.9,
+        "z": 6.4,
+        "r": 2.6,
+        "n": 7
+      },
+      {
+        "x": 5.4,
+        "z": 4,
+        "r": 2.4,
+        "n": 5
+      },
+      {
+        "x": -1,
+        "z": -15,
+        "r": 6.5,
+        "n": 17
+      },
+      {
+        "x": -11,
+        "z": -14.6,
+        "r": 3,
+        "n": 6
+      },
+      {
+        "x": 7,
+        "z": -10,
+        "r": 4,
+        "n": 5
+      }
+    ],
+    "from": [
+      {
+        "x": -19,
+        "z": -31
+      },
+      {
+        "x": 0,
+        "z": -33
+      },
+      {
+        "x": 17,
+        "z": -29
+      },
+      {
+        "x": 18,
+        "z": -8
+      },
+      {
+        "x": -20,
+        "z": 13
+      },
+      {
+        "x": 17,
+        "z": 19
+      }
+    ]
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Unit",
+        "v": "12, solo"
+      },
+      {
+        "k": "Call",
+        "v": "Animal complaint. Raccoons, 50 to 100"
+      },
+      {
+        "k": "Where",
+        "v": "Hatchery Lane, last house on the left"
+      },
+      {
+        "k": "Caller",
+        "v": "In her driveway. They chased her to her car"
+      },
+      {
+        "k": "Trunk",
+        "v": "Shotgun and rifle"
+      }
+    ],
+    "caption": "Animal complaint, Hatchery Lane"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [900, 900],
+      "seat": "herStart",
+      "onFoot": true,
+      "label": "Mrs. Pruitt",
+      "temper": "calm",
+      "look": {
+        "sex": "f",
+        "skin": 15187876,
+        "top": 11108492,
+        "bottom": 14208960,
+        "hair": 14275788,
+        "build": "heavy",
+        "outfit": "robe",
+        "glasses": true,
+        "hairdo": "curly",
+        "old": true
+      }
+    }
+  },
+  "intents": {
+    "fight": 0,
+    "comply": 1,
+    "flee": 0
+  },
+  "asHappened": {
+    "intent": "comply"
+  },
+  "beats": [],
+  "reachItem": {
+    "fight": "phone",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Twelve, caller says she has anywhere from 50 to 100 raccoons."
+    },
+    {
+      "at": 7,
+      "text": "She had to get in her vehicle to get away from them. She wants somebody to see these things."
+    }
+  ],
+  "civilians": [
+    {
+      "id": "deputy",
+      "name": "Unit 14",
+      "sex": "m",
+      "start": "deputyGone",
+      "exit": "deputyGone",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 12946532,
+        "top": 2896964,
+        "bottom": 2435638,
+        "hair": 2759956,
+        "build": "stocky",
+        "hairdo": "buzz",
+        "glasses": false,
+        "vest": true
+      },
+      "say": ["I'm just here to see it.", "I thought you were playing."]
+    }
+  ],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Oh my God!", "Aah! You shot me!"],
+      "hit": ["Ow!", "Ow! What are you doing?"],
+      "tased": ["Aah! Turn it off!"],
+      "sprayed": ["Aah! My eyes!", "Oh! Oh, that burns!"],
+      "held": ["Ow! My arm!", "I'm an old lady!"],
+      "running": ["Oh my God."],
+      "charging": ["Get away from me!"],
+      "givesUp": ["Okay! Okay."]
+    },
+    "deputy": {
+      "scared": ["Whoa! Hey! It's me!"],
+      "shot": ["Aah! I'm on your side!"]
+    }
+  },
+  "lines": {
+    "agit": ["They're all in the back.", "I can't live like this.", "See, that one's looking at you."],
+    "gunOut": ["Are you allowed to do that?", "Oh. Is that for them?"],
+    "reach": ["It's my phone."],
+    "recording": ["I'm gonna take a picture."],
+    "stall": ["Hang on, there's one on my foot."],
+    "refuse": ["I'm not doing that.", "No. Why?"],
+    "yelled": ["Don't yell, they don't like it."],
+    "calmOk": ["Okay. Okay."],
+    "calmMeh": ["You try it."],
+    "explainOk": ["All right."],
+    "explainNo": ["That's what the last guy said."]
+  },
+  "talk": ["calm", "arrest"],
+  "radio": ["backup", "ems", "shotsFired"],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Talk to the woman in the driveway",
+      "done": {
+        "any": [
+          {
+            "near": "herStart",
+            "radius": 3.4
+          },
+          {
+            "flag": "flood"
+          }
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "text": "Follow her round the back",
+      "optional": true,
+      "now": "toBack",
+      "done": {
+        "any": [
+          {
+            "near": "backLook",
+            "radius": 4
+          },
+          {
+            "flag": "flood"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clear",
+      "text": "Shoot the raccoons. Your car has more guns and ammo",
+      "optional": true,
+      "now": "flood",
+      "done": {
+        "flag": "raccoonsDone"
+      }
+    },
+    {
+      "id": "resolve",
+      "text": "Do something about the raccoons",
+      "nudge": "Twelve, how are those raccoons coming?",
+      "done": {
+        "any": [
+          {
+            "flag": "raccoonsDone"
+          },
+          {
+            "flag": "wentHome"
+          }
+        ]
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "startled",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "event": "shot"
+              },
+              {
+                "event": "tased"
+              },
+              {
+                "event": "spray"
+              },
+              {
+                "event": "punch"
+              },
+              {
+                "event": "shove"
+              },
+              {
+                "event": "beanbag"
+              }
+            ]
+          },
+          {
+            "not": {
+              "flag": "wentHome"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "flood"
+        }
+      ]
+    },
+    {
+      "id": "nobodyFeedsThem",
+      "when": {
+        "event": "cuffed"
+      },
+      "do": [
+        {
+          "flag": "unfed"
+        }
+      ]
+    },
+    {
+      "id": "herGoesInside",
+      "when": {
+        "all": [
+          {
+            "flag": "flood"
+          },
+          {
+            "not": {
+              "event": "cuffed"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "act": {
+            "who": "driver",
+            "do": "walk",
+            "to": "herSafe",
+            "stop": 0.2
+          }
+        },
+        {
+          "act": {
+            "who": "deputy",
+            "do": "walk",
+            "to": "deputyGone",
+            "stop": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "wave1",
+      "when": {
+        "event": "critterWave",
+        "where": {
+          "n": 1
+        }
+      },
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "Oh, no. Oh, no, no, no. They think you have food!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wave2",
+      "when": {
+        "event": "critterWave",
+        "where": {
+          "n": 2
+        }
+      },
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "Some of these are mothers!"
+          }
+        },
+        {
+          "say": {
+            "who": "dispatch",
+            "text": "Twelve, we're getting calls about shots out your way. Is that you?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wave3",
+      "when": {
+        "event": "critterWave",
+        "where": {
+          "n": 3
+        }
+      },
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "Not the one with the stump tail! He's an original!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bitten",
+      "when": {
+        "event": "critterBite",
+        "count": 12
+      },
+      "do": [
+        {
+          "flag": "bitten"
+        }
+      ]
+    },
+    {
+      "id": "noGoodbye",
+      "when": {
+        "all": [
+          {
+            "flag": "raccoonsDone"
+          },
+          {
+            "any": [
+              {
+                "event": "cuffed"
+              },
+              {
+                "event": "down"
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "end": 9,
+          "reason": "cleared"
+        }
+      ]
+    }
+  ],
+  "grading": {
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "endings": [
+    {
+      "id": "overrun",
+      "name": "Overrun",
+      "text": "One officer down. The suspects were last seen washing his badge in a birdbath.",
+      "when": {
+        "officerDown": true
+      }
+    },
+    {
+      "id": "nobody",
+      "name": "Nobody Left to Feed Them",
+      "text": "The caller did not survive the response to her call. The raccoons have been told.",
+      "when": {
+        "dead": true
+      }
+    },
+    {
+      "id": "arrested",
+      "name": "In Custody",
+      "text": "The department arrested the woman who called and shot everybody else.",
+      "when": {
+        "cuffed": true
+      }
+    },
+    {
+      "id": "friendly",
+      "name": "Friendly Fire",
+      "text": "The woman who called was hit by the response to her call. The report lists her as raccoon ninety-seven.",
+      "when": {
+        "injured": true
+      }
+    },
+    {
+      "id": "home",
+      "name": "The People With the Goats",
+      "text": "She stopped feeding them and they left. Fish and Wildlife told her that six weeks ago. A new call has come in from the house with the goats.",
+      "when": {
+        "flag": "wentHome"
+      }
+    },
+    {
+      "id": "rabies",
+      "name": "Fourteen Shots in the Stomach",
+      "text": "The yard is clear. The officer starts a course of rabies shots on Monday, on paid leave.",
+      "when": {
+        "flag": "bitten"
+      }
+    },
+    {
+      "id": "cleared",
+      "name": "Definitely a Pest Problem",
+      "text": "Ninety-six raccoons, one half acre, no waiver. The trapper would have charged $48,000.",
+      "when": {
+        "flag": "raccoonsDone"
+      }
+    },
+    {
+      "id": "open",
+      "name": "Still Out There",
+      "text": "The complaint is still open. So is the bag of kibble.",
+      "when": {}
+    }
+  ],
+  "intro": "Animal complaint on Hatchery Lane.",
+  "stage": {
+    "pieces": [],
+    "people": {
+      "driver": {
+        "do": "stand",
+        "to": "officer"
+      },
+      "deputy": {
+        "do": "stand",
+        "to": "driver"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "drive",
+      "within": 3.4,
+      "first": true,
+      "acted": true,
+      "if": ["!flood", "!cuffed"],
+      "ignores": ["gun", "order"],
+      "start": "hello",
+      "away": {
+        "dist": 9,
+        "lines": ["Where are you going?", "I'm just gonna stay by the car."]
+      },
+      "broken": {
+        "any": ["Oh my God!"]
+      },
+      "nodes": [
+        {
+          "id": "hello",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hello.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "I have anywhere between 50 and 100 of these things. And-"
+            },
+            {
+              "who": "officer",
+              "say": "Okay.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "I have a guy that can euthanize them. He's, I got the license for..."
+            },
+            {
+              "who": "driver",
+              "say": "It's between September 1 and the middle of March. But there's between 50 and 100 of them. And they're coming after me."
+            },
+            {
+              "who": "driver",
+              "say": "These are all young ones. They're not part of the normal-"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "But I need authorization from law enforcement to give this man the, the right to do it."
+            },
+            {
+              "who": "officer",
+              "say": "Okay.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "Because they can't do it, and because this is only a half acre. It has to be 5 acres before, um, a tra- a trap-"
+            },
+            {
+              "who": "officer",
+              "say": "How, how long has this been going on? How did-",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "This about 6 weeks.",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "Okay. And have you lived here?"
+            },
+            {
+              "who": "driver",
+              "say": "I've been here 38 years."
+            },
+            {
+              "who": "officer",
+              "say": "So, have you been feeding them? Is that typically what-"
+            },
+            {
+              "who": "driver",
+              "say": "Yes, I know. I went through the, um, fish and game.",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "I've done, of course. Everybody. They feed cats. I've got my cats."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "backLook"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "And then with the younger ones, well, see, you're different, so they're not going to mess around, but usually they were all over me."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "And around the back, around the-"
+            },
+            {
+              "who": "officer",
+              "say": "They know that you're a source of food, so they'll come right up to you."
+            },
+            {
+              "who": "driver",
+              "say": "I went 30 hours without feeding them, and they were all over everything. I can't do that."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Talked to Fish and Wildlife?",
+                "say": "Have you talked to Fish and Wildlife?",
+                "next": "special"
+              },
+              {
+                "label": "Just show me the back",
+                "say": "Can you just show me the back?",
+                "next": "early"
+              }
+            ],
+            "silence": {
+              "after": 5,
+              "next": "okay"
+            }
+          }
+        },
+        {
+          "id": "okay",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "I need a special, either from the, the police that-"
+            },
+            {
+              "who": "officer",
+              "say": "Have you talked to Fish and Wildlife?"
+            }
+          ],
+          "next": "special"
+        },
+        {
+          "id": "special",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's exactly-"
+            },
+            {
+              "who": "officer",
+              "say": "What did they say?",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "They said, of course, in the beginning, stop feeding them."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "That's what I've done. Because the only way to get in and out of my house was to throw some food over the back."
+            },
+            {
+              "who": "officer",
+              "say": "Okay.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "There's, there's no way. I'm between a rock and a hard place, but I have people that are, are willing to do this, trap and euthanize."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "And, and, and I talked to this guy named Carl Beagle. He wanted like $500 a raccoon, and he was going to play the game."
+            },
+            {
+              "who": "officer",
+              "say": "Mhm.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "And I said-",
+              "gap": 0.15
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, that'd be a lot of money for this many raccoons."
+            },
+            {
+              "who": "driver",
+              "say": "I don't need all of them gone, and I, I feel horrific about it."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "These are the... These, I don't know."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "Some of these are mothers to the big ones. But this, I've never seen this. So, how do I get authorization..."
+            },
+            {
+              "who": "driver",
+              "say": "on a half acre? I can notify people that this is going to happen. They're going to be shot, but-",
+              "gap": 1.6
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "If it's a threat, you can",
+                "say": "Yeah. So, um, as far as, you know, if there's a threat to property, livestock, or people, you can.",
+                "next": "threat"
+              },
+              {
+                "label": "You need Fish and Wildlife",
+                "say": "As far as hunting and trapping, that's, that's Fish and Wildlife. That's all their thing.",
+                "next": "fish"
+              },
+              {
+                "label": "Just show me the back",
+                "say": "Can you just show me the back?",
+                "next": "early"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "threat2"
+            }
+          }
+        },
+        {
+          "id": "threat2",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Yeah. So, um, as far as, you know, if there's a threat to property, livestock, or people, you can."
+            }
+          ],
+          "next": "threat"
+        },
+        {
+          "id": "threat",
+          "steps": [
+            {
+              "flag": "saidYouCan"
+            },
+            {
+              "who": "officer",
+              "say": "Um, this seems like definitely a pest problem."
+            },
+            {
+              "who": "officer",
+              "say": "And so, you know, trapping would probably be preferred. But again, as far as hunting and trapping, that's, that's Fish and Wildlife. That's all their thing."
+            }
+          ],
+          "next": "comply"
+        },
+        {
+          "id": "fish",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "This seems like definitely a pest problem."
+            }
+          ],
+          "next": "comply"
+        },
+        {
+          "id": "comply",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "So, I can't come out here and authorize you to do anything. It just... You have to, um, be in compliance with them."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, but it's Fish and Game."
+            },
+            {
+              "who": "officer",
+              "say": "Yes, Fish and Game. Yeah, so-"
+            },
+            {
+              "who": "driver",
+              "say": "The man is telling me he, he isn't a hunter anyway. I got 50 and 100 of these things that have been around here for the last 6 weeks."
+            },
+            {
+              "who": "driver",
+              "say": "Oh, and then they're inside my yard and I couldn't even get outside my front door and jump into my car."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "With them, they're just coming around me. I have not fed this group. This is part of the salmon hatchery, which is right down the street."
+            },
+            {
+              "who": "officer",
+              "say": "When you contact Fish and Wildlife, they said stop feeding them. Did they give you any recommendations for getting rid of them?"
+            },
+            {
+              "who": "driver",
+              "say": "Well, they keep saying that they're going to disappear. No, they don't. So long as I'm here. Everybody around here, I'm assuming, my, they feed my cats over there. They have goats."
+            },
+            {
+              "who": "driver",
+              "say": "These are scary.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "And, and, and then the people on the other side have sheep."
+            },
+            {
+              "who": "driver",
+              "say": "And so there's always a resource for... I stopped water a month ago. I don't put water out. I just had a few."
+            },
+            {
+              "who": "driver",
+              "say": "Everybody, I mean, this has been a wonderful place to live. This has just started."
+            },
+            {
+              "who": "driver",
+              "say": "I mean, this is, and now, this is the first time they ever rushed me to the car."
+            },
+            {
+              "who": "officer",
+              "say": "I mean, let, let me see if I can get a Fish and Wildlife officer to give me a call."
+            },
+            {
+              "who": "driver",
+              "say": "You guys are super. This has been like 6 weeks of calling everyone, and I go to every... The next person, um, that they refer me to."
+            },
+            {
+              "who": "driver",
+              "say": "So I finally called, uh, the city. Um, what is it? The, C.M.C. What is that? Commerce office thing."
+            },
+            {
+              "who": "driver",
+              "say": "Oh my God.",
+              "gap": 0.7
+            },
+            {
+              "who": "officer",
+              "say": "I couldn't even tell you."
+            },
+            {
+              "who": "driver",
+              "say": "That's okay."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Radio Fish and Wildlife",
+                "say": "Twelve, can you see if there's a Fish and Wildlife officer on?",
+                "next": "radio"
+              },
+              {
+                "label": "Just show me the back",
+                "say": "Can you just show me the back?",
+                "next": "early"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "deputy"
+            }
+          }
+        },
+        {
+          "id": "radio",
+          "steps": [
+            {
+              "flag": "calledFish"
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, for what?",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "Raccoons.",
+              "gap": 0.15
+            },
+            {
+              "who": "dispatch",
+              "say": "Okay. I'll try and get a hold of somebody.",
+              "gap": 1.8
+            }
+          ],
+          "next": "deputy"
+        },
+        {
+          "id": "deputy",
+          "steps": [
+            {
+              "act": {
+                "who": "deputy",
+                "do": "walk",
+                "to": "deputyStart",
+                "stop": 0.3
+              }
+            },
+            {
+              "wait": 5
+            },
+            {
+              "who": "driver",
+              "say": "Did this call come out?"
+            },
+            {
+              "who": "deputy",
+              "say": "Yeah. I thought you were playing.",
+              "gap": 0.5
+            },
+            {
+              "who": "driver",
+              "say": "What?",
+              "gap": 0.15
+            },
+            {
+              "who": "deputy",
+              "say": "I thought you were playing. So, I had to come out here and see it, too."
+            },
+            {
+              "who": "driver",
+              "say": "And it is funny, too, when you think about it. But these are all young animals, they're 4 and 6 months old."
+            },
+            {
+              "who": "driver",
+              "say": "They're not the normal ones that all of us around here have known over the years and they die off. This is, and I feel so sorry for them."
+            },
+            {
+              "who": "driver",
+              "say": "But they're, they're now, these big ones, they fight, and see, they're fighting with the other ones. I'm listening to animals screaming."
+            },
+            {
+              "who": "driver",
+              "say": "And the funny, not funny, I told my, the neighbor in the back, and she says, yeah, I've seen more than normal. I said, well, you should come to my house."
+            },
+            {
+              "who": "deputy",
+              "say": "This is the most raccoons I have ever seen.",
+              "gap": 1
+            },
+            {
+              "who": "driver",
+              "say": "You haven't seen nothing. If you go on my top deck, they're up there pooping, and I have to clean it up every day like dog poop, and then I wash it off. I can't live like this.",
+              "gap": 0.2
+            },
+            {
+              "who": "officer",
+              "say": "So, you said you got a guy who can help trap and-"
+            },
+            {
+              "who": "driver",
+              "say": "He's a licensed trapper.",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "So, and in terms of acreage, that's not an issue?"
+            },
+            {
+              "who": "driver",
+              "say": "It is an issue."
+            },
+            {
+              "who": "officer",
+              "say": "Well, in terms of trapping, yes. That would be an issue. But-"
+            },
+            {
+              "who": "driver",
+              "say": "Well, what he's going to do is talk to some trappers."
+            },
+            {
+              "who": "officer",
+              "say": "Mhm.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "But I had a trapper that, that, he wanted $400 to come up here every day after he sets the trap. And I said, what are you talking about? He said, well, on the days they're in the traps."
+            },
+            {
+              "who": "driver",
+              "say": "I said, don't you think if I see them in a trap, I can call you?"
+            },
+            {
+              "who": "driver",
+              "say": "And he didn't like that. Plus, I figured out at, at least 50 of these raccoons. I can't afford $25,000.",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "He's, he's gouging it. His name is Carl Beagle, like the dog."
+            },
+            {
+              "who": "officer",
+              "say": "Okay.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "He's the only one I've been able to find. So, this gentleman that can actually shoot them on the spot can't, because of the restriction of the size."
+            },
+            {
+              "who": "driver",
+              "say": "That's what I was thinking, from law enforcement or from the county or from Fish and Game, can there be a waiver under this condition, which is highly unusual?"
+            },
+            {
+              "who": "driver",
+              "say": "So, they're all in the back. See, you guys are different. You know, I mean, they know me as a woman, and, and that I'm, I'm here to feed them.",
+              "gap": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "Cuz this is the only way I can get rid of them, is to throw kibbles over the deck."
+            },
+            {
+              "who": "officer",
+              "say": "Can you show me what you're talking about, and the damage they're causing on the back side of your house?"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "early",
+          "steps": [
+            {
+              "flag": "skipped"
+            },
+            {
+              "who": "driver",
+              "say": "Yes. They're all in the back."
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "flag": "toBack"
+            },
+            {
+              "who": "driver",
+              "say": "Okay, come this way."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "backLook",
+                "stop": 0.3
+              }
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "act": {
+                "who": "deputy",
+                "do": "walk",
+                "to": "deputyBack",
+                "stop": 0.3
+              }
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "within": 2.8,
+      "acted": true,
+      "when": {
+        "all": [
+          {
+            "flag": "toBack"
+          },
+          {
+            "near": "backLook",
+            "radius": 4.2
+          }
+        ]
+      },
+      "if": ["!flood", "!cuffed"],
+      "ignores": ["gun", "order"],
+      "start": "look",
+      "away": {
+        "dist": 11,
+        "lines": ["Did you see them?", "They're over here."]
+      },
+      "broken": {
+        "any": ["Oh my God!"]
+      },
+      "nodes": [
+        {
+          "id": "look",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "burl"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Waiting to see if a Fish and Wildlife officer, if there's one on, if he can call me and help us. Give some guidance.",
+              "gap": 0.6
+            },
+            {
+              "who": "driver",
+              "say": "I haven't been able to... This is just the beginning here."
+            },
+            {
+              "who": "driver",
+              "say": "So, I haven't been able, I've been blowing leaves and stuff. Even a blower, I've sprayed them with ammonia, I've sprayed them with vinegar. I have some type of a deodorizer.",
+              "gap": 2
+            },
+            {
+              "who": "officer",
+              "say": "Mhm.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "I can't do anything. This is just... This is probably one third of them.",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "A third of them? There's more?",
+              "gap": 0.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "burl"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, that whole... See that, that whole back area there?"
+            },
+            {
+              "who": "officer",
+              "say": "Oh, yeah, I see there's more.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "I've thrown food over there, and then down here is where they, then they have no water. I thought it was water.",
+              "gap": 1
+            },
+            {
+              "who": "deputy",
+              "say": "And you think these have come from the hatchery, a lot of them?"
+            },
+            {
+              "who": "driver",
+              "say": "That's the suggestion that was made, that the, that the salmon are running, so it may attract them."
+            },
+            {
+              "who": "deputy",
+              "say": "Okay.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "But I've never had anything like-"
+            },
+            {
+              "who": "officer",
+              "say": "When did you first start feeding them? Was it like a couple months ago, or a couple weeks?",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "How do I get rid of these?"
+            },
+            {
+              "who": "officer",
+              "say": "When did you just start feeding them, in general?"
+            },
+            {
+              "who": "driver",
+              "say": "What? When I got here, 38 years ago.",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "Oh, so... It's been nothing like this."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's the average been?",
+                "say": "What's the average been, the last 38 years? Just a couple raccoons?",
+                "next": "average"
+              },
+              {
+                "label": "Let's deal with these",
+                "say": "All right. Let's, uh, let's deal with these.",
+                "next": "decide"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "average2"
+            }
+          }
+        },
+        {
+          "id": "average2",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What's the average been, the last 38 years? Just a couple raccoons?"
+            }
+          ],
+          "next": "average"
+        },
+        {
+          "id": "average",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "All over. I mean, they're, they live in different people's properties. They're just not here."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "So... I don't know. The average of... I've had six females a year, and there's some of them that have one, have two, have three, have four. There's one female this year that had five."
+            },
+            {
+              "who": "driver",
+              "say": "They don't really live here. They live in the back. They come to... This seems to come out of that area, all down there that I see."
+            },
+            {
+              "who": "officer",
+              "say": "So, I did a little skim of the Fish and Wildlife website, in terms of raccoons."
+            },
+            {
+              "who": "driver",
+              "say": "Right.",
+              "gap": 0.15
+            },
+            {
+              "who": "officer",
+              "say": "Uh, they mentioned a den site. Do you know if there are dens nearby that they go to, to sleep?"
+            },
+            {
+              "who": "driver",
+              "say": "That's the thing. They go someplace at night to sleep. Once they've been satisfied with what food was out and left, they, they disappear."
+            },
+            {
+              "who": "driver",
+              "say": "But this group has been sitting around. I waited, it was 1:30 this morning before I could get my cat in, the one that stays in. And he waited, the all clear, and then I got him in there."
+            },
+            {
+              "who": "driver",
+              "say": "But this is... And this is, you know, there's some of the older males that just have like a stump tail. Those were the original ones here, but this is all... You can't recognize all of them.",
+              "gap": 0.6
+            },
+            {
+              "who": "driver",
+              "say": "The guy that's, Carl Beagle told me to get a paint gun. Give them different colors so I can identify what clan they're with. I said-"
+            },
+            {
+              "who": "deputy",
+              "say": "This is wild.",
+              "gap": 0.2
+            },
+            {
+              "who": "driver",
+              "say": "You're dealing with a woman, okay? I'm, I'm an old lady, and I've been here a half of my life, but I've never encountered this before."
+            },
+            {
+              "who": "driver",
+              "say": "I went online and looked it up, the, um, North Harlow County, uh, raccoon, bears, and what else is a, coyote infestation. Each one of those had about four, four or five pages of people."
+            },
+            {
+              "who": "officer",
+              "say": "So, 35 years ago you first started feeding small animals, and then all of a sudden did it explode like this?"
+            },
+            {
+              "who": "driver",
+              "say": "Six weeks ago.",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "Six weeks ago, all of a sudden, you had like 100 raccoons?"
+            },
+            {
+              "who": "driver",
+              "say": "Oh, God. Once they, and then I'm told that they will go and tell their friends."
+            },
+            {
+              "who": "deputy",
+              "say": "Well, yeah, looks like they did.",
+              "gap": 0.5
+            },
+            {
+              "who": "officer",
+              "say": "So, before 6 weeks ago, how many on average would come up here that you'd feed?"
+            },
+            {
+              "who": "driver",
+              "say": "The mothers and their babies-"
+            },
+            {
+              "who": "officer",
+              "say": "Like a dozen or something?"
+            },
+            {
+              "who": "driver",
+              "say": "See, this is what's happening that never was.",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "The fighting?"
+            },
+            {
+              "who": "driver",
+              "say": "Because they're all inner, their uncles and aunts and whatever. Probably six to 10, maybe, females. I never bothered, because they weren't a mess."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 0.15
+            },
+            {
+              "who": "driver",
+              "say": "They weren't a mess.",
+              "gap": 0.8
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [
+            {
+              "wait": 1
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's a threat. Step back.",
+                "say": "All right. Yeah. That's a threat to people. Step back for me.",
+                "next": "threat"
+              },
+              {
+                "label": "Throw them some food",
+                "say": "Throw them some food. See what they do.",
+                "next": "kibble"
+              },
+              {
+                "label": "Stop feeding them",
+                "say": "Ma'am, you have to stop feeding them.",
+                "next": "stop"
+              },
+              {
+                "label": "Try Fish and Wildlife again",
+                "say": "Twelve, you ever get anybody at Fish and Wildlife?",
+                "next": "wait"
+              }
+            ],
+            "silence": {
+              "after": 12,
+              "next": "quiet"
+            }
+          }
+        },
+        {
+          "id": "threat",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What, now?",
+              "gap": 0.7
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Go stand over by the house."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "herSafe",
+                "stop": 0.2
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Oh, I can't look."
+            }
+          ],
+          "next": "flood"
+        },
+        {
+          "id": "kibble",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's what I do. That's all I can do.",
+              "gap": 0.6
+            },
+            {
+              "flag": "kibble"
+            },
+            {
+              "wait": 3.5
+            },
+            {
+              "who": "driver",
+              "say": "See, they, oh. There's more of them."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Okay, stop. Stop throwing it.",
+              "gap": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "I'm not. That's the whole bag.",
+              "gap": 0.4
+            }
+          ],
+          "next": "flood"
+        },
+        {
+          "id": "stop",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "And then what?",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "And then they go bother somebody else."
+            },
+            {
+              "who": "driver",
+              "say": "I went 30 hours."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Go longer than that."
+            },
+            {
+              "who": "driver",
+              "say": "Okay.",
+              "gap": 1.6
+            },
+            {
+              "flag": "goHome"
+            },
+            {
+              "flag": "wentHome"
+            },
+            {
+              "wait": 5
+            },
+            {
+              "who": "driver",
+              "say": "Huh.",
+              "gap": 0.5
+            },
+            {
+              "who": "deputy",
+              "say": "Where are they going?",
+              "gap": 2
+            },
+            {
+              "who": "driver",
+              "say": "The people with the goats.",
+              "gap": 0.8
+            }
+          ],
+          "end": 5,
+          "reason": "warned"
+        },
+        {
+          "id": "wait",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, I got a hold of them. They said, uh, he's off till Monday.",
+              "gap": 1.6
+            },
+            {
+              "who": "dispatch",
+              "say": "They said stop feeding them.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "That's what they told me.",
+              "gap": 0.5
+            },
+            {
+              "who": "deputy",
+              "say": "Is that one coming over here?",
+              "gap": 1.5
+            }
+          ],
+          "next": "flood"
+        },
+        {
+          "id": "quiet",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "See, now they're looking at you.",
+              "gap": 0.5
+            },
+            {
+              "who": "deputy",
+              "say": "Is that one coming over here?",
+              "gap": 1.4
+            }
+          ],
+          "next": "flood"
+        },
+        {
+          "id": "flood",
+          "steps": [
+            {
+              "flag": "flood"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "within": 12,
+      "if": ["cuffed", "!raccoonsDone"],
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What did I do?",
+              "gap": 1
+            },
+            {
+              "who": "driver",
+              "say": "Who's gonna feed them?",
+              "gap": 0.4
+            },
+            {
+              "who": "driver",
+              "say": "They're gonna be mad if nobody feeds them.",
+              "gap": 2
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "within": 70,
+      "acted": true,
+      "when": {
+        "flag": "raccoonsDone"
+      },
+      "if": ["!cuffed", "!down"],
+      "ignores": ["gun", "order", "shot", "hit", "tased"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "officer",
+                "stop": 2.2
+              }
+            },
+            {
+              "act": {
+                "who": "deputy",
+                "do": "walk",
+                "to": "deputyBack",
+                "stop": 0.3
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Is that all of them?",
+              "gap": 3
+            },
+            {
+              "who": "officer",
+              "say": "I think so, ma'am.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "Oh my God.",
+              "gap": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "I feel horrific about it.",
+              "gap": 2
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, I got Fish and Wildlife calling you back. You still need them?",
+              "gap": 1.5
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "No, we're good",
+                "say": "No. No, I think we're good.",
+                "next": "good"
+              },
+              {
+                "label": "Ask them for a waiver",
+                "say": "Can you ask them if they do, like, a waiver?",
+                "next": "waiver"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "none"
+            }
+          }
+        },
+        {
+          "id": "good",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Okay. He said to tell her stop feeding them.",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Okay.",
+              "gap": 0.8
+            }
+          ],
+          "next": "third"
+        },
+        {
+          "id": "waiver",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "A waiver for what?",
+              "gap": 1.2
+            },
+            {
+              "who": "officer",
+              "say": "Uh, for raccoons."
+            },
+            {
+              "who": "dispatch",
+              "say": "How many?",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "Like a hundred.",
+              "gap": 1.5
+            },
+            {
+              "who": "dispatch",
+              "say": "He said he's gonna call you back.",
+              "gap": 2.5
+            }
+          ],
+          "next": "third"
+        },
+        {
+          "id": "none",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve?",
+              "gap": 0.15
+            },
+            {
+              "who": "dispatch",
+              "say": "I'll tell him you're busy.",
+              "gap": 2
+            }
+          ],
+          "next": "third"
+        },
+        {
+          "id": "third",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That was probably one third of them.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "A third of them?",
+              "gap": 1.2
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        }
+      ]
+    }
+  ]
+}
