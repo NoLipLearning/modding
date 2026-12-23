@@ -1,5 +1,6 @@
 import { HANDLER, bodyFrame } from './bodies';
 import { reelFrame } from './carHit';
+import { fleetFrame } from './fleet';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
 import { crewFrame, fireFrame } from './fireCrew';
@@ -306,6 +307,7 @@ export function recordFrame(world: World): void {
             ...(c.ambulance ? { ambulance: true } : {}),
             ...(c.engine ? { engine: true as const } : {}),
             ...(c.flats ? { flats: c.flats } : {}),
+            ...(c.wear ? { wear: c.wear } : {}),
             ...(c.window !== undefined ? { stopped: true, window: c.window } : {}),
             ...(c.hirail ? { hirail: true } : {}),
             ...(c.suv ? { suv: true, rear: c.rear ?? 0 } : {}),
@@ -314,6 +316,7 @@ export function recordFrame(world: World): void {
           })),
         }
       : {}),
+    ...(world.fleet ? { fleet: fleetFrame(world) } : {}),
     ...(world.strips?.length ? { strips: world.strips.map((s) => ({ a: { ...s.a }, b: { ...s.b } })) } : {}),
     ...(world.crashes?.length
       ? { crashes: world.crashes.map((c) => ({ x: c.at.x, z: c.at.z, yaw: c.yaw, age: world.t - c.t })) }

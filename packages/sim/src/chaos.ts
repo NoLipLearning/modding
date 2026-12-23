@@ -69,8 +69,10 @@ export type ChaosOpts = {
 };
 
 const GRADES = ['S', 'A', 'B', 'C', 'D', 'F'];
-// Without the K9 call, so the bot's old seeds still play the same (qa/k9Find.qa.test.ts covers it).
-const COMMAND_IDS = (Object.keys(COMMANDS) as (keyof typeof COMMANDS)[]).filter((id) => id !== 'k9');
+// Without the K9 and fleet calls, so the bot's old seeds still play the same (qa/k9Find and qa/fleet cover them).
+const COMMAND_IDS = (Object.keys(COMMANDS) as (keyof typeof COMMANDS)[]).filter(
+  (id) => id !== 'k9' && id !== 'ammo' && id !== 'repair',
+);
 
 /**
  * A restless rookie: walks toward the suspect (around walls, kicking in a door that won't open) or

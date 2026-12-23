@@ -477,9 +477,9 @@ export function shootMedic(
   const e = world.ems;
   const m = e?.medics[i];
   if (!e || !m || m.gone) return;
-  if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, { blow, by, dead: dmg >= 60 });
-  const first = !e.medics.some((x) => x.down);
   const dead = blow?.dead ?? dmg >= 60;
+  if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, { blow, by, dead });
+  const first = !e.medics.some((x) => x.down);
   // Knocked down by a car and still alive: up again, and back to work.
   const up = weapon === 'car' && !dead;
   if (weapon !== 'taser') dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead, up });

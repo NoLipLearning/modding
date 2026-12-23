@@ -98,6 +98,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     // Things that lie where they are: passed through as they stand.
     ...(a.reels ? { reels: a.reels } : {}),
     ...(a.strips ? { strips: a.strips } : {}),
+    ...(a.fleet ? { fleet: lerpFleet(a.fleet, b.fleet, k) } : {}),
     ...(a.crashes ? { crashes: a.crashes.map((c) => ({ ...c, age: c.age + (t - a.t) })) } : {}),
     ...(a.cars
       ? {
@@ -160,6 +161,20 @@ function lerpK9(a: NonNullable<Frame['k9']>, b: Frame['k9'], k: number): NonNull
       yaw: p.yaw + wrapAngle(q.yaw - p.yaw) * k,
       ...limp(p, q.body, k),
     },
+  };
+}
+
+function lerpFleet(
+  a: NonNullable<Frame['fleet']>,
+  b: Frame['fleet'],
+  k: number,
+): NonNullable<Frame['fleet']> {
+  return {
+    ...a,
+    drones: a.drones.map((d) => {
+      const n = b?.drones.find((x) => x.kind === d.kind);
+      return n ? { ...d, pos: lv(d.pos, n.pos, k), yaw: d.yaw + wrapAngle(n.yaw - d.yaw) * k } : d;
+    }),
   };
 }
 

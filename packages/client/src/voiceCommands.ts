@@ -19,6 +19,14 @@ const PHRASES: readonly [VoiceAction, RegExp][] = [
   ['runLicense', /\brun (his |her |their |the |a |that )?licen[cs]e\b/],
   ['plate', /\brun (the |that |this )?(plate|tag)s?\b/],
   ['ems', /\b(e ?m ?s|ambulance|medics?|paramedics?)\b/],
+  [
+    'ammo',
+    /\b(low on|out of|need|more|get me|bring me|send)( me)?( some| more)* (ammo|ammunition|bullets|mags|magazines)\b/,
+  ],
+  [
+    'repair',
+    /\b(fix|repair) (my |the |our |this )?(car|cruiser|vehicle|unit|tyres?|tires?)\b|\bfleet services?\b|\bneed (a )?(repairs?|mechanic|tow)\b/,
+  ],
   ['k9', /\b(k ?9|k nine|canine)\b|\b(send|get|call|bring)( me| in| for)? (the |a )?dog\b/],
   ['backup', /\b(request(ing)?|need|send|call( for)?|get me) (some )?back ?up\b|\bbackup\b/],
   ['behind', /\bhands behind (your |ur )?back\b/],
