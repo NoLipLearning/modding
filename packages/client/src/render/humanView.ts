@@ -30,6 +30,7 @@ import { createLife, type LifeInput } from './life';
 import { armClear, clearArms } from './armClear';
 import { createPersonHands, type HandUse } from './personHands';
 import { createBodyActing } from './bodyActing';
+import { createSteps, SHIN } from './steps';
 
 export type HumanColors = {
   skin: number;
@@ -71,7 +72,7 @@ export type HumanView = {
   /** A hit at time `t` (strength `k`, 1 = a pistol round) that knocks the body along (`dx`, `dz`). */
   jolt(t: number, k: number, dx: number, dz: number): void;
   /** Places every joint exactly where a sim skeleton says (used for ragdolls). */
-  applySkeleton(skel: Skeleton): void;
+  applySkeleton(skel: Skeleton, t?: number): void;
   /** The body parts (sculpted body and extras, not the gun or phone), hidden when a skinned character takes over. */
   bodyMeshes: THREE.Mesh[];
   /** Pivots were moved by something else; `applyPose` must reset them first. */
@@ -183,6 +184,9 @@ const PARENTS: readonly (readonly [PivotName, PivotName | null])[] = [
 const _inv = new THREE.Matrix4();
 const _local = new THREE.Matrix4();
 const _scale = new THREE.Vector3();
+/** Seconds to go from moving on their own to falling, and from lying there to getting up. */
+const FALL_S = 0.12;
+const RISE_S = 0.4;
 
 /** Sim joints store R row-major with the joint's axes as columns. */
 function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
@@ -199,6 +203,7 @@ let made = 0;
 export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanView {
   const life = createLife(++made * 7919);
   const acting = createBodyActing(made);
+  const steps = createSteps();
   const around = armClear();
   let colors = c;
   let variant = variantFor(c);
@@ -235,6 +240,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   };
   const LL = leg(1);
   const RL = leg(-1);
+  const legs = [LL, RL];
   const pivots: Record<PivotName, THREE.Object3D> = {
     root,
     hips,
@@ -304,7 +310,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   /** One hole in one part. */
   const dig = (pivot: PivotName, at: THREE.Vector3Like, radius: number, seed: number, later?: boolean) => {
     const [w, h] = sculpt.scaleOf(pivot);
-    digs.push({ pivot, x: at.x / w, y: at.y / h, z: at.z / w, r: radius, seed });
+    // Kept as it is on the straight leg: the foot may be turned another way when it is dug again.
+    const flat = sculpt.straight(pivot, at);
+    digs.push({ pivot, x: flat.x / w, y: flat.y / h, z: flat.z / w, r: radius, seed });
     sculpt.carve(pivot, at, radius, seed, later);
     if (pivot === 'handL' || pivot === 'handR') fingers.wound(pivot === 'handL' ? 'L' : 'R');
   };
@@ -348,6 +356,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       m.geometry.dispose();
       bodyMeshes.splice(bodyMeshes.indexOf(m), 1);
     }
+    sculpt.dispose();
     sculpt = createSculptBody(colors, pivots);
     sculpt.setPants(pantsDown);
     for (const m of sculpt.meshes) m.visible = shown;
@@ -479,6 +488,52 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const worlds = new Map<PivotName, THREE.Matrix4>(PARENTS.map(([n]) => [n, new THREE.Matrix4()]));
   let free = false;
   let ragdoll = false;
+  let floorY = 0;
+  const setAnkles = () => {
+    sculpt.setAnkle('L', steps.ankles[0]);
+    sculpt.setAnkle('R', steps.ankles[1]);
+  };
+  // Going down and getting up: the joints go from where they were last drawn to where they are now.
+  const joints = PARENTS.map(([n]) => pivots[n]);
+  const from = joints.map(() => ({ p: new THREE.Vector3(), q: new THREE.Quaternion() }));
+  let crossAt = -9;
+  let crossFor = 0;
+  let drawn = false;
+  /** When this body was last drawn. */
+  let drawnAt = 0;
+  const crossover = (t: number, over: number, to: THREE.Vector3Like = root.position) => {
+    crossAt = -9;
+    // A cut, a seek or another call: nothing to blend from.
+    if (!drawn || t < drawnAt || t - drawnAt > 0.5) return;
+    joints.forEach((j, i) => {
+      from[i]!.p.copy(j.position);
+      from[i]!.q.copy(j.quaternion);
+    });
+    // Somewhere else altogether: that is a cut too.
+    if (rootWas.p.distanceTo(to as THREE.Vector3) > 2) return;
+    from[0]!.p.copy(rootWas.p);
+    from[0]!.q.copy(rootWas.q);
+    crossAt = t;
+    crossFor = over;
+  };
+  const rootWas = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
+  const settle = (t: number) => {
+    if (t < drawnAt) crossAt = -9;
+    drawn = true;
+    drawnAt = t;
+    const u = (t - crossAt) / (crossFor || 1);
+    if (u >= 0 && u < 1) {
+      const k = 1 - u * u * (3 - 2 * u);
+      joints.forEach((j, i) => {
+        j.position.lerp(from[i]!.p, k);
+        j.quaternion.slerp(from[i]!.q, k);
+      });
+    }
+    rootWas.p.copy(root.position);
+    rootWas.q.copy(root.quaternion);
+  };
+  /** The time of the live pose being set, or null for a pose on its own. */
+  let live: number | null = null;
   let lastPose: readonly number[] = [];
   let character: CharacterRig | null = null;
   let wantCharacter = true;
@@ -551,6 +606,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       }
       sculpt.carve(d.pivot, at, d.r, d.seed, true);
     }
+    setAnkles();
   };
 
   rig?.dress();
@@ -708,6 +764,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         }
     },
     disposePerformance() {
+      sculpt.dispose();
       face.disposePerformance();
       rig?.release();
     },
@@ -839,7 +896,11 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (rig && !asked) rig.step(t, { neck: !ragdoll });
       asked = false;
     },
-    applySkeleton(skel) {
+    applySkeleton(skel, t = clock) {
+      if (!ragdoll) {
+        floorY = root.position.y;
+        crossover(t, FALL_S, skel.root.p);
+      }
       life.reset();
       doing = undefined;
       acting.reset();
@@ -853,19 +914,37 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         // Sim joints are in world metres; pivots live under the scaled root.
         if (parent) pivots[name].position.divideScalar(BODY_SCALE);
       }
+      steps.reset();
+      for (const i of [0, 1]) {
+        // Loose feet, clear of the floor. The shin's own axes say how it lies.
+        const e = worlds.get(i ? 'kneeR' : 'kneeL')!.elements;
+        const ankleY = (e[13]! - e[5]! * SHIN * BODY_SCALE - floorY) / BODY_SCALE;
+        steps.loose(i as 0 | 1, ankleY, Math.atan2(-e[9]!, e[5]!), 0.25);
+      }
+      setAnkles();
+      settle(t);
     },
     jolt(t, k, dx, dz) {
       if (Math.abs(t - clock) < 0.3) rig?.flinch(k, dx, dz);
       life.hit(t, k, dx, dz);
     },
     applyLivePose(a, f) {
+      live = f.t;
       this.applyPose(life.apply(a, f));
+      live = null;
       doing = f.fingers;
+      const stand = () => {
+        steps.apply(root, hips, legs, life.gait);
+        setAnkles();
+        settle(f.t);
+      };
       const clear = () => {
         clearArms(pivots, variant, gun.visible || knife.visible ? [] : propCorners(), around, f.t);
       };
+      steps.pose(hips, legs);
       if (!f.acting) {
         acting.reset();
+        stand();
         return clear();
       }
       const o = acting.step(a, { ...f, voice: f.voice ?? 0, ...f.acting });
@@ -893,9 +972,19 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         arm.sh.rotation.z += z;
         arm.el.rotation.x += el;
       }
+      stand();
       clear();
     },
     applyPose(a) {
+      if (live !== null) {
+        if (ragdoll) crossover(live, RISE_S);
+      } else {
+        // Just a pose (sitting in the car): nothing is left of the last step they took.
+        drawn = false;
+        steps.reset();
+        for (const q of steps.ankles) q.identity();
+        setAnkles();
+      }
       ragdoll = false;
       lastPose = a;
       if (free) {

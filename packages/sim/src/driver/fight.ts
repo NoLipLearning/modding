@@ -163,18 +163,6 @@ function clutchPose(t: number): number[] {
   return out;
 }
 
-/** The legs step while he walks (smaller than a run). `amt` 0 to 1. */
-export function stride(out: number[], phase: number, amt: number): void {
-  const s = Math.sin(phase);
-  const c = Math.cos(phase);
-  out[12]! += s * 0.7 * amt;
-  out[14]! -= s * 0.7 * amt;
-  out[13] = Math.max(out[13] ?? 0, Math.max(0, -c) * 1.0 * amt + 0.1);
-  out[15] = Math.max(out[15] ?? 0, Math.max(0, c) * 1.0 * amt + 0.1);
-  out[6]! -= s * 0.4 * amt;
-  out[9]! += s * 0.4 * amt;
-}
-
 /** True when this man walked this tick (and clears it): the legs should step. */
 export function walkedThisTick(d: Driver): boolean {
   const w = !!d.fight?.walk;

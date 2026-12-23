@@ -42,6 +42,13 @@ const ALLOWED = new Set([
   // Body proportions (constants and a pure function), so the drawn body matches the hit zones.
   'RIG',
   'hipHeight',
+  // Pure: how long a step is, how long a foot stays down, and the swing of a stride on a list of pose
+  // angles the view owns (gait.ts), so the drawn feet keep step with the legs the rules hit.
+  'strideLength',
+  'groundShare',
+  'strideRate',
+  'setOff',
+  'swing',
   // Plan 13: punch and shove timing constants, read by the chest camera to draw the fists.
   'PUNCH',
   'SHOVE',
