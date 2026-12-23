@@ -1610,6 +1610,9 @@ export function createActor(seed: number, resting: Partial<Controls> = {}) {
         manner[m] += (to - manner[m]) * (1 - Math.exp(-dt * 9));
         if (manner[m] > 0.02) sayAs(said, o, m, manner[m] * talk, t);
       }
+      // Eyes turned aside show their whites: that is how anybody can tell where they are looking.
+      const aside = mood === 'out' ? 0 : clamp((Math.hypot(o.gx, o.gy) - 0.22) / 0.4);
+      o.white = Math.max(o.white, 0.8 * aside * aside * (3 - 2 * aside));
       // A blink: quick down, shut for a moment, slower up. Slower altogether when drunk or worn out.
       const b = (t - blinkFrom) / slow;
       const k =
