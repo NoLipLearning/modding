@@ -95,7 +95,7 @@ the car is inside whatever building it hit.
 
 `firWood` (a belt of forest along x: `len`, `d`, `seed`), `firTree` (`h`, `seed`), `burlTree`, `ferns` (`w`, `d`, `n`), `shingleShed`,
 `woodsHouse`, `backDeck`, `mossLog`, `woodsFloor` (`w`, `d`, `moss`) and `kibble`. To see them standing in place, and every
-raccoon pose: `/raccoons.html?show=place`, `poses`, `crowd` or `lady`, with `&eye=x,y,z&look=x,y,z`.
+raccoon pose: `/raccoons.html?show=place`, `poses`, `crowd`, `dead` or `lady`, with `&eye=x,y,z&look=x,y,z`.
 
 ### Raccoons
 
