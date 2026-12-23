@@ -2,7 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { pose } from '../src/skeleton';
 import { seedOf, staggerPose, surge, twitchPose, weave } from '../src/unsteady';
 import { damageDriver } from '../src/combat';
-import { emptyInput, runAct, step } from '../src/index';
+import { createWorld, emptyInput, runAct, step } from '../src/index';
+import { CATALOG } from './content';
 import { makeWorld, runUntil } from './helpers';
 import type { World } from '../src/index';
 
@@ -163,4 +164,31 @@ describe('in an ordinary call', () => {
     expect(starts).toBeGreaterThan(0);
     expect(most).toBeLessThan(0.45);
   });
+});
+
+describe('the ordinary calls with somebody who cannot keep still', () => {
+  /** The furthest any joint moves in one tick, in the first eight seconds with nobody near him. */
+  const jolt = (id: string, still: boolean) => {
+    const incident = CATALOG.incidents.find((i) => i.id === id)!;
+    const w = createWorld(CATALOG.levels[incident.level]!, incident, { seed: 2, driverMode: 'comply' });
+    let far = 0;
+    let last: number[] | null = null;
+    for (let i = 0; i < 240; i++) {
+      step(w, emptyInput(w));
+      if (still && w.driver.stage) w.driver.stage.twitch = 0;
+      const p = w.driver.pose.slice();
+      expect(p.every(Number.isFinite)).toBe(true);
+      if (last && i > 60) far = Math.max(far, ...p.map((v, k) => Math.abs(v - last![k]!)));
+      last = p;
+    }
+    return { far, twitch: w.driver.stage?.twitch };
+  };
+  test.each(['grill-incident', 'gamer-welfare', 'gas-station-armed'])(
+    '%s: he twitches from the start',
+    (id) => {
+      const on = jolt(id, false);
+      expect(on.twitch).toBeGreaterThan(0.2);
+      expect(on.far).toBeGreaterThan(jolt(id, true).far * 1.5);
+    },
+  );
 });

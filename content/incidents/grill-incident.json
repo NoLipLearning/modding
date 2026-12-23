@@ -300,6 +300,19 @@
     }
   ],
   "triggers": {
+    "jitters": {
+      "when": {
+        "after": 0.2
+      },
+      "do": [
+        {
+          "act": {
+            "who": "driver",
+            "twitch": 0.3
+          }
+        }
+      ]
+    },
     "arrive": {
       "do": [
         {

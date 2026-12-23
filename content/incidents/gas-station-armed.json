@@ -325,7 +325,8 @@
         {
           "act": {
             "who": "driver",
-            "face": "panicked"
+            "face": "panicked",
+            "twitch": 0.35
           }
         },
         {
@@ -345,7 +346,8 @@
         {
           "act": {
             "who": "driver",
-            "unwear": "waistGrip"
+            "unwear": "waistGrip",
+            "twitch": 0
           }
         },
         {
@@ -626,7 +628,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "panicked"
+                "face": "panicked",
+                "twitch": 0.55
               }
             }
           ],
@@ -952,7 +955,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "panicked"
+                "face": "panicked",
+                "twitch": 0.55
               }
             },
             {
@@ -1456,7 +1460,8 @@
             {
               "act": {
                 "who": "driver",
-                "face": "exhausted"
+                "face": "exhausted",
+                "twitch": 0.15
               }
             },
             {
