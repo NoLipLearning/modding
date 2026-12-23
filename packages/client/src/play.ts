@@ -1422,6 +1422,7 @@ export function createPlay(d: PlayDeps) {
       damage = 0;
       hitMarks = [];
       flash = 0;
+      trip = 0;
       stepPhase = 0;
       testInput = {};
       gore.reset();
@@ -1442,6 +1443,9 @@ export function createPlay(d: PlayDeps) {
     stop(): void {
       carRadio.stop();
       partyMusic.stop();
+      // Leaving with the powder still working: its hum and its colours stay behind.
+      trip = 0;
+      sfx.tripHum(0);
       input.end();
       voice.want(false);
       mic.close();

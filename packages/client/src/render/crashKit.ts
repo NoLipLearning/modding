@@ -189,10 +189,23 @@ export function headphones(): THREE.Group {
   return k.build('wear:headphones');
 }
 
+/**
+ * The sole of a sandal cut to the drawn bare foot (`LAST.bare` in anatomy.ts): round at the heel, wider at
+ * the ball. Square ones met in the middle, so a man lying face down had one plank across both feet.
+ */
+export function footSole(y: number, thick: number): THREE.BufferGeometry {
+  const [heel, ball, back, front] = [0.092, 0.108, -0.035, 0.222];
+  const s = new THREE.Shape();
+  s.absarc(0, front, ball, 0, Math.PI, false);
+  s.absarc(0, back, heel, Math.PI, 2 * Math.PI, false);
+  const g = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false, curveSegments: 10 });
+  return g.rotateX(Math.PI / 2).translate(0, y + thick / 2, 0);
+}
+
 /** A flip-flop on a bare foot, in the knee joint's own space (the drawn foot is big and round). */
 export function wornFlipFlop(): THREE.Group {
   const k = new PartKit();
-  k.box(0x1f9a8a, [0.19, 0.03, 0.4], [0, -0.283, 0.07]);
+  k.add(paint(0x1f9a8a), footSole(-0.283, 0.03), [0, 0, 0]);
   for (const s of [-1, 1])
     k.box(0xe05a2a, [0.026, 0.024, 0.16], [s * 0.036, -0.212, 0.125], [0.3, -s * 0.5, 0]);
   return k.build('wear:flipFlop');
