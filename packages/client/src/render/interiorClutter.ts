@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { FURNITURE, type Level, type Piece } from '@ci/shared';
+import { everyRoom, FURNITURE, type Level, type Piece } from '@ci/shared';
 import { tiles } from './batch';
 import { std } from './materials';
 
@@ -290,12 +290,15 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
     }
   }
   // Entry: shoes and a mat in the hall, picture frames on bare walls.
+  // Every room, so the pictures on a shop's walls are there on patrol as on a call in it (and the
+  // town need not be built again for the call).
+  const rooms = everyRoom(level);
   const inRoom = (x: number, z: number) =>
-    (level.interior?.rooms ?? []).some((r) =>
+    rooms.some((r) =>
       r.areas.some((a) => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ),
     );
   const world: F = { x: 0, y: 0, z: 0, ry: 0 };
-  for (const r of level.interior?.rooms ?? []) {
+  for (const r of rooms) {
     if (!/hall/i.test(r.id)) continue;
     for (const a of r.areas) {
       if (a.maxX - a.minX < 3) continue;

@@ -200,22 +200,18 @@ export function siteLevel(level: Level, site: Site | null): Level {
   };
   if (out.interior && level.interior) unfiltered.set(out.interior, level.interior.rooms);
   siteCache.set(key, out);
-  if (site) {
-    const base = siteLevel(level, null);
-    // A site that only parks cars and hangs lamps: the town itself is drawn exactly as on patrol.
-    const sameRooms = (out.interior?.rooms.length ?? 0) === (base.interior?.rooms.length ?? 0);
-    if (sameRooms) siteExtras.set(out, { base, props: a?.props ?? [], lights: a?.lights ?? [] });
-  }
+  // The town itself is drawn exactly as on patrol: which rooms count on a call is for the rules only (`everyRoom`).
+  if (site)
+    siteExtras.set(out, { base: siteLevel(level, null), props: a?.props ?? [], lights: a?.lights ?? [] });
   return out;
 }
 
 export type SiteExtras = { base: Level; props: Level['props']; lights: NonNullable<Level['lights']> };
 const siteExtras = new WeakMap<Level, SiteExtras>();
 /**
- * For a level made by `siteLevel` whose site changes nothing but what stands on the map: the
- * patrol map it was made from and the few things the site adds. The screen uses it to keep the
- * town it has already built and add only the call's cars and lamps, instead of rebuilding
- * everything (which froze the game for a moment on arrival). Null when a rebuild is needed.
+ * For a level made by `siteLevel` for a call: the patrol map it was made from and the few things the
+ * site adds. The screen uses it to keep the town it has already built and add only the call's cars
+ * and lamps, instead of rebuilding everything (which froze the game for a moment on arrival). Null for any other level.
  */
 export const siteExtrasOf = (level: Level): SiteExtras | null => siteExtras.get(level) ?? null;
 
