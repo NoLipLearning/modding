@@ -491,6 +491,12 @@
           "id": "in",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "face": "trembling"
+              }
+            },
+            {
               "who": "dispatch",
               "say": "Twelve, man down in the library lobby. He told the front desk it's his heart.",
               "gap": 0.9
@@ -1073,6 +1079,12 @@
               }
             },
             {
+              "act": {
+                "who": "driver",
+                "face": "exhausted"
+              }
+            },
+            {
               "flag": "atRoad"
             },
             {
@@ -1205,6 +1217,12 @@
                 "do": "stand",
                 "to": "driver",
                 "arms": "foldArms"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "exhausted"
               }
             },
             {
@@ -1553,6 +1571,12 @@
               }
             },
             {
+              "act": {
+                "who": "driver",
+                "face": "trembling"
+              }
+            },
+            {
               "flag": "atClinic"
             },
             {
@@ -1671,6 +1695,12 @@
                 "who": "driver",
                 "do": "sitFloor",
                 "to": "officer"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "trembling"
               }
             },
             {
@@ -2077,6 +2107,12 @@
             {
               "act": {
                 "who": "driver",
+                "face": "alarmed"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
                 "hold": "tableLeg"
               }
             },
@@ -2249,6 +2285,12 @@
               "act": {
                 "who": "driver",
                 "wear": "bare"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "alarmed"
               }
             },
             {
@@ -2724,6 +2766,12 @@
             {
               "act": {
                 "who": "driver",
+                "face": "pleading"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
                 "do": "stand",
                 "to": "officer",
                 "arms": "free"
@@ -2783,6 +2831,12 @@
                 "who": "driver",
                 "do": "climbOut",
                 "to": "windowOut"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "panicked"
               }
             },
             {
@@ -3185,6 +3239,12 @@
             {
               "act": {
                 "who": "driver",
+                "face": "exhausted"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
                 "do": "sitFloor",
                 "to": "officer"
               }
@@ -3214,6 +3274,12 @@
                 "do": "stand",
                 "to": "officer",
                 "arms": "hugSelf"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "exhausted"
               }
             },
             {

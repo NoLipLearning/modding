@@ -17,7 +17,7 @@ import { bigScale, type BigKind } from './bigHead';
 import { allocGrid, meshGrid, type Grid, type MeshData } from './mesher';
 import { buildPalette, Slot, SLOT_COUNT, type SculptColors } from './palette';
 import type { Build, Outfit } from '@ci/shared';
-import { carveGrid, probeGrid, soakColors, SOAK_SECONDS, type Soak } from './carve';
+import { carveGrid, probeGrid, sampleGrid, soakColors, SOAK_SECONDS, type Soak } from './carve';
 
 export type SculptQuality = 'high' | 'low';
 /** Grid cell sizes in rig units (the rig is 1.96 m tall; the root scales it by BODY_SCALE). */
@@ -178,6 +178,10 @@ export type SculptBody = {
   /** The head and the material slots of its vertices as they stand, for the drawn face. */
   faceHead(): { mesh: THREE.Mesh; slots: Float32Array };
   setLook(c: SculptColors): void;
+  /** The colour at a spot on the untouched part on `pivot` (its clothes, shoe or skin), or null off the body. */
+  colorAt(pivot: JointName, local: THREE.Vector3Like): THREE.Color | null;
+  /** How far a spot is from the skin of the part on `pivot`, in rig units (negative inside it). */
+  depth(pivot: JointName, local: THREE.Vector3Like): number;
   /** Pants round the ankles (the K9 had them), or back up. */
   setPants(down: boolean): void;
   /**
@@ -389,6 +393,8 @@ export function variantFor(c: SculptColors): Variant {
     ...(c.old && !officer ? { old: true } : {}),
     wear: officer ? undefined : outfit,
     shoe: shoeFor(c),
+    ...(c.feet?.L ? { shoeL: c.feet.L } : {}),
+    ...(c.feet?.R ? { shoeR: c.feet.R } : {}),
     ...(big ? { big } : {}),
     ...(c.bare ? { bare: true } : {}),
     // The man at the grill: a bald roaring brick with a beard like a doormat.
@@ -461,7 +467,7 @@ export function createSculptBody(
       stale: false,
     });
   }
-  const headPart = parts.get('neck')!;
+  const headPart = parts.get('neck')!; // missing only on a lone limb (groundLimbs.ts), which has no use for one
 
   const remesh = (p: Part) => {
     p.stale = false;
@@ -489,6 +495,8 @@ export function createSculptBody(
     stain(p);
   };
   let clock = 0;
+  /** Built or healed since the last `update`. */
+  let fresh = true;
   /** Paints the spreading stains onto a wounded part's colours as they stand at `clock`. */
   const stain = (p: Part) => {
     if (!p.wound || !p.soaks.length) return;
@@ -510,6 +518,7 @@ export function createSculptBody(
       colorsOf(p.seg.name),
       clock,
       _down.set(0, -1, 0).applyQuaternion(p.mesh.getWorldQuaternion(_q).invert()),
+      p.mesh.scale.y / p.mesh.scale.x,
     );
     p.wound.color.needsUpdate = true;
     p.soakedAt = clock;
@@ -533,7 +542,7 @@ export function createSculptBody(
 
   return {
     meshes,
-    head: headPart.mesh,
+    head: headPart?.mesh,
     faceHead: () => ({
       mesh: headPart.mesh,
       slots: (headPart.wound?.slots.array ?? headPart.built.mesh.slots) as Float32Array,
@@ -551,7 +560,14 @@ export function createSculptBody(
     },
     update(t) {
       clock = t;
-      for (const p of parts.values()) if (p.stale) remesh(p);
+      // One a frame: a round in the belly can reach four parts, and doing them all at once is a hitch.
+      // A body just built or just healed (the video jumped to another moment) gets all its holes now.
+      for (const p of parts.values())
+        if (p.stale) {
+          remesh(p);
+          if (!fresh) break;
+        }
+      fresh = false;
       for (const p of parts.values()) {
         if (!p.wound || !p.soaks.length) continue;
         if (p.detail) {
@@ -579,6 +595,39 @@ export function createSculptBody(
       const s = parts.get(segmentOf(pivot))?.mesh.scale;
       return s ? [s.x, s.y] : [1, 1];
     },
+    colorAt(pivot, at) {
+      const p = parts.get(segmentOf(pivot));
+      if (!p) return null;
+      const g = p.built.grid;
+      const { x: sx, y: sy } = p.mesh.scale;
+      const i = Math.round((at.x / sx - g.ox) / g.cell);
+      const j = Math.round((at.y / sy - g.oy) / g.cell);
+      const k = Math.round((at.z / sx - g.oz) / g.cell);
+      // The nearest corner just under the skin: the ones outside it carry no colour of their own.
+      let best = -1;
+      let near = 1e9;
+      for (let b = j - 2; b <= j + 2; b++)
+        for (let c = k - 2; c <= k + 2; c++)
+          for (let a = i - 2; a <= i + 2; a++) {
+            if (a < 0 || b < 0 || c < 0 || a >= g.nx || b >= g.ny || c >= g.nz) continue;
+            const n = (b * g.nz + c) * g.nx + a;
+            const far = (a - i) ** 2 + (b - j) ** 2 + (c - k) ** 2;
+            if (g.d[n]! < 0 && far < near) {
+              near = far;
+              best = n;
+            }
+          }
+      if (best < 0) return null;
+      const s = g.slot[best]! * 3;
+      const pal = colorsOf(p.seg.name);
+      return new THREE.Color().setRGB(pal[s]!, pal[s + 1]!, pal[s + 2]!, THREE.LinearSRGBColorSpace);
+    },
+    depth(pivot, at) {
+      const p = parts.get(segmentOf(pivot));
+      if (!p) return 1;
+      const { x: sx, y: sy } = p.mesh.scale;
+      return sampleGrid(p.grid ?? p.built.grid, at.x / sx, at.y / sy, at.z / sx) * Math.min(sx, sy);
+    },
     carve(pivot, at, radius, seed, later) {
       const p = parts.get(segmentOf(pivot));
       if (!p) return;
@@ -593,12 +642,22 @@ export function createSculptBody(
       if (!p.soaks.some((k) => Math.hypot(k.x - local.x, k.y - local.y, k.z - local.z) < 0.05))
         p.soaks.push({ x: local.x, y: local.y, z: local.z, t0: clock });
       const t0 = performance.now();
-      carveGrid(p.grid, local.x, local.y, local.z, radius / BODY_SCALE / sx, seed, {
-        d0: p.built.grid.d,
-        slot0: p.built.grid.slot,
-        bone: p.seg.bone,
-        ribs: p.seg.name === 'spine',
-      });
+      carveGrid(
+        p.grid,
+        local.x,
+        local.y,
+        local.z,
+        radius / BODY_SCALE / sx,
+        seed,
+        {
+          d0: p.built.grid.d,
+          slot0: p.built.grid.slot,
+          bone: p.seg.bone,
+          ribs: p.seg.name === 'spine',
+          thin: p.seg.name === 'neck' || p.seg.name === 'spine' ? 1 : 1 / sx,
+        },
+        sy / sx,
+      );
       if (later) p.stale = true;
       else remesh(p);
       const ms = performance.now() - t0;
@@ -623,7 +682,12 @@ export function createSculptBody(
       return r;
     },
     heal() {
+      fresh = true;
       for (const p of parts.values()) {
+        // Also when it is dug but not drawn yet, or the hole would come back on the next `update`.
+        p.grid = null;
+        p.stale = false;
+        p.soaks.length = 0;
         if (!p.wound) continue;
         p.mesh.geometry = p.base;
         if (p.detail) {
@@ -633,9 +697,6 @@ export function createSculptBody(
         }
         p.wound.geo.dispose();
         p.wound = null;
-        p.grid = null;
-        p.stale = false;
-        p.soaks.length = 0;
       }
     },
     carved() {

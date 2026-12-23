@@ -188,12 +188,3 @@ export function headphones(): THREE.Group {
   }
   return k.build('wear:headphones');
 }
-
-/** A flip-flop on a bare foot, in the knee joint's own space (the drawn foot is big and round). */
-export function wornFlipFlop(): THREE.Group {
-  const k = new PartKit();
-  k.box(0x1f9a8a, [0.19, 0.03, 0.4], [0, -0.283, 0.07]);
-  for (const s of [-1, 1])
-    k.box(0xe05a2a, [0.026, 0.024, 0.16], [s * 0.036, -0.212, 0.125], [0.3, -s * 0.5, 0]);
-  return k.build('wear:flipFlop');
-}

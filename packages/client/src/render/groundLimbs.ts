@@ -1,36 +1,40 @@
 import * as THREE from 'three';
 import { groundY, layOnHill } from './terrain';
+import { BODY_SCALE, RIG } from '@ci/sim';
+import type { HumanColors } from './humanView';
+import { createSculptBody } from './sculpt/body';
+import { stumpMesh } from './stump';
 
 /**
  * Limbs lying on the ground (plan 08, step L8). The rules say which limb came off and where it
  * landed (`Driver.lost`, carried in every frame), so both co-op players, a late joiner and the
- * incident video all show the same forearm in the same gutter.
+ * incident video all show the same forearm in the same gutter. It is the very same limb: the same
+ * shoe, sleeve and skin, sculpted like the one they had.
  */
 
-type Lying = {
-  limb: string;
-  at: { x: number; z: number };
-  ry: number;
-  look: { skin: number; top: number; bottom: number };
-};
-/** Radius and length of each piece, and whether it wears a sleeve (`top`), a trouser leg or skin. */
-const SHAPE: Record<string, { r: number; len: number; wear: 'skin' | 'top' | 'bottom' }> = {
-  hand: { r: 0.042, len: 0.07, wear: 'skin' },
-  arm: { r: 0.045, len: 0.3, wear: 'skin' },
-  leg: { r: 0.065, len: 0.42, wear: 'bottom' },
+type Lying = { limb: string; at: { x: number; z: number }; ry: number; look: HumanColors };
+/** How wide the torn end is, and how far the pool spreads. */
+const TORN: Record<string, { wide: number; pool: number }> = {
+  hand: { wide: 0.12, pool: 0.19 },
+  arm: { wide: 0.18, pool: 0.27 },
+  leg: { wide: 0.235, pool: 0.31 },
 };
 
 export function createGroundLimbs(scene: THREE.Scene) {
   const group = new THREE.Group();
   scene.add(group);
   let key = '';
+  const poolMat = new THREE.MeshStandardMaterial({
+    color: 0x4a0606,
+    roughness: 0.25,
+    transparent: true,
+    opacity: 0.85,
+  });
+  let own: THREE.BufferGeometry[] = [];
   const clear = () => {
-    for (const o of [...group.children]) {
-      group.remove(o);
-      const m = o as THREE.Mesh;
-      m.geometry?.dispose();
-      (m.material as THREE.Material | undefined)?.dispose();
-    }
+    group.clear();
+    for (const g of own) g.dispose();
+    own = [];
   };
   return {
     group,
@@ -41,34 +45,40 @@ export function createGroundLimbs(scene: THREE.Scene) {
       key = k;
       clear();
       for (const l of list) {
-        const s = SHAPE[l.limb.slice(0, -1)] ?? SHAPE.arm!;
-        const limb = new THREE.Mesh(
-          new THREE.CapsuleGeometry(s.r, s.len, 4, 10),
-          new THREE.MeshStandardMaterial({ color: l.look[s.wear], roughness: 0.8 }),
+        const side = l.limb.endsWith('L') ? 'L' : 'R';
+        const kind = l.limb.slice(0, -1);
+        const torn = TORN[kind] ?? TORN.arm!;
+        const limb = new THREE.Group();
+        const joint = new THREE.Group();
+        limb.add(joint);
+        const hand = new THREE.Group();
+        if (kind === 'arm') hand.position.y = -RIG.foreArm;
+        const body = createSculptBody(
+          l.look,
+          kind === 'leg'
+            ? { [`knee${side}`]: joint }
+            : kind === 'hand'
+              ? { [`hand${side}`]: joint }
+              : { [`elbow${side}`]: joint, [`hand${side}`]: hand },
         );
+        if (kind === 'arm') joint.add(hand);
+        for (const m of body.meshes) own.push(m.geometry);
+        const end = stumpMesh(torn.wide);
+        end.rotation.x = Math.PI; // the torn end points away from the limb
+        joint.add(end);
+        limb.scale.setScalar(BODY_SCALE);
+        // On its side, the toe of the shoe along the ground.
         limb.rotation.set(0, l.ry, Math.PI / 2, 'YXZ');
-        limb.position.set(l.at.x, groundY(l.at.x, l.at.z) + s.r + 0.01, l.at.z);
-        limb.castShadow = true;
-        // The torn end, and what ran out of it.
-        const end = new THREE.Mesh(
-          new THREE.SphereGeometry(s.r * 1.02, 10, 8),
-          new THREE.MeshStandardMaterial({ color: 0x6a0d0d, roughness: 0.35 }),
-        );
-        end.position.y = s.len / 2;
-        end.scale.y = 0.5;
-        limb.add(end);
-        const pool = new THREE.Mesh(
-          new THREE.CircleGeometry(0.16 + s.len * 0.35, 20),
-          new THREE.MeshStandardMaterial({
-            color: 0x4a0606,
-            roughness: 0.25,
-            transparent: true,
-            opacity: 0.85,
-          }),
-        );
+        limb.updateMatrixWorld(true);
+        const box = new THREE.Box3();
+        for (const m of body.meshes) box.expandByObject(m, true);
+        const mid = box.getCenter(new THREE.Vector3());
+        limb.position.set(l.at.x - mid.x, groundY(l.at.x, l.at.z) + 0.006 - box.min.y, l.at.z - mid.z);
+        const disc = new THREE.CircleGeometry(torn.pool, 20);
+        own.push(disc);
+        const pool = new THREE.Mesh(disc, poolMat);
         pool.rotation.x = -Math.PI / 2;
-        const px = l.at.x - Math.cos(l.ry) * s.len * 0.5;
-        const pz = l.at.z + Math.sin(l.ry) * s.len * 0.5;
+        const { x: px, z: pz } = limb.position;
         layOnHill(pool.quaternion, px, pz);
         pool.position.set(px, groundY(px, pz) + 0.012, pz);
         group.add(limb, pool);

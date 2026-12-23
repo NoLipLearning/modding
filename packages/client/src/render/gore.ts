@@ -3,7 +3,7 @@ import { createBloodTrail, startPool, poolOutline, type Pool, type WoundSpot } f
 import * as THREE from 'three';
 import { groundY } from './terrain';
 import { toonUnique } from './style';
-import { BODY_SCALE, HIT_PARTS } from '@ci/sim';
+import { BODY_SCALE, HIT_PARTS, type JointName } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import type { HumanView } from './humanView';
 import { createLumps, type LumpBox } from './lumps';
@@ -489,7 +489,8 @@ export function createGore(
         const part = flesh.part;
         const spec = HIT_PARTS[part];
         const local = flesh.local;
-        const pivot = driver.pivots[spec?.pivot ?? 'spine'];
+        let name: JointName = spec?.pivot ?? 'spine';
+        let pivot = driver.pivots[name];
         // hit.local is in world metres; pivots sit under the BODY_SCALE root.
         const entry = new THREE.Vector3(local.x, local.y, local.z).divideScalar(BODY_SCALE);
         let exitWorld: THREE.Vector3 | null = null;
@@ -501,6 +502,18 @@ export function createGore(
           const head = flesh.zone === 'head';
           const r = head ? 0.011 : 0.009;
           const exit = exitPoint(entry, dir, spec);
+          // The rules know eleven rough parts. The body has hands, hems and waists: find the one the
+          // round really meets first, and carry on in that one's space.
+          const met = driver.sculptShown() ? driver.partHit(name, entry, dir) : name;
+          const other = met === name ? undefined : driver.pivots[met];
+          if (other) {
+            for (const p of [entry, exit]) other.worldToLocal(pivot.localToWorld(p));
+            const back = other.getWorldQuaternion(new THREE.Quaternion()).invert();
+            n.set(flesh.n.x, flesh.n.y, flesh.n.z).applyQuaternion(back).normalize();
+            dir.set(e.dir.x, e.dir.y, e.dir.z).applyQuaternion(back).normalize();
+            name = met;
+            pivot = other;
+          }
           if (amount() > 0 && driver.sculptShown()) {
             // Dig the wound into the body itself: a crater where the round goes in and a bigger one
             // where it comes out. The capsule that was hit is rougher than the sculpt, so find the
@@ -511,12 +524,12 @@ export function createGore(
             if (head) spareEyes(entry, dir, seed, chunkOf('neck', kind)[0]);
             // A big head stands well outside its zone: start further out.
             const back = head && kind ? 0.4 : 0.08;
-            const hit = driver.probe(spec.pivot, entry.clone().addScaledVector(dir, -back), dir, 0.72 + back);
+            const hit = driver.probe(name, entry.clone().addScaledVector(dir, -back), dir, 0.72 + back);
             // Chunky (playtest: the neat little holes weren't what Eric wanted): the exit tears out a
             // crater sized to the limb, ringed by a few smaller bites, and the entry is a real hole.
             // Arms and legs keep a bone core that cannot be dug out, so their craters can be as bold as
             // the torso's: nearly the width of the limb.
-            if (particles && spec.pivot === 'spine' && holeStyle() === 'pro' && hit.enter) {
+            if (particles && name === 'spine' && holeStyle() === 'pro' && hit.enter) {
               threads.start(
                 pivot.localToWorld(hit.enter.clone()),
                 flesh.n,
@@ -527,7 +540,10 @@ export function createGore(
             }
             const limb = spec.zone === 'arm' || spec.zone === 'leg';
             const hs = holeStyle();
-            const base = THREE.MathUtils.clamp(spec.r * BODY_SCALE * (limb ? 0.95 : 0.75), 0.04, 0.085);
+            // A hand is small: the same bite would leave nothing of it.
+            const base = name.startsWith('hand')
+              ? 0.045
+              : THREE.MathUtils.clamp(spec.r * BODY_SCALE * (limb ? 0.95 : 0.75), 0.04, 0.085);
             // chunk: one round takes a scoop out, like a bite from a cookie.
             // pro: what the shipped gore systems do. The way in is small, the way out is blown open,
             // a second round in the same place opens the wound up and a third bares the bone. Only
@@ -540,13 +556,11 @@ export function createGore(
               const at = hit.enter ?? entry;
               const list = proHits.get(driver) ?? [];
               proHits.set(driver, list);
-              const near = list.filter(
-                (h) => h.pivot === spec.pivot && h.at.distanceTo(at) < 0.11 / BODY_SCALE,
-              );
+              const near = list.filter((h) => h.pivot === name && h.at.distanceTo(at) < 0.11 / BODY_SCALE);
               // No cap: every round in the same place digs it deeper ("deeper if they keep blasting").
               stage = near.length + 1 + (e.gun === 'rifle' ? 2 : 0);
               big = !proTune().flat && (stage > 1 || list.filter((h) => h.big).length < 2);
-              list.push({ pivot: spec.pivot, at: at.clone(), big: big && stage === 1 });
+              list.push({ pivot: name, at: at.clone(), big: big && stage === 1 });
             }
             const rout =
               hs === 'chunk'
@@ -565,18 +579,19 @@ export function createGore(
                   : hs === 'chunk'
                     ? rout * 0.7
                     : rout * 0.6;
+            driver.pierce(flesh.p, e.dir, rin * 1.15, rout);
             const inP = (hit.enter ?? entry).clone().addScaledVector(dir, (rin * 0.35) / BODY_SCALE);
-            driver.carve(spec.pivot, inP, rin, seed, true);
+            driver.carve(name, inP, rin, seed, true);
             const outP = (hit.exit ?? exit).clone().addScaledVector(dir, (-rout * 0.2) / BODY_SCALE);
-            driver.carve(spec.pivot, outP, rout, hash32(seed, 3), true);
+            driver.carve(name, outP, rout, hash32(seed, 3), true);
             if (hs === 'tunnel' || hs === 'chunk') {
               // Clean through: a tunnel from the way in to the way out that you can see light through.
               const rt = hs === 'chunk' ? rout * 0.6 : Math.max(0.032, rout * 0.62);
               const len = inP.distanceTo(outP) * BODY_SCALE;
               const steps = Math.min(10, Math.ceil(len / (rt * 0.7)));
               for (let k = 0; k <= steps; k++)
-                driver.carve(spec.pivot, inP.clone().lerp(outP, k / steps), rt, hash32(seed, 50 + k), true);
-              driver.carve(spec.pivot, hit.enter ?? entry, rt * 1.15, hash32(seed, 49), true);
+                driver.carve(name, inP.clone().lerp(outP, k / steps), rt, hash32(seed, 50 + k), true);
+              driver.carve(name, hit.enter ?? entry, rt * 1.15, hash32(seed, 49), true);
             }
             if (hs === 'pro' && !proTune().flat && stage > 1) {
               // Each further round bores on from where the last one stopped, until it is clean through.
@@ -584,7 +599,7 @@ export function createGore(
               for (let k = 1; k < stage && k <= 12; k++) {
                 const t = Math.min(1, (k * rin * 0.75) / BODY_SCALE / Math.max(1e-4, way));
                 driver.carve(
-                  spec.pivot,
+                  name,
                   inP.clone().lerp(outP, t),
                   rin * (e.gun === 'rifle' ? 0.5 : 0.8),
                   hash32(seed, 80 + k),
@@ -598,7 +613,7 @@ export function createGore(
             ) {
               // A deep dark core down the middle of it.
               driver.carve(
-                spec.pivot,
+                name,
                 inP.clone().addScaledVector(dir, (rin * 0.9) / BODY_SCALE),
                 rin * 0.6,
                 hash32(seed, 59),
@@ -611,7 +626,7 @@ export function createGore(
                   (rin * 0.85) / BODY_SCALE,
                 );
                 o.addScaledVector(dir, -o.dot(dir));
-                driver.carve(spec.pivot, inP.clone().add(o), rin * 0.55, hash32(seed, 70 + b), true);
+                driver.carve(name, inP.clone().add(o), rin * 0.55, hash32(seed, 70 + b), true);
               }
             }
             const side = new THREE.Vector3(0, 1, 0).cross(dir);
@@ -627,7 +642,7 @@ export function createGore(
                 .addScaledVector(side, Math.cos(a) * off)
                 .addScaledVector(up, Math.sin(a) * off);
               driver.carve(
-                spec.pivot,
+                name,
                 at,
                 rout * (0.45 + ((hash32(seed, 20 + b) % 100) / 100) * 0.2),
                 hash32(seed, 30 + b),
@@ -644,11 +659,12 @@ export function createGore(
             const from = pivot.localToWorld(exit.clone());
             const look = driver.look();
             const area =
-              spec.pivot === 'hips' || spec.pivot.startsWith('hip') || spec.pivot.startsWith('knee')
+              driver.colorAt(name, hit.enter ?? entry) ??
+              (spec.pivot === 'hips' || spec.pivot.startsWith('hip') || spec.pivot.startsWith('knee')
                 ? look.bottom
                 : spec.zone === 'torso' || spec.pivot.startsWith('shoulder')
                   ? look.top
-                  : look.skin;
+                  : look.skin);
             lumps.throw(
               from,
               e.dir,

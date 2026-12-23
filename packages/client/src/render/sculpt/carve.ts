@@ -19,6 +19,8 @@ const CLOTH_SLOTS = new Set<number>([
   Slot.sole,
   Slot.lace,
   Slot.hat,
+  Slot.strap,
+  Slot.slab,
 ]);
 /** The untouched body under a carve: its distances and slots, and the bone that cannot be dug out. */
 import { holeStyle, proTune } from '../goreStyle';
@@ -28,6 +30,8 @@ export type Layers = {
   bone(x: number, y: number, z: number): number;
   /** The chest: its bone core shows as rib bars with dark gaps, not one pale lump. */
   ribs?: boolean;
+  /** How thick the cloth and skin are here, 1 as sculpted: a part drawn twice as wide needs them half as deep. */
+  thin?: number;
 };
 
 /**
@@ -44,6 +48,8 @@ export function carveGrid(
   radius: number,
   seed: number,
   layers?: Layers,
+  /** How much shorter than wide the part is drawn (sy / sx): the hole is dug round as it is seen. */
+  tall = 1,
 ): void {
   const r = rng(hash32(seed, 7));
   const nox = r() * 6.28;
@@ -51,17 +57,19 @@ export function carveGrid(
   const noz = r() * 6.28;
   const reach = radius * 1.4 + 0.03;
   const { nx, ny, nz, cell } = g;
-  const lo = (c: number, o: number) => Math.max(0, Math.floor((c - reach - o) / cell));
-  const hi = (c: number, o: number, n: number) => Math.min(n - 1, Math.ceil((c + reach - o) / cell));
+  const lo = (c: number, o: number, far = reach) => Math.max(0, Math.floor((c - far - o) / cell));
+  const hi = (c: number, o: number, n: number, far = reach) =>
+    Math.min(n - 1, Math.ceil((c + far - o) / cell));
+  const up = reach / tall;
   const sd = hash32(seed, 11);
-  for (let j = lo(cy, g.oy); j <= hi(cy, g.oy, ny); j++)
+  for (let j = lo(cy, g.oy, up); j <= hi(cy, g.oy, ny, up); j++)
     for (let k = lo(cz, g.oz); k <= hi(cz, g.oz, nz); k++)
       for (let i = lo(cx, g.ox); i <= hi(cx, g.ox, nx); i++) {
         const n = (j * nz + k) * nx + i;
         const x = g.ox + i * cell;
         const y = g.oy + j * cell;
         const z = g.oz + k * cell;
-        const e = Math.hypot(x - cx, y - cy, z - cz);
+        const e = Math.hypot(x - cx, (y - cy) * tall, z - cz);
         const carve = e - radius * (1 + 0.38 * vnoise(x + nox, y + noy, z + noz));
         const d = g.d[n]!;
         if (-carve > d - 0.004 && d < 0.02) {
@@ -74,6 +82,7 @@ export function carveGrid(
             const deep = -layers.d0[n]!;
             const was = layers.slot0[n]!;
             const cloth = CLOTH_SLOTS.has(was);
+            const thin = layers.thin ?? 1;
             const meaty = holeStyle() !== 'now';
             if (layers.bone(x, y, z) < cell * 0.8)
               g.slot[n] =
@@ -82,7 +91,7 @@ export function carveGrid(
                   : q < 0.8
                     ? Slot.bone
                     : Slot.boneDark;
-            else if (cloth && deep < CLOTH_DEEP)
+            else if (cloth && deep < CLOTH_DEEP * thin)
               g.slot[n] =
                 holeStyle() === 'pro' && !proTune().flat && !proTune().comic
                   ? q < 0.76
@@ -93,7 +102,8 @@ export function carveGrid(
                   : q < 0.3
                     ? Slot.rimDark
                     : was; // frayed cloth, soaked in places
-            else if (deep < (cloth ? CLOTH_DEEP + SKIN_DEEP : SKIN_DEEP)) g.slot[n] = cloth ? Slot.skin : was;
+            else if (deep < (cloth ? CLOTH_DEEP + SKIN_DEEP : SKIN_DEEP) * thin)
+              g.slot[n] = cloth ? Slot.skin : was;
             else if (meaty)
               // Darker the deeper it goes, so the hole reads as a hole: bright wet meat at the lip.
               g.slot[n] =
@@ -150,6 +160,8 @@ export function soakColors(
   palette: Float32Array,
   now: number,
   down: THREE.Vector3Like = { x: 0, y: -1, z: 0 },
+  /** As in `carveGrid`. */
+  tall = 1,
 ): number {
   const dr = palette[Slot.rimDark * 3]!;
   const dg = palette[Slot.rimDark * 3 + 1]!;
@@ -184,7 +196,7 @@ export function soakColors(
       const { age, reach } = s;
       if (cloth) {
         const dx = position[i * 3]! - s.x,
-          dy = position[i * 3 + 1]! - s.y,
+          dy = (position[i * 3 + 1]! - s.y) * tall,
           dz = position[i * 3 + 2]! - s.z;
         const along = dx * down.x + dy * down.y + dz * down.z;
         if (along < -s.radius * 1.2 || along > s.length + 0.025) continue;
@@ -217,7 +229,7 @@ export function soakColors(
       // pro: the stain runs toward the ground as it spreads, whichever way the body is lying
       // (`down` is the world's down in this part's own space; below the wound counts as nearer).
       let vx = position[i * 3]! - s.x;
-      let vy = position[i * 3 + 1]! - s.y;
+      let vy = (position[i * 3 + 1]! - s.y) * tall;
       let vz = position[i * 3 + 2]! - s.z;
       if (holeStyle() === 'pro') {
         const along = vx * down.x + vy * down.y + vz * down.z;
@@ -258,7 +270,7 @@ export function soakColors(
 }
 
 /** Trilinear signed distance at a point (outside the grid counts as empty). */
-function sampleGrid(g: Grid, x: number, y: number, z: number): number {
+export function sampleGrid(g: Grid, x: number, y: number, z: number): number {
   const fx = (x - g.ox) / g.cell;
   const fy = (y - g.oy) / g.cell;
   const fz = (z - g.oz) / g.cell;

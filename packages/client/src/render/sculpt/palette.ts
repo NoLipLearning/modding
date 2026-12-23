@@ -62,8 +62,11 @@ export const Slot = {
   wearAccent: 35,
   /** A big head's nose: a drinker's version of their own skin. */
   nose: 36,
+  /** Straps (or the sock) and the slab of what the call put on their feet. */
+  strap: 37,
+  slab: 38,
 } as const;
-export const SLOT_COUNT = 37;
+export const SLOT_COUNT = 39;
 
 /** Colours of the things worn over the shirt, picked per person (`wearTint`). */
 export const APRON_COLORS = [0x3e6a3a, 0x8a6a3a, 0xe8e4da, 0x2f4a6e];
@@ -105,7 +108,16 @@ function wearColors(c: SculptColors, h: number): [number, number, number, number
   }
 }
 
+/** What the call has put on each foot, instead of their own shoes. */
+export type Feet = { L?: 'sock' | 'sandal' | 'flipflop'; R?: 'sock' | 'sandal' | 'flipflop' };
+const FOOTWEAR = {
+  sock: [0xf2efe6, 0xf2efe6],
+  sandal: [0x7a4a2a, 0x3a2a1c],
+  flipflop: [0xe05a2a, 0x1f9a8a],
+} as const;
+
 export type SculptColors = {
+  feet?: Feet;
   skin: number;
   top: number;
   bottom: number;
@@ -202,6 +214,8 @@ export function buildPalette(
     [Slot.hair]: c.hair,
     [Slot.hairDim]: shade(c.hair, 0.85),
     ...shoeColors(c, h),
+    [Slot.strap]: FOOTWEAR[c.feet?.L ?? c.feet?.R ?? 'sock'][0],
+    [Slot.slab]: FOOTWEAR[c.feet?.L ?? c.feet?.R ?? 'sock'][1],
     [Slot.eyeWhite]: 0xf4f0e6,
     [Slot.iris]: pick(h, 1, [0x2c4a6a, 0x3a2410, 0x2c5a3a, 0x3a2410]),
     [Slot.pupil]: 0x16100c,
