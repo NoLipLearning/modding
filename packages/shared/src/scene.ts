@@ -28,6 +28,7 @@ export const SCENE_ACTS = [
   'wake',
   'aid',
   'disarm',
+  'getUp',
 ] as const;
 
 /** What a script can ask about without raising a flag for it. Anything else in an `if` is a flag. */
@@ -105,7 +106,14 @@ export const SceneStepSchema = z.union([
   /** Nothing more happens until this holds (a flag, `prone`, `cuffed`...), or for `max` seconds at most. */
   z.object({ until: If, max: z.number().positive().optional(), ...Only }).strict(),
   /** The stopped car leaves by one of the call's routes (`stopCar`); flag `arrived:name` when it gets there. */
-  z.object({ drive: z.string(), ...Only }).strict(),
+  z
+    .object({
+      drive: z.string(),
+      /** Who is at the wheel when it isn't its driver: `officer` (whoever made the last choice) or a bystander's id. */
+      by: z.string().optional(),
+      ...Only,
+    })
+    .strict(),
   /** What comes through on this call (`passing`) sets off; flag `passed` when it is clear. */
   z.object({ pass: z.literal(true), ...Only }).strict(),
   /** The driver's window: 0 open, 1 shut. It takes a couple of seconds. */
@@ -138,6 +146,8 @@ export const SceneChoiceSchema = z
     cmd: z.string().optional(),
     /** Done with the hands: the use key does it too, standing beside them. */
     use: z.literal(true).optional(),
+    /** With `use`: the point, person or piece it is done at, when that isn't whoever the scene is with. */
+    at: z.string().optional(),
     next: z.string(),
     ...Only,
   })
@@ -211,6 +221,8 @@ export const sceneSchema = <C extends z.ZodType>(condition: C) =>
       broken: z.partialRecord(z.enum([...SCENE_CAUSES, 'any']), Lines).optional(),
       /** Things that would stop the scene, but don't stop this one. */
       ignores: z.array(z.enum(SCENE_CAUSES)).optional(),
+      /** He does nothing he is told in this scene: an order is given, he answers with a `refuse` line, and it goes on. */
+      stubborn: z.literal(true).optional(),
       props: z.record(z.string(), z.object({ kind: z.enum(SCENE_PROPS), at: At }).strict()).optional(),
     })
     .strict()

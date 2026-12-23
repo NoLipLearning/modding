@@ -13,6 +13,7 @@ import {
   type Shoe,
   type Variant,
 } from './anatomy';
+import { bigScale, type BigKind } from './bigHead';
 import { allocGrid, meshGrid, type Grid, type MeshData } from './mesher';
 import { buildPalette, SLOT_COUNT, type SculptColors } from './palette';
 import type { Build, Outfit } from '@ci/shared';
@@ -20,9 +21,9 @@ import { carveGrid, probeGrid, soakColors, SOAK_SECONDS, type Soak } from './car
 
 export type SculptQuality = 'high' | 'low';
 /** Grid cell sizes in rig units (the rig is 1.96 m tall; the root scales it by BODY_SCALE). */
-const CELLS: Record<SculptQuality, { body: number; head: number; cut: number; foot: number }> = {
-  high: { body: 0.015, head: 0.01, cut: 0.011, foot: 0.0095 },
-  low: { body: 0.025, head: 0.015, cut: 0.02, foot: 0.016 },
+const CELLS: Record<SculptQuality, { body: number; head: number; cut: number; foot: number; big: number }> = {
+  high: { body: 0.015, head: 0.01, cut: 0.011, foot: 0.0095, big: 0.0085 },
+  low: { body: 0.025, head: 0.015, cut: 0.02, foot: 0.016, big: 0.013 },
 };
 let quality: SculptQuality = 'high';
 /** Quality for bodies made from now on (already built bodies keep theirs). */
@@ -70,14 +71,17 @@ export function sculptStats(): {
 /** Samples a segment's anatomy on its grid (pivot space; the origin is aligned to the cell size). */
 export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
   // A cut neckline needs a finer trunk, or its edge looks chewed.
-  const cell = seg.head
-    ? CELLS[q].head
-    : seg.name.startsWith('knee')
-      ? CELLS[q].foot
-      : v.neckline && seg.name === 'spine'
-        ? CELLS[q].cut
-        : CELLS[q].body;
-  const [x0, x1, y0, y1, z0, z1] = seg.box;
+  const big = !!v.big && !!seg.bigBox;
+  const cell = big
+    ? CELLS[q].big
+    : seg.head
+      ? CELLS[q].head
+      : seg.name.startsWith('knee')
+        ? CELLS[q].foot
+        : v.neckline && seg.name === 'spine'
+          ? CELLS[q].cut
+          : CELLS[q].body;
+  const [x0, x1, y0, y1, z0, z1] = big ? seg.bigBox! : seg.box;
   const pad = 2;
   const ox = (Math.floor(x0 / cell) - pad) * cell;
   const oy = (Math.floor(y0 / cell) - pad) * cell;
@@ -86,6 +90,9 @@ export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
   const ny = Math.ceil(y1 / cell) + pad - Math.floor(y0 / cell) + 1;
   const nz = Math.ceil(z1 / cell) + pad - Math.floor(z0 / cell) + 1;
   const g = allocGrid(nx, ny, nz, ox, oy, oz, cell);
+  const [bx, bz] = [(nx >> 2) + 1, (nz >> 2) + 1];
+  const blocks = big ? bx * bz * ((ny >> 2) + 1) : 0;
+  const [seen, block, blockSlot] = [new Uint8Array(blocks), new Float32Array(blocks), new Uint8Array(blocks)];
   let n = 0;
   for (let j = 0; j < ny; j++)
     for (let k = 0; k < nz; k++)
@@ -99,6 +106,22 @@ export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
         if (outside) {
           g.d[n] = cell;
           continue;
+        }
+        if (big) {
+          // A big head has a lot of room round it: whole blocks far from the skin are sampled once.
+          const b = (((j >> 2) * bz + (k >> 2)) * bx + (i >> 2)) | 0;
+          if (!seen[b]) {
+            const mid = (a: number, o: number) => o + ((a >> 2) * 4 + 1.5) * cell;
+            const far = seg.sample(mid(i, ox), mid(j, oy), mid(k, oz), v);
+            seen[b] = 1;
+            block[b] = Math.abs(far) > cell * 5 ? far : 0;
+            blockSlot[b] = out.slot;
+          }
+          if (block[b]) {
+            g.d[n] = block[b]!;
+            g.slot[n] = blockSlot[b]!;
+            continue;
+          }
         }
         g.d[n] = seg.sample(x, y, z, v);
         g.slot[n] = out.slot;
@@ -128,6 +151,16 @@ function toBuilt(grid: Grid): Built {
   };
 }
 
+/** Builds a look's shapes that aren't there yet, one a call (a big head takes a moment). True while there was one. */
+export function prebuild(c: SculptColors): boolean {
+  const v = variantFor(c);
+  for (const seg of SEGMENTS) {
+    if (cache.has(`${seg.name}|${seg.variantKey(v)}|${quality}`)) continue;
+    getBuilt(seg, v);
+    return true;
+  }
+  return false;
+}
 export function getBuilt(seg: SegmentDef, v: Variant, q: SculptQuality = quality): Built {
   const key = `${seg.name}|${seg.variantKey(v)}|${q}`;
   let b = cache.get(key);
@@ -151,6 +184,8 @@ export type SculptBody = {
    * With `later` the mesh is rebuilt on the next carve without it (or the next `update`), so a shot's
    * several craters cost one rebuild instead of five.
    */
+  /** How much bigger than sculpted a part is drawn (sideways, up). */
+  scaleOf(pivot: JointName): readonly [number, number];
   carve(pivot: JointName, local: THREE.Vector3Like, radius: number, seed: number, later?: boolean): void;
   /**
    * Walks a ray (pivot space, rig units) through the segment on `pivot` as it stands now and returns
@@ -247,6 +282,14 @@ export const CHUNK: Partial<Record<SegmentName, readonly [number, number]>> = {
   kneeL: [1.85, 0.58],
   kneeR: [1.85, 0.58],
 };
+/** How a part of this body is drawn: the chunky body, or its big-head caricature. */
+export function chunkOf(name: SegmentName, big?: BigKind): readonly [number, number] {
+  const [w, h] = CHUNK[name] ?? [1, 1];
+  if (!big) return [w, h];
+  const k = bigScale(big, name);
+  // Trunks and limbs only get fatter or thinner: how long they are belongs to the skeleton.
+  return name === 'neck' || name.startsWith('hand') ? [w * k, h * k] : [w * k, h];
+}
 /** The segments a build widens. */
 const WIDENED = new Set<SegmentName>(['spine', 'hips']);
 
@@ -256,7 +299,7 @@ export function lookSeed(c: SculptColors): number {
   for (const v of [c.skin, c.top, c.bottom, c.hair]) h = Math.imul(h ^ v, 16777619);
   return h >>> 0;
 }
-/** Work boots, dress shoes, slippers: what goes with the outfit, else sneakers. */
+/** Work boots, dress shoes, slippers: what goes with the outfit, else sneakers (or flats, now and then). */
 export function shoeFor(c: SculptColors): Shoe {
   if (c.barefoot) return 'bare';
   if (c.vest) return 'boot';
@@ -276,6 +319,21 @@ export function shoeFor(c: SculptColors): Shoe {
     default:
       return 'sneaker';
   }
+}
+/** Which caricature suits them. */
+function bigKind(c: SculptColors, fem: boolean, seed: number): BigKind {
+  const list: readonly BigKind[] = c.vest
+    ? ['brick', 'horse']
+    : c.outfit === 'apron' && !fem
+      ? ['brick']
+      : fem
+        ? c.old
+          ? ['spade', 'pear']
+          : ['spade', 'moon', 'egg', 'pear']
+        : c.build === 'heavy'
+          ? ['pear', 'moon', 'brick']
+          : ['horse', 'egg', 'pear', 'spade', 'moon'];
+  return list[(((seed >>> 6) ^ (seed >>> 19)) >>> 0) % list.length]!;
 }
 export function variantFor(c: SculptColors): Variant {
   const seed = lookSeed(c);
@@ -301,6 +359,7 @@ export function variantFor(c: SculptColors): Variant {
         : ([0, 1, 1, 2] as const),
     17,
   );
+  const big = c.big ? bigKind(c, fem, seed) : undefined;
   return {
     vest: officer,
     longSleeves: officer || LONG_SLEEVES.has(outfit),
@@ -327,6 +386,11 @@ export function variantFor(c: SculptColors): Variant {
     ...(c.old && !officer ? { old: true } : {}),
     wear: officer ? undefined : outfit,
     shoe: shoeFor(c),
+    ...(big ? { big } : {}),
+    // The man at the grill: a bald roaring brick with a beard like a doormat.
+    ...(big && outfit === 'apron' && !fem && !officer
+      ? { hair: 'bald' as const, beard: true, belly: 2 as const }
+      : {}),
   };
 }
 
@@ -356,9 +420,9 @@ export function createSculptBody(
     base.setAttribute('color', baseColor);
     base.boundingSphere = built.sphere.clone();
     const mesh = new THREE.Mesh(base, sharedMaterial());
-    const chunk = CHUNK[seg.name];
-    const wide = (WIDENED.has(seg.name) ? width : 1) * (chunk?.[0] ?? 1);
-    mesh.scale.set(wide, chunk?.[1] ?? 1, wide);
+    const chunk = chunkOf(seg.name, variant.big);
+    const wide = (WIDENED.has(seg.name) ? width : 1) * chunk[0];
+    mesh.scale.set(wide, chunk[1], wide);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     pivot.add(mesh);
@@ -474,6 +538,10 @@ export function createSculptBody(
         paint(p.wound.color.array as Float32Array, p.wound.slots.array as Float32Array<ArrayBuffer>, palette);
         stain(p);
       }
+    },
+    scaleOf(pivot) {
+      const s = parts.get(segmentOf(pivot))?.mesh.scale;
+      return s ? [s.x, s.y] : [1, 1];
     },
     carve(pivot, at, radius, seed, later) {
       const p = parts.get(segmentOf(pivot));

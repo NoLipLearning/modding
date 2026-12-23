@@ -52,6 +52,23 @@ Two cars belong to it: car type `workTruck` (its driver's door opens, `setWindow
 or the ground: `ticketBook`, `ticket`, `clipboard`, `insurance`, `papers`. To see it all standing in its
 place: `/ticket-stop.html?show=place` or `yard`, with `&eye=x,y,z&look=x,y,z`.
 
+### Fire, and the petrol station in the desert
+
+Fire is for any call. On a person it is worn: `flames` (alight), `flamesLow` (nearly out), `smoulder`
+(smoke only); swap them with `wear` and `unwear`. On the ground it is the piece `groundFire` (`w`, `d`),
+burning from the moment it is set `here`; `out` puts it out and leaves the scorch mark. It has its own sound.
+
+| Piece                                   | What it is                                                                            |
+| --------------------------------------- | ------------------------------------------------------------------------------------- |
+| `fuelCanopy`, `fuelIsland`              | the roof on its posts, and one island with its pumps                                  |
+| `fuelStore`, `blockWall`, `desertHills` | the shop, the wall round the lot, and the hills behind                                |
+| `boatTrailer`                           | a boat on its trailer                                                                 |
+| `nozzleDown`, `phoneAndWallet`          | dropped on the ground: a pump nozzle on its hose, and what was in his pockets         |
+| `tailgateDown`                          | the back of a pickup let down; set it at the truck's back edge, where the truck stops |
+
+In the hand: `nozzle`, `extinguisher`. On the feet: `sandalL`, `sandalR`. To see it all: `/fuel-stop.html`
+(`eye=x,y,z&look=x,y,z`, `fire=1`, `moved=1`, `gate=1`).
+
 ### The chase endings and the test drive
 
 | Piece                                               | What it is, and its params                                                                                                                                      |

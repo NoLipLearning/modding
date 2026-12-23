@@ -21,6 +21,7 @@ import {
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
+import { prebuild } from './render/sculpt';
 import { createHumanView, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
 import { actOf, actPose, type OfficerAct } from './render/officerActs';
@@ -67,6 +68,10 @@ export type WorldViews = {
    * it), so arriving does not have to build everyone in the same frame. True when it built one.
    */
   prewarmBody(looks: readonly Look[]): boolean;
+  /** Everyone with a big head from the next frame on, or back to normal (the powder, sim/src/trip.ts). */
+  setBig(on: boolean): void;
+  /** Builds one big-head shape these people (and the ambulance crew) will need. False when none is missing. */
+  prewarmBig(looks: readonly Look[]): boolean;
   /** Throws away bodies built ahead that no call used. */
   dropPrewarmed(): void;
   /** Dresses the main suspect for this run (box colours, and the light or dark skinned character). */
@@ -553,6 +558,15 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         return true;
       }
       return false;
+    },
+    setBig(on) {
+      for (const h of [driver, officer, ...extras, ...civilians, ...mates, ...medics, ...walkers, k9Handler])
+        h?.setBig(on);
+    },
+    prewarmBig(looks) {
+      return [...looks, OFFICER_LOOK, ...walkers.map((h) => h.look()), ...MEDIC_LOOKS].some((l) =>
+        prebuild({ ...l, big: true }),
+      );
     },
     dropPrewarmed() {
       for (const list of spare.values()) for (const h of list) dropBody(h);

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { hitVolumes, suspectAt, suspectSkeleton, taserLinkOf, type World } from '@ci/sim';
+import { hitVolumes, suspectAt, suspectSkeleton, taserLinkOf, tripping, type World } from '@ci/sim';
 import type { SimEvent, Vec3 } from '@ci/shared';
 import type { ChestRig } from './render/viewmodel';
 import type { TaserState } from './render/taserModel';
@@ -53,7 +53,7 @@ export function createTaserScene(views: WorldViews, chest: ChestRig): TaserScene
         // The probes stay in the part of him they landed nearest.
         let part = 0;
         let best = Infinity;
-        hitVolumes(suspectSkeleton(s)).forEach((h, i) => {
+        hitVolumes(suspectSkeleton(s), tripping(w)).forEach((h, i) => {
           const d2 = mid(h.a, h.b).distanceToSquared(to);
           if (d2 < best) [best, part] = [d2, i];
         });
@@ -85,7 +85,7 @@ export function createTaserScene(views: WorldViews, chest: ChestRig): TaserScene
         const at = stuck.get(oi);
         const s = link >= 0 && at?.si === link ? suspectAt(w, link) : undefined;
         if (!s || !at) return { muzzle, target: null, live: false, ground: o.pos.y };
-        const h = hitVolumes(suspectSkeleton(s))[at.part]!;
+        const h = hitVolumes(suspectSkeleton(s), tripping(w))[at.part]!;
         const target = mid(h.a, h.b);
         // On his skin, on the side the officer is.
         const out = new THREE.Vector3(o.pos.x - target.x, 0, o.pos.z - target.z);

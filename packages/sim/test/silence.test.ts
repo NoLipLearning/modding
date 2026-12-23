@@ -206,7 +206,8 @@ describe('the twenty-second prompt', () => {
     }
     expect(checked).toBeGreaterThan(10);
     expect(quiet).toEqual([]);
-  }, 120_000);
+    // (Over fifty calls in a row: about two minutes on GitHub's two slow cores.)
+  }, 300_000);
 
   test('the same seed gives the same silences', () => {
     const play = () => {

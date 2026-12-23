@@ -325,6 +325,20 @@
       ]
     }
   },
+  "trip": {
+    "range": 5.5,
+    "after_s": 0.9,
+    "throw": [
+      { "say": { "who": "driver", "text": "Get back! Get back from it!" } },
+      { "say": { "who": "driver", "text": "No, no, no. You're not taking it!" } },
+      { "say": { "who": "driver", "text": "I said stay away from the grill!" } }
+    ],
+    "after": [
+      { "at": 1.1, "say": { "who": "officer", "text": "What was that? What did you just throw at me?" } },
+      { "at": 4.2, "say": { "who": "driver", "text": "Oh, shit. No. That wasn't the rub." } },
+      { "at": 9, "say": { "who": "officer", "text": "What do you mean, that wasn't the rub?" } }
+    ]
+  },
   "grading": {
     "wording": {
       "explained": "Explained how it would get sorted",
