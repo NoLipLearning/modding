@@ -7,8 +7,9 @@ type Prop = { id?: string | undefined; pos: Vec3; params?: Record<string, unknow
 /**
  * What a scene's pieces sound like when an act changes them: a parked car's `flash` is the key fob's
  * double chirp, its `shut` is the door, and any piece can be `buzz` (a hedge trimmer), `knock` (stale bread on
- * a counter) or `bell` (the one over a shop door). A `groundFire` catches, burns and goes out. Each change sounds once, and nothing that was already so when
- * the call (or the video) started makes a noise.
+ * a counter) or `bell` (the one over a shop door). Each change sounds once, and nothing that was already so when
+ * the call (or the video) started makes a noise. A `groundFire` catches, burns and goes out: the burning is a
+ * half-second swell every quarter second, so it stops by itself with the call, the pause key or the fire.
  */
 export function createPieceSounds(): {
   update(props: readonly Prop[] | undefined, state: Frame['pieces'], t: number): void;

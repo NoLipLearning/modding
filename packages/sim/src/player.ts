@@ -22,6 +22,18 @@ export function eyeOf(o: Officer): Vec3 {
   };
 }
 
+/** The player on their feet (and still in the game) closest to a point, or -1 when there is none. */
+export function nearestPlayer(world: World, pos: Vec3): number {
+  let best = -1;
+  let far = Infinity;
+  world.officers.forEach((o, i) => {
+    if (o.ai || o.away || !o.alive) return;
+    const d = Math.hypot(o.pos.x - pos.x, o.pos.z - pos.z);
+    if (d < far) [far, best] = [d, i];
+  });
+  return best;
+}
+
 /** True when a point is inside a solid footprint (with margin). */
 function blocked(world: World, x: number, z: number, m: number): boolean {
   return geometryNow(world).solids.some(
