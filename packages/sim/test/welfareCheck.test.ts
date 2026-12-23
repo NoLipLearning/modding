@@ -65,12 +65,12 @@ describe('welfare check', () => {
     expect(lines.some((t) => /\{address\}/.test(t))).toBe(false);
   });
 
-  test('a seeded twist puts his drunk, defensive grandson inside', () => {
+  test('a seeded twist puts his grandson, who works nights, inside', () => {
     const w = world({ twists: ['grandson'] });
-    expect(w.civilians.map((c) => [c.id, c.behavior])).toEqual([['grandson', 'refuse']]);
+    expect(w.civilians.map((c) => [c.id, c.behavior])).toEqual([['grandson', 'calm']]);
     w.officer.pos = { x: w.driver.pos.x - 1.2, y: 0, z: w.driver.pos.z };
     expect(runUntil(w, (x) => x.twistsFired.includes('grandson'), 3)).toBe(true);
-    expect(runUntil(w, (x) => x.events.some((e) => e.type === 'speak' && e.who === 'civilian'), 60)).toBe(
+    expect(runUntil(w, (x) => x.events.some((e) => e.type === 'speak' && e.who === 'civilian'), 200)).toBe(
       true,
     );
   });

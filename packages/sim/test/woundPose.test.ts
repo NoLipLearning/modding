@@ -27,7 +27,11 @@ function poses(hit: (w: ReturnType<typeof standing>) => void) {
     delete w.driver.fight;
     w.driver.state = 'standing';
     w.driver.flinch = 0;
-    run(w, 1.5);
+    // What his hands do while he talks is not what this is about either.
+    for (let i = 0; i < 45; i++) {
+      delete w.driver.stage?.beats;
+      run(w, 1 / 30);
+    }
   }
   return { clean: clean.driver.pose, hurt: hurt.driver.pose, w: hurt };
 }

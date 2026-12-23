@@ -8,6 +8,7 @@ import { QUIK_FUEL_PIECES } from './quikFuelKit';
 import { CRASH_PIECES } from './crashKit';
 import { ODDBALL_PIECES } from './setOddball';
 import { PUMP_PIECES } from './pumpCallKit';
+import { HOME_PIECES } from './homeKit';
 import { RAIL_PIECES } from './railKit';
 import { SLUMP_PIECES } from './slumpKit';
 import { TICKET_PIECES } from './ticketPlace';
@@ -283,6 +284,7 @@ const PIECES: Record<string, Make> = {
   ...TICKET_PIECES,
   ...CRASH_PIECES,
   ...PUMP_PIECES,
+  ...HOME_PIECES,
   ...SLUMP_PIECES,
   ...RAIL_PIECES,
   ...ANCHOR_PIECES,

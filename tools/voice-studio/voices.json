@@ -75,8 +75,8 @@
  "b-domestic-3b-kara": "A shaken young woman with a quiet, breathy, careful voice",
  "b-domestic-3b-neighbor": "A nosy woman in her fifties with a sharp, whispering, thrilled voice",
  "b-domestic-3b-mom": "A scolding woman in her sixties with a loud, raspy, motherly New York voice",
- "s-donut-heist": "A desperate man in his thirties with a cracking, dramatic, sugar-rushed voice",
- "b-donut-heist-clerk": "A deadpan young woman with a flat, dry, unbothered voice",
+ "s-donut-heist": "A sweaty, well-meaning man in his thirties with a cracking, pleading voice that jumps up when he panics",
+ "b-donut-heist-clerk": "A young woman with a small, shaky, polite voice, badly scared and trying to be helpful",
  "b-donut-heist-pizza": "A confused young man with an easy, friendly, slow voice",
  "s-drunk-disorderly": "A merry drunk man in his sixties with a slurred, grand, preacher-like voice",
  "b-drunk-disorderly-otherMan": "A bewildered man in his thirties with a light, nervous, happy voice",
@@ -135,7 +135,7 @@
  "b-unit-13-clerk": "A cheated man in his forties with a high, whining, unbelieving voice",
  "b-unit-13-pizza": "A sleepy woman in her fifties with a low, hoarse, indifferent voice",
  "s-welfare-check": "A frail man in his eighties with a weak, wheezy, joking voice",
- "b-welfare-check-grandson": "A tipsy young man with a loud, sloppy, protective voice",
+ "b-welfare-check-grandson": "A tired young man with a rough, just-woken-up voice that gets quiet when he is ashamed",
  "w-delivery": "A rushed young woman with a bright, breathless, friendly voice",
  "w-podcaster": "A breathy woman in her thirties with a hushed, dramatic true-crime voice",
  "w-appMom": "A suspicious woman in her forties with a sharp, sugary, tattling voice",
@@ -175,5 +175,11 @@
  "b-traffic-stop-phone-mom": "A worried woman in her fifties with a loud, bossy, fast voice, on a phone",
  "b-traffic-stop-phone-dad": "A gruff man in his fifties with a deep, sleepy, annoyed voice, on a phone",
  "b-traffic-stop-phone-gloria": "A proper older woman in her sixties with a warm, firm Southern church voice, on a phone",
- "b-case-union-party-dutch": "A big man in his forties with a slow, groaning, theatrical voice, putting it on"
+ "b-case-union-party-dutch": "A big man in his forties with a slow, groaning, theatrical voice, putting it on",
+ "s-cartel-shootout-extra1": "A big man in his fifties with a deep, loud, put-upon voice, a security guard who hates being blamed",
+ "s-cartel-shootout-extra2": "A tired man in his thirties with a flat, whiny, end-of-shift voice",
+ "s-cartel-shootout-extra3": "A small man in his forties with a thin, quick, panicky voice, an accountant in over his head",
+ "s-robbery-in-progress-extra1": "A twitchy young man with a high, fast, frightened voice, shouting in whispers",
+ "s-robbery-in-progress-extra2": "A slow young man with a husky, confused, breathless voice",
+ "s-case-mailbox-bandit-extra1": "A woman in her sixties with a warm, raspy, stubborn mother's voice, a smoker, not sorry at all"
 }

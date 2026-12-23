@@ -77,7 +77,7 @@ describe('the cartel call (Ridgeview Commerce Park)', () => {
     let rushMin = rush0;
     let holdMax = 0;
     let acctFled = false;
-    for (let i = 0; i < 30 * 20; i++) {
+    for (let i = 0; i < 30 * 35; i++) {
       step(w, { ...emptyInput(w), weapon: 1 });
       if (rusher.state === 'armed') rushMin = Math.min(rushMin, dist2d(rusher.pos, w.officer.pos));
       if (holdout.state === 'armed') holdMax = Math.max(holdMax, dist2d(holdout.pos, hold0));

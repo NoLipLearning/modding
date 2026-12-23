@@ -41,45 +41,47 @@
       },
       {
         "k": "Caller",
-        "v": "Store clerk: the man everyone calls the Mailbox Bandit is filling a backpack"
+        "v": "Store clerk: the man who's been taking everybody's mail is back"
       },
       {
         "k": "History",
-        "v": "Three months of missing mail on Alder Court. Cards, bills, one very sad tax refund."
+        "v": "Three months of missing mail on Alder Court. Cards, bills, a tax refund"
       },
       {
         "k": "Second person",
-        "v": "An older woman by the door. The clerk says she keeps checking the street."
+        "v": "An older woman by the door. She keeps looking at the street"
       },
       {
         "k": "Units",
-        "v": "You, Unit 12. Backup Unit 14 is across town, mailing something."
+        "v": "You, Unit 12"
       }
     ],
     "caption": "The Mailbox Bandit · Harbor Plaza, 220 Main St · November 26, 2026, 14:22"
   },
   "roles": {
     "driver": {
-      "exitAfter": [
-        0,
-        0
-      ],
+      "exitAfter": [0, 0],
       "seat": "suspectStart",
       "onFoot": true,
       "onSight": true,
-      "label": "The Mailbox Bandit",
+      "label": "Dale",
       "fleeTo": "backYard",
-      "escapeRadio": "Unit 12, copy, he ran south on Main with the backpack. Units will keep an eye out.",
+      "escapeRadio": "Copy. He's southbound on Main with the backpack.",
       "look": {
         "top": 7237750,
-        "outfit": "hoodie"
+        "outfit": "hoodie",
+        "bottom": 3883604,
+        "hair": 5916208,
+        "skin": 14857620,
+        "hairdo": "short",
+        "sex": "m"
       },
       "temper": "nervous"
     },
     "extras": [
       {
         "start": "lookoutStart",
-        "label": "Lookout (his mom)",
+        "label": "Lady by the Door",
         "intents": {
           "fight": 0,
           "comply": 0.55,
@@ -89,11 +91,13 @@
         "unarmed": true,
         "fleeTo": "backYard",
         "look": {
-          "sex": "f",
-          "skin": 13147042,
-          "top": 2697513,
-          "bottom": 2236962,
-          "hair": 2362123
+          "skin": 14857620,
+          "top": 7155519,
+          "bottom": 3092534,
+          "hair": 13223100,
+          "hairdo": "set",
+          "old": true,
+          "sex": "f"
         },
         "temper": "calm"
       }
@@ -113,31 +117,20 @@
     {
       "id": "pullAway",
       "odds": 1,
-      "intents": [
-        "flee",
-        "comply"
-      ]
+      "intents": ["flee", "comply"]
     },
     {
       "id": "boltPatdown",
       "odds": 0.35,
-      "intents": [
-        "flee"
-      ]
+      "intents": ["flee"]
     }
   ],
   "beats": [
     {
       "id": "reach",
-      "after": [
-        10,
-        18
-      ],
+      "after": [10, 18],
       "requires": {
-        "states": [
-          "standing",
-          "hands_up"
-        ],
+        "states": ["standing", "hands_up"],
         "maxCompliance": 65
       }
     }
@@ -150,96 +143,52 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, the Mailbox Bandit is at {address}, the corner store. White backpack, grey hoodie. Clerk says it is full of envelopes."
+      "text": "Unit 12, {address}, the corner store. Clerk says it's the guy who's been taking the mail. Grey hoodie, white backpack."
     },
     {
       "at": 38,
-      "text": "Unit 12, update: the older woman by the door is his mother. Dispatch has been asked to say she is \"not a person of interest\". She is a person of interest."
+      "text": "Twelve, clerk says there's a lady with him. Older. She keeps looking out the door."
     }
   ],
   "commandText": {
-    "explain": "Hey, police. The store called about the stuff in your bag. Let's sort this out, and you can walk out of here today."
+    "explain": "The store called about you. Let's sort out what's in the bag."
   },
   "lines": {
     "agit": [
-      "It is not stealing. It is forwarding.",
-      "Those envelopes were lonely.",
-      "I never read any of them. Okay, the birthday ones.",
-      "Ethel is fine. Ethel is thriving.",
-      "You need a warrant to open this bag. This is a very legal bag.",
-      "We're just here for the snacks!"
+      "Talk to me. I'm right here.",
+      "It was all me.",
+      "I'll tell you anything you want.",
+      "We're, I'm almost done here."
     ],
+    "gunOut": ["It's paper! It's all paper!", "Okay! Okay, just me! Just look at me!", "Over coupons?"],
     "reach": [
-      "Hold on, my receipt's in here.",
-      "Hold up, my phone's buzzing.",
-      "Wait, it's just my wallet!"
+      "I'm just getting my license!",
+      "It's a stamp! It's just stamps!",
+      "My mom's calling. I mean my phone."
     ],
     "recording": [
-      "Yeah, I'm filming this. Say hi.",
-      "My friend's filming this.",
-      "Everybody's watching, man. Thanks."
+      "Get me. Just get me in it.",
+      "You don't need the whole store in there.",
+      "Is this for the post office?"
     ],
+    "stall": ["Ask me another one.", "Let me just think about that.", "Can we go over by the milk?"],
     "refuse": [
-      "I ain't giving you my bag.",
-      "You got no right to my bag.",
-      "Not without a warrant.",
-      "The bag is a medical device. Do not open it.",
-      "There's a hamster in there. Don't scare him."
-    ],
-    "calmOk": [
-      "Okay. Okay. My bad.",
-      "Alright. I'll stand right here.",
-      "Okay. I'm not running."
-    ],
-    "calmMeh": [
-      "Whatever, man.",
-      "Fine, I'm calm.",
-      "Can we do this outside?"
-    ],
-    "explainOk": [
-      "Alright. I'll put it back. Don't arrest me.",
-      "Okay. It's in my bag. I'll show you.",
-      "Fine. I'll pay for it."
-    ],
-    "explainNo": [
-      "You can't prove nothing.",
-      "That guard's got it out for me!",
-      "I didn't steal nothing!",
-      "It fell in. The bag fell in. Multiple times.",
-      "That's not stealing, that's relocation."
-    ],
-    "gunOut": [
-      "Over a backpack?! Come on!",
-      "For a sandwich?! Are you serious?",
-      "Whoa, chill! I'm not armed!",
-      "It's junk mail! It's coupons!"
-    ],
-    "stall": [
-      "I ain't going nowhere till you tell me why.",
-      "I'm not going in the back room.",
-      "Why can't we talk right here?",
-      "Can we do this after I finish this sandwich?",
-      "I'll leave when the chicken is paid for. Legally.",
-      "I'm waiting for the manager. To apologize."
+      "It's private. It's mail.",
+      "You can't open mail. That's a crime.",
+      "No. It's not even mine. I mean it's mine."
     ],
     "yelled": [
-      "Don't yell at me, man. I'm hungry, not dangerous.",
-      "You don't gotta yell, man.",
-      "Okay, okay, quit shouting.",
-      "You're scaring the chicken, man.",
-      "I'm fragile, okay? Be gentle with the shouting."
-    ]
+      "Yell at me. That's fine. Yell at me.",
+      "Okay! I'm listening!",
+      "You don't have to yell. She's, I'm right here."
+    ],
+    "calmOk": ["Okay. I'll stay right here.", "My bad.", "Yeah. Okay. No problem."],
+    "calmMeh": ["I'm calm. Who's not calm?", "I'm good. Are you good?", "I'm just standing here."],
+    "explainOk": ["Alright. It's not all mine.", "I'll put them back.", "Yeah. That's fair."],
+    "explainNo": ["I was gonna deliver them!", "You can't prove which ones.", "They were just sitting there!"]
   },
-  "talk": [
-    "calm",
-    "explain",
-    "weapons",
-    "arrest"
-  ],
-  "radio": [
-    "backup",
-    "ems"
-  ],
+  "talk": ["calm", "explain", "weapons", "arrest"],
+  "radio": ["backup", "ems"],
   "civilians": [
     {
       "id": "clerk",
@@ -252,9 +201,9 @@
       },
       "asHappened": "calm",
       "say": [
-        "That is the Mailbox Bandit. I have a laminated picture of him.",
-        "He keeps the postmarks. He says it is \"for the art\".",
-        "The chicken is separate. The chicken is just theft."
+        "I put that picture up myself.",
+        "He owes me for the beer.",
+        "Three months I've been waiting on a package."
       ],
       "look": {
         "skin": 12618340,
@@ -275,21 +224,14 @@
         "calm": 0.2
       },
       "asHappened": "film",
-      "say": [
-        "I just came in for milk.",
-        "Is this a robbery? Should I get down?",
-        "I've seen him in here before.",
-        "Do I still have to pay for this?",
-        "I was next in line. Now I'm a witness. Great.",
-        "Is the buy-one-get-one still on? Asking for me.",
-        "I'm not saying anything. I'm just standing here with a baguette."
-      ],
+      "say": ["I live on Alder.", "Can I pay for this somewhere?", "I've been missing a card since October."],
       "look": {
         "skin": 14727318,
         "top": 9063018,
         "bottom": 3816004,
         "hair": 9071162
-      }
+      },
+      "chance": 1
     },
     {
       "id": "streamer",
@@ -308,15 +250,11 @@
         "hair": 3355443
       },
       "say": [
-        "Chat, he is walking toward him. Slowly. Very slowly. Subscribe.",
-        "We're LIVE. Say hi to the officer. He is not saying hi.",
-        "Okay, big moment. I'm going to say 'big moment' again.",
-        "Smash that like button. Not near the officer.",
-        "Eight viewers! Dad's watching!",
-        "And he's reaching for the sandwich. Folks, this is cinema."
+        "You guys, he's got a whole bag of mail.",
+        "Is that the chicken? She's got the chicken.",
+        "Eight people watching. Hi, Dad."
       ],
-      "chance": 0.25,
-      "gag": "A bystander starts livestreaming the call and narrating every move."
+      "chance": 0.25
     }
   ],
   "objectives": [
@@ -395,7 +333,7 @@
     },
     {
       "id": "lookout",
-      "text": "Detain the lookout too",
+      "text": "Detain the lady by the door, too",
       "optional": true,
       "done": {
         "event": "cuffed",
@@ -468,7 +406,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at the corner store."
+            "text": "Twelve, I'm at the store."
           }
         }
       ]
@@ -480,7 +418,7 @@
       },
       "do": [
         {
-          "radio": "Unit 12, copy, foot pursuit southbound on Main. Units are heading your way."
+          "radio": "Copy. He's southbound on Main."
         }
       ]
     }
@@ -493,50 +431,34 @@
   },
   "story": {
     "vars": {
-      "first": [
-        "Dale"
-      ],
-      "last": [
-        "Pratt"
-      ],
-      "alias": [
-        "The Postmaster General"
-      ],
-      "found": [
-        "41 envelopes that are not his, a birthday card for someone named Ethel, and a rotisserie chicken"
-      ]
+      "first": ["Dale"],
+      "last": ["Pratt"],
+      "alias": ["Ethel"],
+      "found": ["forty-one envelopes, a birthday card for someone named Ethel, and a roll of stamps"]
     },
     "facts": [
       {
         "id": "bag",
         "label": "In the backpack",
-        "truth": "other people's mail. And a chicken",
-        "lie": [
-          "my gym stuff",
-          "just my own stuff"
-        ],
+        "truth": "It's other people's mail",
+        "lie": ["It's my mail"],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.5,
           "flee": 0.95
         },
         "evidence": {
-          "search": "Backpack: {found}, tags still on",
-          "witness": "the clerk says he filled it off the shelves"
+          "search": "Backpack: {found}",
+          "witness": "the clerk says it's full of other people's mail"
         },
-        "callout": "Gym stuff, with the price tags still on? Try again.",
-        "confess": [
-          "Fine. {truth}. It's a big company.",
-          "Okay. {truth}. You got me."
-        ]
+        "callout": "Your name's Ethel?",
+        "confess": ["Okay. It's Alder Court. It's most of Alder Court."]
       },
       {
         "id": "lastWeek",
         "label": "Last week",
-        "truth": "yeah. I took the beer",
-        "lie": [
-          "never been here in my life"
-        ],
+        "truth": "Yeah. The beer was me",
+        "lie": ["I've never been in here"],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.4,
@@ -545,40 +467,30 @@
         "evidence": {
           "witness": "the clerk says he's the same guy who took the beer last week"
         },
-        "callout": "The clerk knows your face from last week. Want to try again?",
-        "confess": [
-          "Okay, the beer was me. It was a party.",
-          "Yeah. {truth}."
-        ]
+        "callout": "Your picture's on the register.",
+        "confess": ["That's a bad picture. But yeah."]
       },
       {
         "id": "friend",
         "label": "The woman by the door",
-        "truth": "my mom. She watches the door for you guys",
-        "lie": [
-          "never seen her before"
-        ],
+        "truth": "That's my mom",
+        "lie": ["Never seen her"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
           "flee": 0.8
         },
         "evidence": {
-          "witness": "the clerk says the lady by the door came in with him and keeps checking the street"
+          "witness": "the clerk says they always come in together"
         },
-        "callout": "You walked in together. Who is she?",
-        "confess": [
-          "She's my mom. She was supposed to watch the door. Great job, Mom.",
-          "{truth}."
-        ]
+        "callout": "She just told you to stand up straight.",
+        "confess": ["She's my mom. Leave her out of it."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.4,
           "comply": 0.2,
@@ -588,12 +500,8 @@
           "license": "{first} {last}",
           "search": "ID in his wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}.",
-          "...Yeah. {truth}. Happy?",
-          "It's {truth}. I panicked."
-        ]
+        "callout": "This says Dale.",
+        "confess": ["Dale. Dale Pratt."]
       }
     ],
     "common": [],
@@ -603,65 +511,32 @@
         "label": "What's in the bag?",
         "text": "What's in the backpack?",
         "fact": "bag",
-        "truth": [
-          "{claim}.",
-          "{claim}. I know how it looks."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Why?",
-          "{claim}. Mostly my own stuff. From home.",
-          "{claim}. It's a very organized bag."
-        ],
-        "opens": [
-          "lastWeek",
-          "friend"
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."],
+        "opens": ["lastWeek", "friend"]
       },
       {
         "id": "lastWeek",
         "label": "Here last week?",
         "text": "Were you in this store last week?",
         "fact": "lastWeek",
-        "truth": [
-          "{claim}.",
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Never even heard of this store.",
-          "{claim}. I was in a different store. Same store. Different me."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "friend",
         "label": "Who's by the door?",
         "text": "Who's the woman by the door?",
         "fact": "friend",
-        "truth": [
-          "{claim}.",
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "Who? Oh. {claim}.",
-          "{claim}. Just a lady. She likes doors."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "ID?",
-        "text": "Do you have some ID on you?",
-        "truth": [
-          "Yeah. Here.",
-          "Here.",
-          "Sure. Here you go."
-        ],
-        "lie": [
-          "Left it at home.",
-          "Don't have it on me.",
-          "Lost my wallet. Tonight. Just now."
-        ],
+        "text": "You got your license on you?",
+        "truth": ["Yeah. Here."],
+        "lie": ["My mom has it."],
         "gives": "license"
       },
       {
@@ -669,45 +544,36 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": [
-          "{claim}.",
-          "It's {claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "It's... {claim}."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
       "clerk": [
-        "That's him. He filled the whole bag. Same guy who took the beer last week, came in with the lady at the door.",
-        "He loaded it right off the shelf. He was here last week too, with that lady by the door."
+        "That's him. He was here last week, too, same bag. She stands by the door and he goes round the back."
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 2:22 p.m., an officer responded to the Harbor Plaza corner store, where the man known as the Mailbox Bandit was said to be filling a backpack with other people's mail and a chicken. The following video was captured by the officer's body-worn camera.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 2:22 p.m., an officer responded to the Harbor Plaza corner store for a man suspected of taking mail from most of Alder Court. The following video was captured by the officer's body-worn camera.",
   "place": "Harbor Plaza, 220 Main St",
   "case": {
     "rank": 0,
     "slot": 1,
     "title": "The Mailbox Bandit",
-    "teaser": "Someone is stealing the neighbourhood mail. The department has a suspect and a cardboard cutout of one.",
-    "blurb": "Three months of missing birthday cards. Today the Bandit is at the corner store with a backpack full of other people's envelopes and a rotisserie chicken. His lookout is closer to him than you think.",
+    "teaser": "Somebody's been taking everybody's mail. The clerk has his picture taped to the register.",
+    "blurb": "Three months of missing birthday cards. Today he's at the corner store with a full backpack, and he really wants you to look at him. Don't look at the door.",
     "endings": [
       {
         "id": "postmaster",
         "name": "Postmaster Approved",
-        "text": "Both of them in custody, nobody hurt. The Postmaster General sends a thank-you card. It arrives in four to six weeks.",
+        "text": "Both of them were arrested. Forty-one envelopes were returned to the post office. Thirty have arrived.",
         "when": {
           "cuffed": true,
           "shotsMax": 0,
           "extras": [
             {
-              "label": "Lookout (his mom)",
-              "is": [
-                "custody"
-              ]
+              "label": "Lady by the Door",
+              "is": ["custody"]
             }
           ]
         }
@@ -715,17 +581,13 @@
       {
         "id": "momGotAway",
         "name": "Mom Got Away With It",
-        "text": "The Bandit is in custody. His mother is on a bus, humming. The case file lists her as \"an influence\".",
+        "text": "Dale was arrested. He told investigators he'd never seen the woman before. They share an address.",
         "when": {
           "cuffed": true,
           "extras": [
             {
-              "label": "Lookout (his mom)",
-              "is": [
-                "fled",
-                "loose",
-                "down"
-              ]
+              "label": "Lady by the Door",
+              "is": ["fled", "loose", "down"]
             }
           ]
         }
@@ -733,17 +595,937 @@
       {
         "id": "returnToSender",
         "name": "Return to Sender",
-        "text": "He ran. The chicken went with him. The mail is still out there, somewhere, being late.",
+        "text": "He ran, away from the bus stop. She caught the two forty.",
         "when": {
           "fled": true
         }
       },
       {
+        "id": "specialDelivery",
+        "name": "Special Delivery",
+        "text": "Dale was told to return the mail himself. It took until Friday. Most of it went to the right house.",
+        "when": {
+          "cuffed": false,
+          "fled": false,
+          "dead": false,
+          "officerDown": false,
+          "shotsMax": 0
+        }
+      },
+      {
         "id": "deadLetter",
         "name": "Dead Letter Office",
-        "text": "It got loud. Now everyone is a case number and the envelopes are evidence.",
+        "text": "The check was found in the evidence room in the spring. It had been delivered to the department by mistake.",
         "when": {}
       }
     ]
+  },
+  "scenes": [
+    {
+      "id": "bag",
+      "within": 6,
+      "start": "start",
+      "acted": true,
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["photo", "over", "did"]
+        },
+        {
+          "id": "photo",
+          "steps": [
+            {
+              "act": {
+                "who": "clerk",
+                "do": "point",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "clerk",
+              "say": "That's him! That's the guy! I got his picture right here! Same hoodie!"
+            },
+            {
+              "who": "driver",
+              "say": "Lots of people have that hoodie."
+            },
+            {
+              "who": "clerk",
+              "say": "You're wearing it!"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "over",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wave",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Hey! Officer! Over here! I'm over here!"
+            },
+            {
+              "who": "officer",
+              "say": "You wanted to talk to me?"
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "did",
+          "steps": [
+            {
+              "who": "extra1",
+              "say": "Excuse me, young man."
+            },
+            {
+              "who": "driver",
+              "say": "I did it! Whatever it is! I did it!"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "officer",
+              "say": "Did what?"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What's in the bag?"
+            },
+            {
+              "who": "driver",
+              "say": "Mail."
+            },
+            {
+              "who": "officer",
+              "say": "Whose mail?"
+            },
+            {
+              "who": "driver",
+              "say": "Mine."
+            },
+            {
+              "who": "officer",
+              "say": "That's a lot of mail."
+            },
+            {
+              "who": "driver",
+              "say": "I get a lot of mail."
+            },
+            {
+              "act": {
+                "who": "extra1",
+                "do": "walk",
+                "to": "storeExit",
+                "stop": 5,
+                "wary": true
+              }
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's your name?",
+                "next": "name",
+                "say": "What's your name?"
+              },
+              {
+                "label": "Were you in here last week?",
+                "next": "week",
+                "say": "Were you in here last week?"
+              },
+              {
+                "label": "Who's the lady by the door?",
+                "next": "lady",
+                "say": "Who's the lady by the door?"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "name_ask"
+            }
+          }
+        },
+        {
+          "id": "name_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What's your name?"
+            }
+          ],
+          "next": "name"
+        },
+        {
+          "id": "name",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Dale."
+            },
+            {
+              "who": "officer",
+              "say": "Who's Ethel?"
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "driver",
+              "say": "That's what my friends call me."
+            }
+          ],
+          "next": "bag"
+        },
+        {
+          "id": "week",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No."
+            },
+            {
+              "who": "clerk",
+              "say": "He took a case of beer! I got him on the camera!"
+            },
+            {
+              "who": "driver",
+              "say": "Okay, that was me. The beer was me. And the week before that was me."
+            },
+            {
+              "who": "clerk",
+              "say": "What was the week before?"
+            },
+            {
+              "who": "driver",
+              "say": "Nothing."
+            }
+          ],
+          "next": "bag"
+        },
+        {
+          "id": "lady",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What lady?"
+            },
+            {
+              "who": "officer",
+              "say": "Right there."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "extra1",
+                "secs": 2
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Never seen her. She looks nice."
+            },
+            {
+              "who": "extra1",
+              "say": "Thank you."
+            }
+          ],
+          "next": "bag"
+        },
+        {
+          "id": "bag",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Alright. Put the bag down for me."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. I'm putting it down. Look at me putting it down. Just keep looking at me."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "whiteBackpack"
+              }
+            },
+            {
+              "act": {
+                "piece": "bagfloor",
+                "set": "here"
+              }
+            },
+            {
+              "act": {
+                "who": "extra1",
+                "do": "walk",
+                "to": "storeExit",
+                "stop": 3.4,
+                "wary": true
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Why?"
+            },
+            {
+              "who": "driver",
+              "say": "No reason. Don't look at the door."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am?"
+            },
+            {
+              "who": "extra1",
+              "say": "I'm waiting for the bus."
+            },
+            {
+              "who": "officer",
+              "say": "Inside?"
+            },
+            {
+              "who": "extra1",
+              "say": "It's cold out."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you pay for that chicken?",
+                "next": "chicken",
+                "say": "Did you pay for that chicken?"
+              },
+              {
+                "label": "Ma'am, come over here.",
+                "next": "come",
+                "say": "Ma'am, come over here."
+              },
+              {
+                "label": "Just keep talking, Dale.",
+                "next": "talk",
+                "say": "Just keep talking, Dale."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "chicken_ask"
+            }
+          }
+        },
+        {
+          "id": "chicken_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Did you pay for that chicken?"
+            }
+          ],
+          "next": "chicken"
+        },
+        {
+          "id": "chicken",
+          "steps": [
+            {
+              "who": "extra1",
+              "say": "He's paying for it."
+            },
+            {
+              "who": "driver",
+              "say": "I'm paying for it."
+            },
+            {
+              "who": "officer",
+              "say": "You said you didn't know her."
+            },
+            {
+              "who": "driver",
+              "say": "I'm a nice guy."
+            }
+          ],
+          "next": "who"
+        },
+        {
+          "id": "come",
+          "steps": [
+            {
+              "who": "extra1",
+              "say": "I don't walk very fast."
+            },
+            {
+              "act": {
+                "who": "extra1",
+                "do": "walk",
+                "to": "driver",
+                "stop": 1.5
+              }
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "extra1",
+              "say": "What did you tell him?"
+            },
+            {
+              "who": "driver",
+              "say": "Nothing!"
+            }
+          ],
+          "next": "who"
+        },
+        {
+          "id": "talk",
+          "steps": [
+            {
+              "act": {
+                "who": "extra1",
+                "do": "walk",
+                "to": "storeExit",
+                "stop": 1.6,
+                "wary": true
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Okay. So I started in like August. And it was just the one street, and then it was, I don't know, there's a lot of streets."
+            },
+            {
+              "who": "clerk",
+              "say": "She's leaving! The lady's leaving!"
+            }
+          ],
+          "next": "who"
+        },
+        {
+          "id": "who",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Dale. Who is she?"
+            },
+            {
+              "who": "driver",
+              "say": "I told you, I don't know who that lady is-"
+            },
+            {
+              "who": "extra1",
+              "say": "Stand up straight.",
+              "gap": 0
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "sheepish"
+              }
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Is that your mom?"
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            },
+            {
+              "who": "extra1",
+              "say": "He slouches."
+            },
+            {
+              "who": "driver",
+              "say": "Ma!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Whose idea was the mail?",
+                "next": "idea",
+                "say": "Whose idea was the mail?"
+              },
+              {
+                "label": "Open the bag.",
+                "next": "open",
+                "say": "Open the bag."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "idea_ask"
+            }
+          }
+        },
+        {
+          "id": "idea_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Whose idea was the mail?"
+            }
+          ],
+          "next": "idea"
+        },
+        {
+          "id": "idea",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Mine."
+            },
+            {
+              "who": "extra1",
+              "say": "It was his.",
+              "over": 0.4
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. It was mine."
+            },
+            {
+              "who": "officer",
+              "say": "What were you looking for?"
+            },
+            {
+              "who": "driver",
+              "say": "She had a check coming in June, and they said it was sent, and we thought maybe it went to the wrong, you know. Somebody's."
+            },
+            {
+              "who": "officer",
+              "say": "Did you find it?"
+            },
+            {
+              "who": "driver",
+              "say": "We're not done."
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "open",
+          "steps": [
+            {
+              "act": {
+                "piece": "spill",
+                "set": "here"
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "clerk",
+              "say": "Is mine in there? I'm on Alder!"
+            },
+            {
+              "who": "shopper",
+              "say": "I'm on Alder.",
+              "if": "!apart:shopper,driver,14"
+            },
+            {
+              "who": "driver",
+              "say": "They're in order. Please don't, they were in order."
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "end",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Both of you. Turn around.",
+                "next": "both",
+                "say": "Both of you. Turn around."
+              },
+              {
+                "label": "Just you, Dale.",
+                "next": "just",
+                "say": "Just you, Dale. Turn around."
+              },
+              {
+                "label": "You're putting every one back.",
+                "next": "back",
+                "say": "You're gonna put every one of these back."
+              }
+            ],
+            "silence": {
+              "after": 11,
+              "next": "back"
+            }
+          }
+        },
+        {
+          "id": "both",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "She didn't do anything! It was all me!"
+            },
+            {
+              "who": "extra1",
+              "say": "Be careful of his wrists, he's got weak wrists."
+            },
+            {
+              "who": "driver",
+              "say": "Ma."
+            },
+            {
+              "who": "extra1",
+              "say": "Well, you do."
+            },
+            {
+              "do": "kneel"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "just",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. Yeah. Good."
+            },
+            {
+              "act": {
+                "who": "extra1",
+                "do": "walk",
+                "to": "storeExit",
+                "stop": 0.4
+              }
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Where's she going?"
+            },
+            {
+              "who": "driver",
+              "say": "Who?"
+            },
+            {
+              "do": "kneel"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "back",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Today?"
+            },
+            {
+              "who": "officer",
+              "say": "Today. In the right boxes."
+            },
+            {
+              "who": "extra1",
+              "say": "He'll do it wrong."
+            },
+            {
+              "who": "driver",
+              "say": "I know which ones they are! I've got a system!"
+            },
+            {
+              "who": "clerk",
+              "say": "What about my beer?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I can pay for the beer."
+            },
+            {
+              "who": "extra1",
+              "say": "With what?"
+            },
+            {
+              "wait": 1.4
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        }
+      ],
+      "broken": {
+        "gun": ["Not her! Point it at me! Point it at me!"],
+        "cuffed": ["Good. You got me. You can stop looking around now."],
+        "tased": ["Ma? I'm okay, Ma."],
+        "ran": ["Come get me! I'm over here!"],
+        "any": ["Okay! It was me! It was all me!"]
+      },
+      "away": {
+        "dist": 12,
+        "lines": ["You wanna see my license? You wanna see anything?", "Hey! I'm still over here!"]
+      }
+    },
+    {
+      "id": "stream",
+      "with": "streamer",
+      "within": 9,
+      "when": {
+        "after": 50
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "streamer",
+              "say": "So he's been stealing people's mail, and I think that lady's his wife."
+            },
+            {
+              "who": "driver",
+              "say": "She's not my wife!"
+            },
+            {
+              "who": "extra1",
+              "say": "What did she say?",
+              "if": "!apart:extra1,driver,14"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "gunOut",
+      "with": "extra1",
+      "within": 22,
+      "if": ["gunOut", "!armed"],
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "extra1",
+              "say": "Don't you point that at my son!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "with": "extra1",
+      "within": 22,
+      "when": {
+        "event": "tased"
+      },
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "extra1",
+              "say": "Dale! Dale, are you breathing?"
+            },
+            {
+              "who": "clerk",
+              "say": "I just wanted him to stop taking stuff."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "ran",
+      "with": "clerk",
+      "within": 30,
+      "when": {
+        "event": "flee"
+      },
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "He left his mother!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "extra1",
+      "within": 40,
+      "when": {
+        "event": "shot"
+      },
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "extra1",
+              "say": "That's my boy. That's my boy."
+            },
+            {
+              "who": "shopper",
+              "say": "Oh God. Oh God."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "within": 9,
+      "if": ["cuffed", "apart:extra1,driver,12"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "Did she get her bus?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "bagfloor",
+        "kind": "bagDown",
+        "at": "suspectStart",
+        "off": {
+          "x": 0.7,
+          "z": 0.3
+        },
+        "gone": true,
+        "params": {
+          "look": ""
+        }
+      },
+      {
+        "id": "spill",
+        "kind": "mail",
+        "at": "suspectStart",
+        "off": {
+          "x": 0.8,
+          "z": 0.75
+        },
+        "gone": true
+      }
+    ],
+    "people": {
+      "driver": {
+        "wear": ["whiteBackpack"],
+        "to": "officer"
+      },
+      "extra1": {
+        "hold": "foodBag",
+        "to": "driver"
+      },
+      "clerk": {
+        "arms": "foldArms",
+        "to": "driver"
+      },
+      "shopper": {
+        "hold": "milk"
+      },
+      "streamer": {
+        "arms": "call",
+        "hold": "phone",
+        "to": "driver"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Ma! Ma, don't look!", "I'm okay. I'm okay, Ma. I'm not okay."],
+      "hit": ["Ow! That's fine! I deserve that!", "Hey! Not in front of her!"],
+      "tased": ["Aah! Aah, it was me! It was all me!", "Aah! Ma!"],
+      "sprayed": ["Aah! My eyes! Ma, where are you?"],
+      "held": ["My wrists! She told you about my wrists!", "I'm not moving! I'm not going anywhere!"],
+      "running": ["Come get me! I'm over here!", "Go, Ma! Go!"],
+      "givesUp": ["Okay. Is she gone? Okay. You got me."]
+    },
+    "extra1": {
+      "shot": ["Aah! Dale! He shot me, Dale!"],
+      "hit": ["Ow! I'm sixty-eight years old!"],
+      "tased": ["Aah! Aah, Dale!"],
+      "held": ["Mind my shoulder! I told you about my shoulder!"],
+      "running": ["I have a bus!"],
+      "givesUp": ["Well, I'm not going to run, am I?"]
+    },
+    "clerk": {
+      "shot": ["Aah! I'm just the clerk!"],
+      "scared": ["Take it. Take whatever you want."]
+    },
+    "shopper": {
+      "shot": ["Aah! I came in for milk!"],
+      "scared": ["I'm just here for milk. I'm just here for milk."]
+    }
   }
 }

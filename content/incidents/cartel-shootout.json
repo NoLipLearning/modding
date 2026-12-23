@@ -24,26 +24,26 @@
       },
       {
         "k": "Caller",
-        "v": "HOA president, Elm Heights. Gunfire behind her hedge. Also, their bins are out early."
+        "v": "Homeowners association president, Elm Heights. Shots behind her hedge. She called twice earlier about the noise."
       },
       {
         "k": "Units",
-        "v": "You, Unit 12. Backup is \"en route\". Narcotics is at a retirement party."
+        "v": "You, Unit 12. Backup is on the way."
       }
     ],
-    "caption": "Four suspects from the Ridgeview Organization, a cartel with an HR department. Each one fights his own way."
+    "caption": "Four armed men from the Ridgeview Organization. Each one fights his own way."
   },
   "dispatch": [
     {
       "at": 1,
-      "text": "Unit 12, shots fired at Ridgeview Commerce Park, top of Main. Multiple armed subjects. Caller says they are 'very organized'."
+      "text": "Unit 12, shots fired, Ridgeview Commerce Park, top of Main. Caller's behind her hedge. She thinks it's four of them."
     },
     {
-      "at": 12,
-      "text": "Unit 12, be advised, the organization's quarterly meeting may have gone badly. Expect four. Expect them to be armed."
+      "at": 14,
+      "text": "Twelve, she's still on the line. She says one of them's got a clipboard."
     }
   ],
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 19th, at approximately 12:41 a.m., an officer responded alone to Ridgeview Commerce Park, a registered business, a valued job creator and a sponsor of the department's softball team, after reports of gunfire. The following video was captured by the officer's body-worn camera. It may contain graphic content.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 19th, at approximately 12:41 a.m., an officer responded alone to reports of gunfire at Ridgeview Commerce Park, a registered business and a sponsor of the department's softball team. The following video was captured by the officer's body-worn camera. It may contain graphic content.",
   "intents": {
     "fight": 0.8,
     "comply": 0.05,
@@ -70,7 +70,7 @@
     {
       "id": "cuffed",
       "name": "Hostile Takeover",
-      "text": "Somebody from upper management is in cuffs. By morning the organization has a new Regional Manager and a press release.",
+      "text": "One man was arrested. By Monday his job had been posted.",
       "when": {
         "cuffed": true
       }
@@ -78,7 +78,7 @@
     {
       "id": "fled",
       "name": "Golden Parachute",
-      "text": "One of them went over the back fence with the ledger. The HOA has fined him for cutting across a lawn.",
+      "text": "One man went over the fence with a laptop. The homeowners association sent him a fine.",
       "when": {
         "fled": true
       }
@@ -86,7 +86,7 @@
     {
       "id": "dead",
       "name": "Restructuring",
-      "text": "The organization calls it a restructuring. The department calls it Tuesday. The softball team needs a new sponsor.",
+      "text": "The organization still sponsors the department's softball team.",
       "when": {
         "dead": true
       }
@@ -94,7 +94,7 @@
     {
       "id": "standoff",
       "name": "Strategic Withdrawal",
-      "text": "You backed out of the commerce park. The Chief says that was the right call. The Chief is on their Christmas card list.",
+      "text": "The officer withdrew. The Chief called it the right decision. He did not say how he had heard.",
       "when": {}
     }
   ],
@@ -106,7 +106,7 @@
       "onFoot": true,
       "fleeTo": "backYard",
       "onSight": true,
-      "escapeRadio": "Unit 12, copy, one went over the back fence into Elm Heights. The HOA is already pursuing. On foot. With a clipboard.",
+      "escapeRadio": "Copy, Unit 12. One went over the back fence into Elm Heights. We've already got a complaint.",
       "look": {
         "outfit": "suit"
       }
@@ -164,14 +164,18 @@
       },
       "asHappened": "film",
       "say": [
-        "I'm documenting this for the newsletter.",
-        "Their bins have been out since Thursday. Write that down too.",
-        "Officer, is gunfire a noise violation or a landscaping violation?",
-        "We approved their fence. We did NOT approve this.",
-        "I'm going live. The board needs to see this.",
-        "They pay their dues on time. I just want that on record.",
-        "Can you shoot a little quieter? It's after ten."
-      ]
+        "I've got all of this on my phone.",
+        "I called twice tonight.",
+        "They're not supposed to park there, either."
+      ],
+      "look": {
+        "top": 8035520,
+        "bottom": 14209216,
+        "hair": 14275268,
+        "skin": 15253668,
+        "old": true,
+        "sex": "f"
+      }
     },
     "lawyer": {
       "sex": "m",
@@ -183,16 +187,8 @@
         "calm": 0.3
       },
       "asHappened": "refuse",
-      "say": [
-        "My clients are a registered LLC. You'll want to holster that.",
-        "Officer, I'll need your badge number. And your supervisor's. And his golf handicap.",
-        "Everything in that container is a charitable donation.",
-        "My clients are exercising their right to remain extremely armed.",
-        "I'm billing this hour to the city.",
-        "The Chief and I play racquetball on Tuesdays. Just saying."
-      ],
-      "chance": 0.35,
-      "gag": "A lawyer in a very nice coat arrives before your backup does."
+      "say": ["Don't answer that.", "Can I get a badge number?", "Is that thing recording?"],
+      "chance": 0.35
     }
   },
   "objectives": [
@@ -311,79 +307,70 @@
       },
       "do": [
         {
-          "radio": "Unit 12, backup is two minutes out. They stopped for gas. And donuts."
+          "radio": "Backup's two minutes out. They had to stop for gas."
         }
       ]
     }
   ],
   "commandText": {
-    "explain": "Paid Leave PD! Drop the guns. Whatever this is, it's not worth a quarterly loss."
+    "explain": "Paid Leave PD! Drop the guns! All of you! Whatever this is, it's over!"
   },
   "lines": {
     "agit": [
-      "This is a private business park!",
-      "You're trespassing on a registered LLC!",
-      "We have a permit for all of this! Somewhere!",
-      "Get off the property! We donated your car!",
-      "Do you know who sponsors your softball team?",
-      "This quarter was bad enough already!",
-      "I have a performance review on Monday!",
-      "Nobody told me there'd be cops at the offsite!",
-      "The Chief said you guys don't come up here!",
-      "We're a family business! A very big family!",
-      "This is above my pay grade! Which is huge!",
-      "I'm calling our lawyer! He's already here, isn't he.",
-      "We pay more tax than your whole department!",
-      "HR is going to hear about this!"
+      "This is private property!",
+      "You need to call ahead!",
+      "We rent this! We've got a lease!",
+      "You can't be back here!"
     ],
     "gunOut": [
-      "It's company property! I'm authorized!",
-      "Back off! I'm management!",
-      "This is a business decision!"
+      "He's got a gun! Get behind something!",
+      "Whoa! Okay! Let's not do that!",
+      "Put that down! We can talk about this!"
     ],
     "reach": [
-      "Okay, okay, it's just my business card!",
-      "I'm getting my phone! For the lawyer!",
-      "Relax, it's a stapler!"
+      "I'm getting my phone! It's a phone!",
+      "It's my badge! My work badge!",
+      "I'm just closing my laptop!"
     ],
     "recording": [
-      "Stop filming! That's proprietary!",
-      "Is that going on the HOA newsletter?",
-      "Put the camera down! We have an NDA!",
-      "You need consent to film a business meeting!",
-      "Delete that! It's insider information!"
+      "You can't film in here! It's on the sign!",
+      "Did you sign in at the front? You have to sign in!",
+      "Turn that off. Turn that off right now."
     ],
     "stall": [
-      "Let me just loop in my supervisor.",
-      "Can we circle back on this?",
-      "I'd like to take this offline.",
-      "Let's table the arrest for next quarter.",
-      "I'm going to need that request in writing."
+      "Give us a minute! We're talking!",
+      "Let me call somebody!",
+      "Hold on! We're almost done here!"
+    ],
+    "refuse": [
+      "You need a warrant for the containers!",
+      "I'm not opening that.",
+      "You'd have to ask our lawyer."
     ],
     "yelled": [
-      "Don't raise your voice in the workplace!",
-      "Volume! This is a professional environment!",
-      "Quit yelling! There's a hostile work environment policy!",
-      "Easy! I bruise! Emotionally!",
-      "You're louder than the quarterly meeting!"
+      "Don't yell at my people!",
+      "I can hear you fine!",
+      "Everybody's yelling! Everybody stop yelling!"
     ],
-    "calmOk": ["Okay. Okay. Let's de-escalate.", "Fine. Let's discuss terms.", "Alright. What's the offer?"],
+    "calmOk": [
+      "Okay. Let's everybody take a second.",
+      "Alright. Alright, I'm listening.",
+      "Okay. That's reasonable."
+    ],
     "calmMeh": [
-      "Don't 'calm down' me. I've done de-escalation training.",
-      "We have a wellness program, thanks.",
-      "Everybody keeps telling me that. In meetings."
+      "I am calm! I'm the calm one!",
+      "You try having my week!",
+      "I'll be calm when everybody else is calm!"
     ],
     "explainOk": [
-      "Fine. I'll put it down. I want it noted I'm cooperating.",
-      "Okay. I'm putting it down. Talk to my lawyer.",
-      "Okay. I'm listening. Off the record."
+      "Alright. I'll come out. Not him, just me.",
+      "Okay. I see your point.",
+      "Fine. That's fair."
     ],
     "explainNo": [
-      "We're a legitimate business!",
-      "Those are imports! Ask customs! We paid customs!",
-      "Nobody fired anything! That was a fireworks demo!",
-      "I've never seen these men before. They're contractors.",
-      "Read the sign! Nothing to declare!"
+      "Talk to our lawyer!",
+      "We didn't do anything! We're a business!",
+      "That's not how this works!"
     ]
   },
   "story": {
@@ -399,12 +386,7 @@
         "Castellano",
         "Whitcomb"
       ],
-      "alias": [
-        "John Smith, Consultant",
-        "Mister Ridgeview",
-        "Uh... Steve from Accounts",
-        "Chad. Like the country."
-      ]
+      "alias": ["Steve. I'm in accounts"]
     },
     "cast": [
       {
@@ -414,15 +396,13 @@
           "flee": 1
         },
         "vars": {
-          "gun": ["a company pistol. It's in the expense report"],
-          "gunFound": ["Loaded pistol, a company asset tag on the grip"],
-          "gunSeen": ["the HOA president says he was waving it at a container"],
-          "why": ["the shipment was short. Somebody had to answer for it"],
-          "whySeen": ["the HOA president says they were yelling about a 'short shipment'"],
-          "hoa": [
-            "They were yelling about a short shipment. Then the yelling had bullets in it.",
-            "One of them pointed at the container and said 'that's not forty kilos of gala raffle prizes'."
-          ]
+          "gun": ["It's a company one. We all got one"],
+          "gunFound": ["Loaded pistol with a company tag on the grip"],
+          "gunSeen": ["the caller says he was waving it at a container"],
+          "why": ["We came up short. Somebody had to answer for it"],
+          "whySeen": ["the caller says they were yelling that something was short"],
+          "hoa": ["They were yelling that something was short. Then they were shooting."],
+          "kind": ["short"]
         },
         "lies": {
           "gun": {
@@ -444,15 +424,13 @@
           "flee": 1
         },
         "vars": {
-          "gun": ["a pistol. For the team-building exercise"],
-          "gunFound": ["Pistol and a laminated 'Team Building: Live Fire' agenda"],
-          "gunSeen": ["the HOA president says they were 'shooting at the sky like animals'"],
-          "why": ["it was supposed to be a celebration. We hit our numbers"],
-          "whySeen": ["the HOA president says they were cheering about 'record numbers' before the shooting"],
-          "hoa": [
-            "They were cheering about record numbers. Then they started firing into the air. In MY air.",
-            "It sounded like a party. A party with an assault policy."
-          ]
+          "gun": ["Yeah. Everybody brought theirs"],
+          "gunFound": ["A pistol, still warm"],
+          "gunSeen": ["the caller says they were shooting up in the air"],
+          "why": ["It was a party. We had a good quarter"],
+          "whySeen": ["the caller says they were cheering first"],
+          "hoa": ["They were cheering. Then they started shooting up in the air. Over my roof."],
+          "kind": ["record"]
         },
         "lies": {
           "gun": {
@@ -468,24 +446,24 @@
         "id": "gun",
         "label": "The gun",
         "truth": "{gun}",
-        "lie": ["I don't have a gun! I have a lanyard!"],
+        "lie": ["I don't have a gun! I've got a lanyard"],
         "evidence": {
           "search": "{gunFound}",
           "witness": "{gunSeen}"
         },
-        "callout": "No gun? That's not what I've got here. Try again.",
-        "confess": ["Okay! {truth}.", "...Fine. {truth}. It's deductible."]
+        "callout": "You were just shooting it.",
+        "confess": ["Okay. It's right there."]
       },
       {
         "id": "why",
         "label": "What happened",
         "truth": "{why}",
-        "lie": ["nothing! It was a fireworks demo for a client"],
+        "lie": ["That was fireworks. It was for a client"],
         "evidence": {
           "witness": "{whySeen}"
         },
-        "callout": "Fireworks? The neighbor says different. What happened?",
-        "confess": ["{truth}.", "Fine. {truth}. Happy? Nobody's happy."]
+        "callout": "She heard you yelling.",
+        "confess": ["It got out of hand. The whole meeting got out of hand."]
       },
       {
         "id": "name",
@@ -501,12 +479,8 @@
           "license": "{first} {last}",
           "search": "Business card says {first} {last}, Regional Manager"
         },
-        "callout": "Your business card says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}.",
-          "...Yeah. {truth}. Don't put it on LinkedIn.",
-          "It's {truth}. I panicked."
-        ]
+        "callout": "It says Regional Manager on your card.",
+        "confess": ["That's me. It's {truth}. That's an old picture."]
       }
     ],
     "common": [],
@@ -547,6 +521,468 @@
     ],
     "witnesses": {
       "hoa": ["{hoa}"]
+    }
+  },
+  "scenes": [
+    {
+      "id": "hoa",
+      "within": 16,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "with": "hoa",
+      "when": {
+        "after": 1
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "hoa",
+              "say": "Are you here about the noise or the bins?"
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, get down!"
+            },
+            {
+              "who": "hoa",
+              "say": "I called at ten, and I called at eleven, and they said somebody would-"
+            },
+            {
+              "who": "officer",
+              "say": "Get down!",
+              "gap": 0
+            },
+            {
+              "act": {
+                "who": "hoa",
+                "do": "crouch"
+              }
+            },
+            {
+              "who": "hoa",
+              "say": "I'm down! I'm down! I'm in the hedge!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "within": 70,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "if": ["!cuffed", "!down"],
+      "when": {
+        "after": 9
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "extra2",
+              "say": "Police! It's the police!"
+            },
+            {
+              "who": "driver",
+              "say": "Who called the police?"
+            },
+            {
+              "who": "extra2",
+              "say": "I don't know! Nobody!"
+            },
+            {
+              "who": "driver",
+              "say": "Well, somebody called them!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "within": 70,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "if": ["!cuffed", "!down"],
+      "when": {
+        "after": 20
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "extra1",
+              "say": "You're supposed to call me first! It goes to me first!"
+            },
+            {
+              "who": "driver",
+              "say": "I'm calling you now!"
+            },
+            {
+              "who": "extra1",
+              "say": "That's not first!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "lawyer",
+      "within": 70,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "with": "lawyer",
+      "if": ["!cuffed", "!down"],
+      "when": {
+        "after": 29
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "lawyer",
+              "say": "Nobody say anything!"
+            },
+            {
+              "who": "driver",
+              "say": "We're a little busy, Warren!"
+            },
+            {
+              "who": "lawyer",
+              "say": "That's fine! Don't say anything!"
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "lawyer",
+              "say": "Officer! I represent those gentlemen!"
+            },
+            {
+              "who": "officer",
+              "say": "They're shooting at me!"
+            },
+            {
+              "who": "lawyer",
+              "say": "I'd advise them to stop."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "within": 70,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "if": ["!cuffed", "!down"],
+      "when": {
+        "after": 38
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "extra3",
+              "say": "I'd like to come out!"
+            },
+            {
+              "who": "driver",
+              "say": "Nobody's coming out!"
+            },
+            {
+              "who": "extra3",
+              "say": "I only do the books!"
+            },
+            {
+              "who": "driver",
+              "say": "You're why we're here! You sent it to everybody!"
+            },
+            {
+              "who": "extra3",
+              "say": "You said keep everybody in the loop!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shift",
+      "within": 70,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "with": "extra2",
+      "when": {
+        "after": 52
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "extra2",
+              "say": "This isn't even my shift!"
+            },
+            {
+              "who": "extra1",
+              "say": "Get down!"
+            },
+            {
+              "who": "extra2",
+              "say": "I switched with Greg!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "within": 5,
+      "start": "start",
+      "acted": true,
+      "ignores": ["gun", "order", "weapon", "cuffed"],
+      "if": ["cuffed"],
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What's this about?"
+            }
+          ],
+          "branch": [
+            {
+              "if": "var:kind=short",
+              "next": "short"
+            },
+            {
+              "next": "record"
+            }
+          ]
+        },
+        {
+          "id": "short",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It was a, there was a discrepancy."
+            },
+            {
+              "who": "officer",
+              "say": "A what?"
+            },
+            {
+              "who": "driver",
+              "say": "We were forty short, and it got emotional."
+            },
+            {
+              "who": "extra3",
+              "say": "It was forty-one.",
+              "if": "!apart:extra3,driver,25"
+            },
+            {
+              "who": "driver",
+              "say": "Not now, Dennis!",
+              "if": "!apart:extra3,driver,25"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "record",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "We hit the number."
+            },
+            {
+              "who": "officer",
+              "say": "What number?"
+            },
+            {
+              "who": "driver",
+              "say": "The number. It's a good quarter, everybody was happy, and Lyle got his out, and then everybody got theirs out."
+            },
+            {
+              "who": "officer",
+              "say": "You were celebrating?"
+            },
+            {
+              "who": "driver",
+              "say": "It's been a really hard year."
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who's in charge here?",
+                "next": "boss",
+                "say": "Who's in charge here?"
+              },
+              {
+                "label": "What's in the containers?",
+                "next": "tile",
+                "say": "What's in the containers?"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "bins"
+            }
+          }
+        },
+        {
+          "id": "boss",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Me. Well, regionally."
+            },
+            {
+              "who": "officer",
+              "say": "Who's over you?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "I'm not gonna say that out loud."
+            }
+          ],
+          "next": "bins"
+        },
+        {
+          "id": "tile",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Tile."
+            },
+            {
+              "who": "officer",
+              "say": "Tile?"
+            },
+            {
+              "who": "driver",
+              "say": "Mostly tile."
+            },
+            {
+              "who": "lawyer",
+              "say": "Stop talking!",
+              "if": "!apart:lawyer,driver,70"
+            }
+          ],
+          "next": "bins"
+        },
+        {
+          "id": "bins",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "hoa",
+              "say": "Is it over? Can I stand up?",
+              "if": "!apart:hoa,officer,70"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. You can stand up.",
+              "if": "!apart:hoa,officer,70"
+            },
+            {
+              "who": "hoa",
+              "say": "So who do I talk to about the bins?",
+              "if": "!apart:hoa,officer,70"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "any": ["This is a mistake! This is a big mistake!"]
+      },
+      "away": {
+        "dist": 9,
+        "lines": ["Are you just leaving me here? I know people!"]
+      }
+    }
+  ],
+  "stage": {
+    "pieces": [],
+    "people": {
+      "hoa": {
+        "hold": "phone",
+        "arms": "photo",
+        "to": "suspectStart"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! I'm shot! Who's, somebody take over!", "Oh God. Oh, that's bad. That's really bad."],
+      "hit": ["Ow! Do you know who I am?", "Hey! Hey, okay!"],
+      "tased": ["Aah! Aah, stop!", "Aah! I'll sign it!"],
+      "sprayed": ["Aah! My eyes! Somebody get me some water!"],
+      "held": ["Watch the shoulder! I had surgery!", "This is a mistake! This is a big mistake!"],
+      "running": ["Cover me! Somebody cover me!"],
+      "givesUp": ["Fine! Fine. I'm putting it down."]
+    },
+    "extra1": {
+      "shot": ["Aah! I'm hit! Left side! Left side!"],
+      "hit": ["Ow! I've trained for that!"],
+      "tased": ["Aah! Aah, I'm still up!"],
+      "held": ["You're doing it wrong! Ow! You're doing it wrong!"],
+      "running": ["Falling back!"],
+      "givesUp": ["Weapon down! Weapon's down!"]
+    },
+    "extra2": {
+      "shot": ["Aah! No! I don't even work Tuesdays!"],
+      "hit": ["Ow! Come on, man!"],
+      "tased": ["Aah! Aah, I quit!"],
+      "held": ["I'm part time! I'm part time!"],
+      "running": ["I'm going home! I quit, okay? I quit!"],
+      "givesUp": ["I'm done. I'm so done."]
+    },
+    "extra3": {
+      "shot": ["Aah! I had my hands up!"],
+      "hit": ["Ow! My glasses!"],
+      "tased": ["Aah! Aah, I'll tell you! I'll tell you!"],
+      "held": ["I'm cooperating! Write that down!"],
+      "running": ["Excuse me! Excuse me!"],
+      "givesUp": [
+        "Yes. Thank you. Yes. I've got it all on a spreadsheet.",
+        "Don't shoot! I've got my hands up! I've had them up!"
+      ]
+    },
+    "hoa": {
+      "shot": ["Aah! I'm a resident!"],
+      "hit": ["Ow! I'm writing that down!"],
+      "scared": ["I'm in the hedge! I'm staying in the hedge!"]
+    },
+    "lawyer": {
+      "shot": ["Aah! You shot a lawyer!"],
+      "hit": ["Ow! Okay. That's one."],
+      "scared": ["I'm not with them! I bill them!"]
     }
   }
 }

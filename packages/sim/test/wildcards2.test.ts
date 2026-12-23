@@ -73,7 +73,7 @@ describe('wildcards v2 (plan 13 step 12)', () => {
   });
 
   test('friend: creeps in behind; an order while looking at him sends him back', () => {
-    const heist = CATALOG.incidents.find((i) => i.id === 'donut-heist')!;
+    const heist = CATALOG.incidents.find((i) => i.id === 'free-refill')!;
     const w = createWorld(CATALOG.levels.neighborhood!, heist, { seed: 3, driverMode: 'fight' });
     w.officer.hp = 10_000;
     w.driver.exitAt = 0;

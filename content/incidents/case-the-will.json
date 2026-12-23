@@ -20,30 +20,37 @@
       },
       {
         "k": "Caller",
-        "v": "Neighbour hasn't seen Mr. Abernathy, 84, for two days"
+        "v": "Neighbor hasn't seen Mr. Abernathy, 84, in two days"
       },
       {
         "k": "History",
-        "v": "Lives alone. Walks with a cane. A grandson visits \"when the mail comes\"."
+        "v": "Lives alone, walks with a cane. One grandson"
       },
       {
         "k": "Units",
-        "v": "You, Unit 12. Backup Unit 14 is about six minutes out."
+        "v": "You, Unit 12. Fourteen's about six minutes out"
       }
     ],
     "caption": "The Will to Live · 12 Alder Court, apt 3B · November 26, 2026, 21:36"
   },
   "roles": {
     "driver": {
-      "exitAfter": [
-        0,
-        0
-      ],
+      "exitAfter": [0, 0],
       "seat": "suspectStart",
       "onFoot": true,
       "label": "Mr. Abernathy",
       "startsDown": true,
-      "temper": "nervous"
+      "temper": "calm",
+      "look": {
+        "hair": 15789800,
+        "skin": 14462608,
+        "hairdo": "bald",
+        "old": true,
+        "outfit": "cardigan",
+        "top": 8010555,
+        "bottom": 5591114,
+        "sex": "m"
+      }
     }
   },
   "intents": {
@@ -60,21 +67,15 @@
     {
       "id": "grandson",
       "odds": 1,
-      "intents": [
-        "comply"
-      ]
+      "intents": ["comply"]
     },
     {
       "id": "pullAway",
-      "odds": 0.25,
-      "intents": [
-        "comply"
-      ]
+      "odds": 0.2,
+      "intents": ["comply"]
     }
   ],
-  "lockedDoors": [
-    "frontDoor"
-  ],
+  "lockedDoors": ["frontDoor"],
   "beats": [],
   "reachItem": {
     "fight": "knife",
@@ -84,90 +85,52 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, welfare check at {address}. A neighbour hasn't seen Mr. Abernathy in two days. No answer at the door."
+      "text": "Unit 12, {address}, three B. Neighbor hasn't seen Mr. Abernathy in two days. She knocked, nobody answered."
     },
     {
       "at": 30,
-      "text": "Unit 12, the neighbour says the grandson arrived with a folder. A folder, Unit 12. Use your judgment."
+      "text": "Twelve, neighbor says the grandson's in there. She saw him go up this afternoon."
     }
   ],
   "commandText": {
-    "explain": "Police department. We're here because your neighbor was worried about you. I just need to make sure everyone is okay.",
-    "ems": "Dispatch, Unit 12, send E.M.S. to my location. Elderly male down and hurt, conscious."
+    "explain": "Police. Your neighbor hasn't seen you in two days. I'm just making sure you're alright.",
+    "ems": "Twelve, start me an ambulance. Elderly male, he fell, he can't get up. He's talking."
   },
   "lines": {
     "agit": [
-      "Water... please...",
-      "Tyler... is that you? Where's my cat?",
-      "I fell. I've been fine. Here.",
-      "Don't let him have the house.",
-      "Is it Tuesday? It feels like a Tuesday.",
-      "I'm eighty-four. I'm allowed."
+      "I'd like to get up now.",
+      "I'm eighty-four.",
+      "He's still got the pen.",
+      "What does it say on there?"
     ],
-    "gunOut": [
-      "Oh! Oh my. Please don't.",
-      "I'm just an old man!",
-      "Please, put that away."
-    ],
-    "reach": [
-      "I'm just... getting my glasses.",
-      "Let me find my glasses.",
-      "My pills are on the table.",
-      "My other glasses. The ones for finding the glasses.",
-      "Hold on. My crossword. I need to finish it."
-    ],
+    "gunOut": ["I'd rather you didn't.", "Please. Not in the house.", "Is that for me or for him?"],
+    "reach": ["I'm only getting my glasses.", "I just want my cane.", "It's a handkerchief."],
     "recording": [
-      "Is that a camera? Am I on television?",
-      "My grandson does that with his phone.",
-      "I must look a mess."
+      "Is that recording? Good.",
+      "Get the folder in it, would you?",
+      "I hope I've got my buttons right."
     ],
-    "stall": [
-      "I can't get up. My hip...",
-      "Give me a moment, dear.",
-      "Don't rush me, please.",
-      "Let me find my slippers. I can't be seen without my slippers.",
-      "Wait. Is it the good police or the other kind?"
-    ],
-    "yelled": [
-      "No need to shout, dear. I can hear you.",
-      "I'm a little hard of hearing, but not that bad.",
-      "Please, softer.",
-      "I'm old, dear, not underwater.",
-      "My hearing aids are in the drawer. Please don't shout at the drawer."
-    ],
-    "calmOk": [
-      "I'm alright. Just a bit shaky.",
-      "Thank you. Thank you for coming.",
-      "You're very kind.",
-      "Yes. I'll be fine now."
-    ],
+    "stall": ["Give me a moment, please.", "I'm not going anywhere.", "In a minute. Let me get my breath."],
+    "yelled": ["I can hear you perfectly well.", "There's no call for that.", "Don't shout. I'm right here."],
+    "calmOk": ["Thank you for coming.", "I'm alright.", "That's better. Thank you."],
     "calmMeh": [
-      "I'm not upset. I'm just tired.",
-      "I don't need an ambulance.",
-      "I'm fine. Really."
+      "I'm fine. I'm cold.",
+      "I'm perfectly calm. I'm on the floor.",
+      "I'll be calm when he puts that away."
     ],
     "explainOk": [
-      "Mrs. Park next door? That's kind of her.",
-      "Two days? Has it been that long?",
-      "Alright. If you think it's best.",
-      "Okay. You can call them."
+      "Mrs. Park called? She's nosy. She's a good woman.",
+      "Two days. I suppose it is.",
+      "That was kind of her."
     ],
     "explainNo": [
-      "I don't need anyone fussing over me.",
-      "I'm not going to any hospital.",
-      "My daughter worries too much.",
-      "A welfare check? How about a welfare check on the neighbor?",
-      "I'm perfectly fine. I just fell down for a while."
+      "I'm not confused.",
+      "I don't need looking after.",
+      "I know who's president, if that's next."
     ]
   },
-  "talk": [
-    "calm",
-    "explain"
-  ],
-  "radio": [
-    "backup",
-    "ems"
-  ],
+  "talk": ["calm", "explain"],
+  "radio": ["backup", "ems"],
   "civilians": [
     {
       "id": "grandson",
@@ -181,16 +144,17 @@
       "asHappened": "refuse",
       "twist": "grandson",
       "say": [
-        "I'm just here to help Grandpa. With the paperwork.",
-        "He gave me power of attorney. Verbally. Loudly.",
-        "The house is basically mine. Spiritually.",
-        "Do you know any good lawyers? Asking for a friend. The friend is me."
+        "I'm the only one who visits.",
+        "He's not always like this.",
+        "It's what he wants. He told me."
       ],
       "look": {
-        "skin": 13404770,
-        "top": 3359829,
-        "bottom": 2368548,
-        "hair": 4337708
+        "skin": 14462608,
+        "top": 3951720,
+        "bottom": 2763828,
+        "hair": 7031340,
+        "outfit": "quilted",
+        "sex": "m"
       }
     }
   ],
@@ -242,12 +206,19 @@
     },
     {
       "id": "grandson",
-      "text": "Get his grandson out of the way",
+      "text": "Get Tyler out of the room",
       "done": {
-        "event": "civilianLeft",
-        "where": {
-          "id": "grandson"
-        }
+        "any": [
+          {
+            "event": "civilianLeft",
+            "where": {
+              "id": "grandson"
+            }
+          },
+          {
+            "flag": "tylerOut"
+          }
+        ]
       },
       "failed": {
         "event": "civilianHit",
@@ -278,7 +249,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Paid Leave Police! Welfare check! Is anyone home?"
+            "text": "Police! Welfare check!"
           }
         },
         {
@@ -302,7 +273,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "No answer, and the door is locked. I'm going in."
+            "text": "I can hear somebody in there. I'm going in."
           }
         }
       ]
@@ -317,7 +288,10 @@
       },
       "do": [
         {
-          "radio": "Unit 12, E.M.S. is responding to {address}. Stay with him."
+          "flag": "medics"
+        },
+        {
+          "radio": "Twelve, ambulance is on the way. Stay with him."
         }
       ]
     },
@@ -337,7 +311,7 @@
       },
       "do": [
         {
-          "radio": "Unit 14 is two minutes out. Hold what you've got."
+          "radio": "Fourteen's two minutes out."
         }
       ]
     }
@@ -351,10 +325,7 @@
     "wording": {
       "resolved": "Got him medical help without force"
     },
-    "goodEndings": [
-      "aided",
-      "ems"
-    ],
+    "goodEndings": ["aided", "ems"],
     "extras": [
       {
         "event": "cmd",
@@ -367,27 +338,24 @@
       }
     ]
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 9:36 p.m., an officer responded to a welfare check at an apartment on Alder Court, where an elderly man had not been seen for two days. The following video was captured by the officer's body-worn camera.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 9:36 p.m., an officer was sent to check on an eighty-four year old man at Alder Court. The following video was captured by the officer's body-worn camera.",
   "place": "12 Alder Court",
   "case": {
     "rank": 2,
     "slot": 3,
     "title": "The Will to Live",
-    "teaser": "An old man, a locked apartment and a grandson who is very interested in the paperwork.",
-    "blurb": "A neighbour hasn't seen Mr. Abernathy in two days. His grandson Tyler is at the door with a folder, a lawyer's business card and a very specific question about the house.",
+    "teaser": "An old man on the floor, and a grandson with a folder and a pen.",
+    "blurb": "The neighbor hasn't seen Mr. Abernathy in two days. His grandson Tyler got here first. He has some paperwork.",
     "endings": [
       {
         "id": "conflict",
         "name": "Conflict of Interest",
-        "text": "Tyler is hurt and the department is now investigating itself. It will take until about 2041.",
+        "text": "Tyler was injured by an officer. He is suing the department. He has asked his grandfather to pay for the lawyer.",
         "when": {
           "civilians": [
             {
               "id": "grandson",
-              "is": [
-                "hurt",
-                "killed"
-              ]
+              "is": ["hurt", "killed"]
             }
           ]
         }
@@ -395,7 +363,7 @@
       {
         "id": "readAloud",
         "name": "Read the Will Out Loud",
-        "text": "Mr. Abernathy got help, Tyler got escorted out, and the neighbour got a story for the next forty years.",
+        "text": "Mr. Abernathy went to the hospital with a broken hip. He asked for a lawyer, and a sports page.",
         "when": {
           "objectives": [
             {
@@ -412,7 +380,7 @@
       {
         "id": "bedside",
         "name": "Bedside Manner",
-        "text": "Mr. Abernathy got help. Tyler is in the ambulance, \"for support\", with the folder.",
+        "text": "Mr. Abernathy went to the hospital. Tyler rode with him. By morning the house had been signed over.",
         "when": {
           "objectives": [
             {
@@ -425,9 +393,905 @@
       {
         "id": "failedCheck",
         "name": "Wellness Check, Technically",
-        "text": "You checked. It was a check. Mr. Abernathy is not better off. The folder is.",
+        "text": "The officer reported that a family member was with him.",
         "when": {}
       }
     ]
+  },
+  "scenes": [
+    {
+      "id": "floor",
+      "within": 4,
+      "start": "start",
+      "acted": true,
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["caught", "heard"]
+        },
+        {
+          "id": "caught",
+          "steps": [
+            {
+              "act": {
+                "who": "grandson",
+                "do": "stand"
+              }
+            },
+            {
+              "who": "grandson",
+              "say": "Oh, thank God. I was just about to call you guys."
+            },
+            {
+              "who": "driver",
+              "say": "Were you?"
+            },
+            {
+              "who": "grandson",
+              "say": "I was, Grandpa. I had the phone in my hand."
+            },
+            {
+              "wait": 2.4
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "heard",
+          "steps": [
+            {
+              "act": {
+                "who": "grandson",
+                "do": "crouch"
+              }
+            },
+            {
+              "who": "grandson",
+              "say": "It's just the one line. You just write your name on the line."
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "officer",
+              "say": "Police!"
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "do": "stand"
+              }
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "face": "alarmed"
+              }
+            },
+            {
+              "who": "grandson",
+              "say": "He fell! He just fell!"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Sir, are you hurt?"
+            },
+            {
+              "who": "grandson",
+              "say": "He gets confused."
+            },
+            {
+              "who": "officer",
+              "say": "I'm talking to him."
+            },
+            {
+              "who": "driver",
+              "say": "It's my hip. I can't put any weight on it."
+            },
+            {
+              "who": "grandson",
+              "say": "He's had that hip for years."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "How long have you been down here?",
+                "next": "long",
+                "say": "How long have you been on the floor, sir?"
+              },
+              {
+                "label": "When did you get here, Tyler?",
+                "next": "when",
+                "say": "When did you get here, Tyler?"
+              },
+              {
+                "label": "What's in the folder?",
+                "next": "folder",
+                "say": "What's in the folder?"
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "long_ask"
+            }
+          }
+        },
+        {
+          "id": "long_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "How long have you been on the floor, sir?"
+            }
+          ],
+          "next": "long"
+        },
+        {
+          "id": "long",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What time is it?"
+            },
+            {
+              "who": "officer",
+              "say": "Nine-thirty."
+            },
+            {
+              "who": "driver",
+              "say": "At night?"
+            },
+            {
+              "who": "grandson",
+              "say": "You see?"
+            },
+            {
+              "who": "driver",
+              "say": "Since the mail came."
+            },
+            {
+              "who": "officer",
+              "say": "When's the mail come?"
+            },
+            {
+              "who": "driver",
+              "say": "Eleven."
+            }
+          ],
+          "next": "amb"
+        },
+        {
+          "id": "when",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "Just now. Like ten minutes ago."
+            },
+            {
+              "who": "officer",
+              "say": "Those your coffees?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "grandson",
+              "say": "One of them's from yesterday."
+            }
+          ],
+          "next": "amb"
+        },
+        {
+          "id": "folder",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "It's just paperwork. It's insurance stuff."
+            },
+            {
+              "who": "driver",
+              "say": "It's the house."
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "grandson",
+              "say": "It's partly the house."
+            }
+          ],
+          "next": "amb"
+        },
+        {
+          "id": "amb",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I'm calling you an ambulance, sir."
+            },
+            {
+              "who": "grandson",
+              "say": "Could we, sorry, could we just have two minutes first? There's one thing he needs to do, and then he's all yours."
+            },
+            {
+              "who": "officer",
+              "say": "He can't get up."
+            },
+            {
+              "who": "grandson",
+              "say": "No, I know. I know. That's why I want to get it out of the way."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Why didn't you call anybody?",
+                "next": "why",
+                "say": "Why didn't you call anybody?"
+              },
+              {
+                "label": "Go wait in the hall.",
+                "next": "hall",
+                "say": "Go wait in the hall."
+              },
+              {
+                "label": "Say nothing. Look away.",
+                "next": "away"
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "why_ask"
+            }
+          }
+        },
+        {
+          "id": "why_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Why didn't you call anybody?"
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "why",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "He didn't want me to. He hates hospitals."
+            },
+            {
+              "who": "driver",
+              "say": "I asked for the phone."
+            },
+            {
+              "who": "grandson",
+              "say": "You asked for a lot of things, Grandpa."
+            }
+          ],
+          "next": "pen"
+        },
+        {
+          "id": "hall",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "I'm his power of attorney."
+            },
+            {
+              "who": "officer",
+              "say": "You got something that says that?"
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "grandson",
+              "say": "That's one of the ones he has to sign."
+            }
+          ],
+          "next": "pen"
+        },
+        {
+          "id": "away",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "do": "crouch"
+              }
+            },
+            {
+              "who": "grandson",
+              "say": "Okay, quick, quick. Right here. Right by the arrow."
+            },
+            {
+              "who": "driver",
+              "say": "I haven't got my glasses."
+            },
+            {
+              "who": "grandson",
+              "say": "You don't need your glasses, it's your name."
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "do": "stand"
+              }
+            }
+          ],
+          "next": "pen"
+        },
+        {
+          "id": "pen",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Officer."
+            },
+            {
+              "who": "officer",
+              "say": "Yes, sir."
+            },
+            {
+              "who": "driver",
+              "say": "Would you take the pen from him, please?"
+            },
+            {
+              "who": "grandson",
+              "say": "I've got it, Grandpa. Here."
+            },
+            {
+              "who": "driver",
+              "say": "From him, please."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Give me the pen, Tyler.",
+                "next": "give",
+                "say": "Give me the pen, Tyler."
+              },
+              {
+                "label": "You don't have to sign anything.",
+                "next": "dont",
+                "say": "You don't have to sign anything tonight, sir."
+              },
+              {
+                "label": "Tyler. Out. Now.",
+                "next": "out",
+                "say": "Tyler. Out. Now."
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "give_ask"
+            }
+          }
+        },
+        {
+          "id": "give_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Give me the pen, Tyler."
+            }
+          ],
+          "next": "give"
+        },
+        {
+          "id": "give",
+          "steps": [
+            {
+              "act": {
+                "who": "grandson",
+                "hold": null
+              }
+            },
+            {
+              "flag": "noFolder"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "And the folder. Thank you."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": "folder"
+              }
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "face": "relieved"
+              }
+            },
+            {
+              "who": "grandson",
+              "say": "He's gonna sign it! That's great. That's great, Grandpa. Every arrow."
+            },
+            {
+              "wait": 5
+            },
+            {
+              "who": "driver",
+              "say": "There."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "grandson",
+              "say": "What does that say?"
+            },
+            {
+              "who": "driver",
+              "say": "It says no thank you."
+            },
+            {
+              "who": "grandson",
+              "say": "On all of them?"
+            },
+            {
+              "who": "driver",
+              "say": "There were a lot of arrows."
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "driver",
+              "say": "I'd like to go to the hospital now, if that's alright."
+            }
+          ],
+          "next": "who"
+        },
+        {
+          "id": "dont",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. I know."
+            },
+            {
+              "who": "grandson",
+              "say": "Nobody's making him! Am I making you?"
+            },
+            {
+              "who": "driver",
+              "say": "You used to bring the sports page."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "face": "hurt"
+              }
+            },
+            {
+              "who": "grandson",
+              "say": "I brought you soup."
+            },
+            {
+              "who": "driver",
+              "say": "Where is it?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "grandson",
+              "say": "It's in the car."
+            }
+          ],
+          "next": "who"
+        },
+        {
+          "id": "out",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "This is a family thing."
+            },
+            {
+              "who": "officer",
+              "say": "Out in the hall."
+            },
+            {
+              "who": "grandson",
+              "say": "He's gonna forget! He'll forget I was even here!"
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "do": "walk",
+                "to": "hallExit",
+                "stop": 0.6
+              }
+            },
+            {
+              "flag": "tylerOut"
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "who": "driver",
+              "say": "I won't."
+            }
+          ],
+          "next": "ems"
+        },
+        {
+          "id": "who",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Tyler, go wait in the hall.",
+                "next": "out2",
+                "say": "Tyler, go wait in the hall."
+              },
+              {
+                "label": "He can ride with you, sir.",
+                "next": "ride",
+                "say": "He can ride down with you, sir."
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "out_ask"
+            }
+          }
+        },
+        {
+          "id": "out_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Tyler, go wait in the hall."
+            }
+          ],
+          "next": "out2"
+        },
+        {
+          "id": "out2",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "I'm the only one who visits him."
+            },
+            {
+              "who": "officer",
+              "say": "I know. The hall."
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "do": "walk",
+                "to": "hallExit",
+                "stop": 0.6
+              }
+            },
+            {
+              "flag": "tylerOut"
+            },
+            {
+              "wait": 2
+            }
+          ],
+          "next": "ems"
+        },
+        {
+          "id": "ride",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "I'll go with him. I should go with him. I'll bring the folder."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Yes. You always bring the folder."
+            }
+          ],
+          "next": "ems"
+        },
+        {
+          "id": "ems",
+          "steps": [],
+          "branch": [
+            {
+              "if": "medics",
+              "next": "close"
+            },
+            {
+              "next": "emsAsk"
+            }
+          ]
+        },
+        {
+          "id": "emsAsk",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Twelve, start me an ambulance.",
+                "next": "close",
+                "say": "Twelve, start me an ambulance. Elderly male, he fell, he's been down all day. He's talking.",
+                "cmd": "ems"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "emsSelf"
+            }
+          }
+        },
+        {
+          "id": "emsSelf",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Did you call them, officer?"
+            },
+            {
+              "who": "officer",
+              "say": "I'm doing it now, sir."
+            }
+          ],
+          "next": "emsAsk2"
+        },
+        {
+          "id": "emsAsk2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Twelve, start me an ambulance.",
+                "next": "close",
+                "say": "Twelve, start me an ambulance. Elderly male, he fell, he's been down all day. He's talking.",
+                "cmd": "ems"
+              }
+            ]
+          }
+        },
+        {
+          "id": "close",
+          "steps": [
+            {
+              "do": "aid"
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "officer",
+              "say": "Okay. They're on their way."
+            },
+            {
+              "who": "driver",
+              "say": "Could you put the phone where I can reach it?"
+            },
+            {
+              "who": "officer",
+              "say": "You're going to the hospital, sir."
+            },
+            {
+              "who": "driver",
+              "say": "For when I get back."
+            }
+          ],
+          "done": true
+        }
+      ],
+      "ignores": ["order"],
+      "broken": {
+        "gun": ["Put that away, please. He's an idiot, he isn't dangerous."],
+        "hit": ["Ah! Please don't do that."],
+        "cuffed": ["What have I done?"],
+        "any": ["What was that? What are you doing?"]
+      },
+      "away": {
+        "dist": 8,
+        "lines": ["He'll start again if you're quiet.", "Officer? Are you still there?"]
+      }
+    },
+    {
+      "id": "gunOut",
+      "with": "grandson",
+      "within": 12,
+      "if": ["gunOut", "!armed"],
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "grandson",
+              "say": "Whoa! It's a folder! It's a folder!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "within": 14,
+      "when": {
+        "event": "tased"
+      },
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "driver",
+              "say": "Tyler? Is he alright?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "within": 20,
+      "when": {
+        "event": "shot"
+      },
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "What have you done? What did you do that for?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "quiet",
+      "within": 4,
+      "if": ["tylerOut", "medics"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "Is he gone?"
+            },
+            {
+              "who": "officer",
+              "say": "He's in the hall."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Did he take his soup?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "phone",
+        "kind": "phoneDown",
+        "at": "suspectStart",
+        "off": {
+          "x": -1.1,
+          "y": 0.92,
+          "z": 1.72
+        },
+        "rotY": 2.6
+      },
+      {
+        "id": "cups",
+        "kind": "coffeeCups",
+        "at": "suspectStart",
+        "off": {
+          "x": 0.9,
+          "z": 0.7
+        }
+      },
+      {
+        "id": "cane",
+        "kind": "caneDown",
+        "at": "suspectStart",
+        "off": {
+          "x": -1.3,
+          "z": -2.6
+        },
+        "rotY": 0.3
+      }
+    ],
+    "people": {
+      "grandson": {
+        "at": "suspectStart",
+        "off": {
+          "x": 0.7,
+          "z": -1.2
+        },
+        "to": "driver",
+        "hold": "folder"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Oh! Oh.", "Well. That's done it."],
+      "hit": ["Ah! Please don't do that.", "My hip. My hip."],
+      "tased": ["Aah! Oh, stop!"],
+      "sprayed": ["I can't see. What was that?"],
+      "held": ["I'm already on the floor.", "You're hurting me."],
+      "givesUp": ["Alright. Whatever you like."]
+    },
+    "grandson": {
+      "shot": ["Aah! Oh my God, I'm shot! Grandpa!"],
+      "hit": ["Ow! I'm his family!"],
+      "tased": ["Aah! Aah, I didn't do anything!", "Aah! I owe people money! Okay? I owe people money!"],
+      "sprayed": ["Aah! My eyes! Don't get it on the papers!"],
+      "held": ["He wants me to have it! Ask him!"],
+      "running": ["I'll come back tomorrow! I'll come back tomorrow, Grandpa!"],
+      "scared": ["Fine. Fine! I'm going!"],
+      "givesUp": ["Fine. Fine!"]
+    }
   }
 }
