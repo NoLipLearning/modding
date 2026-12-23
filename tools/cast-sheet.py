@@ -214,6 +214,25 @@ for iid, d in incidents.items():
              sex=civ.get('sex') or (civ.get('look') or {}).get('sex') or 'either',
              look={'incident': iid, 'who': 'civ:' + civ['id'], 'seed': 7})
 
+# The fire department: the same twelve come to every fire (packages/sim/src/fireCrewLines.ts), in crew order.
+FIRE_CREW = [  # name, sex, how the voice should sound, a line of theirs
+    ('Fire Captain', 'm', 'A heavy man of fifty with a big gravelly bark, used to a megaphone', 'Go, go, go, go!'),
+    ('First Hose', 'm', 'A man of thirty, loud and cocky, cracking under pressure', "I got it! I got it! I don't got it!"),
+    ('Behind First Hose', 'f', 'A strong woman of thirty-five, bossy and straining', 'Hold it! Hold it down!'),
+    ('Second Hose', 'f', 'A cheerful woman of twenty-five who shouts sorry at everyone', 'Get out of the way! Get out of the way!'),
+    ('Behind Second Hose', 'm', 'A grumpy man of forty-five, fed up and wet', "I'm right behind you!"),
+    ('Loose Hose', 'm', 'A big man of twenty-two, terrified, voice breaking', 'Turn it off! Turn it off!'),
+    ('Wrong Bucket', 'm', 'A lanky easygoing man of thirty, out of breath, slow to realise', 'Where do we fill these?'),
+    ('Other Bucket', 'f', 'A quick, high-strung woman of thirty, hopping mad', 'Hot! Hot! Hot! Hot!'),
+    ('Extinguisher', 'm', 'A nasal man of forty, confused and choking', 'Pull the pin! I pulled the pin!'),
+    ('Panicking Firefighter', 'm', 'A young man of twenty, hysterical, high voice, never seen a fire', "Holy shit, it's a fire!"),
+    ('Axe', 'f', 'A tough woman of forty, far too excited about her axe', "I'm going in!"),
+    ('Latecomer', 'm', 'A sleepy man of twenty-eight who has just run a mile', 'Hold on! My boots!'),
+]
+for i, (name, sex, hint, quote) in enumerate(FIRE_CREW):
+    char(f'b-fire-{i}', group='bystander', name=name, voice='civilian', call='Fire department', hint=hint,
+         bio='One of the twelve who come to every fire.', quote=quote, where='Any fire', slot=f'fire/{i}', sex=sex)
+
 WALKONS = json.load(open('content/incidents/walk-ons.json'))['walkOns']
 for w in WALKONS:
     say = w.get('say') or []
