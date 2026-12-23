@@ -186,34 +186,46 @@ export function callLooks(
   // unless the call or their cast type says otherwise (the grandmother with a shotgun).
   rolled.sex = 'm';
   const driver = cast && !pinned ? dressAs(rolled, cast, seed, 'driver') : { ...rolled, ...pinned };
-  // Dressed by hand (wardrobe.ts), and nobody rolled may turn up in somebody else's top.
+  // Dressed by hand (wardrobe.ts), and nobody may turn up in somebody else's top.
   const dressed = incident.real ? {} : (WARDROBE[incident.id] ?? {});
-  const free: Look[] = [];
-  const mine = (look: Look, wear: Partial<Look> | undefined, own: boolean): Look => {
+  /** Who gives way when two tops match: the later group changes. The suspect the call describes never does. */
+  const groups: [fixed: Look[], written: Look[], rolled: Look[], walkOns: Look[]] = [[], [], [], []];
+  const mine = (look: Look, wear: Partial<Look> | undefined, group: 0 | 1 | 2 | 3): Look => {
     const out = { ...look, ...wear };
     if (wear && look.hat && !wear.hat) delete out.hat;
-    if (!own && !wear && !incident.real) free.push(out);
+    groups[group].push(out);
     return out;
   };
-  const dressedDriver = mine(driver, undefined, pinned?.top !== undefined || (!!cast && !pinned));
+  const dressedDriver = mine(driver, undefined, pinned?.top !== undefined || (!!cast && !pinned) ? 0 : 2);
   const extras = (incident.roles.extras ?? []).map((x, i) =>
     mine(
       { ...(x.look ?? rollLook(seed, `extra:${i}`)), sex: x.look?.sex ?? 'm' },
       dressed[`extra${i + 1}`],
-      !!x.look,
+      x.look || dressed[`extra${i + 1}`] ? 1 : 2,
     ),
   );
   const civilians = (incident.civilians ?? []).map((c) => {
     // Horde slots copy one bystander's look; the cast dresses each one fresh.
     const t = castFor(seed, c.id);
     const own = rollLook(seed, `civ:${c.id}`);
-    if (t) return dressAs(own, t, seed, c.id);
+    if (t) return mine(dressAs(own, t, seed, c.id), undefined, 0);
     // A written bystander keeps their clothes; one the call didn't name a sex for gets a rolled one.
     const sex = c.sex ?? c.look?.sex ?? own.sex;
     const wear = dressed[c.id] ?? (incident.real || c.look ? undefined : WALK_ON_WARDROBE[c.id]);
-    return mine(c.look ? { ...c.look, sex } : { ...own, sex }, wear, !!c.look);
+    return mine(
+      c.look ? { ...c.look, sex } : { ...own, sex },
+      wear,
+      WALK_ON_WARDROBE[c.id] ? 3 : c.look || wear ? 1 : 2,
+    );
   });
-  const worn = [dressedDriver, ...extras, ...civilians.filter((_, i) => !WALK_ON_WARDROBE[incident.civilians![i]!.id])]; // prettier-ignore
-  for (const l of free) ownTop(l, worn.filter((o) => o !== l && (!free.includes(o) || free.indexOf(o) < free.indexOf(l))).map((o) => o.top)); // prettier-ignore
+  if (!incident.real) {
+    const worn = groups[0].map((l) => l.top);
+    for (const l of [...groups[1], ...groups[2]]) {
+      ownTop(l, worn);
+      worn.push(l.top);
+    }
+    // Two walk-ons in one call are rare, so they only keep clear of the people who belong there.
+    for (const l of groups[3]) ownTop(l, worn);
+  }
   return { driver: dressedDriver, civilians, extras };
 }

@@ -9,15 +9,16 @@ describe('clothes, call by call', () => {
   it('no two people in a call wear the same colour top', () => {
     const same: string[] = [];
     for (const c of calls.filter((x) => !x.real))
-      for (let seed = 1; seed <= 25; seed++) {
+      for (let seed = 1; seed <= 400; seed++) {
         const l = callLooks(c, seed);
-        const own = l.civilians.filter((_, i) => !WALK_ON_WARDROBE[c.civilians![i]!.id]);
-        const all = [l.driver, ...l.extras, ...own];
-        all.forEach((a, i) => {
-          for (const b of all.slice(0, i)) if (apart(a.top, b.top) < SAME) same.push(`${c.id} ${seed}`);
-        });
+        const walkOn = (i: number) => !!WALK_ON_WARDROBE[c.civilians![i]!.id];
+        const all = [l.driver, ...l.extras, ...l.civilians.filter((_, i) => !walkOn(i))];
+        const meets = (a: { top: number }, b: { top: number }) =>
+          apart(a.top, b.top) < SAME && same.push(`${c.id} ${seed}`);
+        all.forEach((a, i) => all.slice(0, i).forEach((b) => meets(a, b)));
+        for (const w of l.civilians.filter((_, i) => walkOn(i))) for (const b of all) meets(w, b);
       }
-    expect(same).toEqual([]);
+    expect([...new Set(same)].slice(0, 20)).toEqual([]);
   });
 
   it('dresses only people who are there, and never the suspect dispatch describes', () => {

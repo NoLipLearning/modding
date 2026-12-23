@@ -608,11 +608,16 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       sculpt.update(t);
       const mine = !(character && wantCharacter);
       const hold = gun.visible ? 'gun' : knife.visible ? 'knife' : phone.visible ? 'phone' : carry.kind();
-      fingers.step(t, mine && viewerNear(root.position), {
-        ...(hold ? { hold } : {}),
-        ...(doing ? { doing } : {}),
-        bent: [Math.abs(L.el.rotation.x), Math.abs(R.el.rotation.x)],
-      });
+      fingers.step(
+        t,
+        mine && viewerNear(root.position),
+        {
+          ...(hold ? { hold } : {}),
+          ...(doing ? { doing } : {}),
+          bent: [Math.abs(L.el.rotation.x), Math.abs(R.el.rotation.x)],
+        },
+        mine,
+      );
       carry.update(t);
       face.sync(); // a wound on the head takes the face with it
       for (const f of flying) {
@@ -638,6 +643,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     applySkeleton(skel) {
       life.reset();
+      doing = undefined;
       acting.reset();
       free = true;
       ragdoll = true;

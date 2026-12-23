@@ -4,6 +4,7 @@ import { BODY_SCALE, POSES } from '@ci/sim';
 import { createHumanView } from '../src/render/humanView';
 import { drawDigits, digitsLayout } from '../src/render/handRig';
 import { POSES as HAND_POSES } from '../src/render/handPoses';
+import { createPersonHands } from '../src/render/personHands';
 import { lookFrom } from '../src/render/faceRig';
 import { SEGMENT_BY_NAME } from '../src/render/sculpt/anatomy';
 import { CHUNK, variantFor } from '../src/render/sculpt/body';
@@ -110,4 +111,25 @@ it('fingers show their outside, not their inside', () => {
     }
     expect(out / (d.index.length / 3)).toBeGreaterThan(0.95);
   }
+});
+
+it('a body that is swapped for a model leaves no mittens behind', () => {
+  const joint = { L: new THREE.Group(), R: new THREE.Group() };
+  const geo = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(72).fill(0.5), 3));
+  const mitt = { L: new THREE.Mesh(geo), R: new THREE.Mesh(geo) };
+  const hands = createPersonHands(joint, (s) => mitt[s], () => false); // prettier-ignore
+  hands.step(0, true, { bent: [0, 0] });
+  expect(mitt.L.visible).toBe(false);
+  hands.step(0.1, false, { bent: [0, 0] }, false);
+  expect([mitt.L.visible, mitt.R.visible, joint.L.children[0]!.visible]).toEqual([false, false, false]);
+});
+
+it('winding the replay back puts the arms straight where they belong', () => {
+  const pose = [...STAND];
+  [pose[6], pose[7], pose[8]] = [-1.4, 0.8, -2.2];
+  const h = createHumanView(LOOK, new THREE.Group());
+  for (let i = 0; i < 40; i++) h.applyLivePose(pose, life(20 + i / 30));
+  h.applyLivePose(pose, life(3));
+  expect(inHead(h)).toBeLessThan(0.03);
 });

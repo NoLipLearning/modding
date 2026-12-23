@@ -17,7 +17,7 @@ export type HandUse = {
 };
 export type PersonHands = {
   /** Shows the fingers (or the mittens) and moves them on to time `t`. */
-  step(t: number, on: boolean, use: HandUse): void;
+  step(t: number, on: boolean, use: HandUse, body?: boolean): void;
   /** That hand has been shot: the mitten with its wound stays from now on. */
   wound(side: 'L' | 'R'): void;
   heal(): void;
@@ -163,8 +163,8 @@ export function createPersonHands(
   };
 
   return {
-    step(t, want, use) {
-      if (!want && on) for (const h of hands) if (h.mitt && h.mesh?.visible) h.mitt.visible = true;
+    step(t, want, use, body = true) {
+      if (!want && on) for (const h of hands) if (h.mitt && h.mesh?.visible) h.mitt.visible = body;
       on = want;
       const dt = t - last;
       last = t;
