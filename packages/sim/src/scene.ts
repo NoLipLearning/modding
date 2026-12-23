@@ -1,7 +1,10 @@
 import {
   dist2d,
   isPhoneVoice,
+  type BeatName,
   type CommandId,
+  type FaceName,
+  type LineBeat,
   type SceneCause,
   type SceneChoice,
   type SceneIf,
@@ -18,7 +21,8 @@ import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
-import { runAct } from './stage';
+import { autoBeats, beatInfo, wordTime } from './beats';
+import { actBeat, runAct } from './stage';
 import { sendPassing } from './passing';
 import { driveOff, stopCar, stopCarMoving } from './stopCar';
 import { noteForce } from './combat';
@@ -44,6 +48,8 @@ export type SceneState = {
   done: { i: number; how: 'over' | 'broken' }[];
   node: string;
   step: number;
+  /** What people are about to do on the words of the line being said. */
+  acts?: { at: number; who: string; do?: BeatName; face?: FaceName | null; hand?: 'left' | 'right' }[];
   /** The next step can't happen before this; between scenes, the next one can't start before it. */
   at: number;
   /** Since when the player has had a choice in front of them (-1: no choice open). */
@@ -161,6 +167,15 @@ const fedUp = (w: World): boolean =>
   w.scene!.forkAt >= 0 &&
   w.t - w.scene!.forkAt > PATIENCE &&
   w.driver.intent !== 'comply';
+/**
+ * A real call's scene has the call: playing with the officer there, or about to go on. It can't be
+ * cleared from under the people talking, and the buttons that have nothing to do with it are away.
+ */
+export const sceneHasCall = (w: World): boolean => {
+  const s = w.scene;
+  if (!s || !w.incident.real || paused(w) || w.mission.ended) return false;
+  return s.on >= 0 || s.due >= 0 || (s.done.length > 0 && w.t < s.at + 0.6);
+};
 /** The suspect puts off anything he was about to do by himself (from the moment a scene is due). */
 export const sceneHeld = (w: World): boolean =>
   (scenePlaying(w) || sceneHolds(w) || (w.scene?.due ?? -1) >= 0) && !fedUp(w);
@@ -207,6 +222,9 @@ function word(w: World, text: string): boolean {
     const [k, v] = arg.split('=');
     return (d.story?.vars[k!] ?? '') === v;
   }
+  // "broke:window": the scene of that id was cut short by something it wasn't written for.
+  if (kind === 'broke')
+    return !!w.scene?.done.some((x) => x.how === 'broken' && w.incident.scenes?.[x.i]?.id === arg);
   if (kind === 'record') return d.story?.vars.record === arg;
   if (kind === 'version') return d.story?.cast === arg;
   if (kind === 'apart') {
@@ -244,6 +262,10 @@ function word(w: World, text: string): boolean {
       return d.gunOut || d.knifeOut;
     case 'gunOut':
       return armedPlayer(w);
+    case 'driving':
+      return w.officers.some(
+        (o) => !!o.seated && !!w.cars.find((c) => c.id === 'unit' && dist2d(c.pos, o.pos) < 3),
+      );
     case 'coop':
       return w.officers.filter((o) => !o.ai).length > 1;
     default:
@@ -294,10 +316,22 @@ function person(world: World, who: string): { pos: Vec3; hp: number; busy: boole
 }
 
 /** Says a line now and returns how long it takes (nothing, if whoever says it isn't here). */
-function speak(world: World, who: string, raw: string | string[], over = false): number {
+function speak(
+  world: World,
+  who: string,
+  raw: string | string[],
+  over = false,
+  beats?: readonly LineBeat[],
+): number {
   // Out cold at the wheel: he says nothing, whatever the script had for him.
   if (who === 'driver' && world.driver.slump) return 0;
   const text = fillLine(world, Array.isArray(raw) ? raw[pickAt(world, raw.length)]! : raw);
+  const secs = utter(world, who, text, over);
+  if (secs > 0) planBeats(world, who, text, secs, over, beats);
+  return secs;
+}
+
+function utter(world: World, who: string, text: string, over: boolean): number {
   const by = world.scene!.by;
   if (who === 'dispatch') return sceneLine(world, { type: 'radio', text });
   if (who === 'unit14') return sceneLine(world, { type: 'radio', text, from: 'UNIT 14' });
@@ -308,6 +342,46 @@ function speak(world: World, who: string, raw: string | string[], over = false):
   if (/^extra\d$/.test(who))
     return sceneLine(world, { type: 'speak', who: 'driver', si: Number(who.slice(5)), text }, over);
   return sceneLine(world, { type: 'speak', who: 'civilian', civ: who, text }, over);
+}
+
+/** Lines up what people do on the words of a line that has just begun (beats.ts). */
+function planBeats(
+  world: World,
+  who: string,
+  text: string,
+  secs: number,
+  over: boolean,
+  written?: readonly LineBeat[],
+): void {
+  const s = world.scene!;
+  // A line cut off takes the rest of its gestures with it.
+  if (!over) delete s.acts;
+  const def = sceneNow(world);
+  const listener = who === 'officer' ? (def?.with ?? 'driver') : undefined;
+  const beats = written ?? (def?.acted ? autoBeats(text, who, secs, listener) : []);
+  if (!beats.length) return;
+  s.acts = [
+    ...(s.acts ?? []),
+    ...beats.map((b) => ({
+      at: world.t + Math.max(0, wordTime(text, b.on, secs) + (b.late ?? 0) - (b.do ? beatInfo(b.do).hit : 0)),
+      who: b.who ?? who,
+      ...(b.do ? { do: b.do } : {}),
+      ...(b.face !== undefined ? { face: b.face } : {}),
+      ...(b.hand ? { hand: b.hand } : {}),
+    })),
+  ];
+}
+
+function doBeats(world: World): void {
+  const s = world.scene!;
+  if (!s.acts?.length) return;
+  for (const a of s.acts) {
+    if (world.t < a.at) continue;
+    if (a.who !== 'officer') actBeat(world, a.who, a);
+    else if (a.do)
+      world.events.push({ t: world.t, type: 'beat', do: a.do, ...(s.by > 0 ? { oi: s.by } : {}) });
+  }
+  s.acts = s.acts.filter((a) => world.t < a.at);
 }
 
 function choose(world: World, c: SceneChoice): void {
@@ -321,7 +395,7 @@ function choose(world: World, c: SceneChoice): void {
     said =
       sceneLine(world, { type: 'cmd', id, text, group: 'radio', ...(s.by > 0 ? { oi: s.by } : {}) }) + GAP;
     radioCall(world, id);
-  } else if (c.say) said = speak(world, 'officer', c.say) + GAP;
+  } else if (c.say) said = speak(world, 'officer', c.say, false, c.beats) + GAP;
   go(world, c.next);
   s.at = world.t + said;
 }
@@ -539,7 +613,7 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
 /** Runs one step. Returns how long until the next one may happen. */
 function run(world: World, st: SceneStep): number {
   const s = world.scene!;
-  if ('say' in st) return speak(world, st.who, st.say, st.over !== undefined);
+  if ('say' in st) return speak(world, st.who, st.say, st.over !== undefined, st.beats);
   if ('wait' in st) return st.wait;
   if ('do' in st) return act(world, st.do);
   if ('until' in st) return 0;
@@ -561,6 +635,13 @@ function run(world: World, st: SceneStep): number {
   else if ('window' in st) {
     const car = stopCar(world);
     if (car) car.windowTo = st.window;
+  } else if ('siren' in st) {
+    const car = world.cars.find((c) => c.id === 'unit');
+    if (car && car.siren !== st.siren) {
+      car.siren = st.siren;
+      if (st.siren) car.lights = true;
+      world.events.push({ t: world.t, type: 'carLights', lights: car.lights, siren: car.siren });
+    }
   } else {
     if (!world.mission.flags.includes(st.flag)) world.mission.flags.push(st.flag);
     world.events.push({ t: world.t, type: 'flag', name: st.flag });
@@ -577,7 +658,10 @@ function offScript(world: World): SceneCause | undefined {
     const c = CAUSES[world.events[s.seen]!.type];
     if (!c) continue;
     if (ROUGH.includes(c)) s.rough = true;
-    if (!ignores.includes(c)) cause ??= c;
+    // Shots that miss can be played through; one that puts them out of their seat can't.
+    const e = world.events[s.seen]!;
+    const felled = e.type === 'shot' && e.hit?.kind === 'driver' && world.driver.state !== 'in_car';
+    if (felled || !ignores.includes(c)) cause ??= c;
   }
   if (cause) s.free = true;
   const drawn = armedPlayer(world);
@@ -740,6 +824,7 @@ function leave(world: World, n: SceneNode): boolean {
 export function updateScene(world: World): void {
   const s = world.scene;
   if (!s || world.mission.endReason === 'scene') return;
+  doBeats(world);
   if (sceneHeld(world)) putOff(world);
   const cause = offScript(world);
   sayAfter(world);

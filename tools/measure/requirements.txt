@@ -1,0 +1,10 @@
+faster-whisper
+librosa
+soundfile
+opencv-python-headless
+torch
+torchaudio
+transformers
+mediapipe
+rtmlib
+onnxruntime

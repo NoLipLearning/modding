@@ -14,7 +14,7 @@ import { freshLine } from './lines';
 import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
-import { actedPose, cuffedArms, endDoing, runAct, seatedArms, stageTick, tied } from '../stage';
+import { actedPose, cuffedArms, endDoing, layBeats, runAct, seatedArms, stageTick, tied } from '../stage';
 import { pulledOut } from '../acting';
 import { drivingAway, stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
@@ -697,5 +697,6 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     out[2]! -= d.flinch * 0.8;
     out[4]! -= d.flinch * 0.5;
   }
+  layBeats(world, d, out);
   d.pose = out;
 }

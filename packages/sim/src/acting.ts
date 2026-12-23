@@ -36,6 +36,8 @@ const now = (t: number, every: number, on: number, from = 0) => {
 const seat = (o: Angles) => over(POSES.sit, o);
 /** Wrists together behind the back. */
 const CUFFS: Angles = { shLx: 0.6, shLz: -0.25, elL: -0.75, shRx: 0.6, shRz: 0.25, elR: -0.75 };
+/** Cuffed and sat back against them: the arms go in behind the back, so none shows beside the body. */
+const SAT_ON_CUFFS: Angles = { shLx: 0.55, shLz: -0.6, elL: -0.15, shRx: 0.55, shRz: 0.6, elR: -0.15 };
 /** Left forearm along the window sill, elbow out. */
 const ON_SILL: Angles = { shLx: 0, shLz: 1.75, elL: -1.3 };
 
@@ -67,10 +69,10 @@ const ELBOW = pose({
   shRx: 0.95,
   shRz: -0.4,
   elR: -0.12,
-  hipLx: -0.72,
-  kneeL: 0.08,
-  hipRx: -1.25,
-  kneeR: 1.15,
+  hipLx: -0.55,
+  kneeL: 0.05,
+  hipRx: -1.2,
+  kneeR: 1.35,
 });
 const HANDS_KNEES = over(POSES.crawl, { headX: -0.35 });
 /** Folded over the knees, chest low, the right arm in somebody else's hands: out to the side. */
@@ -98,9 +100,9 @@ const CUFFED_SIT = pose({
   hipsRX: -0.12,
   spineX: 0.18,
   headX: -0.12,
-  hipLx: -1.38,
+  hipLx: -1.24,
   kneeL: 0.12,
-  hipRx: -1.42,
+  hipRx: -1.22,
   kneeR: 0.06,
 });
 const CUFFED_STAND = pose({ ...CUFFS, spineX: 0.12, headX: 0.05 });
@@ -240,7 +242,7 @@ const DEFS: Record<Move, MoveDef> = {
     eyes: 'officer',
   },
   leanOut: {
-    keys: [[0, seat({ ...ON_SILL, elL: -0.7, spineX: 0.16, spineY: 0.5, headX: -0.24 })]],
+    keys: [[0, seat({ ...ON_SILL, elL: -1.75, spineX: 0.16, spineY: 0.5, headX: -0.24 })]],
     live: (o, t) => add(o, 'headX', 0.07 * now(t, 4.1, 0.9, 1)),
     eyes: 'officer',
   },
@@ -534,7 +536,7 @@ const DEFS: Record<Move, MoveDef> = {
 
   // ---- the back seat ----
   backSeat: {
-    keys: [[0, seat({ ...CUFFS, spineX: 0.1, headX: -0.3 })]],
+    keys: [[0, seat({ ...SAT_ON_CUFFS, spineX: 0.1, headX: -0.3 })]],
     live: (o, t) => {
       add(o, 'headX', 0.07 * Math.sin(t * 1.6));
       add(o, 'spineX', 0.08 * now(t, 3.7, 0.9, 1));
@@ -543,7 +545,7 @@ const DEFS: Record<Move, MoveDef> = {
     eyes: 'officer',
   },
   backSeatAway: {
-    keys: [[0, seat({ ...CUFFS, spineX: 0.06, headX: 0.12, headY: -0.3 })]],
+    keys: [[0, seat({ ...SAT_ON_CUFFS, spineX: 0.06, headX: 0.12, headY: -0.3 })]],
     live: (o, t) => {
       // Head back on the seat now and then, eyes on the roof.
       const back = now(t, 7.9, 2.4, 3);

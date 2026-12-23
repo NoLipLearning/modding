@@ -65,6 +65,7 @@ export const SLOT_COUNT = 36;
 
 /** Colours of the things worn over the shirt, picked per person (`wearTint`). */
 export const APRON_COLORS = [0x3e6a3a, 0x8a6a3a, 0xe8e4da, 0x2f4a6e];
+export const QUILT_COLORS = [0x4a5238, 0x5a3a2c, 0x3c4a46];
 export const TIE_COLORS = [0xa02a2a, 0x2a4a8a, 0x6a2a6a, 0x2a2a2a];
 /** One of `list`, the same for the same look (the seed is the look's hash). */
 export function wearTint(seed: number, list: readonly number[], salt: number): number {
@@ -83,6 +84,10 @@ function wearColors(c: SculptColors, h: number): [number, number, number, number
       return [0x2a1c12, 0x140e08, 0xc8c8c8, 0xc8a040];
     case 'western':
       return [shade(c.top, 0.42), shade(c.top, 0.3), 0xf4efe2, 0xb8322a];
+    case 'quilted': {
+      const a = wearTint(h, QUILT_COLORS, 3);
+      return [a, shade(a, 0.7), 0xe8e4da, 0xbfa458];
+    }
     case 'workwear':
       return [c.top, shade(c.top, 0.72), 0xe8e4da, 0x4a3a28];
     case 'apron': {
@@ -112,6 +117,7 @@ export type SculptColors = {
   glasses?: boolean;
   hairdo?: Hairdo;
   barefoot?: boolean;
+  old?: boolean;
   /** Man or woman (missing: a man). */
   sex?: Sex;
 };
@@ -168,7 +174,7 @@ export function buildPalette(
     [Slot.lid]: shade(c.skin, 0.6),
     [Slot.lip]: lip,
     [Slot.lipLine]: shade(lip, 0.6),
-    [Slot.brow]: mix(c.hair, 0x120a06, 0.6),
+    [Slot.brow]: mix(c.hair, 0x120a06, c.old ? 0.35 : 0.6),
     [Slot.mouth]: shade(mix(c.skin, 0x5a2420, 0.6), 0.7),
     [Slot.belt]: c.vest ? 0x0c0c0c : 0x2a1c12,
     [Slot.buckle]: c.vest ? 0x9a9a9a : c.outfit === 'western' ? 0xe6e2d4 : 0xbfa458,

@@ -155,7 +155,7 @@ for cid, name, voice, bio, where in DEPT:
     c['calls'] = []
 chars['dispatch']['sex'] = 'f'
 chars['dozer']['sex'] = 'm'
-chars['unit14']['slot'] = 'walkon/unit14'  # turns up on any call, one voice
+chars['unit14']['slot'] = 'unit14'
 
 PHONES = {
     'mom': "the nervous driver's mother. Worried, bossy, loves him, will not hang up.",

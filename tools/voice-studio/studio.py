@@ -176,6 +176,7 @@ class Studio:
         if self.model is None:
             self.live.set(state='loading the voice model (about a minute, once)')
             self.model = E.Voice(self.live, self.fake, precision=prec, graphs=graphs)
+            self.live.set(state=self.task or 'ready')
         elif not self.model.set_mode(prec, graphs):
             self.live.log('Going back to Standard needs a fresh load of the model...')
             self.model = None
@@ -183,6 +184,7 @@ class Studio:
                 import torch
                 torch.cuda.empty_cache()
             self.model = E.Voice(self.live, self.fake, precision=prec, graphs=graphs)
+            self.live.set(state=self.task or 'ready')
         self.use_power()
         self.live.set(mode=self.model.mode, gpu_mem=self.model.gpu_note())
         return self.model
@@ -298,6 +300,20 @@ class Studio:
                         data = json.loads(r.stdout)
                 if data is None:
                     data = E.read_json(REPO / 'packages/client/public/cast/cast.json', {'characters': []})
+                nxt, by = E.next_batch(), {c['id']: c for c in data.setdefault('characters', [])}
+                for c in nxt.get('people', []):  # people and lines that are written but not in the game yet
+                    if c['id'] not in by:
+                        by[c['id']] = {**c, 'lines': []}
+                        data['characters'].append(by[c['id']])
+                have = {(p, l['k']): l for p, c in by.items() for l in c.get('lines', [])}
+                for l in nxt.get('lines', []):
+                    if l['who'] in by:
+                        at = (l['who'], l['k'])
+                        if at not in have:
+                            have[at] = dict(t=l['t'], k=l['k'], v=l['k'].split('/')[0])
+                            by[l['who']].setdefault('lines', []).append(have[at])
+                        if l.get('how'):  # how it is said: "shouting, out of breath"
+                            have[at]['how'] = l['how']
                 # Old recordings whose words nobody says any more: the sheet only knows the start of them ("Hes in there…")
                 self.text_cache = {f'{l["voice"]}/{l["key"]}': l['text'] for l in E.latest_lines()}
                 for c in data.get('characters', []):
@@ -391,7 +407,8 @@ class Studio:
                     E.write_wav(wav, a)
                     live.time('save', time.perf_counter() - t)
                     t = time.perf_counter()
-                    problems = checker.check(a, re.sub(r'\[[^\]]*\]', '', it.text))
+                    how = '' if '/reaction/' in it.name else it.style
+                    problems = checker.check(a, re.sub(r'\[[^\]]*\]', '', it.text), how)
                     live.time('check', time.perf_counter() - t)
                     if problems and it.attempt == first.get(it.name, it.attempt):
                         with state:
@@ -399,7 +416,8 @@ class Studio:
                         self.edit(out / 'attempts.json', lambda d: d.__setitem__(it.name, it.attempt + 1), {})
                         wav.unlink(missing_ok=True)
                         live.log(f'RETAKE {it.name}: {"; ".join(problems)}', 'warn')
-                        retakes.put(Item(it.name, it.text, it.ref, it.seedkey, it.sig, it.attempt + 1, it.n, it.style, it.gen))
+                        retakes.put(Item(it.name, it.text, it.ref, it.seedkey, it.sig, it.attempt + 1, it.n,
+                                         E.plainer(how, problems) if how else it.style, it.gen))
                         continue
                     landed = False
                     with self.clip_lock:  # a Redo on this person waits for the clip to land, or the clip is thrown away
@@ -523,7 +541,7 @@ class Studio:
         live = live or self.live
         todo, _ = E.plan(self.args(voices), live)
         heard = self.heard_counts()
-        items = [Item(j.name, j.text, j.voice, j.key, E.stamp(j), j.attempt, heard.get(j.name, 0)) for j in todo]
+        items = [Item(j.name, j.text, j.voice, j.key, E.stamp(j), j.attempt, heard.get(j.name, 0), style=j.how) for j in todo]
         if self.settings['order'] == 'heard':
             items.sort(key=lambda i: -i.n)  # stable: ties keep the game's order
             live.log(f'Order: most-heard first ({sum(1 for i in items if i.n)} of {len(items)} lines were heard '
@@ -720,6 +738,8 @@ class Studio:
         does best with a short line). Someone new, not in the file yet, gets a plain one. Eric edits it in the People tab."""
         if c['id'] in DIRECTIONS:
             return DIRECTIONS[c['id']]
+        if c.get('hint'):  # new, and not in the game yet
+            return c['hint']
         rnd = random.Random(c['id'])
         who = {'m': 'man', 'f': 'woman'}.get(c.get('sex', 'either')) or rnd.choice(['man', 'woman'])
         return f'A {who} in {"his" if who == "man" else "her"} forties with a {rnd.choice(["warm", "dry", "nasal", "bright"])}, natural voice'
@@ -978,10 +998,11 @@ class Studio:
                 if not l.get('t') or '{' in l['t']:
                     continue
                 name = f'cast/{pid}/{l["k"]}'
-                sig = sha(f'{E.SETTINGS}|{rh}|{l["t"]}'.encode())
-                if name != force and (name in done_elsewhere or (name in have and read_text(self.out / (name + '.sig')) == sig)):
+                how = l.get('how') or ''
+                sig = E.styled(sha(f'{E.SETTINGS}|{rh}|{l["t"]}'.encode()), how)
+                if name != force and (name in done_elsewhere or (name in have and E.same(read_text(self.out / (name + '.sig')), sig))):
                     continue
-                items.append(Item(name, l['t'], str(ref), pid + '/' + l['k'], sig, attempts.get(name, 0), n=int(l.get('n') or 0), gen=gen))
+                items.append(Item(name, l['t'], str(ref), pid + '/' + l['k'], sig, attempts.get(name, 0), n=int(l.get('n') or 0), style=how, gen=gen))
             if reactions:
                 for r in (['scream'] if sample else REACTIONS):
                     name = f'cast/{pid}/reaction/{r}'
@@ -1005,6 +1026,53 @@ class Studio:
             return
         self.live.log(f'Making {len(items)} clips for {len({i.name.split("/")[1] for i in items})} people, most-heard first.')
         self.make_all(items, 'making people\'s own voices')
+
+    def batch_items(self) -> list[Item]:
+        """What is still to record of the new calls, call by call: each person in the voice they have. The officer, the
+        radio units and what any suspect or bystander can say have no person of their own: those are made in the role's voice."""
+        lines = E.next_batch().get('lines', [])
+        at = {(l['who'], l['k']): i for i, l in reversed(list(enumerate(lines)))}
+        ids = [p['id'] for p in self.people() if p['voice'] and not p['wrong'] and any(l['who'] == p['id'] for l in lines)]
+        items = [(at[k], i) for i in (self.cast_items(ids, False) if ids else []) if (k := tuple(i.name.split('/', 2)[1:])) in at]
+        own = self.cast_rows()
+        role = {l['k']: at[l['who'], l['k']] for l in reversed(lines) if l['who'] not in own}
+        if role:
+            items += [(role[i.name], i) for i in self.plan_make(sorted({k.split('/')[0] for k in role})) if i.name in role]
+        return [i for _, i in sorted(items, key=lambda x: x[0])]
+
+    def batch_now(self) -> dict | None:
+        """The new calls as the page shows them: how many lines, how many are left, and who has no fitting voice yet."""
+        b = E.next_batch()
+        if not b.get('lines'):
+            return None
+        have, folk = self.cast_files(), {p['id']: p for p in self.people()}
+        flagged, game = E.read_json(self.out / 'flagged.json', {}), self.game_clips()
+        if self.batch is None:
+            self.batch = set(E.earlier_takes([E.VOX / 'GameBatch']))
+        mine = lambda k: ((self.out / f'{k}.m4a').exists() or k in flagged or game.get(k) in ('vox', 'own')  # as E.plan counts it
+                          or k in self.batch or k.split('/')[1] in self.batch)
+        own = self.cast_rows()
+        todo = lambda l: not mine(l['k']) if l['who'] not in own else f'cast/{l["who"]}/{l["k"]}' not in have
+        left = [l for l in b['lines'] if todo(l)]
+        need = [p for i in dict.fromkeys(l['who'] for l in left) if (p := folk.get(i)) and (not p['voice'] or p['wrong'])]
+        ids = {p['id'] for p in need}
+        return dict(calls=b['calls'], total=len(b['lines']), left=len(left), ready=sum(l['who'] not in ids for l in left),
+                    need=[dict(id=p['id'], name=p['name'], tries=bool(p['tries'] or p['trying'])) for p in need])
+
+    def run_batch(self) -> None:
+        """Record the new calls. Whoever has no voice yet, or one of the wrong sex, gets three to pick from; their lines wait."""
+        self.hear_voices()
+        for p in self.batch_now()['need']:
+            if not p['tries']:
+                q = next(x for x in self.people() if x['id'] == p['id'])
+                self.live.log(f'{p["name"]} needs a voice: three to pick from are on the way in the People tab. Then press Record new calls again.')
+                self.ask_tries(p['id'], self.right_sex_words(q) if q['wrong'] else '')
+        items = self.batch_items()
+        if not items:
+            self.live.log('New calls: nothing to record until a voice is picked.')
+            return
+        self.live.log(f'Recording {len(items)} lines of the new calls, call by call.')
+        self.make_all(items, 'recording the new calls')
 
     def hear_voices(self) -> None:
         """Measure each voice clip's pitch (once per clip), to catch a man's body with a woman's voice."""
@@ -1541,10 +1609,15 @@ class Studio:
         used = {f'{l["voice"]}/{l["key"]}' for l in lines or []}
         if len(used) < 1000 or not people:
             raise RuntimeError('The line list looks broken (far too short), so nothing was looked at. Tell Claude.')
+        soon = E.next_batch().get('lines', []) + E.next_batch(fresh=True).get('lines', [])  # written, not in the game yet: their clips are not old
+        used |= {l['k'] for l in soon}
         # A line only the cast sheet knows counts as used too, unless the sheet has just the start of its words ("Hes in there…").
         rows = {c['id']: {l['k'] for l in c.get('lines', []) if l['k'] in used or not (l.get('t') or '').endswith('…')} for c in people}
         spoken = {l['k'] for c in people for l in c.get('lines', []) if l.get('t') and '{' not in l['t']}  # {names} are never recorded
-        return used.union(*rows.values()), {p: k & spoken for p, k in rows.items()}
+        used, spoken = used.union(*rows.values()), spoken | {l['k'] for l in soon}
+        for l in soon:
+            rows.setdefault(l['who'], set()).add(l['k'])
+        return used, {p: k & spoken for p, k in rows.items()}
 
     def find_old(self) -> dict:
         """What could go: recordings of lines that are no longer in the game. Never a voice, a try, a scream, a note, a Lab or
@@ -1931,7 +2004,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 return self.reply(200, dict(takes=list(st.lab), presets=PRESETS, voices=st.voice_choices()))
             if path == '/api/people':
                 st.prompts_ready.wait(60)  # never show a prompt that is about to be written again
-                return self.reply(200, dict(people=st.people(), reactions=REACTIONS, dials={k: list(v) for k, v in DIALS.items()}))
+                return self.reply(200, dict(people=st.people(), batch=st.batch_now(), reactions=REACTIONS, dials={k: list(v) for k, v in DIALS.items()}))
             if path == '/api/lines':
                 return self.reply(200, st.lines())
             if path == '/api/old':
@@ -2029,6 +2102,8 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 lim = int(b.get('limit') or 0) or None
                 ids = b.get('ids') or ([p['id'] for p in st.people() if p['verdict'] == 'love' and not p['wrong']] if b.get('loved') else None)
                 err = st.start('making people\'s own voices', lambda: st.run_cast(ids, bool(b.get('reactions', True)), lim))
+            elif name == 'batch-make':
+                err = st.start('recording the new calls', st.run_batch)
             elif name == 'sample':
                 err = st.start('sample everyone', lambda: st.sample_everyone(int(b.get('n', 3))))
             elif name == 'verdict':
@@ -2080,6 +2155,8 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             elif name == 'resume':
                 st.pause_ev.clear()
             elif name == 'stop':
+                if st.task or st.trying:
+                    st.live.log('The Stop button was pressed' + (' while the voice model was loading.' if str(st.live.s.get('state')).startswith('loading the voice') else '.'))
                 st.stops += 1
                 st.stop_ev.set()  # also ends a Lab run; the worker clears it again when nothing is running
                 st.pause_ev.clear()

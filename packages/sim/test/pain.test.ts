@@ -5,6 +5,7 @@ import { makeWorld, incident, level } from './helpers';
 import { createWorld } from '../src/index';
 import { giveUp } from '../src/driver/struggle';
 import shoplifterJson from '../../../content/incidents/shoplifter.json';
+import realJson from '../../../content/real/eighty-dollar-ticket.json';
 
 /** Dec 22: what each person yells when force is used is written for them, in their own voice. */
 describe('pain lines written for a call', () => {
@@ -35,8 +36,10 @@ describe('pain lines written for a call', () => {
   });
 
   it('is only for people who are on the call', () => {
-    const inc = IncidentSchema.parse(shoplifterJson);
-    const people = ['driver', 'extra1', ...(inc.civilians ?? []).map((c) => c.id)];
-    for (const id of Object.keys(inc.pain!)) expect(people).toContain(id);
+    for (const json of [shoplifterJson, realJson]) {
+      const inc = IncidentSchema.parse(json);
+      const people = ['driver', 'extra1', ...(inc.civilians ?? []).map((c) => c.id)];
+      for (const id of Object.keys(inc.pain!)) expect(people).toContain(id);
+    }
   });
 });

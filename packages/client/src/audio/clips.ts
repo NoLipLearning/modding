@@ -295,6 +295,7 @@ export function playClip(
           from + late,
           length - late,
           rate,
+          text,
         )
       : undefined;
   src.onended = () => {

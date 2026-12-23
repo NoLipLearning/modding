@@ -131,8 +131,44 @@ See them on `/stage.html?show=moves`, or one of them in time with `&move=kick&ev
 | In cuffs      | `cuffedSit` (legs out), `lifted` (2.3 s: up to `cuffedStand`), `cuffedStand` (back to the officer, looks over a shoulder), `backSeat` (looks up at you), `backSeatAway` (won't look, head back now and then)                                                                                                                                                 |
 | Someone else  | `lift` (2.2 s: both hands under an arm, and up; same timing as `lifted`)                                                                                                                                                                                                                                                                                     |
 
-A look may also pin `hairdo` (`short`, `long`, `buzz`, `bald`, `bun`, `curly`), `old: true` (lines in the
-face) and the outfits `western` and `workwear`, which nobody is given at random.
+A look may also pin `hairdo` (`short`, `long`, `buzz`, `bald`, `bun`, `curly`, `set`, `crop`, `bob`), `old: true` (lines in the face, a softer build) and the outfits
+`western`, `workwear`, `sweatshirt` and `quilted`, which nobody is given at random.
+
+### Beats: what they do on the words they say
+
+A moving mouth on a still body looks dead. A line can carry `beats`: small gestures that land on a
+word, on top of whatever the body is doing (sitting, standing, cuffed). Anyone of any build can do them.
+
+```json
+{
+  "who": "driver",
+  "say": "I don't want to pay it.",
+  "beats": [
+    { "do": "shake", "on": "don't" },
+    { "do": "nod", "who": "officer", "late": 0.3 }
+  ]
+}
+```
+
+| Field  | Meaning                                                                                     |
+| ------ | ------------------------------------------------------------------------------------------- |
+| `do`   | the gesture (the names are below)                                                           |
+| `face` | a face, held until the next one. With or instead of `do`                                    |
+| `on`   | the word or words of the line it lands on, exactly as written. Left out: as the line starts |
+| `late` | seconds later than that                                                                     |
+| `who`  | someone else than the speaker: how a listener takes it                                      |
+| `hand` | `left` or `right`. In a driver's window the left hand is the one you see                    |
+
+- **Head and body:** `nod`, `nods`, `shake`, `chinUp`, `lookDown`, `lookAway`, `headBack` (what?!),
+  `leanIn`, `drawBack`, `sag`.
+- **Hands:** `shrug`, `palm`, `fling`, `chop`, `chops`, `point`, `self`, `thumb` (over the shoulder),
+  `outThere`, `wave` (forget it), `stop`, `slap`, `brow`, `give`, `beckon`, `write`, `radio`, `paper`.
+
+`"acted": true` on a scene gives every line without `beats` a few that fit its words, and lips that make
+the shapes of the words. `"beats": []` keeps someone still for that line, which is worth more than a
+gesture on a punch line. Two or three a line is plenty. Cuffed or held arms stay where they are, and the
+head and chest still talk. Without `acted` or `beats` nothing changes. To watch a call's opening frame by
+frame: `/talk.html?call=<id>&from=60`, then `frameAt(62.5)` in the console.
 
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
 

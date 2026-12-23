@@ -102,6 +102,59 @@ export const FACES = [
   'hurt',
 ] as const;
 export type FaceName = (typeof FACES)[number];
+/**
+ * Beats: small things done on the words of a line, by whoever says it or whoever hears it. Head and
+ * chest first, then the hands; the last four are the officer's own, seen in front of the bodycam.
+ */
+export const BEATS = [
+  'nod',
+  'nods',
+  'shake',
+  'chinUp',
+  'lookDown',
+  'lookAway',
+  'headBack',
+  'leanIn',
+  'drawBack',
+  'sag',
+  'shrug',
+  'palm',
+  'fling',
+  'chop',
+  'chops',
+  'point',
+  'self',
+  'thumb',
+  'outThere',
+  'wave',
+  'stop',
+  'slap',
+  'brow',
+  'give',
+  'beckon',
+  'write',
+  'radio',
+  'paper',
+] as const;
+export type BeatName = (typeof BEATS)[number];
+
+/** One beat of a line: `on` is the word (or words) of the line it lands on; left out, the line's start. */
+export const LineBeatSchema = z
+  .object({
+    do: z.enum(BEATS).optional(),
+    /** Pulls this face from here on (null: lets the held face go). */
+    face: z.enum(FACES).nullable().optional(),
+    on: z.string().min(1).optional(),
+    /** Seconds after that word. */
+    late: z.number().min(0).max(5).optional(),
+    /** Who does it, when it isn't the one talking: somebody listening. */
+    who: z.string().optional(),
+    hand: z.enum(['left', 'right']).optional(),
+  })
+  .strict()
+  .refine((b) => b.do !== undefined || b.face !== undefined, 'a beat does something or pulls a face');
+export type LineBeat = z.infer<typeof LineBeatSchema>;
+
 const ArmsS = z.enum(ARMS);
 /** `do` takes either kind: an arms word leaves the body as it is. */
 const DoingS = z.enum([...BODIES, ...ARMS]);

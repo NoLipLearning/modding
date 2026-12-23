@@ -330,7 +330,7 @@ export function createPlay(d: PlayDeps) {
   /** Everyone on the call dressed as this run rolled them. */
   function dress(w: World): void {
     resetReactions();
-    d.views.setSpeechScene(w.incident.id, w.seed);
+    d.views.setSpeechScene(w.incident.id, w.seed, !!w.incident.scenes?.some((s) => s.acted));
     const looks = callLooks(w.incident, w.seed);
     tellSexes(w.incident, looks);
     d.views.setCivilians(w.incident.civilians, looks.civilians);

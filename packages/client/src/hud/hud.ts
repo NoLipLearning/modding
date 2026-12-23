@@ -10,6 +10,8 @@ import {
   nextTrunkGun,
   trunkCar,
   useHint,
+  sceneHasCall,
+  sceneChoices,
   someoneInView,
   visibleCues,
   type Shift,
@@ -161,7 +163,9 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';
   // Lines and cues show only while someone is actually in front of you (never on patrol between calls).
-  const near = !w.opts.patrol && someoneInView(w);
+  // In a real call the buttons are away while people are talking, and back when there is a choice.
+  const talking = sceneHasCall(w) && !sceneChoices(w).length;
+  const near = !w.opts.patrol && !talking && someoneInView(w);
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
   const use = useHint(w);
   if (use) add(withKeys(use, k));

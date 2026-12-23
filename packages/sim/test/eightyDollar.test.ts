@@ -1,7 +1,10 @@
+import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildCatalog, dist2d, type Vec3 } from '@ci/shared';
 import {
   callEnding,
+  callLooks,
+  canClear,
   computeReview,
   createWorld,
   emptyInput,
@@ -70,7 +73,7 @@ function follow(w: World): Partial<PlayerInput> {
 }
 
 /** The stop as it went: says nothing, so everything happens the way it did. */
-function asItWas(seed = 1, taser = true): World {
+function asItWas(seed = 1, taser = true, look: (w: World) => void = () => {}, talk = false): World {
   const w = make(seed);
   walkTo(w, 'driverDoor', 0.6);
   expect(
@@ -130,12 +133,22 @@ function asItWas(seed = 1, taser = true): World {
       () => face(w, w.driver.pos),
     ),
   ).toBe(true);
-  go(w, { ...face(w, w.driver.pos), interact: true });
+  if (talk) {
+    go(w, { ask: sceneChoices(w).find((x) => x.choice.label === 'Talk her out')!.id });
+    until(
+      w,
+      60,
+      () => flag(w, 'walkedOut') || sceneChoices(w).length > 0,
+      () => face(w, w.driver.pos),
+    );
+  }
+  const out = flag(w, 'walkedOut');
+  if (!out) go(w, { ...face(w, w.driver.pos), interact: true });
   expect(
     until(
       w,
       90,
-      () => flag(w, 'lastWarning'),
+      () => flag(w, 'lastWarning') || w.driver.state === 'kneeling',
       () => face(w, w.driver.pos, 0.3),
     ),
   ).toBe(true);
@@ -158,7 +171,7 @@ function asItWas(seed = 1, taser = true): World {
     until(
       w,
       300,
-      () => w.mission.ended,
+      () => (look(w), w.mission.ended),
       () => face(w, w.driver.pos),
     ),
   ).toBe(true);
@@ -182,9 +195,16 @@ function atWindow(picks: string[], seed = 1): World {
   return w;
 }
 
-describe('the eighty dollar ticket', () => {
+// Each playthrough is up to fifteen minutes of game time: more than the usual 20 s on a busy machine.
+describe('the eighty dollar ticket', { timeout: 90_000 }, () => {
   it('goes the way it went when the player lets it', () => {
     const w = asItWas();
+    // For the check against the video (docs/scenes.md): every line, when it started and who said it.
+    if (process.env.REAL_CALL_LOG)
+      writeFileSync(
+        process.env.REAL_CALL_LOG,
+        JSON.stringify(w.events.filter((e) => e.type === 'speak' || e.type === 'radio')),
+      );
     const all = texts(w);
     expect(all.some((t) => t.includes('country girl'))).toBe(true);
     expect(endedAs(w)).toBe('country');
@@ -272,7 +292,179 @@ describe('the eighty dollar ticket', () => {
     expect(dist2d(w.driver.pos, t.pos)).toBeLessThan(4);
   });
 
+  it.each(['engine', 'wheel', 'out'] as const)(
+    'an order at the window (%s) does not lose the stop',
+    (command) => {
+      const w = make(6);
+      walkTo(w, 'driverDoor', 0.6);
+      const at = () => face(w, w.driver.pos);
+      until(w, 14, () => false, at);
+      go(w, { ...at(), command });
+      until(w, 3, () => false, at);
+      expect(scenePlaying(w)).toBe(true);
+      // Told to get out before there is a ticket, she won't, and the talk goes on.
+      expect(flag(w, 'refused')).toBe(false);
+      expect(until(w, 120, () => flag(w, 'writeIt'), at)).toBe(true);
+    },
+  );
+
+  it('she drives off from a shove at the window', () => {
+    const w = make(8);
+    walkTo(w, 'driverDoor', 0.6);
+    until(
+      w,
+      12,
+      () => false,
+      () => face(w, w.driver.pos),
+    );
+    w.events.push({ t: w.t, type: 'shove' } as World['events'][number]);
+    expect(until(w, 30, () => flag(w, 'left:leave'))).toBe(true);
+  });
+
+  it('talked out of the truck, nobody was thrown on the ground, and nobody says so', () => {
+    const w = [11, 12, 13, 14, 15, 16]
+      .map((n) => asItWas(n, false, undefined, true))
+      .find((x) => flag(x, 'walkedOut'))!;
+    const all = texts(w);
+    expect(flag(w, 'tryKick')).toBe(false);
+    for (const t of ['hit the ground', 'roll to your back', 'kick', 'have to do that'])
+      expect(
+        all.some((x) => x.includes(t)),
+        t,
+      ).toBe(false);
+    expect(w.driver.loaded).toBe(true);
+  });
+
+  it('cannot be cleared while people are still talking', () => {
+    const w = asItWas(9, false, (x) => {
+      if (scenePlaying(x) && x.driver.state === 'cuffed') expect(canClear(x)).toBe(false);
+    });
+    expect(texts(w).some((t) => t.includes('not paying no tow'))).toBe(true);
+    expect(w.mission.objectives[CALL.objectives!.findIndex((o) => o.id === 'car')]).toBe('done');
+  });
+
   it('comes out the same from the same keys', () => {
     expect(stateHash(asItWas(7))).toBe(stateHash(asItWas(7)));
+  });
+
+  it('never rolls a hat over the hair the call describes', () => {
+    for (let seed = 1; seed <= 200; seed++)
+      expect(callLooks(CALL, seed).driver.hat, `seed ${seed}`).toBeUndefined();
+  });
+
+  // ---- the six ways the fresh-eyes review broke it (Dec 23) ----
+  /** At the window with the talk going, looking at the driver. */
+  const talking = (seed: number, seconds = 12): World => {
+    const w = make(seed);
+    walkTo(w, 'driverDoor', 0.6);
+    until(
+      w,
+      seconds,
+      () => false,
+      () => face(w, w.driver.pos),
+    );
+    return w;
+  };
+  /** A weapon out and away again, in about half a second. */
+  const flash = (w: World, weapon = 1) => {
+    go(w, { weapon } as Partial<PlayerInput>);
+    until(w, 0.6, () => false);
+    go(w, { weapon: 0 });
+  };
+  /** Stopped by a patrol car across the road, with the officer at the truck door. */
+  const boxed = (seed: number): World => {
+    const w = make(seed);
+    const c = unit(w);
+    c.pos = { x: -2.3, y: 0, z: 150 };
+    c.yaw = Math.PI / 2;
+    walkTo(w, 'driverDoor', 0.6);
+    until(
+      w,
+      420,
+      () => flag(w, 'left:leave'),
+      () => face(w, w.driver.pos),
+    );
+    w.officer.pos = { x: 0, y: 0, z: 140 };
+    expect(until(w, 60, () => flag(w, 'boxedIn'))).toBe(true);
+    walkTo(w, 'driverDoor', 0.7);
+    expect(
+      until(
+        w,
+        60,
+        () => sceneChoices(w).some((x) => x.choice.use),
+        () => face(w, w.driver.pos),
+      ),
+    ).toBe(true);
+    return w;
+  };
+
+  it.each([1, 2])(
+    'a weapon (%s) out and away again at the window does not end the talk for good',
+    (weapon) => {
+      const w = talking(21);
+      flash(w, weapon);
+      expect(until(w, 40, () => flag(w, 'left:leave'))).toBe(true);
+    },
+  );
+
+  it('a shot into the air in the yard still leaves a way to get them out', () => {
+    const w = boxed(22);
+    go(w, { yaw: Math.PI, pitch: -1.2, weapon: 1 });
+    for (let i = 0; i < 40; i++) go(w, { yaw: Math.PI, pitch: -1.2, aim: true });
+    go(w, { yaw: Math.PI, pitch: -1.2, aim: true, fire: true });
+    expect(w.events.some((e) => e.type === 'shot')).toBe(true);
+    go(w, { weapon: 0 });
+    const pull = () => sceneChoices(w).some((x) => x.choice.use);
+    expect(until(w, 60, pull, () => face(w, w.driver.pos))).toBe(true);
+    go(w, { ...face(w, w.driver.pos), interact: true });
+    expect(until(w, 5, () => flag(w, 'pulledOut'))).toBe(true);
+  });
+
+  it.each([
+    ['Give it back, warn her', 'letGo', 'warned'],
+    ['Write "refused" and leave it', 'wroteRefused', 'refused'],
+    ['Let her sign it', 'signed', 'signed'],
+  ])('a gun drawn just after "%s" still ends the call', (pick, done, ending) => {
+    const w = make(23);
+    walkTo(w, 'driverDoor', 0.6);
+    const at = () => {
+      const c = sceneChoices(w).find((x) => x.choice.label === pick);
+      return { ...face(w, w.driver.pos), ...(c ? { ask: c.id } : {}) };
+    };
+    expect(until(w, 420, () => flag(w, done), at)).toBe(true);
+    flash(w);
+    expect(until(w, 60, () => w.mission.ended)).toBe(true);
+    expect(endedAs(w)).toBe(ending);
+  });
+
+  it('an empty truck stays where it is', () => {
+    const w = boxed(24);
+    go(w, { interact: true });
+    expect(until(w, 5, () => flag(w, 'pulledOut'))).toBe(true);
+    unit(w).pos = { x: 60, y: 0, z: 60 };
+    const was = { ...stopCar(w)!.pos };
+    until(w, 8, () => false);
+    expect(dist2d(stopCar(w)!.pos, was)).toBeLessThan(0.5);
+  });
+
+  it('shot while pulling away, the truck does not go on without its driver', () => {
+    const w = atWindow([], 25);
+    expect(flag(w, 'left:leave')).toBe(true);
+    go(w, { weapon: 1 });
+    let hit = false;
+    for (let i = 0; i < 60 && !hit; i++) {
+      const aim = { ...face(w, w.driver.pos, 0.9), aim: true };
+      go(w, { ...aim, fire: i > 6 && i % 8 === 0 });
+      hit = w.driver.state !== 'in_car';
+    }
+    expect(hit).toBe(true);
+    const was = { ...stopCar(w)!.pos };
+    until(w, 10, () => false);
+    expect(dist2d(stopCar(w)!.pos, was)).toBeLessThan(8);
+  });
+
+  it('dispatch says what is left to do as something to do', () => {
+    // It goes in the middle of a sentence: "Suggest you ...".
+    for (const o of CALL.objectives!) expect(o.nudge ?? o.text).not.toMatch(/twelve|\?/i);
   });
 });

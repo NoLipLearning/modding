@@ -1,4 +1,4 @@
-import { canClear, seatOf, someoneInView, type World } from '@ci/sim';
+import { canClear, sceneChoices, sceneHasCall, seatOf, someoneInView, type World } from '@ci/sim';
 import { shownClock } from '../render/timeOfDay';
 import { keyLabel, type Action, type KeyMap } from '../keys';
 import { W, H } from '../render/renderer';
@@ -51,6 +51,8 @@ export function hintsNow(w: World, notesOpen: boolean): HintId[] {
     return seat?.seat === 0 && seat.car.speed > 4 && !seat.car.lights ? ['lights'] : [];
   }
   const out: HintId[] = [];
+  // In a real call the scene does the talking until there is a choice to make.
+  const watching = sceneHasCall(w) && !sceneChoices(w).length;
   const d = w.driver;
   const near = Math.hypot(d.pos.x - o.pos.x, d.pos.z - o.pos.z);
   // Being shot at: get low.
@@ -62,10 +64,10 @@ export function hintsNow(w: World, notesOpen: boolean): HintId[] {
   if ((emptyGun || emptyTaser) && w.t >= o.reloadUntil) out.push('reload');
   // Cuffed is not checked: pat him down, then call Code 4.
   const searched = w.events.some((e) => e.type === 'search');
-  if (d.state === 'cuffed' && !searched && near < 3) out.push('search');
+  if (d.state === 'cuffed' && !searched && near < 3 && !watching) out.push('search');
   if (canClear(w) && (d.state === 'cuffed' ? searched : w.t > 20) && w.t > 8) out.push('codeFour');
   if (!o.fl && isDark(w) && w.t > 3) out.push('light');
-  if (someoneInView(w) && near < 12) out.push('talk');
+  if (someoneInView(w) && near < 12 && !watching) out.push('talk');
   if (!notesOpen && w.events.some((e) => e.type === 'note')) out.push('notes');
   return out;
 }

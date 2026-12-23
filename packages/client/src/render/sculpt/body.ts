@@ -185,7 +185,17 @@ function paint(color: Float32Array, slots: Float32Array, palette: Float32Array):
 }
 
 /** Outfits with long sleeves, the belly each build gets, and how wide its torso is drawn (plan C8). */
-const LONG_SLEEVES = new Set(['hoodie', 'suit', 'cardigan', 'robe', 'jogger', 'western', 'workwear']);
+const LONG_SLEEVES = new Set([
+  'hoodie',
+  'suit',
+  'cardigan',
+  'robe',
+  'jogger',
+  'western',
+  'workwear',
+  'sweatshirt',
+  'quilted',
+]);
 const BELLY: Record<Build, 0 | 1 | 2> = { slim: 0, average: 1, heavy: 2, stocky: 1 };
 export const BUILD_WIDTH: Record<Build, number> = { slim: 0.9, average: 1, heavy: 1.06, stocky: 1.12 };
 /**
@@ -246,6 +256,7 @@ export function variantFor(c: SculptColors): Variant {
           ? pick([0, 0, 1, 2] as const, 11)
           : 0,
     fem,
+    ...(c.old && !officer ? { old: true } : {}),
     wear: officer ? undefined : outfit,
   };
 }

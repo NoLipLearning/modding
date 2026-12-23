@@ -1,6 +1,7 @@
 import { drawPerformance, type Performance } from './expression';
 import type { Eyes } from './attention';
 import * as THREE from 'three';
+import { LIP_H, LIP_W, mouthShape } from '../audio/mouthTrack';
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import type { Face } from '@ci/sim';
 import { Slot } from './sculpt/palette';
@@ -53,7 +54,8 @@ const line = (g: Ctx, w: number, color = INK) => {
 /** A dot eye with a glint. `open` below 1 squashes it. */
 function eye(g: Ctx, s: number, open = 1, size = 1): void {
   // Bigger eyes set wider and a touch uneven, the cheap kind of funny.
-  const k = 1.3 * size;
+  const k = (aged ? 1.02 : 1.3) * size;
+  if (aged) open *= 0.8;
   const ex = px(s * (EYE_X + 0.006));
   const ey = py(EYE_Y + (s > 0 ? 0.004 : 0));
   g.fillStyle = INK;
@@ -65,10 +67,12 @@ function eye(g: Ctx, s: number, open = 1, size = 1): void {
   g.arc(ex - 0.004 * U, ey - 0.007 * U * open, 0.0042 * U, 0, 7);
   g.fill();
 }
+/** Drawing an old face: thin grey brows, smaller eyes under heavy lids. */
+let aged = false;
 /** A brow: `tilt` > 0 lifts the inner end (worried), < 0 drops it (angry). */
 function brow(g: Ctx, s: number, tilt = 0, lift = 0, thick = 0.0085): void {
   const by = py(BROW_Y + lift);
-  line(g, thick);
+  line(g, thick * (aged ? 0.75 : 1), aged ? '#6d5f57' : INK);
   g.beginPath();
   g.moveTo(px(s * 0.034), by + (0.002 - tilt) * U);
   g.quadraticCurveTo(px(s * 0.058), by - 0.007 * U, px(s * 0.08), by + (0.002 + tilt) * U);
@@ -272,10 +276,11 @@ function draw(g: Ctx, face: Face, skin: string, dark: boolean, quirk = 0): void 
 }
 
 // Keep the brows, eyes and cheeks of the original mood. Replace only the mouth area.
-function speaking(g: Ctx, step: number, face: Face) {
+function speaking(g: Ctx, amount: number, face: Face) {
+  const { open: step, lips } = mouthShape(amount);
   const y = py(MOUTH_Y - 0.005);
-  const radius = [0, 0.005, 0.011, 0.017][step]! * U;
-  const width = (face === 'nervous' ? 0.024 : face === 'hostile' ? 0.039 : 0.033) * U;
+  const radius = [0, 0.005, 0.011, 0.017][step]! * (LIP_H[lips] ?? 1) * U;
+  const width = (face === 'nervous' ? 0.024 : face === 'hostile' ? 0.039 : 0.033) * (LIP_W[lips] ?? 1) * U;
   g.save();
   g.shadowColor = 'transparent';
   g.clearRect(0, py(0.093), W, H - py(0.093));
@@ -325,9 +330,10 @@ function lashes(g: Ctx, face: Face): void {
 }
 
 /** Red lips under whatever mouth the mood draws on top. */
-function lipstick(g: Ctx, face: Face): void {
+function lipstick(g: Ctx, face: Face, old = false): void {
   if (face === 'out') return;
-  g.fillStyle = 'rgba(196, 38, 62, 0.9)';
+  // An older woman's has mostly worn off since breakfast.
+  g.fillStyle = old ? 'rgba(176, 72, 80, 0.55)' : 'rgba(196, 38, 62, 0.9)';
   g.beginPath();
   g.ellipse(px(0), py(MOUTH_Y + 0.002), 0.03 * U, 0.012 * U, 0, 0, 7);
   g.fill();
@@ -353,7 +359,26 @@ function age(g: Ctx, dark: boolean): void {
       stroke(0.0026, s * 0.09, 0.186 + k * 0.006, s * 0.094, 0.186 + k * 0.01, s * 0.099, 0.186 + k * 0.016);
   }
   for (const y of [0.258, 0.268]) stroke(0.0026, -0.04, y, 0, y + 0.005, 0.04, y);
+  for (const s of [1, -1]) {
+    stroke(0.0034, s * 0.044, 0.064, s * 0.05, 0.052, s * 0.042, 0.043); // the jowl
+    stroke(0.0026, s * 0.042, 0.149, s * 0.06, 0.137, s * 0.078, 0.149); // a second bag
+  }
+  for (const x of [-0.014, 0, 0.014]) stroke(0.0018, x, 0.094, x * 1.1, 0.09, x * 1.15, 0.085); // over the lip
+  g.fillStyle = dark ? 'rgba(150,50,40,0.18)' : 'rgba(196,84,70,0.2)';
+  for (const x of [0.074, -0.074, 0]) {
+    g.beginPath();
+    g.ellipse(px(x), py(x ? 0.124 : 0.12), (x ? 0.021 : 0.013) * U, (x ? 0.014 : 0.01) * U, 0, 0, 7);
+    g.fill();
+  }
   g.restore();
+}
+/** A heavy lid, down at the outer corner. */
+function lid(g: Ctx, s: number): void {
+  line(g, 0.004);
+  g.beginPath();
+  g.moveTo(px(s * 0.044), py(EYE_Y + 0.018));
+  g.quadraticCurveTo(px(s * 0.064), py(EYE_Y + 0.028), px(s * 0.09), py(EYE_Y + 0.008));
+  g.stroke();
 }
 
 function faceMaterial(
@@ -380,9 +405,19 @@ function faceMaterial(
     canvas.width = W;
     canvas.height = H;
     if (old) age(g, dark);
-    if (fem) lipstick(g, face);
-    draw(g, face, css(skin), dark, q);
-    if (fem) lashes(g, face);
+    if (fem) lipstick(g, face, old);
+    aged = old;
+    if (old && face === 'calm') {
+      // Unimpressed, on the whole.
+      for (const s of [1, -1]) {
+        eye(g, s, 0.95);
+        brow(g, s, 0.002, s > 0 ? 0.003 : 0);
+        lid(g, s);
+      }
+      mouth(g, -0.004, 0.03, 0.002);
+    } else draw(g, face, css(skin), dark, q);
+    aged = false;
+    if (fem && !old) lashes(g, face);
     if (opening) speaking(g, opening, face);
     map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
@@ -531,7 +566,7 @@ export function createFaceKit(
     },
     set(wanted, amount = 0, motion = 0, performance) {
       const face = wanted ?? 'calm';
-      const next = face === 'out' ? 0 : Math.min(3, Math.max(0, amount | 0));
+      const next = face === 'out' ? 0 : Math.max(0, amount | 0);
       const gaze = face === 'calm' || face === 'nervous' || face === 'hostile' ? motion : 0;
       if (performance && typeof document !== 'undefined') {
         const key = [performance.key, next, gaze, skinHex].join('/');
@@ -554,11 +589,13 @@ export function createFaceKit(
             next,
             gaze,
             new THREE.Color(skinHex).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3,
+            old,
           );
-          if (performance.held) {
+          if (performance.held || old) {
             // Behind the ink, so the drawn features stay on top.
             g.globalCompositeOperation = 'destination-over';
-            if (fem) lashes(g, face);
+            if (fem && !old) lashes(g, face);
+            if (fem && old) lipstick(g, face, true);
             if (old) age(g, new THREE.Color(skinHex).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3);
             g.globalCompositeOperation = 'source-over';
           }

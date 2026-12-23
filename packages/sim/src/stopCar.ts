@@ -203,6 +203,13 @@ export function updateStopCar(world: World): void {
   const now = car.window ?? 0;
   car.window = now + clamp(want - now, -DT / WINDOW_S, DT / WINDOW_S);
   if (car.route === undefined) return;
+  // Nobody at the wheel: it rolls to a stop and stays there.
+  const empty = world.driver.state !== 'in_car' && !world.driver.escaped;
+  if (empty && car.speed < 0.3) {
+    car.speed = 0;
+    delete car.route;
+    return;
+  }
   const way = world.incident.stopCar!.routes[car.route]!;
   if (!Array.isArray(way)) {
     straightOn(world, car, way);
@@ -212,7 +219,7 @@ export function updateStopCar(world: World): void {
   const here = poseAt(rail, car.rail ?? 0);
   const room = roomAhead(world, car) - ROOM;
   // The fastest it can go and still stop in the road it has.
-  const limit = Math.min(Math.max(here.v, 1.2), Math.sqrt(2 * BRAKE * Math.max(0, room)));
+  const limit = empty ? 0 : Math.min(Math.max(here.v, 1.2), Math.sqrt(2 * BRAKE * Math.max(0, room)));
   car.speed += clamp(limit - car.speed, -BRAKE * DT, PULL * DT);
   if (car.speed < 0.05 && room <= 0.05) {
     car.speed = 0;

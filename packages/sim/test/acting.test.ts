@@ -54,3 +54,14 @@ describe('whole-body moves for close-up scenes', () => {
     expect(Math.abs(foot(2).z - foot(0).z)).toBeLessThan(0.1);
   });
 });
+
+test('sat on the ground, the heels rest on it too', () => {
+  for (const move of ['elbow', 'cuffedSit'] as const) {
+    const s = forwardKinematics(movePose(move, 1), { x: 0, y: 0, z: 0 }, 0);
+    for (const foot of ['footL', 'footR'] as const) {
+      const y = s[foot].p.y;
+      expect(y, `${move} ${foot}`).toBeLessThan(0.075);
+      expect(y, `${move} ${foot}`).toBeGreaterThan(0);
+    }
+  }
+});
