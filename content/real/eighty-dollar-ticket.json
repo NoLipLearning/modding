@@ -357,6 +357,24 @@
       ]
     },
     {
+      "id": "driveOver",
+      "when": {
+        "any": [
+          {
+            "flag": "nearYard"
+          },
+          {
+            "flag": "boxedIn"
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "driveOver"
+        }
+      ]
+    },
+    {
       "id": "inYard",
       "when": {
         "any": [
@@ -1841,6 +1859,11 @@
             },
             {
               "who": "officer",
+              "say": "Seven, Twelve.",
+              "gap": 1.2
+            },
+            {
+              "who": "officer",
               "say": "Do not, do not take off.",
               "gap": 0.8
             },
@@ -1937,7 +1960,9 @@
               "gap": 0
             },
             {
-              "wait": 1.2
+              "who": "officer",
+              "say": "Twelve.",
+              "gap": 0.4
             },
             {
               "drive": "leave"
@@ -2132,8 +2157,16 @@
               "gap": 3
             },
             {
-              "until": "nearYard",
-              "max": 16
+              "until": "driving",
+              "max": 20
+            },
+            {
+              "siren": true,
+              "if": "driving"
+            },
+            {
+              "until": "driveOver",
+              "max": 35
             },
             {
               "who": "officer",
@@ -2754,6 +2787,9 @@
           "id": "radioKind",
           "steps": [
             {
+              "siren": false
+            },
+            {
               "act": {
                 "who": "driver",
                 "do": "cuffedStand",
@@ -2782,6 +2818,9 @@
                 "do": "lie",
                 "face": "hurt"
               }
+            },
+            {
+              "siren": false
             },
             {
               "who": "officer",
@@ -3583,7 +3622,12 @@
             {
               "who": "driver",
               "say": "And every time that we try to find-",
-              "gap": 0
+              "over": 0.4
+            },
+            {
+              "who": "dispatch",
+              "say": "Seven to Twelve.",
+              "gap": 0.1
             },
             {
               "flag": "halfYear"

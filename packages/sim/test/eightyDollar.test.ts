@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildCatalog, dist2d, type Vec3 } from '@ci/shared';
 import {
@@ -196,6 +197,12 @@ function atWindow(picks: string[], seed = 1): World {
 describe('the eighty dollar ticket', () => {
   it('goes the way it went when the player lets it', () => {
     const w = asItWas();
+    // For the check against the video (docs/scenes.md): every line, when it started and who said it.
+    if (process.env.REAL_CALL_LOG)
+      writeFileSync(
+        process.env.REAL_CALL_LOG,
+        JSON.stringify(w.events.filter((e) => e.type === 'speak' || e.type === 'radio')),
+      );
     const all = texts(w);
     expect(all.some((t) => t.includes('country girl'))).toBe(true);
     expect(endedAs(w)).toBe('country');

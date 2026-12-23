@@ -51,6 +51,8 @@ export const SCENE_WORDS = [
   'armed',
   // The officer has something drawn.
   'gunOut',
+  // An officer is behind the wheel of the patrol car.
+  'driving',
   // More than one player.
   'coop',
 ] as const;
@@ -94,6 +96,8 @@ export const SceneStepSchema = z.union([
   z.object({ drive: z.string(), ...Only }).strict(),
   /** The driver's window: 0 open, 1 shut. It takes a couple of seconds. */
   z.object({ window: z.number().min(0).max(1), ...Only }).strict(),
+  /** The patrol car's siren, on or off. The player can still work it. */
+  z.object({ siren: z.boolean(), ...Only }).strict(),
   /** The main suspect does something. */
   z.object({ do: z.enum(SCENE_ACTS), ...Only }).strict(),
   z.object({ pose: z.enum(SCENE_POSES), ...Only }).strict(),

@@ -122,6 +122,7 @@ like any other. For anything but the radio it only picks the choice: the script 
 | `{ "until": "atCar", "max": 9 }` | Waits until a flag or condition is true, or `max` seconds have gone. |
 | `{ "drive": "leave" }` | The stopped car drives off along that route of the call's `stopCar`. Flags: `left:leave`, then `arrived:leave` at the end of it, or `boxedIn` when the patrol car is in the way. The scene doesn't wait for the officer while the car is moving. |
 | `{ "window": 0.45 }` | The driver's window: 0 open to 1 shut. |
+| `{ "siren": true }` | The patrol car's siren on or off. The player can still work it with L. |
 | `{ "pose": "phone" }` | A gesture until the next one: `chest` (taps it), `phone`, `reachOver`, `eat`, `none`. |
 | `{ "sound": "phone" }` | `phone` or `carDoor`. |
 | `{ "cam": "off" }` / `"on"` | The bodycam goes dark or comes back. People can still be heard. |
@@ -142,6 +143,7 @@ One of these words, or a flag's name. Put `!` in front for "not". A list means a
 - He has told the officer something untrue (from the call's `story`): `lied`
 - What he is doing: `seated` `standing` `handsUp` `kneeling` `prone` `cuffed` `down` `armed`
 - The officer has something drawn: `gunOut`
+- An officer is in the patrol car: `driving`
 - More than one player: `coop`
 - Which driver it is: `type:stoner` (any id in `content/dialogue/personalities.json`)
 - A rolled word of the call's `story`: `var:record=suspended` (for `record` there is a shorter way:

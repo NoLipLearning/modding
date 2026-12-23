@@ -230,6 +230,10 @@ function word(w: World, text: string): boolean {
       return d.gunOut || d.knifeOut;
     case 'gunOut':
       return armedPlayer(w);
+    case 'driving':
+      return w.officers.some(
+        (o) => !!o.seated && !!w.cars.find((c) => c.id === 'unit' && dist2d(c.pos, o.pos) < 3),
+      );
     case 'coop':
       return w.officers.filter((o) => !o.ai).length > 1;
     default:
@@ -514,6 +518,13 @@ function run(world: World, st: SceneStep): number {
   else if ('window' in st) {
     const car = stopCar(world);
     if (car) car.windowTo = st.window;
+  } else if ('siren' in st) {
+    const car = world.cars.find((c) => c.id === 'unit');
+    if (car && car.siren !== st.siren) {
+      car.siren = st.siren;
+      if (st.siren) car.lights = true;
+      world.events.push({ t: world.t, type: 'carLights', lights: car.lights, siren: car.siren });
+    }
   } else {
     if (!world.mission.flags.includes(st.flag)) world.mission.flags.push(st.flag);
     world.events.push({ t: world.t, type: 'flag', name: st.flag });
