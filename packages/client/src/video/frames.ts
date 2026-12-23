@@ -23,6 +23,11 @@ const lv = (a: { x: number; y: number; z: number }, b: typeof a, k: number) => (
 const later = (z: TasedFrame | undefined, dt: number): { tased?: TasedFrame } =>
   z ? { tased: { ...z, for: z.for + dt } } : {};
 
+type Limp = { body?: NonNullable<Frame['civilians']>[number]['body'] };
+/** A limp body between two frames. In only one of them (going down, getting up): as the earlier one has it. */
+const limp = ({ body: p }: Limp, q: Limp['body'], k: number): Limp =>
+  p ? { body: q && q !== p ? p.map((v, j) => lerp(v, q[j] ?? v, k)) : p } : {};
+
 function lerpOfficer(a: Frame['officer'], b: Frame['officer'], k: number): Frame['officer'] {
   return {
     ...a,
@@ -110,6 +115,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               phase: lerp(w.phase, n.phase, k),
               ...(w.down ? { down: true, ...later(w.tased, t - a.t) } : {}),
               ...(w.pose ? { pose: w.pose } : {}),
+              ...limp(w, n.body, k),
             };
           }),
         }
@@ -125,6 +131,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               yaw: c.yaw + wrapAngle(n.yaw - c.yaw) * k,
               ...between(c, n, k),
               ...later(c.tased, t - a.t),
+              ...limp(c, n.body, k),
             };
           }),
         }
@@ -132,10 +139,25 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     ...(a.pieces ? { pieces: a.pieces } : {}),
     ...(a.litter ? { litter: a.litter } : {}),
     ...(a.ems ? { ems: lerpEms(a.ems, b.ems, k) } : {}),
-    ...(a.k9 ? { k9: a.k9 } : {}),
+    ...(a.k9 ? { k9: lerpK9(a.k9, b.k9, k) } : {}),
     ...(a.critters ? { critters: a.critters } : {}),
     ...(a.fires ? { fires: a.fires } : {}),
     ...(a.fireCrew ? { fireCrew: lerpCrew(a.fireCrew, b.fireCrew, k) } : {}),
+  };
+}
+
+/** The handler goes between two frames; the dog stays as recorded. */
+function lerpK9(a: NonNullable<Frame['k9']>, b: Frame['k9'], k: number): NonNullable<Frame['k9']> {
+  if (!b) return a;
+  const [p, q] = [a.handler, b.handler];
+  return {
+    ...a,
+    handler: {
+      ...p,
+      pos: lv(p.pos, q.pos, k),
+      yaw: p.yaw + wrapAngle(q.yaw - p.yaw) * k,
+      ...limp(p, q.body, k),
+    },
   };
 }
 
@@ -155,6 +177,7 @@ function lerpCrew(
         z: lerp(m.z, n.z, k),
         yaw: m.yaw + wrapAngle(n.yaw - m.yaw) * k,
         for: n.act === m.act ? lerp(m.for, n.for, k) : m.for,
+        ...limp(m, n.body, k),
       };
     }),
   };
@@ -171,6 +194,7 @@ function lerpEms(a: NonNullable<Frame['ems']>, b: Frame['ems'], k: number): NonN
         pose: m.pose.map((v, q) => lerp(v, n.pose[q] ?? v, k)),
         ...(m.down ? { down: true } : {}),
         ...later(m.tased, n.tased ? (n.tased.for - (m.tased?.for ?? 0)) * k : 0),
+        ...limp(m, n.body, k),
       };
     }),
     gurney:

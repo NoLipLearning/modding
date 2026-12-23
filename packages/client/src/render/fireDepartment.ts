@@ -1,6 +1,16 @@
 import * as THREE from 'three';
 import type { SimEvent, Level } from '@ci/shared';
-import { crewPose, ENGINE_HALF, FIRE_CREW, jetAt, layBeat, smokeReach, THROW_AT, type Frame } from '@ci/sim';
+import {
+  crewPose,
+  ENGINE_HALF,
+  FIRE_CREW,
+  jetAt,
+  layBeat,
+  ragdollSkeleton,
+  smokeReach,
+  THROW_AT,
+  type Frame,
+} from '@ci/sim';
 import { buildHold } from './carryKit';
 import { CREW_LOOKS, hasTank, HOSE_MEN, toolOf } from './fireCrewKit';
 import { DIE_S, fire, type FireDraw, type Seat } from './fireKit';
@@ -98,7 +108,7 @@ export type FireDepartment = {
   apply(f: Frame, eye: { x: number; y: number; z: number }): void;
   /** Yells open mouths; a soaking splashes. */
   note(e: SimEvent): void;
-  /** The bodies there are so far. */
+  /** The bodies there are so far, by their number in the crew (`fire:<i>`). */
   crew: readonly HumanView[];
 };
 
@@ -310,20 +320,23 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const choking = hack >= 0 && hack < COUGH_S;
       // Hands full of hose: they only fold over it.
       if (choking) layBeat(pose, 'cough', hack, { arms: m.act === 'stand' ? 'both' : 'none', size: 1.25 });
-      h.applyLivePose(pose, {
-        ...(m.act === 'tased' ? { tased: m.for } : {}),
-        t: f.t,
-        x: m.x,
-        z: m.z,
-        yaw: m.yaw,
-        lookAt: null,
-        armsHeld: !legs || m.act !== 'run',
-      });
+      if (m.body) h.applySkeleton(ragdollSkeleton(m.body), f.t);
+      else
+        h.applyLivePose(pose, {
+          ...(m.act === 'tased' ? { tased: m.for } : {}),
+          t: f.t,
+          x: m.x,
+          z: m.z,
+          yaw: m.yaw,
+          lookAt: null,
+          armsHeld: !legs || m.act !== 'run',
+        });
       h.update(f.t);
       const y = yelling.get(i);
       const loud = y && f.t >= y.from && f.t < y.until;
       const open = loud ? 2 + (Math.sin((f.t - y.from) * 19) > -0.3 ? 1 : 0) : choking ? 2 : 0;
-      h.setFace(m.act === 'down' ? 'out' : m.act === 'panic' || m.act === 'tased' || loud || choking ? 'pain' : undefined, open);
+      const sore = !!m.body || m.act === 'panic' || m.act === 'tased' || loud || choking;
+      h.setFace(m.act === 'down' ? 'out' : sore ? 'pain' : undefined, open);
       if (dt <= 0) return;
       if (legs && grid && !grid.dry && grid.depthAt(m.x, m.z) > 0.006)
         for (let n = due(`f${i}`, 5, dt); n > 0; n--) {
@@ -449,6 +462,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
     crew,
     setLevel(next) {
       level = next;
+      // The same men come to the next fire: whole again, helmets on.
+      for (const h of crew) h.heal();
       restart();
     },
     note(e) {
