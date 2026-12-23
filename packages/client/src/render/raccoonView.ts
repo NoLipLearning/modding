@@ -114,7 +114,7 @@ const PUSH: Record<Hit['by'], number> = {
   car: 7,
 };
 /** How far the blood spreads round a hole. */
-const BLEEDS: Record<string, number> = { head: 0.042, body: 0.058, tail: 0.034, leg: 0.036 };
+const BLEEDS: Record<string, number> = { head: 0.055, body: 0.075, tail: 0.042, leg: 0.045 };
 const RISE_S = 0.45;
 
 export type RaccoonView = {
@@ -302,7 +302,15 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
   };
 
   /** Down it goes: its own pose and speed, whatever hit it, and the ground. Up again if it is only stunned. */
-  function fall(c: Seen, id: number, lying: boolean, size: number, t: number, jump: boolean, dt: number): void {
+  function fall(
+    c: Seen,
+    id: number,
+    lying: boolean,
+    size: number,
+    t: number,
+    jump: boolean,
+    dt: number,
+  ): void {
     const it = c.drawn;
     if (jump) c.flop = c.rising = undefined;
     if (lying && (!c.flop || c.rising !== undefined)) {
@@ -327,7 +335,8 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
     }
     it.flop = c.flop?.p;
     if (!c.flop) return;
-    if (dt > 0 && !jump) c.flop.step(Math.min(0.1, dt), (c.at[0] - c.from.x) / size, (c.at[2] - c.from.z) / size);
+    if (dt > 0 && !jump)
+      c.flop.step(Math.min(0.1, dt), (c.at[0] - c.from.x) / size, (c.at[2] - c.from.z) / size);
     c.root.compose(c.from, q.identity(), s.setScalar(size));
   }
 

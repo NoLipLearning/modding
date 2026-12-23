@@ -649,7 +649,9 @@ export function createRaccoonFlock(
         return to.fromArray(points, line[k]! * 3).lerp(way.fromArray(points, line[k + 1]! * 3), u - k);
       };
       spot(i * TAIL_L, from3);
-      spot((i + 1) * TAIL_L, to3).sub(from3).normalize();
+      spot((i + 1) * TAIL_L, to3)
+        .sub(from3)
+        .normalize();
       back.set(0, 0, -1).applyQuaternion(lastQ);
       lastQ.premultiply(turnQ.setFromUnitVectors(back, to3));
       out[B.tail + i]!.compose(from3, lastQ, ONE).multiply(
@@ -677,7 +679,12 @@ export function createRaccoonFlock(
   /** The points of a falling body, taken from the pose it is in. */
   function pointsOf(it: Drawn, to = new Float64Array(CARRIER.length * 3)): Float64Array {
     const bones = pose(it);
-    spec.rest.forEach((p, i) => way.copy(p).applyMatrix4(bones[carried[i]!]!).toArray(to, i * 3));
+    spec.rest.forEach((p, i) =>
+      way
+        .copy(p)
+        .applyMatrix4(bones[carried[i]!]!)
+        .toArray(to, i * 3),
+    );
     return to;
   }
   /** Where on the animal at rest a point (in its own space) is, on its skin, on the part that was hit. */

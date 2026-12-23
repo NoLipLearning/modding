@@ -12,7 +12,13 @@ type P = readonly [number, number, number];
 type Shape = readonly (readonly [AnimalPart, P, P, number])[];
 
 /** Both legs of a pair: 0 and 1 in front, 2 and 3 behind, the odd one on +x. */
-const pair = (n: 0 | 2, x: number, top: readonly [number, number], foot: readonly [number, number], r: number) =>
+const pair = (
+  n: 0 | 2,
+  x: number,
+  top: readonly [number, number],
+  foot: readonly [number, number],
+  r: number,
+) =>
   ([-1, 1] as const).map(
     (d, i) => [`leg${n + i}` as AnimalPart, [d * x, ...top], [d * x, ...foot], r] as const,
   );
@@ -47,7 +53,7 @@ export const DOG: Record<Exclude<Stance, 'up'>, Shape> = {
     ['body', [0, 0.37, -0.22], [0, 0.37, 0.12], 0.135],
     ...pair(0, 0.09, [0.33, 0.18], [0.05, 0.17], 0.05),
     ...pair(2, 0.095, [0.3, -0.2], [0.05, -0.26], 0.055),
-    ['tail', [0, 0.42, -0.33], [0, 0.22, -0.48], 0.055],
+    ['tail', [0, 0.37, -0.31], [0, 0.15, -0.44], 0.06],
   ],
   sit: [
     ['head', [0, 0.72, 0.14], [0, 0.69, 0.32], 0.12],

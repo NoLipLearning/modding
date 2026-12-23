@@ -465,7 +465,15 @@ export function buildPlan(
     (e): e is Extract<SimEvent, { type: 'shot' }> => e.type === 'shot' && e.by === 'officer',
   );
   // Rounds fired at raccoons are not rounds fired at her.
-  const vermin = os.find((e) => e.critter);
+  const k9 = ev.find(
+    (e): e is Extract<SimEvent, { type: 'k9Hit' }> => e.type === 'k9Hit' && e.from === 'officer' && !e.body,
+  );
+  if (k9) {
+    const did =
+      k9.by === 'car' ? 'runs over' : k9.by === 'taser' ? 'tases' : k9.by === 'punch' ? 'hits' : 'shoots';
+    vo.push({ t: k9.t, text: `The officer ${did} the police dog. The dog is a sergeant.` });
+  }
+  const vermin = os.find((e) => e.critter && !ev.some((x) => x.type === 'k9Hit' && x.t === e.t));
   if (vermin) vo.push({ t: vermin.t, text: 'The officer opens fire on the raccoons.' });
   const s0 = os.find((e) => !e.critter);
   if (s0) {

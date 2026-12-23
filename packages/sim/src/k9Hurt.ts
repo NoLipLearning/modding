@@ -54,13 +54,13 @@ const DOWN_S: Record<HurtBy, number> = {
 };
 /** How hard he is thrown (m/s): he weighs five raccoons. */
 const THROW: Record<HurtBy, number> = {
-  gun: 1.3,
-  rifle: 2.4,
-  shotgun: 3.2,
-  beanbag: 2.6,
+  gun: 2.4,
+  rifle: 4,
+  shotgun: 5,
+  beanbag: 4,
   taser: 0.2,
   punch: 1,
-  car: 6,
+  car: 10,
 };
 /** A car this fast is the end of him. */
 const CAR_KILLS = 9;
@@ -74,7 +74,7 @@ export const DOG_DOWN_RADIO = [
   "K9 Unit 9: my dog's been shot! I need a vet out here, right now!",
   'K9 Unit 9: Biscuit is down! Who shot my dog? Who shot my dog?!',
 ];
-export const DOG_RUN_OVER_RADIO = "K9 Unit 9: somebody just hit my dog with a car! It was one of ours!";
+export const DOG_RUN_OVER_RADIO = 'K9 Unit 9: somebody just hit my dog with a car! It was one of ours!';
 export const DOG_HURT_RADIO = [
   "K9 Unit 9: hey! Hey! That's my dog! Quit shooting my dog!",
   "K9 Unit 9: he's hit, he's walking. Everybody stop shooting for a second!",
@@ -171,7 +171,10 @@ function outcry(world: World): void {
   if (!o.told && age >= TOLD_S) {
     o.told = true;
     const lines = o.dead ? DOG_DOWN_RADIO : DOG_HURT_RADIO;
-    radio(world, o.asked && !isCrisis(world) ? DOG_RUN_OVER_RADIO : lines[(world.seed >>> 4) % lines.length]!);
+    radio(
+      world,
+      o.asked && !isCrisis(world) ? DOG_RUN_OVER_RADIO : lines[(world.seed >>> 4) % lines.length]!,
+    );
     // Beside the man at the pond nobody says a word more about it.
     if (isCrisis(world)) o.leave = true;
   }

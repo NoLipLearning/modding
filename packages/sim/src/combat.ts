@@ -315,7 +315,10 @@ export const VERMIN = { threat: true, reason: 'raccoons' };
 /** Rounds fired at raccoons, or that went wide of them once they are all over the place: nobody grades those. */
 export function atCritters(world: World, hits: readonly (RayHit | null)[]): boolean {
   // Nor a round the K9 stopped: everybody there has already said what they think of it.
-  if (hits.some((h) => h?.kind === 'world' && h.tag === K9_TAG) && hits.every((h) => !h || h.kind === 'world'))
+  if (
+    hits.some((h) => h?.kind === 'world' && h.tag === K9_TAG) &&
+    hits.every((h) => !h || h.kind === 'world')
+  )
     return true;
   if (!world.critters || hits.some((h) => h && h.kind !== 'world')) return false;
   if (hits.some((h) => h?.kind === 'world' && critterIndex(h.tag) >= 0)) return true;

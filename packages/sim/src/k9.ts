@@ -24,7 +24,19 @@ import { DT, type World } from './types';
  */
 
 export type K9Mode =
-  'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean' | 'drool' | 'low' | 'down' | 'dead';
+  | 'stand'
+  | 'walk'
+  | 'sniff'
+  | 'sit'
+  | 'bark'
+  | 'pet'
+  | 'play'
+  | 'tug'
+  | 'lean'
+  | 'drool'
+  | 'low'
+  | 'down'
+  | 'dead';
 export type K9Phase = 'waiting' | 'approach' | 'sniff' | 'result' | 'leaving' | 'gone';
 
 export type K9Unit = {

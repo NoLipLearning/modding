@@ -288,7 +288,8 @@ export function raycast(
   };
   const raccoon = (c: Critter, stance: Exclude<Stance, 'sit'>) =>
     animal(`${CRITTER_TAG}${c.id}`, hitAnimal(rayCapsule, origin, rd, RACCOON[stance], c));
-  const dog = animals && world.k9 && world.k9.phase !== 'waiting' && world.k9.phase !== 'gone' ? world.k9 : null;
+  const dog =
+    animals && world.k9 && world.k9.phase !== 'waiting' && world.k9.phase !== 'gone' ? world.k9 : null;
   const biscuit = () => {
     const { pos, yaw, mode } = dog!.dog;
     const y = heightAt(world.level, pos.x, pos.z);

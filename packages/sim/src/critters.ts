@@ -100,7 +100,7 @@ const REST: readonly [number, number] = [1.4, 3];
 const ATTACKERS = 3;
 const RING: readonly [number, number] = [2.4, 4.2];
 /** What a round does by where it goes in: any of them drops one through the head, a leg or a tail doesn't. */
-const HURTS = { head: 4, body: 1, leg: 0.5, tail: 0.34 } as const;
+const HURTS = { head: 4, body: 1, leg: 0.5, tail: 0.5 } as const;
 /** Knocked flat and still alive: this long before it finds its feet (seconds). */
 const DOWN_S: Record<HurtBy, number> = {
   gun: 0.7,
@@ -113,13 +113,13 @@ const DOWN_S: Record<HurtBy, number> = {
 };
 /** How hard each thing throws it along the ground, and up (m/s). */
 const THROW: Record<HurtBy, readonly [number, number]> = {
-  gun: [2.2, 1],
-  shotgun: [5.5, 2.4],
-  rifle: [4, 1.7],
+  gun: [3, 1.4],
+  shotgun: [6.5, 2.8],
+  rifle: [5, 2.2],
   beanbag: [5, 2.2],
   taser: [0.4, 0.4],
   punch: [4, 2],
-  car: [7, 3.2],
+  car: [9, 4],
 };
 /** A shotgun this close, or a car this fast (m/s), leaves nothing to fall over. */
 const BURST_M = 6;

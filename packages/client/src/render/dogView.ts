@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { dogMotion, type Want } from './k9Motion';
+import { dogFall, type DogHit } from './dogFall';
 import { createDrool } from './dogDrool';
 import { toonUnique } from './style';
 
@@ -10,7 +11,19 @@ import { toonUnique } from './style';
  */
 
 export type DogMode =
-  'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean' | 'drool' | 'low' | 'down' | 'dead';
+  | 'stand'
+  | 'walk'
+  | 'sniff'
+  | 'sit'
+  | 'bark'
+  | 'pet'
+  | 'play'
+  | 'tug'
+  | 'lean'
+  | 'drool'
+  | 'low'
+  | 'down'
+  | 'dead';
 
 export type DogView = {
   root: THREE.Group;
@@ -21,6 +34,10 @@ export type DogView = {
     at?: { x: number; z: number; yaw: number },
     eyes?: { x: number; z: number },
   ): void;
+  /** Something hit him. */
+  hit(e: DogHit): void;
+  /** He is gone, and so is whatever happened to him. */
+  clear(): void;
   /** The spot between his ears, in the world: where a hand that pets him goes. */
   crown(out: THREE.Vector3): THREE.Vector3 | null;
   /** Where his teeth are, in the world. */
@@ -165,10 +182,16 @@ export function createDogView(scene?: THREE.Object3D): DogView {
     smooth: true,
     vertexColors: true,
   });
+  coat.side = THREE.DoubleSide;
   const patchTex = k9Patch();
   const patch = new THREE.MeshLambertMaterial({ map: patchTex });
+  /** Dark pads close the soles of his paws, for when he is on his back. */
+  const padGeo = new THREE.SphereGeometry(1, 12, 8).scale(0.033, 0.011, 0.043);
+  const pad = toonUnique({ color: 0x15100e, smooth: true });
   const drool = createDrool();
   let dog: ReturnType<typeof dogMotion> | null = null;
+  let fall: ReturnType<typeof dogFall> | null = null;
+  let early: DogHit[] = [];
   let gone = false;
   let warm = true;
   void loadDog().then((m) => {
@@ -181,6 +204,15 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       dog!.body.add(o);
       o.bind(dog!.skeleton, new THREE.Matrix4());
     });
+    fall = dogFall(m.head.joints, dog, m.head.size * SIZE, m.geos[0]!);
+    fall.paint(coat);
+    for (const e of early) fall.hit(e);
+    early = [];
+    for (const n of ['fcL', 'fcR', 'hdL', 'hdR']) {
+      const o = new THREE.Mesh(padGeo, pad);
+      o.position.set(0, n[0] === 'f' ? -0.026 : -0.03, 0.022);
+      dog.bone[n]!.add(o);
+    }
     dog.bone.head!.add(drool.root);
     root.add(dog.root);
     warm = true;
@@ -210,20 +242,38 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       }
       root.position.set(p.x, 0, p.z);
       root.rotation.set(0, p.yaw, 0);
-      if (!dog) return;
+      if (!dog || !fall) return;
+      const down = mode === 'down' || mode === 'dead';
+      const still = fall.before(t, down, p, jump);
       const speed = Math.max(0, p.vx * Math.sin(p.yaw) + p.vz * Math.cos(p.yaw));
       const look = eyes
         ? Math.max(-0.9, Math.min(0.9, angle(Math.atan2(eyes.x - p.x, eyes.z - p.z) - p.yaw)))
         : 0;
       drool.update(t, mode === 'drool');
       const want = wantFor(mode, speed, Math.max(-1, Math.min(1, p.vyaw * 0.35)), t, look);
-      if (jump) for (let i = 0; i < 30; i++) dog.step(0.05, want);
+      want.hurt = fall.lame();
+      if (still) void 0;
+      else if (jump) for (let i = 0; i < 30; i++) dog.step(0.05, want);
       else if (dt > 0) dog.step(dt, want);
       warm = false;
+      fall.after(t, jump ? 0 : dt, p, down);
+      if (fall.lying) {
+        root.position.set(fall.from.x, 0, fall.from.z);
+        root.rotation.set(0, 0, 0);
+      }
+    },
+    hit(e) {
+      if (fall) fall.hit(e);
+      else early.push(e);
+    },
+    clear() {
+      early = [];
+      fall?.clear();
+      warm = true;
     },
     crown(out) {
       const { head, ear } = dog?.bone ?? {};
-      if (!head || !ear || !root.visible) return null;
+      if (!head || !ear || !root.visible || fall?.lying) return null;
       root.updateWorldMatrix(true, true);
       head.worldToLocal(ear.getWorldPosition(out)).setX(0);
       return head.localToWorld(out);
@@ -239,6 +289,8 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       root.removeFromParent();
       coat.dispose();
       patch.dispose();
+      pad.dispose();
+      padGeo.dispose();
       patchTex.dispose();
       drool.dispose();
       dog?.skeleton.dispose();

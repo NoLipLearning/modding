@@ -823,7 +823,14 @@ export function stateHash(world: World): string {
         ]
       : []),
     ...(world.k9
-      ? [world.k9.phase, world.k9.dog.mode, world.k9.dog.pos.x, world.k9.dog.pos.z, world.k9.petBy ?? -1, world.k9.hp ?? 100]
+      ? [
+          world.k9.phase,
+          world.k9.dog.mode,
+          world.k9.dog.pos.x,
+          world.k9.dog.pos.z,
+          world.k9.petBy ?? -1,
+          world.k9.hp ?? 100,
+        ]
       : []),
     ...(world.fires ?? []).flatMap((f) => [f.x, f.z, f.heat, f.outAt ?? -1]),
     ...(world.fireCrew
@@ -837,7 +844,11 @@ export function stateHash(world: World): string {
     ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0]),
     ...world.walkers.flatMap((w) => [w.pos.x, w.pos.z, w.life?.phase ?? '', w.life?.goal?.dest ?? -1]),
     ...(world.critters
-      ? [world.critters.rng, world.critters.killed, ...world.critters.list.flatMap((c) => [c.x, c.z, c.st, c.hp])]
+      ? [
+          world.critters.rng,
+          world.critters.killed,
+          ...world.critters.list.flatMap((c) => [c.x, c.z, c.st, c.hp]),
+        ]
       : []),
     world.strips?.length ?? 0,
     world.pursuit?.phase ?? '',

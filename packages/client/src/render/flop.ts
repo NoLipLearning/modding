@@ -185,8 +185,27 @@ export class Flop {
   hit(part: FlopPart, dir: { x: number; y: number; z: number }, push: number, jolt = false): void {
     this.wake();
     this.age = min(this.age, 0.4);
-    const lift = push * 0.28 + 0.5;
-    for (let i = 0; i < N; i++) this.kick(i, dir.x * push * 0.4, lift * 0.45, dir.z * push * 0.4);
+    const lift = push * 0.5 + 0.8;
+    // Head over heels (Eric, Dec 23: the ragdolls are where the laughs are): over the way it was hit, or,
+    // with its legs shot from under it, the other way round. The harder the hit, the more turns it does.
+    const over = jolt
+      ? 0
+      : min(15, 3 + push * 2.6) * (part.startsWith('leg') ? -0.8 : 1) * (0.75 + this.rnd() * 0.5);
+    const mid = this.middle(new THREE.Vector3());
+    for (let i = 0; i < N; i++) {
+      const [x, y, z] = [0, 1, 2].map((a) => (this.p[i * 3 + a]! - mid.getComponent(a)) * this.size) as [
+        number,
+        number,
+        number,
+      ];
+      const along = x * dir.x + z * dir.z;
+      this.kick(
+        i,
+        dir.x * (push * 0.4 + over * y),
+        lift * 0.7 - over * along,
+        dir.z * (push * 0.4 + over * y),
+      );
+    }
     const on = STRUCK[part];
     const k = part === 'body' ? 0.75 : part === 'head' ? 1.25 : 1.7;
     for (const i of on) this.kick(i, dir.x * push * k, lift * k + dir.y * push * 0.4, dir.z * push * k);
