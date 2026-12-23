@@ -101,6 +101,7 @@ const ALLOWED = new Set([
   'callLooks',
   'rollLook',
   'lightSkin',
+  'walkerId',
   'walkerIndex',
   // Read-only: a teammate's or the backup officer's call sign.
   'officerName',

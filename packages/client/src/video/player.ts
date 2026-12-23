@@ -1007,6 +1007,7 @@ export function createVideoPlayer(d: VideoDeps) {
         off.gun.visible = fo.alive && !fo.seated && fo.weapon !== 0;
         off.tools.set(fo.weapon, fo.recoil, f.t, true, fo.lg);
         off.update(f.t);
+        d.views.officerFace(off, fo === f.officer ? 0 : 1 + (f.others?.indexOf(fo) ?? -1), fo);
       }
     }
     d.views.level.strobe(t);

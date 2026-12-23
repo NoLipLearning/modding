@@ -1,5 +1,6 @@
 import { VoiceCache, startupIds } from './workingSet';
-import { mouths } from './mouthTrack';
+import { mouths, OFFICER_MOUTH } from './mouthTrack';
+import { warmLips } from './lips';
 import {
   actorFor,
   actorTake,
@@ -65,6 +66,7 @@ function clipId(
 export function preloadClips(): void {
   if (started || typeof fetch === 'undefined') return;
   started = true;
+  warmLips();
   fetch(`${base()}trim.json`)
     .then((r) => (r.ok ? (r.json() as Promise<Trims>) : null))
     .then((data) => {
@@ -241,6 +243,21 @@ function placed(ctx: AudioContext, at: Vec3 | undefined, dest: AudioNode): Audio
   return p;
 }
 
+let ear = 0;
+let earAt = 0;
+/**
+ * What is coming out of the speakers right now: the sound card's clock moves in jumps and runs ahead of
+ * the ear, so it is evened out and the way to the speakers taken off.
+ */
+function heard(ctx: AudioContext): number {
+  const now = performance.now() / 1000;
+  const s = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+  const guess = ear + now - earAt;
+  ear = Math.abs(guess - s) < 0.08 ? guess + (s - guess) * 0.08 : s;
+  earAt = now;
+  return ear;
+}
+
 /**
  * Plays the recorded clip of a line if there is one ready: its length in seconds and a way to cut
  * it off, or null when there is no clip so the caller falls back to the browser voice. Dispatch
@@ -319,17 +336,22 @@ export function playClip(
     balanceOfficer(g.ctx.currentTime);
   }
   const late = Math.max(0, Math.min(skip * rate, length - 0.05));
+  const mouth = slot ?? (voice === 'officer' ? OFFICER_MOUTH : undefined);
   const closeMouth =
-    slot && base > 0
+    mouth && base > 0
       ? mouths.start(
-          slot,
-          () => g.ctx.currentTime,
+          mouth,
+          () => heard(g.ctx),
           buf.getChannelData(0),
           buf.sampleRate,
           from + late,
           length - late,
           rate,
           text,
+          // A scream has no words to go by.
+          reaction ? undefined : id,
+          late,
+          g.ctx.currentTime,
         )
       : undefined;
   src.onended = () => {

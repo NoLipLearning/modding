@@ -470,6 +470,8 @@ export function createPlay(d: PlayDeps) {
   };
   /** A teammate's event: heard where they are, captioned with their name. */
   function onMateEvent(w: World, e: SimEvent): void {
+    // Their arms, and whose lips move.
+    d.views.officerAct(e);
     const at = matePos(w, e);
     const dist = Math.hypot(at.x - w.officer.pos.x, at.z - w.officer.pos.z);
     const vol = Math.min(1, 8 / Math.max(8, dist));
