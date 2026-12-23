@@ -14,9 +14,10 @@ import {
   type Vec3,
 } from '@ci/shared';
 import { moveInfo, movePose } from './acting';
-import { beatHands, beatSecs, beatSize, layBeat, type FreeArms } from './beats';
+import { beatSecs, layGestures, type Doing, type FreeArms } from './beats';
 import type { ExpressionCue } from './dialogue/expressions';
 import { findPath } from './nav';
+import { otherBody } from './others';
 import { pointAt } from './points';
 import { pose, POSE_KEYS, POSES, seatHips, type PoseKey } from './skeleton';
 import type { Civilian, Driver, World } from './types';
@@ -65,7 +66,7 @@ export type StageBody = {
   /** Watching whoever is talking (dialogue/attention.ts), not something the stage has them look at. */
   attends?: true;
   /** Small gestures on the words being said, and since when (beats.ts). */
-  beats?: { do: BeatName; from: number; hand?: 'left' | 'right'; hold?: number }[];
+  beats?: Doing[];
   /** The gesture each hand is making right now (left, right), for the fingers. */
   fingers?: readonly [string | null, string | null];
   shy?: boolean;
@@ -151,6 +152,14 @@ export function placeOf(world: World, name: string): Vec3 | undefined {
 }
 
 const bodyOf = (p: Person): StageBody => (p.stage ??= { body: 'stand', arms: 'free', busy: false });
+/** What anybody at all acts with: a suspect, a bystander, a medic, somebody walking by. Undefined for the dead. */
+const actorOf = (world: World, who: string): StageBody | undefined => {
+  const p = personOf(world, who);
+  return p ? (p.hp > 0 ? bodyOf(p) : undefined) : otherBody(world, who);
+};
+/** The same, only looking. */
+const faceOf = (world: World, who: string): StageBody | undefined =>
+  personOf(world, who)?.stage ?? world.acting?.[who];
 const isArms = (d: string): d is Arms => (ARMS as readonly string[]).includes(d);
 const isMove = (d: string): d is Move => (MOVES as readonly string[]).includes(d);
 const isGesture = (d: string): d is Gesture => (GESTURES as readonly string[]).includes(d);
@@ -248,9 +257,8 @@ function pullFace(world: World, s: StageBody, name: ExpressionCue['name'] | null
  * into the face the script had set. The same face again only stays longer.
  */
 export function faceUntil(world: World, who: string, name: ExpressionCue['name'], until: number): void {
-  const p = personOf(world, who);
-  if (!p || p.hp <= 0) return;
-  const s = bodyOf(p);
+  const s = actorOf(world, who);
+  if (!s) return;
   // A second thought in the same instant: the first was never seen, so don't ease out of it.
   if (s.passing && s.face?.from === world.t && s.face.name !== name) {
     const { base: under } = s.passing;
@@ -273,20 +281,20 @@ const FADE = 0.85;
 
 /** They only just pulled a face: another on top would be a flicker. */
 export const faceFresh = (world: World, who: string): boolean => {
-  const from = personOf(world, who)?.stage?.face?.from ?? -1;
+  const from = faceOf(world, who)?.face?.from ?? -1;
   return from < world.t && world.t - from < 0.35;
 };
 
 /** The line's own face is still on them. */
 export const facePassing = (world: World, who: string): ExpressionCue | undefined => {
-  const s = personOf(world, who)?.stage;
+  const s = faceOf(world, who);
   return s?.passing && s.face && (s.face.release ?? 0) > world.t ? s.face : undefined;
 };
 
 /** Once a tick: back to the face the script had set, when a line's own has had its time. */
 export function settleFaces(world: World): void {
-  for (const p of [world.driver, ...world.extras, ...world.civilians]) {
-    const s = p.stage;
+  const people = [world.driver, ...world.extras, ...world.civilians].map((p) => p.stage);
+  for (const s of [...people, ...Object.values(world.acting ?? {})]) {
     if (!s?.passing || !s.face || world.t < (s.face.release ?? 0) - FADE) continue;
     if (s.passing.base) pullFace(world, s, s.passing.base);
     else if (world.t >= (s.face.release ?? 0)) {
@@ -303,8 +311,8 @@ export function actBeat(
   b: { do?: BeatName; face?: FaceName | null; hand?: 'left' | 'right'; hold?: number },
 ): void {
   const p = personOf(world, who);
-  if (!p) return;
-  const s = bodyOf(p);
+  const s = p ? bodyOf(p) : otherBody(world, who);
+  if (!s) return;
   if (b.face !== undefined) pullFace(world, s, b.face);
   if (b.do)
     s.beats = [
@@ -360,16 +368,12 @@ export function layBeats(world: World, p: Person, out: number[]): void {
   // Hands told to go up keep going up, whatever is being said.
   const told = suspect && ['hands_up', 'kneeling'].includes(suspect.state);
   const arms = told || ('phoneOut' in p && p.phoneOut) ? 'none' : freeArms(s, out);
-  for (const b of s.beats) {
-    const [l, r] = beatHands(b.do, arms, b.hand);
-    if (l || r) s.fingers = [l ? b.do : (s.fingers?.[0] ?? null), r ? b.do : (s.fingers?.[1] ?? null)];
-    layBeat(out, b.do, world.t - b.from, {
-      arms,
-      ...(b.hand ? { hand: b.hand } : {}),
-      ...(b.hold ? { hold: b.hold } : {}),
-      size: beatSize(phase(p), b.from, suspect?.temper.kind),
-    });
-  }
+  const fingers = layGestures(out, s.beats, world.t, {
+    arms,
+    seed: phase(p),
+    temper: suspect?.temper.kind,
+  });
+  if (fingers) s.fingers = fingers;
 }
 
 function move(world: World, p: Person, s: StageBody, act: PersonAct): void {

@@ -4,7 +4,7 @@ import type { Equipment } from '@ci/shared';
 export const DEFAULT_EQUIPMENT: Equipment = {
   pistol: {
     magSize: 15,
-    mags: 3,
+    mags: 5,
     fireInterval: 0.16,
     reloadTime: 1.6,
     reloadReadyAt: 1.3,
@@ -15,18 +15,18 @@ export const DEFAULT_EQUIPMENT: Equipment = {
     damage: { head: 160, torso: 42, arm: 20, leg: 26 },
   },
   taser: {
-    spareCartridges: 2,
+    spareCartridges: 4,
     range: 9,
     fireInterval: 0.5,
     reloadTime: 2,
     reloadReadyAt: 1.8,
     tasedFor: 5.5,
   },
-  pepper: { charges: 3, range: 3.4, cone: 0.32, fireInterval: 1.2 },
+  pepper: { charges: 5, range: 3.4, cone: 0.32, fireInterval: 1.2 },
   // Long guns from the trunk (plan 08, part L): numbers only until L3 to L5.
   beanbag: {
     shells: 5,
-    spareShells: 5,
+    spareShells: 10,
     fireInterval: 0.9,
     shellTime: 0.5,
     spread: 0.01,
@@ -37,7 +37,7 @@ export const DEFAULT_EQUIPMENT: Equipment = {
   },
   shotgun: {
     shells: 6,
-    spareShells: 12,
+    spareShells: 18,
     fireInterval: 1,
     shellTime: 0.5,
     pellets: 8,
@@ -50,7 +50,7 @@ export const DEFAULT_EQUIPMENT: Equipment = {
   },
   rifle: {
     magSize: 20,
-    mags: 2,
+    mags: 4,
     fireInterval: 0.25,
     reloadTime: 2.2,
     reloadReadyAt: 1.8,
