@@ -59,15 +59,17 @@ function toward(w: World, x: number, z: number, back = false): Partial<PlayerInp
   return { yaw: Math.atan2(o.x - x, o.z - z), move: { x: 0, z: back ? -1 : 1 } };
 }
 const low = (w: World) =>
-  ['lie', 'sitFloor', 'sit'].includes(w.driver.stage?.body ?? '') ||
-  w.driver.stage?.move?.name === 'tumbleOut' ||
-  w.driver.state === 'prone';
+  ['lie', 'sitFloor', 'sit'].includes(w.driver.stage?.body ?? '') || w.driver.state === 'prone';
+/** How high his chest is: on the sill, in the leaves, or on his feet. */
+const chest = (w: World) =>
+  w.driver.stage?.move?.name === 'tumbleOut'
+    ? forwardKinematics(w.driver.pose, w.driver.pos, w.driver.yaw).spine.p.y - w.driver.pos.y
+    : low(w)
+      ? 0.25
+      : 0.95;
 const facing = (w: World): Partial<PlayerInput> => ({
   yaw: Math.atan2(w.officer.pos.x - w.driver.pos.x, w.officer.pos.z - w.driver.pos.z),
-  pitch: Math.atan2(
-    w.driver.pos.y + (low(w) ? 0.25 : 0.95) - (w.officer.pos.y + 1.35),
-    Math.max(0.5, gap(w)),
-  ),
+  pitch: Math.atan2(w.driver.pos.y + chest(w) - (w.officer.pos.y + 1.35), Math.max(0.5, gap(w))),
 });
 type How = (w: World) => Partial<PlayerInput>;
 const HILL = [
