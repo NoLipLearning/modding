@@ -8,20 +8,31 @@
   "clock": "10:05:00",
   "level": "neighborhood",
   "place": "the station",
-  "site": { "kind": "lobby" },
+  "site": {
+    "kind": "lobby"
+  },
   "briefing": {
     "rows": [
-      { "k": "Time", "v": "10:05 · Day shift" },
-      { "k": "Location", "v": "Paid Leave PD, front lobby" },
+      {
+        "k": "Time",
+        "v": "10:05 · Day shift"
+      },
+      {
+        "k": "Location",
+        "v": "Paid Leave PD, front lobby"
+      },
       {
         "k": "Caller",
-        "v": "Desk sergeant: a man in the lobby wants to file a complaint against an officer and will not stop shouting about it"
+        "v": "Desk sergeant: a man in the lobby wants to report an officer and won't stop yelling"
       },
       {
         "k": "History",
-        "v": "He has the officer's unit number written on his hand. It is your unit number."
+        "v": "He has the officer's unit number written on his hand."
       },
-      { "k": "Units", "v": "You, Unit 12. Backup is in the break room. Backup is always in the break room." }
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup is in the break room. Backup is always in the break room."
+      }
     ],
     "caption": "Disturbance · Paid Leave PD lobby · December 4, 2026, 10:05"
   },
@@ -29,91 +40,82 @@
     "driver": {
       "label": "Complainant",
       "fleeTo": "backYard",
-      "escapeRadio": "Unit 12, copy, the complainant left the lobby. He took a complaint form. He took all the complaint forms.",
-      "look": { "top": 11048782 }
+      "escapeRadio": "Twelve, copy, he left the station. With the forms?",
+      "look": {
+        "top": 11048782
+      }
     }
   },
-  "intents": { "fight": 0.05, "comply": 0.7, "flee": 0.25 },
+  "intents": {
+    "fight": 0.05,
+    "comply": 0.7,
+    "flee": 0.25
+  },
   "twists": [
-    { "id": "stall", "odds": 0.35, "intents": ["fight", "comply", "flee"] },
-    { "id": "pullAway", "odds": 0.25, "intents": ["comply", "flee"] }
+    {
+      "id": "stall",
+      "odds": 0.35,
+      "intents": ["fight", "comply", "flee"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.25,
+      "intents": ["comply", "flee"]
+    }
   ],
-  "asHappened": { "intent": "comply", "twists": [] },
-  "reachItem": { "fight": "phone", "comply": "phone", "flee": "phone" },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "reachItem": {
+    "fight": "phone",
+    "comply": "phone",
+    "flee": "phone"
+  },
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, disturbance in our own lobby. Male wants to report an officer for, quote, attitude. Desk sergeant asks that you deal with it, since you're the officer."
+      "text": "Unit twelve, can you go to the lobby? There's a man yelling. The desk asked for you."
     },
     {
       "at": 35,
-      "text": "Unit 12, desk sergeant advises he has started reading the complaint out loud. It has chapters."
+      "text": "Twelve, the desk says take your time."
     }
   ],
   "commandText": {
-    "explain": "Sir, I'm the officer you want to report. You can file it with the desk, or you can tell me. Either way, inside voice.",
-    "backup": "Unit 12, requesting backup in the lobby. Of our own station. Yes, really."
+    "explain": "Sir, you can leave the complaint with the desk. You just can't yell in here."
   },
   "lines": {
     "agit": [
-      "It's you! You're the one! Unit 12!",
-      "I want your badge number! And your supervisor! And your supervisor's badge number!",
-      "You looked at me in a tone of voice!",
-      "I pay your salary! Some of it! A cent of it!",
-      "I have it on video! It's mostly my thumb, but it's on video!",
-      "You said 'have a nice day' sarcastically!",
-      "I'd like to speak to the person who supervises you being rude!",
-      "This lobby is a public space and I am publicly upset!",
-      "I've been waiting forty minutes! The sign says take a number! There are no numbers!",
-      "You wrote me a warning. A warning! In front of my car!"
+      "Nine pages!",
+      "I'd like that on the record!",
+      "Does anybody work here?",
+      "He looked at me! At me!"
     ],
-    "gunOut": [
-      "In the police station?! In the lobby?!",
-      "Okay! Okay! I'll add this to the complaint! Section four!",
-      "This is exactly what I'm complaining about!",
-      "See?! This! This is the thing!"
-    ],
-    "reach": [
-      "Hold on, the complaint. It's in my jacket. All nine pages.",
-      "Let me get my phone. I'm calling the news. The news is my cousin.",
-      "Wait, my pen. I brought my own pen. I don't trust your pens."
-    ],
+    "gunOut": ["In a police station!", "It's paper! I'm holding paper!", "Is this about the complaint?"],
+    "refuse": ["No! That's exactly what he'd say!", "I'm a visitor here!", "You're not touching my pages."],
+    "stall": ["Let me just finish this page.", "I'm almost to the drawing.", "Hang on. Where was I?"],
     "recording": [
-      "Good, film this! Evidence! For my complaint!",
-      "Yeah, record it. Police brutality of my feelings.",
-      "Make sure you get the badge. Zoom in on the badge."
+      "Good! Then it's on there! Go look at Tuesday!",
+      "Was that on when you didn't wave?",
+      "Get my good side, for the complaint."
     ],
-    "stall": [
-      "I'm not leaving until somebody stamps this.",
-      "Give me a minute, I'm adding a paragraph about this.",
-      "I'll go when I get a reference number. A real one."
-    ],
-    "yelled": [
-      "Don't shout at me! That's going in the complaint!",
-      "Okay! Okay! See? Attitude! That's the attitude!",
-      "Shouting in a police station! At a taxpayer!"
-    ],
+    "yelled": ["And now he's yelling!", "There it is! That's the tone!", "I'm yelling because he's yelling!"],
     "calmOk": [
-      "Okay. Okay. Fine. Can I at least leave the form?",
-      "Alright. You're nicer in person. That's going in a different form.",
-      "Fine. I'll go. But I'm giving you two stars. Out of five. Generous."
+      "Okay. You're being very decent.",
+      "Alright. I've said it. I feel better.",
+      "Fine. I'll sit down."
     ],
-    "calmMeh": [
-      "I'm calm. I'm documenting calmly.",
-      "Whatever. I'm calm. My complaint isn't.",
-      "I'm calm. I've been calm for nine pages."
-    ],
+    "calmMeh": ["I was calm on Tuesday, too.", "Don't you calm me down.", "This is me calm!"],
     "explainOk": [
-      "Oh. You're the officer. Okay. That's awkward. Hi.",
-      "Fine. I'll leave it with the desk. Can I get a lollipop? The bank does lollipops.",
-      "Alright. I'll file it properly. Do you need help spelling your name?"
+      "So I just leave it with him? Oh.",
+      "Alright. That makes sense.",
+      "Okay. I didn't know there was a tray."
     ],
     "explainNo": [
-      "I'm not filing it with the desk, the desk is in on it!",
-      "Inside voice? This is my inside voice!",
-      "You can't take a complaint about yourself! That's a conflict of interest!",
-      "I want a different officer! A nicer one! With less face!",
-      "This is a cover-up! It's a lobby-up!"
+      "He's not gonna file it! Look at him!",
+      "That's a conflict of interest!",
+      "That's what they all say!"
     ]
   },
   "civilians": {
@@ -124,26 +126,32 @@
       "name": "Desk sergeant",
       "start": "clerkStart",
       "exit": "deskBack",
-      "say": [
-        "He's been here since nine. He's on page six.",
-        "He says you gave him a warning with 'too much eye contact'.",
-        "I gave him a form. He asked for a bigger form.",
-        "I'm behind glass for a reason, officer. This is the reason.",
-        "We don't have a complaints department. We have a drawer."
-      ]
+      "say": ["Keep going, I'm listening.", "He's got nice handwriting.", "You never wave at me, either."]
     }
   },
   "objectives": {
     "victim": null,
     "clear": null,
-    "contact": { "text": "Talk to the man making the complaint" },
-    "custody": { "text": "Detain him if he won't calm down", "optional": true }
+    "contact": {
+      "text": "Talk to the man making the complaint"
+    },
+    "custody": {
+      "text": "Detain him if he won't calm down",
+      "optional": true
+    }
   },
   "triggers": {
     "arrive": {
-      "when": { "after": 2.5 },
+      "when": {
+        "after": 2.5
+      },
       "do": [
-        { "say": { "who": "officer", "text": "Unit 12, I'm in the lobby. Of the station. Where I work." } }
+        {
+          "say": {
+            "who": "officer",
+            "text": "Twelve, I'm in the lobby."
+          }
+        }
       ]
     }
   },
@@ -152,17 +160,17 @@
       "explained": "Explained who you were",
       "notExplained": "Never told him you were the officer"
     },
-    "goodEndings": ["talked", "cuffed"]
+    "goodEndings": ["cuffed", "talked"]
   },
   "story": {
     "vars": {
       "first": ["Gordon", "Neil", "Stuart", "Harlan", "Bryce", "Lyle", "Merv", "Ricky"],
       "last": ["Pettibone", "Ashcroft", "Dunleavy", "Krebs", "Mulvaney", "Thorne", "Vickery", "Ollerton"],
-      "alias": ["a concerned citizen", "Taxpayer Number One", "Anonymous. Write Anonymous."],
+      "alias": ["A taxpayer", "Put anonymous", "A concerned citizen"],
       "what": [
-        "you gave me a warning for parking on the pavement. I was barely on it. My tyres were on it",
-        "you told me to have a nice day. You didn't mean it",
-        "you didn't wave back. I waved. You didn't wave"
+        "you gave me a warning and you didn't wave back",
+        "the way you looked at me on Birch Street. On Tuesday",
+        "I waved at you. I waved, and you drove off"
       ]
     },
     "facts": [
@@ -170,34 +178,51 @@
         "id": "what",
         "label": "The complaint",
         "truth": "{what}",
-        "lie": ["you were very rude, in general"],
-        "lieOdds": { "fight": 0.6, "comply": 0.3, "flee": 0.7 },
-        "evidence": { "witness": "the desk sergeant says it's about a parking warning" },
+        "lie": ["The general attitude. In general"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the desk sergeant says it's about a parking warning"
+        },
         "callout": "The desk says this is about a parking warning.",
-        "confess": ["Fine. {truth}.", "...Okay. {truth}. It's the principle."]
+        "confess": ["Okay. {truth}.", "Fine! {truth}!"]
       },
       {
         "id": "pages",
         "label": "Pages",
-        "truth": "nine. Ten with the diagram",
-        "lie": ["one page. Short and sweet"],
-        "lieOdds": { "fight": 0.7, "comply": 0.4, "flee": 0.7 },
+        "truth": "nine. There's a drawing on the back of nine",
+        "lie": ["One page. It's short"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.7
+        },
         "evidence": {
           "witness": "the desk sergeant says he is on page six of nine",
           "search": "a stapled complaint, nine pages and a crayon diagram of a parking space"
         },
-        "callout": "That's nine pages, sir. And a diagram.",
-        "confess": ["Okay. {truth}.", "{truth}. The diagram is to scale."]
+        "callout": "He says you're on page six.",
+        "confess": ["It's {truth}.", "Okay, {truth}."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
         "lie": ["{alias}"],
-        "lieOdds": { "fight": 0.5, "comply": 0.3, "flee": 0.7 },
-        "evidence": { "license": "{first} {last}", "search": "a license in his wallet says {first} {last}" },
-        "callout": "Your license says {truth}.",
-        "confess": ["Fine. {truth}. Put it at the top.", "...{truth}. Spell it right."]
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "a license in his wallet says {first} {last}"
+        },
+        "callout": "It's got your name on the top of it, sir.",
+        "confess": ["It's {truth}.", "{truth}. Spell it right."]
       }
     ],
     "common": [],
@@ -207,8 +232,8 @@
         "label": "What happened?",
         "text": "What is the complaint about, exactly?",
         "fact": "what",
-        "truth": ["{claim}.", "It's simple. {claim}."],
-        "lie": ["{claim}.", "{claim}. Read the form."],
+        "truth": ["{claim}."],
+        "lie": ["{claim}."],
         "opens": ["pages"]
       },
       {
@@ -217,22 +242,17 @@
         "text": "How long is this complaint?",
         "fact": "pages",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Front and back."]
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Can I see some ID, for the complaint?",
         "truth": [
-          "Here. Write it down properly.",
-          "Fine. Here. I want a copy.",
-          "Here. Don't look at the photo, it's a bad hair year."
+          "You had it on Tuesday! You should remember it!",
+          "Here. Look at the picture. I'm smiling."
         ],
-        "lie": [
-          "You don't need my ID. I need YOUR ID.",
-          "It's in the car. Which you warned.",
-          "I'm not showing you anything, you'll complain about it."
-        ],
+        "lie": ["I'm not giving you that. You'll use it."],
         "gives": "license"
       },
       {
@@ -240,30 +260,26 @@
         "label": "Name?",
         "text": "What's your name, sir?",
         "fact": "name",
-        "truth": ["{claim}.", "It's {claim}. With a capital everything."],
-        "lie": ["{claim}.", "Put down... {claim}."]
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "want",
         "label": "What do you want?",
         "text": "What would make this right for you?",
-        "truth": [
-          "An apology. In writing. Notarised.",
-          "I want you to wave back. That's all. Just wave back.",
-          "Honestly? I want someone to read the whole thing. Nobody reads the whole thing."
-        ]
+        "truth": ["I'd like somebody to say sorry.", "I want you to wave. That's all. I want one wave."]
       }
     ],
     "witnesses": {
-      "neighbor": ["It's a parking warning, officer. Nine pages about a parking warning."]
+      "neighbor": ["He's been here since nine. He's on page six. I like page six."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 10:05 a.m., an officer was asked to deal with a man in the station lobby who wanted to report an officer. The officer was the officer. The following video was captured by the officer's body-worn camera. The complaint is under review in the drawer.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 10:05 a.m., a member of the public entered the department's lobby to complain about an officer. The department sent the officer. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "talked",
       "name": "Complaint Withdrawn",
-      "text": "You talked him out of the complaint. He filed one about the talk instead.",
+      "text": "He took back eight of the nine pages. The drawing is on the wall in the break room.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -275,7 +291,7 @@
     {
       "id": "cuffed",
       "name": "Complaint Escalated",
-      "text": "You arrested the man complaining about you. He now has a much better complaint.",
+      "text": "The complainant was arrested by the officer he was complaining about. There is a page ten.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -284,7 +300,7 @@
     {
       "id": "fled",
       "name": "Complainant at Large",
-      "text": "He ran out of the station lobby. You have to admit, that is a strong complaint.",
+      "text": "He ran out of the lobby. The complaint came in the mail on Thursday.",
       "when": {
         "fled": true
       }
@@ -292,8 +308,711 @@
     {
       "id": "internalAffairs",
       "name": "Internal Affairs",
-      "text": "It went wrong in the police lobby. Internal Affairs is on paid leave, so you're investigating yourself.",
+      "text": "It went wrong in the lobby. The complaint has been assigned to Unit 12.",
       "when": {}
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "drawing",
+        "kind": "doorNote",
+        "at": "suspectStart",
+        "off": {
+          "x": -4.8,
+          "y": 0.5,
+          "z": 0.2
+        },
+        "params": {
+          "text": ":(",
+          "flat": true
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "off": {
+          "x": -1.3,
+          "z": -1.4
+        },
+        "to": "neighbor",
+        "hold": "papers"
+      },
+      "neighbor": {
+        "to": "driver",
+        "hold": "cup"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": [
+        "Aah! He shot me! The one I was complaining about!",
+        "Aah! Oh, God! I just wanted you to wave!"
+      ],
+      "hit": ["Ow! You see? You see what I'm talking about?", "Ow! That's going in!"],
+      "tased": ["Aah! Aah, he's doing it again!", "Aah! Stop! Oh my god!"],
+      "sprayed": ["Aah! My eyes! My pages! They're getting wet!"],
+      "held": ["Ow! You're on page three! You're on page three!", "My cheek's on the floor! It's sticky!"],
+      "running": ["I'm getting a lawyer!", "I'll mail it! I'll mail it in!"],
+      "givesUp": ["Alright! Alright. I withdraw it. I withdraw it."]
+    },
+    "neighbor": {
+      "shot": ["Oh! Oh, you shot me! I work here!"],
+      "hit": ["Ow! What did I do? I was just sitting here!"],
+      "scared": ["I'm going in the back. Nobody saw me."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "lobby",
+      "acted": true,
+      "within": 6,
+      "start": "start",
+      "away": {
+        "dist": 9,
+        "lines": [
+          "He's walking away! That's what he does! That's what he does!",
+          "That's twice! That's twice now!"
+        ]
+      },
+      "broken": {
+        "gun": ["Page eleven! Page eleven!", "In the lobby? You're gonna shoot me in the lobby?"],
+        "tased": ["Aah! Aah, unit twelve! Unit twelve!", "Write that down! Somebody write that down!"],
+        "cuffed": [
+          "You could've just waved!",
+          "Is he gonna be the one that drives me? He can't be the one that drives me!"
+        ],
+        "order": [
+          "I don't take orders from the subject of a complaint!",
+          "Fine! I'm doing it, and I'm writing it down."
+        ]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["reading", "finally", "desk"]
+        },
+        {
+          "id": "reading",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Paragraph four! The officer then proceeded to look at me!"
+            },
+            {
+              "who": "neighbor",
+              "say": "Uh huh."
+            },
+            {
+              "who": "driver",
+              "say": "Not at the car! At me!"
+            },
+            {
+              "who": "neighbor",
+              "say": "You should tell this to him. He just walked in."
+            }
+          ],
+          "next": "hi"
+        },
+        {
+          "id": "finally",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Finally! Somebody who works here! I've been here since nine, and this man's had two coffees!"
+            },
+            {
+              "who": "neighbor",
+              "say": "Three."
+            },
+            {
+              "who": "driver",
+              "say": "Three coffees!"
+            }
+          ],
+          "next": "hi"
+        },
+        {
+          "id": "desk",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "Oh, good. You're gonna want to hear this one."
+            },
+            {
+              "who": "officer",
+              "say": "Why? What is it?"
+            },
+            {
+              "who": "neighbor",
+              "say": "No, no. I don't want to ruin it."
+            },
+            {
+              "who": "driver",
+              "say": "Are you a supervisor?"
+            }
+          ],
+          "next": "hi"
+        },
+        {
+          "id": "hi",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What's going on, sir?"
+            },
+            {
+              "who": "driver",
+              "say": "I want to report an officer!"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Slow down for me, and tell me what happened."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer",
+                "secs": 5
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "deadpan"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "What happened? I'll tell you what happened! I was parked on Birch, I was in there four minutes, I was getting a cake! And this guy pulls up, he doesn't say good morning, he doesn't say anything, he gets out and he does this!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Does what?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "officer"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "yelling"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "That! That face! He had that same face!"
+            },
+            {
+              "who": "neighbor",
+              "say": "Wow."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Do you know who it was?",
+                "say": "Do you know the officer's name?",
+                "next": "who"
+              },
+              {
+                "label": "What did he do, exactly?",
+                "say": "Okay, but what did he actually do?",
+                "next": "exactly"
+              },
+              {
+                "label": "Were you on the sidewalk?",
+                "say": "Were you parked on the sidewalk?",
+                "next": "sidewalk"
+              }
+            ]
+          }
+        },
+        {
+          "id": "who",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I don't need his name! I'd know him anywhere!"
+            },
+            {
+              "who": "neighbor",
+              "say": "Would you?"
+            },
+            {
+              "who": "driver",
+              "say": "I'll never forget him! Big! Bigger than you! And mean!"
+            }
+          ],
+          "next": "page"
+        },
+        {
+          "id": "exactly",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He gave me a warning!"
+            },
+            {
+              "who": "officer",
+              "say": "Just a warning?"
+            },
+            {
+              "who": "driver",
+              "say": "It's how he gave it to me!"
+            }
+          ],
+          "next": "page"
+        },
+        {
+          "id": "sidewalk",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "A little bit! The back of it! One tire was on there!"
+            },
+            {
+              "who": "officer",
+              "say": "So you were on the sidewalk."
+            },
+            {
+              "who": "driver",
+              "say": "Whose side are you on?"
+            }
+          ],
+          "next": "page"
+        },
+        {
+          "id": "page",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wave",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "And then, this is page six, this is the part that got me. I'm sitting there, I'm upset, and I think, you know what, he's just a guy doing his job. So I wave."
+            },
+            {
+              "who": "officer",
+              "say": "You waved."
+            },
+            {
+              "who": "driver",
+              "say": "And he looked right at me! And he drove away!"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "neighbor",
+              "say": "That's cold."
+            },
+            {
+              "who": "officer",
+              "say": "Maybe he didn't see you."
+            },
+            {
+              "who": "driver",
+              "say": "He was this far away! I had the window down!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "How do I find this guy?",
+                "say": "Did you get a unit number?",
+                "next": "hand"
+              },
+              {
+                "label": "It was me",
+                "say": "Sir. That was me.",
+                "next": "me"
+              },
+              {
+                "label": "Sarge, can I talk to you?",
+                "say": "Sarge. Can I talk to you for a second?",
+                "next": "sarge"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hand",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Of course I got it! I wrote it down, it's right here. Twelve. Unit twelve."
+            },
+            {
+              "who": "neighbor",
+              "say": "Hm."
+            },
+            {
+              "who": "driver",
+              "say": "Which one's twelve?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "act": {
+                "who": "neighbor",
+                "do": "point",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "neighbor",
+              "say": "Well, it's on his shirt."
+            }
+          ],
+          "next": "youre"
+        },
+        {
+          "id": "sarge",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "No, I'm good right here."
+            },
+            {
+              "who": "officer",
+              "say": "Sarge."
+            },
+            {
+              "who": "neighbor",
+              "say": "Sir, what was the number you had? On your hand there?"
+            },
+            {
+              "who": "driver",
+              "say": "Twelve."
+            },
+            {
+              "who": "neighbor",
+              "say": "And what's it say on his shirt?"
+            }
+          ],
+          "next": "youre"
+        },
+        {
+          "id": "me",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What was you?"
+            },
+            {
+              "who": "officer",
+              "say": "On Birch. Tuesday. That was me."
+            },
+            {
+              "who": "driver",
+              "say": "No, it wasn't. He was bigger."
+            },
+            {
+              "who": "neighbor",
+              "say": "He's got a jacket he wears."
+            }
+          ],
+          "next": "youre"
+        },
+        {
+          "id": "youre",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's you!"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "You've been standing there! You let me do the whole goddamn face!"
+            },
+            {
+              "who": "officer",
+              "say": "I didn't know it was me till the cake."
+            },
+            {
+              "who": "driver",
+              "say": "You can't take a complaint about you! That's a, is he allowed to do that?"
+            },
+            {
+              "who": "neighbor",
+              "say": "He's the only one here."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm sorry I didn't wave",
+                "say": "I'm sorry I didn't wave. I should've waved.",
+                "next": "sorry"
+              },
+              {
+                "label": "You were on the sidewalk",
+                "say": "You were still on the sidewalk, sir.",
+                "next": "still"
+              },
+              {
+                "label": "You need to leave now",
+                "say": "Okay. You gotta keep it down or you gotta leave.",
+                "next": "leave"
+              },
+              {
+                "label": "Arrest him",
+                "say": "That's enough. Turn around.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sorry",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Well."
+            },
+            {
+              "who": "officer",
+              "say": "I had a call. I wasn't looking."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. I didn't, see, I didn't know that. That's not in here."
+            },
+            {
+              "who": "neighbor",
+              "say": "You've got to put that in there."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I'd have to redo page six."
+            },
+            {
+              "who": "officer",
+              "say": "You want a pen?"
+            },
+            {
+              "who": "driver",
+              "say": "No. You know what, no. Just, next time."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Next time."
+            },
+            {
+              "who": "driver",
+              "say": "What do I do with the rest of it? It's nine pages."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": null
+              }
+            },
+            {
+              "who": "neighbor",
+              "say": "I'll take it. I'm on till six."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "still",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I know where I was!"
+            },
+            {
+              "who": "officer",
+              "say": "Then it's a good warning."
+            },
+            {
+              "who": "driver",
+              "say": "It was a fine warning! I'm not here about the warning!"
+            },
+            {
+              "who": "neighbor",
+              "say": "He's here about the wave."
+            },
+            {
+              "who": "driver",
+              "say": "I'm here about the wave!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Okay. I didn't see it. I would've waved."
+            },
+            {
+              "who": "driver",
+              "say": "Would you?"
+            },
+            {
+              "who": "officer",
+              "say": "Probably. Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Well. That's all you had to say."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "leave",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm being thrown out? He's throwing me out! Are you seeing this?"
+            },
+            {
+              "who": "neighbor",
+              "say": "I'm seeing it."
+            },
+            {
+              "who": "driver",
+              "say": "This is page ten! You're making a page ten!"
+            },
+            {
+              "who": "officer",
+              "say": "You can sit down and be quiet, or you can go home."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "drawing"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Can I sit there?"
+            },
+            {
+              "who": "neighbor",
+              "say": "Not that one. That one's got a leg."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For complaining? About you?"
+            },
+            {
+              "who": "officer",
+              "say": "For yelling in the lobby. Turn around."
+            },
+            {
+              "who": "driver",
+              "say": "He's doing the face! Look at him! He's doing it right now!"
+            },
+            {
+              "who": "neighbor",
+              "say": "He is kinda doing it."
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "acted": true,
+      "within": 8,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "So do I still file this?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't know."
+            },
+            {
+              "who": "neighbor",
+              "say": "You want to read it first? There's a drawing."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "acted": true,
+      "with": "neighbor",
+      "within": 16,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "Oh, man. Oh, man, he was just complaining."
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ]
 }

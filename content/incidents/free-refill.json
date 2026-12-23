@@ -21,15 +21,15 @@
       },
       {
         "k": "Caller",
-        "v": "Clerk: a man has been on one small coffee for six hours and wants refill number forty-one"
+        "v": "Clerk: a man has been on one small coffee for six hours and won't leave"
       },
       {
         "k": "History",
-        "v": "Sign says FREE REFILLS. He says it's a contract. He has read it aloud eleven times."
+        "v": "The sign says free refills. She has given him forty."
       },
       {
         "k": "Units",
-        "v": "You, Unit 12. Backup Unit 14 is finishing a cruller."
+        "v": "You, Unit 12. Unit 14 is nearby."
       }
     ],
     "caption": "Refill dispute · Probable Cause Donuts, Main St · December 4, 2026, 15:20"
@@ -38,7 +38,7 @@
     "driver": {
       "label": "Coffee Man",
       "brawlWith": null,
-      "escapeRadio": "Unit 12, copy, he left out the back with the mug. The mug is store property. Units are aware.",
+      "escapeRadio": "Twelve, copy, out the back. He's got what?",
       "look": {
         "top": 7029286
       }
@@ -79,95 +79,61 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, customer refusing to leave at {address}. Male has been on one coffee since nine this morning and is demanding his forty-first refill. Sign says free refills."
+      "text": "Unit twelve, Probable Cause Donuts, {address}. Customer won't leave. He's been on the same coffee since nine."
     },
     {
       "at": 35,
-      "text": "Unit 12, clerk advises he is now reading the sign out loud to other customers. Slowly."
+      "text": "Twelve, clerk called again. He's reading the sign out loud now."
     }
   ],
   "commandText": {
-    "calm": "Hey, friend. Let's put the mug down and talk about this outside.",
-    "explain": "The shop wants you to leave for today. Free refills means while you're a customer. Six hours, you're a tenant."
+    "explain": "Sir, if she asks you to leave and you stay, that's trespassing. If you go now, nothing happens."
   },
   "lines": {
     "agit": [
-      "It says free refills! Free! It doesn't say how many!",
-      "I'm a paying customer. I paid. In 2019, but I paid.",
-      "This is the forty-first. Forty-one is a free number.",
-      "You can't put a limit on free. That's not what free means.",
-      "I have rights! It's on the sign! The sign is a contract!",
-      "Read the sign. Read it with me. Free. Refills.",
-      "I'm not loitering, I'm brewing.",
-      "Six hours is a reasonable amount of breakfast.",
-      "Decaf is a hate crime and so is this."
+      "It says free!",
+      "I'm sitting down! I'm not hurting anybody!",
+      "Is she gonna pour it or not?",
+      "Where does it say a number? Show me the number!"
     ],
-    "gunOut": [
-      "Over coffee?! Over FREE coffee?!",
-      "Okay! Okay! Keep the refill!",
-      "This is going in my review. One star. Two for the coffee.",
-      "It's decaf! I'm holding decaf!"
-    ],
-    "reach": [
-      "Hold on, my mug. My emotional support mug.",
-      "Let me get my receipt. From 2019.",
-      "Wait, it's my thermos! Thermos!"
-    ],
-    "recording": [
-      "Film the sign! The sign is evidence!",
-      "Yeah, film it. Coffee tyranny, live.",
-      "Make sure you get the word free in the shot."
-    ],
-    "stall": [
-      "One more refill and I'll consider leaving.",
-      "I'm finishing this cup. It's very hot. I'll be a while.",
-      "Not until somebody puts the coffee policy in writing."
-    ],
-    "refuse": [
-      "You're not searching me. My pockets are full of sugar packets. Legally.",
-      "No. Those creamers were free too.",
-      "I don't consent to the napkins being counted."
-    ],
+    "gunOut": ["Whoa! Whoa! It's a mug!", "Not in here, man!", "Okay! I'll switch to water!"],
+    "refuse": ["No. I'm a customer.", "You're not going in my bag.", "I'm not done with this one."],
+    "stall": ["One more. Just one more.", "Let me finish this.", "It's hot. I can't go till it cools off."],
     "yelled": [
-      "Don't shout at me, I'm extremely caffeinated!",
-      "Shouting won't change the sign!",
-      "Okay! Okay! Library voice. Donut library."
+      "I'm not deaf, I'm caffeinated!",
+      "You're yelling at a customer!",
+      "Okay! Okay! Everybody's looking!"
     ],
     "calmOk": [
-      "Fine. Fine. I'll go. To-go cup?",
-      "Okay. But I'm coming back tomorrow at nine.",
-      "Alright. I'll leave. Under protest. And with a lid."
+      "Okay. You're right. I'm a little wound up.",
+      "Alright. Can I get a lid?",
+      "Yeah. Okay. I'm sorry, ma'am."
     ],
-    "calmMeh": [
-      "I'm calm. I've had forty coffees, but I'm calm.",
-      "Whatever. My hands are shaking but that's the coffee.",
-      "I'm calm. My heart is doing a drum solo."
-    ],
+    "calmMeh": ["I'm calm! This is calm!", "It's the coffee, I can't help it.", "I'll be calm at five."],
     "explainOk": [
-      "A tenant. Huh. Okay. Fair. I'll go.",
-      "Fine. You're the first person who explained it nicely. In six hours.",
-      "Alright. You seem reasonable. Unlike the refill policy."
+      "Oh. So I'd be trespassing. Okay.",
+      "That's fair. I'd be sick of me too.",
+      "Alright. I'll get my bag."
     ],
-    "explainNo": ["Free is free!", "The sign doesn't say 'while a customer'!", "Arrest the sign!"]
+    "explainNo": ["But I paid!", "Then take the sign down!", "I'm sitting! How is sitting a crime?"]
   },
   "civilians": {
     "otherMan": {
       "sex": "m",
       "name": "Man in the booth",
       "say": [
-        "He's been staring at my cruller for an hour.",
-        "I just wanted a quiet breakfast. He's been narrating it.",
-        "He asked if I was going to finish my coffee. I'd just got it."
+        "Is he gonna stop with the leg?",
+        "I've been here twenty minutes and I've had one bite.",
+        "I'm not with him."
       ]
     },
     "bartender": {
       "sex": "f",
       "name": "Clerk",
       "say": [
-        "Six hours. One small coffee. Forty refills.",
-        "He brought his own mug. It's a soup bowl.",
-        "I made a new sign. He read that one out loud too.",
-        "Please. My shift ends at four. His doesn't."
+        "He tips a dime. Every time, a dime.",
+        "I've got a shift change at four.",
+        "I had to make a second pot just for him."
       ]
     },
     "patron": null,
@@ -194,7 +160,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at Probable Cause Donuts. Smells like a refill dispute."
+            "text": "Twelve, I'm at the donut place."
           }
         }
       ]
@@ -212,6 +178,17 @@
           }
         }
       ]
+    },
+    "sawBadge": {
+      "when": {
+        "near": "boothSeat",
+        "radius": 2.4
+      },
+      "do": [
+        {
+          "flag": "sawBadge"
+        }
+      ]
     }
   },
   "grading": {
@@ -226,11 +203,11 @@
     "vars": {
       "first": ["Gary", "Dennis", "Keith", "Randall", "Lyle", "Marty", "Phil", "Curtis", "Doug", "Leon"],
       "last": ["Pruitt", "Hollis", "Strand", "Bixby", "Mott", "Daugherty", "Kemp", "Ferro", "Osgood", "Tull"],
-      "alias": ["Mister Refill", "The Regular", "Dr. Coffee. Not a medical doctor", "A customer, that's who"],
+      "alias": ["I'm a customer. That's my name today", "Steve", "Mister Customer"],
       "cups": [
-        "forty. Forty-one if you count the one in my hand",
-        "thirty-nine. I've been pacing myself",
-        "one. One cup. Refilled. Many times"
+        "forty. She's right, it's forty",
+        "thirty-eight. She counted two I spilled",
+        "I quit counting at twenty-something"
       ],
       "jitter": ["Vibrating slightly, gripping a mug the size of a soup bowl"]
     },
@@ -239,7 +216,7 @@
         "id": "cups",
         "label": "Refills",
         "truth": "{cups}",
-        "lie": ["two or three"],
+        "lie": ["Two. Maybe three"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.4,
@@ -249,17 +226,14 @@
           "near": "{jitter}",
           "witness": "the clerk says forty refills since nine this morning"
         },
-        "callout": "The clerk says forty refills. Since nine.",
-        "confess": [
-          "{truth}. It's a free country. And free coffee.",
-          "Fine. {truth}. I lost count around noon."
-        ]
+        "callout": "She's got forty marks on a paper bag.",
+        "confess": ["Okay, {truth}.", "Fine, {truth}. They're free!"]
       },
       {
         "id": "paid",
         "label": "Paid",
-        "truth": "a dollar ten. Six hours ago",
-        "lie": ["a lot, actually"],
+        "truth": "a dollar ten",
+        "lie": ["Plenty. I tipped"],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.5,
@@ -269,8 +243,8 @@
           "witness": "the clerk says he paid a dollar ten at nine this morning",
           "search": "a receipt from this morning: one small coffee, $1.10"
         },
-        "callout": "Your receipt says one small coffee. A dollar ten.",
-        "confess": ["Okay, {truth}. But inflation.", "{truth}. That's an investment."]
+        "callout": "She says you paid a dollar ten at nine this morning.",
+        "confess": ["Yeah. {truth}.", "It was {truth}. That's what it costs!"]
       },
       {
         "id": "name",
@@ -286,8 +260,8 @@
           "license": "{first} {last}",
           "search": "ID in his wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": ["Fine. It's {truth}.", "...Yeah. {truth}. Happy?", "It's {truth}. I'm over-caffeinated."]
+        "callout": "That's not what your license says.",
+        "confess": ["It's {truth}.", "{truth}. Okay? Please don't call my house."]
       }
     ],
     "common": [],
@@ -297,8 +271,8 @@
         "label": "How many?",
         "text": "How many refills have you had today?",
         "fact": "cups",
-        "truth": ["{claim}.", "{claim}. Who's counting? Besides me."],
-        "lie": ["{claim}.", "{claim}. Give or take thirty-eight."],
+        "truth": ["{claim}."],
+        "lie": ["{claim}."],
         "opens": ["paid"]
       },
       {
@@ -307,22 +281,17 @@
         "text": "How much did you actually pay today?",
         "fact": "paid",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Emotionally."]
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
         "truth": [
-          "Yeah. Here. It's a little sticky.",
-          "Sure. Careful, it's sticky.",
-          "Here. Don't look at the photo, I'd had nine coffees."
+          "Here. That's a good picture, that's before all this.",
+          "Yeah. Hang on. My hands are kinda shaking."
         ],
-        "lie": [
-          "Left it in the car. Which is at home.",
-          "Not on me. I travel light. Just a mug.",
-          "It's in my other mug."
-        ],
+        "lie": ["It's at the office.", "I left it on my desk."],
         "gives": "license"
       },
       {
@@ -330,23 +299,27 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": ["{claim}.", "Name's {claim}."],
-        "lie": ["{claim}.", "Uh... {claim}."]
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}."]
+      },
+      {
+        "id": "why",
+        "label": "Why are you still here?",
+        "text": "Why are you still here, man? It's been all day.",
+        "truth": ["It says free refills!", "I'm allowed to sit here!", "Because I can't go home yet."]
       }
     ],
     "witnesses": {
-      "bartender": [
-        "He's been here since nine. Forty refills. One dollar ten.",
-        "He calls the coffee pot 'the well'."
-      ]
+      "bartender": ["One small coffee, nine o'clock, a dollar ten. In change."],
+      "otherMan": ["He's been talking to the sign since lunch."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 3:20 p.m., an officer responded to a report of a customer refusing to leave Probable Cause Donuts. The following video was captured by the officer's body-worn camera. The free refill policy has since been revised to 'some refills'.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 3:20 p.m., an officer responded to Probable Cause Donuts, where a customer was requesting a forty-first refill. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "talked",
       "name": "Last Refill",
-      "text": "You talked him into one final cup to go. He's still sipping it. It's been six hours.",
+      "text": "He stayed until five. He told his wife on Sunday.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -358,7 +331,7 @@
     {
       "id": "cuffed",
       "name": "Refill Denied",
-      "text": "You arrested a man for drinking free coffee. The sign is now evidence.",
+      "text": "One man was arrested for drinking coffee. His phone rang eleven times.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -367,7 +340,7 @@
     {
       "id": "fled",
       "name": "Took the Mug",
-      "text": "He ran off with the mug. It was the shop's favorite mug.",
+      "text": "He ran out the back with the mug. It was his mug.",
       "when": {
         "fled": true
       }
@@ -375,8 +348,687 @@
     {
       "id": "burnt",
       "name": "Burnt",
-      "text": "It went wrong at Probable Cause Donuts over a free refill. The sign now says 'Limit One.'",
+      "text": "It went wrong over a free refill. The sign has been taken down.",
       "when": {}
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "desk",
+        "kind": "laptopAndPhone",
+        "at": "boothSeat",
+        "off": {
+          "x": 0.15,
+          "y": 0.75,
+          "z": -1.0
+        },
+        "rotY": -1.5708
+      },
+      {
+        "id": "sign",
+        "kind": "doorNote",
+        "at": "clerkStart",
+        "off": {
+          "x": -2.2,
+          "y": 1.75,
+          "z": 1.03
+        },
+        "rotY": 3.1416,
+        "params": {
+          "text": "FREE\nREFILLS"
+        },
+        "scale": 1.8
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "boothSeat",
+        "off": {
+          "x": -1.0,
+          "z": -1.0
+        },
+        "do": "sit",
+        "h": 0.45,
+        "to": "bartender",
+        "hold": "hugeMug",
+        "wear": ["lanyard"]
+      },
+      "otherMan": {
+        "at": "boothSeat",
+        "off": {
+          "x": -1.0,
+          "z": 1.8
+        },
+        "do": "sit",
+        "h": 0.45,
+        "to": "driver"
+      },
+      "bartender": {
+        "to": "driver",
+        "arms": "hipHands",
+        "off": {
+          "x": -2.3,
+          "z": -0.1
+        }
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": [
+        "Aah! Oh God! Don't tell my wife! Don't tell her where I was!",
+        "Aah! My stomach! I'm full of coffee! I'm full of coffee!"
+      ],
+      "hit": ["Ow! That's hot! That's hot!", "Ow! I'm going! I'm going!"],
+      "tased": ["Aah! Aah, my heart! My heart!", "Aah! Stop! Oh, stop!"],
+      "sprayed": ["Aah! My eyes! It's in the mug! You got it in the mug!"],
+      "held": ["Ow! My tie! You're on my tie!", "I'm not resisting! I'm shaking! I've had forty coffees!"],
+      "running": ["I'll come back at nine!", "I left a tip! I left a tip!"],
+      "givesUp": ["Okay. Okay. You can have the booth."]
+    },
+    "otherMan": {
+      "shot": ["Aah! I just wanted a donut!"],
+      "hit": ["Ow! What'd I do? I'm just sitting here!"],
+      "scared": ["I'm getting it to go. I'm getting it to go."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "booth",
+      "acted": true,
+      "within": 5,
+      "start": "start",
+      "away": {
+        "dist": 8,
+        "lines": ["So that's a yes on the refill?", "Ma'am? Ma'am, he's leaving, so can I-"]
+      },
+      "broken": {
+        "gun": ["Whoa! It's coffee! It's coffee!", "Okay! I'm putting the mug down! I'm putting it down!"],
+        "tased": ["Aah! Aah, my heart! It's already going!", "Okay! No more! No more!"],
+        "cuffed": [
+          "What time is it? What time does this get done?",
+          "Can you not call my house? Please don't call my house."
+        ],
+        "order": ["Can I finish this first?", "Okay. Okay, I'm getting up. My foot's asleep."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["reading", "count", "pour"]
+        },
+        {
+          "id": "reading",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "sign"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "sign"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Free! Refills! It's two words! I'm reading it right off your wall!"
+            },
+            {
+              "who": "bartender",
+              "say": "I know what it says. I put it up there."
+            },
+            {
+              "who": "driver",
+              "say": "Then read it! Read the first one!"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Sir. Hey."
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "count",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Him. In the tie. He's been here since nine."
+            },
+            {
+              "who": "driver",
+              "say": "It says free refills!"
+            },
+            {
+              "who": "bartender",
+              "say": "That's forty. I've been marking it on the back of a bag."
+            },
+            {
+              "who": "driver",
+              "say": "It doesn't say forty! Show me where it says forty!"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "pour",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Officer, perfect. Can you tell her to pour it?"
+            },
+            {
+              "who": "bartender",
+              "say": "I'm not pouring it."
+            },
+            {
+              "who": "driver",
+              "say": "The pot is in your hand!"
+            },
+            {
+              "who": "bartender",
+              "say": "And it's staying in my hand."
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay, hang on. Everybody stop saying refill. What'd he order?"
+            },
+            {
+              "who": "bartender",
+              "say": "A small coffee. At nine o'clock this morning."
+            },
+            {
+              "who": "driver",
+              "say": "And I paid for it! I'm a customer! Can I get a refill?"
+            },
+            {
+              "act": {
+                "who": "bartender",
+                "do": "point",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "bartender",
+              "say": "He brought his own cup. Look at that. That's a bowl."
+            },
+            {
+              "who": "otherMan",
+              "say": "He does this thing with his leg. It shakes the whole booth."
+            },
+            {
+              "who": "officer",
+              "say": "Sir, are you gonna-"
+            },
+            {
+              "who": "driver",
+              "say": "Free! Refills!",
+              "gap": 0
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "sign"
+              }
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "She wants you to leave",
+                "say": "She's asking you to leave, man.",
+                "next": "leave"
+              },
+              {
+                "label": "You've had enough coffee",
+                "say": "Don't you think forty's enough?",
+                "next": "enough"
+              },
+              {
+                "label": "Don't you have work?",
+                "say": "You got a badge on. Don't you have work?",
+                "if": "sawBadge",
+                "next": "work"
+              }
+            ]
+          }
+        },
+        {
+          "id": "leave",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "On what grounds?"
+            },
+            {
+              "who": "officer",
+              "say": "It's her store."
+            },
+            {
+              "who": "driver",
+              "say": "And it's her sign! I'm doing what the sign says! I'm the only one in here doing what the sign says!"
+            },
+            {
+              "who": "otherMan",
+              "say": "Oh my God, just give him the damn coffee."
+            }
+          ],
+          "next": "until"
+        },
+        {
+          "id": "enough",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm fine! I feel great! My heart's going a little bit, but I feel great!"
+            },
+            {
+              "who": "bartender",
+              "say": "He asked me if the lights were humming."
+            },
+            {
+              "who": "driver",
+              "say": "They are humming!"
+            },
+            {
+              "who": "otherMan",
+              "say": "They kinda are."
+            }
+          ],
+          "next": "until"
+        },
+        {
+          "id": "work",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "This is work. I work remote."
+            },
+            {
+              "who": "officer",
+              "say": "Your laptop's not open."
+            },
+            {
+              "who": "driver",
+              "say": "I'm between, it's a break. I'm on a break. Can I get a refill?"
+            }
+          ],
+          "next": "until"
+        },
+        {
+          "id": "until",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "How long are you planning on staying?"
+            },
+            {
+              "who": "driver",
+              "say": "Five."
+            },
+            {
+              "who": "officer",
+              "say": "Five what?"
+            },
+            {
+              "who": "driver",
+              "say": "Till five o'clock. And then I leave. I leave at five every day, ask her."
+            },
+            {
+              "who": "bartender",
+              "say": "He does. I thought he was meeting somebody."
+            },
+            {
+              "who": "officer",
+              "say": "Every day?"
+            },
+            {
+              "who": "bartender",
+              "say": "Three weeks."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "sound": "phone"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "call",
+                "hold": "phone"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Nobody talk. Nobody talk. Please."
+            }
+          ],
+          "random": ["dinner", "boss"]
+        },
+        {
+          "id": "dinner",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Hey, babe. No, I'm at work. Yeah. Yeah, it's crazy here today."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Chicken's fine. Okay. I'll be home by five thirty. Love you."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "free",
+                "hold": "hugeMug"
+              }
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "boss",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Hey. Yeah, I'm at my desk. No, he's, he hasn't said anything about it yet."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "I'll ask him Monday. I will. Okay. Love you too."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "free",
+                "hold": "hugeMug"
+              }
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "after",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "otherMan",
+              "say": "Dude."
+            },
+            {
+              "who": "driver",
+              "say": "Don't."
+            },
+            {
+              "who": "officer",
+              "say": "When'd you lose the job?"
+            },
+            {
+              "who": "driver",
+              "say": "The first. I had to train the new guy. Two weeks, I trained him, and I didn't know what for."
+            },
+            {
+              "who": "bartender",
+              "say": "Why didn't you just say something?"
+            },
+            {
+              "who": "driver",
+              "say": "To who? You? You hate me!"
+            },
+            {
+              "who": "bartender",
+              "say": "I thought you were a crazy person!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "You gotta tell her, man",
+                "say": "You've gotta tell your wife.",
+                "next": "tell"
+              },
+              {
+                "label": "Can he stay till five?",
+                "say": "Ma'am, can he just stay till five?",
+                "next": "five"
+              },
+              {
+                "label": "You still have to go",
+                "say": "I'm sorry. You still gotta go.",
+                "next": "go"
+              },
+              {
+                "label": "Arrest him",
+                "say": "She asked you to leave and you didn't. Turn around.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tell",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I know I've gotta tell her! I was gonna tell her on the first! And then I was gonna do it that weekend, and then her mom came!"
+            },
+            {
+              "who": "otherMan",
+              "say": "Just tell her tonight."
+            },
+            {
+              "who": "driver",
+              "say": "You stay out of it! You've been staring at that cruller for an hour!"
+            },
+            {
+              "who": "otherMan",
+              "say": "I can't eat with your leg going!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "bartender",
+              "say": "You want decaf?"
+            },
+            {
+              "who": "driver",
+              "say": "Is it free?"
+            },
+            {
+              "who": "bartender",
+              "say": "Yeah."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "five",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "He can't have any more coffee."
+            },
+            {
+              "who": "driver",
+              "say": "What if I just hold it?"
+            },
+            {
+              "who": "bartender",
+              "say": "I'll do you a decaf. And you gotta move over to the small table, I've got kids coming in at three thirty."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "The small table wobbles."
+            },
+            {
+              "who": "bartender",
+              "say": "Then you'll fit right in."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Sir, take the small table."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Where? Where am I gonna go? It's not even four!"
+            },
+            {
+              "who": "officer",
+              "say": "There's a library."
+            },
+            {
+              "who": "driver",
+              "say": "I did the library. You can't have a cup in there."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "bartender",
+              "say": "Take a lid. Here. Take a couple lids."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "barDoor",
+                "stop": 1
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Thank you. I'll see you tomorrow."
+            },
+            {
+              "who": "bartender",
+              "say": "No."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For coffee? It's free! How do you steal something that's free?"
+            },
+            {
+              "who": "officer",
+              "say": "You're trespassing. Turn around."
+            },
+            {
+              "who": "driver",
+              "say": "I can't get arrested, I'm at work!"
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "ringing",
+      "acted": true,
+      "within": 8,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "sound": "phone"
+            },
+            {
+              "who": "otherMan",
+              "say": "That's his phone."
+            },
+            {
+              "who": "bartender",
+              "say": "Don't touch it."
+            },
+            {
+              "who": "otherMan",
+              "say": "It says Honey."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "acted": true,
+      "with": "bartender",
+      "within": 12,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "He was just drinking coffee! I just wanted the booth!"
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ]
 }

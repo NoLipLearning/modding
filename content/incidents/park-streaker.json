@@ -19,15 +19,15 @@
       },
       {
         "k": "Caller",
-        "v": "Jogger: a man in his underwear is 'blessing the ducks'"
+        "v": "Jogger: a man in his underwear is giving a speech to the ducks"
       },
       {
         "k": "History",
-        "v": "Same man was found last month 'returning a goose to the wild'. It was his goose."
+        "v": "Nothing on file. There is a wedding permit for the park at noon."
       },
       {
         "k": "Units",
-        "v": "You, Unit 12. Animal control is 'on its lunch'."
+        "v": "You, Unit 12. Unit 14 is nearby."
       }
     ],
     "caption": "Disorderly person · Millbrook Park · December 3, 2026, 11:30"
@@ -36,9 +36,12 @@
     "driver": {
       "label": "Man in underwear",
       "temper": null,
-      "escapeRadio": "Unit 12, copy, he ran north out of the park. Mostly naked. Units will find him. Easily.",
+      "escapeRadio": "Twelve, copy, northbound out of the park. What's he wearing?",
       "look": {
-        "top": 15790320
+        "top": 15790320,
+        "bottom": 14198904,
+        "skin": 14198904,
+        "outfit": "tank"
       }
     }
   },
@@ -72,81 +75,51 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, disorderly person at {address}. Male in his underwear by the duck pond. Caller says he's 'blessing the ducks'."
+      "text": "Unit twelve, man in his underwear at {address}, by the duck pond. Caller says he's talking to the ducks."
     },
     {
       "at": 35,
-      "text": "Unit 12, the jogger says the ducks seem fine with it."
+      "text": "Twelve, caller says he's still going."
     }
   ],
   "commandText": {
-    "calm": "Hey, buddy. Nobody's in trouble yet. Let's get you some pants and talk about the ducks.",
-    "explain": "Somebody called because you're in the park in your underwear. Let's get you dressed and home.",
-    "ems": "Dispatch, Unit 12, start E.M.S. to the park. Male, sunburnt, very confident."
+    "explain": "Sir, you can't be out here in your underwear. Get your clothes on and you're not in trouble."
   },
   "lines": {
     "agit": [
-      "I'm one with the ducks!",
-      "Clothes are a construct!",
-      "The ducks don't wear pants. Arrest the ducks!",
-      "I'm communing! You're interrupting a commune!",
-      "This is my park. I pay taxes. Some taxes.",
-      "The sun is my shirt.",
-      "I'm not naked. I'm wearing confidence. And these.",
-      "The ducks elected me. It was close.",
-      "You can't arrest a vibe!"
+      "I'm rehearsing!",
+      "It's a public park!",
+      "I know I'm in my underwear! You don't have to keep saying it!",
+      "Dearly beloved! Dearly beloved!"
     ],
     "gunOut": [
-      "Whoa! I'm unarmed! Look! Completely unarmed!",
-      "I have nowhere to hide anything! Look at me!",
-      "Don't shoot! The ducks are watching!",
-      "Where would I even hide one?!"
+      "I'm in my underwear, man!",
+      "Whoa! Okay! My hands are up!",
+      "Don't shoot! There's a wedding!"
     ],
-    "reach": [
-      "Hold on, my phone's in my sock.",
-      "Let me get my... I don't have pockets.",
-      "Wait, I've got bread. For the ducks."
-    ],
-    "recording": [
-      "Get my good side. It's all sides.",
-      "The ducks have consented to this video.",
-      "This is going on the duck channel."
-    ],
+    "refuse": ["No! I don't have time!", "Search what?", "Not in front of everybody."],
     "stall": [
-      "I'll come out when the ducks say so.",
-      "Five more minutes. It's sunny.",
-      "I'm waiting for my clothes to dry. They're in the pond."
+      "One more time. Let me do it one more time.",
+      "Hang on. I almost had it.",
+      "Just let me get to the canoe part."
     ],
-    "refuse": [
-      "You can't search me. There's nothing to search.",
-      "Search what? Look at me.",
-      "The ducks advised me not to consent."
-    ],
-    "yelled": [
-      "You're scaring the ducks!",
-      "Shh! The ducks are sensitive.",
-      "Inside voice! We're outside, but still."
-    ],
+    "yelled": ["I'm loud because it's outdoors!", "Don't yell, you'll scare them!", "Okay! I hear you!"],
     "calmOk": [
-      "Okay. Okay. The ducks say you're cool.",
-      "Alright. I'll find my pants.",
-      "Fine. Commune's over."
+      "Okay. Okay. I'm breathing.",
+      "Yeah. I should get my pants.",
+      "You're right. You're right. I love you, man."
     ],
     "calmMeh": [
-      "Whatever. The ducks know.",
-      "Fine. But I'm keeping the bread.",
-      "I'm calm. I'm always calm. Look at me."
+      "I can't be calm! It's in half an hour!",
+      "I am calm! This is my wedding voice!",
+      "You try writing one of these."
     ],
     "explainOk": [
-      "Oh. People can see me? ...Fair.",
-      "Okay. Yeah. Pants. Pants are good.",
-      "Alright. I'll go home. Can I say bye to the ducks?"
+      "Oh. Okay. Yeah, I'll get my pants.",
+      "That's fair. There's kids here.",
+      "Okay. But I have to be over there by noon."
     ],
-    "explainNo": [
-      "The ducks don't have a problem with it!",
-      "It's a public park! I'm the public!",
-      "I've got a permit. From the ducks."
-    ]
+    "explainNo": ["But I'm the minister!", "They don't care! Look at them!", "I can't, it's wet!"]
   },
   "civilians": [
     {
@@ -168,11 +141,9 @@
         "hair": 3876376
       },
       "say": [
-        "He's been blessing the ducks for twenty minutes.",
-        "I've run past him six times. I can't stop looking.",
-        "The ducks seem into it, honestly.",
-        "I'm on mile four. This is the most interesting mile.",
-        "He blessed me too. I didn't ask."
+        "What comes after the canoe?",
+        "He was better the second time.",
+        "Are you gonna let him finish?"
       ]
     }
   ],
@@ -252,7 +223,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at the park. I see him. I see a lot of him."
+            "text": "Twelve, I'm at the park. I see him."
           }
         }
       ]
@@ -273,7 +244,19 @@
       },
       "do": [
         {
-          "radio": "Unit 12, animal control says they'll be there after lunch. They did not say whose lunch."
+          "radio": "Twelve, animal control wants to know if there's anything wrong with the ducks."
+        }
+      ]
+    },
+    {
+      "id": "sawSuit",
+      "when": {
+        "near": "callerStart",
+        "radius": 7
+      },
+      "do": [
+        {
+          "flag": "sawSuit"
         }
       ]
     }
@@ -310,11 +293,11 @@
         "Okafor",
         "Varga"
       ],
-      "alias": ["Duck King", "Lord of the Pond", "Just Kevin", "The Duck Whisperer"],
+      "alias": ["Reverend", "I'm the minister. Just put minister", "Paul. No, that's my brother"],
       "clothes": [
-        "in the pond. They're soaking. On purpose",
-        "on the duck. The big one",
-        "at home. Where clothes belong"
+        "in the pond. I had to take it off, it got heavy",
+        "they're over there. That dark thing, by the ducks",
+        "in the water. I was wearing them and then I wasn't"
       ]
     },
     "facts": [
@@ -322,23 +305,24 @@
         "id": "clothes",
         "label": "His clothes",
         "truth": "{clothes}",
-        "lie": ["I'm wearing them"],
+        "lie": ["I've got clothes on. These are clothes"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
           "flee": 0.7
         },
         "evidence": {
-          "near": "Wet jeans floating in the duck pond"
+          "near": "Wet jeans floating in the duck pond",
+          "witness": "wet suit floating in the duck pond"
         },
-        "callout": "There are jeans in the pond. Whose are those?",
-        "confess": ["They're {truth}.", "Fine. {truth}. It made sense at the time."]
+        "callout": "There's a suit floating in the pond.",
+        "confess": ["Okay. It's {truth}.", "Yeah. {truth}."]
       },
       {
         "id": "drinking",
         "label": "Drinking",
-        "truth": "a little. A bottle. Of wine. Duck wine",
-        "lie": ["nothing. I'm naturally like this"],
+        "truth": "a bottle of wine. It was for the toast",
+        "lie": ["Nothing. I'm just happy"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.4,
@@ -347,8 +331,8 @@
         "evidence": {
           "witness": "the jogger saw an empty bottle on the bench"
         },
-        "callout": "There's an empty bottle on the bench. Yours?",
-        "confess": ["Okay. {truth}.", "{truth}. The ducks had some too."]
+        "callout": "There's an empty bottle on that bench.",
+        "confess": ["Okay. {truth}.", "It was {truth}."]
       },
       {
         "id": "name",
@@ -364,8 +348,8 @@
           "license": "{first} {last}",
           "search": "ID in his wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": ["Fine. It's {truth}.", "...Yeah. {truth}. Happy?", "It's {truth}. I panicked."]
+        "callout": "That's not what your license says.",
+        "confess": ["It's {truth}.", "{truth}. Okay? It's {truth}."]
       }
     ],
     "common": [],
@@ -376,7 +360,7 @@
         "text": "Where are your clothes, buddy?",
         "fact": "clothes",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Invisible ones. Very expensive."],
+        "lie": ["{claim}."],
         "opens": ["drinking"]
       },
       {
@@ -385,14 +369,14 @@
         "text": "Have you been drinking this morning?",
         "fact": "drinking",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Pond water. Mostly."]
+        "lie": ["{claim}!"]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": ["Yeah. Here.", "Here.", "Sure. Don't look at the photo."],
-        "lie": ["Left it at home.", "Don't have it on me.", "My ID is in my other pants. In my other life."],
+        "truth": ["It's in my pants. My pants are in the pond.", "I gave it to a, no. It's in the pond."],
+        "lie": ["Do I look like I've got my license on me?"],
         "gives": "license"
       },
       {
@@ -401,22 +385,29 @@
         "text": "What's your name?",
         "fact": "name",
         "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}.", "It's... {claim}."]
+        "lie": ["{claim}."]
+      },
+      {
+        "id": "why",
+        "label": "Why the ducks?",
+        "text": "Why are you talking to the ducks?",
+        "truth": [
+          "Because it's his wedding!",
+          "They're good listeners. I'm serious, look at them.",
+          "I couldn't do it in front of a mirror. I tried."
+        ]
       }
     ],
     "witnesses": {
-      "jogger": [
-        "He's been in his underwear by the pond for twenty minutes. There's an empty bottle on the bench.",
-        "His jeans are in the pond. He put them there. On purpose. He said it was 'for the ducks'."
-      ]
+      "jogger": ["There's a whole bottle on that bench. It was full the first time I went by."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 11:30 a.m., an officer responded to Millbrook Park after a caller reported a man in his underwear near the duck pond. The following video was captured by the officer's body-worn camera. Several ducks were present. None were harmed.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:30 a.m., an officer responded to the duck pond at Millbrook Park, where a man in his underwear was performing a ceremony. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "talked",
       "name": "Trousers Restored",
-      "text": "You talked him back into his trousers. The ducks have returned to the pond. They seem disappointed.",
+      "text": "He performed the wedding in wet pants. It took four minutes and people cried.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -428,7 +419,7 @@
     {
       "id": "cuffed",
       "name": "Indecent Arrest",
-      "text": "You cuffed a man in his underwear. There was nowhere to put the cuffs that didn't feel personal.",
+      "text": "He was arrested at the pond. A jogger did the wedding.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -437,7 +428,7 @@
     {
       "id": "fled",
       "name": "Streak Continues",
-      "text": "He ran off through the playground. Several parents have now also called 911. And their lawyers.",
+      "text": "He ran north through the park. He was at the chairs by noon.",
       "when": {
         "fled": true
       }
@@ -445,8 +436,709 @@
     {
       "id": "ducks",
       "name": "Blessing Revoked",
-      "text": "It went wrong at the duck pond. The ducks have issued no comment.",
+      "text": "It went wrong at the duck pond. The wedding was moved indoors.",
       "when": {}
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "suit",
+        "kind": "floatingSuit",
+        "at": "callerStart",
+        "rotY": 1.1,
+        "off": {
+          "x": -7.6,
+          "y": 0.05,
+          "z": 2.4
+        }
+      },
+      {
+        "id": "bench",
+        "kind": "parkBench",
+        "at": "callerStart",
+        "off": {
+          "x": -4.0,
+          "z": 4.2
+        },
+        "rotY": -1.5708
+      },
+      {
+        "id": "wine",
+        "kind": "wineBottle",
+        "at": "callerStart",
+        "off": {
+          "x": -4.05,
+          "y": 0.45,
+          "z": 3.7
+        }
+      },
+      {
+        "id": "arch",
+        "kind": "weddingArch",
+        "at": "callerStart",
+        "off": {
+          "x": -1.6,
+          "z": 9.6
+        },
+        "rotY": 3.1416
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "callerStart",
+        "off": {
+          "x": -5.5,
+          "z": 0.6
+        },
+        "to": "suit"
+      },
+      "jogger": {
+        "off": {
+          "x": -2.4,
+          "z": -2.6
+        },
+        "to": "driver",
+        "wear": ["headphones"],
+        "arms": "hipHands"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Oh my God! Tell Paul! Somebody tell Paul!", "Aah! It hurts! It really, really hurts!"],
+      "hit": ["Ow! I'm doing a wedding!", "Ow! In the face? I've gotta be in pictures!"],
+      "tased": ["Aah! Aah, I'm wet! I'm wet!", "Aah! Aah, stop! Oh god, stop!"],
+      "sprayed": ["Aah! Aah, my eyes! Get me to the water!"],
+      "held": ["It's cold! The ground's cold!", "Ow! Careful! I'm barely wearing anything!"],
+      "running": ["I'm gonna be late!", "I'll come back! I'll come back after the cake!"],
+      "givesUp": ["Okay! Okay. I'm down. I'm in the mud."]
+    },
+    "jogger": {
+      "shot": ["Aah! I was just running!"],
+      "hit": ["Ow! Hey! I'm the one who called!"],
+      "scared": ["Okay, I'm gonna keep running. I'm gonna go."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "pond",
+      "acted": true,
+      "within": 8,
+      "start": "start",
+      "away": {
+        "dist": 11,
+        "lines": ["Are you staying for the rest?", "Fine! I'll start from the top! Dearly beloved!"]
+      },
+      "broken": {
+        "gun": [
+          "Whoa! I don't have anything! Look at me! Where would I have anything?",
+          "Okay! Everybody stay calm! Ducks, stay calm!"
+        ],
+        "tased": ["Aah! I'm wet! I'm wet!", "Okay! Okay! No more!"],
+        "cuffed": [
+          "Can we go past the chairs? Just so they know I came?",
+          "Tell Paul I had it. Tell him I had the whole thing."
+        ],
+        "order": ["I'm in the middle of something!", "Okay, okay. Man. Okay."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["beloved", "runner", "shh"]
+        },
+        {
+          "id": "beloved",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Dearly beloved! We are gathered here today, in front of, in front of all of you-"
+            },
+            {
+              "who": "officer",
+              "say": "Hey. Sir?",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "to witness these two people! Who love each other!"
+            },
+            {
+              "who": "officer",
+              "say": "Sir. Turn around."
+            }
+          ],
+          "next": "turn"
+        },
+        {
+          "id": "runner",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "He's been doing that for twenty minutes. I've been around six times."
+            },
+            {
+              "who": "officer",
+              "say": "Doing what?"
+            },
+            {
+              "who": "jogger",
+              "say": "I think he's marrying the ducks."
+            },
+            {
+              "who": "driver",
+              "say": "Dearly beloved!"
+            },
+            {
+              "who": "jogger",
+              "say": "There. See?"
+            },
+            {
+              "who": "officer",
+              "say": "Sir! Hey, turn around for me."
+            }
+          ],
+          "next": "turn"
+        },
+        {
+          "id": "shh",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Not now! I'm right in the middle of it!"
+            },
+            {
+              "who": "officer",
+              "say": "In the middle of what?"
+            },
+            {
+              "who": "driver",
+              "say": "Dearly beloved! We are gathered here today to-"
+            },
+            {
+              "who": "officer",
+              "say": "Hey. Turn around.",
+              "gap": 0
+            }
+          ],
+          "next": "turn"
+        },
+        {
+          "id": "turn",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "What? What! I had it! I had the whole thing!"
+            },
+            {
+              "who": "officer",
+              "say": "Where are your clothes?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm working!"
+            },
+            {
+              "who": "officer",
+              "say": "You're in your underwear."
+            },
+            {
+              "who": "driver",
+              "say": "They don't mind!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who doesn't mind?",
+                "say": "Who doesn't mind?",
+                "next": "ducks"
+              },
+              {
+                "label": "What are you working on?",
+                "say": "What are you working on?",
+                "next": "working"
+              },
+              {
+                "label": "Have you been drinking?",
+                "say": "How much have you had to drink today?",
+                "next": "drink"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ducks",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "suit"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Them! They've been great! They've been here the whole time, nobody's walked out, nobody's on their phone-"
+            },
+            {
+              "who": "jogger",
+              "say": "Sorry. I called it in.",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "You called the cops on me?"
+            },
+            {
+              "who": "jogger",
+              "say": "I did, but that was before the part about the canoe."
+            }
+          ],
+          "next": "wedding"
+        },
+        {
+          "id": "working",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The ceremony! It's at noon!"
+            },
+            {
+              "who": "officer",
+              "say": "What ceremony?"
+            }
+          ],
+          "next": "wedding"
+        },
+        {
+          "id": "drink",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "A little."
+            },
+            {
+              "who": "officer",
+              "say": "How much is a little?"
+            },
+            {
+              "who": "driver",
+              "say": "It was a small bottle."
+            },
+            {
+              "act": {
+                "who": "jogger",
+                "do": "point",
+                "to": "wine"
+              }
+            },
+            {
+              "who": "jogger",
+              "say": "It's a regular bottle. It's right there on the bench."
+            },
+            {
+              "who": "driver",
+              "say": "I was nervous!"
+            },
+            {
+              "who": "officer",
+              "say": "About what?"
+            }
+          ],
+          "next": "wedding"
+        },
+        {
+          "id": "wedding",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "arch"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "My brother's getting married! At noon! Over there! And I'm the one that's doing it!"
+            },
+            {
+              "who": "officer",
+              "say": "You're doing the wedding."
+            },
+            {
+              "who": "driver",
+              "say": "He asked me! He could've had a priest! He could've had anybody, and he calls me up, he's crying, I'm crying, and he goes, I want it to be you."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "jogger",
+              "say": "Oh, that's so nice."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. So where's your suit?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is that it in the water?",
+                "say": "Is that your suit in the pond?",
+                "if": "sawSuit",
+                "next": "suit"
+              },
+              {
+                "label": "You can't do it like this",
+                "say": "You can't marry anybody like this.",
+                "next": "like"
+              },
+              {
+                "label": "What time is it now?",
+                "say": "You know it's eleven thirty, right?",
+                "next": "time"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "suit"
+            }
+          }
+        },
+        {
+          "id": "suit",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "suit"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It got wet."
+            },
+            {
+              "who": "officer",
+              "say": "How'd it get wet?"
+            },
+            {
+              "who": "driver",
+              "say": "I was in it."
+            },
+            {
+              "who": "officer",
+              "say": "You went in the pond in your suit."
+            },
+            {
+              "who": "driver",
+              "say": "I had to walk around! I think better when I walk around, and I was doing the vows, and then it got deep. So I took it off. What was I gonna do, wear it?"
+            }
+          ],
+          "next": "paper"
+        },
+        {
+          "id": "like",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I know that! I'm not an idiot! It's drying!"
+            },
+            {
+              "who": "officer",
+              "say": "Where?"
+            },
+            {
+              "act": {
+                "who": "jogger",
+                "do": "point",
+                "to": "suit"
+              }
+            },
+            {
+              "who": "jogger",
+              "say": "It's in the pond."
+            },
+            {
+              "who": "driver",
+              "say": "It's soaking and then it's drying!"
+            }
+          ],
+          "next": "paper"
+        },
+        {
+          "id": "time",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No, it isn't."
+            },
+            {
+              "who": "officer",
+              "say": "It's eleven thirty."
+            },
+            {
+              "who": "driver",
+              "say": "It was nine! I just looked, it was nine!"
+            },
+            {
+              "who": "jogger",
+              "say": "It's eleven thirty-four."
+            },
+            {
+              "who": "driver",
+              "say": "Oh, shit. Oh, shit, shit. Okay. Dearly beloved!"
+            },
+            {
+              "who": "officer",
+              "say": "No. No, stop. Talk to me."
+            }
+          ],
+          "next": "paper"
+        },
+        {
+          "id": "paper",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Don't you have it written down?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "It's in the jacket."
+            },
+            {
+              "who": "jogger",
+              "say": "Oh no."
+            },
+            {
+              "who": "driver",
+              "say": "I worked on it for a month! And I got the first part, I know the first part, and then it's something about a canoe and I don't know what comes after the canoe!"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Just breathe. What's your brother's name?"
+            },
+            {
+              "who": "driver",
+              "say": "Paul."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Can Paul come get you?"
+            },
+            {
+              "who": "driver",
+              "say": "Do not call Paul! He'll think I'm drunk!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Do it for me. Quick",
+                "say": "Okay. Do it once for me, quick, and then we get you some pants.",
+                "next": "run"
+              },
+              {
+                "label": "Get your suit, let's go",
+                "say": "Go get your suit. I'll walk you over there.",
+                "next": "go"
+              },
+              {
+                "label": "You're under arrest",
+                "say": "Turn around. You're in your underwear in a public park.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "run",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For real?"
+            },
+            {
+              "who": "officer",
+              "say": "Quick."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay. Dearly beloved. We're here because my brother met a girl in a canoe. And he can't swim. And he got in it anyway."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "jogger",
+              "say": "That's it. That's the whole thing. Just say that."
+            },
+            {
+              "who": "driver",
+              "say": "There was more to it."
+            },
+            {
+              "who": "jogger",
+              "say": "No. Don't do more."
+            },
+            {
+              "who": "officer",
+              "say": "Alright. Go get your suit out of the water."
+            },
+            {
+              "act": {
+                "piece": "suit",
+                "set": "gone"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": "towel"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "You wanna come? There's a taco guy."
+            },
+            {
+              "who": "officer",
+              "say": "No. I'm working."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's soaking wet!"
+            },
+            {
+              "who": "officer",
+              "say": "It's a wet suit or it's that. Pick one."
+            },
+            {
+              "who": "driver",
+              "say": "He's gonna kill me. His wife's gonna kill me, she's not even his wife yet and she's gonna kill me."
+            },
+            {
+              "who": "jogger",
+              "say": "I've got a jacket in my car. It's pink, though."
+            },
+            {
+              "who": "driver",
+              "say": "How pink?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Take the jacket, man."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's at noon! You can't, it's at noon!"
+            },
+            {
+              "who": "officer",
+              "say": "You should've thought about that before the wine."
+            },
+            {
+              "who": "jogger",
+              "say": "You're gonna arrest him? He's doing his brother's wedding."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, you called me."
+            },
+            {
+              "who": "driver",
+              "say": "Then you gotta do it! Somebody's gotta go over there and do it! It's Paul and Steph!"
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "acted": true,
+      "within": 8,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "So who's doing the wedding?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't know."
+            },
+            {
+              "who": "jogger",
+              "say": "Can I do it? I heard it like six times."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "acted": true,
+      "with": "jogger",
+      "within": 12,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "He didn't have anything! He was in his underwear!"
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ]
 }
