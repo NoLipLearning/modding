@@ -8,7 +8,7 @@ import { toonUnique } from './style';
  * with the starts, stops and corners eased, and times his paws to the ground he really covers.
  */
 
-export type DogMode = 'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play';
+export type DogMode = 'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean';
 
 export type DogView = {
   root: THREE.Group;
@@ -21,6 +21,8 @@ export type DogView = {
   ): void;
   /** The spot between his ears, in the world: where a hand that pets him goes. */
   crown(out: THREE.Vector3): THREE.Vector3 | null;
+  /** Where his teeth are, in the world. */
+  mouth(out: THREE.Vector3): THREE.Vector3 | null;
   dispose(): void;
 };
 
@@ -89,9 +91,13 @@ export function readDog(buf: ArrayBuffer): Model {
   return { head, geos };
 }
 
+/** From the head joint to his teeth. */
+const MOUTH = new THREE.Vector3(0, -0.05, 0.235);
+
 /** What his body does for each thing the sim says he is doing. */
 export function wantFor(mode: DogMode, speed: number, turn: number, t: number, look: number): Want {
-  const move = speed < 0.12 ? 'stand' : speed < 0.75 ? 'walk' : speed < 1.7 ? 'trot' : 'run';
+  const move =
+    speed < 0.12 ? 'stand' : speed < 0.75 ? 'walk' : speed < 1.7 ? 'trot' : speed < 4 ? 'run' : 'sprint';
   const base = { move, speed, turn } as const;
   // Every few seconds of sitting he tips his head, one way and then the other.
   const tilt = [0, 1, 0, -1][Math.floor(t / 1.7) % 4]!;
@@ -104,6 +110,25 @@ export function wantFor(mode: DogMode, speed: number, turn: number, t: number, l
       return { ...base, sit: move === 'stand', tilt: Math.sin(t * 2.6) * 0.45, look, lookUp: 0.9, happy: 1 };
     case 'play':
       return { ...base, bow: move === 'stand' && t % 3.4 < 1.9, look, happy: 1 };
+    case 'tug':
+      // Front end down, back end up, shaking the cloth.
+      return {
+        ...base,
+        bow: move === 'stand',
+        lookUp: -1.6,
+        tilt: Math.sin(t * 17) * 0.9 * Math.max(0, Math.sin(t * 2.3) + 0.4),
+        happy: 1,
+      };
+    case 'lean':
+      // Sat against somebody's leg (it is on his left), head up on their thigh.
+      return {
+        ...base,
+        sit: move === 'stand',
+        lean: move === 'stand' ? 1 : 0,
+        look: 0.3 + Math.sin(t * 0.6) * 0.12,
+        lookUp: 0.7,
+        happy: 0.9,
+      };
     case 'bark':
       return { ...base, look, lookUp: Math.max(0, Math.sin(t * 14)) * 0.8, happy: 0.2 };
     case 'walk':
@@ -185,6 +210,12 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       root.updateWorldMatrix(true, true);
       head.worldToLocal(ear.getWorldPosition(out)).setX(0);
       return head.localToWorld(out);
+    },
+    mouth(out) {
+      const head = dog?.bone.head;
+      if (!head) return null;
+      root.updateWorldMatrix(true, true);
+      return head.localToWorld(out.copy(MOUTH));
     },
     dispose() {
       gone = true;
