@@ -1,4 +1,3 @@
-import { BODY_SCALE, POSES, RIG } from '@ci/sim';
 import { describe, expect, test } from 'vitest';
 import { createLife } from '../src/render/life';
 
@@ -61,52 +60,28 @@ describe('hit wobble', () => {
 });
 
 describe('walking with busy hands', () => {
-  test('armsHeld keeps the arms on the gun or gurney while the legs still walk', () => {
+  test('armsHeld keeps the arms on the gun or gurney while they still walk', () => {
     const pose = new Array(16).fill(0);
     pose[0] = 1;
     const run = (armsHeld: boolean) => {
       const l = createLife(1);
       let maxArm = 0;
-      let maxLeg = 0;
       for (let i = 0; i <= 60; i++) {
         const out = l.apply(pose, { t: i / 30, x: i * 0.1, z: 0, yaw: 0, lookAt: null, armsHeld });
         maxArm = Math.max(maxArm, Math.abs(out[6]!));
-        maxLeg = Math.max(maxLeg, Math.abs(out[12]!));
       }
-      return { maxArm, maxLeg };
+      // The legs themselves are steps.test.ts; this is what they are given to walk with.
+      return { maxArm, ...l.gait };
     };
     const free = run(false);
     const held = run(true);
     expect(free.maxArm).toBeGreaterThan(0.2);
     expect(held.maxArm).toBeLessThan(0.05);
-    expect(held.maxLeg).toBeGreaterThan(0.2);
+    expect(held.moving).toBe(true);
+    expect(held.speed).toBeCloseTo(3, 1);
+    expect(held.phase).toBeGreaterThan(2 * Math.PI);
+    expect(held.phase).toBeCloseTo(free.phase, 9);
   });
-});
-
-test.each([30, 60, 120])('planted foot stays within 2 cm at %i fps', (fps) => {
-  for (const speed of [1, 1.55, 2]) {
-    const life = createLife(1);
-    let start: number | undefined;
-    let worst = 0;
-    let contacts = 0;
-    for (let i = 0; i <= 4 * fps; i++) {
-      const t = i / fps;
-      const z = t * speed;
-      const p = life.apply(POSES.idle, { ...at(t), z });
-      const hip = p[12]!;
-      const knee = p[13]!;
-      if (t < 1 || knee > 0.09 || Math.abs(hip) > 0.35 * Math.min(1, (speed - 0.35) / 1.2)) {
-        start = undefined;
-        continue;
-      }
-      const foot = z - BODY_SCALE * (RIG.thigh * Math.sin(hip) + RIG.shin * Math.sin(hip + knee));
-      if (start === undefined) contacts++;
-      start ??= foot;
-      worst = Math.max(worst, Math.abs(foot - start));
-    }
-    expect(contacts).toBeGreaterThanOrEqual(3);
-    expect(worst).toBeLessThan(0.02);
-  }
 });
 
 describe('talking', () => {

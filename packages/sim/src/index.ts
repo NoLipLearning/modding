@@ -46,6 +46,7 @@ export {
 } from './scene';
 export { collide, OFFICER_RADIUS } from './player';
 export { tripping, updateTrip, TRIP_FLY, TRIP_WIND, type TripState } from './trip';
+export * from './gait';
 export * from './skeleton';
 export {
   raycast,

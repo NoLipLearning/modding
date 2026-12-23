@@ -314,6 +314,22 @@ describe('how the faces move', () => {
     }
   });
 
+  it('do not bounce like a balloon in time with the steps', () => {
+    // A walk's small rise and fall, at the head's own favourite rhythm.
+    const swing = (bounce?: number) => {
+      const s = createSlosh();
+      const seen: number[] = [];
+      for (let i = 0; i < 180; i++) {
+        s.step(1 / 60, 0, 1.4 + 0.01 * Math.sin((25 * i) / 60), i / 30, bounce);
+        if (i > 90) seen.push(Math.abs(s.off.y));
+      }
+      return Math.max(...seen);
+    };
+    expect(swing(0.2)).toBeLessThan(0.008);
+    // Falling, all of it counts.
+    expect(swing()).toBeGreaterThan(0.02);
+  });
+
   it('keep the eyes on whoever they are watching', () => {
     const v = createHumanView(LOOK, new THREE.Scene());
     const cam = new THREE.PerspectiveCamera();
