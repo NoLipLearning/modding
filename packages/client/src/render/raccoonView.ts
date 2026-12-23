@@ -108,23 +108,35 @@ const BULK = 1.12;
 const TIERS = [2.5, 6.5] as const;
 const CLOSE_UPS = 6;
 
+/** How one is moving when all there is to go by is a single list, as after a jump in the video. */
+const going = (d: readonly number[], i: number): [number, number, number, number] => {
+  const v = d[i + 5] === P.run ? 3.5 : d[i + 5] === P.walk ? 0.8 : 0;
+  return [Math.sin(d[i + 4]!) * v, 0, Math.cos(d[i + 4]!) * v, 0];
+};
+
 export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
   const grow = typeof Worker !== 'undefined';
-  // The finest skin takes a while to grow, so it is made on the side and put on when it is ready.
-  const flocks = KINDS.map((k) =>
-    createRaccoonFlock(scene, k, ROOM, grow ? [FINE[1], FINE[1], FINE[2]] : FINE),
-  );
+  // The finer skins take a while to grow, so they are made on the side and put on when they are ready.
+  const flocks = KINDS.map((k) => createRaccoonFlock(scene, k, ROOM, grow ? FINE.map(() => FINE[2]) : FINE));
   let worker: Worker | null = null;
   if (grow) {
     worker = new Worker(new URL('./raccoonWorker.ts', import.meta.url), { type: 'module' });
+    let due = 0;
     worker.onmessage = ({ data }: MessageEvent<SkinAnswer>) => {
       const g = new THREE.BufferGeometry();
       g.setIndex(new THREE.BufferAttribute(data.index, 1));
       for (const [k, [a, n]] of Object.entries(data.parts))
         g.setAttribute(k, new THREE.BufferAttribute(a as Float32Array, n));
-      flocks[data.id]!.wear(0, g);
+      flocks[data.id]!.wear(data.tier, g);
+      if (--due) return;
+      worker?.terminate();
+      worker = null;
     };
-    KINDS.forEach((look, id) => worker!.postMessage({ id, look, fine: FINE[0] } satisfies SkinJob));
+    for (const tier of [1, 0] as const)
+      KINDS.forEach((look, id) => {
+        due++;
+        worker!.postMessage({ id, tier, look, fine: FINE[tier] } satisfies SkinJob);
+      });
   }
   const meatMat = toonUnique({ vertexColors: true, raw: true });
   const meat = new THREE.InstancedMesh(meatGeo(), meatMat, ROOM * KINDS.length);
@@ -166,12 +178,12 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
       who.quick = 9;
       const root = new THREE.Matrix4();
       c = {
-        who, kind, row, at: here(), v: [0, 0, 0, 0], said: here(), saidV: [0, 0, 0, 0], saidAt: t, t, pose, since: t - 9,
+        who, kind, row, at: here(), v: going(d, i), said: here(), saidV: going(d, i), saidAt: t, t, pose, since: t - 9,
         move: 'sniff', tier: 2, root, pass, drawn: { root, who, row, seed: id + 1, noTail: d[i + 6]! < 0 },
       }; // prettier-ignore
       seen.set(id, c);
       c.move = moveOf(c, pose, t);
-      who.step(0.5, c.move, 0, 0, 60);
+      who.step(0.5, c.move, Math.hypot(c.v[0], c.v[2]) / size, 0, 60);
     }
     const dt = t - c.t;
     c.t = t;

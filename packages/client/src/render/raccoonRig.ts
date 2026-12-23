@@ -447,7 +447,8 @@ export function createRaccoonFlock(
   fine: readonly number[] = FINE,
 ) {
   const j = joints(look);
-  const skins: Skins = fine.map((f) => raccoonGeometry(j, f));
+  const grown = new Map([...new Set(fine)].map((f) => [f, raccoonGeometry(j, f)]));
+  const skins: Skins = fine.map((f) => grown.get(f)!);
   const data = new Float32Array(COLS * cap * 4);
   const tex = new THREE.DataTexture(data, COLS, cap, THREE.RGBAFormat, THREE.FloatType);
   const uni = {

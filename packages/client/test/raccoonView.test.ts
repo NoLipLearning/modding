@@ -1,5 +1,5 @@
 import { buildCatalog } from '@ci/shared';
-import { createWorld, emptyInput, step, type World } from '@ci/sim';
+import { CRITTER_POSE, createWorld, emptyInput, step, type World } from '@ci/sim';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { contentFolder } from '../../sim/test/content';
@@ -106,6 +106,17 @@ describe('the raccoons in the picture', () => {
     }
     view.apply(gone, 500);
     expect(drawn(scene)).toBe(0);
+  });
+
+  it('keeps running through a jump in the incident video, paused or not', () => {
+    const run = [1, 5, 0, 5, Math.PI / 2, CRITTER_POSE.run, 1];
+    const walk = [2, 9, 0, 5, 0, CRITTER_POSE.walk, 1];
+    view.apply({ up: [...run, ...walk], dead: [] }, 900);
+    for (let i = 0; i < 5; i++) view.apply({ up: [...run, ...walk], dead: [] }, 900);
+    expect([view.where(1)!.move, view.where(2)!.move]).toEqual(['go', 'go']);
+    expect(view.where(1)!.at[0]).toBeCloseTo(5);
+    view.apply({ up: [...run, ...walk], dead: [] }, 900 + 1 / 60);
+    expect(view.where(1)!.at[0]).toBeGreaterThan(5.03);
   });
 
   it('never snaps from one move to another', () => {
