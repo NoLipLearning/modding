@@ -106,3 +106,5 @@ costs you time, in the form "do this, because that happened".
 - The officer's own hands (Dec 23): moves are keys in `gestureKeys.ts`, smoothed by a spring in `handMath.ts` and drawn by one bending hand
   and arm a side (`handRig.ts`). Look at them all at `/hands.html?play`, or in a call with `/talk.html` and `handAt('wag', 0.5)`. Write a
   hand's turn as quaternions along the short way round: blending two directions flipped the hand over in one frame, which only a test saw.
+- A thing worked out from last picture's matrices goes with last picture's time step (Dec 23): the heads' wobble divided the old position by the new
+  `dt`, and a steady run shook whenever a picture came late. Film faces changing with `/faces.html?show=film`, not just holding still.
