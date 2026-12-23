@@ -1,7 +1,8 @@
-import type { BeatName, LineBeat } from '@ci/shared';
+import { HANDS, type BeatName, type HandName, type LineBeat } from '@ci/shared';
 import { BEAT_DEFS as DEFS, type Reach } from './beatDefs';
 import { through } from './keys';
 import { POSE_KEYS, type PoseKey } from './skeleton';
+import type { World } from './types';
 
 /**
  * Beats: the small things people do with their hands, head and shoulders on the words they say, and
@@ -32,6 +33,9 @@ const track = (keys: readonly (readonly (number | undefined)[])[], c: number, t:
     (i) => (i === 0 || i > keys.length ? 0 : (keys[i - 1]![c] ?? 0)),
     t,
   );
+
+/** Seconds into a beat of a line that its stroke lands, so it can set off that much early. */
+export const strokeAt = (b: LineBeat): number => (b.hands ? HANDS[b.hands] : b.do ? beatInfo(b.do).hit : 0);
 
 /** Which arms are free to do it: not cuffed, not propping the body up, not in somebody's grip. */
 export type FreeArms = 'both' | 'left' | 'right' | 'none';
@@ -213,14 +217,34 @@ const SAID: readonly [RegExp, readonly BeatName[]][] = [
   [/\b(you|you're|your|y'all|you've)\b/i, ['point', 'palm', 'chinUp']],
   [/\b(i'm|i've|my|me|mine|myself)\b/i, ['self', 'palm']],
 ];
-/** The same for the officer, who is only seen as hands. */
-const ORDERED: readonly [RegExp, BeatName][] = [
-  [/\b(dispatch|twelve|ten-\w+|e\.m\.s\.|in custody|copy)\b/i, 'radio'],
-  [/\b(step out|get out|come on|come here|stand up)\b/i, 'beckon'],
-  [/\b(stop|do not|don't|hang on|hold on|sit tight|wait)\b/i, 'stop'],
-  [/\b(hands behind|lay down|turn around|over there|right there|there|sign)\b/i, 'point'],
-  [/\b(you|you're|your|you've)\b/i, 'point'],
-  [/\b(i don't know|i can't|not going to|either way|all you had to do|well)\b/i, 'palm'],
+/** The same for the officer, who is only seen as hands (stage.ts, HANDS). */
+const ORDERED: readonly [RegExp, readonly HandName[]][] = [
+  [/\b(dispatch|twelve|ten-\w+|e\.m\.s\.|in custody|copy)\b/i, ['radio']],
+  [/\b(hands behind|behind your back)\b/i, ['crossWrists']],
+  [/\b(turn around|face away|spin around)\b/i, ['turnRound']],
+  [/\b(hands up|see your hands|see both hands|show me your hands)\b/i, ['handsUp']],
+  [/\b(on the wheel|steering wheel)\b/i, ['wheel']],
+  [/\b(turn it off|shut it off|the car off|engine off)\b/i, ['keyTwist']],
+  [/\b(drop it|drop the|put it down|let go)\b/i, ['dropIt']],
+  [/\b(on the ground|get on the floor|get down|lay down|on your knees|sit down)\b/i, ['pointDown']],
+  [/\b(license|registration|insurance|some i\.?d\.?)\b/i, ['handOut']],
+  [/\b(step out|get out|come here|come over here|stand up|over here)\b/i, ['beckon', 'crook']],
+  [/\b(take it easy|easy|calm down|relax|slow down|just breathe|settle down)\b/i, ['easyNow']],
+  [/\b(back up|get back|step back|go home|move along|get going|have a good)\b/i, ['shoo']],
+  [/\b(whoa|hang on|hold on|sit tight|wait a)\b/i, ['stopBoth', 'stop']],
+  [/(?<=^|[.!?,] )(stop|do not|don't)\b/i, ['stop', 'wag']],
+  [/\b(sign|right there)\b/i, ['point']],
+  [/\b(over there|out there|down the road|the street)\b/i, ['pointAway']],
+  [/\b(my car|back there|behind you|behind me)\b/i, ['thumbBack']],
+  [/\b(first|two things|three things|a couple of things)\b/i, ['count']],
+  [/\b(good evening|good morning|good afternoon|hello|hey there|hi)\b/i, ['hello']],
+  [/\b(look at me|eyes on|watching you)\b/i, ['watching']],
+  [/(?<=^|[.!?] )(no|nope)\b/i, ['wag', 'chop']],
+  [/\b(i don't know|i can't|not going to|either way|all you had to do|well|why|what)\b/i, ['palm', 'shrug']],
+  [/\b(perfect|great|good|thank you|thanks)\b/i, ['okay', 'thumbsUp']],
+  [/\b(have to|need to|got to|every|all|dollars)\b/i, ['chop', 'chops']],
+  [/\b(you|you're|your|you've)\b/i, ['point', 'palm']],
+  [/\b(i'm|i've|my|talk to me|listen to me|for me)\b/i, ['self', 'palm']],
 ];
 
 /** At least this long between two beats of the same person (seconds). */
@@ -231,13 +255,14 @@ export function autoBeats(text: string, who: string, secs: number, listener?: st
   const out: LineBeat[] = [];
   const at: number[] = [];
   const officer = who === 'officer';
-  for (const [i, [words, dos]] of (officer ? ORDERED.map(([w, d]) => [w, [d]] as const) : SAID).entries()) {
+  for (const [i, [words, dos]] of (officer ? ORDERED : SAID).entries()) {
     const m = words.exec(text);
     if (!m) continue;
     const t = wordTime(text, m[0], secs);
     if (at.some((x) => Math.abs(x - t) < APART)) continue;
     at.push(t);
-    out.push({ do: dos[pick(text + i, dos.length)]!, on: m[0] });
+    const it = dos[pick(text + i, dos.length)]!;
+    out.push(officer ? { hands: it as HandName, on: m[0] } : { do: it as BeatName, on: m[0] });
     if (out.length >= Math.min(3, 1 + Math.floor(secs / 2))) break;
   }
   if (!out.length && !officer && secs > 0.8) {
@@ -270,6 +295,17 @@ export function autoBeats(text: string, who: string, secs: number, listener?: st
     out.push({ do: soft[pick(text, soft.length)]!, who: listener, on: last });
   }
   return out;
+}
+
+/** The officer (`oi`) does something with their hands: the client shows it. */
+export function officerBeat(world: World, b: { do?: BeatName; hands?: HandName }, oi = 0): void {
+  world.events.push({
+    t: world.t,
+    type: 'beat',
+    ...(b.do ? { do: b.do } : {}),
+    ...(b.hands ? { hands: b.hands } : {}),
+    ...(oi > 0 ? { oi } : {}),
+  });
 }
 
 /** Beats whose words aren't in their line (a line that was reworded since). */

@@ -281,9 +281,9 @@ export const HAND_SHAPES = {
   can: {
     fingers: [curl(60, 62, 25), curl(60, 62, 25), curl(61, 62, 25), curl(40, 45, 25)],
     thumb: [
-      [0.75, 0.35, 0.6],
-      [0.55, 0.45, 0.7],
-      [-0.2, 0.5, 0.85],
+      [0.95, 0.35, 0.4],
+      [0.75, 0.6, 0.35],
+      [0.0, 0.75, 0.75],
     ],
   },
   /** Pointing: the index finger out straight, the rest curled into the palm (it presses the bodycam's button). */
