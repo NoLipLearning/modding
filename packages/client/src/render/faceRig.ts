@@ -131,6 +131,8 @@ export function createFaceRig(o: {
     lean: 0,
   };
   let frame: ActorFrame | null = null;
+  /** The body has gone for good: healing it must not dress it again. */
+  let gone = false;
 
   const paint = (t: number, a: ActorFrame) => {
     pic ??= picture();
@@ -166,8 +168,11 @@ export function createFaceRig(o: {
   return {
     dressAs,
     /** Everything on the head right now bends with it (built with the body, before a call starts). */
-    dress: (refit = false) => bend.dress(o.neck, o.head(), refit),
+    dress(refit = false) {
+      if (!gone) bend.dress(o.neck, o.head(), refit);
+    },
     step(t: number, i: FaceInput) {
+      gone = false;
       const dt = t - last;
       // A jump (a new call, the replay wound back): settle straight into the new face.
       const jump = !(dt >= 0 && dt < 0.5);
@@ -256,10 +261,12 @@ export function createFaceRig(o: {
       hurtL = hurtR = 0;
       mouthAt = Infinity;
       due = 0;
-      bend.dress(o.neck, o.head(), true);
+      if (!gone) bend.dress(o.neck, o.head(), true);
     },
     /** Where a spot on the resting head (the head mesh's own units) is now. */
     bent: (p: THREE.Vector3) => bendPoint(shown, p),
+    /** For checks: the holes in the head. */
+    hurts: (): readonly Hurt[] => hurts,
     /** For checks: the controls as last drawn. */
     get frame() {
       return frame;
@@ -269,6 +276,7 @@ export function createFaceRig(o: {
     },
     /** The body is going: everything it borrowed goes back for the next one. */
     release() {
+      gone = true;
       bend.undress();
       if (pic) {
         spare.push(pic);

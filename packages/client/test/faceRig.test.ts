@@ -4,9 +4,10 @@ import { POSES } from '@ci/sim';
 import { mimed } from '../src/audio/lipWorker';
 import { MouthTrack } from '../src/audio/mouthTrack';
 import { createActor } from '../src/render/faceActing';
-import { bendPoint, bentMade } from '../src/render/faceBend';
+import { bendPoint, bentMade, createBend } from '../src/render/faceBend';
 import { drawEvery, facesDrawn, lookFrom } from '../src/render/faceRig';
 import { createHumanView, type HumanColors } from '../src/render/humanView';
+import { dropBody } from '../src/views';
 
 const LOOK: HumanColors = { skin: 0xd9a47c, top: 0x5a6a8a, bottom: 0x2a3550, hair: 0x202020, sex: 'm' };
 const STILL = { jaw: 0, st: 1, sq: 0, brow: 0, wob: 0, t: 0, puffL: 0, puffR: 0, pucker: 0, lean: 0 };
@@ -68,8 +69,7 @@ describe('rubber faces on the people in the game', () => {
       play(v, i, i + 0.1);
       v.carve('neck', new THREE.Vector3(0.05, 0.3, 0.2), 0.04, i);
       play(v, i + 0.1, i + 0.2, 'pain');
-      v.disposePerformance();
-      v.root.removeFromParent();
+      dropBody(v);
     };
     one(1);
     one(2);
@@ -91,6 +91,31 @@ describe('rubber faces on the people in the game', () => {
       right += v.rig!.frame!.er;
     }
     expect(left).toBeLessThan(right * 0.8);
+  });
+
+  it('keep the blood on the face when the replay is wound back to after the shot', () => {
+    const v = createHumanView(LOOK, new THREE.Scene());
+    play(v, 60, 60.2, 'pain');
+    v.heal();
+    v.setClock(8);
+    v.carve('neck', new THREE.Vector3(0.12, 0.34, 0.2), 0.05, 3);
+    play(v, 10, 10.2, 'pain');
+    expect(v.rig!.hurts()).toHaveLength(1);
+    expect(v.rig!.hurts()[0]!.t).toBe(8);
+    v.heal();
+    expect(v.rig!.hurts()).toHaveLength(0);
+  });
+
+  it('bend unlit parts too (a headlamp beam), where the normals are never worked out', () => {
+    const src = new THREE.MeshBasicMaterial();
+    const neck = new THREE.Group();
+    const m = new THREE.Mesh(new THREE.BoxGeometry(), src);
+    neck.add(m);
+    createBend().dress(neck, neck);
+    const s = { uniforms: {}, vertexShader: THREE.ShaderLib.basic!.vertexShader };
+    (m.material as THREE.Material).onBeforeCompile(s as never, undefined as never);
+    expect(s.vertexShader.indexOf('bQ=bendHead')).toBeLessThan(s.vertexShader.indexOf('#if defined'));
+    expect(s.vertexShader.match(/vec3 bP=/g)).toHaveLength(1);
   });
 
   it('lie still when out, blink and look about when idle', () => {

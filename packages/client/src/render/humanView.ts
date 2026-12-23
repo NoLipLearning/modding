@@ -68,6 +68,8 @@ export type HumanView = {
    * Tears a ragged crater out of the sculpted body part on `pivot`. `local` is in that pivot's space
    * (the same space `pivots[...]` use), `radius` in world metres. Same seed, same hole.
    */
+  /** The moment what happens next belongs to: a replay wound back takes its shots again before the next picture. */
+  setClock(t: number): void;
   carve(pivot: JointName, local: THREE.Vector3Like, radius: number, seed: number, later?: boolean): void;
   /** Where a ray (pivot space, rig units) enters and leaves the sculpted part on `pivot`. */
   probe(
@@ -374,6 +376,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (!rig || pivot !== neck) return local;
       const k = sculpt.head.scale.x;
       return rig.bent(local.clone().divideScalar(k)).multiplyScalar(k);
+    },
+    setClock(t) {
+      clock = t;
     },
     carve(pivot, local, radius, seed, later) {
       sculpt.carve(pivot, local, radius, seed, later);

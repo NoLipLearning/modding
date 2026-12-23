@@ -90,6 +90,8 @@ export type WorldViews = {
   applyTeammates(f: Frame, recorded?: boolean): void;
   /** Plan 13: an officer's punch, shove, hop or hands-on act, for their body (partners and the video). */
   officerAct(e: SimEvent): void;
+  /** The face of the officer `h` stands for (`i` in the recording): lips on their own lines, out when dead. */
+  officerFace(h: HumanView, i: number, o: Frame['officer']): void;
 };
 
 /** The driver's seat in a car's own frame (matches the suspect's seat in the stopped sedan). */
@@ -489,6 +491,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         return h;
       });
     },
+    officerFace,
     officerAct(e) {
       if (e.type === 'cmd' || e.type === 'ask' || (e.type === 'speak' && e.who === 'officer'))
         talker = e.oi ?? 0;

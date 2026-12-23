@@ -31,7 +31,7 @@ const SETS: Record<string, One[]> = {
     { look: { hat: 'cap' } },
     { look: { hat: 'cap', glasses: true }, act: 'amused' as Performance['name'] },
     { look: { glasses: true, sex: 'f' }, face: 'hostile' },
-    { look: { hat: 'beanie', build: 'heavy' }, open: 3 },
+    { look: { hat: 'headlamp', build: 'heavy' }, open: 3 },
     { look: { hat: 'hardhat' } as Partial<HumanColors>, face: 'pain' },
     { look: { old: true, glasses: true }, face: 'nervous' },
   ],
@@ -85,6 +85,7 @@ const people = set.map((o, i) => {
   );
   v.root.position.set((i % 6) * 3, 0, -Math.floor(i / 6) * 3);
   v.root.rotation.y = 0.25;
+  if (o.look?.hat === 'headlamp') v.carry.wear(['headlamp']);
   return v;
 });
 const head = new THREE.Vector3();

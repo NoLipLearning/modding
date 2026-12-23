@@ -75,14 +75,15 @@ function bent(src: THREE.Material): Bent {
   mat.onBeforeCompile = (s, r) => {
     before.call(mat, s, r);
     Object.assign(s.uniforms, { uBendA: k.a, uBendB: k.b, uBendC: k.c, uToHead: k.to, uFromHead: k.back });
+    // Worked out at the very top: a plain (unlit) material skips the part about normals altogether.
     s.vertexShader =
       GLSL +
       '\n' +
       s.vertexShader
+        .replace('void main() {', 'void main() {\nvec3 bP=(uToHead*vec4(position,1.)).xyz, bQ=bendHead(bP);')
         .replace(
           '#include <beginnormal_vertex>',
-          `vec3 bP=(uToHead*vec4(position,1.)).xyz, bQ=bendHead(bP);
-vec3 objectNormal=normal;
+          `vec3 objectNormal=normal;
 { vec3 n=normalize(mat3(uToHead)*normal), a=normalize(abs(n.y)<.9?cross(n,vec3(0.,1.,0.)):cross(n,vec3(1.,0.,0.))), b=cross(n,a);
   vec3 u=bendHead(bP+a*.002)-bQ, v=bendHead(bP+b*.002)-bQ;
   objectNormal=normalize(transpose(mat3(uToHead))*cross(u,v)); }`,
@@ -91,11 +92,6 @@ vec3 objectNormal=normal;
           '#include <begin_vertex>',
           '#include <begin_vertex>\ntransformed+=(uFromHead*vec4(bQ,1.)).xyz-(uFromHead*vec4(bP,1.)).xyz;',
         );
-    if (!s.vertexShader.includes('vec3 objectNormal=normal'))
-      s.vertexShader = s.vertexShader.replace(
-        'transformed+=',
-        'vec3 bP=(uToHead*vec4(position,1.)).xyz, bQ=bendHead(bP);\ntransformed+=',
-      );
   };
   mat.customProgramCacheKey = () => key + '/bend';
   return k;

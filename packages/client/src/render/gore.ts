@@ -505,6 +505,7 @@ export function createGore(
             // where it comes out. The capsule that was hit is rougher than the sculpt, so find the
             // real skin along the shot and dig there.
             const seed = hash32(e.t, part);
+            driver.setClock(e.t);
             if (head) spareEyes(entry, dir, seed);
             const hit = driver.probe(spec.pivot, entry.clone().addScaledVector(dir, -0.08), dir, 0.8);
             // Chunky (playtest: the neat little holes weren't what Eric wanted): the exit tears out a
