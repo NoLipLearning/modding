@@ -1,4 +1,5 @@
 import type { Frame } from '@ci/sim';
+import { fir } from './raccoonPlace';
 import { buildSet, type SetView } from './setKit';
 import * as THREE from 'three';
 import { hillGeometry, setTerrain } from './terrain';
@@ -297,7 +298,9 @@ export function buildLevelView(
         // Houses are built (walls, roof, windows, porch) by the world-detail pass.
         break;
       case 'tree':
-        addTree(props, x, z, prm.s as number, hash2(x, z));
+        // `h` makes it a tall fir that many metres high; without it, a yard tree of size `s`.
+        if (typeof prm.h === 'number') fir(props, x, z, prm.h, hash2(x, z) * 100, !!prm.low);
+        else addTree(props, x, z, prm.s as number, hash2(x, z));
         break;
       case 'mailbox':
         addMailbox(props, { x, y: 0, z, ry: x < 0 ? Math.PI / 2 : -Math.PI / 2 }, 0x2a3a5a);

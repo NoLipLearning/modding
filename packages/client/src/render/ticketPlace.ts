@@ -626,13 +626,17 @@ function tallGrass(p: SetParams): THREE.Group {
   const len = num(p.len, 30);
   const d = num(p.d, 2.4);
   const h = num(p.h, 0.8);
-  const greens = [toon(0x5a6e2c), toon(0x74803a), toon(0x8c8a48)];
-  const n = Math.min(900, Math.round(len * d * 7));
+  // Dry by default; `green` is a verge that gets its rain.
+  const greens = p.green
+    ? [toon(0x24401c), toon(0x2e4e20), toon(0x3a5c26)]
+    : [toon(0x5a6e2c), toon(0x74803a), toon(0x8c8a48)];
+  const n = Math.min(900, Math.round(len * d * (p.green ? 16 : 7)));
+  const thin = p.green ? Math.min(1, h * 0.75) : 1;
   for (let i = 0; i < n; i++) {
     const t = h * (0.55 + jit(i, 51) * 0.6);
     b.add(
       greens[i % 3]!,
-      new THREE.ConeGeometry(0.09 + jit(i, 52) * 0.07, t, 3, 1, true),
+      new THREE.ConeGeometry((0.09 + jit(i, 52) * 0.07) * thin, t, 3, 1, true),
       (jit(i, 53) - 0.5) * len,
       t / 2 + 0.02,
       (jit(i, 54) - 0.5) * d,
