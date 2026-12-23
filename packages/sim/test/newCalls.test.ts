@@ -1,3 +1,4 @@
+import { HIDE_S } from '../src/k9Track';
 import { describe, expect, test } from 'vitest';
 import { buildCatalog, type Incident } from '@ci/shared';
 import apartmentJson from '../../../content/levels/apartment.json';
@@ -97,9 +98,11 @@ describe('four new calls on the neighborhood map', () => {
         id,
       ).toBe(true);
       expect(
-        runUntil(w, (x) => x.driver.escaped, 60, still),
+        // He may get down behind something first, and only run on when nobody comes (k9Track.ts).
+        runUntil(w, (x) => x.driver.escaped, 60 + HIDE_S, still),
         id,
       ).toBe(true);
+      if (w.driver.hide) expect(w.driver.hide.phase, id).toBe('over');
     }
   });
 

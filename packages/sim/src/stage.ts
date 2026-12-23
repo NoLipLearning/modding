@@ -592,7 +592,7 @@ const GESTURE_ARMS: Record<Gesture, ArmAngles> = {
   throwHands: [-1.9, 0.75, -0.7, -1.9, -0.75, -0.7],
 };
 
-const BODY_POSES: Record<Exclude<Body, 'stand' | 'sit' | 'slouch' | 'sitForward'>, number[]> = {
+export const BODY_POSES: Record<Exclude<Body, 'stand' | 'sit' | 'slouch' | 'sitForward'>, number[]> = {
   sitFloor: pose({
     hipsY: 0.14,
     hipsRX: -0.12,

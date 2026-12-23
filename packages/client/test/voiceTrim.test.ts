@@ -19,8 +19,13 @@ describe("people's own takes are brought to talking level", () => {
     for (const [id, gain] of Object.entries(levels)) {
       expect(cast[id], id).toBeGreaterThan(0);
       expect(gain, id).toBeGreaterThanOrEqual(0.4);
-      expect(gain, id).toBeLessThanOrEqual(12);
+      expect(gain, id).toBeLessThanOrEqual(16);
     }
+  });
+
+  test('hardly anybody is stuck at the largest gain, still too quiet (343 takes were, Dec 23)', () => {
+    const most = Math.max(...Object.values(levels));
+    expect(Object.keys(levels).filter((id) => levels[id]! >= most).length).toBeLessThan(10);
   });
 });
 

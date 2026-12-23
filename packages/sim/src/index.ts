@@ -329,6 +329,8 @@ export { HORDE, HORDE_INCIDENT, hordeCivilians, hordeIncident } from './horde';
 export { CAST, CAST_LINES, castFor, dressAs, type CastId, type CastType } from './cast';
 export * from './chase';
 export { stopCar, stopCarMoving, stopCarWindow, stopCarYaw } from './stopCar';
+export { FOOD_LINES } from './k9';
+export { BOO_LINES } from './k9Bolt';
 export {
   callDog,
   canCallDog,
@@ -341,3 +343,11 @@ export {
   TOSS_LINES,
   WRONG_THINGS,
 } from './k9Find';
+export {
+  DOG_FOUND_LINES,
+  FOUND_HIDING_LINES,
+  LOST_LINES,
+  OFFER_LINE,
+  SCENT_LINES,
+  THERE_LINES,
+} from './k9Track';

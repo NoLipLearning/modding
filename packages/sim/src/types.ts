@@ -320,6 +320,10 @@ export type Driver = {
   dashTo?: Vec3;
   /** Where he is running to on a call that names no place for it (see `driver/runOff.ts`). */
   runTo?: Vec3;
+  /** Hiding from the officers, where they ran, and how long nobody has seen them (k9Track.ts). */
+  hide?: import('./k9Track').Hide;
+  trail?: Vec3[];
+  unseen?: number;
   fist?: DriverFists;
   /** Dec 19: how he builds up to a fight and struggles under force (see `driver/fight.ts`); plain data. */
   fight?: Fight;
