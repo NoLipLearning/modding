@@ -1,3 +1,4 @@
+import { limpPose, onFeet, type Legs } from '../gait';
 import type { Driver } from '../types';
 
 /**
@@ -25,35 +26,18 @@ export const legGone = (d: Driver, hitDamage: number): boolean =>
 /** States where the body is upright and its arms are its own to move. */
 const UPRIGHT = new Set<string>(['standing', 'holding', 'hands_up', 'flee', 'armed', 'reaching']);
 
+/** The legs they limp on: shot ones while they bleed, and (`sore`) the one they turned up with. */
+export const limpOf = (d: Driver, sore = true): Legs | '' => {
+  const on = (side: 'L' | 'R') => (d.bleed > 0 && legHurt(d, side)) || (sore && !!d.sore?.includes(side));
+  return ((on('L') ? 'L' : '') + (on('R') ? 'R' : '')) as Legs | '';
+};
+
 /** Adds the wound offsets to `out` (a pose, 16 angles). `running` is the stride phase when on the move. */
 export function woundPose(d: Driver, out: number[], t: number, running: number | null): void {
-  if (d.bleed <= 0 || d.hp <= 0) return;
+  if (d.hp <= 0) return;
   const upright = UPRIGHT.has(d.state);
-  const hurtL = legHurt(d, 'L');
-  const hurtR = legHurt(d, 'R');
-  if (upright && running !== null && (hurtL || hurtR)) {
-    // A limp: the hit leg takes a short stiff step (`swing` in gait.ts), the body dips onto it and leans forward.
-    const s = Math.sin(running);
-    for (const [hurt, sign] of [
-      [hurtL, 1],
-      [hurtR, -1],
-    ] as const) {
-      if (!hurt) continue;
-      out[0] = (out[0] ?? 0) - Math.max(0, -s * sign) * 0.07;
-    }
-    out[2] = (out[2] ?? 0) + 0.18;
-  } else if (upright && (hurtL || hurtR)) {
-    // Standing: the weight comes off the hit leg.
-    if (hurtL) {
-      out[12] = (out[12] ?? 0) - 0.18;
-      out[13] = (out[13] ?? 0) + 0.38;
-    }
-    if (hurtR) {
-      out[14] = (out[14] ?? 0) - 0.18;
-      out[15] = (out[15] ?? 0) + 0.38;
-    }
-    out[0] = (out[0] ?? 0) - 0.015;
-  }
+  if (upright) limpPose(out, limpOf(d, onFeet(out)), running);
+  if (d.bleed <= 0) return;
   if (!upright) return;
   const armed = d.gunOut || d.knifeOut;
   // A shot arm hangs, whatever the rest of the body is doing. The gun hand keeps its job while it

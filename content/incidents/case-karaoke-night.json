@@ -719,6 +719,7 @@
         "hold": "mic"
       },
       "otherMan": {
+        "limp": "R",
         "do": "sitFloor",
         "arms": "holdNose",
         "to": "driver",
