@@ -160,14 +160,45 @@ export function drawFace(
         g.globalAlpha = 1;
       }
       const small = mix(1, 0.6 * a.pupil, white) * (a.pupil > 1 ? mix(a.pupil ** 0.5, 1, white) : 1);
-      const sx = ex + a.gx * mix(0.009, 0.0115, white),
+      const sx = ex + a.gx * mix(0.009, 0.0115, white) - s * a.cross * mix(0.006, 0.0095, white),
         sy = ey + a.gy * mix(0.007, 0.0125, white);
       if (white > 0.02) {
         g.beginPath();
         g.ellipse(px(ex), py(ey), wx * U, wy * U, 0, 0, 7);
         if (white > 0.5) g.clip();
       }
-      ell(sx, sy, rx * small, ry * small, INK);
+      const charm = Math.max(a.star, a.heart);
+      if (charm > 0.3) {
+        // Stars or hearts, drawn as big as the eye allows.
+        const R = 0.0205 * Math.min(1.25, charm);
+        g.beginPath();
+        if (a.heart >= a.star) {
+          const y = ey - 0.002;
+          g.moveTo(px(ex), py(y - R));
+          for (const d of [1, -1])
+            g.bezierCurveTo(
+              px(ex + d * R * (d > 0 ? 1.5 : 0.45)),
+              py(y + (d > 0 ? -0.05 : 1.45) * R),
+              px(ex + d * R * (d > 0 ? 0.45 : 1.5)),
+              py(y + (d > 0 ? 1.45 : -0.05) * R),
+              px(ex),
+              py(y + (d > 0 ? 0.45 : -1) * R),
+            );
+          g.fillStyle = '#e0323c';
+        } else {
+          for (let i = 0; i < 10; i++) {
+            const q = (i * Math.PI) / 5 + 0.12 * Math.sin(a.t * 3 + s);
+            const d = R * (i % 2 ? 0.48 : 1.08);
+            g.lineTo(px(ex + d * Math.sin(q)), py(ey + d * Math.cos(q)));
+          }
+          g.fillStyle = '#f2b21b';
+        }
+        g.closePath();
+        g.fill();
+        g.strokeStyle = INK;
+        g.lineWidth = 0.0032 * U;
+        g.stroke();
+      } else ell(sx, sy, rx * small, ry * small, INK);
       ell(
         sx - 0.005 * small,
         sy + 0.0085 * small,
@@ -303,6 +334,36 @@ export function drawFace(
     ell(0.0895, y + 0.002, 0.0014, 0.0026, '#fff');
     g.globalAlpha = 1;
   }
+  if (a.vein > 0.1) {
+    // It stands out on the side of the forehead, and beats.
+    const v = clamp(a.vein, 0, 1.4);
+    for (const [x, y, h] of [
+      [0.028, 0.246, 1],
+      [0.037, 0.238, -1],
+    ] as const)
+      brush(
+        [
+          [x - 0.011 * v, y + 0.008 * h * v],
+          [x + 0.001 * h, y + 0.001 * h],
+          [x + 0.011 * v, y + 0.006 * h * v],
+        ],
+        0.0052 * v,
+        '#a32c2c',
+        0.35,
+        clamp(a.vein * 1.4),
+      );
+  }
+  if (a.snot > 0.08) {
+    const n = clamp(a.snot),
+      x = -0.009,
+      y = 0.115;
+    const len = 0.02 * n * (1 + 0.25 * Math.sin(a.t * 2.1));
+    g.globalAlpha = clamp(n * 2) * 0.9;
+    ell(x, y - len * 0.5, 0.0032, len * 0.55, '#b9d59a');
+    ell(x, y - len, 0.0045, 0.0052, '#b9d59a');
+    ell(x - 0.0012, y - len + 0.001, 0.0012, 0.0016, '#fff');
+    g.globalAlpha = 1;
+  }
   // Frown lines, brow lines, wrinkled nose.
   const frown = sm(0.2, 0.9, -(a.tl + a.tr) / 2 - (a.bl + a.br) * 0.25);
   for (const s of [1, -1]) {
@@ -353,7 +414,7 @@ export function drawFace(
     mix(a.wide, 1 + (a.wide - 1) * 0.7, talk) *
     (1 + 0.2 * L.wide - 0.46 * round) *
     (1 + 0.1 * clamp(a.smile));
-  const cx = 0.006 * a.slant;
+  const cx = 0.006 * a.slant + 0.017 * Math.tanh(a.side);
   const curve = a.smile * 0.0165 * mix(1, 0.8, talk);
   const slant = a.slant * 0.0065;
   const free = 1 - clamp(L.shut);

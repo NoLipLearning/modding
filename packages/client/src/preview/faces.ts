@@ -17,7 +17,13 @@ type One = {
   belly?: boolean;
   shock?: boolean;
   open?: number;
+  /** Changes along the way: from this second on, this face. */
+  cues?: [from: number, act: Performance['name'] | Face][];
+  /** Hit (or tased) at this second. */
+  jolt?: number;
+  zap?: number;
 };
+const CALM = ['calm', 'nervous', 'drunk', 'hostile', 'pain', 'out'];
 const HAIR = [0x3a2a1c, 0x8a6a40, 0x202020, 0xb0a898];
 const SKIN = [0xd9a47c, 0x8d5a3b, 0xe8bf9c, 0x5a3a28];
 const SETS: Record<string, One[]> = {
@@ -34,6 +40,12 @@ const SETS: Record<string, One[]> = {
     { look: { hat: 'headlamp', build: 'heavy' }, open: 3 },
     { look: { hat: 'hardhat' } as Partial<HumanColors>, face: 'pain' },
     { look: { old: true, glasses: true }, face: 'nervous' },
+    { look: { hat: 'cap', sex: 'f' }, act: 'laughing' as Performance['name'] },
+    { look: { hat: 'beanie', top: 0x334455 } },
+    { look: { hat: 'visor', sex: 'f', glasses: true } },
+    { look: { hat: 'beanie', sex: 'f', top: 0x774411 }, act: 'alarmed' as Performance['name'] },
+    { look: { glasses: true, top: 0x993322 }, act: 'disbelief' as Performance['name'] },
+    { look: { hat: 'hardhat', sex: 'f', top: 0x335577 }, face: 'hostile' },
   ],
   hurt: [
     { face: 'pain', shot: [[0.05, 0.14, 0.1, 0.035]] },
@@ -53,6 +65,47 @@ const SETS: Record<string, One[]> = {
         [0.02, 0.2, 0.1, 0.045],
         [-0.03, 0.12, -0.08, 0.08],
       ],
+    },
+  ],
+  // Each one goes through changes, starting two seconds in: for judging how they move.
+  film: [
+    {
+      cues: [
+        [2, 'furious'],
+        [3.2, 'calm'],
+      ],
+    },
+    {
+      cues: [
+        [2, 'laughing'],
+        [3.4, 'calm'],
+      ],
+    },
+    {
+      cues: [
+        [2, 'terrified'],
+        [3.2, 'calm'],
+      ],
+    },
+    {
+      cues: [
+        [2, 'smug'],
+        [3, 'disbelief'],
+      ],
+    },
+    {
+      cues: [
+        [2, 'pain'],
+        [3.6, 'out'],
+      ],
+      jolt: 2,
+    },
+    {
+      cues: [
+        [2, 'pain'],
+        [3.6, 'calm'],
+      ],
+      zap: 2,
     },
   ],
   crowd: Array.from({ length: 24 }, () => ({})),
@@ -85,25 +138,34 @@ const people = set.map((o, i) => {
   );
   v.root.position.set((i % 6) * 3, 0, -Math.floor(i / 6) * 3);
   v.root.rotation.y = 0.25;
-  if (o.look?.hat === 'headlamp') v.carry.wear(['headlamp']);
   return v;
 });
 const head = new THREE.Vector3();
 let hit = false;
 const pose = (t: number) => {
   lookFrom(cam);
+  scene.updateMatrixWorld();
   people.forEach((v, i) => {
     const o = set[i]!;
     v.applyPose(POSES.idle);
     v.update(t);
-    if (show !== 'crowd')
-      v.setFace(
-        o.face,
-        o.open ?? 0,
-        0,
-        o.act ? samplePerformance({ name: o.act, from: 0, until: 99 }, Math.max(t, 1)) : undefined,
-        { shock: !!o.shock },
-      );
+    if (show === 'crowd') return;
+    const cue = o.cues?.filter(([from]) => from <= t).at(-1);
+    const act = cue && !CALM.includes(cue[1]) ? (cue[1] as Performance['name']) : o.act;
+    const face = cue ? (CALM.includes(cue[1]) ? (cue[1] as Face) : undefined) : o.face;
+    if (o.jolt && t >= o.jolt && t - o.jolt < 1 / 31) v.jolt(t, 1, 0, -1);
+    v.setFace(
+      face,
+      o.open ?? 0,
+      0,
+      act
+        ? samplePerformance(
+            { name: act, from: cue?.[0] ?? 0, until: 99 },
+            Math.max(t, (cue?.[0] ?? 0) + (cue ? 0 : 1)),
+          )
+        : undefined,
+      { shock: !!o.shock || (!!o.zap && t > o.zap && t < o.zap + 1.4) },
+    );
   });
   if (t >= 1 && !hit) {
     hit = true;
