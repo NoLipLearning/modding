@@ -632,8 +632,6 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         if (skin && skin.distanceTo(at) < 0.4) at.set(skin.x, skin.y, skin.z);
       }
       sculpt.carve(d.pivot, at, d.r, d.seed, true);
-      // New clothes went on with the new shape: what was shot off stays off.
-      tear(d.pivot, { x: at.x, y: at.y, z: at.z }, d.r);
     }
     setAnkles();
   };
