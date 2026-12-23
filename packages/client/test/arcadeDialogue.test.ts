@@ -3,6 +3,7 @@ import { VoiceCache, startupIds } from '../src/audio/workingSet';
 import { contextualAction } from '../src/mic/conversation';
 import {
   createWorld,
+  PERSONALITIES,
   emptyInput,
   step,
   lineText,
@@ -16,9 +17,11 @@ import route from '../../../content/levels/route9.json';
 import traffic from '../../../content/incidents/traffic-stop.json';
 import { matchVoiceAll } from '../src/voiceCommands';
 const level = loadLevel(route),
-  incident = IncidentSchema.parse(traffic);
+  incident = { ...IncidentSchema.parse(traffic), scenes: undefined };
 function scene() {
+  // A case call's person: they still have small talk to check in on (the drivers talk in scenes now).
   const w = createWorld(level, incident, { seed: 1, personality: 'nervous', driverMode: 'comply' });
+  w.incident = { ...w.incident, id: 'case-union-party' };
   w.driver.exitAt = 0;
   w.driver.beatAt = 9999;
   const run = (n: number) => {
@@ -53,11 +56,11 @@ describe('arcade turns', () => {
     const { w, ask } = scene();
     expect(contextualAction(w, 'tell me more')).toBeNull();
     ask('You okay?');
-    expect(contextualAction(w, 'what about the envelope?')).toBe('ask:check:detail');
+    expect(contextualAction(w, 'what about the quiet minute?')).toBe('ask:check:detail');
     expect(contextualAction(w, 'what about the recording?')).toBeNull();
     ask('keep going');
     const words = lineText(w, 'ask:check:heard');
-    expect(words).toMatch(/driveway/);
+    expect(words).toMatch(/without a vote/);
     ask(words);
     expect(conversationTurns(w)).toEqual([]);
     const events = w.events.filter((e) => e.type === 'ask' || (e.type === 'speak' && e.checkin));
@@ -79,11 +82,18 @@ describe('arcade turns', () => {
     const evt = w.events.find((e) => e.type === 'ask' && e.id === 'check:story');
     expect(evt?.type === 'ask' && evt.dur! > 1).toBe(true);
     expect(conversationTopic(w)!.open.length).toBeGreaterThan(short.length);
-    ask('what envelope');
-    expect(conversationTopic(w)!.detail).toContain('car papers');
+    ask('what about the quiet minute');
+    expect(conversationTopic(w)!.detail).toContain('music off');
   });
   it('matches the current question back and rejects a stale answer', () => {
     const { w } = scene();
+    // Nobody asks one today (the drivers' are in their scenes), so this one is made up.
+    PERSONALITIES.find((p) => p.id === 'nervous')!.questionsBack = [
+      {
+        ask: 'Do you work nights a lot?',
+        answers: [{ label: 'Yes', say: 'Most of them, yeah.', reply: 'Okay.' }],
+      },
+    ] as never;
     w.floor.unasked.back = { q: 0, until: w.t + 5 };
     const a = backAnswers(w)[0]!;
     expect(contextualAction(w, a.say)).toBe('ask:back:0');
@@ -134,6 +144,7 @@ describe('decoded speech working set', () => {
 
 it('mic uses optional follow-ups only when the speaker has actually finished', () => {
   const w = createWorld(level, incident, { seed: 1, driverMode: 'comply', personality: 'nervous' });
+  w.incident = { ...w.incident, id: 'case-union-party' };
   w.officer.pos = { ...w.driver.pos, x: w.driver.pos.x + 1 };
   w.t = 12;
   w.driver.state = 'hands_up';

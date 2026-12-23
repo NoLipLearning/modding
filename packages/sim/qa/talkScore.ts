@@ -16,7 +16,7 @@ export type TalkScore = {
   talkOver: number;
   /** The game starting a scene line under dispatch, or dispatch starting over a person. */
   radioOver: number;
-  /** A person's line that runs longer than 6 seconds. */
+  /** A person's line that runs longer than 6 seconds (10 in a scene: there a rambler is written that way, and an order still cuts in). */
   longLines: number;
   /** The slowest a key press took to be heard, in seconds, for a player who waits for answers. */
   worstPress: number;
@@ -99,13 +99,19 @@ export function talkScore(call: TalkCall, seconds = 60): TalkScore {
     last[radio ? 'radio' : 'talk'] = h;
   }
   const scene = heard.filter((h) => !h.radio);
+  const written = new Set(
+    (w.incident.scenes ?? []).flatMap((s) =>
+      s.nodes.flatMap((n) => n.steps.flatMap((x) => ('say' in x ? [x.say].flat() : []))),
+    ),
+  );
   const angry = new Set<string>(LINES.agit);
   const mild = call.temper === 'calm' || call.temper === 'nervous';
   const s: TalkScore = {
     lines: scene.length,
     talkOver: 0,
     radioOver: 0,
-    longLines: scene.filter((h) => h.who !== 'officer' && h.end - h.t > 6).length,
+    longLines: scene.filter((h) => h.who !== 'officer' && h.end - h.t > (written.has(h.text) ? 10 : 6))
+      .length,
     worstPress: Math.max(0, ...scene.filter((h) => h.pressed).map((h) => h.wait)),
     wrongMood: mild ? scene.filter((h) => h.who === 'driver' && angry.has(h.text)).length : 0,
     grammar: scene

@@ -13,7 +13,7 @@ test('all six driver turns per topic have a performance', () => {
     t.help,
     t.heard,
   ]);
-  expect(lines).toHaveLength(288);
+  expect(lines).toHaveLength(84);
   expect(lines.filter((x) => !expressionFor(x))).toEqual([]);
   expect(expressionFor('Unknown line')).toBeUndefined();
 });

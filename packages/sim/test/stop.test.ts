@@ -20,7 +20,8 @@ const recordOf = (w: World) => w.driver.story!.vars.record!;
 /** A world whose driver has this record. */
 function withRecord(record: string, mode: Mode = 'comply'): World {
   for (let seed = 1; seed < 800; seed++) {
-    const w = makeWorld({ seed, driverMode: mode });
+    // Somebody who hands the license over the first time he is asked.
+    const w = makeWorld({ seed, driverMode: mode, record, personality: 'hurry' });
     if (recordOf(w) === record) return w;
   }
   throw new Error(`no seed for ${record}`);

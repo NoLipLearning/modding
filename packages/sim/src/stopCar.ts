@@ -114,7 +114,7 @@ function personAhead(world: World, car: Vehicle): number {
     const dx = pos.x - car.pos.x;
     const dz = pos.z - car.pos.z;
     const ahead = dx * s + dz * c;
-    if (ahead > nose - 0.4 && Math.abs(dx * c - dz * s) < 1.3) room = Math.min(room, ahead - nose - 0.4);
+    if (ahead > nose - 0.3 && Math.abs(dx * c - dz * s) < 1.3) room = Math.min(room, ahead - nose - 1);
   }
   return Math.max(0, room);
 }
@@ -137,9 +137,10 @@ function straightOn(
   const manned = d.state === 'in_car' && d.hp > 0;
   if (!manned) car.speed = Math.max(0, car.speed - BRAKE * DT);
   else car.speed = Math.min(way.top, car.speed + (way.away ? PULL * 1.4 : way.top) * DT);
-  const room = Math.min(personAhead(world, car), roomAhead(world, car));
+  const room = Math.max(0, Math.min(personAhead(world, car), roomAhead(world, car)));
+  car.speed = Math.min(car.speed, Math.sqrt(2 * BRAKE * room));
   const step = Math.min(car.speed * DT, room, way.ahead - was);
-  if (room < car.speed * DT) {
+  if (room < 0.05) {
     car.speed = 0;
     car.stuck = (car.stuck ?? 0) + DT;
     if (car.stuck > BOXED_S) raise(world, 'boxedIn');

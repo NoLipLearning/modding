@@ -100,7 +100,7 @@
   "dispatch": [
     {
       "at": 1.4,
-      "text": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. {plateReturn}"
+      "text": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2. {plateReturn}"
     },
     {
       "at": 16,
@@ -272,40 +272,66 @@
     },
     "byType": {
       "nervous": {
-        "reason": ["a taillight that's out"]
+        "reason": ["a taillight that's out"],
+        "from": ["work"],
+        "going": ["home"]
       },
       "chief": {
-        "reason": ["doing 58 in a 35"]
+        "reason": ["doing 58 in a 35"],
+        "from": ["dinner"],
+        "going": ["home"]
       },
       "traveler": {
-        "reason": ["a missing front plate"]
+        "reason": ["a missing front plate"],
+        "from": ["my property"],
+        "going": ["to the store"]
       },
       "stoner": {
-        "reason": ["sitting at that stop sign"]
+        "reason": ["sitting at that stop sign"],
+        "from": ["the taco place"],
+        "going": ["home"]
       },
       "streamer": {
-        "reason": ["drifting over the center line"]
+        "reason": ["drifting over the center line"],
+        "from": ["my apartment"],
+        "going": ["nowhere, really"]
       },
       "hurry": {
-        "reason": ["rolling the stop sign back there"]
+        "reason": ["rolling the stop sign back there"],
+        "from": ["the restaurant"],
+        "going": ["to drop off somebody's food"]
       },
       "over": {
-        "reason": ["a left turn with no signal"]
+        "reason": ["a left turn with no signal"],
+        "from": ["a ways out"],
+        "going": ["home"]
       },
       "bored": {
-        "reason": ["driving with no headlights"]
+        "reason": ["driving with no headlights"],
+        "from": ["nowhere"],
+        "going": ["home"],
+        "car": ["my dad's"]
       },
       "theater": {
-        "reason": ["driving with your high beams on"]
+        "reason": ["driving with your high beams on"],
+        "from": ["the church"],
+        "going": ["home"]
       },
       "drunk": {
-        "reason": ["going 22 in a 45"]
+        "reason": ["going 22 in a 45"],
+        "from": ["a friend's house"],
+        "going": ["home"]
       },
       "wanted": {
-        "reason": ["a headlight that's out"]
+        "reason": ["a headlight that's out"],
+        "from": ["work"],
+        "going": ["home"],
+        "alias": ["Mark Cole"]
       },
       "stolencar": {
-        "reason": ["rolling the stop sign back there"]
+        "reason": ["rolling the stop sign back there"],
+        "from": ["the church"],
+        "going": ["to my cousin's"]
       }
     },
     "cast": [
@@ -713,7 +739,7 @@
     "backup": "Unit 12, requesting backup, Route 9."
   },
   "radioText": {
-    "plate": "Unit 12, your plate returns to a gray sedan. {plateReturn}",
+    "plate": "Unit 12, I've got your plate. {plateReturn}",
     "plateLie": "Unit 12, plate returns to {owner}. Photo on file matches your driver. No cousin listed."
   },
   "talk": ["calm", "explain", "arrest", "warn", "ticket", "sobriety"],
@@ -741,7 +767,7 @@
     {
       "id": "arrested",
       "name": "Booked",
-      "text": "What started as a taillight ended in handcuffs. It's always the taillight.",
+      "text": "It started as a traffic stop. It ended with a ride to the station.",
       "when": {
         "outcome": ["Arrested"],
         "shotsMax": 0
@@ -750,7 +776,7 @@
     {
       "id": "fled",
       "name": "Pursuit Terminated",
-      "text": "He floored it down Route 9. Pursuit was called off. The department's lawyers sleep well.",
+      "text": "He got away. The pursuit was called off. The department's lawyers sleep well.",
       "when": {
         "fled": true
       }
@@ -1067,7 +1093,7 @@
             },
             {
               "who": "driver",
-              "say": "'Cause I checked them. I walked all the way around it before I left, I had somebody push the brake for me and everything."
+              "say": "Because I checked them. I walked all the way around it before I left, I had somebody push the brake for me and everything."
             },
             {
               "who": "officer",
@@ -1322,7 +1348,7 @@
           "steps": [
             {
               "who": "dispatch",
-              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+              "say": "Twelve, he's valid. Registration's expired, though."
             },
             {
               "who": "officer",
@@ -1746,7 +1772,7 @@
           "steps": [
             {
               "who": "dispatch",
-              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+              "say": "Twelve, he's valid. Registration's expired, though."
             },
             {
               "who": "driver",
@@ -1919,7 +1945,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "You're actually writing it."
+              "say": "You're actually fucking writing it."
             },
             {
               "who": "officer",
@@ -2365,11 +2391,11 @@
           "steps": [
             {
               "who": "dispatch",
-              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+              "say": "Twelve, he's valid. Registration's expired, though."
             },
             {
               "who": "driver",
-              "say": "Right. 'Cause I sent it back."
+              "say": "Right. Because I sent it back."
             }
           ],
           "next": "decide"
@@ -2652,7 +2678,7 @@
             },
             {
               "who": "driver",
-              "say": "You gotta watch the bottom. It's coming out the bottom."
+              "say": "You gotta watch the bottom. Aw, shit, it's coming out the bottom."
             },
             {
               "wait": 4
@@ -2858,7 +2884,7 @@
           "steps": [
             {
               "who": "dispatch",
-              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+              "say": "Twelve, he's valid. Registration's expired, though."
             },
             {
               "who": "driver",
@@ -3355,7 +3381,7 @@
             },
             {
               "who": "dispatch",
-              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+              "say": "Twelve, he's valid. Registration's expired, though."
             },
             {
               "who": "driver",
@@ -3827,7 +3853,7 @@
           "steps": [
             {
               "who": "dispatch",
-              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+              "say": "Twelve, he's valid. Registration's expired, though."
             },
             {
               "who": "driver",
@@ -3924,7 +3950,7 @@
             },
             {
               "who": "driver",
-              "say": "Okay. Okay, he's gonna be so mad, though."
+              "say": "Okay. Shit. Okay. He's gonna be so mad."
             },
             {
               "do": "exit"
@@ -4008,7 +4034,7 @@
             },
             {
               "who": "driver",
-              "say": "Which one? 'Cause there's the turn, and then there's the one before that, and that wasn't a turn, I was just looking at a house."
+              "say": "Which one? Because there's the turn, and then there's the one before that, and that wasn't a turn, I was just looking at a house."
             },
             {
               "who": "officer",
@@ -4139,7 +4165,7 @@
             },
             {
               "who": "driver",
-              "say": "'Cause I checked it like forty times!"
+              "say": "Because I checked it! I checked it, and then I went back and checked it!"
             }
           ],
           "next": "lakerun"
@@ -4206,7 +4232,7 @@
             },
             {
               "who": "dispatch",
-              "say": "Twelve, he's valid. Registration's expired, though. That was March.",
+              "say": "Twelve, he's valid. Registration's expired, though.",
               "if": "var:record=expired"
             },
             {
@@ -4282,7 +4308,7 @@
             },
             {
               "who": "driver",
-              "say": "Okay. 'Cause the laser's legal. I looked it up, you just can't point it at planes."
+              "say": "Okay. Because the laser's legal. I looked it up, you just can't point it at planes."
             }
           ],
           "end": 2,
@@ -4618,7 +4644,7 @@
           "steps": [
             {
               "who": "dispatch",
-              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+              "say": "Twelve, he's valid. Registration's expired, though."
             },
             {
               "who": "driver",
@@ -4961,7 +4987,7 @@
             },
             {
               "who": "driver",
-              "say": "Oh my God. I was gonna bring it back. I was gonna be back before he even got up, I measured where the seat was and everything."
+              "say": "Oh, shit. I was gonna bring it back. I was gonna be back before he even got up, I measured where the seat was and everything."
             }
           ],
           "fork": {
@@ -5144,7 +5170,7 @@
           "steps": [
             {
               "who": "dispatch",
-              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+              "say": "Twelve, he's valid. Registration's expired, though."
             },
             {
               "who": "driver",
@@ -5601,7 +5627,7 @@
           "steps": [
             {
               "who": "dispatch",
-              "say": "Twelve, he's valid. Registration's expired, though. That was March."
+              "say": "Twelve, he's valid. Registration's expired, though."
             },
             {
               "who": "driver",
@@ -6725,7 +6751,7 @@
             },
             {
               "who": "driver",
-              "say": "It was a headlight, man."
+              "say": "It was a fucking headlight, man."
             },
             {
               "do": "reach"

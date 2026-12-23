@@ -17,8 +17,9 @@ import {
 } from './personal';
 import { say } from './floor';
 
-type Topic = (typeof data.nervous)[number];
-export const continuations = remarks;
+type Topic = (typeof data)['case-union-party'][number];
+/** Follow-ups to a thing a driver brought up by himself (none today: the drivers talk in scenes now). */
+export const continuations: (Topic & { personality: string })[] = remarks;
 export const fullTopics: Record<string, Topic[]> = data;
 export const topics: Record<string, Topic[]> = Object.fromEntries(
   Object.entries(fullTopics).map(([id, rows]) => [

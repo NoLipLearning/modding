@@ -4,7 +4,7 @@ import { lineLabel, quickLines } from '../src/menu';
 import { options, topicFor, topics, prompt } from '../src/dialogue/checkin';
 import { replyBeat } from '../src/dialogue/beats';
 import { say } from '../src/dialogue/floor';
-import { heard, makeWorld, run } from './helpers';
+import { heard, makeCaseWorld as makeWorld, run } from './helpers';
 
 function face(w: World) {
   w.driver.exitAt = 0;
@@ -43,10 +43,9 @@ describe('check-in conversations', () => {
   test('every branch has distinct recorded-script text and selectable conditions', () => {
     const lines = new Set<string>();
     const all = Object.values(topics).flat();
-    expect(all).toHaveLength(32);
+    expect(all).toHaveLength(14);
     for (const [id, topicsForRole] of Object.entries(topics)) {
-      const w = makeWorld({ personality: id.startsWith('case-') ? 'nervous' : id });
-      if (id.startsWith('case-')) w.incident = { ...w.incident, id };
+      const w = makeWorld({}, id);
       const available = new Set([topicFor(w)?.label, topicFor({ ...w, seed: w.seed + 1 })?.label]);
       for (const t of topicsForRole) {
         expect(available.has(t.label)).toBe(true);
@@ -57,7 +56,7 @@ describe('check-in conversations', () => {
           }
       }
     }
-    expect(lines.size).toBe(288);
+    expect(lines.size).toBe(126);
   });
 
   test('an opening waits for an ongoing line, including its final word', () => {
@@ -139,10 +138,10 @@ describe('check-in conversations', () => {
     }
   });
 
-  test('personalities give different, repeatable answers', () => {
+  test('different people give different, repeatable answers', () => {
     const answers: string[] = [];
-    for (const personality of ['nervous', 'chief']) {
-      const w = makeWorld({ personality });
+    for (const id of ['case-union-party', 'case-the-will']) {
+      const w = makeWorld({}, id);
       face(w);
       const seed = w.seed;
       const topic = topicFor(w)!;
