@@ -124,6 +124,11 @@ costs you time, in the form "do this, because that happened".
 - A script that lets a player do something must have a way on when that player goes down or drops out half way (Dec 23): the truck in the gas
   station fire stopped in the flames and the tailgate opened in empty air. `packages/sim/qa/coopNew.ts` plays two players against copies rebuilt from
   snapshots and compares every field; add a new call to its list.
+- Loudness is judged at the end of the whole chain, not on the file (Dec 23): each voice was evened out only against itself, so civilians came out 14 to
+  20 dB under the officer, and placing a voice in the world costs it another 7 to 9 dB in Chrome. `npm run line-lengths` now brings every voice to
+  one absolute level and `PLACED_MAKE_UP` gives back what the placing takes. A new recording run needs that command.
+- A queue that lets people talk over the radio has to say the radio line again (Dec 23): the sim times both lanes apart, the speaker has one voice, and
+  most dispatch lines on ordinary calls were cut off before 60% was heard. A sound made of short puffs on a beat chuffs: overlap them (`noiseSwell`).
 - The raccoons (Dec 23): grown as soft shapes (`raccoonMesh.ts`), moved by `raccoonRig.ts`, placed by `raccoonView.ts`; look at `/raccoons.html?show=crowd|dead`.
   The rules say where they are ten times a second. Easing towards the last spot made their speed pulse and drew them 29 cm behind the bullet;
   carrying on the way they were going, on a spring, fixed both. A new move starts from where the body is and how fast it is going, never a cross-fade.

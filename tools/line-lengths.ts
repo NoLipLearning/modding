@@ -4,8 +4,8 @@
  * recordings count over the AI ones) with ffmpeg and writes two tables:
  *   content/dialogue/lineLengths.json            seconds of voice in each line (the sim's timing)
  *   packages/client/public/voice/trim.json       per clip: [start, seconds, gain]
- * The game plays only the part of a clip between the silence at its start and end, and evens out
- * how loud each speaker's lines are, so nothing is cut from the files themselves. Run this after
+ * The game plays only the part of a clip between the silence at its start and end, and brings every
+ * voice to the same talking level (LEVEL_DB), so nothing is cut from the files themselves. Run this after
  * every voice run. A line with no clip gets an estimate from its word count at run time.
  *
  * People's own voices (voice/cast/, content/voices/cast.json) get only a loudness table:
@@ -29,17 +29,26 @@ const SILENCE_S = 0.03;
 const PAD = 0.04;
 /** The most silence a clip may be heard with at either end. */
 const MAX_EDGE = 0.05;
-/** Loudness is evened out towards each speaker's usual level, within these limits. */
-const GAIN_MIN = 0.6;
-const GAIN_MAX = 1.6;
+/**
+ * How loud every voice talks (dB below full, the part with voice in it only). The officer's recordings sit at
+ * -14.7, and the measured bodycam has the other person about 1 dB under. Dispatch goes through the shoulder
+ * radio, which is louder by itself, so it goes in lower and comes out level with the officer.
+ */
+const TALK_DB = -15.7;
+const LEVEL_DB: Record<string, number> = { officer: -14.7, dispatch: -22.6 };
+/** Limits on that gain. The softest recordings (the narrator's) need about eleven times. */
+const GAIN_MIN = 0.4;
+const GAIN_MAX = 12;
+/** Under this a recording has nobody in it. */
+const SILENT_DB = -60;
 
-type Measured = { id: string; dur: number; start: number; end: number; mean: number };
+type Measured = { id: string; dur: number; start: number; end: number };
 const round = (n: number, p = 100) => Math.round(n * p) / p;
 const index = (
   JSON.parse(readFileSync(`${VOICE_DIR}/index.json`, 'utf8')) as { clips: Record<string, string> }
 ).clips;
 
-/** One pass of ffmpeg over a clip: its length, the silence at each end, and its average level. */
+/** One pass of ffmpeg over a clip: its length and the silence at each end. */
 function measure(id: string, file: string): Measured | null {
   // ffmpeg writes its report to stderr.
   const run = spawnSync(
@@ -50,7 +59,7 @@ function measure(id: string, file: string): Measured | null {
       '-i',
       file,
       '-af',
-      `silencedetect=noise=${SILENCE_DB}dB:d=${SILENCE_S},volumedetect`,
+      `silencedetect=noise=${SILENCE_DB}dB:d=${SILENCE_S}`,
       '-f',
       'null',
       '-',
@@ -69,8 +78,7 @@ function measure(id: string, file: string): Measured | null {
   const lastStart = starts.at(-1);
   const lastEnd = ends.length === starts.length ? ends.at(-1)! : dur;
   const end = lastStart !== undefined && lastStart > start && lastEnd >= dur - 0.03 ? lastStart : dur;
-  const mean = Number(/mean_volume: (-?[\d.]+) dB/.exec(log)?.[1] ?? 'NaN');
-  return { id, dur, start: Math.min(start, dur), end: Math.max(end, start), mean };
+  return { id, dur, start: Math.min(start, dur), end: Math.max(end, start) };
 }
 
 function build(): void {
@@ -82,15 +90,6 @@ function build(): void {
     if (m) all.push(m);
     else missing++;
   }
-  // Each speaker's usual level: the middle one of their clips.
-  const usual: Record<string, number> = {};
-  for (const voice of new Set(all.map((m) => m.id.split('/')[0]!))) {
-    const levels = all
-      .filter((m) => m.id.startsWith(`${voice}/`) && Number.isFinite(m.mean))
-      .map((m) => m.mean)
-      .sort((a, b) => a - b);
-    usual[voice] = levels[Math.floor(levels.length / 2)] ?? 0;
-  }
   const seconds: Record<string, number> = {};
   const clips: Record<string, [number, number, number]> = {};
   let trimmed = 0;
@@ -99,10 +98,9 @@ function build(): void {
     const from = Math.max(0, m.start - PAD);
     const to = Math.min(m.dur, m.end + PAD);
     const len = Math.max(0.1, to - from);
-    const want = usual[m.id.split('/')[0]!]!;
-    const gain = Number.isFinite(m.mean)
-      ? Math.min(GAIN_MAX, Math.max(GAIN_MIN, 10 ** ((want - m.mean) / 20)))
-      : 1;
+    const want = LEVEL_DB[m.id.split('/')[0]!] ?? TALK_DB;
+    const level = voicedLevel(`${VOICE_DIR}/${index[m.id]}`);
+    const gain = level === null ? 1 : Math.min(GAIN_MAX, Math.max(GAIN_MIN, 10 ** ((want - level) / 20)));
     seconds[m.id] = round(len);
     clips[m.id] = [round(from, 1000), round(len, 1000), round(gain)];
     if (m.dur - len > MAX_EDGE) trimmed++;
@@ -148,13 +146,6 @@ function check(): void {
   if (bad || none) process.exit(1);
 }
 
-/**
- * How loud people talk against the officer (dB below full, the part with voice in it only): his
- * recordings sit at -14.7, and the measured bodycam has the other person about 1 dB under.
- */
-const CAST_LEVEL_DB = -15.7;
-const CAST_GAIN_MAX = 5;
-
 /** The level of the voiced part of a clip, so a short word with a long tail isn't taken for a soft one. */
 function voicedLevel(file: string): number | null {
   const run = spawnSync(
@@ -179,12 +170,20 @@ function voicedLevel(file: string): number | null {
   return 10 * Math.log10(voiced.reduce((a, b) => a + b, 0) / voiced.length);
 }
 
-/** A soft take is brought all the way up; one louder than talk is left alone, since it was probably meant. */
+/** A person needs this many takes before their usual level says anything. */
+const ENOUGH_TAKES = 5;
+
+/**
+ * A soft take is brought all the way up. One louder than talk was probably meant, so it stays louder than the
+ * person's others; but somebody whose takes are nearly all loud was only recorded loud, and all of them come
+ * down together until their usual line is at talking level.
+ */
 function castLevels(): void {
   const cast = JSON.parse(readFileSync('content/voices/cast.json', 'utf8')) as {
     seconds: Record<string, number>;
   };
-  const out: Record<string, number> = {};
+  const levels: Record<string, number> = {};
+  const by: Record<string, number[]> = {};
   let unreadable = 0;
   for (const id of Object.keys(cast.seconds).sort()) {
     const file = `${VOICE_DIR}/cast/${id}.m4a`;
@@ -193,12 +192,22 @@ function castLevels(): void {
       unreadable++;
       continue;
     }
-    const gain = Math.min(CAST_GAIN_MAX, 10 ** ((CAST_LEVEL_DB - level) / 20));
-    if (gain > 1.05) out[id] = round(gain);
+    if (level < SILENT_DB) console.log(`  ${id}: there is no voice in this take, record it again.`);
+    levels[id] = level;
+    if (!id.includes('/reaction/')) (by[id.split('/')[0]!] ??= []).push(level);
+  }
+  const out: Record<string, number> = {};
+  for (const [id, level] of Object.entries(levels)) {
+    const mine = (by[id.split('/')[0]!] ?? []).sort((a, b) => a - b);
+    const usual = mine.length < ENOUGH_TAKES ? TALK_DB : mine[Math.floor(mine.length / 2)]!;
+    // Screams stay screams.
+    const down = id.includes('/reaction/') ? 0 : Math.max(0, usual - TALK_DB);
+    const gain = Math.min(GAIN_MAX, 10 ** ((Math.max(TALK_DB, level - down) - level) / 20));
+    if (Math.abs(gain - 1) > 0.05) out[id] = round(gain);
   }
   writeFileSync(CAST_LEVELS, `${JSON.stringify(out, null, 0).replaceAll(',', ',\n')}\n`);
   console.log(
-    `${Object.keys(cast.seconds).length} of people's own takes: ${Object.keys(out).length} brought up to talking level${unreadable ? `, ${unreadable} unreadable` : ''}. Written: ${CAST_LEVELS}.`,
+    `${Object.keys(cast.seconds).length} of people's own takes: ${Object.keys(out).length} brought to talking level${unreadable ? `, ${unreadable} unreadable` : ''}. Written: ${CAST_LEVELS}.`,
   );
 }
 

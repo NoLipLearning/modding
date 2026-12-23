@@ -687,6 +687,8 @@ export function createPlay(d: PlayDeps) {
     volume = 1,
     from?: Vec3,
     urgent = false,
+    /** Dispatch only: the line was talked over and starts again now. */
+    again?: (s: Spoken) => void,
   ): Promise<Spoken | null> | Spoken => {
     const slot =
       voice === 'officer'
@@ -698,11 +700,12 @@ export function createPlay(d: PlayDeps) {
       spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
       if (spokenLog.length > 400) spokenLog.shift();
     }
-    if (e.dur === undefined || ((voice === 'dispatch' || e.type === 'radio') && sceneIsTalking()))
-      return say(e.text, voice, urgent, volume, from, slot);
+    // Dispatch always takes a turn in the queue: at once when nobody is talking, and again when talked over.
+    if (e.dur === undefined || voice === 'dispatch' || (e.type === 'radio' && sceneIsTalking()))
+      return say(e.text, voice, urgent, volume, from, slot, again);
     if (e.type === 'speak' && e.over) talkOver();
     // A shout is louder as well as quicker (the sim has already set how fast it is said).
-    const loud = e.loud === undefined && voice !== 'dispatch' && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
+    const loud = e.loud === undefined && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
     const checkin = e.type === 'ask' ? e.id.startsWith('check:') : e.type === 'speak' && !!e.checkin;
     return sayOnCue(
       e.text,
@@ -778,6 +781,15 @@ export function createPlay(d: PlayDeps) {
     if (captions.length > 3) captions.shift();
   };
 
+  /** Dispatch on the radio. Talked over, the line comes again later and its caption with it. */
+  function dispatchSays(e: Extract<SimEvent, { type: 'speak' | 'radio' }>, urgent = false): void {
+    const again = (s: Spoken) => {
+      captions = captions.filter((c) => c.who !== 'DISPATCH' || c.text !== e.text);
+      showCaption('DISPATCH', e.text, s, 'radio');
+    };
+    caption('DISPATCH', e.text, voiced(e, 'dispatch', 1, undefined, urgent, again), 'radio');
+  }
+
   /** Where the suspect an event is about stands (an extra's when it is tagged with one). */
   const suspectOf = (w: World, e: SimEvent) => (e.si ? (suspectAt(w, e.si) ?? w.driver) : w.driver);
   /** Who an event hurts: for a shot, the person it hit (not the one who fired). */
@@ -829,15 +841,14 @@ export function createPlay(d: PlayDeps) {
       case 'radio':
         // Dispatch said this on the drive over.
         if (e.heard) break;
-        sfx.radio(Math.min(6, e.text.length * 0.06));
-        if (e.from) caption(e.from, e.text, voiced(e, 'civilian'), 'voice');
-        else
-          caption(
-            'DISPATCH',
-            e.text,
-            voiced(e, 'dispatch', 1, undefined, /shots? fired|officer down/i.test(e.text)),
-            'radio',
-          );
+        if (e.from) {
+          const heard = voiced(e, 'civilian');
+          // Key up when the voice starts, which may be after somebody has finished talking.
+          const key = (s: Spoken | null) => s && sfx.radio(Math.min(6, s.seconds ?? 1.2));
+          if (heard instanceof Promise) void heard.then(key);
+          else key(heard);
+          caption(e.from, e.text, heard, 'voice');
+        } else dispatchSays(e, /shots? fired|officer down/i.test(e.text));
         break;
       case 'cutOff':
         cutOff(w, e.radio ? 'radio' : 'voice');
@@ -869,7 +880,6 @@ export function createPlay(d: PlayDeps) {
       }
       case 'tutorial': {
         const text = fillKeys(e.text, keyMap);
-        sfx.radio(Math.min(6, text.length * 0.06));
         caption(SERGEANT, text, say(text, 'dispatch', false, 1, undefined, 'dozer'));
         break;
       }
@@ -894,6 +904,10 @@ export function createPlay(d: PlayDeps) {
         caption('YOU', e.text, voiced(e, 'officer'), 'voice');
         break;
       case 'speak': {
+        if (e.who === 'dispatch') {
+          dispatchSays(e);
+          break;
+        }
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
         const medic =
           e.who === 'medic'
@@ -911,16 +925,7 @@ export function createPlay(d: PlayDeps) {
           voice = medic ? 'medic' : civ || phone ? 'civilian' : 'driver';
           spoken = voiced(e, voice, Math.min(1, 6 / Math.max(6, dd)), from);
         } else {
-          voice =
-            e.who === 'dispatch'
-              ? 'dispatch'
-              : e.who === 'medic'
-                ? 'medic'
-                : e.who === 'civilian'
-                  ? 'civilian'
-                  : e.who === 'driver'
-                    ? 'driver'
-                    : 'officer';
+          voice = e.who === 'medic' || e.who === 'civilian' || e.who === 'driver' ? e.who : 'officer';
           spoken = voiced(e, voice);
         }
         const label = e.si ? suspectOf(w, e).extra?.label : w.incident.roles.driver.label;
@@ -928,7 +933,7 @@ export function createPlay(d: PlayDeps) {
           speakerName(e.who, phone ? 'On the phone' : civ?.name, label),
           e.tag ? `(${e.tag}) ${e.text}` : e.text,
           spoken,
-          voice === 'dispatch' ? 'radio' : 'voice',
+          'voice',
           e.who === 'driver' ? suspectSlot(w.incident.id, e.si, w.driver.personality?.id) : undefined,
         );
         break;
