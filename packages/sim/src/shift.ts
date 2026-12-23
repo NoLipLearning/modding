@@ -1,3 +1,4 @@
+import { STOP_CAR } from './points';
 import responses from '../../../content/dialogue/afterCall.json' with { type: 'json' };
 import {
   runsAt,
@@ -908,7 +909,8 @@ function closeCall(shift: Shift): void {
   const traffic = shift.patrol.cars.filter((car) => car.ai);
   // Long guns go back in the trunk at the end of every call (plan 08, L2).
   for (const car of w.cars) delete car.guns;
-  const ours = w.cars.filter((car) => car.id !== BACKUP_CAR && !car.ambulance);
+  // The car they had stopped goes with the call, wherever it has rolled to.
+  const ours = w.cars.filter((car) => car.id !== BACKUP_CAR && car.id !== STOP_CAR && !car.ambulance);
   if (ours.length) shift.patrol.cars = [...ours, ...traffic];
   else {
     // Back from a roadside stop: the unit's car is where the scene's patrol car stood.

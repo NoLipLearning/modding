@@ -54,13 +54,14 @@ place: `/ticket-stop.html?show=place` or `yard`, with `&eye=x,y,z&look=x,y,z`.
 
 ### The chase endings and the test drive
 
-| Piece                                           | What it is, and its params                                                                                |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `gnomeSpill`, `gnome`                           | fourteen gnomes over about 3 by 3 metres (`mix` spreads them another way), and one standing               |
-| `carGlass`, `flipFlop`                          | broken headlight and window over 2 metres of road, and one shoe                                           |
-| `carBalloons`, `carBed`, `carToothbrush`        | inside a stopped car: put them `at` `suspectCar` with no `off`, and set them `gone` before it drives away |
-| `crumpledOnes`, `twelveCents`, `pennyDish`      | small things for a counter: set `off.y` to its height                                                     |
-| `binderOpen`, `receipts`, `sneaker`, `pumpLock` | on the ground by a pump, and the lock hanging open on it                                                  |
+| Piece                                           | What it is, and its params                                                                                                           |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `gnomeSpill`, `gnome`                           | fourteen gnomes over about 3 by 3 metres (`mix` spreads them another way), and one standing                                          |
+| `carGlass`, `flipFlop`                          | broken headlight and window over 2 metres of road, and one shoe                                                                      |
+| `carBalloons`, `carBed`, `carToothbrush`        | inside a stopped car: put them `at` `suspectCar` with no `off`. They ride along when it rolls; set them `gone` before it drives away |
+| `carFoil`, `carBottle`, `carInsulin`, `aidBag`  | the slumped driver's front seat, one per story (`version`), and the first-aid bag on the curb                                        |
+| `crumpledOnes`, `twelveCents`, `pennyDish`      | small things for a counter: set `off.y` to its height                                                                                |
+| `binderOpen`, `receipts`, `sneaker`, `pumpLock` | on the ground by a pump, and the lock hanging open on it                                                                             |
 
 A driver who stands `at` `suspectCar` after a chase must be behind it (`off.z` below -2.5): the front of
 the car is inside whatever building it hit.

@@ -1,3 +1,4 @@
+import { slumped } from './slump';
 import { shooterTick } from './shootout';
 import { suspectFists, tickDriverFists } from '../fists';
 import { bleedOutSeconds } from '../bleed';
@@ -178,52 +179,6 @@ function waitingForOfficer(world: World, dist: number): boolean {
   d.beatAt = beat ? world.t + world.rng.range(beat.after[0], beat.after[1]) : 1e9;
   driverSay(world, freshLine(world, 'agit'), true);
   return false;
-}
-
-/**
- * A driver slumped at the wheel. An overdose never wakes (he needs first aid and E.M.S.; left alone
- * he gets worse). A drunk or startled driver comes to when the officer reaches the door or speaks.
- */
-function slumped(world: World): void {
-  const d = world.driver;
-  if (d.slump === 'overdose') {
-    if ((d.aided || emsCared(world)) && d.reviveAt > 0 && world.t >= d.reviveAt) {
-      revive(world);
-      return;
-    }
-    if (!d.aided && !emsCared(world) && d.hp > 0) {
-      d.hp -= DT * 0.25;
-      if (d.hp <= 0 && !d.bledOut) {
-        d.bledOut = true;
-        world.events.push({ t: world.t, type: 'bledOut' });
-      }
-    }
-    return;
-  }
-  const atDoor = dist2d(world.officer.pos, spot(world, 'driverDoor')) < 2.2;
-  if (!atDoor && world.t - d.lastCmd > 3) return;
-  const was = d.slump;
-  d.slump = null;
-  d.exitAt = world.t + world.rng.range(3, 6);
-  driverSay(world, freshLine(world, was === 'drunk' ? 'agit' : 'stall'), true);
-}
-
-/** What a man brought round by Narcan says: gasping, confused, often angry about it. */
-const REVIVED = [
-  '*gasps* What... what the hell?! What did you do to me?',
-  "*gasps* Whoa. Whoa. Where am I? Why's my head... ugh.",
-  '*gasps* Who... I was fine! I was fine, man!',
-];
-
-/** The Narcan kicks in: he comes to all at once, sick and scared, and is a suspect again. */
-function revive(world: World): void {
-  const d = world.driver;
-  d.slump = null;
-  d.reviveAt = 0;
-  d.mood.panic = Math.min(100, d.mood.panic + 30);
-  d.exitAt = world.t + world.rng.range(5, 9);
-  world.events.push({ t: world.t, type: 'revived' });
-  driverSay(world, world.rng.pick(REVIVED), true);
 }
 
 export function escape(world: World, car = false): void {

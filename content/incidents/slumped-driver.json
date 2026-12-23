@@ -13,7 +13,7 @@
     "rows": [
       {
         "k": "Time",
-        "v": "01:48 \u00b7 Night shift"
+        "v": "01:48 · Night shift"
       },
       {
         "k": "Location",
@@ -32,14 +32,11 @@
         "v": "You, Unit 12. Backup Unit 14 is about five minutes out."
       }
     ],
-    "caption": "Slumped driver \u00b7 Main St near Oak St \u00b7 November 26, 2026, 01:48"
+    "caption": "Slumped driver · Main St near Oak St · November 26, 2026, 01:48"
   },
   "roles": {
     "driver": {
-      "exitAfter": [
-        3,
-        6
-      ],
+      "exitAfter": [3, 6],
       "slumped": true,
       "label": "Driver"
     }
@@ -58,33 +55,20 @@
     {
       "id": "stall",
       "odds": 0.3,
-      "intents": [
-        "fight",
-        "comply",
-        "flee"
-      ]
+      "intents": ["fight", "comply", "flee"]
     },
     {
       "id": "pullAway",
       "odds": 0.25,
-      "intents": [
-        "comply",
-        "flee"
-      ]
+      "intents": ["comply", "flee"]
     }
   ],
   "beats": [
     {
       "id": "reach",
-      "after": [
-        25,
-        45
-      ],
+      "after": [25, 45],
       "requires": {
-        "states": [
-          "standing",
-          "hands_up"
-        ],
+        "states": ["standing", "hands_up"],
         "maxCompliance": 70
       }
     }
@@ -97,105 +81,37 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, parked car at {address}, engine running, driver slumped over the wheel. Caller couldn't wake him. Check his welfare."
+      "text": "Unit 12, {address}. There's a car stopped with the engine on and a man slumped over the wheel. Caller knocked, he didn't move."
     },
     {
       "at": 40,
-      "text": "Unit 14 is en route to back you. E.T.A. five minutes."
+      "text": "Unit 14's coming to you. About five minutes."
     }
   ],
   "commandText": {
-    "explain": "Sir, a caller said you were slumped over the wheel. I'm checking that you're okay.",
-    "ems": "Dispatch, Unit 12, send E.M.S. to my location. Unresponsive male in a vehicle, possible overdose."
+    "explain": "Somebody called because they couldn't wake you up. I just want to check you're okay.",
+    "ems": "Unit 12, I need medical. One male, in his car. He's hard to wake up."
   },
   "lines": {
     "agit": [
-      "Huh? Wha... what's going on?",
-      "I'm fine. I'm fine, officer.",
-      "I was just resting my eyes.",
-      "I only had... a couple beers.",
-      "Mm. What time is it?",
-      "Where am I?",
-      "I'm not drunk. I'm just tired.",
-      "Can you turn that light off?",
-      "I wasn't asleep. I was in a deep meditation. Parked.",
-      "The car does that. It's a smart car. It parks itself.",
-      "I'm waiting for a friend. For three hours. He's late.",
-      "I was just charging. The car. And me.",
-      "This is my office. I work from the car. Remote.",
-      "The seat has a cool-down mode. I used it.",
-      "I fell asleep after the green light. Then there was no light.",
-      "Officer, is this about the other thing? What other thing? Exactly.",
-      "I'm a morning person. It's a long night.",
-      "My GPS said 'you have arrived'. I took that personally."
+      "I'm fine.",
+      "I'm just tired.",
+      "What time is it?",
+      "Can you get that light out of my face?",
+      "I was gonna go home."
     ],
-    "stall": [
-      "Whoa! What the... I'm up! I'm up!",
-      "Ah! Don't... don't do that!",
-      "Give me a sec, I'm getting up.",
-      "I can't get out. The door's in a mood.",
-      "Give me a minute. My legs haven't been briefed."
-    ],
-    "reach": [
-      "Hold on, my phone!",
-      "Wait, wait, it's my phone!",
-      "My keys, they're in here somewhere.",
-      "My license is in my... uh... my other life.",
-      "My phone. It has the proof. Of something."
-    ],
-    "recording": [
-      "It's just my phone! It's just my phone!",
-      "I'm calling my wife!",
-      "Is that... are you filming me?"
-    ],
-    "gunOut": [
-      "Hey! Hey, whoa! I'm just sitting here!",
-      "Please! I don't have anything!",
-      "Don't shoot! I was sleeping!",
-      "I was asleep! I was just asleep!"
-    ],
-    "yelled": [
-      "Ow... not so loud, please.",
-      "Why are you yelling? My head...",
-      "Okay! Okay! I'm awake!",
-      "I can hear you. I can hear everybody. I just can't see.",
-      "Please. Lower the sun. It's very loud."
-    ],
-    "calmOk": [
-      "Okay. Okay, I'm awake.",
-      "Sorry, officer. Sorry.",
-      "Yeah. I'm with you.",
-      "Alright. What do you need?"
-    ],
-    "calmMeh": [
-      "I'm fine. Just let me go home.",
-      "I'm just tired, man.",
-      "Can we do this tomorrow?"
-    ],
-    "explainOk": [
-      "Slumped over? I guess I dozed off.",
-      "Alright. I'll let you check me.",
-      "I guess I shouldn't be driving.",
-      "Okay. I'll step out."
-    ],
-    "explainNo": [
-      "I wasn't asleep. I was thinking.",
-      "I'm fine to drive. Really.",
-      "I wasn't passed out.",
-      "A welfare thing? I'm very well-fed, officer.",
-      "Nobody told me parking was a crime. This is a parking lot. Sort of."
-    ]
+    "stall": ["Give me a second.", "I'm getting up. I'm getting up."],
+    "reach": ["It's my phone.", "Where's my keys?"],
+    "recording": ["Is that on?"],
+    "gunOut": ["Don't shoot! I was asleep!", "Please. I don't have anything."],
+    "yelled": ["Okay! I'm awake!", "Don't yell. Please don't yell."],
+    "calmOk": ["Okay. I'm awake.", "Yeah. I hear you."],
+    "calmMeh": ["I just wanna go home.", "I'm fine, man."],
+    "explainOk": ["Okay. You can check me.", "Yeah. I shouldn't be driving."],
+    "explainNo": ["I wasn't driving. I was stopped.", "I was just resting."]
   },
-  "talk": [
-    "calm",
-    "weapons",
-    "explain",
-    "arrest"
-  ],
-  "radio": [
-    "backup",
-    "ems"
-  ],
+  "talk": ["calm", "weapons", "explain", "arrest"],
+  "radio": ["backup", "ems"],
   "objectives": [
     {
       "id": "contact",
@@ -305,20 +221,6 @@
   ],
   "triggers": [
     {
-      "id": "emsEta",
-      "when": {
-        "event": "cmd",
-        "where": {
-          "id": "ems"
-        }
-      },
-      "do": [
-        {
-          "radio": "Unit 12, E.M.S. is responding to {address}. Keep checking his breathing."
-        }
-      ]
-    },
-    {
       "id": "backupClose",
       "when": {
         "all": [
@@ -345,62 +247,27 @@
       "notExplained": "Never explained why you were there",
       "resolved": "Resolved without force"
     },
-    "goodEndings": [
-      "cuffed",
-      "aided",
-      "ems"
-    ]
+    "goodEndings": ["cuffed", "aided", "ems"]
   },
   "story": {
     "vars": {
-      "first": [
-        "Ricky",
-        "Dale",
-        "Brandon",
-        "Travis",
-        "Cody",
-        "Wade",
-        "Darnell",
-        "Kyle"
-      ],
-      "last": [
-        "Mercer",
-        "Doyle",
-        "Pratt",
-        "Kowalski",
-        "Reyes",
-        "Haskins",
-        "Booker",
-        "Lund"
-      ],
-      "alias": [
-        "John Smith",
-        "Mike Jones",
-        "Steve. Just Steve.",
-        "Uh... Tom Brady",
-        "Chris Johnson"
-      ]
+      "first": ["Ricky", "Randy", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle"],
+      "last": ["Mercer", "Doyle", "Pratt", "Kowalski", "Reyes", "Haskins", "Booker", "Lund"],
+      "alias": ["John Smith", "Mike Jones", "Chris Johnson"]
     },
     "cast": [
       {
+        "id": "pills",
         "weight": {
           "fight": 0,
           "comply": 0,
           "flee": 1
         },
         "vars": {
-          "took": [
-            "a couple of pills a guy sold me. Blues"
-          ],
-          "tookNear": [
-            "Pinpoint pupils, slurring, burnt foil on the passenger seat"
-          ],
-          "tookFound": [
-            "Two blue pills wrapped in foil in his pocket"
-          ],
-          "drove": [
-            "yeah. I pulled over when it hit"
-          ]
+          "took": ["Two of those blue ones"],
+          "tookNear": ["Pinpoint pupils, slurring, burnt foil on the passenger seat"],
+          "tookFound": ["Two blue pills wrapped in foil in his pocket"],
+          "drove": ["Yeah. I pulled over, though"]
         },
         "lies": {
           "took": {
@@ -416,24 +283,17 @@
         }
       },
       {
+        "id": "drink",
         "weight": {
           "fight": 0,
           "comply": 1,
           "flee": 0
         },
         "vars": {
-          "took": [
-            "a few whiskeys at the bar"
-          ],
-          "tookNear": [
-            "Reeks of whiskey, can't find the door handle"
-          ],
-          "tookFound": [
-            ""
-          ],
-          "drove": [
-            "yeah. Just from the bar. It's like a mile"
-          ]
+          "took": ["Whiskey. At the bar"],
+          "tookNear": ["Reeks of whiskey, can't find the door handle"],
+          "tookFound": [""],
+          "drove": ["Yeah. It's like a mile"]
         },
         "lies": {
           "took": {
@@ -449,24 +309,17 @@
         }
       },
       {
+        "id": "sugar",
         "weight": {
           "fight": 1,
           "comply": 0,
           "flee": 0
         },
         "vars": {
-          "took": [
-            "nothing. My sugar crashed. I'm diabetic"
-          ],
-          "tookNear": [
-            "Insulin pen on the seat, sweating and shaking"
-          ],
-          "tookFound": [
-            "Glucose meter and insulin pen in his jacket"
-          ],
-          "drove": [
-            "yeah. I pulled over when I felt it coming"
-          ]
+          "took": ["Nothing. I'm diabetic. My sugar dropped"],
+          "tookNear": ["Insulin pen on the seat, sweating and shaking"],
+          "tookFound": ["Glucose meter and insulin pen in his jacket"],
+          "drove": ["Yeah. I pulled over when I felt it"]
         }
       }
     ],
@@ -475,43 +328,30 @@
         "id": "took",
         "label": "What he took",
         "truth": "{took}",
-        "lie": [
-          "nothing. I'm just tired",
-          "nothing, man. Long shift"
-        ],
+        "lie": ["Nothing. I'm tired"],
         "evidence": {
           "near": "{tookNear}",
           "search": "{tookFound}"
         },
-        "callout": "Just tired? I can see your eyes. What did you take?",
-        "confess": [
-          "...{truth}. I'm sorry.",
-          "Okay. {truth}. Don't tell my mom."
-        ]
+        "callout": "I can see your eyes. What'd you take?",
+        "confess": ["{truth}."]
       },
       {
         "id": "drove",
         "label": "Drove like this",
         "truth": "{drove}",
-        "lie": [
-          "I wasn't driving. I was just sitting here"
-        ],
+        "lie": ["I wasn't driving. I was sitting here"],
         "evidence": {
           "near": "Engine running, keys in the ignition, in the driver's seat"
         },
-        "callout": "Engine's running and you're behind the wheel. Did you drive here?",
-        "confess": [
-          "{truth}.",
-          "Fine. {truth}."
-        ]
+        "callout": "The engine's on and you're behind the wheel.",
+        "confess": ["{truth}."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.3,
           "comply": 0.1,
@@ -521,12 +361,8 @@
           "license": "{first} {last}",
           "search": "ID in his wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}.",
-          "...Yeah. {truth}. Happy?",
-          "It's {truth}. I panicked."
-        ]
+        "callout": "That's not what your license says.",
+        "confess": ["That's my real one. {truth}.", "Yeah. It's {truth}. Sorry."]
       }
     ],
     "common": [],
@@ -534,68 +370,34 @@
       {
         "id": "ok",
         "label": "You okay?",
-        "text": "Hey. Hey! Are you okay? Can you hear me?",
-        "truth": [
-          "Wha... yeah. Yeah. I'm up.",
-          "I'm good. I'm good. Who are you?",
-          "Mm. Five more minutes.",
-          "I'm fine. Long day. Longer parking."
-        ],
-        "opens": [
-          "took"
-        ]
+        "text": "Hey. Can you hear me? Are you okay?",
+        "truth": ["I'm good.", "Yeah. I'm up."],
+        "opens": ["took"]
       },
       {
         "id": "took",
         "label": "Take anything?",
-        "text": "Did you take anything tonight? Pills, drinks, anything?",
+        "text": "Did you take something tonight?",
         "fact": "took",
-        "truth": [
-          "{claim}.",
-          "Honestly? {claim}.",
-          "{claim}. I swear that's all."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Swear.",
-          "{claim}. Vitamins. A lot of vitamins."
-        ],
-        "opens": [
-          "drove"
-        ],
-        "needs": [
-          "ok"
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."],
+        "opens": ["drove"],
+        "needs": ["ok"]
       },
       {
         "id": "drove",
         "label": "Drive like this?",
         "text": "Did you drive here like this?",
         "fact": "drove",
-        "truth": [
-          "{claim}.",
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Parked. Napping. Legal.",
-          "{claim}. The car drove itself. Mostly."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Yeah. Here.",
-          "Here.",
-          "Sure. Here you go."
-        ],
-        "lie": [
-          "Left it at home.",
-          "Don't have it on me.",
-          "Lost my wallet. Tonight. Just now."
-        ],
+        "truth": ["Yeah. Here."],
+        "lie": ["I don't have it on me."],
         "gives": "license"
       },
       {
@@ -603,14 +405,8 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": [
-          "{claim}.",
-          "It's {claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "It's... {claim}."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       }
     ]
   },
@@ -619,21 +415,18 @@
   "endings": [
     {
       "id": "aid",
-      "name": "Woke Up Alive",
-      "text": "E.M.S. got him breathing right. He asked if he could still make his shift. He works nights. At a pharmacy.",
+      "name": "Woke Up",
+      "text": "Medics took over at the curb. He asked them twice what day it was.",
       "when": {
-        "outcome": [
-          "Medical aid",
-          "Taken to hospital"
-        ],
+        "outcome": ["Medical aid", "Taken to hospital"],
         "shotsMax": 0,
         "dead": false
       }
     },
     {
       "id": "dui",
-      "name": "Asleep at the Wheel",
-      "text": "He woke up in cuffs and thanked you for the ride.",
+      "name": "In Drive",
+      "text": "He was arrested. The car had been in drive the whole time.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -642,15 +435,15 @@
     {
       "id": "drove",
       "name": "Woke Up and Left",
-      "text": "He woke up, saw you and floored it. Main St has a new pothole shaped like his exhaust.",
+      "text": "He drove away. Units are looking for the car.",
       "when": {
         "fled": true
       }
     },
     {
       "id": "nap",
-      "name": "Power Nap",
-      "text": "He was just napping in a running car. That's legal. Lazy, but legal.",
+      "name": "Left There",
+      "text": "The officer left. The driver was still in the car.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -661,9 +454,1269 @@
     },
     {
       "id": "gone",
-      "name": "Worst Wake-up Call",
-      "text": "Nobody got a good ending on Main St tonight. The car is still running.",
+      "name": "Main Street, 1:48",
+      "text": "Nobody went home from Main Street that night.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "window",
+      "within": 2.6,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "branch": [
+            {
+              "if": "asleep",
+              "next": "knock"
+            },
+            {
+              "next": "already"
+            }
+          ]
+        },
+        {
+          "id": "knock",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Sir? Hey. Sir, can you hear me?"
+            },
+            {
+              "wait": 2.5
+            },
+            {
+              "who": "officer",
+              "say": "Sir! Wake up! Open your eyes for me!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, I've got one male in the driver's seat. He's breathing, but he's not waking up. The engine's still on."
+            },
+            {
+              "who": "dispatch",
+              "say": "Copy, twelve. Do you want medical?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah, send them",
+                "next": "sent",
+                "say": "Yeah. Yeah, send them.",
+                "cmd": "ems"
+              },
+              {
+                "label": "Give me a second",
+                "next": "gear",
+                "say": "Give me a second."
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "later_ask"
+            }
+          }
+        },
+        {
+          "id": "later_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Give me a second."
+            }
+          ],
+          "next": "gear"
+        },
+        {
+          "id": "sent",
+          "steps": [
+            {
+              "flag": "called"
+            }
+          ],
+          "next": "gear"
+        },
+        {
+          "id": "gear",
+          "steps": [
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Why are his brake lights on?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Put it in park first",
+                "next": "park",
+                "say": "Okay. I'm gonna reach across you, man. Don't move.",
+                "use": true
+              },
+              {
+                "label": "Wake him up",
+                "next": "loud",
+                "say": "Sir! Police! Look at me!"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "loud_ask"
+            }
+          }
+        },
+        {
+          "id": "loud_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Sir! Police! Look at me!"
+            }
+          ],
+          "next": "loud"
+        },
+        {
+          "id": "park",
+          "steps": [
+            {
+              "wait": 1.6
+            },
+            {
+              "flag": "parked"
+            },
+            {
+              "who": "officer",
+              "say": "It's in drive. He had his foot on the brake this whole time."
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Sir, it's the police. Look at me. Look at me."
+            }
+          ],
+          "next": "loud"
+        },
+        {
+          "id": "loud",
+          "steps": [
+            {
+              "wait": 0.6
+            }
+          ],
+          "branch": [
+            {
+              "if": "!asleep",
+              "next": "already"
+            },
+            {
+              "if": "version:pills",
+              "next": "blue"
+            },
+            {
+              "next": "up"
+            }
+          ]
+        },
+        {
+          "id": "already",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I'm up. I'm up. I was resting."
+            }
+          ],
+          "branch": [
+            {
+              "if": ["version:pills", "called"],
+              "next": "pills"
+            },
+            {
+              "if": "parked",
+              "next": "calm"
+            },
+            {
+              "next": "roll"
+            }
+          ]
+        },
+        {
+          "id": "up",
+          "steps": [
+            {
+              "do": "wake"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "What? What, I'm up. I'm up."
+            }
+          ],
+          "branch": [
+            {
+              "if": "parked",
+              "next": "calm"
+            },
+            {
+              "next": "roll"
+            }
+          ]
+        },
+        {
+          "id": "roll",
+          "steps": [
+            {
+              "drive": "roll"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "alarmed"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Whoa, whoa, it's in drive! Put your foot down! Put your foot down!"
+            },
+            {
+              "who": "driver",
+              "say": "Shit! What's moving? Is that me?"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Okay, I got it. I got it. It's in park."
+            },
+            {
+              "wait": 2.2
+            },
+            {
+              "who": "officer",
+              "say": "Give me the keys, man. Just hand me the keys."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Where are we?"
+            }
+          ],
+          "next": "where"
+        },
+        {
+          "id": "calm",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Did I leave it on?"
+            },
+            {
+              "who": "officer",
+              "say": "You left it in drive. I put it in park."
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "Huh."
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "Where are we?"
+            }
+          ],
+          "next": "where"
+        },
+        {
+          "id": "where",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You're on the side of the road. It's two in the morning. What's your name?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm fine. I was just gonna sit here a minute."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. What's your name, though?",
+              "if": "version:drink"
+            },
+            {
+              "who": "driver",
+              "say": "It's not two.",
+              "if": "version:drink"
+            }
+          ],
+          "branch": [
+            {
+              "if": "version:drink",
+              "next": "drink"
+            },
+            {
+              "if": "version:pills",
+              "next": "pills"
+            },
+            {
+              "next": "sugar"
+            }
+          ]
+        },
+        {
+          "id": "blue",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey! Hey, come on!",
+              "if": "!parked"
+            },
+            {
+              "drive": "roll",
+              "if": "!parked"
+            },
+            {
+              "who": "officer",
+              "say": "Whoa, whoa, it's rolling! Where's the, okay. Okay. I got it. It's in park.",
+              "if": "!parked"
+            },
+            {
+              "flag": "parked",
+              "if": "!parked"
+            },
+            {
+              "who": "officer",
+              "say": "Come on, man. Come on. Sir?"
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, his lips are blue. There's burnt foil on the seat, and he's barely breathing."
+            },
+            {
+              "who": "dispatch",
+              "say": "Copy. Do you have Narcan on you?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Give him the Narcan",
+                "next": "narcan",
+                "say": "Yeah. I'm giving him one right now.",
+                "use": true
+              },
+              {
+                "label": "Try to wake him again",
+                "next": "shake",
+                "say": "Hey! Hey! Stay with me!"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "shake_ask"
+            }
+          }
+        },
+        {
+          "id": "shake_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey! Hey! Stay with me!"
+            }
+          ],
+          "next": "shake"
+        },
+        {
+          "id": "shake",
+          "steps": [
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "officer",
+              "say": "No. No, he's not doing it. He's not breathing right."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Give him the Narcan",
+                "next": "narcan",
+                "say": "Okay. Okay, I'm giving him the Narcan.",
+                "use": true
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "narcan_ask"
+            }
+          }
+        },
+        {
+          "id": "narcan_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. Okay, I'm giving him the Narcan."
+            }
+          ],
+          "next": "narcan"
+        },
+        {
+          "id": "narcan",
+          "steps": [
+            {
+              "do": "aid"
+            },
+            {
+              "flag": "called"
+            },
+            {
+              "act": {
+                "piece": "bag",
+                "set": "here"
+              }
+            },
+            {
+              "wait": 2.2
+            },
+            {
+              "who": "officer",
+              "say": "Come on, man. Come on."
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "officer",
+              "say": "Breathe. There you go. There you go, breathe."
+            },
+            {
+              "do": "wake"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "panicked"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "What? Get off, what are you doing?"
+            },
+            {
+              "who": "officer",
+              "say": "You weren't breathing. I gave you Narcan."
+            },
+            {
+              "who": "driver",
+              "say": "No, I was sleeping. I was asleep."
+            },
+            {
+              "who": "officer",
+              "say": "You were blue, man."
+            },
+            {
+              "wait": 1.8
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "exhausted"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I feel sick."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. That's the Narcan. It does that."
+            }
+          ],
+          "next": "pills"
+        },
+        {
+          "id": "pills",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What'd you take tonight?"
+            },
+            {
+              "who": "driver",
+              "say": "Nothing. I'm tired."
+            },
+            {
+              "who": "officer",
+              "say": "There's foil on the seat next to you."
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "who": "driver",
+              "say": "That's not from today."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm not mad. What was it?",
+                "next": "honest",
+                "say": "I'm not mad at you. What was it?"
+              },
+              {
+                "label": "Hey. Stay awake",
+                "next": "nod",
+                "say": "Hey. Stay awake."
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "nod_ask"
+            }
+          }
+        },
+        {
+          "id": "nod_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey. Stay awake."
+            }
+          ],
+          "next": "nod"
+        },
+        {
+          "id": "honest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "A guy sold me two of them. Blue ones."
+            },
+            {
+              "who": "officer",
+              "say": "Did you take both of them?"
+            },
+            {
+              "who": "driver",
+              "say": "I think so. Is one still there?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't see one."
+            },
+            {
+              "who": "driver",
+              "say": "Then yeah."
+            }
+          ],
+          "next": "pills2"
+        },
+        {
+          "id": "nod",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm awake."
+            },
+            {
+              "who": "officer",
+              "say": "No, you're not. Look at me. How many did you take?"
+            },
+            {
+              "who": "driver",
+              "say": "Two."
+            }
+          ],
+          "next": "pills2"
+        },
+        {
+          "id": "pills2",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Did you drive here like this?"
+            },
+            {
+              "who": "driver",
+              "say": "I pulled over. I felt it, and I pulled over."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. That was good. Keep talking to me."
+            },
+            {
+              "who": "driver",
+              "say": "About what?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't care. Where do you work?"
+            },
+            {
+              "who": "driver",
+              "say": "I start at six."
+            },
+            {
+              "who": "officer",
+              "say": "You're not going to work, man."
+            },
+            {
+              "who": "driver",
+              "say": "I can't miss another one."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "drink",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "sheepish"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "How much did you have tonight?"
+            },
+            {
+              "who": "driver",
+              "say": "Couple."
+            },
+            {
+              "who": "officer",
+              "say": "Couple of what?"
+            },
+            {
+              "who": "driver",
+              "say": "Whiskey. I don't know, Tony was pouring."
+            },
+            {
+              "who": "officer",
+              "say": "And then you got in the car and drove."
+            },
+            {
+              "who": "driver",
+              "say": "It's like a mile."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "You could've killed somebody",
+                "next": "killed",
+                "say": "You could've killed somebody."
+              },
+              {
+                "label": "Step out of the car",
+                "next": "handle",
+                "say": "Step out of the car.",
+                "cmd": "out"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "handle_ask"
+            }
+          }
+        },
+        {
+          "id": "handle_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Step out of the car."
+            }
+          ],
+          "next": "handle"
+        },
+        {
+          "id": "killed",
+          "steps": [
+            {
+              "wait": 2.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "alarmed"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Did I hit something?"
+            },
+            {
+              "who": "officer",
+              "say": "No. I don't think so."
+            },
+            {
+              "who": "driver",
+              "say": "Can you look? Can you just look at the front?"
+            },
+            {
+              "who": "officer",
+              "say": "I looked when I walked up. There's nothing on it."
+            },
+            {
+              "who": "driver",
+              "say": "Can you look again?"
+            }
+          ],
+          "next": "drink2"
+        },
+        {
+          "id": "handle",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah."
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "who": "officer",
+              "say": "That's the window. The handle's lower. Lower. There."
+            },
+            {
+              "who": "driver",
+              "say": "I know where it is."
+            },
+            {
+              "do": "exit"
+            },
+            {
+              "until": "standing",
+              "max": 5
+            }
+          ],
+          "next": "drink2"
+        },
+        {
+          "id": "drink2",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "embarrassed"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Are you gonna call my dad?"
+            },
+            {
+              "who": "officer",
+              "say": "You're a grown man. Why would I call your dad?"
+            },
+            {
+              "who": "driver",
+              "say": "It's his car."
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "He gave me money for a cab."
+            },
+            {
+              "who": "officer",
+              "say": "Where's the money?"
+            },
+            {
+              "who": "driver",
+              "say": "Tony was pouring."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "sugar",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "trembling"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Did you take something tonight? Have anything to drink?"
+            },
+            {
+              "who": "driver",
+              "say": "No. I need the, it's the. I can't."
+            },
+            {
+              "who": "officer",
+              "say": "You're sweating right through your shirt. What do you need?"
+            },
+            {
+              "who": "driver",
+              "say": "Juice."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Are you diabetic?",
+                "next": "pen",
+                "say": "Are you diabetic?"
+              },
+              {
+                "label": "Don't lie to me. What is it?",
+                "next": "word",
+                "say": "Don't lie to me. What'd you take?"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "pen_ask"
+            }
+          }
+        },
+        {
+          "id": "pen_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Are you diabetic?"
+            }
+          ],
+          "next": "pen"
+        },
+        {
+          "id": "pen",
+          "steps": [
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. Yeah. It dropped."
+            },
+            {
+              "who": "officer",
+              "say": "Is this your insulin? Do you want this?"
+            },
+            {
+              "who": "driver",
+              "say": "No, don't, not that. That makes it worse."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Okay. Sugar. You need sugar."
+            }
+          ],
+          "next": "sugar2"
+        },
+        {
+          "id": "word",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm not. I'm not lying, I can't find the word."
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "officer",
+              "say": "There's a pen on the seat. Is that insulin? Are you diabetic?"
+            },
+            {
+              "who": "driver",
+              "say": "That's the word."
+            }
+          ],
+          "next": "sugar2"
+        },
+        {
+          "id": "sugar2",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Twelve, he's a diabetic. I think his sugar's low."
+            },
+            {
+              "who": "dispatch",
+              "say": "Copy. Give him anything with sugar in it, if he can swallow."
+            },
+            {
+              "who": "officer",
+              "say": "I've got a soda in my car. Can you drink something for me?"
+            },
+            {
+              "who": "driver",
+              "say": "Is it diet?"
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Yeah. Please."
+            },
+            {
+              "flag": "soda"
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Come sit on the curb",
+                "next": "curb",
+                "say": "Come on. Come sit down over here with me.",
+                "cmd": "out"
+              },
+              {
+                "label": "Get medical here now",
+                "next": "medical",
+                "say": "Twelve, I need medical here now.",
+                "cmd": "ems",
+                "if": "!called"
+              },
+              {
+                "label": "You're under arrest",
+                "next": "arrest",
+                "say": "You're under arrest. Hands behind your back.",
+                "cmd": "arrest"
+              }
+            ],
+            "silence": {
+              "after": 12,
+              "next": "drift"
+            }
+          }
+        },
+        {
+          "id": "curb",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. My legs aren't, hang on.",
+              "if": "seated"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. Okay.",
+              "if": "standing"
+            },
+            {
+              "do": "exit"
+            },
+            {
+              "until": "standing",
+              "max": 5
+            },
+            {
+              "who": "officer",
+              "say": "I got you. Watch your step."
+            },
+            {
+              "act": {
+                "piece": "bag",
+                "set": "here"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "bag",
+                "stop": 0.75,
+                "then": "sitFloor"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I'm sorry. I'm sorry about this."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": "can",
+                "arms": "drink"
+              },
+              "if": "soda"
+            },
+            {
+              "who": "officer",
+              "say": "Here. Small sips.",
+              "if": "soda"
+            },
+            {
+              "who": "driver",
+              "say": "It's warm.",
+              "if": "soda"
+            },
+            {
+              "who": "officer",
+              "say": "It's been in my car since Monday. Drink it.",
+              "if": "soda"
+            },
+            {
+              "who": "officer",
+              "say": "Just sit. They're coming.",
+              "if": "called"
+            },
+            {
+              "flag": "sat"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "drift",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm gonna get out. I need some air.",
+              "if": "seated"
+            },
+            {
+              "do": "exit"
+            },
+            {
+              "who": "driver",
+              "say": "I need a minute.",
+              "if": "standing"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "medical",
+          "steps": [
+            {
+              "flag": "called"
+            },
+            {
+              "who": "officer",
+              "say": "Okay, stay with me. They're on the way."
+            },
+            {
+              "who": "driver",
+              "say": "Who is?"
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For what? I was parked."
+            },
+            {
+              "who": "officer",
+              "say": "You were in drive."
+            },
+            {
+              "do": "exit"
+            },
+            {
+              "until": "standing",
+              "max": 5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "handsBack"
+              }
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["Don't, don't. I was asleep. I was asleep."],
+        "tased": ["Aah! Aah, why? Why'd you do that?"],
+        "cuffed": ["I don't feel good. I'm telling you, I don't feel good."],
+        "any": ["What? What did you say?"]
+      },
+      "away": {
+        "dist": 7,
+        "lines": ["Wait. Don't go anywhere.", "Are you still there?"]
+      }
+    },
+    {
+      "id": "curb",
+      "within": 4,
+      "start": "a",
+      "if": ["!cuffed", "standing", "sat"],
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Keep your eyes open for me."
+            },
+            {
+              "who": "driver",
+              "say": "What day is it?"
+            },
+            {
+              "who": "officer",
+              "say": "What day do you think it is?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Can I put my head down?"
+            },
+            {
+              "who": "officer",
+              "say": "No. Keep looking at me."
+            },
+            {
+              "who": "driver",
+              "say": "You've got a light in my face, man."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. That's on purpose."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "within": 5,
+      "start": "a",
+      "if": "cuffed",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Can you turn my car off?"
+            },
+            {
+              "who": "officer",
+              "say": "It's off."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Is it locked?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stopCar": {
+    "routes": {
+      "roll": {
+        "ahead": 0.9,
+        "top": 0.7
+      }
+    }
+  },
+  "stage": {
+    "pieces": [
+      {
+        "id": "foil",
+        "kind": "carFoil",
+        "at": "suspectCar",
+        "version": "pills"
+      },
+      {
+        "id": "bottle",
+        "kind": "carBottle",
+        "at": "suspectCar",
+        "version": "drink"
+      },
+      {
+        "id": "insulin",
+        "kind": "carInsulin",
+        "at": "suspectCar",
+        "version": "sugar"
+      },
+      {
+        "id": "bag",
+        "kind": "aidBag",
+        "at": "suspectCar",
+        "off": {
+          "x": -1.75,
+          "z": -1.4
+        },
+        "rotY": -1.2,
+        "gone": true
+      }
+    ]
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! What, what was that?", "I can't feel my hand. Why can't I feel my hand?"],
+      "hit": ["Ow! Wait! Wait!", "What did I do?"],
+      "tased": ["Aah!", "Aah! Stop! Please stop!"],
+      "sprayed": ["Aah! It burns! I can't breathe!"],
+      "held": ["I can't get up. I'm trying, I can't get up.", "You're on my chest."],
+      "running": ["I gotta go home. I gotta go home."],
+      "givesUp": ["Okay. I'm sitting. I'm sitting down."]
+    }
+  }
 }

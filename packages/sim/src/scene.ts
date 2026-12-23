@@ -17,6 +17,7 @@ import { dropPhone, pullOut, setState, startExit } from './driver/actions';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
+import { comeTo, giveAid } from './driver/slump';
 import { runAct } from './stage';
 import { driveOff, stopCar, stopCarMoving } from './stopCar';
 import { noteForce } from './combat';
@@ -219,6 +220,8 @@ function word(w: World, text: string): boolean {
       return d.intent === text;
     case 'lied':
       return !!d.story?.facts.some((f) => f.said && f.lying);
+    case 'asleep':
+      return !!d.slump;
     case 'seated':
       return d.state === 'in_car';
     case 'standing':
@@ -285,6 +288,8 @@ function person(world: World, who: string): { pos: Vec3; hp: number; busy: boole
 
 /** Says a line now and returns how long it takes (nothing, if whoever says it isn't here). */
 function speak(world: World, who: string, raw: string | string[], over = false): number {
+  // Out cold at the wheel: he says nothing, whatever the script had for him.
+  if (who === 'driver' && world.driver.slump) return 0;
   const text = fillLine(world, Array.isArray(raw) ? raw[pickAt(world, raw.length)]! : raw);
   const by = world.scene!.by;
   if (who === 'dispatch') return sceneLine(world, { type: 'radio', text });
@@ -369,7 +374,8 @@ function sayAfter(world: World): void {
   const a = s.after;
   if (!a || s.mute === world.tick) return;
   const p = person(world, a.who);
-  if (!p || p.hp <= 0 || world.t > a.until || world.mission.ended) delete s.after;
+  const out = a.who === 'driver' && !!world.driver.slump;
+  if (!p || out || p.hp <= 0 || world.t > a.until || world.mission.ended) delete s.after;
   else if (!p.busy || !world.events.slice(-12).some((e) => e.type === 'tased')) {
     delete s.after;
     const n = /^extra(\d)$/.exec(a.who);
@@ -460,6 +466,15 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     return 1.2;
   }
   if (d.hp <= 0 || d.state === 'cuffed' || d.state === 'down') return 0;
+  if (what === 'wake') {
+    if (!d.slump) return 0;
+    comeTo(world);
+    return 0.6;
+  }
+  if (what === 'aid') {
+    if (!d.aided) giveAid(world);
+    return 0;
+  }
   // Both are done standing up: in the car, get him out first.
   if ((what === 'handsUp' || what === 'kneel' || what === 'layDown') && d.state === 'in_car') return 0;
   if (what === 'handsUp') {
@@ -596,7 +611,8 @@ const LATE = ['cuffed', 'down', 'prone', 'kneeling', 'handsUp', 'armed', 'gunOut
 function ready(world: World, def: SceneScript): boolean {
   const s = world.scene!;
   const p = person(world, def.with ?? 'driver');
-  if (!p || p.hp <= 0 || p.busy) return false;
+  // Somebody slumped at the wheel is who some scenes are about.
+  if (!p || p.hp <= 0 || (p.busy && !world.driver.slump)) return false;
   const asks = listOf(def.if);
   // An ordinary conversation doesn't start over a drawn gun, or once somebody has been hurt.
   const plain = !def.when && !asks.some((x) => LATE.includes(x));

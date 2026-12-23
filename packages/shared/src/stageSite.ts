@@ -66,6 +66,8 @@ export function dressSite(level: Level, site: Site | null, incident: Incident): 
         model: piece.kind,
         ...(piece.scale ? { scale: piece.scale } : {}),
         ...(piece.gone ? { gone: true } : {}),
+        // Lying in the stopped car: it goes where the car goes.
+        ...(piece.at === 'suspectCar' && !piece.off ? { rides: true } : {}),
       },
     });
     if (!piece.solid) return;

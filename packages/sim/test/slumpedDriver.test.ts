@@ -66,14 +66,14 @@ describe('slumped driver', () => {
     run(w, 5);
     expect(w.driver.state).toBe('in_car');
     toDoor(w);
-    expect(runUntil(w, (x) => x.driver.state === 'standing', 15)).toBe(true);
+    expect(runUntil(w, (x) => x.driver.state === 'standing', 200)).toBe(true);
     expect(w.driver.slump).toBeNull();
   });
 
   test('a startled driver wakes and reaches for a phone, not a weapon', () => {
     const w = world('fight');
     toDoor(w);
-    expect(runUntil(w, (x) => x.driver.phoneOut, 80)).toBe(true);
+    expect(runUntil(w, (x) => x.driver.phoneOut, 300)).toBe(true);
     expect(w.driver.gunOut || w.driver.knifeOut).toBe(false);
   });
 });

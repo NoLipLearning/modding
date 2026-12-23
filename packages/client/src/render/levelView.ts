@@ -222,6 +222,8 @@ export function buildLevelView(
   let patrol: CarView | null = null;
   let sedan: CarView | null = null;
   const pieces: { id: string; view: SetView; hidden: boolean }[] = [];
+  /** Things lying in the stopped car. */
+  const riders: THREE.Group[] = [];
   const scatter = new Scatter();
   const hash2 = (a: number, b: number) => {
     const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -351,6 +353,7 @@ export function buildLevelView(
         piece.group.scale.setScalar(Number(prm.scale ?? 1));
         piece.group.visible = !prm.gone;
         if (p.id) pieces.push({ id: p.id, view: piece, hidden: !!prm.gone });
+        if (prm.rides) riders.push(piece.group);
         break;
       }
       case 'car': {
@@ -472,6 +475,10 @@ export function buildLevelView(
       car?.group.position.set(c.pos.x, c.pos.y, c.pos.z);
       if (car) car.group.rotation.y = c.yaw;
       car?.setWindow?.(c.window ?? 0);
+      for (const r of riders) {
+        r.position.set(c.pos.x, c.pos.y, c.pos.z);
+        r.rotation.y = c.yaw;
+      }
     },
     groundGun,
     groundKnife,

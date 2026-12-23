@@ -122,9 +122,9 @@ export const POSES = {
     kneeR: 0.1,
   }),
   slump: pose({
-    hipsY: 0.6,
-    spineX: 0.75,
-    headX: 0.55,
+    hipsY: 0.68,
+    spineX: 0.42,
+    headX: 0.7,
     shLx: -0.5,
     shLz: 0.1,
     elL: -0.9,

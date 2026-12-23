@@ -40,7 +40,9 @@ export function talkAt(
       input.move = { x: 0, z: 1 };
     }
     const open = sceneChoices(w);
-    if (open.length) input.ask = (open.find((o) => wants.includes(o.choice.label)) ?? open[0]!).id;
+    // The first thing wanted that is on offer.
+    const pick = wants.map((x) => open.find((o) => o.choice.label === x)).find((o) => o);
+    if (open.length) input.ask = (pick ?? open[0]!).id;
     step(w, input);
   }
   for (let i = 0; i < 30 * 10 && !w.mission.ended; i++) step(w, emptyInput(w));

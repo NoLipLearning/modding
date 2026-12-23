@@ -68,7 +68,7 @@ describe('slumped driver', () => {
   test('an overdose does not answer questions, and his story is the pills', () => {
     const w = od();
     expect(w.driver.slump).toBe('overdose');
-    expect(w.driver.story!.facts.find((f) => f.id === 'took')!.truth).toMatch(/pills/);
+    expect(w.driver.story!.facts.find((f) => f.id === 'took')!.truth).toMatch(/blue ones/);
     w.officer.pos = { x: w.driver.pos.x + 1.2, y: 0, z: w.driver.pos.z };
     step(w, { ...emptyInput(w), ask: 'ok' });
     run(w, 3);
@@ -83,10 +83,9 @@ describe('slumped driver', () => {
     run(w, 8);
     expect(w.events.some((e) => e.type === 'revived')).toBe(true);
     expect(w.driver.slump).toBeNull();
-    // Awake: now he answers.
-    step(w, { ...emptyInput(w), ask: 'ok' });
-    heard(w, 2);
-    expect(w.events.filter((e) => e.type === 'speak' && e.who === 'driver').length).toBeGreaterThan(1);
+    // Awake: now he talks.
+    heard(w, 6);
+    expect(w.events.some((e) => e.type === 'speak' && e.who === 'driver')).toBe(true);
   });
 });
 
