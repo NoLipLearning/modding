@@ -229,6 +229,8 @@ class Studio:
                 self.stop_ev.clear()
                 self.pause_ev.clear()
                 self.touch()
+                if self.night:  # the hours with nothing new count from here, however long the job took
+                    self.night = time.time() + NIGHT_HOURS * 3600
                 self.live.set(task='', current=None, paused=False)
                 self.task = ''
                 continue
@@ -492,6 +494,8 @@ class Studio:
                 live.set(state=label, current=dict(name=it.name, text=it.text, attempt=it.attempt))
                 who = it.name.split('/')[1] if it.name.startswith('cast/') else it.name.split('/')[0]
                 live.log(f'{st["done"] + 1}/{total} {who}: {it.text}')
+                if it.attempt == first.get(it.name):
+                    self.ask_once(f'{it.name} {it.sig}')
                 t = time.perf_counter()
                 try:
                     a = model.make(it.text, it.ref, it.seed, style=it.style, **self.recipe())
@@ -1096,8 +1100,11 @@ class Studio:
         self.list_seen, self.game_cache = now_, None
         self.touch()
 
+    def ask_once(self, what: str) -> None:
+        self.asked[what] = self.asked.get(what, 0) + 1
+
     def carry_on(self) -> None:
-        self.looked = time.time()
+        self.looked, stops = time.time(), self.stops
         if time.time() > self.night:
             self.live.log(f'Nothing new for {NIGHT_HOURS} hours.')
             self.keep_going(False)
@@ -1112,39 +1119,55 @@ class Studio:
         if any(self.asked.get(t, 0) < 2 for t in todo):  # a clip that failed is tried once more, not all night
             if self.night:  # Stop may have been pressed meanwhile
                 self.night = time.time() + NIGHT_HOURS * 3600
+                if self.stops != stops:
+                    self.night = 0.0
+                    return
                 self.start('recording the new calls', self.run_batch)
 
     def choose_voices(self) -> None:
         """Nobody is there to pick: whoever in the new calls has no voice, or one of the wrong sex, gets the best of three.
         The other two stay in the tries, so Eric can still take another one."""
-        import soundfile as sf
         checker = E.Checker(self.live, self.ear)
         for p in self.batch_now()['need']:
-            pid = p['id']
             self.checkpoint()
-            q = next(x for x in self.people() if x['id'] == pid)
-            self.asked[f'voice {pid}'] = self.asked.get(f'voice {pid}', 0) + 1
-            if q['trying'] or q['voice'] and not q['wrong']:  # being made, or he picked meanwhile
+            if not self.night:
+                return
+            if self.asked.get(f'voice {p["id"]}', 0) > 1:
                 continue
-            fresh = lambda: [t for t in self.tries().get(pid, []) if (self.out / t['file']).exists()]
-            if not fresh():
-                self.audition(pid, self.right_sex_words(q) if q['wrong'] else '')
-            line, best = audition_line(self.char(pid)), None
-            for t in fresh():
-                a = sf.read(str(self.out / t['file']), dtype='float32')[0]
-                bad = len(checker.check(a, line)) + (0 if self.fake or is_kid(t['desc']) else 2 * off_sex(pitch(a), q['sex']))
-                if best is None or bad < best[0]:  # as written comes first, so it wins a tie
-                    best = (bad, t)
-            if not best or best[0] > 1:
-                self.live.log(f'{q["name"]}: none of the tries is good enough to choose without you. Pick one in the People tab.', 'warn')
-                continue
-            if self.actors().get(pid, {}).get('voice') != q['voice']:  # he picked while these were made
-                continue
-            if err := self.pick_voice(pid, best[1]['file'], best[1]['desc'], q['sex']):
-                self.live.log(f'{q["name"]}: {err}', 'warn')
-                continue
-            self.edit_actors(lambda d, i=pid: d[i].update(chosen=True))
-            self.live.log(f'CHOSEN FOR YOU: {q["name"]} ({best[1]["label"].lower()}). Change it in the People tab any time.')
+            self.ask_once(f'voice {p["id"]}')
+            try:
+                self.choose_voice(p['id'], checker)
+            except Stop:
+                raise
+            except Exception as e:  # one person must not keep the others from being recorded
+                self.live.log(f'No voice chosen for {p["name"]}: {type(e).__name__}: {str(e)[:200]}', 'error')
+
+    def choose_voice(self, pid: str, checker) -> None:
+        import soundfile as sf
+        gen, was = self.vgen.get(pid, 0), self.actors().get(pid, {})
+        q = next(x for x in self.people() if x['id'] == pid)
+        if q['trying'] or q['voice'] and not q['wrong']:  # being made, or he picked meanwhile
+            return
+        fresh = lambda: [t for t in self.tries().get(pid, []) if (self.out / t['file']).exists()]
+        if not fresh():
+            self.audition(pid, self.right_sex_words(q) if q['wrong'] else '')
+        line, best = audition_line(self.char(pid)), None
+        for t in fresh():
+            a = sf.read(str(self.out / t['file']), dtype='float32')[0]
+            bad = len(checker.check(a, line)) + (0 if self.fake or is_kid(t['desc']) else 2 * off_sex(pitch(a), q['sex']))
+            if best is None or bad < best[0]:  # as written comes first, so it wins a tie
+                best = (bad, t)
+        if not best or best[0] > 1:
+            self.live.log(f'{q["name"]}: none of the tries is good enough to choose without you. Pick one in the People tab.', 'warn')
+            return
+        now_ = self.actors().get(pid, {})
+        if self.vgen.get(pid, 0) != gen or [now_.get(k) for k in ('picked', 'seed', 'redo')] != [was.get(k) for k in ('picked', 'seed', 'redo')]:
+            return  # Eric picked, or asked for a redo, while these were made: his word goes
+        if err := self.pick_voice(pid, best[1]['file'], best[1]['desc'], q['sex']):
+            self.live.log(f'{q["name"]}: {err}', 'warn')
+            return
+        self.edit_actors(lambda d: d[pid].update(chosen=True))
+        self.live.log(f'CHOSEN FOR YOU: {q["name"]} ({best[1]["label"].lower()}). Change it in the People tab any time.')
 
     def run_batch(self) -> None:
         """Record the new calls. Whoever has no voice yet, or one of the wrong sex, gets three to pick from; their lines wait."""
@@ -1163,8 +1186,11 @@ class Studio:
         if not items:
             self.live.log('New calls: nothing to record until a voice is picked.')
             return
-        for i in items:
-            self.asked[f'{i.name} {i.sig}'] = self.asked.get(f'{i.name} {i.sig}', 0) + 1
+        if self.night:  # what failed before goes last, so it never stands in front of the rest
+            items.sort(key=lambda i: self.asked.get(f'{i.name} {i.sig}', 0))
+            items = [i for i in items if self.asked.get(f'{i.name} {i.sig}', 0) < 2]
+            if not items:
+                return
         self.live.log(f'Recording {len(items)} lines of the new calls, call by call.')
         self.make_all(items, 'recording the new calls')
 

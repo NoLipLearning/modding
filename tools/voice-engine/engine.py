@@ -1092,7 +1092,8 @@ def send(args, live: Live) -> int:
         if job.name in flagged:
             held += 1
             continue
-        if mine.exists() and (args.out / job.voice / f'{job.key}.sig').exists():
+        sig = args.out / job.voice / f'{job.key}.sig'
+        if mine.exists() and sig.exists() and (job.voice != 'dispatch' or same(sig.read_text(), stamp(job))):  # never the old dispatcher
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(mine, dest)
             from_engine += 1
@@ -1141,6 +1142,12 @@ NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)  # no black boxes popping
 
 
 def git(*a: str) -> subprocess.CompletedProcess:
+    if a[0] == 'fetch':  # a stalled line or a sign-in question must not hold the app up all night
+        try:
+            return subprocess.run(['git', *a], cwd=REPO, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120,
+                                  env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'}, creationflags=NO_WINDOW)
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess(a, 124, '', 'took too long')
     return subprocess.run(['git', *a], cwd=REPO, capture_output=True, text=True, creationflags=NO_WINDOW)
 
 

@@ -25,18 +25,20 @@ def main(batch: str, branch: str, *more: str) -> None:
     def show(path: str, at: str = branch):
         return json.loads(subprocess.run(['git', 'show', f'{at}:{path}'], capture_output=True, check=True, cwd=HERE).stdout)
     files = [json.loads(Path(f).read_text(encoding='utf8')) for f in (batch, *more)]
-    batches, ready = [d for d in files if 'people' not in d], [(f, d) for f, d in zip((batch, *more), files) if 'people' in d]
+    batches, ready = [d for d in files if 'batch' in d], [(f, d) for f, d in zip((batch, *more), files) if 'batch' not in d]
     b = dict(lines=[l for d in batches for l in d['lines']], calls=list(dict.fromkeys(c for d in batches for c in d['calls'] if c != 'shared')) + ['shared'])
     game = {f'{l["voice"]}/{l["key"]}': l['text'] for l in show('content/voices/lines.json')}
     sheet = {c['id']: c for c in show('packages/client/public/cast/cast.json')['characters']}
     known = {c['id'] for c in show('packages/client/public/cast/cast.json', 'origin/claude/practical-edison-bwcrqu')['characters']}
     says = {(c['id'], l['k']): l['t'] for c in sheet.values() for l in c['lines']}
     plain = lambda t: re.sub(r'\W+', ' ', t or '').strip().lower()
-    hints = show('tools/voice-studio/voices.json')
+    hints = {**show('tools/voice-studio/voices.json'), **json.loads((HERE / 'voices.json').read_text(encoding='utf8'))}
     lines, new, seen = [], {}, set()
     for l in b['lines']:
         pid, k = l['character'], f'{l["voice"]}/{l["key"]}'
-        text = game.get(k) if pid in ROLES else says.get((pid, k))  # the sheet's own spelling: then the clip still counts after the merge
+        text = None if pid in ROLES else says.get((pid, k))  # the sheet's own spelling: then the clip still counts after the merge
+        if text is None:  # a role's line, or one the sheet gives to nobody in particular by now
+            text = game.get(k)
         if plain(text) != plain(l['text']):
             sys.exit(f'{pid} {k}: not said on {branch}, or in other words. Make the batch (and tools/cast-sheet.py) again.')
         if (pid, k) in seen:  # the officer says it in two calls: one recording
