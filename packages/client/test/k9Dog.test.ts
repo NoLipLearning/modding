@@ -5,6 +5,7 @@ import { WRONG_THINGS } from '@ci/sim';
 import { HOLD_KINDS } from '../src/render/carryKit';
 import { gestureDur, gestureLook, petAt } from '../src/render/gestures';
 import { readDog, wantFor, type DogMode } from '../src/render/dogView';
+import { createDrool } from '../src/render/dogDrool';
 import { dogMotion } from '../src/render/k9Motion';
 
 /** Sergeant Biscuit moves like a dog: planted paws stay put, nothing snaps, and he stays out of the floor. */
@@ -57,7 +58,19 @@ describe('the K9 model', () => {
   });
 
   it('changes between every pair of moves without a snap or a paw through the floor', () => {
-    const modes: DogMode[] = ['stand', 'walk', 'sniff', 'sit', 'pet', 'play', 'bark', 'tug', 'lean'];
+    const modes: DogMode[] = [
+      'stand',
+      'walk',
+      'sniff',
+      'sit',
+      'pet',
+      'play',
+      'bark',
+      'tug',
+      'lean',
+      'drool',
+      'low',
+    ];
     const at = new THREE.Vector3();
     for (const a of modes)
       for (const b of modes) {
@@ -77,6 +90,48 @@ describe('the K9 model', () => {
           head = at.clone();
         }
       }
+  });
+
+  it('drools on his feet with his tail going, which nobody could take for the alert', () => {
+    /** How far the tip of his tail travels in three seconds, and how high his hips are. */
+    const seen = (m: DogMode) => {
+      const dog = dogMotion(model.head.joints, model.head.size * 1.3);
+      const tip = new THREE.Vector3();
+      let was: THREE.Vector3 | null = null;
+      let tail = 0;
+      for (let i = 0; i < 360; i++) {
+        dog.step(dt, wantFor(m, 0, 0, i * dt, 0));
+        dog.root.updateMatrixWorld(true);
+        dog.bone.t2!.getWorldPosition(tip);
+        if (i > 180 && was) tail += Math.abs(tip.x - was.x);
+        was = tip.clone();
+      }
+      return { tail, hips: dog.bone.pelvis!.getWorldPosition(tip).y };
+    };
+    const [drool, alert, low] = [seen('drool'), seen('sit'), seen('low')];
+    expect(drool.hips).toBeGreaterThan(alert.hips + 0.1);
+    expect(drool.tail).toBeGreaterThan(alert.tail * 1.5);
+    expect(low.tail).toBeLessThan(alert.tail * 0.5);
+  });
+
+  it('has a drool that shows only for food, swings from his mouth and never reaches the floor', () => {
+    const d = createDrool();
+    const kids = d.root.children.length;
+    d.update(0, false);
+    expect(d.root.visible).toBe(false);
+    let low = 0;
+    for (let i = 0; i < 600; i++) {
+      d.update(i * dt, true);
+      expect(d.root.visible).toBe(true);
+      d.root.updateMatrixWorld(true);
+      for (const o of d.root.children) low = Math.min(low, o.position.y);
+    }
+    expect(d.root.children).toHaveLength(kids);
+    expect(low).toBeLessThan(-0.2);
+    // His head is about half a metre up.
+    expect(low).toBeGreaterThan(-0.5);
+    d.dispose();
+    expect(d.root.parent).toBeNull();
   });
 
   it('leans to his left, where the leg is, with his paws where they were', () => {

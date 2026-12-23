@@ -274,6 +274,13 @@ export function civSettle(world: World, c: Civilian): void {
   if (c.state === 'cower') setState(world, c, 'idle');
 }
 
+/** Gets the phone out and films the officer, unless they are busy running or lying down. */
+export function civFilm(world: World, c: Civilian): void {
+  if (c.state !== 'idle' && c.state !== 'argue' && c.state !== 'cower') return;
+  setState(world, c, 'film');
+  c.phoneOut = true;
+}
+
 /** An order aimed at a civilian. Reluctant people need telling more than once. */
 export function civilianOrder(world: World, c: Civilian, id: OrderId): void {
   if (!civActive(c)) return;
