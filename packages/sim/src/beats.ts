@@ -265,7 +265,13 @@ const SAID: readonly [RegExp, readonly BeatName[]][] = [
   [/\b(over there|up here|out here|down there|the road|the street|the interstate|drive|driving|going to)\b/i, ['outThere', 'thumb']], // prettier-ignore
   [/\b(yeah|yes|okay|all right|right|sure|exactly|mm-hm)\b/i, ['nod', 'nods']],
   [/\b(every|everything|all|whole|eighty|hundred|six|always|any)\b/i, ['chop', 'chops']],
-  [/\b(you|you're|your|y'all|you've)\b/i, ['point', 'palm']],
+  [/\b(he|him|his|she|her|they|them|that guy)\b/i, ['outThere', 'thumb', 'headBack']],
+  [
+    /\b(one|two|three|four|nine|ten|\w+teen|twenty|thirty|dollars|hours|time|times|again)\b/i,
+    ['chop', 'chops'],
+  ],
+  [/\b(can you|could you|please|just|only|listen|look)\b/i, ['leanIn', 'palm', 'chinUp']],
+  [/\b(you|you're|your|y'all|you've)\b/i, ['point', 'palm', 'chinUp']],
   [/\b(i'm|i've|my|me|mine|myself)\b/i, ['self', 'palm']],
 ];
 /** The same for the officer, who is only seen as hands. */
@@ -295,7 +301,14 @@ export function autoBeats(text: string, who: string, secs: number, listener?: st
     out.push({ do: dos[pick(text + i, dos.length)]!, on: m[0] });
     if (out.length >= Math.min(3, 1 + Math.floor(secs / 2))) break;
   }
-  if (!out.length && !officer && secs > 0.8) out.push({ do: 'palm' });
+  if (!out.length && !officer && secs > 0.8) {
+    const any: readonly BeatName[] = text.endsWith('?')
+      ? ['shrug', 'palm', 'leanIn', 'chinUp']
+      : text.endsWith('!')
+        ? ['fling', 'leanIn', 'chops']
+        : ['palm', 'shrug', 'chop', 'wave', 'nods', 'chinUp', 'headBack'];
+    out.push({ do: any[pick(text, any.length)]! });
+  }
   if (listener && officer) {
     const last = text.split(' ').at(-1)!;
     const soft: readonly BeatName[] = text.endsWith('?')

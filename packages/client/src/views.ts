@@ -54,7 +54,7 @@ export type WorldViews = {
   useCharacterModels(on: boolean): void;
   /** Bystanders on show, one per incident civilian (rebuilt only when the list changes). */
   civilians: HumanView[];
-  setSpeechScene(id: string, seed?: number, acted?: boolean): void;
+  setSpeechScene(id: string, seed?: number): void;
   /** Sets up a body for each civilian of a call (or none), dressed as `looks` says (same order). */
   setCivilians(defs: readonly CivilianDef[] | undefined, looks?: readonly Look[]): void;
   /**
@@ -392,11 +392,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         driver.useCharacter(models);
       }
     },
-    setSpeechScene(id, seed = 0, acted = false) {
+    setSpeechScene(id, seed = 0) {
       speechSeed = seed;
       speechScene = id;
       mouths.clear();
-      mouths.shaped = acted;
     },
     setCivilians(defs = [], looks = []) {
       if (defs === civDefs && JSON.stringify(looks) === JSON.stringify(civLooks)) return;

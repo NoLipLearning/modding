@@ -1,5 +1,7 @@
 // PREVIEW ONLY: a call's opening scene as it plays, seen by the officer standing at the window, a
 // frame at a time, for making short clips. /talk.html?from=60&eye=0.2,1.6,0.9  then window.frameAt(s)
+// An ordinary call: &call=domestic-3b&ask=happened@6,hurt@14 (questions, seconds in). The
+// officer walks straight at them, so pick a call with nothing in between.
 import { buildCatalog, dist2d, suspectSlot } from '@ci/shared';
 import { callLooks, createWorld, emptyInput, pointAt, step, type World } from '@ci/sim';
 import { mouths } from '../audio/mouthTrack';
@@ -11,11 +13,16 @@ import { createWorldViews } from '../views';
 
 const q = new URLSearchParams(location.search);
 const files = <T>(m: Record<string, T>) => Object.values(m);
-const catalog = buildCatalog(
-  files(import.meta.glob('../../../../content/levels/*.json', { eager: true, import: 'default' })),
-  files(import.meta.glob('../../../../content/real/*.json', { eager: true, import: 'default' })),
+const levels = files(
+  import.meta.glob('../../../../content/levels/*.json', { eager: true, import: 'default' }),
 );
-const call = catalog.incidents.find((i) => i.id === (q.get('call') ?? 'real-eighty-dollar-ticket'))!;
+const calls = files(
+  import.meta.glob('../../../../content/incidents/*.json', { eager: true, import: 'default' }),
+);
+const real = files(import.meta.glob('../../../../content/real/*.json', { eager: true, import: 'default' }));
+const id = q.get('call') ?? 'real-eighty-dollar-ticket';
+const catalog = buildCatalog(levels, id.startsWith('real-') ? real : calls);
+const call = catalog.incidents.find((i) => i.id === id)!;
 const w: World = createWorld(catalog.levels[call.level]!, call, { seed: 1, driverMode: 'asHappened' });
 const views = createWorldViews(w.level, 8);
 const screen = document.createElement('canvas');
@@ -23,23 +30,30 @@ screen.style.cssText = 'width:100vw;height:100vh;display:block';
 document.body.append(screen);
 const out = createRenderer(screen, QUALITY.high);
 const looks = callLooks(call, w.seed);
-views.setSpeechScene(call.id, w.seed, true);
+views.setSpeechScene(call.id, w.seed);
 views.setDriverLook(looks.driver);
 views.setCivilians(call.civilians, looks.civilians);
 const chest = createChestRig(views.camera);
 
+let start = -1;
+const asks = (q.get('ask') ?? '')
+  .split(',')
+  .filter(Boolean)
+  .map((a) => ({ id: a.split('@')[0]!, at: Number(a.split('@')[1]) }));
 let said = '';
 let saidTill = 0;
 let hands: { id: GestureId; t: number } | null = null;
 let seen = 0;
 const tick = () => {
-  const at = pointAt(w, 'driverDoor')!;
+  const at = call.real ? pointAt(w, 'driverDoor')! : w.driver.pos;
   const o = w.officer.pos;
   const eyes = w.driver.pos;
-  const far = dist2d(o, at) > 0.5;
+  const far = dist2d(o, at) > (call.real ? 0.5 : 1.9);
   const to = far ? at : eyes;
+  const due = start >= 0 && asks[0] && w.t >= start + asks[0].at ? asks.shift()!.id : undefined;
   step(w, {
     ...emptyInput(w),
+    ...(due ? { ask: due } : {}),
     yaw: Math.atan2(-(to.x - o.x), -(to.z - o.z)),
     move: { x: 0, z: far ? 1 : 0 },
   });
@@ -47,17 +61,16 @@ const tick = () => {
     const e = w.events[seen]!;
     const g = eventGesture(e);
     if (g) hands = { id: g, t: e.t };
-    if (e.type !== 'speak') continue;
+    if (e.type !== 'speak' && e.type !== 'ask') continue;
     said = e.text;
     saidTill = e.t + (e.dur ?? 2);
     const slot = suspectSlot(call.id, 0, w.driver.personality?.id);
-    if (e.who === 'driver') mouths.mime(slot, e.text, e.dur ?? 2, () => w.t);
+    if (e.type === 'speak' && e.who === 'driver') mouths.mime(slot, e.text, e.dur ?? 2, () => w.t);
   }
 };
 const post = { damage: 0, angVel: 0, rollShutter: 0, fx: 0.5, flash: 0, recon: false, fade: 0 };
 const [side, up, ahead] = (q.get('eye') ?? '0,1.55,0').split(',').map(Number) as [number, number, number];
 /** Plays on to `t` seconds after she is first spoken to, and draws it. */
-let start = -1;
 const frameAt = (t: number): number => {
   while (start < 0) {
     tick();

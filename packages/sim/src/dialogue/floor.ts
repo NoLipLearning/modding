@@ -14,6 +14,7 @@ import {
 import lengthsJson from '../../../../content/dialogue/lineLengths.json' with { type: 'json' };
 import type { World } from '../types';
 import { sceneSilences } from '../scene';
+import { lineActs, type LineAct } from './gestures';
 import { deliveryRate, inflection, radioHeld, sceneBusy, RADIO_ASIDE_KEEP } from './delivery';
 
 /**
@@ -62,6 +63,8 @@ type Waiting = {
 };
 
 export type Floor = {
+  /** What people will still do on the words of the line being said (gestures.ts). */
+  acts?: LineAct[];
   spokenAsk?: string;
   remark?: { index: number; end: number };
   exchange?: import('./checkin').Exchange;
@@ -288,6 +291,7 @@ function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
           : '';
     if (kind) noticed(world.driver.brain, 'dialogue:' + kind, world.t, String(e.oi ?? 0));
   }
+  if (lane === 'talk') f.acts = lineActs(world, e);
   world.events.push(e);
 }
 
@@ -300,7 +304,10 @@ function cut(world: World, lane: Lane): void {
   if (!n || n.until <= world.t) return;
   if (lane === 'talk' && f.exchange && (f.exchange.until === undefined || f.exchange.until > world.t))
     f.exchange = { step: 'done', reply: '', until: world.t };
-  if (lane === 'talk') delete f.remark;
+  if (lane === 'talk') {
+    delete f.remark;
+    delete f.acts;
+  }
   if (n.listenerIndex !== undefined) stopReaction(world, n.listenerIndex, n.from);
   f.now[lane] = null;
   f.cuts++;

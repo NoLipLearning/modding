@@ -16,7 +16,12 @@ async function capture(page: Page): Promise<() => Promise<string[]>> {
   });
   return async () => {
     await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide')));
-    await page.waitForTimeout(300);
+    // Reading the blob takes a while on a slow machine with a call on screen; with sharing off nothing comes.
+    await page
+      .waitForFunction(() => (window as unknown as { __beacons: string[] }).__beacons.length > 0, null, {
+        timeout: 5000,
+      })
+      .catch(() => undefined);
     return page.evaluate(() => (window as unknown as { __beacons: string[] }).__beacons);
   };
 }
