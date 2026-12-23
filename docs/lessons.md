@@ -163,3 +163,6 @@ costs you time, in the form "do this, because that happened".
 - The fire fights back (Eric, Dec 23: "they usually win but sometimes comically loose very rarely"). `creep` in `sim/src/fires.ts` lights things nearby and
   what was put out; `BEATEN_S`, `LOSE` and `punch` in `sim/src/fireCrew.ts` decide who wins (about 1 in 25 lost). See a loss: `/fire.html?lose=1&t=48`.
   Several fires share one cloud of smoke (`share`), or it hides the whole fight. Every flame in the game is `render/flames.ts`.
+- Better writing took the player's part away: the rewritten calls (Dec 22) had the officer say nearly everything by himself, with the first
+  choice after half a minute or more, and Eric stopped playing them ("it just plays without me"). Count the choices when you rewrite a talk,
+  not only how it reads: `packages/sim/qa/choices.qa.test.ts`.
