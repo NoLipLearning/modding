@@ -1,3 +1,4 @@
+import { findPath } from '../src/nav';
 import { createWorld, emptyInput, sceneChoices, step, type DriverMode, type World } from '../src/index';
 import { CATALOG } from '../test/content';
 
@@ -19,7 +20,7 @@ export function talkAt(
     ...(site ? { site } : {}),
     storyVars: { record },
   });
-  for (let i = 0; i < 30 * 200 && !w.mission.ended && !w.scene?.done.length; i++) {
+  for (let i = 0; i < 30 * 280 && !w.mission.ended && !w.scene?.done.length; i++) {
     const input = emptyInput(w);
     const dx = w.driver.pos.x - w.officer.pos.x;
     const dz = w.driver.pos.z - w.officer.pos.z;
@@ -32,7 +33,12 @@ export function talkAt(
         input.yaw = Math.atan2(-wx, -wz);
         input.move = { x: 0, z: 1 };
       }
-    } else if (Math.hypot(dx, dz) > 1.9) input.move = { x: 0, z: 1 };
+    } else if (Math.hypot(dx, dz) > 1.9) {
+      // Round the walls and through the door, like anyone.
+      const next = findPath(w.level, w.officer.pos, w.driver.pos)?.[0] ?? w.driver.pos;
+      input.yaw = Math.atan2(w.officer.pos.x - next.x, w.officer.pos.z - next.z);
+      input.move = { x: 0, z: 1 };
+    }
     const open = sceneChoices(w);
     if (open.length) input.ask = (open.find((o) => wants.includes(o.choice.label)) ?? open[0]!).id;
     step(w, input);

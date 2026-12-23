@@ -78,6 +78,11 @@ const DRINKS = ['glass', 'bottle', 'can', 'cup'];
 const AT_SIDE = ['knife', 'flashlight'];
 const TWO_HANDED = ['controller', 'box', 'tray'];
 
+/** Worn by someone locked to a thing that doesn't move. */
+const TIE = 'bikeLock';
+/** They can't walk, run or kneel until an act takes the lock off (`unwear`). */
+export const tied = (p: Person): boolean => !!p.stage?.wear?.includes(TIE);
+
 /** Everyone on the call, whoever's turn it is (extras swap places with the main suspect in theirs). */
 export function personOf(world: World, who: string): Person | undefined {
   if (who === 'driver') return world.si ? world.extras[world.si - 1] : world.driver;

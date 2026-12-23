@@ -85,13 +85,18 @@ export function dressSite(level: Level, site: Site | null, incident: Incident): 
   for (const [who, p] of Object.entries(stage.people ?? {})) {
     const start = startOf(incident, who);
     if (!start || !here(p) || (!p.at && !p.off)) continue;
-    points[start] = shifted(anchor(level, site, p.at ?? start), p.off);
+    // A bystander gets a spot of their own: several can share a start point, and it may be the way out.
+    const suspect = who === 'driver' || /^extra\d+$/.test(who);
+    points[suspect ? start : spotOf(who)] = shifted(anchor(level, site, p.at ?? start), p.off);
   }
   const out: Site = { ...site, points, adds: { ...site.adds, props, solids, colliders } };
   recent.unshift({ stage, site, out });
   recent.length = Math.min(recent.length, KEEP);
   return out;
 }
+
+/** The point where the stage has put this bystander. */
+export const spotOf = (civilian: string): string => `spot:${civilian}`;
 
 /** Everyone a call's stage and acts may name. */
 export const stagePeople = (inc: Incident): string[] => [

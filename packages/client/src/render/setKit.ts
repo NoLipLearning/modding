@@ -3,6 +3,7 @@ import { buildCar } from './car';
 import type { CarType } from './carShapes';
 import { paint, PartKit, shine } from './partKit';
 import { CRASH_PIECES } from './crashKit';
+import { PUMP_PIECES } from './pumpCallKit';
 import { TICKET_PIECES } from './ticketPlace';
 
 /**
@@ -275,6 +276,7 @@ const PIECES: Record<string, Make> = {
   // The $80 ticket stop's church, yard and ground.
   ...TICKET_PIECES,
   ...CRASH_PIECES,
+  ...PUMP_PIECES,
 };
 /** Every name a piece's `kind` may use. */
 export const SET_KINDS: readonly string[] = Object.keys(PIECES);

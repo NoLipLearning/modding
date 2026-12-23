@@ -98,7 +98,7 @@ export const CRASH_PIECES: Record<string, (p: SetParams) => THREE.Group | SetVie
     ];
     for (const [hex, x, y, z, r] of all) {
       k.add(paint(hex, 0.35), new THREE.SphereGeometry(r, 10, 8).scale(1, 0.86, 1), [x, y, z]);
-      k.add(paint(hex, 0.4), new THREE.ConeGeometry(0.02, 0.03, 5), [x, y - r * 0.9, z]);
+      k.add(paint(hex, 0.35), new THREE.ConeGeometry(0.02, 0.03, 5), [x, y - r * 0.9, z]);
       const mirror = new THREE.Vector3(0, 1.46, 0.62);
       const tie = new THREE.Vector3(x, y - r * 0.9, z);
       const mid = mirror.clone().add(tie).multiplyScalar(0.5);

@@ -18,11 +18,11 @@
       },
       {
         "k": "Caller",
-        "v": "Clerk: a customer won't pay for $4.12 of gas and is 'holding the receipt printer hostage'"
+        "v": "Clerk: a customer won't pay for $4.12 of gas"
       },
       {
         "k": "History",
-        "v": "He says pump 3 cheated him by a penny. He has brought a calculator."
+        "v": "He says the pump is wrong. There is a line."
       },
       {
         "k": "Units",
@@ -34,10 +34,11 @@
   "roles": {
     "driver": {
       "label": "Customer",
-      "escapeRadio": "Unit 12, copy, he ran off behind the station without paying. Four dollars and twelve cents. Units are aware.",
+      "escapeRadio": "Copy, Unit 12. He ran off without paying. Four twelve.",
       "look": {
         "top": 3381759
-      }
+      },
+      "temper": "hostile"
     }
   },
   "intents": {
@@ -75,112 +76,158 @@
   "dispatch": [
     {
       "at": 1,
-      "text": "Unit 12, customer dispute at {address}. Male refusing to pay for four dollars and twelve cents of gas. Clerk says he is 'doing math at her'."
+      "text": "Unit 12, {address}. Customer won't pay for his gas, he's holding up the counter. It's four dollars and twelve cents."
     },
     {
       "at": 40,
-      "text": "Unit 12, clerk says he has now asked for the manager, the regional manager and the Pope."
+      "text": "Unit 12, the manager wants to know if the hot dogs are still out."
     }
   ],
   "commandText": {
-    "explain": "Sir, the clerk called because you haven't paid. Let's sort out the four dollars and everybody goes home."
+    "explain": "She called because you haven't paid. Let's just get it sorted out."
   },
   "lines": {
     "agit": [
-      "Pump three is a liar!",
-      "I'm not paying for gas I didn't receive! One penny!",
-      "I want to speak to the manager. Of gas.",
-      "Do you know what a penny is worth? Exactly! A penny!",
-      "I have the math right here. On a napkin.",
-      "This is how it starts. A penny. Then two pennies.",
-      "I've been coming here for nine years. Nine years of pennies.",
-      "I pay your salary! Approximately four dollars of it!",
-      "I'm a sovereign customer."
+      "The pump's wrong!",
+      "I stopped it at four!",
+      "I'm not paying for something I didn't get.",
+      "Go look at it! Go look at the pump!"
     ],
-    "gunOut": [
-      "Over four dollars?!",
-      "Whoa! I'll pay! I'll pay! Not the penny!",
-      "This is an overreaction and I want it noted.",
-      "It's four dollars! Just take it!"
-    ],
-    "reach": [
-      "Hold on, my calculator.",
-      "Let me get my receipt, I keep receipts.",
-      "Wait, my wallet. Wallet! It's a wallet!"
-    ],
-    "recording": [
-      "Film the pump! The pump is the criminal!",
-      "Yeah, film it. Corporate greed, live.",
-      "I'm going viral. Penny Man."
-    ],
-    "stall": [
-      "Not until somebody admits pump three is crooked.",
-      "I'll wait. I've got all day. I've got a full tank.",
-      "I want it in writing."
-    ],
+    "gunOut": ["Over four dollars?", "Whoa, whoa! I'll pay! I'll pay!"],
+    "reach": ["It's my wallet!", "Hang on, I might have some change."],
+    "recording": ["Oh, great. Film it. Everybody film it."],
+    "stall": ["Just give me a minute.", "I'm thinking!"],
     "refuse": [
-      "I'm not emptying my pockets. That's where my evidence is.",
-      "No. My calculator stays with me.",
-      "I don't consent to the receipt being searched."
+      "No. You're not going through my pockets in here.",
+      "There's nothing in them. That's the, no."
     ],
-    "yelled": [
-      "Don't you raise your voice at a paying customer! Almost paying.",
-      "Shouting won't change the math!",
-      "Okay! Okay! Indoor voices. We're at a gas station."
-    ],
-    "calmOk": [
-      "Fine. Fine. I'll pay the four dollars.",
-      "Okay. But I'm leaving a review.",
-      "Alright. I'll pay. Under protest. Write 'under protest'."
-    ],
-    "calmMeh": [
-      "Fine. I'm calm. The pump is not.",
-      "Whatever. Four dollars and eleven cents.",
-      "I'm calm. I'm just right."
-    ],
-    "explainOk": [
-      "Okay, okay. Here's the four dollars. And twelve cents. Out of spite.",
-      "Fine. I'll pay. But I want my receipt.",
-      "Alright. You seem reasonable. Unlike pump three."
-    ],
-    "explainNo": ["The penny is the principle!", "You're defending a pump!", "Arrest the pump!"]
+    "yelled": ["Don't yell at me in front of everybody!", "Okay! I heard you!"],
+    "calmOk": ["Okay. Fine.", "Alright. Sorry."],
+    "calmMeh": ["I'm calm. The pump's still wrong.", "I'm not even mad."],
+    "explainOk": ["Okay. Yeah. I'll figure it out.", "Fine. I'll pay it."],
+    "explainNo": ["It's not my fault it kept going!", "Why don't you go talk to the pump?"]
   },
   "civilians": {
     "clerk": {
       "sex": "f",
-      "say": [
-        "He's been doing math at me for forty minutes.",
-        "It's four dollars. I'll pay it myself. Please.",
-        "He asked for the regional manager. I don't know who that is.",
-        "He took a photo of the pump. For his lawyer.",
-        "I'm nineteen. I just work here."
-      ]
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "say": ["Sir, there's a line.", "I can't do two at once.", "I just need somebody to pay me something."],
+      "look": {
+        "skin": 15251599,
+        "top": 3115610,
+        "bottom": 2830138,
+        "hair": 6961698,
+        "hairdo": "bun"
+      }
     },
     "pizza": {
       "sex": "m",
-      "name": "Guy at Pump Four",
+      "name": "Man with a Hot Dog",
+      "chance": null,
+      "gag": null,
       "odds": {
-        "film": 0.6,
-        "calm": 0.4
+        "calm": 1
       },
-      "say": [
-        "Honestly? Pump four short-changed me too.",
-        "Is this gonna take long? My car's running.",
-        "I'm on his side. Don't tell anyone."
-      ],
-      "gag": "The customer at pump four takes the penny man's side."
+      "asHappened": "calm",
+      "look": {
+        "skin": 13011550,
+        "top": 11883309,
+        "bottom": 3494010,
+        "hair": 2299919,
+        "build": "heavy"
+      },
+      "say": ["Can I just pay for this?", "Is this gonna take long?"]
+    },
+    "waiting": {
+      "sex": "f",
+      "name": "Woman in Line",
+      "start": "storeExit",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 0.6,
+        "film": 0.4
+      },
+      "asHappened": "calm",
+      "say": ["Is there another register?", "I've got a kid in the car. He's fine. He's fourteen."],
+      "look": {
+        "skin": 15778976,
+        "top": 9068456,
+        "bottom": 3093568,
+        "hair": 10119738
+      }
+    },
+    "coworker": {
+      "sex": "m",
+      "name": "Guy from Work",
+      "start": "storeExit",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "say": ["I didn't see anything.", "I'm just getting coffee."],
+      "look": {
+        "skin": 9067066,
+        "top": 14201402,
+        "bottom": 3817288,
+        "hair": 1380621,
+        "outfit": "workwear"
+      }
     }
   },
   "objectives": {
     "contact": {
-      "text": "Talk to the customer"
+      "text": "Talk to the customer",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          },
+          {
+            "event": "speak",
+            "where": {
+              "who": "officer"
+            },
+            "count": 2
+          }
+        ]
+      }
     },
-    "victim-clerk": {
-      "text": "Get the clerk away from him"
-    },
+    "victim-clerk": null,
     "custody": {
-      "text": "Detain him if he won't pay",
-      "optional": true
+      "text": "Get the bill settled",
+      "done": {
+        "event": null,
+        "any": [
+          {
+            "event": "cuffed"
+          },
+          {
+            "event": "end",
+            "where": {
+              "reason": "cleared"
+            }
+          },
+          {
+            "event": "end",
+            "where": {
+              "reason": "warned"
+            }
+          }
+        ]
+      }
     },
     "search": null
   },
@@ -193,7 +240,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at the Quik Fuel. He has a calculator."
+            "text": "Unit 12, I'm at the Quik Fuel."
           }
         }
       ]
@@ -211,28 +258,17 @@
   },
   "story": {
     "vars": {
-      "first": ["Ricky", "Dale", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle", "Shane", "Marco"],
-      "last": [
-        "Mercer",
-        "Doyle",
-        "Pratt",
-        "Kowalski",
-        "Reyes",
-        "Haskins",
-        "Booker",
-        "Lund",
-        "Okafor",
-        "Varga"
-      ],
-      "alias": ["Penny Man", "A Concerned Customer", "Mister Receipt", "Ron. From pump three"],
-      "owed": ["four dollars and twelve cents", "four twelve. Which is wrong. It's four eleven"]
+      "first": ["Ricky", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle", "Shane", "Marco", "Glenn"],
+      "last": ["Mercer", "Doyle", "Pratt", "Kowalski", "Reyes", "Booker", "Lund", "Okafor", "Varga", "Tully"],
+      "alias": ["John Smith", "Mike Jones", "Steve Miller"],
+      "owed": ["Four twelve"]
     },
     "facts": [
       {
         "id": "paid",
         "label": "Did he pay",
-        "truth": "no. Not for gas I didn't get",
-        "lie": ["yeah, I paid. In my heart"],
+        "truth": "No. I'm not paying for that",
+        "lie": ["Yeah. I gave her the money"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.3,
@@ -241,14 +277,14 @@
         "evidence": {
           "witness": "the clerk says he never paid"
         },
-        "callout": "The clerk says you never paid. In your heart doesn't count.",
-        "confess": ["Okay. {truth}.", "Fine. No. It's the principle."]
+        "callout": "The clerk says you didn't pay.",
+        "confess": ["Okay. Not all of it."]
       },
       {
         "id": "owed",
         "label": "How much",
         "truth": "{owed}",
-        "lie": ["nothing. The pump owes me"],
+        "lie": ["Four dollars. That's what I got"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -257,8 +293,8 @@
         "evidence": {
           "witness": "the clerk says it's four dollars and twelve cents"
         },
-        "callout": "It's four dollars and twelve cents, sir.",
-        "confess": ["{truth}. The math is wrong.", "Fine. {truth}."]
+        "callout": "It says four twelve, sir.",
+        "confess": ["Fine. {truth}."]
       },
       {
         "id": "name",
@@ -274,8 +310,8 @@
           "license": "{first} {last}",
           "search": "ID in his wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": ["Fine. It's {truth}.", "...Yeah. {truth}. Happy?", "It's {truth}. I panicked."]
+        "callout": "That's not what your license says.",
+        "confess": ["That's my real one. {truth}.", "Yeah. It's {truth}. Sorry."]
       }
     ],
     "common": [],
@@ -286,7 +322,7 @@
         "text": "Did you pay for your gas?",
         "fact": "paid",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Spiritually."],
+        "lie": ["{claim}."],
         "opens": ["owed"]
       },
       {
@@ -294,15 +330,15 @@
         "label": "How much?",
         "text": "How much do you owe?",
         "fact": "owed",
-        "truth": ["{claim}.", "{claim}. I did the math."],
-        "lie": ["{claim}.", "{claim}. Check the napkin."]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": ["Yeah. Here.", "Here.", "Sure. Don't look at the photo."],
-        "lie": ["Left it at home.", "Don't have it on me.", "My ID is in my other pants. In my other life."],
+        "truth": ["Yeah. Here."],
+        "lie": ["It's at home."],
         "gives": "license"
       },
       {
@@ -310,15 +346,12 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}.", "It's... {claim}."]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "clerk": [
-        "He pumped four dollars and twelve cents and won't pay. He says pump three cheated him by a penny.",
-        "Four twelve. He's been arguing for forty minutes. He has a calculator."
-      ]
+      "clerk": ["He pumped four twelve and he's got four. I told him it's fine. He won't stop."]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 5:15 p.m., an officer responded to a dispute over an unpaid fuel purchase of four dollars and twelve cents. The following video was captured by the officer's body-worn camera.",
@@ -326,7 +359,7 @@
     {
       "id": "talked",
       "name": "Small Change",
-      "text": "You talked him into paying four dollars and twelve cents. He paid it in pennies. He counted them out loud.",
+      "text": "The bill was settled. Pump three was checked the next day.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -338,7 +371,7 @@
     {
       "id": "cuffed",
       "name": "Four Twelve",
-      "text": "You arrested a man over four dollars and twelve cents. The department spent nine hundred on the paperwork.",
+      "text": "A man was arrested over twelve cents. The arrest cost the city nine hundred dollars.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -347,7 +380,7 @@
     {
       "id": "fled",
       "name": "Drive-Off",
-      "text": "He drove off without paying. For four dollars. It was always about the principle.",
+      "text": "He left without paying. The four dollars were still on the counter.",
       "when": {
         "fled": true
       }
@@ -355,8 +388,937 @@
     {
       "id": "costly",
       "name": "Expensive Gas",
-      "text": "It went wrong over four dollars and twelve cents. The city will settle for a lot more than that.",
+      "text": "It went wrong over twelve cents. The city is expected to settle.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "counter",
+      "within": 3,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["openA", "openB", "openC"]
+        },
+        {
+          "id": "openA",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm not paying for gas I didn't get."
+            },
+            {
+              "who": "clerk",
+              "say": "It says four twelve."
+            },
+            {
+              "who": "driver",
+              "say": "I know what it says. The pump's wrong."
+            },
+            {
+              "who": "pizza",
+              "say": "Can I just pay for this?"
+            },
+            {
+              "who": "clerk",
+              "say": "I can't do two at once."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "openB",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Oh, thank God."
+            },
+            {
+              "who": "driver",
+              "say": "You called the cops? Over this?"
+            },
+            {
+              "who": "clerk",
+              "say": "I called my manager. My manager called the cops."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "hipHands"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's twelve fucking cents!"
+            },
+            {
+              "who": "clerk",
+              "say": "I know, sir."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "openC",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Hey. What's going on in here?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "clerk"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Ask her. Ask her about the pump."
+            },
+            {
+              "who": "clerk",
+              "say": "There's nothing wrong with the pump."
+            },
+            {
+              "who": "driver",
+              "say": "How would you know? You're in here."
+            },
+            {
+              "who": "clerk",
+              "say": "That's true."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay, hold on. Everybody just hold on for a second. What do you owe?"
+            },
+            {
+              "who": "driver",
+              "say": "Four dollars."
+            },
+            {
+              "who": "clerk",
+              "say": "Four twelve."
+            },
+            {
+              "who": "driver",
+              "say": "I stopped it at four. I let go of the thing, and it kept going."
+            },
+            {
+              "who": "officer",
+              "say": "It kept going by itself?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah!"
+            },
+            {
+              "who": "pizza",
+              "say": "Mine did that."
+            },
+            {
+              "who": "clerk",
+              "say": "No, it didn't."
+            },
+            {
+              "who": "pizza",
+              "say": "I don't know. I wasn't looking."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "So pay the twelve cents",
+                "next": "pay",
+                "say": "So pay the twelve cents."
+              },
+              {
+                "label": "Come talk to me over here",
+                "next": "line",
+                "say": "Come talk to me over here."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "line_ask"
+            }
+          }
+        },
+        {
+          "id": "pay",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's not about the twelve cents."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. So what's it about?"
+            },
+            {
+              "who": "driver",
+              "say": "It's about the pump!"
+            },
+            {
+              "who": "clerk",
+              "say": "Sir, I'd pay it myself, but they check the drawer."
+            },
+            {
+              "who": "pizza",
+              "say": "They check for twelve cents?"
+            },
+            {
+              "who": "clerk",
+              "say": "They check for everything. Debbie got written up for a nickel."
+            },
+            {
+              "who": "officer",
+              "say": "Alright. So put it on a card, you're out of here, and tomorrow you call the company and tell them about the pump. How's that?"
+            },
+            {
+              "wait": 2.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "coworker",
+                "secs": 2
+              }
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            },
+            {
+              "who": "officer",
+              "say": "No to which part?"
+            },
+            {
+              "who": "driver",
+              "say": "Just, no."
+            },
+            {
+              "flag": "sawSlip"
+            }
+          ],
+          "next": "still"
+        },
+        {
+          "id": "line",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm fine right here."
+            },
+            {
+              "who": "officer",
+              "say": "Just over by the coolers. It'll take two minutes, and then these people can check out."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I'm not leaving my money."
+            },
+            {
+              "who": "officer",
+              "say": "So bring it with you."
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "steps": [
+            {
+              "act": {
+                "piece": "ones",
+                "set": "gone"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "coolers",
+                "stop": 0.4,
+                "then": "foldArms"
+              }
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "do": "walk",
+                "to": "counterSide",
+                "stop": 0.15,
+                "then": "stand"
+              }
+            },
+            {
+              "who": "pizza",
+              "say": "Oh, thank you."
+            },
+            {
+              "until": "apart:driver,clerk,6",
+              "max": 12
+            }
+          ],
+          "next": "cooler"
+        },
+        {
+          "id": "still",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Can the next person just go around him?"
+            },
+            {
+              "who": "driver",
+              "say": "Nobody's going around me."
+            },
+            {
+              "who": "officer",
+              "say": "Sir, there's people waiting."
+            },
+            {
+              "who": "driver",
+              "say": "I can see that! I can see there's people!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Come over here a second",
+                "next": "cooler2",
+                "say": "Come over here a second."
+              },
+              {
+                "label": "Is it the card?",
+                "next": "card",
+                "say": "Did your card not go through?",
+                "if": "sawSlip"
+              },
+              {
+                "label": "I'll pay it",
+                "next": "paid",
+                "say": "I got it. Here."
+              },
+              {
+                "label": "Pay it or you're under arrest",
+                "next": "threat",
+                "say": "Pay it or you're under arrest."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "cooler2_ask"
+            }
+          }
+        },
+        {
+          "id": "cooler2",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Fine. Fine!"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "card",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Why would you say that?"
+            },
+            {
+              "who": "officer",
+              "say": "I'm just asking."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "hipHands"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Say it louder, why don't you! I don't think they got it in the back!"
+            },
+            {
+              "who": "pizza",
+              "say": "Oh, man."
+            },
+            {
+              "who": "officer",
+              "say": "I didn't mean it like that."
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "threat",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For twelve cents."
+            },
+            {
+              "who": "officer",
+              "say": "For not paying."
+            },
+            {
+              "who": "driver",
+              "say": "So put me in jail, then. Go ahead. Twelve cents. I want everybody to see it."
+            },
+            {
+              "who": "pizza",
+              "say": "I'll pay it. I'll pay the twelve cents!"
+            },
+            {
+              "who": "driver",
+              "say": "You stay out of it!"
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "cooler",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. It's just us. So what's really going on?"
+            },
+            {
+              "who": "driver",
+              "say": "Nothing. The pump's off."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "I had four dollars. Okay? I had four, so I pumped four, and I looked away for, like, a second."
+            },
+            {
+              "who": "officer",
+              "say": "You got a card or anything?"
+            },
+            {
+              "who": "driver",
+              "say": "I tried it. I get paid tomorrow."
+            },
+            {
+              "who": "officer",
+              "say": "So why didn't you just tell her that? She's, what, nineteen? She doesn't care."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "coworker",
+                "secs": 2.5
+              }
+            },
+            {
+              "who": "driver",
+              "say": "There's a guy from my work in line."
+            },
+            {
+              "who": "officer",
+              "say": "Which one?"
+            },
+            {
+              "who": "driver",
+              "say": "Don't look at him! Don't, just, look at me."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "I've got twelve cents",
+                "next": "mine",
+                "say": "I've got twelve cents."
+              },
+              {
+                "label": "Go tell her that",
+                "next": "hang",
+                "say": "Go tell her that."
+              },
+              {
+                "label": "You still have to pay it",
+                "next": "have",
+                "say": "You still have to pay it."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "hang_ask"
+            }
+          }
+        },
+        {
+          "id": "mine",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. Don't do that."
+            },
+            {
+              "who": "officer",
+              "say": "It's twelve cents, man."
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "Okay. But don't do it so they can see."
+            }
+          ],
+          "next": "paid"
+        },
+        {
+          "id": "hang",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm not telling her that."
+            },
+            {
+              "who": "officer",
+              "say": "I think she knows."
+            },
+            {
+              "wait": 2.5
+            },
+            {
+              "who": "driver",
+              "say": "Does she?"
+            },
+            {
+              "who": "officer",
+              "say": "You gave her a card, and then you gave her four ones."
+            },
+            {
+              "who": "driver",
+              "say": "Oh, God. She was being nice about it."
+            }
+          ],
+          "next": "pays"
+        },
+        {
+          "id": "have",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "With what? What do you want me to do, put it back?"
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "paid",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "counterFront",
+                "stop": 0.12,
+                "then": "stand"
+              }
+            },
+            {
+              "wait": 1
+            },
+            {
+              "act": {
+                "piece": "ones",
+                "set": "here"
+              }
+            },
+            {
+              "act": {
+                "piece": "coins",
+                "set": "here"
+              }
+            },
+            {
+              "who": "clerk",
+              "say": "Four twelve. Thank you. Do you want your receipt?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "I'm gonna pay you back.",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "You don't have to do that."
+            },
+            {
+              "who": "driver",
+              "say": "Where do I send it?"
+            },
+            {
+              "who": "officer",
+              "say": "It's twelve cents."
+            },
+            {
+              "who": "driver",
+              "say": "So, what, the police station?"
+            }
+          ],
+          "next": "work"
+        },
+        {
+          "id": "pays",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "counterFront",
+                "stop": 0.12,
+                "then": "stand"
+              }
+            },
+            {
+              "wait": 1
+            },
+            {
+              "act": {
+                "piece": "ones",
+                "set": "here"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Hey. Can I bring you the rest tomorrow?"
+            },
+            {
+              "who": "clerk",
+              "say": "It's fine. I took it out of the penny thing."
+            },
+            {
+              "who": "driver",
+              "say": "When?"
+            },
+            {
+              "who": "clerk",
+              "say": "Like twenty minutes ago."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Why didn't you say anything?"
+            },
+            {
+              "who": "clerk",
+              "say": "You were yelling."
+            }
+          ],
+          "next": "work"
+        },
+        {
+          "id": "work",
+          "steps": [
+            {
+              "wait": 1.5
+            },
+            {
+              "act": {
+                "who": "coworker",
+                "do": "wave",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "coworker",
+              "say": "Hey, man. I thought that was you."
+            },
+            {
+              "who": "driver",
+              "say": "Hey."
+            },
+            {
+              "who": "coworker",
+              "say": "You need a ride or anything?"
+            },
+            {
+              "who": "driver",
+              "say": "No, I'm good. I got gas."
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        },
+        {
+          "id": "last",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Turn around. Hands behind you",
+                "next": "jail",
+                "say": "Turn around. Hands behind your back.",
+                "cmd": "arrest"
+              },
+              {
+                "label": "Leave the four. Get out of here",
+                "next": "leave",
+                "say": "Leave the four bucks. Just go home."
+              }
+            ]
+          }
+        },
+        {
+          "id": "jail",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You're serious? You're actually serious?"
+            },
+            {
+              "do": "handsUp"
+            },
+            {
+              "who": "clerk",
+              "say": "Oh, no. I don't want him arrested."
+            },
+            {
+              "who": "pizza",
+              "say": "I said I'd pay it!"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "leave",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "So the pump's wrong."
+            },
+            {
+              "who": "officer",
+              "say": "Go home."
+            },
+            {
+              "who": "driver",
+              "say": "I'm just saying. You agree the pump's wrong."
+            },
+            {
+              "who": "clerk",
+              "say": "Have a good night!"
+            }
+          ],
+          "end": 3,
+          "reason": "warned"
+        },
+        {
+          "id": "line_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Come talk to me over here."
+            }
+          ],
+          "next": "line"
+        },
+        {
+          "id": "cooler2_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Come over here a second."
+            }
+          ],
+          "next": "cooler2"
+        },
+        {
+          "id": "hang_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Go tell her that."
+            }
+          ],
+          "next": "hang"
+        }
+      ],
+      "broken": {
+        "gun": ["Over four dollars? Are you out of your mind?"],
+        "tased": ["Aah! Aah, take it! Take the four dollars!"],
+        "cuffed": ["Can we go out the back? Is there a back way?"],
+        "any": ["Okay! Okay, everybody calm down!"]
+      },
+      "away": {
+        "dist": 11,
+        "lines": ["See? Even he doesn't care!", "Where are you going? You're not even gonna check the pump?"]
+      }
+    },
+    {
+      "id": "cuffed",
+      "within": 5,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "What do I do with the four dollars?"
+            },
+            {
+              "who": "officer",
+              "say": "Ring it up."
+            },
+            {
+              "who": "clerk",
+              "say": "It's not enough."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "There's a guy from my work right there. He's just looking at me."
+            },
+            {
+              "who": "coworker",
+              "say": "Hey, man."
+            },
+            {
+              "who": "driver",
+              "say": "Hey."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "ones",
+        "kind": "crumpledOnes",
+        "at": "counterFront",
+        "off": {
+          "x": -0.2,
+          "y": 0.93,
+          "z": 0.72
+        }
+      },
+      {
+        "id": "coins",
+        "kind": "twelveCents",
+        "at": "counterFront",
+        "off": {
+          "x": 0.18,
+          "y": 0.93,
+          "z": 0.7
+        },
+        "gone": true
+      },
+      {
+        "id": "dish",
+        "kind": "pennyDish",
+        "at": "counterFront",
+        "off": {
+          "x": 0.62,
+          "y": 0.93,
+          "z": 0.85
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "counterFront",
+        "to": "clerk",
+        "do": "stand"
+      },
+      "clerk": {
+        "to": "driver",
+        "arms": "foldArms"
+      },
+      "pizza": {
+        "at": "counterFront",
+        "off": {
+          "x": 0.1,
+          "z": -1.15
+        },
+        "to": "driver",
+        "hold": "hotDog"
+      },
+      "waiting": {
+        "at": "counterFront",
+        "off": {
+          "x": -0.1,
+          "z": -2.15
+        },
+        "to": "driver",
+        "hold": "milk"
+      },
+      "coworker": {
+        "at": "counterFront",
+        "off": {
+          "x": -0.5,
+          "z": -3.1
+        },
+        "hold": "cup",
+        "shy": true
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": [
+        "Aah! Oh my God! Oh my God, over twelve cents?",
+        "Aah! Don't look at me! Tell them to stop looking at me!"
+      ],
+      "hit": ["Ow! What the hell is wrong with you?", "Okay! Okay! Not in here!"],
+      "tased": ["Aah! Aah, take it! Take it!", "Aah! It got declined! It got declined!"],
+      "sprayed": ["Aah! My eyes! Give me some water! There's water right there!"],
+      "held": ["I'm down! I'm down, everybody can see I'm down!", "Ow! That's my wrist!"],
+      "running": ["Forget it! Keep it! Keep the four dollars!"],
+      "givesUp": ["Okay. Okay. I'm done. I'm so done."]
+    },
+    "clerk": {
+      "scared": ["Oh my God! It's four dollars! It's four dollars!"]
+    },
+    "pizza": {
+      "scared": ["Whoa! Whoa, I'm just holding a hot dog!"]
+    }
+  }
 }

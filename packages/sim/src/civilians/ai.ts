@@ -8,6 +8,7 @@ import {
   type OrderId,
   type Vec3,
   type Zone,
+  spotOf,
 } from '@ci/shared';
 import { civilianHint, makeBrain } from '../brain';
 import { hashSeed } from '../modifiers';
@@ -58,7 +59,7 @@ export function createCivilians(world: World): Civilian[] {
   return (world.incident.civilians ?? [])
     .filter((def) => (!def.twist || world.twists.includes(def.twist)) && walksOn(world, def))
     .map((def) => {
-      const p = pointAt(world, def.start);
+      const p = pointAt(world, spotOf(def.id)) ?? pointAt(world, def.start);
       if (!p) throw new Error(`level ${world.level.id} has no point "${def.start}" for civilian ${def.id}`);
       if (!pointAt(world, def.exit))
         throw new Error(`level ${world.level.id} has no point "${def.exit}" for civilian ${def.id}`);

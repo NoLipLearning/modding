@@ -1,3 +1,4 @@
+import { tied } from './stage';
 import { stopCar } from './stopCar';
 import { handsFull, refuseTwoHands } from './longGuns';
 import { findsLine, rollFinds } from './search';
@@ -243,6 +244,10 @@ export function issueCommand(world: World, id: CommandId, firm = false): void {
     case 'ground':
       if (st === 'struggling' || st === 'rising') {
         stopResisting(world, aimed, dist, rep);
+        break;
+      }
+      if (tied(d)) {
+        driverSay(world, "I can't! I can't bend down, I'm locked to it!", true);
         break;
       }
       d.compliance += (id === 'knees' ? 17 : 15) * factor;

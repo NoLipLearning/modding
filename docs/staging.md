@@ -54,11 +54,13 @@ place: `/ticket-stop.html?show=place` or `yard`, with `&eye=x,y,z&look=x,y,z`.
 
 ### The chase endings and the test drive
 
-| Piece                                    | What it is, and its params                                                                                |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `gnomeSpill`, `gnome`                    | fourteen gnomes over about 3 by 3 metres (`mix` spreads them another way), and one standing               |
-| `carGlass`, `flipFlop`                   | broken headlight and window over 2 metres of road, and one shoe                                           |
-| `carBalloons`, `carBed`, `carToothbrush` | inside a stopped car: put them `at` `suspectCar` with no `off`, and set them `gone` before it drives away |
+| Piece                                           | What it is, and its params                                                                                |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `gnomeSpill`, `gnome`                           | fourteen gnomes over about 3 by 3 metres (`mix` spreads them another way), and one standing               |
+| `carGlass`, `flipFlop`                          | broken headlight and window over 2 metres of road, and one shoe                                           |
+| `carBalloons`, `carBed`, `carToothbrush`        | inside a stopped car: put them `at` `suspectCar` with no `off`, and set them `gone` before it drives away |
+| `crumpledOnes`, `twelveCents`, `pennyDish`      | small things for a counter: set `off.y` to its height                                                     |
+| `binderOpen`, `receipts`, `sneaker`, `pumpLock` | on the ground by a pump, and the lock hanging open on it                                                  |
 
 A driver who stands `at` `suspectCar` after a chase must be behind it (`off.z` below -2.5): the front of
 the car is inside whatever building it hit.
@@ -77,6 +79,10 @@ The key is `driver` (the main suspect), `extra1`, `extra2` or a bystander's id.
 | `wear`      | a list, over their clothes: see `/stage.html?show=wears`                                                                                                                                                                       |
 | `shy`       | looks away whenever you look at them                                                                                                                                                                                           |
 | `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                                                                              |
+
+Wearing `bikeLock` means locked in place: they can't walk, run, kneel or lie down until an act does `"unwear": ["bikeLock"]`.
+
+Each staged bystander can be named as a target as `spot:<id>`, the place where they started.
 
 Whatever they are doing ends by itself when something stronger happens: an order that works, a shot,
 a taser, cuffs, a run, a fight. What they held falls to the ground; what they wear stays on.

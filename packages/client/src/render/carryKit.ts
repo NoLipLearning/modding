@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { CRASH_HOLDS, headphones, wornFlipFlop } from './crashKit';
+import { bikeLock, PUMP_HOLDS, sock } from './pumpCallKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
 import { CHUNK } from './sculpt/body';
 import { PAPERWORK } from './paperwork';
@@ -66,6 +67,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .build('hold:tongs'),
   ...PAPERWORK,
   ...CRASH_HOLDS,
+  ...PUMP_HOLDS,
   /** The phone held up on its side to take a picture (with `photo` arms). */
   phoneUp: () => buildItem('phone'),
   // Lying along +x, like the phone: they stick out of the fist toward the reader.
@@ -215,6 +217,8 @@ const q0 = new THREE.Quaternion();
 
 const WEARS: Record<string, Worn> = {
   headphones: { on: 'neck', make: headphones },
+  bikeLock: { on: 'hips', make: bikeLock },
+  sockL: { on: 'footL', make: sock },
   flipFlopL: { on: 'footL', make: wornFlipFlop },
   flipFlopR: { on: 'footR', make: wornFlipFlop },
   backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },

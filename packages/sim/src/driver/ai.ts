@@ -13,7 +13,7 @@ import { freshLine } from './lines';
 import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
-import { actedPose, cuffedArms, endDoing, runAct, seatedArms, stageTick } from '../stage';
+import { actedPose, cuffedArms, endDoing, runAct, seatedArms, stageTick, tied } from '../stage';
 import { pulledOut } from '../acting';
 import { drivingAway, stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
@@ -149,7 +149,7 @@ function shootoutRunner(world: World): boolean {
 function checkFlee(world: World, dist: number): void {
   const d = world.driver;
   if (sceneHeld(world)) return;
-  if (d.intent !== 'flee' || d.fledOnce || d.t < 1) return;
+  if (d.intent !== 'flee' || d.fledOnce || d.t < 1 || tied(d)) return;
   if (dist < 3.1 || (shootoutRunner(world) && d.t > 2.5)) {
     // Dec 19: some runners comply first and bolt when the officer's attention drifts or the cuffs come out.
     if (slyWaits(world)) return;
@@ -710,6 +710,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     return;
   }
 
+  if (tied(d)) d.pos = { ...d.prevPos };
   if (torsoHurt(d)) yawRate *= HUNCH_TURN;
   d.yaw = wrapAngle(d.yaw + wrapAngle(yawT - d.yaw) * (1 - Math.exp(-yawRate * DT)));
   for (let i = 0; i < target.length; i++) d.blend[i] = damp(d.blend[i] ?? 0, target[i] ?? 0, poseRate, DT);

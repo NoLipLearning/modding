@@ -4,10 +4,7 @@
   "base": "pump-dispute",
   "mission": 217,
   "title": "The Other Dryer, Spin Cycle",
-  "when": [
-    "day",
-    "dusk"
-  ],
+  "when": ["day", "dusk"],
   "clock": "18:15:00",
   "place": "Spin Cycle",
   "site": {
@@ -44,7 +41,9 @@
       "look": {
         "top": 4948635
       },
-      "escapeRadio": "Unit 12, copy. Last seen on foot near Spin Cycle."
+      "escapeRadio": "Unit 12, copy. Last seen on foot near Spin Cycle.",
+      "temper": null,
+      "onSight": true
     }
   },
   "intents": {
@@ -122,40 +121,125 @@
       "Nobody reads tags. That's the whole point of tags."
     ]
   },
-  "civilians": {
-    "clerk": {
+  "civilians": [
+    {
+      "id": "clerk",
       "sex": "f",
       "name": "June",
+      "start": "clerkStart",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 0.4,
+        "freeze": 0.4,
+        "panic": 0.2
+      },
+      "asHappened": "freeze",
       "say": [
         "I was at the change machine when they started yelling.",
         "His load's still turning in the next one.",
         "Miles, look at the tag inside."
       ]
     },
-    "pizza": {
+    {
+      "id": "pizza",
       "sex": "f",
       "name": "Inez",
-      "chance": null,
       "start": "buyerStart",
-      "gag": "Inez has the matching sock.",
+      "exit": "storeExit",
+      "odds": {
+        "film": 0.6,
+        "calm": 0.4
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 10453621,
+        "top": 14423100,
+        "bottom": 3355443,
+        "hair": 2763306
+      },
       "say": [
         "I can tell you what's in there without opening it.",
         "Green towels, red sock. I fold for a living, I notice socks.",
         "I sewed my name in after the last time."
-      ]
+      ],
+      "gag": "Inez has the matching sock."
     }
-  },
-  "objectives": {
-    "contact": {
-      "text": "Talk to Miles"
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Talk to Miles",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
     },
-    "victim-clerk": {
-      "text": "Check on June"
+    {
+      "id": "victim-clerk",
+      "text": "Check on June",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "clerk"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "clerk"
+        }
+      }
     },
-    "custody": {
-      "text": "Resolve the dispute with Miles"
+    {
+      "id": "custody",
+      "text": "Resolve the dispute with Miles",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
     }
-  },
+  ],
   "triggers": {
     "arrive": {
       "do": [
@@ -176,15 +260,9 @@
   },
   "story": {
     "vars": {
-      "first": [
-        "Miles"
-      ],
-      "last": [
-        "Bell"
-      ],
-      "alias": [
-        "Mike"
-      ]
+      "first": ["Miles"],
+      "last": ["Bell"],
+      "alias": ["Mike"]
     },
     "common": [],
     "facts": [
@@ -192,9 +270,7 @@
         "id": "origin",
         "label": "Which dryer",
         "truth": "I took the bag off number six",
-        "lie": [
-          "I took my own bag off number five"
-        ],
+        "lie": ["I took my own bag off number five"],
         "lieOdds": {
           "fight": 0.55,
           "comply": 0.25,
@@ -204,17 +280,13 @@
           "witness": "The bag has a name tag sewn inside. It says Inez."
         },
         "callout": "The bag has a name tag sewn inside. It says Inez.",
-        "confess": [
-          "Six. I used six. I always use five."
-        ]
+        "confess": ["Six. I used six. I always use five."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.25,
@@ -225,9 +297,7 @@
           "search": "a license in his wallet says {first} {last}"
         },
         "callout": "Your license says {truth}.",
-        "confess": [
-          "Okay. {truth}."
-        ]
+        "confess": ["Okay. {truth}."]
       }
     ],
     "questions": [
@@ -236,28 +306,20 @@
         "label": "Which dryer?",
         "text": "Which machine did you use?",
         "fact": "origin",
-        "truth": [
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "why",
         "label": "Why?",
         "text": "Why hang on to the bag?",
-        "truth": [
-          "My uniform is in the wash. I start in twenty minutes."
-        ]
+        "truth": ["My uniform is in the wash. I start in twenty minutes."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Can I see some ID?",
-        "truth": [
-          "Here. The picture is from before I shaved."
-        ],
+        "truth": ["Here. The picture is from before I shaved."],
         "gives": "license"
       },
       {
@@ -265,22 +327,13 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": [
-          "{claim}.",
-          "It's {claim}."
-        ],
-        "lie": [
-          "{claim}."
-        ]
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "clerk": [
-        "The bag has a name tag sewn inside. It says Inez."
-      ],
-      "pizza": [
-        "Two green towels and a little red sock."
-      ]
+      "clerk": ["The bag has a name tag sewn inside. It says Inez."],
+      "pizza": ["Two green towels and a little red sock."]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. An officer responded to a dispute at Spin Cycle on Market Street. A customer emptied a dryer and refuses to give the clothes back.",

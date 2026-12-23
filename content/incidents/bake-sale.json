@@ -38,7 +38,9 @@
   "roles": {
     "driver": {
       "label": "Man with the cookies",
-      "escapeRadio": "Unit 12, copy, he ran off behind the church with the cookies. Units are aware. Several units are hungry."
+      "escapeRadio": "Unit 12, copy, he ran off behind the church with the cookies. Units are aware. Several units are hungry.",
+      "temper": null,
+      "onSight": true
     }
   },
   "intents": {
@@ -126,10 +128,19 @@
       "That's not a bake sale rule, that's a bake sale opinion!"
     ]
   },
-  "civilians": {
-    "clerk": {
+  "civilians": [
+    {
+      "id": "clerk",
       "sex": "f",
       "name": "Bake sale organiser",
+      "start": "clerkStart",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 0.4,
+        "freeze": 0.4,
+        "panic": 0.2
+      },
+      "asHappened": "freeze",
       "say": [
         "Every one of them is the same size. Every one. That's not baking, that's manufacturing.",
         "I saw the plastic tray in his car. It said 'Family Value Pack'.",
@@ -137,28 +148,107 @@
         "We have rules. They're on the sign. Homemade. With an asterisk."
       ]
     },
-    "pizza": {
+    {
+      "id": "pizza",
       "sex": "m",
       "name": "Churchgoer with a plate",
+      "start": "storeExit",
+      "exit": "storeExit",
+      "odds": {
+        "film": 0.6,
+        "calm": 0.4
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 10453621,
+        "top": 14423100,
+        "bottom": 3355443,
+        "hair": 2763306
+      },
       "say": [
         "I bought six. They're delicious. Is that a crime?",
         "Honestly, they're the best thing here. Don't tell Margaret.",
         "I'm going to need a ruling on the brownies too, while you're here."
       ],
+      "chance": 0.25,
       "gag": "A churchgoer with a full plate wanders over to defend the cookies."
     }
-  },
-  "objectives": {
-    "contact": {
-      "text": "Talk to the man with the cookies"
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Talk to the man with the cookies",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
     },
-    "victim-clerk": {
-      "text": "Get the organiser away from him"
+    {
+      "id": "victim-clerk",
+      "text": "Get the organiser away from him",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "clerk"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "clerk"
+        }
+      }
     },
-    "custody": {
-      "text": "Detain him if he won't leave the table"
+    {
+      "id": "custody",
+      "text": "Detain him if he won't leave the table",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
     }
-  },
+  ],
   "triggers": {
     "arrive": {
       "do": [
