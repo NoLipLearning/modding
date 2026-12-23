@@ -35,6 +35,8 @@ export type Variant = {
   old?: boolean;
   /** What is worn over the shirt, sculpted into the trunk so it fits every body (missing: a plain tee). */
   wear?: Outfit;
+  /** What is on their feet (missing: sneakers). */
+  shoe?: Shoe;
 };
 
 export type SegmentName =
@@ -615,20 +617,97 @@ function hipLegSdf(xs: number, y: number, z: number): number {
 }
 
 const SOLE_Y = -0.501; // knee pivot to the bottom of the shoe
-function kneeSdf(xs: number, y: number, z: number): number {
-  const shin = cone(xs, y, z, 0, 0, 0, 0, -0.415, -0.008, 0.078, 0.064);
-  const shoe = Math.max(rbox(xs, y, z, 0.003, SOLE_Y + 0.052, 0.052, 0.066, 0.052, 0.156, 0.04), SOLE_Y - y);
-  if (shoe < shin) {
-    const h = y - SOLE_Y; // height above the sole
-    out.slot =
-      h < 0.018
-        ? Slot.sole
-        : h > 0.072 && z > 0.05 && z < 0.16 && Math.abs(((z * 1000) % 26) - 13) < 5 && Math.abs(xs) < 0.036
-          ? Slot.lace
-          : Slot.shoe;
-    return shoe;
+/** How wide and how squashed the lower leg is drawn (`CHUNK` in body.ts): shoes are shaped as they are seen. */
+const LEG_W = 1.85;
+const LEG_H = 0.58;
+/** Trousers stop here, over the shoe (as drawn, above the ground). */
+const HEM = 0.098;
+/** Feet are a size too big for them, like their hands. */
+const SHOE = 1.17;
+export type Shoe = 'sneaker' | 'boot' | 'dress' | 'flat' | 'slipper' | 'bare';
+/** Half width at the heel and at the ball, where the ball is, toe height, and how far the sole sticks out. */
+const LAST: Record<
+  Shoe,
+  { heel: number; ball: number; at: number; toe: number; welt: number; sole: number }
+> = {
+  sneaker: { heel: 0.084, ball: 0.098, at: 0.158, toe: 0.056, welt: 0.012, sole: 0.034 },
+  boot: { heel: 0.088, ball: 0.1, at: 0.165, toe: 0.062, welt: 0.022, sole: 0.036 },
+  dress: { heel: 0.076, ball: 0.084, at: 0.172, toe: 0.044, welt: 0.02, sole: 0.03 },
+  flat: { heel: 0.072, ball: 0.082, at: 0.155, toe: 0.04, welt: 0.002, sole: 0.014 },
+  slipper: { heel: 0.088, ball: 0.104, at: 0.15, toe: 0.062, welt: 0.012, sole: 0.024 },
+  bare: { heel: 0.074, ball: 0.09, at: 0.13, toe: 0.044, welt: 0, sole: 0 },
+};
+/** One shoe as drawn: `h` above the ground, z forward. The left foot; the inside of it is at -x. */
+function shoeSdf(x: number, h: number, z: number, kind: Shoe): number {
+  const l = LAST[kind];
+  const ax = Math.abs(x);
+  // The outline of the sole: a rounder heel, a wider ball, bent a little inward like a real foot.
+  const bend = x + 0.01 * Math.max(0, z / 0.2);
+  const plan = cone(bend, 0, z, 0, 0, -0.035, 0, 0, l.at, l.heel, l.ball);
+  const toe = ell(bend, h, z, 0, l.toe * 0.72, l.at + 0.008, l.ball - 0.002, l.toe, l.ball);
+  const heel = ell(x, h, z, 0, 0.05, -0.034, l.heel - 0.003, 0.068, l.heel - 0.004);
+  const instep = cone(x, h, z, 0, l.toe + 0.052, -0.012, 0, l.toe * 0.8, l.at, 0.066, l.toe * 0.62);
+  let upper = smin(smin(toe, instep, 0.035), heel, 0.04);
+  if (kind !== 'flat' && kind !== 'slipper')
+    upper = smin(upper, cone(x, h, z, 0, 0.07, -0.024, 0, 0.16, -0.022, 0.074, 0.076), 0.025); // up into the trousers
+  if (kind === 'boot')
+    upper = smin(upper, ell(bend, h, z, 0, 0.036, l.at + 0.006, l.ball - 0.004, 0.056, l.ball - 0.002), 0.02);
+  if (kind === 'slipper') upper += 0.003 * Math.sin(x * 130) * Math.sin(h * 130) * Math.sin(z * 130); // fluff
+  if (kind === 'bare') {
+    // Four chunky toes, the big one on the inside.
+    const toes = Math.min(
+      ell(x, h, z, -0.054, 0.034, l.at + 0.098, 0.036, 0.036, 0.05),
+      ell(x, h, z, 0.004, 0.027, l.at + 0.1, 0.026, 0.028, 0.042),
+      ell(x, h, z, 0.048, 0.025, l.at + 0.084, 0.024, 0.026, 0.04),
+      ell(x, h, z, 0.086, 0.024, l.at + 0.054, 0.022, 0.025, 0.036),
+    );
+    upper = smin(upper, toes, 0.004);
   }
-  out.slot = y < -0.285 ? Slot.bottomHem : Slot.bottom;
+  const lip = l.sole;
+  upper = Math.max(upper, -h);
+  if (!lip) {
+    out.slot = Slot.skin;
+    return upper;
+  }
+  // The sole: a slab with a proud edge.
+  const sole = Math.max(plan - l.welt, h - lip, -h);
+  if (sole < upper) {
+    out.slot = Slot.sole;
+    return sole;
+  }
+  out.slot = Slot.shoe;
+  const top = h > l.toe * 0.8;
+  if (kind === 'sneaker') {
+    if (z > l.at + 0.052 && h < 0.062)
+      out.slot = Slot.sole; // the rubber toe
+    else if (top && z > 0.03 && z < 0.156 && ax < 0.05 && (z - 0.03) % 0.042 < 0.022) out.slot = Slot.lace;
+  } else if (kind === 'boot') {
+    if (top && z > 0.03 && z < 0.156 && ax < 0.04 && (z - 0.03) % 0.042 < 0.02) out.slot = Slot.lace;
+  } else if (kind === 'flat') {
+    // Cut low: the top of the foot is bare.
+    if (h > 0.05 && z < 0.13) out.slot = Slot.skin;
+  }
+  return upper;
+}
+
+function kneeSdf(xs: number, y: number, z: number, v: Variant): number {
+  const h = (y - SOLE_Y) * LEG_H;
+  const hem = SOLE_Y + HEM / LEG_H;
+  // A straight leg that breaks over the shoe: a little wider at the hem, and cut off level.
+  const leg = cone(xs, y, z, 0, 0, 0, 0, -0.415, -0.008, 0.078, 0.062);
+  const cuff = Math.max(cone(xs, y, z, 0, hem + 0.012, -0.004, 0, hem + 0.05, -0.006, 0.068, 0.064), hem - y);
+  const shin = Math.max(smin(leg, cuff, 0.012), hem - y);
+  let foot = 1e9;
+  if (h < 0.2) {
+    // Between the squashed height and the stretched width: near enough a distance to mesh and to carve.
+    foot = (shoeSdf((xs * LEG_W) / SHOE, h / SHOE, (z * LEG_W) / SHOE, v.shoe ?? 'sneaker') * SHOE) / 1.3;
+  }
+  const slot = out.slot;
+  if (foot < shin) {
+    out.slot = slot;
+    return foot;
+  }
+  out.slot = y < hem + 0.045 ? Slot.bottomHem : Slot.bottom;
   return shin;
 }
 
@@ -771,7 +850,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
       head: false,
       sample: kneeSdf,
       bone: shinBone,
-      variantKey: none,
+      variantKey: (v) => v.shoe ?? '',
     },
     ['kneeL', 'kneeR'],
     [0.1, 0.47, 0],

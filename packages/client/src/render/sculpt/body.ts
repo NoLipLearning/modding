@@ -9,6 +9,7 @@ import {
   type SegmentDef,
   type Neckline,
   type SegmentName,
+  type Shoe,
   type Variant,
 } from './anatomy';
 import { allocGrid, meshGrid, type Grid, type MeshData } from './mesher';
@@ -18,9 +19,9 @@ import { carveGrid, probeGrid, soakColors, SOAK_SECONDS, type Soak } from './car
 
 export type SculptQuality = 'high' | 'low';
 /** Grid cell sizes in rig units (the rig is 1.96 m tall; the root scales it by BODY_SCALE). */
-const CELLS: Record<SculptQuality, { body: number; head: number; cut: number }> = {
-  high: { body: 0.015, head: 0.01, cut: 0.011 },
-  low: { body: 0.025, head: 0.015, cut: 0.02 },
+const CELLS: Record<SculptQuality, { body: number; head: number; cut: number; foot: number }> = {
+  high: { body: 0.015, head: 0.01, cut: 0.011, foot: 0.0095 },
+  low: { body: 0.025, head: 0.015, cut: 0.02, foot: 0.016 },
 };
 let quality: SculptQuality = 'high';
 /** Quality for bodies made from now on (already built bodies keep theirs). */
@@ -68,7 +69,13 @@ export function sculptStats(): {
 /** Samples a segment's anatomy on its grid (pivot space; the origin is aligned to the cell size). */
 export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
   // A cut neckline needs a finer trunk, or its edge looks chewed.
-  const cell = seg.head ? CELLS[q].head : v.neckline && seg.name === 'spine' ? CELLS[q].cut : CELLS[q].body;
+  const cell = seg.head
+    ? CELLS[q].head
+    : seg.name.startsWith('knee')
+      ? CELLS[q].foot
+      : v.neckline && seg.name === 'spine'
+        ? CELLS[q].cut
+        : CELLS[q].body;
   const [x0, x1, y0, y1, z0, z1] = seg.box;
   const pad = 2;
   const ox = (Math.floor(x0 / cell) - pad) * cell;
@@ -248,6 +255,27 @@ export function lookSeed(c: SculptColors): number {
   for (const v of [c.skin, c.top, c.bottom, c.hair]) h = Math.imul(h ^ v, 16777619);
   return h >>> 0;
 }
+/** Work boots, dress shoes, slippers: what goes with the outfit, else sneakers. */
+export function shoeFor(c: SculptColors): Shoe {
+  if (c.barefoot) return 'bare';
+  if (c.vest) return 'boot';
+  switch (c.outfit) {
+    case 'western':
+    case 'workwear':
+    case 'biker':
+    case 'hivis':
+      return 'boot';
+    case 'suit':
+    case 'bartender':
+      return c.sex === 'f' ? 'flat' : 'dress';
+    case 'robe':
+      return 'slipper';
+    case 'cardigan':
+      return c.sex === 'f' ? 'flat' : 'dress';
+    default:
+      return 'sneaker';
+  }
+}
 export function variantFor(c: SculptColors): Variant {
   const seed = lookSeed(c);
   const officer = !!c.vest;
@@ -297,6 +325,7 @@ export function variantFor(c: SculptColors): Variant {
       : { loose: true }),
     ...(c.old && !officer ? { old: true } : {}),
     wear: officer ? undefined : outfit,
+    shoe: shoeFor(c),
   };
 }
 

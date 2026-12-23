@@ -86,3 +86,42 @@ describe('the waist (Eric, Dec 23: "the blockyness of the waist and belt")', () 
       if (m.position[i * 3 + 1]! < -0.06) expect(m.slots[i * 3]).toBe(Slot.flesh);
   });
 });
+
+describe('shoes (Eric, Dec 23: "what about the shoes")', () => {
+  const v = variantFor(looks('m')[3]!);
+  const KINDS = ['sneaker', 'boot', 'dress', 'flat', 'slipper', 'bare'] as const;
+
+  it('every kind stands on the ground, sticks out in front and has a real height', () => {
+    for (const shoe of KINDS) {
+      const { mesh } = getBuilt(seg('kneeL'), { ...v, shoe }, 'high');
+      let low = 9;
+      let front = -9;
+      let top = -9; // the highest point of the foot in front of the shin
+      for (let i = 0; i < mesh.vertexCount; i++) {
+        const [y, z] = [mesh.position[i * 3 + 1]!, mesh.position[i * 3 + 2]!];
+        low = Math.min(low, y);
+        front = Math.max(front, z);
+        if (z > 0.09) top = Math.max(top, y);
+      }
+      expect(Math.abs(low + 0.501), shoe).toBeLessThan(0.008);
+      expect(front, shoe).toBeGreaterThan(0.13);
+      expect(front, shoe).toBeLessThan(0.22);
+      expect(top + 0.501, shoe).toBeGreaterThan(0.09);
+      expect(mesh.vertexCount, shoe).toBeLessThan(6000);
+    }
+  });
+
+  it('shoes suit the outfit, have a sole and laces, and bare feet are all skin', () => {
+    const of = (o: Partial<Look>) => variantFor({ ...looks('m')[3]!, vest: undefined, ...o }).shoe;
+    expect(of({ outfit: 'tee' })).toBe('sneaker');
+    expect(of({ outfit: 'workwear' })).toBe('boot');
+    expect(of({ outfit: 'suit' })).toBe('dress');
+    expect(of({ outfit: 'robe' })).toBe('slipper');
+    expect(of({ outfit: 'suit', barefoot: true })).toBe('bare');
+    const worn = slots('kneeL', { ...v, shoe: 'sneaker' });
+    for (const s of [Slot.shoe, Slot.sole, Slot.lace]) expect(worn.has(s)).toBe(true);
+    const bare = slots('kneeL', { ...v, shoe: 'bare' });
+    expect(bare.has(Slot.shoe) || bare.has(Slot.sole)).toBe(false);
+    expect(bare.has(Slot.skin)).toBe(true);
+  });
+});
