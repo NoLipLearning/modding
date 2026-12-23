@@ -127,10 +127,3 @@ export function bikeLock(): THREE.Group {
   k.box(0xd8b040, [0.045, 0.045, 0.012], [0.135, 0.09, 0.357], [0, 0.35, 0]);
   return k.build('wear:bikeLock');
 }
-
-/** A sock on the left foot where the shoe was, in the knee joint's own space (feet here are big and round). */
-export function sock(): THREE.Group {
-  return new PartKit()
-    .add(paint(0xf2efe6, 0.35), new THREE.SphereGeometry(0.5, 12, 9).scale(0.3, 0.27, 0.6), [0, -0.21, 0.09])
-    .build('wear:sock');
-}

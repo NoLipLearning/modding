@@ -38,6 +38,9 @@ export type Variant = {
   wear?: Outfit;
   /** What is on their feet (missing: sneakers). */
   shoe?: Shoe;
+  /** The call has put something else on this one foot (a sock, a sandal). */
+  shoeL?: Shoe;
+  shoeR?: Shoe;
   /** Seen through the powder: which caricature they are (bigHead.ts). */
   big?: BigKind;
 };
@@ -641,7 +644,8 @@ const LEG_H = 0.58;
 const HEM = 0.098;
 /** Feet are a size too big for them, like their hands. */
 const SHOE = 1.17;
-export type Shoe = 'sneaker' | 'boot' | 'dress' | 'flat' | 'slipper' | 'bare';
+export type Shoe =
+  'sneaker' | 'boot' | 'dress' | 'flat' | 'slipper' | 'bare' | 'sock' | 'sandal' | 'flipflop';
 /** Half width at the heel and at the ball, where the ball is, toe height, and how far the sole sticks out. */
 const LAST: Record<
   Shoe,
@@ -653,9 +657,36 @@ const LAST: Record<
   flat: { heel: 0.072, ball: 0.082, at: 0.155, toe: 0.04, welt: 0.002, sole: 0.014 },
   slipper: { heel: 0.088, ball: 0.104, at: 0.15, toe: 0.062, welt: 0.012, sole: 0.024 },
   bare: { heel: 0.074, ball: 0.09, at: 0.13, toe: 0.044, welt: 0, sole: 0 },
+  sock: { heel: 0.08, ball: 0.092, at: 0.152, toe: 0.05, welt: 0, sole: 0 },
+  // The slab under a bare foot (see `strapped`).
+  sandal: { heel: 0.09, ball: 0.106, at: 0.174, toe: 0.044, welt: 0.006, sole: 0.036 },
+  flipflop: { heel: 0.088, ball: 0.106, at: 0.174, toe: 0.044, welt: 0.004, sole: 0.028 },
 };
+/** A bare foot on a slab, held on by straps that follow the foot. */
+function strapped(x: number, h: number, z: number, kind: 'sandal' | 'flipflop'): number {
+  const l = LAST[kind];
+  const foot = Math.max(shoeSdf(x, h - l.sole, z, 'bare'), l.sole - 0.004 - h);
+  const bend = x + 0.01 * Math.max(0, z / 0.2);
+  const slab = Math.max(cone(bend, 0, z, 0, 0, -0.035, 0, 0, l.at, l.heel, l.ball) - l.welt, h - l.sole, -h);
+  // How far along the foot from the middle of the nearest strap.
+  let band: number;
+  if (kind === 'sandal') {
+    const wrap = Math.abs(h - 0.098 - 0.25 * z); // round the back of the heel
+    band = Math.min(Math.abs(z - 0.142) - 0.026, Math.abs(z - 0.045 + 0.3 * (h - 0.1)) - 0.019);
+    band = Math.min(band, Math.max(wrap - 0.013, z - 0.03));
+  } else {
+    // A V from between the first two toes back to both sides.
+    const along = Math.min(1, Math.max(0, (0.205 - z) / 0.15));
+    band = Math.max(Math.abs(x + 0.024 - (x < -0.024 ? -0.066 : 0.112) * along) - 0.013, 0.05 - z, z - 0.212);
+  }
+  const strap = Math.max(foot - 0.011, band, l.sole - 0.01 - h);
+  const d = Math.min(foot, slab, strap);
+  out.slot = d === strap ? Slot.strap : d === slab ? Slot.slab : Slot.skin;
+  return d;
+}
 /** One shoe as drawn: `h` above the ground, z forward. The left foot; the inside of it is at -x. */
 function shoeSdf(x: number, h: number, z: number, kind: Shoe): number {
+  if (kind === 'sandal' || kind === 'flipflop') return strapped(x, h, z, kind);
   const l = LAST[kind];
   const ax = Math.abs(x);
   // The outline of the sole: a rounder heel, a wider ball, bent a little inward like a real foot.
@@ -683,7 +714,7 @@ function shoeSdf(x: number, h: number, z: number, kind: Shoe): number {
   const lip = l.sole;
   upper = Math.max(upper, -h);
   if (!lip) {
-    out.slot = Slot.skin;
+    out.slot = kind === 'sock' ? Slot.strap : Slot.skin;
     return upper;
   }
   // The sole: a slab with a proud edge.
@@ -707,7 +738,8 @@ function shoeSdf(x: number, h: number, z: number, kind: Shoe): number {
   return upper;
 }
 
-function kneeSdf(xs: number, y: number, z: number, v: Variant): number {
+const footwear = (v: Variant, side: 1 | -1): Shoe => (side === 1 ? v.shoeL : v.shoeR) ?? v.shoe ?? 'sneaker';
+function kneeSdf(xs: number, y: number, z: number, v: Variant, side: 1 | -1 = 1): number {
   const h = (y - SOLE_Y) * LEG_H;
   const hem = SOLE_Y + HEM / LEG_H;
   // A straight leg that breaks over the shoe: a little wider at the hem, and cut off level.
@@ -717,7 +749,7 @@ function kneeSdf(xs: number, y: number, z: number, v: Variant): number {
   let foot = 1e9;
   if (h < 0.2) {
     // Between the squashed height and the stretched width: near enough a distance to mesh and to carve.
-    foot = (shoeSdf((xs * LEG_W) / SHOE, h / SHOE, (z * LEG_W) / SHOE, v.shoe ?? 'sneaker') * SHOE) / 1.3;
+    foot = (shoeSdf((xs * LEG_W) / SHOE, h / SHOE, (z * LEG_W) / SHOE, footwear(v, side)) * SHOE) / 1.3;
   }
   const slot = out.slot;
   if (foot < shin) {
@@ -744,7 +776,7 @@ const ribs = (x: number, y: number, z: number) =>
     ell(x, y, z, 0, 0.36, 0, 0.13, 0.13, 0.062),
     cone(x, y, z, 0, 0, -0.03, 0, 0.56, -0.03, 0.028, 0.026),
   );
-const pelvisBone = (x: number, y: number, z: number) => ell(x, y, z, 0, 0.03, 0, 0.125, 0.05, 0.06);
+const pelvisBone = (x: number, y: number, z: number) => ell(x, y, z, 0, 0.03, 0, 0.105, 0.03, 0.04);
 const upperArmBone = (x: number, y: number, z: number) => cone(x, y, z, 0, 0, 0, 0, -0.3, 0, 0.024, 0.02);
 const foreArmBone = (x: number, y: number, z: number) => cone(x, y, z, 0, 0, 0, 0, -0.29, 0.01, 0.02, 0.016);
 const handBone = (x: number, y: number, z: number) =>
@@ -766,7 +798,7 @@ const arm = (v: Variant) =>
 function limbs(
   base: Omit<SegmentDef, 'name' | 'origin' | 'side' | 'sample' | 'bone'> & {
     bone: (x: number, y: number, z: number) => number;
-    sample: (x: number, y: number, z: number, v: Variant) => number;
+    sample: (x: number, y: number, z: number, v: Variant, side: 1 | -1) => number;
   },
   names: readonly [SegmentName, SegmentName],
   origin: readonly [number, number, number],
@@ -777,7 +809,7 @@ function limbs(
     origin: [origin[0] * side, origin[1], origin[2]] as const,
     side,
     // Mirror x so the right side reuses the left side's shape.
-    sample: (x, y, z, v) => base.sample(x * side, y, z, v),
+    sample: (x, y, z, v) => base.sample(x * side, y, z, v, side),
     bone: (x, y, z) => base.bone(x * side, y, z),
   }));
 }
@@ -871,11 +903,11 @@ export const SEGMENTS: readonly SegmentDef[] = [
       head: false,
       sample: kneeSdf,
       bone: shinBone,
-      variantKey: (v) => v.shoe ?? '',
+      variantKey: none,
     },
     ['kneeL', 'kneeR'],
     [0.1, 0.47, 0],
-  ),
+  ).map((s) => ({ ...s, variantKey: (v: Variant) => footwear(v, s.side) })),
 ];
 
 export const SEGMENT_BY_NAME = new Map(SEGMENTS.map((s) => [s.name, s]));

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Hat, Outfit } from '@ci/shared';
+import { asCloth } from './clothHoles';
 import { ownLit } from './bodyLight';
 import { std } from './materials';
 import type { DetailMounts } from './humanDetail';
@@ -109,7 +110,7 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     x: number,
     y: number,
     z: number,
-  ): THREE.Object3D => {
+  ): THREE.Mesh => {
     const m = new THREE.Mesh(geo, mat(hex));
     m.position.set(x, y, z);
     return keep(m, p);
@@ -126,7 +127,7 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
       const p = skirt.getAttribute('position');
       for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.07 * (p.getX(i) / fx(0.17)) ** 2);
       skirt.computeVertexNormals();
-      add(skirt, tint(APRON_COLORS, 3), at.hips, 0, -0.16, front + 0.012);
+      asCloth(add(skirt, tint(APRON_COLORS, 3), at.hips, 0, -0.16, front + 0.012));
       break;
     }
     case 'bartender':
@@ -139,7 +140,9 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     case 'robe': {
       // A skirt of towelling round the hips and thighs, not two flat boards (they stood off the legs
       // like a sandwich board from the side).
-      add(cyl(fx(0.2), fx(0.235), 0.5, 14), c.top, at.hips, 0, -0.2, 0).scale.z = 0.78;
+      const skirt = add(cyl(fx(0.2), fx(0.235), 0.5, 14), c.top, at.hips, 0, -0.2, 0);
+      skirt.scale.z = 0.78;
+      asCloth(skirt);
       break;
     }
     default:
