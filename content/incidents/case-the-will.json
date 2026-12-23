@@ -68,6 +68,11 @@
       "id": "grandson",
       "odds": 1,
       "intents": ["comply"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.2,
+      "intents": ["comply"]
     }
   ],
   "lockedDoors": ["frontDoor"],

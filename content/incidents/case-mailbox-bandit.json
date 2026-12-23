@@ -572,7 +572,7 @@
           "shotsMax": 0,
           "extras": [
             {
-              "label": "Lookout (his mom)",
+              "label": "Lady by the Door",
               "is": ["custody"]
             }
           ]
@@ -586,7 +586,7 @@
           "cuffed": true,
           "extras": [
             {
-              "label": "Lookout (his mom)",
+              "label": "Lady by the Door",
               "is": ["fled", "loose", "down"]
             }
           ]

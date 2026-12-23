@@ -25,7 +25,8 @@ describe('builds, outfits and wearables (plan C8)', () => {
     expect(l.top).toBe(inc('shoplifter').roles.driver.look!.top);
     expect(describeWear(l)).toContain('hoodie');
     const dad = callLooks(inc('case-captains-father'), 3).driver;
-    expect(dad).toMatchObject({ outfit: 'cardigan', hat: 'headlamp', glasses: true });
+    expect(dad).toMatchObject({ outfit: 'cardigan', glasses: true });
+    expect(inc('case-captains-father').stage!.people!.driver!.wear).toContain('headlamp');
   });
 
   test('a call that pins colours but names no outfit is dressed plainly, so dispatch stays right', () => {
