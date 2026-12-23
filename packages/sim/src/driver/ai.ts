@@ -594,6 +594,14 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'down':
       target = POSES.down;
       poseRate = 6;
+      if (world.incident.roles.driver.startsDown && d.hp > 0 && !d.ragdoll && d.stage?.busy) {
+        // Found sitting where the call put him (legs asleep, not a fall): he stays that way.
+        const sat = stageTick(world, d, 0.9, 0.3);
+        if (sat) {
+          target = sat.pose;
+          yawT = sat.yaw;
+        }
+      }
       if (world.incident.roles.driver.startsDown && !d.aided && dist < 6 && world.rng.next() < DT * 0.08)
         driverSay(world, freshLine(world, 'agit'));
       if (d.hp > 0 && !d.aided && !emsCared(world)) {

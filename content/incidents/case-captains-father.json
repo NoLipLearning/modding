@@ -8,13 +8,13 @@
     "rank": 8,
     "slot": 9,
     "title": "The Captain's Father",
-    "teaser": "A prowler in a headlamp. A car he sold in 1991. A last name you will recognize from your paycheck.",
-    "blurb": "Every night this week someone has tried every car door in the alley behind Main. Tonight the caller got a good look: it's Walter Hindsight, eighty-one, father of your Captain, looking for the sedan he sold in 1991. The Captain does not know. Yet.",
+    "teaser": "A man with a light on his head, trying car doors. He's looking for a Buick he sold in 1991. You know his last name.",
+    "blurb": "Every night this week somebody has tried every car door behind Main. Tonight the caller got a good look at him: Walter Hindsight, eighty-one, father of your Captain. He says he's late.",
     "endings": [
       {
         "id": "rideHome",
         "name": "A Ride Home",
-        "text": "You drove Walter home. He told you about the sedan the whole way. The Captain sent a fruit basket and a non-disclosure agreement.",
+        "text": "Walter was driven home. They went by the hospital first. The Captain thanked the officer and asked that it not be written down.",
         "when": {
           "cuffed": false,
           "fled": false,
@@ -25,7 +25,7 @@
       {
         "id": "booked",
         "name": "Booked the Captain's Dad",
-        "text": "You booked Walter Hindsight. Your next assignment is parking enforcement at the airport. Long-term lot.",
+        "text": "Walter was booked at ten to four. The Captain signed him out himself. Neither of them said anything in the lobby.",
         "when": {
           "cuffed": true,
           "shotsMax": 0
@@ -34,7 +34,7 @@
       {
         "id": "stillLooking",
         "name": "Still Looking",
-        "text": "Walter got away down the alley. He is still out there, trying doors, looking for a 1987 sedan. The Captain has been told. The Captain has taken leave. Paid.",
+        "text": "Walter was found at six in the morning outside the old hospital laundry. He wasn't cold. Someone had given him a coat.",
         "when": {
           "fled": true
         }
@@ -42,7 +42,7 @@
       {
         "id": "inquiry",
         "name": "Internal Inquiry",
-        "text": "It went badly, and it was the Captain's father. There will be an inquiry. The inquiry will also be paid leave.",
+        "text": "There was an inquiry. The Captain was placed on paid leave.",
         "when": {}
       }
     ]
@@ -59,11 +59,11 @@
       },
       {
         "k": "Caller",
-        "v": "Car owner: same headlamp prowler as every night this week"
+        "v": "Car owner: same man as every night this week"
       },
       {
         "k": "Subject",
-        "v": "Older male, headlamp, cardigan. Says he's looking for 'the Buick'."
+        "v": "Older man, headlamp, cardigan. Looking for a Buick"
       },
       {
         "k": "Units",
@@ -75,94 +75,86 @@
   "roles": {
     "driver": {
       "label": "Walter",
-      "temper": "nervous",
+      "temper": "calm",
       "look": {
         "top": 9132587,
         "hair": 13421772,
+        "hairdo": "short",
         "outfit": "cardigan",
-        "hat": "headlamp",
-        "glasses": true
-      }
+        "glasses": true,
+        "old": true,
+        "sex": "m",
+        "skin": 15123110,
+        "bottom": 4869463
+      },
+      "escapeRadio": "Copy, Unit 12. He's on foot. He's eighty-one, he can't have gotten far."
     }
   },
   "intents": {
-    "fight": 0.1,
-    "comply": 0.55,
-    "flee": 0.35
+    "fight": 0,
+    "comply": 0.75,
+    "flee": 0.25
   },
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, prowler at {address}. Older male in a headlamp and a cardigan, trying car doors. Says he's looking for his Buick."
+      "text": "Unit 12, {address}. Older man with a light on his head, trying car doors. Same as last night."
     },
     {
-      "at": 40,
-      "text": "Unit 12, records show a Walter Hindsight sold a 1987 Buick in 1991. Dispatch would like to note the last name."
+      "at": 26,
+      "text": "Twelve, that's Walter Hindsight. He had a Buick, he sold it in ninety-one. And, yeah. That Hindsight."
     }
   ],
   "lines": {
     "agit": [
-      "Where's my Buick? It was right here.",
-      "I parked it right here in 1987!",
-      "Young man, do you know who my son is?",
-      "These cars all look the same now. Like jellybeans.",
-      "I've got the key! It's to a Buick!",
-      "My son's a police captain, you know. He never calls.",
-      "The Buick had a tape deck. You'd know it if you saw it.",
-      "I'm not lost. The car is lost."
+      "It was right here.",
+      "I haven't got long.",
+      "They all look the same to me now.",
+      "Did somebody move it?"
     ],
-    "gunOut": ["Good heavens! Put that away!", "I'm eighty-one!", "I'm telling your Captain! He's my son!"],
+    "gunOut": [
+      "Good heavens. Put that away.",
+      "Please. I'm eighty-one.",
+      "I haven't got anything. It's a key."
+    ],
     "reach": [
-      "Hold on, my reading glasses.",
-      "Let me find the key. It's on a ring with a rabbit foot.",
-      "Wait, I've got a photo of the Buick."
+      "I've got a picture of it here.",
+      "My glasses. I just want my glasses.",
+      "It's only my handkerchief."
     ],
-    "recording": [
-      "Is that one of those phones with the camera?",
-      "Make sure you get the cardigan. My wife knitted it.",
-      "Send that to my son. He never calls."
-    ],
-    "stall": [
-      "I'm not leaving without the Buick.",
-      "I'll wait. It'll turn up. It always turns up.",
-      "Just one more row of cars."
-    ],
+    "recording": ["What's that light on you?", "Is that a camera? Well. Hello.", "Will my son see that?"],
+    "stall": ["Just the one more.", "It'll be this next one.", "I'll only be a minute."],
     "refuse": [
-      "You can't search me, I'm a taxpayer since 1962.",
-      "My pockets are private. There's hard candy in there.",
-      "Not without my son present."
+      "I don't see why you need to look in my pockets.",
+      "That's private, thank you.",
+      "No, thank you. I'm in a hurry."
     ],
     "yelled": [
-      "No need to shout, I've got my hearing aid in. Somewhere.",
-      "Don't you raise your voice at me, I knew your Captain in diapers.",
-      "Goodness. Inside voice."
+      "There's no need for that.",
+      "People are sleeping.",
+      "I can hear you. I've got the good one in."
     ],
-    "calmOk": [
-      "Alright. Alright. Maybe the Buick's at home.",
-      "Okay, officer. You seem like a nice young person.",
-      "Fine. I'm tired anyway."
-    ],
-    "calmMeh": ["Hmph. Fine.", "I'm calm. I'm just looking for my car.", "Whatever you say, sonny."],
+    "calmOk": ["Alright. You're very kind.", "Alright, officer.", "Yes. Alright. I'll stand here."],
+    "calmMeh": ["I'm not upset. I'm late.", "I'm quite alright.", "I'd be calmer if I had the car."],
     "explainOk": [
-      "Sold it? In 1991? ...Oh. I did, didn't I.",
-      "Oh dear. People called you about me?",
-      "Alright. Maybe you could drive me home. In your car. Is it a Buick?"
+      "Did they call about me? Oh, I'm sorry.",
+      "I didn't mean to wake anybody.",
+      "I see. I see how that looks."
     ],
     "explainNo": [
-      "I never sold the Buick. I'd remember that.",
-      "Nonsense. It's right here somewhere.",
-      "My son would never let me sell the Buick."
+      "I never sold it. I'd remember that.",
+      "I'm not taking anything. I'm looking for mine.",
+      "No, you've got the wrong man."
     ]
   },
   "civilians": {
     "clerk": {
       "sex": "m",
-      "say": [
-        "That's him again. Every night this week.",
-        "He's very polite. He apologizes to each car.",
-        "He asked if my car was a Buick. It's a Prius.",
-        "He's got a cardigan. I feel bad calling."
-      ]
+      "say": ["I feel bad I called.", "He's got no gloves on.", "He asked me if mine was a Buick."],
+      "asHappened": "calm",
+      "odds": {
+        "calm": 1
+      }
     },
     "pizza": null
   },
@@ -171,15 +163,15 @@
     "vars": {
       "first": ["Walter"],
       "last": ["Hindsight"],
-      "alias": ["Walt", "Mr. H", "The Buick's owner"],
-      "found": ["a key to a 1987 Buick, hard candy and a photo of the Buick"]
+      "alias": ["Walt"],
+      "found": ["a key to a 1987 Buick, hard candy, and a photo of a woman standing next to it"]
     },
     "facts": [
       {
         "id": "car",
         "label": "Which car is his",
-        "truth": "the Buick. I sold it in 1991, didn't I",
-        "lie": ["the Buick. It's right here"],
+        "truth": "The Buick. I sold it, didn't I?",
+        "lie": ["It's the Buick. It's right along here"],
         "lieOdds": {
           "fight": 0.4,
           "comply": 0.2,
@@ -188,14 +180,14 @@
         "evidence": {
           "dispatch": "records say he sold the Buick in 1991"
         },
-        "callout": "Walter, records say you sold the Buick in 1991.",
-        "confess": ["...{truth}.", "Oh. {truth}. I miss it."]
+        "callout": "It says you sold it in ninety-one, Walter.",
+        "confess": ["Oh. To the Miller boy. Yes."]
       },
       {
         "id": "bag",
         "label": "In his pockets",
-        "truth": "the old key, some candy, a photo",
-        "lie": ["nothing"],
+        "truth": "Just the key. Some candy. Her picture",
+        "lie": ["Nothing much"],
         "lieOdds": {
           "fight": 0.4,
           "comply": 0.2,
@@ -204,8 +196,8 @@
         "evidence": {
           "search": "Pockets: {found}"
         },
-        "callout": "Walter, what's in the pockets?",
-        "confess": ["{truth}. Want a candy?"]
+        "callout": "What's in the pocket, Walter?",
+        "confess": ["That's Ruth. That's her by the car."]
       },
       {
         "id": "name",
@@ -220,8 +212,8 @@
         "evidence": {
           "license": "{first} {last}"
         },
-        "callout": "Your ID says {truth}. Hindsight. Like the Captain.",
-        "confess": ["{truth}. Yes. Like my son. Don't tell him."]
+        "callout": "Hindsight. Like the captain?",
+        "confess": ["He's my son. Please don't tell him."]
       }
     ],
     "common": [],
@@ -229,10 +221,10 @@
       {
         "id": "car",
         "label": "Which car is yours?",
-        "text": "Which one of these is your car, sir?",
+        "text": "Which one's your car, sir?",
         "fact": "car",
-        "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Somewhere."],
+        "truth": ["{claim}"],
+        "lie": ["{claim}."],
         "opens": ["bag"]
       },
       {
@@ -247,7 +239,7 @@
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID, sir?",
-        "truth": ["Here. It's expired. So am I, nearly.", "Here you go."],
+        "truth": ["Here you are. It's a little out of date.", "Here. That's an old picture."],
         "lie": ["It's in the Buick."],
         "gives": "license"
       },
@@ -262,9 +254,928 @@
     ],
     "witnesses": {
       "clerk": [
-        "It's the same older man every night. He tries each door and says sorry. He keeps asking about a Buick."
+        "It's the same man every night. He tries every door and he says sorry. He asked me if mine was a Buick."
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 8th, at approximately 3:20 a.m., an officer responded to a report of a prowler in the alley behind Main Street. The subject was later identified as a relative of department command staff. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 8th, at approximately 3:20 a.m., an officer responded to a report of a prowler in the alley behind Main Street. The man was later identified as a relative of command staff. The following video was captured by the officer's body-worn camera.",
+  "scenes": [
+    {
+      "id": "cars",
+      "within": 5,
+      "start": "start",
+      "acted": true,
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["excuse", "owner", "sticks"]
+        },
+        {
+          "id": "excuse",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Excuse me. Sorry. Not that one."
+            },
+            {
+              "who": "officer",
+              "say": "Sir? Police."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer",
+                "secs": 5
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Oh, good. You can help me look."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "owner",
+          "steps": [
+            {
+              "act": {
+                "who": "clerk",
+                "do": "look",
+                "to": "officer",
+                "secs": 6
+              },
+              "if": "!apart:clerk,driver,12"
+            },
+            {
+              "who": "clerk",
+              "say": "He's not stealing anything. I should've said that on the phone. He just, he does every one.",
+              "if": "!apart:clerk,driver,12"
+            },
+            {
+              "who": "officer",
+              "say": "Has he been here before?",
+              "if": "!apart:clerk,driver,12"
+            },
+            {
+              "who": "clerk",
+              "say": "All week. He says sorry to them.",
+              "if": "!apart:clerk,driver,12"
+            },
+            {
+              "who": "officer",
+              "say": "Sir? Police. Can I talk to you a second?",
+              "if": "apart:clerk,driver,12"
+            },
+            {
+              "who": "driver",
+              "say": "In a minute.",
+              "if": "apart:clerk,driver,12"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "sticks",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Sir, what are you doing?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "tryHandle",
+                "to": "carB"
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "It sticks. You have to lift and pull."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What are you looking for?"
+            },
+            {
+              "who": "driver",
+              "say": "The Buick. I left it right here."
+            },
+            {
+              "who": "officer",
+              "say": "When was that?"
+            },
+            {
+              "who": "driver",
+              "say": "When I came in. It's a blue one. It's not this blue."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's your name, sir?",
+                "next": "name",
+                "say": "What's your name, sir?"
+              },
+              {
+                "label": "These aren't yours, sir.",
+                "next": "yours",
+                "say": "These aren't yours, sir."
+              },
+              {
+                "label": "What's that key to?",
+                "next": "key",
+                "say": "What's that key to?"
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "name_ask"
+            }
+          }
+        },
+        {
+          "id": "name_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What's your name, sir?"
+            }
+          ],
+          "next": "name"
+        },
+        {
+          "id": "name",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Walter."
+            },
+            {
+              "who": "officer",
+              "say": "Walter what?"
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "Are you cold? You're not dressed for it."
+            }
+          ],
+          "next": "ruth"
+        },
+        {
+          "id": "yours",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I know they're not. Mine's a Buick."
+            },
+            {
+              "wait": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "tryHandle",
+                "to": "carB"
+              }
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            }
+          ],
+          "next": "ruth"
+        },
+        {
+          "id": "key",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's the Buick. That's the door, and that one's the trunk. The trunk one's bent."
+            }
+          ],
+          "next": "ruth"
+        },
+        {
+          "id": "ruth",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Where are you headed this time of night?"
+            },
+            {
+              "who": "driver",
+              "say": "I've gotta get Ruth."
+            },
+            {
+              "who": "officer",
+              "say": "Who's Ruth?"
+            },
+            {
+              "who": "driver",
+              "say": "She gets off at three-thirty. She'll be standing out there, and she won't take a ride from anybody. What time is it?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "It's three twenty."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "alarmed"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Then we're late."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where does Ruth work?",
+                "next": "work",
+                "say": "Where does Ruth work?"
+              },
+              {
+                "label": "Is there somebody I can call?",
+                "next": "son",
+                "say": "Is there somebody I can call for you?"
+              },
+              {
+                "label": "You sold that car, Walter.",
+                "next": "sold",
+                "say": "It says here you sold that car, Walter."
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "work_ask"
+            }
+          }
+        },
+        {
+          "id": "work_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Where does Ruth work?"
+            }
+          ],
+          "next": "work"
+        },
+        {
+          "id": "work",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The hospital. She does the sheets. She comes out with her hands all, they get like this, from the water."
+            },
+            {
+              "wait": 1,
+              "if": "!apart:clerk,driver,12"
+            },
+            {
+              "who": "clerk",
+              "say": "The hospital's on the other side of town now.",
+              "if": "!apart:clerk,driver,12"
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "son",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My son's a policeman."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah? Around here?"
+            },
+            {
+              "who": "driver",
+              "say": "He's a captain. He works very hard."
+            },
+            {
+              "who": "officer",
+              "say": "What's his name?"
+            },
+            {
+              "who": "driver",
+              "say": "Hindsight. Same as mine. Do you know him?"
+            },
+            {
+              "wait": 4
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. I know him."
+            },
+            {
+              "flag": "knowsSon"
+            }
+          ],
+          "next": "door"
+        },
+        {
+          "id": "sold",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "confused"
+              }
+            },
+            {
+              "wait": 3.4
+            },
+            {
+              "who": "driver",
+              "say": "Did I?"
+            },
+            {
+              "who": "officer",
+              "say": "In ninety-one."
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "driver",
+              "say": "To the Miller boy."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "tearful"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "That was a good car."
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "last",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I need your last name, sir."
+            },
+            {
+              "who": "driver",
+              "say": "Hindsight. H, I, N, D."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Like the captain?"
+            },
+            {
+              "who": "driver",
+              "say": "That's my son. Don't call him. He's got work in the morning."
+            }
+          ],
+          "next": "door"
+        },
+        {
+          "id": "door",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": null
+              }
+            },
+            {
+              "wait": 1,
+              "if": "!apart:clerk,driver,12"
+            },
+            {
+              "who": "clerk",
+              "say": "So is my door okay, or what's the, sorry. Sorry.",
+              "if": "!apart:clerk,driver,12"
+            },
+            {
+              "who": "driver",
+              "say": "Your door's fine. You ought to lock it.",
+              "if": "!apart:clerk,driver,12"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Come on. I'll give you a lift.",
+                "next": "lift",
+                "say": "Come on. I'll give you a lift."
+              },
+              {
+                "label": "I'm calling your son.",
+                "next": "call",
+                "say": "I'm gonna call your son, Walter."
+              },
+              {
+                "label": "Hands behind your back, sir.",
+                "next": "cuff",
+                "say": "Hands behind your back, sir."
+              }
+            ],
+            "silence": {
+              "after": 11,
+              "next": "lift_ask"
+            }
+          }
+        },
+        {
+          "id": "lift_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Come on. I'll give you a lift."
+            }
+          ],
+          "next": "lift"
+        },
+        {
+          "id": "lift",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is it a Buick?"
+            },
+            {
+              "who": "officer",
+              "say": "It's a Ford."
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "driver",
+              "say": "Well. That's alright."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "playerStart",
+                "stop": 1
+              }
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "You know the way to the hospital?"
+            },
+            {
+              "who": "officer",
+              "say": "Let's go by your house first."
+            },
+            {
+              "who": "driver",
+              "say": "She'll be cold."
+            },
+            {
+              "who": "officer",
+              "say": "We'll be quick."
+            },
+            {
+              "wait": 1
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        },
+        {
+          "id": "call",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Then tell him I'm fine."
+            },
+            {
+              "who": "officer",
+              "say": "Are you?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Tell him I found it. He worries."
+            },
+            {
+              "who": "officer",
+              "say": "Come sit in my car, Walter. It's warm in there."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "playerStart",
+                "stop": 1
+              }
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "Is it far?"
+            },
+            {
+              "who": "officer",
+              "say": "No. It's right here."
+            },
+            {
+              "wait": 1
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        },
+        {
+          "id": "cuff",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What did I do?"
+            },
+            {
+              "who": "officer",
+              "say": "You've been trying people's cars."
+            },
+            {
+              "who": "driver",
+              "say": "I said excuse me."
+            },
+            {
+              "who": "clerk",
+              "say": "Hey, no. No, I don't want that. I don't want to do that to him.",
+              "if": "!apart:clerk,driver,12"
+            },
+            {
+              "who": "driver",
+              "say": "It's alright. It's only the job.",
+              "if": "!apart:clerk,driver,12"
+            },
+            {
+              "do": "handsUp"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "I can't be late, though."
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["Oh. Oh, my goodness."],
+        "tased": ["I dropped my key. Do you see my key?"],
+        "cuffed": ["I can't be late. I'm sorry. I really can't be late."],
+        "any": ["Oh. What did I do?"]
+      },
+      "away": {
+        "dist": 10,
+        "lines": ["You can take that side, if you like.", "Thank you for looking!"]
+      }
+    },
+    {
+      "id": "gunOut",
+      "with": "clerk",
+      "within": 22,
+      "if": ["gunOut", "!armed"],
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "No, no, no! He's eighty years old!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "with": "clerk",
+      "within": 22,
+      "when": {
+        "event": "tased"
+      },
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "clerk",
+              "say": "What is the matter with you?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "clerk",
+      "within": 40,
+      "when": {
+        "event": "shot"
+      },
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "clerk",
+              "say": "I only called because I was worried about him."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "within": 14,
+      "if": ["cuffed", "!apart:clerk,driver,12"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "clerk",
+              "say": "Is he going to jail? I don't want him going to jail."
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "Somebody has to get Ruth."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "carA",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": -2.6,
+          "z": -12
+        },
+        "rotY": 0,
+        "sites": ["alley"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 10234662,
+          "plate": "DNL-3318",
+          "type": "hatch"
+        }
+      },
+      {
+        "id": "carB",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": -2.6,
+          "z": 1
+        },
+        "rotY": 0,
+        "sites": ["alley"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 3826322,
+          "plate": "QTR-0609",
+          "type": "sedan"
+        }
+      },
+      {
+        "id": "carA",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": -3.2,
+          "z": -7
+        },
+        "rotY": 0,
+        "sites": ["storage-yard"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 10234662,
+          "plate": "DNL-3318",
+          "type": "hatch"
+        }
+      },
+      {
+        "id": "carB",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": -3.2,
+          "z": 0
+        },
+        "rotY": 0,
+        "sites": ["storage-yard"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 3826322,
+          "plate": "QTR-0609",
+          "type": "sedan"
+        }
+      },
+      {
+        "id": "carA",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": -3.4,
+          "z": 2
+        },
+        "rotY": 0,
+        "sites": ["motel-back"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 10234662,
+          "plate": "DNL-3318",
+          "type": "hatch"
+        }
+      },
+      {
+        "id": "carB",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": 3.2,
+          "z": 1.5
+        },
+        "rotY": 0,
+        "sites": ["motel-back"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 3826322,
+          "plate": "QTR-0609",
+          "type": "sedan"
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "hold": "keys",
+        "to": "carB",
+        "wear": ["headlamp"]
+      },
+      "clerk": {
+        "arms": "foldArms",
+        "to": "driver"
+      }
+    }
+  },
+  "triggers": {
+    "radio-90": {
+      "do": [
+        {
+          "radio": "Fourteen's two minutes out."
+        }
+      ]
+    },
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Twelve, I'm in the alley."
+          }
+        }
+      ]
+    }
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": ["comply", "flee"]
+    }
+  ],
+  "reachItem": {
+    "fight": "phone",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "commandText": {
+    "explain": "Police. Somebody called about a man trying car doors. You're not in trouble, sir. I'm just making sure you're okay."
+  },
+  "objectives": {
+    "search": {
+      "text": "See what's in his pockets"
+    },
+    "custody": {
+      "text": "Detain him, if you have to",
+      "optional": true
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Oh! Oh, no.", "I'm bleeding. Would you look at that. I'm bleeding."],
+      "hit": ["Ow! What did I do?", "Please. Please, I'm an old man."],
+      "tased": ["Aah! Oh, Ruth!", "Aah! Please!"],
+      "sprayed": ["Oh, my eyes. I can't see. Where are you?"],
+      "held": ["My wrist. That's my bad wrist, please.", "I can't breathe like this."],
+      "running": ["I'm late! I'm sorry, I'm late!", "I'll be right back! I'll just check the next street!"],
+      "givesUp": ["Alright. I'll stop. I'm out of breath."]
+    },
+    "clerk": {
+      "shot": ["Aah! Oh, God!"],
+      "hit": ["Ow! I just live here!"],
+      "scared": ["I'm going inside. I'm going inside."]
+    }
+  }
 }

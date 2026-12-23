@@ -7,12 +7,20 @@
   "when": ["night", "dusk"],
   "clock": "02:10:00",
   "place": "the Alibi Inn",
-  "site": { "kind": "motel4" },
+  "site": {
+    "kind": "motel4"
+  },
   "lockedDoors": ["roomDoor"],
   "briefing": {
     "rows": [
-      { "k": "Time", "v": "02:10 · Night shift" },
-      { "k": "Location", "v": "Alibi Inn, room 4, Elm St" },
+      {
+        "k": "Time",
+        "v": "02:10 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Alibi Inn, room 4, Elm St"
+      },
       {
         "k": "Caller",
         "v": "Guest in room 3: tape across the door of room 4, a thud, then nothing for an hour"
@@ -21,7 +29,10 @@
         "k": "History",
         "v": "Room 4 was rented for 'a film shoot'. The manager did not ask what kind. That is the Alibi Inn's whole policy."
       },
-      { "k": "Units", "v": "You, Unit 12. E.M.S. is on standby three blocks away." }
+      {
+        "k": "Units",
+        "v": "You, Unit 12. E.M.S. is on standby three blocks away."
+      }
     ],
     "caption": "Welfare check · Alibi Inn, room 4 · December 4, 2026, 02:10"
   },
@@ -29,12 +40,23 @@
     "driver": {
       "label": "Guest in room 4",
       "seat": "victimStart",
-      "look": { "top": 9055202 }
+      "look": {
+        "top": 9055202
+      },
+      "temper": null
     }
   },
   "twists": [
-    { "id": "grandson", "odds": 0.45, "intents": ["comply"] },
-    { "id": "pullAway", "odds": 0.25, "intents": ["comply"] }
+    {
+      "id": "grandson",
+      "odds": 0.45,
+      "intents": ["comply"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.25,
+      "intents": ["comply"]
+    }
   ],
   "dispatch": [
     {
@@ -111,11 +133,26 @@
       "Read the tape! Do not cross! It's in yellow!"
     ]
   },
-  "civilians": {
-    "grandson": {
-      "sex": "m",
+  "civilians": [
+    {
+      "id": "grandson",
       "name": "Film student",
+      "sex": "m",
       "start": "suspectStart",
+      "exit": "hallExit",
+      "odds": {
+        "refuse": 0.5,
+        "calm": 0.3,
+        "freeze": 0.2
+      },
+      "asHappened": "refuse",
+      "look": {
+        "skin": 15125927,
+        "top": 2105376,
+        "bottom": 2763828,
+        "hair": 6045722
+      },
+      "twist": "grandson",
       "say": [
         "Is he okay? Is the footage okay? In that order.",
         "We have a permit. Ish.",
@@ -124,32 +161,102 @@
         "He's the lead. He's also the caterer.",
         "It's a found-footage film. Now it's a found-cop film.",
         "Please don't take the camera. It's my mum's."
-      ],
-      "look": { "skin": 15125927, "top": 2105376, "bottom": 2763828, "hair": 6045722 }
+      ]
+    }
+  ],
+  "objectives": {
+    "contact": {
+      "text": "Knock on room 4"
+    },
+    "resident": {
+      "text": "Check on the guest",
+      "done": {
+        "near": "victimStart",
+        "radius": 2.2
+      }
+    },
+    "grandson": {
+      "text": "Get the film student out of the way"
     }
   },
-  "objectives": {
-    "contact": { "text": "Knock on room 4" },
-    "resident": { "text": "Check on the guest", "done": { "near": "victimStart", "radius": 2.2 } },
-    "grandson": { "text": "Get the film student out of the way" }
-  },
-  "triggers": {
-    "knock": {
-      "do": [
-        { "say": { "who": "officer", "text": "Paid Leave Police! Welfare check! Anyone in room 4?" } },
-        { "flag": "knocked" }
-      ]
-    },
-    "noAnswer": {
+  "triggers": [
+    {
+      "id": "knock",
+      "when": {
+        "after": 3
+      },
       "do": [
         {
-          "say": { "who": "officer", "text": "No answer. Door's locked. There's tape. I'm going in anyway." }
+          "say": {
+            "who": "officer",
+            "text": "Paid Leave Police! Welfare check! Anyone in room 4?"
+          }
+        },
+        {
+          "flag": "knocked"
+        }
+      ]
+    },
+    {
+      "id": "noAnswer",
+      "when": {
+        "all": [
+          {
+            "after": 10
+          },
+          {
+            "flag": "knocked"
+          }
+        ]
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "No answer. Door's locked. There's tape. I'm going in anyway."
+          }
+        }
+      ]
+    },
+    {
+      "id": "emsEta",
+      "when": {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        }
+      },
+      "do": [
+        {
+          "radio": "Unit 12, E.M.S. is responding to {address}. Stay with him."
+        }
+      ]
+    },
+    {
+      "id": "backupClose",
+      "when": {
+        "all": [
+          {
+            "after": 150
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out. Hold what you've got."
         }
       ]
     }
-  },
+  ],
   "grading": {
-    "wording": { "resolved": "Got him medical help without force" }
+    "wording": {
+      "resolved": "Got him medical help without force"
+    }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 2:10 a.m., an officer responded to room 4 of the Alibi Inn after a guest reported tape across the door and a thud. The tape was from a film shoot. Probably. The following video was captured by the officer's body-worn camera.",
   "endings": [
@@ -158,10 +265,7 @@
       "name": "That's a Wrap",
       "text": "E.M.S. wheeled him out on a gurney. He asked them to do it again, slower, for coverage.",
       "when": {
-        "outcome": [
-          "Medical aid",
-          "Taken to hospital"
-        ],
+        "outcome": ["Medical aid", "Taken to hospital"],
         "shotsMax": 0,
         "dead": false
       }
@@ -201,5 +305,8 @@
       "text": "The fake blood is now mixed with real blood. The Alibi Inn has added a cleaning fee.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": null,
+  "stage": null,
+  "pain": null
 }

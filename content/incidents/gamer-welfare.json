@@ -18,11 +18,11 @@
       },
       {
         "k": "Caller",
-        "v": "His mom, from Ohio: he hasn't answered in three days, but he's 'online'"
+        "v": "His mom, from Ohio. He hasn't answered in three days, but he's online"
       },
       {
         "k": "History",
-        "v": "Neighbors report shouting at 3 a.m. Mostly 'that was lag'."
+        "v": "Neighbors report shouting at three in the morning"
       },
       {
         "k": "Units",
@@ -33,7 +33,17 @@
   },
   "roles": {
     "driver": {
-      "label": "Gamer"
+      "label": "Gamer",
+      "temper": "nervous",
+      "look": {
+        "hair": 3811868,
+        "skin": 15121823,
+        "hairdo": "curly",
+        "outfit": "hoodie",
+        "top": 5980044,
+        "bottom": 2829619,
+        "sex": "m"
+      }
     }
   },
   "twists": [
@@ -51,77 +61,59 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, welfare check at {address}. Caller is his mother in Ohio. He hasn't answered his phone in three days, but she can see he's online."
+      "text": "Unit 12, welfare check, {address}. It's his mother calling, from Ohio. He hasn't picked up in three days. She says his computer says he's there."
     },
     {
       "at": 40,
-      "text": "Unit 12, his mother asks you to tell him to eat a vegetable."
+      "text": "Twelve, the mother's still on the other line. She wants to know if he's eating."
     }
   ],
   "commandText": {
-    "explain": "Police. Your mom called. She's worried about you. I just need to make sure you're okay.",
-    "ems": "Dispatch, Unit 12, send E.M.S. to my location. Male down, dehydrated, still holding a controller."
+    "explain": "Your mom called us. She hasn't heard from you in three days. I'm just making sure you're okay.",
+    "ems": "Twelve, start me an ambulance. Male in his twenties, he's awake, he can't feel his legs."
   },
   "lines": {
     "agit": [
-      "Don't pause it! You can't pause online!",
-      "I'm fine. I'm just... horizontal.",
-      "What day is it? Is it still the tournament?",
-      "I've been up for... what's a day?",
-      "My legs went to sleep. Two days ago.",
-      "Tell my squad I died with honor."
+      "I'm fine. I'm just sitting.",
+      "It's almost over. I swear.",
+      "Is it still light out?",
+      "They can hear you, you know."
     ],
     "gunOut": [
-      "Whoa! I'm unarmed! I'm barely armed!",
-      "Don't! My K/D ratio!",
-      "Is this a raid? Like a real one?"
+      "I don't have anything! It's a controller!",
+      "Whoa! Okay! I'm paused! I'm paused!",
+      "Guys, he's got a gun. No, a real one."
     ],
     "reach": [
-      "Hold on, my headset.",
-      "Wait, I have to tell my team I'm AFK.",
-      "Let me grab my energy drink. It's the last one."
+      "I'm just getting my drink.",
+      "My charger fell. It's right there.",
+      "I'm just turning it down."
     ],
     "recording": [
-      "Am I streaming right now? Am I live?",
-      "Chat's gonna love this.",
-      "Don't show my setup. It's messy. It's a lifestyle."
+      "Am I on? Is this on my stream?",
+      "Don't get the room. Please don't get the room.",
+      "My mom's gonna see that, isn't she?"
     ],
-    "stall": [
-      "One more match. Then I'll get up.",
-      "I can't get up. I'm in a ranked game.",
-      "Give me a second. My legs need to load."
-    ],
+    "stall": ["Let me just finish this one.", "Eleven minutes.", "I can't pause it. It doesn't pause."],
     "yelled": [
-      "Ow. My ears. I've been in a headset for three days.",
-      "Too loud. Way too loud. Turn yourself down.",
-      "Okay! Okay! Lowering my volume."
+      "Ow. I've got you in both ears.",
+      "Okay! Okay.",
+      "They all heard that. They're asking who you are."
     ],
-    "calmOk": [
-      "Okay. Okay. I'll stop playing.",
-      "Alright. I could eat something. Anything.",
-      "Okay. Tell my mom I'm fine. Mostly."
-    ],
-    "calmMeh": [
-      "I'm fine. I'm just very good at this game.",
-      "Whatever. I'm only a little dead.",
-      "Fine. But I'm not logging off."
-    ],
-    "explainOk": [
-      "My mom called? From Ohio? ...Okay. I'll call her.",
-      "Three days? Huh. That explains the beard.",
-      "Okay. Yeah. I need water. And light."
-    ],
+    "calmOk": ["Okay. I'll stop.", "I could eat.", "Yeah. No, you're right."],
+    "calmMeh": ["I'm calm. They're not calm.", "I'm good, I'm good.", "This is just how I talk."],
+    "explainOk": ["She called you guys? Oh, man.", "Three days? No. Really?", "Okay. Tell her I'm sorry."],
     "explainNo": [
-      "I'm not missing. I'm online. Clearly.",
-      "She can see I'm online! That's proof of life!",
-      "I texted her. In game chat."
+      "I texted her. I think I texted her.",
+      "I'm not missing. I'm right here.",
+      "She does this. She called the coast guard once."
     ]
   },
   "civilians": {
     "grandson": null,
     "roommate": {
       "sex": "m",
-      "name": "Roommate",
+      "name": "Josh",
       "start": "victimStart",
       "exit": "hallExit",
       "odds": {
@@ -131,18 +123,17 @@
       },
       "asHappened": "calm",
       "chance": 0.5,
-      "gag": "His roommate comes out to say he 'thought the smell was the fridge'.",
       "say": [
-        "I thought the smell was the fridge.",
-        "He said he was 'in the zone'. That was Tuesday.",
-        "I slide pizza under his door. Sometimes it comes back.",
-        "Is he going to be okay? He's got my charger."
+        "Has he got my charger? It's a white one.",
+        "I work days. I just thought he was busy.",
+        "Is he mad at me?"
       ],
       "look": {
-        "skin": 13404770,
-        "top": 6697830,
-        "bottom": 2368548,
-        "hair": 9127187
+        "skin": 13209448,
+        "top": 6714174,
+        "bottom": 2368554,
+        "hair": 1906450,
+        "sex": "m"
       }
     }
   },
@@ -161,7 +152,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Paid Leave Police! Welfare check! Your mom called!"
+            "text": "Police! Your mom called!"
           }
         },
         {
@@ -174,7 +165,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "No answer. Just clicking. I'm going in."
+            "text": "I can hear somebody clicking. I'm going in."
           }
         }
       ]
@@ -182,22 +173,24 @@
     "emsEta": {
       "do": [
         {
-          "radio": "Unit 12, E.M.S. is responding to {address}. They're bringing a vegetable."
+          "flag": "medics"
+        },
+        {
+          "radio": "Twelve, ambulance is on the way to {address}. I'll let his mom know."
         }
       ]
-    }
+    },
+    "faces": null,
+    "kitchen": null
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 4:20 p.m., an officer responded to a welfare check at the Alder Court apartments requested by the resident's mother, in Ohio. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "aid",
       "name": "Touch Grass",
-      "text": "E.M.S. took him out squinting at the sun. He rated the experience one star. Low frame rate.",
+      "text": "He was carried out at ten to five. He asked twice if that was the sun.",
       "when": {
-        "outcome": [
-          "Medical aid",
-          "Taken to hospital"
-        ],
+        "outcome": ["Medical aid", "Taken to hospital"],
         "shotsMax": 0,
         "dead": false
       }
@@ -205,7 +198,7 @@
     {
       "id": "cuffed",
       "name": "Banned",
-      "text": "You cuffed him mid-match. His team lost. They blame you by name in the chat.",
+      "text": "He was arrested sitting down. Four people he had never met called the station to ask about him.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -214,7 +207,7 @@
     {
       "id": "ragequit",
       "name": "Rage Quit",
-      "text": "He went out the window in a headset. The headset is still connected. His mother can hear him running.",
+      "text": "He went out the window with the headset on. His team followed him for a mile and a half by the sound.",
       "when": {
         "fled": true
       }
@@ -222,7 +215,7 @@
     {
       "id": "afk",
       "name": "Just AFK",
-      "text": "He was fine. He was online. His mother has been told he will call her after this round. He won't.",
+      "text": "Police reported that he was fine. His mother called again on Sunday.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -234,8 +227,719 @@
     {
       "id": "gameOver",
       "name": "Game Over",
-      "text": "It went badly. The stream was still live. The clip has more views than the department's website.",
+      "text": "The game was still running when investigators arrived. His team thought he had quit.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "floor",
+      "within": 3.6,
+      "start": "start",
+      "acted": true,
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["behind", "door"]
+        },
+        {
+          "id": "behind",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Behind you. Behind you! He's right behind you!"
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "officer",
+              "say": "Police. Are you okay?"
+            },
+            {
+              "who": "driver",
+              "say": "What? Not you. Hang on."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "door",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Police! Your mom called us!"
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "No, that's somebody at the door. I don't know. Cops, I think."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Are you hurt?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm good. Go left. Go left!"
+            },
+            {
+              "who": "officer",
+              "say": "Go left where?"
+            },
+            {
+              "who": "driver",
+              "say": "Not you. Sorry. I'm good, officer, I'm just finishing up."
+            },
+            {
+              "who": "officer",
+              "say": "Your mom hasn't heard from you in three days."
+            },
+            {
+              "who": "driver",
+              "say": "She can see I'm online!"
+            },
+            {
+              "who": "officer",
+              "say": "She called us from Ohio."
+            },
+            {
+              "who": "driver",
+              "say": "No, my mom. My mom called the cops. Shut up, Tyrone."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Take the headset off.",
+                "next": "headset",
+                "say": "Take the headset off."
+              },
+              {
+                "label": "Hey. Look at me.",
+                "next": "look",
+                "say": "Hey. Hey. Look at me."
+              },
+              {
+                "label": "When did you last eat?",
+                "next": "ate",
+                "say": "When's the last time you ate something?"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "ate_ask"
+            }
+          }
+        },
+        {
+          "id": "headset",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can hear you fine."
+            },
+            {
+              "who": "officer",
+              "say": "Take it off."
+            },
+            {
+              "who": "driver",
+              "say": "If I take it off they're gonna die."
+            },
+            {
+              "who": "officer",
+              "say": "Who's gonna die?"
+            },
+            {
+              "who": "driver",
+              "say": "Like, all of them."
+            }
+          ],
+          "next": "stand"
+        },
+        {
+          "id": "look",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Could you, sorry, could you go like that way a little?"
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "Please. Please please please. Just until the, no! No! Heal me! Why is nobody healing me?"
+            }
+          ],
+          "next": "stand"
+        },
+        {
+          "id": "ate_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "When's the last time you ate something?"
+            }
+          ],
+          "next": "ate"
+        },
+        {
+          "id": "ate",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Today."
+            },
+            {
+              "who": "officer",
+              "say": "What'd you eat?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "What's today?"
+            }
+          ],
+          "next": "stand"
+        },
+        {
+          "id": "stand",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Alright. Stand up for me."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. One second."
+            },
+            {
+              "who": "officer",
+              "say": "Stand up."
+            },
+            {
+              "who": "driver",
+              "say": "I will. I'm gonna. Just let me finish this one."
+            },
+            {
+              "who": "officer",
+              "say": "Can you stand up?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "alarmed"
+              }
+            },
+            {
+              "wait": 4
+            },
+            {
+              "who": "driver",
+              "say": "I don't know."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Can you feel your legs?",
+                "next": "legs",
+                "say": "Can you feel your legs?"
+              },
+              {
+                "label": "What are you even playing?",
+                "next": "game",
+                "say": "What are you even playing?"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "legs_ask"
+            }
+          }
+        },
+        {
+          "id": "legs_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Can you feel your legs?"
+            }
+          ],
+          "next": "legs"
+        },
+        {
+          "id": "legs",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "They're just asleep."
+            },
+            {
+              "who": "officer",
+              "say": "How long have they been asleep?"
+            },
+            {
+              "who": "driver",
+              "say": "Since like this morning? They do that."
+            },
+            {
+              "who": "officer",
+              "say": "They do that?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            }
+          ],
+          "next": "mate"
+        },
+        {
+          "id": "game",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's like a, there's these three towers, and they're trying to get to ours, and we were winning, we were winning for two days-"
+            },
+            {
+              "who": "officer",
+              "say": "Two days?",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "It's best of ninety-nine."
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "officer",
+              "say": "Can you feel your legs?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            }
+          ],
+          "next": "mate"
+        },
+        {
+          "id": "mate",
+          "steps": [],
+          "branch": [
+            {
+              "if": "!apart:roommate,driver,90",
+              "next": "josh"
+            },
+            {
+              "next": "last"
+            }
+          ]
+        },
+        {
+          "id": "josh",
+          "steps": [
+            {
+              "act": {
+                "who": "roommate",
+                "do": "walk",
+                "to": "driver",
+                "stop": 2.4
+              }
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "roommate",
+              "say": "Is he dead?"
+            },
+            {
+              "who": "driver",
+              "say": "I can hear you, Josh!"
+            },
+            {
+              "who": "roommate",
+              "say": "I thought it was the fridge."
+            },
+            {
+              "who": "officer",
+              "say": "You didn't check on him?"
+            },
+            {
+              "who": "roommate",
+              "say": "I put a pizza by the door. The pizza was gone, so I figured."
+            },
+            {
+              "who": "driver",
+              "say": "I didn't get a pizza!"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "roommate",
+              "say": "Huh."
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "last",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Call your mom. Right now.",
+                "next": "mom",
+                "say": "Call your mom. Right now.",
+                "if": "!medics"
+              },
+              {
+                "label": "Medics are coming. Don't move.",
+                "next": "medics",
+                "say": "Medics are on the way. Don't move.",
+                "cmd": "ems"
+              },
+              {
+                "label": "Eat something. I'm leaving.",
+                "next": "afk",
+                "say": "Alright. Eat something. I'm leaving."
+              },
+              {
+                "label": "Hands behind your back.",
+                "next": "cuff",
+                "say": "Turn around. Hands behind your back."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "medics_ask"
+            }
+          }
+        },
+        {
+          "id": "mom",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "She's gonna cry."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, probably."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": "phone",
+                "arms": "call"
+              }
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "tearful"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Hey, Mom. No, I'm fine. No, he's right here. He's nice."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "I can't really feel my legs, Mom."
+            },
+            {
+              "who": "officer",
+              "say": "Tell her I'm getting somebody."
+            },
+            {
+              "do": "aid"
+            },
+            {
+              "who": "driver",
+              "say": "He's getting somebody."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "medics_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I'm getting you an ambulance. Don't move."
+            }
+          ],
+          "next": "medics"
+        },
+        {
+          "id": "medics",
+          "steps": [
+            {
+              "do": "aid"
+            },
+            {
+              "who": "driver",
+              "say": "No, no, no. That's like three grand. I'm between things right now, insurance-wise."
+            },
+            {
+              "who": "officer",
+              "say": "You can't stand up."
+            },
+            {
+              "who": "driver",
+              "say": "I haven't really tried, though. I haven't tried tried."
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "Can I keep playing till they get here?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Is it gonna keep you awake?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah."
+            },
+            {
+              "who": "officer",
+              "say": "Fine."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, I'm back. No, I might have to go in a minute. Hospital. I don't know, legs."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "afk",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Thank you. Sorry. Have a good one."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "He's gone. What'd I miss?"
+            },
+            {
+              "wait": 1
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        },
+        {
+          "id": "cuff",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can't turn around. I'm not being, I can't."
+            },
+            {
+              "who": "officer",
+              "say": "Put the controller down."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "put": true
+              }
+            },
+            {
+              "who": "driver",
+              "say": "What'd I do? I'm getting arrested. No, for real."
+            }
+          ],
+          "done": true
+        }
+      ],
+      "ignores": ["order"],
+      "broken": {
+        "gun": ["Whoa! Whoa, whoa, that's, is that a real one?"],
+        "tased": ["I felt that! I felt that in my leg!"],
+        "cuffed": ["They're all gonna die. You know that? They're all gonna die now."],
+        "any": ["Hey! I'm in the middle of something!"]
+      },
+      "away": {
+        "dist": 9,
+        "lines": ["Can you shut the door? There's a glare.", "Reload. Reload."]
+      }
+    },
+    {
+      "id": "gunOut",
+      "with": "roommate",
+      "within": 12,
+      "if": ["gunOut", "!armed"],
+      "ignores": ["gun", "order", "ran"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "roommate",
+              "say": "I'm just gonna go. I'm gonna go to my mom's."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "with": "roommate",
+      "within": 14,
+      "when": {
+        "event": "tased"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "roommate",
+              "say": "He can't even stand up, man."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "roommate",
+      "within": 14,
+      "if": "!armed",
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "roommate",
+              "say": "Oh my God. Oh my God. He was just sitting there."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "screen",
+        "kind": "tvGame",
+        "at": "suspectStart",
+        "off": {
+          "x": -1.8,
+          "y": 0.9,
+          "z": 1.86
+        },
+        "rotY": 3.1416
+      },
+      {
+        "id": "boxes",
+        "kind": "takeout",
+        "at": "suspectStart",
+        "off": {
+          "x": 0.55,
+          "z": 0.95
+        },
+        "rotY": 0.5
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "suspectStart",
+        "off": {
+          "x": -0.2,
+          "z": 0.1
+        },
+        "to": "screen",
+        "do": "sitFloor",
+        "hold": "controller",
+        "wear": ["headphones"]
+      },
+      "roommate": {
+        "at": "suspectStart",
+        "off": {
+          "x": 1.0,
+          "z": 3.3
+        },
+        "to": "driver",
+        "hold": "towel"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! I'm hit! I'm hit! No, for real, I'm hit!", "Oh God. Tell my mom. Somebody tell my mom."],
+      "hit": ["Ow! I'm in the middle of something!", "Hey! Not the hands!"],
+      "tased": ["Aah! Aah, pause! Pause!", "Aah! Okay! I'm off! I'm logging off!"],
+      "sprayed": ["Aah! My eyes! I can't see the screen! I can't see anything!"],
+      "held": ["My legs! Watch my legs!", "Get off the cord! You're on the cord!"],
+      "running": ["I can walk! I can walk!"],
+      "givesUp": ["Okay. I'm out. I'm out."]
+    },
+    "roommate": {
+      "shot": ["Aah! I was just getting my charger!"],
+      "hit": ["Ow! I pay rent here!"],
+      "scared": ["I'm leaving. I'm leaving, I don't live here."]
+    }
+  }
 }

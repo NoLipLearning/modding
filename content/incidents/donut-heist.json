@@ -21,11 +21,11 @@
       },
       {
         "k": "Caller",
-        "v": "Clerk: armed robbery in progress. Suspect is armed with 'a baguette, I think. A stale one.'"
+        "v": "Clerk: robbery in progress. A man with something long in a paper bag"
       },
       {
         "k": "History",
-        "v": "Suspect has demanded 'the pink ones' and nothing else. Register untouched."
+        "v": "None. The shop closed at one."
       },
       {
         "k": "Units",
@@ -36,9 +36,17 @@
   },
   "roles": {
     "driver": {
-      "label": "Suspect",
-      "escapeRadio": "Unit 12, copy, suspect fled out the back with a box of the pink ones. Units are following a trail of sprinkles.",
-      "look": null
+      "label": "Man at the Counter",
+      "escapeRadio": "Copy, Unit 12. He's on foot with a box of donuts. We'll look for him.",
+      "look": {
+        "top": 15899328,
+        "bottom": 3883604,
+        "hair": 4863011,
+        "skin": 14725262,
+        "hairdo": "short",
+        "outfit": "tee",
+        "sex": "m"
+      }
     }
   },
   "intents": {
@@ -75,78 +83,61 @@
   },
   "dispatch": [
     {
-      "at": 1,
-      "text": "Unit 12, robbery in progress at {address}. Male suspect armed with a baked good, possibly a baguette. He wants the pink ones."
+      "at": 1.2,
+      "text": "Unit 12, Probable Cause Donuts on Main. Robbery in progress. Male with a long object in a bag. Clerk can't tell what it is."
     },
     {
       "at": 40,
-      "text": "Unit 12, clerk advises the baguette is extremely stale. She heard it hit the counter. Treat it as a weapon."
+      "text": "Twelve, clerk's off the line. She said it hit the counter and it sounded like wood."
     }
   ],
   "commandText": {
-    "explain": "You're being detained for robbing a donut shop. With bread. Put the bread down and this goes easier."
+    "explain": "The clerk called us. She said you hit the counter with something and you won't leave. Put it down and talk to me."
   },
   "lines": {
     "agit": [
-      "The pink ones! Just the pink ones! Nobody has to get glazed!",
-      "Stay back! This baguette is from Tuesday!",
-      "I'm not here for the money! I'm here for the sprinkles!",
-      "Don't make me use the bread!",
-      "Everybody stay calm and nobody touch the crullers.",
-      "You think this is a game? This is a heist.",
-      "Do you know how hard it is to get the pink ones after midnight?",
-      "I've been planning this since lunch.",
-      "This is a carb-based robbery and I'm not sorry."
+      "The pink ones! They're right there!",
+      "I've been here since one!",
+      "I'm not leaving without them.",
+      "Everybody else got one!"
     ],
     "gunOut": [
-      "Whoa! It's bread! It's BREAD!",
-      "Okay! Okay! Dropping the baguette! Gently! It's crusty!",
-      "You pulled a gun on a baguette. Wow."
+      "It's bread! It's bread!",
+      "Whoa! It's a sandwich! It's part of a sandwich!",
+      "Don't shoot! I've got people at my house!"
     ],
     "reach": [
-      "Hold on, my coupon.",
-      "Let me get my wallet. I was going to pay for the coffee.",
-      "Wait, it's a croissant! A backup croissant!"
+      "I'm getting my wallet. I'm paying.",
+      "It's my phone. They keep calling me.",
+      "I'm just gonna move the box."
     ],
     "recording": [
-      "Film the pink ones! Show them what I was up against!",
-      "Yeah, film it. Heist of the century.",
-      "Make sure you get my good side. The bread side."
+      "Good, film it. There's six in there.",
+      "Did you get her saying no?",
+      "Is this gonna be online? My brother's gonna see it."
     ],
-    "stall": [
-      "Not until I get the pink ones.",
-      "I'll put it down when I've had one. Just one.",
-      "Let me finish this donut. It's evidence."
-    ],
+    "stall": ["Not till she opens the case.", "I was here first.", "Hang on. What time is it?"],
     "refuse": [
-      "You're not searching me. My pockets are full of sprinkles.",
-      "No. That's a personal baguette.",
-      "I don't consent to the frosting being tested."
+      "You can't have the bag. I need the bag.",
+      "No. It's personal.",
+      "I'm not giving you that. That's for the party."
     ],
-    "yelled": [
-      "Don't yell! You'll scare the dough!",
-      "Shouting won't make them pink!",
-      "Okay! Okay! Inside voices. Pastry voices."
-    ],
+    "yelled": ["You're scaring her!", "Okay! Okay!", "I heard you! So did the whole street!"],
     "calmOk": [
-      "Fine. Fine. Put the cuffs on. Can I keep the donut?",
-      "Okay. Okay. It wasn't even a good baguette.",
-      "Alright. I'll come out. Bread first."
+      "Okay. Okay, I'm putting it down.",
+      "I'm fine. I'm just hungry.",
+      "Alright. Sorry. It's been a long night."
     ],
-    "calmMeh": [
-      "I'm calm. I'm just hungry.",
-      "Whatever. I'm calm. The bread is calm.",
-      "Fine. I'm calm. Pink ones would help."
-    ],
+    "calmMeh": ["I'm calm!", "I'd be calmer with a donut.", "I'm not mad. I'm just standing here."],
     "explainOk": [
-      "Robbery. Yeah. When you say it out loud. Okay.",
-      "Fine. I'll go. Tell her I'm sorry about the counter.",
-      "Alright. You seem reasonable. Can we stop for donuts?"
+      "Okay. I shouldn't have hit it.",
+      "Tell her I'm sorry about the counter.",
+      "Yeah. That sounds bad when you say it."
     ],
     "explainNo": [
-      "It's not robbery if it's bread!",
-      "I was going to leave a tip!",
-      "Arrest the bakery! They make them too pink!"
+      "I tried to pay! It's not robbery if you pay!",
+      "She could've just opened it!",
+      "They're going in the trash! In the trash!"
     ]
   },
   "civilians": [
@@ -162,12 +153,14 @@
         "panic": 0.2
       },
       "asHappened": "freeze",
-      "say": [
-        "He came in waving bread at me. Stale bread.",
-        "I'd have just given him the pink ones. He didn't ask nicely.",
-        "He's not even touching the register. He just wants the strawberry frosted.",
-        "Please get him away from the display case."
-      ]
+      "say": ["I already counted the drawer.", "Please don't hit it again.", "I was off at one."],
+      "look": {
+        "top": 9198140,
+        "bottom": 2829619,
+        "hair": 2759700,
+        "skin": 13209448,
+        "sex": "f"
+      }
     },
     {
       "id": "pizza",
@@ -186,19 +179,14 @@
         "bottom": 3355443,
         "hair": 2763306
       },
-      "say": [
-        "I've got a pizza for a 'Donut Bandit'? Is that him?",
-        "He ordered this from in here. Before he robbed it.",
-        "Do I still get a tip if he's arrested?"
-      ],
-      "chance": 0.25,
-      "gag": "A delivery driver turns up with a hot pizza for the wrong address."
+      "say": ["It's getting cold.", "Somebody's gotta sign for it.", "I've got two more of these."],
+      "chance": 1
     }
   ],
   "objectives": [
     {
       "id": "contact",
-      "text": "Make contact with the suspect",
+      "text": "Find out what he wants",
       "done": {
         "any": [
           {
@@ -234,7 +222,7 @@
     },
     {
       "id": "custody",
-      "text": "Take the bread bandit into custody",
+      "text": "Take him into custody",
       "done": {
         "event": "cuffed"
       },
@@ -256,11 +244,12 @@
             "event": "officerDown"
           }
         ]
-      }
+      },
+      "optional": true
     },
     {
       "id": "search",
-      "text": "Pat him down for more bread",
+      "text": "Pat him down",
       "done": {
         "event": "search"
       },
@@ -310,7 +299,27 @@
       },
       "do": [
         {
-          "radio": "Unit 14 is two minutes out. They ask if the pink ones are safe."
+          "radio": "Fourteen's two minutes out."
+        }
+      ]
+    },
+    {
+      "id": "faces",
+      "when": {
+        "after": 0.2
+      },
+      "do": [
+        {
+          "act": {
+            "who": "clerk",
+            "face": "alarmed"
+          }
+        },
+        {
+          "act": {
+            "who": "driver",
+            "face": "panicked"
+          }
         }
       ]
     }
@@ -325,20 +334,20 @@
     "vars": {
       "first": ["Todd", "Rick", "Brent", "Corey", "Darryl", "Jesse", "Nate", "Owen", "Sid", "Wes"],
       "last": ["Finch", "Galloway", "Hatch", "Ingram", "Jory", "Kettle", "Loomis", "Moss", "Nunez", "Pike"],
-      "alias": ["The Donut Bandit", "Baguette Bob", "Mister Pink", "Nobody. I'm nobody"],
+      "alias": ["Pink. Just put Pink"],
       "why": [
-        "it's my birthday. Nobody else remembered",
-        "my ex likes the pink ones and I want her to know I have them",
-        "they ran out last week and I'm still angry"
+        "It's my birthday",
+        "My brother got the last ones on Friday",
+        "They ran out last week and I waited forty minutes"
       ],
-      "crumbs": ["Crumbs down his front, frosting on one sleeve, holding half a baguette"]
+      "crumbs": ["Crumbs all down his front"]
     },
     "facts": [
       {
         "id": "why",
         "label": "Why",
         "truth": "{why}",
-        "lie": ["I don't know what you're talking about"],
+        "lie": ["I don't know what you mean. I'm just a customer"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.4,
@@ -348,28 +357,25 @@
           "near": "{crumbs}",
           "witness": "the clerk says he only wanted the pink ones"
         },
-        "callout": "The clerk says you only wanted the pink ones. Why?",
-        "confess": ["Fine. {truth}.", "Okay. {truth}. Happy?"]
+        "callout": "She says you only wanted the pink ones.",
+        "confess": ["Yeah. I wanted the pink ones. Is that so bad?", "{truth}. Okay? That's why."]
       },
       {
         "id": "weapon",
         "label": "Weapon",
-        "truth": "a baguette. From Tuesday",
-        "lie": ["what weapon? This is lunch"],
+        "truth": "It's a baguette. It's from Tuesday",
+        "lie": ["It's nothing. It's my lunch"],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.4,
           "flee": 0.8
         },
         "evidence": {
-          "witness": "the clerk heard it hit the counter like a brick",
-          "search": "half a stale baguette, hard as a table leg"
+          "witness": "the clerk heard it hit the counter",
+          "search": "a stale baguette"
         },
-        "callout": "The clerk heard that thing hit the counter like a brick.",
-        "confess": [
-          "Yeah. {truth}. It's mostly a weapon now.",
-          "{truth}. I was going to eat it. Then I wasn't."
-        ]
+        "callout": "She heard it hit the counter.",
+        "confess": ["It's bread. It's old bread."]
       },
       {
         "id": "name",
@@ -385,8 +391,8 @@
           "license": "{first} {last}",
           "search": "ID in his wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": ["Fine. It's {truth}.", "...Yeah. {truth}.", "It's {truth}. Don't tell my mom."]
+        "callout": "That's not your name.",
+        "confess": ["It's on there. It's got the birthday on it, too. Look at it.", "It's {truth}. Sorry."]
       }
     ],
     "common": [],
@@ -396,8 +402,8 @@
         "label": "Why?",
         "text": "Why the pink ones?",
         "fact": "why",
-        "truth": ["{claim}.", "Honestly? {claim}."],
-        "lie": ["{claim}.", "{claim}. I'm just a guy with bread."],
+        "truth": ["{claim}."],
+        "lie": ["{claim}."],
         "opens": ["weapon"]
       },
       {
@@ -406,22 +412,14 @@
         "text": "What are you holding?",
         "fact": "weapon",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. A snack."]
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "ID?",
-        "text": "Do you have some ID on you?",
-        "truth": [
-          "Yeah. Here. Sorry about the frosting.",
-          "Here. It's got frosting on it.",
-          "Sure. Wipe it first."
-        ],
-        "lie": [
-          "Left it in my other heist pants.",
-          "Not on me. Bandits don't carry ID.",
-          "It's in the getaway car. I walked here."
-        ],
+        "text": "You got some ID on you?",
+        "truth": ["Here. Look at the date.", "Yeah. Here. It's my birthday, look."],
+        "lie": ["It's with my pizza stuff.", "I left it at my house. With the people."],
         "gives": "license"
       },
       {
@@ -429,23 +427,20 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": ["{claim}.", "Name's {claim}."],
-        "lie": ["{claim}.", "Uh... {claim}."]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "clerk": [
-        "He came in at one forty-five with half a baguette and asked for the pink ones. Only the pink ones.",
-        "He hit the counter with the bread. It dented the counter."
-      ]
+      "clerk": ["He asked for the pink ones. I said we're closed. He hit the counter with whatever that is."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 1:47 a.m., an officer responded to a reported armed robbery at Probable Cause Donuts. The following video was captured by the officer's body-worn camera. The baguette has been entered into evidence, where it remains the hardest object in the room.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 1:47 a.m., an officer responded to a reported robbery at Probable Cause Donuts. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "talked",
       "name": "Pink Ones for Everyone",
-      "text": "You talked him into putting the baguette down. The owner gave him a pink one anyway. You also got one.",
+      "text": "At two o'clock the donuts were given to him. The report lists the time as two oh one.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -457,7 +452,7 @@
     {
       "id": "cuffed",
       "name": "Glazed and Confused",
-      "text": "You cuffed him with sprinkles on his face. The baguette is in evidence. It's going stale.",
+      "text": "He was arrested. The donuts were thrown out at two.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -466,7 +461,7 @@
     {
       "id": "fled",
       "name": "Dough Got Away",
-      "text": "He ran with a box of pink ones. Dispatch says he was last seen sharing them.",
+      "text": "He ran with all six. There was eleven dollars on the counter. It came to nine fifty.",
       "when": {
         "fled": true
       }
@@ -474,8 +469,820 @@
     {
       "id": "crumbs",
       "name": "Crumbs",
-      "text": "It went wrong at Probable Cause Donuts. They've renamed a donut after it. It sells well.",
+      "text": "Officers recovered a baguette, a pizza and six donuts.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "counter",
+      "within": 7,
+      "start": "start",
+      "acted": true,
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["police", "pink", "quiet"]
+        },
+        {
+          "id": "police",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Police! Don't move!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I'm not moving."
+            },
+            {
+              "who": "clerk",
+              "say": "He hit the counter with it!"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "pink",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I just want the pink ones! That's it! That's all I've wanted this whole time!"
+            },
+            {
+              "who": "clerk",
+              "say": "Sir, please. Please, there's a police officer here."
+            },
+            {
+              "who": "driver",
+              "say": "Where?"
+            },
+            {
+              "who": "clerk",
+              "say": "Behind you."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "quiet",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "How many are left?"
+            },
+            {
+              "who": "clerk",
+              "say": "Six."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Everything okay in here?"
+            },
+            {
+              "who": "clerk",
+              "say": "No."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Put the bag down."
+            },
+            {
+              "who": "driver",
+              "say": "I can't put it on the floor."
+            },
+            {
+              "who": "officer",
+              "say": "Put the bag down!"
+            },
+            {
+              "who": "driver",
+              "say": "It's a clean bag!"
+            },
+            {
+              "who": "officer",
+              "say": "What's in it?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer",
+                "secs": 3
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's mine. I had it when I came in."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is that a gun?",
+                "next": "gun",
+                "say": "Is that a gun?"
+              },
+              {
+                "label": "Turn around. Slowly.",
+                "next": "turn",
+                "say": "Turn around. Slowly."
+              },
+              {
+                "label": "Ma'am, get behind the counter.",
+                "next": "duck",
+                "say": "Ma'am, get down behind the counter.",
+                "if": "!apart:clerk,driver,9"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "gun_ask"
+            }
+          }
+        },
+        {
+          "id": "gun_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Is that a gun?"
+            }
+          ],
+          "next": "gun"
+        },
+        {
+          "id": "gun",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What? No!"
+            },
+            {
+              "who": "clerk",
+              "say": "I don't know what it is. It's really hard. It made a noise."
+            },
+            {
+              "who": "driver",
+              "say": "It's not a gun! Why would I bring a gun to a donut place?"
+            }
+          ],
+          "next": "bell"
+        },
+        {
+          "id": "turn",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer",
+                "secs": 5
+              }
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "officer",
+              "say": "Stop! Stop turning!"
+            },
+            {
+              "who": "driver",
+              "say": "You said turn!"
+            },
+            {
+              "who": "officer",
+              "say": "Without the bag!"
+            },
+            {
+              "who": "driver",
+              "say": "How do I turn without the bag?"
+            }
+          ],
+          "next": "bell"
+        },
+        {
+          "id": "duck",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Now?"
+            },
+            {
+              "who": "officer",
+              "say": "Yes, now."
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "do": "crouch"
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "clerk",
+              "say": "It's sticky down here."
+            },
+            {
+              "who": "driver",
+              "say": "Don't, no, come back! Who's gonna get the donuts?"
+            }
+          ],
+          "next": "bell"
+        },
+        {
+          "id": "bell",
+          "steps": [
+            {
+              "flag": "bell"
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "do": "walk",
+                "to": "officer",
+                "stop": 2.6
+              }
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "who": "pizza",
+              "say": "Pizza for Donut?"
+            },
+            {
+              "who": "officer",
+              "say": "Get out! Get back!"
+            },
+            {
+              "who": "pizza",
+              "say": "It's paid for. I just need a signature."
+            },
+            {
+              "who": "driver",
+              "say": "That's me!"
+            },
+            {
+              "who": "officer",
+              "say": "Don't move!"
+            },
+            {
+              "who": "driver",
+              "say": "I'm not, I'm just telling him! It's mine! It's my birthday!"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "It's your birthday?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah! It's still going!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's in the bag, birthday boy?",
+                "next": "bread",
+                "say": "What's in the bag, birthday boy?"
+              },
+              {
+                "label": "Put it on the counter. Now.",
+                "next": "down",
+                "say": "Put it on the counter. Now."
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "down"
+            }
+          }
+        },
+        {
+          "id": "bread",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's bread."
+            },
+            {
+              "who": "officer",
+              "say": "It's what?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "put": true,
+                "to": "money"
+              }
+            },
+            {
+              "flag": "knock"
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "driver",
+              "say": "It's bread. It's a baguette, it's from Tuesday, I was gonna make garlic bread, there's people over."
+            },
+            {
+              "who": "officer",
+              "say": "Where are the people?"
+            },
+            {
+              "who": "driver",
+              "say": "They're at my house! They're waiting on me! I said ten minutes!"
+            },
+            {
+              "who": "officer",
+              "say": "When was that?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "What time is it now?"
+            }
+          ],
+          "next": "mark"
+        },
+        {
+          "id": "down",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "put": true,
+                "to": "money"
+              }
+            },
+            {
+              "flag": "knock"
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "officer",
+              "say": "Is that bread?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, it's bread."
+            },
+            {
+              "who": "clerk",
+              "say": "It didn't sound like bread!"
+            }
+          ],
+          "next": "mark"
+        },
+        {
+          "id": "mark",
+          "steps": [
+            {
+              "do": "disarm"
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "do": "stand"
+              }
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "clerk",
+              "say": "He hit my counter with it."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "pinks"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Because you wouldn't sell them to me! They're right there! I can see them, there's six of them, I got the money out!"
+            },
+            {
+              "who": "clerk",
+              "say": "I counted the drawer. If I open the drawer I have to count it again."
+            },
+            {
+              "who": "driver",
+              "say": "You're throwing them out! You told me you throw them out!"
+            },
+            {
+              "who": "clerk",
+              "say": "At two. I throw them out at two."
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "who": "pizza",
+              "say": "Can somebody sign this?",
+              "if": "!apart:pizza,driver,9"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Ma'am, just give him the donuts.",
+                "next": "give",
+                "say": "Ma'am, just give him the donuts.",
+                "if": "!apart:clerk,driver,9"
+              },
+              {
+                "label": "Hands behind your back.",
+                "next": "cuff",
+                "say": "Turn around. Hands behind your back."
+              },
+              {
+                "label": "Why the pink ones?",
+                "next": "why",
+                "say": "Why the pink ones?"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "give"
+            }
+          }
+        },
+        {
+          "id": "why",
+          "steps": [],
+          "random": ["why1", "why2", "why3"]
+        },
+        {
+          "id": "why1",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I told everybody pink. I said it on the phone, I said it in the text, I said I'm getting the pink ones."
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "why2",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My brother got the last six on Friday. He doesn't even like pink."
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "why3",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "They ran out last week. I stood in line for forty minutes, and the guy in front of me said, I'll take whatever's left."
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "last",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Ma'am, just give him the donuts.",
+                "next": "give",
+                "say": "Ma'am, just give him the donuts.",
+                "if": "!apart:clerk,driver,9"
+              },
+              {
+                "label": "Hands behind your back.",
+                "next": "cuff",
+                "say": "Turn around. Hands behind your back."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "give"
+            }
+          }
+        },
+        {
+          "id": "give",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "I can't give them away before two. I'd have to ring them in."
+            },
+            {
+              "who": "officer",
+              "say": "What time is it?"
+            },
+            {
+              "who": "clerk",
+              "say": "One fifty-one."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. We'll wait."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "foldArms"
+              }
+            },
+            {
+              "wait": 4
+            },
+            {
+              "who": "driver",
+              "say": "Do you want one?"
+            },
+            {
+              "who": "officer",
+              "say": "I'm good."
+            },
+            {
+              "who": "driver",
+              "say": "They're strawberry."
+            },
+            {
+              "wait": 1.6
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        },
+        {
+          "id": "cuff",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For bread?"
+            },
+            {
+              "who": "officer",
+              "say": "You hit the counter and you scared her half to death."
+            },
+            {
+              "who": "driver",
+              "say": "I said sorry! I said sorry like right after!"
+            },
+            {
+              "who": "clerk",
+              "say": "He did. He did say sorry."
+            },
+            {
+              "who": "officer",
+              "say": "Hands behind your back."
+            },
+            {
+              "do": "kneel"
+            },
+            {
+              "who": "driver",
+              "say": "Can you leave the pizza somewhere it won't get cold?"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["Oh my God! It's bread! It's bread, it's bread!"],
+        "cuffed": ["The money's on the counter! I already paid! Tell him I paid!"],
+        "tased": ["It's bread! I told you it's bread!"],
+        "any": ["Okay! Okay, watch the donuts!"]
+      },
+      "away": {
+        "dist": 12,
+        "lines": ["So can I have them?", "Is somebody gonna say something?"]
+      }
+    },
+    {
+      "id": "gunOut",
+      "with": "clerk",
+      "within": 22,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "if": ["gunOut", "!armed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Is he gonna shoot? Are you gonna shoot in here?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "drew",
+      "with": "clerk",
+      "within": 22,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "if": "armed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Not the glass! Not the case!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "with": "clerk",
+      "within": 22,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "if": "!armed",
+      "when": {
+        "event": "tased"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "clerk",
+              "say": "He said it was bread!"
+            },
+            {
+              "who": "pizza",
+              "say": "I'm just gonna leave it here.",
+              "if": "!apart:pizza,clerk,14"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "ran",
+      "with": "clerk",
+      "within": 40,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "when": {
+        "event": "flee"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "He took the whole box!"
+            },
+            {
+              "who": "pizza",
+              "say": "He didn't sign!",
+              "if": "!apart:pizza,clerk,14"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "clerk",
+      "within": 40,
+      "ignores": ["gun", "order", "ran", "shot", "tased", "hit", "cuffed", "weapon"],
+      "if": "!armed",
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "clerk",
+              "say": "No! He was just, he was buying donuts!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "money",
+        "kind": "crumpledOnes",
+        "at": "clerkStart",
+        "off": {
+          "x": 0.45,
+          "y": 0.93,
+          "z": -1.25
+        }
+      },
+      {
+        "id": "pinks",
+        "kind": "pinkOnes",
+        "at": "clerkStart",
+        "off": {
+          "x": -0.8,
+          "y": 0.93,
+          "z": -1.05
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "clerkStart",
+        "off": {
+          "x": 0,
+          "z": -2.2
+        },
+        "to": "clerk",
+        "hold": "breadBag"
+      },
+      "clerk": {
+        "to": "driver",
+        "arms": "hover"
+      },
+      "pizza": {
+        "at": "frontStep",
+        "off": {
+          "x": 0.8,
+          "z": -0.8
+        },
+        "to": "driver",
+        "hold": "pizzaBox",
+        "arms": "carry"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Aah, it's my birthday!", "You shot me. I was gonna share them."],
+      "hit": ["Ow! I put it down! I put it down!", "Hey! Watch the box!"],
+      "tased": ["Aah! Aah, it's bread! It's bread!", "Aah! Keep the donuts!"],
+      "sprayed": ["Aah! Oh, it's in my mouth! It's in my mouth!"],
+      "held": ["Ow! You're on my hand!", "I gotta go! I got people at my house!"],
+      "running": ["I left the money! I left the money on the counter!"],
+      "charging": ["Get back! It's really hard!"],
+      "givesUp": ["Okay. Okay. Can somebody call my house?"]
+    },
+    "clerk": {
+      "shot": ["Aah! I'm off at two!"],
+      "hit": ["Ow! I work here!"],
+      "scared": ["Take them. Just take them. Take all of them."]
+    },
+    "pizza": {
+      "shot": ["Aah! I just deliver!"],
+      "hit": ["Ow! Hey!"],
+      "scared": ["I'll come back. I'll come back later."]
+    }
+  }
 }

@@ -546,15 +546,16 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     d.loaded = true;
     return 1.2;
   }
-  if (d.hp <= 0 || d.state === 'cuffed' || d.state === 'down') return 0;
+  if (d.hp <= 0) return 0;
+  if (what === 'aid') {
+    if (!d.aided) giveAid(world);
+    return 0;
+  }
+  if (d.state === 'cuffed' || d.state === 'down') return 0;
   if (what === 'wake') {
     if (!d.slump) return 0;
     comeTo(world);
     return 0.6;
-  }
-  if (what === 'aid') {
-    if (!d.aided) giveAid(world);
-    return 0;
   }
   if (what === 'disarm') {
     // He has put his gun down and stepped away: there is nothing left to reach for, and he meant it.

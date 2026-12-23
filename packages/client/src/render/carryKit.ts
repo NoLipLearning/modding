@@ -4,6 +4,7 @@ import { napkinCollar } from './anchorKit';
 import { CRASH_HOLDS, headphones, wornFlipFlop } from './crashKit';
 import { boxCutter } from './pondKit';
 import { bikeLock, PUMP_HOLDS, sock } from './pumpCallKit';
+import { HOME_HOLDS } from './homeKit';
 import { pinchedPistol, waistGrip } from './quikFuelKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
 import { CHUNK } from './sculpt/body';
@@ -73,6 +74,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
   ...PAPERWORK,
   ...CRASH_HOLDS,
   ...PUMP_HOLDS,
+  ...HOME_HOLDS,
   pinchedPistol,
   boxCutter,
   /** The phone held up on its side to take a picture (with `photo` arms). */

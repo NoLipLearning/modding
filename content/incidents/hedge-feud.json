@@ -18,11 +18,11 @@
       },
       {
         "k": "Caller",
-        "v": "Neighbor: Gary cut her hedge in half and locked himself in his house"
+        "v": "Neighbor: the man next door cut her hedge in half and went inside with the trimmer"
       },
       {
         "k": "History",
-        "v": "Eleven complaints between these two neighbors. Topics: hedge, hedge, leaf blower, hedge."
+        "v": "Eleven complaints between these two. Nine are about the hedge."
       },
       {
         "k": "Units",
@@ -33,8 +33,18 @@
   },
   "roles": {
     "driver": {
-      "label": "Gary",
-      "escapeRadio": "Unit 12, copy, Gary went out the side door with the hedge trimmer. Units are setting up around the cul-de-sac."
+      "label": "Glenn",
+      "escapeRadio": "Copy, Unit 12. He went over the hedge. The low side.",
+      "look": {
+        "hair": 12169892,
+        "hairdo": "short",
+        "old": true,
+        "skin": 14854540,
+        "top": 8359770,
+        "bottom": 9075292,
+        "outfit": "tee",
+        "sex": "m"
+      }
     }
   },
   "intents": {
@@ -72,94 +82,68 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, neighbor dispute at {address}. Caller says the resident, Gary, cut her hedge in half with a trimmer and locked himself in. Caller is waiting out front."
+      "text": "Unit 12, {address}. Neighbor says the man next door cut her hedge and went in the house with the trimmer. We've got eleven of these from the two of them."
     },
     {
-      "at": 30,
-      "text": "Unit 12, caller says Gary has put a sign in his window. It says 'MY SIDE'."
+      "at": 34,
+      "text": "Twelve, now he's calling. He wants to report her for being on his lawn."
     }
   ],
   "commandText": {
-    "explain": "Gary, it's the police. Linda called about the hedge. Come out with your hands empty and we'll sort the property line out.",
-    "calm": "Gary, nobody's getting arrested over a hedge today. Put the trimmer down and talk to me."
+    "explain": "Glenn, it's the police. Linda called us about the hedge. Nobody's in trouble yet, just come talk to me.",
+    "calm": "Glenn. It's a hedge. Take a breath and talk to me."
   },
   "lines": {
     "agit": [
-      "It was on my side!",
-      "That hedge has been on my property since 1998!",
-      "She started it! With the leaf blower!",
-      "I have a survey! A professional survey! I did it myself!",
-      "Get off my lawn! Not you! Her! Okay, you too!",
-      "Linda knows what she did!",
-      "It's called a property line, Linda!",
-      "I measured it with a laser. A cat laser, but still.",
-      "Half a hedge is a fair hedge!"
+      "It's my side!",
+      "It'll grow back. It's a plant.",
+      "She's been waiting for this.",
+      "I'm in my own house!"
     ],
-    "gunOut": [
-      "Over a hedge?!",
-      "Whoa! It's landscaping! It's just landscaping!",
-      "Okay! Okay! She can have the hedge!",
-      "Shoot the hedge! The hedge started it!"
-    ],
-    "reach": [
-      "Hold on, I've got the survey right here.",
-      "Wait, let me get the property map!",
-      "It's my phone, I have photos of the hedge!"
-    ],
+    "gunOut": ["Over a hedge?!", "Whoa! It's a hedge, man!", "Okay! Okay, I'm not even plugged in!"],
+    "reach": ["Hang on, I've got pictures.", "I'm just getting the survey.", "It's my reading glasses."],
     "recording": [
-      "Film the hedge! That's the evidence!",
-      "Linda's filming. Linda always films.",
-      "Good. Get the property line in the shot."
+      "Good. Film the property line.",
+      "Did you get the hedge? Get it from this side.",
+      "Is she on there, too? She should be on there."
     ],
     "stall": [
-      "I'm not coming out till she admits it's my side.",
-      "I'll come out when the hedge is returned. Spiritually.",
-      "I'm on my property. I'm staying on it."
+      "I'll come out when she goes in.",
+      "I'm looking for the survey.",
+      "Give me a minute. I'm finding my shoes."
     ],
     "refuse": [
-      "You need a warrant to touch my trimmer.",
-      "That trimmer is a family heirloom.",
-      "Not without my survey present."
+      "You can't have it. It's not even mine, it's a rental.",
+      "I'm not signing anything.",
+      "No. Not till she says what she said."
     ],
     "yelled": [
-      "Don't yell at me on my own porch!",
-      "You sound like Linda.",
-      "Okay! Okay! Neighbors can hear!"
+      "You sound like her!",
+      "Okay! You don't have to yell on my lawn!",
+      "I heard you! I'm right behind the door!"
     ],
-    "calmOk": [
-      "Okay. Okay. I'm putting it down.",
-      "Fine. I'll come out. I'm bringing the survey.",
-      "Alright. I'm calm. The hedge isn't."
+    "calmOk": ["Okay. I'm coming out.", "Alright. I'll talk to her.", "Yeah. Alright. It's a hedge."],
+    "calmMeh": [
+      "I'm calm. It's still my side.",
+      "I'm not mad. I'm right.",
+      "I was calm till she started counting."
     ],
-    "calmMeh": ["Fine. But it's my side.", "Whatever. Ask the survey.", "I'm calm. I'm just correct."],
-    "explainOk": [
-      "Okay. Maybe I overreacted. A little. Half a hedge.",
-      "Fine. I'll pay for the hedge.",
-      "Alright. I'll talk to her. Through you."
-    ],
-    "explainNo": [
-      "She cut my roses in 2019!",
-      "She's been moving the property line one inch a year!",
-      "This isn't about the hedge. It's about the hedge."
-    ]
+    "explainOk": ["Okay. It's a little short.", "I'll pay for half.", "Yeah. I see it. I see it from here."],
+    "explainNo": ["She asked me to!", "It's half mine, it's on the paper!", "Go read the survey!"]
   },
   "civilians": {
     "sister": {
       "sex": "f",
       "name": "Linda",
       "odds": {
-        "refuse": 0.5,
-        "film": 0.3,
-        "calm": 0.2
+        "refuse": 0.3,
+        "calm": 0.7
       },
-      "asHappened": "refuse",
+      "asHappened": "calm",
       "say": [
-        "He cut it right down the middle! Like a sandwich!",
-        "That hedge was in a magazine. A local one. Still.",
-        "I'm not leaving till he pays for the hedge.",
-        "Eleven complaints. I've got them laminated.",
-        "He's got a hedge trimmer and a grudge.",
-        "I've been filming since 2017."
+        "Nineteen years.",
+        "I've got a picture of it from last week.",
+        "He's watching us through the blinds."
       ],
       "look": {
         "skin": 15453831,
@@ -174,20 +158,23 @@
       "text": "Talk to Linda, then send her back home"
     },
     "contact": {
-      "text": "Get Gary to talk to you"
+      "text": "Get Glenn to talk to you"
     },
     "custody": {
-      "text": "Detain Gary if he won't calm down",
+      "text": "Detain Glenn if he won't calm down",
       "optional": true
     }
   },
   "triggers": {
     "arrive": {
+      "when": {
+        "after": 2.5
+      },
       "do": [
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at Park Lane. Half a hedge, one angry neighbor."
+            "text": "Twelve, I'm on Park Lane. I see the hedge."
           }
         }
       ]
@@ -195,30 +182,49 @@
     "door": {
       "do": [
         {
-          "say": {
-            "who": "driver",
-            "text": "I can see you on my porch! The porch is my side too!"
-          }
-        },
-        {
           "flag": "heard"
         }
       ]
     },
     "door2": {
+      "when": {
+        "all": [
+          {
+            "flag": "heard"
+          },
+          {
+            "after": 90
+          },
+          {
+            "not": {
+              "flag": "doorOpen"
+            }
+          }
+        ]
+      },
       "do": [
         {
           "say": {
             "who": "driver",
-            "text": "I'm not coming out until somebody looks at my survey!"
+            "text": "I'm not coming out till somebody looks at the survey!"
           }
+        }
+      ]
+    },
+    "comesOut": {
+      "when": {
+        "flag": "doorOpen"
+      },
+      "do": [
+        {
+          "unlock": "frontDoor"
         }
       ]
     },
     "backup": {
       "do": [
         {
-          "radio": "Unit 14 is two minutes out. They're bringing a tape measure."
+          "radio": "Fourteen's two minutes out."
         }
       ]
     }
@@ -231,33 +237,29 @@
     "goodEndings": ["cuffed", "talked"]
   },
   "story": {
-    "vars": {
-      "drank": ["one coffee. Seven coffees", "an Irish coffee. Light on the coffee"],
-      "smell": ["Smells of coffee and two-stroke engine oil"]
-    },
     "facts": [
       {
         "id": "hedge",
         "label": "The hedge",
-        "truth": "I cut it. Half. My half",
-        "lie": ["it fell over by itself"],
+        "truth": "I cut my half",
+        "lie": ["I didn't touch it"],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.4,
           "flee": 0.7
         },
         "evidence": {
-          "witness": "Linda saw him cut it",
-          "near": "A hedge trimmer on the porch, covered in leaves"
+          "witness": "Linda saw him cutting it",
+          "near": "He has leaves all down his shirt"
         },
-        "callout": "There's a trimmer on your porch covered in hedge, Gary.",
-        "confess": ["Fine. {truth}.", "{truth}. Down the line. It was very neat."]
+        "callout": "There's leaves all over you, Glenn.",
+        "confess": ["Okay, I cut it. I was trying to get it even."]
       },
       {
         "id": "weapon",
         "label": "Anything sharp",
-        "truth": "the trimmer. And some shears. For detail work",
-        "lie": ["nothing"],
+        "truth": "Just the trimmer. And the shears",
+        "lie": ["No. Nothing sharp"],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.3,
@@ -266,24 +268,24 @@
         "evidence": {
           "witness": "Linda says he took the trimmer inside"
         },
-        "callout": "Linda says you took the trimmer inside. Where is it?",
-        "confess": ["{truth}.", "Okay. {truth}. I'll put them down."]
+        "callout": "I can hear it, Glenn.",
+        "confess": ["It's a trimmer. It's a regular trimmer."]
       },
       {
         "id": "drinking",
         "label": "Drinking",
-        "truth": "{drank}",
-        "lie": ["just coffee"],
+        "truth": "A couple of beers. I was up early",
+        "lie": ["Coffee"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.2,
           "flee": 0.5
         },
         "evidence": {
-          "near": "{smell}"
+          "near": "He smells of beer"
         },
-        "callout": "How much coffee, Gary?",
-        "confess": ["{truth}.", "{truth}. I've been up since four. Measuring."]
+        "callout": "That's not coffee I'm smelling.",
+        "confess": ["Four. It was four."]
       }
     ],
     "common": [],
@@ -291,52 +293,50 @@
       {
         "id": "hedge",
         "label": "What happened?",
-        "text": "What happened to the hedge, Gary?",
+        "text": "Did you cut her hedge?",
         "fact": "hedge",
-        "truth": ["{claim}.", "{claim}. And I'd do it again."],
-        "lie": ["{claim}.", "{claim}. Hedges do that."],
+        "truth": ["{claim}."],
+        "lie": ["{claim}. It was like that."],
         "opens": ["weapon", "drinking"]
       },
       {
         "id": "weapon",
         "label": "Anything sharp?",
-        "text": "Have you got anything sharp in there with you?",
+        "text": "Have you got anything sharp in there?",
         "fact": "weapon",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Just my wit."]
+        "lie": ["{claim}."]
       },
       {
         "id": "drinking",
         "label": "Been drinking?",
-        "text": "Have you been drinking this morning?",
+        "text": "You had anything to drink this morning?",
         "fact": "drinking",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Decaf. Mostly."]
+        "lie": ["{claim}."]
       },
       {
         "id": "survey",
         "label": "The survey?",
-        "text": "Tell me about this survey.",
+        "text": "What's this survey?",
         "truth": [
-          "I did it myself. With a cat laser. It's very accurate.",
-          "It's laminated. That makes it legal.",
-          "The survey says my side. Ask the survey."
+          "It's from the county. It's got a stamp on it.",
+          "You want to see it? I can go get it. Don't let her leave."
         ]
       }
     ],
     "witnesses": {
       "sister": [
-        "He cut it right down the middle with a trimmer, then took the trimmer inside and locked the door.",
-        "Down the middle. Like a sandwich. He's got the trimmer in there with him."
+        "I came out and he was cutting it. He was almost through. Then he took the trimmer in the house with him."
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 5th, at approximately 9:10 a.m., an officer responded to a dispute between neighbors on Park Lane involving a hedge. The following video was captured by the officer's body-worn camera.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 5th, at approximately 9:10 a.m., an officer was sent to a dispute between two neighbors on Park Lane. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "talked",
       "name": "Hedge Fund",
-      "text": "You got Gary out and the neighbors to split the cost of a new hedge. Nobody is happy. That's a fair deal.",
+      "text": "Glenn agreed to pay half. The two sides could not agree which half.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -348,7 +348,7 @@
     {
       "id": "cuffed",
       "name": "Trimmed",
-      "text": "You cuffed Gary. The neighbor took a photo of it for the HOA newsletter.",
+      "text": "Glenn was arrested. Linda watered his lawn while he was gone.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -357,7 +357,7 @@
     {
       "id": "fled",
       "name": "Over the Fence",
-      "text": "Gary escaped over the half hedge. That's what the half was for, it turns out.",
+      "text": "He went over the low side of the hedge. He was home by lunch.",
       "when": {
         "fled": true
       }
@@ -365,8 +365,938 @@
     {
       "id": "feud",
       "name": "Property Values",
-      "text": "It went wrong on Park Lane. Both houses are now for sale.",
+      "text": "The county sent someone to measure. The hedge was on neither property.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "lawn",
+      "with": "sister",
+      "within": 4.5,
+      "start": "start",
+      "acted": true,
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["look", "finally", "ground"]
+        },
+        {
+          "id": "look",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Look at it. Just look at it."
+            },
+            {
+              "who": "officer",
+              "say": "What am I looking at, ma'am?"
+            },
+            {
+              "who": "sister",
+              "say": "Are you serious?"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "finally",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Finally! He's in there. He can hear us. You can hear us, Glenn!"
+            },
+            {
+              "who": "driver",
+              "say": "I'm on the phone!"
+            },
+            {
+              "who": "sister",
+              "say": "He's not on the phone."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "ground",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Ma'am? Are you hurt?"
+            },
+            {
+              "who": "sister",
+              "say": "Nineteen years. I planted it when we moved in. It was this high."
+            },
+            {
+              "who": "officer",
+              "say": "So nobody's hurt."
+            },
+            {
+              "who": "sister",
+              "say": "Do I look okay to you?"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. What happened?"
+            },
+            {
+              "act": {
+                "who": "sister",
+                "face": "yelling"
+              }
+            },
+            {
+              "who": "sister",
+              "say": "He cut it in half! I come out to get the paper, and he's standing there with that thing, and then he ran in the house!"
+            },
+            {
+              "who": "officer",
+              "say": "Did he threaten you?"
+            },
+            {
+              "who": "sister",
+              "say": "He said good morning."
+            },
+            {
+              "flag": "buzz"
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "officer",
+              "say": "What was that?"
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "look",
+                "to": "driver",
+                "secs": 4
+              }
+            },
+            {
+              "who": "sister",
+              "say": "He's still got it! He's got it in there with him!"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Wait here for me."
+            },
+            {
+              "who": "sister",
+              "say": "I'm not going anywhere."
+            }
+          ],
+          "done": true
+        }
+      ],
+      "away": {
+        "dist": 12,
+        "lines": ["He's in there! He's right behind the door!"]
+      }
+    },
+    {
+      "id": "door",
+      "within": 4.4,
+      "when": {
+        "near": "frontStep",
+        "radius": 2.6
+      },
+      "start": "start",
+      "acted": true,
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Glenn? It's the police."
+            },
+            {
+              "who": "driver",
+              "say": "I can see your feet!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Come on out, Glenn.",
+                "next": "out",
+                "say": "Come on out and talk to me, Glenn."
+              },
+              {
+                "label": "Glenn, your cord's out here.",
+                "next": "cord",
+                "say": "Glenn, your cord's out here."
+              },
+              {
+                "label": "What've you got in your hand?",
+                "next": "hand",
+                "say": "What've you got in your hand?"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "out"
+            }
+          }
+        },
+        {
+          "id": "out",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is she still out there?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Then no."
+            }
+          ],
+          "next": "join"
+        },
+        {
+          "id": "cord",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "What cord?"
+            },
+            {
+              "act": {
+                "piece": "cord",
+                "set": "tug"
+              }
+            },
+            {
+              "wait": 1.8
+            },
+            {
+              "who": "officer",
+              "say": "I can see it, Glenn."
+            },
+            {
+              "who": "driver",
+              "say": "That could be anybody's cord."
+            }
+          ],
+          "next": "join"
+        },
+        {
+          "id": "hand",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's a hedge trimmer. I'm allowed to have a hedge trimmer."
+            },
+            {
+              "who": "officer",
+              "say": "Is it on?"
+            },
+            {
+              "who": "driver",
+              "say": "Not right now."
+            }
+          ],
+          "next": "join"
+        },
+        {
+          "id": "join",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Did you cut her hedge?"
+            },
+            {
+              "who": "driver",
+              "say": "It's not her hedge. Half of it's my hedge. I got a survey."
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "walk",
+                "to": "officer",
+                "stop": 3.4,
+                "face": "yelling"
+              },
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "who": "sister",
+              "say": "Here we go!",
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "who": "driver",
+              "say": "I got a survey! It's from the county! It goes right down the middle!",
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "who": "sister",
+              "say": "He's had that survey since the driveway!",
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "who": "driver",
+              "say": "It's from the county! It goes right down the middle!",
+              "if": "apart:sister,officer,14"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "So you cut your half.",
+                "next": "half",
+                "say": "So you cut your half."
+              },
+              {
+                "label": "Have you been drinking, Glenn?",
+                "next": "drink",
+                "say": "Have you been drinking, Glenn?"
+              },
+              {
+                "label": "She says you just went at it.",
+                "next": "went",
+                "say": "She says you just went at it."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "half"
+            }
+          }
+        },
+        {
+          "id": "half",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Thank you! Yes!"
+            },
+            {
+              "who": "officer",
+              "say": "You cut it pretty low, man."
+            },
+            {
+              "who": "driver",
+              "say": "Well, I was trying to get it even."
+            },
+            {
+              "who": "officer",
+              "say": "Even with what?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "It kept being higher on the one side."
+            }
+          ],
+          "next": "turn1"
+        },
+        {
+          "id": "drink",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's Saturday."
+            },
+            {
+              "who": "officer",
+              "say": "It's nine in the morning."
+            },
+            {
+              "who": "driver",
+              "say": "I got up at five."
+            }
+          ],
+          "next": "turn1"
+        },
+        {
+          "id": "went",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "She said that?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            }
+          ],
+          "next": "turn1"
+        },
+        {
+          "id": "turn1",
+          "steps": [],
+          "branch": [
+            {
+              "if": "!apart:sister,officer,14",
+              "next": "turn"
+            },
+            {
+              "next": "alone"
+            }
+          ]
+        },
+        {
+          "id": "turn",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "She asked me to! You tell him, Linda! You asked me to do it!"
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "look",
+                "to": "officer",
+                "secs": 6
+              }
+            },
+            {
+              "wait": 3.6
+            },
+            {
+              "who": "officer",
+              "say": "Did you ask him to do it?"
+            },
+            {
+              "who": "sister",
+              "say": "I said trim it."
+            },
+            {
+              "who": "driver",
+              "say": "That's trimming!"
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "point",
+                "to": "hedge"
+              }
+            },
+            {
+              "who": "sister",
+              "say": "I said a trim! Just take a little off the top! That's not a, look at it! You can see my whole kitchen!"
+            },
+            {
+              "who": "driver",
+              "say": "You said you wanted more light!"
+            },
+            {
+              "who": "sister",
+              "say": "I did not say that!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "sister",
+              "say": "I said that about the kitchen."
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "alone",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "She asked me to! Go ask her! She asked me to do it, on Thursday, over the fence!"
+            },
+            {
+              "who": "officer",
+              "say": "She asked you to cut it in half."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "She asked me to trim it."
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Come out here and look at it.",
+                "next": "come",
+                "say": "Glenn, come out here and look at it."
+              },
+              {
+                "label": "You're coming with me, Glenn.",
+                "next": "arrest",
+                "say": "Open the door. You're coming with me, Glenn."
+              },
+              {
+                "label": "Linda, go home.",
+                "next": "home",
+                "say": "Linda, go home.",
+                "if": "!apart:sister,officer,14"
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "come"
+            }
+          }
+        },
+        {
+          "id": "home",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "I am home. I'm on my lawn."
+            },
+            {
+              "who": "driver",
+              "say": "That's my lawn!"
+            },
+            {
+              "who": "sister",
+              "say": "It's this side of the sprinkler!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Come out here and look at it.",
+                "next": "come",
+                "say": "Glenn, come out here and look at it."
+              },
+              {
+                "label": "You're coming with me, Glenn.",
+                "next": "arrest",
+                "say": "Open the door. You're coming with me, Glenn."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "come"
+            }
+          }
+        },
+        {
+          "id": "come",
+          "steps": [
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "Is she gonna yell?"
+            },
+            {
+              "who": "officer",
+              "say": "Probably."
+            },
+            {
+              "flag": "doorOpen"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "frontStep",
+                "stop": 0.5
+              }
+            },
+            {
+              "until": "!apart:driver,officer,4.5",
+              "max": 8
+            },
+            {
+              "who": "officer",
+              "say": "Put that down."
+            },
+            {
+              "who": "driver",
+              "say": "It's unplugged."
+            },
+            {
+              "who": "officer",
+              "say": "Put it down anyway."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "put": true
+              }
+            },
+            {
+              "flag": "trimmerDown"
+            },
+            {
+              "wait": 3.4
+            },
+            {
+              "who": "driver",
+              "say": "It looked better from the ladder.",
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "who": "sister",
+              "say": "What ladder? You didn't have a ladder.",
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "who": "officer",
+              "say": "What's a new one cost?",
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "who": "sister",
+              "say": "You can't buy that. You can't just go buy that.",
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "who": "driver",
+              "say": "I'll do the other half.",
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "act": {
+                "who": "sister",
+                "face": "yelling"
+              },
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "who": "sister",
+              "say": "Don't you touch it!",
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "who": "driver",
+              "say": "So it matches!",
+              "if": "!apart:sister,officer,14"
+            },
+            {
+              "who": "driver",
+              "say": "It looked better from the ladder.",
+              "if": "apart:sister,officer,14"
+            },
+            {
+              "who": "officer",
+              "say": "You're gonna have to go talk to her.",
+              "if": "apart:sister,officer,14"
+            },
+            {
+              "who": "driver",
+              "say": "Today?",
+              "if": "apart:sister,officer,14"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Today.",
+              "if": "apart:sister,officer,14"
+            },
+            {
+              "who": "driver",
+              "say": "Can I put a shirt on?",
+              "if": "apart:sister,officer,14"
+            },
+            {
+              "wait": 1.4
+            }
+          ],
+          "end": 3,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For a hedge?"
+            },
+            {
+              "who": "officer",
+              "say": "Come on. Open up."
+            },
+            {
+              "flag": "doorOpen"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "frontStep",
+                "stop": 0.5
+              }
+            },
+            {
+              "until": "!apart:driver,officer,4.5",
+              "max": 8
+            },
+            {
+              "who": "officer",
+              "say": "Put that down and turn around."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "put": true
+              }
+            },
+            {
+              "flag": "trimmerDown"
+            },
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "driver",
+              "say": "You didn't even look at the survey."
+            }
+          ],
+          "done": true
+        }
+      ],
+      "ignores": ["order"],
+      "broken": {
+        "gun": ["Whoa! It's a hedge! It's a hedge, man!"],
+        "tased": ["It's unplugged. I told you it was unplugged."],
+        "cuffed": ["Did you talk to her? Did anybody ask her what she said to me?"],
+        "any": ["Alright! Alright, watch the cord!"]
+      },
+      "away": {
+        "dist": 8,
+        "lines": [
+          "Is she crying? Tell me if she's crying.",
+          "I'm not coming out till somebody looks at the survey!"
+        ]
+      }
+    },
+    {
+      "id": "cuffed",
+      "with": "sister",
+      "within": 16,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "sister",
+              "say": "Where are you taking him? How long's he gonna be gone?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't know. Tonight, maybe."
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "sister",
+              "say": "He's got our ladder. He's had our ladder since June."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "gunOut",
+      "with": "sister",
+      "within": 16,
+      "if": ["gunOut", "!armed"],
+      "ignores": ["gun", "order", "ran"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Glenn, put your hands up, you idiot!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "armed",
+      "with": "sister",
+      "within": 22,
+      "if": "armed",
+      "ignores": ["gun", "order", "ran"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "Glenn! Glenn, stop it!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "with": "sister",
+      "within": 20,
+      "if": "!armed",
+      "when": {
+        "event": "tased"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1.4
+            },
+            {
+              "who": "sister",
+              "say": "I just wanted him to say sorry."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "sister",
+      "within": 30,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "sister",
+              "say": "Oh my God. Oh my God, Glenn. Glenn?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "ran",
+      "with": "sister",
+      "within": 30,
+      "when": {
+        "event": "flee"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "sister",
+              "say": "He's going over it! He's going over the low part!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "hedge",
+        "kind": "halfHedge",
+        "at": "frontStep",
+        "off": {
+          "x": 2.4,
+          "z": 2.6
+        }
+      },
+      {
+        "id": "cord",
+        "kind": "orangeCord",
+        "at": "frontStep",
+        "off": {
+          "x": 1.9,
+          "z": 2.2
+        },
+        "rotY": -2.2
+      }
+    ],
+    "people": {
+      "sister": {
+        "arms": "foldArms",
+        "to": "officer",
+        "at": "frontStep",
+        "off": {
+          "x": 2.9,
+          "z": 1.3
+        }
+      },
+      "driver": {
+        "off": {
+          "x": 5.7,
+          "z": -3.3
+        },
+        "hold": "trimmer"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Aah, on my own property!", "You shot me. It's a hedge. You shot me over a hedge."],
+      "hit": ["Ow! That's assault! That's my side and that's assault!", "Ah! My back!"],
+      "tased": ["Aah! Aah, it's my half!", "Aah! Okay! Okay! Her half!"],
+      "sprayed": ["Aah! Aah, it's in my eyes! It's on the hedge!"],
+      "held": ["You're on the cord! You're pulling the cord!", "Ow! I've got a hernia!"],
+      "running": ["I'm going around! I'm just going around the side!"],
+      "charging": ["It's my side! Stay off my side!"],
+      "givesUp": ["Alright. Alright, I'll pay for it. How much is it?"]
+    },
+    "sister": {
+      "shot": ["Aah! I'm the one who called!"],
+      "hit": ["Ow! Excuse me!"],
+      "scared": ["I'm going in my house. I'm going in."]
+    }
+  }
 }

@@ -35,7 +35,8 @@
   "roles": {
     "driver": {
       "label": "Flamingo Man",
-      "escapeRadio": "Unit 12, copy, he went out the side door with an armful of flamingos. Units are aware. They're very visible."
+      "escapeRadio": "Unit 12, copy, he went out the side door with an armful of flamingos. Units are aware. They're very visible.",
+      "look": null
     }
   },
   "civilians": {
@@ -76,8 +77,12 @@
       "optional": true
     }
   },
-  "triggers": {
-    "arrive": {
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": {
+        "after": 2.5
+      },
       "do": [
         {
           "say": {
@@ -87,7 +92,12 @@
         }
       ]
     },
-    "door": {
+    {
+      "id": "door",
+      "when": {
+        "near": "frontStep",
+        "radius": 2.2
+      },
       "do": [
         {
           "say": {
@@ -100,7 +110,18 @@
         }
       ]
     },
-    "door2": {
+    {
+      "id": "door2",
+      "when": {
+        "all": [
+          {
+            "flag": "heard"
+          },
+          {
+            "after": 20
+          }
+        ]
+      },
       "do": [
         {
           "say": {
@@ -110,14 +131,50 @@
         }
       ]
     },
-    "backup": {
+    {
+      "id": "backup",
+      "when": {
+        "all": [
+          {
+            "after": 150
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
       "do": [
         {
           "radio": "Unit 14 is two minutes out. They're asking if they should bring a bigger trunk."
         }
       ]
+    },
+    {
+      "id": "comesOut",
+      "when": {
+        "flag": "doorOpen"
+      },
+      "do": [
+        {
+          "unlock": "bed2Door"
+        }
+      ]
+    },
+    {
+      "id": "sawBox",
+      "when": {
+        "near": "kitchenTable",
+        "radius": 1.8
+      },
+      "do": [
+        {
+          "flag": "sawBox"
+        }
+      ]
     }
-  },
+  ],
   "grading": {
     "wording": {
       "explained": "Explained why you were there",
