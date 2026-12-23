@@ -490,7 +490,55 @@
               "who": "driver",
               "say": "Because people want them! Boss, there was a line. There was a line out to the sidewalk.",
               "acting": "innocent, openUp@Because, bragging@There was a line, thisBig@out to the"
-            },
+            }
+          ],
+          "next": "askedTwice_2"
+        },
+        {
+          "id": "askedTwice_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay, which one of you called?",
+                "say": "Okay, which one of you called?",
+                "acting": "clerk:judgmental",
+                "next": "askedTwice_2a"
+              },
+              {
+                "label": "I can get in line",
+                "say": "I can get in line",
+                "acting": "driver:proud",
+                "next": "askedTwice_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "askedTwice_2a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "I did. I called.",
+              "acting": "judgmental"
+            }
+          ],
+          "next": "askedTwice_2z"
+        },
+        {
+          "id": "askedTwice_2b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "See? That's a line!",
+              "acting": "proud"
+            }
+          ],
+          "next": "askedTwice_2z"
+        },
+        {
+          "id": "askedTwice_2z",
+          "steps": [
             {
               "who": "clerk",
               "say": "There was no line.",

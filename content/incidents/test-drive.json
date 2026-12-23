@@ -1364,7 +1364,44 @@
               "who": "dispatch",
               "say": "Twelve, your driver's got a felony warrant. Aggravated assault. You want another unit?",
               "acting": "driver:dreading, dale:alarmed"
-            },
+            }
+          ],
+          "next": "warrant_1"
+        },
+        {
+          "id": "warrant_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is that you, man?",
+                "say": "Is that you, man?",
+                "acting": "driver:evasive",
+                "next": "warrant_1a"
+              },
+              {
+                "label": "Dale, come stand over here by me",
+                "say": "Dale, come stand over here by me",
+                "acting": "dale:confused",
+                "next": "warrant_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "warrant_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Which part?",
+              "acting": "evasive"
+            }
+          ],
+          "next": "warrant_1z"
+        },
+        {
+          "id": "warrant_1z",
+          "steps": [
             {
               "wait": 2
             },

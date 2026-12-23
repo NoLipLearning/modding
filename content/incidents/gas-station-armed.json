@@ -1418,12 +1418,12 @@
             },
             {
               "who": "driver",
-              "say": "Danny.",
+              "say": "Steve.",
               "acting": "panicked"
             },
             {
               "who": "officer",
-              "say": "Okay, Danny. What's in your waistband?"
+              "say": "Okay, Steve. What's in your waistband?"
             }
           ],
           "next": "joke_9"
@@ -1644,8 +1644,8 @@
                 "next": "real_1"
               },
               {
-                "label": "Danny. I can see it. Is it real?",
-                "say": "Danny. I can see it. Is it real?",
+                "label": "I can see it, man. Is it real?",
+                "say": "I can see it, man. Is it real?",
                 "acting": "driver:dreading",
                 "next": "real_1"
               }

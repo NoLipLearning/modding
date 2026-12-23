@@ -644,6 +644,53 @@
               "acting": "delirious, whoa"
             }
           ],
+          "next": "already_2"
+        },
+        {
+          "id": "already_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Your eyes were closed, man",
+                "say": "Your eyes were closed, man",
+                "acting": "driver:evasive",
+                "next": "already_2a"
+              },
+              {
+                "label": "Go ahead and turn the car off",
+                "say": "Go ahead and turn the car off",
+                "acting": "driver:confused",
+                "next": "already_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "already_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I was resting them.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "already_2z"
+        },
+        {
+          "id": "already_2b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It is off.",
+              "acting": "confused"
+            }
+          ],
+          "next": "already_2z"
+        },
+        {
+          "id": "already_2z",
+          "steps": [],
           "branch": [
             {
               "if": ["version:pills", "called"],
@@ -981,16 +1028,17 @@
               "say": "No. No, he's not doing it. He's not breathing right."
             }
           ],
-          "fork": {
-            "choices": [
-              {
-                "label": "Give him the Narcan",
-                "next": "narcan",
-                "say": "Okay. Okay, I'm giving him the Narcan.",
-                "use": true
-              }
-            ]
-          }
+          "next": "narcan_ask"
+        },
+        {
+          "id": "narcan_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. Okay, I'm giving him the Narcan."
+            }
+          ],
+          "next": "narcan"
         },
         {
           "id": "narcan",
