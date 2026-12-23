@@ -261,6 +261,10 @@ export type SimEvent =
   /** A car rolled over a strip. `tyres`: its flat tyres now, one bit each (FL, FR, RL, RR). */
   | E<'spiked', { id: string; tyres: number; pos: Vec3; speed: number; police?: boolean }>
   | E<'tyresFixed', { id: string }>
+  /** Fleet services' drone (sim/fleet.ts): put a crate of ammo down, somebody filled up from it, fixed a cruiser. */
+  | E<'crateDown', { at: Vec3 }>
+  | E<'ammoTaken'>
+  | E<'cruiserFixed', { id: string; at: Vec3 }>
   /** A pursued car went into a building front. `name`: what it hit. */
   | E<'crash', { id: string; target: string; name: string; pos: Vec3; yaw: number; speed: number }>
   /** A pursuit moved on: asked for, on the map, tyres gone or got past, and finished. */
@@ -557,6 +561,9 @@ export const SIM_EVENT_TYPES = [
   'stripLaid',
   'spiked',
   'tyresFixed',
+  'crateDown',
+  'ammoTaken',
+  'cruiserFixed',
   'crash',
   'pursuit',
   'tried',

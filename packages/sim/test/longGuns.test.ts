@@ -58,9 +58,9 @@ describe('long guns in the trunk', () => {
     const w = atTrunk();
     const guns = gunsIn(w.cars[0]!, w.equipment);
     expect(guns.map((g) => g.id)).toEqual(['beanbag', 'shotgun', 'rifle']);
-    expect(freshGun('shotgun', w.equipment)).toEqual({ id: 'shotgun', mag: 6, spare: 12 });
-    expect(freshGun('beanbag', w.equipment)).toEqual({ id: 'beanbag', mag: 5, spare: 5 });
-    expect(freshGun('rifle', w.equipment)).toEqual({ id: 'rifle', mag: 20, spare: 20 });
+    expect(freshGun('shotgun', w.equipment)).toEqual({ id: 'shotgun', mag: 6, spare: 18 });
+    expect(freshGun('beanbag', w.equipment)).toEqual({ id: 'beanbag', mag: 5, spare: 10 });
+    expect(freshGun('rifle', w.equipment)).toEqual({ id: 'rifle', mag: 20, spare: 60 });
   });
 
   test('take one at the trunk, it is in your hands; put it back and it is in the car again', () => {

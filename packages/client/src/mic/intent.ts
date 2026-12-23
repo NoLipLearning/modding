@@ -42,6 +42,8 @@ const EXAMPLES: readonly [VoiceAction, string][] = [
   ['ticket', 'i am writing you a ticket'],
   ['comeHere', 'come here'],
   ['turn', 'turn around'],
+  ['ammo', 'i am low on ammo'],
+  ['repair', 'my car needs fixing'],
 ];
 
 /** Close enough that a word counts as said: equal, or one slip in a longer word. */

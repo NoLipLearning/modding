@@ -4,7 +4,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 `packages/client/public/voice/mine/<who>/<file>.mp3` (or .wav), using the file name below. Then run
 `npm run voices -- --index`. Your recording replaces the AI voice for that line only.
 
-## dispatch (1043)
+## dispatch (1051)
 
 | File | Line |
 |---|---|
@@ -137,6 +137,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | copy-twelve-stay-off-the-road-c36fb3 | Copy, twelve. Stay off the road, please. |
 | copy-twelve-that-was-quick-750efd | Copy, twelve. That was quick. |
 | copy-twelve-you-can-ask-for-60b7d7 | Copy, Twelve. You can ask for the K9. He finds people. Mostly people with food. |
+| copy-unit-12-drones-on-its-31f416 | Copy, Unit 12. Drone's on its way with more. |
 | copy-unit-12-he-ran-off-a069cf | Copy, Unit 12. He ran off without paying. Four twelve. |
 | copy-unit-12-he-went-out-b9dade | Copy, Unit 12. He went out the back. He's not fast. |
 | copy-unit-12-he-went-over-31c1ff | Copy, Unit 12. He went over the hedge. The low side. |
@@ -171,6 +172,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | dozer-says-let-him-finish-the-4d06e1 | Dozer says let him finish the delivery. |
 | engine-1-respond-to-a-fire-2811bf | Engine 1, respond to a fire. Police are on scene, so expect it to be worse. |
 | engine-1-trash-can-fire-send-c5f68f | Engine 1, trash can fire. Send whoever is awake. |
+| fleet-says-youre-good-bdcc1f | Fleet says you're good. |
 | follow-the-arrow-l-for-the-f9ae90 | Follow the arrow. L for the lights if you want to feel important. Hold it for the siren. |
 | follow-the-arrow-l-is-your-5f9175 | Follow the arrow. L is your lights. Hold it down if you want the siren. You don't need the siren. |
 | follow-the-marker-forward-back-left-1bb6e7 | Follow the marker. Forward, back, left, right. Just don't hit anything. |
@@ -207,6 +209,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | huh-okay-that-worked-ive-never-2177cd | Huh. Okay. That worked. I've never seen that work. |
 | is-that-gary-a6f8f2 | Is that Gary? |
 | is-that-the-food-414436 | Is that the food? |
+| its-coming-unit-12-its-a-2ce370 | It's coming, Unit 12. It's a drone, it's doing its best. |
 | its-quiet-dont-say-its-quiet-823d02 | It's quiet. Don't say it's quiet. I know I said it. |
 | its-the-owner-hes-on-the-dada2b | It's the owner, he's on the other line. He's pretty worked up. |
 | ive-got-the-market-manager-on-4c572d | I've got the market manager on the line. She's waiting by the fruit stand. |
@@ -687,6 +690,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | unit-12-thats-a-dealer-plate-4345b1 | Unit 12, that's a dealer plate. Comes back to Honest Dale's. He's reported it stolen now. |
 | unit-12-thats-a-dealer-plate-57952c | Unit 12, that's a dealer plate. Dale never sold it to anybody. |
 | unit-12-thats-a-dealer-plate-af9db7 | Unit 12, that's a dealer plate. Comes back to Honest Dale's. It went out on a test drive Tuesday. |
+| unit-12-thats-your-ammo-its-8eaaf2 | Unit 12, that's your ammo. It's right next to you. |
 | unit-12-the-anchor-216-main-f03527 | Unit 12, The Anchor, 216 Main St. A regular won't leave. She just wants him driven home. |
 | unit-12-the-bartender-says-he-fbbd38 | Unit 12, the bartender says he is not allowed to unplug the machine. He has been told it is "a liability". |
 | unit-12-the-birch-flats-tenants-29539a | Unit 12, the Birch Flats tenants' group asks if you can look at the boiler while you're there. |
@@ -772,6 +776,8 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | unit-12-well-reassign-unit-14-b8d04e | Unit 12, we'll reassign. Unit 14, take the ride-along: your first call at Pine Court. |
 | unit-12-well-reassign-unit-14-b90f64 | Unit 12, we'll reassign. Unit 14, take the welfare check at Alder Court. |
 | unit-12-well-reassign-unit-14-f07586 | Unit 12, we'll reassign. Unit 14, take the other dryer at Spin Cycle. |
+| unit-12-you-gotta-stop-the-0f13be | Unit 12, you gotta stop the car. It can't fix it while you're driving it. |
+| unit-12-your-ammos-outside-the-d97ed9 | Unit 12, your ammo's outside. The drone doesn't do doors. |
 | unit-12-your-mom-called-the-16d3e9 | Unit 12, your mom called the non-emergency line. She says you looked thin on the news. |
 | unit-12-your-plate-is-a-331b6f | Unit 12, your plate is a dealer plate. Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday. |
 | unit-12-your-plate-is-a-470f9e | Unit 12, your plate is a dealer plate. {plateReturn} |
@@ -1046,13 +1052,15 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | what-do-i-tell-the-kids-be71f3 | What do I tell the kid's mother? |
 | when-it-is-handled-z-for-2fa3c1 | When it is handled, Z for Code 4. Then we watch the tape and see how bad it was. |
 | where-are-you-going-the-cars-67c9a8 | Where are you going? The car's back there. F at the door. |
+| yeah-fleet-saw-drones-coming-stay-48b219 | Yeah, fleet saw. Drone's coming, stay with the car. |
 | you-can-just-talk-to-people-bde24c | You can just talk to people, you know. T. Words. You have them. |
 | you-done-okay-hit-z-when-99764b | You done? Okay, hit Z when you're done. That's Code Four. Then we gotta watch the tape. |
 | you-gotta-say-something-to-him-bbc941 | You gotta say something to him. T. Just say anything. |
 | you-want-the-color-30693d | You want the color? |
+| your-cars-fine-unit-12-theyre-6d93c5 | Your car's fine, Unit 12. They're sending the drone anyway, it's already up. |
 | youre-driving-f-on-the-drivers-3e916e | You're driving. F on the driver's door. I'll be on this side. |
 
-## officer (3138)
+## officer (3140)
 
 | File | Line |
 |---|---|
@@ -3136,6 +3144,8 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | unit-12-im-at-the-quik-f00a33 | Unit 12, I'm at the Quik Fuel. I see him. |
 | unit-12-im-in-the-lobby-15be22 | Unit 12, I'm in the lobby. There's a man fighting the evidence slot. |
 | unit-12-im-in-the-lobby-8edc24 | Unit 12, I'm in the lobby. Of the station. Where I work. |
+| unit-12-im-low-on-ammo-ede8cf | Unit 12, I'm low on ammo. Can somebody bring me some? |
+| unit-12-my-cars-pretty-beat-5470c7 | Unit 12, my car's pretty beat up. Can fleet take a look? |
 | unit-12-on-scene-at-alder-29884c | Unit 12, on scene at Alder Court. I can feel the bass in my fillings. |
 | unit-12-on-scene-at-park-0a8a0a | Unit 12, on scene at Park Lane. Half a hedge, one angry neighbor. |
 | unit-12-on-scene-at-park-595216 | Unit 12, on scene at Park Lane. Talking to the sister. |

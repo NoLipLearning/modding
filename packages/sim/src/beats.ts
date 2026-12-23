@@ -73,6 +73,33 @@ export function layBeat(out: number[], name: BeatName, t: number, how: Lay = {})
   if (b.both) reach(out, b.arm, off, t - OFF_HAND, b.secs - OFF_HAND, size, hold);
   else if (b.other) reach(out, b.other, off, t, b.secs, size, hold);
 }
+/** A gesture somebody is in the middle of (or, `from` still to come, about to make). */
+export type Doing = { do: BeatName; from: number; hand?: 'left' | 'right'; hold?: number };
+/**
+ * Lays everything somebody is doing over their pose at `t`, and says what each hand is making of it (left,
+ * right) for the fingers. For anybody at all: the sim does it for suspects and bystanders, whose poses it
+ * keeps, and the picture for everyone else.
+ */
+export function layGestures(
+  out: number[],
+  beats: readonly Doing[],
+  t: number,
+  how: { arms: FreeArms; seed: number; temper?: string | undefined },
+): readonly [string | null, string | null] | undefined {
+  let fingers: readonly [string | null, string | null] | undefined;
+  for (const b of beats) {
+    if (t < b.from || t >= b.from + beatSecs(b.do, b.hold)) continue;
+    const [l, r] = beatHands(b.do, how.arms, b.hand);
+    if (l || r) fingers = [l ? b.do : (fingers?.[0] ?? null), r ? b.do : (fingers?.[1] ?? null)];
+    layBeat(out, b.do, t - b.from, {
+      arms: how.arms,
+      ...(b.hand ? { hand: b.hand } : {}),
+      ...(b.hold ? { hold: b.hold } : {}),
+      size: beatSize(how.seed, b.from, how.temper),
+    });
+  }
+  return fingers;
+}
 /** Which hands a beat uses, left then right: the same choice `layBeat` makes. */
 export function beatHands(
   name: BeatName,

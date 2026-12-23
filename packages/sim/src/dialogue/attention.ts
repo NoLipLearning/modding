@@ -1,5 +1,6 @@
 import { dist2d, type BeatName, type FaceName, type SceneCause, type Vec3 } from '@ci/shared';
 import { actBeat, faceUntil, personOf } from '../stage';
+import { otherOf, talkingMedic } from '../others';
 import type { Civilian, Driver, World } from '../types';
 
 /**
@@ -38,6 +39,7 @@ export function speakerNow(world: World): string | undefined {
   const [kind, civ, si] = n.who.split(':');
   if (kind === 'civilian') return civ;
   if (kind === 'driver') return si && si !== '0' ? `extra${si}` : 'driver';
+  if (kind === 'medic') return talkingMedic(world);
   return 'officer';
 }
 
@@ -47,7 +49,7 @@ export function updateAttention(world: World): void {
   const f = world.floor;
   if (who && who !== f.heard?.who) f.heard = { who, ...(f.heard ? { before: f.heard.who } : {}) };
   const since = world.t - (f.now.talk?.from ?? 0);
-  const said = who && who !== 'officer' ? personOf(world, who) : undefined;
+  const said = who && who !== 'officer' ? (personOf(world, who) ?? otherOf(world, who)) : undefined;
   everyone(world).forEach((id, i) => {
     const p = personOf(world, id);
     if (!p) return;
@@ -61,7 +63,7 @@ export function updateAttention(world: World): void {
     let at: Vec3 | undefined;
     if (id === who) {
       const to = f.heard?.before;
-      if (to && to !== 'officer' && to !== id) at = personOf(world, to)?.pos;
+      if (to && to !== 'officer' && to !== id) at = (personOf(world, to) ?? otherOf(world, to))?.pos;
     } else if (said && since > TURN_S * (1 + (i % 3))) at = said.pos;
     if (!at || dist2d(at, p.pos) > HEAR_M || dist2d(at, p.pos) < 0.2) return;
     const body = (p.stage ??= { body: 'stand', arms: 'free', busy: false });

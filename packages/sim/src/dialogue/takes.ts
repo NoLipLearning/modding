@@ -28,7 +28,7 @@ export const TAKE_GAP = 12;
 /** How long everyone else keeps their hands still, so that it is seen. */
 export const TAKE_HOLD = 1.7;
 /** Nobody's shock is a joke here. */
-const NO_JOKE = ['person-in-crisis', 'slumped-driver', 'welfare-check'];
+export const NO_JOKE = ['person-in-crisis', 'slumped-driver', 'welfare-check'];
 
 const drawn = (w: World) =>
   w.officer.weapon > 0 ||
