@@ -5,6 +5,7 @@ import { say } from './dialogue/floor';
 import { ring, type K9Unit } from './k9';
 import { isCrisis } from './k9Calm';
 import { dropFind } from './k9Find';
+import { dropTrack } from './k9Track';
 import { findPath, walkable } from './nav';
 import { pointAt } from './points';
 import { lineOfSight } from './raycast';
@@ -116,6 +117,7 @@ function dropAll(world: World): void {
   delete k.sawRun;
   delete k.calm;
   delete k.petUntil;
+  dropTrack(world);
   dropFind(world);
 }
 

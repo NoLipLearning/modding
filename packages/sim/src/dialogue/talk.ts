@@ -300,6 +300,8 @@ export function askWitness(world: World): void {
 
 /** A story line from the player's input: a question id, "accuse", "witness", "callout:<fact>" or "back:<answer>". */
 export function talkInput(world: World, id: string, firm = false): void {
+  // Hiding, he is not going to answer.
+  if (world.driver.hide?.phase === 'down' && id !== 'witness') return;
   if (id.startsWith('check:')) checkin(world, id.slice(6) as Turn);
   else if (id.startsWith('chat:')) chatInput(world, id.slice(5));
   else if (id === 'witness') askWitness(world);

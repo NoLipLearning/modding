@@ -132,7 +132,13 @@ export function wantFor(mode: DogMode, speed: number, turn: number, t: number, l
         happy: 0.9,
       };
     case 'bark':
-      return { ...base, look, lookUp: Math.max(0, Math.sin(t * 14)) * 0.8, happy: 0.2 };
+      return {
+        ...base,
+        sit: move === 'stand',
+        look,
+        lookUp: Math.max(0, Math.sin(t * 14)) * 0.8,
+        happy: 0.2,
+      };
     case 'drool':
       // Food: on his feet, eyes on the car and nothing else, tail going like mad.
       return { ...base, lookUp: 0.35 + Math.sin(t * 2.2) * 0.1, happy: 1.35 };

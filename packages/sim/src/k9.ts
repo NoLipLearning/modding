@@ -5,6 +5,7 @@ import { isCrisis, updateCalm, type K9Calm } from './k9Calm';
 import { updateBolt, type K9Bolt } from './k9Bolt';
 import { updateChase } from './k9Chase';
 import { dropFind, updateFind, type K9Find } from './k9Find';
+import { dropTrack, updateTrack, type K9Track } from './k9Track';
 import { findPath } from './nav';
 import { pointAt } from './points';
 import { createRng } from './rng';
@@ -62,6 +63,9 @@ export type K9Unit = {
   bolt?: K9Bolt;
   heard?: number;
   booed?: true;
+  /** Following somebody who hid (k9Track.ts), and the ones he could not get to. */
+  track?: K9Track;
+  tracked?: number[];
   /** Drugs on the driver: the dog will alert. */
   hit: boolean;
   /** Plan 16 N1: traits and a short memory. */
@@ -208,6 +212,7 @@ export function canPet(world: World): boolean {
     k.chase ||
     k.calm ||
     k.find ||
+    k.track ||
     (k.phase !== 'result' && k.phase !== 'leaving') ||
     !o.alive ||
     o.down ||
@@ -266,10 +271,12 @@ export function updateK9(world: World): void {
   if (updateBolt(world)) return heel(world);
   if (updateChase(world)) {
     delete k.calm;
+    dropTrack(world);
     dropFind(world);
     return;
   }
   if (beingPetted(world)) return heel(world);
+  if (updateTrack(world)) return heel(world);
   if (!k.find && updateCalm(world)) return;
   if (updateFind(world)) return heel(world);
   switch (k.phase) {

@@ -342,3 +342,11 @@ export {
   TOSS_LINES,
   WRONG_THINGS,
 } from './k9Find';
+export {
+  DOG_FOUND_LINES,
+  FOUND_HIDING_LINES,
+  LOST_LINES,
+  OFFER_LINE,
+  SCENT_LINES,
+  THERE_LINES,
+} from './k9Track';
