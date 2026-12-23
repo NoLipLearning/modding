@@ -1,5 +1,6 @@
 import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { POSES } from './skeleton';
+import { tasedNow, tasedPose } from './tased';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { doorDistance } from './doors';
 import {
@@ -116,6 +117,8 @@ export function requestEms(world: World): void {
 /** One tick of the ambulance and its crew. */
 export function updateEms(world: World): void {
   const e = world.ems;
+  for (const m of e?.medics ?? [])
+    if (m.tased) m.pose = m.blend = tasedPose(m.tased.from ?? POSES.idle, world.t - m.tased.at, m.tased.back);
   if (!e || e.phase === 'gone' || e.medics.some((m) => m.down)) return;
   const car = world.cars.find((c) => c.id === AMBULANCE);
   switch (e.phase) {
@@ -471,8 +474,11 @@ export function shootMedic(
   const first = !e.medics.some((x) => x.down);
   m.down = true;
   m.path = [];
-  m.pose = POSES.down.slice();
-  m.blend = POSES.down.slice();
+  if (weapon === 'taser') m.tased = tasedNow(world, m.pos, m.yaw, m.pose);
+  else {
+    m.pose = POSES.down.slice();
+    m.blend = POSES.down.slice();
+  }
   world.events.push({ t: world.t, type: 'civilianHit', id: `medic:${i}`, zone, dead: dmg >= 60, by, weapon });
   if (!first) return;
   const other = e.medics.find((x) => !x.down && !x.gone);

@@ -10,7 +10,7 @@
  *    recovers. Worked out from the hit's time, not stepped, so seeking a replay gives the same pose.
  */
 import { listenNod } from './attention';
-import { setOff, strideRate, swing as unswing, type Stride } from '@ci/sim';
+import { setOff, strideRate, TASED, tasedShake, swing as unswing, type Stride } from '@ci/sim';
 import type { Gait } from './steps';
 import { wrapAngle } from '@ci/shared';
 
@@ -34,6 +34,8 @@ const OMEGA = [
   9, // kneeR
 ];
 const N = OMEGA.length;
+/** A body that has locked up snaps to the pose: no easing about. */
+const LOCKED = 38;
 
 export type LifeInput = {
   /** Sim or replay time (seconds). */
@@ -48,6 +50,8 @@ export type LifeInput = {
   eyes?: number;
   /** The hands are busy (a raised gun, a gurney): walk with the legs only, no arm swing. */
   armsHeld?: boolean;
+  /** Seconds since the taser got them: every muscle locked, and shaking (`tased.ts` in the sim). */
+  tased?: number;
   /** The stride the sim has already swung into the pose (`Frame`'s `stride`). */
   stride?: Stride;
   listener?: { since: number; personality?: string };
@@ -169,8 +173,9 @@ export function createLife(seed: number) {
       // Critically damped springs: ease in, ease out, no overshoot. Stepped with the exact solution,
       // not a plain Euler step, which went unstable (arms whipping about) when a frame covered a lot
       // of time: the replay at 4x speed, or a slow frame.
+      const locked = f.tased !== undefined && f.tased < TASED.cycle;
       for (let i = 0; i < N; i++) {
-        const w = OMEGA[i]!;
+        const w = locked ? LOCKED : OMEGA[i]!;
         const now = pose[i] ?? 0;
         if (dt > 0) {
           const v = (now - goal[i]!) / dt;
@@ -204,8 +209,8 @@ export function createLife(seed: number) {
       gait.loose = f.stride?.loose ?? 0;
       going += ((gait.moving ? 1 : 0) - going) * (1 - Math.exp(-8 * dt));
 
-      const upright = (pose[0] ?? 0) > 0.8 && Math.abs(pose[1] ?? 0) < 0.3;
-      if ((pose[0] ?? 0) > 0.3 && Math.abs(pose[1] ?? 0) < 0.6 && going > 0.02) {
+      const upright = !locked && (pose[0] ?? 0) > 0.8 && Math.abs(pose[1] ?? 0) < 0.3;
+      if (!locked && (pose[0] ?? 0) > 0.3 && Math.abs(pose[1] ?? 0) < 0.6 && going > 0.02) {
         const { run } = gait;
         const k = going * Math.min(1, 0.35 + speed / 1.6);
         const s = Math.sin(gait.phase);
@@ -280,7 +285,7 @@ export function createLife(seed: number) {
       // Head (and a little of the chest) turns to watch the target.
       let want = 0;
       let nod = 0;
-      if (f.lookAt && (pose[0] ?? 0) > 0.45) {
+      if (f.lookAt && !locked && (pose[0] ?? 0) > 0.45) {
         const dx = f.lookAt.x - f.x;
         const dz = f.lookAt.z - f.z;
         if (dx * dx + dz * dz < 14 * 14) {
@@ -298,6 +303,8 @@ export function createLife(seed: number) {
       out[4]! += tilt;
       out[5]! += look * 0.75;
       out[3]! += look * 0.25;
+
+      if (locked) tasedShake(out, seed, f.tased!);
 
       // Hits: knocked the way the blow went, the head snapping a beat behind the chest.
       const sy = Math.sin(f.yaw);
