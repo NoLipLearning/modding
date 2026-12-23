@@ -66,6 +66,8 @@ type Waiting = {
 export type Floor = {
   /** What people will still do on the words of the line being said (gestures.ts). */
   acts?: LineAct[];
+  /** Who spoke last, and who before them (attention.ts): a speaker looks at whoever they answer. */
+  heard?: { who: string; before?: string };
   spokenAsk?: string;
   remark?: { index: number; end: number };
   exchange?: import('./checkin').Exchange;
@@ -478,7 +480,7 @@ function checkScene(world: World) {
   if (
     !x ||
     x.owner === undefined ||
-    (!x.pausedUntil && x.step === 'done' && !x.inquiry && x.until !== undefined && x.until <= world.t)
+    (!x.pausedUntil && x.step === 'done' && x.until !== undefined && x.until <= world.t)
   )
     return;
   const cause = distraction(world, x.owner);

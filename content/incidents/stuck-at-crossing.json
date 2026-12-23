@@ -96,11 +96,7 @@
       "Go ahead. My daughter never believes me."
     ],
     "gunOut": ["Whoa! I'm waiting! I'm just waiting!", "Put that away!", "Good Lord. Over a train?"],
-    "yelled": [
-      "I'm old, I'm not deaf!",
-      "Alright, alright!",
-      "You don't have to holler at me."
-    ],
+    "yelled": ["I'm old, I'm not deaf!", "Alright, alright!", "You don't have to holler at me."],
     "calmOk": ["Alright. I'll go.", "You're probably right.", "Okay, son. Okay."],
     "calmMeh": ["I'm fine. I'm in no rush.", "I'm sitting down, aren't I?", "I've been calm since noon."],
     "explainOk": [
@@ -307,14 +303,16 @@
             },
             {
               "who": "driver",
-              "say": "Shh."
+              "say": "Shh.",
+              "acting": "shushing, listening"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "No. I thought that was it."
+              "say": "No. I thought that was it.",
+              "acting": "disappointed, shake"
             }
           ],
           "next": "wait"
@@ -334,7 +332,8 @@
             },
             {
               "who": "driver",
-              "say": "I'm awake! I'm awake, is it up?"
+              "say": "I'm awake! I'm awake, is it up?",
+              "acting": "alarmed, scan, hopeful@is it up"
             },
             {
               "who": "officer",
@@ -348,7 +347,8 @@
             },
             {
               "who": "driver",
-              "say": "The arm."
+              "say": "The arm.",
+              "acting": "confused, point"
             }
           ],
           "next": "wait"
@@ -358,15 +358,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "You're gonna have to get behind me."
+              "say": "You're gonna have to get behind me.",
+              "acting": "irritated, thumb"
             },
             {
               "who": "officer",
-              "say": "Sorry?"
+              "say": "Sorry?",
+              "acting": "driver:stubborn"
             },
             {
               "who": "driver",
-              "say": "There's a line. I'm first. You're behind me."
+              "say": "There's a line. I'm first. You're behind me.",
+              "acting": "stubborn, count, proud@I'm first"
             }
           ],
           "next": "wait"
@@ -376,34 +379,41 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Somebody called. They said you've been here a while."
+              "say": "Somebody called. They said you've been here a while.",
+              "acting": "driver:innocent"
             },
             {
               "who": "driver",
-              "say": "Well, it's down."
+              "say": "Well, it's down.",
+              "acting": "deadpan, point"
             },
             {
               "who": "officer",
-              "say": "How long have you been sitting here?"
+              "say": "How long have you been sitting here?",
+              "acting": "driver:remembering"
             },
             {
               "who": "driver",
-              "say": "I don't know. What time's the news?"
+              "say": "I don't know. What time's the news?",
+              "acting": "remembering"
             },
             {
               "who": "officer",
-              "say": "Seven."
+              "say": "Seven.",
+              "acting": "driver:lightbulb"
             },
             {
               "who": "driver",
-              "say": "Since the news."
+              "say": "Since the news.",
+              "acting": "deadpan, nod"
             },
             {
               "wait": 2
             },
             {
               "who": "officer",
-              "say": "Sir, there's no train."
+              "say": "Sir, there's no train.",
+              "acting": "driver:skeptical"
             },
             {
               "act": {
@@ -414,14 +424,16 @@
             },
             {
               "who": "driver",
-              "say": "Then why's it down?"
+              "say": "Then why's it down?",
+              "acting": "suspicious, point"
             },
             {
               "wait": 3
             },
             {
               "who": "officer",
-              "say": "I don't know."
+              "say": "I don't know.",
+              "acting": "driver:smug"
             },
             {
               "flag": "why"
@@ -432,17 +444,20 @@
               {
                 "label": "This line closed in 2009",
                 "next": "closed",
-                "say": "This line's been closed since two thousand nine."
+                "say": "This line's been closed since two thousand nine.",
+                "acting": "driver:offended"
               },
               {
                 "label": "You can drive around it",
                 "next": "around",
-                "say": "You can drive around it."
+                "say": "You can drive around it.",
+                "acting": "driver:mockShock"
               },
               {
                 "label": "I'll go take a look",
                 "next": "look",
-                "say": "I'll go take a look."
+                "say": "I'll go take a look.",
+                "acting": "driver:listening"
               }
             ],
             "silence": {
@@ -456,7 +471,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "I'll go take a look."
+              "say": "I'll go take a look.",
+              "acting": "driver:listening"
             }
           ],
           "next": "look"
@@ -466,23 +482,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Who told you that?"
+              "say": "Who told you that?",
+              "acting": "suspicious, cock"
             },
             {
               "who": "officer",
-              "say": "Dispatch."
+              "say": "Dispatch.",
+              "acting": "driver:skeptical"
             },
             {
               "who": "driver",
-              "say": "Is dispatch here?"
+              "say": "Is dispatch here?",
+              "acting": "innocent, scan"
             },
             {
               "who": "officer",
-              "say": "No."
+              "say": "No.",
+              "acting": "driver:smug"
             },
             {
               "who": "driver",
-              "say": "Well, the arm's here."
+              "say": "Well, the arm's here.",
+              "acting": "smug, point"
             }
           ],
           "next": "pills"
@@ -492,34 +513,41 @@
           "steps": [
             {
               "who": "driver",
-              "say": "No, you can't."
+              "say": "No, you can't.",
+              "acting": "mockShock, noNo"
             },
             {
               "who": "officer",
-              "say": "There's a gap right there."
+              "say": "There's a gap right there.",
+              "acting": "driver:judgmental"
             },
             {
               "who": "driver",
-              "say": "That's a hundred and fifty dollar fine."
+              "say": "That's a hundred and fifty dollar fine.",
+              "acting": "judgmental, chop"
             },
             {
               "who": "officer",
-              "say": "I'm the one who'd write it."
+              "say": "I'm the one who'd write it.",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "And would you?"
+              "say": "And would you?",
+              "acting": "suspicious, cock"
             },
             {
               "wait": 2
             },
             {
               "who": "officer",
-              "say": "No."
+              "say": "No.",
+              "acting": "driver:skeptical"
             },
             {
               "who": "driver",
-              "say": "That's how they get you."
+              "say": "That's how they get you.",
+              "acting": "deadpan, slowNod"
             }
           ],
           "next": "pills"
@@ -536,7 +564,8 @@
             },
             {
               "who": "driver",
-              "say": "Look both ways."
+              "say": "Look both ways.",
+              "acting": "dreading, sweep"
             },
             {
               "until": "apart:officer,driver,6.5",
@@ -561,26 +590,31 @@
             },
             {
               "who": "officer",
-              "say": "There's nothing! It's all grass!"
+              "say": "There's nothing! It's all grass!",
+              "acting": "driver:skeptical"
             },
             {
               "who": "driver",
-              "say": "Which way'd you look?"
+              "say": "Which way'd you look?",
+              "acting": "skeptical, cock"
             },
             {
               "who": "officer",
-              "say": "Both!"
+              "say": "Both!",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "Look the other way again."
+              "say": "Look the other way again.",
+              "acting": "stubborn, point"
             },
             {
               "wait": 3
             },
             {
               "who": "officer",
-              "say": "Okay! I looked!"
+              "say": "Okay! I looked!",
+              "acting": "driver:listening"
             },
             {
               "until": "!apart:officer,driver,5",
@@ -588,15 +622,18 @@
             },
             {
               "who": "driver",
-              "say": "Did you hear anything?"
+              "say": "Did you hear anything?",
+              "acting": "listening, leanIn"
             },
             {
               "who": "officer",
-              "say": "No."
+              "say": "No.",
+              "acting": "driver:listening"
             },
             {
               "who": "driver",
-              "say": "You wouldn't, from up there."
+              "say": "You wouldn't, from up there.",
+              "acting": "smug, shake"
             }
           ],
           "next": "pills"
@@ -606,26 +643,31 @@
           "steps": [
             {
               "who": "officer",
-              "say": "I can see it from here. It's all grass."
+              "say": "I can see it from here. It's all grass.",
+              "acting": "driver:judgmental"
             },
             {
               "who": "driver",
-              "say": "You can't see it from here."
+              "say": "You can't see it from here.",
+              "acting": "skeptical, shake"
             },
             {
               "who": "officer",
-              "say": "Sir, there's weeds growing in it."
+              "say": "Sir, there's weeds growing in it.",
+              "acting": "driver:stubborn"
             },
             {
               "who": "driver",
-              "say": "That's the other track."
+              "say": "That's the other track.",
+              "acting": "deadpan"
             },
             {
               "wait": 1.6
             },
             {
               "who": "officer",
-              "say": "There's one track."
+              "say": "There's one track.",
+              "acting": "driver:stubborn"
             }
           ],
           "next": "pills"
@@ -645,27 +687,33 @@
             },
             {
               "who": "officer",
-              "say": "Did you take something tonight?"
+              "say": "Did you take something tonight?",
+              "acting": "driver:offended"
             },
             {
               "who": "driver",
-              "say": "Just my pills."
+              "say": "Just my pills.",
+              "acting": "innocent, shrug"
             },
             {
               "who": "officer",
-              "say": "What are they for?"
+              "say": "What are they for?",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
-              "say": "Sleeping. I take them at seven thirty."
+              "say": "Sleeping. I take them at seven thirty.",
+              "acting": "innocent, roll"
             },
             {
               "who": "officer",
-              "say": "You took sleeping pills in the car?"
+              "say": "You took sleeping pills in the car?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "It was seven thirty!"
+              "say": "It was seven thirty!",
+              "acting": "offended, openUp"
             }
           ],
           "fork": {
@@ -673,17 +721,20 @@
               {
                 "label": "You can't drive on those",
                 "next": "drive",
-                "say": "You can't drive on those."
+                "say": "You can't drive on those.",
+                "acting": "driver:stubborn"
               },
               {
                 "label": "Is there someone I can call?",
                 "next": "wife",
-                "say": "Is there someone I can call?"
+                "say": "Is there someone I can call?",
+                "acting": "driver:dreading"
               },
               {
                 "label": "What would make you go?",
                 "next": "go",
-                "say": "What would make you go?"
+                "say": "What would make you go?",
+                "acting": "driver:listening"
               }
             ],
             "silence": {
@@ -697,7 +748,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Is there someone I can call?"
+              "say": "Is there someone I can call?",
+              "acting": "driver:dreading"
             }
           ],
           "next": "wife"
@@ -707,11 +759,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm not driving. I'm waiting."
+              "say": "I'm not driving. I'm waiting.",
+              "acting": "deadpan, shake"
             },
             {
               "who": "officer",
-              "say": "And when it goes up?"
+              "say": "And when it goes up?",
+              "acting": "driver:caught"
             },
             {
               "wait": 3
@@ -724,7 +778,8 @@
             },
             {
               "who": "driver",
-              "say": "Well, I hadn't got to that."
+              "say": "Well, I hadn't got to that.",
+              "acting": "sheepish, scratch"
             }
           ],
           "next": "decide"
@@ -734,15 +789,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "My daughter. But she'll make a thing out of it."
+              "say": "My daughter. But she'll make a thing out of it.",
+              "acting": "dreading, roll@make a thing"
             },
             {
               "who": "officer",
-              "say": "What kind of a thing?"
+              "say": "What kind of a thing?",
+              "acting": "driver:resentful"
             },
             {
               "who": "driver",
-              "say": "She wants the car. She's been wanting it."
+              "say": "She wants the car. She's been wanting it.",
+              "acting": "resentful, chop"
             }
           ],
           "next": "decide"
@@ -752,23 +810,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "If it went up."
+              "say": "If it went up.",
+              "acting": "stubborn, chinUp"
             },
             {
               "who": "officer",
-              "say": "And if it doesn't go up?"
+              "say": "And if it doesn't go up?",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "Then there's something coming."
+              "say": "Then there's something coming.",
+              "acting": "whispering, leanIn"
             },
             {
               "who": "officer",
-              "say": "There's nothing coming, sir."
+              "say": "There's nothing coming, sir.",
+              "acting": "driver:skeptical"
             },
             {
               "who": "driver",
-              "say": "You keep saying that."
+              "say": "You keep saying that.",
+              "acting": "skeptical, slowNod"
             }
           ],
           "next": "decide"
@@ -781,18 +844,21 @@
               {
                 "label": "Slide over. I'll drive you across",
                 "next": "across",
-                "say": "Slide over. I'll drive you across."
+                "say": "Slide over. I'll drive you across.",
+                "acting": "driver:mockShock"
               },
               {
                 "label": "I'm gonna wait with you",
                 "next": "with",
-                "say": "I'm gonna wait with you."
+                "say": "I'm gonna wait with you.",
+                "acting": "driver:confused"
               },
               {
                 "label": "Step out of the car, sir",
                 "next": "out",
                 "say": "Step out of the car, sir.",
-                "cmd": "out"
+                "cmd": "out",
+                "acting": "driver:dreading"
               }
             ],
             "silence": {
@@ -806,7 +872,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "I'm gonna wait with you."
+              "say": "I'm gonna wait with you.",
+              "acting": "driver:confused"
             }
           ],
           "next": "with"
@@ -816,19 +883,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Around it?"
+              "say": "Around it?",
+              "acting": "mockShock, sweep"
             },
             {
               "who": "officer",
-              "say": "Around it."
+              "say": "Around it.",
+              "acting": "driver:mockShock"
             },
             {
               "who": "driver",
-              "say": "With the lights going? You're a policeman!"
+              "say": "With the lights going? You're a policeman!",
+              "acting": "disbelief, openUp, judgmental@You're a policeman"
             },
             {
               "who": "officer",
-              "say": "I know what I am."
+              "say": "I know what I am.",
+              "acting": "driver:judgmental"
             }
           ],
           "next": "truck"
@@ -838,29 +909,34 @@
           "steps": [
             {
               "who": "driver",
-              "say": "You don't have to do that."
+              "say": "You don't have to do that.",
+              "acting": "embarrassed, wave"
             },
             {
               "who": "officer",
-              "say": "It's fine."
+              "say": "It's fine.",
+              "acting": "driver:grateful"
             },
             {
               "wait": 4
             },
             {
               "who": "driver",
-              "say": "You want half a sandwich? It's egg."
+              "say": "You want half a sandwich? It's egg.",
+              "acting": "hopeful, give"
             },
             {
               "who": "officer",
-              "say": "I'm okay."
+              "say": "I'm okay.",
+              "acting": "driver:skeptical"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "You sure? It's been in here since lunch."
+              "say": "You sure? It's been in here since lunch.",
+              "acting": "hopeful, sheepish@since lunch"
             }
           ],
           "next": "truck"
@@ -870,15 +946,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "What if it goes up?"
+              "say": "What if it goes up?",
+              "acting": "dreading, point"
             },
             {
               "who": "officer",
-              "say": "Then I'll tell you."
+              "say": "Then I'll tell you.",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "You promise? Because sometimes it's only up a minute."
+              "say": "You promise? Because sometimes it's only up a minute.",
+              "acting": "pleading, pinch"
             },
             {
               "do": "exit"
@@ -927,15 +1006,18 @@
             },
             {
               "who": "driver",
-              "say": "There."
+              "say": "There.",
+              "acting": "stunned, point"
             },
             {
               "who": "officer",
-              "say": "What is that?"
+              "say": "What is that?",
+              "acting": "driver:smug"
             },
             {
               "who": "driver",
-              "say": "That's it."
+              "say": "That's it.",
+              "acting": "proud, slowNod"
             },
             {
               "until": "passed",
@@ -965,25 +1047,29 @@
             },
             {
               "who": "officer",
-              "say": "Twelve. You said there's nothing on that line?"
+              "say": "Twelve. You said there's nothing on that line?",
+              "acting": "driver:smug"
             },
             {
               "who": "dispatch",
-              "say": "That's right. It's closed."
+              "say": "That's right. It's closed.",
+              "acting": "driver:proud"
             },
             {
               "wait": 1.4
             },
             {
               "who": "officer",
-              "say": "Okay."
+              "say": "Okay.",
+              "acting": "driver:smug"
             },
             {
               "wait": 1.6
             },
             {
               "who": "driver",
-              "say": "I wasn't gonna say anything."
+              "say": "I wasn't gonna say anything.",
+              "acting": "innocent, shrug, smug@anything"
             }
           ],
           "fork": {
@@ -992,24 +1078,28 @@
                 "label": "Go ahead. Straight home",
                 "next": "home",
                 "say": "Okay. Go ahead. Straight home.",
-                "if": "seated"
+                "if": "seated",
+                "acting": "driver:relieved"
               },
               {
                 "label": "Come on, I'll drive you home",
                 "next": "ride",
                 "say": "Come on. I'll drive you home.",
-                "if": "standing"
+                "if": "standing",
+                "acting": "driver:hopeful"
               },
               {
                 "label": "Medical's gonna look at you",
                 "next": "medical",
                 "say": "I'm gonna have somebody look at you first.",
-                "cmd": "ems"
+                "cmd": "ems",
+                "acting": "driver:mockShock"
               },
               {
                 "label": "I'm calling your daughter",
                 "next": "daughter",
-                "say": "I'm calling your daughter."
+                "say": "I'm calling your daughter.",
+                "acting": "driver:panicked"
               }
             ]
           }
@@ -1019,15 +1109,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm two streets over."
+              "say": "I'm two streets over.",
+              "acting": "proud, thumb"
             },
             {
               "who": "officer",
-              "say": "I'll follow you."
+              "say": "I'll follow you.",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "Not too close."
+              "say": "Not too close.",
+              "acting": "judgmental, pinch"
             },
             {
               "flag": "sorted"
@@ -1047,26 +1140,31 @@
           "steps": [
             {
               "who": "driver",
-              "say": "In that?"
+              "say": "In that?",
+              "acting": "starstruck, point"
             },
             {
               "who": "officer",
-              "say": "Yeah."
+              "say": "Yeah.",
+              "acting": "driver:starstruck"
             },
             {
               "who": "driver",
-              "say": "Do I have to sit in the back?"
+              "say": "Do I have to sit in the back?",
+              "acting": "dreading, cock"
             },
             {
               "who": "officer",
-              "say": "You have to sit in the back."
+              "say": "You have to sit in the back.",
+              "acting": "driver:disappointed"
             },
             {
               "wait": 1.8
             },
             {
               "who": "driver",
-              "say": "Can we go past my neighbor's?"
+              "say": "Can we go past my neighbor's?",
+              "acting": "scheming, hopeful, thumb"
             },
             {
               "flag": "sorted"
@@ -1083,11 +1181,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Now? It's up now!"
+              "say": "Now? It's up now!",
+              "acting": "panicked, point"
             },
             {
               "who": "officer",
-              "say": "I know."
+              "say": "I know.",
+              "acting": "driver:disbelief"
             },
             {
               "act": {
@@ -1097,7 +1197,8 @@
             },
             {
               "who": "driver",
-              "say": "It's up right now! Forty minutes!"
+              "say": "It's up right now! Forty minutes!",
+              "acting": "wailing, fling, disbelief@Forty minutes!"
             }
           ],
           "done": true
@@ -1107,15 +1208,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Don't tell her about the pills."
+              "say": "Don't tell her about the pills.",
+              "acting": "whispering, pleading, noNo"
             },
             {
               "who": "officer",
-              "say": "I'm gonna have to tell her about the pills."
+              "say": "I'm gonna have to tell her about the pills.",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Then tell her about the train, too."
+              "say": "Then tell her about the train, too.",
+              "acting": "bargaining, chop"
             },
             {
               "flag": "sorted"
@@ -1163,15 +1267,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Is it up?"
+              "say": "Is it up?",
+              "acting": "hopeful, headBack"
             },
             {
               "who": "officer",
-              "say": "No."
+              "say": "No.",
+              "acting": "driver:smug"
             },
             {
               "who": "driver",
-              "say": "Well, there you go."
+              "say": "Well, there you go.",
+              "acting": "smug, slowNod"
             }
           ],
           "done": true
@@ -1181,15 +1288,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Is it still up?"
+              "say": "Is it still up?",
+              "acting": "hopeful"
             },
             {
               "who": "officer",
-              "say": "Yeah."
+              "say": "Yeah.",
+              "acting": "driver:devastated"
             },
             {
               "who": "driver",
-              "say": "Everybody's gonna go before me."
+              "say": "Everybody's gonna go before me.",
+              "acting": "devastated, sulking@before me"
             }
           ],
           "done": true

@@ -31,7 +31,18 @@ describe('bug cleanup: backup covers whoever is still on the call', () => {
 });
 
 describe('Dec 22: an overdose nobody treats', () => {
-  const slumped = CATALOG.incidents.filter((i) => i.roles.driver.slumped);
+  const asleep = CATALOG.incidents.filter((i) => i.roles.driver.slumped);
+  // A call about a drunk is about a drunk: he never overdoses, so there is nobody to save.
+  const slumped = asleep.filter((i) => i.roles.driver.temper !== 'drunk');
+  test.each(asleep.filter((i) => !slumped.includes(i)).map((i) => [i.id, i] as const))(
+    '%s: a drunk asleep is only drunk',
+    (_id, inc) => {
+      for (const driverMode of ['comply', 'fight', 'flee'] as const)
+        expect(createWorld(CATALOG.levels[inc.level]!, inc, { seed: 1, driverMode }).driver.slump).toBe(
+          'drunk',
+        );
+    },
+  );
   test('there are slumped-driver calls to check', () => expect(slumped.length).toBeGreaterThan(0));
   test.each(slumped.map((i) => [i.id, i] as const))(
     '%s: he dies at the wheel, and Code 4 still closes the call',

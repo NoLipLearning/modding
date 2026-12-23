@@ -350,19 +350,23 @@
             },
             {
               "who": "driver",
-              "say": "Four minutes and ten seconds."
+              "say": "Four minutes and ten seconds.",
+              "acting": "judgmental, watch"
             },
             {
               "who": "officer",
-              "say": "For what?"
+              "say": "For what?",
+              "acting": "driver:smug"
             },
             {
               "who": "driver",
-              "say": "From when she called you. You were in the building."
+              "say": "From when she called you. You were in the building.",
+              "acting": "judgmental, chop@building"
             },
             {
               "who": "neighbor",
-              "say": "He's got you there."
+              "say": "He's got you there.",
+              "acting": "amused, slowNod"
             }
           ],
           "next": "sit"
@@ -372,19 +376,23 @@
           "steps": [
             {
               "who": "neighbor",
-              "say": "He's here. It's about you this time."
+              "say": "He's here. It's about you this time.",
+              "acting": "amused, whispering@this time"
             },
             {
               "who": "officer",
-              "say": "What'd I do?"
+              "say": "What'd I do?",
+              "acting": "neighbor:amused, driver:judgmental"
             },
             {
               "who": "neighbor",
-              "say": "I'm not supposed to say. It's pretty good, though."
+              "say": "I'm not supposed to say. It's pretty good, though.",
+              "acting": "whispering, smug@pretty good"
             },
             {
               "who": "driver",
-              "say": "Officer. Unit twelve. I've got you down for ten o'clock."
+              "say": "Officer. Unit twelve. I've got you down for ten o'clock.",
+              "acting": "proud, chinUp, write@ten o'clock"
             }
           ],
           "next": "sit"
@@ -394,15 +402,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Don't sit there. That one's broken."
+              "say": "Don't sit there. That one's broken.",
+              "acting": "alarmed, stop"
             },
             {
               "who": "officer",
-              "say": "I wasn't gonna sit."
+              "say": "I wasn't gonna sit.",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "I reported it in April. I reported it in May. In June they moved it closer to the door."
+              "say": "I reported it in April. I reported it in May. In June they moved it closer to the door.",
+              "acting": "resentful, count@April, disbelief@closer to the door"
             }
           ],
           "next": "sit"
@@ -412,7 +423,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "What can I do for you, Mr. Fogg?"
+              "say": "What can I do for you, Mr. Fogg?",
+              "acting": "driver:proud"
             },
             {
               "act": {
@@ -423,15 +435,18 @@
             },
             {
               "who": "driver",
-              "say": "This is complaint four hundred and one. It's regarding you. I'd like you to initial that you've heard it."
+              "say": "This is complaint four hundred and one. It's regarding you. I'd like you to initial that you've heard it.",
+              "acting": "proud, write@initial"
             },
             {
               "who": "officer",
-              "say": "Okay."
+              "say": "Okay.",
+              "acting": "driver:offended"
             },
             {
               "who": "driver",
-              "say": "You haven't heard it yet. Don't say okay."
+              "say": "You haven't heard it yet. Don't say okay.",
+              "acting": "irritated, stop"
             }
           ],
           "fork": {
@@ -439,17 +454,20 @@
               {
                 "label": "Go ahead. Read it",
                 "say": "Alright. Go ahead. Read it to me.",
-                "next": "read"
+                "next": "read",
+                "acting": "driver:proud, neighbor:amused"
               },
               {
                 "label": "What's it about?",
                 "say": "Just tell me what it's about.",
-                "next": "about"
+                "next": "about",
+                "acting": "driver:sulking"
               },
               {
                 "label": "I don't have time for this",
                 "say": "I don't really have time for this, sir.",
-                "next": "notime"
+                "next": "notime",
+                "acting": "driver:offended, neighbor:amused"
               }
             ]
           }
@@ -459,15 +477,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Tuesday. Two fourteen in the afternoon. The vehicle was parked across two spaces at the hardware store. I measured it. You were in there nineteen minutes."
+              "say": "Tuesday. Two fourteen in the afternoon. The vehicle was parked across two spaces at the hardware store. I measured it. You were in there nineteen minutes.",
+              "acting": "judgmental, count@Two fourteen, thisBig@two spaces, smug@nineteen"
             },
             {
               "who": "officer",
-              "say": "I was getting a hose."
+              "say": "I was getting a hose.",
+              "acting": "driver:skeptical"
             },
             {
               "who": "driver",
-              "say": "You came out without a hose."
+              "say": "You came out without a hose.",
+              "acting": "smug, cock"
             }
           ],
           "next": "coffee"
@@ -477,11 +498,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "It's your parking. It's your tone on the radio. And it's how you held the coffee."
+              "say": "It's your parking. It's your tone on the radio. And it's how you held the coffee.",
+              "acting": "judgmental, count@parking, pinch@coffee"
             },
             {
               "who": "officer",
-              "say": "How I held it?"
+              "say": "How I held it?",
+              "acting": "driver:stubborn"
             }
           ],
           "next": "coffee"
@@ -491,19 +514,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "You had nineteen minutes on Tuesday."
+              "say": "You had nineteen minutes on Tuesday.",
+              "acting": "smug"
             },
             {
               "who": "neighbor",
-              "say": "He did. At the hardware store."
+              "say": "He did. At the hardware store.",
+              "acting": "smug, nod"
             },
             {
               "who": "officer",
-              "say": "How do you know about that?"
+              "say": "How do you know about that?",
+              "acting": "neighbor:caught"
             },
             {
               "who": "neighbor",
-              "say": "Page two."
+              "say": "Page two.",
+              "acting": "innocent, deadpan"
             }
           ],
           "next": "coffee"
@@ -513,19 +540,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I was speaking to you. On the ninth. I was telling you about that chair. And you put one finger up, like that, and you finished your coffee."
+              "say": "I was speaking to you. On the ninth. I was telling you about that chair. And you put one finger up, like that, and you finished your coffee.",
+              "acting": "resentful, count@finger up, hurt@finished your coffee"
             },
             {
               "who": "officer",
-              "say": "I don't remember that."
+              "say": "I don't remember that.",
+              "acting": "driver:offended"
             },
             {
               "who": "driver",
-              "say": "Eleven seconds. I stood there for eleven seconds with somebody's finger up."
+              "say": "Eleven seconds. I stood there for eleven seconds with somebody's finger up.",
+              "acting": "hurt, count@Eleven, chokingUp@somebody's finger"
             },
             {
               "who": "neighbor",
-              "say": "That's a long time, actually."
+              "say": "That's a long time, actually.",
+              "acting": "judgmental, slowNod"
             }
           ],
           "fork": {
@@ -533,17 +564,20 @@
               {
                 "label": "I'm sorry about that",
                 "say": "That was rude. I'm sorry.",
-                "next": "sorry"
+                "next": "sorry",
+                "acting": "driver:stunned"
               },
               {
                 "label": "You timed it?",
                 "say": "You timed me drinking a coffee?",
-                "next": "timed"
+                "next": "timed",
+                "acting": "driver:proud"
               },
               {
                 "label": "What's on page six?",
                 "say": "What's that page you've got your hand on?",
-                "next": "six"
+                "next": "six",
+                "acting": "driver:caught"
               }
             ]
           }
@@ -556,15 +590,18 @@
             },
             {
               "who": "driver",
-              "say": "I don't have a place to put that."
+              "say": "I don't have a place to put that.",
+              "acting": "stunned, lookDown"
             },
             {
               "who": "officer",
-              "say": "Put what?"
+              "say": "Put what?",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "That. There's no line for it on the form."
+              "say": "That. There's no line for it on the form.",
+              "acting": "confused, point, evasive@line for it, shake@no line"
             }
           ],
           "next": "six"
@@ -574,15 +611,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I time everything. I was thirty-four years with the county. I did the bridges. You write down the number, and if the number's off, somebody comes out and fixes the bridge."
+              "say": "I time everything. I was thirty-four years with the county. I did the bridges. You write down the number, and if the number's off, somebody comes out and fixes the bridge.",
+              "acting": "proud, sweep@bridges, write@write down, nods@fixes the bridge"
             },
             {
               "who": "officer",
-              "say": "Do they?"
+              "say": "Do they?",
+              "acting": "driver:remembering"
             },
             {
               "who": "driver",
-              "say": "They used to."
+              "say": "They used to.",
+              "acting": "resigned, sag"
             }
           ],
           "next": "six"
@@ -592,15 +632,18 @@
           "steps": [
             {
               "who": "neighbor",
-              "say": "Ask him about page six."
+              "say": "Ask him about page six.",
+              "acting": "scheming, leanIn, driver:alarmed"
             },
             {
               "who": "driver",
-              "say": "Page six isn't relevant."
+              "say": "Page six isn't relevant.",
+              "acting": "evasive, noNo"
             },
             {
               "who": "neighbor",
-              "say": "It's the best one!"
+              "say": "It's the best one!",
+              "acting": "starstruck, clap"
             },
             {
               "act": {
@@ -611,30 +654,36 @@
             },
             {
               "who": "driver",
-              "say": "You're not supposed to read ahead! There's a cover sheet! It says do not read ahead!"
+              "say": "You're not supposed to read ahead! There's a cover sheet! It says do not read ahead!",
+              "acting": "fuming, chop@cover sheet, yelling@do not read, neighbor:amused"
             },
             {
               "who": "officer",
-              "say": "What's page six?"
+              "say": "What's page six?",
+              "acting": "driver:embarrassed"
             },
             {
               "wait": 3
             },
             {
               "who": "neighbor",
-              "say": "You waved at him."
+              "say": "You waved at him.",
+              "acting": "amused, whispering, wave, driver:caught"
             },
             {
               "who": "driver",
-              "say": "February the third. It was raining. You were at the light at Birch and Main. I had an umbrella."
+              "say": "February the third. It was raining. You were at the light at Birch and Main. I had an umbrella.",
+              "acting": "remembering, count@third, lookUp@raining, embarrassed@umbrella"
             },
             {
               "who": "officer",
-              "say": "And I waved."
+              "say": "And I waved.",
+              "acting": "driver:embarrassed"
             },
             {
               "who": "driver",
-              "say": "You didn't have to. There was no reason for it. I wrote it down."
+              "say": "You didn't have to. There was no reason for it. I wrote it down.",
+              "acting": "confused, shake, chokingUp@I wrote it down, lookAway@no reason"
             }
           ],
           "fork": {
@@ -642,17 +691,20 @@
               {
                 "label": "Why's that in a complaint?",
                 "say": "Why's that in with the complaints?",
-                "next": "why"
+                "next": "why",
+                "acting": "driver:caught, neighbor:amused"
               },
               {
                 "label": "You wanna get a coffee?",
                 "say": "You want a cup of coffee, Mr. Fogg?",
-                "next": "coffee2"
+                "next": "coffee2",
+                "acting": "driver:suspicious"
               },
               {
                 "label": "Are we done here?",
                 "say": "Okay. So are we good? Can I sign it?",
-                "next": "done401"
+                "next": "done401",
+                "acting": "driver:disappointed"
               }
             ]
           }
@@ -662,30 +714,36 @@
           "steps": [
             {
               "who": "driver",
-              "say": "There's no other form."
+              "say": "There's no other form.",
+              "acting": "embarrassed, shrug"
             },
             {
               "who": "neighbor",
-              "say": "There isn't. I looked. There's a complaint form and there's a parade permit."
+              "say": "There isn't. I looked. There's a complaint form and there's a parade permit.",
+              "acting": "deadpan, count@complaint form"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "So are you going to dispute the parking or aren't you?"
+              "say": "So are you going to dispute the parking or aren't you?",
+              "acting": "forcedSmile, irritated@parking"
             },
             {
               "who": "officer",
-              "say": "No. I was over the line."
+              "say": "No. I was over the line.",
+              "acting": "driver:stunned"
             },
             {
               "who": "driver",
-              "say": "Fourteen inches."
+              "say": "Fourteen inches.",
+              "acting": "stubborn, thisBig"
             },
             {
               "who": "officer",
-              "say": "Okay. Fourteen inches."
+              "say": "Okay. Fourteen inches.",
+              "acting": "driver:relieved"
             },
             {
               "act": {
@@ -698,7 +756,8 @@
             },
             {
               "who": "driver",
-              "say": "Then initial there. And there. And that one's for the finger."
+              "say": "Then initial there. And there. And that one's for the finger.",
+              "acting": "relieved, point@there"
             }
           ],
           "end": 5,
@@ -709,34 +768,41 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Is this a bribe?"
+              "say": "Is this a bribe?",
+              "acting": "suspicious, cock"
             },
             {
               "who": "officer",
-              "say": "It's from the machine."
+              "say": "It's from the machine.",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "The machine on this floor or the second floor?"
+              "say": "The machine on this floor or the second floor?",
+              "acting": "suspicious, lookUp@second"
             },
             {
               "who": "neighbor",
-              "say": "Second floor's better."
+              "say": "Second floor's better.",
+              "acting": "smug"
             },
             {
               "who": "driver",
-              "say": "The second floor is worse. I've got it in here somewhere."
+              "say": "The second floor is worse. I've got it in here somewhere.",
+              "acting": "judgmental, write"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "Black. Please."
+              "say": "Black. Please.",
+              "acting": "embarrassed, grateful@Please"
             },
             {
               "who": "officer",
-              "say": "Okay. Have a seat."
+              "say": "Okay. Have a seat.",
+              "acting": "driver:alarmed"
             },
             {
               "act": {
@@ -747,7 +813,8 @@
             },
             {
               "who": "driver",
-              "say": "Not that one."
+              "say": "Not that one.",
+              "acting": "alarmed, stop"
             }
           ],
           "end": 5,
@@ -758,38 +825,46 @@
           "steps": [
             {
               "who": "driver",
-              "say": "You haven't disputed anything."
+              "say": "You haven't disputed anything.",
+              "acting": "disappointed"
             },
             {
               "who": "officer",
-              "say": "I don't wanna dispute it."
+              "say": "I don't wanna dispute it.",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "Everyone disputes it. That's the second half of the meeting."
+              "say": "Everyone disputes it. That's the second half of the meeting.",
+              "acting": "hurt, openUp, pleading@second half"
             },
             {
               "who": "neighbor",
-              "say": "He's got a whole tab for it."
+              "say": "He's got a whole tab for it.",
+              "acting": "amused, nod"
             },
             {
               "wait": 2
             },
             {
               "who": "officer",
-              "say": "Okay. It wasn't nineteen minutes."
+              "say": "Okay. It wasn't nineteen minutes.",
+              "acting": "driver:lightbulb"
             },
             {
               "who": "driver",
-              "say": "It was nineteen minutes!"
+              "say": "It was nineteen minutes!",
+              "acting": "offended, chop, hopeful@minutes"
             },
             {
               "who": "officer",
-              "say": "Felt like ten."
+              "say": "Felt like ten.",
+              "acting": "driver:offended"
             },
             {
               "who": "driver",
-              "say": "Good. Good. Now we're getting somewhere. Sit down."
+              "say": "Good. Good. Now we're getting somewhere. Sit down.",
+              "acting": "lightbulb, clap, proud@somewhere, nods"
             }
           ],
           "end": 5,
@@ -809,19 +884,23 @@
           "steps": [
             {
               "who": "neighbor",
-              "say": "What do I do with four hundred complaints?"
+              "say": "What do I do with four hundred complaints?",
+              "acting": "stunned, openUp"
             },
             {
               "who": "driver",
-              "say": "You file them."
+              "say": "You file them.",
+              "acting": "deadpan"
             },
             {
               "who": "neighbor",
-              "say": "Where?"
+              "say": "Where?",
+              "acting": "confused"
             },
             {
               "who": "driver",
-              "say": "That's complaint ninety-six."
+              "say": "That's complaint ninety-six.",
+              "acting": "smug"
             }
           ],
           "done": true
@@ -843,7 +922,8 @@
           "steps": [
             {
               "who": "neighbor",
-              "say": "Dennis! Dennis, honey, don't talk! He's trying to talk!"
+              "say": "Dennis! Dennis, honey, don't talk! He's trying to talk!",
+              "acting": "wailing, plead, chokingUp@trying"
             }
           ],
           "done": true

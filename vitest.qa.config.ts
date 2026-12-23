@@ -19,6 +19,9 @@ export default defineConfig({
       'packages/sim/test/eightyDollar.test.ts',
       // Gestures on the words, and none on calls that don't ask for them.
       'packages/sim/test/lineBeats.test.ts',
+      // Faces, gestures and glances on every line of the ordinary calls.
+      'packages/sim/test/lineActing.test.ts',
+      'packages/sim/test/filledLines.test.ts',
       'packages/sim/test/friends.test.ts',
       'packages/sim/test/streetReactions.test.ts',
       'packages/sim/test/replayGrip.test.ts',
