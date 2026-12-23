@@ -110,6 +110,8 @@ export type SimEvent =
         justified: boolean;
         reason: string;
         state: string;
+        /** Fired at raccoons: nobody grades it. */
+        critter?: true;
         hit: Hit;
         /**
          * A shotgun's other pellets (where each went and what it struck; `dir` and `hit` above are the
@@ -119,7 +121,7 @@ export type SimEvent =
       }
     >
   /** `partial`: only one of the two probes landed (a jolt, not a fall). */
-  | E<'taser', { hit: boolean; a: Vec3; b: Vec3; partial?: boolean }>
+  | E<'taser', { hit: boolean; a: Vec3; b: Vec3; partial?: boolean; critter?: true }>
   | E<'tased'>
   /** A burst of pepper spray; `hit` when it reached a suspect (or a bystander). */
   | E<'spray', { hit: boolean; a: Vec3; b: Vec3 }>
@@ -313,7 +315,7 @@ export type SimEvent =
    * A beanbag round (plan 08, step L3). Less-lethal, graded like the taser: `down` when it knocked a
    * suspect flat, `zone` when it hit a suspect (a head hit is a serious injury).
    */
-  | E<'beanbag', { a: Vec3; b: Vec3; hit: boolean; down: boolean; zone?: Zone }>
+  | E<'beanbag', { a: Vec3; b: Vec3; hit: boolean; down: boolean; zone?: Zone; critter?: true }>
   /** The suspect saw a long gun (plan 08, step L6), on a call that did or didn't warrant one. */
   | E<'longGunSeen', { gun: 'beanbag' | 'shotgun' | 'rifle'; warranted: boolean }>
   /** A close shotgun blast took a limb off (plan 08, step L8). */
@@ -396,7 +398,29 @@ export type SimEvent =
    * NPC life part 2: a nervous witness of a shooting pulled out a phone, as if calling it in. Only a
    * note in the log (no dialogue, no voice, no new call): `walker` is their index, `at` where they stand.
    */
-  | E<'witnessCall', { walker: number; at: Vec3 }>;
+  | E<'witnessCall', { walker: number; at: Vec3 }>
+  /** Raccoons (see sim `critters.ts`). One was hit; `burst`: there isn't much of it left. */
+  | E<
+      'critterHit',
+      {
+        /** Which one. */
+        n: number;
+        by: 'gun' | 'shotgun' | 'rifle' | 'beanbag' | 'taser' | 'punch' | 'car';
+        dead: boolean;
+        p: Vec3;
+        dir: Vec3;
+        size: number;
+        burst?: true;
+      }
+    >
+  /** One of them bit an officer. */
+  | E<'critterBite', { hp: number; at: { x: number; z: number } }>
+  /** The flood starts (`n` 1), then a third and two thirds of the way through it. */
+  | E<'critterWave', { n: number; left: number }>
+  /** Kibble hits the ground and they all go for it. */
+  | E<'critterFood', { at: Vec3 }>
+  | E<'critterSupply', { heal?: true }>
+  | E<'crittersCleared', { killed: number; bites: number }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -520,6 +544,12 @@ export const SIM_EVENT_TYPES = [
   'hordeWindup',
   'hordeShot',
   'witnessCall',
+  'critterHit',
+  'critterBite',
+  'critterWave',
+  'critterFood',
+  'critterSupply',
+  'crittersCleared',
   'tell',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
