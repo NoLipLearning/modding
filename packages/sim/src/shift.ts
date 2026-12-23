@@ -65,6 +65,8 @@ export type ShiftCall = {
   site?: Site;
   /** "Domestic disturbance" (the incident title without its story place). */
   kind: string;
+  /** The K9 turned up on this one (he comes to one call a shift at most). */
+  k9?: true;
   /** "Alder Court" (from the site id). */
   place: string;
   /** Where dispatch sends you: the site's street address or landmark (else its place name). */
@@ -836,6 +838,10 @@ function carry(from: Officer, to: Officer): void {
   else delete to.away;
 }
 
+/** The K9 comes to one call a shift at most, and never on a first shift or the ride-along. */
+const noDog = (shift: Shift): boolean =>
+  !!shift.opts.firstShift || !!shift.opts.tutorial || shift.calls.some((c) => c.k9);
+
 function startCall(shift: Shift, c: ShiftCall): void {
   const tut = shift.opts.tutorial?.id === c.incidentId ? shift.opts.tutorial : undefined;
   const inc = tut ?? shift.opts.incidents.find((i) => i.id === c.incidentId)!;
@@ -852,6 +858,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
     ...(shift.opts.mods?.length ? { mods: shift.opts.mods } : {}),
     ...(equipmentOf(shift.opts) ? { equipment: equipmentOf(shift.opts)! } : {}),
     ...(shift.opts.ragdoll ? { ragdoll: shift.opts.ragdoll } : {}),
+    ...(noDog(shift) ? { k9: false } : {}),
   });
   // A roadside stop has your car in its scene already (behind the stopped car, light bar on):
   // the unit's car becomes that one, and everyone starts on foot at the stop.
@@ -893,6 +900,7 @@ function closeCall(shift: Shift): void {
   c.state = 'done';
   c.endedAt = shift.t;
   c.recording = recording;
+  if (w.k9 && w.k9.phase !== 'waiting') c.k9 = true;
   noteWhatHappened(c);
   c.result = {
     grade: review.grade,
