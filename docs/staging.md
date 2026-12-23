@@ -45,7 +45,7 @@ Made for one call but free for any. They stand on the ground at their middle and
 | `churchSign`, `parkingSign`            | lettered signs (`text`, lines split with `\n`)                                                                            |
 | `yardFence`, `yardPole`                | chain link along x (`len`) and a tall floodlight pole (`h`)                                                               |
 | `dirtLot`, `tanPad`, `field`           | flat ground, `w` by `d`: gravel and clay, cracked concrete, dry grass (`color`; `plain` for one flat colour)              |
-| `parkingBays`, `roadEdge`, `tallGrass` | painted bays along z (`len`, `deep`), a broken road edge along z (`len`, `w`, `color`), a verge along x (`len`, `d`, `h`) |
+| `parkingBays`, `roadEdge`, `tallGrass` | painted bays along z (`len`, `deep`), a broken road edge along z (`len`, `w`, `color`), a verge along x (`len`, `d`, `h`; `green` for a lush one instead of a dry one) |
 
 Two cars belong to it: car type `workTruck` (its driver's door opens, `setWindow` winds the glass) and
 `patrolSuv` (only with `police`; `rearDoor` swings, with a bench behind the cage). Paperwork for a hand

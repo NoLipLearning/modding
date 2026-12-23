@@ -230,7 +230,7 @@ export function drawCaptions(
 }
 
 /** The latest dispatch line, top centre, styled as shoulder-radio traffic. */
-function drawRadio(
+export function drawRadio(
   ctx: CanvasRenderingContext2D,
   list: readonly Caption[],
   px: number,
@@ -242,8 +242,18 @@ function drawRadio(
   const lines = wrapLines(ctx, c.text, Math.min(620, W * 0.48), size);
   const lineH = size + Math.round(size * 0.4);
   ctx.font = `500 ${size}px "Barlow",sans-serif`;
-  // Never narrower than its own heading and the skip key beside it.
-  const w = Math.max(size * 17, ...lines.map((l) => ctx.measureText(l).width + size * 1.6));
+  const wide = Math.max(...lines.map((l) => ctx.measureText(l).width + size * 1.6));
+  // Never narrower than its own heading with the skip key beside it. Both have a smallest size of
+  // their own, so measure them: the caption's size says nothing about how wide they come out.
+  const heading = 'DISPATCH · RADIO';
+  const skip = skipKey ? `${skipKey}  skip` : '';
+  const headPx = Math.max(14, Math.round((size * 0.62) / textScale()));
+  const skipPx = Math.max(16, Math.round((size * 0.62) / textScale()));
+  ctx.font = `700 ${fs(headPx)}px ${MONO}`;
+  const headW = ctx.measureText(heading).width;
+  ctx.font = `600 ${fs(skipPx)}px ${MONO}`;
+  const skipW = skip ? ctx.measureText(skip).width + 24 : 10;
+  const w = Math.max(size * 17, wide, headW + 2 * skipW);
   const top = 26;
   const h = lines.length * lineH + size * 1.9;
   ctx.fillStyle = 'rgba(6,14,24,.6)';
@@ -252,24 +262,14 @@ function drawRadio(
   ctx.fill();
   ctx.fillStyle = CAPTION_COLOR.DISPATCH!;
   ctx.fillRect(W / 2 - w / 2, top, 3, h);
-  txt(
-    ctx,
-    'DISPATCH · RADIO',
-    W / 2,
-    top + size * 1.15,
-    Math.max(14, Math.round((size * 0.62) / textScale())),
-    CAPTION_COLOR.DISPATCH!,
-    'center',
-    MONO,
-    '700',
-  );
-  if (skipKey)
+  txt(ctx, heading, W / 2, top + size * 1.15, headPx, CAPTION_COLOR.DISPATCH!, 'center', MONO, '700');
+  if (skip)
     txt(
       ctx,
-      `${skipKey}  skip`,
+      skip,
       W / 2 + w / 2 - 10,
       top + size * 1.15,
-      Math.max(16, Math.round((size * 0.62) / textScale())),
+      skipPx,
       'rgba(235,244,255,.9)',
       'right',
       MONO,
