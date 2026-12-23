@@ -1,5 +1,6 @@
 {
  "calls": [
+  "real-ten-dollars-of-regular",
   "real-eighty-dollar-ticket",
   "bar-fight",
   "grill-incident",
@@ -58,6 +59,78 @@
   "ride-along"
  ],
  "people": [
+  {
+   "id": "s-real-ten-dollars-of-regular",
+   "group": "suspect",
+   "name": "Mr. Rudd",
+   "call": "Ten Dollars of Regular",
+   "bio": "Bought ten dollars of gas and would like to pump it.",
+   "quote": "Fuck you, arrest me.",
+   "where": "Ten Dollars of Regular",
+   "slot": "real-ten-dollars-of-regular/driver",
+   "sex": "m",
+   "look": {
+    "incident": "real-ten-dollars-of-regular",
+    "who": "driver",
+    "seed": 7
+   },
+   "hint": "A heavy working man in his late fifties with a rough, gravelly voice, short-tempered, an easy western drawl",
+   "lines": []
+  },
+  {
+   "id": "b-real-ten-dollars-of-regular-buddy",
+   "group": "bystander",
+   "name": "Gil",
+   "call": "Ten Dollars of Regular",
+   "bio": "Was at the gas station when it caught fire.",
+   "quote": "I'm just riding with him.",
+   "where": "Ten Dollars of Regular",
+   "slot": "real-ten-dollars-of-regular/buddy",
+   "sex": "m",
+   "look": {
+    "incident": "real-ten-dollars-of-regular",
+    "who": "civ:buddy",
+    "seed": 7
+   },
+   "hint": "A laid-back man in his thirties with a flat, sleepy voice",
+   "lines": []
+  },
+  {
+   "id": "b-real-ten-dollars-of-regular-clerk",
+   "group": "bystander",
+   "name": "Station Attendant",
+   "call": "Ten Dollars of Regular",
+   "bio": "Was at the gas station when it caught fire.",
+   "quote": "I called somebody.",
+   "where": "Ten Dollars of Regular",
+   "slot": "real-ten-dollars-of-regular/clerk",
+   "sex": "m",
+   "look": {
+    "incident": "real-ten-dollars-of-regular",
+    "who": "civ:clerk",
+    "seed": 7
+   },
+   "hint": "A mild, careful man in his forties with a light, slightly nasal voice",
+   "lines": []
+  },
+  {
+   "id": "b-real-ten-dollars-of-regular-filmer",
+   "group": "bystander",
+   "name": "Woman Filming",
+   "call": "Ten Dollars of Regular",
+   "bio": "Was at the gas station when it caught fire.",
+   "quote": "I'm getting all of this.",
+   "where": "Ten Dollars of Regular",
+   "slot": "real-ten-dollars-of-regular/filmer",
+   "sex": "f",
+   "look": {
+    "incident": "real-ten-dollars-of-regular",
+    "who": "civ:filmer",
+    "seed": 7
+   },
+   "hint": "A loud woman in her thirties with a bright, carrying voice",
+   "lines": []
+  },
   {
    "id": "s-real-eighty-dollar-ticket",
    "group": "suspect",
@@ -133,6 +206,1090 @@
  ],
  "lines": [
   {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/hi-683af6",
+   "t": "Hi."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/all-right-come-on-around-for-852d46",
+   "t": "All right. Come on around for me."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/you-got-any-weapons-on-you-79bc76",
+   "t": "You got any weapons on you?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/no-62366f",
+   "t": "No.",
+   "how": "annoyed, blunt"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/you-sure-0173cc",
+   "t": "You sure?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/yeah-a87f43",
+   "t": "Yeah.",
+   "how": "annoyed, blunt"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/okay-ba9eeb",
+   "t": "Okay."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/hey-hold-up-boss-were-talking-9da6f4",
+   "t": "Hey. Hold up, boss, we're talking first."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/i-just-paid-for-this-052318",
+   "t": "I just paid for this-",
+   "how": "annoyed, blunt"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/were-talking-first-a06dbf",
+   "t": "We're talking first."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/fuck-you-arrest-me-429cf9",
+   "t": "Fuck you, arrest me.",
+   "how": "annoyed, blunt"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/okay-turn-around-646495",
+   "t": "Okay. Turn around."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/okay-pump-your-gas-then-were-bb0ab5",
+   "t": "Okay. Pump your gas. Then we're talking."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/were-going-to-have-a-conversation-e31c88",
+   "t": "We're going to have a conversation."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/sir-im-going-to-talk-to-2e7104",
+   "t": "Sir, I'm going to talk to you right now. You want to listen to me?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/you-can-talk-to-me-but-824ec0",
+   "t": "You can talk to me, but you can wait till I put this in the pump.",
+   "how": "angry, fed up, talking over people"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/the-reason-im-talking-to-you-3873b9",
+   "t": "The reason I'm talking to you is because-"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/that-asshole-over-there-on-lake-3cfab4",
+   "t": "That asshole over there on Lake Patrol. That asshole works for the county Lake Patrol. I don't give a shit, I used to work for you guys, too.",
+   "how": "angry, fed up, talking over people"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/okay-thats-not-the-problem-at-b1ad4d",
+   "t": "Okay, that's not the problem at this point. The problem is you were someplace you were not supposed to be. You were told to leave."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/and-i-left-134e0f",
+   "t": "And I left.",
+   "how": "angry, fed up, talking over people"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/and-you-left-spinning-tires-and-b6f641",
+   "t": "And you left spinning tires and ripping out of there."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/he-shouldnt-have-threatened-me-71f14d",
+   "t": "He shouldn't have threatened me.",
+   "how": "angry, fed up, talking over people"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/what-did-he-do-what-did-ec0d78",
+   "t": "What did he do? What did he say?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/he-said-fuckin-leave-or-theyre-e8f8ca",
+   "t": "He said fuckin' leave or they're not going to find you around here again. That's what he said to me.",
+   "how": "angry, fed up, talking over people"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/okay-well-you-can-explain-that-e0f314",
+   "t": "Okay, well, you can explain that in court. Okay?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/you-said-apparently-you-said-you-7a33b4",
+   "t": "You said, apparently you said you can go ahead and ticket me. You're going to. All right? Now, we don't need to elevate this any higher, 'cause I don't want to take you in-"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/you-keep-that-up-were-going-944845",
+   "t": "You keep that up, we're going to.",
+   "how": "angry, fed up, talking over people"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/were-not-going-to-99bdd6",
+   "t": "We're not going to."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/try-me-444200",
+   "t": "Try me.",
+   "how": "angry, fed up, talking over people"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/were-not-taking-it-any-higher-a76189",
+   "t": "We're not taking it any higher if we both go ahead and relax. So here I go. I just relaxed."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/its-a-ticket-for-the-tires-3a0d6a",
+   "t": "It's a ticket. For the tires. You get a ticket, I get lunch. That's all this is."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/what-are-you-going-in-your-23cbff",
+   "t": "What are you going in your truck for?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/try-it-6537a6",
+   "t": "Try it.",
+   "how": "defiant, contemptuous"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/wheres-your-wheres-your-license-a8f21a",
+   "t": "Where's your, where's your license?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/up-your-ass-593d20",
+   "t": "Up your ass.",
+   "how": "defiant, contemptuous"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/give-me-your-license-please-f24184",
+   "t": "Give me your license, please."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/i-dont-have-to-give-you-5a9117",
+   "t": "I don't have to give you shit.",
+   "how": "defiant, contemptuous"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/turn-around-and-give-me-your-c5c87d",
+   "t": "Turn around and give me your license."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/no-you-didnt-tell-me-i-83fd43",
+   "t": "No, you didn't tell me I was under arrest or nothing.",
+   "how": "defiant, contemptuous"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/sir-i-need-your-license-4878a9",
+   "t": "Sir, I need your license."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/nope-b18fb1",
+   "t": "Nope.",
+   "how": "defiant, contemptuous"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/turn-around-put-your-hands-behind-06a82a",
+   "t": "Turn around. Put your hands behind your back."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/its-for-the-tires-peeling-out-ccddbb",
+   "t": "It's for the tires. Peeling out in a boat ramp. It's a hundred and ten dollars and you go home."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/what-am-i-being-arrested-for-3237b0",
+   "t": "What am I being arrested for?",
+   "how": "defiant, angry"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/youre-not-being-arrested-yet-if-25e314",
+   "t": "You're not being arrested yet. If you give me your license, it's not going to be a problem. We will back this off right now.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/you-use-that-stun-gun-on-64aa60",
+   "t": "You use that stun gun on me-",
+   "how": "defiant, angry"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/you-are-going-to-go-into-0158fe",
+   "t": "You are going to go into a set of cuffs and you're going to go to jail. All I'm asking for is your license right now to identify who you are.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/youre-you-are-not-cooperating-for-adb1e0",
+   "t": "You're, you are not cooperating for having committed a, a crime on a-",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/come-over-here-first-away-from-089b7c",
+   "t": "Come over here first. Away from the pump.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/what-a-misdemeanor-a-misdemeanor-asshole-1a23a6",
+   "t": "What, a misdemeanor? A misdemeanor, asshole? It's a ten dollar-",
+   "how": "furious, disbelieving"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/its-the-tires-you-peeled-out-f7a404",
+   "t": "It's the tires. You peeled out. It's a ticket for the tires.",
+   "how": "stumbling, losing his thread"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/come-over-here-away-from-the-4bd831",
+   "t": "Come over here. Away from the pump.",
+   "how": "stumbling, losing his thread"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/you-gonna-do-something-or-can-051c57",
+   "t": "You gonna do something, or can I pump my gas?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/pump-your-gas-dd8bff",
+   "t": "Pump your gas."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/thats-what-i-thought-817808",
+   "t": "That's what I thought."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/for-the-tires-1f1f0d",
+   "t": "For the tires.",
+   "how": "puzzled, calming down"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/for-the-tires-1f1f0d",
+   "t": "For the tires."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/thats-what-this-is-the-tires-1ae76b",
+   "t": "That's what this is? The tires?",
+   "how": "puzzled, calming down"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/thats-what-this-is-f07c95",
+   "t": "That's what this is."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/well-why-didnt-you-say-that-f10044",
+   "t": "Well, why didn't you say that?",
+   "how": "puzzled, calming down"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/i-was-getting-to-it-fa3754",
+   "t": "I was getting to it."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/you-kept-talking-f6fb8f",
+   "t": "You kept talking."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/its-in-my-back-pocket-hang-69eca2",
+   "t": "It's in my back pocket. Hang on. I'm not reaching."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/thank-you-3c6945",
+   "t": "Thank you."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/i-used-to-work-for-you-fc64fb",
+   "t": "I used to work for you guys."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/you-said-171558",
+   "t": "You said."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/hundred-and-ten-sign-there-cf4542",
+   "t": "Hundred and ten. Sign there."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/you-know-what-slow-down-in-4e2134",
+   "t": "You know what? Slow down in the parking lot."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/can-i-pump-my-gas-now-f521ee",
+   "t": "Can I pump my gas now?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/yeah-a87f43",
+   "t": "Yeah."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/ten-dollars-c59908",
+   "t": "Ten dollars."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/thats-it-702cc3",
+   "t": "That's it?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/thats-it-702cc3",
+   "t": "That's it."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/well-shit-have-a-good-one-d786d5",
+   "t": "Well, shit. Have a good one."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/thank-you-3c6945",
+   "t": "Thank you."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/thats-all-youre-getting-f08754",
+   "t": "That's all you're getting?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/thats-all-i-got-302caa",
+   "t": "That's all I got."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/okay-now-what-do-you-want-6f4871",
+   "t": "Okay. Now what do you want?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/you-peeled-out-of-the-boat-a6ba50",
+   "t": "You peeled out of the boat ramp. It's a ticket for the tires."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/i-forget-0a9cb7",
+   "t": "I forget."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/yeah-i-did-do-that-4a1de6",
+   "t": "Yeah. I did do that."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/you-have-a-good-day-then-bb152b",
+   "t": "You have a good day, then."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/you-too-877e17",
+   "t": "You too."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/what-for-ea80c3",
+   "t": "What for?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/cause-ive-got-a-taser-and-59a8dd",
+   "t": "'Cause I've got a taser, and that's gasoline."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/huh-ee8d74",
+   "t": "Huh."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/okay-im-away-from-it-what-57da75",
+   "t": "Okay. I'm away from it. What am I being arrested for?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/the-tires-you-peeled-out-its-802cbf",
+   "t": "The tires. You peeled out. It's a ticket."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/turn-around-hands-behind-your-back-1f34f2",
+   "t": "Turn around. Hands behind your back."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/you-still-didnt-say-4061f0",
+   "t": "You still didn't say."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/this-is-about-the-tires-isnt-4541ce",
+   "t": "This is about the tires, isn't it?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/yep-519f3a",
+   "t": "Yep."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/get-on-the-ground-now-9a51bc",
+   "t": "Get on the ground now!",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/come-here-come-here-come-here-09ca60",
+   "t": "Come here! Come here! Come here!",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-filmer",
+   "k": "civilian/guy-just-got-tased-751e8f",
+   "t": "Guy just got tased."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-filmer",
+   "k": "civilian/fire-fire-at-the-gas-station-6a965c",
+   "t": "Fire! Fire at the gas station!",
+   "how": "alarmed, yelling across a parking lot"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/lay-down-on-the-ground-get-d820c4",
+   "t": "Lay down! On the ground! Get on the ground!",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/wait-dude-i-got-burns-all-a2bb66",
+   "t": "Wait, dude, I got burns all over me!",
+   "how": "panicking, in pain, yelling"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/i-know-i-i-know-caa267",
+   "t": "I know, I, I know.",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/dude-its-hot-777449",
+   "t": "Dude, it's hot!",
+   "how": "panicking, in pain, yelling"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/lay-on-the-ground-roll-over-0a66a8",
+   "t": "Lay on the ground. Roll over. Roll over.",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/youre-being-a-3ac4aa",
+   "t": "You're being a-",
+   "how": "panicking, in pain, yelling"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/okay-yes-214921",
+   "t": "Okay. Yes.",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-filmer",
+   "k": "civilian/its-on-fire-you-guys-need-8ce1ea",
+   "t": "It's on fire! You guys need to move!",
+   "how": "alarmed, yelling across a parking lot"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/stay-there-722936",
+   "t": "Stay there.",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/you-move-the-truck-54cd05",
+   "t": "You! Move the truck!",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/move-the-truck-4fa2b1",
+   "t": "Move the truck.",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/call-the-fire-department-d2cd91",
+   "t": "Call the fire department.",
+   "how": "out of breath, shaken"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/get-my-phone-and-wallet-please-f44b93",
+   "t": "Get my phone and wallet, please.",
+   "how": "in pain, bitter, worn out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/look-e6ef56",
+   "t": "Look-",
+   "how": "out of breath, shaken"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/all-i-asked-you-was-why-6fd97b",
+   "t": "All I asked you was why I was being arrested, and you wouldn't explain it to me.",
+   "how": "in pain, bitter, worn out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/listen-to-me-cc8b82",
+   "t": "Listen to me.",
+   "how": "out of breath, shaken"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/dude-stop-pulling-it-hurts-c009e0",
+   "t": "Dude, stop pulling, it hurts.",
+   "how": "in pain, bitter, worn out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/stop-stop-hold-still-okay-are-132525",
+   "t": "Stop, stop. Hold still. Okay. Are you okay?",
+   "how": "out of breath, shaken"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/no-im-not-i-got-burns-e87bfb",
+   "t": "No, I'm not. I got burns all over my hands and shit.",
+   "how": "in pain, bitter, worn out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/okay-were-going-to-get-you-e6a7c1",
+   "t": "Okay. We're going to get you off the ground. Okay?",
+   "how": "out of breath, shaken"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-clerk",
+   "k": "civilian/hey-partner-how-do-you-put-3002eb",
+   "t": "Hey, partner, how do you put this out?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/okay-good-fa623e",
+   "t": "Okay, good.",
+   "how": "out of breath, shaken"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/would-you-tell-my-buddy-hey-13fb45",
+   "t": "Would you tell my buddy, hey, Gil, take my truck and move it.",
+   "how": "in pain, bitter, worn out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-buddy",
+   "k": "civilian/no-62366f",
+   "t": "No."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-filmer",
+   "k": "civilian/hey-you-you-good-you-got-ad0513",
+   "t": "Hey, you, you good? You got backup coming?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/hold-still-im-gonna-get-you-1640ae",
+   "t": "Hold still. I'm gonna get you up.",
+   "how": "out of breath, shaken"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/twelve-im-at-the-uh-lost-21c97e",
+   "t": "Twelve. I'm at the, uh, Lost Chance.",
+   "how": "out of breath, flustered"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/last-change-last-uh-a6d740",
+   "t": "Last Change. Last, uh.",
+   "how": "out of breath, flustered"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/i-need-medical-and-backup-at-4421d0",
+   "t": "I need medical and backup at my location.",
+   "how": "out of breath, flustered"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/its-last-chance-something-dcdb9c",
+   "t": "It's Last Chance something.",
+   "how": "out of breath, flustered"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/whats-your-address-bf2777",
+   "t": "What's your address?",
+   "how": "out of breath, flustered"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-clerk",
+   "k": "civilian/uhh-2ac559",
+   "t": "Uhh-"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/yes-4e9f35",
+   "t": "Yes.",
+   "how": "out of breath, flustered"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-clerk",
+   "k": "civilian/forty-four-dry-lake-road-027af1",
+   "t": "Forty-four Dry Lake Road."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/yeah-get-me-everybody-you-can-5715c7",
+   "t": "Yeah. Get me everybody you can.",
+   "how": "out of breath, flustered"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/all-right-look-look-look-look-2b39d3",
+   "t": "All right. Look, look, look, look. I'm gonna get you off the ground. Give me your hands.",
+   "how": "out of breath, flustered"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/im-going-to-sit-you-on-f3a48f",
+   "t": "I'm going to sit you on the back of your truck.",
+   "how": "out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/can-i-grab-my-wallet-1aacc5",
+   "t": "Can I grab my wallet?",
+   "how": "sore, worn out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/well-get-that-off-the-ground-a9ca5d",
+   "t": "We'll get that off the ground in a minute.",
+   "how": "out of breath"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/it-doesnt-work-that-way-it-d52501",
+   "t": "It doesn't work that way. It won't work for you either, unless you have the key.",
+   "how": "sore, dry, worn out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/all-right-all-right-for-ten-2b72d7",
+   "t": "All right! All right. For ten dollars of gas.",
+   "how": "in pain, giving up"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "officer",
+   "k": "officer/im-getting-to-that-e46df0",
+   "t": "I'm getting to that."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/i-just-want-my-gas-9caf74",
+   "t": "I just want my gas."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/i-already-paid-e4b568",
+   "t": "I already paid."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/its-my-wallet-f8599c",
+   "t": "It's my wallet."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/go-ahead-and-film-it-7664de",
+   "t": "Go ahead and film it."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/hang-on-009a6d",
+   "t": "Hang on."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/im-pumping-my-gas-d9839f",
+   "t": "I'm pumping my gas."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/dont-yell-at-me-7241e5",
+   "t": "Don't yell at me.",
+   "how": "frightened, angry"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/i-am-calm-e7a097",
+   "t": "I am calm."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/you-calm-down-b49715",
+   "t": "You calm down."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/okay-was-that-so-hard-f31b50",
+   "t": "Okay. Was that so hard?"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/you-didnt-say-what-for-4e8336",
+   "t": "You didn't say what for."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/aaaah-e73920",
+   "t": "Aaaah!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/aaah-oh-shit-c5e880",
+   "t": "Aaah! Oh, shit!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/aaah-53eb38",
+   "t": "Aaah!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/ow-5a3424",
+   "t": "Ow!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/ow-hey-f65b3b",
+   "t": "Ow! Hey!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/oh-god-8b3ffa",
+   "t": "Oh God!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/aah-my-eyes-351db4",
+   "t": "Aah! My eyes!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/ohhh-3dfe00",
+   "t": "Ohhh.",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/ow-ow-b86b8f",
+   "t": "Ow. Ow.",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/get-off-me-d4c69f",
+   "t": "Get off me!",
+   "how": "furious, yelling"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "s-real-ten-dollars-of-regular",
+   "k": "driver/all-right-all-right-29fc3c",
+   "t": "All right! All right.",
+   "how": "in pain, groaning, giving up"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-buddy",
+   "k": "civilian/whoa-whoa-e47b92",
+   "t": "Whoa! Whoa!",
+   "how": "startled"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-buddy",
+   "k": "civilian/im-just-riding-with-him-5ca8bb",
+   "t": "I'm just riding with him."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-clerk",
+   "k": "civilian/oh-my-god-08795a",
+   "t": "Oh my God.",
+   "how": "startled"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-clerk",
+   "k": "civilian/i-called-somebody-7f79e3",
+   "t": "I called somebody."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-filmer",
+   "k": "civilian/holy-shit-63c26f",
+   "t": "Holy shit.",
+   "how": "startled"
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "b-real-ten-dollars-of-regular-filmer",
+   "k": "civilian/im-getting-all-of-this-df098f",
+   "t": "I'm getting all of this."
+  },
+  {
+   "call": "real-ten-dollars-of-regular",
+   "who": "narrator",
+   "k": "narrator/gas-station-dry-lake-road-d1133d",
+   "t": "Gas station, Dry Lake Road."
+  },
+  {
    "call": "real-eighty-dollar-ticket",
    "who": "officer",
    "k": "officer/hello-4f9f2c",
@@ -197,12 +1354,6 @@
    "who": "s-real-eighty-dollar-ticket",
    "k": "driver/ive-driven-it-up-here-a-715b1f",
    "t": "I've driven it up here a lot."
-  },
-  {
-   "call": "real-eighty-dollar-ticket",
-   "who": "officer",
-   "k": "officer/okay-ba9eeb",
-   "t": "Okay."
   },
   {
    "call": "real-eighty-dollar-ticket",
@@ -1289,12 +2440,6 @@
    "k": "driver/well-can-you-just-stand-me-0b209e",
    "t": "Well, can you just stand me up?",
    "how": "sore, gruff, tired"
-  },
-  {
-   "call": "real-eighty-dollar-ticket",
-   "who": "officer",
-   "k": "officer/yeah-a87f43",
-   "t": "Yeah."
   },
   {
    "call": "real-eighty-dollar-ticket",
@@ -3203,12 +4348,6 @@
   {
    "call": "bar-fight",
    "who": "officer",
-   "k": "officer/turn-around-hands-behind-your-back-1f34f2",
-   "t": "Turn around. Hands behind your back."
-  },
-  {
-   "call": "bar-fight",
-   "who": "officer",
    "k": "officer/twelve-can-i-get-a-medic-87a868",
    "t": "Twelve, can I get a medic in here?"
   },
@@ -4387,12 +5526,6 @@
    "who": "officer",
    "k": "officer/so-whose-is-it-1ed5b0",
    "t": "So whose is it?"
-  },
-  {
-   "call": "grill-incident",
-   "who": "officer",
-   "k": "officer/thank-you-3c6945",
-   "t": "Thank you."
   },
   {
    "call": "grill-incident",
@@ -5669,12 +6802,6 @@
   {
    "call": "domestic-3b",
    "who": "officer",
-   "k": "officer/turn-around-put-your-hands-behind-06a82a",
-   "t": "Turn around. Put your hands behind your back."
-  },
-  {
-   "call": "domestic-3b",
-   "who": "officer",
    "k": "officer/what-about-your-moms-place-eeb83a",
    "t": "What about your mom's place?"
   },
@@ -5719,12 +6846,6 @@
    "who": "officer",
    "k": "officer/you-got-somewhere-to-sleep-tonight-62ded9",
    "t": "You got somewhere to sleep tonight?"
-  },
-  {
-   "call": "domestic-3b",
-   "who": "officer",
-   "k": "officer/you-sure-0173cc",
-   "t": "You sure?"
   },
   {
    "call": "domestic-3b",
@@ -25279,12 +26400,6 @@
    "who": "officer",
    "k": "officer/why-do-you-have-a-fork-57e6af",
    "t": "Why do you have a fork?"
-  },
-  {
-   "call": "drunk-disorderly",
-   "who": "officer",
-   "k": "officer/yep-519f3a",
-   "t": "Yep."
   },
   {
    "call": "drunk-disorderly",
