@@ -303,11 +303,15 @@ class Studio:
                     if c['id'] not in by:
                         by[c['id']] = {**c, 'lines': []}
                         data['characters'].append(by[c['id']])
-                have = {(p, l['k']) for p, c in by.items() for l in c.get('lines', [])}
+                have = {(p, l['k']): l for p, c in by.items() for l in c.get('lines', [])}
                 for l in nxt.get('lines', []):
-                    if l['who'] in by and (l['who'], l['k']) not in have:
-                        have.add((l['who'], l['k']))
-                        by[l['who']].setdefault('lines', []).append(dict(t=l['t'], k=l['k'], v=l['k'].split('/')[0]))
+                    if l['who'] in by:
+                        at = (l['who'], l['k'])
+                        if at not in have:
+                            have[at] = dict(t=l['t'], k=l['k'], v=l['k'].split('/')[0])
+                            by[l['who']].setdefault('lines', []).append(have[at])
+                        if l.get('how'):  # how it is said: "shouting, out of breath"
+                            have[at]['how'] = l['how']
                 # Old recordings whose words nobody says any more: the sheet only knows the start of them ("Hes in there…")
                 self.text_cache = {f'{l["voice"]}/{l["key"]}': l['text'] for l in E.latest_lines()}
                 for c in data.get('characters', []):
@@ -401,7 +405,8 @@ class Studio:
                     E.write_wav(wav, a)
                     live.time('save', time.perf_counter() - t)
                     t = time.perf_counter()
-                    problems = checker.check(a, re.sub(r'\[[^\]]*\]', '', it.text))
+                    how = '' if '/reaction/' in it.name else it.style
+                    problems = checker.check(a, re.sub(r'\[[^\]]*\]', '', it.text), how)
                     live.time('check', time.perf_counter() - t)
                     if problems and it.attempt == first.get(it.name, it.attempt):
                         with state:
@@ -409,7 +414,8 @@ class Studio:
                         self.edit(out / 'attempts.json', lambda d: d.__setitem__(it.name, it.attempt + 1), {})
                         wav.unlink(missing_ok=True)
                         live.log(f'RETAKE {it.name}: {"; ".join(problems)}', 'warn')
-                        retakes.put(Item(it.name, it.text, it.ref, it.seedkey, it.sig, it.attempt + 1, it.n, it.style, it.gen))
+                        retakes.put(Item(it.name, it.text, it.ref, it.seedkey, it.sig, it.attempt + 1, it.n,
+                                         E.plainer(how, problems) if how else it.style, it.gen))
                         continue
                     landed = False
                     with self.clip_lock:  # a Redo on this person waits for the clip to land, or the clip is thrown away
@@ -533,7 +539,7 @@ class Studio:
         live = live or self.live
         todo, _ = E.plan(self.args(voices), live)
         heard = self.heard_counts()
-        items = [Item(j.name, j.text, j.voice, j.key, E.stamp(j), j.attempt, heard.get(j.name, 0)) for j in todo]
+        items = [Item(j.name, j.text, j.voice, j.key, E.stamp(j), j.attempt, heard.get(j.name, 0), style=j.how) for j in todo]
         if self.settings['order'] == 'heard':
             items.sort(key=lambda i: -i.n)  # stable: ties keep the game's order
             live.log(f'Order: most-heard first ({sum(1 for i in items if i.n)} of {len(items)} lines were heard '
@@ -990,10 +996,11 @@ class Studio:
                 if not l.get('t') or '{' in l['t']:
                     continue
                 name = f'cast/{pid}/{l["k"]}'
-                sig = sha(f'{E.SETTINGS}|{rh}|{l["t"]}'.encode())
-                if name != force and (name in done_elsewhere or (name in have and read_text(self.out / (name + '.sig')) == sig)):
+                how = l.get('how') or ''
+                sig = E.styled(sha(f'{E.SETTINGS}|{rh}|{l["t"]}'.encode()), how)
+                if name != force and (name in done_elsewhere or (name in have and E.same(read_text(self.out / (name + '.sig')), sig))):
                     continue
-                items.append(Item(name, l['t'], str(ref), pid + '/' + l['k'], sig, attempts.get(name, 0), n=int(l.get('n') or 0), gen=gen))
+                items.append(Item(name, l['t'], str(ref), pid + '/' + l['k'], sig, attempts.get(name, 0), n=int(l.get('n') or 0), style=how, gen=gen))
             if reactions:
                 for r in (['scream'] if sample else REACTIONS):
                     name = f'cast/{pid}/reaction/{r}'

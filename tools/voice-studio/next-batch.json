@@ -1,5 +1,6 @@
 {
  "calls": [
+  "real-eighty-dollar-ticket",
   "bar-fight",
   "grill-incident",
   "domestic-3b",
@@ -10,6 +11,78 @@
   "shared"
  ],
  "people": [
+  {
+   "id": "s-real-eighty-dollar-ticket",
+   "group": "suspect",
+   "name": "Ms. Dobbins",
+   "call": "The Eighty Dollar Ticket",
+   "bio": "A farm woman with a busted taillight who will not sign for it.",
+   "quote": "And you know, I don't drive it to Texas.",
+   "where": "The Eighty Dollar Ticket",
+   "slot": "real-eighty-dollar-ticket/driver",
+   "sex": "f",
+   "look": {
+    "incident": "real-eighty-dollar-ticket",
+    "who": "driver",
+    "seed": 7
+   },
+   "hint": "A sturdy country woman in her sixties with a husky, weathered voice, blunt and dry, a slow plains drawl",
+   "lines": []
+  },
+  {
+   "id": "b-real-eighty-dollar-ticket-helper",
+   "group": "bystander",
+   "name": "Yard Hand",
+   "call": "The Eighty Dollar Ticket",
+   "bio": "Stands around the gravel yard where the truck stops.",
+   "quote": "We're just working.",
+   "where": "The Eighty Dollar Ticket",
+   "slot": "real-eighty-dollar-ticket/helper",
+   "sex": "m",
+   "look": {
+    "incident": "real-eighty-dollar-ticket",
+    "who": "civ:helper",
+    "seed": 7
+   },
+   "hint": "A polite working man in his thirties with a soft, level voice, a little unsure",
+   "lines": []
+  },
+  {
+   "id": "b-real-eighty-dollar-ticket-onlooker",
+   "group": "bystander",
+   "name": "Man by the Door",
+   "call": "The Eighty Dollar Ticket",
+   "bio": "Stands around the gravel yard where the truck stops.",
+   "quote": "We saw the whole thing.",
+   "where": "The Eighty Dollar Ticket",
+   "slot": "real-eighty-dollar-ticket/onlooker",
+   "sex": "m",
+   "look": {
+    "incident": "real-eighty-dollar-ticket",
+    "who": "civ:onlooker",
+    "seed": 7
+   },
+   "hint": "A big easygoing man in his fifties with a deep, mild voice",
+   "lines": []
+  },
+  {
+   "id": "b-real-eighty-dollar-ticket-onlooker2",
+   "group": "bystander",
+   "name": "Other Man",
+   "call": "The Eighty Dollar Ticket",
+   "bio": "Stands around the gravel yard where the truck stops.",
+   "quote": "I didn't see anything.",
+   "where": "The Eighty Dollar Ticket",
+   "slot": "real-eighty-dollar-ticket/onlooker2",
+   "sex": "m",
+   "look": {
+    "incident": "real-eighty-dollar-ticket",
+    "who": "civ:onlooker2",
+    "seed": 7
+   },
+   "hint": "A nervous man in his forties with a light, reedy voice",
+   "lines": []
+  },
   {
    "id": "b-shoplifter-streamer",
    "group": "bystander",
@@ -48,6 +121,1946 @@
   }
  ],
  "lines": [
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/hello-4f9f2c",
+   "t": "Hello."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/hi-683af6",
+   "t": "Hi."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/so-whats-going-on-with-your-f571ac",
+   "t": "So, what's going on with your truck?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/its-been-hit-and-were-waiting-82d95e",
+   "t": "It's been hit, and we're waiting to see if I can't find a bed for it, a short bed. It's drivable."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/yeah-but-its-not-legal-cause-b71f9f",
+   "t": "Yeah, but it's not legal, 'cause you got a busted taillight."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/you-got-your-drivers-license-and-d4875c",
+   "t": "You got your driver's license and insurance on you?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/ive-driven-it-up-here-ever-3ffbc5",
+   "t": "I've driven it up here ever since it's been like this."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/how-long-ago-has-it-been-af5fc2",
+   "t": "How long ago has it been like that?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/probably-about-six-months-a974a1",
+   "t": "Probably about six months."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/oh-okay-well-youve-had-plenty-bd1674",
+   "t": "Oh, okay. Well, you've had plenty of time to get it fixed."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/ive-driven-it-up-here-a-715b1f",
+   "t": "I've driven it up here a lot."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/okay-ba9eeb",
+   "t": "Okay."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-drive-it-to-harlow-i-2c87be",
+   "t": "I drive it to Harlow. I drive it to Dunmore. I stay up at the interstate."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/you-live-here-in-town-6baa43",
+   "t": "You live here in town?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/no-my-names-dobbins-i-live-391a3c",
+   "t": "No, my name's Dobbins. I live out on Old Mill Road."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/dobbins-huh-3e3aad",
+   "t": "Dobbins, huh?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/yeah-dobbins-huh-a162c9",
+   "t": "Yeah. Dobbins, huh."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/gotcha-1caf01",
+   "t": "Gotcha."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/related-to-wade-f2bf99",
+   "t": "Related to Wade?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/im-his-mother-e1987f",
+   "t": "I'm his mother."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/oh-okay-de87cd",
+   "t": "Oh. Okay."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/drivers-license-and-insurance-38657b",
+   "t": "Driver's license and insurance."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/did-you-see-if-i-only-a5d2a4",
+   "t": "Did you see if I only- Where's my insurance-"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/all-right-appreciate-it-075465",
+   "t": "All right. Appreciate it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/yeah-busted-taillight-seems-to-be-9615ee",
+   "t": "Yeah, busted taillight seems to be a pattern with the Dobbinses."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/well-yall-had-a-headlight-out-2c1891",
+   "t": "Well, y'all had a headlight out on one of your cop cars the other night."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/we-did-5e8cc2",
+   "t": "We did?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/yeah-but-i-just-thought-id-90d44f",
+   "t": "Yeah, but I just thought I'd tell you."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/we-should-have-38c917",
+   "t": "We should have."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/yeah-i-guess-you-should-have-193b63",
+   "t": "Yeah, I guess you should have."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/all-right-sit-tight-for-me-3ab66a",
+   "t": "All right, sit tight for me."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/what-are-you-going-to-do-6988c0",
+   "t": "What are you going to do?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/i-havent-decided-yet-e41a28",
+   "t": "I haven't decided yet."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/im-gonna-give-you-these-back-412cfb",
+   "t": "I'm gonna give you these back. Get the light fixed."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/hang-on-which-car-had-the-90d378",
+   "t": "Hang on. Which car had the headlight out?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-dont-know-one-of-em-c57c1f",
+   "t": "I don't know. One of 'em. It was dark."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-couldnt-see-it-too-good-758b10",
+   "t": "I couldn't see it too good. It didn't have a headlight."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/okay-sit-tight-1b92b5",
+   "t": "Okay. Sit tight."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/stay-in-the-vehicle-6e14a3",
+   "t": "Stay in the vehicle."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/all-right-miss-dobbins-since-you-ce8343",
+   "t": "All right, Miss Dobbins. Since you informed me that you've had that for six months-"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/oh-yeah-and-were-just-looking-b63089",
+   "t": "Oh, yeah, and we're just looking for a bed, because we can't find a short bed. I mean, my brother's looking for it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/can-you-at-least-get-the-684af3",
+   "t": "Can you at least get the light?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-dont-know-if-i-can-5c7add",
+   "t": "I don't know if I can get the light. They've got lights on them, don't they? They do have lights in them, and they do work."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/well-its-broken-f23a3d",
+   "t": "Well, it's broken."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/yeah-i-know-its-broken-eb277b",
+   "t": "Yeah, I know it's broken."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/so-if-you-hit-your-brake-e755f1",
+   "t": "So if you hit your brake lights, that white bulb's gonna blind somebody at night."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/oh-okay-well-can-i-put-0598bd",
+   "t": "Oh, okay. Well, can I put red tape on it? Will that work?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/yeah-but-i-dont-think-i-48bcc0",
+   "t": "Yeah, but I don't think, I don't think red tape's gonna help you there. You don't have enough plastic to tape over."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/well-you-know-i-kind-of-0c4cf2",
+   "t": "Well, you know, I kind of hate to buy one if I'm gonna get the whole bed, and it's gonna have everything on it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/i-gotcha-c7805b",
+   "t": "I gotcha."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-know-i-just-dont-wanna-866271",
+   "t": "You know, I just don't wanna spend the money."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/i-understand-34b7d4",
+   "t": "I understand."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/and-you-know-i-dont-drive-808856",
+   "t": "And you know, I don't drive it to Texas. I don't drive it in the city. I go to Dunmore, Harlow. I'm going right now to check on cattle."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/okay-go-check-on-your-cattle-ad8fc7",
+   "t": "Okay. Go check on your cattle. Get the light."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/okay-well-i-did-issue-you-2b8ccf",
+   "t": "Okay. Well, I did issue you a, for a defective equipment. It's eighty dollars. You have until September sixteenth to take care of this."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/get-you-to-sign-there-with-7aa3c2",
+   "t": "Get you to sign there with the X's."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/so-you-dont-even-give-a-132f3e",
+   "t": "So you don't even give a warning for this?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/youve-been-driving-around-for-six-bcc35e",
+   "t": "You've been driving around for six months like that."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/you-know-what-fine-its-a-b442f7",
+   "t": "You know what? Fine. It's a warning. Give me that back."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/im-truthful-9e422d",
+   "t": "I'm truthful.",
+   "how": "stubborn, hurt"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/well-im-not-gonna-give-you-9228e1",
+   "t": "Well, I'm not gonna give you a warning for something you've been driving for six months."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/but-youve-seen-me-in-here-b065ad",
+   "t": "But you've seen me in here. You've seen me in Harlow.",
+   "how": "stubborn, hurt"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/no-i-havent-c1a751",
+   "t": "No, I haven't."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-had-to-have-ive-been-c6f791",
+   "t": "You had to have. I've been up here.",
+   "how": "stubborn, hurt"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/nope-b18fb1",
+   "t": "Nope."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/either-way-im-issuing-you-a-e8d5cd",
+   "t": "Either way, I'm issuing you a citation. Sign there, please."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/well-i-dont-wanna-sign-it-269523",
+   "t": "Well, I don't wanna sign it, because I don't wanna do eighty dollars.",
+   "how": "stubborn, hurt"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/you-dont-want-to-sign-it-bf4939",
+   "t": "You don't want to sign it?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/no-because-i-dont-think-that-c91368",
+   "t": "No, because I don't think that I deserve to pay eighty dollars for something that is fixable, and I can fix it, if that's all you want to do.",
+   "how": "stubborn, hurt"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/okay-go-ahead-and-step-out-b0045c",
+   "t": "Okay. Go ahead and step out of the car."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/its-not-saying-you-did-it-2dfe5e",
+   "t": "It's not saying you did it. It just says you'll show up."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/okay-im-writing-refused-you-still-a3d5f3",
+   "t": "Okay. I'm writing refused. You still owe it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/show-up-where-5b6a08",
+   "t": "Show up where?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/court-if-you-want-to-fight-cd13df",
+   "t": "Court. If you want to fight it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-dont-want-to-go-to-b4297c",
+   "t": "I don't want to go to court."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/then-you-pay-it-a88dc2",
+   "t": "Then you pay it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-dont-want-to-pay-it-d0e9da",
+   "t": "I don't want to pay it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/no-im-not-signing-it-deacfe",
+   "t": "No. I'm not signing it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/and-thats-all-it-is-4ebcde",
+   "t": "And that's all it is."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/thats-all-it-is-dea6c1",
+   "t": "That's all it is."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/give-me-the-pen-11b9fc",
+   "t": "Give me the pen."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/thats-a-dumb-pen-149e6b",
+   "t": "That's a dumb pen."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/have-a-good-day-miss-dobbins-3aff32",
+   "t": "Have a good day, Miss Dobbins."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/eighty-dollars-46eab3",
+   "t": "Eighty dollars."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/so-i-dont-have-to-sign-a64b03",
+   "t": "So I don't have to sign it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/no-62366f",
+   "t": "No."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/well-why-didnt-you-say-that-f10044",
+   "t": "Well, why didn't you say that?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/thats-it-702cc3",
+   "t": "That's it?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/thats-it-red-tape-a-new-3e0e0e",
+   "t": "That's it. Red tape, a new bed, I don't care. Fix it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/well-okay-you-get-that-headlight-473390",
+   "t": "Well, okay. You get that headlight."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-can-keep-the-pen-74131b",
+   "t": "I can keep the pen?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/go-ahead-and-step-out-of-447788",
+   "t": "Go ahead and step out of the car.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/what-for-ea80c3",
+   "t": "What for?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/im-looking-for-it-4908ab",
+   "t": "I'm looking for it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/im-fine-right-here-30fe91",
+   "t": "I'm fine right here."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/no-what-for-132cba",
+   "t": "No. What for?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/im-getting-it-9ac70b",
+   "t": "I'm getting it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/out-for-a-light-327eee",
+   "t": "Out? For a light?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/no-62366f",
+   "t": "No.",
+   "how": "defiant, disbelieving"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/why-18f40e",
+   "t": "Why?",
+   "how": "defiant, disbelieving"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/cause-youre-under-arrest-step-out-ba660b",
+   "t": "'Cause you're under arrest. Step out.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/step-out-of-the-vehicle-bf1574",
+   "t": "Step out of the vehicle.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/no-im-not-cc9d16",
+   "t": "No, I'm not.",
+   "how": "defiant, disbelieving"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/step-out-a5207f",
+   "t": "Step out.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/step-out-im-giving-you-a-5c8a54",
+   "t": "Step out. I'm giving you a lawful order to step out.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-be-fair-with-me-and-3dd5c2",
+   "t": "You be fair with me and I'll be fair with you.",
+   "how": "defiant, angry"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/youre-under-arrest-98c337",
+   "t": "You're under arrest."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/im-placing-you-under-arrest-step-608fda",
+   "t": "I'm placing you under arrest. Step out.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-are-full-of-shit-because-22fa12",
+   "t": "You are full of shit, because you're not placing me under no damn arrest.",
+   "how": "defiant, angry"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/twelve-nine-7a4bf7",
+   "t": "Twelve, Nine.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/do-not-do-not-take-off-904f84",
+   "t": "Do not, do not take off.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/oh-shut-up-and-give-me-19cad5",
+   "t": "Oh, shut up and give me that and I'll sign it.",
+   "how": "fed up, grudging"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/step-out-were-beyond-that-f329f7",
+   "t": "Step out. We're beyond that.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/okay-here-sign-it-f683b6",
+   "t": "Okay. Here. Sign it.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/so-im-not-under-arrest-fc1210",
+   "t": "So I'm not under arrest."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/sign-it-230198",
+   "t": "Sign it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/im-signing-it-5ac207",
+   "t": "I'm signing it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/were-beyond-that-d17a1d",
+   "t": "We're beyond that.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-want-me-to-401f0c",
+   "t": "You want me to-",
+   "how": "startled, annoyed"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/twelve-f5352b",
+   "t": "Twelve.",
+   "how": "firm, clipped, raised voice"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/no-sir-no-im-not-sitting-bb129f",
+   "t": "No, sir. No. I'm not sitting here for that.",
+   "how": "frightened, angry"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-tased-me-in-my-own-cb40a7",
+   "t": "You tased me! In my own truck!",
+   "how": "frightened, angry"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-tased-me-in-my-own-a270b1",
+   "t": "You tased me! In my own truck! For a light!",
+   "how": "in pain, outraged"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/what-is-wrong-with-you-fc0c5c",
+   "t": "What is wrong with you?",
+   "how": "in pain, outraged"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/twelve-dispatch-got-one-taking-off-c50ffa",
+   "t": "Twelve, dispatch, got one taking off.",
+   "how": "tense, talking fast"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/were-gonna-be-pulling-into-the-a31c45",
+   "t": "We're gonna be pulling into the gas company yard.",
+   "how": "tense, talking fast"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/negative-fe9386",
+   "t": "Negative."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/get-out-of-the-car-e2d9d9",
+   "t": "Get out of the car!",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/miss-dobbins-its-eighty-dollars-come-01ec51",
+   "t": "Miss Dobbins. It's eighty dollars. Come on.",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-pulled-in-here-so-youd-30f34c",
+   "t": "I pulled in here so you'd quit."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/quit-what-dfe10b",
+   "t": "Quit what?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/following-me-1373de",
+   "t": "Following me."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/im-a-cop-0f11fd",
+   "t": "I'm a cop."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/well-i-can-see-that-7b8c97",
+   "t": "Well, I can see that."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/if-i-get-out-are-you-fe2a37",
+   "t": "If I get out, are you gonna throw me on the ground?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/not-if-you-get-out-a7d33a",
+   "t": "Not if you get out."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/my-hips-bad-51c6f0",
+   "t": "My hip's bad."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/turn-around-for-me-hands-behind-c426af",
+   "t": "Turn around for me. Hands behind your back."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/here-xs-sign-it-c1ecf6",
+   "t": "Here. X's. Sign it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/well-i-guess-i-had-that-485591",
+   "t": "Well, I guess I had that coming."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/there-b8ebd5",
+   "t": "There."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/no-im-not-getting-out-6f19f7",
+   "t": "No. I'm not getting out."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/she-wont-get-out-897045",
+   "t": "She won't get out."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/miss-dobbins-im-mailing-it-to-636d53",
+   "t": "Miss Dobbins, I'm mailing it to you."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-dont-have-my-address-02e1b8",
+   "t": "You don't have my address."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/you-told-me-old-mill-road-4618f3",
+   "t": "You told me. Old Mill Road."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/well-shoot-945a73",
+   "t": "Well, shoot."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-better-leave-me-41456c",
+   "t": "You better leave me-",
+   "how": "furious, frightened, yelling"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/put-your-hands-behind-your-back-bcdea6",
+   "t": "Put your hands behind your back!"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/leave-me-alone-469803",
+   "t": "Leave me alone!",
+   "how": "furious, frightened, yelling"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/now-28b19a",
+   "t": "Now!",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-said-leave-me-alone-i-ee2fe4",
+   "t": "I said leave me alone! I mean it! Leave me alone!",
+   "how": "furious, frightened, yelling"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/lay-down-and-put-your-hands-fccf49",
+   "t": "Lay down and put your hands behind your back!",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-will-stand-up-ca80e2",
+   "t": "I will stand up!",
+   "how": "furious, frightened, yelling"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/no-you-will-not-youre-gonna-a29bfc",
+   "t": "No, you will not. You're gonna get it again.",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/no-you-will-not-youre-gonna-f6d0fb",
+   "t": "No, you will not. You're gonna get tased.",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/all-right-all-right-god-dc7e41",
+   "t": "All right! All right. God.",
+   "how": "in pain, groaning, giving up"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/well-are-you-gonna-do-it-ce6fc3",
+   "t": "Well, are you gonna do it or not?",
+   "how": "in pain, groaning, giving up"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/dont-move-f225a4",
+   "t": "Don't move.",
+   "how": "shouting, urgent, out of breath"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/uh-one-female-in-custody-fb8277",
+   "t": "Uh, one female in custody.",
+   "how": "out of breath"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/twelve-dispatch-go-ahead-and-start-67cb7e",
+   "t": "Twelve, dispatch, go ahead and start E.M.S.",
+   "how": "out of breath"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/uh-taser-deployed-one-female-in-9016b9",
+   "t": "Uh, taser deployed, one female in custody.",
+   "how": "out of breath"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/why-didnt-you-just-sign-the-150004",
+   "t": "Why didn't you just sign the damn ticket?",
+   "how": "out of breath, annoyed"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/because-i-felt-like-nobodyd-be-308d7b",
+   "t": "Because I felt like nobody'd be there with me, because I have been in here forever with this thing, and I know I'm not going to pay for it.",
+   "how": "indignant, winded"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/do-you-realize-you-just-got-46f4b0",
+   "t": "Do you realize you just got yourself in a whole lot more trouble?",
+   "how": "out of breath, annoyed"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/for-what-b034ec",
+   "t": "For what?",
+   "how": "indignant, winded"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/for-running-68e603",
+   "t": "For running.",
+   "how": "out of breath, annoyed"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/oh-i-didnt-run-a1a758",
+   "t": "Oh, I didn't run.",
+   "how": "indignant, winded"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-told-you-you-werent-gonna-195c62",
+   "t": "I told you you weren't gonna arrest me. I pulled in here thinking that you would not.",
+   "how": "indignant, winded"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/here-go-ahead-and-go-ahead-71d3fd",
+   "t": "Here, go ahead and, go ahead and roll to your, roll to your back.",
+   "how": "out of breath"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/all-right-sit-on-your-butt-1cf6f1",
+   "t": "All right. Sit on your butt."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/im-trying-6b7ec0",
+   "t": "I'm trying.",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/are-you-hurt-8975a6",
+   "t": "Are you hurt?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/yeah-im-hurt-8b02a1",
+   "t": "Yeah, I'm hurt.",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/what-hurts-6f459f",
+   "t": "What hurts?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/everything-bd022a",
+   "t": "Everything.",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/all-right-i-got-e-m-7052b9",
+   "t": "All right, I got E.M.S. on the way. Just hang tight."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-got-a-what-on-the-7f72c4",
+   "t": "You got a what on the way?",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/i-got-an-ambulance-on-the-48854e",
+   "t": "I got an ambulance on the way to check you out."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/ambulance-i-dont-need-an-ambulance-744de2",
+   "t": "Ambulance? I don't need an ambulance!",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/well-you-got-tased-so-they-b74001",
+   "t": "Well, you got tased, so they gotta check you out."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/well-you-hit-the-ground-so-c53bba",
+   "t": "Well, you hit the ground, so they gotta check you out."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/well-can-you-just-stand-me-0b209e",
+   "t": "Well, can you just stand me up?",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/yeah-a87f43",
+   "t": "Yeah."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/well-im-my-hip-oh-dont-efc8a3",
+   "t": "Well, I'm, my hip- Oh, don't do the arm that way.",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/well-how-do-you-want-me-0d84f4",
+   "t": "Well, how do you want me to hold you up?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-dont-know-can-you-get-da1f16",
+   "t": "I don't know. Can you get me in front?",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/how-about-you-just-lean-up-26fb6e",
+   "t": "How about you just lean up against my leg, all right?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/lean-up-against-your-leg-51cfb5",
+   "t": "Lean up against your leg?",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/yeah-wait-for-them-to-get-b593eb",
+   "t": "Yeah. Wait for them to get here."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/ill-wait-for-them-to-get-6ab47f",
+   "t": "I'll wait for them to get here.",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/can-you-pick-me-up-3f6308",
+   "t": "Can you pick me up?",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-helper",
+   "k": "civilian/can-we-help-you-1c8a42",
+   "t": "Can we help you?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/yeah-if-you-dont-mind-help-b61f73",
+   "t": "Yeah, if you don't mind. Help me get her up."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/here-we-go-3e83ca",
+   "t": "Here we go.",
+   "how": "effort, straining"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/come-on-over-here-31b7a1",
+   "t": "Come on over here.",
+   "how": "effort, straining"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/yeah-ten-four-shes-in-custody-2b3c56",
+   "t": "Yeah, ten-four, she's in custody."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/how-long-has-this-truck-been-ebaee3",
+   "t": "How long has this truck been around here like that?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/sir-you-guys-go-stand-over-62df51",
+   "t": "Sir, you guys go stand over there."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/all-you-do-is-sign-the-45ceee",
+   "t": "All you do is sign the ticket."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/hold-on-3cca82",
+   "t": "Hold on."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/twelve-can-you-ten-nine-that-208653",
+   "t": "Twelve, can you ten-nine that?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/do-you-realize-something-nobody-wants-18e0c0",
+   "t": "Do you realize something? Nobody wants to-",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/uh-negative-deputies-can-ten-twenty-860bd3",
+   "t": "Uh, negative, deputies can ten twenty-two. Probably going to need E.M.S. out here to check her out. Uh, if you can, go ahead and get a hold of the wrecker."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/all-right-walk-to-my-car-a935f0",
+   "t": "All right, walk to my car, ma'am."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/can-i-shut-my-pickup-off-ba7207",
+   "t": "Can I shut my pickup off and-",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/ill-ill-ill-turn-it-off-bbebaf",
+   "t": "I'll, I'll, I'll turn it off for you. Come on."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/thats-thats-the-taser-cord-theyre-551a1b",
+   "t": "That's, that's the taser cord. They're gonna get that out of you, all right?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/get-it-out-of-me-399374",
+   "t": "Get it out of me?",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/yeah-theres-two-prongs-in-you-056f3e",
+   "t": "Yeah, there's two prongs in you."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/two-prongs-in-me-f1c4af",
+   "t": "Two prongs in me?",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/oh-cute-95b62c",
+   "t": "Oh, cute.",
+   "how": "sore, gruff, tired"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/go-ahead-and-have-a-seat-a4ce3d",
+   "t": "Go ahead and have a seat. I'll turn the air on, I'll let you cool down."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/can-you-pull-your-seat-up-8ca16f",
+   "t": "Can you pull your seat up or something, or-"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/thats-thats-as-much-as-we-586e29",
+   "t": "That's, that's as much as we got."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/so-why-did-you-take-off-8d1292",
+   "t": "So, why did you take off?",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/because-i-knew-that-you-would-4d992f",
+   "t": "Because I knew that you would arrest me. And-",
+   "how": "worked up, making a case"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/i-wasnt-going-to-all-you-daaa23",
+   "t": "I wasn't going to. All you had to do was sign the ticket.",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/but-can-you-well-just-listen-95489f",
+   "t": "But can you, well, just listen to me a minute.",
+   "how": "worked up, making a case"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/do-you-know-that-nobody-nobody-0a7bd8",
+   "t": "Do you know that nobody, nobody wants to come to Millbrook for any reason whatsoever, because they know it's gonna be an eighty dollar fine for some dumb something, all the time.",
+   "how": "worked up, making a case"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/well-when-you-drive-around-like-aa3074",
+   "t": "Well, when you drive around like that, where do you think you can go drive around and get away with like that?",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/i-mean-it-is-a-lot-c28c91",
+   "t": "I mean. It is a lot of tickets.",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/its-a-lot-of-tickets-4c7e78",
+   "t": "It's a lot of tickets."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/theres-a-board-in-the-hall-89ede5",
+   "t": "There's a board. In the hall. With our names on it."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/are-you-winning-5e3bd3",
+   "t": "Are you winning?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/im-third-c1cbf4",
+   "t": "I'm third."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/anyway-10105d",
+   "t": "Anyway."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/hell-the-streets-harlow-cause-im-d4b25d",
+   "t": "Hell, the streets. Harlow, 'cause I'm going through Harlow right now to go to Amity.",
+   "how": "worked up, making a case"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/you-may-not-like-the-laws-c0abed",
+   "t": "You may not like the laws-",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/and-i-bought-groceries-278967",
+   "t": "And I bought groceries.",
+   "how": "worked up, making a case"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/you-may-not-like-the-laws-28e966",
+   "t": "You may not like the laws, but we are gonna enforce them. Whether that be in Millbrook, the county, or wherever. Okay?",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/you-guys-are-gonna-learn-the-001d3e",
+   "t": "You guys are gonna learn the hard way that we're not putting up with it.",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/who-is-you-guys-40b330",
+   "t": "Who is you guys?",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/just-the-just-f738ba",
+   "t": "Just the, just-",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/youre-just-youre-just-picking-on-498aaf",
+   "t": "You're just, you're just picking on the Dobbinses.",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/the-citizens-the-citizens-of-millbrook-ea98bc",
+   "t": "The citizens, the citizens of Millbrook. All right?",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/the-citizens-of-millbrook-fca990",
+   "t": "The citizens of Millbrook.",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/you-break-the-law-in-millbrook-8ba78e",
+   "t": "You break the law in Millbrook, we're gonna enforce it.",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/yeah-a87f43",
+   "t": "Yeah.",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/whether-youre-a-dobbins-or-not-291e05",
+   "t": "Whether you're a Dobbins or not.",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/mm-hm-ced67c",
+   "t": "Mm-hm.",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-did-this-you-did-not-e17e77",
+   "t": "You did this. You did not have to taser me.",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-did-this-you-did-not-08d1b9",
+   "t": "You did this. You did not have to do that.",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/you-wouldnt-comply-you-wouldnt-get-8c867e",
+   "t": "You wouldn't comply. You wouldn't get out. And then you tried to kick me. So, yes, I did.",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/yeah-i-tried-to-kick-you-56cddf",
+   "t": "Yeah, I tried to kick you, because I'm a country girl. Because no, I didn't like it.",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/and-you-got-tased-because-of-1162e3",
+   "t": "And you got tased because of it.",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/yes-and-i-didnt-like-being-b28dfa",
+   "t": "Yes, and I didn't like being thrown on the damn ground.",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/well-next-time-listen-to-what-accd31",
+   "t": "Well, next time, listen to what I'm telling you to do.",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/youre-the-one-that-escalated-this-8a083a",
+   "t": "You're the one that escalated this. All you had to do was sign, and you would have been on your way.",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/sign-an-eighty-dollar-ticket-that-e2a1ba",
+   "t": "Sign an eighty dollar ticket that I had no business in even getting.",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/you-told-me-youve-been-driving-521781",
+   "t": "You told me you've been driving that for six months. That's half a year.",
+   "how": "stern"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/thats-right-a1965c",
+   "t": "That's right.",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/and-every-time-that-we-try-db376b",
+   "t": "And every time that we try to find-",
+   "how": "accusing, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/did-you-get-my-keys-81afe9",
+   "t": "Did you get my keys?",
+   "how": "alarmed, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/i-left-them-in-there-for-5ad838",
+   "t": "I left them in there for the tow driver."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/for-the-what-57d628",
+   "t": "For the what?",
+   "how": "alarmed, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/theyre-gonna-tow-your-car-b37f2b",
+   "t": "They're gonna tow your car."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/theyre-gonna-tow-my-car-710b50",
+   "t": "They're gonna tow my car?",
+   "how": "alarmed, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/im-not-paying-no-tow-6ded41",
+   "t": "I'm not paying no tow!",
+   "how": "alarmed, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/stay-in-the-car-631861",
+   "t": "Stay in the car."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/leave-my-car-here-then-im-6c1f73",
+   "t": "Leave my car here, then. I'm not paying a tow.",
+   "how": "alarmed, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/do-you-know-the-owner-here-c205f1",
+   "t": "Do you know the owner here?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/yes-i-do-very-well-f291e6",
+   "t": "Yes, I do. Very well.",
+   "how": "alarmed, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/ill-talk-to-him-f746a8",
+   "t": "I'll talk to him."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/yes-and-leave-it-here-im-538f64",
+   "t": "Yes, and leave it here. I'm not paying a tow.",
+   "how": "alarmed, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/can-you-get-my-phone-and-6bedbb",
+   "t": "Can you get my phone and dial a number for me?",
+   "how": "alarmed, stubborn"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/i-will-not-27f9aa",
+   "t": "I will not."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/okay-whats-the-number-429fa0",
+   "t": "Okay. What's the number?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/no-no-i-need-to-call-383f16",
+   "t": "No? No, I need to call and tell Gene, a cousin. I was picking him up."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-dont-know-it-its-in-6cc0af",
+   "t": "I don't know it. It's in the phone."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "officer",
+   "k": "officer/wheres-the-phone-ec1001",
+   "t": "Where's the phone?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/its-in-the-truck-519ce1",
+   "t": "It's in the truck."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/are-we-about-done-7f761c",
+   "t": "Are we about done?"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/ive-got-cattle-d11635",
+   "t": "I've got cattle."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/its-just-a-light-574b4a",
+   "t": "It's just a light."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/over-a-taillight-dfeded",
+   "t": "Over a taillight?",
+   "how": "frightened, angry"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/put-that-up-0f66fa",
+   "t": "Put that up.",
+   "how": "frightened, angry"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/im-getting-my-phone-c8f900",
+   "t": "I'm getting my phone."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/im-calling-my-son-ebfdba",
+   "t": "I'm calling my son."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/hang-on-009a6d",
+   "t": "Hang on."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-dont-think-so-ac349f",
+   "t": "I don't think so."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/dont-you-holler-at-me-4d4818",
+   "t": "Don't you holler at me.",
+   "how": "frightened, angry"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/i-am-calm-e7a097",
+   "t": "I am calm."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/im-calm-you-calm-down-fbf32a",
+   "t": "I'm calm. You calm down."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-said-that-92ee99",
+   "t": "You said that."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/you-said-that-already-b42eb8",
+   "t": "You said that already."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/aaaah-e73920",
+   "t": "Aaaah!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/aaah-oh-0ab6ba",
+   "t": "Aaah! Oh!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/ohhh-3dfe00",
+   "t": "Ohhh!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/ow-5a3424",
+   "t": "Ow!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/oh-ow-2d3129",
+   "t": "Oh! Ow!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/aaah-53eb38",
+   "t": "Aaah!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/oh-god-oh-adaa59",
+   "t": "Oh God! Oh!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/aah-my-eyes-351db4",
+   "t": "Aah! My eyes!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/oh-oh-that-burns-8882d3",
+   "t": "Oh! Oh, that burns!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/ow-ow-b86b8f",
+   "t": "Ow! Ow.",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/ohh-my-arm-12c8ba",
+   "t": "Ohh, my arm.",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "s-real-eighty-dollar-ticket",
+   "k": "driver/all-right-all-right-29fc3c",
+   "t": "All right! All right.",
+   "how": "in pain, groaning, giving up"
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-helper",
+   "k": "civilian/were-just-working-5311e7",
+   "t": "We're just working."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker",
+   "k": "civilian/we-saw-the-whole-thing-2791c0",
+   "t": "We saw the whole thing."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "b-real-eighty-dollar-ticket-onlooker2",
+   "k": "civilian/i-didnt-see-anything-e9e0dd",
+   "t": "I didn't see anything."
+  },
+  {
+   "call": "real-eighty-dollar-ticket",
+   "who": "narrator",
+   "k": "narrator/traffic-stop-on-church-road-18ad01",
+   "t": "Traffic stop on Church Road."
+  },
   {
    "call": "bar-fight",
    "who": "b-bar-fight-lawyer",
@@ -2313,12 +4326,6 @@
   {
    "call": "grill-incident",
    "who": "officer",
-   "k": "officer/turn-around-for-me-hands-behind-c426af",
-   "t": "Turn around for me. Hands behind your back."
-  },
-  {
-   "call": "grill-incident",
-   "who": "officer",
    "k": "officer/turn-around-sir-im-not-gonna-46beac",
    "t": "Turn around, sir. I'm not gonna ask you again."
   },
@@ -3491,12 +5498,6 @@
    "who": "officer",
    "k": "officer/maam-maam-inside-please-0b054c",
    "t": "Ma'am. Ma'am. Inside, please."
-  },
-  {
-   "call": "domestic-3b",
-   "who": "officer",
-   "k": "officer/nope-b18fb1",
-   "t": "Nope."
   },
   {
    "call": "domestic-3b",
