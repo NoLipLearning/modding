@@ -78,7 +78,13 @@ import { loadContent } from '../packages/server/src/content';
 import { LINES } from '../packages/sim/src/driver/lines';
 import { CIV_LINES } from '../packages/sim/src/civilians/lines';
 import { FRIEND_LINE } from '../packages/sim/src/driver/wildcards';
-import { COMMON, questionsFor, storyText, type StoryFact } from '../packages/sim/src/dialogue/story';
+import {
+  COMMON,
+  questionsFor,
+  rollStory,
+  storyText,
+  type StoryFact,
+} from '../packages/sim/src/dialogue/story';
 import { continuations, fullTopics, prompts, topics } from '../packages/sim/src/dialogue/checkin';
 import { PERSONALITIES } from '../packages/sim/src/driver/personality';
 import { findsLine } from '../packages/sim/src/search';
@@ -366,11 +372,29 @@ function listLines(): void {
     if (!def || !level) continue;
     const casts = def.cast?.length ? def.cast.map((c) => c.id) : [undefined];
     for (const record of casts)
-      for (const driverMode of ['comply', 'fight', 'flee'] as const)
-        for (let seed = 1; seed <= 24; seed++) {
-          const w = createWorld(level, inc, { seed, driverMode, ...(record ? { record } : {}) });
+      for (const driverMode of ['comply', 'fight', 'flee'] as const) {
+        const names = new Set<string>();
+        let w = createWorld(level, inc, { seed: 1, driverMode });
+        for (let seed = 1; seed <= 300; seed++) {
+          // Past the first rolls only the story is rolled again, and only a name not heard yet is asked.
+          if (seed <= 24) w = createWorld(level, inc, { seed, driverMode, ...(record ? { record } : {}) });
+          else {
+            w.seed = seed;
+            w.driver.story = rollStory(w, w.driver, 0);
+          }
           const story = w.driver.story;
           if (!story) continue;
+          const name = `${story.vars.first} ${story.vars.last}`;
+          if (seed > 24 && names.has(name)) continue;
+          names.add(name);
+          // The radio and the orders that say his name, his car or his reason.
+          const filled = (who: VoiceId, t: string): void => {
+            const said = storyText(story, t);
+            if (t.includes('{') && !said.includes('{')) add(who, said);
+          };
+          for (const t of Object.values(COMMAND_TEXT)) filled('officer', t);
+          for (const l of inc.dispatch) filled('dispatch', l.text);
+          for (const t of strings((inc as { radioText?: unknown }).radioText)) filled('dispatch', t);
           const variants = (f: StoryFact): StoryFact[] => {
             const fd = def.facts.find((x) => x.id === f.id);
             const lies = (fd?.lie ?? []).map((l) => fillText(l, story.vars, true));
@@ -399,6 +423,7 @@ function listLines(): void {
           for (const lines of Object.values(def.witnesses ?? {}))
             for (const l of lines) add('civilian', storyText(story, l));
         }
+      }
   }
 
   // 1c. Lines written straight into the calls' files: officer order wording and scripted `say` steps.

@@ -65,7 +65,7 @@ export type StageFrame = {
   hold?: string;
   wear?: readonly string[];
   gaze?: { x: number; z: number } | null;
-  /** `gaze` is only whoever they are listening to: the client may let them glance away from it. */
+  /** The gaze is only somebody listening, not one the scene asked for: they may glance away. */
   attends?: boolean;
   expression?: ExpressionCue;
 };
@@ -560,7 +560,7 @@ const ARM_POSES: Record<Exclude<Arms, 'free' | 'drink'>, ArmAngles> = {
   hugSelf: [-0.7, -0.9, -1.25, -0.85, 0.9, -1.25],
   thinking: [-0.6, -0.95, -0.8, -1.1, 0.35, -2.05],
   onHead: [-1.7, 0.95, -2.3, -1.7, -0.95, -2.3],
-  coverFace: [-1.3, -0.65, -1.45, -1.3, 0.65, -1.45],
+  coverFace: [-1.8, -0.4, -0.2, -1.8, 0.4, -0.2],
   coverEars: [-1.25, 0.6, -2.35, -1.25, -0.6, -2.35],
   holdBelly: [-0.3, -0.6, -1.05, -0.3, 0.6, -1.05],
   rubNeck: [0.05, 0.1, -0.2, -1.5, -0.85, -2.45],

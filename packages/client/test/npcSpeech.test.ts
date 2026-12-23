@@ -16,14 +16,14 @@ import { createHumanView } from '../src/render/humanView';
 import * as THREE from 'three';
 
 const cast: VoiceCast = {
-  slots: { 'bake/driver': 'delphine', 'bake/extra0': 'lookout', 'bake/choir': 'witness' },
+  slots: { 'bake/driver': 'delphine', 'bake/extra1': 'lookout', 'bake/choir': 'witness' },
   seconds: { 'delphine/driver/hello': 1.5 },
 };
 describe('NPC identity and speech', () => {
   it('keeps actor keys stable across snapshots and separates roles and extras', () => {
     const e = { type: 'speak', who: 'driver', text: 'Hello', t: 0 } as const;
     expect(speakerSlot('bake', e)).toBe('bake/driver');
-    expect(speakerSlot('bake', JSON.parse(JSON.stringify({ ...e, si: 1 })))).toBe('bake/extra0');
+    expect(speakerSlot('bake', JSON.parse(JSON.stringify({ ...e, si: 1 })))).toBe('bake/extra1');
     expect(speakerSlot('bake', { ...e, who: 'civilian', civ: 'choir' })).toBe('bake/choir');
     expect(speakerSlot('bake', { ...e, who: 'officer' })).toBeUndefined();
     expect(speakerSlot('bake', { type: 'radio', t: 1, from: 'UNIT 14', text: 'Wait' })).toBe('unit14');
@@ -52,8 +52,8 @@ describe('NPC identity and speech', () => {
       expect(castTone('bake/driver', c)).toBe(1);
       setSlotSex('bake/driver', 'm');
       expect(castTone('bake/driver', c)).toBe(DOWN);
-      setSlotSex('bake/extra0', 'f');
-      expect(castTone('bake/extra0', c)).toBe(UP); // lookout has no sex listed: a man's voice
+      setSlotSex('bake/extra1', 'f');
+      expect(castTone('bake/extra1', c)).toBe(UP); // lookout has no sex listed: a man's voice
       expect(castTone('nobody/driver', c)).toBe(1);
     } finally {
       clearSlotSexes();
@@ -85,7 +85,7 @@ describe('NPC identity and speech', () => {
     expect(m.read('driver')).toBe(0);
     now += 0.1;
     expect(m.read('driver')).toBe(3);
-    expect(m.read('extra0')).toBe(0);
+    expect(m.read('extra1')).toBe(0);
     const stop = m.start('driver', clock, pcm, 1000, 0.35, 0.1, 1);
     old();
     expect(m.read('driver')).toBe(3);
@@ -147,7 +147,7 @@ describe('listening', () => {
     expect(actorFor(suspectSlot('traffic-stop', 0, 'chief'), c)).toBe('p-chief');
     expect(actorFor(suspectSlot('traffic-stop', 0, 'bored'), c)).toBeUndefined();
     // A passenger is not the driver, and a voice bound to the plain slot still covers every type.
-    expect(suspectSlot('traffic-stop', 1, 'stoner')).toBe('traffic-stop/extra0');
+    expect(suspectSlot('traffic-stop', 1, 'stoner')).toBe('traffic-stop/extra1');
     expect(actorFor(stoner, { slots: { 'traffic-stop/driver': 'any' }, seconds: {} })).toBe('any');
     try {
       setSlotSex('traffic-stop/driver', 'f'); // the body's sex is known by the plain slot

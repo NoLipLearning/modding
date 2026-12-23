@@ -40,6 +40,7 @@ export type HandLook = { skin: number; glove: number; guard: number };
 export const DEFAULT_HAND_LOOK: HandLook = { skin: 0xc59374, glove: 0x353b4a, guard: 0x69728a };
 const WATCH_HEX = 0x15161a;
 const FACE_HEX = 0x9fe8c0;
+const nail = new THREE.Color();
 
 /** Knuckle positions across the palm, bone lengths and thickness: index, middle, ring, little. */
 const KNUCKLE: readonly Vec[] = [
@@ -115,8 +116,13 @@ export type HandMesh = {
 };
 
 /** Samples and meshes one hand. `cell` is the grid size in metres (smaller = smoother, more triangles). */
-export function sculptHand(shape: HandShape, left: boolean, cell = 0.0042): HandMesh {
-  const bones = bonesOf(shape);
+export function sculptHand(
+  shape: HandShape,
+  left: boolean,
+  cell = 0.0042,
+  /** Left out, the shape's own; none at all gives the bare palm the jointed hand (handRig.ts) is built on. */
+  bones: readonly Bone[] = bonesOf(shape),
+): HandMesh {
   let x0 = -0.045;
   let x1 = 0.045;
   let y0 = -0.066;
@@ -225,6 +231,8 @@ export function paintHand(geo: THREE.BufferGeometry, look: HandLook): void {
     geo.setAttribute('color', (attr = new THREE.BufferAttribute(new Float32Array(slot.length * 3), 3)));
   const hex = [look.glove, look.skin, look.guard, WATCH_HEX, FACE_HEX];
   const rgb = hex.map((h) => tmp.setHex(h).toArray());
+  // Fingernails (handRig.ts): the skin, a little paler and pinker.
+  rgb.push(tmp.setHex(look.skin).lerp(nail.setHex(0xffd9cf), 0.45).toArray());
   const a = attr.array as Float32Array;
   for (let v = 0; v < slot.length; v++) a.set(rgb[slot[v]!]!, v * 3);
   attr.needsUpdate = true;

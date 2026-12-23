@@ -104,11 +104,21 @@ const frameAt = (t: number): number => {
   cam.updateProjectionMatrix();
   cam.lookAt(d.x + (duo ? 0 : 0.2), d.y + Number(q.get('look') ?? 1.05), d.z);
   chest.set(0, 0, 0, 0, 0, false);
-  chest.gesture(hands && w.t - hands.t < gestureDur(hands.id) ? gestureLook(hands.id, w.t - hands.t) : []);
+  chest.gesture(
+    hands && w.t - hands.t < gestureDur(hands.id)
+      ? gestureLook(hands.id, w.t - hands.t, { seed: hands.t })
+      : [],
+  );
   document.getElementById('c')!.textContent = w.t < saidTill ? said : '';
   out.render(views.scene, cam, post, 1 / 30);
   return w.t - start;
 };
-Object.assign(window, { frameAt, world: w });
+/** Holds the scene where it is and shows one move of the officer's hands, `t` seconds in. */
+const handAt = (id: string, t: number): void => {
+  chest.set(0, 0, 0, 0, 0, false);
+  chest.gesture(id ? gestureLook(id as GestureId, t, { seed: 1 }) : []);
+  out.render(views.scene, views.camera, post, 1 / 30);
+};
+Object.assign(window, { frameAt, handAt, handDur: gestureDur, world: w });
 frameAt(Number(q.get('from') ?? 0));
 document.title = 'ready';
