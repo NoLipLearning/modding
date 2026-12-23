@@ -934,7 +934,12 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       live = null;
       doing = f.fingers;
       const stand = () => {
+        const roll = hips.rotation.z;
         steps.apply(root, hips, legs, life.gait);
+        // The hips rock from leg to leg; the back takes it up, so the head rides level.
+        const rock = hips.rotation.z - roll;
+        spine.rotation.z -= rock * 0.75;
+        neck.rotation.z -= rock * 0.25;
         setAnkles();
         settle(f.t);
       };
