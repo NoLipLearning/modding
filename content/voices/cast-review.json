@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23 02:36",
+ "updated": "2026-12-23 05:28",
  "model": "VoxCPM2 voice design (style words before the line)",
  "loved": 156,
  "people": [
@@ -314,6 +314,46 @@
    ]
   },
   {
+   "id": "b-cartel-shootout-hoa",
+   "name": "HOA President",
+   "group": "bystander",
+   "bio": "At Ridgeview Commerce Park. The call: Homeowners association president, Elm Heights. Shots behind her hedge. She called twice earlier about the noise..",
+   "verdict": null,
+   "note": null,
+   "prompt": "A brisk woman in her fifties with a bright, bossy, live-streaming voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 02:56",
+     "verdict": "pick",
+     "desc": "A brisk woman in her fifties with a bright, bossy, live-streaming voice",
+     "seed": 1905804565,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-cartel-shootout-lawyer",
+   "name": "Their Lawyer",
+   "group": "bystander",
+   "bio": "At Ridgeview Commerce Park. The call: Homeowners association president, Elm Heights. Shots behind her hedge. She called twice earlier about the noise..",
+   "verdict": null,
+   "note": null,
+   "prompt": "A slick man in his forties with a smooth, quick, reassuring voice",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 02:57",
+     "verdict": "pick",
+     "desc": "A slick man in his forties with a smooth, quick, reassuring voice",
+     "seed": 1152261465,
+     "note": "As written"
+    }
+   ]
+  },
+  {
    "id": "b-case-bake-sale-cartel-clerk",
    "name": "Rival baker",
    "group": "bystander",
@@ -570,6 +610,26 @@
    ]
   },
   {
+   "id": "b-case-karaoke-night-lawyer",
+   "name": "Man in a Suit",
+   "group": "bystander",
+   "bio": "At The Anchor, 216 Main St. The call: Bartender: karaoke night turned into a fight, one man is bleeding.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A pompous man in his fifties with a smooth, rich, slightly slurred voice",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 03:00",
+     "verdict": "pick",
+     "desc": "A pompous man in his fifties with a smooth, rich, slightly slurred voice",
+     "seed": 1734422839,
+     "note": "As written"
+    }
+   ]
+  },
+  {
    "id": "b-case-karaoke-night-otherMan",
    "name": "Kyle",
    "group": "bystander",
@@ -586,6 +646,46 @@
      "note": "",
      "desc": "A thirty-something man with a warm voice, American, natural and a little comic. Kyle: At The Anchor, 216 Main St",
      "seed": 2121896698
+    }
+   ]
+  },
+  {
+   "id": "b-case-karaoke-night-patron",
+   "name": "Patron",
+   "group": "bystander",
+   "bio": "At The Anchor, 216 Main St. The call: Bartender: karaoke night turned into a fight, one man is bleeding.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A happy man in his thirties with a loud, hoarse, tipsy voice. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 02:58",
+     "verdict": "pick",
+     "desc": "A happy man in his thirties with a loud, hoarse, tipsy voice. Relaxed and conversational, with small pauses and breaths",
+     "seed": 1907673379,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "b-case-karaoke-night-patron2",
+   "name": "Patron",
+   "group": "bystander",
+   "bio": "At The Anchor, 216 Main St. The call: Bartender: karaoke night turned into a fight, one man is bleeding.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A cheerful woman in her forties with a light, tipsy, practical voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 02:59",
+     "verdict": "pick",
+     "desc": "A cheerful woman in her forties with a light, tipsy, practical voice",
+     "seed": 1478672401,
+     "note": "As written"
     }
    ]
   },
@@ -781,6 +881,26 @@
      "note": "",
      "desc": "A middle-aged man with a warm voice, American, natural and a little comic. Tyler: At 12 Alder Court",
      "seed": 1037588337
+    }
+   ]
+  },
+  {
+   "id": "b-case-union-party-dutch",
+   "name": "Dutch",
+   "group": "bystander",
+   "bio": "At The Union Party, Alder Court 3B. The call: Neighbor in 3C, for the eleventh time: 'it's the police, and they're LOUD'.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A big man in his forties with a slow, groaning, theatrical voice, putting it on",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 03:02",
+     "verdict": "pick",
+     "desc": "A big man in his forties with a slow, groaning, theatrical voice, putting it on",
+     "seed": 899120844,
+     "note": "As written"
     }
    ]
   },
@@ -1870,6 +1990,26 @@
    ]
   },
   {
+   "id": "b-robbery-in-progress-clerk",
+   "name": "Clerk",
+   "group": "bystander",
+   "bio": "At Robbery in progress at the Quik Fuel. The call: Silent alarm, then a 911 hang-up. Three men, masks, guns..",
+   "verdict": null,
+   "note": null,
+   "prompt": "A young woman with a small, breathy, badly frightened voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 02:48",
+     "verdict": "pick",
+     "desc": "A young woman with a small, breathy, badly frightened voice",
+     "seed": 150768948,
+     "note": "As written"
+    }
+   ]
+  },
+  {
    "id": "b-room-four-grandson",
    "name": "Film student",
    "group": "bystander",
@@ -2909,6 +3049,66 @@
    ]
   },
   {
+   "id": "s-cartel-shootout-extra1",
+   "name": "Head of Security",
+   "group": "suspect",
+   "bio": "With the main suspect.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A big man in his fifties with a deep, loud, put-upon voice, a security guard who hates being blamed",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 02:54",
+     "verdict": "pick",
+     "desc": "A big man in his fifties with a deep, loud, put-upon voice, a security guard who hates being blamed",
+     "seed": 1711698803,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "s-cartel-shootout-extra2",
+   "name": "Night Supervisor",
+   "group": "suspect",
+   "bio": "With the main suspect.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A tired man in his thirties with a flat, whiny, end-of-shift voice",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 02:53",
+     "verdict": "pick",
+     "desc": "A tired man in his thirties with a flat, whiny, end-of-shift voice",
+     "seed": 769572490,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "s-cartel-shootout-extra3",
+   "name": "Accountant",
+   "group": "suspect",
+   "bio": "With the main suspect.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A small man in his forties with a thin, quick, panicky voice, an accountant in over his head",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 02:55",
+     "verdict": "pick",
+     "desc": "A small man in his forties with a thin, quick, panicky voice, an accountant in over his head",
+     "seed": 1751259992,
+     "note": "As written"
+    }
+   ]
+  },
+  {
    "id": "s-case-bake-sale-cartel",
    "name": "Delphine",
    "group": "suspect",
@@ -3160,6 +3360,26 @@
      "note": "",
      "desc": "A older man with a deep voice, American, natural and a little comic. The Mailbox Bandit: Store clerk: the man everyone calls the Mailbox Bandit is filling a backpack",
      "seed": 2931210794
+    }
+   ]
+  },
+  {
+   "id": "s-case-mailbox-bandit-extra1",
+   "name": "Lady by the Door",
+   "group": "suspect",
+   "bio": "With the main suspect.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A woman in her sixties with a warm, raspy, stubborn mother's voice, a smoker, not sorry at all",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 02:57",
+     "verdict": "pick",
+     "desc": "A woman in her sixties with a warm, raspy, stubborn mother's voice, a smoker, not sorry at all",
+     "seed": 2142646324,
+     "note": "As written"
     }
    ]
   },
@@ -3731,6 +3951,46 @@
      "note": "",
      "desc": "A older man with a booming voice, American, natural and a little comic. Suspect: Silent alarm, then a 911 hang-up. Three men, masks, guns.",
      "seed": 4037744655
+    }
+   ]
+  },
+  {
+   "id": "s-robbery-in-progress-extra1",
+   "name": "Lookout",
+   "group": "suspect",
+   "bio": "With the main suspect.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A twitchy young man with a high, fast, frightened voice, shouting in whispers. Bigger and more expressive, full of character",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 02:49",
+     "verdict": "pick",
+     "desc": "A twitchy young man with a high, fast, frightened voice, shouting in whispers. Bigger and more expressive, full of character",
+     "seed": 1176376298,
+     "note": "Bigger"
+    }
+   ]
+  },
+  {
+   "id": "s-robbery-in-progress-extra2",
+   "name": "The One With the Bag",
+   "group": "suspect",
+   "bio": "With the main suspect.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A slow young man with a husky, confused, breathless voice",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 02:51",
+     "verdict": "pick",
+     "desc": "A slow young man with a husky, confused, breathless voice",
+     "seed": 1630339943,
+     "note": "As written"
     }
    ]
   },
