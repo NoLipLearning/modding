@@ -72,6 +72,7 @@ with the file.
 | `broken` | What the person it is with says when it stops early, by cause. One line each time. |
 | `away` | The officer walks off further than `dist`: the scene waits, and these are said after them, in order. It picks up where it was when they come back. |
 | `ignores` | Causes that don't stop it, such as `["gun"]` for a scene where guns are already out. |
+| `acted` | `true`: everyone acts out their lines and listens with their body, from the words alone, and lips shape the words. |
 | `props` | Loose things the scene moves (only a cake so far; ask for more). |
 
 Each scene plays once. Only one plays at a time: the first in the list whose moment has come. So put
@@ -117,6 +118,7 @@ like any other. For anything but the radio it only picks the choice: the script 
 | `"gap": 2` | Silence before the line, in seconds. Left out, a third of a second. |
 | a line ending in `-`, then `"gap": 0` | The second person cuts the first one off. Write the first line only as far as it gets: the voice reads what is there. |
 | `"over": 1.5` on a line | It starts that many seconds before the last line ends, and both are heard: people shouting at once. Keep it for real rows; captions show both. |
+| `"beats": [{ "do": "shake", "on": "don't" }]` on a line | A gesture on a word: see "Beats" in `docs/staging.md`. |
 | `{ "wait": 3 }` | Nobody says anything. |
 | `{ "do": "exit" }` | The main suspect does something: `exit` (gets out of the car), `handsUp`, `kneel`, `run`, `reach` (goes for whatever he has), `gone` (is no longer here; only with the camera off). `run` is on foot, so get him out of the car first; `handsUp` and `kneel` do nothing in the car. After `run` or `reach` the scene ends by itself. For a stop played for real there are also `pull` (dragged out of the driver's seat to the ground; ends with the flag `pulledOut`), `layDown` (face down, hands ready for cuffs) and `load` (in cuffs, into the back of the patrol car). |
 | `{ "until": "atCar", "max": 9 }` | Waits until a flag or condition is true, or `max` seconds have gone. |

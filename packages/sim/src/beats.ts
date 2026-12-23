@@ -6,6 +6,13 @@ import { POSE_KEYS, type PoseKey } from './skeleton';
  * while they listen (docs/staging.md). A beat lies on top of whatever the body is doing (sitting,
  * standing, held in cuffs), so any call can use them. Its stroke lands on the word it belongs to: the
  * hand sets off a moment early, the way people's do. Pure, like the moves in acting.ts.
+ *
+ * Which ones were watched in real footage (the $80 ticket stop, seconds of the long video), so the
+ * next person can check them against it. The rest are ordinary talking gestures in the same style.
+ *   palm 169 (the driver, disbelief) and 112 (the officer, at the light)   stop 118 and 186
+ *   chinUp 80, 158 and 173 (the flat stare)   leanIn 80 and 229   drawBack 150 (hears the price)
+ *   lookDown 124   lookAway 130 (hands on the wheel, straight ahead)   chop 136 (talks with a hand)
+ *   point 176 (where to sign) and 206 (at the glass)   paper 158   radio 225
  */
 type Lean = readonly [t: number, headX: number, headY: number, spineX?: number, spineY?: number];
 /** Right arm, as [forward (negative is up), side (negative is out), elbow (negative bends)]. */
