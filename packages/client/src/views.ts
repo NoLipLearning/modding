@@ -131,6 +131,10 @@ const OFFICER_LOOK = {
   gloves: true,
 };
 
+/** A bystander's face once they have been hit: they go down and stay down. */
+export const civFace = (hit: { hurt: number; dead: number } | undefined, t: number) =>
+  !hit || t < hit.hurt ? undefined : t < hit.dead ? 'pain' : 'out';
+
 /**
  * Takes a body out of the scene for good and frees what it held on the graphics card. Bodies are
  * rebuilt for every call (bystanders, extra suspects, walkers), so one left undisposed is a leak.
@@ -171,9 +175,8 @@ function placeSuspect(
     (d.pose[0] ?? 0) > 0.45 &&
     d.face !== 'pain' &&
     d.face !== 'out';
-  // A face the script asked for shows on the ground too.
-  const performance =
-    attentive || (d.expression?.held && !d.ragdoll) ? performanceAt(d.expression, f.t, d.face) : undefined;
+  // What they feel shows whatever their hands are doing: on the ground, on the phone, behind a knife.
+  const performance = d.ragdoll ? undefined : performanceAt(d.expression, f.t, d.face);
   if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d));
   else {
     h.root.position.set(d.pos.x, d.pos.y, d.pos.z);
@@ -331,6 +334,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   /** Which officer spoke last, and when each suspect was last tased. */
   let talker = 0;
   const tasedAt: number[] = [];
+  /** When each bystander was first hit, and when they died of it. */
+  const civHit: { hurt: number; dead: number }[] = [];
   const officerFace = (h: HumanView, i: number, o: Frame['officer']) => {
     const mine = i === talker;
     h.setFace(o.alive ? undefined : 'out', mine ? mouths.read(OFFICER_MOUTH) : 0, 0, undefined, {
@@ -425,6 +430,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       speechSeed = seed;
       speechScene = id;
       tasedAt.length = 0;
+      civHit.length = 0;
       mouths.clear();
     },
     setCivilians(defs = [], looks = []) {
@@ -501,6 +507,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       if (e.type === 'cmd' || e.type === 'ask' || (e.type === 'speak' && e.who === 'officer'))
         talker = e.oi ?? 0;
       else if (e.type === 'tased') tasedAt[e.si ?? 0] = e.t;
+      else if (e.type === 'civilianHit') {
+        const i = civDefs.findIndex((c) => c.id === e.id);
+        const was = civHit[i] ?? { hurt: Infinity, dead: Infinity };
+        if (i >= 0)
+          civHit[i] = { hurt: Math.min(was.hurt, e.t), dead: e.dead ? Math.min(was.dead, e.t) : was.dead };
+      }
       const a = actOf(e);
       if (a) acts[a.oi] = a.act;
     },
@@ -596,10 +608,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           voice: mouths.read(slot) & 3,
         });
         h.update(f.t);
-        const performance = performanceAt(c.expression, f.t);
+        // Shot: no more faces from the script. The dead lie still, the hurt look it.
+        const face = civFace(civHit[i], f.t);
+        const performance = performanceAt(c.expression, f.t, face);
         if (!h.rig) act(h.pivots.neck, performance);
         h.setFace(
-          undefined,
+          face,
           mouths.read(slot),
           eyeState(f.t, speechSeed + i + 51, c.pos, c.yaw, f.officer.pos),
           performance,
