@@ -15,7 +15,7 @@ import {
 } from '@ci/shared';
 import { mainSuspect } from './suspects';
 import { COMMANDS, radioCall } from './commands';
-import { say, sceneLine } from './dialogue/floor';
+import { say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropPhone, pullOut, setState, startExit } from './driver/actions';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
 import { hashSeed } from './modifiers';
@@ -331,17 +331,66 @@ function speak(
   return secs;
 }
 
+/** The event for a line of the script, by who says it. */
+function lineFor(who: string, text: string, by = 0): Line {
+  if (who === 'dispatch') return { type: 'radio', text };
+  if (who === 'unit14') return { type: 'radio', text, from: 'UNIT 14' };
+  if (who === 'officer') return { type: 'speak', who, text, ...(by > 0 ? { oi: by } : {}) };
+  if (who === 'driver') return { type: 'speak', who, text };
+  if (/^extra\d$/.test(who)) return { type: 'speak', who: 'driver', si: Number(who.slice(5)), text };
+  return { type: 'speak', who: 'civilian', civ: who, text };
+}
+
 function utter(world: World, who: string, text: string, over: boolean): number {
-  const by = world.scene!.by;
-  if (who === 'dispatch') return sceneLine(world, { type: 'radio', text });
-  if (who === 'unit14') return sceneLine(world, { type: 'radio', text, from: 'UNIT 14' });
-  if (who === 'officer')
-    return sceneLine(world, { type: 'speak', who, text, ...(by > 0 ? { oi: by } : {}) }, over);
-  if (who === 'driver') return sceneLine(world, { type: 'speak', who, text }, over);
-  if (!isPhoneVoice(who) && !person(world, who)) return 0;
-  if (/^extra\d$/.test(who))
-    return sceneLine(world, { type: 'speak', who: 'driver', si: Number(who.slice(5)), text }, over);
-  return sceneLine(world, { type: 'speak', who: 'civilian', civ: who, text }, over);
+  const here = ['dispatch', 'unit14', 'officer', 'driver'].includes(who) || isPhoneVoice(who);
+  if (!here && !person(world, who)) return 0;
+  return sceneLine(world, lineFor(who, text, world.scene!.by), over);
+}
+
+/** How many lines `sceneAhead` looks ahead at most. */
+export const AHEAD_MAX = 14;
+/**
+ * The lines the script is about to say, nearest first: the rest of this part, then the start of every
+ * part that can follow it. Before the scene starts, its opening. Reads only, so the client can have the
+ * recordings ready (audio/predict.ts); nothing in the game depends on it.
+ */
+export function sceneAhead(w: World): SpokenEvent[] {
+  const s = w.scene;
+  const scenes = w.incident.scenes;
+  if (!s || !scenes?.length) return [];
+  const out: SpokenEvent[] = [];
+  const add = (who: string, say: string | string[]) => {
+    for (const raw of Array.isArray(say) ? say : [say])
+      out.push({ ...lineFor(who, fillLine(w, raw)), t: w.t } as SpokenEvent);
+  };
+  const part = (script: SceneScript, id: string, from: number, most: number) => {
+    const n = script.nodes.find((x) => x.id === id);
+    let said = 0;
+    for (const st of n?.steps.slice(from) ?? [])
+      if ('say' in st && said < most && sceneIf(w, st.if)) {
+        add(st.who, st.say);
+        said++;
+      }
+    return n;
+  };
+  const script = sceneNow(w);
+  if (!script) {
+    scenes.forEach((x, i) => {
+      if (!s.done.some((d) => d.i === i)) part(x, x.start, 0, 5);
+    });
+    return out.slice(0, AHEAD_MAX);
+  }
+  const n = part(script, s.node, s.step, AHEAD_MAX);
+  const choices = n?.fork?.choices ?? [];
+  for (const c of choices) if (c.say) add('officer', c.say);
+  const after = [
+    ...choices.map((c) => c.next),
+    ...(n?.next ? [n.next] : []),
+    ...(n?.branch ?? []).map((b) => b.next),
+    ...(n?.random ?? []),
+  ];
+  for (const id of new Set(after)) part(script, id, 0, after.length > 1 ? 2 : 5);
+  return out.slice(0, AHEAD_MAX);
 }
 
 /** Lines up what people do on the words of a line that has just begun (beats.ts). */

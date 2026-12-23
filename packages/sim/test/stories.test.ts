@@ -103,6 +103,7 @@ describe('witnesses', () => {
 
   test('the bartender is offered "What did you see?" first, once', () => {
     const w = world(seed);
+    w.floor.buttAt = 9999; // the angry one cutting into the question is interrupt.test.ts's business
     run(w, 1);
     faceBartender(w);
     expect(quickLines(w)[0]).toBe('ask:witness');
