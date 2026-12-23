@@ -219,7 +219,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   /** What decides the sculpted shape and the add-ons: when it changes, they are rebuilt. */
   const shapeKey = (x: HumanColors) => JSON.stringify(variantFor(x)) + (x.build ?? '');
   const wearKey = (x: HumanColors) =>
-    `${x.outfit}|${x.build}|${x.hat}|${x.glasses}|${x.top}|${x.sex}|${x.hairdo}`;
+    `${x.outfit}|${x.build}|${x.hat}|${x.glasses}|${x.top}|${x.sex}|${x.hairdo}|${variantFor(x).hair}`;
   let shape = shapeKey(c);
   let wearing = wearKey(c);
   /** Hats and glasses in the air or on the ground, with their motion. */

@@ -73,6 +73,7 @@ const HAIR: Partial<Record<HairStyle, [w: number, d: number, top: number]>> = {
   buzz: [0.127, 0.14, 0.34],
   curly: [0.153, 0.158, 0.388],
   set: [0.156, 0.154, 0.394],
+  bun: [0.138, 0.156, 0.412],
   crop: [0.136, 0.15, 0.37],
   bob: [0.143, 0.154, 0.366],
 };

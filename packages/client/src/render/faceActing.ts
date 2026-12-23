@@ -497,6 +497,9 @@ export function createActor(seed: number, resting: Partial<Controls> = {}) {
     wait = 0,
     was = want,
     wasBelow = below,
+    /** How much of the old expression was showing when it gave way: a faded one must not flare up again. */
+    wasLevel = 1,
+    level0 = 1,
     lead: 1 | -1 = 1,
     saying: LipTrack | null = null,
     /** The mood before this one, how much of its fidget was showing, and how much of this one's is. */
@@ -628,20 +631,21 @@ export function createActor(seed: number, resting: Partial<Controls> = {}) {
     const at = input.at ?? 0;
     const speaking = !!input.lips && at > 0 && at < input.lips.n / 100;
     talk += ((speaking || input.rough ? 1 : 0) - talk) * 0.02;
-    if (input.mood !== mood || (input.under ?? 'calm') !== under || t > drift) {
+    if (input.mood !== mood || (input.under ?? 'calm') !== under || (t > drift && mood !== 'out')) {
       const fresh = input.mood !== mood;
       const mood0 = mood;
       mood = input.mood;
       under = input.under ?? 'calm';
       if (fresh) {
         flip = rnd() < 0.5;
-        hits = hits.filter((h) => h.hurt);
+        hits = hits.filter((h) => h.hurt && (mood !== 'out' || h.from <= t));
         before = mood0;
         held = living;
         living = 0;
         turnOver = t;
         was = want;
         wasBelow = below;
+        wasLevel = level0;
       }
       want = take(mood, flip);
       below = mood === under ? want : take(under, false);
@@ -678,7 +682,7 @@ export function createActor(seed: number, resting: Partial<Controls> = {}) {
       slow = slowly;
       nextBlink = t + (twice ? 0.3 * slow : (1.6 + rnd() * 3.4) / often);
     }
-    const level = input.level ?? 1,
+    const level = (level0 = input.level ?? 1),
       still = mood === 'out' ? 0 : 1,
       look = input.look ?? 0;
     shock += ((input.shock ? 1 : 0) - shock) * (input.shock ? 0.06 : 0.018);
@@ -694,7 +698,7 @@ export function createActor(seed: number, resting: Partial<Controls> = {}) {
         k === 'bl' || k === 'el' || k === 'tl' ? 1 : k === 'br' || k === 'er' || k === 'tr' ? -1 : 0;
       const go = s > wait + (LATE[k] ?? LATER) + (side === -lead ? 0.028 : 0) + (k === 'gone' ? 0.3 : 0);
       const [w0, b0] = go ? [want, below] : [was, wasBelow];
-      let to = b0[k] + (w0[k] - b0[k]) * level;
+      let to = b0[k] + (w0[k] - b0[k]) * (go ? level : wasLevel);
       if (k === 'gx')
         to = clamp(to + (look * 0.9 + glance.x) * still * (Math.abs(want.gx) > 0.5 ? 0.3 : 1), -1.1, 1.1);
       if (k === 'gy')
@@ -842,13 +846,18 @@ export function createActor(seed: number, resting: Partial<Controls> = {}) {
           clench: 0.5 * k,
         },
       });
-      push(0.27, 0.5, {
-        el: 0.3 * k,
-        er: 0.3 * k,
-        white: 0.7 * k,
-        pupil: -0.35 * k,
-        bl: 0.6 * k,
-        br: 0.6 * k,
+      hits.push({
+        from: t + 0.27,
+        len: 0.5,
+        hurt: true,
+        c: {
+          el: 0.3 * k,
+          er: 0.3 * k,
+          white: 0.7 * k,
+          pupil: -0.35 * k,
+          bl: 0.6 * k,
+          br: 0.6 * k,
+        },
       });
       nextBlink = Math.max(nextBlink, (stare = t + 0.9));
       shock = Math.max(shock, Math.min(1, 0.7 * k));

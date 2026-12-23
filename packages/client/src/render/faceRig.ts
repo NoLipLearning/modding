@@ -104,13 +104,14 @@ export function createSlosh() {
   const W = 25;
   const Z = 0.2;
   const STEP = 1 / 240;
-  let first = true;
+  /** Starting afresh takes two looks: one for the place, one for the speed they were already going. */
+  let fresh = 2;
   let owed = 0;
   return {
     /** How far the soft parts are behind the skull (metres, world). */
     off,
     reset() {
-      first = true;
+      fresh = 2;
       off.set(0, 0, 0);
       v.set(0, 0, 0);
     },
@@ -122,14 +123,15 @@ export function createSlosh() {
     step(dt: number, x: number, y: number, z: number) {
       from.copy(at);
       at.set(x, y, z);
-      if (first || from.distanceToSquared(at) > 0.25) {
-        first = false;
-        speed.set(0, 0, 0);
+      if (fresh === 2 || from.distanceToSquared(at) > 0.25) {
+        fresh = 1;
         return;
       }
       if (dt <= 0) return;
       // Only a change of speed drags it: a steady walk leaves it where it is.
       _way.copy(at).sub(from).divideScalar(dt);
+      if (fresh) speed.copy(_way);
+      fresh = 0;
       v.x -= _way.x - speed.x;
       v.y -= _way.y - speed.y;
       v.z -= _way.z - speed.z;
@@ -193,6 +195,9 @@ export function createFaceRig(o: {
     flap: 0,
   };
   const slosh = createSlosh();
+  /** The head's matrix is the last picture's, so it goes with the last picture's time step. */
+  let dt0 = 0;
+  let settling = 0;
   let frame: ActorFrame | null = null;
   /** The body has gone for good: healing it must not dress it again. */
   let gone = false;
@@ -261,9 +266,14 @@ export function createFaceRig(o: {
         look = seen ? Math.max(-1, Math.min(1, side / 0.6)) : 0;
         lookY = seen ? Math.max(-1, Math.min(1, Math.atan2(_way.y, flat) / 0.55)) : 0;
       }
-      if (jump) slosh.reset();
+      if (jump) settling = 2;
+      if (settling > 0) {
+        settling--;
+        slosh.reset();
+      }
       _way.set(0, 0.5, 0).applyMatrix4(world);
-      slosh.step(jump ? 0 : dt, _way.x, _way.y, _way.z);
+      slosh.step(dt0, _way.x, _way.y, _way.z);
+      dt0 = jump ? 0 : dt;
       const drag = _way
         .copy(slosh.off)
         .applyQuaternion(_q)

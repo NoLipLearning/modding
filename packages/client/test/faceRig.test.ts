@@ -207,6 +207,44 @@ describe('how the faces move', () => {
     }
   });
 
+  it('let a finished expression go: what has faded out does not flare up again', () => {
+    for (const mood of ['laughing', 'terrified', 'furious'] as const) {
+      const f = film(5, 200, (i) =>
+        i < 120
+          ? { mood, under: 'calm', level: Math.min(1, Math.max(0, (118 - i) / 18)) }
+          : { mood: 'calm', under: 'calm' },
+      );
+      const off = (x: ActorFrame) => Math.abs(x.smile - f[199]!.smile) + Math.abs(x.open - f[199]!.open);
+      const left = off(f[124]!);
+      expect(Math.max(...f.slice(126, 160).map(off)), mood).toBeLessThan(left + 0.12);
+    }
+  });
+
+  it('stay dead: the tongue and jaw of a body stop where they fell', () => {
+    for (let seed = 1; seed < 9; seed++) {
+      const f = film(seed, 900, () => ({ mood: 'out', under: 'out' })).slice(120);
+      for (const k of ['tongue', 'open', 'el'] as const)
+        expect(Math.max(...f.map((x) => x[k])) - Math.min(...f.map((x) => x[k])), k).toBeLessThan(0.01);
+    }
+  });
+
+  it('ride along quietly at a steady run when the pictures come unevenly, and through a small jump', () => {
+    const v = createHumanView(LOOK, new THREE.Scene());
+    let t = 1;
+    let most = 0;
+    for (let i = 0; i < 240; i++) {
+      const dt = i % 7 ? 1 / 60 : 1 / 30;
+      t += dt;
+      if (i === 200) t -= 1; // the replay wound back, and they were half a step away
+      v.root.position.x += i === 200 ? -0.4 : 4 * dt;
+      v.applyPose(POSES.idle);
+      v.update(t);
+      v.root.updateMatrixWorld(true); // drawn
+      if (i > 120) most = Math.max(most, Math.abs(v.rig!.shown.sway));
+    }
+    expect(most).toBeLessThan(0.02);
+  });
+
   it('keep moving while an expression is held, whichever it is', () => {
     for (const mood of EXPRESSIONS) {
       const f = turn(4, mood, 420).slice(180);
