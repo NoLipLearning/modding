@@ -230,3 +230,12 @@ Moments: `shot`, `hit`, `tased`, `sprayed`, `held` (fighting or pinned on the gr
 ## From a real video
 
 The whole way from a video to a Real Call is in `docs/real-calls.md`.
+
+## A call that is not a comedy
+
+- `serious` on the call: what became of him, the department's version and the paper's headline, for each way
+  it can end (`dead`, `hurt`, `held`, `free`). The review, the video and the paper use these in place of
+  their stock jokes, and call him by its `noun`.
+- `anyway: true` on a scene: it plays even when the person it is with is dead or has left. Use it on the
+  scenes that pick a call up again after it is cut short, or the call can stick.
+- `shot` in an `if`: a bullet has hit him, whether or not he is still standing (`down` waits until he falls).

@@ -84,6 +84,10 @@ const PARTNER_SHOT_MEMOS = [
   'Fired. Your partner will be fine. Your partner is also the one writing your evaluation.',
 ];
 
+/** How the main suspect ended up, for a serious call's own words. */
+export const howHeEnded = (r: Pick<Review, 'dead' | 'injured' | 'cuffed'>) =>
+  r.dead ? 'dead' : r.injured ? 'hurt' : r.cuffed ? 'held' : 'free';
+
 export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   const ev = rec.events;
   const seed = rec.seed ?? 0;
@@ -121,7 +125,8 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   const fates: IaCard['fates'] = [];
   const suspect = (rec.suspect ?? 'Driver').toLowerCase();
   let fate: string;
-  if (r.dead)
+  if (rec.serious) fate = rec.serious.fates[howHeEnded(r)];
+  else if (r.dead)
     fate = pick(seed, 'dead', [
       'Pronounced dead at the scene.',
       'Deceased. The family has retained a lawyer with a billboard.',
@@ -195,7 +200,9 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
       : consequence === 'Fired' && shotCop
         ? pick(seed, 'partnerShot', PARTNER_SHOT_MEMOS)
         : pick(seed, consequence, MEMOS[consequence]);
-  const cover = coverStory(rec, r);
+  const cover = rec.serious
+    ? rec.serious.cover[r.civiliansHitByOfficer > 0 ? 'bystander' : howHeEnded(r)]
+    : coverStory(rec, r);
   if (consequence !== 'Paid leave') return { violations, consequence, memo, fates, cover };
   // The worse it gets, the longer the holiday: 1, 2, 4, 8... weeks, capped at a year.
   const weeks = Math.min(52, 2 ** Math.min(6, violations.length));

@@ -980,6 +980,45 @@ export const IncidentSchema = z
         practice: z.literal(true).optional(),
       })
       .optional(),
+    /**
+     * A call that is not a comedy: what the review, the video and the paper say in place of the stock
+     * jokes, by how the main suspect ended up (dead, hurt, in custody, or none of those).
+     */
+    serious: z
+      .object({
+        /** What the video and the review call him ("man" reads as "the man"). */
+        noun: z.string().min(1),
+        /** What became of him. */
+        fates: z
+          .object({
+            dead: z.string().min(1),
+            hurt: z.string().min(1),
+            held: z.string().min(1),
+            free: z.string().min(1),
+          })
+          .strict(),
+        /** The department's version; `bystander`: somebody else was hit. */
+        cover: z
+          .object({
+            dead: z.string().min(1),
+            hurt: z.string().min(1),
+            held: z.string().min(1),
+            free: z.string().min(1),
+            bystander: z.string().min(1),
+          })
+          .strict(),
+        /** The paper: a headline and the line under it. */
+        news: z
+          .object({
+            dead: z.tuple([z.string().min(1), z.string().min(1)]),
+            hurt: z.tuple([z.string().min(1), z.string().min(1)]),
+            held: z.tuple([z.string().min(1), z.string().min(1)]),
+            free: z.tuple([z.string().min(1), z.string().min(1)]),
+          })
+          .strict(),
+      })
+      .strict()
+      .optional(),
     intro: z.string(),
   })
   .superRefine((inc, ctx) => {

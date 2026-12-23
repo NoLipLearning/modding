@@ -54,6 +54,8 @@ export const SCENE_WORDS = [
   'cuffed',
   'down',
   'armed',
+  // A bullet has hit him, whether or not he is still standing.
+  'shot',
   // The officer has something drawn.
   'gunOut',
   // An officer is behind the wheel of the patrol car.
@@ -202,6 +204,8 @@ export const sceneSchema = <C extends z.ZodType>(condition: C) =>
       id: z.string(),
       /** Who it is with: they must be near, and it stops if they are hurt. Default the main suspect. */
       with: z.string().optional(),
+      /** It plays even when that person is dead or has left: whatever they would say is left out. */
+      anyway: z.literal(true).optional(),
       /** It starts when the officer is this close to them (metres, default 4)... */
       within: z.number().positive().optional(),
       /** ...and this holds, */

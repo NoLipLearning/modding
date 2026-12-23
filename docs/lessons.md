@@ -113,3 +113,7 @@ costs you time, in the form "do this, because that happened".
 - Before calling a red browser check "old noise", read its error in the GitHub e2e log and play that one thing on the live build (Dec 23): of the
   checks red since Dec 21, five were only out of date (a tap of T now asks the first question, not "hands"; a case has five endings) and the "scene
   grows over ten calls" one counted before the town was drawn again. Checks nobody trusts hide the real break.
+- A follow-up scene belongs to somebody too. If it is `with` a bystander and the player shoots them, it never
+  starts and the call sticks. Give it `anyway: true`, and test each call with every helper dead or gone.
+- A serious call still gets the review's stock jokes unless it has its own `serious` words. Read the whole
+  review of a death before showing anyone.

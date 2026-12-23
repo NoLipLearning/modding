@@ -6,6 +6,7 @@ import {
   callEnding,
   computeReview,
   createWorld,
+  headlineFor,
   emptyInput,
   restore,
   sceneChoices,
@@ -16,6 +17,7 @@ import {
   type PlayerInput,
   type World,
 } from '../src/index';
+import { damageDriver, hitCivilian } from '../src/combat';
 import { contentFolder } from './content';
 
 /** "Third Time Today": the whole day, and every way the last hill can go. */
@@ -305,6 +307,90 @@ describe('third time today', () => {
       expect(w.mission.ended, `${what} ${sceneId(w)} ${w.driver.state} ${w.driver.hp}`).toBeTruthy();
       expect(ending(w)).toBe(what === 'shot' ? 'morning' : 'cuffed');
     }
+  });
+
+  const HELPERS = ['desk', 'medic', 'nurse'] as const;
+  it.each(zones)('the other person at the %s shot, or gone: the call still ends', (_name, there) => {
+    const who = HELPERS[zones.findIndex((z) => z[1] === there)]!;
+    for (const what of ['shot', 'gone'] as const) {
+      const w = make(11);
+      play(w, KIND, there);
+      const c = w.civilians.find((x) => x.id === who)!;
+      if (what === 'shot') hitCivilian(w, who, 'torso', 100, 'officer');
+      else c.state = 'gone';
+      // And the talk is broken off, so somebody has to pick it up again.
+      play(
+        w,
+        KIND,
+        (x) => !!x.scene!.rough,
+        12,
+        () => ({ weapon: 1 }),
+      );
+      play(
+        w,
+        KIND,
+        (x) => over(x) || flag(x, 'putDown'),
+        900,
+        () => ({ weapon: 0 }),
+      );
+      expect(over(w) || flag(w, 'putDown'), `${what} ${sceneId(w)} ${w.scene?.node}`).toBe(true);
+      if (what === 'shot') expect(ending(w)).toBe('worse');
+    }
+  });
+
+  it('a wound that does not put him down ends it too', () => {
+    const w = make(12);
+    play(w, KIND, zones[0]![1]);
+    play(
+      w,
+      [],
+      (x) => x.driver.wounded,
+      20,
+      (x) => ({
+        weapon: 1,
+        aim: true,
+        fire: Math.floor(x.t * 30) % 8 < 2,
+      }),
+    );
+    expect(w.driver.hp).toBeGreaterThan(0);
+    finish(w, () => ({ weapon: 0 }), 90);
+    expect(ending(w)).toBe('injured');
+  });
+
+  it('left standing at the top of the hill, he comes to you', () => {
+    const w = make(13);
+    play(w, KIND, (x) => flag(x, 'atHouse') && !x.scene?.dark);
+    for (let i = 0; i < 30 * 400 && !over(w); i++) go(w);
+    expect(over(w), `${sceneId(w)} ${w.scene?.node}`).toBe(true);
+  });
+
+  it('shot at the window with the leg in his hand: nobody can say he put it down', () => {
+    const w = make(14);
+    play(w, COLD, (x) => sceneId(x) === 'hill' && x.scene?.node !== 'top' && gap(x) < 7);
+    for (let i = 0; i < 6 && w.driver.hp > 0; i++) damageDriver(w, 'head');
+    expect(flag(w, 'putDown')).toBe(false);
+    const said = new Set<string>();
+    play(w, ['He had a table leg'], over, 200, (x) => {
+      for (const c of sceneChoices(x)) said.add(c.choice.label);
+      return {};
+    });
+    expect([...said]).toContain('He had a table leg');
+    expect([...said]).not.toContain("He didn't have anything");
+    expect(ending(w)).toBe('fear');
+  });
+
+  it('the review and the paper leave their jokes out of it', () => {
+    const w = make(15);
+    play(w, KIND, zones[0]![1]);
+    for (let i = 0; i < 6 && w.driver.hp > 0; i++) damageDriver(w, 'head');
+    finish(w, () => ({ weapon: 0 }), 90);
+    const rec = toRecording(w);
+    const r = computeReview(rec);
+    const own = CALL.serious!;
+    expect(rec.suspect).toBe('man');
+    expect(r.ia!.fates[0]).toEqual({ who: 'The man', fate: own.fates.dead });
+    expect(r.ia!.cover).toBe(own.cover.dead);
+    expect(headlineFor(r).headline).toBe(own.news.dead[0]);
   });
 
   it('plays the same twice, and for a friend who joins halfway', () => {

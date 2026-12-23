@@ -74,12 +74,7 @@
     "comply": "phone",
     "flee": "phone"
   },
-  "dispatch": [
-    {
-      "at": 1.0,
-      "text": "Twelve, man down in the library lobby. He told the front desk it's his heart."
-    }
-  ],
+  "dispatch": [],
   "civilians": [
     {
       "id": "desk",
@@ -319,6 +314,21 @@
           "flag": "dead"
         }
       ]
+    },
+    {
+      "id": "other",
+      "when": {
+        "event": "civilianHit",
+        "where": {
+          "weapon": "pistol",
+          "by": "officer"
+        }
+      },
+      "do": [
+        {
+          "flag": "shotOther"
+        }
+      ]
     }
   ],
   "grading": {
@@ -357,6 +367,14 @@
       "text": "He asked a librarian to call for help, and you were the help. The department says the officer followed his training.",
       "when": {
         "dead": true
+      }
+    },
+    {
+      "id": "worse",
+      "name": "Somebody Else",
+      "text": "He asked for help and somebody else got shot. He was there for all of it. The department is looking into who made the call.",
+      "when": {
+        "flag": "shotOther"
       }
     },
     {
@@ -407,12 +425,35 @@
     }
   ],
   "intro": "Man down at the town library.",
+  "serious": {
+    "noun": "man",
+    "fates": {
+      "dead": "He died that day. He had asked for help three times.",
+      "hurt": "He lived. He is in a hospital bed, which is what he asked for.",
+      "held": "Booked. The jail has a nurse on Tuesdays.",
+      "free": "He slept. Somebody is looking for a room for him."
+    },
+    "cover": {
+      "dead": "The department says each of the calls that day was handled correctly.",
+      "hurt": "The department says the officer had very little time. It did not say how much.",
+      "held": "The department says he is in a safe place, and that the place has a lock.",
+      "free": "The department has counted the day as three calls answered.",
+      "bystander": "The department says it cannot discuss who was standing where."
+    },
+    "news": {
+      "dead": ["Three Calls, One Day", "Records show the department came every time he asked."],
+      "hurt": ["Man Shot After Asking for Help", "Hospital had discharged him hours earlier."],
+      "held": ["Man Who Asked for Doctor Is in Jail", "Officials say a nurse will see him Tuesday."],
+      "free": ["Man Gets Bed", "It took three calls and most of a day."]
+    }
+  },
   "stage": {
     "pieces": [],
     "people": {
       "driver": {
         "at": "manLobby",
         "do": "lie",
+        "to": "lobbyMedicIn",
         "wear": ["bootL", "bootR"]
       },
       "desk": {
@@ -450,9 +491,14 @@
           "id": "in",
           "steps": [
             {
+              "who": "dispatch",
+              "say": "Twelve, man down in the library lobby. He told the front desk it's his heart.",
+              "gap": 0.9
+            },
+            {
               "who": "desk",
               "say": "He came in, he asked me what time it was, and he laid down.",
-              "gap": 0.9
+              "gap": 0.6
             },
             {
               "who": "officer",
@@ -801,7 +847,8 @@
             {
               "act": {
                 "who": "driver",
-                "do": "lie"
+                "do": "lie",
+                "to": "lobbyMedicIn"
               }
             },
             {
@@ -1051,6 +1098,7 @@
     {
       "id": "lobby2",
       "with": "desk",
+      "anyway": true,
       "within": 40,
       "if": ["broke:lobby", "!cuffed", "!down", "!atRoad"],
       "when": {
@@ -1532,6 +1580,7 @@
     {
       "id": "road2",
       "with": "medic",
+      "anyway": true,
       "within": 40,
       "if": ["broke:road", "!cuffed", "!down", "!atClinic"],
       "when": {
@@ -1980,7 +2029,7 @@
             },
             {
               "who": "dispatch",
-              "say": "Unit 14's nine minutes out."
+              "say": "Fourteen's nine minutes out."
             },
             {
               "place": {
@@ -2031,6 +2080,7 @@
     {
       "id": "clinic2",
       "with": "nurse",
+      "anyway": true,
       "within": 40,
       "if": ["broke:clinic", "!cuffed", "!down", "!atHouse"],
       "when": {
@@ -2128,7 +2178,7 @@
             },
             {
               "who": "dispatch",
-              "say": "Unit 14's nine minutes out."
+              "say": "Fourteen's nine minutes out."
             },
             {
               "place": {
@@ -2192,7 +2242,8 @@
           "id": "down",
           "steps": [
             {
-              "until": "!apart:driver,officer,8.5"
+              "until": "!apart:driver,officer,8.5",
+              "max": 75
             },
             {
               "who": "driver",
@@ -2683,6 +2734,17 @@
                 "pace": 1.75,
                 "limp": true
               }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "officer",
+                "stop": 2.1,
+                "pace": 1.75,
+                "limp": true
+              },
+              "if": ["trust", "!gunOut"]
             },
             {
               "who": "driver",
@@ -3355,10 +3417,61 @@
       }
     },
     {
+      "id": "worse",
+      "anyway": true,
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "when": {
+        "flag": "shotOther"
+      },
+      "if": ["!atHouse"],
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Twelve. Shots fired.",
+              "gap": 1.5
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, that was supposed to be a medical.",
+              "gap": 1.0
+            },
+            {
+              "who": "officer",
+              "say": "Yeah.",
+              "gap": 1.5
+            },
+            {
+              "who": "dispatch",
+              "say": "Fourteen's coming to you. Are you hurt?",
+              "gap": 1.0
+            },
+            {
+              "who": "officer",
+              "say": "No. It's not me.",
+              "gap": 1.0
+            },
+            {
+              "who": "dispatch",
+              "say": "Stay there, Twelve. Don't go anywhere.",
+              "gap": 2.0
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
       "id": "hurt-desk",
       "with": "desk",
+      "anyway": true,
       "within": 60,
-      "if": ["down", "!atRoad"],
+      "if": ["down", "!shotOther", "!atRoad"],
       "when": {
         "after": 1
       },
@@ -3397,8 +3510,9 @@
     {
       "id": "hurt-medic",
       "with": "medic",
+      "anyway": true,
       "within": 60,
-      "if": ["down", "!atClinic"],
+      "if": ["down", "!shotOther", "!atClinic"],
       "when": {
         "flag": "atRoad"
       },
@@ -3441,8 +3555,145 @@
     {
       "id": "hurt-nurse",
       "with": "nurse",
+      "anyway": true,
       "within": 60,
-      "if": ["down", "!atHouse"],
+      "if": ["down", "!shotOther", "!atHouse"],
+      "when": {
+        "flag": "atClinic"
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "act": {
+                "who": "nurse",
+                "do": "walk",
+                "to": "driver",
+                "stop": 0.8
+              }
+            },
+            {
+              "who": "nurse",
+              "say": "He was sitting down.",
+              "gap": 1.0
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, shots fired. Clinic.",
+              "gap": 1.5
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, you're AT the clinic?",
+              "gap": 0.8
+            },
+            {
+              "who": "nurse",
+              "say": "He was just sitting there.",
+              "gap": 1.5
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "shot-desk",
+      "with": "desk",
+      "anyway": true,
+      "within": 60,
+      "if": ["shot", "!shotOther", "!atRoad"],
+      "when": {
+        "after": 1
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "desk",
+              "say": "He was lying down.",
+              "gap": 1.2
+            },
+            {
+              "who": "desk",
+              "say": "He was already lying down.",
+              "gap": 2.0
+            },
+            {
+              "who": "officer",
+              "say": "Twelve. Shots fired. I need, I need that ambulance.",
+              "gap": 1.5
+            },
+            {
+              "who": "dispatch",
+              "say": "It's outside, Twelve. It's been outside."
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "shot-medic",
+      "with": "medic",
+      "anyway": true,
+      "within": 60,
+      "if": ["shot", "!shotOther", "!atClinic"],
+      "when": {
+        "flag": "atRoad"
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed", "ran", "weapon"],
+      "acted": true,
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "medic",
+              "say": "What did you do? What did you do?",
+              "gap": 1.0
+            },
+            {
+              "do": "aid"
+            },
+            {
+              "who": "medic",
+              "say": "He was sitting on my truck!",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Twelve. Shots fired.",
+              "gap": 1.0
+            },
+            {
+              "who": "dispatch",
+              "say": "On who?",
+              "gap": 0.8
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "shot-nurse",
+      "with": "nurse",
+      "anyway": true,
+      "within": 60,
+      "if": ["shot", "!shotOther", "!atHouse"],
       "when": {
         "flag": "atClinic"
       },
@@ -3490,6 +3741,7 @@
     {
       "id": "cuffs-desk",
       "with": "desk",
+      "anyway": true,
       "within": 60,
       "if": ["cuffed", "!atRoad"],
       "when": {
@@ -3536,6 +3788,7 @@
     {
       "id": "cuffs-medic",
       "with": "medic",
+      "anyway": true,
       "within": 60,
       "if": ["cuffed", "!atClinic"],
       "when": {
@@ -3577,6 +3830,7 @@
     {
       "id": "cuffs-nurse",
       "with": "nurse",
+      "anyway": true,
       "within": 60,
       "if": ["cuffed", "!atHouse"],
       "when": {
@@ -3683,7 +3937,14 @@
               {
                 "label": "He didn't have anything",
                 "say": "He didn't have anything. He put it down.",
-                "next": "nothing"
+                "next": "nothing",
+                "if": "putDown"
+              },
+              {
+                "label": "He had a table leg",
+                "say": "He had a table leg. He never swung it.",
+                "next": "had",
+                "if": "!putDown"
               },
               {
                 "label": "I thought he had it",
@@ -3721,6 +3982,27 @@
               "who": "deputy",
               "say": "Okay. That's good. Say it like that.",
               "gap": 1.0
+            }
+          ],
+          "next": "medic"
+        },
+        {
+          "id": "had",
+          "steps": [
+            {
+              "who": "deputy",
+              "say": "Okay. So he had something.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "He was standing there with it.",
+              "gap": 1.0
+            },
+            {
+              "who": "deputy",
+              "say": "That's good. Say the first part.",
+              "gap": 0.8
             }
           ],
           "next": "medic"

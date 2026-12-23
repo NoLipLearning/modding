@@ -910,7 +910,9 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'mood':
         // The officer's read of the person: a caption only, so a line being spoken never drops it.
-        if (!e.si) caption('YOU', e.text, { seconds: 3.2, ended: null });
+        // Not in the middle of a written scene, where it reads as a line of the officer's own.
+        if (!e.si && !(w.scene && w.scene.on >= 0))
+          caption('YOU', e.text, { seconds: 3.2, ended: null });
         if (e.why === 'gun')
           reaction(w, e, 'gasp', (p) =>
             quietVoice(['fear_gasp', 'fear_nervous_laugh'], undefined, 0.8, 0.3, p),

@@ -283,6 +283,8 @@ function word(w: World, text: string): boolean {
       return d.state === text;
     case 'armed':
       return d.gunOut || d.knifeOut;
+    case 'shot':
+      return !!d.wounded;
     case 'gunOut':
       return armedPlayer(w);
     case 'driving':
@@ -941,14 +943,14 @@ function ready(world: World, def: SceneScript): boolean {
   const s = world.scene!;
   const p = person(world, def.with ?? 'driver');
   // Somebody slumped at the wheel is who some scenes are about.
-  if (!p || p.hp <= 0 || (p.busy && !world.driver.slump)) return false;
+  if (!p || (!def.anyway && (p.hp <= 0 || (p.busy && !world.driver.slump)))) return false;
   const asks = listOf(def.if);
   // An ordinary conversation doesn't start over a drawn gun, or once somebody has been hurt.
   const plain = !def.when && !asks.some((x) => LATE.includes(x));
   if (plain && s.rough) return false;
   if (armedPlayer(world) && plain && !def.ignores?.includes('gun')) return false;
   return (
-    distanceTo(world, p.pos) <= (def.within ?? WITHIN) &&
+    (def.anyway || distanceTo(world, p.pos) <= (def.within ?? WITHIN)) &&
     sceneIf(world, def.if) &&
     (!def.when || checkCondition(world, def.when))
   );
@@ -1062,7 +1064,7 @@ export function updateScene(world: World): void {
     const over = world.events.find((e) => e.type === 'end')?.t ?? world.t;
     if (world.t - over < OVERRUN) m.endAt = Math.max(m.endAt, world.t + CAM_OFF_SECONDS + 0.5);
   }
-  if ((person(world, def.with ?? 'driver')?.hp ?? 0) <= 0 && !world.driver.escaped) {
+  if (!def.anyway && (person(world, def.with ?? 'driver')?.hp ?? 0) <= 0 && !world.driver.escaped) {
     finish(world, 'broken');
     return;
   }

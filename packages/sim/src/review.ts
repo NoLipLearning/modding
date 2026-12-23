@@ -7,7 +7,7 @@ import {
   type SimEvent,
   type Temper,
 } from '@ci/shared';
-import { iaCard, type IaCard } from './ia';
+import { howHeEnded, iaCard, type IaCard } from './ia';
 import type { Recording } from './recorder';
 import { LONG_GUN_NAME } from './longGuns';
 
@@ -15,6 +15,8 @@ export type Grade = 'S' | 'A' | 'B' | 'C' | 'D' | 'F';
 export type Review = {
   /** Which call it was, its seed and the shift modifiers (for the headline; missing in older reviews). */
   callId?: string;
+  /** A serious call's own headline and the line under it. */
+  news?: [string, string];
   seed?: number;
   mods?: string[];
   /** The worst thing the officer's own fire did to a bystander (missing: nothing). */
@@ -599,7 +601,8 @@ export function computeReview(rec: Recording): Review {
     ...(rec.officers ? { officers: officerReviews(rec) } : {}),
     ...(extras.length ? { extras } : {}),
   };
-  return { ...base, ia: iaCard(rec, base) };
+  const news = rec.serious?.news[howHeEnded(base)];
+  return { ...base, ia: iaCard(rec, base), ...(news ? { news } : {}) };
 }
 
 /** How each extra suspect ended up, from their own events (`si`). */
