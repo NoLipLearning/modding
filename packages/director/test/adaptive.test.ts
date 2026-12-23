@@ -55,3 +55,17 @@ it('preserves the middle of a long escape and leaves quiet gaps outside the purs
   expect(speedAt(p, 30)).toBe(1);
   expect(speedAt(p, 11)).toBe(1);
 });
+
+it('somebody who hides is not being chased: the wait is cut, and the second run is not', () => {
+  const p = keepPursuits(base, [
+    { type: 'flee', t: 2 },
+    { type: 'hide', t: 8 },
+    { type: 'flee', t: 30 },
+    { type: 'escaped', t: 33 },
+  ]);
+  expect(p.pursuit).toEqual([
+    [2, 8],
+    [30, 33],
+  ]);
+  expect(p.skips[0]).toEqual([8, 30]);
+});

@@ -108,7 +108,8 @@ export function keepPursuits(base: VideoPlan, events: readonly { type: string; t
   };
   for (const e of events) {
     if (e.type === 'flee') start ??= e.t;
-    if (['escaped', 'caught', 'cuffed', 'down', 'tased', 'takedown', 'kneel'].includes(e.type)) close(e.t);
+    if (['escaped', 'caught', 'cuffed', 'down', 'tased', 'takedown', 'kneel', 'hide'].includes(e.type))
+      close(e.t);
   }
   close(base.duration);
   return { ...base, skips, pursuit };

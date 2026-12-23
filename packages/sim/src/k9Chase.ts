@@ -60,7 +60,7 @@ function feetOf(d: Driver): { x: number; z: number } {
   return { x: (p[l]! + p[r]!) / 2, z: (p[l + 2]! + p[r + 2]!) / 2 };
 }
 
-const free = (k: K9Unit): boolean => k.phase !== 'waiting' && k.phase !== 'gone' && !k.chase;
+const free = (k: K9Unit): boolean => k.phase !== 'waiting' && k.phase !== 'gone' && !k.chase && !k.bolt;
 
 /** True when this officer can send the dog right now. */
 export function canSendDog(world: World): boolean {
