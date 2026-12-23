@@ -29,7 +29,7 @@ const RATE = 75;
 const LITRES = 0.3;
 /** How long a cough's pose and face last. */
 const COUGH_S = 1.7;
-const MAX_FIRES = 4;
+const MAX_FIRES = 8;
 const MAX_PUFFS = 300;
 const MAX_DROPS = 520;
 
@@ -217,6 +217,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
   function drawFires(f: Frame, dt: number, eye: { x: number; z: number }): void {
     const fires = f.fires ?? [];
     hot = null;
+    // Several fires share the smoke of about one and a half, or it hides the whole fight.
+    const share = 1.4 / Math.max(1.4, fires.filter((x) => smokeReach(x.size, x.age, x.out) > 1).length);
     flames.forEach(({ draw, scorch }, i) => {
       const x = fires[i];
       scorch.visible = !!x && !x.own;
@@ -251,7 +253,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
             color: SMOKE,
           });
       // Water on it: great rolls of steam that go sideways, at everybody.
-      for (let n = due(`w${i}`, x.steam * 9, dt); n > 0; n--) {
+      for (let n = due(`w${i}`, x.steam * 9 * Math.sqrt(share), dt); n > 0; n--) {
         const a = rnd() * Math.PI * 2;
         puffs.add(x.x + spread(r), x.y + 0.4, x.z + spread(r), {
           up: 0.9,
@@ -267,7 +269,11 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const reach = smokeReach(x.size, x.age, x.out);
       if (reach > 1) {
         const wet = x.out !== undefined || x.steam > 0.1;
-        for (let n = due(`h${i}`, (x.own ? 0.5 : 1) * Math.min(20, reach * reach * 0.11), dt); n > 0; n--) {
+        for (
+          let n = due(`h${i}`, (x.own ? 0.5 : share) * Math.min(20, reach * reach * 0.11), dt);
+          n > 0;
+          n--
+        ) {
           const a = rnd() * Math.PI * 2;
           const d = Math.sqrt(rnd()) * reach;
           const shade = rnd();

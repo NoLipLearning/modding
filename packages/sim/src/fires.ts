@@ -1,12 +1,14 @@
 import type { Vec3 } from '@ci/shared';
 import { pointInBox } from './raycastTags';
+import { ahead, standable } from './emsCrew';
 import { DT, type World } from './types';
 
 /**
  * Fires: anything in a call that is alight. Shooting (or tasing) a petrol pump sets it off, a parked car
  * goes up after a few rounds and a bin after two; a scene's own `groundFire` counts as one too, so the
  * fire department (`fireCrew.ts`) comes to every kind. A fire catches, burns until water puts it out,
- * and then smokes for a good while. It is all in the world, so co-op players see the same fire.
+ * and then smokes for a good while. Left alone it creeps: to a car or a bin near it, or just along the
+ * ground, and what has been put out beside it can catch again. It is all in the world, so co-op players see the same fire.
  */
 export type Fire = {
   id: number;
@@ -28,9 +30,20 @@ export type Fire = {
   flared?: true;
   /** The fire department has been told. */
   called?: true;
+  /** The fire this one crept from (the first of them all). */
+  root?: number;
+  /** When it next tries to spread. */
+  creepAt?: number;
+  /** What it is burning on, when that can drive away: a car's id. */
+  on?: string;
 };
 /** What the fires keep an eye on: events read so far, and rounds taken by each thing that can burn. */
-export type FireWatch = { seen: number; hits: Record<string, number>; next: number };
+export type FireWatch = {
+  seen: number;
+  hits: Record<string, number>;
+  next: number;
+  born?: Record<number, number>;
+};
 
 /** Rounds it takes: a pump goes at once. */
 export const TO_LIGHT = { pump: 1, car: 5, bin: 2 } as const;
@@ -39,7 +52,14 @@ const SIZE = { pump: 1.25, car: 1.35, bin: 0.55 } as const;
 const HEIGHT = { pump: 0, car: 0.75, bin: 0.55 } as const;
 /** Two fires nearer than this are one. */
 const SAME = 2.2;
-const MAX_FIRES = 4;
+const MAX_FIRES = 8;
+/** As many as this burn at once from one start, and as many as this ever do. */
+const AT_ONCE = 5;
+const EVER = 11;
+/** It creeps no further than this from where it started (metres). */
+const CREEP_REACH = 7.5;
+/** Heat it gets back every second that nobody has water on it. */
+const REGROW = 0.05;
 /** How long to burn up from nothing (s). */
 const CATCH_S = 2.5;
 /** A taser's wires this near a pump are near enough for the fumes. */
@@ -113,6 +133,74 @@ export function douse(world: World, x: number, z: number, much: number): void {
   }
 }
 
+/** Alight again, from its own embers or the fire next to it. */
+function relight(world: World, f: Fire): void {
+  delete f.outAt;
+  f.heat = 0.3;
+  world.events.push({
+    t: world.t,
+    type: 'fire',
+    phase: 'flare',
+    at: { x: f.x, y: f.y, z: f.z },
+    cause: f.cause,
+  });
+}
+
+/** All the fires that came from the same start as `f`. */
+export const family = (world: World, f: Fire): Fire[] => {
+  const root = f.root ?? f.id;
+  return (world.fires ?? []).filter((o) => (o.root ?? o.id) === root);
+};
+
+/** One fire having a go at whatever is next to it. */
+function creep(world: World, f: Fire): void {
+  const kin = family(world, f);
+  const root = f.root ?? f.id;
+  const from = kin.find((o) => o.id === root) ?? f;
+  const w = watchOf(world);
+  const born = (w.born ??= {});
+  if (kin.filter(burning).length >= AT_ONCE || (born[root] ?? 0) >= EVER) return;
+  // Something they had put out, close by: that goes first.
+  const again = kin.find(
+    (o) => !burning(o) && world.t - o.outAt! > 3 && Math.hypot(o.x - f.x, o.z - f.z) < 4.2,
+  );
+  if (again) {
+    born[root] = (born[root] ?? 0) + 1;
+    relight(world, again);
+    return;
+  }
+  const free = (x: number, z: number) =>
+    !kin.some((o) => Math.hypot(o.x - x, o.z - z) < SAME) && Math.hypot(from.x - x, from.z - z) < CREEP_REACH;
+  let to: Pick<Fire, 'x' | 'y' | 'z' | 'size' | 'cause'> | null = null;
+  for (const c of world.level.colliders) {
+    const kind = c.tag === 'car' ? 'car' : c.tag === 'trashcan' ? 'bin' : null;
+    if (!kind || Math.hypot(c.center.x - f.x, c.center.z - f.z) > 4.6 || !free(c.center.x, c.center.z))
+      continue;
+    to = { x: c.center.x, y: HEIGHT[kind], z: c.center.z, size: SIZE[kind] * 0.85, cause: kind };
+    break;
+  }
+  const people = [
+    ...world.officers.map((o) => o.pos),
+    world.driver.pos,
+    ...world.civilians.map((c) => c.pos),
+    ...(world.fireCrew?.men ?? []).filter((m) => !m.gone).map((m) => m.pos),
+  ];
+  for (let n = 0; n < 6 && !to; n++) {
+    const p = ahead({ x: f.x, y: 0, z: f.z }, world.rng.range(0, Math.PI * 2), world.rng.range(2.3, 3.3));
+    const half = { x: (p.x + f.x) / 2, y: 0, z: (p.z + f.z) / 2 };
+    if (!free(p.x, p.z) || !standable(world, p) || (f.y < 0.1 && !standable(world, half))) continue;
+    // Not under anybody's feet.
+    if (people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1.2)) continue;
+    to = { x: p.x, y: 0, z: p.z, size: world.rng.range(0.5, 0.85), cause: 'bin' };
+  }
+  if (!to) return;
+  const lit = lightFire(world, to);
+  if (!lit) return;
+  born[root] = (born[root] ?? 0) + 1;
+  lit.root = root;
+  if (from.called) lit.called = true;
+}
+
 export function putOut(world: World, f: Fire): void {
   if (!burning(f)) return;
   f.heat = 0;
@@ -155,14 +243,36 @@ export function updateFires(world: World): void {
     }
   }
   scripted(world);
-  for (const f of world.fires ?? []) {
+  for (const f of [...(world.fires ?? [])]) {
     f.steam = Math.max(0, f.steam - DT * 0.8);
     if (!burning(f) || f.piece) continue;
     // It burns up to its full height, and a flare-up settles back down to it.
-    f.heat +=
-      f.heat > 1 ? -DT * 0.25 : Math.min(DT / CATCH_S, 1 - f.heat) * (world.t - f.litAt < CATCH_S ? 1 : 0.02);
+    if (f.heat > 1) f.heat -= DT * 0.25;
+    else if (world.t - f.litAt < CATCH_S) f.heat += Math.min(DT / CATCH_S, 1 - f.heat);
+    else if (f.steam < 0.05) f.heat = Math.min(1, f.heat + DT * REGROW);
+    if (f.on) {
+      // It goes where its car goes.
+      const car = world.cars.find((c) => c.id === f.on);
+      if (!car) putOut(world, f);
+      else {
+        f.x = car.pos.x - Math.sin(car.yaw) * 1.6;
+        f.z = car.pos.z - Math.cos(car.yaw) * 1.6;
+      }
+      continue;
+    }
+    // Burning well with no water on it, it reaches for the next thing. Not once they have the measure of it.
+    f.creepAt ??= world.t + world.rng.range(8, 11);
+    if (world.t < f.creepAt) continue;
+    f.creepAt = world.t + world.rng.range(6, 10);
+    if (f.heat > 0.6 && f.steam < 0.3 && !tamed(world, f)) creep(world, f);
   }
 }
+
+/** They have been at it long enough: it has nothing left to spread with. */
+const tamed = (world: World, f: Fire): boolean => {
+  const c = world.fireCrew;
+  return !!c?.beaten && !!world.fires?.some((o) => o.id === c.fire && (o.root ?? o.id) === (f.root ?? f.id));
+};
 
 function struck(world: World, p: Vec3, n: Vec3, tag: string | undefined, rounds: number): void {
   // This lot are not coming to a call that isn't a comedy.

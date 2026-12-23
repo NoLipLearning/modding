@@ -120,6 +120,8 @@ void main(){
   c=mix(c,uOutlineCol,outline(uG)*uOutline);
   if(uSmoke>0.){
     float k=smoke(uG);
+    // Flames show through it: they are the one thing in there that gives off light.
+    k*=1.-.7*smoothstep(.5,.85,c.r-c.b)*smoothstep(.8,1.,c.r);
     c=mix(c,uSmokeCol,k);
   }
   float g=hash(gl_FragCoord.xy+fract(uTime*7.)*91.)-.5;

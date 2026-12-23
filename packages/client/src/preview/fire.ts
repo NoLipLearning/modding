@@ -1,6 +1,6 @@
 // PREVIEW ONLY: the fire department at work, on a real level with the real rules.
 // /fire.html?t=20&from=8,3,9&look=0,1,0 (seconds after it is lit; the camera, from the fire)
-// &call=bar-fight&who=patron (someone in that call as they cough) &lineup=1 (the twelve side by side) &level=route9 &cause=car|bin|pump &fx=1 (the bodycam look) &seed=1 &day=1; window.frameAt(seconds) plays on.
+// &call=bar-fight&who=patron (someone in that call as they cough) &lineup=1 (the twelve side by side) &level=route9 &cause=car|bin|pump &fx=1 (the bodycam look) &seed=1 &day=1 &lose=1 (it beats them); window.frameAt(seconds) plays on.
 import { buildCatalog } from '@ci/shared';
 import { createWorld, emptyInput, lightFire, step } from '@ci/sim';
 import { QUALITY } from '../quality';
@@ -103,6 +103,7 @@ if (q.has('blood')) {
 }
 const frameAt = (t: number): void => {
   while (w.t < t0 + t) {
+    if (q.has('lose') && w.fireCrew?.phase === 'work') w.fireCrew.doomed = true;
     step(w, emptyInput(w));
     for (; seen < w.events.length; seen++) views.officerAct(w.events[seen]!);
     const a = performance.now();
