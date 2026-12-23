@@ -13,7 +13,7 @@ import {
   stopClips,
 } from './clips';
 import { SpeechQueue, VOICE_GAP, type Channel, type Spoken } from './speechQueue';
-import { mouths } from './mouthTrack';
+import { mouths, OFFICER_MOUTH } from './mouthTrack';
 
 export type Voice = VoiceId;
 export type { Spoken };
@@ -258,9 +258,10 @@ export function sayOnCue(
         gain: 0,
       });
     if (m) stop = m.stop;
-    if (slot) {
+    const mouth = slot ?? (voice === 'officer' ? OFFICER_MOUTH : undefined);
+    if (mouth) {
       const quiet = stop;
-      const still = mouths.mime(slot, text, seconds, () => performance.now() / 1000);
+      const still = mouths.mime(mouth, text, seconds, () => performance.now() / 1000);
       stop = () => {
         quiet();
         still();
