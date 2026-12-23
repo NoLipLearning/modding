@@ -182,6 +182,68 @@ describe('ten dollars of regular', { timeout: 90_000 }, () => {
     expect(flag(v, 'onFire')).toBe(false);
   });
 
+  /** Walks up and shoves him once. */
+  const shove = (w: World) => {
+    until(
+      w,
+      6,
+      () => dist2d(w.officer.pos, w.driver.pos) < 1.1,
+      () => ({ ...face(w, w.driver.pos), move: { x: 0, z: 1 } }),
+    );
+    const n = w.events.length;
+    go(w, face(w, w.driver.pos));
+    go(w, { ...face(w, w.driver.pos), shove: true });
+    until(w, 1, () => false);
+    expect(w.events.slice(n).some((e) => e.type === 'shove' && e.hit > 0)).toBe(true);
+  };
+
+  it('burns wherever the gas is, not by what was said', () => {
+    // He has agreed to move away but is still beside the pump.
+    const w = make();
+    atPump(w, ['Away from the gas first'], 260, () => texts(w).includes('Huh.'));
+    tase(w);
+    expect(flag(w, 'onFire')).toBe(true);
+    expect(finish(w, 260)).toBe(true);
+    // He gave up and knelt well clear of it: nothing to light.
+    const v = make();
+    atPump(v, [], 60, () => false);
+    shove(v);
+    expect(until(v, 60, () => flag(v, 'awayPump'))).toBe(true);
+    tase(v);
+    expect(flag(v, 'onFire')).toBe(false);
+    expect(finish(v, 260)).toBe(true);
+  });
+
+  it('ends by itself when he gives up and nobody cuffs him', () => {
+    const w = make();
+    atPump(w, ['Away from the gas first', 'Cuff him'], 260, () => w.driver.state === 'kneeling');
+    expect(finish(w, 200)).toBe(true);
+    expect(endedAs(w)).toBe('warned');
+    // Hit twice, a few seconds apart, then left alone.
+    const v = make();
+    atPump(v, [], 200, () => flag(v, 'standoff'));
+    shove(v);
+    until(v, 4, () => false);
+    shove(v);
+    expect(finish(v, 260)).toBe(true);
+  });
+
+  it('a second press of the key does not get the officer out in the fire', () => {
+    const w = make();
+    atPump(w, [], 200, () => flag(w, 'standoff'));
+    tase(w);
+    go(w, { weapon: 0 });
+    until(w, 60, () => flag(w, 'manOut'));
+    toTheDoor(w);
+    use(w);
+    for (let i = 0; i < 12; i++) go(w, { interact: i % 3 === 0 });
+    expect(w.officer.seated).toBe(true);
+    expect(until(w, 12, () => flag(w, 'arrived:clear'))).toBe(true);
+    expect(stopCar(w)!.pos.z).toBeGreaterThan(9);
+    go(w);
+    expect(w.officer.seated).toBeFalsy();
+  });
+
   it('he does nothing he is told at the pump, and says so', () => {
     const w = make();
     atPump(w, [], 30, () => false);

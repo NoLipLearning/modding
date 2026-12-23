@@ -199,7 +199,8 @@ export function useCar(world: World): boolean {
   const o = world.officer;
   const mine = seatOf(world, oi);
   if (mine) {
-    if (Math.abs(mine.car.speed) > EXIT_SPEED) return true;
+    // A script's drive (`by`) lets them out where it ends, not on a second press of the key.
+    if (mine.car.by || Math.abs(mine.car.speed) > EXIT_SPEED) return true;
     mine.car.seats[mine.seat] = -1;
     o.seated = false;
     o.pos = carPoint(mine.car, DOORS[mine.seat]!);
