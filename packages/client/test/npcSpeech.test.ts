@@ -11,7 +11,7 @@ import {
 } from '@ci/shared';
 import { castTone, setSlotSex, clearSlotSexes, UP, DOWN } from '../src/audio/voiceTone';
 import { lineSeconds } from '@ci/sim';
-import { MouthTrack, mouthStep } from '../src/audio/mouthTrack';
+import { LIPS, MouthTrack, mouthShape, mouthStep } from '../src/audio/mouthTrack';
 import { createHumanView } from '../src/render/humanView';
 import * as THREE from 'three';
 
@@ -155,5 +155,21 @@ describe('listening', () => {
     } finally {
       clearSlotSexes();
     }
+  });
+});
+
+describe('lips that fit the words', () => {
+  it('shuts them on an M and rounds them on an O', () => {
+    const m = new MouthTrack();
+    let now = 0;
+    const stop = m.mime('her', 'mo', 1, () => now);
+    now = 0.1;
+    expect(m.read('her')).toBe(0);
+    now = 0.9;
+    expect(mouthShape(m.read('her'))).toEqual({ open: 2, lips: LIPS.round });
+    now = 1.2;
+    expect(m.read('her')).toBe(0);
+    stop();
+    expect(m.read('her')).toBe(0);
   });
 });

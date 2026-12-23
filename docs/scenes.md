@@ -71,7 +71,8 @@ with the file.
 | `orders` | An order with its own part: `{ "ground": "noWay" }`. The order is given and he does it or not by the usual rules, then the part `noWay` plays. Use `if: "kneeling"` in it to tell which. |
 | `broken` | What the person it is with says when it stops early, by cause. One line each time. |
 | `away` | The officer walks off further than `dist`: the scene waits, and these are said after them, in order. It picks up where it was when they come back. |
-| `ignores` | Causes that don't stop it, such as `["gun"]` for a scene where guns are already out. |
+| `ignores` | Causes that don't stop it, such as `["gun"]` for a scene where guns are already out. With `shot`, a hit that puts the suspect out of the car still does. |
+| `acted` | `true`: everyone acts out their lines and listens with their body, from the words alone, and lips shape the words. |
 | `props` | Loose things the scene moves (only a cake so far; ask for more). |
 
 Each scene plays once. Only one plays at a time: the first in the list whose moment has come. So put
@@ -117,8 +118,13 @@ like any other. For anything but the radio it only picks the choice: the script 
 | `"gap": 2` | Silence before the line, in seconds. Left out, a third of a second. |
 | a line ending in `-`, then `"gap": 0` | The second person cuts the first one off. Write the first line only as far as it gets: the voice reads what is there. |
 | `"over": 1.5` on a line | It starts that many seconds before the last line ends, and both are heard: people shouting at once. Keep it for real rows; captions show both. |
+| `"beats": [{ "do": "shake", "on": "don't" }]` on a line | A gesture on a word: see "Beats" in `docs/staging.md`. |
 | `{ "wait": 3 }` | Nobody says anything. |
-| `{ "do": "exit" }` | The main suspect does something: `exit` (gets out of the car), `handsUp`, `kneel`, `run`, `reach` (goes for whatever he has), `gone` (is no longer here; only with the camera off). `run` is on foot, so get him out of the car first; `handsUp` and `kneel` do nothing in the car. After `run` or `reach` the scene ends by itself. |
+| `{ "do": "exit" }` | The main suspect does something: `exit` (gets out of the car), `handsUp`, `kneel`, `run`, `reach` (goes for whatever he has), `gone` (is no longer here; only with the camera off). `run` is on foot, so get him out of the car first; `handsUp` and `kneel` do nothing in the car. After `run` or `reach` the scene ends by itself. For a stop played for real there are also `pull` (dragged out of the driver's seat to the ground; ends with the flag `pulledOut`), `layDown` (face down, hands ready for cuffs) and `load` (in cuffs, into the back of the patrol car). |
+| `{ "until": "atCar", "max": 9 }` | Waits until a flag or condition is true, or `max` seconds have gone. |
+| `{ "drive": "leave" }` | The stopped car drives off along that route of the call's `stopCar`. Flags: `left:leave`, then `arrived:leave` at the end of it, or `boxedIn` when the patrol car is in the way. The scene doesn't wait for the officer while the car is moving. |
+| `{ "window": 0.45 }` | The driver's window: 0 open to 1 shut. |
+| `{ "siren": true }` | The patrol car's siren on or off. The player can still work it with L. |
 | `{ "pose": "phone" }` | A gesture until the next one: `chest` (taps it), `phone`, `reachOver`, `eat`, `none`. |
 | `{ "sound": "phone" }` | `phone` or `carDoor`. |
 | `{ "cam": "off" }` / `"on"` | The bodycam goes dark or comes back. People can still be heard. |
@@ -126,6 +132,9 @@ like any other. For anything but the radio it only picks the choice: the script 
 | `{ "flag": "sawCake" }` | Remembers something, for a later `if`, and for an ending (`"when": { "flag": "sawCake" }`). |
 
 Any step can have an `if`; when it isn't true the step is skipped.
+
+A choice may have `"use": true`: it is made with the use key (F), close enough to touch, such as pulling
+someone out of a car. For someone in a car that means standing at their door.
 
 ## Conditions (`if`)
 
@@ -136,12 +145,15 @@ One of these words, or a flag's name. Put `!` in front for "not". A list means a
 - He has told the officer something untrue (from the call's `story`): `lied`
 - What he is doing: `seated` `standing` `handsUp` `kneeling` `prone` `cuffed` `down` `armed`
 - The officer has something drawn: `gunOut`
+- An officer is in the patrol car: `driving`
 - More than one player: `coop`
 - Which driver it is: `type:stoner` (any id in `content/dialogue/personalities.json`)
 - A rolled word of the call's `story`: `var:record=suspended` (for `record` there is a shorter way:
   `record:suspended`)
 - Which version of the story is true this time: `version:plate`, the `id` of an entry in the story's
   `cast` (give the entries an `id` if they have none)
+- An earlier scene was cut short (a gun, a shot): `broke:window`, the scene's `id`. For the scene that picks up
+  what is left, so the call can't get stuck
 - Two people out of each other's earshot: `apart:kara,driver,8` (at least 8 metres)
 
 ## What the player can do in the middle of it
@@ -180,6 +192,23 @@ Everything works in co-op; any officer can make a choice.
 - From real footage: the whole thing, in order, in the words people really said, stumbles and dull lines
   included. Rewording removes the humor. Change a line only when it doesn't work, or when it holds a name, a
   plate, an address or a place. Never the real face or a voice made to sound like the real person.
+
+A scene with `"ignores": ["gun", "order", "tased"]` plays on through those: for a struggle whose script already
+has them in it.
+
+## What they yell when force is used
+
+`pain` in the incident, next to `scenes`: each person's own yelps, so nobody screams in somebody else's
+words. Leave a person or a moment out and the shared ones in `sim/src/driver/yelps.ts` play. Not inherited.
+
+```json
+"pain": { "driver": { "shot": ["Aah! Oh my God!"], "tased": ["Aah! Turn it off!"], "givesUp": ["Okay, I'm done."] },
+          "kara": { "scared": ["Okay, okay. I'm not moving."] } }
+```
+
+Moments: `shot`, `hit`, `tased`, `sprayed`, `held` (fighting or pinned on the ground), `running`, `charging`,
+`givesUp`, and for bystanders `scared`. Start a scream with "Aah!" and then words: the voice engine reads
+"GAAAH" and "AAAGH" as letters. Don't name the leg or the arm in `shot`, it plays wherever they were hit.
 
 ## From a real video
 

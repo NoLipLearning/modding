@@ -37,6 +37,9 @@ export function runsAt(when: readonly TimeOfDay[] | undefined, time: TimeOfDay):
   return !when || when.includes(time);
 }
 
+/** Places drawn in whatever light the call happens in; the rest have a sky of their own. */
+const DRAWN_BY_CALL: readonly string[] = ['neighborhood', 'church-road'];
+
 /**
  * The light a call played on its own (not in a shift) is drawn in: a call that only happens by day
  * or at dusk isn't played under the stars. Null keeps the level's own
@@ -46,7 +49,7 @@ export function callTime(
   incident: Pick<Incident, 'when' | 'env'>,
   level: Pick<Level, 'id'>,
 ): TimeOfDay | null {
-  if (incident.env || level.id !== 'neighborhood' || runsAt(incident.when, 'night')) return null;
+  if (incident.env || !DRAWN_BY_CALL.includes(level.id) || runsAt(incident.when, 'night')) return null;
   return incident.when![0] ?? null;
 }
 

@@ -109,6 +109,8 @@ function checkStage(level: Level, inc: Incident): void {
       else if (act.to && !target(act.to)) throw wrong(`${where}: there is no "${act.to}"`);
     }
   };
+  for (const who of Object.keys(inc.pain ?? {}))
+    if (!people.includes(who)) throw wrong(`pain lines for "${who}", who isn't there`);
   for (const t of inc.triggers ?? []) check(`trigger ${t.id}`, t.do);
   for (const s of inc.scenes ?? []) for (const n of s.nodes) check(`scene ${s.id}, part ${n.id}`, n.steps);
   const versions = (inc.story?.cast ?? []).map((c) => c.id);

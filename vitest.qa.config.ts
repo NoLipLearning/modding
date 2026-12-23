@@ -15,6 +15,10 @@ export default defineConfig({
       'packages/sim/qa/**/*.qa.test.ts',
       // Scenes: every way through, and what happens when the player goes off script.
       'packages/sim/test/scene.test.ts',
+      // The eighty dollar stop, window to back seat, and every way a player can wreck it.
+      'packages/sim/test/eightyDollar.test.ts',
+      // Gestures on the words, and none on calls that don't ask for them.
+      'packages/sim/test/lineBeats.test.ts',
       'packages/sim/test/friends.test.ts',
       'packages/sim/test/streetReactions.test.ts',
       'packages/sim/test/replayGrip.test.ts',

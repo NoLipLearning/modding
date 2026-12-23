@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ActSchema } from './stage';
+import { ActSchema, LineBeatSchema } from './stage';
 
 /**
  * Scene scripts: conversations that play in order, line by line, with the player's choices branching
@@ -15,7 +15,17 @@ const At = z.object({ x: z.number(), y: z.number(), z: z.number() });
 export const SCENE_POSES = ['chest', 'phone', 'reachOver', 'eat', 'none'] as const;
 export const SCENE_SOUNDS = ['phone', 'carDoor'] as const;
 export const SCENE_PROPS = ['cake'] as const;
-export const SCENE_ACTS = ['exit', 'handsUp', 'kneel', 'run', 'reach', 'gone'] as const;
+export const SCENE_ACTS = [
+  'exit',
+  'pull',
+  'handsUp',
+  'kneel',
+  'layDown',
+  'load',
+  'run',
+  'reach',
+  'gone',
+] as const;
 
 /** What a script can ask about without raising a flag for it. Anything else in an `if` is a flag. */
 export const SCENE_WORDS = [
@@ -41,6 +51,8 @@ export const SCENE_WORDS = [
   'armed',
   // The officer has something drawn.
   'gunOut',
+  // An officer is behind the wheel of the patrol car.
+  'driving',
   // More than one player.
   'coop',
 ] as const;
@@ -52,7 +64,7 @@ export type SceneCause = (typeof SCENE_CAUSES)[number];
 
 /**
  * "drunk", "!drunk", a flag's name, or a list that must all hold. Also `type:stoner` (the driver's
- * personality) and `var:record=warrant` (a rolled word of the call's story).
+ * personality), `var:record=warrant` (a rolled word of the call's story) and `broke:window` (that scene was cut short).
  */
 const If = z.union([z.string(), z.array(z.string()).min(1)]);
 export type SceneIf = z.infer<typeof If>;
@@ -73,11 +85,21 @@ export const SceneStepSchema = z.union([
       say: Words,
       gap: z.number().min(0).optional(),
       over: z.number().min(0.2).max(4).optional(),
+      /** What they (and whoever is listening) do on the words: docs/staging.md. */
+      beats: z.array(LineBeatSchema).optional(),
       ...Only,
     })
     .strict(),
   /** Nobody says anything. */
   z.object({ wait: z.number().positive(), ...Only }).strict(),
+  /** Nothing more happens until this holds (a flag, `prone`, `cuffed`...), or for `max` seconds at most. */
+  z.object({ until: If, max: z.number().positive().optional(), ...Only }).strict(),
+  /** The stopped car leaves by one of the call's routes (`stopCar`); flag `arrived:name` when it gets there. */
+  z.object({ drive: z.string(), ...Only }).strict(),
+  /** The driver's window: 0 open, 1 shut. It takes a couple of seconds. */
+  z.object({ window: z.number().min(0).max(1), ...Only }).strict(),
+  /** The patrol car's siren, on or off. The player can still work it. */
+  z.object({ siren: z.boolean(), ...Only }).strict(),
   /** The main suspect does something. */
   z.object({ do: z.enum(SCENE_ACTS), ...Only }).strict(),
   z.object({ pose: z.enum(SCENE_POSES), ...Only }).strict(),
@@ -98,8 +120,11 @@ export const SceneChoiceSchema = z
     label: z.string().min(1).max(34),
     /** What the officer then says; left out, he says nothing and just does it. */
     say: z.string().optional(),
+    beats: z.array(LineBeatSchema).optional(),
     /** An order or a talk key that means the same thing ("out", "ticket"), so giving it picks this choice. */
     cmd: z.string().optional(),
+    /** Done with the hands: the use key does it too, standing beside them. */
+    use: z.literal(true).optional(),
     next: z.string(),
     ...Only,
   })
@@ -154,6 +179,8 @@ export const sceneSchema = <C extends z.ZodType>(condition: C) =>
       when: condition.optional(),
       /** The talk keys do nothing until it has started (a call built around its opening scene). */
       first: z.literal(true).optional(),
+      /** People act out what they say: a line with no `beats` gets some from its words. */
+      acted: z.literal(true).optional(),
       start: z.string(),
       nodes: z.array(SceneNodeSchema).min(1),
       /** An order that has its own part: he is ordered (and does it or not), then that part plays. */

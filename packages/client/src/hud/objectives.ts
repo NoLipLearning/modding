@@ -42,9 +42,18 @@ export function trackObjectives(
   watch.seen = states;
 }
 
-/** The objective to do now: the first open required one, else the first open optional one. */
-export function currentObjective(states: readonly ObjectiveState[], optional: readonly boolean[]): number {
+/**
+ * The objective to do now: one whose moment has come (`now`), else the first open required one, else
+ * the first open optional one.
+ */
+export function currentObjective(
+  states: readonly ObjectiveState[],
+  optional: readonly boolean[],
+  now: readonly boolean[] = [],
+): number {
   const open = (i: number) => states[i] === 'active';
+  const due = states.findIndex((_, i) => open(i) && now[i]);
+  if (due >= 0) return due;
   const req = states.findIndex((_, i) => open(i) && !optional[i]);
   return req >= 0 ? req : states.findIndex((_, i) => open(i));
 }
@@ -73,12 +82,18 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
     obs.map((o) => o.text),
     w.t,
   );
+  const now = obs.map((o) => !!o.now && w.mission.flags.includes(o.now));
   const cur = currentObjective(
     states,
     obs.map((o) => !!o.optional),
+    now,
   );
   const full = helpUp || w.t < watch.until;
-  const rows = full ? obs.map((_, i) => i) : cur >= 0 ? [cur] : [];
+  const rows = full
+    ? obs.flatMap((o, i) => (o.now && !now[i] && states[i] === 'active' ? [] : [i]))
+    : cur >= 0
+      ? [cur]
+      : [];
   const right = W - 34;
   rows.forEach((i, n) => {
     const ob = obs[i]!;
@@ -90,7 +105,7 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
     const mark = st === 'done' ? '✓' : st === 'failed' ? '✗' : ob.optional ? '◦' : '•';
     const base = st === 'done' ? '#7fd69a' : st === 'failed' ? '#ff8a84' : '#ffffff';
     const alpha = st === 'active' ? (isCur ? 1 : 0.55) : 0.8;
-    const label = `${ob.text}${ob.optional && st === 'active' ? ' (optional)' : ''}`;
+    const label = `${ob.text}${ob.optional && !ob.now && st === 'active' ? ' (optional)' : ''}`;
     const size = isCur ? 18 : 16;
     ctx.save();
     ctx.globalAlpha = alpha;

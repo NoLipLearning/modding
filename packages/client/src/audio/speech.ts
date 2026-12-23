@@ -4,6 +4,7 @@ import { getVolumes, sfx } from './sfx';
 import { occlusionAt } from './acoustics';
 import { clipSoon, duckRadio, hasClip, playClip, playMumble, playPcm, stopClips } from './clips';
 import { SpeechQueue, VOICE_GAP, type Channel, type Spoken } from './speechQueue';
+import { mouths } from './mouthTrack';
 
 export type Voice = VoiceId;
 export type { Spoken };
@@ -247,6 +248,14 @@ export function sayOnCue(
         gain: 0,
       });
     if (m) stop = m.stop;
+    if (slot && mouths.shaped) {
+      const quiet = stop;
+      const still = mouths.mime(slot, text, seconds, () => performance.now() / 1000);
+      stop = () => {
+        quiet();
+        still();
+      };
+    }
     // The clip may be on disk and just not downloaded yet (thousands load in the background):
     // fetch it now and, if it lands while the line still has a while to run, swap the murmur for
     // the real voice, joining the line where it has got to.

@@ -369,6 +369,10 @@ export type Driver = {
   /** Where a short bolt (`boltFor`) started. */
   boltFrom?: { x: number; z: number };
   escaped: boolean;
+  /** Being pulled out of the car (state `exiting`), rather than getting out. */
+  pulled?: boolean;
+  /** Cuffed and sitting in the back of the officer's patrol car. */
+  loaded?: boolean;
   speakAt: number;
   exitAt: number;
   aided: boolean;
@@ -548,6 +552,12 @@ export type Frame = {
     color?: number;
     ambulance?: boolean;
     flats?: number;
+    /** The call's stopped car (drawn by its place, not as traffic), and how far up its window is. */
+    stopped?: true;
+    window?: number;
+    /** Drawn as the patrol SUV, and how far its rear door is open (radians). */
+    suv?: true;
+    rear?: number;
     /** Patrol cars: when the trunk was last opened, and the strips left inside (for the model). */
     trunkAt?: number;
     strips?: number;
@@ -621,6 +631,9 @@ export type Vehicle = {
   input?: { throttle: number; steer: number };
   /** The ambulance (see `ems.ts`): drawn as one, and driven by its crew through `input`. */
   ambulance?: boolean;
+  /** A patrol SUV with a back seat to put someone in, and how far its rear door is open (radians). */
+  suv?: true;
+  rear?: number;
   /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
   stuck?: number;
   /** Flat tyres, one bit each: front left, front right, rear left, rear right (see `spikes.ts`). */
@@ -638,6 +651,12 @@ export type Vehicle = {
    * it by the pursuit, not by the car physics, and nobody can get in.
    */
   rail?: number;
+  /** The stopped car of a call (see `stopCar.ts`): the route it is leaving by, and its driver's window (0 open, 1 shut). */
+  route?: string;
+  window?: number;
+  windowTo?: number;
+  /** Half its width and length, when it isn't the usual size. */
+  half?: { x: number; z: number };
 };
 
 /** A pursuit heading for a spike point on the patrol map (see `pursuit.ts`). */

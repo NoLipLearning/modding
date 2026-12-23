@@ -80,3 +80,8 @@ costs you time, in the form "do this, because that happened".
   while the scene waits, and it never starts. `sceneHeld` is true from then on.
 - Measuring a real video (Dec 22): a pitch tool follows a siren as happily as a voice, and a sound tool calls wind a sailboat. `tools/measure`
   now gives no pitch when something else has one, and a named sound counts only once it is checked. Look at a spectrogram first.
+- A real call (Dec 23): a line's voice slot uses the call's id (`real-eighty-dollar-ticket`), not its file name. A recording list made from the
+  file name would have made 302 clips that nobody ever speaks.
+- Look at a new call's pictures on more than one run (Dec 23): some seeds gave the driver a cap that sank into the hairdo, all but the brim.
+  A look that a call pins still has its hat rolled, unless the call names the hairdo.
+- See-through ground patches get no shadow from `Batch` (Dec 23), so people on them seem to float: set `receiveShadow` on flat ground pieces.

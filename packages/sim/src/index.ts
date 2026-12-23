@@ -24,6 +24,8 @@ export {
 } from './world';
 export { findPath, navGrid, walkable } from './nav';
 export { pointAt } from './points';
+export { pulledOut } from './acting';
+export { autoBeats, beatInfo, layBeat, lostBeats } from './beats';
 export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
 export {
   darkAt,
@@ -34,6 +36,7 @@ export {
   sceneHolds,
   sceneIf,
   sceneNow,
+  sceneHasCall,
   scenePlaying,
   sceneProps,
   type SceneState,
@@ -312,3 +315,4 @@ export { PUNCH, SHOVE, HOOK } from './fists';
 export { HORDE, HORDE_INCIDENT, hordeCivilians, hordeIncident } from './horde';
 export { CAST, CAST_LINES, castFor, dressAs, type CastId, type CastType } from './cast';
 export * from './chase';
+export { stopCar, stopCarMoving, stopCarWindow, stopCarYaw } from './stopCar';

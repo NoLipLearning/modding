@@ -1,5 +1,6 @@
 import { requestBackup } from './backup';
 import { radio } from './mission';
+import { scenePlaying } from './scene';
 import type { PlayerInput, World } from './types';
 
 /**
@@ -42,6 +43,12 @@ export function updateNudge(w: World, inputs: readonly PlayerInput[]): void {
       n.since = w.t;
       n.level = 0;
     }
+  // People are in the middle of a scripted conversation: dispatch keeps out of it.
+  if (scenePlaying(w)) {
+    n.since = w.t;
+    n.level = 0;
+    return;
+  }
   const quiet = w.t - n.since;
   if (n.level < 3 && quiet >= NUDGE_AT[n.level]!) {
     n.level += 1;

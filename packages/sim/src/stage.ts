@@ -2,13 +2,20 @@ import {
   ARMS,
   dist2d,
   GESTURES,
+  MOVES,
   type Act,
   type Arms,
+  type BeatName,
+  type FaceName,
   type Body,
   type Gesture,
+  type Move,
   type PersonAct,
   type Vec3,
 } from '@ci/shared';
+import { moveInfo, movePose } from './acting';
+import { beatInfo, layBeat, type FreeArms } from './beats';
+import type { ExpressionCue } from './dialogue/expressions';
 import { findPath } from './nav';
 import { pointAt } from './points';
 import { pose, POSE_KEYS, POSES, seatHips, type PoseKey } from './skeleton';
@@ -35,6 +42,12 @@ export type StageBody = {
   once?: { do: Gesture; until: number; to?: string };
   walk?: { to: string; stop: number; path: Vec3[]; pathAt: number; then?: string; wary?: boolean };
   look?: { to: string; until: number };
+  /** A whole-body move (acting.ts), since when, and the heading they had then. */
+  move?: { name: Move; from: number; yaw: number };
+  /** The face the script asked for. */
+  face?: ExpressionCue;
+  /** Small gestures on the words being said, and since when (beats.ts). */
+  beats?: { do: BeatName; from: number; hand?: 'left' | 'right' }[];
   shy?: boolean;
   hidesBack?: boolean;
   hold?: string;
@@ -47,6 +60,7 @@ export type StageFrame = {
   hold?: string;
   wear?: readonly string[];
   gaze?: { x: number; z: number } | null;
+  expression?: ExpressionCue;
 };
 export type PieceState = { set: string; t: number };
 /** Something put down or dropped: which, where, and which way it lies. */
@@ -89,6 +103,7 @@ export function placeOf(world: World, name: string): Vec3 | undefined {
 
 const bodyOf = (p: Person): StageBody => (p.stage ??= { body: 'stand', arms: 'free', busy: false });
 const isArms = (d: string): d is Arms => (ARMS as readonly string[]).includes(d);
+const isMove = (d: string): d is Move => (MOVES as readonly string[]).includes(d);
 const isGesture = (d: string): d is Gesture => (GESTURES as readonly string[]).includes(d);
 
 /** Sets everyone up as the call's stage has them when the officer arrives. */
@@ -147,15 +162,96 @@ export function runAct(world: World, act: Act): void {
   if (act.wear && !s.wear?.includes(act.wear)) s.wear = [...(s.wear ?? []), act.wear];
   if (act.unwear) s.wear = (s.wear ?? []).filter((w) => w !== act.unwear);
   if (act.arms) s.arms = act.arms;
-  if (act.do || act.arms) move(world, s, act);
+  if (act.face !== undefined) pullFace(world, s, act.face);
+  if (act.do || act.arms) move(world, p, s, act);
 }
 
-function move(world: World, s: StageBody, act: PersonAct): void {
+/** How long a held face takes to play out before it settles, and how long it then stays (seconds). */
+const FACE_S = 3;
+const FACE_STAYS = 100_000;
+
+/** Eases from the face they have into the next one. The old cue stays as it was: recorded frames share it. */
+function pullFace(world: World, s: StageBody, name: ExpressionCue['name'] | null): void {
+  const t = world.t;
+  const old = s.face;
+  if (!name) {
+    if (old) s.face = { ...old, release: t + 0.6 };
+    return;
+  }
+  if (old?.name === name && (old.release ?? 0) > t + 1) return;
+  const { previous: _, ...last } = old ?? { previous: undefined };
+  s.face = {
+    name,
+    from: t,
+    until: t + FACE_S,
+    release: t + FACE_STAYS,
+    held: true,
+    ...(old && (old.release ?? 0) > t ? { previous: last as ExpressionCue } : {}),
+  };
+}
+
+/** Someone does a small thing, or changes face, on a word. */
+export function actBeat(
+  world: World,
+  who: string,
+  b: { do?: BeatName; face?: FaceName | null; hand?: 'left' | 'right' },
+): void {
+  const p = personOf(world, who);
+  if (!p) return;
+  const s = bodyOf(p);
+  if (b.face !== undefined) pullFace(world, s, b.face);
+  if (b.do) s.beats = [...(s.beats ?? []), { do: b.do, from: world.t, ...(b.hand ? { hand: b.hand } : {}) }];
+}
+
+/** Moves where somebody has hold of them, or both arms are busy. */
+const GRIPPED: readonly Move[] = [
+  'pulledOut',
+  'wristHeld',
+  'pullFree',
+  'zapped',
+  'rollOver',
+  'lifted',
+  'lift',
+];
+/** Moves held up on the right arm. */
+const PROPPED: readonly Move[] = ['elbow', 'kick'];
+
+function freeArms(s: StageBody, pose: readonly number[]): FreeArms {
+  // Both upper arms behind the body: cuffed, or hands behind the back.
+  if (pose[ix('shLx')]! > 0.42 && pose[ix('shRx')]! > 0.42) return 'none';
+  if (s.move && GRIPPED.includes(s.move.name)) return 'none';
+  if (s.move && PROPPED.includes(s.move.name)) return 'left';
+  return s.hold ? 'left' : 'both';
+}
+
+/** The gestures going on now, laid over the pose about to be drawn. */
+export function layBeats(world: World, p: Person, out: number[]): void {
+  const s = p.stage;
+  if (!s?.beats) return;
+  s.beats = s.beats.filter((b) => world.t < b.from + beatInfo(b.do).secs);
+  if (!s.beats.length) {
+    delete s.beats;
+    return;
+  }
+  const arms = freeArms(s, out);
+  for (const b of s.beats) layBeat(out, b.do, world.t - b.from, arms, b.hand);
+}
+
+function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
   s.busy = true;
   const d = act.do;
   if (act.h !== undefined) s.h = act.h;
   if (!d) return;
-  if (d === 'look') s.look = { to: act.to!, until: world.t + (act.secs ?? LOOK_S) };
+  // Anything but a glance ends the move they were in the middle of.
+  if (d !== 'look') delete s.move;
+  if (isMove(d)) {
+    s.move = { name: d, from: world.t, yaw: p.yaw };
+    s.body = 'stand';
+    s.arms = 'free';
+    for (const k of ['walk', 'once'] as const) delete s[k];
+    if (act.to) s.to = act.to;
+    else delete s.to;
+  } else if (d === 'look') s.look = { to: act.to!, until: world.t + (act.secs ?? LOOK_S) };
   else if (d === 'walk') {
     s.body = 'stand';
     delete s.once;
@@ -201,7 +297,8 @@ export function endDoing(world: World, p: Person, drop: boolean): void {
   s.busy = false;
   s.body = 'stand';
   s.arms = 'free';
-  for (const k of ['once', 'walk', 'look', 'to', 'shy', 'hidesBack', 'gaze'] as const) delete s[k];
+  for (const k of ['once', 'walk', 'look', 'move', 'to', 'shy', 'hidesBack', 'gaze', 'beats'] as const)
+    delete s[k];
   if (drop) putDown(world, p);
 }
 
@@ -228,6 +325,7 @@ export function stageTick(
 ): { pose: number[]; yaw: number } | null {
   const s = p.stage;
   if (!s?.busy) return null;
+  if (s.move) return actedPose(world, p);
   delete s.gaze;
   if (s.once && world.t >= s.once.until) delete s.once;
   if (s.look && world.t >= s.look.until) delete s.look;
@@ -257,6 +355,58 @@ export function stageTick(
     }
   }
   return { pose: bodyPose(world, p, s), yaw };
+}
+
+/** How far the head turns, and how high it tips to look someone standing in the eye, from the ground. */
+const NECK = 1.05;
+/** Heading out of the driver's door (a car's left side; its nose is +z). */
+const DOOR_YAW = Math.PI / 2;
+
+/**
+ * Someone in the middle of a whole-body move (acting.ts): the pose, heading and how fast to ease into
+ * it, or null. Works seated, standing, on the ground and in cuffs.
+ */
+export function actedPose(
+  world: World,
+  p: Person,
+  /** Which way the car they sit in points. */
+  car = 0,
+): { pose: number[]; yaw: number; rate: number } | null {
+  const s = p.stage;
+  if (!s?.busy || !s.move) return null;
+  const { name, from, yaw: was } = s.move;
+  const { turn: way, eyes, rate } = moveInfo(name);
+  const t = world.t - from;
+  const pose = movePose(name, t);
+  if (s.look && world.t >= s.look.until) delete s.look;
+  const looked = s.look ? placeOf(world, s.look.to) : undefined;
+  const officer = world.officer.pos;
+  const facing = s.to ? placeOf(world, s.to) : undefined;
+  const seated = pose[ix('hipsY')]! > 0.6 && pose[ix('hipLx')]! < -1.2 && pose[ix('hipRx')]! < -1.2;
+  const toOfficer = angleTo(p.pos, officer);
+  let yaw = p.yaw;
+  if (facing) yaw = angleTo(p.pos, facing);
+  // In a seat the hips stay put: only as far round as a person can twist.
+  else if (seated)
+    yaw = eyes === 'officer' ? car + Math.max(-0.7, Math.min(0.7, turn(toOfficer - car))) : car;
+  else if (way === 'out') yaw = car + DOOR_YAW;
+  else if (way === 'officer') yaw = toOfficer;
+  else if (way === 'away') yaw = was + Math.PI * 0.85 * Math.min(1, Math.max(0, (t - 0.3) / 1.2));
+  // Half a turn by way of hands and knees, however far round it really is.
+  else if (way === 'round') yaw = was + turn(toOfficer - was) * Math.min(1, Math.max(0, (t - 0.5) / 0.9));
+  const at = looked ?? (eyes === 'officer' && world.officer.alive ? officer : undefined);
+  if (pose[ix('hipsY')]! > 0.45) {
+    // Upright: the client turns the head to `gaze` (nothing: the officer; null: straight ahead).
+    if (looked) s.gaze = { x: looked.x, z: looked.z };
+    else if (at) delete s.gaze;
+    else s.gaze = null;
+  } else if (at) {
+    // Low on the ground the neck does it here, and looks up at whoever is standing over them.
+    const off = Math.max(-NECK, Math.min(NECK, turn(angleTo(p.pos, at) - yaw)));
+    pose[ix('headY')]! += off * 0.8;
+    pose[ix('headX')]! -= 0.22 / Math.max(1, dist2d(p.pos, at) * 0.7);
+  }
+  return { pose, yaw, rate };
 }
 
 /** A step of a walk; the heading, or undefined once they are there. */
@@ -360,6 +510,7 @@ const setArms = (out: number[], a: ArmAngles): void => ARM_KEYS.forEach((k, i) =
 const phase = (p: Person) => ('id' in p ? [...p.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 7 : 0);
 
 function bodyPose(world: World, p: Person, s: StageBody): number[] {
+  if (s.move) return movePose(s.move.name, world.t - s.move.from);
   const out =
     s.body === 'stand'
       ? POSES.idle.slice()
@@ -398,7 +549,7 @@ function bodyPose(world: World, p: Person, s: StageBody): number[] {
 export function seatedArms(world: World, p: Person, seat: readonly number[]): number[] {
   const out = seat.slice();
   const s = p.stage;
-  if (!s) return out;
+  if (!s || s.move) return out;
   if (s.once && world.t >= s.once.until) delete s.once;
   if (s.look && world.t >= s.look.until) delete s.look;
   delete s.gaze;
@@ -407,6 +558,13 @@ export function seatedArms(world: World, p: Person, seat: readonly number[]): nu
   if (!s.once && s.arms === 'free' && !s.hold) return out;
   const full = bodyPose(world, p, s);
   for (const k of ARM_KEYS) out[k] = full[k]!;
+  return out;
+}
+
+/** The same pose with the hands cuffed behind the back. */
+export function cuffedArms(from: readonly number[]): number[] {
+  const out = from.slice();
+  setArms(out, ARM_POSES.handsBack);
   return out;
 }
 

@@ -3,7 +3,7 @@ import { ActSchema, StageSchema } from './stage';
 import { z } from 'zod';
 import { StorySchema } from './dialogue';
 import { SIM_EVENT_TYPES, type SimEventType } from './events';
-import { BUILDS, HATS, OUTFITS, SEXES } from './outfits';
+import { BUILDS, HAIRDOS, HATS, OUTFITS, SEXES } from './outfits';
 
 const Vec3S = z.object({ x: z.number(), y: z.number(), z: z.number() });
 const Aabb2S = z.object({ minX: z.number(), maxX: z.number(), minZ: z.number(), maxZ: z.number() });
@@ -67,6 +67,20 @@ const LightS = z.object({
   blink: z.boolean().optional(),
 });
 export type LevelLight = z.infer<typeof LightS>;
+
+/** The moments `pain` in a call has lines for (`held`: fighting or pinned on the ground). */
+export const PAIN_KINDS = [
+  'shot',
+  'hit',
+  'tased',
+  'sprayed',
+  'held',
+  'running',
+  'charging',
+  'givesUp',
+  'scared',
+] as const;
+export type PainKind = (typeof PAIN_KINDS)[number];
 
 export const SurfaceS = z.enum(['grass', 'road', 'gravel', 'concrete', 'wood', 'carpet', 'tile']);
 export type Surface = z.infer<typeof SurfaceS>;
@@ -558,6 +572,8 @@ export const ObjectiveSchema = z.object({
   failed: ConditionSchema.optional(),
   /** Optional objectives are shown but never count as failed when the call ends. */
   optional: z.boolean().optional(),
+  /** Kept off the list until this flag is up, and then the one to do now, before any other. */
+  now: z.string().optional(),
 });
 export type Objective = z.infer<typeof ObjectiveSchema>;
 export const TriggerSchema = z.object({
@@ -577,6 +593,9 @@ const WearS = {
   build: z.enum(BUILDS).optional(),
   hat: z.enum(HATS).optional(),
   glasses: z.boolean().optional(),
+  hairdo: z.enum(HAIRDOS).optional(),
+  /** Lines round the eyes and mouth. */
+  old: z.boolean().optional(),
   /** Man or woman; missing on a bystander: rolled from the seed. */
   sex: z.enum(SEXES).optional(),
 };
@@ -719,6 +738,18 @@ export const IncidentSchema = z
     site: z.object({ kind: z.string() }),
     /** How the scene is dressed and what people are doing in it (see stage.ts). Not inherited by calls built on this one. */
     stage: StageSchema.optional(),
+    /**
+     * The stopped car can leave (see sim `stopCar.ts`): it and the patrol car behind it are real cars on
+     * this call. `routes`: the ways a scene can send it (`{ "drive": "name" }`), as points along the road
+     * from where it is parked. `half`: half its width and length, if it isn't a sedan.
+     */
+    stopCar: z
+      .object({
+        routes: z.record(z.string(), z.array(XZ).min(2)),
+        half: XZ.optional(),
+      })
+      .strict()
+      .optional(),
     /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
     place: z.string().optional(),
     /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */
@@ -854,6 +885,11 @@ export const IncidentSchema = z
         z.array(z.string()).min(1),
       )
       .optional(),
+    /**
+     * What each person yells when force is used on them, by their id in the call ('driver', 'extra1' or a
+     * bystander's). Anyone or anything left out uses the shared yelps. Not inherited.
+     */
+    pain: z.record(z.string(), z.partialRecord(z.enum(PAIN_KINDS), z.array(z.string()).min(1))).optional(),
     talk: z.array(z.enum(TALK_IDS)).min(1).optional(),
     radio: z.array(z.enum(RADIO_IDS)).min(1).optional(),
     /** Other people at the call. */

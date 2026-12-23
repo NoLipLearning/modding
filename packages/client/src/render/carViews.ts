@@ -74,7 +74,13 @@ export function createCarViews(scene: THREE.Scene) {
   };
 
   const keyOf = (c: Car) =>
-    c.ambulance ? 'ambulance' : c.police ? `police:${currentLivery()}` : `car${c.color ?? 0x6e7378}`;
+    c.ambulance
+      ? 'ambulance'
+      : c.police
+        ? c.suv
+          ? 'suv'
+          : `police:${currentLivery()}`
+        : `car${c.color ?? 0x6e7378}`;
 
   function add(c: Car): Live {
     const key = keyOf(c);
@@ -94,7 +100,13 @@ export function createCarViews(scene: THREE.Scene) {
     }
     const view = buildCar(
       { x: 0, y: 0, z: 0 },
-      { color: 0x101216, police: true, headOn: true, plate: 'HC-0012' },
+      {
+        color: 0x101216,
+        police: true,
+        headOn: true,
+        plate: 'HC-0012',
+        ...(c.suv ? { type: 'patrolSuv' as const } : {}),
+      },
       root,
     );
     // More police cars than light rigs (the line of cars in a pursuit): the extra ones make do with
@@ -137,6 +149,7 @@ export function createCarViews(scene: THREE.Scene) {
           c.yaw,
           (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02 + m.roll * sway,
         );
+        if (l.view.rearDoor) l.view.rearDoor.rotation.y = c.rear ?? 0;
         const tr = l.view.trunk;
         if (tr) {
           // Up fast, a moment's hold, then down (TRUNK_OPEN_S seconds in all, as the sim has it).
@@ -152,7 +165,9 @@ export function createCarViews(scene: THREE.Scene) {
         // Seen from the driver's seat the bar is on the roof above you: it tints the cabin, it
         // doesn't flood it.
         const inside = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 1.3;
-        const k = inside ? 0.2 : 1;
+        // Stood at the SUV's open door, the bar mustn't paint the face you are talking to.
+        const atDoor = !!c.rear && !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 4;
+        const k = inside ? 0.2 : atDoor ? 0.12 : 1;
         if (l.red) l.red.intensity = r * 80 * k;
         if (l.blue) l.blue.intensity = b * 95 * k;
         if (l.cabin) l.cabin.intensity = inside ? 1.3 : 0;
