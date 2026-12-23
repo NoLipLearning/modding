@@ -478,6 +478,8 @@ const PersonS = z
     shy: z.boolean().optional(),
     /** Keeps their back away from the officer: whatever is on it stays out of sight. */
     hidesBack: z.boolean().optional(),
+    /** The leg they favour, all call long: they walk and run with a limp, and slower. */
+    limp: z.enum(['L', 'R', 'LR']).optional(),
     /** Only at these places. */
     sites: z.array(z.string()).min(1).optional(),
     /** Laid over the rest when this version of the story is the true one. */

@@ -176,6 +176,7 @@ export function startStage(world: World): void {
     if (def.wear) s.wear = [...def.wear];
     if (def.shy) s.shy = true;
     if (def.hidesBack) s.hidesBack = true;
+    if (def.limp) p.sore = def.limp;
     const to = def.to ? placeOf(world, def.to) : undefined;
     if (to) p.yaw = Math.atan2(to.x - p.pos.x, to.z - p.pos.z);
     if (s.busy && !('knifeOut' in p && p.state !== 'standing')) {

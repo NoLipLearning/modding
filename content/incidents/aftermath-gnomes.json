@@ -1274,6 +1274,7 @@
     ],
     "people": {
       "driver": {
+        "limp": "L",
         "at": "suspectCar",
         "off": {
           "x": 0.6,

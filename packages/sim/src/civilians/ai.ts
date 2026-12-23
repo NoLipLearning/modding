@@ -1,4 +1,13 @@
-import { setOff, strideAmount, strideRate, strideUnder, WALK_FROM } from '../gait';
+import {
+  LIMP_PACE,
+  limpPose,
+  onFeet,
+  setOff,
+  strideAmount,
+  strideRate,
+  strideUnder,
+  WALK_FROM,
+} from '../gait';
 import {
   CIVILIAN_BEHAVIORS,
   damp,
@@ -181,6 +190,7 @@ export function updateCivilians(world: World): void {
     const gag = world.incident.civilians?.find((d) => d.id === c.id)?.gag;
     if (gag && near && !world.events.some((e) => e.type === 'twist' && e.id === 'gag' && e.text === gag))
       world.events.push({ t: world.t, type: 'twist', id: 'gag', text: gag });
+    const pace = c.sore ? LIMP_PACE : 1;
     let target = POSES.idle;
     let yawT = c.yaw;
     if (aid?.helper === c && (c.state === 'idle' || c.state === 'cower')) {
@@ -190,7 +200,7 @@ export function updateCivilians(world: World): void {
       switch (c.state) {
         case 'idle': {
           // The call's stage has them busy with something: they keep at it.
-          const staged = c.scared ? null : stageTick(world, c, WALK, RADIUS);
+          const staged = c.scared ? null : stageTick(world, c, WALK * pace, RADIUS);
           if (staged) {
             target = staged.pose;
             yawT = staged.yaw;
@@ -226,7 +236,7 @@ export function updateCivilians(world: World): void {
           break;
         case 'walk':
           target = c.goal === 'flee' ? POSES.run : POSES.idle;
-          yawT = stepAlong(world, c, c.goal === 'flee' ? RUN : WALK);
+          yawT = stepAlong(world, c, (c.goal === 'flee' ? RUN : WALK) * pace);
           break;
       }
     const d = world.driver;
@@ -247,15 +257,17 @@ export function updateCivilians(world: World): void {
     if (c.state !== 'down' && speed > WALK_FROM && speed < 12 && (c.blend[0] ?? 0) > 0.75) {
       if (!stepping) c.runPhase = setOff(c.runPhase);
       c.runPhase += DT * strideRate(speed);
+      const limp = c.sore ?? (c.stage?.walk?.limp ? 'L' : undefined);
       c.stride = {
         phase: c.runPhase,
         amt: strideAmount(speed),
-        ...(c.stage?.walk?.limp ? { limp: 'L' } : {}),
+        ...(limp ? { limp } : {}),
         ...(loose ? { loose } : {}),
       };
     }
     const sway = swayTo(c, c.stride ? loose : 0);
     strideUnder(out, c.stride, () => {
+      if (c.sore && onFeet(out)) limpPose(out, c.sore, c.stride ? c.runPhase : null);
       if (sway) staggerPose(out, seedOf(c.id), world.t, sway, walkedFor(world, c));
       layBeats(world, c, out);
     });

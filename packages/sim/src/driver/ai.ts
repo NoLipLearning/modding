@@ -4,7 +4,7 @@ import { slumped } from './slump';
 import { shooterTick } from './shootout';
 import { suspectFists, tickDriverFists } from '../fists';
 import { bleedOutSeconds } from '../bleed';
-import { HUNCH_TURN, legHurt, torsoHurt, woundPose } from './woundPose';
+import { HUNCH_TURN, legHurt, limpOf, torsoHurt, woundPose } from './woundPose';
 import { modReachItem } from '../modifiers';
 import { clamp, damp, dist2d, heightAt, lerp, wrapAngle, type Vec3 } from '@ci/shared';
 import { pointAt } from '../points';
@@ -47,7 +47,7 @@ import {
 } from './struggle';
 
 import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
-import { setOff, strideAmount, strideRate, strideUnder, WALK_FROM } from '../gait';
+import { LIMP_PACE, setOff, strideAmount, strideRate, strideUnder, WALK_FROM } from '../gait';
 import { sceneHeld, scenePose } from '../scene';
 import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
@@ -62,6 +62,7 @@ import {
   blindTripped,
   fightOf,
   fleeSpeed,
+  winded,
   hurtTick,
   knifeSpeed,
   slyHolding,
@@ -417,7 +418,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       // Plan C9: how he stands says how he feels (folded arms, fidgeting, swaying), not arms out.
       // The call's stage may have him busy with something instead: sitting, crouched, holding a glass.
-      staged = d.facingAway ? null : stageTick(world, d, STAGE_WALK, 0.3);
+      staged = d.facingAway ? null : stageTick(world, d, STAGE_WALK * (d.sore ? LIMP_PACE : 1), 0.3);
       target = staged?.pose ?? moodPose(d, world.t, aimedAtDriver(world));
       yawT = staged?.yaw ?? faceYaw;
       if (waiting) {
@@ -741,8 +742,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   if (afoot && mv > WALK_FROM && mv < 12) {
     if (!stepping) d.runPhase = setOff(d.runPhase);
     d.runPhase += DT * strideRate(mv);
-    const shot = d.bleed > 0 ? (((legHurt(d, 'L') ? 'L' : '') + (legHurt(d, 'R') ? 'R' : '')) as 'L') : '';
-    const limp = shot || (d.stage?.walk?.limp ? 'L' : '');
+    const limp = limpOf(d) || (d.stage?.walk?.limp ? 'L' : '');
     d.stride = {
       phase: d.runPhase,
       amt: strideAmount(mv),
@@ -761,6 +761,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       out[2]! -= d.flinch * 0.8;
       out[4]! -= d.flinch * 0.5;
     }
+    // Out of breath: the longer he runs, the more he bends over it.
+    if (d.state === 'flee') out[2]! += 0.22 * winded(d);
     layBeats(world, d, out);
   });
   // On top of the swing of the arms, not instead of it.

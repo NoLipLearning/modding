@@ -1,4 +1,5 @@
 import { clamp, lerp, type Vec3, type Zone } from '@ci/shared';
+import { LIMP_PACE } from '../gait';
 import { createRng } from '../rng';
 import { hashId } from '../brain/traits';
 import { aimedAtDriver, driverSay, dropGun, setState } from './actions';
@@ -785,11 +786,20 @@ export function slyWaits(world: World): boolean {
 export const slyHolding = (d: Driver): boolean =>
   !!d.fight?.sly && d.fight.slyAt !== undefined && d.intent === 'flee' && !d.fledOnce;
 
+/** Seconds of running before he starts to flag, and how long it takes until he has nothing left. */
+const TIRES_AFTER = 5;
+const TIRES_OVER = 7;
+/** How much of his speed goes with it. */
+const TIRED_BY = 0.3;
+/** 0 fresh, 1 worn out: how long this run has gone on. */
+export const winded = (d: Driver): number => clamp((d.t - TIRES_AFTER) / TIRES_OVER, 0, 1);
+
 /** A runner's top speed this time: not every runner is a sprinter. */
 export function fleeSpeed(world: World, base: number): number {
   const d = world.driver;
   const f = fightOf(world, d);
   f.fleeMul ??= 0.85 + next(f) * 0.15;
   // He gets going: a quick start, not an instant top speed.
-  return lerp(2.4, base * f.fleeMul, clamp(d.t / 0.9, 0, 1));
+  const top = base * f.fleeMul * (d.sore ? LIMP_PACE : 1) * (1 - TIRED_BY * winded(d));
+  return lerp(2.4, top, clamp(d.t / 0.9, 0, 1));
 }
