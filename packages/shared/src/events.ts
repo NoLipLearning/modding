@@ -123,6 +123,11 @@ export type SimEvent =
   /** `partial`: only one of the two probes landed (a jolt, not a fall). */
   | E<'taser', { hit: boolean; a: Vec3; b: Vec3; partial?: boolean; critter?: true }>
   | E<'tased'>
+  /**
+   * The powder on a call with a `trip` (sim/src/trip.ts): it leaves his hand (`at`, thrown at `to`), then
+   * bursts in officer `oi`'s face (`at`).
+   */
+  | E<'trip', { phase: 'throw' | 'hit'; at: Vec3; to?: Vec3; oi: number }>
   /** A burst of pepper spray; `hit` when it reached a suspect (or a bystander). */
   | E<'spray', { hit: boolean; a: Vec3; b: Vec3 }>
   /** A tased suspect fought his way back up off the ground. */
@@ -442,6 +447,7 @@ export const SIM_EVENT_TYPES = [
   'taser',
   'tased',
   'spray',
+  'trip',
   'getUp',
   'grabTry',
   'dropItem',
