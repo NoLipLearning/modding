@@ -53,6 +53,7 @@ if (every === 'm' || every === 'f') {
   });
 }
 const gap = close ? 0.9 : 1.0;
+if (q.get('bare')) for (const l of looks) l.barefoot = true;
 const views = looks.map((c, i) => {
   const v = createHumanView(c, scene);
   v.root.position.x = (i - (looks.length - 1) / 2) * gap;
@@ -76,9 +77,19 @@ if (wound)
 const cam = new THREE.PerspectiveCamera(close ? 26 : 30, innerWidth / innerHeight, 0.1, 100);
 cam.position.set(0, close ? 1.35 : 1.15, close ? 5 : 6.4);
 cam.lookAt(0, close ? 1.2 : 0.92, 0);
+if (q.get('feet')) {
+  cam.fov = 7.5;
+  cam.updateProjectionMatrix();
+  cam.position.set(2.6, 1.9, 6);
+  cam.lookAt(Number(q.get('feet')) - 1, 0.13, 0);
+}
 let n = 0;
 const frame = () => {
-  for (const v of views) v.update(100 + n / 60);
+  views.forEach((v, i) => {
+    // Posed afresh each frame, like the game does: the live face adds its head moves on top.
+    v.applyPose(i % 3 === 1 && !every ? POSES.agitated : POSES.idle);
+    v.update(100 + n / 60);
+  });
   renderer.render(scene, cam);
   if (++n === 30) document.title = 'ready';
   requestAnimationFrame(frame);
