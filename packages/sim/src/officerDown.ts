@@ -1,3 +1,4 @@
+import { moveBody } from './bodies';
 import { endMission } from './mission';
 import { DT, type Officer, type PlayerInput, type World } from './types';
 
@@ -30,8 +31,14 @@ const oiTag = (world: World, o: Officer) => {
 };
 
 /** Health has run out: a player goes down (revivable); the AI backup officer is simply out. */
-export function officerFalls(world: World, o: Officer): void {
+export function officerFalls(world: World, o: Officer, winded?: number): void {
   o.alive = false;
+  // Knocked flat, not beaten: up again on their own in a few seconds (a car, see `carHit.ts`).
+  if (winded) {
+    o.down = { at: world.t, until: world.t + winded, prog: 0, heldAt: -1, winded: true };
+    world.events.push({ t: world.t, type: 'officerFell', ...oiTag(world, o) });
+    return;
+  }
   if (o.ai) return officerOut(world, o);
   o.down = { at: world.t, until: world.t + DOWN_S, prog: 0, heldAt: -1 };
   world.events.push({ t: world.t, type: 'officerFell', ...oiTag(world, o) });
@@ -48,10 +55,10 @@ function officerOut(world: World, o: Officer): void {
 }
 
 function revive(world: World, o: Officer, by: Officer): void {
-  const tased = o.down?.tased;
+  const tased = o.down?.tased || o.down?.winded;
   delete o.down;
   o.alive = true;
-  // Tased, not hurt: they keep their own health.
+  // Tased or winded, not hurt: they keep their own health.
   if (!tased) o.hp = REVIVE_HP;
   o.deathT = 0;
   o.revived = (o.revived ?? 0) + 1;
@@ -135,8 +142,10 @@ export function updateOfficerDown(world: World, input: PlayerInput): boolean {
     const dz = t.pos.z - o.pos.z;
     const far = Math.hypot(dx, dz);
     if (far > DRAG_GAP) {
+      const [x, z] = [t.pos.x, t.pos.z];
       t.pos.x = o.pos.x + (dx / far) * DRAG_GAP;
       t.pos.z = o.pos.z + (dz / far) * DRAG_GAP;
+      moveBody(world, `officer:${world.officers.indexOf(t)}`, t.pos.x - x, t.pos.z - z);
     }
     return true;
   }
@@ -151,8 +160,8 @@ export function updateDowned(world: World): void {
     const d = o.down;
     if (!d) continue;
     if (d.heldAt !== world.tick) d.prog = 0;
-    if (d.tased && world.t >= d.until) {
-      // The cycle is over: up on their own feet, health as it was.
+    if ((d.tased || d.winded) && world.t >= d.until) {
+      // The cycle is over, or they have their breath back: up on their own feet, health as it was.
       delete o.down;
       o.alive = true;
       world.events.push({ t: world.t, type: 'officerUp', by: world.officers.indexOf(o), self: true });

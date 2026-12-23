@@ -1,4 +1,5 @@
 import { bodyFrame } from './bodies';
+import { reelFrame } from './carHit';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
 import { crewFrame, fireFrame } from './fireCrew';
@@ -160,6 +161,7 @@ const KEY_EVENTS = new Set([
   'officerHit',
   'civilianHit',
   'brawlHit',
+  'carHit',
   'punch',
   'stab',
   'swing',
@@ -277,9 +279,14 @@ export function recordFrame(world: World): void {
   world.frames.push({
     ...(shot?.t === world.t ? { atShot: shot.state } : {}),
     t: world.t,
-    officer: officerFrame(o, world.t),
+    ...reelFrame(world),
+    officer: { ...officerFrame(o, world.t), ...bodyFrame(world, 'officer:0') },
     ...(world.officers.length > 1
-      ? { others: world.officers.slice(1).map((o) => officerFrame(o, world.t)) }
+      ? { others: world.officers.slice(1).map((x, i) => ({
+            ...officerFrame(x, world.t),
+            ...bodyFrame(world, `officer:${i + 1}`),
+          })),
+        }
       : {}),
     driver,
     ...(extras.length ? { extras } : {}),

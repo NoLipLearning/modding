@@ -30,7 +30,14 @@ export type Fallen = {
 /** Where somebody was at the end of the last tick, and how fast they were going (m/s). */
 export type Going = { x: number; z: number; vx: number; vz: number };
 /** What hit them and which way it was going. */
-export type Blow = { part: number; dir: Vec3; weapon?: WeaponKind };
+export type Blow = {
+  part: number;
+  dir: Vec3;
+  weapon?: WeaponKind;
+  /** A car: not knocked back but thrown (see `Drop`), and whether it killed them. */
+  thrown?: { vel: Vec3; at?: number };
+  dead?: boolean;
+};
 
 export type Drop = {
   zone?: Zone;
@@ -89,6 +96,12 @@ function personAt(world: World, id: string): Found | undefined {
         }
       : undefined;
   }
+  const oi = numbered(id, 'officer:');
+  if (oi >= 0) {
+    const o = world.officers[oi];
+    // An officer's yaw points the other way from everybody else's.
+    return o && { who: { pos: o.pos, yaw: o.yaw + Math.PI }, down: !!o.down || !o.alive, pose: () => POSES.idle };
+  }
   const c = world.civilians.find((x) => x.id === id);
   return c && c.state !== 'gone' ? { who: c, down: c.state === 'down', pose: () => c.pose } : undefined;
 }
@@ -129,11 +142,12 @@ export function dropPerson(
   const { rd } = b;
   rd.drive = null;
   const { zone = 'torso', blow } = opts;
-  if (blow && blow.part >= 3) limpLimbs(rd, (k) => blow.part === 3 + k * 2 || blow.part === 4 + k * 2);
-  const push = blow && shotPush(world, zone, blow.part, blow.dir, !opts.dead, blow.weapon);
-  hitBody(world, rd, kind, horizontalAwayFromOfficer(world, who.pos), push);
-  if (opts.thrown) {
-    const { vel, at } = opts.thrown;
+  if (blow && !blow.thrown && blow.part >= 3) limpLimbs(rd, (k) => blow.part === 3 + k * 2 || blow.part === 4 + k * 2);
+  const thrown = opts.thrown ?? blow?.thrown;
+  const push = blow && !thrown && shotPush(world, zone, blow.part, blow.dir, !opts.dead, blow.weapon);
+  hitBody(world, rd, kind, horizontalAwayFromOfficer(world, who.pos), push || undefined);
+  if (thrown) {
+    const { vel, at } = thrown;
     const speed = Math.hypot(vel.x, vel.y, vel.z);
     pushBody(rd, vel, speed);
     if (at !== undefined) applyImpulse(rd, at, vel, speed * 0.6);
@@ -143,7 +157,7 @@ export function dropPerson(
 }
 
 /** How each thing that is not a taser puts somebody down. */
-export const FALLS = { pistol: 'shot', beanbag: 'beanbag', spray: 'beanbag' } as const;
+export const FALLS = { pistol: 'shot', beanbag: 'beanbag', spray: 'beanbag', car: 'fall' } as const;
 
 /** Somebody already on the ground is hit again: the body jolts, and a round means they stay there. */
 export function hitAgain(
@@ -160,6 +174,18 @@ export function hitAgain(
 /** The body is no longer theirs to lie in: lifted onto the gurney, or cleared away. */
 export function clearPerson(world: World, id: string): void {
   if (world.bodies) delete world.bodies[id];
+}
+
+/** Dragged along the ground by somebody. */
+export function moveBody(world: World, id: string, dx: number, dz: number): void {
+  const rd = world.bodies?.[id]?.rd;
+  if (!rd) return;
+  for (const a of [rd.pos, rd.prev, rd.lastTick])
+    for (let o = 0; o < a.length; o += 3) {
+      a[o] = a[o]! + dx;
+      a[o + 2] = a[o + 2]! + dz;
+    }
+  resting.delete(rd);
 }
 
 /** Which way the head lies from the hips. */
@@ -197,6 +223,15 @@ function standUp(world: World, id: string, rd: Ragdoll): void {
     w.react = { mode: 'duck', delay: 0, t: 1.2, then: 6, speed: 3, from: { x, z } };
     return;
   }
+  const m = world.ems?.medics[numbered(id, 'medic:')];
+  if (m) {
+    // Back to work: they carry on with whatever they were doing.
+    m.yaw = yaw;
+    m.pose = POSES.crawl.slice();
+    m.blend = POSES.crawl.slice();
+    delete m.down;
+    return;
+  }
   const c = world.civilians.find((q) => q.id === id);
   if (!c) return;
   c.yaw = yaw;
@@ -210,6 +245,7 @@ const everyone = (world: World): [string, Vec3][] => [
   ...world.walkers.map((w, i): [string, Vec3] => [`walker:${i}`, w.pos]),
   ...(world.ems?.medics ?? []).map((m, i): [string, Vec3] => [`medic:${i}`, m.pos]),
   ...(world.fireCrew?.men ?? []).map((m, i): [string, Vec3] => [`fire:${i}`, m.pos]),
+  ...world.officers.map((o, i): [string, Vec3] => [`officer:${i}`, o.pos]),
 ];
 
 /** One tick for every body on the ground, after everyone has moved. */

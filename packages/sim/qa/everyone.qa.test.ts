@@ -14,7 +14,7 @@ import {
 import type { Vec3 } from '@ci/shared';
 import { eyeOf } from '../src/player';
 import { raycast } from '../src/raycast';
-import { newCar } from '../src/vehicle';
+import { carBlocked, newCar } from '../src/vehicle';
 import { CATALOG } from '../test/content';
 
 /**
@@ -40,18 +40,13 @@ const SLOT: Record<Tool, number> = {
 
 /** Gaps nobody has closed yet. Closing one makes its check fail: delete the line. */
 const KNOWN: { who: string; tools: readonly Tool[]; why: string }[] = [
-  ...['suspect', 'second suspect', 'bystander', 'rioter', 'passer-by', 'medic', 'firefighter'].map((who) => ({
-    who,
-    tools: ['car'] as const,
-    why: 'a car stops for people, it never hits them',
-  })),
   { who: 'passer-by', tools: ['spray', 'punch', 'shove'], why: 'only bullets and probes find them' },
   { who: 'medic', tools: ['spray', 'punch', 'shove'], why: 'only bullets and probes find them' },
   { who: 'firefighter', tools: ['spray', 'punch', 'shove'], why: 'only bullets and probes find them' },
-  { who: 'partner', tools: ['beanbag', 'spray', 'shove', 'car'], why: 'partners take rounds, probes and fists' },
-  { who: 'Unit 14', tools: ['beanbag', 'spray', 'shove', 'car'], why: 'partners take rounds, probes and fists' },
+  { who: 'partner', tools: ['beanbag', 'spray', 'shove'], why: 'partners take rounds, probes and fists' },
+  { who: 'Unit 14', tools: ['beanbag', 'spray', 'shove'], why: 'partners take rounds, probes and fists' },
   { who: 'K9 dog', tools: TOOLS, why: 'rounds pass through him (being built, Dec 23)' },
-  { who: 'K9 handler', tools: TOOLS, why: 'rounds pass through them' },
+  { who: 'K9 handler', tools: TOOLS.filter((t) => t !== 'car'), why: 'rounds pass through them' },
 ];
 
 type Someone = { pos: Vec3; hp?: number };
@@ -215,7 +210,10 @@ function use(tool: Tool, make: () => Case): { did: boolean; text: string } {
   o.weapon = SLOT[tool] as 0;
   o.aimBlend = 1;
   if (tool === 'car') {
-    const yaw = Math.atan2(who.pos.x - o.pos.x, who.pos.z - o.pos.z);
+    const { spot, yaw } = openRoad(w);
+    Object.assign(who.pos, spot);
+    if (w.k9) Object.assign(w.k9.dog.pos, { x: spot.x + 1.8, z: spot.z });
+    w.cars = [];
     const at = { x: who.pos.x - Math.sin(yaw) * 6, y: 0, z: who.pos.z - Math.cos(yaw) * 6 };
     const car = newCar('unit', at, yaw);
     w.cars.push(car);
@@ -237,7 +235,9 @@ function use(tool: Tool, make: () => Case): { did: boolean; text: string } {
   // Something that says it landed: a tool's own event with a hit on it (a miss says `hit: false`).
   const said = w.events
     .slice(was.events)
-    .some((e) => (e.type === tool && 'hit' in e && !!e.hit) || e.type === 'civilianHit');
+    .some(
+      (e) => (e.type === tool && 'hit' in e && !!e.hit) || e.type === 'civilianHit' || e.type === 'carHit',
+    );
   return {
     did: hurt || fell || said,
     text: `${was.state} -> ${c.state()}, hurt ${hurt}, event ${said}`,
@@ -249,7 +249,104 @@ describe.each(Object.keys(PEOPLE))('every tool does something to: %s', (who) => 
     const r = use(tool, PEOPLE[who]!);
     const known = KNOWN.find((k) => k.who === who && k.tools.includes(tool));
     if (known)
-      expect(r.did, `${tool} on ${who} works now (${r.text}). Delete it from KNOWN in this file.`).toBe(false);
+      expect(r.did, `${tool} on ${who} works now (${r.text}). Delete it from KNOWN in this file.`).toBe(
+        false,
+      );
     else expect(r.did, `${tool} does nothing to ${who} (${r.text})`).toBe(true);
+  });
+});
+
+/** Somewhere with a dozen clear metres of road behind it and in front of it. */
+function openRoad(w: World): { spot: Vec3; yaw: number } {
+  const all = [...w.civilians, w.driver, ...w.extras, ...w.officers, ...w.walkers];
+  const b = w.level.bounds;
+  for (const yaw of [0, Math.PI / 2])
+    for (let x = b.minX + 14; x < b.maxX - 14; x += 2)
+      for (let z = b.minZ + 14; z < b.maxZ - 14; z += 2) {
+        if (all.some((p) => Math.hypot(p.pos.x - x, p.pos.z - z) < 6)) continue;
+        let clear = true;
+        for (let k = -12; k <= 12 && clear; k++) {
+          const at = { x: x + Math.sin(yaw) * k, y: 0, z: z + Math.cos(yaw) * k };
+          clear = !carBlocked({ ...w, cars: [] }, newCar('unit', at, yaw));
+        }
+        if (clear) return { spot: { x, y: 0, z }, yaw };
+      }
+  throw new Error('no open road');
+}
+
+/** A patrol car with nobody braking drives into them at `speed`. What happened in the next seconds. */
+function runInto(who: string, speed: number, seconds = 1.2) {
+  const c = PEOPLE[who]!();
+  const { w } = c;
+  const o = w.officers[0]!;
+  const id =
+    who === 'suspect'
+      ? 'suspect:0'
+      : who === 'second suspect'
+        ? 'suspect:1'
+        : who === 'K9 handler'
+          ? 'handler'
+          : c.aimed!;
+  // Out on the open road, or inside a building the car would only meet the wall.
+  const { spot, yaw } = openRoad(w);
+  Object.assign(c.who.pos, spot);
+  if (who === 'K9 handler') Object.assign(w.k9!.dog.pos, { x: spot.x + 1.8, z: spot.z });
+  w.cars = [];
+  // Bumper to shins: people with somewhere to be would have walked on.
+  const back = 2.4 + 0.25 + speed / 30;
+  const car = newCar(
+    'unit',
+    { x: c.who.pos.x - Math.sin(yaw) * back, y: 0, z: c.who.pos.z - Math.cos(yaw) * back },
+    yaw,
+  );
+  car.seats[0] = 0;
+  o.seated = true;
+  car.speed = speed;
+  w.cars.push(car);
+  const from = { ...c.who.pos };
+  const seen = w.events.length;
+  let high = 0;
+  for (let n = 0; n < seconds * 30; n++) {
+    step(w, emptyInput(w));
+    const f = w.frames.at(-1)!;
+    const body =
+      f.driver.ragdoll && id === 'suspect:0'
+        ? f.driver.ragdoll
+        : id === 'suspect:1'
+          ? f.extras?.[0]?.ragdoll
+          : w.bodies?.[id]?.rd.pos;
+    for (let k = 1; body && k < body.length; k += 3) high = Math.max(high, body[k]!);
+  }
+  const hits = w.events.slice(seen).filter((e) => e.type === 'carHit' && e.who === id);
+  return { c, w, car, hits, high, moved: Math.hypot(c.who.pos.x - from.x, c.who.pos.z - from.z) };
+}
+
+/** Eric, Dec 23: "ragdoll from a car hit, stumble from a car tap", the same for every kind of person. */
+const LIMP = Object.keys(PEOPLE).filter((p) => p !== 'K9 dog' && p !== 'K9 handler');
+describe.each([...LIMP, 'K9 handler'])('a car and: %s', (who) => {
+  test('a tap makes them stumble, on their feet', () => {
+    const r = runInto(who, 2);
+    expect(r.hits[0]).toMatchObject({ kind: 'tap' });
+    expect(['down', 'prone', 'out']).not.toContain(r.c.state());
+    expect(r.moved).toBeGreaterThan(0.25);
+  });
+});
+describe.each(LIMP)('a car at speed and: %s', (who) => {
+  test('a hit sends them flying, limp', () => {
+    const r = runInto(who, 9);
+    expect(r.hits[0]).toMatchObject({ kind: 'hit' });
+    expect(['down', 'prone', 'out']).toContain(r.c.state());
+    expect(r.moved).toBeGreaterThan(1.5);
+    // Off the ground, but never into orbit.
+    expect(r.high).toBeGreaterThan(1);
+    expect(r.high).toBeLessThan(5);
+  });
+});
+/** Rioters are out of the fight; a suspect who meant to give up stays down. */
+describe.each(LIMP.filter((p) => p !== 'rioter' && !p.includes('suspect')))('after a car: %s', (who) => {
+  test('they get back up', () => {
+    const r = runInto(who, 7, 10);
+    expect(['down', 'prone', 'out']).not.toContain(r.c.state());
+    expect(r.w.bodies ?? {}).toEqual({});
   });
 });

@@ -1,4 +1,5 @@
 import { stepBodies } from './bodies';
+import { updateCarHits } from './carHit';
 import { bandaging, updateWounds } from './officerWounds';
 import { placeCritters, updateCritters } from './critters';
 import { planK9, updateK9 } from './k9';
@@ -650,6 +651,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateStopCar(world);
   updatePassing(world);
   shoveFromChase(world);
+  updateCarHits(world);
   updateSpikes(world);
   updateTries(world);
   updateWalkers(world);
