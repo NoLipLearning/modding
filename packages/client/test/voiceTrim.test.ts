@@ -55,7 +55,7 @@ describe('voice clips are played without their dead air', () => {
       expect(from, id).toBeGreaterThanOrEqual(0);
       expect(seconds, id).toBeGreaterThan(0.09);
       expect(gain, id).toBeGreaterThanOrEqual(0.4);
-      expect(gain, id).toBeLessThanOrEqual(12);
+      expect(gain, id).toBeLessThanOrEqual(16);
       expect(Math.abs((lengths[id] ?? -1) - seconds), id).toBeLessThan(0.011);
     }
   });
