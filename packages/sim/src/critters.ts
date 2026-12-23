@@ -75,6 +75,8 @@ export type Critters = {
   cleared?: true;
   /** They were let be and went home. */
   left?: true;
+  /** When the last of them is out of sight, after they were sent home. */
+  goneAt?: number;
 };
 
 const WALK = 0.8;
@@ -363,6 +365,7 @@ export function updateCritters(world: World): void {
   // Nobody is feeding them any more, so they go home. It really does work.
   if (flags.includes('goHome') && !k.flood && !k.left) {
     k.left = true;
+    k.goneAt = world.t + 45;
     for (const c of k.list) {
       if (!alive(c)) continue;
       const w = way(def.from, c);
@@ -370,6 +373,10 @@ export function updateCritters(world: World): void {
       c.tz = w.z;
       go(c, 'flee', world.t + rng.range(0, 5), 60);
     }
+  }
+  if (k.goneAt && world.t > k.goneAt) {
+    delete k.goneAt;
+    raise(world, 'raccoonsLeft');
   }
   if (k.food && world.t > k.food.until) delete k.food;
   if (k.flood && !k.cleared) {

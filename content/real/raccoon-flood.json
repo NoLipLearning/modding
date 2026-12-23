@@ -320,6 +320,37 @@
       ]
     },
     {
+      "id": "noLongGoodbye",
+      "when": {
+        "all": [
+          {
+            "flag": "wentHome"
+          },
+          {
+            "not": {
+              "flag": "flood"
+            }
+          },
+          {
+            "any": [
+              {
+                "flag": "broke:back"
+              },
+              {
+                "flag": "raccoonsLeft"
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "end": 6,
+          "reason": "warned"
+        }
+      ]
+    },
+    {
       "id": "nobodyFeedsThem",
       "when": {
         "event": "cuffed"
@@ -484,6 +515,15 @@
       "name": "In Custody",
       "text": "The department arrested the woman who called and shot everybody else.",
       "when": {
+        "cuffed": true,
+        "flag": "flood"
+      }
+    },
+    {
+      "id": "quiet",
+      "name": "Room and Board",
+      "text": "The department arrested the woman who called. The raccoons waited by the door until dinner, and then went to look for the department.",
+      "when": {
         "cuffed": true
       }
     },
@@ -496,19 +536,17 @@
       }
     },
     {
-      "id": "home",
-      "name": "The People With the Goats",
-      "text": "She stopped feeding them and they left. Fish and Wildlife told her that six weeks ago. A new call has come in from the house with the goats.",
-      "when": {
-        "flag": "wentHome"
-      }
-    },
-    {
       "id": "rabies",
       "name": "Fourteen Shots in the Stomach",
       "text": "The yard is clear. The officer starts a course of rabies shots on Monday, on paid leave.",
       "when": {
-        "flag": "bitten"
+        "flag": "bitten",
+        "objectives": [
+          {
+            "id": "clear",
+            "is": "done"
+          }
+        ]
       }
     },
     {
@@ -517,6 +555,14 @@
       "text": "Ninety-six raccoons, one half acre, no waiver. The trapper would have charged $48,000.",
       "when": {
         "flag": "raccoonsDone"
+      }
+    },
+    {
+      "id": "home",
+      "name": "The People With the Goats",
+      "text": "She stopped feeding them and they left. Fish and Wildlife told her that six weeks ago. A new call has come in from the house with the goats.",
+      "when": {
+        "flag": "wentHome"
       }
     },
     {

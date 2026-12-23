@@ -126,6 +126,56 @@ describe('the raccoon flood', () => {
     expect(ending(w)).toBe('home');
   });
 
+  it('the peaceful goodbye still ends when the player spoils it, or walks off', () => {
+    const spoil: [string, (i: number) => Partial<PlayerInput>][] = [
+      ['fires at the sky', (i) => ({ weapon: 1, pitch: 1.2, fire: i > 30 && i < 33 })],
+      ['tases', (i) => ({ weapon: 2, fire: i > 30 && i < 33 })],
+      ['sprays', (i) => ({ weapon: 3, fire: i > 30 && i < 33 })],
+      ['walks off', () => ({ move: { x: 0, z: -1 } })],
+    ];
+    for (const [name, how] of spoil) {
+      const w = make();
+      for (let i = 0; i < 1100 * 30 && !flag(w, 'wentHome'); i++) {
+        const open = sceneChoices(w);
+        const mine = open.find((o) =>
+          ['Just show me the back', "Let's deal with these", 'Stop feeding them'].includes(o.choice.label),
+        );
+        const d = w.driver.pos;
+        go(w, {
+          yaw: Math.atan2(w.officer.pos.x - d.x, w.officer.pos.z - d.z),
+          ...(near(w) ? {} : { move: { x: 0, z: 1 } }),
+          ...(mine ? { ask: mine.id } : {}),
+        });
+      }
+      expect(flag(w, 'wentHome'), name).toBe(true);
+      for (let i = 0; i < 30 * 70 && !w.mission.ended; i++) go(w, how(i));
+      expect(w.mission.ended, name).toBeTruthy();
+      expect(flag(w, 'flood'), name).toBe(false);
+    }
+  });
+
+  it('nobody grades a miss at a raccoon, before the flood or in it', () => {
+    for (const early of [true, false])
+      for (const weapon of [1, 2] as const) {
+        const w = early ? make(4) : flood(4);
+        const o = w.officer;
+        for (let i = 0; i < 20; i++) go(w, { weapon });
+        const c = w.critters!.list.find((x) => x.st !== 'dead')!;
+        Object.assign(o.pos, { x: c.x, z: c.z + 5 });
+        // Over its head.
+        for (let i = 0; i < 40 && !w.events.some((e) => e.type === 'shot' || e.type === 'taser'); i++)
+          go(w, {
+            weapon,
+            yaw: Math.atan2(o.pos.x - c.x, o.pos.z - c.z),
+            pitch: 0.5,
+            fire: i > 12 && i % 6 < 2,
+          });
+        const e = w.events.find((x) => x.type === 'shot' || x.type === 'taser');
+        expect(e, `weapon ${weapon} early ${early}`).toMatchObject({ critter: true });
+        expect(w.mission.firstForce).toBeFalsy();
+      }
+  });
+
   it('an ordinary shot clears all of them, many times over', () => {
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       const w = flood(seed);

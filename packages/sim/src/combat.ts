@@ -313,7 +313,9 @@ export const VERMIN = { threat: true, reason: 'raccoons' };
 export function atCritters(world: World, hits: readonly (RayHit | null)[]): boolean {
   if (!world.critters || hits.some((h) => h && h.kind !== 'world')) return false;
   if (hits.some((h) => h?.kind === 'world' && critterIndex(h.tag) >= 0)) return true;
-  return world.critters.flood && !world.critters.cleared;
+  if (world.critters.flood && !world.critters.cleared) return true;
+  // Before or after that, a miss with a raccoon in the sights was meant for the raccoon.
+  return crittersInFront(world, world.officer, 25, 0.12).length > 0;
 }
 
 /** A round (or the taser's probes) that found a raccoon. */
@@ -387,8 +389,9 @@ export function officerFire(world: World): void {
     o.nextShot = world.t + tz.fireInterval;
     // Eric (Dec 12): the taser works on everybody, partners included.
     const hit = raycast(world, eye, fwd, tz.range, { shooter: world.officers.indexOf(o) });
+    const pest = atCritters(world, [hit]);
     const zapped = !!hit && critterShot(world, hit, 'taser', fwd);
-    if (!zapped) noteForce(world, 'taser');
+    if (!pest) noteForce(world, 'taser');
     const si = hit?.kind === 'driver' ? (hit.si ?? 0) : 0;
     const st = suspectAt(world, si)!.state;
     // Through the open window of a car that can leave, it hurts (the seat holds them up).
@@ -408,7 +411,7 @@ export function officerFire(world: World): void {
       t: world.t,
       type: 'taser',
       hit: hitDriver || hitCop || zapped,
-      ...(zapped ? { critter: true } : {}),
+      ...(pest ? { critter: true } : {}),
       a: eye,
       b,
       ...(partial ? { partial: true } : {}),
@@ -446,7 +449,7 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
   o.nextShot = world.t + pz.fireInterval;
   const stung = crittersInFront(world, o, pz.range, pz.cone * 1.6);
   scareCritters(world, stung, o.pos, 7);
-  if (!stung.length) noteForce(world, 'spray');
+  if (!stung.length && !atCritters(world, [])) noteForce(world, 'spray');
   const cosCone = Math.cos(pz.cone);
   /** Distance to a point if it is inside the cone and in view, else -1. */
   const inCone = (p: Vec3): number => {

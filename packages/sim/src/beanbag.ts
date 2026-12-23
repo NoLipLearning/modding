@@ -1,5 +1,5 @@
 import { normalize, type Vec3 } from '@ci/shared';
-import { critterShot, hitCivilian } from './combat';
+import { atCritters, critterShot, hitCivilian } from './combat';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { raycast } from './raycast';
@@ -57,8 +57,9 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
   const r = () => world.rng.range(-1, 1) * bb.spread;
   const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
   const hit = raycast(world, eye, dir, bb.range, { critters: true });
+  const pest = atCritters(world, [hit]);
   const thumped = !!hit && critterShot(world, hit, 'beanbag', dir, 2);
-  if (!world.mission.firstForce && !thumped)
+  if (!world.mission.firstForce && !pest)
     world.mission.firstForce = { t: world.t, kind: 'beanbag', afterCmd: world.mission.cmdTotal > 0 };
   const b = hit
     ? hit.p
@@ -76,7 +77,7 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
       b,
       hit: thumped,
       down: false,
-      ...(thumped ? { critter: true } : {}),
+      ...(pest ? { critter: true } : {}),
       ...(si ? { si } : {}),
     });
     return;
