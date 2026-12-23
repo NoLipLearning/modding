@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Batch } from './batch';
 import { signMat, done } from './ticketPlace';
 import { toon, toonUnique } from './style';
@@ -19,6 +20,62 @@ const jit = (i: number, k: number) => {
 const STEEL = 0x3d5f50;
 const WOOD = 0x9a6c3c;
 const SPINES = [0x8a3a30, 0x3a5a7a, 0xb08a3a, 0x4a6a48, 0x6a4a6a, 0xc8bfa4, 0x2f3a4a] as const;
+
+/** Every plain colour with some light of its own becomes one mesh: colour and light sit in its corners. */
+let glowMat: THREE.MeshToonMaterial | undefined;
+function glowing(): THREE.Material {
+  if (glowMat) return glowMat;
+  const m = toonUnique({ color: 0xffffff, raw: true });
+  m.vertexColors = true;
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = `attribute vec3 glow;\nvarying vec3 vGlow;\n${s.vertexShader}`.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n  vGlow = glow;',
+    );
+    s.fragmentShader = `varying vec3 vGlow;\n${s.fragmentShader}`.replace(
+      '#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vGlow;',
+    );
+  };
+  return (glowMat = m);
+}
+function oneGlow(g: THREE.Group): THREE.Group {
+  const lights = g.children.filter((o): o is THREE.Mesh => {
+    const m = (o as THREE.Mesh).material as THREE.MeshToonMaterial | undefined;
+    return !!m?.emissive?.getHex() && !m.map && !m.transparent && !m.vertexColors;
+  });
+  const geos = lights.map((o) => {
+    const { color, emissive, emissiveIntensity: k } = o.material as THREE.MeshToonMaterial;
+    const n = o.geometry.attributes.position!.count;
+    const put = (name: string, r: number, gr: number, b: number) => {
+      const a = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) a.set([r, gr, b], i * 3);
+      o.geometry.setAttribute(name, new THREE.BufferAttribute(a, 3));
+    };
+    put('color', color.r, color.g, color.b);
+    put('glow', emissive.r * k, emissive.g * k, emissive.b * k);
+    return o.geometry;
+  });
+  const mesh = new THREE.Mesh(mergeGeometries(geos, false)!, glowing());
+  mesh.castShadow = mesh.receiveShadow = true;
+  g.remove(...lights);
+  for (const geo of geos) geo.dispose();
+  g.add(mesh);
+  return g;
+}
+/** One face of a thing nobody can see the rest of: `w` by `h`, facing +z (or turned). */
+const face = (
+  b: Batch,
+  mat: THREE.Material,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  z: number,
+  o: { rx?: number; ry?: number } = {},
+) => b.add(mat, new THREE.PlaneGeometry(w, h), x, y, z, o);
+const UP = { rx: -Math.PI / 2 };
+const DOWN = { rx: Math.PI / 2 };
 
 let glassMat: THREE.Material | undefined;
 /** Clear glass with a little sky on it. */
@@ -84,46 +141,47 @@ function glazed(
   }
 }
 
-/** A case of books `w` long along x (or z with `side`), its shelves full, facing both ways. */
-function bookcase(b: Batch, x: number, z: number, w: number, seed: number, side = false, h = 1.95): void {
+/**
+ * A case of books `w` long along x, facing +z (or along z, facing +x, with `side`), its shelves full. They are
+ * only ever seen from the front, so that is all there is of a book. `fat`: fewer, thicker ones for the far rows.
+ */
+function bookcase(
+  b: Batch,
+  x: number,
+  z: number,
+  w: number,
+  seed: number,
+  { side = false, h = 1.95, fat = 1 } = {},
+): void {
   const wood = lit(0x7d5632, 0.2);
-  const put = (
-    mat: THREE.Material,
-    len: number,
-    high: number,
-    deep: number,
-    along: number,
-    up: number,
-    out = 0,
-  ) =>
-    side
-      ? b.box(mat, deep, high, len, x + out, up, z + along)
-      : b.box(mat, len, high, deep, x + along, up, z + out);
-  for (const s of [-1, 1]) put(wood, 0.05, h, 0.42, (s * w) / 2, h / 2);
-  put(wood, w, h, 0.04, 0, h / 2);
+  const ry = side ? Math.PI / 2 : 0;
+  /** `along` the case and `out` of its front. */
+  const at = (along: number, up: number, out: number) =>
+    side ? ([x + out, up, z - along] as const) : ([x + along, up, z + out] as const);
+  const post = (len: number, high: number, deep: number, along: number, up: number) =>
+    b.box(wood, side ? deep : len, high, side ? len : deep, ...at(along, up, 0));
+  for (const s of [-1, 1]) post(0.05, h, 0.42, (s * w) / 2, h / 2);
+  face(b, wood, w, h, ...at(0, h / 2, 0.02), { ry });
   const rows = Math.round(h / 0.4);
-  for (let r = 0; r <= rows; r++) put(wood, w, 0.04, 0.42, 0, 0.06 + (r * (h - 0.08)) / rows);
-  for (let r = 0; r < rows; r++)
-    for (const out of [-0.12, 0.12]) {
-      let at = -w / 2 + 0.05;
-      for (let i = 0; at < w / 2 - 0.12; i++) {
-        const k = seed * 97 + r * 31 + i + (out > 0 ? 500 : 0);
-        const thick = 0.07 + jit(k, 1) * 0.12;
-        const tall = 0.2 + jit(k, 2) * 0.1;
-        // A gap here and there, where one is out on loan.
-        if (jit(k, 3) > 0.1)
-          put(
-            lit(SPINES[Math.floor(jit(k, 4) * SPINES.length)]!, 0.24),
-            thick - 0.012,
-            tall,
-            0.17,
-            at + thick / 2,
-            0.09 + (r * (h - 0.08)) / rows + tall / 2,
-            out,
-          );
-        at += thick;
-      }
+  const foot = (r: number) => 0.06 + (r * (h - 0.08)) / rows;
+  for (let r = 0; r <= rows; r++) {
+    face(b, wood, w, 0.04, ...at(0, foot(r), 0.21), { ry });
+    const top = new THREE.PlaneGeometry(w, 0.21).rotateX(-Math.PI / 2);
+    b.add(wood, top, ...at(0, foot(r) + 0.02, 0.105), { ry });
+  }
+  for (let r = 0; r < rows; r++) {
+    let from = -w / 2 + 0.05;
+    for (let i = 0; from < w / 2 - 0.12 * fat; i++) {
+      const k = seed * 97 + r * 31 + i + 500;
+      const thick = (0.07 + jit(k, 1) * 0.12) * fat;
+      const tall = 0.2 + jit(k, 2) * 0.1;
+      const spine = lit(SPINES[Math.floor(jit(k, 4) * SPINES.length)]!, 0.24);
+      // A gap here and there, where one is out on loan.
+      if (jit(k, 3) > 0.1)
+        face(b, spine, thick - 0.012, tall, ...at(from + thick / 2, foot(r) + 0.03 + tall / 2, 0.2), { ry });
+      from += thick;
     }
+  }
 }
 
 const board = (
@@ -153,8 +211,9 @@ function stacks(b: Batch): void {
     for (const z of [-5.6, -8.6, -11.4]) b.box(lit(0xffffff, 1), 1.3, 0.04, 0.5, x, H - 0.01, z);
   // The way down the middle, and rows of cases on both sides of it.
   for (let i = 0; i < 4; i++)
-    for (const s of [-1, 1]) bookcase(b, s * 3.6 - 0.6, -6.6 - i * 1.7, 3.8, i * 2 + (s > 0 ? 1 : 0));
-  bookcase(b, 0, z1 + 0.35, 3.4, 11, false, 2.3);
+    for (const s of [-1, 1])
+      bookcase(b, s * 3.6 - 0.6, -6.6 - i * 1.7, 3.8, i * 2 + (s > 0 ? 1 : 0), { fat: i ? 3.4 : 1.6 });
+  bookcase(b, 0, z1 + 0.35, 3.4, 11, { h: 2.3, fat: 1.8 });
   // A reading table with a lamp on it.
   const wood = lit(WOOD, 0.2);
   b.box(wood, 1.7, 0.07, 0.9, 2.6, 0.74, -4.9);
@@ -181,7 +240,7 @@ function office(b: Batch, hz: number): void {
   b.box(lit(0xffffff, 1), 0.6, 0.04, 1.2, x, H - 0.01, hz);
   b.box(wall, 0.2, H, d, x0 - w, H / 2, hz);
   for (const s of [-1, 1]) b.box(wall, w, H, 0.2, x, H / 2, hz + (s * d) / 2);
-  bookcase(b, x0 - w + 0.35, hz - 0.9, 2.6, 21, true, 2.2);
+  bookcase(b, x0 - w + 0.35, hz - 0.9, 2.6, 21, { side: true, h: 2.2, fat: 1.3 });
   // A filing cabinet with a kettle on it, and a door that says so.
   b.box(lit(0x7c8a84, 0.2), 0.6, 1.3, 0.55, x0 - w + 0.42, 0.65, hz + 0.85);
   for (const y of [0.3, 0.7, 1.1]) b.box(toon(0x3b4440), 0.02, 0.03, 0.2, x0 - w + 0.73, y, hz + 0.85);
@@ -223,10 +282,10 @@ export function libraryLobby(): THREE.Group {
   b.box(lit(0x75726c, 0.2), W, 0.03, D, 0, 0.015, 0);
   for (let i = 0; i < 8; i++)
     for (let k = 0; k < 7; k++)
-      if ((i + k) % 2) b.box(lit(0x6c6963, 0.2), 1, 0.031, 1, -3.5 + i, 0.016, -3 + k);
+      if ((i + k) % 2) face(b, lit(0x6c6963, 0.2), 1, 1, -3.5 + i, 0.032, -3 + k, UP);
   b.box(lit(0xd9d6cc, 0.5), W, 0.1, D, 0, H + 0.05, 0);
-  for (let i = 1; i < 8; i++) b.box(lit(0xb9b6ac, 0.45), 0.025, 0.012, D, -4 + i, H - 0.004, 0);
-  for (let k = 0; k < 6; k++) b.box(lit(0xb9b6ac, 0.45), W, 0.012, 0.025, 0, H - 0.004, -2.5 + k);
+  for (let i = 1; i < 8; i++) face(b, lit(0xb9b6ac, 0.45), 0.025, D, -4 + i, H - 0.01, 0, DOWN);
+  for (let k = 0; k < 6; k++) face(b, lit(0xb9b6ac, 0.45), W, 0.025, 0, H - 0.01, -2.5 + k, DOWN);
   for (const x of [-1.5, 1.5])
     for (const c of [-2, 1]) b.box(lit(0xffffff, 1), 0.95, 0.03, 0.95, x, H - 0.012, c);
 
@@ -242,7 +301,7 @@ export function libraryLobby(): THREE.Group {
 
   // The desk's side, with the hatch in it.
   const hz = -0.4;
-  b.box(wall, 0.2, 1.05, D, -x1 - 0.1, 0.52, 0);
+  b.box(wall, 0.2, 1.05, D, -x1 - 0.1, 0.525, 0);
   b.box(wall, 0.2, H - 2.05, D, -x1 - 0.1, (H + 2.05) / 2, 0);
   b.box(wall, 0.2, 1, z + hz - 1.1, -x1 - 0.1, 1.55, (-z + hz - 1.1) / 2);
   b.box(wall, 0.2, 1, z - hz - 1.1, -x1 - 0.1, 1.55, (z + hz + 1.1) / 2);
@@ -322,9 +381,9 @@ export function libraryLobby(): THREE.Group {
       -2.2 + Math.floor(i / 2) * 0.3,
     );
   // A clock over the way out.
-  const clock = new THREE.CylinderGeometry(0.17, 0.17, 0.04, 20);
+  const clock = new THREE.CylinderGeometry(0.17, 0.17, 0.04, 14);
   b.add(toon(0x2a2e33), clock, 3.2, 2.3, z - 0.02, { rx: Math.PI / 2 });
-  b.add(lit(0xf4f1e6, 0.5), new THREE.CylinderGeometry(0.145, 0.145, 0.05, 20), 3.2, 2.3, z - 0.025, {
+  b.add(lit(0xf4f1e6, 0.5), new THREE.CylinderGeometry(0.145, 0.145, 0.05, 14), 3.2, 2.3, z - 0.025, {
     rx: Math.PI / 2,
   });
   b.box(toon(0x1c1f22), 0.012, 0.11, 0.012, 3.2, 2.35, z - 0.055);
@@ -366,7 +425,7 @@ export function libraryLobby(): THREE.Group {
         -z + 0.25,
       );
   }
-  return done(b, 'libraryLobby');
+  return oneGlow(done(b, 'libraryLobby'));
 }
 
 /** Main Street, as it is seen through the glass: a paved forecourt, the road, and the shops across it. */
