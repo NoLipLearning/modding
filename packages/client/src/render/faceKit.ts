@@ -1,6 +1,7 @@
 import { drawPerformance, type Performance } from './expression';
 import type { Eyes } from './attention';
 import * as THREE from 'three';
+import { LIP_H, LIP_W, mouthShape } from '../audio/mouthTrack';
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import type { Face } from '@ci/sim';
 import { Slot } from './sculpt/palette';
@@ -275,10 +276,11 @@ function draw(g: Ctx, face: Face, skin: string, dark: boolean, quirk = 0): void 
 }
 
 // Keep the brows, eyes and cheeks of the original mood. Replace only the mouth area.
-function speaking(g: Ctx, step: number, face: Face) {
+function speaking(g: Ctx, amount: number, face: Face) {
+  const { open: step, lips } = mouthShape(amount);
   const y = py(MOUTH_Y - 0.005);
-  const radius = [0, 0.005, 0.011, 0.017][step]! * U;
-  const width = (face === 'nervous' ? 0.024 : face === 'hostile' ? 0.039 : 0.033) * U;
+  const radius = [0, 0.005, 0.011, 0.017][step]! * (LIP_H[lips] ?? 1) * U;
+  const width = (face === 'nervous' ? 0.024 : face === 'hostile' ? 0.039 : 0.033) * (LIP_W[lips] ?? 1) * U;
   g.save();
   g.shadowColor = 'transparent';
   g.clearRect(0, py(0.093), W, H - py(0.093));
@@ -564,7 +566,7 @@ export function createFaceKit(
     },
     set(wanted, amount = 0, motion = 0, performance) {
       const face = wanted ?? 'calm';
-      const next = face === 'out' ? 0 : Math.min(3, Math.max(0, amount | 0));
+      const next = face === 'out' ? 0 : Math.max(0, amount | 0);
       const gaze = face === 'calm' || face === 'nervous' || face === 'hostile' ? motion : 0;
       if (performance && typeof document !== 'undefined') {
         const key = [performance.key, next, gaze, skinHex].join('/');

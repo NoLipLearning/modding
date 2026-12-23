@@ -5,6 +5,8 @@ import {
   MOVES,
   type Act,
   type Arms,
+  type BeatName,
+  type FaceName,
   type Body,
   type Gesture,
   type Move,
@@ -12,6 +14,7 @@ import {
   type Vec3,
 } from '@ci/shared';
 import { moveInfo, movePose } from './acting';
+import { beatInfo, layBeat, type FreeArms } from './beats';
 import type { ExpressionCue } from './dialogue/expressions';
 import { findPath } from './nav';
 import { pointAt } from './points';
@@ -43,6 +46,8 @@ export type StageBody = {
   move?: { name: Move; from: number; yaw: number };
   /** The face the script asked for. */
   face?: ExpressionCue;
+  /** Small gestures on the words being said, and since when (beats.ts). */
+  beats?: { do: BeatName; from: number; hand?: 'left' | 'right' }[];
   shy?: boolean;
   hidesBack?: boolean;
   hold?: string;
@@ -185,6 +190,53 @@ function pullFace(world: World, s: StageBody, name: ExpressionCue['name'] | null
   };
 }
 
+/** Someone does a small thing, or changes face, on a word. */
+export function actBeat(
+  world: World,
+  who: string,
+  b: { do?: BeatName; face?: FaceName | null; hand?: 'left' | 'right' },
+): void {
+  const p = personOf(world, who);
+  if (!p) return;
+  const s = bodyOf(p);
+  if (b.face !== undefined) pullFace(world, s, b.face);
+  if (b.do) s.beats = [...(s.beats ?? []), { do: b.do, from: world.t, ...(b.hand ? { hand: b.hand } : {}) }];
+}
+
+/** Moves where somebody has hold of them, or both arms are busy. */
+const GRIPPED: readonly Move[] = [
+  'pulledOut',
+  'wristHeld',
+  'pullFree',
+  'zapped',
+  'rollOver',
+  'lifted',
+  'lift',
+];
+/** Moves held up on the right arm. */
+const PROPPED: readonly Move[] = ['elbow', 'kick'];
+
+function freeArms(s: StageBody, pose: readonly number[]): FreeArms {
+  // Both upper arms behind the body: cuffed, or hands behind the back.
+  if (pose[ix('shLx')]! > 0.42 && pose[ix('shRx')]! > 0.42) return 'none';
+  if (s.move && GRIPPED.includes(s.move.name)) return 'none';
+  if (s.move && PROPPED.includes(s.move.name)) return 'left';
+  return s.hold ? 'left' : 'both';
+}
+
+/** The gestures going on now, laid over the pose about to be drawn. */
+export function layBeats(world: World, p: Person, out: number[]): void {
+  const s = p.stage;
+  if (!s?.beats) return;
+  s.beats = s.beats.filter((b) => world.t < b.from + beatInfo(b.do).secs);
+  if (!s.beats.length) {
+    delete s.beats;
+    return;
+  }
+  const arms = freeArms(s, out);
+  for (const b of s.beats) layBeat(out, b.do, world.t - b.from, arms, b.hand);
+}
+
 function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
   s.busy = true;
   const d = act.do;
@@ -245,7 +297,8 @@ export function endDoing(world: World, p: Person, drop: boolean): void {
   s.busy = false;
   s.body = 'stand';
   s.arms = 'free';
-  for (const k of ['once', 'walk', 'look', 'move', 'to', 'shy', 'hidesBack', 'gaze'] as const) delete s[k];
+  for (const k of ['once', 'walk', 'look', 'move', 'to', 'shy', 'hidesBack', 'gaze', 'beats'] as const)
+    delete s[k];
   if (drop) putDown(world, p);
 }
 

@@ -1,4 +1,5 @@
 import type { ExpressionCue, Face } from '@ci/sim';
+import { LIP_H, LIP_W, mouthShape } from '../audio/mouthTrack';
 import type { Eyes } from './attention';
 import { shape, motion, accents } from './expressionStyles';
 
@@ -320,12 +321,13 @@ export function drawPerformance(
   }
   if (move === 'swallow') arc(144, 364 - 9 * pulse, 160, 371 - 9 * pulse, 176, 364 - 9 * pulse, 4, '#854932');
   const mid = 160 + (name === 'sideeye' ? -16 * k : name === 'disgusted' ? 10 * k : 0);
-  const half = mix(49, w) * (move === 'suppress' && phase < 0.4 ? 0.72 : 1),
+  const { open: step, lips } = mouthShape(opening);
+  const half = mix(49, w) * (LIP_W[lips] ?? 1) * (move === 'suppress' && phase < 0.4 ? 0.72 : 1),
     smile = curve * k * grin,
     skew = (slant + (move === 'smirk' ? -9 * pulse : 0)) * k,
     y = 328 - smile * 0.34 + p.twitch;
   const gap =
-    opening * 12 +
+    step * 12 * (LIP_H[lips] ?? 1) +
     k *
       (name === 'alarmed' || name === 'terrified'
         ? 30
