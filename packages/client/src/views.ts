@@ -2,7 +2,9 @@ import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
 import { eyeState } from './render/attention';
 import * as THREE from 'three';
+import { createDogCarry } from './render/dogCarry';
 import { createDogView, loadDog, type DogView } from './render/dogView';
+import { toonUnique } from './render/style';
 import { createRaccoonView, type RaccoonView } from './render/raccoonView';
 import { createGroundLimbs } from './render/groundLimbs';
 import { createSceneProps } from './render/sceneProps';
@@ -41,6 +43,8 @@ export type WorldViews = {
   /** Loose things a call's scenes move about. */
   /** The spot between the K9's ears, in the world, or null when he isn't here. */
   dogCrown(out: THREE.Vector3): THREE.Vector3 | null;
+  /** Leaves the K9 out of this picture (after `applyFrame`): it is taken by his own camera. */
+  hideDog(): void;
   sceneProps: ReturnType<typeof createSceneProps>;
   /** The level on show; replaced by `setLevel`. */
   readonly level: LevelView;
@@ -301,6 +305,7 @@ function placeSuspect(
     if (seated && h.pivots.neck) h.pivots.neck.rotation.y += d.yaw - rootYaw;
   }
   h.setLost(d.lost);
+  h.setPants(!!d.pantsDown);
   h.update(f.t);
   h.gun.visible = d.gunOut;
   h.knife.visible = !!d.knifeOut;
@@ -353,6 +358,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
   const litter = createLitter(scene);
+  const dogCarry = createDogCarry(scene);
   /** Pedestrians on the patrol map, one body per walker (boxes; cheap enough for a dozen). */
   const walkers: HumanView[] = [];
   // Plan 16 N5 polish: each passer-by's pose eases to the next one (kneel, hands up, phone) rather than snapping.
@@ -381,6 +387,16 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   /** The K9 unit on a traffic stop: the dog and its handler, made on first sight. */
   let raccoons: RaccoonView | null = null;
   let k9Dog: DogView | null = null;
+  /** A runner's pants between his ankles and the dog's teeth: wide at the ankles, a twist at the mouth. */
+  const pull = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.13, 1, 9, 3),
+    toonUnique({ color: 0xffffff }),
+  );
+  pull.visible = false;
+  pull.castShadow = true;
+  scene.add(pull);
+  const UP = new THREE.Vector3(0, 1, 0);
+  const [teeth, ankle, ankleR] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   void loadDog();
   let k9Handler: HumanView | null = null;
   const gurney = buildGurney(scene);
@@ -453,6 +469,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     crashes,
     sceneProps,
     dogCrown: (out) => k9Dog?.crown(out) ?? null,
+    hideDog() {
+      if (k9Dog) k9Dog.root.visible = false;
+      pull.visible = false; // the cloth ends at his teeth, in mid-air without him
+    },
     setLevel(next) {
       sceneProps.apply(null, [], 0);
       if (next === levelData) return;
@@ -830,9 +850,31 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       }
       if (k9Dog && k9Handler) {
         k9Dog.root.visible = k9Handler.root.visible = !!f.k9;
+        if (!f.k9) dogCarry.show(undefined, k9Dog);
+        if (!f.k9) pull.visible = false;
         if (f.k9) {
           const { dog, handler } = f.k9;
           k9Dog.update(f.t, dog.mode, { x: dog.pos.x, z: dog.pos.z, yaw: dog.yaw }, camera.position);
+          dogCarry.show(dog.item, k9Dog);
+          // The man he has by the pants: the cloth stretched from the ankles to his teeth.
+          const his =
+            dog.mode === 'tug'
+              ? [driver, ...extras].find(
+                  (h, i) => (i ? f.extras?.[i - 1] : f.driver)?.pantsDown && h.root.visible,
+                )
+              : undefined;
+          pull.visible = !!his && !!k9Dog.mouth(teeth);
+          if (his && pull.visible) {
+            const { kneeL, kneeR } = his.pivots;
+            kneeL!.updateWorldMatrix(true, false);
+            kneeR!.updateWorldMatrix(true, false);
+            kneeL!.localToWorld(ankle.set(0, -0.17, 0)).add(kneeR!.localToWorld(ankleR.set(0, -0.17, 0)));
+            ankle.multiplyScalar(0.5);
+            (pull.material as THREE.MeshToonMaterial).color.setHex(his.look().bottom);
+            pull.position.copy(ankle).lerp(teeth, 0.5);
+            pull.scale.set(1, ankle.distanceTo(teeth), 0.45);
+            pull.quaternion.setFromUnitVectors(UP, teeth.sub(ankle).normalize());
+          }
           k9Handler.root.position.set(handler.pos.x, 0, handler.pos.z);
           k9Handler.root.rotation.set(0, handler.yaw, 0);
           k9Handler.applyLivePose(POSES.idle, {

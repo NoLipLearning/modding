@@ -7,6 +7,7 @@ import {
   DISPLAY,
   drawBodycamOverlay,
   drawDashcamOverlay,
+  drawDogcamOverlay,
   drawSecurityOverlay,
   lowRes,
   drawCaptions,
@@ -35,7 +36,7 @@ export type OverlayState = {
   frozenEl: number;
   orbit: boolean;
   /** Which camera the picture is from. */
-  angle: 'body' | 'dash' | 'sec';
+  angle: 'body' | 'dash' | 'sec' | 'dog';
   /** The security camera's tag, on a security shot ("QUIK FUEL"). */
   secTag?: string;
   captions: Caption[];
@@ -397,6 +398,9 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
       lowRes(ctx);
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
       drawSecurityOverlay(ctx, s.t, s.plan.clock, s.secTag ?? 'CAM 2');
+    } else if (!s.orbit && s.angle === 'dog') {
+      if (s.faceBlur) blurred = pixelateHead(ctx, s);
+      drawDogcamOverlay(ctx, s.t, s.plan.clock);
     } else if (!s.orbit) {
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
       if (s.camOff?.glitch) drawStatic(ctx);

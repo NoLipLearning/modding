@@ -67,6 +67,8 @@ export type ShiftCall = {
   kind: string;
   /** The K9 turned up on this one (he comes to one call a shift at most). */
   k9?: true;
+  /** An officer radioed for him on this one (once a shift, whatever dispatch said). */
+  k9Asked?: true;
   /** "Alder Court" (from the site id). */
   place: string;
   /** Where dispatch sends you: the site's street address or landmark (else its place name). */
@@ -841,6 +843,9 @@ function carry(from: Officer, to: Officer): void {
 /** The K9 comes to one call a shift at most, and never on a first shift or the ride-along. */
 const noDog = (shift: Shift): boolean =>
   !!shift.opts.firstShift || !!shift.opts.tutorial || shift.calls.some((c) => c.k9);
+/** And he can be radioed for once a shift, on top of the visit he makes by himself. */
+const noAsking = (shift: Shift): boolean =>
+  !!shift.opts.firstShift || !!shift.opts.tutorial || shift.calls.some((c) => c.k9Asked);
 
 function startCall(shift: Shift, c: ShiftCall): void {
   const tut = shift.opts.tutorial?.id === c.incidentId ? shift.opts.tutorial : undefined;
@@ -859,6 +864,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
     ...(equipmentOf(shift.opts) ? { equipment: equipmentOf(shift.opts)! } : {}),
     ...(shift.opts.ragdoll ? { ragdoll: shift.opts.ragdoll } : {}),
     ...(noDog(shift) ? { k9: false } : {}),
+    ...(noAsking(shift) ? { k9Ask: false } : {}),
   });
   // A roadside stop has your car in its scene already (behind the stopped car, light bar on):
   // the unit's car becomes that one, and everyone starts on foot at the stop.
@@ -900,7 +906,8 @@ function closeCall(shift: Shift): void {
   c.state = 'done';
   c.endedAt = shift.t;
   c.recording = recording;
-  if (w.k9 && w.k9.phase !== 'waiting') c.k9 = true;
+  if (w.k9 && !w.k9.asked && w.k9.phase !== 'waiting') c.k9 = true;
+  if (w.k9Asked) c.k9Asked = true;
   noteWhatHappened(c);
   c.result = {
     grade: review.grade,

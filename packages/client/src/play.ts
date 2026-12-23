@@ -1056,7 +1056,8 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'k9':
         if (e.result === 'alert') quietVoice(['dog_bark'], undefined, 0.9, 0.2);
-        else if (e.result === 'arrived') quietVoice(['dog_bark'], undefined, 0.9, 0.3);
+        else if (e.result === 'grab') quietVoice(['dog_growl'], undefined, 1, 0.1);
+        else if (e.result === 'arrived' || e.result === 'sent') quietVoice(['dog_bark'], undefined, 0.9, 0.3);
         break;
       case 'shooter':
         if (e.phase === 'surrender')
