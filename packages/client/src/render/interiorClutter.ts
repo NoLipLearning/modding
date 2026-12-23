@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FURNITURE, type Level, type Piece } from '@ci/shared';
+import { tiles } from './batch';
 import { std } from './materials';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -348,14 +349,16 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
     n++;
   }
   void n;
-  for (const [mat, geos] of piles) {
-    const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
-    if (!merged) continue;
-    const m = new THREE.Mesh(merged, mat);
-    m.castShadow = mat !== tvGlow;
-    m.receiveShadow = mat !== tvGlow;
-    root.add(m);
-  }
+  // By map tile, or a book in every house in town is drawn whichever way you look.
+  for (const [mat, all] of piles)
+    for (const geos of tiles(all, 5000)) {
+      const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
+      if (!merged) continue;
+      const m = new THREE.Mesh(merged, mat);
+      m.castShadow = mat !== tvGlow;
+      m.receiveShadow = mat !== tvGlow;
+      root.add(m);
+    }
   return {
     update(t) {
       tvGlow.opacity = 0.3 + Math.sin(t * 6) * 0.06 + Math.sin(t * 17.3) * 0.05;
