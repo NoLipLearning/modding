@@ -15,6 +15,8 @@ const q = new URLSearchParams(location.search);
 const show = q.get('show') ?? 'poses';
 const crowd = show === 'crowd';
 const place = show === 'place';
+/** ?show=dead&at=0.2: three of each end, this long after they were shot. */
+const ends = show === 'dead';
 const nums = (k: string, d: string) => (q.get(k) ?? d).split(',').map(Number) as [number, number, number];
 const screen = document.createElement('canvas');
 screen.style.cssText = 'width:100vw;height:100vh;display:block';
@@ -57,6 +59,8 @@ if (crowd)
       0.85 + (i % 5) * 0.08,
     );
   }
+else if (ends)
+  for (let i = 0; i < 6; i++) up.push(i, (i % 3) * 0.95 - 0.95, 0, i < 3 ? 0.35 : -0.75, 0.6, P.run, 1);
 else
   [P.sit, P.run, P.beg, P.eat, P.wind, P.leap, P.dead, P.dead, P.burst, P.sit].forEach((p, i) =>
     up.push(i, (i % 5) * 0.95 - 1.9, p === P.leap ? 0.5 : 0, i < 5 ? 0.8 : -0.6, 0.6, p, i === 9 ? -1.55 : 1),
@@ -65,6 +69,10 @@ const view = createRaccoonView(scene);
 const cam = new THREE.PerspectiveCamera(crowd ? 60 : 38, innerWidth / innerHeight, 0.05, 100);
 cam.position.set(0, crowd ? 1.7 : 1.5, crowd ? 4.2 : 5);
 cam.lookAt(0, 0.25, 0);
+if (ends) {
+  cam.position.set(0, 1.5, 2.6);
+  cam.lookAt(0, 0.05, -0.1);
+}
 const people: ReturnType<typeof createHumanView>[] = [];
 /** The old lady of the raccoon call, as the call's file has her. */
 const LADY: HumanColors = {
@@ -125,9 +133,11 @@ const post = { damage: 0, angVel: 0, rollShutter: 0, fx: 0.3, flash: 0, recon: f
 let n = 0;
 const frame = (): void => {
   for (const h of people) h.update(100 + n / 30);
-  view.apply({ up, dead: [] }, 10 + n / 30);
+  const at = 10 + n / 30;
+  if (ends && n === 6) for (let i = 0; i < 6; i++) up[i * 7 + 5] = i < 3 ? P.dead : P.burst;
+  view.apply({ up, dead: [] }, ends && n > 5 ? Math.min(at, 10.2 + Number(q.get('at') ?? 9)) : at);
   out.render(scene, cam, post, 0.2);
-  if (++n < 25) setTimeout(frame, 30);
+  if (++n < (ends ? 60 : 25)) setTimeout(frame, 30);
   else document.title = 'ready';
 };
 frame();

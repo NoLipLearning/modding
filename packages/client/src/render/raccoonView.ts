@@ -2,21 +2,22 @@ import { CRITTER_POSE, CRITTER_STRIDE } from '@ci/sim';
 import type { Frame } from '@ci/sim';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { LOOKS } from './raccoonMesh';
+import { FINE, Mover, createRaccoonFlock, type Drawn, type MoveName } from './raccoonRig';
+import type { SkinAnswer, SkinJob } from './raccoonWorker';
 import { toonUnique } from './style';
 
 /**
- * The raccoons (sim `critters.ts`): fat little bandits with a black mask, white brows and a ringed
- * tail. An original design. A hundred of them are five draws: one mesh for each part of the body, with
- * a place in it for every raccoon.
+ * The raccoons (sim `critters.ts`) in the call: which of the three builds each one is, where it is
+ * between the rules' ten updates a second, and what its body does (`raccoonRig.ts`).
  */
-const MAX = 160;
 const P = CRITTER_POSE;
-
+const KINDS = Object.values(LOOKS);
+/** Room for this many of each build. */
+const ROOM = 54;
 const FUR = 0x8d8478;
 const BACK = 0x5d554d;
 const PALE = 0xe9e2d2;
-const MASK = 0x1c1917;
-const PAW = 0x2a2522;
 const RED = 0x9c0f12;
 
 type Piece = {
@@ -53,79 +54,6 @@ function build(pieces: Piece[]): THREE.BufferGeometry {
 }
 const ball = (r: number, w = 12, h = 9) => new THREE.SphereGeometry(r, w, h);
 
-const bodyGeo = () =>
-  build([
-    { geo: ball(1, 14, 10), hex: FUR, top: BACK, scale: [0.165, 0.15, 0.25], at: [0, 0.23, -0.02] },
-    // The behind: most of it is behind.
-    { geo: ball(1, 12, 9), hex: FUR, top: BACK, scale: [0.18, 0.165, 0.17], at: [0, 0.22, -0.11] },
-    { geo: ball(1, 10, 7), hex: PALE, scale: [0.115, 0.1, 0.2], at: [0, 0.165, 0.02] },
-  ]);
-const headGeo = () =>
-  build([
-    { geo: ball(1, 14, 10), hex: FUR, top: BACK, scale: [0.135, 0.105, 0.11] },
-    // Cheek ruffs, brows, then the mask over them.
-    ...[-1, 1].flatMap((s): Piece[] => [
-      {
-        geo: new THREE.ConeGeometry(0.06, 0.13, 5),
-        hex: PALE,
-        at: [s * 0.125, -0.02, 0.02],
-        rot: [0, 0, s * -1.9],
-      },
-      {
-        geo: ball(1, 8, 6),
-        hex: PALE,
-        scale: [0.055, 0.022, 0.035],
-        at: [s * 0.055, 0.06, 0.082],
-        rot: [0, 0, s * -0.35],
-      },
-      {
-        geo: ball(1, 9, 7),
-        hex: MASK,
-        scale: [0.066, 0.036, 0.04],
-        at: [s * 0.06, 0.016, 0.083],
-        rot: [0, 0, s * -0.35],
-      },
-      { geo: ball(0.019, 8, 6), hex: 0x050505, at: [s * 0.052, 0.022, 0.122] },
-      { geo: ball(0.0085, 5, 4), hex: 0xffffff, at: [s * 0.046, 0.031, 0.137] },
-      {
-        geo: new THREE.ConeGeometry(0.042, 0.075, 6),
-        hex: MASK,
-        at: [s * 0.086, 0.108, -0.01],
-        rot: [0, 0, s * -0.35],
-      },
-      {
-        geo: new THREE.ConeGeometry(0.027, 0.055, 5),
-        hex: PALE,
-        at: [s * 0.084, 0.103, 0.013],
-        rot: [0.1, 0, s * -0.35],
-      },
-    ]),
-    {
-      geo: new THREE.ConeGeometry(0.056, 0.12, 8),
-      hex: PALE,
-      at: [0, -0.025, 0.125],
-      rot: [Math.PI / 2, 0, 0],
-    },
-    { geo: new THREE.BoxGeometry(0.02, 0.018, 0.09), hex: MASK, at: [0, 0.018, 0.115], rot: [0.3, 0, 0] },
-    { geo: ball(0.02, 7, 5), hex: 0x0a0a0a, at: [0, -0.02, 0.187] },
-  ]);
-const TAIL = [0.05, 0.068, 0.074, 0.07, 0.058, 0.036];
-/** Built along -z from its root, a ring at a time. */
-const tailGeo = () =>
-  build(
-    TAIL.map((r, i) => ({
-      geo: new THREE.CylinderGeometry(r, TAIL[i - 1] ?? 0.035, 0.068, 8),
-      hex: i % 2 ? MASK : FUR,
-      at: [0, 0.008 * i * i, -0.034 - i * 0.062] as const,
-      rot: [-Math.PI / 2 + i * 0.13, 0, 0] as const,
-    })),
-  );
-/** Hangs from its top. */
-const legGeo = () =>
-  build([
-    { geo: new THREE.CylinderGeometry(0.048, 0.03, 0.13, 7), hex: BACK, at: [0, -0.055, 0] },
-    { geo: ball(1, 8, 6), hex: PAW, scale: [0.038, 0.022, 0.052], at: [0, -0.125, 0.018] },
-  ]);
 /** What a shotgun leaves. */
 const meatGeo = () =>
   build([
@@ -147,187 +75,218 @@ const meatGeo = () =>
   ]);
 
 type Seen = {
-  x: number;
-  y: number;
-  z: number;
-  yaw: number;
-  ph: number;
+  who: Mover;
+  kind: number;
+  row: number;
+  /** Where it is drawn, how fast that is moving, and the last thing the rules said with when they said it. */
+  at: [number, number, number, number];
+  v: [number, number, number, number];
+  said: [number, number, number, number];
+  saidV: [number, number, number, number];
+  saidAt: number;
   t: number;
   pose: number;
   since: number;
+  move: MoveName;
+  tier: number;
+  root: THREE.Matrix4;
+  pass: number;
+  drawn: Drawn;
 };
 
 export type RaccoonView = {
   apply(c: Frame['critters'], t: number): void;
+  /** Where one of them is drawn (x, y, z, which way it faces), and what it is doing. */
+  where(id: number): { at: readonly number[]; move: MoveName } | undefined;
   dispose(): void;
 };
 
+const near = (a: number, b: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a));
+/** As big as the rules think it is, so a shot at its edge is a hit. */
+const BULK = 1.12;
+/** Metres from the camera to the next skin down. */
+const TIERS = [2.5, 6.5] as const;
+const CLOSE_UPS = 6;
+
 export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
-  const mat = toonUnique({ vertexColors: true, raw: true });
-  const inst = (g: THREE.BufferGeometry, n: number, shadow = true) => {
-    const m = new THREE.InstancedMesh(g, mat, n);
-    m.count = 0;
-    m.frustumCulled = false;
-    m.castShadow = shadow;
-    m.receiveShadow = true;
-    m.name = 'raccoons';
-    scene.add(m);
-    return m;
-  };
-  const body = inst(bodyGeo(), MAX);
-  const head = inst(headGeo(), MAX);
-  const tail = inst(tailGeo(), MAX, false);
-  const legs = inst(legGeo(), MAX * 4, false);
-  const meat = inst(meatGeo(), MAX, false);
-  const all = [body, head, tail, legs, meat];
+  const grow = typeof Worker !== 'undefined';
+  // The finest skin takes a while to grow, so it is made on the side and put on when it is ready.
+  const flocks = KINDS.map((k) =>
+    createRaccoonFlock(scene, k, ROOM, grow ? [FINE[1], FINE[1], FINE[2]] : FINE),
+  );
+  let worker: Worker | null = null;
+  if (grow) {
+    worker = new Worker(new URL('./raccoonWorker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }: MessageEvent<SkinAnswer>) => {
+      const g = new THREE.BufferGeometry();
+      g.setIndex(new THREE.BufferAttribute(data.index, 1));
+      for (const [k, [a, n]] of Object.entries(data.parts))
+        g.setAttribute(k, new THREE.BufferAttribute(a as Float32Array, n));
+      flocks[data.id]!.wear(0, g);
+    };
+    KINDS.forEach((look, id) => worker!.postMessage({ id, look, fine: FINE[0] } satisfies SkinJob));
+  }
+  const meatMat = toonUnique({ vertexColors: true, raw: true });
+  const meat = new THREE.InstancedMesh(meatGeo(), meatMat, ROOM * KINDS.length);
+  meat.count = 0;
+  meat.frustumCulled = false;
+  meat.receiveShadow = true;
+  scene.add(meat);
+
+  const eye = new THREE.Vector3(0, -99, 0);
+  for (const f of flocks)
+    for (const m of f.meshes)
+      m.onBeforeRender = (_r, _s, cam) => void eye.setFromMatrixPosition(cam.matrixWorld);
 
   const seen = new Map<number, Seen>();
-  const root = new THREE.Matrix4();
-  const hips = new THREE.Matrix4();
-  const m = new THREE.Matrix4();
+  const free = KINDS.map(() => Array.from({ length: ROOM }, (_, i) => ROOM - 1 - i));
+  const lists: Drawn[][] = KINDS.map(() => []);
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
   const v = new THREE.Vector3();
   const s = new THREE.Vector3();
-  const at = (
-    x: number,
-    y: number,
-    z: number,
-    rx = 0,
-    ry = 0,
-    rz = 0,
-    k = 1,
-    out: THREE.Matrix4 = m,
-  ): THREE.Matrix4 => out.compose(v.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), s.setScalar(k));
-  const put = (mesh: THREE.InstancedMesh, parent: THREE.Matrix4) =>
-    mesh.setMatrixAt(mesh.count++, m.premultiply(parent));
+  let pass = 0;
+  let closeUps = 0;
+  /** When one of them last went for somebody: from then on the rest are angry too. */
+  let fight = -99;
 
   function draw(d: readonly number[], i: number, t: number): void {
     const id = d[i]!;
     const pose = d[i + 5]!;
-    const size = Math.abs(d[i + 6]!);
-    const stump = d[i + 6]! < 0;
-    const x = d[i + 1]!;
-    const y = d[i + 2]!;
-    const z = d[i + 3]!;
-    const yaw = d[i + 4]!;
+    const size = Math.abs(d[i + 6]!) * BULK;
+    const kind = id % KINDS.length;
     let c = seen.get(id);
-    // The rules send where they are ten times a second: glide between, unless it is a jump in the video.
-    if (!c || Math.hypot(x - c.x, z - c.z) > 1.6 || t < c.t || t - c.t > 0.5) {
-      c = { x, y, z, yaw, ph: id * 1.7, t, pose, since: t - 1 };
+    const jump =
+      !c || Math.hypot(d[i + 1]! - c.said[0], d[i + 3]! - c.said[2]) > 1.6 || t < c.t || t - c.t > 0.5;
+    if (!c || jump) {
+      const row = c ? c.row : free[kind]!.pop();
+      if (row === undefined) return;
+      const here = (): Seen['at'] => [d[i + 1]!, d[i + 2]!, d[i + 3]!, d[i + 4]!];
+      const who = new Mover(flocks[kind]!.joints, id + 1);
+      who.quick = 9;
+      const root = new THREE.Matrix4();
+      c = {
+        who, kind, row, at: here(), v: [0, 0, 0, 0], said: here(), saidV: [0, 0, 0, 0], saidAt: t, t, pose, since: t - 9,
+        move: 'sniff', tier: 2, root, pass, drawn: { root, who, row, seed: id + 1, noTail: d[i + 6]! < 0 },
+      }; // prettier-ignore
       seen.set(id, c);
+      c.move = moveOf(c, pose, t);
+      who.step(0.5, c.move, 0, 0, 60);
     }
     const dt = t - c.t;
-    const k = 1 - Math.exp(-dt * 16);
-    const px = c.x;
-    const pz = c.z;
-    c.x += (x - c.x) * k;
-    c.y += (y - c.y) * (1 - Math.exp(-dt * 24));
-    c.z += (z - c.z) * k;
-    c.yaw += Math.atan2(Math.sin(yaw - c.yaw), Math.cos(yaw - c.yaw)) * k;
-    c.ph += Math.min(0.5, Math.hypot(c.x - px, c.z - pz)) * 13;
     c.t = t;
     if (c.pose !== pose) {
       c.pose = pose;
       c.since = t;
     }
-    const own = id * 2.399;
+    const lying = pose === P.dead || pose === P.burst;
+    const rest = lying && t - c.since > 2.5;
+    c.drawn.still = rest && !!c.drawn.still;
+    // Ten times a second the rules say where it is. In between it keeps going the way it was going.
+    let news = false;
+    for (let a = 0; a < 4; a++) if (d[i + 1 + a] !== c.said[a]) news = true;
+    if (news) c.drawn.still = false;
+    const age = t - c.saidAt;
+    if (news) {
+      const over = age > 0.15 ? 0.1 : Math.max(0.05, age);
+      for (let a = 0; a < 4; a++) {
+        const to = a === 3 ? near(c.said[a]!, d[i + 4]!) : d[i + 1 + a]!;
+        c.saidV[a] = (to - c.said[a]!) / over;
+        c.said[a] = d[i + 1 + a]!;
+      }
+      c.saidAt = t;
+    } else if (age > 0.13) c.saidV.fill(0);
+    const ahead = Math.min(0.13, t - c.saidAt);
+    // Drawn on a stiff spring with no bounce: it can turn and stop hard, and never jumps to a new speed.
+    const w = 16;
+    const fade = Math.exp(-w * dt);
+    for (let a = 0; a < 4; a++) {
+      const to = c.said[a]! + c.saidV[a]! * ahead;
+      const go = ahead < 0.13 ? c.saidV[a]! : 0;
+      const off = (a === 3 ? near(to, c.at[a]!) : c.at[a]!) - (to - go * dt);
+      const q0 = c.v[a]! - go + w * off;
+      c.at[a] = to + (off + q0 * dt) * fade;
+      c.v[a] = go + (c.v[a]! - go - w * q0 * dt) * fade;
+    }
+    c.at[1] = Math.max(0, c.at[1]);
+    c.root.compose(v.set(c.at[0], c.at[1], c.at[2]), q.setFromEuler(e.set(0, c.at[3], 0)), s.setScalar(size));
+    if (pose === P.wind || pose === P.leap) fight = t;
+    c.move = moveOf(c, pose, t);
+
+    const far = Math.hypot(c.at[0] - eye.x, c.at[1] - eye.y, c.at[2] - eye.z);
+    const edge = (k: 0 | 1) => TIERS[k] + (c.tier <= k ? 0.4 : 0);
+    c.tier = far < edge(0) && closeUps < CLOSE_UPS ? 0 : far < edge(1) ? 1 : 2;
+    if (!c.tier) closeUps++;
+    const it = c.drawn;
+    it.tier = c.tier;
     if (pose === P.burst) {
-      at(c.x, c.y, c.z, 0, c.yaw, 0, size, root);
-      at(0, 0, 0);
-      put(meat, root);
-      at(0.16 * Math.sin(own), 0.09, 0.27, 0.2, own, 1.35);
-      put(head, root);
-      if (!stump) {
-        at(-0.12, 0.06, -0.28, 0, own, 0.5);
-        put(tail, root);
-      }
-      for (let j = 0; j < 2; j++) {
-        at(0.24 * Math.cos(own + j * 3), 0.05, 0.24 * Math.sin(own + j * 3), 1.4, own + j, 0);
-        put(legs, root);
-      }
-      return;
+      it.burst = t - c.since;
+      if (meat.count < meat.instanceMatrix.count) meat.setMatrixAt(meat.count++, c.root);
+    } else {
+      it.burst = undefined;
+      it.wound = pose === P.dead ? 1 + ((id + 1) % 3) : 0;
+      if (!it.still && dt > 0)
+        c.who.step(
+          Math.min(0.1, dt),
+          c.move,
+          Math.hypot(c.v[0], c.v[2]) / size,
+          c.at[1] / size,
+          c.tier ? 60 : 120,
+        );
     }
-    const run = pose === P.run;
-    const moving = run || pose === P.walk;
-    const dead = pose === P.dead;
-    const up = pose === P.beg;
-    // Dead ones go over on a side, or every third one flat on its back with its feet in the air.
-    const over = dead ? Math.min(1, (t - c.since) * 5) : 0;
-    const roll = over * (id % 3 ? (id % 2 ? 1.45 : -1.45) : Math.PI);
-    const lift = over * (id % 3 ? 0.15 : 0.37);
-    const bob = moving ? Math.abs(Math.sin(c.ph)) * (run ? 0.05 : 0.018) : 0;
-    at(c.x, c.y + (lift + bob) * size, c.z, 0, c.yaw, roll, size, root);
+    lists[kind]!.push(it);
+    if (rest) settled.push(it);
+  }
+  /** Drawn once more and then left as they lie. */
+  const settled: Drawn[] = [];
 
-    // The whole animal tips about its hind feet: sat up to beg, crouched to spring, stretched in a leap.
-    let tip = 0;
-    if (up) tip = -1.05 + Math.sin(t * 2.2 + own) * 0.05;
-    else if (pose === P.wind) tip = 0.2 + Math.sin(t * 40) * 0.03;
-    else if (pose === P.leap) tip = -0.45;
-    else if (run) tip = Math.sin(c.ph) * 0.13;
-    at(0, up ? 0.17 : pose === P.wind ? -0.05 : 0, up ? -0.12 : 0, 0, 0, 0, 1, hips);
-    hips.multiply(m.makeRotationX(tip));
-    hips.premultiply(root);
-    at(0, 0, 0);
-    put(body, hips);
-
-    const nose =
-      pose === P.eat
-        ? 0.75 + Math.sin(t * 13 + own) * 0.14
-        : up
-          ? 0.95
-          : pose === P.leap
-            ? 0.35
-            : pose === P.sit
-              ? 0.25 + Math.sin(t * 0.9 + own) * 0.3
-              : 0.05;
-    const look = moving || dead || pose === P.leap || pose === P.wind ? 0 : Math.sin(t * 0.7 + own) * 0.5;
-    at(0, pose === P.eat ? 0.2 : 0.3, 0.23, nose, look, dead ? 0.3 : 0);
-    put(head, hips);
-    if (!stump) {
-      const wag = dead ? 0 : Math.sin(t * (run ? 9 : 2) + own) * 0.25;
-      at(0, 0.24, -0.25, up ? 1.15 : run ? 0.15 : -0.3, wag, 0);
-      put(tail, hips);
-    }
-    for (let j = 0; j < 4; j++) {
-      const front = j < 2;
-      const side = j % 2 ? 1 : -1;
-      let swing = 0;
-      if (dead) swing = (front ? -0.5 : 0.5) + side * 0.15;
-      else if (run) swing = Math.sin(c.ph + (front ? 0 : 2.4) + side * 0.3) * 0.95;
-      else if (moving) swing = Math.sin(c.ph + (front === side > 0 ? 0 : Math.PI)) * 0.6;
-      else if (pose === P.leap) swing = front ? -1.7 : 1.1;
-      // Begging, or with its hands in the kibble: the little hands never stop.
-      else if (up) swing = front ? -0.35 + Math.sin(t * 7 + own + side) * 0.35 : 1;
-      else if (pose === P.eat && front) swing = -0.7 + Math.sin(t * 15 + own + side * 1.5) * 0.35;
-      at(side * 0.095, 0.145, front ? 0.13 : -0.15, swing, 0, dead ? side * 0.2 : 0);
-      put(legs, hips);
-    }
+  function moveOf(c: Seen, pose: number, t: number): MoveName {
+    if (pose === P.dead || pose === P.burst) return 'dead';
+    if (pose === P.wind) return 'crouch';
+    if (pose === P.leap) return 'leap';
+    if (pose === P.beg) return 'beg';
+    if (pose === P.eat) return 'eat';
+    const angry = t >= fight && t - fight < 6;
+    const going = c.move === 'go' || c.move === 'charge';
+    if (Math.hypot(c.v[0], c.v[2]) > (going ? 0.1 : 0.2)) return angry && pose === P.run ? 'charge' : 'go';
+    return angry ? 'threat' : 'sniff';
   }
 
   return {
     apply(c, t) {
-      for (const mesh of all) mesh.count = 0;
+      pass++;
+      closeUps = 0;
+      meat.count = 0;
+      for (const l of lists) l.length = 0;
+      // The ones that are gone make room first.
+      const all = c ? [c.up, c.dead] : [];
+      for (const list of all)
+        for (let i = 0; i < list.length; i += CRITTER_STRIDE) {
+          const r = seen.get(list[i]!);
+          if (r) r.pass = pass;
+        }
+      for (const [id, r] of seen)
+        if (r.pass !== pass) {
+          free[r.kind]!.push(r.row);
+          seen.delete(id);
+        }
       if (c)
-        for (const list of [c.up, c.dead])
-          for (
-            let i = 0;
-            i + CRITTER_STRIDE <= list.length && body.count + meat.count < MAX;
-            i += CRITTER_STRIDE
-          )
-            draw(list, i, t);
-      for (const mesh of all) {
-        mesh.visible = mesh.count > 0;
-        mesh.instanceMatrix.needsUpdate = true;
-      }
+        for (const list of all)
+          for (let i = 0; i + CRITTER_STRIDE <= list.length; i += CRITTER_STRIDE) draw(list, i, t);
+      flocks.forEach((f, i) => f.draw(lists[i]!));
+      for (const it of settled) it.still = true;
+      settled.length = 0;
+      meat.visible = meat.count > 0;
+      meat.instanceMatrix.needsUpdate = true;
     },
+    where: (id) => seen.get(id),
     dispose() {
-      for (const mesh of all) {
-        mesh.removeFromParent();
-        mesh.geometry.dispose();
-        mesh.dispose();
-      }
-      mat.dispose();
+      worker?.terminate();
+      for (const f of flocks) f.dispose();
+      meat.removeFromParent();
+      meat.geometry.dispose();
+      meat.dispose();
+      meatMat.dispose();
       seen.clear();
     },
   };
