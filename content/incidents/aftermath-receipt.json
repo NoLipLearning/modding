@@ -495,15 +495,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Good, you're here. Who do I see about a receipt?"
+              "say": "Good, you're here. Who do I see about a receipt?",
+              "acting": "forcedSmile, puff, innocent@receipt"
             },
             {
               "who": "officer",
-              "say": "A receipt for what?"
+              "say": "A receipt for what?",
+              "acting": "driver:innocent"
             },
             {
               "who": "driver",
-              "say": "For this."
+              "say": "For this.",
+              "acting": "proud, sweep@this"
             }
           ],
           "next": "follow"
@@ -513,15 +516,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Could you just step to the left? You're in it."
+              "say": "Could you just step to the left? You're in it.",
+              "acting": "judgmental, sweep@left"
             },
             {
               "who": "officer",
-              "say": "Sir, put the phone down."
+              "say": "Sir, put the phone down.",
+              "acting": "driver:irritated"
             },
             {
               "who": "driver",
-              "say": "One more."
+              "say": "One more.",
+              "acting": "stubborn"
             }
           ],
           "next": "follow"
@@ -531,15 +537,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Officer, hi. Do you have the time?"
+              "say": "Officer, hi. Do you have the time?",
+              "acting": "forcedSmile, cock"
             },
             {
               "who": "officer",
-              "say": "Do I have the time?"
+              "say": "Do I have the time?",
+              "acting": "driver:innocent"
             },
             {
               "who": "driver",
-              "say": "Just roughly. For my records."
+              "say": "Just roughly. For my records.",
+              "acting": "scheming, roll@records"
             }
           ],
           "next": "follow"
@@ -564,23 +573,28 @@
             },
             {
               "who": "officer",
-              "say": "You just ran from the police for four miles."
+              "say": "You just ran from the police for four miles.",
+              "acting": "driver:forcedSmile"
             },
             {
               "who": "driver",
-              "say": "I understand that's how it looked."
+              "say": "I understand that's how it looked.",
+              "acting": "smug, slowNod"
             },
             {
               "who": "officer",
-              "say": "You hit a building!"
+              "say": "You hit a building!",
+              "acting": "driver:forcedSmile, driver:sweep"
             },
             {
               "who": "driver",
-              "say": "And I'd like to report it."
+              "say": "And I'd like to report it.",
+              "acting": "innocent, openUp"
             },
             {
               "who": "unit14",
-              "say": "I was behind him the whole way. He had his blinker on."
+              "say": "I was behind him the whole way. He had his blinker on.",
+              "acting": "driver:proud"
             },
             {
               "who": "officer",
@@ -588,7 +602,8 @@
             },
             {
               "who": "unit14",
-              "say": "The whole way."
+              "say": "The whole way.",
+              "acting": "driver:smug, driver:nod"
             }
           ],
           "fork": {
@@ -597,17 +612,20 @@
                 "label": "Stop walking",
                 "next": "stop",
                 "say": "Stop walking.",
-                "cmd": "stop"
+                "cmd": "stop",
+                "acting": "driver:innocent"
               },
               {
                 "label": "What's in the folder?",
                 "next": "follow_whatsinthefold",
-                "say": "What's in the folder?"
+                "say": "What's in the folder?",
+                "acting": "driver:dreading"
               },
               {
                 "label": "Are you hurt?",
                 "next": "follow_areyouhurt",
-                "say": "Are you hurt?"
+                "say": "Are you hurt?",
+                "acting": "driver:scheming"
               }
             ],
             "silence": {
@@ -621,15 +639,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Of course."
+              "say": "Of course.",
+              "acting": "innocent, slowNod"
             },
             {
               "who": "officer",
-              "say": "I said stop."
+              "say": "I said stop.",
+              "acting": "driver:judgmental"
             },
             {
               "who": "driver",
-              "say": "I've stopped. That was already happening."
+              "say": "I've stopped. That was already happening.",
+              "acting": "smug, openUp"
             }
           ],
           "next": "insured"
@@ -639,23 +660,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Just my paperwork."
+              "say": "Just my paperwork.",
+              "acting": "evasive, wave@paperwork"
             },
             {
               "who": "officer",
-              "say": "You brought a folder?"
+              "say": "You brought a folder?",
+              "acting": "driver:forcedSmile"
             },
             {
               "who": "driver",
-              "say": "I keep it in the car."
+              "say": "I keep it in the car.",
+              "acting": "innocent, shrug"
             },
             {
               "who": "officer",
-              "say": "What for?"
+              "say": "What for?",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
-              "say": "For this. Not this. For things like this."
+              "say": "For this. Not this. For things like this.",
+              "acting": "caught, forcedSmile@Not this, noNo@Not this"
             }
           ],
           "next": "insured"
@@ -665,15 +691,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I don't think I should answer that yet."
+              "say": "I don't think I should answer that yet.",
+              "acting": "scheming, temple"
             },
             {
               "who": "officer",
-              "say": "I'm asking if you're okay."
+              "say": "I'm asking if you're okay.",
+              "acting": "driver:suspicious"
             },
             {
               "who": "driver",
-              "say": "I'd have to see what it covers."
+              "say": "I'd have to see what it covers.",
+              "acting": "deadpan, cock"
             }
           ],
           "next": "insured"
@@ -683,7 +712,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Do you have insurance?"
+              "say": "Do you have insurance?",
+              "acting": "driver:lightbulb"
             },
             {
               "act": {
@@ -693,26 +723,31 @@
             },
             {
               "who": "driver",
-              "say": "Yes! Yes, I do. It's right here."
+              "say": "Yes! Yes, I do. It's right here.",
+              "acting": "proud, give@here"
             },
             {
               "wait": 2
             },
             {
               "who": "officer",
-              "say": "This is an email."
+              "say": "This is an email.",
+              "acting": "driver:forcedSmile"
             },
             {
               "who": "driver",
-              "say": "It's a confirmation."
+              "say": "It's a confirmation.",
+              "acting": "judgmental, temple@confirmation"
             },
             {
               "who": "officer",
-              "say": "From when?"
+              "say": "From when?",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
-              "say": "From today."
+              "say": "From today.",
+              "acting": "evasive, lookAway"
             }
           ],
           "fork": {
@@ -720,17 +755,20 @@
               {
                 "label": "What time today?",
                 "next": "time",
-                "say": "What time today?"
+                "say": "What time today?",
+                "acting": "driver:dreading"
               },
               {
                 "label": "So you're covered. Good",
                 "next": "insured_soyourecovered",
-                "say": "So you're covered. Good."
+                "say": "So you're covered. Good.",
+                "acting": "driver:relieved"
               },
               {
                 "label": "Why didn't you just stop?",
                 "next": "insured_whydidntyoujus",
-                "say": "Why didn't you just stop?"
+                "say": "Why didn't you just stop?",
+                "acting": "driver:innocent"
               }
             ],
             "silence": {
@@ -747,26 +785,31 @@
             },
             {
               "who": "driver",
-              "say": "Recently."
+              "say": "Recently.",
+              "acting": "evasive, scan"
             },
             {
               "who": "officer",
-              "say": "What time does it say?"
+              "say": "What time does it say?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Twelve minutes ago."
+              "say": "Twelve minutes ago.",
+              "acting": "guilty, pinch@Twelve"
             },
             {
               "who": "unit14",
-              "say": "We were chasing him twelve minutes ago."
+              "say": "We were chasing him twelve minutes ago.",
+              "acting": "driver:caught, driver:lookDown"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "It asked me for a password."
+              "say": "It asked me for a password.",
+              "acting": "resentful, roll@password"
             },
             {
               "flag": "time"
@@ -779,15 +822,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "So could you put the time on the report? Just make it, whatever time it is now."
+              "say": "So could you put the time on the report? Just make it, whatever time it is now.",
+              "acting": "bargaining, scheming@whatever, roll@whatever"
             },
             {
               "who": "officer",
-              "say": "Why does the time matter?"
+              "say": "Why does the time matter?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "It doesn't. I'm just a time person."
+              "say": "It doesn't. I'm just a time person.",
+              "acting": "nervousLaugh, forcedSmile@time person, watch@time"
             }
           ],
           "next": "rec"
@@ -797,18 +843,21 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I was on the last page."
+              "say": "I was on the last page.",
+              "acting": "embarrassed, pinch@last"
             },
             {
               "who": "officer",
-              "say": "Of what?"
+              "say": "Of what?",
+              "acting": "driver:evasive"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "I don't think I'm gonna answer that one either."
+              "say": "I don't think I'm gonna answer that one either.",
+              "acting": "scheming, slowNod"
             }
           ],
           "next": "rec"
@@ -819,57 +868,68 @@
             {
               "who": "officer",
               "say": "You bought insurance while we were chasing you.",
-              "if": "time"
+              "if": "time",
+              "acting": "driver:forcedSmile"
             },
             {
               "who": "driver",
               "say": "I'd say I renewed it.",
-              "if": "time"
+              "if": "time",
+              "acting": "smug, cock@renewed"
             },
             {
               "who": "unit14",
               "say": "Is that legal?",
-              "if": "time"
+              "if": "time",
+              "acting": "driver:hopeful"
             },
             {
               "who": "officer",
               "say": "No. I don't know. No.",
-              "if": "time"
+              "if": "time",
+              "acting": "driver:dreading"
             },
             {
               "who": "dispatch",
               "say": "Twelve, he's suspended. Unpaid tickets.",
-              "if": "var:record=suspended"
+              "if": "var:record=suspended",
+              "acting": "driver:embarrassed"
             },
             {
               "who": "driver",
               "say": "Those are in the folder.",
-              "if": "var:record=suspended"
+              "if": "var:record=suspended",
+              "acting": "proud, point@folder"
             },
             {
               "who": "officer",
               "say": "Have you had anything to drink?",
-              "if": "var:record=dui"
+              "if": "var:record=dui",
+              "acting": "driver:judgmental"
             },
             {
               "who": "driver",
               "say": "Is that a question on the form?",
-              "if": "var:record=dui"
+              "if": "var:record=dui",
+              "acting": "scheming, cock"
             },
             {
               "who": "dispatch",
               "say": "Twelve, that plate's coming back stolen.",
-              "if": "var:record=stolen"
+              "if": "var:record=stolen",
+              "acting": "driver:caught"
             },
             {
               "who": "officer",
               "say": "You insured a stolen car?",
-              "if": "var:record=stolen"
+              "if": "var:record=stolen",
+              "acting": "driver:forcedSmile"
             },
             {
               "who": "driver",
               "say": "It didn't ask me that.",
-              "if": "var:record=stolen"
+              "if": "var:record=stolen",
+              "acting": "innocent, openUp@ask"
             }
           ],
           "branch": [
@@ -887,14 +947,16 @@
           "steps": [
             {
               "who": "dispatch",
-              "say": "Twelve, he's got a felony warrant. Aggravated assault. Use caution."
+              "say": "Twelve, he's got a felony warrant. Aggravated assault. Use caution.",
+              "acting": "driver:dreading"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "I was really hoping to get the tow first."
+              "say": "I was really hoping to get the tow first.",
+              "acting": "disappointed, sag"
             }
           ],
           "branch": [
@@ -916,7 +978,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Would you hold this, please?"
+              "say": "Would you hold this, please?",
+              "acting": "forcedSmile, give"
             },
             {
               "act": {
@@ -935,7 +998,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I tried to do this the nice way. I had everything ready."
+              "say": "I tried to do this the nice way. I had everything ready.",
+              "acting": "fuming, resentful@everything ready, sweep@everything"
             },
             {
               "do": "reach"
@@ -952,19 +1016,22 @@
                 "label": "Turn around. Hands behind you",
                 "next": "decide_turnaroundhand",
                 "say": "Turn around. Hands behind your back.",
-                "cmd": "arrest"
+                "cmd": "arrest",
+                "acting": "driver:resigned"
               },
               {
                 "label": "Here's your receipt",
                 "next": "decide_heresyourrecei",
                 "say": "Here's your receipt.",
-                "cmd": "ticket"
+                "cmd": "ticket",
+                "acting": "driver:hopeful"
               },
               {
                 "label": "Just wait for the tow",
                 "next": "decide_justwaitforthe",
                 "say": "Just wait for the tow.",
-                "cmd": "warn"
+                "cmd": "warn",
+                "acting": "driver:relieved"
               }
             ]
           }
@@ -974,15 +1041,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Do I get something in writing?"
+              "say": "Do I get something in writing?",
+              "acting": "hopeful, write@writing"
             },
             {
               "who": "officer",
-              "say": "You're gonna get a lot of things in writing."
+              "say": "You're gonna get a lot of things in writing.",
+              "acting": "driver:grateful"
             },
             {
               "who": "driver",
-              "say": "Thank you. That's all I've been asking for."
+              "say": "Thank you. That's all I've been asking for.",
+              "acting": "grateful, slowNod@Thank you, relieved@all I've"
             }
           ],
           "done": true
@@ -992,26 +1062,31 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Does it have the time on it?"
+              "say": "Does it have the time on it?",
+              "acting": "hopeful, leanIn"
             },
             {
               "who": "officer",
-              "say": "Yeah."
+              "say": "Yeah.",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
-              "say": "What time did you put?"
+              "say": "What time did you put?",
+              "acting": "dreading"
             },
             {
               "who": "officer",
-              "say": "The real one."
+              "say": "The real one.",
+              "acting": "driver:devastated"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "Could I get a different one?"
+              "say": "Could I get a different one?",
+              "acting": "bargaining, pinch@different"
             }
           ],
           "end": 3,
@@ -1022,15 +1097,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "And is that covered, do you know?"
+              "say": "And is that covered, do you know?",
+              "acting": "hopeful, cock"
             },
             {
               "who": "officer",
-              "say": "I don't work for your insurance."
+              "say": "I don't work for your insurance.",
+              "acting": "driver:disappointed"
             },
             {
               "who": "driver",
-              "say": "No. But if they call you."
+              "say": "No. But if they call you.",
+              "acting": "scheming, whispering@if they call, temple@if they"
             }
           ],
           "end": 3,
@@ -1041,7 +1119,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Stop walking."
+              "say": "Stop walking.",
+              "acting": "driver:innocent"
             }
           ],
           "next": "stop"
@@ -1051,7 +1130,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "What time today?"
+              "say": "What time today?",
+              "acting": "driver:dreading"
             }
           ],
           "next": "time"
@@ -1079,26 +1159,31 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Would you say the building was already like that?"
+              "say": "Would you say the building was already like that?",
+              "acting": "bargaining, leanIn@already"
             },
             {
               "who": "officer",
-              "say": "Like what?"
+              "say": "Like what?",
+              "acting": "driver:innocent"
             },
             {
               "who": "driver",
-              "say": "With the hole."
+              "say": "With the hole.",
+              "acting": "innocent, thisBig@hole"
             },
             {
               "who": "officer",
-              "say": "No."
+              "say": "No.",
+              "acting": "driver:disappointed"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Okay. I had to ask."
+              "say": "Okay. I had to ask.",
+              "acting": "resigned, shrug"
             }
           ],
           "done": true

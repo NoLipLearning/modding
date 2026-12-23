@@ -553,20 +553,24 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Dearly beloved! We are gathered here today, in front of, in front of all of you-"
+              "say": "Dearly beloved! We are gathered here today, in front of, in front of all of you-",
+              "acting": "proud, openUp, confused@in front of all, roll@in front of all"
             },
             {
               "who": "officer",
               "say": "Hey. Sir?",
-              "gap": 0
+              "gap": 0,
+              "acting": "driver:irritated"
             },
             {
               "who": "driver",
-              "say": "to witness these two people! Who love each other!"
+              "say": "to witness these two people! Who love each other!",
+              "acting": "proud, sweep@these two people, lovestruck@each other"
             },
             {
               "who": "officer",
-              "say": "Sir. Turn around."
+              "say": "Sir. Turn around.",
+              "acting": "driver:irritated"
             }
           ],
           "next": "turn"
@@ -576,27 +580,33 @@
           "steps": [
             {
               "who": "jogger",
-              "say": "He's been doing that for twenty minutes. I've been around six times."
+              "say": "He's been doing that for twenty minutes. I've been around six times.",
+              "acting": "amused, thumb, watch@six times"
             },
             {
               "who": "officer",
-              "say": "Doing what?"
+              "say": "Doing what?",
+              "acting": "jogger:lightbulb"
             },
             {
               "who": "jogger",
-              "say": "I think he's marrying the ducks."
+              "say": "I think he's marrying the ducks.",
+              "acting": "whispering, thumb"
             },
             {
               "who": "driver",
-              "say": "Dearly beloved!"
+              "say": "Dearly beloved!",
+              "acting": "bragging, openUp"
             },
             {
               "who": "jogger",
-              "say": "There. See?"
+              "say": "There. See?",
+              "acting": "smug, openUp"
             },
             {
               "who": "officer",
-              "say": "Sir! Hey, turn around for me."
+              "say": "Sir! Hey, turn around for me.",
+              "acting": "driver:irritated"
             }
           ],
           "next": "turn"
@@ -606,7 +616,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Not now! I'm right in the middle of it!"
+              "say": "Not now! I'm right in the middle of it!",
+              "acting": "irritated, stop"
             },
             {
               "who": "officer",
@@ -614,12 +625,14 @@
             },
             {
               "who": "driver",
-              "say": "Dearly beloved! We are gathered here today to-"
+              "say": "Dearly beloved! We are gathered here today to-",
+              "acting": "proud, openUp"
             },
             {
               "who": "officer",
               "say": "Hey. Turn around.",
-              "gap": 0
+              "gap": 0,
+              "acting": "driver:irritated"
             }
           ],
           "next": "turn"
@@ -636,23 +649,28 @@
             },
             {
               "who": "driver",
-              "say": "What? What! I had it! I had the whole thing!"
+              "say": "What? What! I had it! I had the whole thing!",
+              "acting": "wailing, fling, disappointed@whole thing"
             },
             {
               "who": "officer",
-              "say": "Where are your clothes?"
+              "say": "Where are your clothes?",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "I'm working!"
+              "say": "I'm working!",
+              "acting": "offended"
             },
             {
               "who": "officer",
-              "say": "You're in your underwear."
+              "say": "You're in your underwear.",
+              "acting": "driver:confused, jogger:slowNod"
             },
             {
               "who": "driver",
-              "say": "They don't mind!"
+              "say": "They don't mind!",
+              "acting": "defiant, thumb"
             }
           ],
           "fork": {
@@ -660,17 +678,20 @@
               {
                 "label": "Who doesn't mind?",
                 "say": "Who doesn't mind?",
-                "next": "ducks"
+                "next": "ducks",
+                "acting": "driver:lovestruck"
               },
               {
                 "label": "What are you working on?",
                 "say": "What are you working on?",
-                "next": "working"
+                "next": "working",
+                "acting": "driver:proud"
               },
               {
                 "label": "Have you been drinking?",
                 "say": "How much have you had to drink today?",
-                "next": "drink"
+                "next": "drink",
+                "acting": "driver:evasive"
               }
             ]
           }
@@ -687,20 +708,24 @@
             },
             {
               "who": "driver",
-              "say": "Them! They've been great! They've been here the whole time, nobody's walked out, nobody's on their phone-"
+              "say": "Them! They've been great! They've been here the whole time, nobody's walked out, nobody's on their phone-",
+              "acting": "lovestruck, sweep, count@walked out, bitingBack@on their phone, jogger:sheepish"
             },
             {
               "who": "jogger",
               "say": "Sorry. I called it in.",
-              "gap": 0
+              "gap": 0,
+              "acting": "embarrassed, driver:hurt"
             },
             {
               "who": "driver",
-              "say": "You called the cops on me?"
+              "say": "You called the cops on me?",
+              "acting": "hurt, openUp"
             },
             {
               "who": "jogger",
-              "say": "I did, but that was before the part about the canoe."
+              "say": "I did, but that was before the part about the canoe.",
+              "acting": "sheepish, starstruck@canoe, whoa"
             }
           ],
           "next": "wedding"
@@ -710,7 +735,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "The ceremony! It's at noon!"
+              "say": "The ceremony! It's at noon!",
+              "acting": "stubborn, watch"
             },
             {
               "who": "officer",
@@ -724,15 +750,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "A little."
+              "say": "A little.",
+              "acting": "evasive"
             },
             {
               "who": "officer",
-              "say": "How much is a little?"
+              "say": "How much is a little?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "It was a small bottle."
+              "say": "It was a small bottle.",
+              "acting": "sheepish, pinch"
             },
             {
               "act": {
@@ -743,15 +772,18 @@
             },
             {
               "who": "jogger",
-              "say": "It's a regular bottle. It's right there on the bench."
+              "say": "It's a regular bottle. It's right there on the bench.",
+              "acting": "deadpan, point, driver:caught, thisBig@regular"
             },
             {
               "who": "driver",
-              "say": "I was nervous!"
+              "say": "I was nervous!",
+              "acting": "embarrassed, openUp"
             },
             {
               "who": "officer",
-              "say": "About what?"
+              "say": "About what?",
+              "acting": "driver:dreading"
             }
           ],
           "next": "wedding"
@@ -768,26 +800,31 @@
             },
             {
               "who": "driver",
-              "say": "My brother's getting married! At noon! Over there! And I'm the one that's doing it!"
+              "say": "My brother's getting married! At noon! Over there! And I'm the one that's doing it!",
+              "acting": "panicked, outThere@Over there, proud@doing it, jogger:mockShock"
             },
             {
               "who": "officer",
-              "say": "You're doing the wedding."
+              "say": "You're doing the wedding.",
+              "acting": "driver:proud, jogger:skeptical"
             },
             {
               "who": "driver",
-              "say": "He asked me! He could've had a priest! He could've had anybody, and he calls me up, he's crying, I'm crying, and he goes, I want it to be you."
+              "say": "He asked me! He could've had a priest! He could've had anybody, and he calls me up, he's crying, I'm crying, and he goes, I want it to be you.",
+              "acting": "chokingUp, self@He asked me, tearful@I'm crying, lovestruck@I want it"
             },
             {
               "wait": 2
             },
             {
               "who": "jogger",
-              "say": "Oh, that's so nice."
+              "say": "Oh, that's so nice.",
+              "acting": "lovestruck, plead"
             },
             {
               "who": "officer",
-              "say": "Okay. So where's your suit?"
+              "say": "Okay. So where's your suit?",
+              "acting": "driver:caught"
             }
           ],
           "fork": {
@@ -796,17 +833,20 @@
                 "label": "Is that it in the water?",
                 "say": "Is that your suit in the pond?",
                 "if": "sawSuit",
-                "next": "suit"
+                "next": "suit",
+                "acting": "driver:caught, jogger:wincing"
               },
               {
                 "label": "You can't do it like this",
                 "say": "You can't marry anybody like this.",
-                "next": "like"
+                "next": "like",
+                "acting": "driver:offended"
               },
               {
                 "label": "What time is it now?",
                 "say": "You know it's eleven thirty, right?",
-                "next": "time"
+                "next": "time",
+                "acting": "driver:confused"
               }
             ],
             "silence": {
@@ -827,23 +867,28 @@
             },
             {
               "who": "driver",
-              "say": "It got wet."
+              "say": "It got wet.",
+              "acting": "embarrassed, lookAway"
             },
             {
               "who": "officer",
-              "say": "How'd it get wet?"
+              "say": "How'd it get wet?",
+              "acting": "driver:embarrassed"
             },
             {
               "who": "driver",
-              "say": "I was in it."
+              "say": "I was in it.",
+              "acting": "ashamed, lookDown"
             },
             {
               "who": "officer",
-              "say": "You went in the pond in your suit."
+              "say": "You went in the pond in your suit.",
+              "acting": "jogger:bitingBack"
             },
             {
               "who": "driver",
-              "say": "I had to walk around! I think better when I walk around, and I was doing the vows, and then it got deep. So I took it off. What was I gonna do, wear it?"
+              "say": "I had to walk around! I think better when I walk around, and I was doing the vows, and then it got deep. So I took it off. What was I gonna do, wear it?",
+              "acting": "defiant, roll@walk around, embarrassed@got deep, pinch@got deep, openUp@wear it"
             }
           ],
           "next": "paper"
@@ -853,11 +898,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I know that! I'm not an idiot! It's drying!"
+              "say": "I know that! I'm not an idiot! It's drying!",
+              "acting": "offended, thumb@drying"
             },
             {
               "who": "officer",
-              "say": "Where?"
+              "say": "Where?",
+              "acting": "driver:innocent"
             },
             {
               "act": {
@@ -868,11 +915,13 @@
             },
             {
               "who": "jogger",
-              "say": "It's in the pond."
+              "say": "It's in the pond.",
+              "acting": "deadpan, point"
             },
             {
               "who": "driver",
-              "say": "It's soaking and then it's drying!"
+              "say": "It's soaking and then it's drying!",
+              "acting": "stubborn, chop"
             }
           ],
           "next": "paper"
@@ -882,27 +931,33 @@
           "steps": [
             {
               "who": "driver",
-              "say": "No, it isn't."
+              "say": "No, it isn't.",
+              "acting": "innocent, shake"
             },
             {
               "who": "officer",
-              "say": "It's eleven thirty."
+              "say": "It's eleven thirty.",
+              "acting": "driver:stunned"
             },
             {
               "who": "driver",
-              "say": "It was nine! I just looked, it was nine!"
+              "say": "It was nine! I just looked, it was nine!",
+              "acting": "disbelief, watch"
             },
             {
               "who": "jogger",
-              "say": "It's eleven thirty-four."
+              "say": "It's eleven thirty-four.",
+              "acting": "wincing, watch, driver:panicked"
             },
             {
               "who": "driver",
-              "say": "Oh, shit. Oh, shit, shit. Okay. Dearly beloved!"
+              "say": "Oh, shit. Oh, shit, shit. Okay. Dearly beloved!",
+              "acting": "panicked, facepalm, openUp@Dearly"
             },
             {
               "who": "officer",
-              "say": "No. No, stop. Talk to me."
+              "say": "No. No, stop. Talk to me.",
+              "acting": "driver:panicked"
             }
           ],
           "next": "paper"
@@ -912,38 +967,46 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Don't you have it written down?"
+              "say": "Don't you have it written down?",
+              "acting": "driver:dreading"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "It's in the jacket."
+              "say": "It's in the jacket.",
+              "acting": "ashamed, point"
             },
             {
               "who": "jogger",
-              "say": "Oh no."
+              "say": "Oh no.",
+              "acting": "dreading, facepalm"
             },
             {
               "who": "driver",
-              "say": "I worked on it for a month! And I got the first part, I know the first part, and then it's something about a canoe and I don't know what comes after the canoe!"
+              "say": "I worked on it for a month! And I got the first part, I know the first part, and then it's something about a canoe and I don't know what comes after the canoe!",
+              "acting": "wailing, count@month, confused@canoe and, openUp@comes after"
             },
             {
               "who": "officer",
-              "say": "Okay. Just breathe. What's your brother's name?"
+              "say": "Okay. Just breathe. What's your brother's name?",
+              "acting": "driver:exhausted"
             },
             {
               "who": "driver",
-              "say": "Paul."
+              "say": "Paul.",
+              "acting": "sniffling, lovestruck"
             },
             {
               "who": "officer",
-              "say": "Okay. Can Paul come get you?"
+              "say": "Okay. Can Paul come get you?",
+              "acting": "driver:panicked"
             },
             {
               "who": "driver",
-              "say": "Do not call Paul! He'll think I'm drunk!"
+              "say": "Do not call Paul! He'll think I'm drunk!",
+              "acting": "panicked, stop"
             }
           ],
           "fork": {
@@ -951,18 +1014,21 @@
               {
                 "label": "Do it for me. Quick",
                 "say": "Okay. Do it once for me, quick, and then we get you some pants.",
-                "next": "run"
+                "next": "run",
+                "acting": "driver:hopeful, jogger:hopeful"
               },
               {
                 "label": "Get your suit, let's go",
                 "say": "Go get your suit. I'll walk you over there.",
-                "next": "go"
+                "next": "go",
+                "acting": "driver:dreading"
               },
               {
                 "label": "You're under arrest",
                 "say": "Turn around. You're in your underwear in a public park.",
                 "cmd": "behind",
-                "next": "arrest"
+                "next": "arrest",
+                "acting": "driver:mockShock, jogger:alarmed"
               }
             ]
           }
@@ -972,34 +1038,41 @@
           "steps": [
             {
               "who": "driver",
-              "say": "For real?"
+              "say": "For real?",
+              "acting": "hopeful"
             },
             {
               "who": "officer",
-              "say": "Quick."
+              "say": "Quick.",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
-              "say": "Okay. Okay. Dearly beloved. We're here because my brother met a girl in a canoe. And he can't swim. And he got in it anyway."
+              "say": "Okay. Okay. Dearly beloved. We're here because my brother met a girl in a canoe. And he can't swim. And he got in it anyway.",
+              "acting": "dreading, openUp@beloved, lovestruck@canoe, chokingUp@anyway, jogger:tearful"
             },
             {
               "wait": 3
             },
             {
               "who": "jogger",
-              "say": "That's it. That's the whole thing. Just say that."
+              "say": "That's it. That's the whole thing. Just say that.",
+              "acting": "starstruck, clap, tearful@thing"
             },
             {
               "who": "driver",
-              "say": "There was more to it."
+              "say": "There was more to it.",
+              "acting": "skeptical, scratch"
             },
             {
               "who": "jogger",
-              "say": "No. Don't do more."
+              "say": "No. Don't do more.",
+              "acting": "alarmed, stop"
             },
             {
               "who": "officer",
-              "say": "Alright. Go get your suit out of the water."
+              "say": "Alright. Go get your suit out of the water.",
+              "acting": "driver:grateful, jogger:relieved"
             },
             {
               "act": {
@@ -1015,11 +1088,13 @@
             },
             {
               "who": "driver",
-              "say": "You wanna come? There's a taco guy."
+              "say": "You wanna come? There's a taco guy.",
+              "acting": "hopeful, thumb, jogger:amused"
             },
             {
               "who": "officer",
-              "say": "No. I'm working."
+              "say": "No. I'm working.",
+              "acting": "driver:disappointed"
             }
           ],
           "end": 5,
@@ -1030,30 +1105,36 @@
           "steps": [
             {
               "who": "driver",
-              "say": "It's soaking wet!"
+              "say": "It's soaking wet!",
+              "acting": "disgusted, point"
             },
             {
               "who": "officer",
-              "say": "It's a wet suit or it's that. Pick one."
+              "say": "It's a wet suit or it's that. Pick one.",
+              "acting": "driver:sulking"
             },
             {
               "who": "driver",
-              "say": "He's gonna kill me. His wife's gonna kill me, she's not even his wife yet and she's gonna kill me."
+              "say": "He's gonna kill me. His wife's gonna kill me, she's not even his wife yet and she's gonna kill me.",
+              "acting": "dreading, count, confused@even his wife yet"
             },
             {
               "who": "jogger",
-              "say": "I've got a jacket in my car. It's pink, though."
+              "say": "I've got a jacket in my car. It's pink, though.",
+              "acting": "hopeful, thumb, sheepish@pink"
             },
             {
               "who": "driver",
-              "say": "How pink?"
+              "say": "How pink?",
+              "acting": "suspicious, cock"
             },
             {
               "wait": 2
             },
             {
               "who": "officer",
-              "say": "Take the jacket, man."
+              "say": "Take the jacket, man.",
+              "acting": "driver:resigned"
             }
           ],
           "end": 5,
@@ -1064,23 +1145,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "It's at noon! You can't, it's at noon!"
+              "say": "It's at noon! You can't, it's at noon!",
+              "acting": "panicked, watch, begging@at noon!"
             },
             {
               "who": "officer",
-              "say": "You should've thought about that before the wine."
+              "say": "You should've thought about that before the wine.",
+              "acting": "driver:ashamed, jogger:guilty"
             },
             {
               "who": "jogger",
-              "say": "You're gonna arrest him? He's doing his brother's wedding."
+              "say": "You're gonna arrest him? He's doing his brother's wedding.",
+              "acting": "mockShock, openUp"
             },
             {
               "who": "officer",
-              "say": "Ma'am, you called me."
+              "say": "Ma'am, you called me.",
+              "acting": "jogger:caught"
             },
             {
               "who": "driver",
-              "say": "Then you gotta do it! Somebody's gotta go over there and do it! It's Paul and Steph!"
+              "say": "Then you gotta do it! Somebody's gotta go over there and do it! It's Paul and Steph!",
+              "acting": "pleading, outThere, chokingUp@Paul and Steph"
             },
             {
               "do": "handsUp",
@@ -1103,15 +1189,18 @@
           "steps": [
             {
               "who": "jogger",
-              "say": "So who's doing the wedding?"
+              "say": "So who's doing the wedding?",
+              "acting": "dreading, cock"
             },
             {
               "who": "officer",
-              "say": "I don't know."
+              "say": "I don't know.",
+              "acting": "jogger:lightbulb"
             },
             {
               "who": "jogger",
-              "say": "Can I do it? I heard it like six times."
+              "say": "Can I do it? I heard it like six times.",
+              "acting": "hopeful, count"
             }
           ],
           "done": true
@@ -1133,7 +1222,8 @@
           "steps": [
             {
               "who": "jogger",
-              "say": "He didn't have anything! He was in his underwear!"
+              "say": "He didn't have anything! He was in his underwear!",
+              "acting": "devastated, fling"
             }
           ],
           "done": true

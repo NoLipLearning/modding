@@ -1,6 +1,7 @@
 import {
   dist2d,
   isPhoneVoice,
+  readActing,
   type BeatName,
   type CommandId,
   type FaceName,
@@ -22,7 +23,10 @@ import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
 import { autoBeats, beatInfo, wordTime } from './beats';
-import { actBeat, runAct } from './stage';
+import { actBeat, faceFresh, faceUntil, runAct } from './stage';
+import { canGesture, SAFE } from './dialogue/gestures';
+import { faceTrouble, whileWaiting } from './dialogue/attention';
+import { LINGER } from './dialogue/reactions';
 import { sendPassing } from './passing';
 import { driveOff, stopCar, stopCarMoving } from './stopCar';
 import { noteForce } from './combat';
@@ -49,7 +53,15 @@ export type SceneState = {
   node: string;
   step: number;
   /** What people are about to do on the words of the line being said. */
-  acts?: { at: number; who: string; do?: BeatName; face?: FaceName | null; hand?: 'left' | 'right' }[];
+  acts?: {
+    at: number;
+    who: string;
+    do?: BeatName;
+    face?: FaceName | null;
+    hand?: 'left' | 'right';
+    /** From a line's `acting`: the face goes with the line, until this time. */
+    until?: number;
+  }[];
   /** The next step can't happen before this; between scenes, the next one can't start before it. */
   at: number;
   /** Since when the player has had a choice in front of them (-1: no choice open). */
@@ -333,11 +345,11 @@ function speak(
   if (who === 'driver' && world.driver.slump) return 0;
   const text = fillLine(world, Array.isArray(raw) ? raw[pickAt(world, raw.length)]! : raw);
   const secs = utter(world, who, text, over, how);
-  if (secs > 0) planBeats(world, who, text, secs, over, beats);
+  if (secs > 0) planBeats(world, who, text, secs, over, beats, how.acting);
   return secs;
 }
 
-type Said = { take?: number; loud?: number };
+type Said = { take?: number; loud?: number; acting?: string };
 /** Which recording plays and how loud: as the line says, else the scene's own talking level (a shout is a shout). */
 function saidHow(world: World, text: string, how: Said): Said {
   const loud = how.loud ?? (text.includes('!') ? undefined : sceneNow(world)?.talk);
@@ -414,10 +426,15 @@ function planBeats(
   secs: number,
   over: boolean,
   written?: readonly LineBeat[],
+  acting?: string,
 ): void {
   const s = world.scene!;
   // A line cut off takes the rest of its gestures with it.
   if (!over) delete s.acts;
+  if (acting && !written) {
+    planActing(world, who, text, secs, readActing(acting) ?? []);
+    return;
+  }
   const def = sceneNow(world);
   const listener = who === 'officer' ? (def?.with ?? 'driver') : undefined;
   const beats = written ?? (def?.acted ? autoBeats(text, who, secs, listener) : []);
@@ -436,16 +453,53 @@ function planBeats(
   ];
 }
 
+/**
+ * A line's `acting`: faces that go with the line, for the one talking and whoever hears it. People it
+ * gives no gesture keep the ones their words give them (gestures.ts), and hands stay safe to read.
+ */
+function planActing(world: World, who: string, text: string, secs: number, beats: LineBeat[]): void {
+  const s = world.scene!;
+  const moved = new Set(beats.flatMap((b) => (b.do ? [b.who ?? who] : [])));
+  if (world.floor.acts) world.floor.acts = world.floor.acts.filter((a) => !moved.has(a.who));
+  const until = world.t + secs + LINGER;
+  // The face the line starts in is there with its first word, before one is guessed from the words.
+  const first = beats.find((b) => b.face && !b.on && (b.who ?? who) === who);
+  const now = first && who !== 'officer' && !faceFresh(world, who);
+  if (now) faceUntil(world, who, first.face!, until);
+  s.acts = [
+    ...(s.acts ?? []),
+    ...(now ? beats.filter((b) => b !== first) : beats).map((b) => {
+      const by = b.who ?? who;
+      const move = b.do && (SAFE[b.do] ?? b.do);
+      // A listener takes a moment to take it in; a face comes just ahead of its word.
+      const lag = move ? -beatInfo(move).hit : b.on ? -0.12 : by === who ? 0 : Math.min(0.5, secs * 0.35);
+      return {
+        at: world.t + Math.max(0, wordTime(text, b.on, secs) + lag),
+        who: by,
+        until,
+        ...(move ? { do: move } : {}),
+        ...(b.face ? { face: b.face } : {}),
+      };
+    }),
+  ];
+}
+
 function doBeats(world: World): void {
   const s = world.scene!;
   if (!s.acts?.length) return;
+  // Decided first: one of these may be the face the next one has to wait for.
+  const late = new Set(s.acts.filter((a) => a.until && a.face && faceFresh(world, a.who)));
+  const waits = (a: (typeof s.acts & object)[number]) => late.has(a);
   for (const a of s.acts) {
-    if (world.t < a.at) continue;
-    if (a.who !== 'officer') actBeat(world, a.who, a);
+    if (world.t < a.at || waits(a)) continue;
+    if (a.until !== undefined && a.who !== 'officer') {
+      if (a.face) faceUntil(world, a.who, a.face, a.until);
+      if (a.do && canGesture(world, a.who)) actBeat(world, a.who, { do: a.do });
+    } else if (a.who !== 'officer') actBeat(world, a.who, a);
     else if (a.do)
       world.events.push({ t: world.t, type: 'beat', do: a.do, ...(s.by > 0 ? { oi: s.by } : {}) });
   }
-  s.acts = s.acts.filter((a) => world.t < a.at);
+  s.acts = s.acts.filter((a) => world.t < a.at || waits(a));
 }
 
 function choose(world: World, c: SceneChoice): void {
@@ -459,7 +513,8 @@ function choose(world: World, c: SceneChoice): void {
     said =
       sceneLine(world, { type: 'cmd', id, text, group: 'radio', ...(s.by > 0 ? { oi: s.by } : {}) }) + GAP;
     radioCall(world, id);
-  } else if (c.say) said = speak(world, 'officer', c.say, false, c.beats) + GAP;
+  } else if (c.say)
+    said = speak(world, 'officer', c.say, false, c.beats, c.acting ? { acting: c.acting } : {}) + GAP;
   go(world, c.next);
   s.at = world.t + said;
 }
@@ -510,6 +565,8 @@ function breakOff(world: World, cause: SceneCause): void {
     s.after = { who: def.with ?? 'driver', text: lines[pickAt(world, lines.length)]!, until: world.t + 8 };
     if (cause === 'order') s.mute = world.tick;
   }
+  delete s.acts;
+  if (!world.incident.real) faceTrouble(world, cause);
   finish(world, 'broken');
 }
 
@@ -873,6 +930,8 @@ function leave(world: World, n: SceneNode): boolean {
   if (n.fork) {
     if (s.forkAt < 0) s.forkAt = world.t;
     const quiet = n.fork.silence;
+    const to = sceneNow(world)!.with ?? 'driver';
+    if (!world.incident.real) whileWaiting(world, to, s.forkAt, canGesture(world, to));
     if (!quiet || world.t - s.forkAt < quiet.after) return false;
     go(world, quiet.next);
   } else if (n.next) go(world, n.next);

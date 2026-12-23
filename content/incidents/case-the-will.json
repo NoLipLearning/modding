@@ -421,15 +421,18 @@
             },
             {
               "who": "grandson",
-              "say": "Oh, thank God. I was just about to call you guys."
+              "say": "Oh, thank God. I was just about to call you guys.",
+              "acting": "forcedSmile, whoa, evasive@call you guys, driver:deadpan"
             },
             {
               "who": "driver",
-              "say": "Were you?"
+              "say": "Were you?",
+              "acting": "skeptical"
             },
             {
               "who": "grandson",
-              "say": "I was, Grandpa. I had the phone in my hand."
+              "say": "I was, Grandpa. I had the phone in my hand.",
+              "acting": "innocent, forcedSmile@phone in my hand, driver:judgmental"
             },
             {
               "wait": 2.4
@@ -448,14 +451,16 @@
             },
             {
               "who": "grandson",
-              "say": "It's just the one line. You just write your name on the line."
+              "say": "It's just the one line. You just write your name on the line.",
+              "acting": "scheming, point@line, driver:confused"
             },
             {
               "wait": 2.4
             },
             {
               "who": "officer",
-              "say": "Police!"
+              "say": "Police!",
+              "acting": "grandson:caught"
             },
             {
               "act": {
@@ -471,7 +476,8 @@
             },
             {
               "who": "grandson",
-              "say": "He fell! He just fell!"
+              "say": "He fell! He just fell!",
+              "acting": "panicked, whoa, forcedSmile@just fell, driver:sideeye"
             }
           ],
           "next": "main"
@@ -481,23 +487,28 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Sir, are you hurt?"
+              "say": "Sir, are you hurt?",
+              "acting": "driver:wincing"
             },
             {
               "who": "grandson",
-              "say": "He gets confused."
+              "say": "He gets confused.",
+              "acting": "forcedSmile, whispering, driver:offended"
             },
             {
               "who": "officer",
-              "say": "I'm talking to him."
+              "say": "I'm talking to him.",
+              "acting": "grandson:sulking, driver:grateful"
             },
             {
               "who": "driver",
-              "say": "It's my hip. I can't put any weight on it."
+              "say": "It's my hip. I can't put any weight on it.",
+              "acting": "wincing, resigned@any weight"
             },
             {
               "who": "grandson",
-              "say": "He's had that hip for years."
+              "say": "He's had that hip for years.",
+              "acting": "judgmental, wave"
             }
           ],
           "fork": {
@@ -505,17 +516,20 @@
               {
                 "label": "How long have you been down here?",
                 "next": "long",
-                "say": "How long have you been on the floor, sir?"
+                "say": "How long have you been on the floor, sir?",
+                "acting": "driver:remembering, grandson:caught"
               },
               {
                 "label": "When did you get here, Tyler?",
                 "next": "when",
-                "say": "When did you get here, Tyler?"
+                "say": "When did you get here, Tyler?",
+                "acting": "grandson:caught"
               },
               {
                 "label": "What's in the folder?",
                 "next": "folder",
-                "say": "What's in the folder?"
+                "say": "What's in the folder?",
+                "acting": "grandson:panicked, driver:deadpan"
               }
             ],
             "silence": {
@@ -529,7 +543,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "How long have you been on the floor, sir?"
+              "say": "How long have you been on the floor, sir?",
+              "acting": "driver:remembering, grandson:caught"
             }
           ],
           "next": "long"
@@ -539,31 +554,38 @@
           "steps": [
             {
               "who": "driver",
-              "say": "What time is it?"
+              "say": "What time is it?",
+              "acting": "confused"
             },
             {
               "who": "officer",
-              "say": "Nine-thirty."
+              "say": "Nine-thirty.",
+              "acting": "driver:stunned"
             },
             {
               "who": "driver",
-              "say": "At night?"
+              "say": "At night?",
+              "acting": "stunned"
             },
             {
               "who": "grandson",
-              "say": "You see?"
+              "say": "You see?",
+              "acting": "smug, openUp"
             },
             {
               "who": "driver",
-              "say": "Since the mail came."
+              "say": "Since the mail came.",
+              "acting": "deadpan, grandson:caught"
             },
             {
               "who": "officer",
-              "say": "When's the mail come?"
+              "say": "When's the mail come?",
+              "acting": "grandson:dreading"
             },
             {
               "who": "driver",
-              "say": "Eleven."
+              "say": "Eleven.",
+              "acting": "deadpan, grandson:caught"
             }
           ],
           "next": "amb"
@@ -573,18 +595,21 @@
           "steps": [
             {
               "who": "grandson",
-              "say": "Just now. Like ten minutes ago."
+              "say": "Just now. Like ten minutes ago.",
+              "acting": "innocent, watch, driver:judgmental"
             },
             {
               "who": "officer",
-              "say": "Those your coffees?"
+              "say": "Those your coffees?",
+              "acting": "grandson:caught"
             },
             {
               "wait": 3
             },
             {
               "who": "grandson",
-              "say": "One of them's from yesterday."
+              "say": "One of them's from yesterday.",
+              "acting": "evasive, scratch"
             }
           ],
           "next": "amb"
@@ -594,18 +619,21 @@
           "steps": [
             {
               "who": "grandson",
-              "say": "It's just paperwork. It's insurance stuff."
+              "say": "It's just paperwork. It's insurance stuff.",
+              "acting": "forcedSmile, wave"
             },
             {
               "who": "driver",
-              "say": "It's the house."
+              "say": "It's the house.",
+              "acting": "deadpan, grandson:caught"
             },
             {
               "wait": 2.4
             },
             {
               "who": "grandson",
-              "say": "It's partly the house."
+              "say": "It's partly the house.",
+              "acting": "sheepish, pinch"
             }
           ],
           "next": "amb"
@@ -615,19 +643,23 @@
           "steps": [
             {
               "who": "officer",
-              "say": "I'm calling you an ambulance, sir."
+              "say": "I'm calling you an ambulance, sir.",
+              "acting": "driver:relieved, grandson:alarmed"
             },
             {
               "who": "grandson",
-              "say": "Could we, sorry, could we just have two minutes first? There's one thing he needs to do, and then he's all yours."
+              "say": "Could we, sorry, could we just have two minutes first? There's one thing he needs to do, and then he's all yours.",
+              "acting": "bargaining, whoa, count@two minutes, forcedSmile@all yours, driver:resigned"
             },
             {
               "who": "officer",
-              "say": "He can't get up."
+              "say": "He can't get up.",
+              "acting": "grandson:irritated"
             },
             {
               "who": "grandson",
-              "say": "No, I know. I know. That's why I want to get it out of the way."
+              "say": "No, I know. I know. That's why I want to get it out of the way.",
+              "acting": "forcedSmile, nods, scheming@out of the way"
             }
           ],
           "fork": {
@@ -635,16 +667,19 @@
               {
                 "label": "Why didn't you call anybody?",
                 "next": "why",
-                "say": "Why didn't you call anybody?"
+                "say": "Why didn't you call anybody?",
+                "acting": "grandson:caught, driver:hurt"
               },
               {
                 "label": "Go wait in the hall.",
                 "next": "hall",
-                "say": "Go wait in the hall."
+                "say": "Go wait in the hall.",
+                "acting": "grandson:offended, driver:relieved"
               },
               {
                 "label": "Say nothing. Look away.",
-                "next": "away"
+                "next": "away",
+                "acting": "driver:dreading, grandson:scheming"
               }
             ],
             "silence": {
@@ -658,7 +693,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Why didn't you call anybody?"
+              "say": "Why didn't you call anybody?",
+              "acting": "grandson:caught"
             }
           ],
           "next": "why"
@@ -668,15 +704,18 @@
           "steps": [
             {
               "who": "grandson",
-              "say": "He didn't want me to. He hates hospitals."
+              "say": "He didn't want me to. He hates hospitals.",
+              "acting": "innocent, shake, driver:sideeye"
             },
             {
               "who": "driver",
-              "say": "I asked for the phone."
+              "say": "I asked for the phone.",
+              "acting": "hurt, grandson:caught"
             },
             {
               "who": "grandson",
-              "say": "You asked for a lot of things, Grandpa."
+              "say": "You asked for a lot of things, Grandpa.",
+              "acting": "judgmental, forcedSmile@Grandpa, driver:hurt"
             }
           ],
           "next": "pen"
@@ -686,18 +725,21 @@
           "steps": [
             {
               "who": "grandson",
-              "say": "I'm his power of attorney."
+              "say": "I'm his power of attorney.",
+              "acting": "smug, chinUp"
             },
             {
               "who": "officer",
-              "say": "You got something that says that?"
+              "say": "You got something that says that?",
+              "acting": "grandson:caught"
             },
             {
               "wait": 2.4
             },
             {
               "who": "grandson",
-              "say": "That's one of the ones he has to sign."
+              "say": "That's one of the ones he has to sign.",
+              "acting": "embarrassed, scratch"
             }
           ],
           "next": "pen"
@@ -716,15 +758,18 @@
             },
             {
               "who": "grandson",
-              "say": "Okay, quick, quick. Right here. Right by the arrow."
+              "say": "Okay, quick, quick. Right here. Right by the arrow.",
+              "acting": "scheming, point@arrow, whispering@Right by, driver:confused"
             },
             {
               "who": "driver",
-              "say": "I haven't got my glasses."
+              "say": "I haven't got my glasses.",
+              "acting": "stubborn"
             },
             {
               "who": "grandson",
-              "say": "You don't need your glasses, it's your name."
+              "say": "You don't need your glasses, it's your name.",
+              "acting": "irritated, forcedSmile@your name"
             },
             {
               "act": {
@@ -743,23 +788,28 @@
             },
             {
               "who": "driver",
-              "say": "Officer."
+              "say": "Officer.",
+              "acting": "pleading"
             },
             {
               "who": "officer",
-              "say": "Yes, sir."
+              "say": "Yes, sir.",
+              "acting": "driver:hopeful, grandson:alarmed"
             },
             {
               "who": "driver",
-              "say": "Would you take the pen from him, please?"
+              "say": "Would you take the pen from him, please?",
+              "acting": "judgmental, grandson:mockShock"
             },
             {
               "who": "grandson",
-              "say": "I've got it, Grandpa. Here."
+              "say": "I've got it, Grandpa. Here.",
+              "acting": "forcedSmile"
             },
             {
               "who": "driver",
-              "say": "From him, please."
+              "say": "From him, please.",
+              "acting": "stubborn, grandson:caught"
             }
           ],
           "fork": {
@@ -767,17 +817,20 @@
               {
                 "label": "Give me the pen, Tyler.",
                 "next": "give",
-                "say": "Give me the pen, Tyler."
+                "say": "Give me the pen, Tyler.",
+                "acting": "grandson:sulking, driver:grateful"
               },
               {
                 "label": "You don't have to sign anything.",
                 "next": "dont",
-                "say": "You don't have to sign anything tonight, sir."
+                "say": "You don't have to sign anything tonight, sir.",
+                "acting": "driver:relieved, grandson:panicked"
               },
               {
                 "label": "Tyler. Out. Now.",
                 "next": "out",
-                "say": "Tyler. Out. Now."
+                "say": "Tyler. Out. Now.",
+                "acting": "grandson:mockShock, driver:relieved"
               }
             ],
             "silence": {
@@ -791,7 +844,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Give me the pen, Tyler."
+              "say": "Give me the pen, Tyler.",
+              "acting": "grandson:sulking"
             }
           ],
           "next": "give"
@@ -813,7 +867,8 @@
             },
             {
               "who": "driver",
-              "say": "And the folder. Thank you."
+              "say": "And the folder. Thank you.",
+              "acting": "smug, grandson:confused"
             },
             {
               "act": {
@@ -829,14 +884,16 @@
             },
             {
               "who": "grandson",
-              "say": "He's gonna sign it! That's great. That's great, Grandpa. Every arrow."
+              "say": "He's gonna sign it! That's great. That's great, Grandpa. Every arrow.",
+              "acting": "relieved, clap, proud@Every arrow, driver:smug"
             },
             {
               "wait": 5
             },
             {
               "who": "driver",
-              "say": "There."
+              "say": "There.",
+              "acting": "proud"
             },
             {
               "wait": 3
@@ -849,26 +906,31 @@
             },
             {
               "who": "grandson",
-              "say": "What does that say?"
+              "say": "What does that say?",
+              "acting": "confused, leanIn, driver:smug"
             },
             {
               "who": "driver",
-              "say": "It says no thank you."
+              "say": "It says no thank you.",
+              "acting": "smug, grandson:stunned"
             },
             {
               "who": "grandson",
-              "say": "On all of them?"
+              "say": "On all of them?",
+              "acting": "stunned"
             },
             {
               "who": "driver",
-              "say": "There were a lot of arrows."
+              "say": "There were a lot of arrows.",
+              "acting": "innocent, grandson:fuming"
             },
             {
               "wait": 2.4
             },
             {
               "who": "driver",
-              "say": "I'd like to go to the hospital now, if that's alright."
+              "say": "I'd like to go to the hospital now, if that's alright.",
+              "acting": "relieved"
             }
           ],
           "next": "who"
@@ -878,15 +940,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "No. I know."
+              "say": "No. I know.",
+              "acting": "grateful, slowNod"
             },
             {
               "who": "grandson",
-              "say": "Nobody's making him! Am I making you?"
+              "say": "Nobody's making him! Am I making you?",
+              "acting": "offended, whoa, openUp@Am I, driver:hurt"
             },
             {
               "who": "driver",
-              "say": "You used to bring the sports page."
+              "say": "You used to bring the sports page.",
+              "acting": "remembering, chokingUp, grandson:guilty"
             },
             {
               "wait": 3
@@ -899,18 +964,21 @@
             },
             {
               "who": "grandson",
-              "say": "I brought you soup."
+              "say": "I brought you soup.",
+              "acting": "hurt, openUp"
             },
             {
               "who": "driver",
-              "say": "Where is it?"
+              "say": "Where is it?",
+              "acting": "suspicious"
             },
             {
               "wait": 3
             },
             {
               "who": "grandson",
-              "say": "It's in the car."
+              "say": "It's in the car.",
+              "acting": "guilty, thumb, driver:disappointed"
             }
           ],
           "next": "who"
@@ -920,15 +988,18 @@
           "steps": [
             {
               "who": "grandson",
-              "say": "This is a family thing."
+              "say": "This is a family thing.",
+              "acting": "stubborn, stop"
             },
             {
               "who": "officer",
-              "say": "Out in the hall."
+              "say": "Out in the hall.",
+              "acting": "grandson:sulking"
             },
             {
               "who": "grandson",
-              "say": "He's gonna forget! He'll forget I was even here!"
+              "say": "He's gonna forget! He'll forget I was even here!",
+              "acting": "panicked, fling, chokingUp@forget I was, driver:judgmental"
             },
             {
               "act": {
@@ -946,7 +1017,8 @@
             },
             {
               "who": "driver",
-              "say": "I won't."
+              "say": "I won't.",
+              "acting": "deadpan"
             }
           ],
           "next": "ems"
@@ -959,12 +1031,14 @@
               {
                 "label": "Tyler, go wait in the hall.",
                 "next": "out2",
-                "say": "Tyler, go wait in the hall."
+                "say": "Tyler, go wait in the hall.",
+                "acting": "grandson:offended, driver:relieved"
               },
               {
                 "label": "He can ride with you, sir.",
                 "next": "ride",
-                "say": "He can ride down with you, sir."
+                "say": "He can ride down with you, sir.",
+                "acting": "driver:grateful, grandson:sulking"
               }
             ],
             "silence": {
@@ -978,7 +1052,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Tyler, go wait in the hall."
+              "say": "Tyler, go wait in the hall.",
+              "acting": "grandson:offended"
             }
           ],
           "next": "out2"
@@ -988,11 +1063,13 @@
           "steps": [
             {
               "who": "grandson",
-              "say": "I'm the only one who visits him."
+              "say": "I'm the only one who visits him.",
+              "acting": "hurt, self, driver:ashamed"
             },
             {
               "who": "officer",
-              "say": "I know. The hall."
+              "say": "I know. The hall.",
+              "acting": "grandson:sulking"
             },
             {
               "act": {
@@ -1016,14 +1093,16 @@
           "steps": [
             {
               "who": "grandson",
-              "say": "I'll go with him. I should go with him. I'll bring the folder."
+              "say": "I'll go with him. I should go with him. I'll bring the folder.",
+              "acting": "forcedSmile, nods, scheming@folder"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "Yes. You always bring the folder."
+              "say": "Yes. You always bring the folder.",
+              "acting": "sarcastic, grandson:caught"
             }
           ],
           "next": "ems"
@@ -1050,7 +1129,8 @@
                 "label": "Twelve, start me an ambulance.",
                 "next": "close",
                 "say": "Twelve, start me an ambulance. Elderly male, he fell, he's been down all day. He's talking.",
-                "cmd": "ems"
+                "cmd": "ems",
+                "acting": "driver:relieved"
               }
             ],
             "silence": {
@@ -1064,11 +1144,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Did you call them, officer?"
+              "say": "Did you call them, officer?",
+              "acting": "hopeful"
             },
             {
               "who": "officer",
-              "say": "I'm doing it now, sir."
+              "say": "I'm doing it now, sir.",
+              "acting": "driver:relieved"
             }
           ],
           "next": "emsAsk2"
@@ -1082,7 +1164,8 @@
                 "label": "Twelve, start me an ambulance.",
                 "next": "close",
                 "say": "Twelve, start me an ambulance. Elderly male, he fell, he's been down all day. He's talking.",
-                "cmd": "ems"
+                "cmd": "ems",
+                "acting": "driver:grateful"
               }
             ]
           }
@@ -1098,19 +1181,23 @@
             },
             {
               "who": "officer",
-              "say": "Okay. They're on their way."
+              "say": "Okay. They're on their way.",
+              "acting": "driver:relieved"
             },
             {
               "who": "driver",
-              "say": "Could you put the phone where I can reach it?"
+              "say": "Could you put the phone where I can reach it?",
+              "acting": "embarrassed"
             },
             {
               "who": "officer",
-              "say": "You're going to the hospital, sir."
+              "say": "You're going to the hospital, sir.",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "For when I get back."
+              "say": "For when I get back.",
+              "acting": "hopeful, resigned@get back"
             }
           ],
           "done": true
@@ -1141,7 +1228,8 @@
           "steps": [
             {
               "who": "grandson",
-              "say": "Whoa! It's a folder! It's a folder!"
+              "say": "Whoa! It's a folder! It's a folder!",
+              "acting": "terrified, whoa"
             }
           ],
           "done": true
@@ -1165,7 +1253,8 @@
             },
             {
               "who": "driver",
-              "say": "Tyler? Is he alright?"
+              "say": "Tyler? Is he alright?",
+              "acting": "alarmed, chokingUp@alright"
             }
           ],
           "done": true
@@ -1189,7 +1278,8 @@
             },
             {
               "who": "driver",
-              "say": "What have you done? What did you do that for?"
+              "say": "What have you done? What did you do that for?",
+              "acting": "devastated, wailing@do that for"
             }
           ],
           "done": true
@@ -1210,18 +1300,21 @@
             },
             {
               "who": "driver",
-              "say": "Is he gone?"
+              "say": "Is he gone?",
+              "acting": "dreading"
             },
             {
               "who": "officer",
-              "say": "He's in the hall."
+              "say": "He's in the hall.",
+              "acting": "driver:resigned"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Did he take his soup?"
+              "say": "Did he take his soup?",
+              "acting": "chokingUp"
             }
           ],
           "done": true

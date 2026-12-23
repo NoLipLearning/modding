@@ -422,11 +422,13 @@
             },
             {
               "who": "clerk",
-              "say": "Raisins! There are raisins in my brownies! Look at that! Look at that one!"
+              "say": "Raisins! There are raisins in my brownies! Look at that! Look at that one!",
+              "acting": "furious, pointDown@my brownies, disgusted@Look at that!, driver:innocent"
             },
             {
               "who": "driver",
-              "say": "You're spitting on the lemon bars, Carol."
+              "say": "You're spitting on the lemon bars, Carol.",
+              "acting": "deadpan, clerk:caught"
             },
             {
               "act": {
@@ -437,7 +439,8 @@
             },
             {
               "who": "clerk",
-              "say": "She did it! She did it, and she's standing there cutting cake!"
+              "say": "She did it! She did it, and she's standing there cutting cake!",
+              "acting": "furious, driver:proud@cutting cake"
             }
           ],
           "next": "ask"
@@ -447,15 +450,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Good morning, dear. Are you hungry? You look like nobody's fed you."
+              "say": "Good morning, dear. Are you hungry? You look like nobody's fed you.",
+              "acting": "innocent, slowNod, judgmental@nobody's fed, clerk:disbelief"
             },
             {
               "who": "clerk",
-              "say": "Don't eat anything she gives you!"
+              "say": "Don't eat anything she gives you!",
+              "acting": "alarmed, stop"
             },
             {
               "who": "driver",
-              "say": "Carol's upset."
+              "say": "Carol's upset.",
+              "acting": "innocent, whispering, clerk:fuming"
             }
           ],
           "next": "ask"
@@ -465,19 +471,23 @@
           "steps": [
             {
               "who": "pizza",
-              "say": "Officer. I didn't call you."
+              "say": "Officer. I didn't call you.",
+              "acting": "evasive, whoa"
             },
             {
               "who": "officer",
-              "say": "Okay. Who did?"
+              "say": "Okay. Who did?",
+              "acting": "pizza:dreading"
             },
             {
               "who": "pizza",
-              "say": "I'm just saying it wasn't me. If anybody asks. She's looking over here, I'm gonna go."
+              "say": "I'm just saying it wasn't me. If anybody asks. She's looking over here, I'm gonna go.",
+              "acting": "dreading, scan@looking over, whispering@anybody asks, driver:suspicious"
             },
             {
               "who": "clerk",
-              "say": "I called! Me! Get over here!"
+              "say": "I called! Me! Get over here!",
+              "acting": "yelling, self@Me, beckon@Get over"
             }
           ],
           "next": "ask"
@@ -487,27 +497,33 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Okay. One of you, just one, tell me what happened from the start."
+              "say": "Okay. One of you, just one, tell me what happened from the start.",
+              "acting": "clerk:irritated, driver:innocent"
             },
             {
               "who": "clerk",
-              "say": "I made four dozen brownies, plain, plain brownies, everybody knows I don't do raisins, and a man bit into one and he had to sit down!"
+              "say": "I made four dozen brownies, plain, plain brownies, everybody knows I don't do raisins, and a man bit into one and he had to sit down!",
+              "acting": "furious, count@four dozen, noNo@don't do raisins, mockShock@sit down, sag@sit down"
             },
             {
               "who": "officer",
-              "say": "Is he okay?"
+              "say": "Is he okay?",
+              "acting": "clerk:offended"
             },
             {
               "who": "clerk",
-              "say": "He hates raisins!"
+              "say": "He hates raisins!",
+              "acting": "wailing, fling"
             },
             {
               "who": "driver",
-              "say": "Harold hates everything."
+              "say": "Harold hates everything.",
+              "acting": "deadpan"
             },
             {
               "who": "officer",
-              "say": "Ma'am, can you put the knife down while we talk?"
+              "say": "Ma'am, can you put the knife down while we talk?",
+              "acting": "driver:innocent"
             },
             {
               "wait": 2
@@ -521,7 +537,8 @@
             },
             {
               "who": "driver",
-              "say": "Of course, dear. It's only for cake."
+              "say": "Of course, dear. It's only for cake.",
+              "acting": "innocent, slowNod, smug@cake"
             }
           ],
           "fork": {
@@ -529,17 +546,20 @@
               {
                 "label": "Did you do it, Delphine?",
                 "say": "Did you put raisins in her brownies?",
-                "next": "did"
+                "next": "did",
+                "acting": "driver:innocent, clerk:hopeful"
               },
               {
                 "label": "How does she know it's you?",
                 "say": "Ma'am, how do you know it was her?",
-                "next": "know"
+                "next": "know",
+                "acting": "clerk:lightbulb, driver:smug"
               },
               {
                 "label": "Ask the choir man",
                 "say": "Sir. Hey. Did you see anything?",
-                "next": "choirAsk"
+                "next": "choirAsk",
+                "acting": "pizza:caught"
               }
             ]
           }
@@ -549,15 +569,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I do lemon bars."
+              "say": "I do lemon bars.",
+              "acting": "proud, deadpan"
             },
             {
               "who": "officer",
-              "say": "That's not what I asked you."
+              "say": "That's not what I asked you.",
+              "acting": "driver:innocent"
             },
             {
               "who": "driver",
-              "say": "Twenty-two years, I do lemon bars. You can ask anyone on this lawn, and they'll tell you what I'd like them to."
+              "say": "Twenty-two years, I do lemon bars. You can ask anyone on this lawn, and they'll tell you what I'd like them to.",
+              "acting": "proud, count@Twenty-two, sweep@this lawn, scheming@like them to"
             }
           ],
           "next": "cut"
@@ -576,11 +599,13 @@
             },
             {
               "who": "clerk",
-              "say": "Because she told me not to come! She came up to me on Tuesday after choir, and she holds my hand, she's holding my hand, and she goes, Carol, I'd hate for you to be embarrassed!"
+              "say": "Because she told me not to come! She came up to me on Tuesday after choir, and she holds my hand, she's holding my hand, and she goes, Carol, I'd hate for you to be embarrassed!",
+              "acting": "fuming, remembering@Tuesday, clap@holds my hand, mockShock@embarrassed, driver:smug@embarrassed"
             },
             {
               "who": "driver",
-              "say": "I would hate that."
+              "say": "I would hate that.",
+              "acting": "innocent, slowNod"
             }
           ],
           "next": "cut"
@@ -590,11 +615,13 @@
           "steps": [
             {
               "who": "pizza",
-              "say": "Don't ask me."
+              "say": "Don't ask me.",
+              "acting": "dreading, whoa"
             },
             {
               "who": "officer",
-              "say": "You were standing right here."
+              "say": "You were standing right here.",
+              "acting": "pizza:caught"
             },
             {
               "act": {
@@ -605,11 +632,13 @@
             },
             {
               "who": "pizza",
-              "say": "I was looking at the sky."
+              "say": "I was looking at the sky.",
+              "acting": "evasive, lookUp"
             },
             {
               "who": "driver",
-              "say": "He was, too. It's a beautiful day."
+              "say": "He was, too. It's a beautiful day.",
+              "acting": "smug, lookUp@beautiful, pizza:dreading"
             }
           ],
           "next": "cut"
@@ -619,7 +648,8 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "She takes ten percent! From everybody! You wanna talk about a crime? She takes ten percent of every table, and she calls it the roof!"
+              "say": "She takes ten percent! From everybody! You wanna talk about a crime? She takes ten percent of every table, and she calls it the roof!",
+              "acting": "furious, count@ten percent, sweep@every table, driver:proud@roof"
             },
             {
               "act": {
@@ -630,34 +660,41 @@
             },
             {
               "who": "officer",
-              "say": "What's in the box, ma'am?"
+              "say": "What's in the box, ma'am?",
+              "acting": "driver:deadpan"
             },
             {
               "who": "driver",
-              "say": "The roof."
+              "say": "The roof.",
+              "acting": "deadpan"
             },
             {
               "who": "officer",
-              "say": "Is that true, she takes a cut?"
+              "say": "Is that true, she takes a cut?",
+              "acting": "pizza:dreading, driver:suspicious"
             },
             {
               "who": "pizza",
-              "say": "I gave her two dollars. She wrote it down."
+              "say": "I gave her two dollars. She wrote it down.",
+              "acting": "ashamed, count@two, whispering@wrote it down"
             },
             {
               "who": "driver",
-              "say": "I write everything down, Earl."
+              "say": "I write everything down, Earl.",
+              "acting": "scheming, slowNod, pizza:terrified"
             },
             {
               "wait": 2
             },
             {
               "who": "officer",
-              "say": "Okay. Do you have some ID on you, Miss Delphine?"
+              "say": "Okay. Do you have some ID on you, Miss Delphine?",
+              "acting": "driver:innocent"
             },
             {
               "who": "driver",
-              "say": "Let me get my glasses."
+              "say": "Let me get my glasses.",
+              "acting": "innocent"
             },
             {
               "act": {
@@ -677,7 +714,8 @@
             },
             {
               "who": "pizza",
-              "say": "Oh boy."
+              "say": "Oh boy.",
+              "acting": "dreading, wincing"
             }
           ],
           "fork": {
@@ -685,12 +723,14 @@
               {
                 "label": "What are those?",
                 "say": "What's that that just fell out?",
-                "next": "those"
+                "next": "those",
+                "acting": "driver:caught, clerk:lightbulb"
               },
               {
                 "label": "Let her explain",
                 "say": "Ma'am?",
-                "next": "wait"
+                "next": "wait",
+                "acting": "driver:caught"
               }
             ],
             "silence": {
@@ -704,15 +744,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "That's my snack."
+              "say": "That's my snack.",
+              "acting": "stubborn, chinUp"
             },
             {
               "who": "clerk",
-              "say": "That's a whole handful! Who carries a handful of raisins!"
+              "say": "That's a whole handful! Who carries a handful of raisins!",
+              "acting": "mockShock, point, bragging@handful of"
             },
             {
               "who": "driver",
-              "say": "Somebody with low iron, Carol."
+              "say": "Somebody with low iron, Carol.",
+              "acting": "deadpan"
             }
           ],
           "next": "box"
@@ -722,11 +765,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Well."
+              "say": "Well.",
+              "acting": "resigned"
             },
             {
               "who": "clerk",
-              "say": "Ha! Ha! I knew it! In her pocket! It was in her pocket the whole time!"
+              "say": "Ha! Ha! I knew it! In her pocket! It was in her pocket the whole time!",
+              "acting": "laughing, clap, proud@whole time, driver:bitingBack"
             }
           ],
           "next": "box"
@@ -736,15 +781,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Ask her what kind of flour she used."
+              "say": "Ask her what kind of flour she used.",
+              "acting": "scheming, cock, clerk:caught@flour"
             },
             {
               "who": "clerk",
-              "say": "What?"
+              "say": "What?",
+              "acting": "caught"
             },
             {
               "who": "driver",
-              "say": "Go ahead. It's not a hard one."
+              "say": "Go ahead. It's not a hard one.",
+              "acting": "smug, wave"
             },
             {
               "wait": 3
@@ -757,15 +805,18 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "Regular flour! Brown, regular flour!"
+              "say": "Regular flour! Brown, regular flour!",
+              "acting": "evasive, yelling, nervousLaugh@Brown"
             },
             {
               "who": "driver",
-              "say": "It's a box. It says add two eggs on the side of it. She won the ribbon with it, and Ruth Ann made hers from nothing with a bad hip, and Ruth Ann got a pencil."
+              "say": "It's a box. It says add two eggs on the side of it. She won the ribbon with it, and Ruth Ann made hers from nothing with a bad hip, and Ruth Ann got a pencil.",
+              "acting": "judgmental, count@two eggs, resentful@ribbon, chop@Ruth Ann got, clerk:ashamed@box"
             },
             {
               "who": "clerk",
-              "say": "I added a third egg!"
+              "say": "I added a third egg!",
+              "acting": "offended, count@third"
             }
           ],
           "next": "settle"
@@ -775,23 +826,28 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "There's nothing wrong with a mix."
+              "say": "There's nothing wrong with a mix.",
+              "acting": "ashamed, stubborn@mix"
             },
             {
               "who": "driver",
-              "say": "There's nothing wrong with it. You just don't take a ribbon for it."
+              "say": "There's nothing wrong with it. You just don't take a ribbon for it.",
+              "acting": "judgmental, slowNod"
             },
             {
               "who": "clerk",
-              "say": "Nobody asked me! If somebody asked me I would've said!"
+              "say": "Nobody asked me! If somebody asked me I would've said!",
+              "acting": "guilty, fling, innocent@would've"
             },
             {
               "who": "pizza",
-              "say": "I asked you."
+              "say": "I asked you.",
+              "acting": "innocent, clerk:caught"
             },
             {
               "who": "clerk",
-              "say": "You did not ask me a goddamn thing, Earl!"
+              "say": "You did not ask me a goddamn thing, Earl!",
+              "acting": "yelling, point"
             }
           ],
           "next": "settle"
@@ -801,15 +857,18 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Okay. So you put the raisins in, and you used a mix."
+              "say": "Okay. So you put the raisins in, and you used a mix.",
+              "acting": "driver:proud, clerk:ashamed"
             },
             {
               "who": "clerk",
-              "say": "You can't arrest me for a mix!"
+              "say": "You can't arrest me for a mix!",
+              "acting": "panicked, whoa"
             },
             {
               "who": "driver",
-              "say": "It's a shame, isn't it?"
+              "say": "It's a shame, isn't it?",
+              "acting": "smug, slowNod"
             }
           ],
           "fork": {
@@ -817,18 +876,21 @@
               {
                 "label": "Everybody keeps their table",
                 "say": "You both stay. No raisins. That's it. We're done.",
-                "next": "truce"
+                "next": "truce",
+                "acting": "clerk:sulking, driver:resigned"
               },
               {
                 "label": "Say sorry to her, Delphine",
                 "say": "Miss Delphine, you gotta tell her you're sorry.",
-                "next": "sorry"
+                "next": "sorry",
+                "acting": "driver:disgusted, clerk:smug"
               },
               {
                 "label": "You can't tamper with food",
                 "say": "You can't mess with people's food, ma'am. Turn around.",
                 "cmd": "behind",
-                "next": "arrest"
+                "next": "arrest",
+                "acting": "driver:stunned, clerk:guilty"
               }
             ]
           }
@@ -838,11 +900,13 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "And she gives me back my ten percent!"
+              "say": "And she gives me back my ten percent!",
+              "acting": "bargaining, chop"
             },
             {
               "who": "driver",
-              "say": "No."
+              "say": "No.",
+              "acting": "deadpan, shake"
             },
             {
               "act": {
@@ -853,30 +917,36 @@
             },
             {
               "who": "clerk",
-              "say": "Then I want the end table. With the shade."
+              "say": "Then I want the end table. With the shade.",
+              "acting": "defiant, chinUp@shade"
             },
             {
               "who": "driver",
-              "say": "You can have the one by the trash cans."
+              "say": "You can have the one by the trash cans.",
+              "acting": "smug, wave@trash cans"
             },
             {
               "who": "officer",
-              "say": "Ma'am."
+              "say": "Ma'am.",
+              "acting": "driver:caught"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Fine. The shade. But you're keeping the raisin ones out where people can see them."
+              "say": "Fine. The shade. But you're keeping the raisin ones out where people can see them.",
+              "acting": "resigned, stubborn@But, chop@where people, clerk:proud@shade"
             },
             {
               "who": "pizza",
-              "say": "I'd buy a raisin one."
+              "say": "I'd buy a raisin one.",
+              "acting": "hopeful"
             },
             {
               "who": "clerk",
-              "say": "Nobody asked you!"
+              "say": "Nobody asked you!",
+              "acting": "irritated, wave"
             }
           ],
           "end": 5,
@@ -887,19 +957,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm sorry, Carol."
+              "say": "I'm sorry, Carol.",
+              "acting": "deadpan, clerk:suspicious"
             },
             {
               "who": "clerk",
-              "say": "She doesn't mean it!"
+              "say": "She doesn't mean it!",
+              "acting": "furious, fling"
             },
             {
               "who": "officer",
-              "say": "She said it."
+              "say": "She said it.",
+              "acting": "clerk:disbelief"
             },
             {
               "who": "clerk",
-              "say": "Look at her face!"
+              "say": "Look at her face!",
+              "acting": "disbelief, driver:deadpan"
             },
             {
               "act": {
@@ -909,14 +983,16 @@
             },
             {
               "who": "driver",
-              "say": "This is my face."
+              "say": "This is my face.",
+              "acting": "deadpan"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Do you want to take the ribbon off, or should I?"
+              "say": "Do you want to take the ribbon off, or should I?",
+              "acting": "innocent, smug@or should I, clerk:stunned@ribbon"
             }
           ],
           "end": 5,
@@ -927,23 +1003,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Is that what we're doing?"
+              "say": "Is that what we're doing?",
+              "acting": "disappointed, cock"
             },
             {
               "who": "officer",
-              "say": "Yes, ma'am. Hands behind your back."
+              "say": "Yes, ma'am. Hands behind your back.",
+              "acting": "driver:resigned, clerk:guilty"
             },
             {
               "who": "driver",
-              "say": "You'll have to help me with the left one. It doesn't go all the way."
+              "say": "You'll have to help me with the left one. It doesn't go all the way.",
+              "acting": "innocent, wincing@left one"
             },
             {
               "who": "pizza",
-              "say": "Who's gonna do the change?"
+              "say": "Who's gonna do the change?",
+              "acting": "alarmed"
             },
             {
               "who": "driver",
-              "say": "You are, Earl. And I know what's in there."
+              "say": "You are, Earl. And I know what's in there.",
+              "acting": "scheming, point@Earl, pizza:dreading"
             },
             {
               "do": "handsUp",
@@ -966,18 +1047,21 @@
           "steps": [
             {
               "who": "pizza",
-              "say": "So does she still get ten percent?"
+              "say": "So does she still get ten percent?",
+              "acting": "confused, scratch"
             },
             {
               "who": "clerk",
-              "say": "No!"
+              "say": "No!",
+              "acting": "fuming, chop"
             },
             {
               "wait": 2
             },
             {
               "who": "pizza",
-              "say": "I'm just gonna put it in the box."
+              "say": "I'm just gonna put it in the box.",
+              "acting": "sheepish, whoa"
             }
           ],
           "done": true
@@ -999,7 +1083,8 @@
           "steps": [
             {
               "who": "pizza",
-              "say": "Oh Lord. Oh Lord, that's Delphine. That's Delphine."
+              "say": "Oh Lord. Oh Lord, that's Delphine. That's Delphine.",
+              "acting": "devastated, plead@Lord, stunned@Delphine"
             }
           ],
           "done": true

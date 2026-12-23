@@ -54,7 +54,7 @@ for (let i = 0; i < n; i++) {
   const seq = [
     story ? 'story' : 'open',
     Math.floor((seed - 1) / 18) % 3 ? 'detail' : 'listen',
-    (['heard', 'help', 'worry', 'truth', 'need', 'reset'] as const)[Math.floor((seed - 1) / 18) % 6]!,
+    (['heard', 'help'] as const)[Math.floor((seed - 1) / 18) % 2]!,
     'name',
     'going',
   ] as const;

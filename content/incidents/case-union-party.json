@@ -452,23 +452,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "There he is! There he is! Somebody get him a hat!"
+              "say": "There he is! There he is! Somebody get him a hat!",
+              "acting": "bragging, openUp, laughing@hat"
             },
             {
               "who": "officer",
-              "say": "Hey, Darnell."
+              "say": "Hey, Darnell.",
+              "acting": "driver:amused"
             },
             {
               "who": "driver",
-              "say": "You got here late, man! It's almost, what time is it? Kara, what time is it?"
+              "say": "You got here late, man! It's almost, what time is it? Kara, what time is it?",
+              "acting": "amused, watch, confused@what time is it"
             },
             {
               "who": "kara",
-              "say": "I don't know. It's leave. There's no time."
+              "say": "I don't know. It's leave. There's no time.",
+              "acting": "bored, shrug"
             },
             {
               "who": "neighbor",
-              "say": "It's one in the morning!"
+              "say": "It's one in the morning!",
+              "acting": "furious, yelling"
             }
           ],
           "next": "noise"
@@ -478,15 +483,18 @@
           "steps": [
             {
               "who": "neighbor",
-              "say": "Eleven times! I called eleven goddamn times, and it's you? One guy?"
+              "say": "Eleven times! I called eleven goddamn times, and it's you? One guy?",
+              "acting": "furious, count@Eleven, disbelief@One guy, driver:amused"
             },
             {
               "who": "driver",
-              "say": "Ma'am! Ma'am, we got your notes!"
+              "say": "Ma'am! Ma'am, we got your notes!",
+              "acting": "forcedSmile, whoa, amused@notes"
             },
             {
               "who": "neighbor",
-              "say": "They weren't notes! They were under your door because you wouldn't open it!"
+              "say": "They weren't notes! They were under your door because you wouldn't open it!",
+              "acting": "disbelief, chop"
             }
           ],
           "next": "noise"
@@ -496,15 +504,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Brother! Are you working? He's working! Who's got him working?"
+              "say": "Brother! Are you working? He's working! Who's got him working?",
+              "acting": "mockShock, openUp, disbelief@Who's got him"
             },
             {
               "who": "officer",
-              "say": "Everybody else is here."
+              "say": "Everybody else is here.",
+              "acting": "driver:amused"
             },
             {
               "who": "driver",
-              "say": "That's what I'm saying! Take the night off!"
+              "say": "That's what I'm saying! Take the night off!",
+              "acting": "bragging, slap"
             }
           ],
           "next": "noise"
@@ -514,39 +525,48 @@
           "steps": [
             {
               "who": "officer",
-              "say": "We got a noise complaint. We got a bunch of them, actually."
+              "say": "We got a noise complaint. We got a bunch of them, actually.",
+              "acting": "driver:caught, neighbor:smug"
             },
             {
               "who": "driver",
-              "say": "From who?"
+              "say": "From who?",
+              "acting": "innocent, cock"
             },
             {
               "who": "neighbor",
-              "say": "From me! I'm standing right here!"
+              "say": "From me! I'm standing right here!",
+              "acting": "disbelief, self"
             },
             {
               "who": "driver",
-              "say": "Okay, but who else?"
+              "say": "Okay, but who else?",
+              "acting": "forcedSmile, cock, neighbor:fuming"
             },
             {
               "who": "mom",
-              "say": "Is he here officially? If it's official, we need forty-eight hours."
+              "say": "Is he here officially? If it's official, we need forty-eight hours.",
+              "acting": "stubborn, count@forty-eight"
             },
             {
               "who": "officer",
-              "say": "Can you just turn it down?"
+              "say": "Can you just turn it down?",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "What?"
+              "say": "What?",
+              "acting": "confused, cock"
             },
             {
               "who": "officer",
-              "say": "Turn it down!"
+              "say": "Turn it down!",
+              "acting": "driver:confused, neighbor:hopeful"
             },
             {
               "who": "driver",
-              "say": "I can't hear you, man, it's really loud in here!"
+              "say": "I can't hear you, man, it's really loud in here!",
+              "acting": "confused, headBack, amused@really loud"
             }
           ],
           "fork": {
@@ -554,17 +574,20 @@
               {
                 "label": "Turn it off, Darnell",
                 "say": "Turn the music off! Right now!",
-                "next": "off"
+                "next": "off",
+                "acting": "driver:mockShock, neighbor:smug"
               },
               {
                 "label": "How long has this been going?",
                 "say": "How long has this been going on?",
-                "next": "long"
+                "next": "long",
+                "acting": "driver:evasive, kara:caught"
               },
               {
                 "label": "What's she been hearing?",
                 "say": "Ma'am, what's been going on over there?",
-                "next": "neighbor"
+                "next": "neighbor",
+                "acting": "neighbor:lightbulb, driver:caught"
               }
             ]
           }
@@ -574,11 +597,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Off? Or down? Because down, we can talk about."
+              "say": "Off? Or down? Because down, we can talk about.",
+              "acting": "bargaining, cock, pinch@down"
             },
             {
               "who": "mom",
-              "say": "Nobody touch the volume! We voted on the volume!"
+              "say": "Nobody touch the volume! We voted on the volume!",
+              "acting": "stubborn, stop"
             }
           ],
           "next": "cake"
@@ -588,19 +613,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "We just started."
+              "say": "We just started.",
+              "acting": "innocent, whoa"
             },
             {
               "who": "kara",
-              "say": "We started at lunch."
+              "say": "We started at lunch.",
+              "acting": "deadpan, driver:caught"
             },
             {
               "who": "driver",
-              "say": "Kara."
+              "say": "Kara.",
+              "acting": "embarrassed, headBack"
             },
             {
               "who": "kara",
-              "say": "Yesterday."
+              "say": "Yesterday.",
+              "acting": "deadpan, neighbor:mockShock"
             }
           ],
           "next": "cake"
@@ -610,11 +639,13 @@
           "steps": [
             {
               "who": "neighbor",
-              "say": "I'll tell you what's been going on! They've got one song! It's one song, and they all yell at the end of it, and then there's somebody jumping! Somebody's been jumping up and down since nine o'clock!"
+              "say": "I'll tell you what's been going on! They've got one song! It's one song, and they all yell at the end of it, and then there's somebody jumping! Somebody's been jumping up and down since nine o'clock!",
+              "acting": "exhausted, count@one song, fling@yell, bounce@jumping up, driver:evasive"
             },
             {
               "who": "driver",
-              "say": "Nobody's jumping."
+              "say": "Nobody's jumping.",
+              "acting": "innocent, shake"
             }
           ],
           "next": "cake"
@@ -631,15 +662,18 @@
             },
             {
               "who": "mom",
-              "say": "Did he get cake?"
+              "say": "Did he get cake?",
+              "acting": "hopeful, cock"
             },
             {
               "who": "officer",
-              "say": "I don't want cake."
+              "say": "I don't want cake.",
+              "acting": "mom:offended"
             },
             {
               "who": "mom",
-              "say": "He's gotta have cake. It's in the budget."
+              "say": "He's gotta have cake. It's in the budget.",
+              "acting": "judgmental, chop"
             },
             {
               "act": {
@@ -650,11 +684,13 @@
             },
             {
               "who": "driver",
-              "say": "Take the cake, man. Take the cake, tell her you yelled at us, everybody's happy."
+              "say": "Take the cake, man. Take the cake, tell her you yelled at us, everybody's happy.",
+              "acting": "bargaining, whispering@tell her, forcedSmile@happy, neighbor:disbelief@tell her"
             },
             {
               "who": "neighbor",
-              "say": "I can hear you! I'm right here!"
+              "say": "I can hear you! I'm right here!",
+              "acting": "disbelief, point"
             }
           ],
           "fork": {
@@ -662,18 +698,21 @@
               {
                 "label": "Who's jumping?",
                 "say": "Who's been jumping?",
-                "next": "jump"
+                "next": "jump",
+                "acting": "driver:caught, neighbor:lightbulb"
               },
               {
                 "label": "Is that Dutch?",
                 "say": "Is that Dutch up there?",
                 "if": "sawBrace",
-                "next": "dutch"
+                "next": "dutch",
+                "acting": "driver:caught"
               },
               {
                 "label": "Let me see inside",
                 "say": "Step back. Let me take a look inside.",
-                "next": "inside"
+                "next": "inside",
+                "acting": "driver:panicked, neighbor:smug"
               }
             ],
             "silence": {
@@ -687,7 +726,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Nobody."
+              "say": "Nobody.",
+              "acting": "innocent, shake"
             },
             {
               "act": {
@@ -698,15 +738,18 @@
             },
             {
               "who": "neighbor",
-              "say": "The one with the neck!"
+              "say": "The one with the neck!",
+              "acting": "disgusted, point, driver:caught"
             },
             {
               "who": "officer",
-              "say": "The neck?"
+              "say": "The neck?",
+              "acting": "driver:caught"
             },
             {
               "who": "neighbor",
-              "say": "He's got the thing on his neck! He's on the table! I can see him from my kitchen!"
+              "say": "He's got the thing on his neck! He's on the table! I can see him from my kitchen!",
+              "acting": "disbelief, roll, point@kitchen"
             }
           ],
           "next": "dutch"
@@ -716,26 +759,31 @@
           "steps": [
             {
               "who": "driver",
-              "say": "It's just people! It's just the guys! You know everybody!"
+              "say": "It's just people! It's just the guys! You know everybody!",
+              "acting": "forcedSmile, whoa, panicked@You know"
             },
             {
               "who": "kara",
-              "say": "Is he recording?"
+              "say": "Is he recording?",
+              "acting": "dreading, driver:confused"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Is that on?"
+              "say": "Is that on?",
+              "acting": "alarmed, point"
             },
             {
               "who": "officer",
-              "say": "Yeah. It's on."
+              "say": "Yeah. It's on.",
+              "acting": "driver:panicked, kara:caught, mom:dreading"
             },
             {
               "who": "driver",
-              "say": "Kill the music! Kill it! Everybody up! Everybody come say hi!"
+              "say": "Kill the music! Kill it! Everybody up! Everybody come say hi!",
+              "acting": "panicked, chop, forcedSmile@say hi"
             },
             {
               "act": {
@@ -754,35 +802,43 @@
             },
             {
               "who": "officer",
-              "say": "Is that Dutch?"
+              "say": "Is that Dutch?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Who?"
+              "say": "Who?",
+              "acting": "innocent, scan"
             },
             {
               "who": "officer",
-              "say": "On the table. Dutch is out on a broken back."
+              "say": "On the table. Dutch is out on a broken back.",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
-              "say": "He's stretching."
+              "say": "He's stretching.",
+              "acting": "innocent, shrug"
             },
             {
               "who": "kara",
-              "say": "He was doing the worm."
+              "say": "He was doing the worm.",
+              "acting": "deadpan, driver:mockShock"
             },
             {
               "who": "driver",
-              "say": "Kara! Jesus Christ, Kara!"
+              "say": "Kara! Jesus Christ, Kara!",
+              "acting": "devastated, facepalm"
             },
             {
               "who": "mom",
-              "say": "The doctor told him to move around! It's in his plan!"
+              "say": "The doctor told him to move around! It's in his plan!",
+              "acting": "defiant, chop"
             },
             {
               "who": "neighbor",
-              "say": "He's been moving around since nine o'clock!"
+              "say": "He's been moving around since nine o'clock!",
+              "acting": "fuming, watch"
             },
             {
               "act": {
@@ -793,7 +849,8 @@
             },
             {
               "who": "officer",
-              "say": "Dutch! Get down off the table!"
+              "say": "Dutch! Get down off the table!",
+              "acting": "driver:panicked"
             },
             {
               "wait": 2
@@ -815,7 +872,8 @@
             },
             {
               "who": "driver",
-              "say": "Help him down! Somebody hold his back! No, the other side, it's the lower one!"
+              "say": "Help him down! Somebody hold his back! No, the other side, it's the lower one!",
+              "acting": "panicked, point@other side, wincing@lower one"
             }
           ],
           "fork": {
@@ -823,23 +881,27 @@
               {
                 "label": "I didn't see it. Turn it down",
                 "say": "Turn it down, and Dutch goes home. Now.",
-                "next": "deal"
+                "next": "deal",
+                "acting": "driver:hopeful, neighbor:relieved"
               },
               {
                 "label": "This is on camera, Darnell",
                 "say": "You know this is all on camera, right?",
-                "next": "camera"
+                "next": "camera",
+                "acting": "driver:stunned, mom:dreading"
               },
               {
                 "label": "Party's over. Everybody out",
                 "say": "That's it. Everybody out.",
-                "next": "over"
+                "next": "over",
+                "acting": "driver:mockShock, neighbor:relieved, kara:disappointed"
               },
               {
                 "label": "Arrest him",
                 "say": "Turn around, Darnell. I've had it.",
                 "cmd": "behind",
-                "next": "arrest"
+                "next": "arrest",
+                "acting": "driver:disbelief, neighbor:smug"
               }
             ]
           }
@@ -861,42 +923,51 @@
             },
             {
               "who": "driver",
-              "say": "Done! That's a deal! Dutch, get your coat!"
+              "say": "Done! That's a deal! Dutch, get your coat!",
+              "acting": "relieved, clap, point@Dutch"
             },
             {
               "who": "mom",
-              "say": "We've gotta vote on it."
+              "say": "We've gotta vote on it.",
+              "acting": "stubborn, stop"
             },
             {
               "who": "driver",
-              "say": "We're not voting on it!"
+              "say": "We're not voting on it!",
+              "acting": "irritated, chop"
             },
             {
               "who": "neighbor",
-              "say": "So it's gonna be quiet?"
+              "say": "So it's gonna be quiet?",
+              "acting": "skeptical, cock"
             },
             {
               "who": "officer",
-              "say": "Yeah. It's gonna be quiet."
+              "say": "Yeah. It's gonna be quiet.",
+              "acting": "neighbor:suspicious"
             },
             {
               "who": "neighbor",
-              "say": "You said that on Thursday."
+              "say": "You said that on Thursday.",
+              "acting": "skeptical"
             },
             {
               "who": "officer",
-              "say": "I wasn't here Thursday."
+              "say": "I wasn't here Thursday.",
+              "acting": "neighbor:confused"
             },
             {
               "who": "neighbor",
-              "say": "Well, somebody said it."
+              "say": "Well, somebody said it.",
+              "acting": "sulking"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "You sure you don't want cake?"
+              "say": "You sure you don't want cake?",
+              "acting": "hopeful, thumb"
             }
           ],
           "end": 5,
@@ -907,38 +978,46 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Turn it off."
+              "say": "Turn it off.",
+              "acting": "whispering, dreading"
             },
             {
               "who": "officer",
-              "say": "I can't turn it off."
+              "say": "I can't turn it off.",
+              "acting": "driver:panicked"
             },
             {
               "who": "driver",
-              "say": "Everybody turns it off! Kara turns hers off to eat!"
+              "say": "Everybody turns it off! Kara turns hers off to eat!",
+              "acting": "disbelief, thumb, kara:caught@eat"
             },
             {
               "who": "kara",
-              "say": "I lost mine."
+              "say": "I lost mine.",
+              "acting": "deadpan, shrug"
             },
             {
               "who": "driver",
-              "say": "Okay. Okay, so what do you want? You want days? I can get you days."
+              "say": "Okay. Okay, so what do you want? You want days? I can get you days.",
+              "acting": "bargaining, rubHands, scheming@I can get"
             },
             {
               "who": "officer",
-              "say": "I want it quiet."
+              "say": "I want it quiet.",
+              "acting": "driver:stunned"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "That's it? That's all you want?"
+              "say": "That's it? That's all you want?",
+              "acting": "disbelief, cock"
             },
             {
               "who": "neighbor",
-              "say": "That's all I want! That's all I've wanted since yesterday!"
+              "say": "That's all I want! That's all I've wanted since yesterday!",
+              "acting": "wailing, openUp"
             },
             {
               "act": {
@@ -956,7 +1035,8 @@
             },
             {
               "who": "driver",
-              "say": "Okay! Everybody out! Shoes in your hands! Go down quiet!"
+              "say": "Okay! Everybody out! Shoes in your hands! Go down quiet!",
+              "acting": "relieved, clap, whispering@quiet"
             }
           ],
           "end": 5,
@@ -967,23 +1047,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Where are they gonna go? They all live with somebody!"
+              "say": "Where are they gonna go? They all live with somebody!",
+              "acting": "dreading, openUp"
             },
             {
               "who": "mom",
-              "say": "I'm filing a grievance."
+              "say": "I'm filing a grievance.",
+              "acting": "stubborn, write"
             },
             {
               "who": "officer",
-              "say": "Okay."
+              "say": "Okay.",
+              "acting": "mom:proud"
             },
             {
               "who": "mom",
-              "say": "I'm filing it right now. Who's got a pen?"
+              "say": "I'm filing it right now. Who's got a pen?",
+              "acting": "fuming, scan"
             },
             {
               "who": "kara",
-              "say": "He had us come here so nobody would see."
+              "say": "He had us come here so nobody would see.",
+              "acting": "deadpan, thumb, driver:caught"
             },
             {
               "wait": 2
@@ -997,7 +1082,8 @@
             },
             {
               "who": "neighbor",
-              "say": "I see everything! I live here!"
+              "say": "I see everything! I live here!",
+              "acting": "bragging, point"
             },
             {
               "act": {
@@ -1015,7 +1101,8 @@
             },
             {
               "who": "driver",
-              "say": "Okay. Fine. Everybody get your stuff. Dutch, act hurt."
+              "say": "Okay. Fine. Everybody get your stuff. Dutch, act hurt.",
+              "acting": "resigned, clap, whispering@act hurt"
             }
           ],
           "end": 5,
@@ -1026,19 +1113,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "You can't arrest me! I'm your rep!"
+              "say": "You can't arrest me! I'm your rep!",
+              "acting": "mockShock, self, stop"
             },
             {
               "who": "officer",
-              "say": "Turn around."
+              "say": "Turn around.",
+              "acting": "driver:disbelief"
             },
             {
               "who": "driver",
-              "say": "Who are you gonna call for this? Who are you gonna call, you've gotta call me!"
+              "say": "Who are you gonna call for this? Who are you gonna call, you've gotta call me!",
+              "acting": "disbelief, laughing@call me, openUp"
             },
             {
               "who": "mom",
-              "say": "He's right. He'd have to call him."
+              "say": "He's right. He'd have to call him.",
+              "acting": "judgmental, slowNod"
             },
             {
               "do": "handsUp",
@@ -1061,19 +1152,23 @@
           "steps": [
             {
               "who": "kara",
-              "say": "So who's working tomorrow?"
+              "say": "So who's working tomorrow?",
+              "acting": "bored, scan"
             },
             {
               "who": "officer",
-              "say": "Me."
+              "say": "Me.",
+              "acting": "kara:amused"
             },
             {
               "who": "kara",
-              "say": "Just you?"
+              "say": "Just you?",
+              "acting": "confused, cock"
             },
             {
               "who": "mom",
-              "say": "He's still gotta have cake."
+              "say": "He's still gotta have cake.",
+              "acting": "stubborn, thumb"
             }
           ],
           "done": true
@@ -1095,11 +1190,13 @@
           "steps": [
             {
               "who": "mom",
-              "say": "Nobody touch anything! Nobody say anything! Nobody was here!"
+              "say": "Nobody touch anything! Nobody say anything! Nobody was here!",
+              "acting": "panicked, stop"
             },
             {
               "who": "neighbor",
-              "say": "I was here! I saw all of it!"
+              "say": "I was here! I saw all of it!",
+              "acting": "furious, self"
             }
           ],
           "done": true

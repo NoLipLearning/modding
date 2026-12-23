@@ -539,20 +539,24 @@
           "steps": [
             {
               "who": "hoa",
-              "say": "Are you here about the noise or the bins?"
+              "say": "Are you here about the noise or the bins?",
+              "acting": "irritated, cock"
             },
             {
               "who": "officer",
-              "say": "Ma'am, get down!"
+              "say": "Ma'am, get down!",
+              "acting": "hoa:suspicious"
             },
             {
               "who": "hoa",
-              "say": "I called at ten, and I called at eleven, and they said somebody would-"
+              "say": "I called at ten, and I called at eleven, and they said somebody would-",
+              "acting": "offended, count@ten"
             },
             {
               "who": "officer",
               "say": "Get down!",
-              "gap": 0
+              "gap": 0,
+              "acting": "hoa:stubborn"
             },
             {
               "act": {
@@ -562,7 +566,8 @@
             },
             {
               "who": "hoa",
-              "say": "I'm down! I'm down! I'm in the hedge!"
+              "say": "I'm down! I'm down! I'm in the hedge!",
+              "acting": "terrified, whoa, offended@hedge"
             }
           ],
           "done": true
@@ -584,19 +589,23 @@
           "steps": [
             {
               "who": "extra2",
-              "say": "Police! It's the police!"
+              "say": "Police! It's the police!",
+              "acting": "panicked, point"
             },
             {
               "who": "driver",
-              "say": "Who called the police?"
+              "say": "Who called the police?",
+              "acting": "furious, openUp"
             },
             {
               "who": "extra2",
-              "say": "I don't know! Nobody!"
+              "say": "I don't know! Nobody!",
+              "acting": "panicked, noNo, confused@Nobody"
             },
             {
               "who": "driver",
-              "say": "Well, somebody called them!"
+              "say": "Well, somebody called them!",
+              "acting": "disbelief, fling"
             }
           ],
           "done": true
@@ -618,15 +627,18 @@
           "steps": [
             {
               "who": "extra1",
-              "say": "You're supposed to call me first! It goes to me first!"
+              "say": "You're supposed to call me first! It goes to me first!",
+              "acting": "offended, self@me first"
             },
             {
               "who": "driver",
-              "say": "I'm calling you now!"
+              "say": "I'm calling you now!",
+              "acting": "irritated, fling"
             },
             {
               "who": "extra1",
-              "say": "That's not first!"
+              "say": "That's not first!",
+              "acting": "offended, chop"
             }
           ],
           "done": true
@@ -649,30 +661,36 @@
           "steps": [
             {
               "who": "lawyer",
-              "say": "Nobody say anything!"
+              "say": "Nobody say anything!",
+              "acting": "alarmed, stop, yelling@say anything"
             },
             {
               "who": "driver",
-              "say": "We're a little busy, Warren!"
+              "say": "We're a little busy, Warren!",
+              "acting": "exhausted, fling"
             },
             {
               "who": "lawyer",
-              "say": "That's fine! Don't say anything!"
+              "say": "That's fine! Don't say anything!",
+              "acting": "forcedSmile, stop@Don't say"
             },
             {
               "wait": 1.4
             },
             {
               "who": "lawyer",
-              "say": "Officer! I represent those gentlemen!"
+              "say": "Officer! I represent those gentlemen!",
+              "acting": "forcedSmile, sweep@gentlemen"
             },
             {
               "who": "officer",
-              "say": "They're shooting at me!"
+              "say": "They're shooting at me!",
+              "acting": "lawyer:sheepish"
             },
             {
               "who": "lawyer",
-              "say": "I'd advise them to stop."
+              "say": "I'd advise them to stop.",
+              "acting": "deadpan"
             }
           ],
           "done": true
@@ -694,23 +712,28 @@
           "steps": [
             {
               "who": "extra3",
-              "say": "I'd like to come out!"
+              "say": "I'd like to come out!",
+              "acting": "terrified, pleading@come out"
             },
             {
               "who": "driver",
-              "say": "Nobody's coming out!"
+              "say": "Nobody's coming out!",
+              "acting": "furious, chop"
             },
             {
               "who": "extra3",
-              "say": "I only do the books!"
+              "say": "I only do the books!",
+              "acting": "pleading, noNo"
             },
             {
               "who": "driver",
-              "say": "You're why we're here! You sent it to everybody!"
+              "say": "You're why we're here! You sent it to everybody!",
+              "acting": "disbelief, sweep@everybody"
             },
             {
               "who": "extra3",
-              "say": "You said keep everybody in the loop!"
+              "say": "You said keep everybody in the loop!",
+              "acting": "hurt, openUp"
             }
           ],
           "done": true
@@ -732,15 +755,18 @@
           "steps": [
             {
               "who": "extra2",
-              "say": "This isn't even my shift!"
+              "say": "This isn't even my shift!",
+              "acting": "wailing, fling"
             },
             {
               "who": "extra1",
-              "say": "Get down!"
+              "say": "Get down!",
+              "acting": "alarmed, pointDown"
             },
             {
               "who": "extra2",
-              "say": "I switched with Greg!"
+              "say": "I switched with Greg!",
+              "acting": "devastated"
             }
           ],
           "done": true
@@ -760,7 +786,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "What's this about?"
+              "say": "What's this about?",
+              "acting": "driver:evasive"
             }
           ],
           "branch": [
@@ -778,25 +805,30 @@
           "steps": [
             {
               "who": "driver",
-              "say": "It was a, there was a discrepancy."
+              "say": "It was a, there was a discrepancy.",
+              "acting": "embarrassed, roll@there was a, forcedSmile@discrepancy"
             },
             {
               "who": "officer",
-              "say": "A what?"
+              "say": "A what?",
+              "acting": "driver:embarrassed"
             },
             {
               "who": "driver",
-              "say": "We were forty short, and it got emotional."
+              "say": "We were forty short, and it got emotional.",
+              "acting": "ashamed, count@forty short, chokingUp@emotional"
             },
             {
               "who": "extra3",
               "say": "It was forty-one.",
-              "if": "!apart:extra3,driver,25"
+              "if": "!apart:extra3,driver,25",
+              "acting": "deadpan, count"
             },
             {
               "who": "driver",
               "say": "Not now, Dennis!",
-              "if": "!apart:extra3,driver,25"
+              "if": "!apart:extra3,driver,25",
+              "acting": "fuming, headBack"
             }
           ],
           "next": "ask"
@@ -806,23 +838,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "We hit the number."
+              "say": "We hit the number.",
+              "acting": "proud, slowNod"
             },
             {
               "who": "officer",
-              "say": "What number?"
+              "say": "What number?",
+              "acting": "driver:sheepish"
             },
             {
               "who": "driver",
-              "say": "The number. It's a good quarter, everybody was happy, and Lyle got his out, and then everybody got theirs out."
+              "say": "The number. It's a good quarter, everybody was happy, and Lyle got his out, and then everybody got theirs out.",
+              "acting": "bragging, count@good quarter, remembering@Lyle, ashamed@theirs out"
             },
             {
               "who": "officer",
-              "say": "You were celebrating?"
+              "say": "You were celebrating?",
+              "acting": "driver:embarrassed"
             },
             {
               "who": "driver",
-              "say": "It's been a really hard year."
+              "say": "It's been a really hard year.",
+              "acting": "chokingUp, sag"
             }
           ],
           "next": "ask"
@@ -835,12 +872,14 @@
               {
                 "label": "Who's in charge here?",
                 "next": "boss",
-                "say": "Who's in charge here?"
+                "say": "Who's in charge here?",
+                "acting": "driver:sheepish"
               },
               {
                 "label": "What's in the containers?",
                 "next": "tile",
-                "say": "What's in the containers?"
+                "say": "What's in the containers?",
+                "acting": "driver:caught"
               }
             ],
             "silence": {
@@ -854,18 +893,21 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Me. Well, regionally."
+              "say": "Me. Well, regionally.",
+              "acting": "proud, self@Me, sheepish@regionally"
             },
             {
               "who": "officer",
-              "say": "Who's over you?"
+              "say": "Who's over you?",
+              "acting": "driver:dreading"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "I'm not gonna say that out loud."
+              "say": "I'm not gonna say that out loud.",
+              "acting": "whispering, lookUp, noNo@not gonna"
             }
           ],
           "next": "bins"
@@ -875,20 +917,24 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Tile."
+              "say": "Tile.",
+              "acting": "deadpan"
             },
             {
               "who": "officer",
-              "say": "Tile?"
+              "say": "Tile?",
+              "acting": "driver:deadpan"
             },
             {
               "who": "driver",
-              "say": "Mostly tile."
+              "say": "Mostly tile.",
+              "acting": "evasive, lookAway@Mostly"
             },
             {
               "who": "lawyer",
               "say": "Stop talking!",
-              "if": "!apart:lawyer,driver,70"
+              "if": "!apart:lawyer,driver,70",
+              "acting": "panicked, stop"
             }
           ],
           "next": "bins"
@@ -902,17 +948,20 @@
             {
               "who": "hoa",
               "say": "Is it over? Can I stand up?",
-              "if": "!apart:hoa,officer,70"
+              "if": "!apart:hoa,officer,70",
+              "acting": "terrified, scan"
             },
             {
               "who": "officer",
               "say": "Yeah. You can stand up.",
-              "if": "!apart:hoa,officer,70"
+              "if": "!apart:hoa,officer,70",
+              "acting": "driver:relieved"
             },
             {
               "who": "hoa",
               "say": "So who do I talk to about the bins?",
-              "if": "!apart:hoa,officer,70"
+              "if": "!apart:hoa,officer,70",
+              "acting": "stubborn, cock, irritated@bins"
             }
           ],
           "done": true

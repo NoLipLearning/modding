@@ -27,7 +27,7 @@ type Spoken = {
 export type LineAct = { at: number; who: string; do: BeatName; hand?: 'left' };
 
 /** What to do instead of the ones that look like going for something. */
-const SAFE: Partial<Record<BeatName, BeatName>> = { self: 'palm', thumb: 'outThere', slap: 'chop' };
+export const SAFE: Partial<Record<BeatName, BeatName>> = { self: 'palm', thumb: 'outThere', slap: 'chop' };
 const TALKS: readonly DriverState[] = ['in_car', 'standing', 'hands_up', 'kneeling'];
 const CIV_TALKS: readonly Civilian['state'][] = ['idle', 'argue', 'film', 'cower'];
 /** Shorter than this, a line is over before a hand gets anywhere (seconds). */

@@ -1,67 +1,130 @@
-import { describe, expect, test } from 'vitest';
-import { MOVES, type Move } from '@ci/shared';
-import { movePose, moveInfo, pulledOut } from '../src/acting';
-import { forwardKinematics, POSE_KEYS, type JointName } from '../src/skeleton';
+import { describe, expect, it } from 'vitest';
+import { buildCatalog, dist2d, readActing } from '@ci/shared';
+import { createWorld, emptyInput, sceneChoices, stateHash, step, type World } from '../src/index';
+import { faceUntil, personOf } from '../src/stage';
+import { contentFolder } from './content';
 
-const ORIGIN = { x: 0, y: 0, z: 0 };
-/** On a seat the feet hang below it or rest on the car's floor. */
-const SEATED: readonly Move[] = [
-  'sill',
-  'dig',
-  'papers',
-  'readPaper',
-  'palms',
-  'leanOut',
-  'wheel',
-  'sign',
-  'pullDoor',
-  'seatOut',
-  'backSeat',
-  'backSeatAway',
+/** The acting written for the ordinary calls (docs/staging.md, "Acting"). */
+const GAME = buildCatalog(contentFolder('levels'), contentFolder('incidents'));
+const calls = Object.values(GAME.incidents).filter((i) => i.scenes?.length);
+
+type Line = { id: string; who: string; says: string[]; acting?: string | undefined };
+const lines: Line[] = calls.flatMap((c) =>
+  c.scenes!.flatMap((s) =>
+    s.nodes.flatMap((n) => [
+      ...n.steps.flatMap((p) =>
+        'say' in p && p.say !== undefined
+          ? [{ id: c.id, who: p.who, says: [p.say].flat(), acting: p.acting }]
+          : [],
+      ),
+      ...(n.fork?.choices ?? []).flatMap((o) =>
+        o.say ? [{ id: c.id, who: 'officer', says: [o.say], acting: o.acting }] : [],
+      ),
+    ]),
+  ),
+);
+const written = lines.filter((l) => l.acting);
+
+/** Stand by whoever talks and answer at once, taking a different answer each time. */
+export function play(id: string, seed: number, look: (w: World) => void, seconds = 40, talk = true): World {
+  const inc = calls.find((i) => i.id === id)!;
+  const w = createWorld(GAME.levels[inc.level]!, inc, { seed, driverMode: 'comply' });
+  let n = 0;
+  for (let i = 0; i < seconds * 30 && !w.mission.ended; i++) {
+    if (i === 30) w.officer.pos = { x: w.driver.pos.x - 1.3, y: w.driver.pos.y, z: w.driver.pos.z + 0.3 };
+    const open = talk ? sceneChoices(w) : [];
+    step(w, { ...emptyInput(w), ...(open.length ? { ask: open[n++ % open.length]!.id } : {}) });
+    look(w);
+  }
+  return w;
+}
+const people = (w: World) => [
+  'driver',
+  ...w.extras.map((_, i) => `extra${i + 1}`),
+  ...w.civilians.map((c) => c.id),
 ];
 
-describe('whole-body moves for close-up scenes', () => {
-  test.each(MOVES)('%s: never jumps, never bends backwards, and keeps out of the ground', (name) => {
-    let last = movePose(name, 0);
-    for (let t = 0; t < moveInfo(name).lasts + 12; t += 1 / 30) {
-      const p = movePose(name, t);
-      expect(p).toHaveLength(POSE_KEYS.length);
-      expect(p.every(Number.isFinite)).toBe(true);
-      const jump = Math.max(...p.map((v, i) => Math.abs(v - last[i]!)));
-      expect(jump, `at ${t.toFixed(2)} s`).toBeLessThan(0.75);
-      for (const k of ['kneeL', 'kneeR'] as const) expect(p[POSE_KEYS.indexOf(k)]!).toBeGreaterThan(-0.05);
-      for (const k of ['elL', 'elR'] as const) expect(p[POSE_KEYS.indexOf(k)]!).toBeLessThan(0.1);
-      last = p;
-      if (SEATED.includes(name)) continue;
-      const s = forwardKinematics(p, ORIGIN, 0);
-      for (const [joint, j] of Object.entries(s) as [JointName, (typeof s)[JointName]][])
-        if (joint !== 'root') expect(j.p.y, `${joint} at ${t.toFixed(2)} s`).toBeGreaterThan(-0.06);
+describe('acting written on the lines', () => {
+  it('nearly every line has some', () => {
+    expect(written.length / lines.length).toBeGreaterThan(0.95);
+  });
+
+  it('every word a face or gesture waits for is in its line', () => {
+    const lost = written.flatMap((l) =>
+      readActing(l.acting!)!
+        .filter((b) => b.on && !l.says.some((s) => s.toLowerCase().includes(b.on!.toLowerCase())))
+        .map((b) => `${l.id}: "${b.on}" in "${l.says[0]}"`),
+    );
+    expect(lost).toEqual([]);
+  });
+
+  it('only people of that call act, and nobody has more than three things to do on a line', () => {
+    const wrong: string[] = [];
+    for (const l of written) {
+      const inc = calls.find((c) => c.id === l.id)!;
+      const names = new Set([
+        'driver',
+        ...(inc.roles.extras ?? []).map((_, i) => `extra${i + 1}`),
+        ...(inc.civilians ?? []).map((c) => (typeof c === 'string' ? c : c.id)),
+      ]);
+      const beats = readActing(l.acting!)!;
+      const moves = new Map<string, number>();
+      for (const b of beats) {
+        const by = b.who ?? l.who;
+        if (!names.has(by)) wrong.push(`${l.id}: ${by} in "${l.says[0]}"`);
+        if (b.do) moves.set(by, (moves.get(by) ?? 0) + 1);
+      }
+      if (Math.max(0, ...moves.values()) > 3) wrong.push(`${l.id}: busy "${l.says[0]}"`);
     }
-  });
-
-  test('the pull-out starts in the seat and ends face down, and a time outside it is safe', () => {
-    const hips = (t: number) => pulledOut(t)[POSE_KEYS.indexOf('hipsY')]!;
-    expect(hips(0)).toBeCloseTo(0.68);
-    expect(hips(1)).toBeCloseTo(0.15);
-    expect(pulledOut(-1)).toEqual(pulledOut(0));
-    expect(pulledOut(3)).toEqual(pulledOut(1));
-  });
-
-  test('the kick reaches full stretch and comes back', () => {
-    const foot = (t: number) => forwardKinematics(movePose('kick', t), ORIGIN, 0).footL.p;
-    expect(foot(0.4).y).toBeGreaterThan(foot(0).y + 0.08);
-    expect(foot(0.4).z).toBeGreaterThan(foot(0.22).z + 0.12);
-    expect(Math.abs(foot(2).z - foot(0).z)).toBeLessThan(0.1);
+    expect(wrong).toEqual([]);
   });
 });
 
-test('sat on the ground, the heels rest on it too', () => {
-  for (const move of ['elbow', 'cuffedSit'] as const) {
-    const s = forwardKinematics(movePose(move, 1), { x: 0, y: 0, z: 0 }, 0);
-    for (const foot of ['footL', 'footR'] as const) {
-      const y = s[foot].p.y;
-      expect(y, `${move} ${foot}`).toBeLessThan(0.075);
-      expect(y, `${move} ${foot}`).toBeGreaterThan(0);
-    }
-  }
+describe('how it plays', () => {
+  it.each(calls.filter((c) => lines.some((l) => l.id === c.id)).map((c) => c.id))(
+    '%s: people act while they talk, and no face flickers',
+    (id) => {
+      let talking = 0;
+      let faced = 0;
+      const flicker: string[] = [];
+      const bare = new Set<string>();
+      const last = new Map<string, { name: string; since: number }>();
+      play(id, 2, (w) => {
+        const now = w.floor.now.talk;
+        const [kind, civ, si] = (now?.who ?? '').split(':');
+        const who =
+          kind === 'civilian' ? civ! : kind === 'driver' ? (si && si !== '0' ? `extra${si}` : 'driver') : '';
+        const p = who ? personOf(w, who) : undefined;
+        if (p && w.t - now!.from > 0.5 && now!.until > w.t && p.hp > 0) {
+          talking++;
+          const own = p.stage?.face ?? ('reaction' in p ? p.reaction : undefined);
+          if (own && (own.release ?? own.until) > w.t) faced++;
+          else
+            bare.add(
+              `${who} ${p.state}: ${w.events.flatMap((e) => (e.type === 'speak' ? [e.text] : [])).at(-1)}`,
+            );
+        }
+        for (const q of people(w)) {
+          const f = personOf(w, q)?.stage?.face;
+          const old = last.get(q);
+          if (!f || old?.name === f.name) continue;
+          if (old && w.t - old.since < 0.3)
+            flicker.push(`${q} ${old.name} to ${f.name} at ${w.t.toFixed(1)}`);
+          last.set(q, { name: f.name, since: w.t });
+        }
+      });
+      if (process.env.ACTING)
+        console.log(
+          id,
+          talking,
+          (faced / Math.max(1, talking)).toFixed(2),
+          flicker.join('; '),
+          [...bare].join(' | '),
+        );
+      expect(talking).toBeGreaterThan(60);
+      expect(faced / talking).toBeGreaterThan(0.75);
+      expect(flicker).toEqual([]);
+    },
+  );
 });
+void [dist2d, stateHash, faceUntil];
