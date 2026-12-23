@@ -209,7 +209,11 @@ function placeSuspect(
     mouths.read(slot),
     attentive ? eyeState(f.t, seed, d.pos, d.yaw, target, d.personality) : 0,
     performance,
-    { speaking: mouths.speaking(slot), shock: shock && d.face === 'pain' },
+    {
+      speaking: mouths.speaking(slot),
+      shock: shock && d.face === 'pain',
+      gaze: d.ragdoll || d.phoneOut || d.face === 'pain' ? null : d.gaze === undefined ? target : d.gaze,
+    },
   );
 }
 
@@ -597,7 +601,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           mouths.read(slot),
           eyeState(f.t, speechSeed + i + 51, c.pos, c.yaw, f.officer.pos),
           performance,
-          { speaking: mouths.speaking(slot) },
+          {
+            speaking: mouths.speaking(slot),
+            gaze: c.phone ? null : c.gaze === undefined ? f.officer.pos : c.gaze,
+          },
         );
         h.phone.visible = c.phone;
         h.carry.hold(c.phone ? undefined : c.hold);
