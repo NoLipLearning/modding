@@ -298,11 +298,12 @@ function onScene(world: World, c: FireCrew, car: Vehicle | null): void {
   // The scene's own fire was put out before they got here. It thinks again when it sees them.
   const f = fireOf(world, c);
   if (f?.piece && !burning(f)) {
-    const again = lightFire(world, { x: f.x, y: 0, z: f.z, size: Math.max(0.9, f.size), cause: 'pump' });
+    const again = lightFire(world, { x: f.x, y: 0, z: f.z, size: Math.max(1.25, f.size), cause: 'pump' });
     if (again) {
       again.root = f.id;
       again.called = true;
-      again.heat = 0.5;
+      again.heat = 1.1;
+      again.creepAt = world.t + 2;
       c.fire = again.id;
     }
   }
@@ -513,6 +514,8 @@ function work(world: World, c: FireCrew, car: Vehicle | undefined): void {
       }
     } else if (!f || (!burning(f) && on > (f.outAt! < c.since ? 6 : 0))) {
       setPhase(world, c, 'soak');
+      // Nothing left to run from: what was on its way somewhere goes out, or it would light that behind their backs.
+      for (const l of world.fireLines ?? []) l.end ??= 'cut';
       c.nextYell = world.t + 0.4;
     }
     // One of the buckets came off the wrong shelf. It goes on as soon as they are winning.

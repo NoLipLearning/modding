@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { buildCatalog } from '@ci/shared';
 import { createWorld, doomCrew, emptyInput, ENGINE, lightFire, step, type World } from '../src/index';
 import { FUEL_SIZE, fuelOf, groundBurns, seatOn, solids, walled } from '../src/fuel';
+import { putOut } from '../src/fires';
 import { pointInBox } from '../src/raycastTags';
 import { CATALOG, contentFolder } from '../test/content';
 
@@ -92,6 +93,20 @@ describe('a fire anywhere', () => {
     const got = visit(gas, thing(gas, 0, 'pump'));
     expect(got.line).toBeGreaterThan(0);
     expect(gas.events.filter((e) => e.type === 'fire' && e.phase === 'lit').length).toBeGreaterThan(1);
+  });
+
+  test("the gas station call's own fire: put out before they come, it goes up again for them", () => {
+    for (const seed of [1, 2, 3]) {
+      const w = begin('real-ten-dollars-of-regular', seed);
+      const f = lightFire(w, { x: 11, y: 0, z: -1.7, size: 1, cause: 'piece', piece: 'fuel' })!;
+      for (let i = 0; i < 150; i++) step(w, emptyInput(w));
+      putOut(w, f);
+      expect(w.fireCrew).toBeUndefined();
+      for (let i = 0; i < 30 * 150 && w.fireCrew?.phase !== 'gone'; i++) step(w, emptyInput(w));
+      expect(w.fireCrew?.phase).toBe('gone');
+      expect(w.events.filter((e) => e.type === 'fire' && e.phase === 'lit').length).toBeGreaterThan(2);
+      expect(w.fires!.every((x) => x.outAt !== undefined)).toBe(true);
+    }
   });
 
   test('it only goes to what would burn, and not through walls', () => {
