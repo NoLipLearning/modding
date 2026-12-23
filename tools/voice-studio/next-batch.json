@@ -3933,6 +3933,66 @@
    "t": "Engine 1, respond to a fire. Police are on scene, so expect it to be worse."
   },
   {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-drones-on-its-31f416",
+   "t": "Copy, Unit 12. Drone's on its way with more."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/fleet-says-youre-good-bdcc1f",
+   "t": "Fleet says you're good."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/its-coming-unit-12-its-a-2ce370",
+   "t": "It's coming, Unit 12. It's a drone, it's doing its best."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-thats-your-ammo-its-8eaaf2",
+   "t": "Unit 12, that's your ammo. It's right next to you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-you-gotta-stop-the-0f13be",
+   "t": "Unit 12, you gotta stop the car. It can't fix it while you're driving it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-ammos-outside-the-d97ed9",
+   "t": "Unit 12, your ammo's outside. The drone doesn't do doors."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/yeah-fleet-saw-drones-coming-stay-48b219",
+   "t": "Yeah, fleet saw. Drone's coming, stay with the car."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/your-cars-fine-unit-12-theyre-6d93c5",
+   "t": "Your car's fine, Unit 12. They're sending the drone anyway, it's already up."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/unit-12-im-low-on-ammo-ede8cf",
+   "t": "Unit 12, I'm low on ammo. Can somebody bring me some?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/unit-12-my-cars-pretty-beat-5470c7",
+   "t": "Unit 12, my car's pretty beat up. Can fleet take a look?"
+  },
+  {
    "call": "traffic-stop",
    "who": "p-nervous",
    "k": "driver/okay-okay-youre-okay-2ba9d5",

@@ -1,11 +1,33 @@
-import { canClear, sceneChoices, sceneHasCall, seatOf, someoneInView, type World } from '@ci/sim';
+import {
+  canClear,
+  commandEnabled,
+  fleetCar,
+  lowOnAmmo,
+  needsFix,
+  sceneChoices,
+  sceneHasCall,
+  seatOf,
+  someoneInView,
+  type World,
+} from '@ci/sim';
 import { shownClock } from '../render/timeOfDay';
 import { keyLabel, type Action, type KeyMap } from '../keys';
 import { W, H } from '../render/renderer';
 import { drawPrompt } from './prompt';
 
 export type HintId =
-  'talk' | 'light' | 'reload' | 'notes' | 'lights' | 'crouch' | 'sprint' | 'search' | 'codeFour' | 'trunk';
+  | 'ammo'
+  | 'repair'
+  | 'talk'
+  | 'light'
+  | 'reload'
+  | 'notes'
+  | 'lights'
+  | 'crouch'
+  | 'sprint'
+  | 'search'
+  | 'codeFour'
+  | 'trunk';
 export type Hint = { id: HintId; key: string; text: string };
 
 /** A hint retires once its action has been used this many times (saved with the player). */
@@ -44,6 +66,8 @@ export function hintsNow(w: World, notesOpen: boolean): HintId[] {
   // On patrol: lights while driving with them off. (Get in and get out are on the use bar.)
   if (w.opts.patrol) {
     const seat = seatOf(w, 0);
+    const car = seat?.car ?? fleetCar(w);
+    if (car && needsFix(car) && !w.fleet?.jobs.length && commandEnabled(w, 'repair')) return ['repair'];
     // A pursuit asked for a spike strip and none is out yet: the strips are in the trunk (plan K7).
     const p = w.pursuit;
     if (!seat && p && (p.phase === 'coming' || p.phase === 'chase') && !o.strip && !w.strips?.length)
@@ -59,6 +83,7 @@ export function hintsNow(w: World, notesOpen: boolean): HintId[] {
   const shotAt = w.events.some((e) => e.type === 'shot' && e.by === 'driver' && w.t - e.t < 3);
   if (shotAt && !o.crouch) out.push('crouch');
   if (d.state === 'flee' && near > 4) out.push('sprint');
+  if (lowOnAmmo(w) && !w.fleet && commandEnabled(w, 'ammo')) out.push('ammo');
   const emptyGun = o.weapon === 1 && o.ammo === 0 && o.mags > 0;
   const emptyTaser = o.weapon === 2 && o.taser === 0 && o.taserSpares > 0;
   if ((emptyGun || emptyTaser) && w.t >= o.reloadUntil) out.push('reload');
@@ -73,6 +98,8 @@ export function hintsNow(w: World, notesOpen: boolean): HintId[] {
 }
 
 const TEXT: Record<HintId, string> = {
+  ammo: 'Hold: Radio for more ammo',
+  repair: 'Hold: Radio to get your car fixed',
   talk: 'Talk',
   light: 'Flashlight',
   reload: 'Reload',
@@ -85,6 +112,8 @@ const TEXT: Record<HintId, string> = {
   trunk: 'Spike strip: back of your car',
 };
 const KEY_OF: Record<HintId, Action> = {
+  ammo: 'talk',
+  repair: 'talk',
   talk: 'talk',
   light: 'light',
   reload: 'reload',
@@ -129,7 +158,8 @@ export function createHints(store: HintStore) {
         const e = w.events[seen]!;
         if ((e.oi ?? 0) !== 0) continue;
         if (e.type === 'search') store.use('search');
-        if (e.type === 'cmd' || e.type === 'ask') store.use('talk');
+        if (e.type === 'cmd' && (e.id === 'ammo' || e.id === 'repair')) store.use(e.id);
+        else if (e.type === 'cmd' || e.type === 'ask') store.use('talk');
         else if (e.type === 'reload') store.use('reload');
         else if (e.type === 'end' && e.reason === 'cleared') store.use('codeFour');
         else if (e.type === 'stripTaken') store.use('trunk');
