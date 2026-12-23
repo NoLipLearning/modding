@@ -103,13 +103,19 @@ Its `id` is letters, digits, `-` and `_`, without spaces.
 | `done`   | The scene is over and the call goes on by the ordinary rules.                                                                                              |
 | `end`    | The scene is over and so is the call, after this many seconds. Add `"reason": "warned"`, `"ticketed"` or `"cleared"` if that is how it goes on the record. |
 
-A choice is `label` (what the player reads, 34 letters at most), `say` (what the officer says; leave it
+A choice is `label` (what the player reads, 44 letters at most), `say` (what the officer says; leave it
 out for something done without a word), `next`, and if wanted `if` and `cmd`. `cmd` is an order from the
 wheel that means the same: `out`, `hands`, `stop`, `turn`, `walkback`, `knees`, `ground`, `drop`,
 `behind`, `comeHere`, `leave`, `getBack`; or a talk key: `warn`, `ticket`, `sobriety`, `arrest`,
 `license`; or a radio call: `ems`, `backup`, `plate`, `runLicense`, `shotsFired`, which is then really made,
 in the choice's own words. It counts from the moment only talk is left before the choice; earlier, an order stops the scene
 like any other. For anything but the radio it only picks the choice: the script still has to do what follows (`do`, `end`).
+
+**The player says the officer's side.** In an ordinary call a choice comes in the first seconds and then every few
+lines, with at least two things to say and a different answer to each. Nothing happens until the player picks, so
+there is no `silence`: write a "Say nothing" choice instead. `"once": true` makes a choice a side question: asked
+once, then the same choice comes back without it. `packages/sim/qa/choices.qa.test.ts` holds every call to this.
+Only the Real Calls, which play a real video, let the officer talk by himself.
 
 ## A step
 

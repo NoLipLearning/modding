@@ -1,4 +1,13 @@
-import { followUps, isAsk, lineLabel, louderNext, quickLines, type LineId, type World } from '@ci/sim';
+import {
+  followUps,
+  isAsk,
+  lineLabel,
+  louderNext,
+  quickLines,
+  sceneChoices,
+  type LineId,
+  type World,
+} from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
 import { fs } from './scale';
@@ -27,10 +36,11 @@ export function createQuick() {
     get sel() {
       return chosen ? Math.max(0, lines.indexOf(chosen)) : 0;
     },
-    /** Per frame: refresh the list. A line that went away, or a pause in scrolling, snaps back to the best line. */
+    /** Per frame: refresh the list. A line that went away, or a pause in scrolling, snaps back to the best line (never in a scene). */
     update(w: World, dt: number) {
       lines = quickLines(w);
-      idle += dt;
+      // In a scene the choice is the player's to think about: it stays where they put it.
+      idle = sceneChoices(w).length ? 0 : idle + dt;
       if (!chosen || !lines.includes(chosen) || idle > IDLE_S) reset();
     },
     /** Mouse wheel: down moves to the next line, up to the one before, wrapping around. */
