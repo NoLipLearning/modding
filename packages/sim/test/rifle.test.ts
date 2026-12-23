@@ -157,7 +157,8 @@ describe('rifle', () => {
     expect(pulls(w).length).toBe(n);
     run(w, rifleStats(w).reloadReadyAt + 0.1, { weapon: 4 });
     expect(lg.mag).toBe(20);
-    expect(lg.spare).toBe(3);
+    // One full magazine gone from the belt, and the three rounds from the old one kept.
+    expect(lg.spare).toBe(w.equipment.rifle!.magSize * (w.equipment.rifle!.mags - 2) + 3);
     lg.mag = 0;
     lg.spare = 0;
     step(w, { ...emptyInput(w), weapon: 4, fire: true });
