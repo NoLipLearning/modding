@@ -4,6 +4,7 @@
  * the drawn face, an eye by a wound swells shut, and every hit makes the whole face jump.
  */
 import * as THREE from 'three';
+import { bodyLit, setBodyLight } from './bodyLight';
 import type { Face } from '@ci/sim';
 import type { Speaking } from '../audio/mouthTrack';
 import type { Eyes } from './attention';
@@ -46,7 +47,7 @@ function picture(): Picture | null {
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -4,
   });
-  return { mat, g, tex };
+  return { mat: bodyLit(mat), g, tex };
 }
 
 /**
@@ -60,7 +61,10 @@ export function lookFrom(camera: THREE.Camera): void {
   camera.getWorldPosition(crowd.eye);
   camera.getWorldDirection(crowd.to);
   crowd.drawn = 0;
+  setBodyLight();
 }
+/** Close enough to the camera for real fingers instead of mittens. */
+export const viewerNear = (p: THREE.Vector3): boolean => crowd.eye.distanceToSquared(p) < 9 * 9;
 /** For checks: how many faces have been drawn so far. */
 export const facesDrawn = (): number => crowd.total;
 /** Seconds between drawings for somebody this far away, in front of the camera or not. */

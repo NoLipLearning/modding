@@ -226,7 +226,7 @@ function whoIsThere(
 function actingOf(
   scene: string,
   f: Frame,
-  p: { expression?: Frame['driver']['expression'] },
+  p: { expression?: Frame['driver']['expression']; hold?: string; phone?: boolean; phoneOut?: boolean },
   hurt: boolean,
 ): Pick<LifeInput, 'acting'> {
   if (scene.startsWith('real-')) return {};
@@ -235,7 +235,8 @@ function actingOf(
     [f.officer, ...(f.others ?? [])].some((o) => o.weapon > 0) ||
     [f.driver, ...(f.extras ?? [])].some((d) => d.gunOut || d.knifeOut);
   const e = p.expression;
-  return { acting: { off, ...(e?.take ? { take: { at: e.from, kind: e.take } } : {}) } };
+  const holding = !!(p.hold || p.phone || p.phoneOut);
+  return { acting: { off, holding, ...(e?.take ? { take: { at: e.from, kind: e.take } } : {}) } };
 }
 
 function placeSuspect(
@@ -278,6 +279,7 @@ function placeSuspect(
       voice: mouths.read(slot) & 3,
       lookAt: eyes,
       eyes: eyesOf(h),
+      ...(d.fingers ? { fingers: d.fingers } : {}),
       ...actingOf(scene, f, d, d.face === 'pain' || d.face === 'out'),
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
       ...((d.pose[6] ?? 0) > 0.58 && (d.pose[9] ?? 0) > 0.58 ? { armsHeld: true } : {}),
@@ -721,6 +723,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           voice: mouths.read(slot) & 3,
           lookAt: eyes,
           eyes: eyesOf(h),
+          ...(c.fingers ? { fingers: c.fingers } : {}),
           ...actingOf(speechScene, f, c, !!civFace(civHit[i], f.t)),
         });
         h.update(f.t);

@@ -1,6 +1,7 @@
 import type { World } from '../types';
 import { personOf } from '../stage';
 import type { Expression } from './expressions';
+import { toneOf } from '../laughs';
 import { canAct } from './gestures';
 
 /**
@@ -36,7 +37,8 @@ const drawn = (w: World) =>
 
 /** `who` has just pulled this face at what somebody else said: gives it a take, if there is room for one. */
 export function bigTake(world: World, who: string, name: Expression): void {
-  const kind = TAKES[name];
+  // The dry calls are played straight: there they go stiff, nobody jumps.
+  const kind = TAKES[name] && toneOf(world.incident) === 'dry' ? 'freeze' : TAKES[name];
   const s = world.scene;
   if (!kind || !s || NO_JOKE.includes(world.incident.id) || world.incident.real) return;
   if (s.took && world.t - s.took.t < TAKE_GAP) return;

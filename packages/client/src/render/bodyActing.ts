@@ -19,6 +19,8 @@ export type ActingInput = {
   lookAt: { x: number; z: number } | null;
   /** The hands are cuffed or full of work. */
   armsHeld?: boolean;
+  /** Something is in the right hand: it is not waved about, even when it hangs at the side. */
+  holding?: boolean;
   /** Nothing to act: a weapon is out, or they are hurt. */
   off?: boolean;
   /** The take that began at `at`. */
@@ -157,6 +159,7 @@ export function createBodyActing(seed: number) {
         // Only a hand with nothing to do: a gesture, a prop or crossed arms keep it.
         const idle =
           !f.armsHeld &&
+          !(i && f.holding) &&
           Math.abs(pose[sh] ?? 0) < 0.35 &&
           Math.abs(pose[sh + 1] ?? 0) < 0.35 &&
           Math.abs(pose[sh + 2] ?? 0) < 0.6;
@@ -171,13 +174,13 @@ export function createBodyActing(seed: number) {
 
       if (held > 0 || (s >= 0 && s < TAKE_S)) {
         const jump = took!.kind === 'jump';
-        const dip = jump ? smooth(s / 0.13) * (1 - smooth((s - 0.13) / 0.1)) * on : 0;
-        const u = s - (jump ? 0.15 : 0);
+        const dip = jump ? smooth(s / 0.2) * (1 - smooth((s - 0.2) / 0.18)) * on : 0;
+        const u = s - (jump ? 0.2 : 0);
         const gone = 1 - smooth((s - LET_GO) / (TAKE_S - LET_GO));
         // Past the mark and back once, then nothing moves until it is let go.
-        const up = u <= 0 ? 0 : (1 - Math.exp(-15 * u) * Math.cos(26 * u)) * gone * on;
+        const up = u <= 0 ? 0 : smooth(u / 0.12) * (1 - Math.exp(-9 * u) * Math.cos(16 * u)) * gone * on;
         const k = jump ? 1 : 0.45;
-        out.hipsY += -0.07 * dip + (jump ? 0.02 : -0.015) * up;
+        out.hipsY += -0.07 * dip - (jump ? 0 : 0.015) * up;
         out.thigh = -0.34 * dip - (jump ? 0 : 0.09) * up;
         out.knee = 0.68 * dip + (jump ? 0 : 0.18) * up;
         out.spineX += 0.22 * dip - (jump ? 0.32 : 0.1) * up;

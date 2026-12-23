@@ -1,5 +1,6 @@
 import { createDetail, fabricMask, supportsDetail } from './clothDetail';
 import * as THREE from 'three';
+import { bodyLit } from '../bodyLight';
 import { setFlat, toonGradient } from '../style';
 import { BODY_SCALE, type JointName } from '@ci/sim';
 import { SEGMENTS, SEGMENT_BY_NAME, out, type SegmentDef, type SegmentName, type Variant } from './anatomy';
@@ -24,7 +25,7 @@ export function setSculptQuality(q: SculptQuality): void {
 let material: THREE.MeshToonMaterial | null = null;
 function sharedMaterial(): THREE.MeshToonMaterial {
   if (!material) {
-    material = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
+    material = bodyLit(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() }));
     setFlat(material, false); // smooth skin and cloth: facets read as lumps on bodies this small
   }
   return material;

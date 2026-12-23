@@ -69,6 +69,19 @@ export function layBeat(out: number[], name: BeatName, t: number, how: Lay = {})
   if (b.both) reach(out, b.arm, off, t - OFF_HAND, b.secs - OFF_HAND, size, hold);
   else if (b.other) reach(out, b.other, off, t, b.secs, size, hold);
 }
+/** Which hands a beat uses, left then right: the same choice `layBeat` makes. */
+export function beatHands(
+  name: BeatName,
+  arms: FreeArms = 'both',
+  hand: 'left' | 'right' = 'right',
+): [boolean, boolean] {
+  const b = DEFS[name];
+  if (!b.arm || arms === 'none') return [false, false];
+  if (arms === 'both' && (b.both || b.other)) return [true, true];
+  const use = arms === 'both' ? hand : arms;
+  return [use === 'left', use === 'right'];
+}
+
 /** Two hands never move as one: the second is a hair late. */
 const OFF_HAND = 0.03;
 

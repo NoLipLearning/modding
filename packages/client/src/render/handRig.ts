@@ -261,6 +261,19 @@ function digitsGeometry(left: boolean): THREE.BufferGeometry {
   return geo;
 }
 
+/** The five digits' vertex count, triangles and which vertices are nails, for a hand drawn in one piece. */
+export function digitsLayout(left: boolean): { verts: number; index: readonly number[]; nails: readonly boolean[] } {
+  return (LAYOUTS[left ? 1 : 0] ??= {
+    verts: LAY.verts,
+    index: left ? LAY.index.map((_, i, a) => a[i % 3 ? (i % 3 === 1 ? i + 1 : i - 1) : i]!) : LAY.index,
+    nails: LAY.slots.map((s) => s === NAIL),
+  });
+}
+const LAYOUTS: ReturnType<typeof digitsLayout>[] = [];
+/** The palm alone, coarser than the officer's own: it is seen from a metre or more. Shared, not to be changed. */
+export const palmMesh = (left: boolean) => (PALMS[left ? 1 : 0] ??= sculptHand(NO_FINGERS, left, 0.006, []));
+const PALMS: ReturnType<typeof sculptHand>[] = [];
+
 function palmGeometry(left: boolean): THREE.BufferGeometry {
   const m = sculptHand(NO_FINGERS, left, 0.0042, []);
   const geo = new THREE.BufferGeometry();

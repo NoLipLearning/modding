@@ -3,6 +3,8 @@ import { autoBeats, beatInfo, joinBeats, wordTime } from '../beats';
 import { windingUp } from '../tells';
 import { actBeat, personOf } from '../stage';
 import type { Civilian, Driver, DriverState, World } from '../types';
+import { holdStill } from './takes';
+import { speakerNow } from './attention';
 
 /**
  * Hands and heads on ordinary lines (docs/staging.md, "Beats"): every spoken line of every call gets a
@@ -134,6 +136,7 @@ const FIDGET_S = 7;
 function fidget(world: World): void {
   // A scene that acts for itself says who does what.
   const scene = world.incident.scenes?.[world.scene?.on ?? -1];
+  if (holdStill(world)) return;
   if (STILL.includes(world.incident.id) || scene?.acted || world.scene?.acts?.length) return;
   const tick = Math.round(world.t * 30);
   const every = FIDGET_S * 30;
@@ -156,7 +159,11 @@ export function doLineActs(world: World): void {
   fidget(world);
   const acts = world.floor.acts;
   if (!acts) return;
-  for (const a of acts) if (world.t >= a.at && canGesture(world, a.who)) actBeat(world, a.who, a);
+  // While somebody holds a take, only the one talking still moves their hands.
+  const still = holdStill(world);
+  const talker = still ? speakerNow(world) : undefined;
+  for (const a of acts)
+    if (world.t >= a.at && canGesture(world, a.who) && (!still || a.who === talker)) actBeat(world, a.who, a);
   const left = acts.filter((a) => world.t < a.at);
   if (left.length) world.floor.acts = left;
   else delete world.floor.acts;

@@ -1,4 +1,5 @@
 import { castFor, dressAs } from './cast';
+import { WALK_ON_WARDROBE, WARDROBE, ownTop } from './wardrobe';
 import {
   HAT_WORDS,
   OUTFIT_WORDS,
@@ -185,20 +186,30 @@ export function callLooks(
   // unless the call or their cast type says otherwise (the grandmother with a shotgun).
   rolled.sex = 'm';
   const driver = cast && !pinned ? dressAs(rolled, cast, seed, 'driver') : { ...rolled, ...pinned };
-  return {
-    driver,
-    civilians: (incident.civilians ?? []).map((c) => {
-      // Horde slots copy one bystander's look; the cast dresses each one fresh.
-      const t = castFor(seed, c.id);
-      const own = rollLook(seed, `civ:${c.id}`);
-      if (t) return dressAs(own, t, seed, c.id);
-      // A written bystander keeps their clothes; one the call didn't name a sex for gets a rolled one.
-      const sex = c.sex ?? c.look?.sex ?? own.sex;
-      return c.look ? { ...c.look, sex } : { ...own, sex };
-    }),
-    extras: (incident.roles.extras ?? []).map((x, i) => ({
-      ...(x.look ?? rollLook(seed, `extra:${i}`)),
-      sex: x.look?.sex ?? 'm',
-    })),
+  // Dressed by hand (wardrobe.ts), and nobody rolled may turn up in somebody else's top.
+  const dressed = incident.real ? {} : (WARDROBE[incident.id] ?? {});
+  const free: Look[] = [];
+  const mine = (look: Look, wear: Partial<Look> | undefined, own: boolean): Look => {
+    const out = { ...look, ...wear };
+    if (wear && look.hat && !wear.hat) delete out.hat;
+    if (!own && !wear && !incident.real) free.push(out);
+    return out;
   };
+  const dressedDriver = mine(driver, undefined, pinned?.top !== undefined || (!!cast && !pinned));
+  const extras = (incident.roles.extras ?? []).map((x, i) =>
+    mine({ ...(x.look ?? rollLook(seed, `extra:${i}`)), sex: x.look?.sex ?? 'm' }, dressed[`extra${i + 1}`], !!x.look),
+  );
+  const civilians = (incident.civilians ?? []).map((c) => {
+    // Horde slots copy one bystander's look; the cast dresses each one fresh.
+    const t = castFor(seed, c.id);
+    const own = rollLook(seed, `civ:${c.id}`);
+    if (t) return dressAs(own, t, seed, c.id);
+    // A written bystander keeps their clothes; one the call didn't name a sex for gets a rolled one.
+    const sex = c.sex ?? c.look?.sex ?? own.sex;
+    const wear = dressed[c.id] ?? (incident.real || c.look ? undefined : WALK_ON_WARDROBE[c.id]);
+    return mine(c.look ? { ...c.look, sex } : { ...own, sex }, wear, !!c.look);
+  });
+  const worn = [dressedDriver, ...extras, ...civilians.filter((_, i) => !WALK_ON_WARDROBE[incident.civilians![i]!.id])]; // prettier-ignore
+  for (const l of free) ownTop(l, worn.filter((o) => o !== l && (!free.includes(o) || free.indexOf(o) < free.indexOf(l))).map((o) => o.top)); // prettier-ignore
+  return { driver: dressedDriver, civilians, extras };
 }

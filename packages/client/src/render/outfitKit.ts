@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Hat, Outfit } from '@ci/shared';
+import { ownLit } from './bodyLight';
 import { std } from './materials';
 import type { DetailMounts } from './humanDetail';
 import { lookSeed, variantFor, BUILD_WIDTH } from './sculpt/body';
@@ -61,7 +62,7 @@ const ring = (r: number, tube: number, sides = 24) =>
 const mats = new Map<number, THREE.Material>();
 const mat = (hex: number) => {
   let m = mats.get(hex);
-  if (!m) mats.set(hex, (m = std(hex, 0.8, 0)));
+  if (!m) mats.set(hex, (m = ownLit(std(hex, 0.8, 0))));
   return m;
 };
 
