@@ -776,6 +776,7 @@ const mix = (r: Review, key: string): number =>
  */
 export function headlineFor(r: Review): Headline {
   const bucket = bucketOf(r);
+  if (r.news) return { paper: PAPER, bucket, headline: r.news[0], sub: r.news[1] };
   const item = (pool: readonly Item[], key: string): Item => pool[mix(r, key) % pool.length]!;
   const done = (b: Bucket, it: Item): Headline => ({ paper: PAPER, bucket: b, headline: it[0], sub: it[1] });
   if (bucket !== 'clean') {

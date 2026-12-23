@@ -17,7 +17,7 @@ import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { createPieceSounds } from '../audio/pieceSounds';
 import { raccoonChatter, raccoonEvent } from '../audio/raccoonSounds';
 import { sceneSound } from '../audio/sceneSound';
-import { isPhoneVoice, suspectSlot, siteLevel, type SimEvent } from '@ci/shared';
+import { callClock, isPhoneVoice, suspectSlot, siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { pelletShots } from '../render/pellets';
 import { say, sayMic, stopSpeech } from '../audio/speech';
@@ -665,13 +665,14 @@ export function createVideoPlayer(d: VideoDeps) {
     setSilenced(true);
     stopSpeech();
     try {
+      const clock = callClock(plan.clockJumps ?? [], start, plan.clock);
       for (let i = 0; i < nTitle; i++) {
         drawClipTitle(
           d.renderer.ctx,
           {
             title: incident.title,
             caption: incident.briefing.caption,
-            ...(plan.clock ? { clock: plan.clock } : {}),
+            ...(clock ? { clock } : {}),
             at: start,
             faceBlur: blur,
           },

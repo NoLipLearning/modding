@@ -3,7 +3,7 @@ import { stopCarMoving } from '../stopCar';
 import { temperTag } from './temper';
 import { driverSkeleton } from '../raycast';
 import { eyeOf } from '../player';
-import type { Vec3 } from '@ci/shared';
+import { heightAt, type Vec3 } from '@ci/shared';
 import { findPath } from '../nav';
 import { walkStep } from '../walk';
 import { modStamina } from '../modifiers';
@@ -90,6 +90,7 @@ export function dropGun(world: World): void {
   d.knifeOut = false;
   const hand = driverSkeleton(world).handR.p;
   const pos = { x: hand.x + world.rng.range(-0.3, 0.3), y: 0.02, z: hand.z + world.rng.range(-0.3, 0.3) };
+  pos.y += heightAt(world.level, pos.x, pos.z);
   const ry = world.rng.range(0, 6);
   world.groundGun = { visible: true, pos, ry, item };
   world.events.push({ t: world.t, type: 'drop', pos, ry, item });

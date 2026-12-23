@@ -22,6 +22,7 @@ import { pose, POSE_KEYS, POSES, seatHips, type PoseKey } from './skeleton';
 import type { Civilian, Driver, World } from './types';
 import { mainSuspect } from './suspects';
 import { windingUp } from './tells';
+import { seedOf, surge, weave } from './unsteady';
 import { walkStep } from './walk';
 
 /**
@@ -41,10 +42,22 @@ export type StageBody = {
   /** Who or what they are turned to. */
   to?: string;
   once?: { do: Gesture; until: number; to?: string };
-  walk?: { to: string; stop: number; path: Vec3[]; pathAt: number; then?: string; wary?: boolean };
+  walk?: {
+    to: string;
+    stop: number;
+    path: Vec3[];
+    pathAt: number;
+    then?: string;
+    wary?: boolean;
+    pace?: number;
+    limp?: boolean;
+    stagger?: number;
+    /** When they set off. */
+    from?: number;
+  };
   look?: { to: string; until: number };
   /** A whole-body move (acting.ts), since when, and the heading they had then. */
-  move?: { name: Move; from: number; yaw: number };
+  move?: { name: Move; from: number; yaw: number; at?: Vec3 };
   /** The face the script asked for. */
   face?: ExpressionCue;
   /** That face came with a line and fades after it; `base` is the one the script had set before it. */
@@ -57,6 +70,8 @@ export type StageBody = {
   fingers?: readonly [string | null, string | null];
   shy?: boolean;
   hidesBack?: boolean;
+  /** How much they twitch (unsteady.ts), until told otherwise. */
+  twitch?: number;
   hold?: string;
   wear?: readonly string[];
   /** Where the eyes go this tick instead of the officer (null: straight ahead). */
@@ -81,6 +96,25 @@ type XZ = { x: number; z: number };
 
 const TURNED: Partial<Record<Gesture, number>> = { shove: 0.55, tryHandle: 1.2, pat: 1.6 };
 const GESTURE_S = 1.5;
+/**
+ * How far out through the window a body is in `climbOut` and `tumbleOut`: [seconds into it, share of the way]
+ * (moreMoves.ts has the pose that goes with each). The wall is a bit under halfway.
+ */
+const CLIMB = {
+  climbOut: [[0.5, 0], [1.2, 0.5], [1.9, 1]],
+  tumbleOut: [[0, 0], [0.3, 0.17], [0.65, 0.33], [0.95, 0.5], [1.2, 0.66], [1.42, 0.8], [1.65, 0.9], [2.35, 1]],
+} as const; // prettier-ignore
+/** Down in a heap until here (seconds into `tumbleOut`); then he looks for whoever is out there. */
+const FALLEN = 1.95;
+/** The share of the way out at `t`. */
+function climbed(name: keyof typeof CLIMB, t: number): number {
+  const keys = CLIMB[name];
+  const i = keys.findIndex((k) => t < k[0]);
+  if (i < 0) return 1;
+  if (!i) return 0;
+  const [a, b] = [keys[i - 1]!, keys[i]!];
+  return a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]);
+}
 /** How long a look lasts unless told otherwise (seconds). */
 const LOOK_S = 3;
 /** They turn to the officer inside this distance (metres), as bystanders always have. */
@@ -178,6 +212,8 @@ export function runAct(world: World, act: Act): void {
   if (act.wear && !s.wear?.includes(act.wear)) s.wear = [...(s.wear ?? []), act.wear];
   if (act.unwear) s.wear = (s.wear ?? []).filter((w) => w !== act.unwear);
   if (act.arms) s.arms = act.arms;
+  if (act.twitch) s.twitch = act.twitch;
+  else if (act.twitch === 0) delete s.twitch;
   if (act.face !== undefined) pullFace(world, s, act.face);
   if (act.do || act.arms) move(world, p, s, act);
 }
@@ -346,7 +382,12 @@ function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
   // Anything but a glance ends the move they were in the middle of.
   if (d !== 'look') delete s.move;
   if (isMove(d)) {
-    s.move = { name: d, from: world.t, yaw: p.yaw };
+    s.move = {
+      name: d,
+      from: world.t,
+      yaw: p.yaw,
+      ...(d === 'climbOut' || d === 'tumbleOut' ? { at: { ...p.pos } } : {}),
+    };
     s.body = 'stand';
     s.arms = 'free';
     for (const k of ['walk', 'once'] as const) delete s[k];
@@ -364,6 +405,9 @@ function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
       pathAt: 0,
       ...(act.then ? { then: act.then } : {}),
       ...(act.wary ? { wary: true } : {}),
+      ...(act.pace ? { pace: act.pace } : {}),
+      ...(act.limp ? { limp: true } : {}),
+      ...(act.stagger ? { stagger: act.stagger, from: s.walk?.from ?? world.t } : {}),
     };
   } else if (isGesture(d))
     s.once = {
@@ -452,7 +496,7 @@ export function stageTick(
   else if (!settled && near) yaw = angleTo(p.pos, officer);
   if (s.hidesBack && world.officer.alive && dist2d(officer, p.pos) < 16) yaw = angleTo(p.pos, officer);
   const frozen = !!s.walk?.wary && staredAt(world, p);
-  if (s.walk && !frozen) yaw = walking(world, p, s, speed, radius) ?? yaw;
+  if (s.walk && !frozen) yaw = walking(world, p, s, s.walk.pace ?? speed, radius) ?? yaw;
   if (s.shy && near && staredAt(world, p)) {
     // Suddenly very interested in something over there.
     const a = angleTo(p.pos, officer) + 1.5;
@@ -496,10 +540,24 @@ export function actedPose(
   const looked = s.look ? placeOf(world, s.look.to) : undefined;
   const officer = world.officer.pos;
   const facing = s.to ? placeOf(world, s.to) : undefined;
+  if (s.move.at && facing) {
+    // Out through the opening to the spot outside, whatever the wall says.
+    const e = climbed(name === 'tumbleOut' ? name : 'climbOut', t);
+    p.pos = {
+      x: s.move.at.x + (facing.x - s.move.at.x) * e,
+      y: p.pos.y,
+      z: s.move.at.z + (facing.z - s.move.at.z) * e,
+    };
+  }
   const seated = pose[ix('hipsY')]! > 0.6 && pose[ix('hipLx')]! < -1.2 && pose[ix('hipRx')]! < -1.2;
   const toOfficer = angleTo(p.pos, officer);
   let yaw = p.yaw;
-  if (facing) yaw = angleTo(p.pos, facing);
+  if (s.move.at && facing) {
+    // Straight out, whatever is out there; on the ground outside he comes round to face it.
+    const out = angleTo(s.move.at, facing);
+    const k = name === 'tumbleOut' ? Math.min(1, Math.max(0, (t - FALLEN) / 1.1)) : 0;
+    yaw = out + (eyes === 'officer' ? turn(toOfficer - out) * k * k * (3 - 2 * k) : 0);
+  } else if (facing) yaw = angleTo(p.pos, facing);
   // In a seat the hips stay put: only as far round as a person can twist.
   else if (seated)
     yaw = eyes === 'officer' ? car + Math.max(-0.7, Math.min(0.7, turn(toOfficer - car))) : car;
@@ -523,6 +581,10 @@ export function actedPose(
   return { pose, yaw, rate };
 }
 
+/** How long they have been on this walk (seconds). */
+export const walkedFor = (world: World, p: Person): number =>
+  p.stage?.walk?.from === undefined ? 9 : world.t - p.stage.walk.from;
+
 /** A step of a walk; the heading, or undefined once they are there. */
 function walking(world: World, p: Person, s: StageBody, speed: number, radius: number): number | undefined {
   const w = s.walk!;
@@ -544,6 +606,19 @@ function walking(world: World, p: Person, s: StageBody, speed: number, radius: n
     w.pathAt = world.t + 0.5;
   }
   p.pos = { ...p.pos };
+  const next = w.path[0]!;
+  const far = dist2d(p.pos, next);
+  if (w.stagger && far > 0.8) {
+    // Not in a straight line, and not at one speed.
+    const seed = seedOf('id' in p ? p.id : 'driver');
+    const off = weave(seed, world.t, w.stagger);
+    const [dx, dz] = [next.x - p.pos.x, next.z - p.pos.z];
+    const [c, sn] = [Math.cos(off), Math.sin(off)];
+    const aside = [{ x: p.pos.x + dx * c + dz * sn, y: 0, z: p.pos.z - dx * sn + dz * c }];
+    // Their arms are out: a little further from the walls.
+    walkStep(world, p.pos, aside, speed * surge(seed, world.t, w.stagger), radius + 0.15 * w.stagger);
+    return Math.atan2(dx, dz) + off * 0.5;
+  }
   return walkStep(world, p.pos, w.path, speed, radius).yaw;
 }
 

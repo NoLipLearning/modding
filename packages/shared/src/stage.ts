@@ -120,6 +120,8 @@ export const MOVES = [
   'handsOnWheel',
   'headOnWheel',
   'wheelDrum',
+  'climbOut',
+  'tumbleOut',
 ] as const;
 export type Move = (typeof MOVES)[number];
 /** Faces people can pull (client/src/render/expressionStyles.ts draws them). */
@@ -394,6 +396,14 @@ const PersonActS = z
     then: DoingS.optional(),
     /** walk: only while the officer isn't looking at them. */
     wary: z.literal(true).optional(),
+    /** walk: how fast (m/s; an ordinary walk if left out). */
+    pace: z.number().positive().max(4).optional(),
+    /** walk: dragging the left leg. */
+    limp: z.literal(true).optional(),
+    /** walk: barely on their feet, 0 to 1: arms out for balance, weaving, stopping and rushing on. */
+    stagger: z.number().min(0).max(1).optional(),
+    /** From now on they twitch this much, 0 (not at all) to 1: head, shoulders, hands. */
+    twitch: z.number().min(0).max(1).optional(),
     /** sit: height of the seat (0.45 a bench or couch, 0.75 a bar stool). */
     h: z.number().positive().optional(),
     /** point, look and the other short ones: for how long (seconds). */
@@ -409,7 +419,15 @@ const PersonActS = z
   })
   .strict()
   .refine(
-    (a) => a.do || a.arms || a.hold !== undefined || a.put || a.wear || a.unwear || a.face !== undefined,
+    (a) =>
+      a.do ||
+      a.arms ||
+      a.hold !== undefined ||
+      a.put ||
+      a.wear ||
+      a.unwear ||
+      a.face !== undefined ||
+      a.twitch !== undefined,
     'this act does nothing',
   )
   .refine((a) => (a.do !== 'walk' && a.do !== 'look') || a.to, 'walk and look need a "to"');

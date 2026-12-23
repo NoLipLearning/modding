@@ -23,7 +23,7 @@ import {
 import { civilianHint, makeBrain } from '../brain';
 import { hashSeed } from '../modifiers';
 import { POSES } from '../skeleton';
-import { lineOfSight } from '../raycast';
+import { above, lineOfSight } from '../raycast';
 import { findPath } from '../nav';
 import { walkStep } from '../walk';
 import { pointAt } from '../points';
@@ -37,7 +37,8 @@ import { onGurney } from '../ems';
 import { bystanderBeat } from '../dialogue/beats';
 import { promptDue } from '../dialogue/silence';
 import { say } from '../dialogue/floor';
-import { endDoing, layBeats, stageTick } from '../stage';
+import { endDoing, layBeats, stageTick, walkedFor } from '../stage';
+import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
 
 const RADIUS = 0.28;
 const WALK = 1.35;
@@ -142,7 +143,7 @@ function frightened(world: World, c: Civilian): boolean {
   return (
     (d.gunOut || d.knifeOut) &&
     dist2d(c.pos, d.pos) < 10 &&
-    lineOfSight(world, { ...c.pos, y: 1.5 }, { ...d.pos, y: 1.3 })
+    lineOfSight(world, above(world, c.pos, 1.5), above(world, d.pos, 1.3))
   );
 }
 
@@ -252,15 +253,25 @@ export function updateCivilians(world: World): void {
     const speed = dist2d(c.pos, from) / DT;
     const stepping = !!c.stride;
     delete c.stride;
+    const loose = c.stage?.walk?.stagger ?? 0;
     if (c.state !== 'down' && speed > WALK_FROM && speed < 12 && (c.blend[0] ?? 0) > 0.75) {
       if (!stepping) c.runPhase = setOff(c.runPhase);
       c.runPhase += DT * strideRate(speed);
-      c.stride = { phase: c.runPhase, amt: strideAmount(speed), ...(c.sore ? { limp: c.sore } : {}) };
+      const limp = c.sore ?? (c.stage?.walk?.limp ? 'L' : undefined);
+      c.stride = {
+        phase: c.runPhase,
+        amt: strideAmount(speed),
+        ...(limp ? { limp } : {}),
+        ...(loose ? { loose } : {}),
+      };
     }
+    const sway = swayTo(c, c.stride ? loose : 0);
     strideUnder(out, c.stride, () => {
       if (c.sore && onFeet(out)) limpPose(out, c.sore, c.stride ? c.runPhase : null);
+      if (sway) staggerPose(out, seedOf(c.id), world.t, sway, walkedFor(world, c));
       layBeats(world, c, out);
     });
+    if (c.state !== 'down') twitchPose(out, seedOf(c.id), world.t, c.stage?.twitch ?? 0);
     c.pose = out;
   }
 }

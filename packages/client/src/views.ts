@@ -7,6 +7,7 @@ import { createDogView, loadDog, type DogView } from './render/dogView';
 import { toonUnique } from './render/style';
 import { createRaccoonView, type RaccoonView } from './render/raccoonView';
 import { createGroundLimbs } from './render/groundLimbs';
+import { groundY } from './render/terrain';
 import { createSceneProps } from './render/sceneProps';
 import type { TimeOfDay } from '@ci/shared';
 import { renderTime, setRenderTime } from './render/timeOfDay';
@@ -328,6 +329,7 @@ function placeSuspect(
   h.phone.visible = d.phoneOut;
   h.carry.hold(d.gunOut || d.knifeOut || d.phoneOut ? undefined : d.hold);
   h.carry.wear(d.wear);
+  h.setBare(!!d.wear?.includes('bare'));
   h.setFace(
     d.face,
     mouths.read(slot),
@@ -699,7 +701,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
                 : best,
             null,
           );
-          h.root.position.set(o.pos.x, 0, o.pos.z);
+          h.root.position.set(o.pos.x, groundY(o.pos.x, o.pos.z), o.pos.z);
           h.root.rotation.set(0, car?.yaw ?? o.yaw + Math.PI, 0);
           h.applyPose(POSES.sit);
           h.gun.visible = false;
@@ -843,7 +845,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const m = crew[i];
         h.root.visible = !!m;
         if (!m) return;
-        h.root.position.set(m.pos.x, 0, m.pos.z);
+        h.root.position.set(m.pos.x, groundY(m.pos.x, m.pos.z), m.pos.z);
         h.root.rotation.set(0, m.yaw, 0);
         // Arms forward (pushing the gurney, treating): keep them there while the legs walk.
         const busy = !m.down && Math.abs((m.pose[6] ?? 0) - (POSES.idle[6] ?? 0)) > 0.3;
@@ -877,6 +879,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (f.k9) {
           const { dog, handler } = f.k9;
           k9Dog.update(f.t, dog.mode, { x: dog.pos.x, z: dog.pos.z, yaw: dog.yaw }, camera.position);
+          // The dog's own ground is flat; on a hill he is lifted onto it.
+          k9Dog.root.position.y += groundY(dog.pos.x, dog.pos.z);
           dogCarry.show(dog.item, k9Dog);
           // The man he has by the pants: the cloth stretched from the ankles to his teeth.
           const his =
@@ -897,7 +901,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             pull.scale.set(1, ankle.distanceTo(teeth), 0.45);
             pull.quaternion.setFromUnitVectors(UP, teeth.sub(ankle).normalize());
           }
-          k9Handler.root.position.set(handler.pos.x, 0, handler.pos.z);
+          k9Handler.root.position.set(handler.pos.x, groundY(handler.pos.x, handler.pos.z), handler.pos.z);
           k9Handler.root.rotation.set(0, handler.yaw, 0);
           k9Handler.applyLivePose(POSES.idle, {
             t: f.t,
@@ -912,7 +916,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       const gy = f.ems?.gurney;
       gurney.visible = !!gy;
       if (gy) {
-        gurney.position.set(gy.pos.x, 0, gy.pos.z);
+        gurney.position.set(gy.pos.x, groundY(gy.pos.x, gy.pos.z), gy.pos.z);
         gurney.rotation.set(0, gy.yaw, 0);
       }
       const ws = f.walkers ?? [];
@@ -932,7 +936,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const h = walkers[i]!;
         // Passers-by look at you as they come by, and at whatever is going on near them.
         const eyes = attention.passing(`c:${walkerId(i)}`, f.t, 401 + i);
-        h.root.position.set(w.pos.x, 0, w.pos.z);
+        h.root.position.set(w.pos.x, groundY(w.pos.x, w.pos.z), w.pos.z);
         h.root.rotation.set(0, w.yaw, 0);
         // A passer-by who was hit lies where they fell; the rest walk with the live cycle (knees, arms).
         if (w.down) {

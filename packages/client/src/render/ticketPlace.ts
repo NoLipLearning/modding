@@ -10,7 +10,7 @@ import type { SetParams, SetView } from './setKit';
  * are the real ones in the map (`content/levels/church-road.json`), so a piece needs no scaling.
  */
 type Make = (p: SetParams) => THREE.Group | SetView;
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const jit = (i: number, k: number) => {
   const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
   return v - Math.floor(v);

@@ -24,6 +24,15 @@ const H = Math.PI / 2;
 
 /** Things in a hand, standing on their base at the origin. */
 const HOLDS: Record<string, () => THREE.Group> = {
+  /** A turned table leg, held by the thin end; the top is where it broke off. */
+  tableLeg: () =>
+    new PartKit()
+      .tube(0x7a4e2a, [0.036, 0.022, 0.5], [0, 0.22, 0], [0, 0, 0], 8)
+      .tube(0x8a5a32, [0.044, 0.044, 0.04], [0, 0.4, 0], [0, 0, 0], 8)
+      .tube(0x8a5a32, [0.05, 0.05, 0.1], [0, 0.5, 0], [0, 0, 0], 4)
+      .tube(0xc79a62, [0.004, 0.04, 0.12], [0.012, 0.6, 0], [0, 0, 0.12], 5)
+      .tube(0xb0834e, [0.004, 0.024, 0.08], [-0.022, 0.58, 0.014], [0.1, 0, -0.2], 5)
+      .build('hold:tableLeg'),
   ...ODDBALL_HOLDS,
   glass: () =>
     new PartKit()
@@ -174,7 +183,7 @@ function inFist(kind: string): THREE.Group | null {
   return g;
 }
 
-type WornOn = 'spine' | 'neck' | 'hips';
+type WornOn = 'spine' | 'neck' | 'hips' | 'footL' | 'footR' | 'handL';
 type Worn = {
   on: WornOn;
   make: () => THREE.Group;
@@ -195,6 +204,56 @@ function backpack(hex: number, dark: number): PartKit {
     k.box(dark, [0.04, 0.02, 0.3], [s * 0.2, 0.14, 0], [0, 0, 0]);
   }
   return k;
+}
+
+const GOWN = 0xb7ced6;
+/** One cone of the gown, with the little pattern on it: radius at the top and bottom, height, middle. */
+function gownPart(top: number, low: number, h: number, mid: number): PartKit {
+  const k = new PartKit();
+  k.tube(GOWN, [top, low, h], [0, mid, 0], [0, 0, 0], 18);
+  for (let i = 0; i < 30; i++) {
+    const a = i * 2.4;
+    const u = (i + 0.5) / 30;
+    const r = low + (top - low) * u + 0.002;
+    k.box(
+      0x6d93a6,
+      [0.022, 0.022, 0.006],
+      [Math.sin(a) * r, mid - h / 2 + h * u, Math.cos(a) * r],
+      [0, a, 0.78],
+    );
+  }
+  return k;
+}
+/** The gown from the belly to the knees. */
+function gownSkirt(): THREE.Group {
+  const g = gownPart(0.315, 0.345, 0.5, -0.03)
+    .tube(0x8fb0bd, [0.347, 0.349, 0.025], [0, -0.27, 0], [0, 0, 0], 18)
+    .build('wear:gown');
+  g.scale.z = 0.86;
+  return g;
+}
+/** What the skirt hangs from: the front of it up to the collar, and the ties. */
+function gownTop(): THREE.Group {
+  const k = gownPart(0.255, 0.315, 0.38, 0.2);
+  for (const y of [0.14, 0.34]) k.box(0xe6eef0, [0.1, 0.022, 0.012], [0, y, -0.33 + y * 0.15], [0, 0, 0.3]);
+  const g = k.build('wear:gownTop');
+  g.scale.z = 0.86;
+  return g;
+}
+function wristband(): THREE.Group {
+  return new PartKit()
+    .add(paint(0xf4f4ee, 0.4), new THREE.CylinderGeometry(0.082, 0.082, 0.035, 14, 1, true), [0, 0.05, 0])
+    .box(0x3a6a9a, [0.03, 0.02, 0.004], [0, 0.05, 0.083])
+    .build('wear:wristband');
+}
+/** A laced work boot over the bare foot. */
+function boot(): THREE.Group {
+  const k = new PartKit();
+  k.add(paint(0x5a4028), new THREE.SphereGeometry(0.5, 12, 9).scale(0.31, 0.26, 0.62), [0, -0.205, 0.095]);
+  k.tube(0x64482e, [0.115, 0.13, 0.16], [0, -0.11, -0.01], [0, 0, 0], 12);
+  k.box(0x24201c, [0.25, 0.035, 0.58], [0, -0.287, 0.095]);
+  for (let i = 0; i < 3; i++) k.box(0xd8c79a, [0.09, 0.01, 0.012], [0, -0.08 - i * 0.022, 0.14 + i * 0.045]);
+  return k.build('wear:boot');
 }
 
 const steamMat = () =>
@@ -246,6 +305,13 @@ const s0 = new THREE.Vector3();
 const q0 = new THREE.Quaternion();
 
 const WEARS: Record<string, Worn> = {
+  /** A hospital gown over whatever else they have on, tied at the back (or not). */
+  gown: { on: 'hips', make: gownSkirt },
+  gownTop: { on: 'spine', make: gownTop },
+  /** The paper band a hospital puts round a wrist. */
+  wristband: { on: 'handL', make: wristband },
+  bootL: { on: 'footL', make: boot },
+  bootR: { on: 'footR', make: boot },
   ...FIRE_WEARS,
   neckBrace: { on: 'neck', make: neckBrace },
   lanyard: { on: 'neck', make: lanyard },
@@ -347,6 +413,7 @@ const ON_FOOT: Record<string, Feet> = {
   flipFlopR: { R: 'flipflop' },
 };
 
+/** `bare` in a call is no model: the body itself changes (`setBare` in humanView.ts). */
 export const WEAR_KINDS: readonly string[] = [...Object.keys(WEARS), ...Object.keys(ON_FOOT)];
 
 export type Carry = {

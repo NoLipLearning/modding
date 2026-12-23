@@ -101,6 +101,14 @@ function checkStage(level: Level, inc: Incident): void {
     if (p.to && !target(p.to)) throw wrong(`${who} faces "${p.to}", which isn't there`);
   const check = (where: string, steps: readonly object[]) => {
     for (const a of steps) {
+      if ('place' in a) {
+        const { place, look } = a as { place: Record<string, string>; look?: string };
+        for (const [who, to] of Object.entries(place)) {
+          if (who !== 'officer' && !people.includes(who)) throw wrong(`${where}: nobody is called "${who}"`);
+          if (!target(to)) throw wrong(`${where}: there is no "${to}"`);
+        }
+        if (look && !target(look)) throw wrong(`${where}: there is no "${look}"`);
+      }
       if (!('act' in a)) continue;
       const act = a.act as Act;
       if ('piece' in act) {

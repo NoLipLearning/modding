@@ -1,4 +1,4 @@
-import { levelGeometry, type Aabb2, type Level } from '@ci/shared';
+import { heightAt, levelGeometry, type Aabb2, type Level } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { bandaging, limping } from './officerWounds';
 import { DT, type Officer, type PlayerInput, type World } from './types';
@@ -65,11 +65,14 @@ export function blockingSolids(world: World, y: number): readonly Aabb2[] {
   return g.solids.filter((_, i) => t[i]! > y + JUMP.step);
 }
 
+/** Furthest the ground drops in one tick of a sprint down a steep bank (m). */
+const DOWNHILL = 0.16;
+
 /** Ground height under a point for feet at `y` (the tallest top that is not above a step). */
 export function groundAt(world: World, x: number, z: number, y: number, r = 0.2): number {
   const g = geometryNow(world);
   const t = solidTops(world.level);
-  let best = 0;
+  let best = heightAt(world.level, x, z);
   g.solids.forEach((s, i) => {
     const h = t[i]!;
     if (h > y + JUMP.step || h <= best) return;
@@ -114,6 +117,8 @@ export function updateJump(world: World, input: PlayerInput, big = false): boole
     return true;
   }
   const floor = groundAt(world, o.pos.x, o.pos.z, o.pos.y);
+  // Walking downhill the feet stay on the slope instead of hopping down it.
+  if (world.level.terrain && j.vy <= 0 && o.pos.y > floor && o.pos.y - floor < DOWNHILL) o.pos.y = floor;
   const onGround = o.pos.y <= floor + 1e-3 && j.vy <= 0;
   j.air = onGround ? 0 : j.air + DT;
   const wants = j.buf <= JUMP.buffer;

@@ -132,13 +132,21 @@ costs you time, in the form "do this, because that happened".
 - The raccoons (Dec 23): grown as soft shapes (`raccoonMesh.ts`), moved by `raccoonRig.ts`, placed by `raccoonView.ts`; look at `/raccoons.html?show=crowd|dead`.
   The rules say where they are ten times a second. Easing towards the last spot made their speed pulse and drew them 29 cm behind the bullet;
   carrying on the way they were going, on a spring, fixed both. A new move starts from where the body is and how fast it is going, never a cross-fade.
+- A follow-up scene belongs to somebody too. If it is `with` a bystander and the player shoots them, it never
+  starts and the call sticks. Give it `anyway: true`, and test each call with every helper dead or gone.
+- A serious call still gets the review's stock jokes unless it has its own `serious` words. Read the whole
+  review of a death before showing anyone.
 - Feet slid because the legs were swung on a clock while the body moved at its own speed (Dec 23): 569 m of sliding in 365 m walked over 60 calls. Now the
   rules count steps by the ground covered (`sim/src/gait.ts`) and the picture nails each foot where it lands and bends the leg to it
   (`client/src/render/steps.ts`). Anything new that moves a person must move `stride` along; `walkedThisTick` misses people in a shootout. A pose
   only sets how low the hips are and where the legs rest: don't swing legs in a pose.
 - **A small bounce can shake something else that swings.** The new steps moved the body 3 to 5 cm, in time with the soft head's own
   wobble (`createSlosh`), which made it several times bigger. After changing how a body moves, measure the head too, not only the part you changed.
+- The hill call's yard turned black for single frames (Dec 23): one huge ground square lay a centimetre under the leaves. Under anything
+  thin, lay big ground lower and cut it into smaller squares, and look at every frame of a clip, not at every tenth.
 - **A suspect needs a way to run that exists on this map.** Eleven town calls named no place to run to, so he was moved on to an old road up to
   74 m away in one tick, and behind a shut door he jogged on the spot for ever (Dec 23). `sim/src/driver/runOff.ts` picks the spot, `burstDoors`
   opens the door, and `qa/runOff.qa.test.ts` runs every call: nobody moves more than 1.2 m in a tick and everybody gets away.
 - `npm run line-lengths` puts every voice at one absolute level. Evening voices out only among themselves left civilians 14 dB under the drivers.
+- **Moving someone through an opening: check his limbs against the wall, not the picture from the front.** People are short (hips at 0.5 m), so Owen went
+  through the wall under a 0.62 m sill and nobody saw it round the corner (Dec 23). `thirdTime.test.ts` ("out of the window") measures every limb; copy it.

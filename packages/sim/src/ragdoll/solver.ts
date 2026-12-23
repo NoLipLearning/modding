@@ -25,6 +25,9 @@ const DRIVE_TAU = 0.18;
 const DRIVE_MAX = 2.4;
 const DRIVE_GAIN = 0.3;
 
+/** Height of the ground at a point, for a level with hills. Left out: flat at 0. */
+export type GroundHeight = (x: number, z: number) => number;
+
 /** Moves a and b toward `target` apart; `wa`/`wb` are inverse masses (grounded particles move less). */
 function solveDistance(pos: Float64Array, a: number, b: number, target: number, wa = 1, wb = 1): void {
   const dx = pos[b * 3]! - pos[a * 3]!;
@@ -336,6 +339,7 @@ function collide(
   bounds: Aabb2,
   budget: Float64Array,
   contact: Uint8Array,
+  ground?: GroundHeight,
 ): void {
   const pos = rd.pos;
   for (let i = 0; i < PARTICLE_COUNT; i++) {
@@ -370,8 +374,9 @@ function collide(
       rd.prev[o + (m >> 1)]! += shift;
       contact[i] = contact[i]! | 2;
     }
-    if (pos[o + 1]! < r) {
-      pos[o + 1] = r;
+    const floor = ground ? ground(pos[o]!, pos[o + 2]!) + r : r;
+    if (pos[o + 1]! < floor) {
+      pos[o + 1] = floor;
       contact[i] = contact[i]! | 1;
     }
     pos[o] = Math.min(bounds.maxX - r, Math.max(bounds.minX + r, pos[o]!));
@@ -406,6 +411,7 @@ export function stepRagdoll(
   colliders: readonly Box[],
   bounds: Aabb2,
   _rng: Rng,
+  ground?: GroundHeight,
 ): void {
   if (rd.sleeping) return;
   const { pos, prev, style } = rd;
@@ -464,7 +470,7 @@ export function stepRagdoll(
     for (let it = 0; it < iterations; it++) {
       solveConstraints(rd, stiff, contact);
       if (rd.handsBehind) handsBehind(rd);
-      collide(rd, boxes, bounds, budget, contact);
+      collide(rd, boxes, bounds, budget, contact, ground);
     }
     contactResponse(rd, contact);
     // Constraints and collisions can also add speed; keep every particle under the style's cap.

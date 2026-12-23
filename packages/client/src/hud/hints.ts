@@ -33,7 +33,7 @@ export type HintCtx = {
 
 /** It's dark out when the call's clock is between 7pm and 6am. */
 export function isDark(w: World): boolean {
-  const h = Number((shownClock(w.incident.clock) ?? '02:14:07').split(':')[0]);
+  const h = Number((w.scene?.clock ?? shownClock(w.incident.clock) ?? '02:14:07').split(':')[0]);
   return h >= 19 || h < 6;
 }
 

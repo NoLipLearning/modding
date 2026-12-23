@@ -43,6 +43,8 @@ export type Variant = {
   shoeR?: Shoe;
   /** Seen through the powder: which caricature they are (bigHead.ts). */
   big?: BigKind;
+  /** No clothes on, and cut by broken glass. Smooth as a doll: nothing more is ever sculpted. */
+  bare?: boolean;
 };
 
 export type SegmentName =
@@ -235,6 +237,57 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   return d;
 }
 
+// ---- bare skin, cut by glass -------------------------------------------------------------------
+
+/** One cut: where (across the skin, height), half its length, how it slants, and how far it has run down. */
+type Cut = readonly [u: number, y: number, half: number, slant: number, run: number];
+const CUTS = {
+  front: [
+    [-0.1, 1.46, 0.05, 0.5, 0.2],
+    [0.07, 1.36, 0.06, -0.35, 0.24],
+    [-0.04, 1.22, 0.045, 0.2, 0.14],
+    [0.14, 1.24, 0.03, 0.8, 0.13],
+  ],
+  back: [
+    [0.08, 1.45, 0.06, 0.4, 0.22],
+    [-0.09, 1.3, 0.045, -0.5, 0.16],
+  ],
+  hips: [[0.13, 1.02, 0.03, 0.4, 0.12]],
+  upper: [
+    [0.03, -0.12, 0.035, 0.6, 0.14],
+    [-0.1, -0.2, 0.03, -0.4, 0.1],
+  ],
+  fore: [
+    [0.02, -0.06, 0.04, -0.5, 0.2],
+    [0.09, -0.12, 0.035, 0.5, 0.15],
+    [-0.09, -0.16, 0.03, 0.3, 0.12],
+  ],
+  thigh: [
+    [0.03, -0.14, 0.05, 0.4, 0.24],
+    [-0.12, -0.26, 0.03, -0.3, 0.14],
+  ],
+  shin: [
+    [0.02, -0.08, 0.04, 0.3, 0.28],
+    [0.1, -0.16, 0.03, -0.5, 0.18],
+  ],
+} satisfies Record<string, readonly Cut[]>;
+/** Skin at `u` across and `y` up: bare, a fresh cut with the blood running from it, or a dried smear. */
+function skinAt(cuts: readonly Cut[], u: number, y: number): number {
+  for (const [cu, cy, half, slant, run] of cuts) {
+    const du = u - cu;
+    if (Math.abs(du) < half && Math.abs(y - cy - du * slant) < 0.011) return Slot.wear;
+    const down = cy - y;
+    if (down > 0 && down < run && Math.abs(du - 0.007 * Math.sin(y * 38)) < 0.013 - 0.006 * (down / run))
+      return Slot.wear;
+    if (Math.hypot(du, (y - cy + 0.03) * 0.8) + vnoise(u * 45, y * 45, 1) * 0.03 < half * 0.95)
+      return Slot.wearDark;
+  }
+  return Slot.skin;
+}
+/** The same on a limb, where across is round it. */
+const limbSkin = (cuts: readonly Cut[], x: number, y: number, z: number) =>
+  skinAt(cuts, Math.atan2(x, z) * 0.07, y);
+
 // ---- torso and pelvis ------------------------------------------------------------------------
 
 /** Where the shirt ends: at the belt, or hanging over the waistband. */
@@ -364,6 +417,11 @@ function shirtSdf(x: number, y: number, z: number, v: Variant, t: number): numbe
 
 function spineSdf(x: number, y: number, z: number, v: Variant): number {
   const t = trunk(x, y, z, v);
+  if (v.bare) {
+    // The belly tucks in under itself, so no hem shows where the trunk meets the hips.
+    out.slot = skinAt(z > 0 ? CUTS.front : CUTS.back, x, y);
+    return t + 0.02 * Math.max(0, Math.min(1, (1.12 - y) / 0.07));
+  }
   if (v.vest) {
     const vd = rbox(x, y, z, 0, 1.41, 0, 0.243, 0.19, 0.14, 0.075);
     if (vd < t) {
@@ -561,6 +619,10 @@ function hipsSdf(x: number, y: number, z: number, v: Variant): number {
   let pelvis = ell(ax, y, z, 0.082 + girl * 0.4, 0.925, 0.002, 0.099 + girl, 0.13, 0.1);
   pelvis = smin(pelvis, ell(ax, y, z, 0.06, 0.95, -0.036, 0.085 + girl, 0.085, 0.076 + girl), 0.03);
   pelvis = smin(pelvis, Math.max(round, 0.96 - y, y - 1.085), 0.07);
+  if (v.bare) {
+    out.slot = skinAt(CUTS.hips, x, y);
+    return pelvis;
+  }
   if (v.loose) {
     out.slot = Slot.bottom; // the shirt hangs over the waistband: no belt to see
     return pelvis;
@@ -587,6 +649,10 @@ function hipsSdf(x: number, y: number, z: number, v: Variant): number {
 
 function shoulderSdf(x: number, y: number, z: number, v: Variant): number {
   const skin = cone(x, y, z, 0, -0.055, 0, 0, -0.3, 0, 0.072, 0.064);
+  if (v.bare) {
+    out.slot = limbSkin(CUTS.upper, x, y, z);
+    return skin;
+  }
   const sleeve = v.longSleeves
     ? cone(x, y, z, 0, -0.025, 0, 0, -0.3, 0, 0.08, 0.071)
     : cone(x, y, z, 0, -0.03, 0, 0, -0.17, 0, 0.076, 0.071);
@@ -602,6 +668,10 @@ function shoulderSdf(x: number, y: number, z: number, v: Variant): number {
 
 function elbowSdf(x: number, y: number, z: number, v: Variant): number {
   const fore = cone(x, y, z, 0, 0.0, 0, 0, -0.29, 0.01, 0.063, 0.05);
+  if (v.bare) {
+    out.slot = limbSkin(CUTS.fore, x, y, z);
+    return fore;
+  }
   if (v.longSleeves) {
     const sleeve = cone(x, y, z, 0, 0.0, 0, 0, -0.255, 0.008, 0.069, 0.058);
     if (sleeve <= fore) {
@@ -630,8 +700,12 @@ function handSdf(xs: number, y: number, z: number): number {
 
 // ---- legs ------------------------------------------------------------------------------------
 
-function hipLegSdf(xs: number, y: number, z: number): number {
+function hipLegSdf(xs: number, y: number, z: number, v: Variant): number {
   const d = cone(xs, y, z, 0, 0, 0, 0, -0.45, 0.012, 0.097, 0.076);
+  if (v.bare) {
+    out.slot = limbSkin(CUTS.thigh, xs, y, z);
+    return d;
+  }
   out.slot = xs > 0.02 && Math.abs(z) < 0.006 ? Slot.bottomSeam : Slot.bottom; // outer seam
   return d;
 }
@@ -752,6 +826,10 @@ function kneeSdf(xs: number, y: number, z: number, v: Variant, side: 1 | -1 = 1)
     foot = (shoeSdf((xs * LEG_W) / SHOE, h / SHOE, (z * LEG_W) / SHOE, footwear(v, side)) * SHOE) / 1.3;
   }
   const slot = out.slot;
+  if (v.bare) {
+    out.slot = foot < leg ? slot : limbSkin(CUTS.shin, xs, y, z);
+    return smin(foot, Math.max(leg, 0.06 / LEG_H + SOLE_Y - y), 0.02);
+  }
   if (foot < shin) {
     out.slot = slot;
     return foot;
@@ -761,8 +839,6 @@ function kneeSdf(xs: number, y: number, z: number, v: Variant, side: 1 | -1 = 1)
 }
 
 // ---- segment table ---------------------------------------------------------------------------
-
-const none = () => '';
 
 // ---- bone cores (pivot space) ----------------------------------------------------------------
 
@@ -793,7 +869,7 @@ const at =
   (x: number, y: number, z: number, v: Variant) =>
     f(x + o[0], y + o[1], z + o[2], v);
 const arm = (v: Variant) =>
-  v.longSleeves ? 'ls' : v.neckline === 'tank' || v.neckline === 'off' ? v.neckline : '';
+  v.bare ? 'bare' : v.longSleeves ? 'ls' : v.neckline === 'tank' || v.neckline === 'off' ? v.neckline : '';
 
 function limbs(
   base: Omit<SegmentDef, 'name' | 'origin' | 'side' | 'sample' | 'bone'> & {
@@ -824,7 +900,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
     sample: at(hipsSdf, [0, 0.97, 0]),
     bone: pelvisBone,
     variantKey: (v) =>
-      `${v.belly}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${v.wear === 'western' ? 'w' : ''}${v.loose ? 'l' : ''}${v.vest ? 'v' : ''}`,
+      `${v.belly}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${v.wear === 'western' ? 'w' : ''}${v.loose ? 'l' : ''}${v.vest ? 'v' : ''}${v.bare ? 'bare' : ''}`,
   },
   {
     name: 'spine',
@@ -835,7 +911,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
     sample: at(spineSdf, [0, 1.05, 0]),
     bone: ribs,
     variantKey: (v) =>
-      `${v.vest ? 'v' : ''}${shape(v)}${v.vest ? 0 : v.shirt}${v.neckline ?? ''}${v.wear ?? ''}`,
+      `${v.vest ? 'v' : ''}${shape(v)}${v.vest ? 0 : v.shirt}${v.neckline ?? ''}${v.wear ?? ''}${v.bare ? 'bare' : ''}`,
   },
   {
     name: 'neck',
@@ -892,7 +968,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
       head: false,
       sample: hipLegSdf,
       bone: thighBone,
-      variantKey: none,
+      variantKey: (v) => (v.bare ? 'bare' : ''),
     },
     ['hipL', 'hipR'],
     [0.1, 0.92, 0],
@@ -903,11 +979,11 @@ export const SEGMENTS: readonly SegmentDef[] = [
       head: false,
       sample: kneeSdf,
       bone: shinBone,
-      variantKey: none,
+      variantKey: () => '',
     },
     ['kneeL', 'kneeR'],
     [0.1, 0.47, 0],
-  ).map((s) => ({ ...s, variantKey: (v: Variant) => footwear(v, s.side) })),
+  ).map((s) => ({ ...s, variantKey: (v: Variant) => footwear(v, s.side) + (v.bare ? '|cut' : '') })),
 ];
 
 export const SEGMENT_BY_NAME = new Map(SEGMENTS.map((s) => [s.name, s]));

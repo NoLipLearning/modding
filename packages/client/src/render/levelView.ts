@@ -1,6 +1,7 @@
 import type { Frame } from '@ci/sim';
 import { buildSet, type SetView } from './setKit';
 import * as THREE from 'three';
+import { hillGeometry, setTerrain } from './terrain';
 import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
 import { litLevel, renderTime } from './timeOfDay';
 import { dimLit, flatShadows } from './dayLook';
@@ -73,6 +74,7 @@ export function buildLevelView(
   only?: { props: Level['props']; lights: NonNullable<Level['lights']>; parent: THREE.Group },
 ): LevelView {
   setWorldAniso(maxAniso);
+  setTerrain(level);
   // A shift set at day or dusk swaps in the town's daytime sky and light; otherwise the level's own
   // (night for the town, the story calls' own skies, where a strong "moon" is the sun).
   const time = renderTime();
@@ -200,13 +202,27 @@ export function buildLevelView(
     const size = Math.max(200, b.maxX - b.minX + 60, b.maxZ - b.minZ + 60);
     const lot = noiseTex(40, 42, 36, 18, 256, 8, maxAniso);
     lot.repeat.set(size / 5, size / 5);
+    // Hill country is all leaf litter lying on this: lower and in smaller squares there, or it shows
+    // through the leaves in big dark patches.
+    const under = level.terrain ? { y: -0.05, n: 40 } : { y: -0.01, n: 1 };
     mesh(
-      new THREE.PlaneGeometry(size, size),
+      new THREE.PlaneGeometry(size, size, under.n, under.n),
       toonUnique({ map: lot, roughness: 1, color: 0x6f9a68 }),
-      V((level.bounds.minX + level.bounds.maxX) / 2, -0.01, (level.bounds.minZ + level.bounds.maxZ) / 2),
+      V((level.bounds.minX + level.bounds.maxX) / 2, under.y, (level.bounds.minZ + level.bounds.maxZ) / 2),
       root,
       false,
     ).rotation.x = -Math.PI / 2;
+    const hill = hillGeometry(level);
+    if (hill) {
+      const land = mesh(
+        hill,
+        toonUnique({ color: 0xffffff, raw: true, vertexColors: true }),
+        V(0, 0, 0),
+        root,
+        false,
+      );
+      land.receiveShadow = true;
+    }
     buildStreets(level, root, maxAniso);
     edges = buildEdges(level, root, props);
     shops = buildShops(level, root, props);

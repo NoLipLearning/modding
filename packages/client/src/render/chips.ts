@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { groundY } from './terrain';
 import { toonUnique } from './style';
 import { rng } from './sculpt/sdf';
 
@@ -115,7 +116,8 @@ export function createChips(scene: THREE.Scene): Chips {
       const vy = normal.y * speed + (r() - 0.2) * o.speed * 0.9 + 0.5;
       const vz = normal.z * speed + (r() - 0.5) * o.speed * 0.9;
       const x0 = from.x + (r() - 0.5) * 0.05;
-      const y0 = Math.max(REST_Y, from.y + (r() - 0.5) * 0.05);
+      const floor = groundY(from.x, from.z) + REST_Y;
+      const y0 = Math.max(floor, from.y + (r() - 0.5) * 0.05);
       const z0 = from.z + (r() - 0.5) * 0.05;
       const sc = (0.55 + r() * 1.35) * o.size;
       cs[i * 3] = sc;
@@ -140,9 +142,9 @@ export function createChips(scene: THREE.Scene): Chips {
         flyingCount++;
       } else {
         // Time to fall to the ground, and the drift on the way.
-        const t = (vy + Math.sqrt(vy * vy + 19.6 * Math.max(0, y0 - REST_Y))) / 9.8;
+        const t = (vy + Math.sqrt(vy * vy + 19.6 * Math.max(0, y0 - floor))) / 9.8;
         cp[i * 3] = x0 + vx * t;
-        cp[i * 3 + 1] = REST_Y;
+        cp[i * 3 + 1] = groundY(x0 + vx * t, z0 + vz * t) + REST_Y;
         cp[i * 3 + 2] = z0 + vz * t;
         flying[i] = 0;
       }
@@ -187,8 +189,9 @@ export function createChips(scene: THREE.Scene): Chips {
           cr[i * 3]! += spin[i * 3]! * dt;
           cr[i * 3 + 1]! += spin[i * 3 + 1]! * dt;
           cr[i * 3 + 2]! += spin[i * 3 + 2]! * dt;
-          if (cp[i * 3 + 1]! <= REST_Y && cv[i * 3 + 1]! < 0) {
-            cp[i * 3 + 1] = REST_Y;
+          const floor = groundY(cp[i * 3]!, cp[i * 3 + 2]!) + REST_Y;
+          if (cp[i * 3 + 1]! <= floor && cv[i * 3 + 1]! < 0) {
+            cp[i * 3 + 1] = floor;
             flying[i] = 0;
             flyingCount--;
           }

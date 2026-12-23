@@ -1,7 +1,7 @@
 import { dist2d, levelGeometry, type Level, type Vec3 } from '@ci/shared';
 import { solidTops } from '../jump';
 import { eyeOf } from '../player';
-import { lineOfSight } from '../raycast';
+import { above, lineOfSight } from '../raycast';
 import { CHEST_Y, POSES } from '../skeleton';
 type Pose = number[];
 import { DT, type Driver, type World } from '../types';
@@ -83,11 +83,9 @@ export function coverPoints(level: Level): Vec3[] {
   return out;
 }
 
-const chest = (p: Vec3): Vec3 => ({ x: p.x, y: CHEST_Y, z: p.z });
-
 /** True when a spot is hidden from the officer. */
 function hidden(world: World, p: Vec3): boolean {
-  return !lineOfSight(world, chest(p), eyeOf(world.officer));
+  return !lineOfSight(world, above(world, p, CHEST_Y), eyeOf(world.officer));
 }
 
 /** The nearest hidden spot, optionally closer to the officer than `closerThan`. */
@@ -245,7 +243,7 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
         return { pose: POSES.kneel, yaw: faceYaw };
       }
       // The push: one shooter at a time moves up while the officer is busy or out of sight.
-      const busy = o.reloadUntil > t || !lineOfSight(world, chest(d.pos), eyeOf(o));
+      const busy = o.reloadUntil > t || !lineOfSight(world, above(world, d.pos, CHEST_Y), eyeOf(o));
       if (
         t >= s.until &&
         mayAdvance(world, d) &&
@@ -322,7 +320,7 @@ function rushTick(world: World, s: Shooter, faceYaw: number): ShooterOut | null 
     return { pose: POSES.aim, yaw: faceYaw };
   }
   const gap = dist2d(d.pos, o.pos);
-  const seen = lineOfSight(world, chest(d.pos), eyeOf(o));
+  const seen = lineOfSight(world, above(world, d.pos, CHEST_Y), eyeOf(o));
   if (gap > RUSH_STOP || !seen) {
     if (s.phase !== 'advance') {
       s.phase = 'advance';

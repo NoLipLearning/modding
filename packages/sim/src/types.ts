@@ -391,6 +391,8 @@ export type Driver = {
   runPhase: number;
   /** The step they are in the middle of, while they move (see `gait.ts`). */
   stride?: import('./gait').Stride;
+  /** How far their arms are into a stagger right now; it comes and goes, so nothing snaps (`unsteady.ts`). */
+  sway?: number;
   /** The leg they turned up already limping on (the call's `stage`). */
   sore?: import('./gait').Legs;
   flinch: number;
@@ -493,6 +495,8 @@ export type Civilian = {
   runPhase: number;
   /** The step they are in the middle of, while they move (see `gait.ts`). */
   stride?: import('./gait').Stride;
+  /** How far their arms are into a stagger right now; it comes and goes, so nothing snaps (`unsteady.ts`). */
+  sway?: number;
   /** The leg they turned up already limping on (the call's `stage`). */
   sore?: import('./gait').Legs;
   /** Seconds left of reeling from a punch. */
