@@ -6,6 +6,7 @@ import { doorDistance } from './doors';
 import {
   ahead,
   animate,
+  besideGurney,
   ARRIVE,
   GURNEY_REACH,
   MEDIC_POSES,
@@ -149,6 +150,9 @@ export function updateEms(world: World): void {
   }
   for (const m of e.medics) if (!m.gone && !m.down) animate(world, m);
   carry(world, e);
+  const lead = e.medics[0];
+  if (lead && !lead.gone && e.gurney.visible && (lead.act === 'walk' || lead.act === 'stand'))
+    besideGurney(world, lead, e.gurney);
 }
 
 // ---------------------------------------------------------------- arriving

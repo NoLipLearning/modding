@@ -38,13 +38,13 @@ See every pose, prop and piece with its name: `npm run dev`, then `/stage.html?s
 
 Made for one call but free for any. They stand on the ground at their middle and face +z.
 
-| Piece                                  | What it is, and its params                                                                                                |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `brickChurch`, `roadsideHall`          | brick church with a steeple (22 wide, 15 deep, 16 high) and its low tan hall (13 x 12 x 3.6)                              |
-| `yardShop`, `yardShed`                 | long dark red workshop (24 x 12 x 3.4; `text` is the notice) and a sheet metal shed (`w`, `d`, `h`, `color`)              |
-| `churchSign`, `parkingSign`            | lettered signs (`text`, lines split with `\n`)                                                                            |
-| `yardFence`, `yardPole`                | chain link along x (`len`) and a tall floodlight pole (`h`)                                                               |
-| `dirtLot`, `tanPad`, `field`           | flat ground, `w` by `d`: gravel and clay, cracked concrete, dry grass (`color`; `plain` for one flat colour)              |
+| Piece                                  | What it is, and its params                                                                                                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brickChurch`, `roadsideHall`          | brick church with a steeple (22 wide, 15 deep, 16 high) and its low tan hall (13 x 12 x 3.6)                                                                           |
+| `yardShop`, `yardShed`                 | long dark red workshop (24 x 12 x 3.4; `text` is the notice) and a sheet metal shed (`w`, `d`, `h`, `color`)                                                           |
+| `churchSign`, `parkingSign`            | lettered signs (`text`, lines split with `\n`)                                                                                                                         |
+| `yardFence`, `yardPole`                | chain link along x (`len`) and a tall floodlight pole (`h`)                                                                                                            |
+| `dirtLot`, `tanPad`, `field`           | flat ground, `w` by `d`: gravel and clay, cracked concrete, dry grass (`color`; `plain` for one flat colour)                                                           |
 | `parkingBays`, `roadEdge`, `tallGrass` | painted bays along z (`len`, `deep`), a broken road edge along z (`len`, `w`, `color`), a verge along x (`len`, `d`, `h`; `green` for a lush one instead of a dry one) |
 
 Two cars belong to it: car type `workTruck` (its driver's door opens, `setWindow` winds the glass) and
@@ -301,6 +301,15 @@ look at comes first. Real Calls get none of this: every glance there is copied f
 and fails on a face that flickers or a suspect who never says a word.
 
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
+
+### Everybody else: medics, firefighters, the dog's handler, passers-by
+
+They have the same faces, gestures and fingers as a suspect, through the same code. `sim/src/others.ts` gives each a name
+(`medic:0`, `fire:3`, `handler`, `walker:7`) and keeps their acting in `world.acting`, so `faceUntil`, `actBeat` and the rest of
+`stage.ts` work on them. What they feel about what they are doing is in the tables in `sim/src/othersActing.ts`; the client draws all
+of them with `drawOther` (`client/src/render/otherPeople.ts`). A new kind of person needs a line in `othersIn`, a cue, and `drawOther`.
+Hands that hold something say so in the cue's `hands`. Real Calls are left alone. Look at them: `/others.html?show=medic`
+(`handler`, `walker`, `fire`; `&n=` picks which). Checked by `sim/qa/others.qa.test.ts`.
 
 ### Bodies and big reactions
 

@@ -1042,6 +1042,30 @@ export const sfx = {
     const d = out(at);
     for (let i = 0; i < 30; i++) tone(d, i % 2 ? 760 : 960, 0.42, 0.11, 'square', undefined, 0.9 + i * 0.5);
   },
+  /** A crate of ammo set down hard: the thump, and everything in it jumping. */
+  crate(at?: Vec3) {
+    log('crate');
+    const d = out(at);
+    tone(d, 105, 0.14, 0.8, 'sine', 48);
+    noiseHit(d, 0.08, 1500, 400, 0.5, 'lowpass', 0.9);
+    for (let i = 0; i < 4; i++) noiseHit(d, 0.04, 4600, 2600, 0.16, 'bandpass', 5, 0.03 + i * 0.045);
+  },
+  /** Filling your belt: magazines going into pouches, one after another. */
+  stockUp() {
+    log('stockUp');
+    for (let i = 0; i < 4; i++) {
+      noiseHit(sfxBus, 0.05, 2600, 900, 0.24, 'bandpass', 2.5, i * 0.13);
+      tone(sfxBus, 720 + (i % 2) * 130, 0.035, 0.12, 'square', undefined, 0.03 + i * 0.13);
+    }
+  },
+  /** The cruiser put right: a last ratchet, a slap on the hood. */
+  fixed(at?: Vec3) {
+    log('fixed');
+    const d = out(at);
+    for (let i = 0; i < 7; i++) noiseHit(d, 0.025, 4200, 2600, 0.3, 'bandpass', 6, i * 0.05);
+    tone(d, 160, 0.12, 0.6, 'sine', 80, 0.48);
+    noiseHit(d, 0.06, 1300, 500, 0.5, 'bandpass', 1.2, 0.48);
+  },
   /** A spike strip thrown out across the road: steel clattering on tarmac. */
   strip(at?: Vec3) {
     log('strip');

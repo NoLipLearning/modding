@@ -1,7 +1,19 @@
 import * as THREE from 'three';
 import type { SimEvent, Level } from '@ci/shared';
-import { crewPose, ENGINE_HALF, FIRE_CREW, jetAt, layBeat, smokeReach, THROW_AT, type Frame } from '@ci/sim';
+import {
+  crewPose,
+  ENGINE_HALF,
+  FIRE_CREW,
+  fireWho,
+  jetAt,
+  layBeat,
+  smokeReach,
+  THROW_AT,
+  type Frame,
+} from '@ci/sim';
+import { fireSlot } from '../audio/voiceTone';
 import { buildHold } from './carryKit';
+import { drawOther } from './otherPeople';
 import { CREW_LOOKS, hasTank, HOSE_MEN, toolOf } from './fireCrewKit';
 import { DIE_S, fire, type FireDraw, type Seat } from './fireKit';
 import { createHumanView, type HumanView } from './humanView';
@@ -308,29 +320,27 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const pose = crewPose(m.act, m.for, i).slice();
       const hack = f.t - (coughs.get(i) ?? -9);
       const choking = hack >= 0 && hack < COUGH_S;
-      // Hands full of hose: they only fold over it.
-      if (choking) layBeat(pose, 'cough', hack, { arms: m.act === 'stand' ? 'both' : 'none', size: 1.25 });
-      h.applyLivePose(pose, {
+      // A Real Call: the sim leaves faces and gestures to the video, so only the cough and the yell show.
+      const plain = !f.acting?.[fireWho(i)];
+      if (choking && plain)
+        layBeat(pose, 'cough', hack, { arms: m.act === 'stand' ? 'both' : 'none', size: 1.25 });
+      const y = yelling.get(i);
+      const loud = y && f.t >= y.from && f.t < y.until;
+      // Lips on the recording where there is one; a scream or a line without one flaps.
+      const open = loud ? 2 + (Math.sin((f.t - y.from) * 19) > -0.3 ? 1 : 0) : choking ? 2 : 0;
+      drawOther(h, fireWho(i), f, 501 + i, {
+        pose,
         ...(m.act === 'tased' ? { tased: m.for } : {}),
-        t: f.t,
         x: m.x,
         z: m.z,
         yaw: m.yaw,
-        lookAt: null,
-        armsHeld: !legs || m.act !== 'run',
-      });
-      h.update(f.t);
-      const y = yelling.get(i);
-      const loud = y && f.t >= y.from && f.t < y.until;
-      const open = loud ? 2 + (Math.sin((f.t - y.from) * 19) > -0.3 ? 1 : 0) : choking ? 2 : 0;
-      h.setFace(
-        m.act === 'down'
-          ? 'out'
-          : m.act === 'panic' || m.act === 'tased' || loud || choking
-            ? 'pain'
-            : undefined,
+        eyes: null,
+        tall: 1.4,
+        armsHeld: m.act !== 'stand' && m.act !== 'run',
+        face: m.act === 'down' ? 'out' : plain && (m.act === 'panic' || loud || choking) ? 'pain' : undefined,
+        slot: fireSlot(i),
         open,
-      );
+      });
       if (dt <= 0) return;
       if (legs && grid && !grid.dry && grid.depthAt(m.x, m.z) > 0.006)
         for (let n = due(`f${i}`, 5, dt); n > 0; n--) {

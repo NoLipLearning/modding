@@ -1,3 +1,4 @@
+import { moveFleet } from './fleet';
 import { PASSING, STOP_CAR } from './points';
 import responses from '../../../content/dialogue/afterCall.json' with { type: 'json' };
 import {
@@ -888,6 +889,8 @@ function startCall(shift: Shift, c: ShiftCall): void {
   // played right in front of it). Times are moved onto the call's clock, so their age carries on.
   if (shift.patrol.crashes?.length)
     w.crashes = shift.patrol.crashes.map((k) => ({ ...k, at: { ...k.at }, t: k.t - shift.patrol.t + w.t }));
+  // A drone on its way comes to the call too, unless the car it is for stays behind.
+  if (!staged || !shift.patrol.fleet?.jobs.some((j) => j.kind === 'repair')) moveFleet(shift.patrol, w);
   if (c.carId) shift.patrol.cars = shift.patrol.cars.filter((car) => car.id !== c.carId);
   c.state = 'onScene';
   c.startedAt = shift.t;
@@ -941,6 +944,7 @@ function closeCall(shift: Shift): void {
   shift.patrol.officers.forEach(
     (o, i) => (o.seated = shift.patrol.cars.some((car) => car.seats.includes(i))),
   );
+  moveFleet(w, shift.patrol);
   shift.call = null;
   shift.nextCallAt = shift.t + nextGap(shift);
   if (!shift.patrol.officers.some((o) => o.alive)) return endShift(shift, 'Officer down.');
