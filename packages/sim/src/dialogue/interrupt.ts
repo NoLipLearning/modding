@@ -24,8 +24,11 @@ const NOTICE: Record<Temper, number> = { calm: 0.3, nervous: 0.2, hostile: 0.12,
 /** How often a flustered (nervous) person has to find their place before the next answer. */
 export const LOST_PLACE_ODDS = 0.5;
 
-/** The officer's line has to be this long for anyone to cut into it. */
-export const BUTT_MIN_LINE = 2.8;
+/**
+ * The officer's line has to be this long for anyone to cut into it. Was 2.8 until his VoxCPM voice, which
+ * talks faster: the same share of his lines (about 6 in 10) is long enough at 2.1.
+ */
+export const BUTT_MIN_LINE = 2.1;
 /** How often the two moods that do it cut in, and the least time between two. */
 export const BUTT_ODDS: Partial<Record<Temper, number>> = { hostile: 0.3, drunk: 0.25 };
 export const BUTT_EVERY = 25;

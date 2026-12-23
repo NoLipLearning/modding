@@ -12,7 +12,7 @@ export type VoiceCast = {
   seconds: Record<string, number>;
   sexes?: Record<string, 'm' | 'f'>;
 };
-export const voiceCast: VoiceCast = approved;
+export const voiceCast = approved as VoiceCast;
 export type VocalReaction = 'gasp' | 'scream' | 'yelp';
 
 /** Stable within a call, even if the bystanders speak in a different order on replay. */

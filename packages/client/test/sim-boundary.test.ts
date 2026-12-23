@@ -14,6 +14,7 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
 const ALLOWED = new Set([
   // Read-only: is a real call's scene playing, and which choices are open (to hide key hints while people talk).
   'sceneHasCall',
+  'sceneAhead',
   'sceneChoices',
   // Read-only: where a named point is (preview/talk.ts stands the camera by it).
   'pointAt',
