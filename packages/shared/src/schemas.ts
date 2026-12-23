@@ -525,7 +525,8 @@ export type Condition =
   | { event: SimEventType; where?: Record<string, string | number | boolean>; count?: number }
   | { after: number }
   | { state: string[] }
-  | { near: string; radius: number }
+  /** A player is within `radius` metres of a point; with `who`, the main suspect is. */
+  | { near: string; radius: number; who?: 'driver' }
   | { flag: string }
   | { all: Condition[] }
   | { any: Condition[] }
@@ -542,7 +543,9 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
       .strict(),
     z.object({ after: z.number().min(0) }).strict(),
     z.object({ state: z.array(z.string()).min(1) }).strict(),
-    z.object({ near: z.string(), radius: z.number().positive() }).strict(),
+    z
+      .object({ near: z.string(), radius: z.number().positive(), who: z.literal('driver').optional() })
+      .strict(),
     z.object({ flag: z.string() }).strict(),
     z.object({ all: z.array(ConditionSchema).min(1) }).strict(),
     z.object({ any: z.array(ConditionSchema).min(1) }).strict(),

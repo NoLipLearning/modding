@@ -682,6 +682,26 @@ export const sfx = {
       noiseHit(d, 0.03, 2600, 900, 0.4, 'bandpass', 1.4, start);
     }
   },
+  /** Petrol catching: a soft heavy whoomp, then air rushing in. */
+  fireUp(at?: Vec3) {
+    log('fireUp');
+    const d = out(at);
+    tone(d, 95, 0.55, 0.8, 'sine', 32);
+    noiseHit(d, 0.7, 900, 160, 0.75, 'lowpass', 0.7);
+    noiseHit(d, 1.1, 420, 240, 0.35, 'bandpass', 0.6, 0.15);
+  },
+  /** A quarter of a second of something burning: the roar, and a snap or two. */
+  fireBurn(at?: Vec3) {
+    const d = out(at);
+    noiseHit(d, 0.45, 520, 380, 0.2, 'bandpass', 0.5);
+    for (let i = 0; i < 3; i++)
+      if (Math.random() < 0.6) noiseHit(d, 0.02, 3800, 1800, 0.16, 'bandpass', 2.5, Math.random() * 0.25);
+  },
+  /** Patted out: a hiss. */
+  fireOut(at?: Vec3) {
+    log('fireOut');
+    noiseHit(out(at), 0.9, 4200, 1800, 0.16, 'highpass', 0.6);
+  },
   /** The bell over a shop door. */
   shopBell(at?: Vec3) {
     log('shopBell');

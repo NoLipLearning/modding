@@ -7,17 +7,29 @@ type Prop = { id?: string | undefined; pos: Vec3; params?: Record<string, unknow
 /**
  * What a scene's pieces sound like when an act changes them: a parked car's `flash` is the key fob's
  * double chirp, its `shut` is the door, and any piece can be `buzz` (a hedge trimmer), `knock` (stale bread on
- * a counter) or `bell` (the one over a shop door). Each change sounds once, and nothing that was already so when
+ * a counter) or `bell` (the one over a shop door). A `groundFire` catches, burns and goes out. Each change sounds once, and nothing that was already so when
  * the call (or the video) started makes a noise.
  */
 export function createPieceSounds(): {
   update(props: readonly Prop[] | undefined, state: Frame['pieces'], t: number): void;
 } {
   const heard = new Map<string, number>();
+  /** The last quarter second each fire was heard burning in. */
+  const burnt = new Map<string, number>();
   return {
     update(props, state, t) {
       if (!state) return heard.clear();
       for (const [id, s] of Object.entries(state)) {
+        const fire = props?.find((x) => x.id === id && x.params?.model === 'groundFire');
+        if (fire) {
+          const lit = s.set !== 'gone' && s.set !== 'out';
+          const beat = Math.floor(t * 4);
+          if (lit && burnt.get(id) !== beat) sfx.fireBurn(fire.pos);
+          burnt.set(id, beat);
+          if (heard.get(id) !== s.t && Math.abs(t - s.t) <= 0.5 && s.set !== 'gone')
+            if (lit) sfx.fireUp(fire.pos);
+            else sfx.fireOut(fire.pos);
+        }
         if (heard.get(id) === s.t) continue;
         heard.set(id, s.t);
         if (Math.abs(t - s.t) > 0.5) continue;

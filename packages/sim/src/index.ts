@@ -34,6 +34,7 @@ export {
   propAt,
   sceneAhead,
   sceneChoices,
+  sceneUse,
   sceneDark,
   sceneHolds,
   sceneIf,
