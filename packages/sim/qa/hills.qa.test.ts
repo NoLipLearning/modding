@@ -77,7 +77,7 @@ describe('the little hills in town', () => {
   });
 
   const big = town.hills![0]!;
-  const call = cat.incidents.find((i) => i.level === town.id)!;
+  const call = cat.incidents.find((i) => i.level === town.id && i.civilians?.length)!;
   const make = (): World => createWorld(town, call, { seed: 4, driverMode: 'comply' });
 
   it('carry the officer over the top without a hop, and stop a shot at the slope', () => {
@@ -106,16 +106,9 @@ describe('the little hills in town', () => {
     w.driver.pos = at();
     w.driver.state = 'standing' as World['driver']['state'];
     w.walkers.push({ pos: at(), yaw: 0 } as World['walkers'][number]);
-    w.civilians.push({
-      ...(w.civilians[0] ?? {}),
-      id: 'hillcheck',
-      pos: at(),
-      yaw: 0,
-      state: 'calm',
-      hp: 100,
-    } as World['civilians'][number]);
+    w.civilians[0]!.pos = at();
     step(w, emptyInput(w));
-    for (const p of [w.driver.pos, w.walkers.at(-1)!.pos, w.civilians.at(-1)!.pos])
+    for (const p of [w.driver.pos, w.walkers.at(-1)!.pos, w.civilians[0]!.pos])
       expect(p.y).toBeCloseTo(heightAt(town, p.x, p.z), 3);
   });
 

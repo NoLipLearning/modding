@@ -280,7 +280,6 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
   /** A rising dark slope with rows of pines on it. */
   function ridge(a: Rect) {
     const north = a.minZ > 0;
-    const d = a.maxZ - a.minZ;
     // Higher and lower along its length, with dips in the crest, so it reads as hills and not as a ramp.
     const height = (x: number, into: number) => {
       const swell = 0.9 + 0.4 * Math.sin(x * 0.041 + (north ? 0.6 : 2.1)) + 0.17 * Math.sin(x * 0.097 + 1.3);
