@@ -18,15 +18,20 @@ export const WALK_FROM = 0.3;
 /** Setting off: with the legs together, one foot down and the other half way through its step. */
 export const setOff = (phase: number): number => Math.ceil(phase / Math.PI) * Math.PI;
 
+/** Which legs. */
+export type Legs = 'L' | 'R' | 'LR';
+/** Someone limping walks and runs at this much of the usual speed. */
+export const LIMP_PACE = 0.8;
+
 /** Where someone is in their stride: 0 is the left foot on the ground right under them. */
 export type Stride = {
   phase: number;
   /** 0 standing, 1 a sprint. */
   amt: number;
   /** The leg they favour. */
-  limp?: 'L' | 'R' | 'LR';
+  limp?: Legs;
   /** The arms that don't swing with it: they are doing something else. */
-  held?: 'L' | 'R' | 'LR';
+  held?: Legs;
 };
 
 /** Adds (or, `sign` -1, takes out) a stride's swing: 16 pose angles. */
@@ -62,5 +67,32 @@ export function strideUnder(out: number[], s: Stride | undefined, over: () => vo
   swing(out, legs, -1);
   swing(out, s);
 }
+/**
+ * What a limp does to the rest of the body, on top of a pose: walking, a dip onto the bad leg and a lean
+ * forward; standing, the weight comes off it. `running` is the stride's phase when on the move.
+ */
+export function limpPose(out: number[], legs: string, running: number | null): void {
+  if (!legs) return;
+  if (running !== null) {
+    const s = Math.sin(running);
+    if (legs.includes('L')) out[0]! -= Math.max(0, -s) * 0.07;
+    if (legs.includes('R')) out[0]! -= Math.max(0, s) * 0.07;
+    out[2]! += 0.18;
+    return;
+  }
+  if (legs.includes('L')) {
+    out[12]! -= 0.18;
+    out[13]! += 0.38;
+  }
+  if (legs.includes('R')) {
+    out[14]! -= 0.18;
+    out[15]! += 0.38;
+  }
+  out[0]! -= 0.015;
+}
+/** On their feet: not sitting, crouching or lying in the pose they are in. */
+export const onFeet = (pose: readonly number[]): boolean =>
+  (pose[0] ?? 0) > 0.9 && Math.abs(pose[1] ?? 0) < 0.3;
+
 /** How big the swing is at `v` metres a second. */
 export const strideAmount = (v: number): number => clamp(0.22 + v * 0.17, 0.25, 1);

@@ -385,6 +385,8 @@ export type Driver = {
   runPhase: number;
   /** The step they are in the middle of, while they move (see `gait.ts`). */
   stride?: import('./gait').Stride;
+  /** The leg they turned up already limping on (the call's `stage`). */
+  sore?: import('./gait').Legs;
   flinch: number;
   deadLogged: boolean;
   bledOut: boolean;
@@ -485,6 +487,8 @@ export type Civilian = {
   runPhase: number;
   /** The step they are in the middle of, while they move (see `gait.ts`). */
   stride?: import('./gait').Stride;
+  /** The leg they turned up already limping on (the call's `stage`). */
+  sore?: import('./gait').Legs;
   /** Seconds left of reeling from a punch. */
   stagger: number;
   /** Plan 13: a horde fighter's brain (see `horde.ts`). */

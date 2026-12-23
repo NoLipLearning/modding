@@ -1536,6 +1536,7 @@
     ],
     "people": {
       "otherMan": {
+        "limp": "L",
         "do": "sitFloor",
         "arms": "holdNose",
         "to": "driver"
