@@ -59,6 +59,8 @@ const ALLOWED = new Set([
   'strideRate',
   'setOff',
   'swing',
+  // Pure: the stumble of somebody knocked off balance, laid on a pose (unsteady.ts).
+  'reelPose',
   // Pure: the taser's stiff fall as a pose, and the shaking laid over it (tased.ts).
   'TASED',
   'tasedPose',
@@ -242,8 +244,13 @@ const ALLOWED = new Set([
   'TALK',
 ]);
 
-/** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films. */
-const PREVIEW_ONLY: Record<string, string[]> = { '../src/preview/fire.ts': ['lightFire'] };
+/** What a preview page (never the game) sets up for itself: the fire it films, or the car and who is in its way. */
+const PREVIEW_ONLY: Record<string, string[]> = {
+  '../src/preview/fire.ts': ['lightFire'],
+  '../src/preview/carHit.ts': ['lightFire', 'issueCommand', 'carBlocked'],
+};
+/** Preview pages that put people and cars in place before they film. */
+const SETS_A_SCENE = ['../src/preview/carHit.ts'];
 
 function simImports(src: string): string[] {
   const out: string[] = [];
@@ -271,10 +278,12 @@ describe('sim boundary', () => {
   test('rendering never writes to the world', () => {
     const write = /\b(w|world|lastWorld)\.[\w.]+(\[[^\]]*\])?\s*(=(?!=)|\+=|-=|\+\+|--)/;
     const bad: string[] = [];
-    for (const [file, src] of Object.entries(SOURCES))
+    for (const [file, src] of Object.entries(SOURCES)) {
+      if (SETS_A_SCENE.includes(file)) continue;
       src.split('\n').forEach((line, i) => {
         if (write.test(line)) bad.push(`${file}:${i + 1}: ${line.trim()}`);
       });
+    }
     expect(bad).toEqual([]);
   });
 });
