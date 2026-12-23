@@ -1,16 +1,22 @@
 import * as THREE from 'three';
 import { smokeReach, type Frame } from '@ci/sim';
+import { cutsOf, MAX_CUTS } from './waterCuts';
 
 /** What the bodycam pass needs to fill the picture with smoke. */
 export type SmokeLook = {
   /** Each fire's smoke: x, z, how far it reaches, how thick it is (0 to 1). */
   banks: THREE.Vector4[];
+  /** Water going through it, both ends of each length: x, y, z, and how wide a slit it leaves. */
+  from: THREE.Vector4[];
+  to: THREE.Vector4[];
   /** Where the camera is, and how wide it sees (tangents of half its angles). */
   eye: THREE.Matrix4;
   lens: THREE.Vector2;
 };
 const look: SmokeLook = {
   banks: Array.from({ length: 4 }, () => new THREE.Vector4()),
+  from: Array.from({ length: MAX_CUTS }, () => new THREE.Vector4()),
+  to: Array.from({ length: MAX_CUTS }, () => new THREE.Vector4()),
   eye: new THREE.Matrix4(),
   lens: new THREE.Vector2(),
 };
@@ -32,6 +38,13 @@ export function smokeSeen(f: Frame | null | undefined, cam: THREE.PerspectiveCam
     b.set(x.x, x.z, r * 1.15, share * (x.out === undefined ? 0.35 + 0.3 * Math.min(1, x.steam) : 0.8));
   });
   if (!any) return null;
+  const cuts = cutsOf(f);
+  look.from.forEach((v, i) => {
+    const c = cuts[i];
+    if (!c) return void v.set(0, 0, 0, 0);
+    v.set(c.ax, c.ay, c.az, c.r);
+    look.to[i]!.set(c.bx, c.by, c.bz, c.r);
+  });
   cam.updateMatrixWorld();
   look.eye.copy(cam.matrixWorld);
   const t = Math.tan((cam.fov * Math.PI) / 360) / cam.zoom;

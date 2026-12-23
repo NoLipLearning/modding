@@ -13,6 +13,9 @@ export type YellWhen =
   | 'spread'
   /** Everybody round to the other side. */
   | 'swap'
+  /** A line of it is running at the truck, and then it isn't any more. */
+  | 'truck'
+  | 'saved'
   /** They have lost, and so has the truck. */
   | 'lost'
   /** It burned out by itself, in front of the one they left behind. */
@@ -128,6 +131,17 @@ export const FIRE_YELLS: readonly Yell[] = [
   ...y(4, 'swap', "Whoa! Whoa! I'm still holding it!"),
   ...y(5, 'swap', "I'm so dizzy!"),
   ...y(8, 'swap', "I'm stuck in the hose!"),
+  // It has seen the truck.
+  ...y(0, 'truck', "The truck! It's going for the truck!", 'Cut it off! Cut it off!'),
+  ...y(1, 'truck', 'Not the truck! Not the truck!'),
+  ...y(3, 'truck', "I can't hit it! It's too fast!"),
+  ...y(5, 'truck', 'Somebody move the truck!'),
+  ...y(6, 'truck', 'My lunch is in there!'),
+  ...y(8, 'truck', "I'm coming! I'm coming!"),
+  ...y(10, 'truck', 'Stomp on it! Stomp on it!'),
+  ...y(0, 'saved', "Okay! Okay! Truck's fine!"),
+  ...y(8, 'saved', 'Got it! I got it!'),
+  ...y(9, 'saved', 'Is it dead? Is it dead?'),
   // Very rarely.
   ...y(0, 'lost', "The truck's on fire! The truck is on fire!", 'Nope! Nope! Everybody in!'),
   ...y(1, 'lost', 'Get in! Just get in!'),

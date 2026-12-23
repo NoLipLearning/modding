@@ -129,6 +129,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     ...(a.k9 ? { k9: a.k9 } : {}),
     ...(a.critters ? { critters: a.critters } : {}),
     ...(a.fires ? { fires: a.fires } : {}),
+    ...(a.fireLines ? { fireLines: a.fireLines } : {}),
     ...(a.fireCrew ? { fireCrew: lerpCrew(a.fireCrew, b.fireCrew, k) } : {}),
   };
 }

@@ -3,6 +3,7 @@ import type { SmokeLook } from './smokeEye';
 import { renderTime } from './timeOfDay';
 import { OUTLINE_HEX } from './style';
 import { LENS_DROPS, LENS_GLSL } from './lensDrops';
+import { MAX_CUTS } from './waterCuts';
 
 /** How strongly the chest camera's lens bends the picture (the video overlay bends its marks the same). */
 export const LENS_K = 0.34;
@@ -11,7 +12,7 @@ const QUAD_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.x
 
 /** Chest-camera look: fisheye, chromatic edges, bloom, laggy exposure, compression smear, grain, vignette. */
 const POST_FS = /* glsl */ `
-uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom,uBloomCut,uMip,uSat,uTrip,uWet,uSmoke;uniform vec3 uSmokeCol;uniform vec2 uSmokeLens;uniform mat4 uSmokeEye;uniform vec4 uSmokeBanks[4];
+uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom,uBloomCut,uMip,uSat,uTrip,uWet,uSmoke;uniform vec3 uSmokeCol;uniform vec2 uSmokeLens;uniform mat4 uSmokeEye;uniform vec4 uSmokeBanks[4];uniform vec4 uCutFrom[${MAX_CUTS}];uniform vec4 uCutTo[${MAX_CUTS}];
 varying vec2 vUv;
 ${LENS_GLSL}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -48,7 +49,22 @@ float smoke(vec2 uv){
   vec2 s=uv*vec2(uRes.x/uRes.y,1.)*3.;
   float roll=sin(s.x*1.3+uTime*.35+sin(s.y*1.7-uTime*.22)*1.4)*.5+sin(s.y*2.3-uTime*.3+sin(s.x*2.1+uTime*.17))*.5;
   float k=1.-exp(-sum*(.36+.08*roll));
-  return min(.93,mix(k,floor(k*7.+.5)/7.,.5));
+  k=min(.93,mix(k,floor(k*7.+.5)/7.,.5));
+  /* A hose slits it open: how near this line of sight passes each length of water. */
+  vec3 rd=normalize(dir);float seen=far*length(dir)+1.5,open=0.;
+  for(int i=0;i<${MAX_CUTS};i++){
+    vec4 a=uCutFrom[i];
+    if(a.w<=0.)continue;
+    vec3 ba=uCutTo[i].xyz-a.xyz,oa=eye-a.xyz;
+    float bb=dot(ba,ba),bd=dot(ba,rd),bo=dot(ba,oa),od=dot(oa,rd),w=bb-bd*bd;
+    float s1=clamp(w>1e-4?(bo-bd*od)/w:0.,0.,1.);
+    float t1=max(0.,s1*bd-od);
+    if(t1>seen)continue;
+    s1=clamp((bo+t1*bd)/max(bb,1e-4),0.,1.);
+    float m=length(oa+rd*t1-ba*s1)/a.w;
+    open=max(open,1.-smoothstep(.35,1.25,m+.16*roll));
+  }
+  return k*(1.-.88*open);
 }
 /* The powder (sim/src/trip.ts): the picture breathes and swims, and every colour slides round the wheel,
    in slow bands that follow light and dark. Slow on purpose: nothing here flickers. */
@@ -215,6 +231,8 @@ export function createBodycamPass(
       uSmokeCol: { value: new THREE.Color() },
       uSmokeLens: { value: new THREE.Vector2() },
       uSmokeEye: { value: new THREE.Matrix4() },
+      uCutFrom: { value: Array.from({ length: MAX_CUTS }, () => new THREE.Vector4()) },
+      uCutTo: { value: Array.from({ length: MAX_CUTS }, () => new THREE.Vector4()) },
       uSmokeBanks: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
       uDrops: { value: Array.from({ length: LENS_DROPS }, () => new THREE.Vector4(0, 0, 0, -1)) },
     },
@@ -286,6 +304,8 @@ export function createBodycamPass(
         u.uSmokeLens!.value = p.smoke.lens;
         u.uSmokeEye!.value = p.smoke.eye;
         u.uSmokeBanks!.value = p.smoke.banks;
+        u.uCutFrom!.value = p.smoke.from;
+        u.uCutTo!.value = p.smoke.to;
       }
       u.uBloom!.value = bloom ? 1 : 0;
       (u.uDrops!.value as THREE.Vector4[]).forEach((v, i) =>

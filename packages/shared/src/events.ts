@@ -183,7 +183,7 @@ export type SimEvent =
   /** The ambulance has gone. */
   | E<'emsLeft'>
   /** Something caught fire, flared up again (somebody threw the wrong bucket) or went out. */
-  | E<'fire', { phase: 'lit' | 'flare' | 'out'; at: Vec3; cause: 'pump' | 'car' | 'bin' | 'piece' }>
+  | E<'fire', { phase: 'lit' | 'flare' | 'out'; at: Vec3; cause: string }>
   /** The fire department: here, water on, water off, gone. */
   | E<'fireCrew', { phase: 'arrived' | 'water' | 'off' | 'left' }>
   /**

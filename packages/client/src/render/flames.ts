@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Seat } from './fireKit';
+import { wetAt, type Cut } from './waterCuts';
 
 /**
  * The one flame everything in the game burns with (Eric picked it from three, Dec 23): fat balls of fire
@@ -30,10 +31,10 @@ const s = new THREE.Vector3();
 const tint = new THREE.Color();
 const LEAST = new THREE.Vector3(1e-4, 1e-4, 1e-4);
 
-const HOT = [0xfff3b0, 0xffc933, 0xff8a12, 0xf0480a, 0xa81c06].map((c) => new THREE.Color(c));
+export const HOT = [0xfff3b0, 0xffc933, 0xff8a12, 0xf0480a, 0xa81c06].map((c) => new THREE.Color(c));
 
 /** A ball of fire: lumpy, and drawn up to a lick at the top. */
-function lump(): THREE.BufferGeometry {
+export function lump(): THREE.BufferGeometry {
   const g = new THREE.IcosahedronGeometry(0.5, 2);
   const p = g.attributes.position!;
   for (let i = 0; i < p.count; i++) {
@@ -57,18 +58,29 @@ function blobs(seats: Seat[]) {
   mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3).fill(1), 3);
   return {
     mesh,
-    draw(t: number, size: number) {
+    draw(t: number, size: number, cuts: readonly Cut[], space: THREE.Object3D) {
+      const [o, sc] = [space.position, space.scale];
       for (let i = 0; i < count; i++) {
         const p = seats[i % seats.length]!;
         const k = cycle(t * (0.75 + rnd(i, 1) * 0.5) + rnd(i, 2));
         const h = p.h * size;
         const pull = 1 - 0.65 * k;
-        const r = h * (0.36 + 0.3 * rnd(i, 5)) * Math.min(1, 0.45 + k * 3.2) * (1 - k) ** 0.75;
+        let r = h * (0.36 + 0.3 * rnd(i, 5)) * Math.min(1, 0.45 + k * 3.2) * (1 - k) ** 0.75;
         at.set(
           p.x * pull + Math.sin(t * 3.1 + i) * 0.1 * k,
           p.y + 0.1 * h + k * h * 1.75,
           p.z * pull + Math.cos(t * 2.7 + i * 1.7) * 0.1 * k,
         );
+        if (cuts.length) {
+          // Water through it: what is in the way goes out, and the rest is thrown to either side.
+          const wet = wetAt(cuts, o.x + at.x * sc.x, o.y + at.y * sc.y, o.z + at.z * sc.z, 1.35);
+          if (wet.k > 0) {
+            r *= Math.max(0, 1 - wet.k * 2.2);
+            at.x += (wet.x * wet.k * 0.55) / sc.x;
+            at.z += (wet.z * wet.k * 0.55) / sc.z;
+            at.y *= 1 - 0.5 * wet.k;
+          }
+        }
         e.set(0, i, Math.sin(t * 2 + i) * 0.25 * k);
         mesh.setMatrixAt(
           i,
@@ -88,7 +100,11 @@ function blobs(seats: Seat[]) {
 export function flames(
   name: string,
   seats: Seat[],
-): { group: THREE.Group; draw(t: number, size: number): void } {
+): {
+  group: THREE.Group;
+  /** `cuts`: water going through it, in the space `space` stands in. */
+  draw(t: number, size: number, cuts?: readonly Cut[], space?: THREE.Object3D): void;
+} {
   const group = new THREE.Group();
   group.name = name;
   const body = blobs(seats);
@@ -109,10 +125,10 @@ export function flames(
   glow.position.y = 0.02;
   group.add(glow, body.mesh, sparks);
   const reach = Math.max(...seats.map((p) => Math.hypot(p.x, p.z)));
-  const draw = (t: number, size: number) => {
+  const draw = (t: number, size: number, cuts: readonly Cut[] = [], space: THREE.Object3D = group) => {
     group.visible = size > 0.01;
     if (!group.visible) return;
-    body.draw(t, size);
+    body.draw(t, size, cuts, space);
     glow.scale.setScalar(
       reach * 5 * Math.min(1.3, size) * (0.94 + 0.06 * Math.sin(t * 13) * Math.sin(t * 7.3)),
     );

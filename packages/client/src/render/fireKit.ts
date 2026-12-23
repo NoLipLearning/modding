@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { SetParams, SetView } from './setKit';
 import { flames } from './flames';
 import { paint, PartKit } from './partKit';
+import type { Cut } from './waterCuts';
 
 /**
  * Fire, for anyone and anything in a call. `flames` and `smoulder` are worn (somebody is alight, or
@@ -18,7 +19,10 @@ const cycle = (v: number) => ((v % 1) + 1) % 1;
 let smokeMat: THREE.Material | null = null;
 
 export type Seat = { x: number; y: number; z: number; h: number };
-export type FireDraw = { group: THREE.Group; draw(t: number, size: number, smoke: number): void };
+export type FireDraw = {
+  group: THREE.Group;
+  draw(t: number, size: number, smoke: number, cuts?: readonly Cut[]): void;
+};
 
 /** Flames burning on these seats, with smoke going up from the middle to `top`. */
 export function fire(name: string, seats: Seat[], top: number, puffs: number): FireDraw {
@@ -40,9 +44,9 @@ export function fire(name: string, seats: Seat[], top: number, puffs: number): F
   const q = new THREE.Quaternion();
   const s = new THREE.Vector3();
   const mat4 = new THREE.Matrix4();
-  const draw = (t: number, size: number, thick: number) => {
+  const draw = (t: number, size: number, thick: number, cuts?: readonly Cut[]) => {
     group.visible = size > 0.01 || thick > 0.01;
-    body.draw(t, size);
+    body.draw(t, size, cuts, group);
     clouds.visible = thick > 0.01;
     for (let i = 0; i < puffs; i++) {
       // Each puff swells as it goes up, then thins out to nothing.

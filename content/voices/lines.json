@@ -1369,6 +1369,14 @@
  },
  {
   "voice": "civilian",
+  "key": "cut-it-off-cut-it-off-83d3df",
+  "text": "Cut it off! Cut it off!",
+  "slots": [
+   "fire/0"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "dennis-dennis-honey-dont-talk-hes-40902f",
   "text": "Dennis! Dennis, honey, don't talk! He's trying to talk!",
   "slots": [
@@ -2429,6 +2437,14 @@
   "text": "Gordy, no! Put it down! Put it down!",
   "slots": [
    "case-hoa-standoff/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "got-it-i-got-it-76d798",
+  "text": "Got it! I got it!",
+  "slots": [
+   "fire/8"
   ]
  },
  {
@@ -5549,6 +5565,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-cant-hit-it-its-too-6d670d",
+  "text": "I can't hit it! It's too fast!",
+  "slots": [
+   "fire/3"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-cant-let-go-2bfc04",
   "text": "I can't let go!",
   "slots": [
@@ -7610,6 +7634,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-coming-im-coming-13a8f7",
+  "text": "I'm coming! I'm coming!",
+  "slots": [
+   "fire/8"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-documenting-it-i-took-it-18a5b7",
   "text": "I'm documenting it. I took it as a, it's a sample.",
   "slots": [
@@ -8804,6 +8836,14 @@
   "text": "Is it a right?",
   "slots": [
    "end-of-the-pier/jogger"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "is-it-dead-is-it-dead-950ae9",
+  "text": "Is it dead? Is it dead?",
+  "slots": [
+   "fire/9"
   ]
  },
  {
@@ -10669,6 +10709,14 @@
  },
  {
   "voice": "civilian",
+  "key": "my-lunch-is-in-there-2e7eeb",
+  "text": "My lunch is in there!",
+  "slots": [
+   "fire/6"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "my-mask-is-in-the-truck-ee6899",
   "text": "My mask is in the truck!",
   "slots": [
@@ -11249,6 +11297,14 @@
   "voice": "civilian",
   "key": "not-the-hands-i-need-my-5ef23d",
   "text": "Not the hands! I need my hands!"
+ },
+ {
+  "voice": "civilian",
+  "key": "not-the-truck-not-the-truck-242703",
+  "text": "Not the truck! Not the truck!",
+  "slots": [
+   "fire/1"
+  ]
  },
  {
   "voice": "civilian",
@@ -11987,6 +12043,14 @@
   "text": "Okay! Okay! They're up! He's fine! It's corn syrup!",
   "slots": [
    "room-four/grandson"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "okay-okay-trucks-fine-87c107",
+  "text": "Okay! Okay! Truck's fine!",
+  "slots": [
+   "fire/0"
   ]
  },
  {
@@ -13276,6 +13340,14 @@
  },
  {
   "voice": "civilian",
+  "key": "somebody-move-the-truck-aebe90",
+  "text": "Somebody move the truck!",
+  "slots": [
+   "fire/5"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "somebody-still-owes-me-for-the-ad080e",
   "text": "Somebody still owes me for the glass.",
   "slots": [
@@ -13385,6 +13457,14 @@
   "voice": "civilian",
   "key": "stay-calm-everyone-i-am-mostly-cffa12",
   "text": "Stay calm, everyone. I am mostly saying that for me."
+ },
+ {
+  "voice": "civilian",
+  "key": "stomp-on-it-stomp-on-it-a336fa",
+  "text": "Stomp on it! Stomp on it!",
+  "slots": [
+   "fire/10"
+  ]
  },
  {
   "voice": "civilian",
@@ -14456,6 +14536,14 @@
   "voice": "civilian",
   "key": "the-tape-is-from-the-shoot-b2b3ad",
   "text": "The tape is from the shoot. We bought it online. It came with a badge."
+ },
+ {
+  "voice": "civilian",
+  "key": "the-truck-its-going-for-the-0698a2",
+  "text": "The truck! It's going for the truck!",
+  "slots": [
+   "fire/0"
+  ]
  },
  {
   "voice": "civilian",

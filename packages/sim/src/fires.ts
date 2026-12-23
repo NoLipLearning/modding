@@ -1,14 +1,18 @@
 import type { Vec3 } from '@ci/shared';
-import { pointInBox } from './raycastTags';
 import { ahead, standable } from './emsCrew';
+import { BIT, douseLines, lay, updateLines } from './fireLines';
+import { FUEL_SIZE, fuelOf, groundBurns, seatOn, solids, walled, type Fuel } from './fuel';
+import { findPath } from './nav';
+import { pointInBox } from './raycastTags';
 import { DT, type World } from './types';
 
 /**
  * Fires: anything in a call that is alight. Shooting (or tasing) a petrol pump sets it off, a parked car
- * goes up after a few rounds and a bin after two; a scene's own `groundFire` counts as one too, so the
+ * goes up after a few rounds, a bin or a cooker after two; a scene's own `groundFire` counts as one too, so the
  * fire department (`fireCrew.ts`) comes to every kind. A fire catches, burns until water puts it out,
- * and then smokes for a good while. Left alone it creeps: to a car or a bin near it, or just along the
- * ground, and what has been put out beside it can catch again. It is all in the world, so co-op players see the same fire.
+ * and then smokes for a good while. Left alone it spreads, but only to
+ * what would burn (`fuel.ts`), running there in a line of flame if there is a gap (`fireLines.ts`), and what
+ * has been put out beside it can catch again. It is all in the world, so co-op players see the same fire.
  */
 export type Fire = {
   id: number;
@@ -23,7 +27,7 @@ export type Fire = {
   steam: number;
   litAt: number;
   outAt?: number;
-  cause: 'pump' | 'car' | 'bin' | 'piece';
+  cause: Fuel | 'ground' | 'piece';
   /** The scene's piece this is (it draws its own flames, and the script puts it out). */
   piece?: string;
   /** It has had its one flare-up. */
@@ -43,13 +47,12 @@ export type FireWatch = {
   hits: Record<string, number>;
   next: number;
   born?: Record<number, number>;
+  /** What each line of fire is going to light, by the line's id. */
+  wants?: Record<number, Pick<Fire, 'x' | 'y' | 'z' | 'size' | 'cause'>>;
 };
 
 /** Rounds it takes: a pump goes at once. */
-export const TO_LIGHT = { pump: 1, car: 5, bin: 2 } as const;
-const SIZE = { pump: 1.25, car: 1.35, bin: 0.55 } as const;
-/** How high off the ground each burns. */
-const HEIGHT = { pump: 0, car: 0.75, bin: 0.55 } as const;
+export const TO_LIGHT: Partial<Record<Fuel, number>> = { pump: 1, car: 5, bin: 2, stove: 2 };
 /** Two fires nearer than this are one. */
 const SAME = 2.2;
 const MAX_FIRES = 8;
@@ -57,7 +60,12 @@ const MAX_FIRES = 8;
 const AT_ONCE = 5;
 const EVER = 11;
 /** It creeps no further than this from where it started (metres). */
-const CREEP_REACH = 7.5;
+const CREEP_REACH = 9;
+/** Heat alone sets off what is this near; further than that it has to run there. */
+const HEAT_REACH = 1.7;
+const LINE_REACH = 6;
+/** Further than this and it would burn out on the way (metres). */
+const LONGEST = 26;
 /** Heat it gets back every second that nobody has water on it. */
 const REGROW = 0.05;
 /** How long to burn up from nothing (s). */
@@ -122,6 +130,7 @@ export function lightFire(
 
 /** Water (or foam) landing at `x, z`: `much` is how much of a fire's heat it takes, dead on. */
 export function douse(world: World, x: number, z: number, much: number): void {
+  douseLines(world, x, z, much);
   for (const f of world.fires ?? []) {
     const off = Math.hypot(f.x - x, f.z - z) - f.size;
     if (off > 0.7 || !burning(f)) continue;
@@ -152,6 +161,48 @@ export const family = (world: World, f: Fire): Fire[] => {
   return (world.fires ?? []).filter((o) => (o.root ?? o.id) === root);
 };
 
+/** It leaks petrol, which burns on anything. */
+const leaks = (f: Fire) => f.cause === 'pump' || f.cause === 'car' || f.cause === 'piece';
+
+/** Every bit of the way there would burn. */
+function burnsAlong(world: World, a: Vec3, b: Vec3): boolean {
+  const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.5);
+  for (let k = 0; k <= n; k++)
+    if (!groundBurns(world, { x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n })) return false;
+  return true;
+}
+
+/** Starts a line of fire running from `f`. Null when there is no way there for it. */
+export function runLine(world: World, f: Fire, to: Vec3, then: 'engine' | number, sure = false): boolean {
+  const from = { x: f.x, y: 0, z: f.z };
+  // Under the cars and all: it is on the ground, and they are not.
+  const corners = then === 'engine' ? findPath(world.level, from, to) : [to];
+  if (!corners) return false;
+  const id = watchOf(world).next++;
+  const way = lay(from, corners, id);
+  if (way.length / 2 > LONGEST / BIT) return false;
+  let last: { x: number; z: number } = from;
+  for (let k = 0; k < way.length; k += 2) {
+    const p = { x: way[k]!, z: way[k + 1]! };
+    if (walled(world, last, p, 0.4)) return false;
+    last = p;
+  }
+  // It starts at the edge of the fire, not under it.
+  const skip = Math.min(way.length / 2 - 3, Math.floor((f.size * 0.6) / BIT));
+  if (skip < 0) return false;
+  (world.fireLines ??= []).push({
+    id,
+    root: f.root ?? f.id,
+    way: way.slice(skip * 2),
+    lit: [],
+    next: world.t,
+    tough: then === 'engine' ? 0.4 : 0.1,
+    to: then,
+    ...(sure ? { sure: true as const } : {}),
+  });
+  return true;
+}
+
 /** One fire having a go at whatever is next to it. */
 function creep(world: World, f: Fire): void {
   const kin = family(world, f);
@@ -159,46 +210,76 @@ function creep(world: World, f: Fire): void {
   const from = kin.find((o) => o.id === root) ?? f;
   const w = watchOf(world);
   const born = (w.born ??= {});
-  if (kin.filter(burning).length >= AT_ONCE || (born[root] ?? 0) >= EVER) return;
-  // Something they had put out, close by: that goes first.
-  const again = kin.find(
-    (o) => !burning(o) && world.t - o.outAt! > 3 && Math.hypot(o.x - f.x, o.z - f.z) < 4.2,
-  );
-  if (again) {
-    born[root] = (born[root] ?? 0) + 1;
-    relight(world, again);
+  const running = (world.fireLines ?? []).filter((l) => l.root === root && !l.end && l.to !== 'engine');
+  if (kin.filter(burning).length + running.length >= AT_ONCE || (born[root] ?? 0) >= EVER) return;
+  const count = () => (born[root] = (born[root] ?? 0) + 1);
+  const free = (p: { x: number; z: number }) =>
+    !kin.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < SAME) &&
+    !running.some((l) => Math.hypot(l.way.at(-2)! - p.x, l.way.at(-1)! - p.z) < SAME) &&
+    Math.hypot(from.x - p.x, from.z - p.z) < CREEP_REACH;
+  const here = { x: f.x, y: 0, z: f.z };
+  // The nearest thing that burns, if it can get to it: by its heat, or by running over petrol or grass.
+  const things = solids(world)
+    .flatMap((b) => {
+      const kind = fuelOf(b.tag);
+      if (!kind || Math.abs(b.center.x - f.x) > LINE_REACH + b.half.x) return [];
+      if (Math.abs(b.center.z - f.z) > LINE_REACH + b.half.z || b.center.y - b.half.y > 1) return [];
+      const at = seatOn(b, kind, f);
+      const gap = Math.hypot(at.x - f.x, at.z - f.z) - f.size - (kind === 'car' ? 1 : 0);
+      return free(at) && gap < LINE_REACH ? [{ kind, at, gap }] : [];
+    })
+    .sort((a, b) => a.gap - b.gap);
+  for (const { kind, at, gap } of things.slice(0, 6)) {
+    if (walled(world, here, at)) continue;
+    const next = { ...at, size: FUEL_SIZE[kind] * 0.85, cause: kind };
+    if (gap <= HEAT_REACH) {
+      const lit = lightFire(world, next);
+      if (!lit) continue;
+      lit.root = root;
+      if (from.called) lit.called = true;
+      count();
+      return;
+    }
+    if (!leaks(f) && !burnsAlong(world, here, at)) continue;
+    const id = w.next;
+    if (!runLine(world, f, at, id)) continue;
+    (w.wants ??= {})[id] = next;
+    count();
     return;
   }
-  const free = (x: number, z: number) =>
-    !kin.some((o) => Math.hypot(o.x - x, o.z - z) < SAME) && Math.hypot(from.x - x, from.z - z) < CREEP_REACH;
-  let to: Pick<Fire, 'x' | 'y' | 'z' | 'size' | 'cause'> | null = null;
-  for (const c of world.level.colliders) {
-    const kind = c.tag === 'car' ? 'car' : c.tag === 'trashcan' ? 'bin' : null;
-    if (!kind || Math.hypot(c.center.x - f.x, c.center.z - f.z) > 4.6 || !free(c.center.x, c.center.z))
-      continue;
-    to = { x: c.center.x, y: HEIGHT[kind], z: c.center.z, size: SIZE[kind] * 0.85, cause: kind };
-    break;
+  // Something they had put out, close by, catches again.
+  const again = kin.find(
+    (o) =>
+      !burning(o) &&
+      !o.piece &&
+      world.t - o.outAt! > 3 &&
+      Math.hypot(o.x - f.x, o.z - f.z) < 4.2 &&
+      !walled(world, f, o),
+  );
+  if (again) {
+    count();
+    return relight(world, again);
   }
+  // Or it goes over the grass, or wherever its petrol has run.
   const people = [
     ...world.officers.map((o) => o.pos),
     world.driver.pos,
     ...world.civilians.map((c) => c.pos),
     ...(world.fireCrew?.men ?? []).filter((m) => !m.gone).map((m) => m.pos),
   ];
-  for (let n = 0; n < 6 && !to; n++) {
-    const p = ahead({ x: f.x, y: 0, z: f.z }, world.rng.range(0, Math.PI * 2), world.rng.range(2.3, 3.3));
-    const half = { x: (p.x + f.x) / 2, y: 0, z: (p.z + f.z) / 2 };
-    if (!free(p.x, p.z) || !standable(world, p) || (f.y < 0.1 && !standable(world, half))) continue;
+  for (let n = 0; n < 8; n++) {
+    const p = ahead(here, world.rng.range(0, Math.PI * 2), world.rng.range(2.3, 3.3));
+    if (!free(p) || !standable(world, p) || walled(world, here, p)) continue;
+    if (!burnsAlong(world, here, p) && !leaks(f)) continue;
     // Not under anybody's feet.
     if (people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1.2)) continue;
-    to = { x: p.x, y: 0, z: p.z, size: world.rng.range(0.5, 0.85), cause: 'bin' };
+    const lit = lightFire(world, { ...p, size: world.rng.range(0.5, 0.85), cause: 'ground' });
+    if (!lit) return;
+    lit.root = root;
+    if (from.called) lit.called = true;
+    count();
+    return;
   }
-  if (!to) return;
-  const lit = lightFire(world, to);
-  if (!lit) return;
-  born[root] = (born[root] ?? 0) + 1;
-  lit.root = root;
-  if (from.called) lit.called = true;
 }
 
 export function putOut(world: World, f: Fire): void {
@@ -238,11 +319,20 @@ export function updateFires(world: World): void {
     if (e.type === 'shot' && e.hit?.kind === 'world')
       struck(world, e.hit.p, e.hit.n, e.hit.tag, e.gun === 'shotgun' ? 3 : e.gun ? 2 : 1);
     else if (e.type === 'taser') {
-      const pump = world.level.colliders.find((c) => c.tag === 'pump' && pointInBox(e.b, c, FUMES));
+      const pump = solids(world).find((c) => c.tag === 'pump' && pointInBox(e.b, c, FUMES));
       if (pump) struck(world, e.b, { x: e.a.x - e.b.x, y: 0, z: e.a.z - e.b.z }, 'pump', 1);
     }
   }
   scripted(world);
+  updateLines(world, (l) => {
+    if (l.to === 'engine') return;
+    const want = w.wants?.[l.to];
+    delete w.wants?.[l.to];
+    const lit = want && lightFire(world, want);
+    if (!lit) return;
+    lit.root = l.root;
+    lit.called = true;
+  });
   for (const f of [...(world.fires ?? [])]) {
     f.steam = Math.max(0, f.steam - DT * 0.8);
     if (!burning(f) || f.piece) continue;
@@ -277,26 +367,26 @@ const tamed = (world: World, f: Fire): boolean => {
 function struck(world: World, p: Vec3, n: Vec3, tag: string | undefined, rounds: number): void {
   // This lot are not coming to a call that isn't a comedy.
   if (world.incident.serious || world.level.terrain) return;
-  const kind = tag === 'pump' ? 'pump' : tag === 'car' ? 'car' : tag === 'trashcan' ? 'bin' : null;
-  if (!kind) return;
+  const kind = fuelOf(tag);
+  const takes = kind && TO_LIGHT[kind];
+  if (!kind || !takes) return;
   // A call with a petrol fire of its own lights it itself, when its story gets there.
   if (kind === 'pump' && world.site?.adds?.props?.some((q) => q.params?.model === 'groundFire')) return;
-  const box = world.level.colliders.find(
-    (c) => c.tag === tag && pointInBox(p, c, kind === 'pump' ? FUMES : 0.08),
-  );
+  const box = solids(world).find((c) => c.tag === tag && pointInBox(p, c, kind === 'pump' ? FUMES : 0.08));
   if (!box) return;
   const w = watchOf(world);
   const key = `${kind}:${box.center.x.toFixed(1)}:${box.center.z.toFixed(1)}`;
   const hits = (w.hits[key] = (w.hits[key] ?? 0) + rounds);
-  if (hits < TO_LIGHT[kind] || hits - rounds >= TO_LIGHT[kind]) return;
+  if (hits < takes || hits - rounds >= takes) return;
   // A pump burns at its foot, on the side it was hit; the rest burn where they stand.
   const l = Math.hypot(n.x, n.z) || 1;
   const out = kind === 'pump' ? 0.7 : 0;
+  const at = kind === 'pump' ? { x: p.x, y: 0, z: p.z } : seatOn(box, kind, p);
   lightFire(world, {
-    x: (kind === 'pump' ? p.x : box.center.x) + (n.x / l) * out,
-    y: HEIGHT[kind],
-    z: (kind === 'pump' ? p.z : box.center.z) + (n.z / l) * out,
-    size: SIZE[kind],
+    x: at.x + (n.x / l) * out,
+    y: at.y,
+    z: at.z + (n.z / l) * out,
+    size: FUEL_SIZE[kind],
     cause: kind,
   });
 }
