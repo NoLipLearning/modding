@@ -41,6 +41,8 @@ export default defineConfig({
       'packages/sim/test/gait.test.ts',
       // Hurt and panicking people lurch and twitch, and still get where they are going.
       'packages/sim/test/unsteady.test.ts',
+      // The taser, as drawn: it shakes hard, nobody hops, and heads stay above the floor.
+      'packages/client/test/tased.test.ts',
       'packages/client/test/steps.test.ts',
       'packages/client/test/ankle.test.ts',
       'packages/director/test/plan.test.ts',

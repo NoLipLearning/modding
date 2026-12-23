@@ -59,6 +59,10 @@ const ALLOWED = new Set([
   'strideRate',
   'setOff',
   'swing',
+  // Pure: the taser's stiff fall as a pose, and the shaking laid over it (tased.ts).
+  'TASED',
+  'tasedPose',
+  'tasedShake',
   // Plan 13: punch and shove timing constants, read by the chest camera to draw the fists.
   'PUNCH',
   'SHOVE',

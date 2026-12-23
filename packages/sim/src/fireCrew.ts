@@ -1,3 +1,4 @@
+import { TASED } from './tased';
 import { estimateLineSeconds, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { burstDoors } from './doors';
@@ -530,8 +531,8 @@ function work(world: World, c: FireCrew, car: Vehicle | undefined): void {
       if (m.spot) m.path = route(world, m.pos, m.spot);
     }
     if (m.gone || m.act === 'down') return;
-    if (m.act === 'fallen') {
-      if (world.t - m.since > 1.9) doing(world, m, 'getUp');
+    if (flat(m)) {
+      if (world.t - m.since > flatFor(m)) doing(world, m, 'getUp');
       return;
     }
     if (m.act === 'getUp' && world.t - m.since < GET_UP_S) return;
@@ -794,20 +795,24 @@ function whirl(world: World, m: FireMan): boolean {
   return true;
 }
 
+/** Knocked over by the water, or tased: on the ground, and how long they stay there. */
+const flat = (m: FireMan): boolean => m.act === 'fallen' || m.act === 'tased';
+const flatFor = (m: FireMan): number => (m.act === 'tased' ? TASED.cycle + TASED.slack : 1.9);
+
 function water(world: World, c: FireCrew, f: Fire | undefined): void {
   if (c.phase !== 'work' && c.phase !== 'soak') return;
   let started = false;
   for (const i of [HOSE_A, HOSE_B, LOOSE]) {
     const m = c.men[i]!;
-    const flat = m.act === 'fallen' || m.act === 'getUp';
+    const low = flat(m) || m.act === 'getUp';
     // Running round to the other side with it still on.
     const dragging = m.act === 'run' && c.swapped !== undefined && m.path.length > 0;
     if (
       m.gone ||
-      !(m.act === 'hose' || m.act === 'whip' || dragging || (flat && m.spot && far(m.pos, m.spot) < 3))
+      !(m.act === 'hose' || m.act === 'whip' || dragging || (low && m.spot && far(m.pos, m.spot) < 3))
     )
       continue;
-    if (!flat && !dragging && world.t - m.since < (c.swapped ? 0.15 : 0.6)) continue;
+    if (!low && !dragging && world.t - m.since < (c.swapped ? 0.15 : 0.6)) continue;
     started = true;
     const t = world.t + i * 7 + (world.seed % 97) + c.fire * 31;
     let jet: Jet;
@@ -838,12 +843,12 @@ function water(world: World, c: FireCrew, f: Fire | undefined): void {
       );
       face(m, Math.atan2(jet.vx, jet.vz), 20);
     } else {
-      const up = flat ? 1.15 + Math.sin(t * 3) * 0.25 : 0.55 + Math.sin(t * 2.3) * 0.5;
+      const up = low ? 1.15 + Math.sin(t * 3) * 0.25 : 0.55 + Math.sin(t * 2.3) * 0.5;
       jet = jetFrom(
-        { ...ahead(m.pos, m.yaw, 0.4), y: flat ? 0.4 : 1.2 },
+        { ...ahead(m.pos, m.yaw, 0.4), y: low ? 0.4 : 1.2 },
         m.yaw + Math.sin(t * 5) * 0.3,
         up,
-        flat ? 9 : 10,
+        low ? 9 : 10,
       );
     }
     let end = jetTime(jet);
@@ -860,7 +865,7 @@ function water(world: World, c: FireCrew, f: Fire | undefined): void {
     }
     // Anyone in the way. The one behind the nozzle is the only one who is safe.
     c.men.forEach((o, n) => {
-      if (n === i || (i !== LOOSE && n === i + 1) || o.gone || o.act === 'down' || o.act === 'fallen') return;
+      if (n === i || (i !== LOOSE && n === i + 1) || o.gone || o.act === 'down' || flat(o)) return;
       const near = jetNear(jet, o.pos, TALL, end);
       if (near.d > HIT_R || near.t < 0.06) return;
       end = near.t;
@@ -897,7 +902,7 @@ function water(world: World, c: FireCrew, f: Fire | undefined): void {
 }
 
 function knock(world: World, c: FireCrew, m: FireMan, from: Vec3): void {
-  if (m.act === 'down' || m.act === 'fallen') return;
+  if (m.act === 'down' || flat(m)) return;
   doing(world, m, 'fallen');
   m.path = [];
   m.yaw = towards(m.pos, from);
@@ -971,9 +976,7 @@ function yelling(world: World, c: FireCrew): void {
                     : world.t - c.since < 2.5
                       ? 'arrive'
                       : 'work';
-  const up = c.men
-    .map((m, i) => ({ m, i }))
-    .filter(({ m }) => !m.gone && m.act !== 'fallen' && m.act !== 'down');
+  const up = c.men.map((m, i) => ({ m, i })).filter(({ m }) => !m.gone && !flat(m) && m.act !== 'down');
   if (up.length) {
     // Somebody who still has something to say about it, or else a scream (they never run out of those).
     const some =
@@ -1029,8 +1032,8 @@ function leave(world: World, c: FireCrew, car: Vehicle | undefined): void {
   }
   if (!last.gone && last.act !== 'down') {
     // The engine is pulling out and he is not on it.
-    if (last.act === 'fallen' || (last.act === 'getUp' && world.t - last.since < GET_UP_S)) {
-      if (last.act === 'fallen' && world.t - last.since > 1.9) doing(world, last, 'getUp');
+    if (flat(last) || (last.act === 'getUp' && world.t - last.since < GET_UP_S)) {
+      if (flat(last) && world.t - last.since > flatFor(last)) doing(world, last, 'getUp');
     } else if (busy) circle(world, c, last, 4.6);
     else {
       if (c.lost && last.path.length === 1) last.path = [];
@@ -1057,6 +1060,12 @@ export function shootFireman(
   if (!c || !m || m.gone || m.act === 'down') return;
   world.events.push({ t: world.t, type: 'civilianHit', id: `fire:${i}`, zone, dead: dmg >= 60, by, weapon });
   m.path = [];
+  if (weapon === 'taser') {
+    // Facing whoever did it, and back up when the cycle is over.
+    if (flat(m)) return;
+    m.yaw = towards(m.pos, world.officer.pos);
+    return doing(world, m, 'tased');
+  }
   if (weapon !== 'pistol') {
     m.dryUntil = 0;
     knock(world, c, m, ahead(m.pos, m.yaw, 1));

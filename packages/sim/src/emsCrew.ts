@@ -31,6 +31,8 @@ export type Medic = {
   gone: boolean;
   /** Shot (friendly fire): lies where he fell, and the crew stops work. */
   down?: boolean;
+  /** It was a taser (see `tased.ts`). */
+  tased?: import('./tased').Tased;
 };
 
 export function newMedic(pos: Vec3, yaw: number): Medic {
