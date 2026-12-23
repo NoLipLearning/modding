@@ -374,7 +374,7 @@
       "calm": ["You need more people? For me?", "There's more of you coming?"],
       "nervous": ["Why do you need backup? What did I do?", "Oh, no. There's more of you?"],
       "drunk": ["Who are you talking to? Who is that?", "How many of you guys are there?"],
-      "hostile": ["Oh, you gotta call your friends now?", "Yeah, call everybody. Get 'em all down here."]
+      "hostile": ["Oh, you gotta call your friends now?", "Yeah, call everybody. Get them all down here."]
     },
     "searchClean": {
       "calm": ["Like I said. Nothing in there.", "I told you."],

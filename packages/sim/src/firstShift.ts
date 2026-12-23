@@ -45,7 +45,7 @@ const MOMENTS: Moment[] = [
   },
   {
     id: 'arrive',
-    text: "Alright, this is it. Go talk to 'em. T to talk, hold T and you get the whole list. I'm staying here, my knee's bad.",
+    text: "Alright, this is it. Go talk to them. T to talk, hold T and you get the whole list. I'm staying here, my knee's bad.",
     when: (s) => !!s.call && s.call.t > 1 && s.call.t < 20,
   },
   {
