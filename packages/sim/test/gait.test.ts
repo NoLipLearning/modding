@@ -5,7 +5,8 @@ import stopJson from '../../../content/incidents/traffic-stop.json';
 import { createWorld, emptyInput, step, type PlayerInput, type World } from '../src/index';
 import { damageDriver } from '../src/combat';
 import { damageCivilian } from '../src/civilians/ai';
-import { fightOf } from '../src/driver/fight';
+import { fightOf, fleeSpeed } from '../src/driver/fight';
+import { personOf, runAct } from '../src/stage';
 import { hordeCivilians } from '../src/horde';
 import { groundShare, setOff, strideAmount, strideLength, strideRate, swing, type Stride } from '../src/gait';
 import { CATALOG } from './content';
@@ -208,6 +209,58 @@ describe('a suspect on the move', () => {
       if (w.driver.stride) limps.add(w.driver.stride.limp);
     }
     expect(limps).toEqual(new Set(['R']));
+  });
+
+  test('a runner tires: slower and bent over, but still in step', () => {
+    const w = standing({ driverMode: 'flee' });
+    fightOf(w, w.driver).sly = false;
+    const top = (t: number) => {
+      w.driver.t = t;
+      return fleeSpeed(w, 4.9);
+    };
+    expect(top(4)).toBe(top(2));
+    expect(top(8)).toBeLessThan(top(4));
+    expect(top(12) / top(4)).toBeCloseTo(0.7, 5);
+    expect(top(60)).toBe(top(12));
+    expect(top(60)).toBeGreaterThan(2.5);
+  });
+
+  test('a call can send somebody in with a limp, on every crash and both bar fights', () => {
+    const limps: string[] = [];
+    for (const incident of CATALOG.incidents)
+      for (const [who, p] of Object.entries(incident.stage?.people ?? {})) {
+        if (!p.limp) continue;
+        const w = createWorld(CATALOG.levels[incident.level]!, incident, { seed: 2, driverMode: 'comply' });
+        const body = personOf(w, who)!;
+        expect(body.sore, incident.id).toBe(p.limp);
+        // Walked over to the officer: in step with the ground, limping all the way, and slower than most.
+        w.officer.pos = { x: body.pos.x + 4, y: 0, z: body.pos.z };
+        delete w.scene;
+        runAct(w, { who, do: 'walk', to: 'officer', stop: 1 });
+        const seen = new Set<string | undefined>();
+        const got = follow(
+          w,
+          () => {
+            if (body.stride) seen.add(body.stride.limp);
+            return body;
+          },
+          6,
+          undefined,
+          () => !!body.stage?.walk,
+        );
+        expect(got.walked, incident.id).toBeGreaterThan(0.8);
+        expect(got.walked / (got.moving / 30), incident.id).toBeLessThan(1.15);
+        expect(seen, incident.id).toEqual(new Set([p.limp]));
+        limps.push(incident.id);
+      }
+    expect(limps.sort()).toEqual([
+      'aftermath-drive-through',
+      'aftermath-flip-flops',
+      'aftermath-gnomes',
+      'aftermath-receipt',
+      'bar-fight',
+      'case-karaoke-night',
+    ]);
   });
 
   test('no stride while he sits in the car or stands still', () => {
