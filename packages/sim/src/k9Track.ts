@@ -61,10 +61,15 @@ const CLEAR_OF_OFFICER_M = 9;
 const LOW_Y = 0.9;
 /** An officer this close who can see him has found him; right on top of him, sight does not matter. */
 const FOUND_M = 8;
+/** Further off, only an officer looking his way spots him: this far, and this near the middle of the view. */
+const SPOT_M = 18;
+const SPOT_RAD = 0.45;
 const ON_TOP_M = 2.2;
 /** Nobody comes: he runs for it after this long (the dog's work stops the clock, up to the longest). */
 export const HIDE_S = 75;
 const HIDE_MAX_S = 200;
+/** The dog is called off him: he waits at least this long before he dares to move. */
+const DARE_S = 25;
 /** A trail point every metre or so. */
 const TRAIL_M = 1;
 const TRAIL_MAX = 200;
@@ -123,6 +128,15 @@ const seenAt = (world: World, p: Vec3, far: number, y = LOW_Y): boolean =>
     (o) =>
       o.alive && !o.away && dist2d(o.pos, p) < far && lineOfSight(world, eyeOf(o), { x: p.x, y, z: p.z }),
   );
+
+/** An officer further off who has him in plain view, and is looking at him. */
+const spotted = (world: World, p: Vec3): boolean =>
+  world.officers.some((o) => {
+    if (!o.alive || o.away || dist2d(o.pos, p) >= SPOT_M) return false;
+    const off = Math.atan2(o.pos.x - p.x, o.pos.z - p.z) - o.yaw;
+    if (Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) > SPOT_RAD) return false;
+    return lineOfSight(world, eyeOf(o), { x: p.x, y: LOW_Y, z: p.z });
+  });
 
 const nearest = (world: World, p: Vec3): number =>
   Math.min(...world.officers.filter((o) => o.alive && !o.away).map((o) => dist2d(o.pos, p)));
@@ -209,9 +223,13 @@ export function updateHide(world: World): void {
   }
 }
 
+/** He is going to give up and pull a gun, or has a second one: that is for when somebody is there. */
+const surprise = (world: World, si: number): boolean =>
+  si === 0 && (world.wildcard?.id === 'fakeQuit' || world.wildcard?.id === 'secondGun');
+
 function maybeHide(world: World, si: number, d: Driver): void {
   if (world.mission.ended || world.incident.shootout || world.incident.roles.driver.boltFor) return;
-  if (!hasWayOut(world, d)) return;
+  if (!hasWayOut(world, d) || surprise(world, si)) return;
   if (dice(world, 0x41de + si * 7919).next() >= HIDE_CHANCE) return;
   if (nearest(world, d.pos) < FAR_M || seenAt(world, d.pos, Infinity, 1.4)) {
     delete d.unseen;
@@ -253,12 +271,13 @@ function hiding(world: World, si: number): void {
     if ((d.state as string) !== 'kneeling') return over(world);
     h.phase = 'down';
     h.since = world.t;
+    world.events.push({ t: world.t, type: 'hide' });
     return;
   }
   // Shot, tased, cuffed, a gun came out: that is somebody else's business now.
   if (d.state !== 'kneeling' || d.hp <= 0 || d.gunOut || d.knifeOut) return over(world);
   const rng = dice(world, 0xf0d1 + si * 7919);
-  if (nearest(world, d.pos) < ON_TOP_M || seenAt(world, d.pos, FOUND_M)) {
+  if (nearest(world, d.pos) < ON_TOP_M || seenAt(world, d.pos, FOUND_M) || spotted(world, d.pos)) {
     // Found: he stays on his knees, ready for the cuffs.
     over(world);
     d.compliance = Math.max(d.compliance, 70);
@@ -288,7 +307,10 @@ export function dropTrack(world: World): void {
   if (!k?.track) return;
   // Without the dog sitting on them, they are free to run for it again.
   const h = suspectAt(world, k.track.who)?.hide;
-  if (h) delete h.held;
+  if (h) {
+    delete h.held;
+    h.since = Math.max(h.since, world.t - HIDE_S + DARE_S);
+  }
   delete k.track;
   k.path = [];
 }

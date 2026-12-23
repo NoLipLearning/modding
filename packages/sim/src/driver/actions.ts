@@ -104,7 +104,8 @@ export function dropPhone(world: World): void {
 /** True when the officer's raised weapon points at the driver's chest (within ~12.6°, under 25 m). */
 export function aimedAtDriver(world: World): boolean {
   const o = world.officer;
-  if (o.weapon === 0 || o.aimBlend < 0.6) return false;
+  // Nobody is aiming at somebody they have not found yet.
+  if (o.weapon === 0 || o.aimBlend < 0.6 || world.driver.hide?.phase === 'down') return false;
   const s = driverSkeleton(world);
   const c = apply(s.spine.R, { x: 0, y: 0.3, z: 0 });
   const chest = { x: s.spine.p.x + c.x, y: s.spine.p.y + c.y, z: s.spine.p.z + c.z };

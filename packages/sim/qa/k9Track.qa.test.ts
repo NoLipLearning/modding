@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { createWorld, emptyInput, rookieBot, stateHash, step, useHint, type World } from '../src';
 import { dropTrack, HIDE_S, isHiding, OFFER_LINE } from '../src/k9Track';
+import { canClear } from '../src/interactions';
 import { findPath, walkable } from '../src/nav';
+import { lineOfSight } from '../src/raycast';
+import { targetSuspect } from '../src/suspects';
 import { CATALOG } from '../test/content';
 import { callOf } from './talkAt';
 
@@ -254,5 +257,93 @@ describe('runners who hide, and the K9 who finds them', () => {
       return out;
     };
     expect(play()).toEqual(play());
+  });
+
+  /* Seven faults a second reader found (Dec 23): hiding looked like giving up to the rest of the game. */
+  test('somebody with a surprise gun does not hide, so nobody shoots from a hiding place', () => {
+    for (const id of ['fakeQuit', 'secondGun'] as const)
+      for (const call of CALLS)
+        for (let seed = 1; seed <= 6; seed++) {
+          const w = fled(call, seed);
+          w.wildcard = { id, tellAt: -1, firedAt: -1, away: 0 };
+          run(w, 20, () => w.driver.escaped);
+          expect(w.driver.hide, `${call} ${seed}`).toBeUndefined();
+        }
+  });
+
+  /** A place `m` from the hider with a clear view of him, looking straight at him. */
+  const inView = (w: World, m: number): boolean => {
+    const d = w.driver;
+    for (let a = 0; a < Math.PI * 2; a += 0.2) {
+      const p = { x: d.pos.x + Math.sin(a) * m, y: 0, z: d.pos.z + Math.cos(a) * m };
+      const eye = { ...p, y: 1.4 };
+      if (![0.3, 0.6, 0.9].every((y) => lineOfSight(w, eye, { ...d.pos, y }))) continue;
+      w.officer.pos = p;
+      w.officer.yaw = Math.atan2(-(d.pos.x - p.x), -(d.pos.z - p.z));
+      return true;
+    }
+    return false;
+  };
+  test('looking right at him from 12 m finds him; with your back to him it does not', () => {
+    let tried = 0;
+    for (const id of CALLS) {
+      const w = hidden(id);
+      if (!inView(w, 12)) continue;
+      tried++;
+      const yaw = w.officer.yaw;
+      step(w, { ...emptyInput(w), yaw: yaw + Math.PI });
+      expect(isHiding(w.driver), id).toBe(true);
+      run(w, 0.2);
+      w.officer.yaw = yaw;
+      for (let i = 0; i < 10; i++) step(w, { ...emptyInput(w), yaw });
+      expect(isHiding(w.driver), id).toBe(false);
+    }
+    expect(tried).toBeGreaterThan(1);
+  });
+
+  test('a gun pointed at a wall he is behind is not held against you', () => {
+    for (const id of CALLS) {
+      const w = hidden(id);
+      const [o, d] = [w.officer, w.driver];
+      o.weapon = 1;
+      const yaw = Math.atan2(-(d.pos.x - o.pos.x), -(d.pos.z - o.pos.z));
+      for (let i = 0; i < 30 * 15 && isHiding(d); i++) {
+        if (gap(o.pos, d.pos) > 20) {
+          o.pos.x = d.pos.x + Math.sin(yaw) * 18;
+          o.pos.z = d.pos.z + Math.cos(yaw) * 18;
+        }
+        step(w, { ...emptyInput(w), yaw, aim: true });
+      }
+      expect(
+        w.events.some((e) => e.type === 'aggression'),
+        id,
+      ).toBe(false);
+    }
+  });
+
+  test('no Code 4, and no orders sent his way, while a second suspect is hiding', () => {
+    const w = hidden('shoplifter', 1);
+    const x = w.extras[0]!;
+    expect(canClear(w)).toBe(false);
+    Object.assign(w.driver, { state: 'standing', pos: { x: x.pos.x + 12, y: 0, z: x.pos.z } });
+    w.officer.pos = { x: x.pos.x + 14, y: 0, z: x.pos.z + 3 };
+    w.officer.yaw = Math.atan2(-(x.pos.x - w.officer.pos.x), -(x.pos.z - w.officer.pos.z));
+    expect(targetSuspect(w)).toBe(0);
+  });
+
+  test('the dog called off him by a shot: he does not vanish that second', () => {
+    const w = withDog(hidden('case-karaoke-night'));
+    expect(run(w, 130, () => did(w, 'found') === 1)).toBe(true);
+    run(w, 70);
+    dropTrack(w);
+    w.k9!.tracked = [0];
+    run(w, 15);
+    expect(isHiding(w.driver)).toBe(true);
+    expect(run(w, 40, () => !isHiding(w.driver))).toBe(true);
+  });
+
+  test('going into hiding is noted, so the video does not play the whole wait', () => {
+    const w = hidden('case-karaoke-night');
+    expect(w.events.filter((e) => e.type === 'hide')).toHaveLength(1);
   });
 });

@@ -146,6 +146,8 @@ export type SimEvent =
   | E<'bledOut', { after?: number }>
   /** `car`: in the car, not on foot. */
   | E<'flee', { car?: true }>
+  /** A runner nobody can see got down behind something (k9Track.ts). */
+  | E<'hide'>
   | E<'escaped', { car?: true }>
   | E<'takedown', { ok: boolean }>
   | E<'cuffed'>
@@ -464,6 +466,7 @@ export const SIM_EVENT_TYPES = [
   'drip',
   'bledOut',
   'flee',
+  'hide',
   'escaped',
   'takedown',
   'cuffed',

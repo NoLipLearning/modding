@@ -121,4 +121,14 @@ describe('the dog camera', () => {
     expect(dogCut(made(both), [20.5])!.cut[0]).toBe(20.5);
     expect(dogCut(made(both, 60, 1, false))).toBeNull();
   });
+
+  test('somebody nosed out of hiding is shown from his chest, with a line of its own', () => {
+    const d = dogCut(made([ev(5, 'pet'), ev(12, 'track'), ev(30, 'found')]))!;
+    expect(d.kind).toBe('find');
+    expect(d.cut[0]).toBeLessThan(27);
+    expect(d.cut[1]).toBeGreaterThan(31);
+    expect(dogCut(made([ev(12, 'track'), ev(30, 'found'), ev(40, 'sent'), ev(44, 'grab')]))!.kind).toBe(
+      'chase',
+    );
+  });
 });

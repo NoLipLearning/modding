@@ -101776,6 +101776,42 @@
    "who": "officer",
    "k": "officer/dispatch-i-lost-her-shes-around-9ee73c",
    "t": "Dispatch, I lost her. She's around here somewhere."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/sergeant-biscuit-followed-a-smell-the-15f899",
+   "t": "Sergeant Biscuit followed a smell. The smell was the suspect."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/the-suspect-was-located-by-the-f187a7",
+   "t": "The suspect was located by the only officer who was looking."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/this-is-the-k9s-camera-the-9b560c",
+   "t": "This is the K9's camera. The hiding place did not work on the K9."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/at-this-point-nobody-knows-where-250ea5",
+   "t": "At this point, nobody knows where the suspect is. The suspect is hiding."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/the-suspect-is-now-hiding-this-1f368a",
+   "t": "The suspect is now hiding. This is also a crime."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/the-officers-lose-the-suspect-the-6f5ca8",
+   "t": "The officers lose the suspect. The camera keeps recording."
   }
  ]
 }
