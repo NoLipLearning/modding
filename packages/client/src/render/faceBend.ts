@@ -32,7 +32,7 @@ vec3 bendHead(vec3 p){
   p.y-=jaw*wj; p.z-=jaw*.28*wj; p.x*=1.-.8*jaw*wj;
   float c=bG(vec2(ax,y),vec2(.066,.115),.046)*front, puff=x<0.?uBendB.w:uBendB.z;
   p.y+=sq*.011*c; p.z+=(sq*.012+puff*.016)*c; p.x+=s*(sq*.007+puff*.024)*c; p.y+=uBendC.w*c; p.x+=uBendC.z*.6*c;
-  p.z+=brow*.008*exp(-pow((y-.235)/.02,2.))*front*(1.-smoothstep(.08,.115,ax));
+  p.z+=brow*.006*exp(-pow((y-.235)/.026,2.))*front*(1.-smoothstep(.03,.1,ax));
   p.z+=pucker*.014*bG(vec2(x,y),vec2(0.,${MOUTH_Y}),.035)*front;
   float up=smoothstep(-.05,.03,y), th=mix(1.,1./sqrt(st),up);
   p.y=mix(p.y,p.y*st,up); p.x*=th; p.z*=th;
@@ -124,7 +124,7 @@ export function bendPoint(b: Bend, p: THREE.Vector3): THREE.Vector3 {
   p.z += (b.sq * 0.012 + puff * 0.016) * c;
   p.x += (s * (b.sq * 0.007 + puff * 0.024) + b.sway * 0.6) * c;
   p.y += b.flap * c;
-  p.z += b.brow * 0.008 * Math.exp(-(((y - 0.235) / 0.02) ** 2)) * front * (1 - smooth(0.08, 0.115, ax));
+  p.z += b.brow * 0.006 * Math.exp(-(((y - 0.235) / 0.026) ** 2)) * front * (1 - smooth(0.03, 0.1, ax));
   p.z += b.pucker * 0.014 * bump(x, MOUTH_Y, 0, 0.035) * front;
   const up = smooth(-0.05, 0.03, y);
   const th = 1 + (1 / Math.sqrt(b.st) - 1) * up;

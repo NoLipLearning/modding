@@ -309,3 +309,16 @@ describe('faces', () => {
     expect(chin + 1.65).toBeLessThan(1.69);
   });
 });
+
+it('the brow ridge follows the skull into the temple instead of ending in a shelf', () => {
+  const head = SEGMENTS.find((s) => s.name === 'neck')!;
+  const v = variantFor({ ...look, sex: 'm', hairdo: 'bald' } as never);
+  /** How far forward the bald head comes, seen from the front, at each spot across the brow. */
+  const front = (x: number, y: number) => {
+    let z = 0.2;
+    while (z > -0.1 && head.sample(x, y, z, v) > 0) z -= 0.0005;
+    return z;
+  };
+  // At the edge of the face the head has already turned away, well behind the middle of the brow.
+  for (const y of [0.225, 0.235]) expect(front(0.05, y) - front(0.104, y)).toBeGreaterThan(0.06);
+});
