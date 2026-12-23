@@ -100,7 +100,11 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
     : smin(head, cone(mx, my, mz, 0, 1.702, 0.098, 0, 1.65, 0.128, 0.015, 0.026), 0.016); // nose
   // A soft brow, no bulging eyeballs or lips: a toy face, not a realistic one (playtest: the
   // realistic eyes and lips sat in the uncanny valley and read as creepy).
-  if (!f) head = smin(head, cone(ax, my, mz, 0.01, 1.742, 0.096, 0.075, 1.738, 0.082, 0.016, 0.012), 0.016); // brow
+  if (!f) {
+    // The ridge follows the skull round and sinks into the temple: a blunt end sticks out like a shelf.
+    head = smin(head, cone(ax, my, mz, 0.01, 1.742, 0.096, 0.05, 1.74, 0.088, 0.016, 0.013), 0.016);
+    head = smin(head, cone(ax, my, mz, 0.05, 1.74, 0.088, 0.075, 1.738, 0.058, 0.013, 0.006), 0.012);
+  }
   head = smin(head, sph(ax, my, mz, 0.052, 1.662, 0.082, 0.024), 0.02); // cheeks
   if (v.old) {
     head = smin(head, sph(ax, my, mz, 0.058, 1.622, 0.052, 0.032), 0.02); // jowls
