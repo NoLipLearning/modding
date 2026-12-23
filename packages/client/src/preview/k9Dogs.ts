@@ -354,6 +354,24 @@ export function realDog(
     pt(cone('t', tp[i]!, tp[i + 1]!, tr[i]!, tr[i + 1]!, 0.02), () =>
       kind === 'lab' ? s.base : kind === 'beagle' ? (i === 2 ? s.light : s.dark) : i === 0 ? s.base : s.dark,
     );
+  // Names for the skeleton (k9Rig.ts): body, neck, head, then each leg from the top down, then the tail.
+  if (kind === 'puppy' && !sit) {
+    const leg = (q: string) => ['fa', 'fb', 'fc', 'ha', 'hb', 'hc', 'hd'].map((n) => n + q);
+    const names = [
+      'chest',
+      'spine',
+      'pelvis',
+      'neck',
+      ...Array<string>(7).fill('head'),
+      'ear',
+      ...leg('L'),
+      ...leg('R'),
+      't0',
+      't1',
+      't2',
+    ];
+    parts.forEach((p, i) => (p.bone = names[i]!));
+  }
   // --- one skin ---
   const f = field(parts);
   const sk = skinField(f, [-0.2, -0.01, -0.55], [0.26, 0.95, 0.56], res);
@@ -406,7 +424,7 @@ export function realDog(
     if (line && ink) par.add(new THREE.Mesh(g, inkM));
     return o;
   };
-  add(
+  const skin = add(
     mk(sk, cols),
     toonUnique({
       color: ink ? 0xffffff : new THREE.Color(0.42, 0.42, 0.42),
@@ -417,13 +435,16 @@ export function realDog(
     true,
   );
   // --- vest: the body's own shape, a little bigger ---
-  const tf = field([...torso, ...parts.filter((p) => p.bone === 'n')]);
+  const tf = field([...torso, ...parts.filter((p) => p.bone === 'n' || p.bone === 'neck')]);
   const cut = (x: number, y: number, z: number) => {
     const r = (y - A[1]) * ax.y + (z - A[2]) * ax.z;
-    return Math.max(tf(x, y, z) - 0.0125, len * 0.32 - r, r - len * 0.86);
+    // The young shepherd's vest covers only his back and sides, so nothing blue shows under him when he sits.
+    const under = kind === 'puppy' ? -0.055 - ((y - A[1]) * up.y + (z - A[2]) * up.z) : -1;
+    return Math.max(tf(x, y, z) - 0.0125, len * 0.32 - r, r - len * 0.86, under);
   };
   const vs = skinField(cut, [-0.16, -0.01, -0.35], [0.16, 0.8, 0.36], res);
-  add(mk(vs), toonUnique({ color: 0x27407c, raw: true, smooth: true }), true);
+  const vest = add(mk(vs), toonUnique({ color: 0x27407c, raw: true, smooth: true }), true);
+  const cloth = [vest];
   const pm = new THREE.MeshLambertMaterial({ map: patch() });
   for (const q of [1, -1]) {
     const g = new THREE.PlaneGeometry(0.105, 0.0525, 10, 6),
@@ -438,7 +459,7 @@ export function realDog(
       p.setXYZ(i, q * (x + 0.0022), y, z);
     }
     g.computeVertexNormals();
-    add(g, pm);
+    cloth.push(add(g, pm));
   }
   // --- face details, in head space ---
   const head = new THREE.Group();
@@ -477,6 +498,7 @@ export function realDog(
       ez = front(ex, ey);
     const g = new THREE.Group();
     g.position.set(ex, ey, ez - er * 0.42);
+    g.name = 'eye';
     g.rotation.y = q * 0.45;
     head.add(g);
     add(
@@ -528,6 +550,22 @@ export function realDog(
   root.scale.setScalar(s.size);
   const wrap = new THREE.Group();
   wrap.add(root);
+  wrap.userData.rig = {
+    parts,
+    torso,
+    skin,
+    cloth,
+    head,
+    H,
+    nb,
+    A,
+    B,
+    on,
+    tp,
+    size: s.size,
+    x: 0.066 * (0.6 + 0.4 * F) + 0.006,
+    Y,
+  };
   wrap.userData.tris = sk.idx.length / 3;
   cache.set(id, wrap);
   return wrap;
