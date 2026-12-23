@@ -65,6 +65,8 @@ export type StageFrame = {
   hold?: string;
   wear?: readonly string[];
   gaze?: { x: number; z: number } | null;
+  /** The gaze is only somebody listening, not one the scene asked for: they may glance away. */
+  attends?: boolean;
   expression?: ExpressionCue;
 };
 export type PieceState = { set: string; t: number };
