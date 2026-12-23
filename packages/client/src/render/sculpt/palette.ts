@@ -60,8 +60,10 @@ export const Slot = {
   wearDark: 33,
   wearLight: 34,
   wearAccent: 35,
+  /** A big head's nose: a drinker's version of their own skin. */
+  nose: 36,
 } as const;
-export const SLOT_COUNT = 36;
+export const SLOT_COUNT = 37;
 
 /** Colours of the things worn over the shirt, picked per person (`wearTint`). */
 export const APRON_COLORS = [0x3e6a3a, 0x8a6a3a, 0xe8e4da, 0x2f4a6e];
@@ -120,6 +122,8 @@ export type SculptColors = {
   old?: boolean;
   /** Man or woman (missing: a man). */
   sex?: Sex;
+  /** Seen through the powder: a big head (sculpt/bigHead.ts). */
+  big?: boolean;
 };
 
 /** Multiplies each colour channel by `f` (below 1 darkens). */
@@ -213,6 +217,7 @@ export function buildPalette(
     [Slot.bone]: 0xe6dcc0,
     ...Object.fromEntries(wearColors(c, h).map((col, i) => [Slot.wear + i, col] as const)),
     [Slot.boneDark]: 0xc0a890,
+    [Slot.nose]: mix(c.skin, 0xd0432e, 0.38),
   };
   if (c.barefoot) hex[Slot.shoe] = hex[Slot.sole] = hex[Slot.lace] = c.skin;
   // The face is a drawn picture now (`render/faceKit.ts`); the features sculpted in stay skin.

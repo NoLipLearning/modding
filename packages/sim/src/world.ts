@@ -72,6 +72,7 @@ import { doLineActs } from './dialogue/gestures';
 import { updateAttention } from './dialogue/attention';
 import { settleFaces } from './stage';
 import { newScene, sceneHeld, sceneKeys, scenePlaying, updateScene } from './scene';
+import { updateTrip } from './trip';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -691,6 +692,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       ),
     ),
   );
+  updateTrip(world);
   updateEms(world);
   planK9(world, !!world.opts.k9);
   updateK9(world);
@@ -786,6 +788,7 @@ export function stateHash(world: World): string {
     ...(world.scene
       ? [world.scene.on, world.scene.done.length, world.scene.node, world.scene.step, world.scene.at]
       : []),
+    ...(world.trip ? [world.trip.near, world.trip.threwAt ?? -1, world.trip.hitAt ?? -1] : []),
     d.ragdoll ? d.ragdoll.pos[6]! : -1,
     d.ragdoll ? d.ragdoll.pos[7]! : -1,
     d.ragdoll ? d.ragdoll.pos[8]! : -1,
