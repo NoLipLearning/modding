@@ -114,7 +114,13 @@ const LISTS: Record<string, Shown[]> = {
       pose: { body, ...(['sit', 'slouch', 'sitForward'].includes(body) ? { h: 0.45 } : {}) },
     })),
     { name: 'sit h 0.75', pose: { body: 'sit' as const, h: 0.75, hold: 'glass' } },
-    ...ARMS.map((arms) => ({ name: arms, pose: { arms, ...(arms === 'drink' ? { hold: 'glass' } : {}) } })),
+    ...ARMS.map((arms) => ({
+      name: arms,
+      pose: {
+        arms,
+        ...(arms === 'drink' ? { hold: 'glass' } : arms === 'signing' ? { hold: 'ticketBook' } : {}),
+      },
+    })),
     ...GESTURES.map((g) => ({ name: g, pose: { once: { do: g, until: 9 } } })),
   ],
   // Whole-body moves, `&at=` seconds in; &move=kick shows one of them every tenth of a second or so.
@@ -242,7 +248,9 @@ list.forEach((s, i) => {
       const { move } = s.pose!;
       const p = posed(move ? { ...s.pose, move: { ...move, from: 0 } } : s.pose!, t);
       if (s.beat) layBeat(p, s.beat.do, t % (beatInfo(s.beat.do).secs + 0.5));
-      v.applyLivePose(p, { t, x, z, yaw: turn, lookAt: null });
+      const { arms } = s.pose!;
+      const folded = arms === 'foldArms' || arms === 'hugSelf' || arms === 'signing' ? arms : undefined;
+      v.applyLivePose(p, { t, x, z, yaw: turn, lookAt: null, ...(folded ? { folded } : {}) });
       v.update(t);
     });
   }

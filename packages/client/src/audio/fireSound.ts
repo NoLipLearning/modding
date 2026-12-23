@@ -4,7 +4,7 @@ import { playClip } from './clips';
 import { sfx, synth } from './sfx';
 import { sceneIsTalking } from './speech';
 import { voicePick } from './voicePick';
-import { fireSlot } from './voiceTone';
+import { effort, fireSlot, SHOUT } from './voiceTone';
 
 /** Screams with no words in them, by who it is: mostly fear, some effort, nobody dignified. */
 const SCREAMS = ['fear_squeal', 'surrender_wail', 'cuffed_tantrum', 'pain_high_voice', 'hit_yelp_sharp'];
@@ -49,7 +49,9 @@ export function createFireSound(): {
         // Somebody in the scene is saying something: they are still yelling, but behind it.
         const vol = Math.min(1, LOUD / Math.max(LOUD, far)) * (sceneIsTalking() ? 0.35 : 0.9);
         const slot = fireSlot(e.man);
-        if (e.words && playClip(e.words, 'civilian', vol, 0, 1, e.at, 0, slot)) return;
+        // Every word of theirs is yelled, also the ones without an exclamation mark.
+        const how = { loud: Math.max(SHOUT, effort(e.words ?? '')) };
+        if (e.words && playClip(e.words, 'civilian', vol, 0, 1, e.at, 0, slot, undefined, how)) return;
         const pick = voicePick(slot);
         // Not recorded yet, or no words in it.
         const n = Math.round(e.t * 10);

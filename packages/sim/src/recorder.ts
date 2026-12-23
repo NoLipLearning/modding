@@ -178,6 +178,13 @@ const stageFrame = (s: StageBody | undefined, t: number) => ({
   ...(s?.gaze !== undefined ? { gaze: s.gaze } : {}),
   ...(s?.attends ? { attends: true } : {}),
   ...(s?.fingers && s.beats && t !== Infinity ? { fingers: s.fingers } : {}),
+  ...(s &&
+  (s.arms === 'foldArms' || s.arms === 'hugSelf' || s.arms === 'signing') &&
+  !s.once &&
+  !s.move &&
+  t !== Infinity
+    ? { folded: s.arms }
+    : {}),
   ...(s?.face && t < (s.face.release ?? s.face.until) ? { expression: s.face } : {}),
 });
 

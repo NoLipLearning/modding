@@ -86,6 +86,8 @@ export type StageFrame = {
   attends?: boolean;
   expression?: ExpressionCue;
   fingers?: readonly [string | null, string | null];
+  /** Arms crossed, wrapped round themselves or signing something: drawn with a turn of the shoulder that a pose can't hold. */
+  folded?: 'foldArms' | 'hugSelf' | 'signing';
 };
 export type PieceState = { set: string; t: number };
 /** Something put down or dropped: which, where, and which way it lies. */
@@ -650,6 +652,7 @@ const ARM_POSES: Record<Exclude<Arms, 'free' | 'drink'>, ArmAngles> = {
   shadeEyes: [0.05, 0.1, -0.2, -1.75, 0.05, -1.65],
   thumbsBelt: [0.1, 0.5, -1.05, 0.1, -0.5, -1.05],
   wring: [-0.5, -0.5, -1.0, -0.5, 0.5, -1.0],
+  signing: [-0.6, -0.55, -0.95, -0.3, 0.42, -1.05],
 };
 const LOWERED: ArmAngles = [0.05, 0.1, -0.15, -0.35, 0.05, -1.2];
 const SIP: ArmAngles = [0.05, 0.1, -0.15, -1.1, 0.95, -0.7];
@@ -862,6 +865,11 @@ function heldAlive(out: number[], arms: Arms, t: number): void {
   if (arms === 'rubNeck') {
     more('elR', 0.12 * now * Math.sin(t * 7));
     more('headX', 0.16);
+  } else if (arms === 'signing') {
+    // The left hand works along the line; the head is down over it.
+    more('shLz', 0.05 * Math.sin(t * 2.4));
+    more('elL', 0.07 * Math.sin(t * 13));
+    more('headX', 0.26);
   } else if (arms === 'wring') {
     more('elL', 0.14 * Math.sin(t * 5.3));
     more('elR', 0.14 * Math.sin(t * 5.3 + 2));

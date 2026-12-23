@@ -29,6 +29,7 @@ const _torn = new THREE.Vector3();
 const _tornB = new THREE.Vector3();
 import { createLife, type LifeInput } from './life';
 import { armClear, clearArms } from './armClear';
+import { createFold } from './foldArms';
 import { createPersonHands, type HandUse } from './personHands';
 import { createBodyActing } from './bodyActing';
 import { createSteps, SHIN } from './steps';
@@ -209,6 +210,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const acting = createBodyActing(made);
   const steps = createSteps();
   const around = armClear();
+  const fold = createFold();
   let colors = c;
   let variant = variantFor(c);
   const root = new THREE.Group();
@@ -952,7 +954,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       live = f.t;
       this.applyPose(life.apply(a, f));
       live = null;
-      doing = f.fingers;
+      doing = f.folded === 'signing' ? ['write', null] : f.fingers;
       const stand = () => {
         const roll = hips.rotation.z;
         steps.apply(root, hips, legs, life.gait);
@@ -965,6 +967,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         settle(f.t);
       };
       const clear = () => {
+        fold.apply([L, R], f.folded, [!!f.fingers?.[0], !!f.fingers?.[1]], f.t);
         clearArms(pivots, variant, gun.visible || knife.visible ? [] : propCorners(), around, f.t);
       };
       steps.pose(hips, legs);

@@ -159,10 +159,14 @@ each answer and the reactions, into `conversations/`.
 - **Voices, captions, looking** (step 8, `delivery.ts`, client `audio/clips.ts`). `npm run
 line-lengths` measures every clip with ffmpeg and writes the seconds of voice in it
   (`lineLengths.json`, the sim's timing) and `voice/trim.json` (start, seconds, gain): the game plays
-  only that window and evens out each speaker's loudness, so the files are not changed and the
-  beats above are the only gaps. `npm run line-lengths -- --check` fails if a clip would be heard
-  with over 0.05 s of silence on it. People's own takes (`voice/cast/`) get only a gain,
-  `voice/castLevels.json`, that brings a soft take up to about 1 dB under the officer. The main suspect's lines carry a `rate`: up to `RATE_PANIC`
+  only that window, so the files are not changed and the beats above are the only gaps. The gain
+  brings every take of every voice, louder or softer, to one level (`TALK_DB`), measured the way
+  broadcasters do it, so a naturally loud voice is not louder than anybody else. People's own takes
+  (`voice/cast/`) get the same in `voice/castLevels.json`. Run it after every new group of voices.
+  `npm run line-lengths -- --check` fails if a clip would be heard with over 0.05 s of silence on it.
+  How loud a line is said is decided by its words when it plays (`effort` in `audio/voiceTone.ts`):
+  talk, a shout, or a scream. Nothing else makes one person louder than another, only distance and
+  walls. The main suspect's lines carry a `rate`: up to `RATE_PANIC`
   as panic rises, `RATE_DRUNK` when drunk; the clip is played at that rate and `dur` allows for
   it. The officer's own clip drops to `OFFICER_UNDER` while a person's clip is also playing.
   Routine radio traffic waits for a gap in the talk at the scene, at most `RADIO_WAIT_MAX`;

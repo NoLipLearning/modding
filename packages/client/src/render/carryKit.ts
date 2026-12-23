@@ -13,6 +13,7 @@ import { pinchedPistol, waistGrip } from './quikFuelKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
 import { CHUNK } from './sculpt/body';
 import { PAPERWORK } from './paperwork';
+import { gripFor } from './personHands';
 import { dropModel, paint, PartKit, shine } from './partKit';
 
 /**
@@ -49,13 +50,23 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .tube(0x5a3a22, [0.041, 0.041, 0.012], [0, 0.115, 0])
       .tube(0xa87848, [0.0375, 0.033, 0.05], [0, 0.06, 0])
       .build('hold:cup'),
-  // A petrol nozzle, spout forward, its hose hanging.
+  // A petrol nozzle: the fist round its grip, the trigger behind a guard, the spout ahead and down, the
+  // hose hanging from the end of the grip.
   nozzle: () =>
     new PartKit()
-      .box(0x1f7a3a, [0.05, 0.08, 0.16], [0, 0.05, 0.02])
-      .box(0x14161a, [0.03, 0.1, 0.03], [0, -0.01, 0])
-      .tube(0x9aa0a8, [0.014, 0.014, 0.2], [0, 0.03, 0.18], [1.25, 0, 0], 8)
-      .tube(0x14161a, [0.018, 0.018, 0.34], [0, -0.12, -0.08], [0.3, 0, 0], 8)
+      .tube(0x14161a, [0.026, 0.03, 0.13], [0, 0.02, 0], [-0.15, 0, 0], 10)
+      .box(0x1f7a3a, [0.066, 0.06, 0.17], [0, 0.105, 0.055], [0.12, 0, 0])
+      .box(0x2f9a4c, [0.05, 0.02, 0.12], [0, 0.142, 0.05], [0.12, 0, 0])
+      .box(0xf0ece0, [0.068, 0.024, 0.05], [0, 0.108, 0.05], [0.12, 0, 0])
+      .box(0xc8ccd2, [0.014, 0.075, 0.012], [0, 0.045, 0.062], [0.25, 0, 0])
+      .box(0x14161a, [0.022, 0.014, 0.1], [0, -0.035, 0.05])
+      .box(0x14161a, [0.022, 0.12, 0.014], [0, 0.025, 0.1])
+      .tube(0x3a3e46, [0.026, 0.026, 0.05], [0, 0.09, 0.155], [H + 0.12, 0, 0], 10)
+      .tube(0xb4bac2, [0.017, 0.017, 0.13], [0, 0.075, 0.225], [H + 0.2, 0, 0], 10)
+      .tube(0xb4bac2, [0.015, 0.017, 0.12], [0, 0.028, 0.325], [H + 0.75, 0, 0], 10)
+      .tube(0x14161a, [0.02, 0.02, 0.12], [0, -0.09, -0.02], [0.3, 0, 0], 10)
+      .tube(0x14161a, [0.02, 0.02, 0.2], [0, -0.22, -0.095], [0.65, 0, 0], 10)
+      .tube(0x14161a, [0.02, 0.02, 0.22], [0, -0.39, -0.13], [-0.2, 0, 0], 10)
       .build('hold:nozzle'),
   extinguisher: () =>
     new PartKit()
@@ -159,6 +170,10 @@ export function buildHold(kind: string): THREE.Group | null {
   return HOLD_KINDS.includes(kind) ? buildItem(kind as ItemKind) : null;
 }
 
+/** The middle of the closed right hand, and where its thumb meets the fingers (the palm is on the +x side). */
+const FIST = new THREE.Vector3(0.045, -0.088, 0);
+const PINCHED_AT = new THREE.Vector3(0.072, -0.112, 0.045);
+
 /** Turned to sit in the right fist: with the forearm level, a glass stands upright. */
 function inFist(kind: string): THREE.Group | null {
   const model = buildHold(kind);
@@ -177,10 +192,12 @@ function inFist(kind: string): THREE.Group | null {
         new THREE.Vector3(-1, 0, 0),
       ),
     );
-    model.position.set(0, -0.06, 0.03);
+    if (gripFor(kind) === 'pinch') model.position.copy(PINCHED_AT);
+    else model.position.set(0, -0.06, 0.03);
   } else {
     model.rotation.x = H;
-    model.position.set(0, -0.045, -0.03);
+    if (gripFor(kind) === 'pinch') model.position.copy(PINCHED_AT).z -= 0.05;
+    else model.position.set(FIST.x, FIST.y, -0.03);
   }
   return g;
 }

@@ -90,6 +90,8 @@ export type SceneState = {
   free: boolean;
   /** The bodycam is off. */
   dark?: boolean;
+  /** The dark is a jump ahead: the time and place it picks up at. */
+  later?: string;
   /** What the bodycam's clock would have said when the call started, once `place` has moved the time. */
   clock?: string;
   pose?: string;
@@ -378,11 +380,11 @@ function speak(
 }
 
 type Said = { take?: number; loud?: number; acting?: string };
-/** Which recording plays and how loud: as the line says, else the scene's own talking level (a shout is a shout). */
-function saidHow(world: World, text: string, how: Said): Said {
-  const loud = how.loud ?? (text.includes('!') ? undefined : sceneNow(world)?.talk);
-  return { ...(how.take ? { take: how.take } : {}), ...(loud === undefined ? {} : { loud }) };
-}
+/** Which recording plays, and how loud when the line itself says so (else the words decide: `effort`). */
+const saidHow = (how: Said): Said => ({
+  ...(how.take ? { take: how.take } : {}),
+  ...(how.loud === undefined ? {} : { loud: how.loud }),
+});
 
 /** The event for a line of the script, by who says it. */
 function lineFor(who: string, text: string, by = 0): Line {
@@ -397,7 +399,7 @@ function lineFor(who: string, text: string, by = 0): Line {
 function utter(world: World, who: string, text: string, over: boolean, how: Said): number {
   const here = ['dispatch', 'unit14', 'officer', 'driver'].includes(who) || isPhoneVoice(who);
   if (!here && !person(world, who)) return 0;
-  return sceneLine(world, { ...lineFor(who, text, world.scene!.by), ...saidHow(world, text, how) }, over);
+  return sceneLine(world, { ...lineFor(who, text, world.scene!.by), ...saidHow(how) }, over);
 }
 
 /** How many lines `sceneAhead` looks ahead at most. */
@@ -589,6 +591,7 @@ export function useScene(w: World): boolean {
 function lightsOn(world: World): void {
   if (!world.scene!.dark) return;
   delete world.scene!.dark;
+  delete world.scene!.later;
   world.events.push({ t: world.t, type: 'scene', cue: 'camOn' });
 }
 
@@ -858,7 +861,13 @@ function run(world: World, st: SceneStep): number {
     if (st.cam === 'on') lightsOn(world);
     else if (!s.dark) {
       s.dark = true;
-      world.events.push({ t: world.t, type: 'scene', cue: 'camOff' });
+      if (st.later) s.later = st.later;
+      world.events.push({
+        t: world.t,
+        type: 'scene',
+        cue: 'camOff',
+        ...(st.later ? { later: st.later } : {}),
+      });
     }
   } else if ('place' in st) placePeople(world, st.place, st.look, st.clock);
   else if ('prop' in st)
@@ -1166,6 +1175,16 @@ export function darkAt(events: World['events'], t: number): boolean {
     else if (e.type === 'scene' && e.cue === 'camOn') dark = false;
   }
   return dark;
+}
+
+/** Where a recording that is dark at `t` picks up again, if the dark is a jump ahead. */
+export function laterAt(events: World['events'], t: number): string | undefined {
+  let later: string | undefined;
+  for (const e of events) {
+    if (e.t > t) break;
+    if (e.type === 'scene' && e.cue === 'camOff') later = e.later;
+  }
+  return later;
 }
 
 /** When a flag was raised (-1: it hasn't been), from the event list, so a recording can ask too. */

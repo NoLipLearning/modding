@@ -312,6 +312,7 @@ function placeSuspect(
       lookAt: eyes,
       eyes: eyesOf(h),
       ...(d.fingers ? { fingers: d.fingers } : {}),
+      ...(d.folded ? { folded: d.folded } : {}),
       ...(d.stride ? { stride: d.stride } : {}),
       ...actingOf(scene, f, d, d.face === 'pain' || d.face === 'out'),
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
@@ -813,6 +814,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           lookAt: eyes,
           eyes: eyesOf(h),
           ...(c.fingers ? { fingers: c.fingers } : {}),
+          ...(c.folded ? { folded: c.folded } : {}),
           ...(c.stride ? { stride: c.stride } : {}),
           ...actingOf(speechScene, f, c, !!civFace(civHit[i], f.t)),
         });

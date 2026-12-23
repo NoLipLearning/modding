@@ -30,6 +30,7 @@ export { autoBeats, beatInfo, layBeat, lostBeats, strokeAt } from './beats';
 export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
 export {
   darkAt,
+  laterAt,
   flagAt,
   propAt,
   sceneAhead,

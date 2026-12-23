@@ -66,8 +66,10 @@ const PINCHED = [
   'pinchedPistol',
   'cookie',
   'receipt',
+  'ticket',
+  'insurance',
 ];
-const CARRIED = ['clipboard', 'folder', 'pizzaBox', 'box', 'tray', 'book', 'notebook'];
+const CARRIED = ['clipboard', 'folder', 'pizzaBox', 'box', 'tray', 'book', 'notebook', 'ticketBook'];
 export function gripFor(hold: string): PoseName {
   if (PINCHED.includes(hold)) return 'pinch';
   if (CARRIED.includes(hold)) return 'tray';
