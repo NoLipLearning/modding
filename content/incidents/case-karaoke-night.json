@@ -233,7 +233,7 @@
         "I've got a card. Somewhere, I've got a card.",
         "He's my client. What's his name again?"
       ],
-      "chance": 0.25,
+      "chance": 1,
       "gag": "A man in a suit announces he is the suspect's lawyer. He is a dentist."
     }
   ],
@@ -472,7 +472,8 @@
             "comply": 0.4,
             "flee": 0.7
           }
-        }
+        },
+        "id": "started"
       },
       {
         "weight": {
@@ -494,7 +495,8 @@
             "The other guy started it, I swear. Shoved him first.",
             "The bleeding guy threw the first punch. Bad idea."
           ]
-        }
+        },
+        "id": "defended"
       }
     ],
     "facts": [
@@ -666,6 +668,88 @@
       }
     ]
   },
+  "stage": {
+    "pieces": [
+      {
+        "id": "machine",
+        "kind": "singingMachine",
+        "at": "suspectStart",
+        "off": {
+          "x": -1.0,
+          "z": 2.45
+        },
+        "rotY": 2.8,
+        "params": {
+          "cord": 0.3
+        }
+      },
+      {
+        "id": "beers",
+        "kind": "fourBeers",
+        "at": "suspectStart",
+        "off": {
+          "x": 1.5,
+          "y": 0.75,
+          "z": -0.8
+        }
+      },
+      {
+        "id": "glass",
+        "kind": "brokenBottle",
+        "at": "suspectStart",
+        "off": {
+          "x": 0.5,
+          "z": 1.4
+        }
+      },
+      {
+        "id": "stool",
+        "kind": "stoolDown",
+        "at": "suspectStart",
+        "off": {
+          "x": -1.9,
+          "z": -0.9
+        },
+        "rotY": 0.5
+      }
+    ],
+    "people": {
+      "driver": {
+        "to": "otherMan",
+        "hold": "mic"
+      },
+      "otherMan": {
+        "do": "sitFloor",
+        "arms": "holdNose",
+        "to": "driver",
+        "off": {
+          "x": 0.3,
+          "z": 0.6
+        }
+      },
+      "bartender": {
+        "arms": "foldArms",
+        "to": "driver"
+      },
+      "patron": {
+        "arms": "photo",
+        "hold": "phoneUp",
+        "to": "driver"
+      },
+      "patron2": {
+        "to": "officer"
+      },
+      "lawyer": {
+        "at": "suspectStart",
+        "off": {
+          "x": 3.7,
+          "z": -2.0
+        },
+        "to": "driver",
+        "hold": "glass"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! Kyle! Kyle, I'm shot!", "Aah! Oh, that's bad! Oh, that's really bad!"],
@@ -732,6 +816,13 @@
         {
           "id": "plug",
           "steps": [
+            {
+              "act": {
+                "who": "bartender",
+                "do": "point",
+                "to": "machine"
+              }
+            },
             {
               "who": "bartender",
               "say": "I'm gonna pull it! I swear to God, Ricky, I'm gonna pull the plug!"
@@ -814,6 +905,12 @@
               "say": "Don't you do it!"
             },
             {
+              "act": {
+                "piece": "machine",
+                "set": "off"
+              }
+            },
+            {
               "wait": 2
             },
             {
@@ -837,6 +934,13 @@
             {
               "who": "bartender",
               "say": "It is the way he uses it!"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "tryHandle",
+                "secs": 1.2
+              }
             },
             {
               "who": "driver",
@@ -879,6 +983,13 @@
             {
               "who": "otherMan",
               "say": "I went to unplug it. That's all. I just wanted to go home."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "otherMan"
+              }
             },
             {
               "who": "driver",
@@ -992,6 +1103,13 @@
           "id": "booth",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "beers"
+              }
+            },
+            {
               "who": "officer",
               "say": "Okay. And whose beers are those?"
             },
@@ -1067,6 +1185,18 @@
           "id": "charges",
           "steps": [
             {
+              "act": {
+                "who": "otherMan",
+                "do": "stand"
+              }
+            },
+            {
+              "act": {
+                "who": "otherMan",
+                "arms": "holdNose"
+              }
+            },
+            {
               "who": "otherMan",
               "say": "I don't know. Is it broken? Does it look broken?"
             },
@@ -1132,6 +1262,13 @@
               "wait": 3
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "patron"
+              }
+            },
+            {
               "who": "driver",
               "say": "Did anybody even like it?"
             },
@@ -1142,6 +1279,13 @@
             {
               "who": "patron2",
               "say": "The first one was fine. Can I go?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "to": "machine",
+                "put": true
+              }
             },
             {
               "who": "driver",

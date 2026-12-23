@@ -132,21 +132,12 @@
       "sex": "m",
       "name": "Desk sergeant",
       "exit": "deskBack",
-      "say": [
-        "Twenty minutes. He's tried every angle. He's tried angles I didn't know about.",
-        "The slot is for envelopes. It says so. Very small, under the slot.",
-        "He asked if we had a bigger slot. We don't. We have a drawer.",
-        "There's a report of a stolen leaf blower on Elm. I'm just saying."
-      ]
+      "say": ["That slot's for envelopes.", "I'm still on hold.", "I've got the thing right here somewhere."]
     },
     "shopper": {
       "sex": "m",
       "name": "Man reporting a bike",
-      "say": [
-        "I've been waiting to report my bike. He's been posting a leaf blower.",
-        "Is the leaf blower ahead of me in the queue?",
-        "If you find a red bike, it's mine. Unless he's returning that too."
-      ]
+      "say": ["I'm just here about a bike.", "Is there a form for this?", "I've been here since five."]
     },
     "streamer": null
   },
@@ -339,6 +330,47 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "slot",
+        "kind": "evidenceSlot",
+        "at": "suspectStart",
+        "off": {
+          "x": 1.45,
+          "z": -2.52
+        },
+        "solid": {
+          "w": 0.72,
+          "h": 1.24,
+          "d": 0.46
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "off": {
+          "x": 1.45,
+          "z": -1.45
+        },
+        "to": "slot"
+      },
+      "clerk": {
+        "arms": "call",
+        "hold": "phone",
+        "to": "officer"
+      },
+      "shopper": {
+        "at": "suspectStart",
+        "off": {
+          "x": -2.4,
+          "z": -0.5
+        },
+        "hold": "clipboard",
+        "to": "driver"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": [
@@ -388,6 +420,13 @@
           "steps": [
             {
               "wait": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "tryHandle",
+                "secs": 2.5
+              }
             },
             {
               "who": "driver",
@@ -537,6 +576,13 @@
           "id": "letgo",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "tryHandle",
+                "secs": 3
+              }
+            },
+            {
               "who": "driver",
               "say": "No! I almost got it! It went in a second ago!"
             },
@@ -554,6 +600,12 @@
             },
             {
               "wait": 3
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "hipHands"
+              }
             },
             {
               "who": "driver",
@@ -631,6 +683,15 @@
               "say": "Sir, I'll be with you in a minute."
             },
             {
+              "act": {
+                "who": "shopper",
+                "do": "walk",
+                "to": "driver",
+                "stop": 2.2,
+                "then": "stand"
+              }
+            },
+            {
               "who": "shopper",
               "say": "No, I live on Elm."
             },
@@ -644,6 +705,13 @@
             {
               "who": "driver",
               "say": "Says who?"
+            },
+            {
+              "act": {
+                "who": "shopper",
+                "do": "point",
+                "to": "slot"
+              }
             },
             {
               "who": "shopper",
@@ -675,6 +743,13 @@
             {
               "who": "driver",
               "say": "I did! I found it! It was in his garage!"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "shopper"
+              }
             },
             {
               "who": "shopper",
@@ -901,6 +976,13 @@
           "id": "pull",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "tryHandle",
+                "secs": 4
+              }
+            },
+            {
               "who": "driver",
               "say": "Turn it. No, turn it. The other way. Now you see what I was dealing with?"
             },
@@ -910,6 +992,12 @@
             },
             {
               "wait": 3
+            },
+            {
+              "act": {
+                "piece": "slot",
+                "set": "out"
+              }
             },
             {
               "who": "officer",
@@ -1009,6 +1097,13 @@
             {
               "who": "shopper",
               "say": "Can I take that, or is it evidence now?"
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "do": "point",
+                "to": "slot"
+              }
             },
             {
               "who": "clerk",

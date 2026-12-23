@@ -269,6 +269,67 @@
   "grading": {
     "goodEndings": ["cuffed", "talked"]
   },
+  "walkOns": false,
+  "stage": {
+    "pieces": [
+      {
+        "id": "jeans",
+        "kind": "floatingJeans",
+        "at": "callerStart",
+        "off": {
+          "x": -8.9,
+          "y": 0.05,
+          "z": 3.0
+        },
+        "rotY": 0.8
+      },
+      {
+        "id": "ramp",
+        "kind": "duckRamp",
+        "at": "callerStart",
+        "off": {
+          "x": -6.6,
+          "z": -1.6
+        },
+        "rotY": 1.5708
+      },
+      {
+        "id": "bag",
+        "kind": "doorNote",
+        "at": "callerStart",
+        "off": {
+          "x": -5.9,
+          "y": 0.03,
+          "z": -0.6
+        },
+        "rotY": 1.2,
+        "params": {
+          "text": "DEMANDS",
+          "flat": true
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "callerStart",
+        "off": {
+          "x": -7.7,
+          "z": 0.2
+        },
+        "do": "sitFloor",
+        "to": "officer",
+        "hold": "can"
+      },
+      "jogger": {
+        "off": {
+          "x": -3.4,
+          "z": -1.6
+        },
+        "to": "officer",
+        "hold": "phone"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! For a duck! You shot me over a duck!", "Aah! Oh, God, it's cold! It's so cold!"],
@@ -338,6 +399,12 @@
               "say": "It's a family matter. He's having a, it's a swim."
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
               "who": "driver",
               "say": "I'm occupying!"
             }
@@ -366,6 +433,13 @@
           "id": "demands",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "bag"
+              }
+            },
+            {
               "who": "driver",
               "say": "I've got demands! I wrote them down! They're on the bag!"
             },
@@ -383,6 +457,15 @@
         {
           "id": "camera",
           "steps": [
+            {
+              "act": {
+                "who": "jogger",
+                "do": "walk",
+                "to": "officer",
+                "stop": 1.6,
+                "then": "stand"
+              }
+            },
             {
               "who": "jogger",
               "say": "Is that on?"
@@ -472,6 +555,13 @@
           "id": "what",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "ramp"
+              }
+            },
+            {
               "who": "driver",
               "say": "They took his goddamn ramp!"
             },
@@ -511,6 +601,13 @@
         {
           "id": "duck",
           "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "ramp"
+              }
+            },
             {
               "who": "driver",
               "say": "Him! The brown one! His foot goes sideways! He can't get up over the concrete, he tries, he gets halfway up and he falls back in! You watch him do that one time! You watch him do that and then you go eat dinner!"
@@ -644,6 +741,12 @@
               "wait": 3
             },
             {
+              "act": {
+                "who": "jogger",
+                "arms": "call"
+              }
+            },
+            {
               "who": "jogger",
               "say": "Yes. Hi. It's the Mayor's office. It's about the board."
             }
@@ -711,6 +814,18 @@
               "flag": "out"
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "callerStart",
+                "stop": 4.2
+              }
+            },
+            {
+              "until": "!apart:driver,officer,4.5",
+              "max": 8
+            },
+            {
               "who": "driver",
               "say": "Okay. Okay. Watch it, it's slippery. I think I cut my foot."
             },
@@ -725,6 +840,13 @@
             {
               "who": "officer",
               "say": "Where are your clothes?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "jeans"
+              }
             },
             {
               "who": "driver",
@@ -777,6 +899,13 @@
             },
             {
               "wait": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "ramp"
+              }
             },
             {
               "who": "driver",
@@ -896,6 +1025,12 @@
         {
           "id": "a",
           "steps": [
+            {
+              "act": {
+                "who": "jogger",
+                "arms": "call"
+              }
+            },
             {
               "who": "jogger",
               "say": "Oh my God. Oh my God, I have to make a call."

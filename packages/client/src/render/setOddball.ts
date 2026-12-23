@@ -9,6 +9,11 @@ import { paintTexture } from './signKit';
  * origin facing +z; things for a table top are lifted with `off.y`.
  */
 const H = Math.PI / 2;
+/** `loose`: only what is on the table, standing at 0, for a table the place already has. */
+const lowered = (g: THREE.Group, p: SetParams): THREE.Group => {
+  if (p.loose) g.children.forEach((m) => (m.position.y -= 0.74));
+  return g;
+};
 const WOOD = 0x8a6238;
 const DARK = 0x24262c;
 const PAPER = 0xf2eee2;
@@ -85,8 +90,8 @@ const suit = (hex: number, shirt: number, floating: boolean) => {
 
 export const ODDBALL_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView> = {
   /** Guy's table: store cookies on foil with the price sticker still on, and a jar of dollars. */
-  cookieTable: () => {
-    const k = table(0xb8402e, 1.2, 0.6);
+  cookieTable: (p) => {
+    const k = p.loose ? new PartKit() : table(0xb8402e, 1.2, 0.6);
     k.box(STEEL, [0.56, 0.02, 0.38], [-0.12, 0.75, 0]);
     for (let i = 0; i < 12; i++)
       k.tube(
@@ -98,11 +103,11 @@ export const ODDBALL_PIECES: Record<string, (p: SetParams) => THREE.Group | SetV
     k.box(0xf08a24, [0.1, 0.03, 0.008], [-0.3, 0.755, 0.194]);
     k.tube(0xcfe0e4, [0.07, 0.07, 0.17], [0.42, 0.825, 0.02]);
     k.box(0x5a8a58, [0.08, 0.09, 0.05], [0.42, 0.89, 0.02], [0.2, 0.4, 0.2]);
-    return k.build('set:cookieTable');
+    return lowered(k.build('set:cookieTable'), p);
   },
   /** Delphine's table: a cake with slices out, lemon bars, the brownies, and the cash box. */
-  churchTable: () => {
-    const k = table(PAPER, 1.7, 0.7);
+  churchTable: (p) => {
+    const k = p.loose ? new PartKit() : table(PAPER, 1.7, 0.7);
     k.tube(0xf0d8e0, [0.17, 0.17, 0.13], [-0.55, 0.81, 0.02], undefined, 16);
     k.box(0x5a3420, [0.17, 0.115, 0.015], [-0.47, 0.805, 0.03], [0, 0.4, 0]);
     k.box(STEEL, [0.42, 0.018, 0.28], [-0.08, 0.75, 0.02]);
@@ -111,7 +116,7 @@ export const ODDBALL_PIECES: Record<string, (p: SetParams) => THREE.Group | SetV
     for (let i = 0; i < 6; i++)
       k.box(0x5a3420, [0.09, 0.045, 0.1], [0.26 + (i % 3) * 0.12, 0.78, -0.02 + Math.floor(i / 3) * 0.13]);
     k.box(0x3a7a58, [0.24, 0.12, 0.17], [0.7, 0.8, -0.02]);
-    return k.build('set:churchTable');
+    return lowered(k.build('set:churchTable'), p);
   },
   /** A handful of raisins on the grass. */
   raisins: () => {
@@ -195,13 +200,14 @@ export const ODDBALL_PIECES: Record<string, (p: SetParams) => THREE.Group | SetV
     return k.build('set:foldingChair');
   },
   /** A rented singing machine: speaker, a lit screen, and its cord going away behind it (-z). */
-  singingMachine: () => {
+  singingMachine: (p) => {
+    const cord = Number(p.cord ?? 1.3);
     const group = new PartKit()
       .box(0x2a1c3c, [0.46, 0.8, 0.36], [0, 0.4, 0])
       .tube(0x4a4a55, [0.15, 0.15, 0.02], [0, 0.26, 0.185], [H, 0, 0], 16)
       .box(0x2a1c3c, [0.42, 0.3, 0.06], [0, 0.95, 0.02], [-0.15, 0, 0])
       .add(shine(0x4a7af0, 1.2), new THREE.BoxGeometry(0.37, 0.24, 0.01), [0, 0.953, 0.056], [-0.15, 0, 0])
-      .box(DARK, [0.02, 0.016, 1.3], [0.12, 0.01, -0.8], [0, 0.15, 0])
+      .box(DARK, [0.02, 0.016, cord], [0.12, 0.01, -0.15 - cord / 2], [0, 0.15, 0])
       .build('set:singingMachine');
     const words = new PartKit();
     for (const [y, w] of [
@@ -469,6 +475,23 @@ export const ODDBALL_PIECES: Record<string, (p: SetParams) => THREE.Group | SetV
       .box(DARK, [0.075, 0.012, 0.15], [0.29, 0.006, 0.02], [0, 0.3, 0])
       .add(shine(0x9ac4f0, 0.8), new THREE.BoxGeometry(0.062, 0.003, 0.13), [0.29, 0.0135, 0.02], [0, 0.3, 0])
       .build('set:laptopAndPhone'),
+  /** A sheet of paper with a few words on it: taped to a wall (lift it), or lying `flat`. */
+  doorNote: (p) => {
+    const lines = String(p.text ?? 'NOTICE').split('\n');
+    const g = new PartKit().box(PAPER, [0.36, 0.28, 0.008], [0, 0.14, 0]).build('set:doorNote');
+    lines.forEach((l, i) => {
+      const h = Math.min(0.1, 0.24 / lines.length);
+      const m = letters(l, 0.32, h);
+      m.position.set(0, 0.14 + ((lines.length - 1) / 2 - i) * h, 0.006);
+      g.add(m);
+    });
+    if (!p.flat) return g;
+    g.children.forEach((m) => {
+      m.rotation.x = -H;
+      m.position.set(0, m.position.z + 0.004, 0.14 - m.position.y);
+    });
+    return new THREE.Group().add(g);
+  },
   /** Mr. Fogg's binder, four hundred and one complaints thick, shut, with tabs. */
   bigBinder: () => {
     const k = new PartKit()
@@ -496,6 +519,12 @@ export const ODDBALL_HOLDS: Record<string, () => THREE.Group> = {
       .box(0x3a2010, [0.018, 0.018, 0.026], [-0.025, 0.06, 0])
       .box(0x3a2010, [0.018, 0.018, 0.026], [0.015, 0.045, 0])
       .build('hold:cookie'),
+  /** A bag's worth of evidence, with a bite out of it. */
+  peach: () =>
+    new PartKit()
+      .add(paint(0xf0924a, 0.2), new THREE.IcosahedronGeometry(0.055, 1), [0, 0.055, 0])
+      .add(paint(0xf6d08a, 0.2), new THREE.IcosahedronGeometry(0.03, 1), [0.035, 0.07, 0.02])
+      .build('hold:peach'),
   /** The cup he brought from home. It is a bowl. */
   hugeMug: () =>
     new PartKit()

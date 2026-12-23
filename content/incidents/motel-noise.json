@@ -127,24 +127,14 @@
       "sex": "f",
       "name": "Guest next door",
       "start": "neighborStart",
-      "say": [
-        "Three hours. One song. I know the harmony now. I didn't want to.",
-        "I banged on the wall. He thanked me for the beat.",
-        "I'm here for a quiet weekend. It's in the brochure. There is no brochure.",
-        "He's in the bathroom. He says it's for the acoustics.",
-        "I've started hearing it when it stops."
-      ]
+      "say": ["I've gotta be up at six.", "He goes too high. Every time.", "I know all the words now."]
     },
     "mom": {
       "sex": "m",
       "name": "Night manager",
-      "say": [
-        "We rent rooms, not concert halls. Some of the rooms are concert halls now.",
-        "Nobody touch the karaoke machine. It's not ours and it's still plugged into our mains.",
-        "I'd like it noted the walls are paper. Cheap paper.",
-        "I don't ask what happens in the rooms. I'm asking now."
-      ],
-      "gag": "The night manager shows up, furious about the power bill."
+      "say": ["He paid cash.", "I just want it quiet.", "Checkout's at ten."],
+      "gag": "The night manager wants it quiet.",
+      "chance": 1
     }
   },
   "objectives": {
@@ -214,6 +204,16 @@
             "text": "Okay. Okay, it's unlocked. Watch the cord."
           }
         },
+        {
+          "unlock": "bathDoor"
+        }
+      ]
+    },
+    "comesOut": {
+      "when": {
+        "flag": "out"
+      },
+      "do": [
         {
           "unlock": "bathDoor"
         }
@@ -375,6 +375,47 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "machine",
+        "kind": "singingMachine",
+        "at": "suspectStart",
+        "off": {
+          "x": 0.85,
+          "z": -1.35
+        },
+        "rotY": -1.5708,
+        "params": {
+          "cord": 0.3
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "hold": "mic",
+        "to": "machine"
+      },
+      "neighbor": {
+        "at": "frontStep",
+        "off": {
+          "x": -0.4,
+          "z": 1.3
+        },
+        "arms": "foldArms",
+        "to": "officer"
+      },
+      "mom": {
+        "at": "sisterStart",
+        "off": {
+          "x": 0.7,
+          "z": 0.9
+        },
+        "arms": "hipHands",
+        "to": "officer"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! Oh God! I'm shot, I'm really shot!", "Aah, God! Call my wife! Somebody call my wife!"],
@@ -648,6 +689,21 @@
               "flag": "out"
             },
             {
+              "wait": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "victimStart",
+                "stop": 0.3
+              }
+            },
+            {
+              "until": "!apart:driver,officer,4",
+              "max": 7
+            },
+            {
               "wait": 2
             },
             {
@@ -663,6 +719,12 @@
               "say": "Turn that off for me."
             },
             {
+              "act": {
+                "piece": "machine",
+                "set": "off"
+              }
+            },
+            {
               "who": "driver",
               "say": "It's off. It's just got the light."
             },
@@ -672,6 +734,12 @@
             },
             {
               "wait": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": "phoneUp"
+              }
             },
             {
               "who": "driver",
@@ -748,6 +816,13 @@
               "wait": 3
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer"
+              }
+            },
+            {
               "who": "driver",
               "say": "Okay. It just sent."
             },
@@ -761,6 +836,15 @@
             },
             {
               "wait": 2
+            },
+            {
+              "act": {
+                "who": "neighbor",
+                "do": "walk",
+                "to": "frontStep",
+                "stop": 0.3,
+                "then": "foldArms"
+              }
             },
             {
               "who": "neighbor",
@@ -815,6 +899,15 @@
               "say": "Yeah. So that's what I'm saying! She hasn't heard the good one!"
             },
             {
+              "act": {
+                "who": "mom",
+                "do": "walk",
+                "to": "frontStep",
+                "stop": 0.4,
+                "then": "hipHands"
+              }
+            },
+            {
               "who": "mom",
               "say": "He's only paid through tonight."
             },
@@ -846,6 +939,15 @@
         {
           "id": "finish",
           "steps": [
+            {
+              "act": {
+                "who": "neighbor",
+                "do": "walk",
+                "to": "victimStart",
+                "stop": 1.8,
+                "then": "foldArms"
+              }
+            },
             {
               "who": "neighbor",
               "say": "You're coming in too high."
@@ -969,6 +1071,12 @@
             {
               "who": "officer",
               "say": "They asked you to stop. Turn around."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": null
+              }
             },
             {
               "who": "driver",

@@ -171,6 +171,19 @@
           }
         }
       ]
+    },
+    "cameraOff": {
+      "when": {
+        "flag": "cameraOff"
+      },
+      "do": [
+        {
+          "act": {
+            "piece": "camera",
+            "set": "off"
+          }
+        }
+      ]
     }
   },
   "grading": {
@@ -267,6 +280,57 @@
       "grandson": ["He did the fall three times. The third one was amazing."]
     }
   },
+  "stage": {
+    "pieces": [
+      {
+        "id": "syrup",
+        "kind": "cornSyrup",
+        "at": "victimStart",
+        "off": {
+          "x": 0.1,
+          "z": -0.15
+        }
+      },
+      {
+        "id": "camera",
+        "kind": "tripodCamera",
+        "at": "victimStart",
+        "off": {
+          "x": 1.75,
+          "z": -0.25
+        },
+        "rotY": -1.45
+      },
+      {
+        "id": "tape",
+        "kind": "doorNote",
+        "at": "frontStep",
+        "off": {
+          "x": 0.88,
+          "y": 1.35,
+          "z": 0.45
+        },
+        "rotY": -1.5708,
+        "params": {
+          "text": "FILMING\nDO NOT ENTER"
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "do": "lie"
+      },
+      "grandson": {
+        "at": "victimStart",
+        "off": {
+          "x": 2.35,
+          "z": -0.1
+        },
+        "to": "camera",
+        "hold": "clipboard"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! That's real! Oh God, that's real!", "Aah! Help! Somebody, for real! For real!"],
@@ -343,12 +407,25 @@
           "id": "student",
           "steps": [
             {
+              "act": {
+                "who": "grandson",
+                "do": "wave",
+                "to": "officer"
+              }
+            },
+            {
               "who": "grandson",
               "say": "No, no, no, no! You're in it! You're in the shot!"
             },
             {
               "who": "officer",
               "say": "Get your hands up! Get away from him!"
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "hold": null
+              }
             },
             {
               "who": "grandson",
@@ -439,6 +516,13 @@
               "say": "I fell off the bed. It was supposed to be off the bed and onto the pillows, and somebody moved the pillows."
             },
             {
+              "act": {
+                "who": "grandson",
+                "do": "point",
+                "to": "driver"
+              }
+            },
+            {
               "who": "grandson",
               "say": "They were in the shot!"
             }
@@ -485,6 +569,12 @@
             {
               "who": "driver",
               "say": "Just turn it off, Theo. I can't get up."
+            },
+            {
+              "act": {
+                "piece": "camera",
+                "set": "off"
+              }
             }
           ],
           "next": "hour"
@@ -707,6 +797,14 @@
               "say": "Go!"
             },
             {
+              "act": {
+                "who": "grandson",
+                "do": "walk",
+                "to": "frontStep",
+                "stop": 0.3
+              }
+            },
+            {
               "wait": 2
             },
             {
@@ -746,6 +844,21 @@
             {
               "who": "driver",
               "say": "The one that's in the syrup."
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "do": "walk",
+                "to": "driver",
+                "stop": 1,
+                "then": "stand"
+              }
+            },
+            {
+              "act": {
+                "who": "grandson",
+                "hold": "towel"
+              }
             },
             {
               "who": "grandson",

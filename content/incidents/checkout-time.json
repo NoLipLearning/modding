@@ -161,7 +161,7 @@
     "door2": null,
     "comesOut": {
       "when": {
-        "flag": "doorOpen"
+        "flag": "out"
       },
       "do": [
         {
@@ -384,6 +384,48 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "water",
+        "kind": "wetCarpet",
+        "at": "bathDoorFront",
+        "off": {
+          "x": 0.1
+        },
+        "gone": true
+      },
+      {
+        "id": "sink",
+        "kind": "brokenSink",
+        "at": "bathDoorFront",
+        "off": {
+          "x": 1.45,
+          "z": 1.1
+        },
+        "rotY": 0.6
+      }
+    ],
+    "people": {
+      "driver": {
+        "off": {
+          "x": -0.3,
+          "z": 0.5
+        },
+        "hold": "towel",
+        "to": "sink"
+      },
+      "sister": {
+        "at": "frontStep",
+        "off": {
+          "x": -0.5,
+          "z": -1.3
+        },
+        "arms": "foldArms",
+        "to": "officer"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": [
@@ -435,6 +477,15 @@
           "id": "key",
           "steps": [
             {
+              "act": {
+                "who": "sister",
+                "do": "walk",
+                "to": "victimStart",
+                "stop": 0.6,
+                "then": "foldArms"
+              }
+            },
+            {
               "who": "sister",
               "say": "Sir! The police are here!"
             },
@@ -476,6 +527,15 @@
               "say": "No police either!"
             },
             {
+              "act": {
+                "who": "sister",
+                "do": "walk",
+                "to": "victimStart",
+                "stop": 0.6,
+                "then": "foldArms"
+              }
+            },
+            {
               "who": "sister",
               "say": "See? This is what I get. All morning, this is what I get."
             }
@@ -496,6 +556,15 @@
             {
               "who": "driver",
               "say": "Okay! Well, it is!"
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "walk",
+                "to": "victimStart",
+                "stop": 0.6,
+                "then": "foldArms"
+              }
             },
             {
               "who": "sister",
@@ -533,7 +602,7 @@
             },
             {
               "who": "driver",
-              "say": "'Cause I'm holding something!"
+              "say": "Because I'm holding something!"
             }
           ],
           "fork": {
@@ -623,6 +692,12 @@
           "id": "noise",
           "steps": [
             {
+              "act": {
+                "piece": "water",
+                "set": "here"
+              }
+            },
+            {
               "who": "driver",
               "say": "Whoa, whoa, whoa. No, no, no."
             },
@@ -669,6 +744,19 @@
           "id": "water",
           "steps": [
             {
+              "act": {
+                "piece": "water",
+                "set": "more"
+              }
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "point",
+                "to": "water"
+              }
+            },
+            {
               "who": "sister",
               "say": "That's water. That's water! Sir! That's coming out on my carpet!"
             },
@@ -697,6 +785,12 @@
             {
               "who": "officer",
               "say": "What's gonna come out?"
+            },
+            {
+              "act": {
+                "piece": "water",
+                "set": "more"
+              }
             },
             {
               "who": "driver",
@@ -784,6 +878,12 @@
               "say": "Okay. Can you go turn it off?"
             },
             {
+              "act": {
+                "who": "sister",
+                "arms": "hipHands"
+              }
+            },
+            {
               "who": "sister",
               "say": "Then the whole place has no water."
             },
@@ -860,8 +960,29 @@
               "flag": "out"
             },
             {
+              "wait": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "victimStart",
+                "stop": 0.3
+              }
+            },
+            {
+              "until": "!apart:driver,officer,4",
+              "max": 7
+            },
+            {
               "who": "driver",
               "say": "Alright. Okay. Watch your feet."
+            },
+            {
+              "act": {
+                "piece": "water",
+                "set": "lots"
+              }
             },
             {
               "who": "sister",
@@ -878,6 +999,13 @@
             {
               "who": "driver",
               "say": "Because I don't have three nights! My roommate changed the locks, I've got like nine dollars and a robe!"
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "point",
+                "to": "driver"
+              }
             },
             {
               "who": "sister",

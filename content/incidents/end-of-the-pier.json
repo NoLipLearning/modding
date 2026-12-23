@@ -2,7 +2,7 @@
   "id": "end-of-the-pier",
   "longGun": "unwarranted",
   "base": "person-in-crisis",
-  "walkOns": true,
+  "walkOns": false,
   "mission": 25,
   "title": "End of the pier, the harbor",
   "when": ["dusk", "day"],
@@ -411,6 +411,44 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "gear",
+        "kind": "pierGear",
+        "at": "suspectStart",
+        "off": {
+          "x": 2.35,
+          "z": 0.55
+        },
+        "rotY": 1.5708
+      },
+      {
+        "id": "chair",
+        "kind": "foldingChair",
+        "at": "suspectStart",
+        "rotY": 1.5708
+      }
+    ],
+    "people": {
+      "driver": {
+        "do": "sit",
+        "h": 0.4,
+        "to": "gear",
+        "off": {
+          "x": 0.05
+        }
+      },
+      "jogger": {
+        "off": {
+          "x": 8.6,
+          "z": 0.6
+        },
+        "to": "driver",
+        "hold": "cup"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Oh. Oh, no.", "Aah! My side. My side."],
@@ -541,7 +579,7 @@
             },
             {
               "who": "driver",
-              "say": "I've got a bait knife. It's on my belt. I'm not gonna hand it to you, I'm holding a rod."
+              "say": "I've got a bait knife. It's on my belt. I'm not gonna hand it to you, I've got a line out."
             }
           ],
           "fork": {
@@ -583,7 +621,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "You're gonna make me put the rod down?"
+              "say": "You're gonna make me stop looking at the rod?"
             },
             {
               "who": "officer",
@@ -591,7 +629,7 @@
             },
             {
               "who": "driver",
-              "say": "That's when they bite. You put it down for one second."
+              "say": "That's when they bite. You look away for one second."
             },
             {
               "wait": 2
@@ -640,6 +678,13 @@
               "say": "A fish. I don't care which. I'm not picky, I'd take a small one."
             },
             {
+              "act": {
+                "who": "jogger",
+                "do": "look",
+                "to": "gear"
+              }
+            },
+            {
               "who": "jogger",
               "say": "There's nothing in here in December, Gus."
             },
@@ -675,6 +720,13 @@
         {
           "id": "shoe",
           "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "gear"
+              }
+            },
             {
               "who": "driver",
               "say": "No. That's what I caught."
@@ -828,6 +880,13 @@
           "id": "call",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer"
+              }
+            },
+            {
               "who": "driver",
               "say": "She'll cry."
             },
@@ -933,8 +992,30 @@
               "say": "What?"
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "gear"
+              }
+            },
+            {
+              "act": {
+                "piece": "gear",
+                "set": "caught"
+              }
+            },
+            {
               "who": "driver",
               "say": "Hang on, hang on. There's something on it. There's something on it!"
+            },
+            {
+              "act": {
+                "who": "jogger",
+                "do": "walk",
+                "to": "driver",
+                "stop": 1.5,
+                "then": "stand"
+              }
             },
             {
               "who": "jogger",
@@ -953,6 +1034,13 @@
             },
             {
               "wait": 2
+            },
+            {
+              "act": {
+                "who": "jogger",
+                "do": "look",
+                "to": "gear"
+              }
             },
             {
               "who": "jogger",

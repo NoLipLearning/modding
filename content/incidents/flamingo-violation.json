@@ -92,6 +92,27 @@
           "radio": "Fourteen's about two minutes out from you, twelve."
         }
       ]
+    },
+    "comesOut": {
+      "when": {
+        "flag": "out"
+      },
+      "do": [
+        {
+          "unlock": "frontDoor"
+        }
+      ]
+    },
+    "sawCar": {
+      "when": {
+        "near": "streetExit",
+        "radius": 3.5
+      },
+      "do": [
+        {
+          "flag": "sawCar"
+        }
+      ]
     }
   },
   "grading": {
@@ -261,6 +282,91 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "flock",
+        "kind": "flamingoFlock",
+        "at": "frontStep",
+        "off": {
+          "x": 2.6,
+          "z": -1.7
+        },
+        "rotY": 1.5708,
+        "params": {
+          "n": 40,
+          "w": 4.2,
+          "d": 4.6
+        }
+      },
+      {
+        "id": "roof",
+        "kind": "flamingo",
+        "at": "frontStep",
+        "off": {
+          "x": -2.2,
+          "y": 3.25,
+          "z": 0.2
+        },
+        "rotY": 1.5708
+      },
+      {
+        "id": "car",
+        "kind": "parkedCar",
+        "at": "streetExit",
+        "off": {
+          "x": 2.4,
+          "z": 1.5
+        },
+        "params": {
+          "color": 15262420,
+          "plate": "HOA-0009",
+          "type": "sedan"
+        },
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        }
+      },
+      {
+        "id": "gloria",
+        "kind": "flamingo",
+        "at": "streetExit",
+        "off": {
+          "x": 2.4,
+          "y": 0.32,
+          "z": 0.9
+        },
+        "scale": 0.8
+      },
+      {
+        "id": "box",
+        "kind": "flamingo",
+        "at": "frontStep",
+        "off": {
+          "x": 4.6,
+          "z": 1.6
+        },
+        "rotY": 1.5708,
+        "gone": true
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "frontStep",
+        "off": {
+          "x": -2.0,
+          "z": 2.1
+        },
+        "to": "officer"
+      },
+      "sister": {
+        "hold": "clipboard",
+        "to": "officer"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! On my own lawn! You shot me on my own lawn!", "Aah! Aah, God! Call somebody!"],
@@ -317,6 +423,13 @@
               "say": "I can hear you!"
             },
             {
+              "act": {
+                "who": "sister",
+                "do": "point",
+                "to": "driver"
+              }
+            },
+            {
               "who": "sister",
               "say": "He can hear me. He's been in there since I got here, yelling at me through the door."
             },
@@ -338,6 +451,13 @@
             {
               "who": "driver",
               "say": "They're a flock! A flock is one!"
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "point",
+                "to": "flock"
+              }
             },
             {
               "who": "sister",
@@ -564,6 +684,13 @@
               "say": "There's nothing in my car."
             },
             {
+              "act": {
+                "who": "sister",
+                "do": "look",
+                "to": "car"
+              }
+            },
+            {
               "who": "driver",
               "say": "Then why'd you park all the way up there? You never park up there!"
             },
@@ -609,6 +736,28 @@
               "flag": "out"
             },
             {
+              "wait": 0.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "frontStep",
+                "stop": 0.4
+              }
+            },
+            {
+              "until": "!apart:driver,officer,4.5",
+              "max": 8
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "car"
+              }
+            },
+            {
               "who": "driver",
               "say": "There. There! In the back! That's Gloria!"
             }
@@ -628,6 +777,15 @@
             {
               "who": "officer",
               "say": "Ma'am, that's a flamingo. You've got it in a seat belt."
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "walk",
+                "to": "car",
+                "stop": 1.9,
+                "then": "foldArms"
+              }
             },
             {
               "who": "sister",
@@ -697,6 +855,31 @@
               "say": "Just go get it, please."
             },
             {
+              "act": {
+                "who": "sister",
+                "do": "walk",
+                "to": "car",
+                "stop": 1.6
+              }
+            },
+            {
+              "wait": 3.5
+            },
+            {
+              "act": {
+                "piece": "gloria",
+                "set": "gone"
+              }
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "walk",
+                "to": "box",
+                "stop": 0.7
+              }
+            },
+            {
               "who": "sister",
               "say": "This is going in the minutes."
             },
@@ -706,6 +889,12 @@
             },
             {
               "wait": 2
+            },
+            {
+              "act": {
+                "piece": "box",
+                "set": "here"
+              }
             },
             {
               "who": "sister",
@@ -775,6 +964,13 @@
             {
               "who": "driver",
               "say": "You come out here and pick, then. You tell me which one."
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "point",
+                "to": "roof"
+              }
             },
             {
               "who": "sister",

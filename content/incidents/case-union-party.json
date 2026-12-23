@@ -159,7 +159,25 @@
         "You can't be here on the clock.",
         "I'm gonna need your badge number for the sign-in sheet."
       ],
-      "gag": "The Union President arrives to read the officer the contract."
+      "gag": "The Union President arrives to read the officer the contract.",
+      "chance": 1
+    },
+    "dutch": {
+      "sex": "m",
+      "name": "Dutch",
+      "start": "suspectStart",
+      "exit": "hallExit",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "say": ["Ow. My back. Ow.", "I'm under a doctor's care.", "This is therapy."],
+      "look": {
+        "skin": 13738110,
+        "top": 3103370,
+        "bottom": 2829107,
+        "hair": 9075290
+      }
     }
   },
   "objectives": {
@@ -289,10 +307,93 @@
           }
         }
       ]
+    },
+    "sawBrace": {
+      "when": {
+        "near": "suspectStart",
+        "radius": 2.6
+      },
+      "do": [
+        {
+          "flag": "sawBrace"
+        }
+      ]
     }
   },
   "grading": {
     "goodEndings": ["cuffed", "talked"]
+  },
+  "stage": {
+    "pieces": [
+      {
+        "id": "cake",
+        "kind": "leaveCake",
+        "at": "suspectStart",
+        "off": {
+          "x": -3.2,
+          "z": -2.15
+        }
+      },
+      {
+        "id": "music",
+        "kind": "speaker",
+        "at": "suspectStart",
+        "off": {
+          "x": -3.9,
+          "z": 0.9
+        },
+        "rotY": 1.9
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "suspectStart",
+        "off": {
+          "x": -1.6,
+          "z": -1.7
+        },
+        "to": "officer",
+        "hold": "can"
+      },
+      "kara": {
+        "at": "suspectStart",
+        "off": {
+          "x": 0.9,
+          "z": -1.5
+        },
+        "to": "driver",
+        "hold": "cup"
+      },
+      "neighbor": {
+        "at": "playerStart",
+        "off": {
+          "x": 2.6,
+          "z": 0.2
+        },
+        "arms": "foldArms",
+        "to": "driver"
+      },
+      "mom": {
+        "at": "suspectStart",
+        "off": {
+          "x": -3.2,
+          "z": -0.6
+        },
+        "to": "officer",
+        "hold": "clipboard"
+      },
+      "dutch": {
+        "at": "suspectStart",
+        "off": {
+          "x": 3.2,
+          "z": 0.6
+        },
+        "wear": ["neckBrace"],
+        "arms": "drink",
+        "hold": "can",
+        "to": "kara"
+      }
+    }
   },
   "pain": {
     "driver": {
@@ -311,6 +412,11 @@
       "shot": ["Oh my God! I called you! I called you!"],
       "hit": ["Ow! Are you crazy? I live here!"],
       "scared": ["I'm going in and I'm locking the door. I'm locking it."]
+    },
+    "dutch": {
+      "shot": ["Aah! My back! My actual back!"],
+      "hit": ["Ow! That's a real one!"],
+      "scared": ["I'm lying down! I'm already lying down!"]
     }
   },
   "scenes": [
@@ -331,7 +437,7 @@
         "tased": ["Aah! Brother! Brother!", "Okay! Okay! It's off! It's off!"],
         "cuffed": ["You're gonna be real lonely at work, man.", "Kara! You're in charge! No, not Kara!"],
         "order": [
-          "Is that a request, or is that an order? 'Cause there's a form.",
+          "Is that a request, or is that an order? Because there's a form.",
           "Okay, okay. I'm putting the cups down."
         ]
       },
@@ -468,7 +574,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Off? Or down? 'Cause down, we can talk about."
+              "say": "Off? Or down? Because down, we can talk about."
             },
             {
               "who": "mom",
@@ -517,6 +623,13 @@
           "id": "cake",
           "steps": [
             {
+              "act": {
+                "who": "mom",
+                "do": "look",
+                "to": "cake"
+              }
+            },
+            {
               "who": "mom",
               "say": "Did he get cake?"
             },
@@ -527,6 +640,13 @@
             {
               "who": "mom",
               "say": "He's gotta have cake. It's in the budget."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "cake"
+              }
             },
             {
               "who": "driver",
@@ -570,6 +690,13 @@
               "say": "Nobody."
             },
             {
+              "act": {
+                "who": "neighbor",
+                "do": "point",
+                "to": "driver"
+              }
+            },
+            {
               "who": "neighbor",
               "say": "The one with the neck!"
             },
@@ -609,6 +736,12 @@
             {
               "who": "driver",
               "say": "Kill the music! Kill it! Everybody up! Everybody come say hi!"
+            },
+            {
+              "act": {
+                "piece": "music",
+                "set": "off"
+              }
             }
           ],
           "next": "dutch"
@@ -652,11 +785,33 @@
               "say": "He's been moving around since nine o'clock!"
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "dutch"
+              }
+            },
+            {
               "who": "officer",
               "say": "Dutch! Get down off the table!"
             },
             {
               "wait": 2
+            },
+            {
+              "act": {
+                "who": "dutch",
+                "do": "sitFloor"
+              }
+            },
+            {
+              "act": {
+                "who": "kara",
+                "do": "walk",
+                "to": "dutch",
+                "stop": 1,
+                "then": "stand"
+              }
             },
             {
               "who": "driver",
@@ -692,6 +847,18 @@
         {
           "id": "deal",
           "steps": [
+            {
+              "act": {
+                "piece": "music",
+                "set": "off"
+              }
+            },
+            {
+              "act": {
+                "who": "dutch",
+                "do": "holdArm"
+              }
+            },
             {
               "who": "driver",
               "say": "Done! That's a deal! Dutch, get your coat!"
@@ -774,6 +941,20 @@
               "say": "That's all I want! That's all I've wanted since yesterday!"
             },
             {
+              "act": {
+                "piece": "music",
+                "set": "off"
+              }
+            },
+            {
+              "act": {
+                "who": "kara",
+                "do": "walk",
+                "to": "hallExit",
+                "stop": 1
+              }
+            },
+            {
               "who": "driver",
               "say": "Okay! Everybody out! Shoes in your hands! Go down quiet!"
             }
@@ -808,8 +989,29 @@
               "wait": 2
             },
             {
+              "act": {
+                "who": "neighbor",
+                "do": "point",
+                "to": "driver"
+              }
+            },
+            {
               "who": "neighbor",
               "say": "I see everything! I live here!"
+            },
+            {
+              "act": {
+                "piece": "music",
+                "set": "off"
+              }
+            },
+            {
+              "act": {
+                "who": "kara",
+                "do": "walk",
+                "to": "hallExit",
+                "stop": 1
+              }
             },
             {
               "who": "driver",

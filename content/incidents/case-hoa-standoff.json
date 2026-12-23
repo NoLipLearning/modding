@@ -272,6 +272,20 @@
           "radio": "Fourteen's two minutes out, twelve. Hold the front if you can."
         }
       ]
+    },
+    {
+      "id": "comesOut",
+      "when": {
+        "flag": "out"
+      },
+      "do": [
+        {
+          "unlock": "frontDoor"
+        },
+        {
+          "unlock": "bed2Door"
+        }
+      ]
     }
   ],
   "grading": {
@@ -409,7 +423,9 @@
         "name": "Notice of Compliance",
         "text": "He came out without his shoes. The fine is under review. His sister recused herself.",
         "when": {
-          "cuffed": true,
+          "fled": false,
+          "dead": false,
+          "officerDown": false,
           "shotsMax": 0
         }
       },
@@ -436,6 +452,55 @@
         "when": {}
       }
     ]
+  },
+  "stage": {
+    "pieces": [
+      {
+        "id": "flock",
+        "kind": "flamingoFlock",
+        "at": "frontStep",
+        "off": {
+          "x": 2.0,
+          "z": -1.9
+        },
+        "rotY": 1.5708,
+        "params": {
+          "n": 12,
+          "w": 2.6,
+          "d": 1.8
+        }
+      },
+      {
+        "id": "notice",
+        "kind": "doorNote",
+        "at": "frontStep",
+        "off": {
+          "x": -0.94,
+          "y": 1.45,
+          "z": 0.75
+        },
+        "rotY": 1.5708,
+        "params": {
+          "text": "FOURTH\nNOTICE"
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "frontStep",
+        "off": {
+          "x": -2.0,
+          "z": 2.1
+        },
+        "to": "officer",
+        "hold": "papers"
+      },
+      "sister": {
+        "arms": "foldArms",
+        "to": "officer",
+        "hold": "envelope"
+      }
+    }
   },
   "pain": {
     "driver": {
@@ -563,6 +628,15 @@
             {
               "who": "driver",
               "say": "Denise! Who's that? Did you call them?"
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "walk",
+                "to": "playerStart",
+                "stop": 1.5,
+                "then": "foldArms"
+              }
             },
             {
               "who": "sister",
@@ -815,6 +889,13 @@
               "say": "I'm on the board. I'm the secretary. I sign all of them."
             },
             {
+              "act": {
+                "who": "sister",
+                "do": "look",
+                "to": "officer"
+              }
+            },
+            {
               "who": "officer",
               "say": "You signed it."
             },
@@ -963,6 +1044,27 @@
               "flag": "out"
             },
             {
+              "wait": 0.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "frontStep",
+                "stop": 0.4
+              }
+            },
+            {
+              "until": "!apart:driver,officer,4.5",
+              "max": 8
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": null
+              }
+            },
+            {
               "do": "handsUp"
             },
             {
@@ -984,6 +1086,15 @@
             {
               "who": "driver",
               "say": "You look cold."
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "walk",
+                "to": "driver",
+                "stop": 2,
+                "then": "foldArms"
+              }
             },
             {
               "who": "sister",

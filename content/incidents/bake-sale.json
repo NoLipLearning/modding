@@ -105,10 +105,9 @@
       },
       "asHappened": "freeze",
       "say": [
-        "Every one of them is the same size. Every one. That's not baking, that's manufacturing.",
-        "I saw the plastic tray in his car. It said 'Family Value Pack'.",
-        "He's outsold my lemon bars. With store cookies. In a church.",
-        "We have rules. They're on the sign. Homemade. With an asterisk."
+        "I was up at five in the morning for this.",
+        "It's right there on the sign.",
+        "He's sold more than my lemon bars."
       ]
     },
     {
@@ -128,13 +127,9 @@
         "bottom": 3355443,
         "hair": 2763306
       },
-      "say": [
-        "I bought six. They're delicious. Is that a crime?",
-        "Honestly, they're the best thing here. Don't tell Margaret.",
-        "I'm going to need a ruling on the brownies too, while you're here."
-      ],
-      "chance": 0.25,
-      "gag": "A churchgoer with a full plate wanders over to defend the cookies."
+      "say": ["They're pretty good, honestly.", "Do I still pay you?", "I had three."],
+      "chance": 1,
+      "gag": "A churchgoer with a full plate defends the cookies."
     }
   ],
   "objectives": [
@@ -384,6 +379,67 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "church",
+        "kind": "churchTable",
+        "at": "suspectStart",
+        "off": {
+          "x": -0.42,
+          "y": 0.8,
+          "z": 1.4
+        },
+        "rotY": 3.1416,
+        "scale": 0.62,
+        "params": {
+          "loose": true
+        }
+      },
+      {
+        "id": "cookies",
+        "kind": "cookieTable",
+        "at": "suspectStart",
+        "off": {
+          "x": 0.45,
+          "y": 0.8,
+          "z": 1.4
+        },
+        "rotY": 3.1416,
+        "scale": 0.8,
+        "params": {
+          "loose": true
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "off": {
+          "x": 0.3,
+          "z": 2.4
+        },
+        "to": "officer",
+        "hold": "cookie"
+      },
+      "clerk": {
+        "off": {
+          "x": 0.1,
+          "z": 0.6
+        },
+        "to": "driver",
+        "arms": "foldArms"
+      },
+      "pizza": {
+        "at": "suspectStart",
+        "off": {
+          "x": -1.9,
+          "z": 0.6
+        },
+        "to": "cookies",
+        "hold": "cookie"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! Oh my God! Oh my God, over this?", "Aah, God! Somebody get my wife! Get my wife!"],
@@ -431,7 +487,7 @@
             },
             {
               "who": "driver",
-              "say": "'Cause people want them! Boss, there was a line. There was a line out to the sidewalk."
+              "say": "Because people want them! Boss, there was a line. There was a line out to the sidewalk."
             },
             {
               "who": "clerk",
@@ -493,6 +549,13 @@
               "say": "I'm okay."
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "tryHandle",
+                "secs": 1.5
+              }
+            },
+            {
               "who": "driver",
               "say": "They're two dollars, but you're working, you're out here working, I'm not gonna charge you. Here."
             },
@@ -530,6 +593,13 @@
               "who": "driver",
               "say": "Boss, try one. Just try one, and then you tell me what's wrong with it.",
               "gap": 0
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "cookies"
+              }
             },
             {
               "who": "clerk",
@@ -652,6 +722,13 @@
           "id": "sticker",
           "steps": [
             {
+              "act": {
+                "who": "pizza",
+                "do": "look",
+                "to": "cookies"
+              }
+            },
+            {
               "who": "pizza",
               "say": "There's a sticker on this."
             },
@@ -665,6 +742,19 @@
             },
             {
               "wait": 3
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "cookies"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "hipHands"
+              }
             },
             {
               "who": "driver",
@@ -814,6 +904,12 @@
               "say": "I can just stand here."
             },
             {
+              "act": {
+                "who": "clerk",
+                "arms": "hipHands"
+              }
+            },
+            {
               "who": "clerk",
               "say": "Until when?"
             },
@@ -876,6 +972,14 @@
               "say": "Tell her I went to get ice."
             },
             {
+              "act": {
+                "who": "clerk",
+                "do": "look",
+                "to": "driver",
+                "secs": 4
+              }
+            },
+            {
               "who": "clerk",
               "say": "We have ice."
             },
@@ -885,6 +989,13 @@
             {
               "who": "driver",
               "say": "Then I don't know, Margaret. Tell her whatever you want."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "backYard"
+              }
             }
           ],
           "end": 5,

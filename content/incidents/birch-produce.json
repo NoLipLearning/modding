@@ -226,6 +226,17 @@
           }
         }
       ]
+    },
+    "sawStamp": {
+      "when": {
+        "near": "suspectStart",
+        "radius": 2.8
+      },
+      "do": [
+        {
+          "flag": "sawStamp"
+        }
+      ]
     }
   },
   "grading": {
@@ -293,7 +304,7 @@
         "text": "Why put local on the sign?",
         "truth": [
           "My dad painted that sign. We used to have our own trees.",
-          "'Cause that's what the sign says!"
+          "Because that's what the sign says!"
         ]
       },
       {
@@ -356,6 +367,48 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "stall",
+        "kind": "peachStall",
+        "at": "suspectStart",
+        "off": {
+          "z": -0.85
+        },
+        "rotY": 3.1416,
+        "solid": {
+          "w": 1.85,
+          "h": 0.65,
+          "d": 0.42
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "to": "officer",
+        "arms": "hipHands"
+      },
+      "clerk": {
+        "at": "suspectStart",
+        "off": {
+          "x": 1.9,
+          "z": -0.6
+        },
+        "to": "driver",
+        "hold": "clipboard"
+      },
+      "pizza": {
+        "at": "suspectStart",
+        "off": {
+          "x": -1.9,
+          "z": -1.4
+        },
+        "to": "driver",
+        "hold": "peach"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! God Almighty! Over fruit!", "Aah! Oh, God! Rosa! Rosa!"],
@@ -403,6 +456,13 @@
         {
           "id": "price",
           "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wave",
+                "to": "officer"
+              }
+            },
             {
               "who": "driver",
               "say": "Peaches! Four dollars a bag! Local! Picked this morning! You, officer, you look like a peach man!"
@@ -452,6 +512,13 @@
               "say": "I'm just saying. He said he picked them this morning, and I said where, and he kinda pointed at the parking lot."
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "officer"
+              }
+            },
+            {
               "who": "driver",
               "say": "Past the parking lot!"
             }
@@ -468,6 +535,13 @@
             {
               "who": "clerk",
               "say": "They're not local. It's a local market. That's the one rule. That's the only rule we've got."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "stall"
+              }
             },
             {
               "who": "driver",
@@ -557,6 +631,13 @@
         {
           "id": "sign",
           "steps": [
+            {
+              "act": {
+                "who": "pizza",
+                "do": "point",
+                "to": "stall"
+              }
+            },
             {
               "who": "pizza",
               "say": "There's something on the wood there."
@@ -680,6 +761,13 @@
               "say": "They sold it. The orchard. His brother sold it."
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "clerk"
+              }
+            },
+            {
               "who": "driver",
               "say": "Don't tell him my business!"
             },
@@ -700,6 +788,12 @@
             {
               "who": "clerk",
               "say": "What happened to your trees, Len?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "foldArms"
+              }
             },
             {
               "who": "driver",

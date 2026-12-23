@@ -12,7 +12,7 @@
     "rows": [
       {
         "k": "Time",
-        "v": "07:40 · Shift change"
+        "v": "01:48 · Shift change"
       },
       {
         "k": "Location",
@@ -447,6 +447,22 @@
       }
     ]
   },
+  "stage": {
+    "pieces": [
+      {
+        "id": "sign",
+        "kind": "parkingSign",
+        "at": "suspectCar",
+        "off": {
+          "x": 1.95,
+          "z": 1.2
+        },
+        "params": {
+          "text": "RESERVED\nCHIEF\nOF POLICE"
+        }
+      }
+    ]
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! Rick! Your guy shot me! Rick!", "Aah! What the hell! I was sitting down!"],
@@ -767,6 +783,13 @@
               "wait": 2
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "sign"
+              }
+            },
+            {
               "who": "driver",
               "say": "Alright. That's my sign. I'm gonna hold on to my sign."
             }
@@ -933,6 +956,13 @@
             {
               "who": "officer",
               "say": "Okay. Sit down. Sit right there."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "sign"
+              }
             },
             {
               "who": "driver",

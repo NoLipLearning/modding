@@ -170,7 +170,8 @@
         "I didn't see anything.",
         "The lemon bars are really good, though.",
         "Last year it was the scones."
-      ]
+      ],
+      "chance": 1
     }
   },
   "story": {
@@ -289,6 +290,85 @@
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 13th, at approximately 10:40 a.m., an officer responded to a dispute at the First Church of the Deductible bake sale involving allegations of tampering and an unlicensed levy on vendors. The following video was captured by the officer's body-worn camera.",
+  "stage": {
+    "pieces": [
+      {
+        "id": "church",
+        "kind": "churchTable",
+        "at": "suspectStart",
+        "off": {
+          "y": 0.8,
+          "z": 1.4
+        },
+        "rotY": 3.1416,
+        "params": {
+          "loose": true
+        }
+      },
+      {
+        "id": "raisins",
+        "kind": "raisins",
+        "at": "suspectStart",
+        "off": {
+          "x": -0.1,
+          "y": 0.81,
+          "z": 1.15
+        },
+        "gone": true,
+        "scale": 0.7
+      },
+      {
+        "id": "carols",
+        "kind": "churchTable",
+        "at": "clerkStart",
+        "off": {
+          "x": 1.6,
+          "z": -1.2
+        },
+        "rotY": 2.6
+      },
+      {
+        "id": "chair",
+        "kind": "foldingChair",
+        "at": "suspectStart",
+        "off": {
+          "x": 1.6,
+          "z": 2.5
+        },
+        "rotY": 2.9,
+        "params": {
+          "color": 15920866
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "off": {
+          "z": 2.4
+        },
+        "to": "officer",
+        "hold": "knife"
+      },
+      "clerk": {
+        "off": {
+          "x": 0.4,
+          "z": -0.3
+        },
+        "to": "driver",
+        "arms": "hipHands"
+      },
+      "pizza": {
+        "at": "suspectStart",
+        "off": {
+          "x": -2.1,
+          "z": 0.8
+        },
+        "to": "church",
+        "hold": "cookie",
+        "shy": true
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Oh! Oh. Oh, my Lord.", "Oh! Somebody hold my hand. Please."],
@@ -334,12 +414,26 @@
           "id": "raisins",
           "steps": [
             {
+              "act": {
+                "who": "clerk",
+                "do": "point",
+                "to": "driver"
+              }
+            },
+            {
               "who": "clerk",
               "say": "Raisins! There are raisins in my brownies! Look at that! Look at that one!"
             },
             {
               "who": "driver",
               "say": "You're spitting on the lemon bars, Carol."
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "do": "point",
+                "to": "driver"
+              }
             },
             {
               "who": "clerk",
@@ -419,6 +513,13 @@
               "wait": 2
             },
             {
+              "act": {
+                "who": "driver",
+                "to": "church",
+                "put": true
+              }
+            },
+            {
               "who": "driver",
               "say": "Of course, dear. It's only for cake."
             }
@@ -465,6 +566,15 @@
           "id": "know",
           "steps": [
             {
+              "act": {
+                "who": "clerk",
+                "do": "walk",
+                "to": "driver",
+                "stop": 1.6,
+                "then": "hipHands"
+              }
+            },
+            {
               "who": "clerk",
               "say": "Because she told me not to come! She came up to me on Tuesday after choir, and she holds my hand, she's holding my hand, and she goes, Carol, I'd hate for you to be embarrassed!"
             },
@@ -487,6 +597,13 @@
               "say": "You were standing right here."
             },
             {
+              "act": {
+                "who": "pizza",
+                "do": "look",
+                "to": "officer"
+              }
+            },
+            {
               "who": "pizza",
               "say": "I was looking at the sky."
             },
@@ -503,6 +620,13 @@
             {
               "who": "clerk",
               "say": "She takes ten percent! From everybody! You wanna talk about a crime? She takes ten percent of every table, and she calls it the roof!"
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "do": "point",
+                "to": "driver"
+              }
             },
             {
               "who": "officer",
@@ -534,6 +658,19 @@
             {
               "who": "driver",
               "say": "Let me get my glasses."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "tryHandle",
+                "secs": 2
+              }
+            },
+            {
+              "act": {
+                "piece": "raisins",
+                "set": "here"
+              }
             },
             {
               "wait": 3
@@ -708,6 +845,13 @@
               "say": "No."
             },
             {
+              "act": {
+                "who": "clerk",
+                "do": "point",
+                "to": "chair"
+              }
+            },
+            {
               "who": "clerk",
               "say": "Then I want the end table. With the shade."
             },
@@ -756,6 +900,12 @@
             {
               "who": "clerk",
               "say": "Look at her face!"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "deadpan"
+              }
             },
             {
               "who": "driver",

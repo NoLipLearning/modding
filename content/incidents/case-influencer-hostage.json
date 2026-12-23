@@ -161,8 +161,7 @@
         "It's his phone. I'm just holding it.",
         "There's like nine thousand people on here."
       ],
-      "chance": 1,
-      "gag": "A delivery driver turns up with a hot pizza for the wrong address."
+      "chance": 1
     }
   ],
   "objectives": [
@@ -326,7 +325,8 @@
             "comply": 0.5,
             "flee": 0.9
           }
-        }
+        },
+        "id": "real"
       },
       {
         "weight": {
@@ -351,7 +351,8 @@
             "comply": 0.2,
             "flee": 0.6
           }
-        }
+        },
+        "id": "bb"
       }
     ],
     "facts": [
@@ -483,6 +484,43 @@
       }
     ]
   },
+  "stage": {
+    "pieces": [
+      {
+        "id": "gun",
+        "kind": "counterPistol",
+        "at": "suspectStart",
+        "off": {
+          "x": -0.6,
+          "z": 1.0
+        },
+        "gone": true
+      }
+    ],
+    "people": {
+      "driver": {
+        "off": {
+          "x": -1.2,
+          "z": 1.6
+        },
+        "to": "clerk",
+        "hold": "pinchedPistol"
+      },
+      "pizza": {
+        "at": "suspectStart",
+        "off": {
+          "x": -3.4,
+          "z": -0.2
+        },
+        "to": "driver",
+        "arms": "photo",
+        "hold": "phoneUp"
+      },
+      "clerk": {
+        "to": "driver"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! Oh my God, I'm shot! That's real! That's real!", "Aah! Mom! Call my mom!"],
@@ -531,6 +569,13 @@
           "id": "cops",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "pizza"
+              }
+            },
+            {
               "who": "driver",
               "say": "Chat! Chat, the cops are here! I told you! I told you they'd come! Say hi!"
             },
@@ -552,6 +597,13 @@
         {
           "id": "register",
           "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "clerk"
+              }
+            },
             {
               "who": "driver",
               "say": "Do it again! Marcus, do the register again, he missed it!"
@@ -700,6 +752,13 @@
           "id": "realGun",
           "steps": [
             {
+              "act": {
+                "who": "pizza",
+                "do": "look",
+                "to": "officer"
+              }
+            },
+            {
               "who": "pizza",
               "say": "The orange one's in the car. I'm looking at it. It's on the dash."
             },
@@ -709,6 +768,12 @@
             {
               "who": "driver",
               "say": "Keep filming."
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "arms": "free"
+              }
             },
             {
               "who": "pizza",
@@ -737,7 +802,7 @@
             },
             {
               "who": "pizza",
-              "say": "'Cause they look the same."
+              "say": "Because they look the same."
             },
             {
               "wait": 2
@@ -805,6 +870,13 @@
               "say": "Don't turn it off! Do not turn it off! That's rent!"
             },
             {
+              "act": {
+                "who": "pizza",
+                "arms": "free",
+                "hold": "phone"
+              }
+            },
+            {
               "who": "pizza",
               "say": "It's off."
             },
@@ -868,6 +940,18 @@
             {
               "who": "officer",
               "say": "Slow. On the floor. Now step away from it."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": null
+              }
+            },
+            {
+              "act": {
+                "piece": "gun",
+                "set": "here"
+              }
             },
             {
               "who": "driver",

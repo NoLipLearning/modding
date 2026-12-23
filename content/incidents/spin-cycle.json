@@ -226,6 +226,17 @@
           }
         }
       ]
+    },
+    "sawTag": {
+      "when": {
+        "near": "suspectStart",
+        "radius": 2.6
+      },
+      "do": [
+        {
+          "flag": "sawTag"
+        }
+      ]
     }
   },
   "grading": {
@@ -291,7 +302,7 @@
         "id": "why",
         "label": "Why?",
         "text": "Why hang on to the bag?",
-        "truth": ["My uniform's in the wash. I start in twenty minutes.", "'Cause it was dry!"]
+        "truth": ["My uniform's in the wash. I start in twenty minutes.", "Because it was dry!"]
       },
       {
         "id": "license",
@@ -353,6 +364,33 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [],
+    "people": {
+      "driver": {
+        "to": "pizza",
+        "hold": "laundryBag"
+      },
+      "clerk": {
+        "at": "suspectStart",
+        "off": {
+          "x": 2.1,
+          "z": 1.6
+        },
+        "to": "officer",
+        "arms": "foldArms"
+      },
+      "pizza": {
+        "at": "suspectStart",
+        "off": {
+          "x": -1.1,
+          "z": 0.5
+        },
+        "to": "driver",
+        "arms": "hipHands"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! Oh my God! It's just a shirt!", "Aah! I can't, I can't get my breath!"],
@@ -444,6 +482,13 @@
             {
               "who": "driver",
               "say": "I was on five! I put it in five!"
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "do": "point",
+                "to": "clerk"
+              }
             },
             {
               "who": "pizza",
@@ -550,6 +595,13 @@
           "id": "down",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "clerk"
+              }
+            },
+            {
               "who": "driver",
               "say": "Can I turn around first?"
             },
@@ -585,6 +637,13 @@
             },
             {
               "wait": 3
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "do": "point",
+                "to": "driver"
+              }
             },
             {
               "who": "pizza",
@@ -696,6 +755,13 @@
           "id": "five",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "clerk"
+              }
+            },
+            {
               "who": "driver",
               "say": "Five. That one. It's been going for an hour, and it's still wet."
             },
@@ -734,6 +800,13 @@
               "say": "I'm talking right now."
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "clerk"
+              }
+            },
+            {
               "who": "driver",
               "say": "I put six quarters in that thing! It's been an hour! It's still soaking!"
             },
@@ -754,6 +827,12 @@
         {
           "id": "settle",
           "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "put": true
+              }
+            },
             {
               "who": "pizza",
               "say": "I want everything back. I want it folded."
@@ -851,6 +930,13 @@
             },
             {
               "wait": 2
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "do": "tryHandle",
+                "secs": 2
+              }
             },
             {
               "who": "pizza",

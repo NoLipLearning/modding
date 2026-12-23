@@ -266,6 +266,65 @@
   "grading": {
     "goodEndings": ["cuffed", "talked"]
   },
+  "stage": {
+    "pieces": [
+      {
+        "id": "linda",
+        "kind": "lindaAndMail",
+        "at": "victimStart",
+        "off": {
+          "x": -0.5,
+          "z": 1.75
+        },
+        "rotY": 0.4
+      },
+      {
+        "id": "sign",
+        "kind": "doorNote",
+        "at": "bathDoorFront",
+        "off": {
+          "x": 0.74,
+          "y": 1.35,
+          "z": 0.95
+        },
+        "rotY": -1.5708,
+        "params": {
+          "text": "TENANT\nRIGHTS"
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "off": {
+          "x": -0.3,
+          "z": 0.4
+        },
+        "hold": "phone",
+        "arms": "call"
+      },
+      "sister": {
+        "at": "victimStart",
+        "off": {
+          "x": -0.4,
+          "z": -0.4
+        },
+        "arms": "foldArms",
+        "to": "officer"
+      }
+    }
+  },
+  "triggers": {
+    "comesOut": {
+      "when": {
+        "flag": "out"
+      },
+      "do": [
+        {
+          "unlock": "bathDoor"
+        }
+      ]
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! I'm shot! Ronnie! Is that legal?", "Aah! Oh, God, that's a lot! That's a lot of blood!"],
@@ -346,6 +405,12 @@
         {
           "id": "coupon",
           "steps": [
+            {
+              "act": {
+                "who": "sister",
+                "hold": "ticket"
+              }
+            },
             {
               "who": "sister",
               "say": "Look at this. This is what he paid with. It's a coupon."
@@ -467,6 +532,13 @@
           "id": "stuff",
           "steps": [
             {
+              "act": {
+                "who": "sister",
+                "do": "look",
+                "to": "linda"
+              }
+            },
+            {
               "who": "driver",
               "say": "That's Linda! Don't move Linda, she likes that light!"
             },
@@ -494,6 +566,13 @@
             {
               "who": "driver",
               "say": "Pipes!"
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "point",
+                "to": "driver"
+              }
             },
             {
               "who": "sister",
@@ -561,6 +640,12 @@
             {
               "who": "driver",
               "say": "He hung up. He hung up on me."
+            },
+            {
+              "act": {
+                "who": "sister",
+                "arms": "hipHands"
+              }
             },
             {
               "who": "sister",
@@ -634,7 +719,7 @@
             },
             {
               "who": "driver",
-              "say": "'Cause there's one every week!"
+              "say": "Because there's one every week!"
             },
             {
               "who": "officer",
@@ -660,8 +745,36 @@
               "flag": "out"
             },
             {
+              "wait": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "victimStart",
+                "stop": 0.3
+              }
+            },
+            {
+              "until": "!apart:driver,officer,4",
+              "max": 7
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": "towel"
+              }
+            },
+            {
               "who": "driver",
               "say": "Okay. I'm coming out. I've got a towel, and I've got a phone, and I don't have a lawyer."
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "point",
+                "to": "driver"
+              }
             },
             {
               "who": "sister",
@@ -767,6 +880,14 @@
               "say": "I'm not gonna talk to it, Dale."
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "linda",
+                "stop": 0.6
+              }
+            },
+            {
               "who": "driver",
               "say": "Then I'm taking her."
             }
@@ -799,6 +920,15 @@
             },
             {
               "wait": 2
+            },
+            {
+              "act": {
+                "who": "sister",
+                "do": "walk",
+                "to": "frontStep",
+                "stop": 0.4,
+                "then": "hipHands"
+              }
             },
             {
               "who": "sister",

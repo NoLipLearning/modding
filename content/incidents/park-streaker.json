@@ -244,6 +244,18 @@
           "radio": "Twelve, animal control wants to know if there's anything wrong with the ducks."
         }
       ]
+    },
+    {
+      "id": "sawSuit",
+      "when": {
+        "near": "callerStart",
+        "radius": 7
+      },
+      "do": [
+        {
+          "flag": "sawSuit"
+        }
+      ]
     }
   ],
   "grading": {
@@ -425,6 +437,70 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "suit",
+        "kind": "floatingSuit",
+        "at": "callerStart",
+        "rotY": 1.1,
+        "off": {
+          "x": -7.6,
+          "y": 0.05,
+          "z": 2.4
+        }
+      },
+      {
+        "id": "bench",
+        "kind": "parkBench",
+        "at": "callerStart",
+        "off": {
+          "x": -4.0,
+          "z": 4.2
+        },
+        "rotY": -1.5708
+      },
+      {
+        "id": "wine",
+        "kind": "wineBottle",
+        "at": "callerStart",
+        "off": {
+          "x": -4.05,
+          "y": 0.45,
+          "z": 3.7
+        }
+      },
+      {
+        "id": "arch",
+        "kind": "weddingArch",
+        "at": "callerStart",
+        "off": {
+          "x": -1.6,
+          "z": 9.6
+        },
+        "rotY": 3.1416
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "callerStart",
+        "off": {
+          "x": -5.5,
+          "z": 0.6
+        },
+        "to": "suit"
+      },
+      "jogger": {
+        "off": {
+          "x": -2.4,
+          "z": -2.6
+        },
+        "to": "driver",
+        "wear": ["headphones"],
+        "arms": "hipHands"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Aah! Oh my God! Tell Paul! Somebody tell Paul!", "Aah! It hurts! It really, really hurts!"],
@@ -549,6 +625,13 @@
           "id": "turn",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer"
+              }
+            },
+            {
               "who": "driver",
               "say": "What? What! I had it! I had the whole thing!"
             },
@@ -592,6 +675,13 @@
         {
           "id": "ducks",
           "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "suit"
+              }
+            },
             {
               "who": "driver",
               "say": "Them! They've been great! They've been here the whole time, nobody's walked out, nobody's on their phone-"
@@ -642,6 +732,13 @@
               "say": "It was a small bottle."
             },
             {
+              "act": {
+                "who": "jogger",
+                "do": "point",
+                "to": "wine"
+              }
+            },
+            {
               "who": "jogger",
               "say": "It's a regular bottle. It's right there on the bench."
             },
@@ -659,6 +756,13 @@
         {
           "id": "wedding",
           "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "arch"
+              }
+            },
             {
               "who": "driver",
               "say": "My brother's getting married! At noon! Over there! And I'm the one that's doing it!"
@@ -712,6 +816,13 @@
           "id": "suit",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "suit"
+              }
+            },
+            {
               "who": "driver",
               "say": "It got wet."
             },
@@ -744,6 +855,13 @@
             {
               "who": "officer",
               "say": "Where?"
+            },
+            {
+              "act": {
+                "who": "jogger",
+                "do": "point",
+                "to": "suit"
+              }
             },
             {
               "who": "jogger",
@@ -879,6 +997,18 @@
             {
               "who": "officer",
               "say": "Alright. Go get your suit out of the water."
+            },
+            {
+              "act": {
+                "piece": "suit",
+                "set": "gone"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": "towel"
+              }
             },
             {
               "who": "driver",

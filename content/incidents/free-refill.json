@@ -178,6 +178,17 @@
           }
         }
       ]
+    },
+    "sawBadge": {
+      "when": {
+        "near": "boothSeat",
+        "radius": 2.4
+      },
+      "do": [
+        {
+          "flag": "sawBadge"
+        }
+      ]
     }
   },
   "grading": {
@@ -295,7 +306,7 @@
         "id": "why",
         "label": "Why are you still here?",
         "text": "Why are you still here, man? It's been all day.",
-        "truth": ["It says free refills!", "I'm allowed to sit here!", "'Cause I can't go home yet."]
+        "truth": ["It says free refills!", "I'm allowed to sit here!", "Because I can't go home yet."]
       }
     ],
     "witnesses": {
@@ -341,6 +352,68 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "desk",
+        "kind": "laptopAndPhone",
+        "at": "boothSeat",
+        "off": {
+          "x": 0.15,
+          "y": 0.75,
+          "z": -1.0
+        },
+        "rotY": -1.5708
+      },
+      {
+        "id": "sign",
+        "kind": "doorNote",
+        "at": "clerkStart",
+        "off": {
+          "x": -2.2,
+          "y": 1.75,
+          "z": 1.03
+        },
+        "rotY": 3.1416,
+        "params": {
+          "text": "FREE\nREFILLS"
+        },
+        "scale": 1.8
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "boothSeat",
+        "off": {
+          "x": -1.0,
+          "z": -1.0
+        },
+        "do": "sit",
+        "h": 0.45,
+        "to": "bartender",
+        "hold": "hugeMug",
+        "wear": ["lanyard"]
+      },
+      "otherMan": {
+        "at": "boothSeat",
+        "off": {
+          "x": -1.0,
+          "z": 1.8
+        },
+        "do": "sit",
+        "h": 0.45,
+        "to": "driver"
+      },
+      "bartender": {
+        "to": "driver",
+        "arms": "hipHands",
+        "off": {
+          "x": -2.3,
+          "z": -0.1
+        }
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": [
@@ -388,6 +461,20 @@
         {
           "id": "reading",
           "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "sign"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "sign"
+              }
+            },
             {
               "who": "driver",
               "say": "Free! Refills! It's two words! I'm reading it right off your wall!"
@@ -467,6 +554,13 @@
               "say": "And I paid for it! I'm a customer! Can I get a refill?"
             },
             {
+              "act": {
+                "who": "bartender",
+                "do": "point",
+                "to": "driver"
+              }
+            },
+            {
               "who": "bartender",
               "say": "He brought his own cup. Look at that. That's a bowl."
             },
@@ -482,6 +576,13 @@
               "who": "driver",
               "say": "Free! Refills!",
               "gap": 0
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "sign"
+              }
             }
           ],
           "fork": {
@@ -608,6 +709,13 @@
               "sound": "phone"
             },
             {
+              "act": {
+                "who": "driver",
+                "arms": "call",
+                "hold": "phone"
+              }
+            },
+            {
               "who": "driver",
               "say": "Nobody talk. Nobody talk. Please."
             }
@@ -627,6 +735,13 @@
             {
               "who": "driver",
               "say": "Chicken's fine. Okay. I'll be home by five thirty. Love you."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "free",
+                "hold": "hugeMug"
+              }
             }
           ],
           "next": "after"
@@ -644,6 +759,13 @@
             {
               "who": "driver",
               "say": "I'll ask him Monday. I will. Okay. Love you too."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "free",
+                "hold": "hugeMug"
+              }
             }
           ],
           "next": "after"
@@ -763,6 +885,12 @@
               "say": "I'll do you a decaf. And you gotta move over to the small table, I've got kids coming in at three thirty."
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
               "who": "driver",
               "say": "The small table wobbles."
             },
@@ -799,6 +927,20 @@
             {
               "who": "bartender",
               "say": "Take a lid. Here. Take a couple lids."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "barDoor",
+                "stop": 1
+              }
             },
             {
               "who": "driver",

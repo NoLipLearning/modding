@@ -312,6 +312,38 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "drawing",
+        "kind": "doorNote",
+        "at": "suspectStart",
+        "off": {
+          "x": -4.8,
+          "y": 0.5,
+          "z": 0.2
+        },
+        "params": {
+          "text": ":(",
+          "flat": true
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "off": {
+          "x": -1.3,
+          "z": -1.4
+        },
+        "to": "neighbor",
+        "hold": "papers"
+      },
+      "neighbor": {
+        "to": "driver",
+        "hold": "cup"
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": [
@@ -440,6 +472,20 @@
               "say": "Okay. Slow down for me, and tell me what happened."
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "officer",
+                "secs": 5
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "deadpan"
+              }
+            },
+            {
               "who": "driver",
               "say": "What happened? I'll tell you what happened! I was parked on Birch, I was in there four minutes, I was getting a cake! And this guy pulls up, he doesn't say good morning, he doesn't say anything, he gets out and he does this!"
             },
@@ -449,6 +495,19 @@
             {
               "who": "officer",
               "say": "Does what?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "officer"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "yelling"
+              }
             },
             {
               "who": "driver",
@@ -537,6 +596,13 @@
           "id": "page",
           "steps": [
             {
+              "act": {
+                "who": "driver",
+                "do": "wave",
+                "to": "officer"
+              }
+            },
+            {
               "who": "driver",
               "say": "And then, this is page six, this is the part that got me. I'm sitting there, I'm upset, and I think, you know what, he's just a guy doing his job. So I wave."
             },
@@ -603,6 +669,13 @@
               "wait": 3
             },
             {
+              "act": {
+                "who": "neighbor",
+                "do": "point",
+                "to": "officer"
+              }
+            },
+            {
               "who": "neighbor",
               "say": "Well, it's on his shirt."
             }
@@ -662,6 +735,13 @@
           "steps": [
             {
               "wait": 3
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "officer"
+              }
             },
             {
               "who": "driver",
@@ -757,6 +837,12 @@
               "say": "What do I do with the rest of it? It's nine pages."
             },
             {
+              "act": {
+                "who": "driver",
+                "hold": null
+              }
+            },
+            {
               "who": "neighbor",
               "say": "I'll take it. I'm on till six."
             }
@@ -831,6 +917,13 @@
             },
             {
               "wait": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "drawing"
+              }
             },
             {
               "who": "driver",

@@ -74,7 +74,8 @@
         "Is this gonna take long?",
         "I should really go check the, there's another gate."
       ],
-      "gag": "The night manager wanders over in slippers to watch."
+      "gag": "The night manager wanders over in slippers to watch.",
+      "chance": 1
     }
   },
   "objectives": {
@@ -103,6 +104,17 @@
             "who": "officer",
             "text": "Twelve, I'm at the storage place. There's a light on in thirteen."
           }
+        }
+      ]
+    },
+    "sawCord": {
+      "when": {
+        "near": "suspectStart",
+        "radius": 3
+      },
+      "do": [
+        {
+          "flag": "sawCord"
         }
       ]
     }
@@ -324,6 +336,73 @@
       "when": {}
     }
   ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "home",
+        "kind": "unitHome",
+        "at": "suspectStart",
+        "off": {
+          "z": -0.3
+        }
+      },
+      {
+        "id": "chair",
+        "kind": "armchair",
+        "at": "suspectStart",
+        "off": {
+          "z": -0.25
+        }
+      },
+      {
+        "id": "van",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": -7,
+          "z": 6
+        },
+        "rotY": 0.2,
+        "params": {
+          "color": 15263976,
+          "plate": "RNT-4040",
+          "type": "van"
+        },
+        "solid": {
+          "w": 2,
+          "h": 1.6,
+          "d": 4.9
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "do": "sit",
+        "h": 0.42,
+        "to": "officer",
+        "hold": "cup"
+      },
+      "clerk": {
+        "at": "suspectStart",
+        "off": {
+          "x": -1.9,
+          "z": 2.0
+        },
+        "to": "driver",
+        "arms": "hipHands"
+      },
+      "pizza": {
+        "at": "suspectStart",
+        "off": {
+          "x": -3.6,
+          "z": 2.4
+        },
+        "to": "officer",
+        "arms": "foldArms",
+        "shy": true
+      }
+    }
+  },
   "pain": {
     "driver": {
       "shot": ["Oh! Oh, goodness! Oh, God!", "Aah! Not the chair! Aah! Oh, it's bad!"],
@@ -372,6 +451,13 @@
           "id": "mine",
           "steps": [
             {
+              "act": {
+                "who": "clerk",
+                "do": "point",
+                "to": "chair"
+              }
+            },
+            {
               "who": "clerk",
               "say": "That's mine! That's my chair! He's sitting in my chair!"
             },
@@ -411,6 +497,13 @@
         {
           "id": "lamp",
           "steps": [
+            {
+              "act": {
+                "who": "clerk",
+                "do": "tryHandle",
+                "secs": 2
+              }
+            },
             {
               "who": "driver",
               "say": "Put the lamp down, please."
@@ -552,6 +645,13 @@
               "wait": 2
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "pizza"
+              }
+            },
+            {
               "who": "driver",
               "say": "You brought me the chair."
             }
@@ -602,11 +702,25 @@
               "say": "You pay rent?"
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "pizza"
+              }
+            },
+            {
               "who": "driver",
               "say": "Forty a week. In an envelope. I give it to her."
             },
             {
               "wait": 3
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "do": "look",
+                "to": "officer"
+              }
             },
             {
               "who": "pizza",
@@ -768,6 +882,18 @@
               "wait": 2
             },
             {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": "wallet"
+              }
+            },
+            {
               "who": "driver",
               "say": "Here. I've got thirty-one."
             },
@@ -809,6 +935,33 @@
             {
               "who": "clerk",
               "say": "I don't need to sit in it."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "wait": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "clerk",
+                "stop": 1.2,
+                "then": "stand"
+              }
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "do": "walk",
+                "to": "chair",
+                "stop": 0.55,
+                "then": "stand"
+              }
             },
             {
               "who": "driver",
@@ -854,6 +1007,12 @@
             },
             {
               "wait": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
             },
             {
               "who": "driver",
