@@ -147,7 +147,7 @@ function walkerCue(world: World, w: Walker): Cue | undefined {
 }
 
 const HOSING: readonly CrewAct[] = ['hose', 'hoseBack', 'whip'];
-const CREW: Record<Exclude<CrewAct, 'down'>, readonly [readonly FaceName[], BeatName?]> = {
+const CREW: Record<Exclude<CrewAct, 'down' | 'tased'>, readonly [readonly FaceName[], BeatName?]> = {
   stand: [['proud', 'exhausted', 'innocent'], 'puff'],
   walk: [['sheepish', 'exhausted', 'proud']],
   run: [['alarmed', 'manic'], 'doubleTake'],
@@ -184,7 +184,7 @@ const CREW_IDLE: Partial<Record<CrewAct, readonly BeatName[]>> = {
 function crewCue(world: World, i: number): Cue | undefined {
   const c = world.fireCrew!;
   const m = c.men[i]!;
-  if (m.act === 'down') return undefined;
+  if (m.act === 'down' || m.act === 'tased') return undefined;
   const [faces, first] = CREW[m.act];
   const watching = m.act === 'stand' || HOSING.includes(m.act);
   return {

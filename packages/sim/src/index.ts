@@ -128,6 +128,16 @@ export {
   type Ragdoll,
   type Constraint,
 } from './ragdoll/body';
+export {
+  TASED,
+  lockedPose,
+  tasedFrame,
+  tasedPose,
+  tasedPower,
+  tasedShake,
+  type Tased,
+  type TasedFrame,
+} from './tased';
 export { stepRagdoll } from './ragdoll/solver';
 export { applyImpulse, twitch } from './ragdoll/forces';
 export { ragdollSkeleton } from './ragdoll/skeleton';

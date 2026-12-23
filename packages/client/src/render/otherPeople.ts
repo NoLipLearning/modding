@@ -1,4 +1,4 @@
-import { layGestures, type Face, type Frame } from '@ci/sim';
+import { layGestures, TASED, type Face, type Frame } from '@ci/sim';
 import { mouths } from '../audio/mouthTrack';
 import { eyeState } from './attention';
 import { performanceAt } from './expression';
@@ -32,6 +32,8 @@ export function drawOther(
     tall?: number;
     armsHeld?: boolean;
     holding?: boolean;
+    /** Seconds since a taser hit them: they shake, and it hurts until the cycle is over. */
+    tased?: number;
     /** Hurt or out cold: no acting. */
     face?: Face | undefined;
     /** Whose recording moves their mouth, and how far it is open for a noise with no recording. */
@@ -39,11 +41,12 @@ export function drawOther(
     open?: number;
   },
 ): void {
-  const a = p.face ? undefined : f.acting?.[who];
+  const face = p.tased !== undefined && p.tased < TASED.cycle ? 'pain' : p.face;
+  const a = face ? undefined : f.acting?.[who];
   const pose = p.pose.slice();
   const fingers = a?.beats && layGestures(pose, a.beats, f.t, { arms: a.hands ?? 'both', seed });
   const mouth = (p.slot ? mouths.read(p.slot) : 0) || (p.open ?? 0);
-  const eyes = p.face ? null : (a?.gaze ?? p.eyes);
+  const eyes = face ? null : (a?.gaze ?? p.eyes);
   h.applyLivePose(pose, {
     t: f.t,
     x: p.x,
@@ -51,6 +54,7 @@ export function drawOther(
     yaw: p.yaw,
     lookAt: eyes,
     ...(a ? { voice: mouth & 3 } : {}),
+    ...(p.tased !== undefined ? { tased: p.tased } : {}),
     ...(p.tall ? { eyes: p.tall } : {}),
     ...(p.armsHeld ? { armsHeld: true } : {}),
     ...(fingers ? { fingers } : {}),
@@ -58,10 +62,10 @@ export function drawOther(
   });
   h.update(f.t);
   h.setFace(
-    p.face,
+    face,
     mouth,
     a ? eyeState(f.t, seed, { x: p.x, z: p.z }, p.yaw, f.officer.pos) : 0,
-    performanceAt(a?.expression, f.t, p.face),
+    performanceAt(a?.expression, f.t, face),
     { speaking: p.slot ? mouths.speaking(p.slot) : undefined, gaze: eyes },
   );
 }

@@ -330,6 +330,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const open = loud ? 2 + (Math.sin((f.t - y.from) * 19) > -0.3 ? 1 : 0) : choking ? 2 : 0;
       drawOther(h, fireWho(i), f, 501 + i, {
         pose,
+        ...(m.act === 'tased' ? { tased: m.for } : {}),
         x: m.x,
         z: m.z,
         yaw: m.yaw,
@@ -385,7 +386,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       hose.mesh.visible = hose.nozzle.visible = !!m && m.act !== 'down';
       if (!m || !hose.mesh.visible) return;
       const [s, c] = [Math.sin(m.yaw), Math.cos(m.yaw)];
-      const low = m.act === 'fallen' || m.act === 'getUp';
+      const low = m.act === 'fallen' || m.act === 'tased' || m.act === 'getUp';
       const high = m.act === 'whip' ? 1.2 : 0.8;
       // The nozzle points where the water goes, and the hands are on it.
       const j = f.fireCrew?.jets.find((x) => x.man === m.i);

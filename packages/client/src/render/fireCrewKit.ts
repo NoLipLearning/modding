@@ -125,7 +125,7 @@ const TOOLS: Partial<Record<number, string>> = {
   10: 'fireAxe',
 };
 export const toolOf = (man: number, act: CrewAct): string | undefined =>
-  act === 'fallen' || act === 'down' ? undefined : TOOLS[man];
+  act === 'fallen' || act === 'tased' || act === 'down' ? undefined : TOOLS[man];
 /** Who has a hose, and who wears a tank. */
 export const HOSE_MEN: readonly number[] = [1, 3, 5];
 export const hasTank = (man: number) => man !== 0 && man !== 9 && man % 2 === 0;

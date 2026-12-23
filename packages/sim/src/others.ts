@@ -36,7 +36,7 @@ export function othersIn(world: World): Other[] {
       m.gone ? [] : [{ who: medicWho(i), pos: m.pos, up: !m.down }],
     ),
     ...(crew && crew.phase !== 'gone' ? crew.men : []).flatMap((m, i) =>
-      m.gone ? [] : [{ who: fireWho(i), pos: m.pos, up: m.act !== 'down' }],
+      m.gone ? [] : [{ who: fireWho(i), pos: m.pos, up: m.act !== 'down' && m.act !== 'tased' }],
     ),
     ...(k && k.phase !== 'waiting' && k.phase !== 'gone'
       ? [{ who: HANDLER, pos: k.handler.pos, up: true }]

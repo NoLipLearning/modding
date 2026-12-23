@@ -48,6 +48,12 @@ const ALLOWED = new Set([
   'posed',
   // Pure: lays a talking gesture on a pose the sheet made itself, and how long that gesture takes.
   'layBeat',
+  // Pure: gestures over a pose, and the names of medics, firefighters, the handler and passers-by in a frame.
+  'layGestures',
+  'medicWho',
+  'fireWho',
+  'walkerWho',
+  'HANDLER',
   'beatInfo',
   // Body proportions (constants and a pure function), so the drawn body matches the hit zones.
   'RIG',
@@ -59,6 +65,10 @@ const ALLOWED = new Set([
   'strideRate',
   'setOff',
   'swing',
+  // Pure: the taser's stiff fall as a pose, and the shaking laid over it (tased.ts).
+  'TASED',
+  'tasedPose',
+  'tasedShake',
   // Plan 13: punch and shove timing constants, read by the chest camera to draw the fists.
   'PUNCH',
   'SHOVE',
@@ -232,8 +242,11 @@ const ALLOWED = new Set([
   'TALK',
 ]);
 
-/** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films. */
-const PREVIEW_ONLY: Record<string, string[]> = { '../src/preview/fire.ts': ['lightFire'] };
+/** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films, others.ts sends for an ambulance. */
+const PREVIEW_ONLY: Record<string, string[]> = {
+  '../src/preview/fire.ts': ['lightFire'],
+  '../src/preview/others.ts': ['lightFire', 'issueCommand'],
+};
 
 function simImports(src: string): string[] {
   const out: string[] = [];
