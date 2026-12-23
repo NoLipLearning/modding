@@ -124,6 +124,12 @@
             "where": {
               "group": "talk"
             }
+          },
+          {
+            "event": "speak",
+            "where": {
+              "who": "officer"
+            }
           }
         ]
       }

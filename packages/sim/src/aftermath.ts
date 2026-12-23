@@ -55,7 +55,7 @@ export function aftermathCall(shift: Shift): { call: ShiftCall; radio: string } 
     place: 'the crash',
     address: name,
     seed: (shift.seed * 2654435761) >>> 1,
-    storyVars: { reason: 'running from three police cars', crash: name },
+    storyVars: { reason: 'running from the police', crash: name },
     state: 'enRoute',
     offeredAt: shift.t,
     acceptedAt: shift.t,

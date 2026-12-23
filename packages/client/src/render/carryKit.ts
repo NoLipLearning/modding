@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
+import { CRASH_HOLDS, headphones } from './crashKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
 import { CHUNK } from './sculpt/body';
 import { PAPERWORK } from './paperwork';
@@ -64,6 +65,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .box(0x9aa0a8, [0.05, 0.03, 0.012], [0.27, 0.016, -0.036])
       .build('hold:tongs'),
   ...PAPERWORK,
+  ...CRASH_HOLDS,
   // Lying along +x, like the phone: they stick out of the fist toward the reader.
   papers: () =>
     new PartKit()
@@ -101,6 +103,7 @@ const LYING: readonly string[] = [
   'baggie',
   'tongs',
   'envelope',
+  'folder',
   ...Object.keys(PAPERWORK),
 ];
 
@@ -205,6 +208,7 @@ const s0 = new THREE.Vector3();
 const q0 = new THREE.Quaternion();
 
 const WEARS: Record<string, Worn> = {
+  headphones: { on: 'neck', make: headphones },
   backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },
   whiteBackpack: { on: 'spine', make: () => backpack(0xf2f0e8, 0xb8b4a8).build('wear:whiteBackpack') },
   /** The white one with raw steaks in it: a pink wet patch, and a drip down the side. */
