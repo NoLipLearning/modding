@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ownLit } from './bodyLight';
 import { std } from './materials';
 import type { HumanColors } from './humanView';
 import { variantFor } from './sculpt';
@@ -40,7 +41,7 @@ const mats = new Map<string, THREE.MeshToonMaterial>();
 const mat = (hex: number, rough = 0.85, metal = 0) => {
   const k = `${hex}|${rough}|${metal}`;
   let m = mats.get(k);
-  if (!m) mats.set(k, (m = std(hex, rough, metal)));
+  if (!m) mats.set(k, (m = ownLit(std(hex, rough, metal))));
   return m;
 };
 

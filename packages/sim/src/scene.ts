@@ -1,3 +1,4 @@
+import { bigTake, holdStill } from './dialogue/takes';
 import {
   dist2d,
   isPhoneVoice,
@@ -24,10 +25,12 @@ import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
 import { autoBeats, beatInfo, joinBeats, officerBeat, strokeAt, wordTime } from './beats';
-import { actBeat, faceFresh, faceUntil, runAct } from './stage';
+import { actBeat, faceFresh, faceUntil, placeOf, runAct } from './stage';
 import { canAct, canGesture, safeBeat } from './dialogue/gestures';
 import { faceTrouble, whileWaiting } from './dialogue/attention';
 import { LINGER } from './dialogue/reactions';
+import { standUp } from './driver/struggle';
+import { freshLine } from './driver/lines';
 import { sendPassing } from './passing';
 import { driveOff, stopCar, stopCarMoving } from './stopCar';
 import { noteForce } from './combat';
@@ -64,7 +67,11 @@ export type SceneState = {
     /** From a line's `acting`: the face goes with the line, until this time. */
     until?: number;
     hold?: number;
+    /** Somebody hearing it, not saying it. */
+    heard?: true;
   }[];
+  /** The last big reaction (dialogue/takes.ts). */
+  took?: { t: number; who: string };
   /** The next step can't happen before this; between scenes, the next one can't start before it. */
   at: number;
   /** Since when the player has had a choice in front of them (-1: no choice open). */
@@ -90,6 +97,8 @@ export type SceneState = {
   seen: number;
   /** An order with its own part was given: that part is next, once the order has been said. */
   jump?: string;
+  /** Told to do something in a scene where he won't (`stubborn`): his answer is due. */
+  refuse?: boolean;
   /** What is said about the scene being cut short, once whoever says it can speak. */
   after?: { who: string; text: string; until: number };
   /** The tick of an order that broke the scene: the scene's own answer replaces the stock one. */
@@ -246,11 +255,13 @@ function word(w: World, text: string): boolean {
   if (kind === 'record') return d.story?.vars.record === arg;
   if (kind === 'version') return d.story?.cast === arg;
   if (kind === 'apart') {
-    // "apart:kara,driver,8": the two of them are at least that many metres from each other.
+    // "apart:kara,driver,8": the two of them are at least that many metres from each other. Either may be a point.
     const [a, b, m] = arg.split(',');
     // "officer" is whichever player stands closest.
     const spots = (who: string) =>
-      who === 'officer' ? players(w).map((o) => o.pos) : [person(w, who)?.pos].filter((p) => !!p);
+      who === 'officer'
+        ? players(w).map((o) => o.pos)
+        : [person(w, who)?.pos ?? pointAt(w, who)].filter((p) => !!p);
     return !spots(a!).some((x) => spots(b!).some((y) => dist2d(x, y) < Number(m)));
   }
   switch (text) {
@@ -495,6 +506,7 @@ function planActing(world: World, who: string, text: string, secs: number, told:
         at: world.t + Math.max(0, wordTime(text, b.on, secs) + lag),
         who: by,
         until,
+        ...(by !== who ? { heard: true as const } : {}),
         ...(move ? { do: move } : {}),
         ...(b.face ? { face: b.face } : {}),
       };
@@ -512,7 +524,8 @@ function doBeats(world: World): void {
     if (world.t < a.at || waits(a)) continue;
     if (a.until !== undefined && a.who !== 'officer') {
       if (a.face) faceUntil(world, a.who, a.face, a.until);
-      if (a.do && canAct(world, a.who))
+      if (a.face && a.heard) bigTake(world, a.who, a.face);
+      if (a.do && !(a.heard && holdStill(world)) && canAct(world, a.who))
         actBeat(world, a.who, { do: a.do, ...(a.hold ? { hold: a.hold } : {}) });
     } else if (a.who !== 'officer') actBeat(world, a.who, a);
     else if (a.do || a.hands) officerBeat(world, a, s.by);
@@ -546,7 +559,12 @@ export const sceneUse = (w: World): { id: string; choice: SceneChoice } | undefi
       ? pointAt(w, 'driverDoor')
       : undefined;
   const near = !!p && dist2d(door ?? p.pos, w.officer.pos) < (door ? DOOR_M : HANDS_M);
-  return near ? sceneChoices(w).find((c) => c.choice.use) : undefined;
+  return sceneChoices(w).find((c) => c.choice.use && (c.choice.at ? atHand(w, c.choice) : near));
+};
+/** Whether the officer stands where a choice with a place of its own is made. */
+const atHand = (w: World, c: SceneChoice): boolean => {
+  const at = c.at === undefined ? undefined : placeOf(w, c.at);
+  return !at || dist2d(at, w.officer.pos) < HANDS_M;
 };
 export function useScene(w: World): boolean {
   const c = sceneUse(w);
@@ -572,6 +590,7 @@ function finish(world: World, how: 'over' | 'broken', ends = false): void {
   s.away = { since: -1, next: 0, said: 0 };
   delete s.pose;
   delete s.jump;
+  delete s.refuse;
 }
 
 /** Goes off script: the lights come back on, and the ordinary rules have the call from here. */
@@ -622,7 +641,7 @@ export function sceneKeys<T extends { command?: string; ask?: string }>(world: W
   const group = command === undefined ? undefined : COMMANDS[command as CommandId]?.group;
   if (ask?.startsWith('scene:')) {
     const c = sceneChoice(world, ask);
-    if (c) choose(world, c);
+    if (c && atHand(world, c)) choose(world, c);
     return rest as T;
   }
   // Walked away from: only an order still counts as going off script.
@@ -651,7 +670,8 @@ export function sceneKeys<T extends { command?: string; ask?: string }>(world: W
   if (own !== undefined) {
     s.jump = own;
     s.by = world.oiTag;
-  } else if (!def.ignores?.includes('order')) breakOff(world, 'order');
+  } else if (def.stubborn) s.refuse = true;
+  else if (!def.ignores?.includes('order')) breakOff(world, 'order');
   return keys;
 }
 
@@ -695,6 +715,12 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     if (!d.slump) return 0;
     comeTo(world);
     return 0.6;
+  }
+  if (what === 'getUp') {
+    // Back on his feet from wherever a taser or a fall left him; he says nothing of his own about it.
+    if (!['tased', 'struggling', 'prone'].includes(d.state)) return 0;
+    standUp(world);
+    return 1.4;
   }
   if (what === 'disarm') {
     // He has put his gun down and stepped away: there is nothing left to reach for, and he meant it.
@@ -770,7 +796,7 @@ function run(world: World, st: SceneStep): number {
     world.events.push({ t: world.t, type: 'scene', cue: 'prop', id: st.prop, at: st.to });
   else if ('sound' in st) world.events.push({ t: world.t, type: 'scene', cue: 'sound', id: st.sound });
   else if ('act' in st) runAct(world, st.act);
-  else if ('drive' in st) driveOff(world, st.drive);
+  else if ('drive' in st) driveOff(world, st.drive, st.by, s.by);
   else if ('pass' in st) sendPassing(world);
   else if ('window' in st) {
     const car = stopCar(world);
@@ -1015,6 +1041,12 @@ export function updateScene(world: World): void {
     s.at = world.t + GAP;
   }
   if (s.jump !== undefined) return;
+  if (s.refuse) {
+    if ((world.floor.now.talk?.until ?? 0) > world.t) return;
+    delete s.refuse;
+    s.at = world.t + speak(world, def.with ?? 'driver', freshLine(world, 'refuse')) + GAP;
+    if (s.forkAt >= 0) s.forkAt = s.at;
+  }
   // Parts can be empty, so it is the number of them that is limited, not the time.
   for (let hops = 0; s.on >= 0 && world.t >= s.at && hops < 60; hops++) {
     const n = nodeNow(world);

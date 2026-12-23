@@ -142,7 +142,10 @@ test('two players: host a room, join by link, play the same call and see each ot
   await a.evaluate(() => window.__ci.input({}));
   await b.bringToFront();
   await poll(async () => (await heard(b)).some((l) => /hands/i.test(l.text))).toBe(true);
-  const [la, lb] = [await heard(a), await heard(b)];
+  const [allA, allB] = [await heard(a), await heard(b)];
+  // A page that came to the call late does not replay what was said before: compare from there on.
+  const from = Math.max(allA[0]!.t, allB[0]!.t) - 0.05;
+  const [la, lb] = [allA, allB].map((l) => l.filter((x) => x.t >= from)) as [typeof allA, typeof allB];
   const n = Math.min(la.length, lb.length);
   expect(n).toBeGreaterThan(1);
   for (let i = 0; i < n; i++) {

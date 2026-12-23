@@ -60638,6 +60638,90 @@
   {
    "call": "shared",
    "who": "dispatch",
+   "k": "dispatch/k9-unit-9-on-scene-sergeant-56b758",
+   "t": "K9 Unit 9 on scene. Sergeant Biscuit is going to have a sniff round the vehicle."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-nothing-sergeant-biscuit-3a1743",
+   "t": "K9 Unit 9: nothing. Sergeant Biscuit would like it noted he is still a good boy."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-positive-alert-on-73af61",
+   "t": "K9 Unit 9: positive alert on the driver's side. Sergeant Biscuit says that's probable cause."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/hey-buddy-yeah-whos-a-good-af4fc3",
+   "t": "Hey, buddy. Yeah. Who's a good boy."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/youre-the-only-one-here-doing-1d8db4",
+   "t": "You're the only one here doing any work, you know that?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/okay-okay-not-the-mouth-8c82f3",
+   "t": "Okay. Okay. Not the mouth."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/dont-tell-the-others-i-like-163503",
+   "t": "Don't tell the others I like you."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/get-him-get-him-biscuit-ce5985",
+   "t": "Get him! Get him, Biscuit!"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/biscuit-go-960a27",
+   "t": "Biscuit! Go!"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/sir-thats-a-dog-you-cant-c70de9",
+   "t": "Sir, that's a dog. You can't outrun a dog."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-sergeant-biscuit-has-4b8f43",
+   "t": "K9 Unit 9: Sergeant Biscuit has him by the pants. It's just the pants. We think."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/ow-hes-got-my-pants-hes-c36511",
+   "t": "Ow! He's got my pants! He's got my pants!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/okay-okay-my-pants-get-him-8bd7e8",
+   "t": "Okay! Okay! My pants! Get him off my pants!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-yelps",
+   "k": "driver/dude-my-pants-im-not-wearing-accc82",
+   "t": "Dude, my pants! I'm not wearing the good ones!"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
    "k": "dispatch/all-units-dont-both-say-the-14ac7d",
    "t": "All units, don't both say the other guy did it. They're comparing them now."
   },
@@ -63920,18 +64004,6 @@
   {
    "call": "shared",
    "who": "dispatch",
-   "k": "dispatch/k9-unit-9-nothing-brisket-would-05e688",
-   "t": "K9 Unit 9: nothing. Brisket would like it noted he is still a good boy."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-on-scene-brisket-4a8bb8",
-   "t": "K9 Unit 9 on scene. Brisket is going to have a sniff round the vehicle."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
    "k": "dispatch/logged-as-a-wellness-check-all-f02a69",
    "t": "Logged as a wellness check. All is well. Very well rested."
   },
@@ -66340,12 +66412,6 @@
    "who": "officer",
    "k": "officer/unit-12-run-a-license-for-8be1e3",
    "t": "Unit 12, run a license for me. Name on it is Kevin Duarte."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-positive-alert-on-152059",
-   "t": "K9 Unit 9: positive alert on the driver's side. Brisket says that's probable cause."
   },
   {
    "call": "shared",
@@ -79398,18 +79464,6 @@
    "t": "I already told you! Are you deaf?"
   },
   {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-on-scene-probable-bb0f82",
-   "t": "K9 Unit 9 on scene. Probable Cause is going to have a sniff round the vehicle."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-on-scene-lawsuit-aba19f",
-   "t": "K9 Unit 9 on scene. Lawsuit is going to have a sniff round the vehicle."
-  },
-  {
    "call": "traffic-stop",
    "who": "p-wanted",
    "k": "driver/i-left-it-at-home-man-660d6c",
@@ -79434,22 +79488,10 @@
    "t": "Okay! Okay! My hands are up!"
   },
   {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-on-scene-sergeant-56b758",
-   "t": "K9 Unit 9 on scene. Sergeant Biscuit is going to have a sniff round the vehicle."
-  },
-  {
    "call": "traffic-stop",
    "who": "p-drunk",
    "k": "driver/you-asked-me-that-somebody-asked-213e64",
    "t": "You asked me that. Somebody asked me that."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-on-scene-chief-f798f2",
-   "t": "K9 Unit 9 on scene. Chief is going to have a sniff round the vehicle."
   },
   {
    "call": "traffic-stop",
@@ -79584,12 +79626,6 @@
    "t": "No, man. Nothing. I swear."
   },
   {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-nothing-probable-cause-733b70",
-   "t": "K9 Unit 9: nothing. Probable Cause would like it noted he is still a good boy."
-  },
-  {
    "call": "traffic-stop",
    "who": "p-wanted",
    "k": "driver/yeah-call-everybody-get-them-all-e17176",
@@ -79698,12 +79734,6 @@
    "t": "You already asked me that."
   },
   {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-nothing-sergeant-biscuit-3a1743",
-   "t": "K9 Unit 9: nothing. Sergeant Biscuit would like it noted he is still a good boy."
-  },
-  {
    "call": "traffic-stop",
    "who": "p-wanted",
    "k": "driver/whatever-man-c1fbf5",
@@ -79720,12 +79750,6 @@
    "who": "p-nervous",
    "k": "driver/wait-for-real-okay-okay-what-7c3f65",
    "t": "Wait, for real? Okay. Okay, what do I do with my hands?"
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-positive-alert-on-fa2e83",
-   "t": "K9 Unit 9: positive alert on the driver's side. Lawsuit says that's probable cause."
   },
   {
    "call": "traffic-stop",
@@ -79798,18 +79822,6 @@
    "who": "s-stuck-at-crossing",
    "k": "driver/i-just-told-you-a6ec21",
    "t": "I just told you."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-positive-alert-on-fa0f85",
-   "t": "K9 Unit 9: positive alert on the driver's side. Chief says that's probable cause."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-nothing-lawsuit-would-89d6fc",
-   "t": "K9 Unit 9: nothing. Lawsuit would like it noted he is still a good boy."
   },
   {
    "call": "traffic-stop",
@@ -79948,18 +79960,6 @@
    "who": "s-case-captains-father",
    "k": "driver/you-already-asked-me-that-b00cfa",
    "t": "You already asked me that."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-positive-alert-on-5ecf34",
-   "t": "K9 Unit 9: positive alert on the driver's side. Probable Cause says that's probable cause."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-nothing-chief-would-6c5215",
-   "t": "K9 Unit 9: nothing. Chief would like it noted he is still a good boy."
   },
   {
    "call": "traffic-stop",
@@ -80104,12 +80104,6 @@
    "who": "s-case-bake-sale-cartel",
    "k": "driver/you-already-asked-me-that-b00cfa",
    "t": "You already asked me that."
-  },
-  {
-   "call": "shared",
-   "who": "dispatch",
-   "k": "dispatch/k9-unit-9-positive-alert-on-73af61",
-   "t": "K9 Unit 9: positive alert on the driver's side. Sergeant Biscuit says that's probable cause."
   },
   {
    "call": "traffic-stop",
@@ -101398,6 +101392,252 @@
    "who": "s-ride-along",
    "k": "driver/the-gym-at-two-in-the-ae2bae",
    "t": "The gym. At two in the morning. Don't ask."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/unit-12-can-you-send-the-afd911",
+   "t": "Unit 12, can you send the K9 to my location?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/hey-i-saw-you-throw-that-fa2a48",
+   "t": "Hey! I saw you throw that!"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/what-was-that-whatd-you-just-2a3794",
+   "t": "What was that? What'd you just throw?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/thats-a-flip-flop-biscuit-c9c1c5",
+   "t": "That's a flip-flop, Biscuit."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/is-that-a-hot-dog-where-beec72",
+   "t": "Is that a hot dog? Where did you get a hot dog?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/tongs-okay-thank-you-go-look-ea4fcd",
+   "t": "Tongs. Okay. Thank you. Go look again."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/no-thats-a-beer-can-thats-e9f55e",
+   "t": "No, that's a beer can. That's just the street."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/ive-never-seen-that-before-in-c61a69",
+   "t": "I've never seen that before in my life."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/somebody-must-have-dropped-that-58e452",
+   "t": "Somebody must have dropped that."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/oh-hey-hi-buddy-69c362",
+   "t": "Oh. Hey. Hi, buddy."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/okay-okay-youre-heavy-84d828",
+   "t": "Okay. Okay, you're heavy."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/hes-just-leaning-on-me-hi-79421e",
+   "t": "He's just leaning on me. Hi."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/okay-im-okay-what-do-you-c0dd70",
+   "t": "Okay. I'm okay. What do you wanna know?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/can-he-stay-ill-talk-just-10ffac",
+   "t": "Can he stay? I'll talk. Just, can he stay?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/you-shouldve-sent-him-over-first-25cd55",
+   "t": "You should've sent him over first."
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/hi-puppy-hi-oh-my-god-5f4f0c",
+   "t": "Hi, puppy. Hi. Oh my God, hi."
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/oh-youre-so-warm-okay-okay-3dfdd4",
+   "t": "Oh, you're so warm. Okay. Okay."
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/are-you-supposed-to-be-over-d85368",
+   "t": "Are you supposed to be over here?"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/sorry-i-can-talk-now-what-56f4e4",
+   "t": "Sorry. I can talk now. What do you need?"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/nobody-else-came-over-just-him-778ddf",
+   "t": "Nobody else came over. Just him."
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/im-okay-dont-take-him-yet-b75e07",
+   "t": "I'm okay. Don't take him yet, though."
+  },
+  {
+   "call": "person-in-crisis",
+   "who": "s-person-in-crisis",
+   "k": "driver/hey-buddy-7faf20",
+   "t": "Hey, buddy."
+  },
+  {
+   "call": "person-in-crisis",
+   "who": "s-person-in-crisis",
+   "k": "driver/hi-youre-warm-1ac356",
+   "t": "Hi. You're warm."
+  },
+  {
+   "call": "person-in-crisis",
+   "who": "s-person-in-crisis",
+   "k": "driver/can-he-stay-ff95ad",
+   "t": "Can he stay?"
+  },
+  {
+   "call": "person-in-crisis",
+   "who": "s-person-in-crisis",
+   "k": "driver/hes-just-sitting-here-51f76a",
+   "t": "He's just sitting here."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-the-k9s-on-f3a414",
+   "t": "Copy, Unit 12. The K9's on his way. He was already in the car."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-k9-unit-9-is-447303",
+   "t": "Unit 12, K9 Unit 9 is coming to you. That's him barking."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9s-asleep-im-not-waking-him-9e1c63",
+   "t": "K9's asleep. I'm not waking him up, you wake him up."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-negative-on-the-k9-e60430",
+   "t": "Unit 12, negative on the K9."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-were-here-where-d8b179",
+   "t": "K9 Unit 9, we're here. Where do you want him?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-on-scene-nobody-1c0ce1",
+   "t": "K9 Unit 9 on scene. Nobody feed him. I mean it this time."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-biscuits-got-a-795bd8",
+   "t": "K9 Unit 9: Biscuit's got a baggie over here. He'd like everybody to come and look."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-biscuit-found-the-86789c",
+   "t": "K9 Unit 9: Biscuit found the gun. Can somebody with thumbs come and get it?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-knife-on-the-357f47",
+   "t": "K9 Unit 9: knife on the ground, by the dog. Can somebody grab that, please?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-on-scene-no-1a99cb",
+   "t": "K9 Unit 9 on scene. No sniffing. Sergeant Biscuit's just here to sit. He's the only one of us who took the class."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/this-footage-is-from-sergeant-biscuit-2c95ff",
+   "t": "This footage is from Sergeant Biscuit. His camera has never malfunctioned."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/the-k9s-camera-was-on-the-965e6b",
+   "t": "The K9's camera was on the whole time. It was the only one that was."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/sergeant-biscuit-also-wears-a-camera-d6d343",
+   "t": "Sergeant Biscuit also wears a camera. The department was not aware it worked."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/the-officer-places-a-hand-on-1e1958",
+   "t": "The officer places a hand on the K9. The contact was found to be within policy."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/the-k9s-camera-also-recorded-this-f89135",
+   "t": "The K9's camera also recorded this. It was submitted as evidence."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/the-officer-debriefs-the-k9-7d6794",
+   "t": "The officer debriefs the K9."
   }
  ]
 }

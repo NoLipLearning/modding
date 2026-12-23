@@ -34,6 +34,7 @@ export {
   propAt,
   sceneAhead,
   sceneChoices,
+  sceneUse,
   sceneDark,
   sceneHolds,
   sceneIf,
@@ -44,6 +45,7 @@ export {
   type SceneState,
 } from './scene';
 export { collide, OFFICER_RADIUS } from './player';
+export { tripping, updateTrip, TRIP_FLY, TRIP_WIND, type TripState } from './trip';
 export * from './skeleton';
 export {
   raycast,
@@ -326,3 +328,15 @@ export { HORDE, HORDE_INCIDENT, hordeCivilians, hordeIncident } from './horde';
 export { CAST, CAST_LINES, castFor, dressAs, type CastId, type CastType } from './cast';
 export * from './chase';
 export { stopCar, stopCarMoving, stopCarWindow, stopCarYaw } from './stopCar';
+export {
+  callDog,
+  canCallDog,
+  ASLEEP_LINE,
+  COMING_LINES,
+  DENY_LINES,
+  FOUND_LINES,
+  HERE_LINES,
+  NO_DOG_LINE,
+  TOSS_LINES,
+  WRONG_THINGS,
+} from './k9Find';

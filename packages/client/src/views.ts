@@ -2,7 +2,9 @@ import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
 import { eyeState } from './render/attention';
 import * as THREE from 'three';
-import { createDogView, type DogView } from './render/dogView';
+import { createDogCarry } from './render/dogCarry';
+import { createDogView, loadDog, type DogView } from './render/dogView';
+import { toonUnique } from './render/style';
 import { createRaccoonView, type RaccoonView } from './render/raccoonView';
 import { createGroundLimbs } from './render/groundLimbs';
 import { createSceneProps } from './render/sceneProps';
@@ -21,7 +23,9 @@ import {
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
+import { prebuild } from './render/sculpt';
 import { createHumanView, type HumanView } from './render/humanView';
+import type { LifeInput } from './render/life';
 import { actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
@@ -37,6 +41,10 @@ import { suspectSlot, siteExtrasOf, type CivilianDef, type Level, type SimEvent 
 
 export type WorldViews = {
   /** Loose things a call's scenes move about. */
+  /** The spot between the K9's ears, in the world, or null when he isn't here. */
+  dogCrown(out: THREE.Vector3): THREE.Vector3 | null;
+  /** Leaves the K9 out of this picture (after `applyFrame`): it is taken by his own camera. */
+  hideDog(): void;
   sceneProps: ReturnType<typeof createSceneProps>;
   /** The level on show; replaced by `setLevel`. */
   readonly level: LevelView;
@@ -66,6 +74,10 @@ export type WorldViews = {
    * it), so arriving does not have to build everyone in the same frame. True when it built one.
    */
   prewarmBody(looks: readonly Look[]): boolean;
+  /** Everyone with a big head from the next frame on, or back to normal (the powder, sim/src/trip.ts). */
+  setBig(on: boolean): void;
+  /** Builds one big-head shape these people (and the ambulance crew) will need. False when none is missing. */
+  prewarmBig(looks: readonly Look[]): boolean;
   /** Throws away bodies built ahead that no call used. */
   dropPrewarmed(): void;
   /** Dresses the main suspect for this run (box colours, and the light or dark skinned character). */
@@ -222,6 +234,23 @@ function whoIsThere(
 }
 
 /** Poses a suspect's body (main or extra) from a frame: ragdoll, or animated and facing the officer. */
+/** Whether the body joins in: in a call we wrote (a Real Call's moves are the video's), with no weapon out. */
+function actingOf(
+  scene: string,
+  f: Frame,
+  p: { expression?: Frame['driver']['expression']; hold?: string; phone?: boolean; phoneOut?: boolean },
+  hurt: boolean,
+): Pick<LifeInput, 'acting'> {
+  if (scene.startsWith('real-')) return {};
+  const off =
+    hurt ||
+    [f.officer, ...(f.others ?? [])].some((o) => o.weapon > 0) ||
+    [f.driver, ...(f.extras ?? [])].some((d) => d.gunOut || d.knifeOut);
+  const e = p.expression;
+  const holding = !!(p.hold || p.phone || p.phoneOut);
+  return { acting: { off, holding, ...(e?.take ? { take: { at: e.from, kind: e.take } } : {}) } };
+}
+
 function placeSuspect(
   h: HumanView,
   d: Frame['driver'],
@@ -231,6 +260,7 @@ function placeSuspect(
   shock: boolean,
   key: string,
   attention: Attention,
+  scene: string,
 ): void {
   const target =
     (d.listening?.officer ? f.others?.[d.listening.officer - 1] : undefined)?.pos ?? f.officer.pos;
@@ -261,6 +291,8 @@ function placeSuspect(
       voice: mouths.read(slot) & 3,
       lookAt: eyes,
       eyes: eyesOf(h),
+      ...(d.fingers ? { fingers: d.fingers } : {}),
+      ...actingOf(scene, f, d, d.face === 'pain' || d.face === 'out'),
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
       ...((d.pose[6] ?? 0) > 0.58 && (d.pose[9] ?? 0) > 0.58 ? { armsHeld: true } : {}),
       ...(attentive && d.listening
@@ -271,6 +303,7 @@ function placeSuspect(
     if (seated && h.pivots.neck) h.pivots.neck.rotation.y += d.yaw - rootYaw;
   }
   h.setLost(d.lost);
+  h.setPants(!!d.pantsDown);
   h.update(f.t);
   h.gun.visible = d.gunOut;
   h.knife.visible = !!d.knifeOut;
@@ -323,6 +356,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
   const litter = createLitter(scene);
+  const dogCarry = createDogCarry(scene);
   /** Pedestrians on the patrol map, one body per walker (boxes; cheap enough for a dozen). */
   const walkers: HumanView[] = [];
   // Plan 16 N5 polish: each passer-by's pose eases to the next one (kneel, hands up, phone) rather than snapping.
@@ -351,6 +385,17 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   /** The K9 unit on a traffic stop: the dog and its handler, made on first sight. */
   let raccoons: RaccoonView | null = null;
   let k9Dog: DogView | null = null;
+  /** A runner's pants between his ankles and the dog's teeth: wide at the ankles, a twist at the mouth. */
+  const pull = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.13, 1, 9, 3),
+    toonUnique({ color: 0xffffff }),
+  );
+  pull.visible = false;
+  pull.castShadow = true;
+  scene.add(pull);
+  const UP = new THREE.Vector3(0, 1, 0);
+  const [teeth, ankle, ankleR] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  void loadDog();
   let k9Handler: HumanView | null = null;
   const gurney = buildGurney(scene);
   gurney.visible = false;
@@ -421,6 +466,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     strips,
     crashes,
     sceneProps,
+    dogCrown: (out) => k9Dog?.crown(out) ?? null,
+    hideDog() {
+      if (k9Dog) k9Dog.root.visible = false;
+      pull.visible = false; // the cloth ends at his teeth, in mid-air without him
+    },
     setLevel(next) {
       sceneProps.apply(null, [], 0);
       if (next === levelData) return;
@@ -532,6 +582,15 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         return true;
       }
       return false;
+    },
+    setBig(on) {
+      for (const h of [driver, officer, ...extras, ...civilians, ...mates, ...medics, ...walkers, k9Handler])
+        h?.setBig(on);
+    },
+    prewarmBig(looks) {
+      return [...looks, OFFICER_LOOK, ...walkers.map((h) => h.look()), ...MEDIC_LOOKS].some((l) =>
+        prebuild({ ...l, big: true }),
+      );
     },
     dropPrewarmed() {
       for (const list of spare.values()) for (const h of list) dropBody(h);
@@ -664,12 +723,23 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         ),
       );
       const mainSlot = suspectSlot(speechScene, 0, f.driver.personality);
-      placeSuspect(driver, f.driver, f, mainSlot, speechSeed, shocked(0), 's0', attention);
+      placeSuspect(driver, f.driver, f, mainSlot, speechSeed, shocked(0), 's0', attention, speechScene);
       extras.forEach((h, i) => {
         const x = f.extras?.[i];
         h.root.visible = !!x;
         const slot = suspectSlot(speechScene, i + 1);
-        if (x) placeSuspect(h, x, f, slot, speechSeed + i + 1, shocked(i + 1), `s${i + 1}`, attention);
+        if (x)
+          placeSuspect(
+            h,
+            x,
+            f,
+            slot,
+            speechSeed + i + 1,
+            shocked(i + 1),
+            `s${i + 1}`,
+            attention,
+            speechScene,
+          );
       });
       groundLimbs.apply([
         ...(f.driver.lost ?? []).map((l) => ({ ...l, look: driver.look() })),
@@ -693,6 +763,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           voice: mouths.read(slot) & 3,
           lookAt: eyes,
           eyes: eyesOf(h),
+          ...(c.fingers ? { fingers: c.fingers } : {}),
+          ...actingOf(speechScene, f, c, !!civFace(civHit[i], f.t)),
         });
         h.update(f.t);
         // Shot: no more faces from the script. The dead lie still, the hurt look it.
@@ -775,11 +847,31 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       }
       if (k9Dog && k9Handler) {
         k9Dog.root.visible = k9Handler.root.visible = !!f.k9;
+        if (!f.k9) dogCarry.show(undefined, k9Dog);
+        if (!f.k9) pull.visible = false;
         if (f.k9) {
           const { dog, handler } = f.k9;
-          k9Dog.root.position.set(dog.pos.x, 0, dog.pos.z);
-          k9Dog.root.rotation.set(0, dog.yaw, 0);
-          k9Dog.update(f.t, dog.mode);
+          k9Dog.update(f.t, dog.mode, { x: dog.pos.x, z: dog.pos.z, yaw: dog.yaw }, camera.position);
+          dogCarry.show(dog.item, k9Dog);
+          // The man he has by the pants: the cloth stretched from the ankles to his teeth.
+          const his =
+            dog.mode === 'tug'
+              ? [driver, ...extras].find(
+                  (h, i) => (i ? f.extras?.[i - 1] : f.driver)?.pantsDown && h.root.visible,
+                )
+              : undefined;
+          pull.visible = !!his && !!k9Dog.mouth(teeth);
+          if (his && pull.visible) {
+            const { kneeL, kneeR } = his.pivots;
+            kneeL!.updateWorldMatrix(true, false);
+            kneeR!.updateWorldMatrix(true, false);
+            kneeL!.localToWorld(ankle.set(0, -0.17, 0)).add(kneeR!.localToWorld(ankleR.set(0, -0.17, 0)));
+            ankle.multiplyScalar(0.5);
+            (pull.material as THREE.MeshToonMaterial).color.setHex(his.look().bottom);
+            pull.position.copy(ankle).lerp(teeth, 0.5);
+            pull.scale.set(1, ankle.distanceTo(teeth), 0.45);
+            pull.quaternion.setFromUnitVectors(UP, teeth.sub(ankle).normalize());
+          }
           k9Handler.root.position.set(handler.pos.x, 0, handler.pos.z);
           k9Handler.root.rotation.set(0, handler.yaw, 0);
           k9Handler.applyLivePose(POSES.idle, {

@@ -7,15 +7,25 @@ import { BODY_SCALE, hipHeight, RIG, type Joint, type JointName, type Skeleton, 
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
-import { CHUNK, variantFor } from './sculpt/body';
+import { toonUnique } from './style';
+import { chunkOf, variantFor } from './sculpt/body';
+import { hatFit } from './sculpt/bigHead';
 import { addWear, type Wear } from './outfitKit';
-import { createFaceRig, liveFaces, type FaceRig } from './faceRig';
+import { viewerNear, createFaceRig, liveFaces, type FaceRig } from './faceRig';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
 
+/** The rolls of cloth over each shoe with the pants down: height on the shin, radius, thickness. */
+const PANTS_FOLDS = [
+  [-0.19, 0.112, 0.042],
+  [-0.135, 0.1, 0.038],
+] as const;
 const _torn = new THREE.Vector3();
 const _tornB = new THREE.Vector3();
 import { createLife, type LifeInput } from './life';
+import { armClear, clearArms } from './armClear';
+import { createPersonHands, type HandUse } from './personHands';
+import { createBodyActing } from './bodyActing';
 
 export type HumanColors = {
   skin: number;
@@ -36,6 +46,8 @@ export type HumanColors = {
   barefoot?: boolean;
   /** Man or woman (missing: a man). */
   sex?: Sex;
+  /** Seen through the powder: a big head (sculpt/bigHead.ts). */
+  big?: boolean;
 };
 export type HumanView = {
   root: THREE.Group;
@@ -64,6 +76,8 @@ export type HumanView = {
   useCharacter(on: boolean): void;
   /** Re-dresses the sculpted body (skin, clothes, hair). */
   setLook(c: Omit<HumanColors, 'vest' | 'gloves'>): void;
+  /** Turns them into their big-head self and back (sculpt/bigHead.ts), wounds and all. */
+  setBig(on: boolean): void;
   /**
    * Tears a ragged crater out of the sculpted body part on `pivot`. `local` is in that pivot's space
    * (the same space `pivots[...]` use), `radius` in world metres. Same seed, same hole.
@@ -89,6 +103,8 @@ export type HumanView = {
   sculptShown(): boolean;
   /** Limbs a close shotgun blast took off (the sim's `Driver.lost`): the part goes and a stump shows. */
   setLost(lost: readonly { limb: string }[] | undefined): void;
+  /** The K9 got him by the pants (the sim's `Driver.pantsDown`): they are round his ankles, underwear showing. */
+  setPants(down: boolean): void;
   /** The colours the body is dressed in now. */
   look(): HumanColors;
   /** Shows a mood on the face (plan C9); undefined or 'calm' leaves the painted face alone. */
@@ -152,7 +168,10 @@ let made = 0;
 
 export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanView {
   const life = createLife(++made * 7919);
+  const acting = createBodyActing(made);
+  const around = armClear();
   let colors = c;
+  let variant = variantFor(c);
   const root = new THREE.Group();
   root.scale.setScalar(BODY_SCALE); // box rig is authored at 1.96 m; sim skeleton applies the same scale
   root.userData.person = true;
@@ -171,7 +190,6 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const neck = group(spine, 0, RIG.neckY, 0);
   // Hats, glasses and hair details were made for the small head: they ride a group the head's size.
   const headMount = group(neck, 0, 0, 0);
-  headMount.scale.setScalar(CHUNK.neck![0]);
   const arm = (side: number) => {
     const sh = group(spine, side * RIG.shoulderX, RIG.shoulderY, 0);
     const el = group(sh, 0, -RIG.upperArm, 0);
@@ -205,6 +223,12 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   };
   let sculpt = createSculptBody(c, pivots);
   meshes.push(...sculpt.meshes);
+  const fingers = createPersonHands(
+    { L: L.hand, R: R.hand },
+    (side) => sculpt.meshes.find((m) => m.parent === (side === 'L' ? L.hand : R.hand)),
+    () => colors.sex === 'f' && !colors.vest,
+  );
+  let doing: HandUse['doing'];
   const mounts = {
     hips,
     spine,
@@ -212,6 +236,27 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     hands: [L.hand, R.hand],
     shoulders: [L.sh, R.sh],
     knees: [LL.knee, RL.knee],
+  };
+  /** Hats sit on the crown they have; glasses stay with the eyes, which a big head has in the same place. */
+  const fitHead = () => {
+    const big = variantFor(colors).big;
+    const k = chunkOf('neck', big);
+    const fit = big ? hatFit(big) : null;
+    headMount.scale.set(k[0], k[1], k[0]);
+    for (const l of wear.loose) {
+      const g = l.obj;
+      if (g.parent !== l.home) continue;
+      if (fit && l.what === 'hat') {
+        g.scale.set(fit.wide, 1, Math.max(fit.wide, fit.deep));
+        g.position.set(0, 0.2 * (fit.tall - 1), 0);
+      } else if (fit) {
+        g.scale.set(1.12, 1.12, 1.3);
+        g.position.set(0, -0.02, 0.012);
+      } else {
+        g.scale.set(1, 1, 1);
+        g.position.set(0, 0, 0);
+      }
+    }
   };
   meshes.push(...addHumanDetail(c, mounts));
   let wear: Wear = addWear(c, mounts);
@@ -225,6 +270,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   /** Hats and glasses in the air or on the ground, with their motion. */
   const flying: { obj: THREE.Object3D; v: THREE.Vector3; spin: THREE.Vector3; last: number }[] = [];
 
+  /** Every hole dug since the last heal, in units of the part as sculpted, to dig again when the shape changes. */
+  const digs: { pivot: JointName; x: number; y: number; z: number; r: number; seed: number }[] = [];
+
   const bodyMeshes = meshes.slice();
   const face = createFaceKit(
     () => sculpt.faceHead(),
@@ -236,18 +284,55 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   /** Badges, pockets and belts were placed on the slim trunk: push them out with the wide one. */
   const fitTrunk = () => {
     const skip = new Set<THREE.Object3D>([...Object.values(pivots), ...sculpt.meshes]);
+    const big = variantFor(colors).big;
     for (const [p, k] of [
-      [spine, CHUNK.spine!],
-      [hips, CHUNK.hips!],
+      [spine, chunkOf('spine', big)],
+      [hips, chunkOf('hips', big)],
     ] as const)
       for (const ch of p.children) {
-        if (skip.has(ch) || ch.userData.fitted) continue;
-        ch.userData.fitted = true;
-        ch.position.set(ch.position.x * k[0], ch.position.y * k[1], ch.position.z * k[0]);
-        ch.scale.set(ch.scale.x * k[0], ch.scale.y * k[1], ch.scale.z * k[0]);
+        if (skip.has(ch)) continue;
+        // What it was last fitted for: a big head's trunk is a little wider or slimmer.
+        const was = (ch.userData.fitted as readonly [number, number] | undefined) ?? [1, 1];
+        const [w, h] = [k[0] / was[0], k[1] / was[1]];
+        if (w === 1 && h === 1) continue;
+        ch.userData.fitted = k;
+        ch.position.set(ch.position.x * w, ch.position.y * h, ch.position.z * w);
+        ch.scale.set(ch.scale.x * w, ch.scale.y * h, ch.scale.z * w);
       }
   };
+  /** Builds the sculpted body again for `colors` (its shapes are cached per variant). */
+  const reshape = () => {
+    const shown = bodyMeshes.length ? bodyMeshes[0]!.visible : true;
+    sculpt.heal(); // Restore hidden base geometry before disposing the old body.
+    for (const m of sculpt.meshes) {
+      m.removeFromParent();
+      // Each body has its own shapes (only the cached vertex data is shared), so the old ones
+      // must be freed here: a new call restyles the suspect and leaked ~16 shapes every time.
+      m.geometry.dispose();
+      bodyMeshes.splice(bodyMeshes.indexOf(m), 1);
+    }
+    sculpt = createSculptBody(colors, pivots);
+    sculpt.setPants(pantsDown);
+    for (const m of sculpt.meshes) m.visible = shown;
+    bodyMeshes.push(...sculpt.meshes);
+  };
+  /** Puts what `colors` wears on again: hat, glasses and the rest. */
+  const rewear = () => {
+    const shown = bodyMeshes.length ? bodyMeshes[0]!.visible : true;
+    for (const m of wear.meshes) {
+      m.removeFromParent();
+      const i = bodyMeshes.indexOf(m);
+      if (i >= 0) bodyMeshes.splice(i, 1);
+    }
+    for (const l of wear.loose) l.obj.removeFromParent();
+    flying.length = 0;
+    wear = addWear(colors, mounts);
+    for (const m of wear.meshes) m.visible = shown;
+    bodyMeshes.push(...wear.meshes);
+    wearing = wearKey(colors);
+  };
   fitTrunk();
+  fitHead();
   bodyMeshes.push(...face.meshes);
   const rig: FaceRig | null = liveFaces()
     ? createFaceRig({
@@ -310,6 +395,40 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   phone.add(phoneModel);
   phone.visible = false;
 
+  /** Corners of a small thing in the hand (a phone, a glass), in the hand's space: they stay out of the face too. */
+  let propKey = '';
+  let propPoints: THREE.Vector3[] = [];
+  const propCorners = (): THREE.Vector3[] => {
+    const key = phone.visible ? 'phone' : (carry.kind() ?? '');
+    if (key === propKey) return propPoints;
+    propKey = key;
+    propPoints = [];
+    held.updateMatrix();
+    const box = new THREE.Box3();
+    held.traverseVisible((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry.computeBoundingBox();
+      const m = new THREE.Matrix4();
+      for (let q: THREE.Object3D = mesh; q !== R.hand; q = q.parent!) {
+        q.updateMatrix();
+        m.premultiply(q.matrix);
+      }
+      box.union(mesh.geometry.boundingBox!.clone().applyMatrix4(m));
+    });
+    const size = box.getSize(new THREE.Vector3());
+    if (box.isEmpty() || Math.max(size.x, size.y, size.z) > 0.4) return propPoints;
+    for (let i = 0; i < 8; i++)
+      propPoints.push(
+        new THREE.Vector3(
+          i & 1 ? box.max.x : box.min.x,
+          i & 2 ? box.max.y : box.min.y,
+          i & 4 ? box.max.z : box.min.z,
+        ),
+      );
+    return propPoints;
+  };
+
   // Rest offsets: applySkeleton moves pivots freely, applyPose puts them back.
   const restPos = new Map<PivotName, THREE.Vector3>();
   for (const [name] of PARENTS) restPos.set(name, pivots[name].position.clone());
@@ -332,6 +451,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const stumps = new Map<string, THREE.Mesh>();
   let lostNow: readonly { limb: string }[] = [];
   let lostKey = '';
+  /** The pants bunched up over the shoes, made when they first come down. */
+  let bunched: THREE.Mesh[] = [];
+  let pantsDown = false;
   const applyLost = () => {
     for (const [limb, pivot] of Object.entries(LIMB_PIVOT)) {
       const gone = lostNow.some((l) => l.limb === limb);
@@ -385,7 +507,10 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       clock = t;
     },
     carve(pivot, local, radius, seed, later) {
+      const [w, h] = sculpt.scaleOf(pivot);
+      digs.push({ pivot, x: local.x / w, y: local.y / h, z: local.z / w, r: radius, seed });
       sculpt.carve(pivot, local, radius, seed, later);
+      if (pivot === 'handL' || pivot === 'handR') fingers.wound(pivot === 'handL' ? 'L' : 'R');
       if (rig && pivot === 'neck') {
         const k = sculpt.head.scale.x;
         rig.wound(local.x / k, local.y / k, local.z / k, clock, radius / BODY_SCALE / k);
@@ -416,7 +541,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       return sculpt.probe(pivot, from, dir, maxDist);
     },
     heal() {
+      digs.length = 0;
       sculpt.heal();
+      fingers.heal();
       for (const m of wear.meshes)
         if (m.userData.torn) {
           m.scale.copy(m.userData.torn as THREE.Vector3);
@@ -430,6 +557,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           item.obj.scale.set(1, 1, 1);
         }
       flying.length = 0;
+      fitHead();
       rig?.heal();
     },
     sculptShown() {
@@ -444,6 +572,28 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       lostKey = key;
       lostNow = lost ?? [];
       applyLost();
+    },
+    setPants(down) {
+      if (down === pantsDown) return;
+      pantsDown = down;
+      sculpt.setPants(down);
+      for (const m of bunched) {
+        m.removeFromParent();
+        m.geometry.dispose();
+        (m.material as THREE.Material).dispose();
+      }
+      bunched = [];
+      if (!down) return;
+      const cloth = toonUnique({ color: colors.bottom });
+      for (const knee of [LL.knee, RL.knee])
+        for (const [y, r, thick] of PANTS_FOLDS) {
+          const m = new THREE.Mesh(new THREE.TorusGeometry(r, thick, 7, 18), cloth);
+          m.rotation.set(Math.PI / 2 + y * 0.9, 0.12, 0);
+          m.position.set(0, y, -0.01);
+          m.castShadow = true;
+          knee.add(m);
+          bunched.push(m);
+        }
     },
     disposePerformance() {
       face.disposePerformance();
@@ -467,6 +617,37 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (lostNow.length) applyLost();
       showCharacter();
     },
+    setBig(on) {
+      if (!!colors.big === on) return;
+      colors = { ...colors, big: on || undefined };
+      const wounds = digs.slice();
+      variant = variantFor(colors);
+      reshape();
+      fingers.dress();
+      shape = shapeKey(colors);
+      const nextWear = wearKey(colors);
+      // Knocked off already: a hat that is on the ground stays there.
+      if (nextWear !== wearing && !flying.length) rewear();
+      fitTrunk();
+      fitHead();
+      if (lostNow.length) applyLost();
+      face.sync();
+      rig?.dress(true);
+      // The same holes, in the same places on the new shape.
+      for (const d of wounds) {
+        const [w, h] = sculpt.scaleOf(d.pivot);
+        const at = _torn.set(d.x * w, d.y * h, d.z * w);
+        if (d.pivot === 'neck') {
+          // The skin is somewhere else on this head: come in from outside to find it.
+          const mid = new THREE.Vector3(0, 0.17 * h, 0);
+          const inward = mid.clone().sub(at).normalize();
+          const from = mid.clone().addScaledVector(inward, -1.2);
+          const skin = sculpt.probe('neck', from, inward, 1.2).enter;
+          if (skin && skin.distanceTo(at) < 0.4) at.set(skin.x, skin.y, skin.z);
+        }
+        sculpt.carve(d.pivot, at, d.r, d.seed, true);
+      }
+    },
     setLook(look) {
       // Wear fields left out mean none (a look without them is a plain tee on an average build).
       colors = {
@@ -479,26 +660,18 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         hairdo: undefined,
         old: undefined,
         barefoot: undefined,
+        big: undefined,
         ...look,
       };
+      variant = variantFor(colors);
       const nextShape = shapeKey(colors);
       const nextWear = wearKey(colors);
-      const shown = bodyMeshes.length ? bodyMeshes[0]!.visible : true;
       if (nextShape !== shape) {
-        sculpt.heal(); // Restore hidden base geometry before disposing the old body.
-        // A new build or hair: the sculpted body is rebuilt (its shapes are cached per variant).
-        for (const m of sculpt.meshes) {
-          m.removeFromParent();
-          // Each body has its own shapes (only the cached vertex data is shared), so the old ones
-          // must be freed here: a new call restyles the suspect and leaked ~16 shapes every time.
-          m.geometry.dispose();
-          bodyMeshes.splice(bodyMeshes.indexOf(m), 1);
-        }
-        sculpt = createSculptBody(colors, pivots);
-        for (const m of sculpt.meshes) m.visible = shown;
-        bodyMeshes.push(...sculpt.meshes);
+        digs.length = 0;
+        reshape();
         shape = nextShape;
       } else sculpt.setLook(colors);
+      fingers.dress();
       const fem = colors.sex === 'f' && !colors.vest;
       if (rig) rig.dressAs(colors.skin, fem, !!colors.old);
       else {
@@ -507,20 +680,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         face.setOld(!!colors.old);
       }
       face.sync();
-      if (nextWear !== wearing || flying.length) {
-        for (const m of wear.meshes) {
-          m.removeFromParent();
-          const i = bodyMeshes.indexOf(m);
-          if (i >= 0) bodyMeshes.splice(i, 1);
-        }
-        for (const l of wear.loose) l.obj.removeFromParent();
-        flying.length = 0;
-        wear = addWear(colors, mounts);
-        fitTrunk();
-        for (const m of wear.meshes) m.visible = shown;
-        bodyMeshes.push(...wear.meshes);
-        wearing = nextWear;
-      }
+      if (nextWear !== wearing || flying.length) rewear();
+      fitTrunk();
+      fitHead();
       rig?.dress(true);
     },
     knockOff(t, dx, dz, what = 'hat') {
@@ -556,6 +718,18 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           stump.quaternion.copy(pv.quaternion);
         }
       sculpt.update(t);
+      const mine = !(character && wantCharacter);
+      const hold = gun.visible ? 'gun' : knife.visible ? 'knife' : phone.visible ? 'phone' : carry.kind();
+      fingers.step(
+        t,
+        mine && viewerNear(root.position),
+        {
+          ...(hold ? { hold } : {}),
+          ...(doing ? { doing } : {}),
+          bent: [Math.abs(L.el.rotation.x), Math.abs(R.el.rotation.x)],
+        },
+        mine,
+      );
       carry.update(t);
       face.sync(); // a wound on the head takes the face with it
       for (const f of flying) {
@@ -581,6 +755,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     applySkeleton(skel) {
       life.reset();
+      doing = undefined;
+      acting.reset();
       free = true;
       ragdoll = true;
       for (const [name, parent] of PARENTS) {
@@ -598,6 +774,40 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     applyLivePose(a, f) {
       this.applyPose(life.apply(a, f));
+      doing = f.fingers;
+      const clear = () => {
+        clearArms(pivots, variant, gun.visible || knife.visible ? [] : propCorners(), around, f.t);
+      };
+      if (!f.acting) {
+        acting.reset();
+        return clear();
+      }
+      const o = acting.step(a, { ...f, voice: f.voice ?? 0, ...f.acting });
+      hips.position.x = o.hipsX;
+      hips.position.y += o.hipsY;
+      hips.rotation.y = o.hipsYaw;
+      hips.rotation.z = o.hipsRoll;
+      for (const l of [LL, RL]) {
+        l.hip.rotation.x += o.thigh;
+        l.hip.rotation.y = o.legYaw;
+        l.hip.rotation.z = o.legRoll;
+        l.knee.rotation.x += o.knee;
+      }
+      spine.rotation.x += o.spineX;
+      spine.rotation.y += o.spineYaw;
+      spine.rotation.z = o.spineRoll;
+      neck.rotation.x += o.neckX;
+      neck.rotation.y += o.neckYaw;
+      neck.rotation.z = o.neckRoll;
+      for (const [arm, [x, z, el]] of [
+        [L, o.arms[0]],
+        [R, o.arms[1]],
+      ] as const) {
+        arm.sh.rotation.x += x;
+        arm.sh.rotation.z += z;
+        arm.el.rotation.x += el;
+      }
+      clear();
     },
     applyPose(a) {
       ragdoll = false;
@@ -611,17 +821,17 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         }
       }
       const v = (i: number) => a[i] ?? 0;
-      hips.position.y = hipHeight(v(0));
-      hips.rotation.x = v(1);
+      hips.position.set(0, hipHeight(v(0)), 0);
+      hips.rotation.set(v(1), 0, 0);
       spine.rotation.set(v(2), v(3), 0);
       neck.rotation.set(v(4), v(5), 0);
       L.sh.rotation.set(v(6), 0, v(7));
       L.el.rotation.x = v(8);
       R.sh.rotation.set(v(9), 0, v(10));
       R.el.rotation.x = v(11);
-      LL.hip.rotation.x = v(12);
+      LL.hip.rotation.set(v(12), 0, 0);
       LL.knee.rotation.x = v(13);
-      RL.hip.rotation.x = v(14);
+      RL.hip.rotation.set(v(14), 0, 0);
       RL.knee.rotation.x = v(15);
     },
   };

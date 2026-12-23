@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { everyRoom, type Level } from '@ci/shared';
+import { tiles } from './batch';
 import { std } from './materials';
 
 /**
@@ -298,12 +299,13 @@ export function dressRooms(level: Level, root: THREE.Object3D): void {
     }
   }
 
-  for (const [mat, geos] of piles) {
-    const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
-    if (!merged) continue;
-    const m = new THREE.Mesh(merged, mat);
-    m.castShadow = false;
-    m.receiveShadow = !(mat instanceof THREE.MeshBasicMaterial);
-    root.add(m);
-  }
+  for (const [mat, all] of piles)
+    for (const geos of tiles(all, 5000)) {
+      const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
+      if (!merged) continue;
+      const m = new THREE.Mesh(merged, mat);
+      m.castShadow = false;
+      m.receiveShadow = !(mat instanceof THREE.MeshBasicMaterial);
+      root.add(m);
+    }
 }

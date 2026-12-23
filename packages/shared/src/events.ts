@@ -123,6 +123,11 @@ export type SimEvent =
   /** `partial`: only one of the two probes landed (a jolt, not a fall). */
   | E<'taser', { hit: boolean; a: Vec3; b: Vec3; partial?: boolean; critter?: true }>
   | E<'tased'>
+  /**
+   * The powder on a call with a `trip` (sim/src/trip.ts): it leaves his hand (`at`, thrown at `to`), then
+   * bursts in officer `oi`'s face (`at`).
+   */
+  | E<'trip', { phase: 'throw' | 'hit'; at: Vec3; to?: Vec3; oi: number }>
   /** A burst of pepper spray; `hit` when it reached a suspect (or a bystander). */
   | E<'spray', { hit: boolean; a: Vec3; b: Vec3 }>
   /** A tased suspect fought his way back up off the ground. */
@@ -392,8 +397,8 @@ export type SimEvent =
    */
   | E<'tell', { who: 'driver' | 'civilian'; kind: DangerKind; dur: number; civ?: string }>
   | E<'hordeShot', { id: string; hit: boolean }>
-  /** The K9 unit on a traffic stop (sim/k9.ts): arrived, then its sniff alerted on the car or came up clear. */
-  | E<'k9', { result: 'arrived' | 'alert' | 'clear' }>
+  /** The K9 unit (sim/k9.ts): arrived, its sniff (or a find) alerted or came up clear, somebody petted him, he was sent after a runner, he has him (`si`), or he sat down with somebody frightened. */
+  | E<'k9', { result: 'arrived' | 'alert' | 'clear' | 'pet' | 'sent' | 'grab' | 'calm' }>
   /**
    * NPC life part 2: a nervous witness of a shooting pulled out a phone, as if calling it in. Only a
    * note in the log (no dialogue, no voice, no new call): `walker` is their index, `at` where they stand.
@@ -442,6 +447,7 @@ export const SIM_EVENT_TYPES = [
   'taser',
   'tased',
   'spray',
+  'trip',
   'getUp',
   'grabTry',
   'dropItem',

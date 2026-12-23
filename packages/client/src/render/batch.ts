@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonGradient, toonUnique } from './style';
 
@@ -8,6 +9,8 @@ export type Frame = { x: number; y: number; z: number; ry: number };
 /** Collects geometry per material and turns each pile into one mesh. */
 export class Batch {
   private piles = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  /** The square-edged twin of each rounded box, drawn in its place from a distance. */
+  private square = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
   /** Adds `geo` at (x, y, z) in `frame`'s space (or the world), turned `ry` about Y after `rx` and `rz`. */
   add(
     mat: THREE.Material,
@@ -29,15 +32,14 @@ export class Batch {
     );
     // Everything merges as a plain triangle list carrying only what the toon material reads.
     // A copy, so a shared (cached) geometry passed in is never moved.
-    const g = geo.index ? geo.toNonIndexed() : geo.clone();
-    for (const name of Object.keys(g.attributes))
-      if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
-    if (!g.attributes.uv)
-      g.setAttribute(
-        'uv',
-        new THREE.Float32BufferAttribute(new Array(g.attributes.position!.count * 2).fill(0), 2),
-      );
-    g.applyMatrix4(m);
+    const g = plainCopy(geo).applyMatrix4(m);
+    if (geo instanceof RoundedBoxGeometry) {
+      geo.computeBoundingBox();
+      const size = geo.boundingBox!.getSize(new THREE.Vector3());
+      const at = geo.boundingBox!.getCenter(new THREE.Vector3());
+      const box = new THREE.BoxGeometry(size.x, size.y, size.z).translate(at.x, at.y, at.z);
+      this.square.set(g, plainCopy(box).applyMatrix4(m));
+    }
     const pile = this.piles.get(mat);
     if (pile) pile.push(g);
     else this.piles.set(mat, [g]);
@@ -72,12 +74,17 @@ export class Batch {
   /** Moves everything collected so far into `to`, transformed by `m` (build at the origin, then place). */
   moveInto(to: Batch, m: THREE.Matrix4): void {
     for (const [mat, geos] of this.piles) {
-      for (const g of geos) g.applyMatrix4(m);
+      for (const g of geos) {
+        g.applyMatrix4(m);
+        const sq = this.square.get(g);
+        if (sq) to.square.set(g, sq.applyMatrix4(m));
+      }
       const pile = to.piles.get(mat);
       if (pile) pile.push(...geos);
       else to.piles.set(mat, [...geos]);
     }
     this.piles.clear();
+    this.square.clear();
   }
   flush(root: THREE.Object3D, cast: boolean): void {
     // Plain one-colour toon piles share one material and carry their colour per vertex, so the
@@ -88,41 +95,98 @@ export class Batch {
       if (flat === null) continue;
       const c = (mat as THREE.MeshToonMaterial).color;
       for (const g of geos) {
-        const n = g.attributes.position!.count;
-        const col = new Float32Array(n * 3);
-        for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
-        g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        paint(g, c);
+        const sq = this.square.get(g);
+        if (sq) paint(sq, c);
       }
       const list = plain.get(flat);
       if (list) list.push(...geos);
       else plain.set(flat, [...geos]);
       this.piles.delete(mat);
     }
-    const out: [THREE.Material, THREE.BufferGeometry[]][] = [...this.piles];
-    // The shared-colour piles hold most of the town, so each is cut into map tiles: a view only
-    // pays for the tiles in front of it (one merged pile spanning the town was always "in view",
-    // and every new building anywhere added to every view's triangles).
-    for (const [flat, geos] of plain) for (const tile of tiles(geos)) out.push([paletteMaterial(flat), tile]);
-    for (const [mat, geos] of out) {
+    const mesh = (mat: THREE.Material, geos: THREE.BufferGeometry[]): THREE.Mesh | null => {
       const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
       for (const g of geos) if (g !== merged) g.dispose();
-      if (!merged) continue;
+      if (!merged) return null;
       const m = new THREE.Mesh(merged, mat);
       m.castShadow = cast && !mat.transparent;
       m.receiveShadow = !mat.transparent;
-      root.add(m);
-    }
+      return m;
+    };
+    // The shared-colour piles hold most of the town, so each is cut into map tiles: a view only
+    // pays for the tiles in front of it (one merged pile spanning the town was always "in view",
+    // and every new building anywhere added to every view's triangles). So are the other
+    // big piles: the goods on shop shelves are thousands of small parts in a handful of shops.
+    const cuts: [THREE.Material, THREE.BufferGeometry[][]][] = [];
+    for (const [flat, geos] of plain) cuts.push([paletteMaterial(flat), tiles(geos, 20_000)]);
+    for (const [mat, geos] of this.piles) cuts.push([mat, mat.transparent ? [geos] : tiles(geos, 6000)]);
+    for (const [mat, cut] of cuts)
+      for (const tile of cut) {
+        // A tile with rounded boxes (108 triangles each) also gets a far copy with square ones (12).
+        // Past FAR the bevels are thinner than a pixel, and they were three quarters of the town.
+        const far = cut.length > 1 && tile.some((g) => this.square.has(g));
+        const farGeos = far ? tile.map((g) => this.square.get(g) ?? g.clone()) : null;
+        const near = mesh(mat, tile);
+        if (!near) continue;
+        const back = farGeos && mesh(mat, farGeos);
+        root.add(back ? twoDetail(near, back) : near);
+      }
     this.piles.clear();
+    this.square.clear();
   }
+}
+
+/** A loose copy of `geo` as a plain triangle list with only position, normal and uv. */
+function plainCopy(geo: THREE.BufferGeometry): THREE.BufferGeometry {
+  const g = geo.index ? geo.toNonIndexed() : geo.clone();
+  for (const name of Object.keys(g.attributes))
+    if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
+  if (!g.attributes.uv)
+    g.setAttribute(
+      'uv',
+      new THREE.Float32BufferAttribute(new Array(g.attributes.position!.count * 2).fill(0), 2),
+    );
+  return g;
+}
+
+function paint(g: THREE.BufferGeometry, c: THREE.Color): void {
+  const n = g.attributes.position!.count;
+  const col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+}
+
+/** How far from a tile's middle the camera is when the tile turns square-edged, in metres. */
+export const FAR = 44;
+/**
+ * Shows `near` close up and `far` from a distance. three.js picks per camera at draw time, so the
+ * bodycam and the incident video's cameras each get the right one. The meshes sit in groups because
+ * the video hides walls by switching a mesh's own `visible`, which the picker would switch back on.
+ */
+function twoDetail(near: THREE.Mesh, far: THREE.Mesh): THREE.LOD {
+  near.geometry.computeBoundingSphere();
+  const at = near.geometry.boundingSphere!.center;
+  const lod = new THREE.LOD();
+  lod.position.set(at.x, 1.4, at.z);
+  for (const [m, from] of [
+    [near, 0],
+    [far, FAR],
+  ] as const) {
+    m.position.copy(lod.position).negate();
+    lod.addLevel(new THREE.Group().add(m), from, 0.06);
+  }
+  // Rays reach the meshes as children already; the picker's own pass would hit them twice.
+  lod.raycast = () => {};
+  return lod;
 }
 
 /** Size of a map tile for the shared-colour piles, in metres. */
 export const TILE = 48;
-/** Groups geometries by the map tile their middle is in (only piles over a few thousand triangles are cut). */
-function tiles(geos: THREE.BufferGeometry[]): THREE.BufferGeometry[][] {
+/** Groups geometries by the map tile their middle is in (only piles of `least` triangles or more are cut). */
+export function tiles(geos: THREE.BufferGeometry[], least: number): THREE.BufferGeometry[][] {
   let tris = 0;
   for (const g of geos) tris += g.attributes.position!.count / 3;
-  if (tris < 20_000) return [geos];
+  if (tris < least) return [geos];
   const by = new Map<string, THREE.BufferGeometry[]>();
   const c = new THREE.Vector3();
   for (const g of geos) {

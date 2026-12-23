@@ -6,6 +6,8 @@ import { ANCHOR_PIECES } from './anchorKit';
 import { POND_PIECES } from './pondKit';
 import { QUIK_FUEL_PIECES } from './quikFuelKit';
 import { CRASH_PIECES } from './crashKit';
+import { FIRE_PIECES } from './fireKit';
+import { FUEL_PIECES } from './fuelPlace';
 import { ODDBALL_PIECES } from './setOddball';
 import { PUMP_PIECES } from './pumpCallKit';
 import { HOME_PIECES } from './homeKit';
@@ -286,6 +288,8 @@ const PIECES: Record<string, Make> = {
   // The raccoon call's half acre in the woods.
   ...RACCOON_PIECES,
   ...CRASH_PIECES,
+  ...FUEL_PIECES,
+  ...FIRE_PIECES,
   ...PUMP_PIECES,
   ...HOME_PIECES,
   ...SLUMP_PIECES,

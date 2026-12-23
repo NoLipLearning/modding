@@ -1,6 +1,7 @@
 import { bandaging, updateWounds } from './officerWounds';
 import { placeCritters, updateCritters } from './critters';
 import { planK9, updateK9 } from './k9';
+import { updateToss } from './k9Find';
 import { updateSecrets } from './secrets';
 import {
   dressSite,
@@ -72,6 +73,7 @@ import { doLineActs } from './dialogue/gestures';
 import { updateAttention } from './dialogue/attention';
 import { settleFaces } from './stage';
 import { newScene, sceneHeld, sceneKeys, scenePlaying, updateScene } from './scene';
+import { updateTrip } from './trip';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -691,8 +693,10 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       ),
     ),
   );
+  updateTrip(world);
   updateEms(world);
   planK9(world, !!world.opts.k9);
+  updateToss(world);
   updateK9(world);
   updateCritters(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
@@ -786,6 +790,7 @@ export function stateHash(world: World): string {
     ...(world.scene
       ? [world.scene.on, world.scene.done.length, world.scene.node, world.scene.step, world.scene.at]
       : []),
+    ...(world.trip ? [world.trip.near, world.trip.threwAt ?? -1, world.trip.hitAt ?? -1] : []),
     d.ragdoll ? d.ragdoll.pos[6]! : -1,
     d.ragdoll ? d.ragdoll.pos[7]! : -1,
     d.ragdoll ? d.ragdoll.pos[8]! : -1,

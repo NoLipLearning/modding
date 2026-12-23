@@ -22,7 +22,7 @@ const MAX_STEER = 0.55;
 /** Half the car's footprint: width and length. */
 export const CAR_HALF = { x: 0.95, z: 2.4 };
 /** Seat offsets in the car's own frame (x left, z forward): driver, front passenger. */
-const SEATS: readonly { x: number; z: number }[] = [
+export const SEATS: readonly { x: number; z: number }[] = [
   { x: 0.4, z: -0.15 },
   { x: -0.4, z: -0.15 },
 ];
@@ -199,7 +199,8 @@ export function useCar(world: World): boolean {
   const o = world.officer;
   const mine = seatOf(world, oi);
   if (mine) {
-    if (Math.abs(mine.car.speed) > EXIT_SPEED) return true;
+    // A script's drive (`by`) lets them out where it ends, not on a second press of the key.
+    if (mine.car.by || Math.abs(mine.car.speed) > EXIT_SPEED) return true;
     mine.car.seats[mine.seat] = -1;
     o.seated = false;
     o.pos = carPoint(mine.car, DOORS[mine.seat]!);
@@ -231,7 +232,7 @@ export function updateSeated(world: World, input: PlayerInput): boolean {
       throttle: Math.max(-1, Math.min(1, input.move.z)),
       steer: Math.max(-1, Math.min(1, input.move.x)),
     };
-    if (input.flashlightToggle || input.siren) {
+    if ((input.flashlightToggle || input.siren) && !car.by) {
       if (input.siren) {
         car.siren = !car.siren;
         if (car.siren) car.lights = true;

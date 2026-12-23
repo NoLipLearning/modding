@@ -3,6 +3,7 @@
  * beard, hat, glasses, the drawn face), worked out on the graphics card so a crowd costs nothing.
  */
 import * as THREE from 'three';
+import { noSelfShadow } from './bodyLight';
 
 export const MOUTH_Y = 0.072;
 export type Bend = {
@@ -92,6 +93,7 @@ function bent(src: THREE.Material): Bent {
   vec3 u=bendHead(bP+a*.002)-bQ, v=bendHead(bP+b*.002)-bQ;
   objectNormal=normalize(transpose(mat3(uToHead))*cross(u,v)); }`,
         )
+        .replace('#include <shadowmap_vertex>', noSelfShadow('#include <shadowmap_vertex>'))
         .replace(
           '#include <begin_vertex>',
           '#include <begin_vertex>\ntransformed+=(uFromHead*vec4(bQ,1.)).xyz-(uFromHead*vec4(bP,1.)).xyz;',

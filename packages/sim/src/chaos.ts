@@ -69,7 +69,8 @@ export type ChaosOpts = {
 };
 
 const GRADES = ['S', 'A', 'B', 'C', 'D', 'F'];
-const COMMAND_IDS = Object.keys(COMMANDS) as (keyof typeof COMMANDS)[];
+// Without the K9 call, so the bot's old seeds still play the same (qa/k9Find.qa.test.ts covers it).
+const COMMAND_IDS = (Object.keys(COMMANDS) as (keyof typeof COMMANDS)[]).filter((id) => id !== 'k9');
 
 /**
  * A restless rookie: walks toward the suspect (around walls, kicking in a door that won't open) or
