@@ -146,6 +146,8 @@ export type SimEvent =
   | E<'bledOut', { after?: number }>
   /** `car`: in the car, not on foot. */
   | E<'flee', { car?: true }>
+  /** A runner nobody can see got down behind something (k9Track.ts). */
+  | E<'hide'>
   | E<'escaped', { car?: true }>
   | E<'takedown', { ok: boolean }>
   | E<'cuffed'>
@@ -405,8 +407,13 @@ export type SimEvent =
    */
   | E<'tell', { who: 'driver' | 'civilian'; kind: DangerKind; dur: number; civ?: string }>
   | E<'hordeShot', { id: string; hit: boolean }>
-  /** The K9 unit (sim/k9.ts): arrived, its sniff (or a find) alerted or came up clear, somebody petted him, he was sent after a runner, he has him (`si`), or he sat down with somebody frightened. */
-  | E<'k9', { result: 'arrived' | 'alert' | 'clear' | 'pet' | 'sent' | 'grab' | 'calm' }>
+  /** The K9 unit (sim/k9.ts): arrived, its sniff (or a find) alerted or came up clear, somebody petted him, he was sent after a runner, he has him (`si`), he sat down with somebody frightened, he took up the trail of somebody hiding, he found them (`si`), or he barks there. */
+  | E<
+      'k9',
+      {
+        result: 'arrived' | 'alert' | 'clear' | 'pet' | 'sent' | 'grab' | 'calm' | 'track' | 'found' | 'bark';
+      }
+    >
   /**
    * NPC life part 2: a nervous witness of a shooting pulled out a phone, as if calling it in. Only a
    * note in the log (no dialogue, no voice, no new call): `walker` is their index, `at` where they stand.
@@ -467,6 +474,7 @@ export const SIM_EVENT_TYPES = [
   'drip',
   'bledOut',
   'flee',
+  'hide',
   'escaped',
   'takedown',
   'cuffed',

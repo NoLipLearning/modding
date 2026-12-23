@@ -137,6 +137,7 @@ function sittable(world: World, { d, c }: Target): boolean {
     !!d &&
     d.hp > 0 &&
     !d.escaped &&
+    d.hide?.phase !== 'down' &&
     !d.ragdoll &&
     !d.brawl &&
     !d.windup &&

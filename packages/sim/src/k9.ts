@@ -2,8 +2,10 @@ import { dist2d, type Vec3 } from '@ci/shared';
 import { K9_HINT, makeBrain, type Brain } from './brain';
 import { officerSay, radio } from './mission';
 import { isCrisis, updateCalm, type K9Calm } from './k9Calm';
+import { updateBolt, type K9Bolt } from './k9Bolt';
 import { updateChase } from './k9Chase';
 import { dropFind, updateFind, type K9Find } from './k9Find';
+import { dropTrack, updateTrack, type K9Track } from './k9Track';
 import { findPath } from './nav';
 import { pointAt } from './points';
 import { createRng } from './rng';
@@ -20,7 +22,8 @@ import { DT, type World } from './types';
  * Chosen from the seed with its own dice, so it never moves the call's main random stream.
  */
 
-export type K9Mode = 'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean';
+export type K9Mode =
+  'stand' | 'walk' | 'sniff' | 'sit' | 'bark' | 'pet' | 'play' | 'tug' | 'lean' | 'drool' | 'low';
 export type K9Phase = 'waiting' | 'approach' | 'sniff' | 'result' | 'leaving' | 'gone';
 
 export type K9Unit = {
@@ -56,6 +59,13 @@ export type K9Unit = {
   find?: K9Find;
   found?: string[];
   pathAt?: number;
+  /** Hiding from gunfire (k9Bolt.ts), how many of `world.events` he has listened to, and whether people have booed a near miss. */
+  bolt?: K9Bolt;
+  heard?: number;
+  booed?: true;
+  /** Following somebody who hid (k9Track.ts), and the ones he could not get to. */
+  track?: K9Track;
+  tracked?: number[];
   /** Drugs on the driver: the dog will alert. */
   hit: boolean;
   /** Plan 16 N1: traits and a short memory. */
@@ -80,6 +90,13 @@ const PET_AGAIN_S = 2;
 const STAY_S = 20;
 /** Called out on purpose, he stays longer. */
 const STAY_ASKED_S = 60;
+/** No drugs, but now and then there is food in the car: he drools at it, and his handler owns up to it. */
+export const FOOD_CHANCE = 0.25;
+export const FOOD_LINES = [
+  "K9 Unit 9: that's not an alert. That's a cheeseburger.",
+  "K9 Unit 9: no drugs. There's food in there and he knows it.",
+  'K9 Unit 9: negative. Ignore the drool. He smells fries.',
+];
 /** Said while petting him, in turn. */
 export const PET_LINES = [
   "Hey, buddy. Yeah. Who's a good boy.",
@@ -131,7 +148,8 @@ export function k9Unit(world: World, at: number, home: Vec3): K9Unit {
   };
 }
 
-function ring(world: World): Vec3[] {
+/** Once round the stopped car. */
+export function ring(world: World): Vec3[] {
   const car = pointAt(world, 'suspectCar')!;
   const out: Vec3[] = [];
   for (let i = 0; i <= 8; i++) {
@@ -190,9 +208,11 @@ export function canPet(world: World): boolean {
   if (
     !k ||
     isCrisis(world) ||
+    k.bolt ||
     k.chase ||
     k.calm ||
     k.find ||
+    k.track ||
     (k.phase !== 'result' && k.phase !== 'leaving') ||
     !o.alive ||
     o.down ||
@@ -248,12 +268,15 @@ function setPhase(world: World, phase: K9Phase): void {
 export function updateK9(world: World): void {
   const k = world.k9;
   if (!k || k.phase === 'gone') return;
+  if (updateBolt(world)) return heel(world);
   if (updateChase(world)) {
     delete k.calm;
+    dropTrack(world);
     dropFind(world);
     return;
   }
   if (beingPetted(world)) return heel(world);
+  if (updateTrack(world)) return heel(world);
   if (!k.find && updateCalm(world)) return;
   if (updateFind(world)) return heel(world);
   switch (k.phase) {
@@ -282,13 +305,19 @@ export function updateK9(world: World): void {
       break;
     case 'sniff':
       if (step(world, SNIFF)) {
-        k.dog.mode = k.hit ? 'sit' : 'stand';
+        const dice = createRng((world.seed ^ 0xf00d) >>> 0);
+        const food = !k.hit && dice.next() < FOOD_CHANCE;
+        k.dog.mode = k.hit ? 'sit' : food ? 'drool' : 'stand';
+        const car = pointAt(world, 'suspectCar');
+        if (food && car) k.dog.yaw = Math.atan2(car.x - k.dog.pos.x, car.z - k.dog.pos.z);
         world.events.push({ t: world.t, type: 'k9', result: k.hit ? 'alert' : 'clear' });
         radio(
           world,
           k.hit
             ? `${K9_NAME}: positive alert on the driver's side. ${DOG_NAME} says that's probable cause.`
-            : `${K9_NAME}: nothing. ${DOG_NAME} would like it noted he is still a good boy.`,
+            : food
+              ? dice.pick(FOOD_LINES)
+              : `${K9_NAME}: nothing. ${DOG_NAME} would like it noted he is still a good boy.`,
         );
         setPhase(world, 'result');
       }

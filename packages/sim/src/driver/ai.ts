@@ -16,6 +16,7 @@ import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBA
 import { brawl } from './brawl';
 import {
   actedPose,
+  BODY_POSES,
   cuffedArms,
   endDoing,
   layBeats,
@@ -511,7 +512,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       else if (d.intent === 'flee' && d.compliance < 60) checkFlee(world, dist);
       break;
     case 'kneeling':
-      target = POSES.kneel;
+      target = d.hide?.phase === 'down' ? BODY_POSES.crouch : POSES.kneel;
       if (d.t > 1.7 && !d.stayKneel) setState(world, 'prone');
       break;
     case 'prone':
@@ -551,7 +552,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         }
       }
       const fleeTo = d.extra?.fleeTo ?? world.incident.roles.driver.fleeTo;
-      const goal = d.dashTo ?? (fleeTo ? pointAt(world, fleeTo) : null);
+      const hideAt = d.hide?.phase === 'run' ? d.hide.at : undefined;
+      const goal = hideAt ?? d.dashTo ?? (fleeTo ? pointAt(world, fleeTo) : null);
       // Dec 19: a runner blinded by spray is slow and veers, and may trip; a healthy one gets going over a second.
       const blindRunner = blindRun(world);
       if (blindRunner.quit) {
@@ -574,7 +576,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
           const ragdoll = startRagdoll(world, 'fall');
           setState(world, 'prone');
           world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll });
-        } else if (dist2d(d.pos, goal) < 0.6 && !d.escaped && !d.dashTo) escape(world);
+        } else if (dist2d(d.pos, goal) < 0.6 && !d.escaped && !d.dashTo && !hideAt) escape(world);
         break;
       }
       const ax = d.pos.x - o.pos.x;

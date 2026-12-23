@@ -1,5 +1,5 @@
 import { partnerCuts, type CamCut } from './partnerCams';
-import { dogCut, DOG_CHASE_LINES, DOG_PET_LINES } from './dogCam';
+import { dogCut, DOG_CHASE_LINES, DOG_FIND_LINES, DOG_PET_LINES, HIDE_LINES } from './dogCam';
 import { aboutPerson, type SimEvent } from '@ci/shared';
 import { headlineFor, type Recording, type Review } from '@ci/sim';
 import { buildTimeline, type Chapter, type Marker } from './timeline';
@@ -71,6 +71,7 @@ export type VideoPlan = {
 /** Slow-motion speed just before a freeze frame. */
 export const SLOW_MO = 0.35;
 const SLOW_LEAD = 1;
+const DOG_LINES = { chase: DOG_CHASE_LINES, find: DOG_FIND_LINES, pet: DOG_PET_LINES };
 const WHITE = '#ffffff';
 const YELLOW = '#ffd34d';
 const RED = '#ff3b30';
@@ -83,6 +84,7 @@ const ACTION: readonly SimEvent['type'][] = [
   'taser',
   'beanbag',
   'flee',
+  'hide',
   'takedown',
   'cuffed',
   'down',
@@ -513,6 +515,8 @@ export function buildPlan(
             ]),
       ),
     });
+  const hid = first('hide');
+  if (hid) vo.push({ t: hid.t, text: P('hide', HIDE_LINES) });
   const td = first('takedown', (e) => e.ok);
   if (td) vo.push({ t: td.t, text: S(td, `The officer takes the ${who} to the ground.`) });
   const dn = first('down');
@@ -725,8 +729,7 @@ export function buildPlan(
     rec,
     freezes.filter((f) => weight(f) > 0).map((f) => f.t),
   );
-  if (dog)
-    vo.push({ t: dog.cut[0], text: P('dogCam', dog.kind === 'chase' ? DOG_CHASE_LINES : DOG_PET_LINES) });
+  if (dog) vo.push({ t: dog.cut[0], text: P('dogCam', DOG_LINES[dog.kind]) });
   const summary = summaryLines(rec, review);
   const news = headlineFor(review);
   const press = pressStatement(rec, review, P);
