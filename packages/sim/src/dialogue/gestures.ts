@@ -21,6 +21,8 @@ type Spoken = {
   id?: string;
   text: string;
   dur?: number;
+  /** Which officer is speaking, in co-op. */
+  oi?: number;
 };
 export type LineAct = { at: number; who: string; do: BeatName; hand?: 'left' };
 
@@ -44,7 +46,7 @@ export function canGesture(world: World, who: string): boolean {
   if (s?.busy && (s.arms !== 'free' || !['stand', 'sit', 'lean'].includes(s.body))) return false;
   if (!('state' in p) || !('temper' in p)) return CIV_TALKS.includes((p as Civilian).state) && world.driver.brawl !== (p as Civilian).id; // prettier-ignore
   const d = p as Driver;
-  return TALKS.includes(d.state) && d.hp > 0 && !d.ragdoll && !d.slump && !d.fight?.stage && !windingUp(d); // prettier-ignore
+  return TALKS.includes(d.state) && d.hp > 0 && !d.ragdoll && !d.slump && !d.fight?.stage && !d.walkBack && !windingUp(d); // prettier-ignore
 }
 
 const speaker = (e: Spoken): string =>
@@ -67,7 +69,8 @@ export function lineActs(world: World, e: Spoken): LineAct[] {
   // They listen only to someone near enough to be talking to them.
   if (who === 'officer') {
     const near = personOf(world, to!);
-    beats = near && dist2d(near.pos, world.officer.pos) < EARSHOT ? beats.filter((b) => b.who) : [];
+    const from = world.officers[e.oi ?? 0] ?? world.officer;
+    beats = near && dist2d(near.pos, from.pos) < EARSHOT ? beats.filter((b) => b.who) : [];
   }
   return beats.slice(0, MOST).map((b) => {
     const by = b.who ?? who;
