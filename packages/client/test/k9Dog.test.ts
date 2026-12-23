@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { WRONG_THINGS } from '@ci/sim';
+import { HOLD_KINDS } from '../src/render/carryKit';
 import { gestureDur, gestureLook, petAt } from '../src/render/gestures';
 import { readDog, wantFor, type DogMode } from '../src/render/dogView';
 import { dogMotion } from '../src/render/k9Motion';
@@ -12,6 +14,10 @@ const PAWS = ['fcL', 'fcR', 'hdL', 'hdR'] as const;
 const dt = 1 / 60;
 
 describe('the K9 model', () => {
+  it('has a prop for every wrong thing he can bring', () => {
+    for (const k of [...Object.keys(WRONG_THINGS), 'baggie']) expect(HOLD_KINDS).toContain(k);
+  });
+
   it('is small enough to load quickly and every point hangs on a real joint', () => {
     expect(file.length).toBeLessThan(700 * 1024);
     const joints = Object.keys(model.head.joints).length;
@@ -25,7 +31,7 @@ describe('the K9 model', () => {
     }
   });
 
-  it.each([0.4, 0.7, 1.1, 1.6, 2.1, 2.6])('planted paws do not skate at %s m/s', (v) => {
+  it.each([0.4, 0.7, 1.1, 1.6, 2.1, 2.6, 6.6])('planted paws do not skate at %s m/s', (v) => {
     const dog = dogMotion(model.head.joints, model.head.size * 1.3);
     const at = new THREE.Vector3();
     const was = PAWS.map(() => new THREE.Vector3());
@@ -51,12 +57,12 @@ describe('the K9 model', () => {
   });
 
   it('changes between every pair of moves without a snap or a paw through the floor', () => {
-    const modes: DogMode[] = ['stand', 'walk', 'sniff', 'sit', 'pet', 'play', 'bark'];
+    const modes: DogMode[] = ['stand', 'walk', 'sniff', 'sit', 'pet', 'play', 'bark', 'tug', 'lean'];
     const at = new THREE.Vector3();
     for (const a of modes)
       for (const b of modes) {
         const dog = dogMotion(model.head.joints, model.head.size * 1.3);
-        const speed = (m: DogMode) => (m === 'walk' ? 2.6 : m === 'sniff' ? 1.1 : 0);
+        const speed = (m: DogMode) => (m === 'walk' ? 6.6 : m === 'sniff' ? 1.1 : 0);
         let head: THREE.Vector3 | null = null;
         for (let i = 0; i < 150; i++) {
           const m = i < 60 ? a : b;
@@ -71,6 +77,20 @@ describe('the K9 model', () => {
           head = at.clone();
         }
       }
+  });
+
+  it('leans to his left, where the leg is, with his paws where they were', () => {
+    const at = (m: DogMode, k: string) => {
+      const dog = dogMotion(model.head.joints, model.head.size * 1.3);
+      for (let i = 0; i < 180; i++) dog.step(dt, wantFor(m, 0, 0, i * dt, 0));
+      dog.root.updateMatrixWorld(true);
+      return dog.bone[k]!.getWorldPosition(new THREE.Vector3());
+    };
+    // His head comes over against a thigh whose middle is about 0.27 m away, and not through it.
+    const over = at('lean', 'head').x;
+    expect(over).toBeGreaterThan(0.05);
+    expect(over).toBeLessThan(0.18);
+    for (const k of PAWS) expect(at('lean', k).distanceTo(at('sit', k)), k).toBeLessThan(0.03);
   });
 });
 
