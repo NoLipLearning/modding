@@ -64,7 +64,7 @@ export type SceneCause = (typeof SCENE_CAUSES)[number];
 
 /**
  * "drunk", "!drunk", a flag's name, or a list that must all hold. Also `type:stoner` (the driver's
- * personality) and `var:record=warrant` (a rolled word of the call's story).
+ * personality), `var:record=warrant` (a rolled word of the call's story) and `broke:window` (that scene was cut short).
  */
 const If = z.union([z.string(), z.array(z.string()).min(1)]);
 export type SceneIf = z.infer<typeof If>;

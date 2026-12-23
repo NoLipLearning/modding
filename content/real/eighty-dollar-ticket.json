@@ -279,7 +279,6 @@
     {
       "id": "resolve",
       "text": "Settle the eighty dollars",
-      "nudge": "Twelve, how's that ticket coming?",
       "done": {
         "any": [
           {
@@ -3592,6 +3591,122 @@
       "acted": true
     },
     {
+      "id": "shaken",
+      "within": 12,
+      "if": ["broke:window", "seated", "!left:leave", "!pulledOut"],
+      "when": {
+        "not": {
+          "flag": "left:leave"
+        }
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel",
+                "face": "alarmed"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "No, sir. No. I'm not sitting here for that.",
+              "gap": 1.2,
+              "beats": [
+                {
+                  "do": "shake",
+                  "on": "No"
+                },
+                {
+                  "hand": "left",
+                  "do": "wave",
+                  "on": "sitting"
+                },
+                {
+                  "do": "shake",
+                  "on": "for that"
+                }
+              ]
+            },
+            {
+              "window": 1
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "drive": "leave"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "acted": true
+    },
+    {
+      "id": "settled",
+      "within": 2000,
+      "if": ["broke:window", "seated"],
+      "when": {
+        "all": [
+          {
+            "flag": "left:leave"
+          },
+          {
+            "any": [
+              {
+                "flag": "signed"
+              },
+              {
+                "flag": "letGo"
+              },
+              {
+                "flag": "wroteRefused"
+              }
+            ]
+          }
+        ]
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 4
+            }
+          ],
+          "branch": [
+            {
+              "if": "letGo",
+              "next": "warm"
+            },
+            {
+              "next": "cold"
+            }
+          ]
+        },
+        {
+          "id": "warm",
+          "steps": [],
+          "end": 1,
+          "reason": "warned"
+        },
+        {
+          "id": "cold",
+          "steps": [],
+          "end": 1,
+          "reason": "ticketed"
+        }
+      ],
+      "acted": true
+    },
+    {
       "id": "drive",
       "within": 2000,
       "when": {
@@ -3728,7 +3843,7 @@
           }
         ]
       },
-      "ignores": ["gun", "order", "hit", "tased", "cuffed"],
+      "ignores": ["gun", "order", "hit", "tased", "cuffed", "shot"],
       "start": "out",
       "nodes": [
         {
@@ -4627,7 +4742,7 @@
       "id": "custody",
       "within": 9,
       "if": "cuffed",
-      "ignores": ["gun", "order", "hit", "tased", "cuffed"],
+      "ignores": ["gun", "order", "hit", "tased", "cuffed", "shot"],
       "start": "start",
       "nodes": [
         {

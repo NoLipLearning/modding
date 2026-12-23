@@ -351,4 +351,120 @@ describe('the eighty dollar ticket', { timeout: 90_000 }, () => {
     for (let seed = 1; seed <= 200; seed++)
       expect(callLooks(CALL, seed).driver.hat, `seed ${seed}`).toBeUndefined();
   });
+
+  // ---- the six ways the fresh-eyes review broke it (Dec 23) ----
+  /** At the window with the talk going, looking at the driver. */
+  const talking = (seed: number, seconds = 12): World => {
+    const w = make(seed);
+    walkTo(w, 'driverDoor', 0.6);
+    until(
+      w,
+      seconds,
+      () => false,
+      () => face(w, w.driver.pos),
+    );
+    return w;
+  };
+  /** A weapon out and away again, in about half a second. */
+  const flash = (w: World, weapon = 1) => {
+    go(w, { weapon } as Partial<PlayerInput>);
+    until(w, 0.6, () => false);
+    go(w, { weapon: 0 });
+  };
+  /** Stopped by a patrol car across the road, with the officer at the truck door. */
+  const boxed = (seed: number): World => {
+    const w = make(seed);
+    const c = unit(w);
+    c.pos = { x: -2.3, y: 0, z: 150 };
+    c.yaw = Math.PI / 2;
+    walkTo(w, 'driverDoor', 0.6);
+    until(
+      w,
+      420,
+      () => flag(w, 'left:leave'),
+      () => face(w, w.driver.pos),
+    );
+    w.officer.pos = { x: 0, y: 0, z: 140 };
+    expect(until(w, 60, () => flag(w, 'boxedIn'))).toBe(true);
+    walkTo(w, 'driverDoor', 0.7);
+    expect(
+      until(
+        w,
+        60,
+        () => sceneChoices(w).some((x) => x.choice.use),
+        () => face(w, w.driver.pos),
+      ),
+    ).toBe(true);
+    return w;
+  };
+
+  it.each([1, 2])(
+    'a weapon (%s) out and away again at the window does not end the talk for good',
+    (weapon) => {
+      const w = talking(21);
+      flash(w, weapon);
+      expect(until(w, 40, () => flag(w, 'left:leave'))).toBe(true);
+    },
+  );
+
+  it('a shot into the air in the yard still leaves a way to get them out', () => {
+    const w = boxed(22);
+    go(w, { yaw: Math.PI, pitch: -1.2, weapon: 1 });
+    for (let i = 0; i < 40; i++) go(w, { yaw: Math.PI, pitch: -1.2, aim: true });
+    go(w, { yaw: Math.PI, pitch: -1.2, aim: true, fire: true });
+    expect(w.events.some((e) => e.type === 'shot')).toBe(true);
+    go(w, { weapon: 0 });
+    const pull = () => sceneChoices(w).some((x) => x.choice.use);
+    expect(until(w, 60, pull, () => face(w, w.driver.pos))).toBe(true);
+    go(w, { ...face(w, w.driver.pos), interact: true });
+    expect(until(w, 5, () => flag(w, 'pulledOut'))).toBe(true);
+  });
+
+  it.each([
+    ['Give it back, warn her', 'letGo', 'warned'],
+    ['Write "refused" and leave it', 'wroteRefused', 'refused'],
+    ['Let her sign it', 'signed', 'signed'],
+  ])('a gun drawn just after "%s" still ends the call', (pick, done, ending) => {
+    const w = make(23);
+    walkTo(w, 'driverDoor', 0.6);
+    const at = () => {
+      const c = sceneChoices(w).find((x) => x.choice.label === pick);
+      return { ...face(w, w.driver.pos), ...(c ? { ask: c.id } : {}) };
+    };
+    expect(until(w, 420, () => flag(w, done), at)).toBe(true);
+    flash(w);
+    expect(until(w, 60, () => w.mission.ended)).toBe(true);
+    expect(endedAs(w)).toBe(ending);
+  });
+
+  it('an empty truck stays where it is', () => {
+    const w = boxed(24);
+    go(w, { interact: true });
+    expect(until(w, 5, () => flag(w, 'pulledOut'))).toBe(true);
+    unit(w).pos = { x: 60, y: 0, z: 60 };
+    const was = { ...stopCar(w)!.pos };
+    until(w, 8, () => false);
+    expect(dist2d(stopCar(w)!.pos, was)).toBeLessThan(0.5);
+  });
+
+  it('shot while pulling away, the truck does not go on without its driver', () => {
+    const w = atWindow([], 25);
+    expect(flag(w, 'left:leave')).toBe(true);
+    go(w, { weapon: 1 });
+    let hit = false;
+    for (let i = 0; i < 60 && !hit; i++) {
+      const aim = { ...face(w, w.driver.pos, 0.9), aim: true };
+      go(w, { ...aim, fire: i > 6 && i % 8 === 0 });
+      hit = w.driver.state !== 'in_car';
+    }
+    expect(hit).toBe(true);
+    const was = { ...stopCar(w)!.pos };
+    until(w, 10, () => false);
+    expect(dist2d(stopCar(w)!.pos, was)).toBeLessThan(8);
+  });
+
+  it('dispatch says what is left to do as something to do', () => {
+    // It goes in the middle of a sentence: "Suggest you ...".
+    for (const o of CALL.objectives!) expect(o.nudge ?? o.text).not.toMatch(/twelve|\?/i);
+  });
 });

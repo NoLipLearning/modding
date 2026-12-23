@@ -201,6 +201,9 @@ function word(w: World, text: string): boolean {
     const [k, v] = arg.split('=');
     return (d.story?.vars[k!] ?? '') === v;
   }
+  // "broke:window": the scene of that id was cut short by something it wasn't written for.
+  if (kind === 'broke')
+    return !!w.scene?.done.some((x) => x.how === 'broken' && w.incident.scenes?.[x.i]?.id === arg);
   if (kind === 'record') return d.story?.vars.record === arg;
   if (kind === 'version') return d.story?.cast === arg;
   if (kind === 'apart') {
@@ -599,7 +602,10 @@ function offScript(world: World): SceneCause | undefined {
     const c = CAUSES[world.events[s.seen]!.type];
     if (!c) continue;
     if (ROUGH.includes(c)) s.rough = true;
-    if (!ignores.includes(c)) cause ??= c;
+    // Shots that miss can be played through; one that puts them out of their seat can't.
+    const e = world.events[s.seen]!;
+    const felled = e.type === 'shot' && e.hit?.kind === 'driver' && world.driver.state !== 'in_car';
+    if (felled || !ignores.includes(c)) cause ??= c;
   }
   if (cause) s.free = true;
   const drawn = armedPlayer(world);

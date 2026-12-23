@@ -71,7 +71,7 @@ with the file.
 | `orders` | An order with its own part: `{ "ground": "noWay" }`. The order is given and he does it or not by the usual rules, then the part `noWay` plays. Use `if: "kneeling"` in it to tell which. |
 | `broken` | What the person it is with says when it stops early, by cause. One line each time. |
 | `away` | The officer walks off further than `dist`: the scene waits, and these are said after them, in order. It picks up where it was when they come back. |
-| `ignores` | Causes that don't stop it, such as `["gun"]` for a scene where guns are already out. |
+| `ignores` | Causes that don't stop it, such as `["gun"]` for a scene where guns are already out. With `shot`, a hit that puts the suspect out of the car still does. |
 | `acted` | `true`: everyone acts out their lines and listens with their body, from the words alone, and lips shape the words. |
 | `props` | Loose things the scene moves (only a cake so far; ask for more). |
 
@@ -152,6 +152,8 @@ One of these words, or a flag's name. Put `!` in front for "not". A list means a
   `record:suspended`)
 - Which version of the story is true this time: `version:plate`, the `id` of an entry in the story's
   `cast` (give the entries an `id` if they have none)
+- An earlier scene was cut short (a gun, a shot): `broke:window`, the scene's `id`. For the scene that picks up
+  what is left, so the call can't get stuck
 - Two people out of each other's earshot: `apart:kara,driver,8` (at least 8 metres)
 
 ## What the player can do in the middle of it
