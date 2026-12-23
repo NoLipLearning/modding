@@ -113,3 +113,6 @@ costs you time, in the form "do this, because that happened".
 - Before calling a red browser check "old noise", read its error in the GitHub e2e log and play that one thing on the live build (Dec 23): of the
   checks red since Dec 21, five were only out of date (a tap of T now asks the first question, not "hands"; a case has five endings) and the "scene
   grows over ten calls" one counted before the town was drawn again. Checks nobody trusts hide the real break.
+- The raccoons (Dec 23): grown as soft shapes (`raccoonMesh.ts`), moved by `raccoonRig.ts`, placed by `raccoonView.ts`; look at `/raccoons.html?show=crowd|dead`.
+  The rules say where they are ten times a second. Easing towards the last spot made their speed pulse and drew them 29 cm behind the bullet;
+  carrying on the way they were going, on a spring, fixed both. A new move starts from where the body is and how fast it is going, never a cross-fade.
