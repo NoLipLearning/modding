@@ -64,6 +64,7 @@ describe('beanbag shotgun', () => {
     const w = withBeanbag();
     const lg = w.officer.longGun!;
     lg.mag = 0;
+    lg.spare = 5;
     step(w, { ...emptyInput(w), weapon: 4, fire: true });
     expect(w.events.some((e) => e.type === 'dryFire')).toBe(true);
     step(w, { ...emptyInput(w), weapon: 4, reload: true });

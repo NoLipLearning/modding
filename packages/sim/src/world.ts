@@ -54,6 +54,7 @@ import { updateCars, updateSeated } from './vehicle';
 import { placeStopCar, updateStopCar } from './stopCar';
 import { updatePassing } from './passing';
 import { updateTraffic, updateWalkers } from './traffic';
+import { fleetCalls, updateFleet } from './fleet';
 import { updateSpikes } from './spikes';
 import { updatePursuit } from './pursuit';
 import { shoveFromChase } from './pursuitTraffic';
@@ -633,6 +634,9 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
         asSuspect(world, targetSuspect(world), () =>
           issueCommand(world, keys.command as CommandId, !!keys.firm),
         );
+      // Between calls the radio still reaches fleet services, and nobody else.
+      if (world.opts.patrol && input.command && (fleetCalls(world) as string[]).includes(input.command))
+        issueCommand(world, input.command as CommandId);
       if (keys.ask) asSuspect(world, targetSuspect(world), () => talkInput(world, keys.ask!, !!keys.firm));
       if (keys.spokenAsk) delete world.floor.spokenAsk;
       // Plan 13 step 11: in the horde arena the use key picks up things to swing.
@@ -651,6 +655,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updatePassing(world);
   shoveFromChase(world);
   updateSpikes(world);
+  updateFleet(world);
   updateTries(world);
   updateWalkers(world);
   updateFires(world);
@@ -839,7 +844,11 @@ export function stateHash(world: World): string {
     d.ragdoll ? d.ragdoll.pos[8]! : -1,
     ...world.officers.slice(1).flatMap((x) => [x.pos.x, x.pos.z, x.yaw, x.hp]),
     ...world.extras.flatMap((x) => [x.state, x.pos.x, x.pos.z, x.intent]),
-    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0]),
+    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0, c.wear ?? 0]),
+    ...(world.fleet?.jobs ?? []).flatMap((j) => [j.kind, j.phase, j.pos.x, j.pos.y, j.pos.z]),
+    ...(world.fleet?.crate
+      ? [world.fleet.crate.pos.x, world.fleet.crate.pos.z, world.fleet.crate.got.length]
+      : []),
     ...world.walkers.flatMap((w) => [w.pos.x, w.pos.z, w.life?.phase ?? '', w.life?.goal?.dest ?? -1]),
     ...(world.critters
       ? [world.critters.rng, world.critters.killed, ...world.critters.list.flatMap((c) => [c.x, c.z, c.st])]
