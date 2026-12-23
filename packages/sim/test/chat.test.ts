@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { SimEvent } from '@ci/shared';
 import { emptyInput, micLineEnabled, step, type World } from '../src/index';
-import { HOOKS, PERSONALITIES } from '../src/driver/personality';
+import { PERSONALITIES } from '../src/driver/personality';
 import { aimAtDriver, heard, makeWorld, run } from './helpers';
 
 type Spoken = Extract<SimEvent, { type: 'speak' | 'cmd' | 'ask' }>;

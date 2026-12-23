@@ -126,6 +126,7 @@
     },
     "pizza": {
       "name": "Man Waiting for Gas",
+      "sex": "m",
       "start": "pumpSide",
       "say": ["Is he done?", "Is the other one working?"]
     },

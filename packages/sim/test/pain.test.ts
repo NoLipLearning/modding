@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { IncidentSchema } from '@ci/shared';
 import { painOf, SPRAY_LINES } from '../src/driver/yelps';
-import { makeWorld, incident, level } from './helpers';
+import { incident, level } from './helpers';
 import { createWorld } from '../src/index';
 import { giveUp } from '../src/driver/struggle';
 import shoplifterJson from '../../../content/incidents/shoplifter.json';
