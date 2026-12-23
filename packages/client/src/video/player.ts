@@ -369,7 +369,7 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();
-    else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
+    else if (e.type === 'radio') sfx.radio(Math.min(1.2, e.text.length * 0.06));
     else if (e.type === 'cmd' || (e.type === 'ask' && e.spoken)) {
       // Mic mode: your own voice, as you said it on the call (or the game voice, or silence: the player's pick).
       const mode = replayVoice();
@@ -869,7 +869,6 @@ export function createVideoPlayer(d: VideoDeps) {
     if (phase === 'dispatch') {
       const lines = plan.dispatch?.lines ?? [];
       while (di < lines.length && phaseT >= lines[di]!.at) {
-        if (di === 0) sfx.radio(0.4);
         void say(lines[di++]!.text, 'dispatch', false, 1, undefined, 'dispatch');
       }
       if (phaseT >= (plan.dispatch?.hold ?? 0)) {

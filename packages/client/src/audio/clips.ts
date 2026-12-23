@@ -13,7 +13,7 @@ import {
 } from '@ci/shared';
 import { record } from './ledger';
 import { castTone, effort, toneFor } from './voiceTone';
-import { audioGraph, audioLog, getVolumes, whenAudioReady } from './sfx';
+import { audioGraph, audioLog, getVolumes, PLACED_MAKE_UP, whenAudioReady } from './sfx';
 
 /**
  * Recorded voice lines (see tools/voices.ts). `voice/index.json` lists every clip on disk, your
@@ -230,7 +230,7 @@ export function duckRadio(factor: number): void {
  * Puts a voice where its speaker stands, so you can tell who is talking and from which side. Only
  * the direction: how loud it is at that distance is already worked out by the caller.
  */
-function placed(ctx: AudioContext, at: Vec3 | undefined, dest: AudioNode): AudioNode {
+function placed(ctx: AudioContext, at: Vec3 | undefined, dest: AudioNode, makeUp = 1): AudioNode {
   if (!at || typeof ctx.createPanner !== 'function') return dest;
   const p = ctx.createPanner();
   p.panningModel = 'HRTF';
@@ -239,7 +239,9 @@ function placed(ctx: AudioContext, at: Vec3 | undefined, dest: AudioNode): Audio
   p.positionX.value = at.x;
   p.positionY.value = at.y || 1.5;
   p.positionZ.value = at.z;
-  p.connect(dest);
+  const g = ctx.createGain();
+  g.gain.value = makeUp;
+  p.connect(g).connect(dest);
   return p;
 }
 
@@ -256,6 +258,11 @@ function heard(ctx: AudioContext): number {
   ear = Math.abs(guess - s) < 0.08 ? guess + (s - guess) * 0.08 : s;
   earAt = now;
   return ear;
+}
+
+/** The rate a clip of `length` seconds is played at to be over `within` seconds: never slower than asked for. */
+export function rateToFit(rate: number, length: number, within: number): number {
+  return Math.max(rate, length / within);
 }
 
 /**
@@ -281,6 +288,8 @@ export function playClip(
   slot?: string,
   reaction?: VocalReaction,
   how?: Delivery,
+  /** The most time the clip has: one that would run longer is said a little quicker, never cut short. */
+  within = Infinity,
 ): { seconds: number; stop: () => void } | null {
   const g = audioGraph();
   if (!g) return null;
@@ -319,10 +328,11 @@ export function playClip(
   // A man's take said by a woman (or the other way round) is played higher (or lower): see voiceTone.ts.
   if (id.startsWith('cast/')) rate *= castTone(slot);
   else if (!reaction) rate *= toneFor(slot, voice);
+  rate = rateToFit(rate, Math.min(length, buf.duration), within);
   src.playbackRate.value = rate;
   // The officer's own voice stays dry (no room reverb); everyone else sits in the room's space.
   const bus = radio ? g.radio : voice === 'officer' && muffle === undefined ? g.dry : g.sfx;
-  const dest = radio ? bus : placed(g.ctx, at, bus);
+  const dest = radio ? bus : placed(g.ctx, at, bus, PLACED_MAKE_UP);
   if (muffle) {
     const lp = g.ctx.createBiquadFilter();
     lp.type = 'lowpass';

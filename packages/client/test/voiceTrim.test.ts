@@ -13,15 +13,28 @@ const lengths = read<{ seconds: Record<string, number> }>(
 const cast = read<{ seconds: Record<string, number> }>('../../../content/voices/cast.json').seconds;
 const levels = read<Record<string, number>>('../public/voice/castLevels.json');
 
-describe("people's own takes are brought up to talking level", () => {
-  test('soft takes have a gain, within limits, and only for takes there are', () => {
+describe("people's own takes are brought to talking level", () => {
+  test('every take has a gain, within limits, and only for takes there are', () => {
     expect(Object.keys(levels).length).toBeGreaterThan(500);
     for (const [id, gain] of Object.entries(levels)) {
       expect(cast[id], id).toBeGreaterThan(0);
-      expect(gain, id).toBeGreaterThan(1);
-      expect(gain, id).toBeLessThanOrEqual(5);
+      expect(gain, id).toBeGreaterThanOrEqual(0.4);
+      expect(gain, id).toBeLessThanOrEqual(12);
     }
   });
+});
+
+test('the shared voices that were recorded softly are lifted as a whole, not only evened out among themselves', () => {
+  // Measured Dec 23: civilians were recorded about 14 dB under the people with takes of their own.
+  const median = (voice: string) => {
+    const g = Object.entries(trim.clips)
+      .filter(([id]) => id.startsWith(`${voice}/`))
+      .map(([, c]) => c[2])
+      .sort((a, b) => a - b);
+    return g[g.length >> 1]!;
+  };
+  expect(median('civilian')).toBeGreaterThan(3);
+  expect(median('officer')).toBeLessThan(1.5);
 });
 
 describe('voice clips are played without their dead air', () => {
@@ -36,8 +49,8 @@ describe('voice clips are played without their dead air', () => {
     for (const [id, [from, seconds, gain]] of Object.entries(trim.clips)) {
       expect(from, id).toBeGreaterThanOrEqual(0);
       expect(seconds, id).toBeGreaterThan(0.09);
-      expect(gain, id).toBeGreaterThanOrEqual(0.6);
-      expect(gain, id).toBeLessThanOrEqual(1.6);
+      expect(gain, id).toBeGreaterThanOrEqual(0.4);
+      expect(gain, id).toBeLessThanOrEqual(12);
       expect(Math.abs((lengths[id] ?? -1) - seconds), id).toBeLessThan(0.011);
     }
   });
