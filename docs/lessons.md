@@ -110,3 +110,6 @@ costs you time, in the form "do this, because that happened".
   `dt`, and a steady run shook whenever a picture came late. Film faces changing with `/faces.html?show=film`, not just holding still.
 - A spring that smooths drawn bodies also eats the acting (Dec 23): nods and hands landed an eighth of a second or more after the word, whatever the
   keys said. Judge a gesture on what is drawn (`life.ts`), not on its keys: the spring now aims ahead along the way a joint is going.
+- Before calling a red browser check "old noise", read its error in the GitHub e2e log and play that one thing on the live build (Dec 23): of the
+  checks red since Dec 21, six were only out of date (a tap of T now asks the first question, not "hands"; a case has five endings) and the "scene
+  grows over ten calls" one counted before the town was drawn again. Checks nobody trusts hide the real break.
