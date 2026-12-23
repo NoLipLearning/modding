@@ -58,7 +58,8 @@
   "unit-13",
   "shared",
   "walkon",
-  "ride-along"
+  "ride-along",
+  "fire-department"
  ],
  "people": [
   {
@@ -347,6 +348,306 @@
     "seed": 7
    },
    "hint": "A relaxed man in his thirties with a low, flat, amused voice",
+   "lines": []
+  },
+  {
+   "id": "b-fire-0",
+   "group": "bystander",
+   "name": "Fire Captain",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "Go, go, go, go!",
+   "where": "Any fire",
+   "slot": "fire/0",
+   "sex": "m",
+   "look": {
+    "skin": 14923158,
+    "top": 2829363,
+    "bottom": 2829363,
+    "hair": 3876376,
+    "sex": "m",
+    "build": "heavy",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "chiefHelmet",
+    "hairdo": "short"
+   },
+   "hint": "A heavy man of fifty with a big gravelly bark, used to a megaphone",
+   "lines": []
+  },
+  {
+   "id": "b-fire-1",
+   "group": "bystander",
+   "name": "First Hose",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "I got it! I got it! I don't got it!",
+   "where": "Any fire",
+   "slot": "fire/1",
+   "sex": "m",
+   "look": {
+    "skin": 7226928,
+    "top": 10718312,
+    "bottom": 10718312,
+    "hair": 11031082,
+    "sex": "m",
+    "build": "average",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "fireHelmet",
+    "hairdo": "short"
+   },
+   "hint": "A man of thirty, loud and cocky, cracking under pressure",
+   "lines": []
+  },
+  {
+   "id": "b-fire-2",
+   "group": "bystander",
+   "name": "Behind First Hose",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "Hold it! Hold it down!",
+   "where": "Any fire",
+   "slot": "fire/2",
+   "sex": "f",
+   "look": {
+    "skin": 10119754,
+    "top": 2829363,
+    "bottom": 2829363,
+    "hair": 5913122,
+    "sex": "f",
+    "build": "stocky",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "fireHelmet",
+    "hairdo": "bun"
+   },
+   "hint": "A strong woman of thirty-five, bossy and straining",
+   "lines": []
+  },
+  {
+   "id": "b-fire-3",
+   "group": "bystander",
+   "name": "Second Hose",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "Get out of the way! Get out of the way!",
+   "where": "Any fire",
+   "slot": "fire/3",
+   "sex": "f",
+   "look": {
+    "skin": 12948340,
+    "top": 2829363,
+    "bottom": 2829363,
+    "hair": 986122,
+    "sex": "f",
+    "build": "slim",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "fireHelmet",
+    "hairdo": "bob"
+   },
+   "hint": "A cheerful woman of twenty-five who shouts sorry at everyone",
+   "lines": []
+  },
+  {
+   "id": "b-fire-4",
+   "group": "bystander",
+   "name": "Behind Second Hose",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "I'm right behind you!",
+   "where": "Any fire",
+   "slot": "fire/4",
+   "sex": "m",
+   "look": {
+    "skin": 14727318,
+    "top": 10718312,
+    "bottom": 10718312,
+    "hair": 9071162,
+    "sex": "m",
+    "build": "average",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "fireHelmet",
+    "hairdo": "short"
+   },
+   "hint": "A grumpy man of forty-five, fed up and wet",
+   "lines": []
+  },
+  {
+   "id": "b-fire-5",
+   "group": "bystander",
+   "name": "Loose Hose",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "Turn it off! Turn it off!",
+   "where": "Any fire",
+   "slot": "fire/5",
+   "sex": "m",
+   "look": {
+    "skin": 9067068,
+    "top": 2829363,
+    "bottom": 2829363,
+    "hair": 1315087,
+    "sex": "m",
+    "build": "heavy",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "fireHelmet",
+    "hairdo": "short"
+   },
+   "hint": "A skinny man of twenty-two, terrified, voice breaking",
+   "lines": []
+  },
+  {
+   "id": "b-fire-6",
+   "group": "bystander",
+   "name": "Wrong Bucket",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "Where do we fill these?",
+   "where": "Any fire",
+   "slot": "fire/6",
+   "sex": "m",
+   "look": {
+    "skin": 13738110,
+    "top": 2829363,
+    "bottom": 2829363,
+    "hair": 3876376,
+    "sex": "m",
+    "build": "slim",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "fireHelmet",
+    "hairdo": "short"
+   },
+   "hint": "A big easygoing man of thirty, out of breath, slow to realise",
+   "lines": []
+  },
+  {
+   "id": "b-fire-7",
+   "group": "bystander",
+   "name": "Other Bucket",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "Hot! Hot! Hot! Hot!",
+   "where": "Any fire",
+   "slot": "fire/7",
+   "sex": "f",
+   "look": {
+    "skin": 14923158,
+    "top": 10718312,
+    "bottom": 10718312,
+    "hair": 11031082,
+    "sex": "f",
+    "build": "heavy",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "fireHelmet",
+    "hairdo": "bob"
+   },
+   "hint": "A quick, high-strung woman of thirty, hopping mad",
+   "lines": []
+  },
+  {
+   "id": "b-fire-8",
+   "group": "bystander",
+   "name": "Extinguisher",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "Pull the pin! I pulled the pin!",
+   "where": "Any fire",
+   "slot": "fire/8",
+   "sex": "m",
+   "look": {
+    "skin": 7226928,
+    "top": 2829363,
+    "bottom": 2829363,
+    "hair": 5913122,
+    "sex": "m",
+    "build": "average",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "fireHelmet",
+    "hairdo": "short"
+   },
+   "hint": "A nasal man of forty, confused and choking",
+   "lines": []
+  },
+  {
+   "id": "b-fire-9",
+   "group": "bystander",
+   "name": "Panicking Firefighter",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "Holy shit, it's a fire!",
+   "where": "Any fire",
+   "slot": "fire/9",
+   "sex": "m",
+   "look": {
+    "skin": 10119754,
+    "top": 2829363,
+    "bottom": 2829363,
+    "hair": 986122,
+    "sex": "m",
+    "build": "stocky",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "fireHelmet",
+    "hairdo": "short"
+   },
+   "hint": "A young man of twenty, hysterical, high voice, never seen a fire",
+   "lines": []
+  },
+  {
+   "id": "b-fire-10",
+   "group": "bystander",
+   "name": "Axe",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "I'm going in!",
+   "where": "Any fire",
+   "slot": "fire/10",
+   "sex": "f",
+   "look": {
+    "skin": 12948340,
+    "top": 10718312,
+    "bottom": 10718312,
+    "hair": 9071162,
+    "sex": "f",
+    "build": "slim",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "fireHelmet",
+    "hairdo": "bun"
+   },
+   "hint": "A tough woman of forty, far too excited about her axe",
+   "lines": []
+  },
+  {
+   "id": "b-fire-11",
+   "group": "bystander",
+   "name": "Latecomer",
+   "call": "Fire department",
+   "bio": "One of the twelve who come to every fire.",
+   "quote": "Hold on! My boots!",
+   "where": "Any fire",
+   "slot": "fire/11",
+   "sex": "m",
+   "look": {
+    "skin": 14727318,
+    "top": 2829363,
+    "bottom": 2829363,
+    "hair": 1315087,
+    "sex": "m",
+    "build": "average",
+    "gloves": true,
+    "outfit": "turnout",
+    "hat": "fireHelmet",
+    "hairdo": "short"
+   },
+   "hint": "A sleepy man of twenty-eight who has just run a mile",
    "lines": []
   }
  ],
@@ -107185,6 +107486,459 @@
    "who": "narrator",
    "k": "narrator/the-officers-lose-the-suspect-the-6f5ca8",
    "t": "The officers lose the suspect. The camera keeps recording."
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/go-go-go-go-9b6a7a",
+   "t": "Go, go, go, go!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/everybody-out-everybody-off-the-truck-61adb3",
+   "t": "Everybody out! Everybody off the truck!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/the-fire-hit-the-fire-650367",
+   "t": "The fire! Hit the fire!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/left-your-left-no-your-left-57e37d",
+   "t": "Left! Your left! No, your left!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/why-is-he-on-the-ground-d907e8",
+   "t": "Why is he on the ground?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/who-is-on-that-hose-daa08f",
+   "t": "Who is on that hose?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/more-water-i-want-more-water-c6bc13",
+   "t": "More water! I want more water!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/what-was-in-the-bucket-what-088d99",
+   "t": "What was in the bucket? What was in the bucket?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/its-out-its-out-a16ebd",
+   "t": "It's out! It's out!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/stop-turn-it-off-it-is-eeb54a",
+   "t": "Stop! Turn it off! It is out!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/guys-theres-no-fire-there-is-7665ef",
+   "t": "Guys! There's no fire! There is no fire!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/back-on-the-truck-move-22187b",
+   "t": "Back on the truck! Move!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/great-work-nobody-write-anything-down-90ebff",
+   "t": "Great work. Nobody write anything down.",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-1",
+   "k": "civilian/i-got-it-i-got-it-0b414e",
+   "t": "I got it! I got it! I don't got it!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-1",
+   "k": "civilian/i-cant-see-shit-60bf66",
+   "t": "I can't see shit!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-1",
+   "k": "civilian/which-one-is-the-fire-8b253a",
+   "t": "Which one is the fire?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-1",
+   "k": "civilian/im-still-seeing-orange-5b3392",
+   "t": "I'm still seeing orange!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-2",
+   "k": "civilian/hold-it-hold-it-down-6bb0f7",
+   "t": "Hold it! Hold it down!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-2",
+   "k": "civilian/its-pulling-me-its-pulling-me-7e1f23",
+   "t": "It's pulling me! It's pulling me!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-2",
+   "k": "civilian/aim-lower-0a88c9",
+   "t": "Aim lower!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-3",
+   "k": "civilian/get-out-of-the-way-get-feaade",
+   "t": "Get out of the way! Get out of the way!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-3",
+   "k": "civilian/sorry-sorry-sorry-74fc5c",
+   "t": "Sorry! Sorry! Sorry!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-3",
+   "k": "civilian/is-it-working-9d906f",
+   "t": "Is it working?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-3",
+   "k": "civilian/i-am-not-stopping-1db76d",
+   "t": "I am not stopping!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-4",
+   "k": "civilian/im-right-behind-you-f86308",
+   "t": "I'm right behind you!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-4",
+   "k": "civilian/quit-turning-around-8ff752",
+   "t": "Quit turning around!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-4",
+   "k": "civilian/my-boots-are-full-f0a97d",
+   "t": "My boots are full!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-5",
+   "k": "civilian/turn-it-off-turn-it-off-ac3969",
+   "t": "Turn it off! Turn it off!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-5",
+   "k": "civilian/somebody-grab-my-legs-58ca9f",
+   "t": "Somebody grab my legs!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-5",
+   "k": "civilian/i-cant-let-go-2bfc04",
+   "t": "I can't let go!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-5",
+   "k": "civilian/oh-god-oh-god-oh-god-27f851",
+   "t": "Oh God, oh God, oh God!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-5",
+   "k": "civilian/i-think-im-gonna-be-sick-38c37f",
+   "t": "I think I'm gonna be sick.",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-6",
+   "k": "civilian/where-do-we-fill-these-55ddd8",
+   "t": "Where do we fill these?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-6",
+   "k": "civilian/bucket-coming-through-bucket-9e3cc8",
+   "t": "Bucket! Coming through! Bucket!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-6",
+   "k": "civilian/behind-you-bucket-cf1832",
+   "t": "Behind you! Bucket!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-6",
+   "k": "civilian/that-was-not-water-f8433b",
+   "t": "That was not water!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-6",
+   "k": "civilian/wrong-bucket-wrong-bucket-1b5550",
+   "t": "Wrong bucket! Wrong bucket!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-7",
+   "k": "civilian/hot-hot-hot-hot-b868a8",
+   "t": "Hot! Hot! Hot! Hot!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-7",
+   "k": "civilian/theres-a-hole-in-mine-a9d39a",
+   "t": "There's a hole in mine!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-7",
+   "k": "civilian/watch-out-watch-out-3d0fa9",
+   "t": "Watch out! Watch out!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-7",
+   "k": "civilian/dude-b93efc",
+   "t": "Dude!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-8",
+   "k": "civilian/pull-the-pin-i-pulled-the-a6148e",
+   "t": "Pull the pin! I pulled the pin!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-8",
+   "k": "civilian/its-in-my-mouth-d93a6f",
+   "t": "It's in my mouth!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-8",
+   "k": "civilian/is-this-one-expired-76696f",
+   "t": "Is this one expired?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-9",
+   "k": "civilian/holy-shit-its-a-fire-b3b493",
+   "t": "Holy shit, it's a fire!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-9",
+   "k": "civilian/fire-fire-fire-15540e",
+   "t": "Fire! Fire! Fire!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-9",
+   "k": "civilian/its-so-hot-why-is-it-cda44e",
+   "t": "It's so hot! Why is it so hot?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-9",
+   "k": "civilian/were-all-gonna-die-ffe7e7",
+   "t": "We're all gonna die!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-9",
+   "k": "civilian/somebody-call-the-fire-department-0d0ae9",
+   "t": "Somebody call the fire department!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-9",
+   "k": "civilian/wait-wait-for-me-039e1a",
+   "t": "Wait! Wait for me!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-9",
+   "k": "civilian/hey-hey-i-live-there-92954f",
+   "t": "Hey! Hey! I live there!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-10",
+   "k": "civilian/im-going-in-effb07",
+   "t": "I'm going in!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-10",
+   "k": "civilian/stand-back-stand-back-0f05fb",
+   "t": "Stand back! Stand back!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-10",
+   "k": "civilian/almost-through-befaf0",
+   "t": "Almost through!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-10",
+   "k": "civilian/im-not-done-90da23",
+   "t": "I'm not done!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-11",
+   "k": "civilian/hold-on-my-boots-bca09d",
+   "t": "Hold on! My boots!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-11",
+   "k": "civilian/what-do-i-do-what-do-0c6e44",
+   "t": "What do I do? What do I do?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-11",
+   "k": "civilian/im-here-im-here-what-do-29a1c5",
+   "t": "I'm here! I'm here! What do we got?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-11",
+   "k": "civilian/its-kevins-hose-kevin-has-the-269ee0",
+   "t": "It's Kevin's hose! Kevin has the hose!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-2",
+   "k": "civilian/gah-my-eyes-ce8bf1",
+   "t": "Gah! My eyes!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-4",
+   "k": "civilian/who-did-that-89f670",
+   "t": "Who did that?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-8",
+   "k": "civilian/im-drowning-54ded9",
+   "t": "I'm drowning!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-11",
+   "k": "civilian/what-was-that-what-was-that-3d11aa",
+   "t": "What was that? What was that?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "dispatch",
+   "k": "dispatch/engine-1-trash-can-fire-send-c5f68f",
+   "t": "Engine 1, trash can fire. Send whoever is awake."
+  },
+  {
+   "call": "fire-department",
+   "who": "dispatch",
+   "k": "dispatch/engine-1-respond-to-a-fire-2811bf",
+   "t": "Engine 1, respond to a fire. Police are on scene, so expect it to be worse."
   }
  ]
 }
