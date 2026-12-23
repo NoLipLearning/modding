@@ -61,6 +61,7 @@ const tick = () => {
     const e = w.events[seen]!;
     const g = eventGesture(e);
     if (g) hands = { id: g, t: e.t };
+    views.officerAct(e);
     if (e.type !== 'speak' && e.type !== 'ask') continue;
     said = e.text;
     saidTill = e.t + (e.dur ?? 2);

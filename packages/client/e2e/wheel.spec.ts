@@ -19,6 +19,32 @@ async function standingDriver(page: import('@playwright/test').Page) {
   await page.waitForTimeout(600);
 }
 
+/** The line on top of the quick list under the crosshair: what a tap of T says (a question or an order). */
+async function topLine(page: import('@playwright/test').Page): Promise<string> {
+  await expect
+    .poll(() => page.evaluate(() => window.__ci.wheel().quick.lines.length), frames)
+    .toBeGreaterThan(0);
+  return page.evaluate(() => window.__ci.wheel().quick.lines[0]!);
+}
+
+/** Waits until the officer has said that line. */
+async function said(page: import('@playwright/test').Page, line: string): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          (line) =>
+            window.__ci.world().events.some((e) => {
+              const id = (e as { id?: string }).id;
+              return (e.type === 'cmd' && id === line) || (e.type === 'ask' && `ask:${id}` === line);
+            }),
+          line,
+        ),
+      frames,
+    )
+    .toBe(true);
+}
+
 test('holding T opens the order wheel; a number key gives that order', async ({ page, errors }) => {
   await openGame(page);
   await standingDriver(page);
@@ -69,21 +95,14 @@ test('the Talk sub-wheel opens from the top wheel and asks a question', async ({
 test('tapping T gives the smart default, and the hint bar shows cues', async ({ page, errors }) => {
   await openGame(page);
   await standingDriver(page);
+  const top = await topLine(page);
   // Down and up in one task: a real tap. A separate keyboard.press on a ~3 fps test machine can
   // reach the page with the key-up stamped 350 ms+ after the key-down, which is a real firm hold.
   await page.evaluate(() => {
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyT', key: 't' }));
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyT', key: 't' }));
   });
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() =>
-          window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'hands'),
-        ),
-      frames,
-    )
-    .toBe(true);
+  await said(page, top);
   expect(await page.evaluate(() => window.__ci.wheel().open)).toBe(false);
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/wheel-hintbar.png' });
@@ -97,19 +116,12 @@ test('holding T and letting go without touching the wheel gives the default orde
   // Same as a tap on a slow machine, where a frame can open the wheel mid-tap.
   await openGame(page);
   await standingDriver(page);
+  const top = await topLine(page);
   await page.keyboard.down('KeyT');
   await expect.poll(() => page.evaluate(() => window.__ci.wheel().open), frames).toBe(true);
   await page.waitForTimeout(500);
   await page.keyboard.up('KeyT');
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() =>
-          window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'hands'),
-        ),
-      frames,
-    )
-    .toBe(true);
+  await said(page, top);
   expect(errors).toEqual([]);
 });
 
@@ -185,21 +197,14 @@ test('holding T a moment longer says the default firmly', async ({ page, errors 
 test('a quick tap is never firm', async ({ page, errors }) => {
   await openGame(page);
   await standingDriver(page);
+  const top = await topLine(page);
   // Down and up in one task: a real tap. A separate keyboard.press on a ~3 fps test machine can
   // reach the page with the key-up stamped 350 ms+ after the key-down, which is a real firm hold.
   await page.evaluate(() => {
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyT', key: 't' }));
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyT', key: 't' }));
   });
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() =>
-          window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'hands'),
-        ),
-      frames,
-    )
-    .toBe(true);
+  await said(page, top);
   expect(await page.evaluate(() => window.__ci.world().events.some((e) => e.type === 'firm'))).toBe(false);
   expect(errors).toEqual([]);
 });

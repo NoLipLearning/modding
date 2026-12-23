@@ -80,7 +80,7 @@ export type FaceInput = {
   neck?: boolean;
   shock?: boolean;
   /** Who they are watching (world), for eyes that stay on them while the head catches up. */
-  gaze?: { x: number; z: number } | null;
+  gaze?: { x: number; z: number; y?: number } | null;
 };
 type Hurt = { x: number; y: number; z: number; t: number; k: number; r: number };
 const _p = new THREE.Vector3();
@@ -257,7 +257,11 @@ export function createFaceRig(o: {
       if (i.gaze) {
         // Watching the officer means the lens on their chest; anybody else, their face.
         const you = Math.hypot(i.gaze.x - crowd.eye.x, i.gaze.z - crowd.eye.z) < 0.7;
-        _way.set(you ? crowd.eye.x : i.gaze.x, you ? crowd.eye.y : _p.y + EYES, you ? crowd.eye.z : i.gaze.z);
+        _way.set(
+          you ? crowd.eye.x : i.gaze.x,
+          you ? crowd.eye.y : (i.gaze.y ?? _p.y + EYES),
+          you ? crowd.eye.z : i.gaze.z,
+        );
         _way.sub(_p).y -= EYES;
         _way.applyQuaternion(_q);
         const side = Math.atan2(_way.x, _way.z);

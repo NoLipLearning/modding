@@ -31,6 +31,7 @@ import { createCrashFx, type CrashFx } from './render/crashFx';
 import { buildGurney } from './render/ambulance';
 import { createRain } from './render/rain';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
+import { createAttention, type Attention, type Person } from './render/gaze';
 import { mouths, OFFICER_MOUTH } from './audio/mouthTrack';
 import { suspectSlot, siteExtrasOf, type CivilianDef, type Level, type SimEvent } from '@ci/shared';
 
@@ -157,6 +158,69 @@ export function dropBody(h: HumanView): void {
   });
 }
 
+const _eye = new THREE.Vector3();
+/** How high their eyes were when last drawn. */
+const eyesOf = (h: HumanView) =>
+  h.pivots.neck ? _eye.setFromMatrixPosition(h.pivots.neck.matrixWorld).y + 0.29 : 1.4;
+
+/** Everybody who can look or be looked at in this frame. */
+function whoIsThere(
+  f: Frame,
+  driver: HumanView,
+  extras: HumanView[],
+  civilians: HumanView[],
+  civName: (i: number) => string,
+  civOut: (i: number) => boolean,
+  walkers: HumanView[],
+): Map<string, Person> {
+  const all = new Map<string, Person>();
+  [f.officer, ...(f.others ?? [])].forEach((o, i) =>
+    all.set(`o${i}`, {
+      x: o.pos.x,
+      z: o.pos.z,
+      y: o.pos.y + (o.lying || !o.alive ? 0.3 : o.crouch ? 1 : 1.4),
+      side: 'officer',
+      out: !o.alive,
+      armed: o.alive && (o.weapon === 1 || o.weapon === 4) && o.aimBlend > 0.5,
+    }),
+  );
+  const suspect = (d: Frame['driver'] | undefined, h: HumanView | undefined, i: number) => {
+    if (d && h)
+      all.set(`s${i}`, {
+        x: d.pos.x,
+        z: d.pos.z,
+        y: eyesOf(h),
+        side: 'suspect',
+        sex: h.look().sex === 'f' ? 'f' : 'm',
+        out: !!d.ragdoll || d.face === 'out',
+        armed: d.gunOut,
+      });
+  };
+  suspect(f.driver, driver, 0);
+  extras.forEach((h, i) => suspect(f.extras?.[i], h, i + 1));
+  civilians.forEach((h, i) => {
+    const c = f.civilians?.[i];
+    if (!c || c.gone) return;
+    const sex = h.look().sex === 'f' ? 'f' : 'm';
+    all.set(civName(i), { x: c.pos.x, z: c.pos.z, y: eyesOf(h), side: 'other', sex, out: civOut(i) });
+  });
+  f.walkers?.forEach((w, i) =>
+    all.set(`c:${walkerId(i)}`, {
+      x: w.pos.x,
+      z: w.pos.z,
+      y: w.down ? 0.3 : 1.4,
+      side: 'other',
+      ...(walkers[i] ? { sex: walkers[i].look().sex === 'f' ? 'f' : 'm' } : {}),
+      out: w.down ?? false,
+    }),
+  );
+  const crew = f.ems?.medics.filter((m) => !m.down) ?? [];
+  crew.forEach((m, i) =>
+    all.set(i ? `m${i}` : 'm', { x: m.pos.x, z: m.pos.z, y: m.pos.y + 1.4, side: 'other' }),
+  );
+  return all;
+}
+
 /** Poses a suspect's body (main or extra) from a frame: ragdoll, or animated and facing the officer. */
 function placeSuspect(
   h: HumanView,
@@ -165,6 +229,8 @@ function placeSuspect(
   slot: string,
   seed: number,
   shock: boolean,
+  key: string,
+  attention: Attention,
 ): void {
   const target =
     (d.listening?.officer ? f.others?.[d.listening.officer - 1] : undefined)?.pos ?? f.officer.pos;
@@ -176,6 +242,7 @@ function placeSuspect(
     (d.pose[0] ?? 0) > 0.45 &&
     d.face !== 'pain' &&
     d.face !== 'out';
+  const eyes = attention.look(key, f.t, seed, d.gaze, !!d.attends);
   // What they feel shows whatever their hands are doing: on the ground, on the phone, behind a knife.
   const performance = d.ragdoll ? undefined : performanceAt(d.expression, f.t, d.face);
   if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d));
@@ -191,8 +258,9 @@ function placeSuspect(
       x: d.pos.x,
       z: d.pos.z,
       yaw: d.yaw,
-      lookAt: d.gaze === undefined ? target : d.gaze,
       voice: mouths.read(slot) & 3,
+      lookAt: eyes,
+      eyes: eyesOf(h),
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
       ...((d.pose[6] ?? 0) > 0.58 && (d.pose[9] ?? 0) > 0.58 ? { armsHeld: true } : {}),
       ...(attentive && d.listening
@@ -217,7 +285,7 @@ function placeSuspect(
     {
       speaking: mouths.speaking(slot),
       shock: shock && d.face === 'pain',
-      gaze: d.ragdoll || d.phoneOut || d.face === 'pain' ? null : d.gaze === undefined ? target : d.gaze,
+      gaze: d.ragdoll || d.phoneOut || d.face === 'pain' ? null : eyes,
     },
   );
 }
@@ -336,6 +404,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   /** Which officer spoke last, and when each suspect was last tased. */
   let talker = 0;
   const tasedAt: number[] = [];
+  const attention = createAttention();
   /** When each bystander was first hit, and when they died of it. */
   const civHit: { hurt: number; dead: number }[] = [];
   const officerFace = (h: HumanView, i: number, o: Frame['officer']) => {
@@ -433,6 +502,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       speechScene = id;
       tasedAt.length = 0;
       civHit.length = 0;
+      attention.clear();
       mouths.clear();
     },
     setCivilians(defs = [], looks = []) {
@@ -506,6 +576,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     },
     officerFace,
     officerAct(e) {
+      attention.note(e);
       if (e.type === 'cmd' || e.type === 'ask' || (e.type === 'speak' && e.who === 'officer'))
         talker = e.oi ?? 0;
       else if (e.type === 'tased') tasedAt[e.si ?? 0] = e.t;
@@ -581,12 +652,24 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const s = f.t - (tasedAt[si] ?? Infinity);
         return s >= 0 && s < TASED_FACE;
       };
+      attention.see(
+        whoIsThere(
+          f,
+          driver,
+          extras,
+          civilians,
+          (i) => `c:${civDefs[i]?.id}`,
+          (i) => civFace(civHit[i], f.t) === 'out',
+          walkers,
+        ),
+      );
       const mainSlot = suspectSlot(speechScene, 0, f.driver.personality);
-      placeSuspect(driver, f.driver, f, mainSlot, speechSeed, shocked(0));
+      placeSuspect(driver, f.driver, f, mainSlot, speechSeed, shocked(0), 's0', attention);
       extras.forEach((h, i) => {
         const x = f.extras?.[i];
         h.root.visible = !!x;
-        if (x) placeSuspect(h, x, f, suspectSlot(speechScene, i + 1), speechSeed + i + 1, shocked(i + 1));
+        const slot = suspectSlot(speechScene, i + 1);
+        if (x) placeSuspect(h, x, f, slot, speechSeed + i + 1, shocked(i + 1), `s${i + 1}`, attention);
       });
       groundLimbs.apply([
         ...(f.driver.lost ?? []).map((l) => ({ ...l, look: driver.look() })),
@@ -601,13 +684,15 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.position.set(c.pos.x, c.pos.y, c.pos.z);
         h.root.rotation.set(0, c.yaw, 0);
         const slot = speechScene + '/' + civDefs[i]?.id;
+        const eyes = attention.look(`c:${civDefs[i]?.id}`, f.t, speechSeed + i + 51, c.gaze, !!c.attends);
         h.applyLivePose(c.pose, {
           t: f.t,
           x: c.pos.x,
           z: c.pos.z,
           yaw: c.yaw,
-          lookAt: c.gaze === undefined ? f.officer.pos : c.gaze,
           voice: mouths.read(slot) & 3,
+          lookAt: eyes,
+          eyes: eyesOf(h),
         });
         h.update(f.t);
         // Shot: no more faces from the script. The dead lie still, the hurt look it.
@@ -621,7 +706,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           performance,
           {
             speaking: mouths.speaking(slot),
-            gaze: c.phone ? null : c.gaze === undefined ? f.officer.pos : c.gaze,
+            gaze: c.phone ? null : eyes,
           },
         );
         h.phone.visible = c.phone;
@@ -658,11 +743,24 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.rotation.set(0, m.yaw, 0);
         // Arms forward (pushing the gurney, treating): keep them there while the legs walk.
         const busy = !m.down && Math.abs((m.pose[6] ?? 0) - (POSES.idle[6] ?? 0)) > 0.3;
-        h.applyLivePose(m.pose, { t: f.t, x: m.pos.x, z: m.pos.z, yaw: m.yaw, lookAt: null, armsHeld: busy });
+        const up = crew.filter((x) => !x.down).indexOf(m);
+        const talking = up === 0;
+        // Hands on the patient: eyes on the patient, unless they are the one talking.
+        const eyes =
+          busy && !mouths.speaking('medic') ? null : attention.look(up ? `m${up}` : 'm', f.t, 301 + i);
+        h.applyLivePose(m.pose, {
+          t: f.t,
+          x: m.pos.x,
+          z: m.pos.z,
+          yaw: m.yaw,
+          lookAt: eyes,
+          eyes: 1.4,
+          armsHeld: busy,
+        });
         h.update(f.t);
-        const talking = i === crew.findIndex((x) => !x.down);
         h.setFace(m.down ? 'out' : undefined, talking ? mouths.read('medic') : 0, 0, undefined, {
           speaking: talking ? mouths.speaking('medic') : undefined,
+          gaze: eyes,
         });
       });
       if (f.critters) raccoons ??= createRaccoonView(scene);
@@ -715,6 +813,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       }
       ws.forEach((w, i) => {
         const h = walkers[i]!;
+        // Passers-by look at you as they come by, and at whatever is going on near them.
+        const eyes = attention.passing(`c:${walkerId(i)}`, f.t, 401 + i);
         h.root.position.set(w.pos.x, 0, w.pos.z);
         h.root.rotation.set(0, w.yaw, 0);
         // A passer-by who was hit lies where they fell; the rest walk with the live cycle (knees, arms).
@@ -731,7 +831,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           const k = cur && blendDt > 0 ? 1 - Math.exp(-14 * blendDt) : 1;
           const eased = want.map((v, j) => (cur ? (cur[j] ?? v) + (v - (cur[j] ?? v)) * k : v));
           walkerBlend[i] = eased;
-          h.applyLivePose(eased, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
+          h.applyLivePose(eased, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: eyes });
         }
         h.phone.visible = !w.down && w.pose === 'holdPhone';
         h.update(f.t);
@@ -739,6 +839,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         // Somebody hit lies hurt; a shot makes everyone who is still up look it.
         h.setFace(w.down ? 'pain' : w.pose ? 'nervous' : undefined, mouths.read(slot), 0, undefined, {
           speaking: mouths.speaking(slot),
+          gaze: eyes,
         });
       });
       // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).
