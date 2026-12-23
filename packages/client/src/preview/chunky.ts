@@ -78,7 +78,11 @@ cam.position.set(0, close ? 1.35 : 1.15, close ? 5 : 6.4);
 cam.lookAt(0, close ? 1.2 : 0.92, 0);
 let n = 0;
 const frame = () => {
-  for (const v of views) v.update(100 + n / 60);
+  views.forEach((v, i) => {
+    // Posed afresh each frame, like the game does: the live face adds its head moves on top.
+    v.applyPose(i % 3 === 1 && !every ? POSES.agitated : POSES.idle);
+    v.update(100 + n / 60);
+  });
   renderer.render(scene, cam);
   if (++n === 30) document.title = 'ready';
   requestAnimationFrame(frame);

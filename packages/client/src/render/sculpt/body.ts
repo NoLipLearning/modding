@@ -2,17 +2,25 @@ import { createDetail, fabricMask, supportsDetail } from './clothDetail';
 import * as THREE from 'three';
 import { setFlat, toonGradient } from '../style';
 import { BODY_SCALE, type JointName } from '@ci/sim';
-import { SEGMENTS, SEGMENT_BY_NAME, out, type SegmentDef, type SegmentName, type Variant } from './anatomy';
+import {
+  SEGMENTS,
+  SEGMENT_BY_NAME,
+  out,
+  type SegmentDef,
+  type Neckline,
+  type SegmentName,
+  type Variant,
+} from './anatomy';
 import { allocGrid, meshGrid, type Grid, type MeshData } from './mesher';
 import { buildPalette, SLOT_COUNT, type SculptColors } from './palette';
-import type { Build } from '@ci/shared';
+import type { Build, Outfit } from '@ci/shared';
 import { carveGrid, probeGrid, soakColors, SOAK_SECONDS, type Soak } from './carve';
 
 export type SculptQuality = 'high' | 'low';
 /** Grid cell sizes in rig units (the rig is 1.96 m tall; the root scales it by BODY_SCALE). */
-const CELLS: Record<SculptQuality, { body: number; head: number }> = {
-  high: { body: 0.015, head: 0.01 },
-  low: { body: 0.025, head: 0.015 },
+const CELLS: Record<SculptQuality, { body: number; head: number; cut: number }> = {
+  high: { body: 0.015, head: 0.01, cut: 0.011 },
+  low: { body: 0.025, head: 0.015, cut: 0.02 },
 };
 let quality: SculptQuality = 'high';
 /** Quality for bodies made from now on (already built bodies keep theirs). */
@@ -59,7 +67,8 @@ export function sculptStats(): {
 
 /** Samples a segment's anatomy on its grid (pivot space; the origin is aligned to the cell size). */
 export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
-  const cell = seg.head ? CELLS[q].head : CELLS[q].body;
+  // A cut neckline needs a finer trunk, or its edge looks chewed.
+  const cell = seg.head ? CELLS[q].head : v.neckline && seg.name === 'spine' ? CELLS[q].cut : CELLS[q].body;
   const [x0, x1, y0, y1, z0, z1] = seg.box;
   const pad = 2;
   const ox = (Math.floor(x0 / cell) - pad) * cell;
@@ -196,6 +205,18 @@ const LONG_SLEEVES = new Set([
   'sweatshirt',
   'quilted',
 ]);
+/** Shirts worn tucked into a belt; the rest hang loose over the waistband. */
+const TUCKED = new Set(['suit', 'polo', 'western', 'workwear', 'bartender', 'apron']);
+/** The cuts a woman's top comes in under each outfit ('crew': the plain round collar). */
+const CUTS: Partial<Record<Outfit, readonly (Neckline | 'crew')[]>> = {
+  tee: ['v', 'scoop', 'square', 'blouse', 'tank', 'off', 'v', 'scoop', 'crew'],
+  tank: ['tank'],
+  jogger: ['tank', 'scoop'],
+  biker: ['tank', 'v', 'scoop'],
+  cardigan: ['scoop', 'v', 'square'],
+  hivis: ['v', 'crew', 'scoop'],
+  apron: ['scoop', 'crew', 'square'],
+};
 const BELLY: Record<Build, 0 | 1 | 2> = { slim: 0, average: 1, heavy: 2, stocky: 1 };
 export const BUILD_WIDTH: Record<Build, number> = { slim: 0.9, average: 1, heavy: 1.06, stocky: 1.12 };
 /**
@@ -240,6 +261,17 @@ export function variantFor(c: SculptColors): Variant {
       : pick(['short', 'long', 'buzz', 'cap', 'bald', 'bun', 'curly', 'short'] as const, 2);
   const beard = !c.hairdo && !officer && !fem && (seed >> 3) % 3 === 0 && hair !== 'cap';
   const outfit = c.outfit ?? 'tee';
+  const cut = fem ? pick(CUTS[outfit] ?? (['crew'] as const), 13) : 'crew';
+  // Older women keep to the plainer cuts.
+  const neckline = cut === 'crew' || (c.old && (cut === 'tank' || cut === 'off')) ? undefined : cut;
+  const bust = pick(
+    c.build === 'heavy'
+      ? ([1, 2, 2] as const)
+      : c.build === 'slim'
+        ? ([0, 0, 1, 2] as const)
+        : ([0, 1, 1, 2] as const),
+    17,
+  );
   return {
     vest: officer,
     longSleeves: officer || LONG_SLEEVES.has(outfit),
@@ -256,6 +288,13 @@ export function variantFor(c: SculptColors): Variant {
           ? pick([0, 0, 1, 2] as const, 11)
           : 0,
     fem,
+    ...(fem ? { bust } : {}),
+    ...(neckline ? { neckline } : {}),
+    ...(officer ||
+    (TUCKED.has(outfit) && !(fem && c.old && outfit !== 'western')) ||
+    (neckline && (neckline === 'blouse' || (seed >>> 21) % 2))
+      ? {}
+      : { loose: true }),
     ...(c.old && !officer ? { old: true } : {}),
     wear: officer ? undefined : outfit,
   };
