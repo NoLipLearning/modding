@@ -31,6 +31,7 @@ import { actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
 import { createSpikeStrips, type SpikeStrips } from './render/spikeStrip';
+import { createFleetView } from './render/fleetDrone';
 import { createFireDepartment } from './render/fireDepartment';
 import { CREW_LOOKS } from './render/fireCrewKit';
 import { createLitter } from './render/carryKit';
@@ -377,6 +378,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const cars = createCarViews(scene);
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
+  const fleet = createFleetView(scene);
   const litter = createLitter(scene);
   const fireDept = createFireDepartment(scene);
   fireDept.setLevel(firstLevel);
@@ -847,6 +849,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         f.t,
         camera.position,
       );
+      fleet.apply(f, camera.position);
       strips.apply(f.strips);
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);

@@ -15,6 +15,7 @@ import {
 import { callLooks, darkAt, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { smokeSeen } from '../render/smokeEye';
+import { createFleetSound } from '../audio/fleetSound';
 import { createFireSound, WET_S, yellerName } from '../audio/fireSound';
 import { createPieceSounds } from '../audio/pieceSounds';
 import { raccoonChatter, raccoonEvent } from '../audio/raccoonSounds';
@@ -125,6 +126,7 @@ export function createVideoPlayer(d: VideoDeps) {
   const partyMusic = createPieceMusic();
   const pieceSounds = createPieceSounds();
   const fireSound = createFireSound();
+  const fleetSound = createFleetSound();
   let wetAt = -99;
   let cutaway = createCutaway(d.views.level.root);
   let cutRoot = d.views.level.root;
@@ -359,6 +361,7 @@ export function createVideoPlayer(d: VideoDeps) {
     tools.event(e, live, camIdx);
     if (!live) return;
     fireSound.event(e, d.views.camera.position, rec!.incidentId);
+    fleetSound.event(e, (e.oi ?? 0) === camIdx);
     if (e.type === 'shot') {
       const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;
       if (mate) {
@@ -981,7 +984,10 @@ export function createVideoPlayer(d: VideoDeps) {
       );
       partyMusic.update(live && !dark ? musicPiece(level?.props) : undefined, f.pieces, cam.position);
       if (live && !dark) pieceSounds.update(level?.props, f.pieces, f.t);
-      if (live && !dark) fireSound.update(f);
+      if (live && !dark) {
+        fireSound.update(f);
+        fleetSound.update(f);
+      }
       tools.pose(fo, camIdx, t, r.bobX * 0.6, r.bobY, live ? dt * speed : 0);
       if (camOff) d.chest.camOff(camOff.lower, camOff.reach, camOff.press);
       const sec = !reconstruction && !dashOn && !dog && phase === 'play' ? secAt(f, fo) : null;
