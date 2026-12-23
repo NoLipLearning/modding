@@ -30,7 +30,10 @@ export function talkAt(
     storyVars: { record },
     ...more,
   });
-  for (let i = 0; i < 30 * 280 && !w.mission.ended && !w.scene?.done.length; i++) {
+  // Until a scene with the main person is over (a word with a bystander on the way in doesn't count).
+  const scenes = callOf(id).scenes ?? [];
+  const met = () => w.scene?.done.some((d) => (scenes[d.i]?.with ?? 'driver') === 'driver');
+  for (let i = 0; i < 30 * 280 && !w.mission.ended && !met(); i++) {
     const input = emptyInput(w);
     const dx = w.driver.pos.x - w.officer.pos.x;
     const dz = w.driver.pos.z - w.officer.pos.z;

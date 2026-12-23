@@ -73,7 +73,8 @@
       "onSight": true,
       "label": "Danny",
       "fleeTo": "parkExit",
-      "escapeRadio": "Unit 12, copy, he ran north out of the park. We'll get people looking. His sister's been told."
+      "escapeRadio": "Unit 12, copy, he ran north out of the park. We'll get people looking. His sister's been told.",
+      "temper": "calm"
     }
   },
   "intents": {
@@ -1415,18 +1416,18 @@
         "kind": "parkBench",
         "at": "suspectStart",
         "off": {
-          "x": -1.59,
-          "z": -3.04
+          "x": -1.29,
+          "z": -12.59
         },
-        "rotY": -2.615
+        "rotY": -1.358
       },
       {
         "id": "blade",
         "kind": "boxCutterDown",
         "at": "suspectStart",
         "off": {
-          "x": -1.42,
-          "z": -3.74
+          "x": -1.9,
+          "z": -12.97
         },
         "rotY": 0.8,
         "gone": true
@@ -1436,8 +1437,8 @@
         "kind": "boxCutterDown",
         "at": "suspectStart",
         "off": {
-          "x": -0.81,
-          "z": -4.38
+          "x": -2.33,
+          "z": -13.75
         },
         "rotY": -0.5,
         "gone": true
@@ -1448,7 +1449,7 @@
         "at": "suspectStart",
         "off": {
           "x": -6.8,
-          "z": -12.0
+          "z": -11.4
         },
         "gone": true
       }
@@ -1457,14 +1458,18 @@
       "driver": {
         "at": "suspectStart",
         "off": {
-          "x": -1.8,
-          "z": -3.4
+          "x": -1.7,
+          "z": -12.5
         },
         "to": "water",
         "do": "sitFloor",
         "hold": "boxCutter"
       },
       "jogger": {
+        "off": {
+          "x": 0.4,
+          "z": -5.0
+        },
         "to": "driver",
         "arms": "foldArms",
         "wear": ["headphones"]

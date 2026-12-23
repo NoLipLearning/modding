@@ -121,6 +121,6 @@ describe('four new calls on the neighborhood map', () => {
   test('left alone, a man in crisis who means harm pulls a knife', () => {
     const w = world('person-in-crisis', { driverMode: 'fight' });
     facing(w, APPROACH['person-in-crisis']!, 6);
-    expect(runUntil(w, (x) => x.driver.knifeOut, 30, still)).toBe(true);
+    expect(runUntil(w, (x) => x.driver.knifeOut, 60, still)).toBe(true);
   });
 });

@@ -28,4 +28,9 @@ export const POND_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView
   boxCutterDown: () => cutter().build('set:boxCutterDown'),
 };
 
-export const boxCutter = (): THREE.Group => cutter().build('hold:boxCutter');
+export const boxCutter = (): THREE.Group => {
+  const g = cutter().build('hold:boxCutter');
+  // A little over life size: his hands are too.
+  g.scale.setScalar(1.7);
+  return g;
+};

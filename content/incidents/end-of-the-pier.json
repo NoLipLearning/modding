@@ -42,7 +42,8 @@
       "escapeRadio": "Unit 12, copy, the fisherman ran off down the boardwalk with his rod. Units are aware. He left the shoe.",
       "look": {
         "outfit": "hoodie"
-      }
+      },
+      "temper": null
     }
   },
   "intents": {
