@@ -12,10 +12,7 @@ describe('lost limbs on screen', () => {
     h.setLost([{ limb: 'armR' }]);
     expect(h.pivots.elbowR!.scale.x).toBeLessThan(0.01);
     expect(h.pivots.elbowL!.scale.x).toBe(1);
-    const stumps = () =>
-      h.pivots.shoulderR!.children.filter(
-        (o) => (o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.type === 'SphereGeometry' && o.visible,
-      );
+    const stumps = () => h.pivots.shoulderR!.children.filter((o) => o.name === 'stump' && o.visible);
     expect(stumps().length).toBe(1);
     h.update(1);
     expect(stumps()[0]!.position.equals(h.pivots.elbowR!.position)).toBe(true);
@@ -32,8 +29,12 @@ describe('lost limbs on screen', () => {
     g.apply(lying);
     const limb = g.group.children[0]!;
     expect(g.group.children.length).toBe(2);
-    expect([limb.position.x, limb.position.z]).toEqual([3, -2]);
-    expect(limb.position.y).toBeLessThan(0.1);
+    // The whole leg is centred on the spot, and rests on the ground.
+    const box = new THREE.Box3().setFromObject(limb, true);
+    const mid = box.getCenter(new THREE.Vector3());
+    expect(Math.hypot(mid.x - 3, mid.z + 2)).toBeLessThan(0.12);
+    expect(box.min.y).toBeGreaterThan(-0.03);
+    expect(box.min.y).toBeLessThan(0.02);
     g.apply([]);
     expect(g.group.children.length).toBe(0);
   });
