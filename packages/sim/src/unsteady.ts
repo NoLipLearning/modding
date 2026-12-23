@@ -42,10 +42,10 @@ export function staggerPose(out: number[], seed: number, t: number, amt: number,
   const [front, twist] = [lurch(seed, 5, t, 0.5), lurch(seed, 6, t, 0.62)];
   const mix = (i: number, to: number) => (out[i] = out[i]! + (to - out[i]!) * Math.min(1, amt * 1.1));
   mix(6, -0.25 + 0.45 * lurch(seed, 7, t, 0.5));
-  mix(7, 0.95 + 0.5 * l);
+  mix(7, 1.1 + 0.55 * l);
   mix(8, -0.6 + 0.5 * r);
   mix(9, -0.25 + 0.45 * lurch(seed, 8, t, 0.44));
-  mix(10, -0.95 - 0.5 * r);
+  mix(10, -1.1 - 0.55 * r);
   mix(11, -0.6 + 0.5 * l);
   // Only just up off the ground: still bent double.
   const bent = Math.max(0, 1 - up / 1.6);

@@ -594,7 +594,8 @@ function walking(world: World, p: Person, s: StageBody, speed: number, radius: n
     const [dx, dz] = [next.x - p.pos.x, next.z - p.pos.z];
     const [c, sn] = [Math.cos(off), Math.sin(off)];
     const aside = [{ x: p.pos.x + dx * c + dz * sn, y: 0, z: p.pos.z - dx * sn + dz * c }];
-    walkStep(world, p.pos, aside, speed * surge(seed, world.t, w.stagger), radius);
+    // Their arms are out: a little further from the walls.
+    walkStep(world, p.pos, aside, speed * surge(seed, world.t, w.stagger), radius + 0.15 * w.stagger);
     return Math.atan2(dx, dz) + off * 0.5;
   }
   return walkStep(world, p.pos, w.path, speed, radius).yaw;

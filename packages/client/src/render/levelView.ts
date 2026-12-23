@@ -202,10 +202,13 @@ export function buildLevelView(
     const size = Math.max(200, b.maxX - b.minX + 60, b.maxZ - b.minZ + 60);
     const lot = noiseTex(40, 42, 36, 18, 256, 8, maxAniso);
     lot.repeat.set(size / 5, size / 5);
+    // Hill country is all leaf litter lying on this: lower and in smaller squares there, or it shows
+    // through the leaves in big dark patches.
+    const under = level.terrain ? { y: -0.05, n: 40 } : { y: -0.01, n: 1 };
     mesh(
-      new THREE.PlaneGeometry(size, size),
+      new THREE.PlaneGeometry(size, size, under.n, under.n),
       toonUnique({ map: lot, roughness: 1, color: 0x6f9a68 }),
-      V((level.bounds.minX + level.bounds.maxX) / 2, -0.01, (level.bounds.minZ + level.bounds.maxZ) / 2),
+      V((level.bounds.minX + level.bounds.maxX) / 2, under.y, (level.bounds.minZ + level.bounds.maxZ) / 2),
       root,
       false,
     ).rotation.x = -Math.PI / 2;
