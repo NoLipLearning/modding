@@ -3,14 +3,15 @@ import { geometryNow } from '../stopCar';
 import { DT, type World } from '../types';
 import { forwardKinematics } from '../skeleton';
 import { driverSkeleton } from '../raycast';
-import { P, createRagdoll } from './body';
+import { P, createRagdoll, lockShape, particlesFromSkeleton, type Ragdoll } from './body';
 import { stepRagdoll } from './solver';
-import { applyImpulse, convulse, pushBody } from './forces';
+import { applyImpulse, convulse, pushBody, topple } from './forces';
+import { TASED, lockedPose, tasedNow, tasedPower } from '../tased';
 import { DEFAULT_RAGDOLL_STYLE } from './styles';
 import { struggleDrive } from '../driver/struggle';
 import { driverSay } from '../driver/actions';
 
-export type RagdollKind = 'tase' | 'shot' | 'fall' | 'takedown';
+export type RagdollKind = 'tase' | 'beanbag' | 'shot' | 'fall' | 'takedown';
 export type Push = { particle: number; dir: Vec3; speed: number };
 
 /** Hit-volume part index → the particle an impulse lands on. */
@@ -30,7 +31,7 @@ export const PART_TO_PARTICLE: readonly number[] = [
 /** Base knock-back speed (m/s) per body zone, before style and weapon multipliers. */
 const ZONE_SPEED: Record<Zone, number> = { head: 3.2, torso: 2.6, arm: 1.4, leg: 1.8 };
 /** How hard each weapon throws a body. Shotgun is for later weapons. */
-export const WEAPON_POWER = { pistol: 1, shotgun: 3, rifle: 1.6 } as const;
+export const WEAPON_POWER = { pistol: 1, shotgun: 3, rifle: 1.6, beanbag: 1.5 } as const;
 export type WeaponKind = keyof typeof WEAPON_POWER;
 /** Fraction of a hit's knock-back given to the whole body. */
 const BODY_SHARE = 0.25;
@@ -43,20 +44,18 @@ const LIMB_PARTICLES = [
 ] as const;
 const SPIN_PARTS = [P.handL, P.handR, P.footL, P.footR, P.head] as const;
 
-const styleOf = (w: World) => w.opts.ragdoll ?? DEFAULT_RAGDOLL_STYLE;
+export const styleOf = (w: World) => w.opts.ragdoll ?? DEFAULT_RAGDOLL_STYLE;
 /** Hidden roll: most hits look realistic, some are over the top. Cosmetic rng only. */
 const drama = (w: World) => (w.rngFx.next() < styleOf(w).dramaChance ? styleOf(w).dramaBoost : 1);
 
-function horizontalAwayFromOfficer(w: World): Vec3 {
-  const dx = w.driver.pos.x - w.officer.pos.x;
-  const dz = w.driver.pos.z - w.officer.pos.z;
+export function horizontalAwayFromOfficer(w: World, at: Vec3): Vec3 {
+  const dx = at.x - w.officer.pos.x;
+  const dz = at.z - w.officer.pos.z;
   const l = Math.hypot(dx, dz) || 1;
   return { x: dx / l, y: 0, z: dz / l };
 }
 
-function spin(w: World, boost: number): void {
-  const rd = w.driver.ragdoll;
-  if (!rd) return;
+function spin(w: World, rd: Ragdoll, boost: number): void {
   const a = w.rngFx.range(0, Math.PI * 2);
   applyImpulse(
     rd,
@@ -75,24 +74,50 @@ export function startRagdoll(w: World, kind: RagdollKind, push?: Push): boolean 
   const d = w.driver;
   if (d.state === 'in_car' || d.state === 'exiting') return false;
   const style = styleOf(w);
+  if (kind === 'tase') return tased(w);
   if (!d.ragdoll) {
     d.ragdoll = createRagdoll(driverSkeleton(w), forwardKinematics(d.prevPose, d.prevPos, d.prevYaw), style);
     d.ragdolled = true;
   }
   const rd = d.ragdoll;
-  const boost = drama(w);
-  if (kind === 'tase') {
-    // Comedic plank: the body locks rigid and tips over away from the officer, twitching.
-    rd.stiffUntil = w.t + style.stiffDuration * (boost > 1 ? 1.3 : 1);
-    applyImpulse(rd, P.head, horizontalAwayFromOfficer(w), 1.6 * style.impulse * boost);
-  } else if (kind === 'takedown') {
-    applyImpulse(rd, P.neck, horizontalAwayFromOfficer(w), 2.5 * style.impulse * boost);
-  }
   // The joints of a wounded arm or leg go fully loose: a shot arm flops while the rest still holds.
+  if (kind !== 'beanbag') limpLimbs(rd, (k) => (d.wounds[3 + k * 2] ?? 0) + (d.wounds[4 + k * 2] ?? 0) > 0);
+  hitBody(w, rd, kind, horizontalAwayFromOfficer(w, d.pos), push);
+  return true;
+}
+
+/** Which of the four limbs (left arm, right arm, left leg, right leg) hang fully loose. */
+export function limpLimbs(rd: Ragdoll, hurt: (limb: number) => boolean): void {
   LIMB_PARTICLES.forEach((ps, k) => {
-    const hurt = (d.wounds[3 + k * 2] ?? 0) + (d.wounds[4 + k * 2] ?? 0) > 0;
-    for (const p of ps) rd.limp[p] = hurt ? 1 : 0;
+    for (const p of ps) rd.limp[p] = hurt(k) ? 1 : 0;
   });
+}
+
+/**
+ * What a hit does to a limp body, whoever it belongs to: suspects (above) and everyone else
+ * (`bodies.ts`). `away` points from the officer to them.
+ */
+export function hitBody(
+  w: World,
+  rd: Ragdoll,
+  kind: Exclude<RagdollKind, 'tase'>,
+  away: Vec3,
+  push?: Push,
+): void {
+  const style = styleOf(w);
+  const boost = drama(w);
+  // Hit by something else while the current was in him: the body is loose again.
+  if (rd.tased) {
+    delete rd.tased;
+    rd.stiffUntil = 0;
+    rd.drive = null;
+  }
+  if (kind === 'beanbag') {
+    // The wind knocked out of him: he folds and goes over away from the officer.
+    applyImpulse(rd, P.head, away, 1.6 * style.impulse);
+    if (!push) return;
+  }
+  if (kind === 'takedown') applyImpulse(rd, P.neck, away, 2.5 * style.impulse * boost);
   if (push) {
     applyImpulse(rd, push.particle, push.dir, push.speed * boost);
     // Where it landed shapes the fall: a head or shoulder hit spins the body, a hip hit folds it.
@@ -112,8 +137,84 @@ export function startRagdoll(w: World, kind: RagdollKind, push?: Push): boolean 
     // A share of every hit moves the whole body, so the fall reads as a fluid knock-back.
     pushBody(rd, push.dir, push.speed * boost * BODY_SHARE);
   }
-  spin(w, boost);
+  spin(w, rd, boost);
+}
+
+/** How fast a locked body starts to go over (radians a second), and the most a runner is carried along (m/s). */
+const TOPPLE = 1.5;
+const CARRY = 2.6;
+
+/**
+ * The taser (see `tased.ts`): he locks where he stands, shaking, goes over like a plank and shakes on the
+ * ground until the cycle ends. The same for everyone, every time: no dice, no bigger one now and then. One
+ * who is on the ground already locks as he lies.
+ */
+function tased(w: World): boolean {
+  const d = w.driver;
+  const up = !d.ragdoll;
+  const lying = up && Math.abs(d.pose[1] ?? 0) > 0.6;
+  const vx = (d.pos.x - d.prevPos.x) / DT;
+  const vz = (d.pos.z - d.prevPos.z) / DT;
+  const k = Math.min(1, CARRY / Math.max(CARRY, Math.hypot(vx, vz)));
+  const { back } = tasedNow(w, d.pos, d.yaw);
+  const running = Math.hypot(vx, vz) > 1.5;
+  const rd = (d.ragdoll ??= createRagdoll(
+    driverSkeleton(w),
+    forwardKinematics(d.prevPose, d.prevPos, d.prevYaw),
+    styleOf(w),
+  ));
+  d.ragdolled = true;
+  rd.limp.fill(0);
+  // Wires in him while he is still on his feet from the last cycle: it goes on where it was.
+  if (rd.tased && !rd.tased.over) return true;
+  rd.tased = {
+    at: up && !lying ? w.t : w.t - TASED.lock - TASED.fall,
+    // Running, he goes the way he was going.
+    back: back && !running,
+    yaw: d.yaw,
+    pose: lockedPose(d.pose),
+    vx: vx * k,
+    vz: vz * k,
+    over: false,
+  };
+  rd.sleeping = false;
   return true;
+}
+
+/** One tick of the current: held up by his own locked muscles, then over he goes, then shaking on the ground. */
+function tasedStep(w: World): void {
+  const d = w.driver;
+  const rd = d.ragdoll!;
+  const z = rd.tased!;
+  const s = w.t - z.at;
+  if (d.state !== 'tased' || s >= TASED.cycle + TASED.fall + TASED.lock) {
+    delete rd.tased;
+    rd.stiffUntil = Math.min(rd.stiffUntil, w.t);
+    return;
+  }
+  if (s < TASED.lock) {
+    // A runner's last steps carry him a little before he locks.
+    const go = 0.18 * Math.exp(-s * 7);
+    const x = rd.pos[P.pelvis * 3]! + z.vx * go;
+    const zz = rd.pos[P.pelvis * 3 + 2]! + z.vz * go;
+    rd.drive = {
+      target: particlesFromSkeleton(
+        forwardKinematics(z.pose, { x, y: heightAt(w.level, x, zz), z: zz }, z.yaw),
+      ),
+      strength: 1,
+    };
+  } else {
+    rd.drive = null;
+    if (!z.over) {
+      z.over = true;
+      lockShape(rd);
+      rd.stiffUntil = w.t + w.equipment.taser.tasedFor - d.t;
+      const way = z.back ? -1 : 1;
+      if (s < TASED.lock + TASED.fall)
+        topple(rd, Math.sin(z.yaw) * way, Math.cos(z.yaw) * way, TOPPLE, z.vx * 0.25, z.vz * 0.25);
+    }
+  }
+  convulse(rd, d.t, tasedPower(d.t) * styleOf(w).twitch, s < TASED.lock);
 }
 
 /** Knock-back for a bullet hit at `part` along `dir`. `fall` (non-fatal knock-down) is gentler. */
@@ -173,13 +274,9 @@ export function updateRagdollFollow(w: World): void {
   const d = w.driver;
   const rd = d.ragdoll;
   if (!rd) return;
-  const style = styleOf(w);
-  // The whole cycle shakes him, hardest at the start and easing off as the charge runs down.
-  if (d.state === 'tased') {
-    const left = 1 - d.t / w.equipment.taser.tasedFor;
-    if (left > 0.08) convulse(rd, w.rngFx, d.t, style.twitch * (1.6 + 2.2 * left));
-  }
   struggleDrive(w);
+  // The whole cycle shakes him, easing off as the charge runs down.
+  if (rd.tased) tasedStep(w);
   rd.handsBehind = d.state === 'cuffed';
   // Eric (Dec 18): cuffed suspects spun without end every time. The cuffs now only chain the wrists
   // together (see handsBehind in solver.ts), so the body comes to rest by itself.

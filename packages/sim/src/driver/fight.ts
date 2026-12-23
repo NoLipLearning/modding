@@ -24,8 +24,8 @@ import { DT, type Driver, type World } from '../types';
  *    fear), how far away the officer is, whether a gun is on him, whether the officer is talking or
  *    backing off. The charge itself ramps up; full sprint is only for the very angry.
  * 2. STRUGGLE UNDER FORCE. Pepper spray blinds: he flails, stumbles, swings wildly or runs blind, and
- *    some of them quit while others fight through until it wears off. A taser can miss one probe, and a
- *    man on the ground can tear the wires out. A man who is shot (and not killed) staggers, clutches the
+ *    some of them quit while others fight through until it wears off. A taser drops
+ *    everyone the same way (Eric, Dec 23), but a man on the ground can tear the wires out. A man who is shot (and not killed) staggers, clutches the
  *    wound, may keep coming for a moment, then either gives up or collapses.
  * 3. COMPLY-THEN-BOLT. Some runners keep their hands up and bolt when the officer's attention drifts
  *    (or the cuffs come out).
@@ -564,35 +564,6 @@ export function blindTripped(world: World): void {
 // ---------------------------------------------------------------------------------------------------
 // 2b. The taser
 // ---------------------------------------------------------------------------------------------------
-
-/**
- * A shot from the taser at the current suspect: does one of the two probes miss (a clothing gap, a
- * wide spread at range)? Rolled from his own dice. A miss is pain and a jolt, not a fall.
- */
-export function probeMisses(world: World, dist: number): boolean {
-  const d = world.driver;
-  const f = fightOf(world, d);
-  const p = 0.04 + Math.max(0, dist - 2.5) * 0.04 + (d.state === 'flee' ? 0.06 : 0);
-  return next(f) < clamp(p, 0, 0.3);
-}
-
-/** One probe landed: he yelps and jerks, drops what is in his hand maybe, and the fight is still on. */
-export function partialTase(world: World): void {
-  const d = world.driver;
-  d.phoneOut = false;
-  d.flinch = Math.max(d.flinch, 1.1);
-  d.fireCd = Math.max(d.fireCd, 1.4);
-  const fist = d.fist;
-  if (fist) {
-    fist.windAt = -1;
-    fist.stagger = Math.max(fist.stagger, 1.0);
-    fist.cd = Math.max(fist.cd, 1.4);
-  }
-  bump(world, 'anger', 8);
-  bump(world, 'fear', 12);
-  ladderOver(d);
-  driverSay(world, 'Aaagh!', true);
-}
 
 /** On the ground with the wires in him: does he tear them out? Rolled once, as he starts to get up. */
 export function pullProbes(world: World): void {

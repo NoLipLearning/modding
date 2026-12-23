@@ -1,5 +1,7 @@
+import { FALLS, clearPerson, dropPerson, hitAgain, type Blow } from './bodies';
 import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { POSES } from './skeleton';
+import { tasedNow, tasedPose } from './tased';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { doorDistance } from './doors';
 import {
@@ -116,6 +118,8 @@ export function requestEms(world: World): void {
 /** One tick of the ambulance and its crew. */
 export function updateEms(world: World): void {
   const e = world.ems;
+  for (const m of e?.medics ?? [])
+    if (m.tased) m.pose = m.blend = tasedPose(m.tased.from ?? POSES.idle, world.t - m.tased.at, m.tased.back);
   if (!e || e.phase === 'gone' || e.medics.some((m) => m.down)) return;
   const car = world.cars.find((c) => c.id === AMBULANCE);
   switch (e.phase) {
@@ -304,6 +308,7 @@ function treat(world: World, e: EmsCall): void {
     // Off the ground and straightened out for the gurney.
     const d = world.driver;
     if (!civOf(world, e.patient)) d.ragdoll = null;
+    else clearPerson(world, e.patient!);
     e.held = true;
     medicSay(world, 'On the cot. On three. One, two, three.');
     return;
@@ -464,15 +469,21 @@ export function shootMedic(
   dmg: number,
   by: 'officer' | 'driver',
   weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+  blow?: Blow,
 ): void {
   const e = world.ems;
   const m = e?.medics[i];
-  if (!e || !m || m.gone || m.down) return;
+  if (!e || !m || m.gone) return;
+  if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, blow);
   const first = !e.medics.some((x) => x.down);
+  if (weapon !== 'taser') dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead: dmg >= 60 });
   m.down = true;
   m.path = [];
-  m.pose = POSES.down.slice();
-  m.blend = POSES.down.slice();
+  if (weapon === 'taser') m.tased = tasedNow(world, m.pos, m.yaw, m.pose);
+  else {
+    m.pose = POSES.down.slice();
+    m.blend = POSES.down.slice();
+  }
   world.events.push({ t: world.t, type: 'civilianHit', id: `medic:${i}`, zone, dead: dmg >= 60, by, weapon });
   if (!first) return;
   const other = e.medics.find((x) => !x.down && !x.gone);

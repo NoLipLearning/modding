@@ -3,7 +3,7 @@ import { atCritters, critterShot, hitCivilian } from './combat';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { raycast } from './raycast';
-import { startRagdoll } from './ragdoll/control';
+import { shotPush, startRagdoll } from './ragdoll/control';
 import { fireRifle, rifleStats } from './rifle';
 import { fireShotgun, shotgunStats } from './shotgun';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
@@ -66,7 +66,11 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
     : { x: eye.x + dir.x * bb.range, y: eye.y + dir.y * bb.range, z: eye.z + dir.z * bb.range };
   if (hit?.kind === 'civilian') {
     // A bystander goes down either way; only a head hit hurts.
-    hitCivilian(world, hit.id, hit.zone, hit.zone === 'head' ? bb.headDamage : 0, 'officer', 'beanbag');
+    hitCivilian(world, hit.id, hit.zone, hit.zone === 'head' ? bb.headDamage : 0, 'officer', 'beanbag', {
+      part: hit.part,
+      dir,
+      weapon: 'beanbag',
+    });
   }
   if (hit?.kind !== 'driver') {
     const si = targetSuspect(world);
@@ -103,7 +107,7 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
     if (down) {
       dropGun(world);
       d.phoneOut = false;
-      startRagdoll(world, 'tase');
+      startRagdoll(world, 'beanbag', shotPush(world, hit.zone, hit.part, dir, false, 'beanbag'));
       setState(world, 'tased');
       driverSay(world, world.rng.pick(KNOCKED), true);
     } else if (STANDING.includes(st)) driverSay(world, world.rng.pick(STAGGER), true);
