@@ -176,6 +176,7 @@ class Studio:
         if self.model is None:
             self.live.set(state='loading the voice model (about a minute, once)')
             self.model = E.Voice(self.live, self.fake, precision=prec, graphs=graphs)
+            self.live.set(state=self.task or 'ready')
         elif not self.model.set_mode(prec, graphs):
             self.live.log('Going back to Standard needs a fresh load of the model...')
             self.model = None
@@ -183,6 +184,7 @@ class Studio:
                 import torch
                 torch.cuda.empty_cache()
             self.model = E.Voice(self.live, self.fake, precision=prec, graphs=graphs)
+            self.live.set(state=self.task or 'ready')
         self.use_power()
         self.live.set(mode=self.model.mode, gpu_mem=self.model.gpu_note())
         return self.model
@@ -2153,6 +2155,8 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             elif name == 'resume':
                 st.pause_ev.clear()
             elif name == 'stop':
+                if st.task or st.trying:
+                    st.live.log('The Stop button was pressed' + (' while the voice model was loading.' if str(st.live.s.get('state')).startswith('loading the voice') else '.'))
                 st.stops += 1
                 st.stop_ev.set()  # also ends a Lab run; the worker clears it again when nothing is running
                 st.pause_ev.clear()

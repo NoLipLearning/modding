@@ -249,12 +249,13 @@ function go(t) { tab = t; $$('#tabs button').forEach(b => b.classList.toggle('on
 $$('#tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
 
 // ---- status, every second
+const loading = () => /^loading the voice/.test(S.state || '') && !S.done;  // a reload in the middle of a job has clips behind it
 let wasReady = false, wasTask = false, settingsShown = false;
 async function tick() {
   try { S = await get('status'); } catch { $('#now').textContent = 'The studio is closed. Open it again from the desktop shortcut.'; return; }
   showEar(S.ear); const c = S.current, who = c && (/^cast\/([^/]+)/.exec(c.name)?.[1] || c.name), p = people.find(x => x.id === who), face = $('#nowface');
   face.hidden = !p?.img; if (p?.img && face.dataset.id !== who) { face.dataset.id = who; face.src = `/img/${who}.webp`; }
-  set($('#now'), S.paused ? '<b>Paused.</b> Press Resume to carry on.' : c ? `<b>${esc(p ? p.name : c.name)}</b> ${esc(c.text)}` : esc(S.task || S.state || 'Ready'));
+  set($('#now'), S.paused ? '<b>Paused.</b> Press Resume to carry on.' : c ? `<b>${esc(p ? p.name : c.name)}</b> ${esc(c.text)}` : S.task && loading() ? `<b>Loading the voice model.</b> About a minute, then it starts: ${esc(S.task)}` : esc(!S.task && S.state === 'stopped' ? 'Stopped. Press the button again to carry on.' : S.task || S.state || 'Ready'));
   $('#bar').style.width = S.task && S.total ? (100 * S.done / S.total).toFixed(1) + '%' : '0';
   $('#count').textContent = !S.task ? '' : [S.total && `${S.done} of ${S.total}`, S.speed?.secs_per_line && `${S.speed.secs_per_line} s each`, S.eta && fmt(S.eta) + ' left', S.errors && plural(S.errors, 'error')].filter(Boolean).join(' · ');
   $('#pause').textContent = S.paused ? 'Resume' : 'Pause'; $('#pause').disabled = !S.task && !S.paused; $('#stop').disabled = !S.task && !S.trying;
@@ -272,7 +273,7 @@ async function tick() {
 setInterval(tick, 1000); setInterval(() => fetch('/api/ping').catch(() => 0), 15000);
 setInterval(() => { if (S.task) loadPeople(); }, 10000); setInterval(() => { if (S.task && /lines|plan/.test(tab)) loadLines(); }, 30000); setInterval(() => { if (S.trying || people.some(p => p.trying)) loadPeople(); }, 3000);
 $('#pause').onclick = () => post(S.paused ? 'resume' : 'pause');
-$('#stop').onclick = () => confirm('Stop after the clip in progress? Finished clips are kept.') && post('stop');
+$('#stop').onclick = () => confirm(S.task && loading() ? 'It has not started yet: the voice model takes about a minute to load. Stop anyway? Then nothing is made.' : 'Stop after the clip in progress? Finished clips are kept.') && post('stop');
 $('#logbtn').onclick = () => { const l = $('#log'); l.hidden = !l.hidden; $('#logarrow').textContent = l.hidden ? 'Show' : 'Hide'; $('#logbtn').setAttribute('aria-expanded', !l.hidden); tick().then(() => l.scrollTop = 1e9); };
 
 // ---- one search, filter and order for every tab. What is typed and picked here stays when the tab changes, and when the app is reopened
