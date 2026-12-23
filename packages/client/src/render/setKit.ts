@@ -6,6 +6,7 @@ import { ANCHOR_PIECES } from './anchorKit';
 import { POND_PIECES } from './pondKit';
 import { QUIK_FUEL_PIECES } from './quikFuelKit';
 import { CRASH_PIECES } from './crashKit';
+import { FIRE_PIECES } from './fireKit';
 import { ODDBALL_PIECES } from './setOddball';
 import { PUMP_PIECES } from './pumpCallKit';
 import { HOME_PIECES } from './homeKit';
@@ -283,6 +284,7 @@ const PIECES: Record<string, Make> = {
   // The $80 ticket stop's church, yard and ground.
   ...TICKET_PIECES,
   ...CRASH_PIECES,
+  ...FIRE_PIECES,
   ...PUMP_PIECES,
   ...HOME_PIECES,
   ...SLUMP_PIECES,

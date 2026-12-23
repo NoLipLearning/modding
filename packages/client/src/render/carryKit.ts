@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
 import { CRASH_HOLDS, headphones, wornFlipFlop } from './crashKit';
+import { FIRE_WEARS } from './fireKit';
 import { boxCutter } from './pondKit';
 import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
 import { bikeLock, PUMP_HOLDS, sock } from './pumpCallKit';
@@ -229,6 +230,7 @@ const s0 = new THREE.Vector3();
 const q0 = new THREE.Quaternion();
 
 const WEARS: Record<string, Worn> = {
+  ...FIRE_WEARS,
   neckBrace: { on: 'neck', make: neckBrace },
   lanyard: { on: 'neck', make: lanyard },
   headphones: { on: 'neck', make: headphones },

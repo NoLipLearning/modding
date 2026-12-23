@@ -169,6 +169,13 @@ const LISTS: Record<string, Shown[]> = {
   faces: FACES.map((face) => ({ name: face, pose: {}, face })),
   holds: HOLD_KINDS.map((hold) => ({ name: hold, pose: { hold } })),
   wears: WEAR_KINDS.map((wear) => ({ name: wear, pose: {}, wear })),
+  // Somebody alight, on their feet and on the ground, and put out again; and the ground itself.
+  fire: [
+    { name: 'flames', pose: {}, wear: 'flames', piece: 'groundFire' },
+    { name: 'flames, down', pose: { body: 'lie' }, wear: 'flames' },
+    { name: 'flamesLow', pose: { move: { name: 'rollOver', from: -1, yaw: 0 } }, wear: 'flamesLow' },
+    { name: 'smoulder', pose: { move: { name: 'elbow', from: 0, yaw: 0 } }, wear: 'smoulder' },
+  ],
   pieces: SET_KINDS.map((piece) => ({ name: piece, piece })),
 };
 const list = LISTS[show] ?? [];
@@ -193,7 +200,8 @@ list.forEach((s, i) => {
     g.position.set(x, 0, z);
     g.rotation.y = turn;
     scene.add(g);
-  } else {
+  }
+  if (!s.piece || s.wear) {
     const v = createHumanView(s.look ?? as ?? (rollLook(i + 3, 'civ:sheet') as HumanColors), scene);
     v.root.position.set(x, 0, z);
     v.root.rotation.y = turn;
