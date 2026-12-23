@@ -1,5 +1,6 @@
 {
  "calls": [
+  "real-third-time-today",
   "real-ten-dollars-of-regular",
   "real-raccoon-flood",
   "real-eighty-dollar-ticket",
@@ -60,6 +61,114 @@
   "ride-along"
  ],
  "people": [
+  {
+   "id": "s-real-third-time-today",
+   "group": "suspect",
+   "name": "Owen",
+   "call": "Third Time Today",
+   "bio": "He has asked for help three times today.",
+   "quote": "I need somebody for my head.",
+   "where": "Third Time Today",
+   "slot": "real-third-time-today/driver",
+   "sex": "m",
+   "look": {
+    "incident": "real-third-time-today",
+    "who": "driver",
+    "seed": 7
+   },
+   "hint": "A man around fifty with a soft, light tenor voice gone hoarse from no sleep, quick and polite, plain American accent, words running into each other",
+   "lines": []
+  },
+  {
+   "id": "b-real-third-time-today-desk",
+   "group": "bystander",
+   "name": "Librarian",
+   "call": "Third Time Today",
+   "bio": "He asked her what time it was, and then he lay down.",
+   "quote": "He asked me to call.",
+   "where": "Third Time Today",
+   "slot": "real-third-time-today/desk",
+   "sex": "f",
+   "look": {
+    "incident": "real-third-time-today",
+    "who": "civ:desk",
+    "seed": 7
+   },
+   "hint": "A careful woman in her fifties with a low, dry, hushed library voice",
+   "lines": []
+  },
+  {
+   "id": "b-real-third-time-today-medic",
+   "group": "bystander",
+   "name": "Medic",
+   "call": "Third Time Today",
+   "bio": "He has a form for the chest.",
+   "quote": "We're working on it.",
+   "where": "Third Time Today",
+   "slot": "real-third-time-today/medic",
+   "sex": "m",
+   "look": {
+    "incident": "real-third-time-today",
+    "who": "civ:medic",
+    "seed": 7
+   },
+   "hint": "A heavy, friendly man in his forties with a warm, slow, slightly bored voice",
+   "lines": []
+  },
+  {
+   "id": "b-real-third-time-today-nurse",
+   "group": "bystander",
+   "name": "Nurse",
+   "call": "Third Time Today",
+   "bio": "She gave away his room.",
+   "quote": "We'll find him a chair.",
+   "where": "Third Time Today",
+   "slot": "real-third-time-today/nurse",
+   "sex": "f",
+   "look": {
+    "incident": "real-third-time-today",
+    "who": "civ:nurse",
+    "seed": 7
+   },
+   "hint": "A brisk woman in her thirties with a clear, cheerful, tired voice",
+   "lines": []
+  },
+  {
+   "id": "b-real-third-time-today-deputy",
+   "group": "bystander",
+   "name": "Unit 14",
+   "call": "Third Time Today",
+   "bio": "The other officer on duty.",
+   "quote": "You okay?",
+   "where": "Third Time Today",
+   "slot": "real-third-time-today/deputy",
+   "sex": "m",
+   "look": {
+    "incident": "real-third-time-today",
+    "who": "civ:deputy",
+    "seed": 7
+   },
+   "hint": "A relaxed man in his thirties with a low, flat voice",
+   "lines": []
+  },
+  {
+   "id": "b-real-third-time-today-captain",
+   "group": "bystander",
+   "name": "Captain",
+   "call": "Third Time Today",
+   "bio": "He would rather not know yet.",
+   "quote": "Twelve.",
+   "where": "Third Time Today",
+   "slot": "real-third-time-today/captain",
+   "sex": "m",
+   "look": {
+    "incident": "real-third-time-today",
+    "who": "civ:captain",
+    "seed": 7
+   },
+   "hint": "A man in his early sixties with a smooth, deep, unhurried voice, never surprised",
+   "lines": []
+  },
   {
    "id": "s-real-ten-dollars-of-regular",
    "group": "suspect",
@@ -242,6 +351,2649 @@
   }
  ],
  "lines": [
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/he-came-in-he-asked-me-ae5db9",
+   "t": "He came in, he asked me what time it was, and he laid down."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-ba9eeb",
+   "t": "Okay."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/so-i-told-him-what-time-11d33e",
+   "t": "So I told him what time it was."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/hey-man-im-with-the-police-b68813",
+   "t": "Hey, man. I'm with the police. What's going on?",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-going-so-fast-my-chest-bfa50f",
+   "t": "It's going so fast. My chest. It won't, it's going so fast.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-stay-down-there-dont-get-ffaa0c",
+   "t": "Okay. Stay down there. Don't get up.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/im-not-im-not-getting-up-e77ab4",
+   "t": "I'm not. I'm not getting up.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/theres-an-ambulance-coming-and-this-314546",
+   "t": "There's an ambulance coming. And this thing on my chest is a camera, just so you know.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/is-it-on-029fb0",
+   "t": "Is it on?",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/its-supposed-to-be-f91f34",
+   "t": "It's supposed to be.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/whats-your-name-8dc2fa",
+   "t": "What's your name?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/did-you-take-anything-today-313f0f",
+   "t": "Did you take anything today?",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/owen-903956",
+   "t": "Owen.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/owen-all-right-owen-im-right-6af707",
+   "t": "Owen. All right, Owen. I'm right here.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-dont-have-to-you-can-04f418",
+   "t": "You don't have to, you can stand up, you don't have to be on the floor.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/im-fine-ec0698",
+   "t": "I'm fine.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/no-62366f",
+   "t": "No.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/nothing-527dae",
+   "t": "Nothing?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/not-for-its-months-its-not-f82504",
+   "t": "Not for, it's months. It's not that. This is just me.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-anything-in-your-pockets-thats-e934d1",
+   "t": "Okay. Anything in your pockets that's gonna stick me?",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/tobacco-keys-they-dont-open-anything-a4f597",
+   "t": "Tobacco. Keys. They don't open anything, he changed it.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/just-keep-your-hands-where-i-26dfc3",
+   "t": "Just keep your hands where I can see them, okay? Up here.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/theyre-shaking-i-cant-make-them-709b59",
+   "t": "They're shaking. I can't make them quit it.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/when-did-you-last-sleep-c99ca1",
+   "t": "When did you last sleep?",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/im-just-gonna-pat-these-down-f5bc63",
+   "t": "I'm just gonna pat these down, all right?",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/whats-today-bd9d63",
+   "t": "What's today?",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/wednesday-c39645",
+   "t": "Wednesday."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/saturday-some-of-saturday-cd1952",
+   "t": "Saturday. Some of Saturday.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-thats-a-long-time-c37ce8",
+   "t": "Okay. That's a long time.",
+   "how": "calm, quiet"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-lay-down-it-doesnt-do-8d87fd",
+   "t": "I lay down. It doesn't do anything.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/go-ahead-theres-nothing-5db2d2",
+   "t": "Go ahead. There's nothing.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/whats-all-this-40e82f",
+   "t": "What's all this?",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-napkins-i-write-stuff-down-7eb675",
+   "t": "It's napkins. I write stuff down.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-napkins-are-fine-79555c",
+   "t": "Okay. Napkins are fine.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/do-this-with-me-in-through-26374a",
+   "t": "Do this with me. In through your nose.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/and-out-slower-than-that-a37bef",
+   "t": "And out. Slower than that.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/youre-doing-it-fast-too-cb9977",
+   "t": "You're doing it fast too.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/yeah-i-ran-in-here-0dea15",
+   "t": "Yeah. I ran in here.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-dont-need-a-heart-guy-eaf3e0",
+   "t": "I don't need a heart guy.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/what-do-you-need-60122d",
+   "t": "What do you need?",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-need-somebody-for-my-head-36f3ce",
+   "t": "I need somebody for my head.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/if-i-say-its-my-heart-bcc8ad",
+   "t": "If I say it's my heart, somebody comes. I say the other thing and they give me a phone number.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/when-they-get-here-you-tell-ad0f7b",
+   "t": "When they get here, you tell them that. Just like you told me.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/lets-let-them-look-at-your-1e8f0e",
+   "t": "Let's let them look at your heart first.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/just-like-that-7fb712",
+   "t": "Just like that.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/just-like-that-7fb712",
+   "t": "Just like that.",
+   "how": "calm, quiet"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/will-you-say-it-too-b7fe98",
+   "t": "Will you say it too?",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/yeah-ill-say-it-too-43b8a2",
+   "t": "Yeah. I'll say it too.",
+   "how": "calm, quiet"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/yeah-thats-what-they-do-e0092c",
+   "t": "Yeah. That's what they do.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/is-he-on-something-2d47a0",
+   "t": "Is he on something?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/he-says-no-dfb04a",
+   "t": "He says no.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/he-was-here-all-day-yesterday-2831ba",
+   "t": "He was here all day yesterday. He sat there and he read. He didn't check anything out."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/is-that-a-problem-ac6eec",
+   "t": "Is that a problem?",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/no-im-just-telling-you-what-94f3fe",
+   "t": "No. I'm just telling you what he did."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/i-hear-them-outside-hang-on-6dbfcc",
+   "t": "I hear them outside. Hang on, okay?",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/morning-whatve-we-got-adebda",
+   "t": "Morning. What've we got?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/chest-its-going-fast-6595a6",
+   "t": "Chest. It's going fast.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/he-says-its-his-head-though-54fd04",
+   "t": "He says it's his head, though. He wants somebody for his head.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-my-head-706ccc",
+   "t": "It's my head.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/okay-were-gonna-do-the-chest-3f082a",
+   "t": "Okay. We're gonna do the chest first."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-my-head-though-d13b17",
+   "t": "It's my head, though.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/i-know-buddy-ive-got-a-4f699e",
+   "t": "I know, buddy. I've got a form for the chest."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/can-i-take-these-off-my-85e012",
+   "t": "Can I take these off? My feet are too hot.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/sure-stretchers-right-outside-the-door-c2278a",
+   "t": "Sure. Stretcher's right outside the door. Can you stand up for me?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/are-you-coming-06d637",
+   "t": "Are you coming?",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/ill-be-right-behind-you-ddc9d3",
+   "t": "I'll be right behind you.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/theyve-got-you-from-here-youre-35b6c8",
+   "t": "They've got you from here. You're in good hands.",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/okay-right-behind-1607ac",
+   "t": "Okay. Right behind.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/okay-all-right-2884cb",
+   "t": "Okay. All right.",
+   "how": "short of breath, anxious, talking fast"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/come-on-lets-go-for-a-a24040",
+   "t": "Come on, let's go for a ride."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/stopped-for-what-73e90b",
+   "t": "Stopped for what?",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/is-he-hurting-anybody-273345",
+   "t": "Is he hurting anybody?",
+   "how": "calm, quiet, kind"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/where-are-you-going-a15d49",
+   "t": "Where are you going?",
+   "how": "worried"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-didnt-do-anything-i-asked-ffa55c",
+   "t": "I didn't do anything! I asked for help!"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/why-is-that-out-hes-lying-359fa4",
+   "t": "Why is that out? He's lying down.",
+   "how": "alarmed"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/what-are-you-doing-he-asked-7e789e",
+   "t": "What are you doing? He asked for help.",
+   "how": "alarmed"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/copy-e562ea",
+   "t": "Copy."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/im-not-driving-with-him-loose-6373ae",
+   "t": "I'm not driving with him loose, and I can't strap him down if he says no."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/so-whats-the-plan-276263",
+   "t": "So what's the plan?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/you-are-5067f6",
+   "t": "You are."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/hey-what-happened-11b95f",
+   "t": "Hey. What happened?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/is-that-thing-put-away-8a6302",
+   "t": "Is that thing put away?",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/its-put-away-56cef8",
+   "t": "It's put away."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/it-was-on-my-neck-the-73f852",
+   "t": "It was on my neck. The top one, it was right on my neck.",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/the-strap-af69c8",
+   "t": "The strap?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-couldnt-get-my-arm-out-5f9368",
+   "t": "I couldn't get my arm out. I said stop, and he said two minutes.",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/it-was-two-minutes-bca4d6",
+   "t": "It was two minutes."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/it-was-not-two-minutes-49d5eb",
+   "t": "It was not two minutes!",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/what-if-he-leaves-the-top-c354e4",
+   "t": "What if he leaves the top one off?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/youve-got-to-wear-the-straps-f9b3d1",
+   "t": "You've got to wear the straps, man. All of them."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/thats-not-how-it-theres-a-27694e",
+   "t": "That's not how it, there's a policy."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/is-there-a-policy-where-he-962ec7",
+   "t": "Is there a policy where he walks?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/fine-lap-belt-618e6c",
+   "t": "Fine. Lap belt."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/okay-i-can-do-that-one-3da61b",
+   "t": "Okay. I can do that one.",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-cant-b7e359",
+   "t": "I can't.",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/its-ten-minutes-21cf03",
+   "t": "It's ten minutes."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/everybodys-got-a-number-of-minutes-d22532",
+   "t": "Everybody's got a number of minutes.",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/lap-belt-ill-do-just-the-3b1ab0",
+   "t": "Lap belt. I'll do just the lap belt. Can we go?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/wheres-my-bag-ec96e3",
+   "t": "Where's my bag?",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/its-up-front-ive-got-to-df599f",
+   "t": "It's up front. I've got to go through it before he gets there."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/no-no-thats-everything-thats-my-9b5c3d",
+   "t": "No. No, that's everything. That's my whole house in there.",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/its-your-bag-nobodys-opening-it-390bc5",
+   "t": "It's your bag. Nobody's opening it."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/just-let-him-take-a-look-955a04",
+   "t": "Just let him take a look, and then we can go."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/okay-ba9eeb",
+   "t": "Okay.",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/im-gonna-write-down-that-you-3cecdd",
+   "t": "I'm gonna write down that you said that."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/go-ahead-and-write-it-down-fa65e6",
+   "t": "Go ahead and write it down."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-look-then-not-him-b9ca08",
+   "t": "You look, then. Not him.",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/its-a-coat-and-some-napkins-010417",
+   "t": "It's a coat and some napkins."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-told-you-1f1c49",
+   "t": "I told you.",
+   "how": "upset, holding it in"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/ill-just-put-bag-efdbbc",
+   "t": "I'll just put \"bag.\""
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/is-there-somebody-there-for-the-9409d1",
+   "t": "Is there somebody there? For the thing I said?",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/theres-a-doctor-there-2228e2",
+   "t": "There's a doctor there."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/for-the-thing-i-said-2ca5b3",
+   "t": "For the thing I said.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-were-behind-us-i-saw-d77013",
+   "t": "You were behind us. I saw you out the back window.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/i-said-i-would-be-b6d46b",
+   "t": "I said I would be."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/are-you-coming-this-time-c24a9d",
+   "t": "Are you coming this time?",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/theyve-got-you-go-on-get-6d8082",
+   "t": "They've got you. Go on, get in."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/theyve-had-him-ten-minutes-89942e",
+   "t": "They've had him ten minutes."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/which-way-did-he-go-b2fb6f",
+   "t": "Which way did he go?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/is-he-leaving-03d3c6",
+   "t": "Is he leaving?",
+   "how": "worried"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/im-sitting-im-just-sitting-d297b6",
+   "t": "I'm sitting! I'm just sitting!"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/whoa-hey-hes-my-patient-037825",
+   "t": "Whoa! Hey! He's my patient!",
+   "how": "alarmed"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/what-was-that-for-he-was-ac7786",
+   "t": "What was that for? He was sitting down!",
+   "how": "alarmed"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/get-in-get-in-buddy-ill-5c80f9",
+   "t": "Get in. Get in, buddy, I'll leave the straps off. Let's go.",
+   "how": "alarmed"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/hey-hey-hold-up-hold-up-d4ded6",
+   "t": "Hey! Hey, hold up. Hold up.",
+   "how": "out of breath from running"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/im-not-going-anywhere-i-ran-ba8801",
+   "t": "I'm not going anywhere. I ran out of building.",
+   "how": "out of breath, hurt"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/man-there-is-nothing-wrong-with-aa980b",
+   "t": "Man. There is nothing wrong with your legs.",
+   "how": "out of breath from running"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/are-you-mad-051658",
+   "t": "Are you mad?",
+   "how": "out of breath, hurt"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/no-im-out-of-shape-im-2f9eb5",
+   "t": "No. I'm out of shape. I'm not mad.",
+   "how": "out of breath from running"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-were-mad-before-c745fc",
+   "t": "You were mad before.",
+   "how": "out of breath, hurt"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/they-took-my-clothes-and-they-87226b",
+   "t": "They took my clothes and they put me in a room and everybody left.",
+   "how": "out of breath, hurt"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/they-were-coming-back-cd6db9",
+   "t": "They were coming back.",
+   "how": "out of breath from running"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/thats-what-it-said-on-the-7244be",
+   "t": "That's what it said on the door. It said somebody will be with you.",
+   "how": "out of breath, hurt"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/you-gonna-hurt-anybody-4ca995",
+   "t": "You gonna hurt anybody?",
+   "how": "out of breath from running"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/you-gonna-hurt-yourself-5dacb5",
+   "t": "You gonna hurt yourself?",
+   "how": "out of breath from running"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/thats-why-i-said-it-thats-3d379a",
+   "t": "That's why I said it. That's why I said it this morning.",
+   "how": "out of breath, hurt"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-ill-walk-in-with-you-728ccc",
+   "t": "Okay. I'll walk in with you. I'll go in first.",
+   "how": "out of breath from running"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/youve-got-to-go-back-in-5e331e",
+   "t": "You've got to go back in there, man.",
+   "how": "out of breath from running"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-go-first-b7d9bd",
+   "t": "You go first.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/ill-go-first-d61dd7",
+   "t": "I'll go first."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/okay-dont-grab-me-im-going-f39392",
+   "t": "Okay. Don't grab me. I'm going.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-cold-on-my-feet-62c426",
+   "t": "It's cold on my feet.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/i-bet-238738",
+   "t": "I bet."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/there-he-is-we-gave-away-fc0de0",
+   "t": "There he is. We gave away your room, but we'll find you a chair."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/before-you-do-that-he-told-f84ac7",
+   "t": "Before you do that. He told me it's his head. He's told everybody it's his head."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-hes-all-yours-402773",
+   "t": "Okay. He's all yours."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/he-hasnt-slept-since-saturday-6ec6f1",
+   "t": "He hasn't slept since Saturday."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/he-needs-the-other-kind-of-5fee2c",
+   "t": "He needs the other kind of doctor."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/that-doctors-thursdays-29c8b6",
+   "t": "That doctor's Thursdays."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/its-wednesday-da1a24",
+   "t": "It's Wednesday."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/i-know-what-day-it-is-c782d7",
+   "t": "I know what day it is. I'll put it on his chart, in the big box."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/thank-you-3c6945",
+   "t": "Thank you.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/super-sign-here-it-just-says-0a60a4",
+   "t": "Super. Sign here. It just says you brought him back."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/okay-i-just-need-you-to-5770cf",
+   "t": "Okay. I just need you to sign that you brought him back."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/youre-leaving-b98b92",
+   "t": "You're leaving?",
+   "how": "small, worried"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/ive-got-to-go-ive-got-4e239a",
+   "t": "I've got to go. I've got other calls.",
+   "how": "low, uncomfortable"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/what-if-they-leave-again-f777c3",
+   "t": "What if they leave again?",
+   "how": "small, worried"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/theyre-not-gonna-leave-1b792a",
+   "t": "They're not gonna leave.",
+   "how": "low, uncomfortable"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/who-lives-in-it-35c607",
+   "t": "Who lives in it?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/has-the-guy-got-shoes-on-d875fa",
+   "t": "Has the guy got shoes on?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/is-it-him-a07f8d",
+   "t": "Is it him?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/the-clinic-let-him-go-f9d3f3",
+   "t": "The clinic let him go?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/seen-by-who-675aa0",
+   "t": "Seen by who?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/are-you-leaving-c28609",
+   "t": "Are you leaving?",
+   "how": "worried"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/okay-okay-ill-go-back-in-557243",
+   "t": "Okay! Okay, I'll go back in!"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/hey-put-that-away-hes-in-d1c05d",
+   "t": "Hey! Put that away! He's in a gown!",
+   "how": "alarmed"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/hey-hes-in-a-gown-what-5a10f9",
+   "t": "Hey! He's in a gown! What are you doing?",
+   "how": "alarmed"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/ive-got-him-ive-got-him-6ab233",
+   "t": "I've got him. I've got him. You can go.",
+   "how": "alarmed"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/get-away-from-the-window-296254",
+   "t": "Get away from the window!",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/hey-its-me-from-this-morning-8d8620",
+   "t": "Hey! It's me! From this morning!",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/which-one-2d0f52",
+   "t": "Which one?",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/the-library-owen-its-me-ed3500",
+   "t": "The library, Owen. It's me.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/the-library-i-was-at-the-0842f9",
+   "t": "The library. I was at the library.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/youre-bleeding-youre-bleeding-all-over-ad45a1",
+   "t": "You're bleeding. You're bleeding all over.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-glass-its-just-the-glass-66c3f8",
+   "t": "It's glass. It's just the glass.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/wheres-your-gown-d2819b",
+   "t": "Where's your gown?",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/it-had-their-name-on-it-71567b",
+   "t": "It had their name on it. I live here!",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/the-landlord-says-fff42a",
+   "t": "The landlord says-",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-live-here-he-changed-the-16b90b",
+   "t": "I live here! He changed the lock and I live here!",
+   "how": "raised voice, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-whatve-you-got-in-your-b6d693",
+   "t": "Okay. What've you got in your hand?",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-a-table-3775aa",
+   "t": "It's a table.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/its-a-table-3775aa",
+   "t": "It's a table?",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-the-leg-its-off-the-f90a34",
+   "t": "It's the leg. It's off the table. He was in here, he was going through my stuff.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-left-6eb5b6",
+   "t": "You left.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/i-know-dea444",
+   "t": "I know."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-told-her-i-heard-you-5952b8",
+   "t": "You told her. I heard you tell her. They read it, and they gave me a pamphlet.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-sat-in-a-chair-five-418e9e",
+   "t": "I sat in a chair. Five hours, I sat in the chair, and they gave me a pamphlet.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/what-did-it-say-6fcb99",
+   "t": "What did it say?",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-a-phone-number-i-dont-89a239",
+   "t": "It's a phone number! I don't have a phone!",
+   "how": "raised voice, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/whatd-she-say-6b226d",
+   "t": "What'd she say!",
+   "how": "raised voice, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/theyre-here-the-medics-they-wont-3c8f48",
+   "t": "They're here. The medics. They won't come down till you put that down.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/drop-it-put-it-down-06cc97",
+   "t": "Drop it! Put it down!",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/nothing-im-gonna-give-you-some-44f333",
+   "t": "Nothing. I'm gonna give you some room, okay? I'm backing up.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/if-i-put-it-down-they-894102",
+   "t": "If I put it down, they come.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/thats-what-theyre-telling-me-6d1536",
+   "t": "That's what they're telling me.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/thats-what-they-told-me-this-c5ebdd",
+   "t": "That's what they told me this morning.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/yeah-a87f43",
+   "t": "Yeah."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/dont-yell-at-me-7241e5",
+   "t": "Don't yell at me!",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/put-it-down-eabad7",
+   "t": "Put it down!"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-put-it-down-cc0adc",
+   "t": "You put it down!",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/im-not-holding-anything-78eb49",
+   "t": "I'm not holding anything!",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-will-7fb1db",
+   "t": "You will.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/thats-what-they-do-they-go-225509",
+   "t": "That's what they do. They go get somebody.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/she-said-the-medics-are-here-6713f0",
+   "t": "She said the medics are here.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/im-gonna-go-back-up-a-d48c0f",
+   "t": "I'm gonna go back up a little. You stay in there. Okay? Stay in there.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-its-just-me-talk-to-c76561",
+   "t": "Okay. It's just me. Talk to me.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/were-just-gonna-wait-my-partners-6118e9",
+   "t": "We're just gonna wait. My partner's coming, and nobody's going in there.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/say-something-fc8203",
+   "t": "Say something.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-put-the-table-in-there-058611",
+   "t": "I put the table in there. I carried it down the hill. By myself.",
+   "how": "exhausted, close to tears"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/it-was-a-good-table-cd1dcd",
+   "t": "It was a good table?",
+   "how": "gentle"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/it-was-all-right-it-was-6e55dc",
+   "t": "It was all right. It was a dollar.",
+   "how": "exhausted, close to tears"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/im-so-tired-man-60e4ff",
+   "t": "I'm so tired, man.",
+   "how": "exhausted, close to tears"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/i-know-you-are-93cf5b",
+   "t": "I know you are.",
+   "how": "gentle"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/are-you-gonna-shoot-me-2bc017",
+   "t": "Are you gonna shoot me?",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/no-nobodys-shooting-anybody-9344e2",
+   "t": "No. Nobody's shooting anybody.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-said-it-like-you-had-a28dda",
+   "t": "You said it like you had to think about it.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/im-coming-down-on-your-right-5de901",
+   "t": "I'm coming down on your right. What's he got?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/table-leg-0b3fa2",
+   "t": "Table leg.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/like-the-leg-of-a-table-7f0f46",
+   "t": "Like, the leg of a table?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/whos-that-who-is-that-00f3f8",
+   "t": "Who's that? Who is that?",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/thats-my-partner-hes-just-gonna-8ec79c",
+   "t": "That's my partner. He's just gonna stand there.",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/are-they-coming-or-not-2ccd8b",
+   "t": "Are they coming or not?",
+   "how": "raised voice, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/put-it-down-and-theyll-come-af8413",
+   "t": "Put it down and they'll come!",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/there-there-its-down-6f3c32",
+   "t": "There. There! It's down!",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-good-thats-good-stay-there-c790c5",
+   "t": "Okay! Good! That's good. Stay there!",
+   "how": "raised voice, trying to stay calm"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/tell-them-its-down-44a82b",
+   "t": "Tell them it's down!",
+   "how": "raised voice, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/hello-4f9f2c",
+   "t": "Hello?",
+   "how": "worried"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/no-no-stay-in-there-stay-785fb5",
+   "t": "No, no, stay in there! Stay in there!",
+   "how": "shouting, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-put-it-down-a306cf",
+   "t": "I put it down!",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/stay-back-stay-back-a852c5",
+   "t": "Stay back! Stay back!",
+   "how": "shouting, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-said-you-said-theyd-come-c2b33c",
+   "t": "You said! You said they'd come!",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/stop-right-there-13a53b",
+   "t": "Stop right there!",
+   "how": "shouting, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/where-are-they-e0fffb",
+   "t": "Where are they?",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/get-back-get-back-0c58ec",
+   "t": "Get back! Get back!",
+   "how": "shouting, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/dont-go-dont-leave-39f619",
+   "t": "Don't go! Don't leave!",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/dont-dont-come-up-here-e336e0",
+   "t": "Don't! Don't come up here!",
+   "how": "shouting, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/dont-leave-8708bf",
+   "t": "Don't leave!",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/please-please-man-31e5b8",
+   "t": "Please! Please, man!",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/stay-there-722936",
+   "t": "Stay there!",
+   "how": "shouting, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/you-left-me-there-d2a512",
+   "t": "You left me there!",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-down-i-put-it-down-9cb96e",
+   "t": "It's down. I put it down. I said it was down.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/i-got-him-i-got-him-f435cc",
+   "t": "I got him, I got him!",
+   "how": "shouting, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/ow-its-down-i-put-it-a0ac21",
+   "t": "Ow! It's down! I put it down!",
+   "how": "shouting, desperate"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/stop-moving-stop-moving-138fc1",
+   "t": "Stop moving! Stop moving!",
+   "how": "raised voice, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/im-not-moving-im-not-moving-886683",
+   "t": "I'm not moving. I'm not moving.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-cant-i-cant-get-up-393d90",
+   "t": "I can't. I can't get up there.",
+   "how": "exhausted, out of breath"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-stay-there-just-sit-there-d84687",
+   "t": "Okay. Stay there. Just sit there.",
+   "how": "gentle, out of breath"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/stop-just-stop-there-57c03d",
+   "t": "Stop! Just stop there!",
+   "how": "raised voice, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/im-cold-4da00b",
+   "t": "I'm cold.",
+   "how": "exhausted, shivering"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/okay-sit-down-ill-sit-down-a27bb2",
+   "t": "Okay. Sit down. I'll sit down too."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/here-here-take-my-jacket-88c938",
+   "t": "Here. Here, take my jacket."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/get-on-the-ground-get-on-e601e1",
+   "t": "Get on the ground! Get on the ground!"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-wet-bbe49e",
+   "t": "It's wet.",
+   "how": "exhausted, shivering"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/yeah-its-real-wet-facce6",
+   "t": "Yeah. It's real wet.",
+   "how": "gentle, out of breath"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-heavy-f67196",
+   "t": "It's heavy.",
+   "how": "exhausted, shivering"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/yeah-theres-a-lot-of-stuff-ab23cd",
+   "t": "Yeah. There's a lot of stuff in it.",
+   "how": "gentle, out of breath"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/okay-okay-im-doing-it-50e3c0",
+   "t": "Okay. Okay! I'm doing it.",
+   "how": "hoarse, frightened, calling out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/twelve-hes-out-hes-sitting-down-7af07a",
+   "t": "Twelve. He's out, he's sitting down. He's got nothing in his hands. Send them down.",
+   "how": "out of breath, relieved"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/hey-buddy-me-again-9baf5c",
+   "t": "Hey, buddy. Me again."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-not-my-chest-9d3408",
+   "t": "It's not my chest.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/i-know-i-wrote-it-down-44ed7e",
+   "t": "I know. I wrote it down this time."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/yeah-im-gonna-ride-with-you-7954eb",
+   "t": "Yeah. I'm gonna ride with you.",
+   "how": "out of breath, relieved"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/no-62366f",
+   "t": "No."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/look-out-the-back-window-im-52bfd2",
+   "t": "Look out the back window. I'm gonna look out the back window.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/ill-be-there-223c22",
+   "t": "I'll be there.",
+   "how": "quiet"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/come-on-its-warm-in-there-8b64f4",
+   "t": "Come on. It's warm in there."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/twelve-shots-fired-249501",
+   "t": "Twelve. Shots fired.",
+   "how": "stunned, flat"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/no-its-not-me-4d29f3",
+   "t": "No. It's not me."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/he-was-lying-down-3b1df6",
+   "t": "He was lying down.",
+   "how": "shocked, quiet"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/he-was-already-lying-down-787149",
+   "t": "He was already lying down.",
+   "how": "shocked, quiet"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/twelve-shots-fired-i-need-i-8cb2af",
+   "t": "Twelve. Shots fired. I need, I need that ambulance.",
+   "how": "stunned, flat"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/what-did-you-do-what-did-7281ef",
+   "t": "What did you do? What did you do?",
+   "how": "shocked, angry"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/he-was-sitting-on-my-truck-cfcad2",
+   "t": "He was sitting on my truck!",
+   "how": "shocked, angry"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/he-was-sitting-down-a541fe",
+   "t": "He was sitting down.",
+   "how": "shocked, quiet"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/twelve-shots-fired-clinic-5d1133",
+   "t": "Twelve, shots fired. Clinic.",
+   "how": "stunned, flat"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/he-was-just-sitting-there-e57e5b",
+   "t": "He was just sitting there.",
+   "how": "shocked, quiet"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/what-did-i-do-i-called-258a41",
+   "t": "What did I do? I called you. I had her call you.",
+   "how": "confused, hurt"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/he-did-he-asked-me-to-148cd4",
+   "t": "He did. He asked me to call."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/its-just-for-right-now-2f412c",
+   "t": "It's just for right now."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-said-id-get-in-i-bc25e5",
+   "t": "I said I'd get in! I was getting in!",
+   "how": "confused, hurt"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/i-cant-take-him-like-that-8911c1",
+   "t": "I can't take him like that. If he's cuffed, he's yours."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/he-needs-a-hospital-e4f6a4",
+   "t": "He needs a hospital."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/then-he-shouldnt-be-cuffed-60cd58",
+   "t": "Then he shouldn't be cuffed."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-was-gonna-go-back-in-ab668a",
+   "t": "I was gonna go back in. I said I'd go back in.",
+   "how": "confused, hurt"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/we-cant-see-him-if-hes-cd0684",
+   "t": "We can't see him if he's in custody. There's a line on the form."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/so-who-sees-him-7af19f",
+   "t": "So who sees him?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/the-jail-has-a-nurse-tuesdays-acb5b5",
+   "t": "The jail has a nurse. Tuesdays."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/shots-fired-shots-fired-twelve-shots-2011a9",
+   "t": "Shots fired. Shots fired. Twelve, shots fired.",
+   "how": "raised voice, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/are-you-hit-are-you-hit-751f2a",
+   "t": "Are you hit? Are you hit?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/where-is-it-d7e682",
+   "t": "Where is it?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/wheres-what-0a0344",
+   "t": "Where's what?",
+   "how": "shaking, out of breath"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/whatever-he-had-whatd-he-have-42133a",
+   "t": "Whatever he had. What'd he have?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/he-didnt-have-anything-he-put-f086ef",
+   "t": "He didn't have anything. He put it down.",
+   "how": "shaking, out of breath"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/he-had-a-table-leg-he-3cc742",
+   "t": "He had a table leg. He never swung it.",
+   "how": "shaking, out of breath"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/i-thought-he-still-had-it-2ebe2f",
+   "t": "I thought he still had it. I thought he had it.",
+   "how": "shaking, out of breath"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/okay-dont-say-that-yet-f61997",
+   "t": "Okay. Don't say that yet."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/okay-thats-good-say-it-like-538a5e",
+   "t": "Okay. That's good. Say it like that."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/okay-so-he-had-something-e0d27c",
+   "t": "Okay. So he had something."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/he-was-standing-there-with-it-d6fea8",
+   "t": "He was standing there with it.",
+   "how": "stunned, flat"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/thats-good-say-the-first-part-2a31d9",
+   "t": "That's good. Say the first part."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/okay-dont-say-anything-thats-better-3bc1c5",
+   "t": "Okay. Don't say anything. That's better."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/can-we-come-in-now-debda1",
+   "t": "Can we come in now?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/you-couldve-come-in-before-b45de9",
+   "t": "You could've come in before.",
+   "how": "stunned, flat"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/no-we-couldnt-he-had-something-c3e2e7",
+   "t": "No, we couldn't. He had something in his hand."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/hes-breathing-hes-breathing-lets-go-7390bd",
+   "t": "He's breathing. He's breathing, let's go!"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/thats-the-guy-from-this-morning-0e3a0b",
+   "t": "That's the guy from this morning."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-captain",
+   "k": "civilian/dont-tell-me-anything-9ba956",
+   "t": "Don't tell me anything."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/i-didnt-say-any-1ce7d2",
+   "t": "I didn't say any-",
+   "how": "stunned, flat"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-captain",
+   "k": "civilian/good-thats-all-youve-got-to-0b1096",
+   "t": "Good. That's all you've got to do today."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-captain",
+   "k": "civilian/you-get-three-days-before-anybody-ea4391",
+   "t": "You get three days before anybody can ask you what happened. Get some sleep. You'll remember it better."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/he-asked-for-help-three-times-9a3a66",
+   "t": "He asked for help three times today.",
+   "how": "stunned, flat"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-captain",
+   "k": "civilian/i-know-we-came-every-time-192997",
+   "t": "I know. We came every time. That's gonna look really good."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/he-put-it-down-captain-he-d7ee75",
+   "t": "He put it down, Captain. He told me he put it down.",
+   "how": "stunned, flat"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-captain",
+   "k": "civilian/is-that-thing-on-f4237e",
+   "t": "Is that thing on?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-captain",
+   "k": "civilian/youll-write-it-up-with-the-3f087e",
+   "t": "You'll write it up with the lawyer. They do it over dinner. Get the fish."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-captain",
+   "k": "civilian/and-youre-on-leave-starting-now-36bd7c",
+   "t": "And you're on leave, starting now. It's two weeks."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/is-it-paid-c868df",
+   "t": "Is it paid?",
+   "how": "stunned, flat"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-captain",
+   "k": "civilian/its-the-name-of-the-department-546884",
+   "t": "It's the name of the department."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-put-it-down-i-put-135c52",
+   "t": "I put it down. I put it down first.",
+   "how": "in pain, worn out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/you-good-1a816e",
+   "t": "You good?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/yeah-send-the-medics-down-its-e3c7e1",
+   "t": "Yeah. Send the medics down. It's down, he's got nothing.",
+   "how": "out of breath"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/yeah-hes-cuffed-0725bf",
+   "t": "Yeah, he's cuffed.",
+   "how": "out of breath"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/i-got-him-get-his-arm-0ea7e6",
+   "t": "I got him! Get his arm!",
+   "how": "raised voice, urgent"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-down-i-put-it-down-0421d4",
+   "t": "It's down! I put it down!",
+   "how": "in pain, worn out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/leave-him-hes-done-hes-not-ac56d5",
+   "t": "Leave him. He's done. He's not doing anything."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "officer",
+   "k": "officer/send-the-medics-down-hes-got-6c0e3d",
+   "t": "Send the medics down. He's got nothing.",
+   "how": "out of breath"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-put-it-down-first-8716c0",
+   "t": "I put it down first.",
+   "how": "in pain, worn out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/i-know-we-had-to-be-888e72",
+   "t": "I know. We had to be sure."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/it-wont-slow-down-2bc41a",
+   "t": "It won't slow down.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/i-cant-sit-here-b4ab5a",
+   "t": "I can't sit here.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/whats-that-for-4aeb78",
+   "t": "What's that for?",
+   "how": "frightened"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/why-is-that-out-1da3e8",
+   "t": "Why is that out?",
+   "how": "frightened"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/its-just-napkins-b80cad",
+   "t": "It's just napkins.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/is-that-on-8f7adf",
+   "t": "Is that on?",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/hang-on-hang-on-53f8a5",
+   "t": "Hang on. Hang on.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/no-i-cant-14bc14",
+   "t": "No. I can't.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/okay-okay-301c36",
+   "t": "Okay. Okay.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/everybody-says-that-ddb578",
+   "t": "Everybody says that.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/all-right-1e838b",
+   "t": "All right.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/thats-not-what-i-said-319e03",
+   "t": "That's not what I said.",
+   "how": "worn out, voice shaking a little"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/aah-no-1c68e3",
+   "t": "Aah! No!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/aah-i-put-it-down-8c7648",
+   "t": "Aah! I put it down!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/ow-stop-d2ae6a",
+   "t": "Ow! Stop!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/ow-whatd-i-do-d6a51f",
+   "t": "Ow! What'd I do?",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/aah-stop-stop-it-9416c5",
+   "t": "Aah! Stop! Stop it!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/aah-i-cant-see-1874b4",
+   "t": "Aah! I can't see!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/let-go-let-go-of-me-46a79b",
+   "t": "Let go! Let go of me!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/dont-leave-me-here-53f9f5",
+   "t": "Don't leave me here!",
+   "how": "in pain, crying out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/leave-me-alone-469803",
+   "t": "Leave me alone!",
+   "how": "desperate, yelling"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "s-real-third-time-today",
+   "k": "driver/okay-okay-im-done-25ed2a",
+   "t": "Okay. Okay. I'm done.",
+   "how": "giving up, worn out"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/oh-my-god-oh-my-god-7c4e12",
+   "t": "Oh my God! Oh my God!",
+   "how": "frightened, yelling"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/whoa-whoa-medic-34b52c",
+   "t": "Whoa! Whoa! Medic!",
+   "how": "frightened, yelling"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/oh-my-god-stop-582ebd",
+   "t": "Oh my God, stop!",
+   "how": "frightened, yelling"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/hey-friendly-friendly-88fe3e",
+   "t": "Hey! Friendly! Friendly!",
+   "how": "frightened, yelling"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/he-asked-me-to-call-864ea5",
+   "t": "He asked me to call."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-desk",
+   "k": "civilian/i-dont-know-what-else-to-a07d8b",
+   "t": "I don't know what else to do."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/were-working-on-it-5b3766",
+   "t": "We're working on it."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-medic",
+   "k": "civilian/ive-got-a-form-for-that-eeea7f",
+   "t": "I've got a form for that."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/well-find-him-a-chair-32e7b0",
+   "t": "We'll find him a chair."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-nurse",
+   "k": "civilian/can-you-sign-this-94b79f",
+   "t": "Can you sign this?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/you-okay-cb402a",
+   "t": "You okay?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-deputy",
+   "k": "civilian/im-right-here-948c76",
+   "t": "I'm right here."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "b-real-third-time-today-captain",
+   "k": "civilian/twelve-f5352b",
+   "t": "Twelve."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "narrator",
+   "k": "narrator/man-down-at-the-town-library-e751cc",
+   "t": "Man down at the town library."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-man-down-in-the-library-047100",
+   "t": "Twelve, man down in the library lobby. He told the front desk it's his heart."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-your-medics-are-stopped-on-0c95e0",
+   "t": "Twelve, your medics are stopped on Quarry Road."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/he-undid-the-straps-hes-sitting-e10571",
+   "t": "He undid the straps. He's sitting on the back step and he won't get in."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/no-hes-just-sitting-677249",
+   "t": "No. He's just sitting."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-medics-are-pulling-up-out-a1fb49",
+   "t": "Twelve, medics are pulling up out front."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-your-guy-from-the-library-ed4965",
+   "t": "Twelve, your guy from the library just ran out of the clinic."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/they-had-him-nine-hes-in-51e5d5",
+   "t": "They had him nine. He's in a gown. No shoes."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/she-said-away-89a386",
+   "t": "She said \"away.\""
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-landlord-out-on-sawmill-lane-f39d15",
+   "t": "Twelve, landlord out on Sawmill Lane. There's a man breaking into his downstairs apartment."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/he-says-nobody-he-says-he-9bbb2a",
+   "t": "He says nobody. He says he changed the locks Friday."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/he-hasnt-got-anything-on-e7f9ce",
+   "t": "He hasn't got anything on."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/its-him-a924ce",
+   "t": "It's him."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/the-clinic-kept-your-note-they-20d602",
+   "t": "The clinic kept your note. They had him five hours, and then they needed the bed. I'm starting you an ambulance now."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/says-here-he-was-seen-9f1175",
+   "t": "Says here he was seen."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/just-seen-920819",
+   "t": "Just \"seen.\""
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/fourteens-nine-minutes-out-58a317",
+   "t": "Fourteen's nine minutes out."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/hes-round-the-back-downstairs-you-9298d6",
+   "t": "He's round the back, downstairs. You have to walk down the hill."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-medics-are-at-the-top-e3d08a",
+   "t": "Twelve, medics are at the top of the road. They won't come down while he's got something in his hand."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/fourteens-out-with-you-ca3269",
+   "t": "Fourteen's out with you."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/copy-theyre-walking-c30eb8",
+   "t": "Copy. They're walking."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-are-you-clear-ive-got-6db57c",
+   "t": "Twelve, are you clear? I've got three holding."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-that-was-supposed-to-be-ac58a2",
+   "t": "Twelve, that was supposed to be a medical."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/fourteens-coming-to-you-are-you-a9175d",
+   "t": "Fourteen's coming to you. Are you hurt?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/stay-there-twelve-dont-go-anywhere-18f93b",
+   "t": "Stay there, Twelve. Don't go anywhere."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/its-outside-twelve-its-been-outside-ed6c77",
+   "t": "It's outside, Twelve. It's been outside."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/on-who-06b5de",
+   "t": "On who?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-youre-at-the-clinic-7ddfcd",
+   "t": "Twelve, you're AT the clinic?"
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-medics-want-to-know-if-b9c4f1",
+   "t": "Twelve, medics want to know if he's a patient or an arrest."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/copy-shots-fired-50a0ae",
+   "t": "Copy, shots fired."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/medics-are-coming-down-now-29b9c6",
+   "t": "Medics are coming down now."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/they-want-to-know-if-hes-2d5a2e",
+   "t": "They want to know if he's cuffed."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/they-said-they-cant-take-him-2c2b27",
+   "t": "They said they can't take him cuffed."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-fourteens-running-to-you-3f0918",
+   "t": "Twelve, Fourteen's running to you."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-hes-round-the-back-downstairs-433d89",
+   "t": "Twelve, he's round the back. Downstairs, at the bottom of the hill."
+  },
+  {
+   "call": "real-third-time-today",
+   "who": "dispatch",
+   "k": "dispatch/twelve-just-get-him-some-help-601885",
+   "t": "Twelve, just get him some help."
+  },
   {
    "call": "real-ten-dollars-of-regular",
    "who": "officer",
@@ -896,13 +3648,6 @@
   {
    "call": "real-ten-dollars-of-regular",
    "who": "officer",
-   "k": "officer/stay-there-722936",
-   "t": "Stay there.",
-   "how": "shouting, urgent, out of breath"
-  },
-  {
-   "call": "real-ten-dollars-of-regular",
-   "who": "officer",
    "k": "officer/you-move-the-truck-54cd05",
    "t": "You! Move the truck!",
    "how": "shouting, urgent, out of breath"
@@ -1328,12 +4073,6 @@
   },
   {
    "call": "real-raccoon-flood",
-   "who": "officer",
-   "k": "officer/okay-ba9eeb",
-   "t": "Okay."
-  },
-  {
-   "call": "real-raccoon-flood",
    "who": "s-real-raccoon-flood",
    "k": "driver/i-have-a-guy-that-can-ceb625",
    "t": "I have a guy that can euthanize them. He's, I got the license for..."
@@ -1349,12 +4088,6 @@
    "who": "s-real-raccoon-flood",
    "k": "driver/these-are-all-young-ones-theyre-ffdeb4",
    "t": "These are all young ones. They're not part of the normal-"
-  },
-  {
-   "call": "real-raccoon-flood",
-   "who": "officer",
-   "k": "officer/yeah-a87f43",
-   "t": "Yeah."
   },
   {
    "call": "real-raccoon-flood",
@@ -3187,12 +5920,6 @@
    "who": "s-real-eighty-dollar-ticket",
    "k": "driver/so-i-dont-have-to-sign-a64b03",
    "t": "So I don't have to sign it."
-  },
-  {
-   "call": "real-eighty-dollar-ticket",
-   "who": "officer",
-   "k": "officer/no-62366f",
-   "t": "No."
   },
   {
    "call": "real-eighty-dollar-ticket",
@@ -10256,12 +12983,6 @@
   {
    "call": "noise-complaint",
    "who": "officer",
-   "k": "officer/wednesday-c39645",
-   "t": "Wednesday."
-  },
-  {
-   "call": "noise-complaint",
-   "who": "officer",
    "k": "officer/whats-the-party-for-44f9ea",
    "t": "What's the party for?"
   },
@@ -13216,12 +15937,6 @@
    "who": "officer",
    "k": "officer/not-march-ab9a1a",
    "t": "Not March."
-  },
-  {
-   "call": "traffic-stop",
-   "who": "officer",
-   "k": "officer/nothing-527dae",
-   "t": "Nothing?"
   },
   {
    "call": "traffic-stop",
@@ -19108,12 +21823,6 @@
    "who": "officer",
    "k": "officer/no-he-wont-9d5aa3",
    "t": "No, he won't."
-  },
-  {
-   "call": "aftermath-drive-through",
-   "who": "officer",
-   "k": "officer/put-it-down-eabad7",
-   "t": "Put it down."
   },
   {
    "call": "aftermath-drive-through",
@@ -26678,12 +29387,6 @@
   {
    "call": "stuck-at-crossing",
    "who": "officer",
-   "k": "officer/i-know-dea444",
-   "t": "I know."
-  },
-  {
-   "call": "stuck-at-crossing",
-   "who": "officer",
    "k": "officer/i-know-what-i-am-e547b7",
    "t": "I know what I am."
   },
@@ -30562,12 +33265,6 @@
    "who": "officer",
    "k": "officer/its-locked-i-can-hear-a-668441",
    "t": "It's locked. I can hear a TV. I'm going in."
-  },
-  {
-   "call": "welfare-check",
-   "who": "officer",
-   "k": "officer/its-wednesday-da1a24",
-   "t": "It's Wednesday."
   },
   {
    "call": "welfare-check",
