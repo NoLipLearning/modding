@@ -14,6 +14,7 @@ import {
 import { pointAt } from './points';
 import { sceneChoice, sceneChoices, sceneHolds, scenePlaying } from './scene';
 import { canSearch, COMMANDS } from './commands';
+import { canCallDog } from './k9Find';
 import { canCuff } from './interactions';
 import {
   canEndStop,
@@ -72,7 +73,7 @@ export const TALK: readonly TalkId[] = TALK_IDS.filter(
 );
 export const RESTRAIN: RestrainId[] = ['search', 'cuff'];
 export const RADIO: readonly RadioId[] = RADIO_IDS.filter(
-  (id) => !(STOP_RADIO_IDS as readonly string[]).includes(id),
+  (id) => id !== 'k9' && !(STOP_RADIO_IDS as readonly string[]).includes(id),
 );
 
 /** Old fixed questions that a call with a story asks its own way (see `storyLines`). */
@@ -205,8 +206,11 @@ function storyLinesNow(w: World): LineId[] {
   if (d.story.facts.some((f) => f.said)) out.push('ask:accuse');
   return out;
 }
-/** Radio calls offered on the wheel for this call. */
-export const radioFor = (w: World): readonly RadioId[] => w.incident.radio ?? RADIO;
+/** Radio calls offered on the wheel for this call, and the K9 while he can still be asked for. */
+export const radioFor = (w: World): readonly RadioId[] => {
+  const list = w.incident.radio ?? RADIO;
+  return canCallDog(w) ? [...list, 'k9'] : list;
+};
 
 /** Orders shown on the top wheel right now (at most 5, leaving room for Talk / Restrain / Radio). */
 function availableOrdersNow(w: World): OrderId[] {
@@ -241,6 +245,7 @@ function commandEnabledNow(w: World, id: CommandId): boolean {
   if (id === 'cuff') return canCuff(w);
   if (id === 'warn' || id === 'ticket') return canEndStop(w);
   if (id === 'sobriety') return canSobriety(w);
+  if (id === 'k9') return canCallDog(w);
   if (id === 'runLicense') return canRunByRadio(w);
   if (id === 'laptop') return canRunByLaptop(w);
   if (COMMANDS[id].group === 'talk') return lineFits(w, id);

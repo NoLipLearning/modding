@@ -37,6 +37,7 @@ import { frameAt, frameIndex, shotFrame } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
 import { canExport, createExporter } from './export';
 import { CUTAWAY_EVERY, createCutaway } from './cutaway';
+import { dogShot } from './dogCam';
 import { fallShot, placeSecurityCam, securityTag, type FixedShot } from './fixedCams';
 import { createClipEncoder } from './clipEncoder';
 import { createChestReplay } from './chestReplay';
@@ -171,8 +172,15 @@ export function createVideoPlayer(d: VideoDeps) {
     !clipMode &&
     !!dash &&
     (angle === 'dash' || (angle === 'auto' && !!plan?.dashCuts.some(([a, b]) => t >= a && t < b)));
-  /** The camera the last frame was drawn from (test hook): bodycam, dashcam, security or the fall cam. */
-  let shotNow: 'body' | 'dash' | 'sec' = 'body';
+  /** The director's cut is on the K9's own camera right now. */
+  const dogActive = () =>
+    !clipMode &&
+    !!plan?.dogCut &&
+    t >= plan.dogCut[0] &&
+    t < plan.dogCut[1] &&
+    ((rec?.officers?.length ?? 1) > 1 ? autoCam : angle === 'auto');
+  /** The camera the last frame was drawn from (test hook): bodycam, dashcam, security, the K9's or the fall cam. */
+  let shotNow: 'body' | 'dash' | 'sec' | 'dog' = 'body';
   /** The shop's security camera tag for this call (plan V6), null where the scene has none. */
   let secTag: string | null = null;
   /** The security shot worked out for each cut (null: no clear view there, stay on the bodycam). */
@@ -938,11 +946,12 @@ export function createVideoPlayer(d: VideoDeps) {
     const origin = shot?.from ?? shooter?.pos;
     const impact = shot?.hit && 'p' in shot.hit ? shot.hit.p : suspect?.pos;
     let secOn = false;
-    const dashOn = !reconstruction && phase === 'play' && dashActive();
+    const dog = !reconstruction && phase === 'play' && dogActive() ? dogShot(rec.frames, t) : null;
+    const dashOn = !dog && !reconstruction && phase === 'play' && dashActive();
     const fo = f ? camOf(f) : null;
     const speed = clipMode ? 1 : speedAt(plan, t);
     const live = phase === 'play' && !frozen && !paused;
-    const dark = !reconstruction && !dashOn && darkAt(rec.events, t);
+    const dark = !reconstruction && !dashOn && !dog && darkAt(rec.events, t);
     if (f && fo) {
       // The camera wasn't on anything: the official footage shows everyone as they are.
       d.views.setBig(false);
@@ -954,7 +963,7 @@ export function createVideoPlayer(d: VideoDeps) {
       cam.position.set(r.pos.x, r.pos.y, r.pos.z);
       cam.quaternion.set(...r.quat);
       const cu = camOffClockAt(rec.events, t);
-      camOff = cu >= 0 && !dashOn ? camOffLook(cu) : null;
+      camOff = cu >= 0 && !dashOn && !dog ? camOffLook(cu) : null;
       if (camOff) cam.quaternion.multiply(joltQ.setFromEuler(joltE.set(camOff.pitch, 0, camOff.roll)));
       // The audio stays on the bodycam, even while the picture orbits.
       setListener(
@@ -966,7 +975,7 @@ export function createVideoPlayer(d: VideoDeps) {
       if (live && !dark) pieceSounds.update(level?.props, f.pieces, f.t);
       tools.pose(fo, camIdx, t, r.bobX * 0.6, r.bobY, live ? dt * speed : 0);
       if (camOff) d.chest.camOff(camOff.lower, camOff.reach, camOff.press);
-      const sec = !reconstruction && !dashOn && phase === 'play' ? secAt(f, fo) : null;
+      const sec = !reconstruction && !dashOn && !dog && phase === 'play' ? secAt(f, fo) : null;
       if (sec) {
         cam.position.copy(sec.pos);
         cam.lookAt(sec.look);
@@ -977,13 +986,19 @@ export function createVideoPlayer(d: VideoDeps) {
       const down = !fo.alive || !!fo.lying;
       if (!down) fallen = null;
       else fallen ??= fallShot(fo.pos, fo.yaw);
-      if (fallen && !orbit && !dashOn && !sec) {
+      if (fallen && !orbit && !dashOn && !dog && !sec) {
         cam.position.copy(fallen.pos);
         cam.quaternion.setFromEuler(fallen.rot);
       }
-      const wide = orbit || dashOn || !!sec;
+      const wide = orbit || dashOn || !!dog || !!sec;
       const off = d.views.officer;
       off.root.visible = wide;
+      if (dog) {
+        cam.position.set(dog.x, dog.y, dog.z);
+        cam.rotation.set(dog.pitch, dog.yaw, dog.roll, 'YXZ');
+        d.chest.set(0, 0, 0, 0, 0, fo.fl);
+        d.views.hideDog();
+      }
       if (dashOn && dash) {
         // Fixed at the windshield, looking down the hood, wider than the bodycam.
         const sin = Math.sin(dash.yaw);
@@ -1019,7 +1034,7 @@ export function createVideoPlayer(d: VideoDeps) {
     }
     d.views.level.strobe(t);
     d.gore.update(live ? dt * speed : 0);
-    if (f) tools.update(f, camIdx, t, live ? dt * speed : 0, !orbit && !dashOn && !secOn && !fallen);
+    if (f) tools.update(f, camIdx, t, live ? dt * speed : 0, !orbit && !dashOn && !dog && !secOn && !fallen);
     d.views.flashes.update(dt);
     const damage = damageAt();
     const i = frameIndex(rec.frames, t);
@@ -1027,7 +1042,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const fa = rec.frames[i]!;
     const fb = rec.frames[i - 1];
     const av = fb && fa.t > fb.t ? Math.abs(camOf(fa).yaw - camOf(fb).yaw) / (fa.t - fb.t) : 0;
-    const fov = orbit ? 51 : dashOn ? 100 : secOn ? 88 : 74;
+    const fov = orbit ? 51 : dashOn || dog ? 100 : secOn ? 88 : 74;
     if (cam.fov !== fov) {
       cam.fov = fov;
       cam.updateProjectionMatrix();
@@ -1082,7 +1097,7 @@ export function createVideoPlayer(d: VideoDeps) {
           : (frozen?.f ?? null),
       frozenEl: frozen?.el ?? 0,
       orbit,
-      angle: (shotNow = dashOn ? 'dash' : secOn ? 'sec' : 'body'),
+      angle: (shotNow = dog ? 'dog' : dashOn ? 'dash' : secOn ? 'sec' : 'body'),
       ...(secOn && secTag ? { secTag } : {}),
       captions: reconstruction ? [] : captions,
       plan,

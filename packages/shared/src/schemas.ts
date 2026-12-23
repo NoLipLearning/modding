@@ -460,7 +460,7 @@ export const TALK_IDS = [
 ] as const;
 /** Talk lines only a traffic stop offers, unless a call lists them in its own `talk`. */
 export const STOP_TALK_IDS = ['warn', 'ticket', 'sobriety'] as const;
-export const RADIO_IDS = ['backup', 'plate', 'ems', 'shotsFired', 'runLicense', 'laptop'] as const;
+export const RADIO_IDS = ['backup', 'plate', 'ems', 'shotsFired', 'runLicense', 'laptop', 'k9'] as const;
 /** Radio lines only a traffic stop offers, unless a call lists them in its own `radio`. */
 export const STOP_RADIO_IDS = ['runLicense', 'laptop'] as const;
 const Intent = z.enum(['fight', 'comply', 'flee']);

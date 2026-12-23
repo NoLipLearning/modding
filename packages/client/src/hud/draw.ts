@@ -80,6 +80,11 @@ export function drawDashcamOverlay(
   if (Math.floor(t * 1.4) % 2 === 0) txt(ctx, '● REC', W - 34, 146, 16, '#ff4a40', 'right', MONO, '700');
 }
 
+/** The K9's bodycam: the officers' stamp, with his unit and name. */
+export function drawDogcamOverlay(ctx: CanvasRenderingContext2D, t: number, clock?: string): void {
+  drawBodycamOverlay(ctx, t, clock, 'K9 UNIT 9  /  SGT. BISCUIT');
+}
+
 /** A shop's security camera: its stamp top right, the camera number and the shop's name (plan V6). */
 export function drawSecurityOverlay(
   ctx: CanvasRenderingContext2D,
