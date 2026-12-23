@@ -31,8 +31,8 @@ test('mission 3: the armed man in the gas station store pulls a gun on the offic
     w.officer.pos.z = -25.5;
     const yaw = Math.atan2(-(w.driver.pos.x - 27), -(w.driver.pos.z + 25.5));
     ci.input({ yaw, pitch: -0.05 });
-    // He reaches 20 to 35 s after he first sees the officer (the call's reach beat), so wait past that.
-    for (let i = 0; i < 90 && w.driver.state !== 'armed'; i++) ci.advance(0.5);
+    // He talks for a while first and reaches once the officer has answered nothing for long enough.
+    for (let i = 0; i < 360 && w.driver.state !== 'armed'; i++) ci.advance(0.5);
     ci.advance(0.3);
   });
   expect(await page.evaluate(() => window.__ci.world().driver.state)).toBe('armed');
@@ -59,7 +59,7 @@ test('the Quik Fuel video cuts to the store security camera for the shooting', a
       return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(1.25 - 1.38, Math.hypot(dx, dz)), aim: true };
     };
     ci.input(face());
-    for (let i = 0; i < 90 && w.driver.state !== 'armed'; i++) ci.advance(0.5);
+    for (let i = 0; i < 360 && w.driver.state !== 'armed'; i++) ci.advance(0.5);
     for (let i = 0; i < 10 && w.driver.state !== 'down'; i++) {
       ci.input(face());
       ci.advance(0.6);

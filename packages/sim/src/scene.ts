@@ -181,6 +181,8 @@ export const sceneHeld = (w: World): boolean =>
   (scenePlaying(w) || sceneHolds(w) || (w.scene?.due ?? -1) >= 0) && !fedUp(w);
 /** The bodycam is switched off mid-call. */
 export const sceneDark = (w: World): boolean => !!w.scene?.dark;
+/** How long a choice has been open before dispatch's news comes through, in seconds. */
+export const RADIO_FORK_QUIET = 2.5;
 /** Whether a line of the game's own can't be said now (see `say`). */
 export function sceneSilences(
   w: World,
@@ -198,8 +200,9 @@ export function sceneSilences(
     const by = line.who === 'driver' ? (line.si ? `extra${line.si}` : 'driver') : line.civ;
     return by === (sceneNow(w)!.with ?? 'driver') ? 'drop' : null;
   }
-  // Between lines, with a choice open, the radio works.
-  const quiet = s.forkAt >= 0;
+  // With a choice open the radio works, once the officer has let it sit: a call that starts as he is about to
+  // speak is talked over by him and by the answer.
+  const quiet = s.forkAt >= 0 && (line.type === 'cmd' || w.t - s.forkAt >= RADIO_FORK_QUIET);
   if (line.type === 'cmd' && line.group === 'radio') return quiet ? null : 'drop';
   if (line.type === 'radio') return quiet ? null : 'wait';
   return 'drop';

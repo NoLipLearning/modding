@@ -8,7 +8,7 @@ test('dev menu: traffic stop overrides pin the driver personality, reason and re
   await menuTo(page, 'dev');
   await expect(page.locator('#devPersonality option')).not.toHaveCount(1);
   await page.selectOption('#devPersonality', 'streamer');
-  await page.selectOption('#devReason', 'no seatbelt');
+  await page.selectOption('#devReason', 'doing 58 in a 35');
   await page.selectOption('#devRecord', 'expired');
   await page.locator('#devCalls .devCall[data-mission=traffic-stop]').click();
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
@@ -22,7 +22,7 @@ test('dev menu: traffic stop overrides pin the driver personality, reason and re
       reason: w.driver.story.vars.reason,
     };
   });
-  expect(d).toEqual({ p: 'streamer', record: 'expired', reason: 'no seatbelt' });
+  expect(d).toEqual({ p: 'streamer', record: 'expired', reason: 'doing 58 in a 35' });
   expect(errors).toEqual([]);
 });
 
