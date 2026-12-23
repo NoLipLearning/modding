@@ -360,7 +360,7 @@ function drawList() {
 let doNext = '', batch = null;
 $('#newcalls').onclick = () => {
   const ear = S.ear?.state, who = batch.need.filter(p => !p.tries).map(p => p.name);
-  if (confirm(`Record ${batch.ready.toLocaleString()} lines for ${batch.calls.length} rewritten calls that are not in the game yet? About ${fmt(batch.ready * 5)} at full power. Everyone keeps the voice they have.`
+  if (confirm(`Record ${batch.ready.toLocaleString()} lines for ${batch.calls.filter(c => c !== 'shared').length} rewritten calls that are not in the game yet? About ${fmt(batch.ready * 5)} at full power. Everyone keeps the voice they have.`
     + (who.length ? ` ${who.join(' and ')} ${who.length > 1 ? 'have' : 'has'} no fitting voice yet: you get three to pick from.` : '')
     + (ear === 'on' ? '' : '\n\nThe word check is not on yet, so nobody would check the words. Better to wait until the bottom bar says "Word check on".'))) post('batch-make');
 };

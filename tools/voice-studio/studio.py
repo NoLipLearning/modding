@@ -1019,13 +1019,16 @@ class Studio:
         self.make_all(items, 'making people\'s own voices')
 
     def batch_items(self) -> list[Item]:
-        """What is still to record of the new calls, call by call: each person in the voice they have, the officer in yours."""
+        """What is still to record of the new calls, call by call: each person in the voice they have. The officer, the
+        radio units and what any suspect or bystander can say have no person of their own: those are made in the role's voice."""
         lines = E.next_batch().get('lines', [])
         at = {(l['who'], l['k']): i for i, l in reversed(list(enumerate(lines)))}
         ids = [p['id'] for p in self.people() if p['voice'] and not p['wrong'] and any(l['who'] == p['id'] for l in lines)]
         items = [(at[k], i) for i in (self.cast_items(ids, False) if ids else []) if (k := tuple(i.name.split('/', 2)[1:])) in at]
-        if any(l['who'] == 'officer' for l in lines):
-            items += [(at['officer', i.name], i) for i in self.plan_make(['officer']) if ('officer', i.name) in at]
+        own = self.cast_rows()
+        role = {l['k']: at[l['who'], l['k']] for l in reversed(lines) if l['who'] not in own}
+        if role:
+            items += [(role[i.name], i) for i in self.plan_make(sorted({k.split('/')[0] for k in role})) if i.name in role]
         return [i for _, i in sorted(items, key=lambda x: x[0])]
 
     def batch_now(self) -> dict | None:
@@ -1039,7 +1042,8 @@ class Studio:
             self.batch = set(E.earlier_takes([E.VOX / 'GameBatch']))
         mine = lambda k: ((self.out / f'{k}.m4a').exists() or k in flagged or game.get(k) in ('vox', 'own')  # as E.plan counts it
                           or k in self.batch or k.split('/')[1] in self.batch)
-        todo = lambda l: not mine(l['k']) if l['who'] == 'officer' else f'cast/{l["who"]}/{l["k"]}' not in have
+        own = self.cast_rows()
+        todo = lambda l: not mine(l['k']) if l['who'] not in own else f'cast/{l["who"]}/{l["k"]}' not in have
         left = [l for l in b['lines'] if todo(l)]
         need = [p for i in dict.fromkeys(l['who'] for l in left) if (p := folk.get(i)) and (not p['voice'] or p['wrong'])]
         ids = {p['id'] for p in need}
