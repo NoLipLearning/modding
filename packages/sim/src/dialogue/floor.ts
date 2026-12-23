@@ -607,7 +607,8 @@ export function talkKeys(
     return {};
   }
   const h = f.held[i];
-  if (!h || mid) return {};
+  // A very short line can end inside the pause between two talk keys: wait that out too, or the press is lost.
+  if (!h || mid || world.t < world.mission.cmdReadyAt) return {};
   delete f.held[i];
   if (world.t - h.at > HELD_KEEP) return {};
   return {
