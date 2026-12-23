@@ -1,6 +1,5 @@
-import type { Move } from '@ci/shared';
 import { add, CUFFED_SIT, CUFFS, now, over, seat, SAT_ON_CUFFS, type MoveDef } from './moveKit';
-import { pose, POSES } from './skeleton';
+import { pose } from './skeleton';
 
 /**
  * Whole-body moves for ordinary calls (Dec 23): on foot, going to the ground and back up, two more in
