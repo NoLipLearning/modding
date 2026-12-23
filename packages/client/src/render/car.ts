@@ -65,6 +65,7 @@ let shared: {
   ground: THREE.Material;
   tint: THREE.Material;
   tint2: THREE.Material;
+  tintSuv: THREE.Material;
   seat: THREE.Material;
   primer: THREE.Material;
   strap: THREE.Material;
@@ -99,8 +100,8 @@ let activeLivery = 'classic';
 const SUV_LIVERY: Livery = {
   ...LIVERIES[0]!,
   id: 'patrolSuv',
-  paint: 0x10131c,
-  door: 0x10131c,
+  paint: 0x0b0c0f,
+  door: 0x0b0c0f,
   ground: '#12151f',
   ink: '#e8c25a',
   accent: '#8d9098',
@@ -149,8 +150,9 @@ function mats() {
     white: std(0xf2f3f6, 0.35, 0.4),
     // The work truck's: blacked-out back glass, a primer panel, the strap and tape holding it together.
     tint: std(0x0c1016, 0.1),
+    tintSuv: std(0x0b0c0e, 0.1),
     // The patrol SUV's: a rear door window you can see a face through, and the plastic bench.
-    tint2: toonUnique({ color: 0x0c1016, raw: true, transparent: true, opacity: 0.35 }),
+    tint2: toonUnique({ color: 0x0c1016, raw: true, transparent: true, opacity: 0.72 }),
     seat: std(0x3a3c42, 0.7),
     primer: std(0x7d7f80, 0.9),
     strap: std(0xe07818, 0.8),
@@ -310,7 +312,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   const lv = p.police ? liveryMats(suv ? SUV_LIVERY.id : activeLivery) : null;
   const paint = lv ? lv.paint : std(p.color, 0.32, 0.55);
   const head = toonUnique({
-    color: 0x222222,
+    color: suv ? 0x4a4e55 : 0x222222,
     emissive: 0xfff2d8,
     emissiveIntensity: p.headOn ? 7 : 0,
   });
@@ -349,8 +351,11 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
       case 'blue':
         return blue;
       case 'glass':
-      case 'glassDoor':
         return sh.glass;
+      case 'tint':
+        return suv ? sh.tintSuv : sh.tint;
+      case 'glassDoor':
+        return suv ? sh.tint2 : sh.glass;
       default:
         return (sh as unknown as Record<string, THREE.Material>)[k] ?? null;
     }
@@ -365,7 +370,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   const rear = mesh(
     new THREE.PlaneGeometry(0.52, 0.26),
     plateMat,
-    { x: 0, y: truck ? TRUCK_PLATE.rear.y : 0.72, z: truck ? TRUCK_PLATE.rear.z : -2.372 },
+    { x: 0, y: truck ? TRUCK_PLATE.rear.y : 0.72, z: truck ? TRUCK_PLATE.rear.z : suv ? -2.385 : -2.372 },
     g,
     false,
   );
@@ -432,7 +437,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     const pivot = new THREE.Group();
     pivot.position.copy(doorPivot(type));
     g.add(pivot);
-    addParts(pivot, geo.door, (k) => (k === 'door' ? door : k === 'glassDoor' ? sh.glass : bySide(k)));
+    addParts(pivot, geo.door, (k) => (k === 'door' ? door : bySide(k)));
     if (p.police) decalPlane(1.02, 0.51, lv!.decal.front, 0.0305, 0.04, -0.575, pivot, Math.PI / 2);
     view.door = pivot;
     const pane = truck ? pivot.children.find((o) => o.userData.part === 'glassDoor') : undefined;

@@ -418,35 +418,97 @@ const ground = (g: THREE.Group) => {
   return g;
 };
 
+/** Crushed grey stone, one picture for the whole yard. A tile is 2.6 m. */
+const gravelTex = () =>
+  tex('gravel', 512, 512, 2.6, (x) => {
+    x.fillStyle = '#aaa59c';
+    x.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 5200; i++) {
+      const v = 140 + Math.floor(jit(i, 41) ** 1.2 * 96);
+      const warm = jit(i, 42) > 0.86 ? 16 : 3;
+      const r = 1.6 + jit(i, 43) * 3.6;
+      const px = jit(i, 44) * 512;
+      const py = jit(i, 45) * 512;
+      // Drawn again across the seam, so the tiles meet.
+      for (const ox of px < 8 ? [0, 512] : px > 504 ? [0, -512] : [0])
+        for (const oy of py < 8 ? [0, 512] : py > 504 ? [0, -512] : [0]) {
+          x.fillStyle = 'rgba(70,65,58,0.5)';
+          x.fillRect(px + ox - r + 1, py + oy - r * 0.6 + 1.6, r * 2, r * 1.5);
+          x.fillStyle = `rgb(${v + warm},${v + warm * 0.4},${v - warm * 0.5})`;
+          x.beginPath();
+          x.ellipse(px + ox, py + oy, r, r * (0.55 + jit(i, 46) * 0.4), jit(i, 47) * 3, 0, 7);
+          x.fill();
+        }
+    }
+  });
+/** A ragged bald patch: thick in the middle, broken into crumbs at the rim. */
+const baldTex = () =>
+  tex('bald', 256, 256, 0, (x) => {
+    for (let i = 0; i < 2600; i++) {
+      const a = jit(i, 51) * Math.PI * 2;
+      const rim = 0.62 + 0.24 * Math.sin(a * 3 + 1) + 0.14 * Math.sin(a * 7);
+      const q = jit(i, 52) ** 0.62 * rim;
+      const v = Math.floor(jit(i, 53) * 40);
+      x.fillStyle = `rgba(${206 + v},${206 + v},${206 + v},${0.34 * (1 - q * 0.7)})`;
+      const r = 2 + (1 - q) * 8 * jit(i, 54);
+      x.beginPath();
+      x.ellipse(128 + Math.cos(a) * q * 120, 128 + Math.sin(a) * q * 120, r, r * 0.7, a, 0, 7);
+      x.fill();
+    }
+  });
+const bald = (hex: number, lift: number) =>
+  toon(hex, {
+    map: baldTex(),
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -lift,
+    polygonOffsetUnits: -lift,
+  });
+
 function dirtLot(p: SetParams): THREE.Group {
-  // Grey stones over orange clay: big pale sweeps, rust-red bald patches, loose stones.
+  // Grey gravel, rust-red clay showing where tyres have worn it off, dusty pale sweeps, loose stones.
   const b = new Batch();
   const w = num(p.w, 43);
   const d = num(p.d, 40);
   const seed = num(p.seed, 1);
-  const pale = flat(0x7d776d, 3);
-  const clay = flat(0x766a5e, 4);
-  const stone = flat(0x5a554e, 5);
-  b.add(flat(0x6c675f, 2), new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), 0, 0.01, 0);
-  const spots = Math.round((w * d) / 60);
+  const base = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2);
+  const uv = base.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * d);
+  const map = gravelTex();
+  b.add(
+    toon(map ? 0xffffff : 0x77736b, {
+      map,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    }),
+    base,
+    0,
+    0.01,
+    0,
+  );
+  const dust = bald(0xa39d92, 3);
+  const clay = bald(0x8c7566, 4);
+  const spots = Math.round((w * d) / 15);
   for (let i = 0; i < spots; i++) {
-    const s = 3 + jit(i, seed + 1) * 6;
-    const at = [(jit(i, seed + 2) - 0.5) * (w - s), (jit(i, seed + 3) - 0.5) * (d - s * 0.7)] as const;
+    const red = i % 4 < 3;
+    const s = red ? 2 + jit(i, seed + 1) * 4 : 5 + jit(i, seed + 1) * 5;
     b.add(
-      i % 3 ? pale : clay,
-      i % 3 ? patch(s, s * 0.7, i + seed, 0.45, 14) : patch(s * 0.9, s * 0.4, i + seed, 0.6, 22),
-      at[0],
+      red ? clay : dust,
+      new THREE.PlaneGeometry(s, s * (red ? 0.55 : 0.8)).rotateX(-Math.PI / 2),
+      (jit(i, seed + 2) - 0.5) * (w - s),
       0.012 + (i % 5) * 0.0008,
-      at[1],
+      (jit(i, seed + 3) - 0.5) * (d - s),
       { ry: jit(i, 9) * 6 },
     );
   }
-  const loose = Math.min(700, Math.round(w * d * 0.35));
-  const grey = [toon(0x8a857a), toon(0xa69c8a), toon(0x6c665c)];
+  const loose = Math.min(600, Math.round(w * d * 0.35));
+  const grey = [toon(0x8a867e), toon(0x67635c)];
   for (let i = 0; i < loose; i++) {
     const s = 0.018 + jit(i, seed + 5) * 0.035;
     b.add(
-      grey[i % 3]!,
+      grey[i % 2]!,
       new THREE.TetrahedronGeometry(s),
       (jit(i, seed + 6) - 0.5) * w,
       s * 0.4,
@@ -454,14 +516,6 @@ function dirtLot(p: SetParams): THREE.Group {
       { ry: i, rx: i * 1.3 },
     );
   }
-  for (let i = 0; i < 12; i++)
-    b.add(
-      stone,
-      patch(1.4, 1, i + 40, 0.5, 10),
-      (jit(i, seed + 11) - 0.5) * (w - 2),
-      0.017,
-      (jit(i, seed + 12) - 0.5) * (d - 2),
-    );
   return ground(done(b, 'dirtLot'));
 }
 
