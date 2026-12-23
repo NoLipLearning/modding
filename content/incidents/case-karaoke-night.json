@@ -816,7 +816,7 @@
               {
                 "label": "Who's bleeding?",
                 "say": "Who's bleeding?",
-                "acting": "extra1:furious",
+                "acting": "otherMan:furious",
                 "next": "done_2z"
               },
               {
@@ -1294,7 +1294,7 @@
               {
                 "label": "Everybody shut up! You, with the nose!",
                 "say": "Everybody shut up! You, with the nose!",
-                "acting": "extra1:exhausted",
+                "acting": "otherMan:exhausted",
                 "next": "hit_7"
               }
             ]

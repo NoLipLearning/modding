@@ -11,6 +11,7 @@ import {
   type World,
   type WorldOpts,
 } from '../src/index';
+import { sceneChoices } from '../src/scene';
 
 export const level = loadLevel(levelJson);
 /** The traffic stop as it plays: every driver has a conversation of their own. */
@@ -44,6 +45,12 @@ export function aimAtDriver(world: World): { yaw: number; pitch: number } {
   const h = Math.hypot(dx, dz);
   return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(CHEST_Y - 1.38, h) };
 }
+
+/** An officer who takes the first thing there is to say whenever a scene leaves it to them. */
+export const answering = (w: World): Partial<PlayerInput> => {
+  const open = sceneChoices(w)[0];
+  return { yaw: w.officer.yaw, pitch: 0, ...(open ? { ask: open.id } : {}) };
+};
 
 /** Runs ticks until `pred` holds or `maxSeconds` pass. Returns whether it held. */
 export function runUntil(
