@@ -1,3 +1,4 @@
+import { stopCar } from './stopCar';
 import { handsFull, refuseTwoHands } from './longGuns';
 import { findsLine, rollFinds } from './search';
 import { dist2d, fillText, type CommandGroup, type CommandId, type OrderId } from '@ci/shared';
@@ -191,6 +192,11 @@ export function issueCommand(world: World, id: CommandId, firm = false): void {
         fireTwist(world, 'stall');
         bump(world, 'anger', 4);
         driverSay(world, freshLine(world, 'stall'), true);
+        return;
+      }
+      if (stopCar(world)) {
+        // One who can drive off isn't getting out because somebody said so.
+        driverSay(world, freshLine(world, 'refuse'), true);
         return;
       }
       personalSay(world, 'out');

@@ -26,7 +26,13 @@ export const OUTFITS = [
   'hivis',
   'biker',
   'cardigan',
+  // Only worn when a call asks for them (the rolled people never do).
+  'western',
+  'workwear',
 ] as const;
+/** A hairstyle a call can ask for; otherwise it comes from the person's colours. */
+export const HAIRDOS = ['short', 'long', 'buzz', 'bald', 'bun', 'curly'] as const;
+export type Hairdo = (typeof HAIRDOS)[number];
 export type Outfit = (typeof OUTFITS)[number];
 
 /** Hats that come off on a head hit. */
@@ -47,6 +53,8 @@ export const OUTFIT_WORDS: Record<Outfit, string> = {
   hivis: 'hi-vis vest',
   biker: 'leather biker vest',
   cardigan: 'cardigan',
+  western: 'western shirt and a big belt buckle',
+  workwear: 'tan work clothes',
 };
 export const HAT_WORDS: Record<Hat, string> = {
   cap: 'cap',

@@ -103,6 +103,7 @@ export function performanceAt(cue: ExpressionCue | undefined, t: number, face?: 
   const style = b && k < 0.5 ? b : a;
   return {
     ...style,
+    held: cue.held,
     values,
     strength: unit(strength),
     turn: unit(style.turn),
@@ -320,19 +321,21 @@ export function drawPerformance(
     k *
       (name === 'alarmed' || name === 'terrified'
         ? 30
-        : name === 'frozen'
-          ? 12
-          : move === 'clench'
-            ? 21
-            : name === 'disgusted'
-              ? 15
-              : name === 'amused'
-                ? 20 * turn
-                : name === 'laughing'
-                  ? 40
-                  : name === 'goofy' || name === 'panicked' || name === 'impressed'
-                    ? 24
-                    : 0);
+        : name === 'yelling'
+          ? 34
+          : name === 'frozen'
+            ? 12
+            : move === 'clench'
+              ? 21
+              : name === 'disgusted'
+                ? 15
+                : name === 'amused'
+                  ? 20 * turn
+                  : name === 'laughing'
+                    ? 40
+                    : name === 'goofy' || name === 'panicked' || name === 'impressed'
+                      ? 24
+                      : 0);
   const high = y + smile - gap * 0.72,
     low = Math.min(396, y + smile + gap * 1.06);
   if (gap < 1) {

@@ -61,6 +61,8 @@ let shared: {
   clear: THREE.Material;
   push: THREE.Material;
   glass: THREE.Material;
+  /** The work truck's wind-up window: enough sky in it to see that it is shut. */
+  pane: THREE.Material;
   white: THREE.Material;
   bumper: THREE.Material;
   bumperP: THREE.Material;
@@ -148,6 +150,7 @@ function mats() {
       transparent: true,
       opacity: 0.2,
     }),
+    pane: toonUnique({ color: 0x9fc0d8, raw: true, transparent: true, opacity: 0.34 }),
     white: std(0xf2f3f6, 0.35, 0.4),
     // The work truck's: blacked-out back glass, a primer panel, the strap and tape holding it together.
     tint: std(0x0c1016, 0.1),
@@ -434,7 +437,9 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     const pivot = new THREE.Group();
     pivot.position.copy(doorPivot(type));
     g.add(pivot);
-    addParts(pivot, geo.door, (k) => (k === 'door' ? door : k === 'glassDoor' ? sh.glass : bySide(k)));
+    addParts(pivot, geo.door, (k) =>
+      k === 'door' ? door : k === 'glassDoor' ? (truck ? sh.pane : sh.glass) : bySide(k),
+    );
     if (p.police) decalPlane(1.02, 0.51, lv!.decal.front, 0.0305, 0.04, -0.575, pivot, Math.PI / 2);
     view.door = pivot;
     const pane = truck ? pivot.children.find((o) => o.userData.part === 'glassDoor') : undefined;

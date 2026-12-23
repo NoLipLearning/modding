@@ -6,7 +6,7 @@ test('older recordings and overriding moods keep their original faces', () => {
   for (const face of ['out', 'drunk', 'pain'] as const)
     expect(performanceAt({ name: 'amused', from: 0, until: 3 }, 1, face)).toBeUndefined();
 });
-test('all 36 reactions reset, seek consistently and stay within neck limits', () => {
+test('all reactions reset, seek consistently and stay within neck limits', () => {
   const poses = new Set<string>();
   for (const name of expressionNames) {
     const cue = { name, from: 23, until: 26 };
@@ -21,7 +21,7 @@ test('all 36 reactions reset, seek consistently and stay within neck limits', ()
     expect(performanceAt(JSON.parse(JSON.stringify(cue)), 24)).toEqual(peak);
     poses.add(JSON.stringify([peak?.pitch, peak?.yaw, peak?.roll]));
   }
-  expect(poses.size).toBe(36);
+  expect(poses.size).toBe(expressionNames.length);
 });
 test('the next turn inherits the prior expression, including the head pose', () => {
   const a = { name: 'smug' as const, from: 2, until: 4, release: 5.1 };

@@ -3,7 +3,7 @@ import { ActSchema, StageSchema } from './stage';
 import { z } from 'zod';
 import { StorySchema } from './dialogue';
 import { SIM_EVENT_TYPES, type SimEventType } from './events';
-import { BUILDS, HATS, OUTFITS, SEXES } from './outfits';
+import { BUILDS, HAIRDOS, HATS, OUTFITS, SEXES } from './outfits';
 
 const Vec3S = z.object({ x: z.number(), y: z.number(), z: z.number() });
 const Aabb2S = z.object({ minX: z.number(), maxX: z.number(), minZ: z.number(), maxZ: z.number() });
@@ -591,6 +591,9 @@ const WearS = {
   build: z.enum(BUILDS).optional(),
   hat: z.enum(HATS).optional(),
   glasses: z.boolean().optional(),
+  hairdo: z.enum(HAIRDOS).optional(),
+  /** Lines round the eyes and mouth. */
+  old: z.boolean().optional(),
   /** Man or woman; missing on a bystander: rolled from the seed. */
   sex: z.enum(SEXES).optional(),
 };
@@ -733,6 +736,18 @@ export const IncidentSchema = z
     site: z.object({ kind: z.string() }),
     /** How the scene is dressed and what people are doing in it (see stage.ts). Not inherited by calls built on this one. */
     stage: StageSchema.optional(),
+    /**
+     * The stopped car can leave (see sim `stopCar.ts`): it and the patrol car behind it are real cars on
+     * this call. `routes`: the ways a scene can send it (`{ "drive": "name" }`), as points along the road
+     * from where it is parked. `half`: half its width and length, if it isn't a sedan.
+     */
+    stopCar: z
+      .object({
+        routes: z.record(z.string(), z.array(XZ).min(2)),
+        half: XZ.optional(),
+      })
+      .strict()
+      .optional(),
     /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
     place: z.string().optional(),
     /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */

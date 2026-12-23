@@ -28,10 +28,83 @@ export const ARMS = [
 ] as const;
 /** Things done once (about a second), after which the person goes back to what they were doing. */
 export const GESTURES = ['point', 'shove', 'pat', 'wave', 'keys', 'tryHandle'] as const;
+/**
+ * Whole-body acting for close-up scenes (sim/src/acting.ts has the poses): behind the wheel, on the
+ * ground, in cuffs and on the back seat. Each holds until the next `do`.
+ */
+export const MOVES = [
+  'sill',
+  'dig',
+  'papers',
+  'readPaper',
+  'palms',
+  'leanOut',
+  'wheel',
+  'sign',
+  'pullDoor',
+  'seatOut',
+  'pulledOut',
+  'elbow',
+  'kick',
+  'zapped',
+  'wristHeld',
+  'pullFree',
+  'rollOver',
+  'cuffedSit',
+  'lifted',
+  'cuffedStand',
+  'lift',
+  'backSeat',
+  'backSeatAway',
+] as const;
+export type Move = (typeof MOVES)[number];
+/** Faces people can pull (client/src/render/expressionStyles.ts draws them). */
+export const FACES = [
+  'disbelief',
+  'sheepish',
+  'smug',
+  'alarmed',
+  'deadpan',
+  'amused',
+  'sideeye',
+  'pleading',
+  'disgusted',
+  'confused',
+  'exhausted',
+  'relieved',
+  'terrified',
+  'panicked',
+  'trembling',
+  'frozen',
+  'furious',
+  'irritated',
+  'resentful',
+  'offended',
+  'guilty',
+  'evasive',
+  'innocent',
+  'forcedSmile',
+  'sarcastic',
+  'laughing',
+  'goofy',
+  'eyeRoll',
+  'tearful',
+  'devastated',
+  'disappointed',
+  'ashamed',
+  'flirty',
+  'impressed',
+  'judgmental',
+  'embarrassed',
+  'yelling',
+  'defiant',
+  'hurt',
+] as const;
+export type FaceName = (typeof FACES)[number];
 const ArmsS = z.enum(ARMS);
 /** `do` takes either kind: an arms word leaves the body as it is. */
 const DoingS = z.enum([...BODIES, ...ARMS]);
-const DoS = z.enum([...BODIES, ...ARMS, ...GESTURES, 'walk', 'look']);
+const DoS = z.enum([...BODIES, ...ARMS, ...GESTURES, ...MOVES, 'walk', 'look']);
 export type Body = (typeof BODIES)[number];
 export type Arms = z.infer<typeof ArmsS>;
 export type Doing = z.infer<typeof DoingS>;
@@ -62,10 +135,12 @@ const PersonActS = z
     put: z.literal(true).optional(),
     wear: z.string().optional(),
     unwear: z.string().optional(),
+    /** The face they pull from now on, over whatever they would show (null: their own again). */
+    face: z.enum(FACES).nullable().optional(),
   })
   .strict()
   .refine(
-    (a) => a.do || a.arms || a.hold !== undefined || a.put || a.wear || a.unwear,
+    (a) => a.do || a.arms || a.hold !== undefined || a.put || a.wear || a.unwear || a.face !== undefined,
     'this act does nothing',
   )
   .refine((a) => (a.do !== 'walk' && a.do !== 'look') || a.to, 'walk and look need a "to"');

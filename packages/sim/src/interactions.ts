@@ -25,6 +25,7 @@ import { requestEms } from './ems';
 import { secretToUse, useSecret } from './secrets';
 import { spikeHint, useSpikes } from './spikes';
 import { reviveHint, updateOfficerDown } from './officerDown';
+import { sceneUse, useScene } from './scene';
 import { playingDead } from './driver/wildcards';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
@@ -158,6 +159,8 @@ function useHintNow(w: World): string | null {
       : aboutSuspectText(w, "He's fighting to get up! Hold F to pin and cuff");
   if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold F to handcuff';
   if (canSecure(w)) return 'F  Secure weapon';
+  const hands = sceneUse(w);
+  if (hands) return `F  ${hands.choice.label}`;
   if (canTakedown(w)) return 'F  Take down';
   const spikes = spikeHint(w);
   if (spikes) return spikes;
@@ -199,6 +202,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     world.groundGun.visible = false;
     world.events.push({ t: world.t, type: 'secured' });
     officerSay(world, 'Weapon secured.');
+  } else if (pressed && !canCuff(world) && useScene(world)) {
+    // A choice of the scene's, made with the hands.
   } else if (pressed && canTakedown(world)) {
     takedown(world);
   } else if (pressed && !canCuff(world) && secretToUse(world)) {
