@@ -290,7 +290,7 @@ function placeSuspect(
   const eyes = attention.look(key, f.t, seed, d.gaze, !!d.attends);
   // What they feel shows whatever their hands are doing: on the ground, on the phone, behind a knife.
   const performance = d.ragdoll ? undefined : performanceAt(d.expression, f.t, d.face);
-  if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d));
+  if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d), f.t);
   else {
     h.root.position.set(d.pos.x, d.pos.y, d.pos.z);
     // Seated with the legs out in front: only the head turns to the window, or the turn

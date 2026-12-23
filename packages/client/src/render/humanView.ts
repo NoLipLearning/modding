@@ -66,7 +66,7 @@ export type HumanView = {
   /** A hit at time `t` (strength `k`, 1 = a pistol round) that knocks the body along (`dx`, `dz`). */
   jolt(t: number, k: number, dx: number, dz: number): void;
   /** Places every joint exactly where a sim skeleton says (used for ragdolls). */
-  applySkeleton(skel: Skeleton): void;
+  applySkeleton(skel: Skeleton, t?: number): void;
   /** The body parts (sculpted body and extras, not the gun or phone), hidden when a skinned character takes over. */
   bodyMeshes: THREE.Mesh[];
   /** Pivots were moved by something else; `applyPose` must reset them first. */
@@ -453,14 +453,18 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   let crossAt = -9;
   let crossFor = 0;
   let drawn = false;
-  const crossover = (t: number, over: number) => {
-    if (!drawn) return;
+  /** When this body was last drawn. */
+  let drawnAt = 0;
+  const crossover = (t: number, over: number, to: THREE.Vector3Like = root.position) => {
+    crossAt = -9;
+    // A cut, a seek or another call: nothing to blend from.
+    if (!drawn || t < drawnAt || t - drawnAt > 0.5) return;
     joints.forEach((j, i) => {
       from[i]!.p.copy(j.position);
       from[i]!.q.copy(j.quaternion);
     });
-    // The root has already been put in its new place. Somewhere else altogether: that is a cut.
-    if (rootWas.p.distanceTo(root.position) > 2) return;
+    // Somewhere else altogether: that is a cut too.
+    if (rootWas.p.distanceTo(to as THREE.Vector3) > 2) return;
     from[0]!.p.copy(rootWas.p);
     from[0]!.q.copy(rootWas.q);
     crossAt = t;
@@ -468,7 +472,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   };
   const rootWas = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
   const settle = (t: number) => {
+    if (t < drawnAt) crossAt = -9;
     drawn = true;
+    drawnAt = t;
     const u = (t - crossAt) / (crossFor || 1);
     if (u >= 0 && u < 1) {
       const k = 1 - u * u * (3 - 2 * u);
@@ -480,6 +486,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     rootWas.p.copy(root.position);
     rootWas.q.copy(root.quaternion);
   };
+  /** The time of the live pose being set, or null for a pose on its own. */
+  let live: number | null = null;
   let lastPose: readonly number[] = [];
   let character: CharacterRig | null = null;
   let wantCharacter = true;
@@ -801,10 +809,10 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (rig && !asked) rig.step(t, { neck: !ragdoll });
       asked = false;
     },
-    applySkeleton(skel) {
+    applySkeleton(skel, t = clock) {
       if (!ragdoll) {
         floorY = root.position.y;
-        crossover(clock, FALL_S);
+        crossover(t, FALL_S, skel.root.p);
       }
       life.reset();
       doing = undefined;
@@ -827,14 +835,16 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         steps.loose(i as 0 | 1, ankleY, Math.atan2(-e[9]!, e[5]!), 0.25);
       }
       setAnkles();
-      settle(clock);
+      settle(t);
     },
     jolt(t, k, dx, dz) {
       if (Math.abs(t - clock) < 0.3) rig?.flinch(k, dx, dz);
       life.hit(t, k, dx, dz);
     },
     applyLivePose(a, f) {
+      live = f.t;
       this.applyPose(life.apply(a, f));
+      live = null;
       doing = f.fingers;
       const stand = () => {
         steps.apply(root, hips, legs, life.gait);
@@ -879,7 +889,15 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       clear();
     },
     applyPose(a) {
-      if (ragdoll) crossover(clock, RISE_S);
+      if (live !== null) {
+        if (ragdoll) crossover(live, RISE_S);
+      } else {
+        // Just a pose (sitting in the car): nothing is left of the last step they took.
+        drawn = false;
+        steps.reset();
+        for (const q of steps.ankles) q.identity();
+        setAnkles();
+      }
       ragdoll = false;
       lastPose = a;
       if (free) {

@@ -4,6 +4,7 @@ import apartmentJson from '../../../content/levels/apartment.json';
 import stopJson from '../../../content/incidents/traffic-stop.json';
 import { createWorld, emptyInput, step, type PlayerInput, type World } from '../src/index';
 import { damageDriver } from '../src/combat';
+import { damageCivilian } from '../src/civilians/ai';
 import { fightOf } from '../src/driver/fight';
 import { hordeCivilians } from '../src/horde';
 import { groundShare, setOff, strideAmount, strideLength, strideRate, swing, type Stride } from '../src/gait';
@@ -366,4 +367,82 @@ test('two runs of one seed step the same', () => {
   const a = play();
   expect(a.filter((f) => f.stride).length).toBeGreaterThan(10);
   expect(play()).toEqual(a);
+});
+
+describe('nobody keeps a stride they are not walking', () => {
+  test('a man shot dead on the run', () => {
+    const w = standing({ driverMode: 'flee', seed: 7 });
+    fightOf(w, w.driver).sly = false;
+    w.officer.pos = { x: w.driver.pos.x + 1.5, y: 0, z: w.driver.pos.z - 1.5 };
+    expect(runUntil(w, (x) => !!x.driver.stride, 8)).toBe(true);
+    w.driver.hp = 1;
+    damageDriver(w, 'torso', { part: 1, dir: { x: 0, y: 0, z: 1 } });
+    run(w, 3);
+    expect(w.driver.stride).toBeUndefined();
+    expect(w.frames.at(-1)!.driver).not.toHaveProperty('stride');
+  });
+
+  test('a rioter shot on the run', () => {
+    const base = CATALOG.incidents.find((i) => i.id === 'bar-fight')!;
+    const w = createWorld(
+      CATALOG.levels[base.level]!,
+      { ...base, civilians: hordeCivilians(base.civilians![0]!) },
+      { seed: 2, driverMode: 'comply', horde: true },
+    );
+    w.officer.hp = 1e9;
+    let shot = 0;
+    for (let i = 0; i < 30 * 12; i++) {
+      step(w, emptyInput(w));
+      const c = w.civilians.find((x) => x.fighter && x.stride && x.state !== 'down');
+      if (c && i % 30 === 0) {
+        damageCivilian(w, c, 'torso', 1e4, 'officer', 'pistol');
+        shot++;
+      }
+      for (const x of w.civilians)
+        if (x.state === 'down' && x.fighter!.downAt >= 0 && x.fighter!.downAt < w.t - 0.1)
+          expect(x.stride).toBeUndefined();
+    }
+    expect(shot).toBeGreaterThan(3);
+  });
+});
+
+test('people the call walks about step too', () => {
+  const inc = CATALOG.incidents.find((i) => i.id === 'barricaded-man')!;
+  const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed: 5, driverMode: 'comply' });
+  let moving = 0;
+  let bare = 0;
+  for (let i = 0; i < 30 * 40; i++) {
+    const was = w.civilians.map((c) => ({ ...c.pos }));
+    step(w, emptyInput(w));
+    w.civilians.forEach((c, j) => {
+      const v = Math.hypot(c.pos.x - was[j]!.x, c.pos.z - was[j]!.z) / DT;
+      if (v < 0.5 || v > 12 || c.state === 'down') return;
+      moving++;
+      if (!c.stride) bare++;
+    });
+  }
+  expect(moving).toBeGreaterThan(20);
+  expect(bare / moving).toBeLessThan(0.05);
+});
+
+test('an arm that is shot, or up, is not swung, and taking the stride out finds it where it was', () => {
+  const w = standing({ driverMode: 'flee' });
+  w.driver.hp = 1e4;
+  damageDriver(w, 'arm', { part: 3, dir: { x: 0, y: 0, z: 1 } });
+  w.driver.ragdoll = null;
+  delete w.driver.fight;
+  w.driver.state = 'flee';
+  w.driver.t = 0;
+  let seen = 0;
+  for (let i = 0; i < 60; i++) {
+    step(w, emptyInput(w));
+    const d = w.driver;
+    if (!d.stride || d.state !== 'flee' || d.staggerUntil > w.t) continue;
+    seen++;
+    const still = d.pose.slice();
+    swing(still, d.stride, -1);
+    expect(still[6]).toBeCloseTo(0.08, 6);
+    expect(d.pose[6]).toBeCloseTo(0.08, 6);
+  }
+  expect(seen).toBeGreaterThan(20);
 });

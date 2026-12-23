@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, test } from 'vitest';
-import { POSES } from '@ci/sim';
+import { forwardKinematics, POSES } from '@ci/sim';
 import { createHumanView } from '../src/render/humanView';
 
 /** Feet on the ground (render/steps.ts), measured on the body people see: where the soles of the shoes are. */
@@ -214,5 +214,66 @@ describe('down on the knees and up again', () => {
   test('the shoes stay out of the floor', () => {
     // A foot turning over under a knee brushes the floor for a moment (it went 19 cm in before).
     expect(lowest(shots)).toBeGreaterThan(-0.05);
+  });
+});
+
+describe('going down and getting up', () => {
+  const live = (h: ReturnType<typeof createHumanView>, t: number, x = 0) => {
+    h.root.position.set(x, 0, 0);
+    h.applyLivePose(POSES.idle, { t, x, z: 0, yaw: 0, lookAt: null });
+    h.update(t);
+  };
+  const neck = (h: ReturnType<typeof createHumanView>) => {
+    h.root.updateMatrixWorld(true);
+    return new THREE.Vector3().setFromMatrixPosition(h.pivots.neck!.matrixWorld);
+  };
+  const lying = (x: number) => forwardKinematics(POSES.down, { x, y: 0, z: 0 }, 0);
+
+  test('a fall blends from where he stood, and a cut to a body does not', () => {
+    const h = createHumanView(look, new THREE.Scene());
+    for (let i = 0; i < 30; i++) live(h, i / 60);
+    const up = neck(h).y;
+    h.applySkeleton(lying(0), 0.5);
+    expect(neck(h).y).toBeGreaterThan(up - 0.1);
+    h.update(0.5);
+    const far = createHumanView(look, new THREE.Scene());
+    for (let i = 0; i < 30; i++) live(far, i / 60);
+    far.applySkeleton(lying(20), 0.5);
+    expect(neck(far).distanceTo(new THREE.Vector3().copy(lying(20).neck.p as THREE.Vector3))).toBeLessThan(
+      1e-5,
+    );
+    const late = createHumanView(look, new THREE.Scene());
+    for (let i = 0; i < 30; i++) live(late, i / 60);
+    late.applySkeleton(lying(0), 9);
+    expect(neck(late).y).toBeCloseTo(lying(0).neck.p.y, 5);
+  });
+
+  test('the next call starts its clock again without the last one getting up', () => {
+    const h = createHumanView(look, new THREE.Scene());
+    for (let i = 0; i < 30; i++) live(h, 99 + i / 60);
+    for (let i = 0; i < 30; i++) {
+      h.applySkeleton(lying(0), 99.5 + i / 60);
+      h.update(99.5 + i / 60);
+    }
+    for (let t = 0; t < 1; t += 1 / 60) live(h, t);
+    const up = neck(h).y;
+    for (let t = 99.9; t < 100.6; t += 1 / 60) {
+      live(h, t);
+      expect(Math.abs(neck(h).y - up)).toBeLessThan(0.05);
+    }
+  });
+
+  test('sitting down in the car straightens the feet', () => {
+    const h = createHumanView(look, new THREE.Scene());
+    for (let i = 0; i < 40; i++) live(h, i / 60, i * 0.05);
+    const foot = () => {
+      const mesh = h.pivots.kneeL!.children.find(
+        (c): c is THREE.SkinnedMesh => c instanceof THREE.SkinnedMesh,
+      )!;
+      return new THREE.Matrix4().copy(mesh.skeleton.bones[1]!.matrixWorld);
+    };
+    h.applyPose(POSES.sit);
+    const e = foot().elements;
+    new THREE.Matrix4().identity().elements.forEach((v, i) => expect(e[i]).toBeCloseTo(v, 6));
   });
 });

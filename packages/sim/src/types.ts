@@ -485,8 +485,6 @@ export type Civilian = {
   runPhase: number;
   /** The step they are in the middle of, while they move (see `gait.ts`). */
   stride?: import('./gait').Stride;
-  /** The speed of their last step along a path. */
-  paced?: number;
   /** Seconds left of reeling from a punch. */
   stagger: number;
   /** Plan 13: a horde fighter's brain (see `horde.ts`). */

@@ -25,6 +25,8 @@ export type Stride = {
   amt: number;
   /** The leg they favour. */
   limp?: 'L' | 'R' | 'LR';
+  /** The arms that don't swing with it: they are doing something else. */
+  held?: 'L' | 'R' | 'LR';
 };
 
 /** Adds (or, `sign` -1, takes out) a stride's swing: 16 pose angles. */
@@ -39,8 +41,26 @@ export function swing(out: number[], s: Stride, sign: 1 | -1 = 1): void {
   const fold = (k: number) => (k * sign > 0 ? k * 1.3 : 0);
   out[13]! += fold(-c) * left;
   out[15]! += fold(c) * right;
-  out[6]! -= sn * 0.8;
-  out[9]! += sn * 0.8;
+  if (!s.held?.includes('L')) out[6]! -= sn * 0.8;
+  if (!s.held?.includes('R')) out[9]! += sn * 0.8;
+}
+/**
+ * Puts a stride into a pose that something else is still laid over (a wound, a gesture): an arm that `over`
+ * moves is that arm's own business and doesn't swing. Notes which on the stride, so it can be taken out again.
+ */
+export function strideUnder(out: number[], s: Stride | undefined, over: () => void): void {
+  if (!s) return over();
+  const legs: Stride = { ...s, held: 'LR' };
+  swing(out, legs);
+  const arms = out.slice(6, 12);
+  over();
+  // Moved by what is on top, or already up (aiming, hands in the air).
+  const moved = (i: number) =>
+    Math.abs(arms[i] ?? 0) > 0.7 || arms.slice(i, i + 3).some((v, j) => v !== out[6 + i + j]);
+  const held = ((moved(0) ? 'L' : '') + (moved(3) ? 'R' : '')) as 'L' | 'R' | 'LR' | '';
+  if (held) s.held = held;
+  swing(out, legs, -1);
+  swing(out, s);
 }
 /** How big the swing is at `v` metres a second. */
 export const strideAmount = (v: number): number => clamp(0.22 + v * 0.17, 0.25, 1);

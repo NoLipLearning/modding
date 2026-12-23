@@ -33,7 +33,7 @@ import {
   offTheGround,
 } from './struggle';
 
-import { setOff, strideAmount, strideRate, swing, WALK_FROM } from '../gait';
+import { setOff, strideAmount, strideRate, strideUnder, WALK_FROM } from '../gait';
 import { sceneHeld, scenePose } from '../scene';
 import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
@@ -214,7 +214,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   d.prevPos = { ...d.pos };
   d.prevYaw = d.yaw;
   // On the gurney (or in the ambulance): the medics move him now.
-  if (world.si === 0 && onGurney(world, 'driver')) return;
+  if (world.si === 0 && onGurney(world, 'driver')) {
+    delete d.stride;
+    return;
+  }
   d.t += DT;
   d.flinch = Math.max(0, d.flinch - DT);
   tickDriverFists(d);
@@ -670,6 +673,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   }
   if (d.state !== 'in_car' && d.state !== 'exiting') checkBeat(world);
   if (d.ragdoll) {
+    delete d.stride;
     updateRagdollFollow(world);
     return;
   }
@@ -693,14 +697,16 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     d.runPhase += DT * strideRate(mv);
     const limp = d.bleed > 0 ? (((legHurt(d, 'L') ? 'L' : '') + (legHurt(d, 'R') ? 'R' : '')) as 'L') : '';
     d.stride = { phase: d.runPhase, amt: strideAmount(mv), ...(limp ? { limp } : {}) };
-    swing(out, d.stride);
   }
-  woundPose(d, out, world.t, d.stride ? d.runPhase : null);
-  if (d.state === 'tased' && d.t < 1.2) for (let i = 2; i < 12; i++) out[i]! += world.rng.range(-0.08, 0.08);
-  if (d.flinch > 0) {
-    out[2]! -= d.flinch * 0.8;
-    out[4]! -= d.flinch * 0.5;
-  }
-  layBeats(world, d, out);
+  strideUnder(out, d.stride, () => {
+    woundPose(d, out, world.t, d.stride ? d.runPhase : null);
+    if (d.state === 'tased' && d.t < 1.2)
+      for (let i = 2; i < 12; i++) out[i]! += world.rng.range(-0.08, 0.08);
+    if (d.flinch > 0) {
+      out[2]! -= d.flinch * 0.8;
+      out[4]! -= d.flinch * 0.5;
+    }
+    layBeats(world, d, out);
+  });
   d.pose = out;
 }

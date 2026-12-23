@@ -498,6 +498,7 @@ export function updateHorde(world: World): void {
 function lieDown(c: Civilian): void {
   for (let i = 0; i < POSES.down.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, POSES.down[i] ?? 0, 9, DT);
   c.pose = c.blend.slice();
+  delete c.stride;
 }
 
 /** A rioter went down: every runner close by panics and flees for a few seconds. */
