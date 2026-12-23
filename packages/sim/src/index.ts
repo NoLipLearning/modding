@@ -26,7 +26,7 @@ export { CRITTER_POSE, CRITTER_STRIDE, crittersLeft, crittersUp, startFlood } fr
 export { findPath, navGrid, walkable } from './nav';
 export { pointAt } from './points';
 export { pulledOut } from './acting';
-export { autoBeats, beatInfo, layBeat, lostBeats } from './beats';
+export { autoBeats, beatInfo, layBeat, lostBeats, strokeAt } from './beats';
 export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
 export {
   darkAt,

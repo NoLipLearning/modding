@@ -3,6 +3,7 @@ import {
   isPhoneVoice,
   readActing,
   type BeatName,
+  type HandName,
   type CommandId,
   type FaceName,
   type LineBeat,
@@ -22,7 +23,7 @@ import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
-import { autoBeats, beatInfo, joinBeats, wordTime } from './beats';
+import { autoBeats, beatInfo, joinBeats, officerBeat, strokeAt, wordTime } from './beats';
 import { actBeat, faceFresh, faceUntil, runAct } from './stage';
 import { canAct, canGesture, safeBeat } from './dialogue/gestures';
 import { faceTrouble, whileWaiting } from './dialogue/attention';
@@ -57,6 +58,7 @@ export type SceneState = {
     at: number;
     who: string;
     do?: BeatName;
+    hands?: HandName;
     face?: FaceName | null;
     hand?: 'left' | 'right';
     /** From a line's `acting`: the face goes with the line, until this time. */
@@ -445,9 +447,10 @@ function planBeats(
   s.acts = joinBeats([
     ...(s.acts ?? []),
     ...beats.map((b) => ({
-      at: world.t + Math.max(0, wordTime(text, b.on, secs) + (b.late ?? 0) - (b.do ? beatInfo(b.do).hit : 0)),
-      who: b.who ?? who,
+      at: world.t + Math.max(0, wordTime(text, b.on, secs) + (b.late ?? 0) - strokeAt(b)),
+      who: b.hands ? 'officer' : (b.who ?? who),
       ...(b.do ? { do: b.do } : {}),
+      ...(b.hands ? { hands: b.hands } : {}),
       ...(b.face !== undefined ? { face: b.face } : {}),
       ...(b.hand ? { hand: b.hand } : {}),
     })),
@@ -461,7 +464,7 @@ function planBeats(
 function planActing(world: World, who: string, text: string, secs: number, told: LineBeat[]): void {
   const s = world.scene!;
   const def = sceneNow(world);
-  const moved = new Set(told.flatMap((b) => (b.do ? [b.who ?? who] : [])));
+  const moved = new Set(told.flatMap((b) => (b.do || b.hands ? [b.who ?? who] : [])));
   let beats = told;
   if (def?.acted) {
     // Hands full or not: an acted scene moves people itself, not by the ordinary rules (gestures.ts).
@@ -478,6 +481,12 @@ function planActing(world: World, who: string, text: string, secs: number, told:
   s.acts = joinBeats([
     ...(s.acts ?? []),
     ...(now ? beats.filter((b) => b !== first) : beats).map((b) => {
+      if (b.hands)
+        return {
+          at: world.t + Math.max(0, wordTime(text, b.on, secs) - strokeAt(b)),
+          who: 'officer',
+          hands: b.hands,
+        };
       const by = b.who ?? who;
       const move = b.do && safeBeat(by, b.do);
       // A listener takes a moment to take it in; a face comes just ahead of its word.
@@ -506,8 +515,7 @@ function doBeats(world: World): void {
       if (a.do && canAct(world, a.who))
         actBeat(world, a.who, { do: a.do, ...(a.hold ? { hold: a.hold } : {}) });
     } else if (a.who !== 'officer') actBeat(world, a.who, a);
-    else if (a.do)
-      world.events.push({ t: world.t, type: 'beat', do: a.do, ...(s.by > 0 ? { oi: s.by } : {}) });
+    else if (a.do || a.hands) officerBeat(world, a, s.by);
   }
   s.acts = s.acts.filter((a) => world.t < a.at || waits(a));
 }

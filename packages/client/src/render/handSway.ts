@@ -23,6 +23,9 @@ export type SwayOut = {
   pitch: number;
   yaw: number;
   roll: number;
+  /** Only the trailing of a turn, for hands with no tool to tuck in or lower. */
+  lagYaw: number;
+  lagPitch: number;
   /** 0..1: pulled in against a wall. */
   tuck: number;
   /** 0..1: lowered out of the way. */
@@ -67,7 +70,7 @@ export function createHandSway(): HandSway {
   let shake = 0;
   let sprint = 0;
   let clock = 0;
-  let out: SwayOut = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0, tuck: 0, low: 0 };
+  let out: SwayOut = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0, lagYaw: 0, lagPitch: 0, tuck: 0, low: 0 };
   return {
     rattle(amount) {
       shake = Math.max(shake, clamp(amount, 0, 1));
@@ -107,6 +110,8 @@ export function createHandSway(): HandSway {
         pitch: lagPitch * fx + ny * 0.02 + t * 1.0 - low * 0.34 * (1 - t),
         yaw: lagYaw * fx + nx * 0.02 + t * 0.1,
         roll: lagYaw * 0.5 * fx,
+        lagYaw: lagYaw * fx,
+        lagPitch: lagPitch * fx,
         tuck,
         low,
       };

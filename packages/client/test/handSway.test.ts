@@ -20,7 +20,18 @@ describe('hand sway', () => {
   test('standing still with the tool in use, nothing moves', () => {
     const s = createHandSway();
     const o = run(s, 2, () => ({ ...still, busy: true }));
-    expect(o).toEqual({ x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0, tuck: 0, low: 0 });
+    expect(o).toEqual({
+      x: 0,
+      y: 0,
+      z: 0,
+      pitch: 0,
+      yaw: 0,
+      roll: 0,
+      lagYaw: 0,
+      lagPitch: 0,
+      tuck: 0,
+      low: 0,
+    });
   });
 
   test('the tool trails a turn and catches up when the turn stops', () => {

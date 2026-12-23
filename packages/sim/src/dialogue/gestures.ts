@@ -1,5 +1,5 @@
-import { dist2d, type BeatName, type LineBeat } from '@ci/shared';
-import { autoBeats, beatInfo, joinBeats, wordTime } from '../beats';
+import { dist2d, type BeatName, type HandName, type LineBeat } from '@ci/shared';
+import { autoBeats, joinBeats, officerBeat, strokeAt, wordTime } from '../beats';
 import { windingUp } from '../tells';
 import { actBeat, personOf } from '../stage';
 import type { Civilian, Driver, DriverState, World } from '../types';
@@ -24,7 +24,15 @@ type Spoken = {
   /** Which officer is speaking, in co-op. */
   oi?: number;
 };
-export type LineAct = { at: number; who: string; do: BeatName; hand?: 'left'; hold?: number };
+export type LineAct = {
+  at: number;
+  who: string;
+  do?: BeatName;
+  hands?: HandName;
+  hand?: 'left';
+  hold?: number;
+  oi?: number;
+};
 
 /** What to do instead of the ones that look like going for something. */
 const SAFE: Partial<Record<BeatName, BeatName>> = { self: 'palm', thumb: 'outThere', slap: 'chop' };
@@ -48,6 +56,9 @@ const CIV_TALKS: readonly Civilian['state'][] = ['idle', 'argue', 'film', 'cower
 /** Shorter than this, a line is over before a hand gets anywhere (seconds). */
 const SHORT = 0.7;
 const MOST = 2;
+/** The officer's hands on the words of an order set off at least this long into it (seconds). */
+const OWN_LATE = 0.8;
+const SMALL_TALK: readonly HandName[] = ['point', 'palm', 'self', 'chop', 'chops'];
 const EARSHOT = 6;
 /** Calls where stillness is the point: a person in crisis is not a comedy of hands. */
 const STILL = ['person-in-crisis'];
@@ -92,19 +103,34 @@ export function lineActs(world: World, e: Spoken): LineAct[] {
   const who = speaker(e);
   const to = who === 'officer' ? (e.si ? `extra${e.si}` : 'driver') : undefined;
   let beats: LineBeat[] = autoBeats(e.text, who, secs, to);
-  // The officer's orders already have hands of their own (commandGesture), and one is plenty.
+  // An order opens with hands of its own (commandGesture), so its words wait for a later moment. Hands
+  // that only go with a "you" or an "I" come on every other line, and all of them need empty hands.
   // They listen only to someone near enough to be talking to them.
   if (who === 'officer') {
     const near = personOf(world, to!);
     const from = world.officers[e.oi ?? 0] ?? world.officer;
-    beats = near && dist2d(near.pos, from.pos) < EARSHOT ? beats.filter((b) => b.who) : [];
+    const lead = e.type === 'cmd' ? OWN_LATE : -1;
+    const own = (b: LineBeat) =>
+      !from.weapon &&
+      wordTime(e.text, b.on, secs) - strokeAt(b) > lead &&
+      (!SMALL_TALK.includes(b.hands!) || e.text.length % 2 === 0);
+    // One of their own a line, so the one listening gets a turn.
+    const mine = beats.find((b) => !b.who && own(b));
+    beats = near && dist2d(near.pos, from.pos) < EARSHOT ? beats.filter((b) => b.who || b === mine) : [];
   }
   const acts = beats.slice(0, MOST).map((b) => {
     const by = b.who ?? who;
+    if (b.hands)
+      return {
+        at: world.t + Math.max(0, wordTime(e.text, b.on, secs) - strokeAt(b)),
+        who: 'officer',
+        hands: b.hands,
+        ...(e.oi ? { oi: e.oi } : {}),
+      };
     const p = personOf(world, by);
     const name = SAFE[b.do!] ?? (p && 'temper' in p ? SAFE_SUSPECT[b.do!] : undefined) ?? b.do!;
     return {
-      at: world.t + Math.max(0, wordTime(e.text, b.on, secs) - beatInfo(name).hit),
+      at: world.t + Math.max(0, wordTime(e.text, b.on, secs) - strokeAt({ do: name })),
       who: by,
       do: name,
       // In a car the left hand is the one at the window.
@@ -156,7 +182,11 @@ export function doLineActs(world: World): void {
   fidget(world);
   const acts = world.floor.acts;
   if (!acts) return;
-  for (const a of acts) if (world.t >= a.at && canGesture(world, a.who)) actBeat(world, a.who, a);
+  for (const a of acts) {
+    if (world.t < a.at) continue;
+    if (a.hands) officerBeat(world, a, a.oi);
+    else if (canGesture(world, a.who)) actBeat(world, a.who, a);
+  }
   const left = acts.filter((a) => world.t < a.at);
   if (left.length) world.floor.acts = left;
   else delete world.floor.acts;

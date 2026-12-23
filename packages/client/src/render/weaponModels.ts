@@ -101,6 +101,7 @@ function sleeveMat(): THREE.MeshToonMaterial {
   return (sleeveM ??= toonUnique({
     color: 0x203a96,
     raw: true,
+    smooth: true,
     emissive: 0x203a96,
     emissiveIntensity: 0.32,
   }));

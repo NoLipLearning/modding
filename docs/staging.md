@@ -193,14 +193,15 @@ word, on top of whatever the body is doing (sitting, standing, cuffed). Anyone o
 }
 ```
 
-| Field  | Meaning                                                                                     |
-| ------ | ------------------------------------------------------------------------------------------- |
-| `do`   | the gesture (the names are below)                                                           |
-| `face` | a face, held until the next one. With or instead of `do`                                    |
-| `on`   | the word or words of the line it lands on, exactly as written. Left out: as the line starts |
-| `late` | seconds later than that                                                                     |
-| `who`  | someone else than the speaker: how a listener takes it                                      |
-| `hand` | `left` or `right`. In a driver's window the left hand is the one you see                    |
+| Field   | Meaning                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------- |
+| `do`    | the gesture (the names are below)                                                           |
+| `face`  | a face, held until the next one. With or instead of `do`                                    |
+| `on`    | the word or words of the line it lands on, exactly as written. Left out: as the line starts |
+| `late`  | seconds later than that                                                                     |
+| `who`   | someone else than the speaker: how a listener takes it                                      |
+| `hands` | one of the officer's own moves (the table below), landing on that word                      |
+| `hand`  | `left` or `right`. In a driver's window the left hand is the one you see                    |
 
 - **Head and body:** `nod`, `nods`, `shake`, `chinUp`, `lookDown`, `lookAway`, `headBack` (what?!),
   `leanIn`, `drawBack`, `sag`, `doubleTake`, `scan` (who is watching?), `lookUp` (Lord give me strength), `noNo`, `slowNod`,
@@ -212,6 +213,27 @@ word, on top of whatever the body is doing (sitting, standing, cuffed). Anyone o
 
 Two hand gestures close together run into each other by themselves, and no two are the same size. People standing about do small
 things on their own every few seconds (`fidget` in `gestures.ts`). See them all: `/stage.html?show=beats`, one in time: `&beat=clap`.
+
+**The officer's own hands** (`hands`), seen in front of the bodycam:
+`{ "hands": "count", "on": "two things" }` in `beats`, or `officer:count@two things` in a line's `acting`. Look at any of them at `/hands.html?play`.
+
+| When the officer...            | `hands`                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| gives an order with the hands  | `handsUp`, `turnRound`, `crossWrists` (behind your back), `wheel`, `keyTwist` |
+|                                | (turn it off), `dropIt`, `pointDown` (on the ground), `stop`, `stopBoth`      |
+| wants someone here, or gone    | `beckon`, `crook` (one slow finger), `shoo`, `pointAway`, `thumbBack`         |
+| calms someone down             | `easyNow`                                                                     |
+| points at them or himself      | `point`, `pointHip` (casual), `self`                                          |
+| argues or explains             | `chop`, `chops`, `slap` (hand in palm), `count` (one, two, three), `palm`     |
+| gives up on them               | `shrug`, `fling`                                                              |
+| says no, or warns              | `wag` (finger), `watching` (I'm watching you)                                 |
+| is friendly                    | `hello`, `thumbsUp`, `okay`                                                   |
+| does paperwork                 | `handOut` (wants a licence), `license` (reads it), `notebook`, `ticket`       |
+| tests someone, knocks, reports | `followFinger`, `knock`, `radio`                                              |
+| is bored, or done              | `watch` (checks the time), `gloves`, `knuckles`, `dustOff`                    |
+
+One a line is plenty, and lines with none are good too. A move still under half done is finished before the next
+one, so keep them more than a second apart. Officer lines nobody wrote any for pick one from their words.
 
 `"acted": true` on a scene gives every line without `beats` a few that fit its words, and lips that make
 the shapes of the words. `"beats": []` keeps someone still for that line, which is worth more than a
