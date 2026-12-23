@@ -22,6 +22,8 @@ type Held = {
   size?: number;
   /** The other hand closes on it too, when that arm is up. */
   both?: true;
+  /** It hangs from the hand and swings, whichever way the hand is turned. */
+  hangs?: true;
 };
 export type Grip = Held &
   (
@@ -161,21 +163,23 @@ const basis = (thumb: THREE.Vector3, fingers: THREE.Vector3) => {
 /** From the jointed hand's space to the right wrist's. */
 const toWrist = ([x, y, z]: Vec, out: THREE.Vector3) => out.set(z * HAND, -y * HAND, x * HAND);
 
+/** The middle of the grip, in the hand's space times HAND: things grow and swing about it. */
+export function spotOf(g: Grip, out: THREE.Vector3): THREE.Vector3 {
+  if (g.as === 'pen') return toWrist(PEN_AT, out);
+  if (g.as === 'card') return toWrist(CARD_AT, out);
+  const [y, z] = barAt(radius(g));
+  return toWrist([0, y, z], out);
+}
+
 /** Puts a thing into the right hand, in the hand's space times HAND. Things stand on their base or lie along +x. */
 export function putInHand(model: THREE.Object3D, g: Grip): void {
   const size = drawn(g);
   const thumb = _a.set(...(g.thumb ?? [0, 1, 0]));
   const fingers = _b.set(...(g.fingers ?? (g.as === 'card' ? [1, 0, 0] : [0, 0, 1])));
   const from = basis(thumb, fingers);
-  let to: THREE.Matrix4;
-  if (g.as === 'pen') {
-    toWrist(PEN_AT, model.position);
-    to = basis(toWrist(PEN_WAY, _a), _b.set(0, 0, -1));
-  } else {
-    const [y, z] = g.as === 'bar' ? barAt(radius(g)) : [CARD_AT[1], CARD_AT[0]];
-    toWrist(g.as === 'bar' ? [0, y, z] : CARD_AT, model.position);
-    to = basis(_a.set(0, 0, 1), _b.set(0, -1, 0));
-  }
+  const to =
+    g.as === 'pen' ? basis(toWrist(PEN_WAY, _a), _b.set(0, 0, -1)) : basis(_a.set(0, 0, 1), _b.set(0, -1, 0));
+  spotOf(g, model.position);
   model.quaternion.setFromRotationMatrix(to.multiply(from.transpose()));
   model.scale.setScalar(size);
   model.position.sub(
@@ -201,13 +205,15 @@ export const GRIPS: Partial<Record<string, Grip>> = {
   // By the handle, the bowl of it out to the left.
   hugeMug: { as: 'bar', r: 0.018, mid: [0.19, 0.095, 0], fingers: [0, 0, -1] },
   laundryBag: { as: 'bar', r: 0.045, mid: [0, 0.545, 0], size: 0.8 },
-  foodBag: { as: 'bar', r: 0.03, mid: [0, 0.25, 0] },
+  // By its handles.
+  foodBag: { as: 'bar', r: 0.014, mid: [0, 0.345, 0], thumb: [1, 0, 0], fingers: [0, -1, 0], hangs: true },
   chips: { as: 'bar', r: 0.028, mid: [0, 0.15, 0] },
   extinguisher: { as: 'bar', r: 0.034, mid: [0, 0.05, 0] },
   fireNozzle: { as: 'bar', r: 0.024, mid: [0, -0.09, 0.04], thumb: [0, 1, 0.25], both: true },
   fireAxe: { as: 'bar', r: 0.0235, mid: [0.02, -0.07, 0], both: true },
   megaphone: { as: 'bar', r: 0.018, mid: [0.03, -0.045, -0.07] },
-  hotDog: { as: 'bar', r: 0.052, mid: [0, 0.135, 0], thumb: [0, 0, 1], fingers: [1, 0, 0], size: 0.9 },
+  // By the papered end, the rest standing up out of the fist.
+  hotDog: { as: 'bar', r: 0.052, mid: [0, 0.05, -0.075], thumb: [0, 0, 1], fingers: [0.7, 1, 0], size: 0.95 },
   peach: { as: 'bar', r: 0.05, mid: [0, 0.035, 0], size: 0.95 },
   gnome: { as: 'bar', r: 0.05, mid: [0, 0.1, 0] },
   // A tilt of the blade toward what it points at.
@@ -225,12 +231,22 @@ export const GRIPS: Partial<Record<string, Grip>> = {
   // By the back handle, blade ahead.
   trimmer: { as: 'bar', r: 0.026, mid: [0.02, 0.18, 0], fingers: [1, 0, 0], size: 0.9 },
   controller: { as: 'bar', r: 0.026, mid: [0.065, 0, 0.035], fingers: [0, 0, -1], both: true },
-  phone: { as: 'bar', r: 0.036, mid: [-0.03, 0.02, 0], thumb: [1, 0, 0], fingers: [0, 0, -1] },
+  // By its lower end, most of it out of the fist, the screen half towards them.
+  phone: { as: 'bar', r: 0.03, mid: [-0.05, 0.01, 0], thumb: [1, 0, 0], fingers: [0, -0.7, -1], size: 1.4 },
+  // At the ear: from there along the cheek to the mouth.
+  phoneEar: {
+    as: 'bar',
+    r: 0.036,
+    mid: [0.03, 0.02, 0],
+    thumb: [1, 0, 0.55],
+    fingers: [0.55, 0, -1],
+    size: 1.4,
+  },
   phoneUp: {
     as: 'bar',
     r: 0.014,
     mid: [0.045, 0.006, 0.055],
-    size: 1.2,
+    size: 1.4,
     thumb: [0, 0, -1],
     fingers: [0, -1, 0],
     both: true,

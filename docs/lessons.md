@@ -168,6 +168,8 @@ costs you time, in the form "do this, because that happened".
 - A thing in a hand has an entry in `render/grips.ts`: where on it the hand goes and how thick it is there. The fingers close until they touch it.
   Two earlier tries passed their test and still "didn't look like they are holding things": look close up from five sides,
   `/stage.html?show=grip&only=nozzle,cup&arms=free` (`&sex=f` for a woman), and check finger and thumb, not only the distance to the fist.
+- Stills hide what goes wrong between two poses: a phone coming down from the ear went round behind the head for a second.
+  Film taking, using and putting away a thing: `/stage.html?show=handling`, then `frameAt(0 to 10)`.
 - A jump in time inside a call says when and where it goes (`later` on the `cam` step). Without it the player reads "Camera switched off by the officer".
 - Two slabs of a car that share a face flicker into a broken black line, because the outline is drawn from depth. Let one overlap the other clearly.
 - The taser does the same to everybody (Eric, Dec 23): `sim/src/tased.ts` has the timing and the poses (lock standing, over like a plank, shake, go slack).

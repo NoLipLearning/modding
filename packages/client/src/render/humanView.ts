@@ -463,18 +463,28 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     handSize,
   );
+  // Whether their phone is out: the model itself is the carry's, so it comes and goes like everything else.
   const phone = group(held, 0, 0, 0);
-  phone.add(inFist('phone', handSize())!);
   phone.visible = false;
   let pen: THREE.Group | null = null;
 
   /** Corners of a small thing in the hand (a phone, a glass), in the hand's space: they stay out of the face too. */
   let propKey = '';
   let propPoints: THREE.Vector3[] = [];
+  /**
+   * Things that needn't keep out of the face: a weapon, and a phone that is meant to be against the ear.
+   * On its way down from there too, or the arm is pushed round behind the head.
+   */
+  let atEar = -Infinity;
+  const apart = (t: number) => {
+    if (carry.kind() === 'phoneEar') atEar = t;
+    return gun.visible || knife.visible || Math.abs(t - atEar) < 0.8;
+  };
   const propCorners = (): THREE.Vector3[] => {
-    const key = phone.visible ? 'phone' : (carry.kind() ?? '');
+    const key = carry.kind() ?? '';
     if (key === propKey) return propPoints;
-    propKey = key;
+    // Still on its way into the hand: its size isn't its own yet.
+    if (carry.settled()) propKey = key;
     propPoints = [];
     held.updateMatrix();
     const box = new THREE.Box3();
@@ -866,7 +876,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         }
       sculpt.update(t);
       const mine = !(character && wantCharacter);
-      const hold = gun.visible ? 'gun' : knife.visible ? 'knife' : phone.visible ? 'phone' : carry.kind();
+      carry.phone(phone.visible);
+      const hold = gun.visible ? 'gun' : knife.visible ? 'knife' : carry.kind();
       fingers.step(
         t,
         mine && viewerNear(root.position),
@@ -957,7 +968,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       };
       const clear = () => {
         fold.apply([L, R], folded, [!!f.fingers?.[0], !!f.fingers?.[1]], f.t);
-        clearArms(pivots, variant, gun.visible || knife.visible ? [] : propCorners(), around, f.t);
+        clearArms(pivots, variant, apart(f.t) ? [] : propCorners(), around, f.t);
       };
       steps.pose(hips, legs);
       if (!f.acting) {

@@ -176,13 +176,16 @@ const KEY_EVENTS = new Set([
 
 /** What someone holds, wears and looks at because the call's stage says so. */
 const stageFrame = (s: StageBody | undefined, t: number) => ({
-  ...(s?.hold ? { hold: s.hold } : {}),
+  // A phone at the ear lies along the cheek, not up out of the fist.
+  ...(s?.hold
+    ? { hold: s.hold === 'phone' && s.arms === 'call' && !s.once && !s.move ? 'phoneEar' : s.hold }
+    : {}),
   ...(s?.wear?.length ? { wear: s.wear } : {}),
   ...(s?.gaze !== undefined ? { gaze: s.gaze } : {}),
   ...(s?.attends ? { attends: true } : {}),
   ...(s?.fingers && s.beats && t !== Infinity ? { fingers: s.fingers } : {}),
   ...(s &&
-  (s.arms === 'foldArms' || s.arms === 'hugSelf' || s.arms === 'signing') &&
+  (s.arms === 'foldArms' || s.arms === 'hugSelf' || s.arms === 'signing' || s.arms === 'call') &&
   !s.once &&
   !s.move &&
   t !== Infinity

@@ -118,7 +118,11 @@ const LISTS: Record<string, Shown[]> = {
       name: arms,
       pose: {
         arms,
-        ...(arms === 'drink' ? { hold: 'glass' } : arms === 'signing' ? { hold: 'ticketBook' } : {}),
+        ...(arms === 'drink'
+          ? { hold: 'glass' }
+          : arms === 'signing' || arms === 'call'
+            ? { hold: 'ticketBook' }
+            : {}),
       },
     })),
     ...GESTURES.map((g) => ({ name: g, pose: { once: { do: g, until: 9 } } })),
@@ -249,7 +253,8 @@ list.forEach((s, i) => {
       const p = posed(move ? { ...s.pose, move: { ...move, from: 0 } } : s.pose!, t);
       if (s.beat) layBeat(p, s.beat.do, t % (beatInfo(s.beat.do).secs + 0.5));
       const { arms } = s.pose!;
-      const folded = arms === 'foldArms' || arms === 'hugSelf' || arms === 'signing' ? arms : undefined;
+      const folded =
+        arms === 'foldArms' || arms === 'hugSelf' || arms === 'signing' || arms === 'call' ? arms : undefined;
       v.applyLivePose(p, { t, x, z, yaw: turn, lookAt: null, ...(folded ? { folded } : {}) });
       v.update(t);
     });
@@ -305,7 +310,10 @@ if (show === 'grip') {
   names.forEach((kind, row) => {
     const v = createHumanView({ ...AS.driver!, sex: q.get('sex') === 'f' ? 'f' : 'm' }, scene);
     const arms = (q.get('arms') ?? 'carry') as (typeof ARMS)[number];
-    const folded = arms === 'foldArms' || arms === 'hugSelf' || arms === 'signing' ? { folded: arms } : {};
+    const folded =
+      arms === 'foldArms' || arms === 'hugSelf' || arms === 'signing' || arms === 'call'
+        ? { folded: arms }
+        : {};
     v.carry.hold(kind);
     for (let n = 0; n < 40; n++) {
       const t = 100 + n / 30;
@@ -355,4 +363,55 @@ if (show === 'engine') {
   renderer.shadowMap.enabled = true;
   renderer.render(scene, cam);
   document.title = `${Math.round(n)} triangles`;
+}
+/** &show=handling: things taken, held, used and put away, for a clip: `frameAt(0 to 10)`. */
+if (show === 'handling') {
+  scene.clear();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(1, 3, 2);
+  scene.add(sun);
+  type Say = Parameters<typeof posed>[0];
+  /** From when, what they do. */
+  const parts: [look: keyof typeof AS, x: number, acts: [from: number, pose: Say][]][] = [
+    ['driver', -1.35, [[0, {}], [1, { hold: 'phone' }], [3, { hold: 'phoneEar', arms: 'call' }], [6.5, { hold: 'phone' }], [8, {}]]],
+    ['helper', -0.45, [[0, {}], [1.5, { hold: 'phone' }], [3.5, { hold: 'phoneUp', arms: 'photo' }], [7, { hold: 'phone' }], [8.5, {}]]],
+    ['bystander1', 0.45, [[0, {}], [1.2, { hold: 'hotDog' }], [5, { hold: 'hotDog', once: { do: 'offer', until: 6.2 } }], [6.2, { hold: 'hotDog' }], [8.6, {}]]],
+    ['bystander2', 1.4, [[0, { hold: 'foodBag' }]]],
+  ]; // prettier-ignore
+  const crew = parts.map(([look, x, acts]) => ({ v: createHumanView(AS[look]!, scene), x, acts }));
+  const view = new THREE.PerspectiveCamera(20, innerWidth / innerHeight, 0.05, 30);
+  view.position.set(0.1, 1.35, 5.4);
+  view.lookAt(0.05, 0.78, 0);
+  Object.assign(window, {
+    frameAt(t: number) {
+      for (const { v, x, acts } of crew) {
+        const pose = acts.filter(([from]) => from <= t).at(-1)![1];
+        // The one with the bag comes forward, stops, turns and goes back.
+        const walks = pose.hold === 'foodBag';
+        const u = Math.min(1, Math.max(0, (t - 0.8) / 2.6));
+        const w = Math.min(1, Math.max(0, (t - 5.6) / 2.6));
+        const go = (k: number) => k * k * (3 - 2 * k);
+        const z = walks ? -2 + 2.6 * (go(u) - go(w)) : 0;
+        const yaw = walks ? Math.PI * go(Math.min(1, Math.max(0, (t - 4.7) / 0.8))) : 0;
+        const { arms } = pose;
+        v.root.position.set(x, 0, z);
+        v.root.rotation.y = yaw;
+        v.carry.hold(pose.hold);
+        v.applyLivePose(posed(pose, t), {
+          t,
+          x,
+          z,
+          yaw,
+          lookAt: null,
+          ...(arms === 'call' ? { folded: arms } : {}),
+        });
+        v.update(t);
+      }
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, innerWidth, innerHeight);
+      renderer.render(scene, view);
+    },
+  });
+  document.title = 'ready';
 }

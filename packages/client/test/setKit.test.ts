@@ -79,6 +79,7 @@ describe('what calls dress their scenes with', () => {
     carry.hold(undefined);
     carry.wear(undefined);
     litter.apply(undefined);
+    carry.update(31);
     expect(count()).toBe(0);
   });
 });

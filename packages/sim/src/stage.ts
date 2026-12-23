@@ -86,8 +86,8 @@ export type StageFrame = {
   attends?: boolean;
   expression?: ExpressionCue;
   fingers?: readonly [string | null, string | null];
-  /** Arms crossed, wrapped round themselves or signing something: drawn with a turn of the shoulder that a pose can't hold. */
-  folded?: 'foldArms' | 'hugSelf' | 'signing';
+  /** Arms crossed, wrapped round themselves, signing something or a phone at the ear: drawn with a turn of the shoulder that a pose can't hold. */
+  folded?: 'foldArms' | 'hugSelf' | 'signing' | 'call';
 };
 export type PieceState = { set: string; t: number };
 /** Something put down or dropped: which, where, and which way it lies. */
@@ -125,8 +125,8 @@ const NOTICE_M = 9;
 const STARE = 0.24;
 
 const DRINKS = ['glass', 'bottle', 'can', 'cup'];
-/** Held low beside the leg, pointing down. Anything else is held up in front, forearm level. */
-const AT_SIDE = ['knife', 'flashlight'];
+/** Held low beside the leg, pointing down, or hanging from the hand. Anything else is held up in front, forearm level. */
+const AT_SIDE = ['knife', 'flashlight', 'foodBag'];
 const TWO_HANDED = ['controller', 'box', 'tray'];
 
 /** Worn by someone locked to a thing that doesn't move. */
@@ -639,7 +639,7 @@ const ARM_POSES: Record<Exclude<Arms, 'free' | 'drink'>, ArmAngles> = {
   handsBack: [0.55, -0.2, -0.7, 0.55, 0.2, -0.7],
   carry: [-0.6, -0.4, -1.0, -0.6, 0.4, -1.0],
   hover: [0.05, 0.15, -0.35, -0.12, 0.28, -0.95],
-  photo: [-0.95, -0.5, -0.85, -0.95, 0.5, -0.85],
+  photo: [-1.15, -0.42, -0.55, -1.15, 0.42, -0.55],
   clasped: [-0.35, -0.55, -0.7, -0.35, 0.55, -0.7],
   oneHip: [0.3, 0.85, -1.75, 0.02, -0.12, -0.25],
   hugSelf: [-0.7, -0.9, -1.25, -0.85, 0.9, -1.25],

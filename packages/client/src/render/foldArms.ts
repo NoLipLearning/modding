@@ -1,16 +1,24 @@
 import * as THREE from 'three';
 
 /**
- * Arms crossed over the chest, wrapped round oneself, or writing on what the other hand holds. A pose
+ * Arms crossed over the chest, wrapped round oneself, a phone at the ear, or writing on what the other hand holds. A pose
  * has two angles for a shoulder and one for an elbow, and with those a forearm can't lie across the body:
  * they came out as two straight arms held out in front with the wrists crossed. Here the shoulder also
  * turns, so the upper arms hang down and the forearms go over each other in front.
  */
-export type Folded = 'foldArms' | 'hugSelf' | 'signing';
+export type Folded = 'foldArms' | 'hugSelf' | 'signing' | 'call';
 type Arm = { sh: THREE.Object3D; el: THREE.Object3D };
 type V3 = readonly [number, number, number];
 /** Which way the upper arm and the forearm point, for the left arm (+x out, +z ahead); the right one is mirrored. */
-const WAYS: Record<Folded, readonly [left: readonly [V3, V3], right: readonly [V3, V3]]> = {
+const WAYS: Record<Folded, readonly [left: readonly [V3, V3] | null, right: readonly [V3, V3]]> = {
+  // The phone at the right ear, the elbow out in front; the left arm does as it likes.
+  call: [
+    null,
+    [
+      [0.5, -0.66, 0.42],
+      [-0.12, 0.95, 0.12],
+    ],
+  ],
   foldArms: [
     [
       [0.12, -0.62, 0.78],
@@ -62,9 +70,9 @@ function solve(up: V3, fore: V3, side: 1 | -1): { q: THREE.Quaternion; bend: num
 const SOLVED = Object.fromEntries(
   (Object.keys(WAYS) as Folded[]).map((k) => {
     const [l, r] = WAYS[k];
-    return [k, [solve(l[0], l[1], 1), solve(r[0], r[1], -1)]];
+    return [k, [l && solve(l[0], l[1], 1), solve(r[0], r[1], -1)]];
   }),
-) as Record<Folded, { q: THREE.Quaternion; bend: number }[]>;
+) as Record<Folded, (ReturnType<typeof solve> | null)[]>;
 
 /** How fast arms fold and unfold (per second). */
 const RATE = 7;
@@ -81,10 +89,10 @@ export function createFold() {
       const step = dt < 0 || dt > 0.5 ? 1 : 1 - Math.exp(-RATE * dt);
       if (want) kind = want;
       arms.forEach((arm, i) => {
-        k[i]! += ((want && !busy[i] ? 1 : 0) - k[i]!) * step;
+        const to = SOLVED[kind][i];
+        k[i]! += ((want && to && !busy[i] ? 1 : 0) - k[i]!) * step;
         const w = k[i]!;
-        if (w < 0.002) return;
-        const to = SOLVED[kind][i]!;
+        if (w < 0.002 || !to) return;
         // A breath lifts them.
         const breath = 0.02 * Math.sin(t * 1.7);
         arm.sh.quaternion.slerp(to.q, w);
