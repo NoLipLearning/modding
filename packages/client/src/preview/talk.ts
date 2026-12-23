@@ -46,7 +46,6 @@ let hands: { id: GestureId; t: number } | null = null;
 let seen = 0;
 const tick = () => {
   const at = call.real ? pointAt(w, 'driverDoor')! : w.driver.pos;
-  if (duo && start < 0) w.officer.pos = { ...w.driver.pos, x: w.driver.pos.x + 1.6 };
   const o = w.officer.pos;
   const eyes = w.driver.pos;
   const far = dist2d(o, at) > (call.real ? 0.5 : Number(q.get('near') ?? 1.9));
