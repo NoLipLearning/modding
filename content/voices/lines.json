@@ -111554,5 +111554,47 @@
   "voice": "narrator",
   "key": "the-officer-debriefs-the-k9-7d6794",
   "text": "The officer debriefs the K9."
+ },
+ {
+  "voice": "driver",
+  "key": "get-back-get-back-from-it-3fc166",
+  "text": "Get back! Get back from it!",
+  "slots": [
+   "grill-incident/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "i-said-stay-away-from-the-593eec",
+  "text": "I said stay away from the grill!",
+  "slots": [
+   "grill-incident/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "no-no-no-youre-not-taking-3193fd",
+  "text": "No, no, no. You're not taking it!",
+  "slots": [
+   "grill-incident/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "oh-shit-no-that-wasnt-the-e3d587",
+  "text": "Oh, shit. No. That wasn't the rub.",
+  "slots": [
+   "grill-incident/driver"
+  ]
+ },
+ {
+  "voice": "officer",
+  "key": "what-do-you-mean-that-wasnt-f91619",
+  "text": "What do you mean, that wasn't the rub?"
+ },
+ {
+  "voice": "officer",
+  "key": "what-was-that-what-did-you-dba896",
+  "text": "What was that? What did you just throw at me?"
  }
 ]
