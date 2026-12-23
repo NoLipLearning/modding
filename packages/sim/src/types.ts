@@ -2,6 +2,7 @@ import type { SceneState } from './scene';
 import type { OfficerJump } from './jump';
 import type { Critters } from './critters';
 import type { K9Mode, K9Unit } from './k9';
+import type { Tossed } from './k9Find';
 import type { Wildcard } from './driver/wildcards';
 import type { Shooter } from './driver/shootout';
 import type { HeatState } from './heat';
@@ -154,8 +155,10 @@ export type WorldOpts = {
   driverMode: DriverMode;
   ragdoll?: RagdollStyle;
   twists?: TwistMode;
-  /** Force a K9 unit onto a traffic stop, arriving at once (tests and previews). */
+  /** True: force a K9 unit onto a traffic stop, arriving at once (tests and previews). False: no K9 on this call. */
   k9?: boolean;
+  /** False: the K9 can't be radioed for (asked already this shift, or a first shift). */
+  k9Ask?: false;
   /** Weapon numbers; defaults to content/equipment/default.json. */
   equipment?: Equipment;
   /** Which level site hosts the call; defaults to the first that fits the incident's kind. */
@@ -354,6 +357,8 @@ export type Driver = {
   firstShot: number;
   wounded: boolean;
   legHits: number;
+  /** The K9 had them down (k9Chase.ts): in his underwear for the rest of the call. */
+  pantsDown?: boolean;
   /** Damage taken per hit area (the 11 `HIT_PARTS`), and how fast the wounds bleed (0 = not at all). */
   wounds: number[];
   /** Limbs a shotgun took off (`limbs.ts`), and where each one lies. */
@@ -584,6 +589,7 @@ export type Frame = {
     ragdoll: number[] | null;
     /** Limbs taken off, and where each lies. */
     lost?: LostLimb[];
+    pantsDown?: true;
     /** The face they wear (plan C9; missing in older recordings). */
     face?: Face;
     personality?: string;
@@ -603,7 +609,7 @@ export type Frame = {
   /** Extra suspects, same order as `world.extras` (missing when the call has none). */
   extras?: Frame['driver'][];
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
-  k9?: { dog: { pos: Vec3; yaw: number; mode: K9Mode }; handler: { pos: Vec3; yaw: number } };
+  k9?: { dog: { pos: Vec3; yaw: number; mode: K9Mode; item?: string }; handler: { pos: Vec3; yaw: number } };
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
   critters?: { up: number[]; dead: number[] };
   ems?: {
@@ -881,6 +887,9 @@ export type World = {
   critters?: Critters;
   /** The K9 unit on a traffic stop (see `k9.ts`): undefined until decided, null when there is none. */
   k9?: K9Unit | null;
+  /** An officer radioed for him, and what dispatch said; and what a runner threw (see `k9Find.ts`). */
+  k9Asked?: 'coming' | 'asleep';
+  tossed?: Tossed;
 };
 
 /** `peek`: cracked open a hand's width. `locked` until kicked. `fast`: swinging from a kick. */

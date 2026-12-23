@@ -1,6 +1,7 @@
 import { bandaging, updateWounds } from './officerWounds';
 import { placeCritters, updateCritters } from './critters';
 import { planK9, updateK9 } from './k9';
+import { updateToss } from './k9Find';
 import { updateSecrets } from './secrets';
 import {
   dressSite,
@@ -695,6 +696,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateTrip(world);
   updateEms(world);
   planK9(world, !!world.opts.k9);
+  updateToss(world);
   updateK9(world);
   updateCritters(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));

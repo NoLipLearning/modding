@@ -26,6 +26,8 @@ import { secretToUse, useSecret } from './secrets';
 import { spikeHint, useSpikes } from './spikes';
 import { reviveHint, updateOfficerDown } from './officerDown';
 import { sceneHasCall, sceneUse, useScene } from './scene';
+import { canPet, DOG_NAME, petDog } from './k9';
+import { canSendDog, sendDog } from './k9Chase';
 import { playingDead } from './driver/wildcards';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
@@ -165,6 +167,8 @@ function useHintNow(w: World): string | null {
   const hands = sceneUse(w);
   if (hands) return `F  ${hands.choice.label}`;
   if (canTakedown(w)) return 'F  Take down';
+  if (canSendDog(w)) return `F  Send ${DOG_NAME}`;
+  if (canPet(w)) return `F  Pet ${DOG_NAME}`;
   const spikes = spikeHint(w);
   if (spikes) return spikes;
   const car = carHint(w);
@@ -209,6 +213,10 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     // A choice of the scene's, made with the hands.
   } else if (pressed && canTakedown(world)) {
     takedown(world);
+  } else if (pressed && !canCuff(world) && canSendDog(world)) {
+    sendDog(world);
+  } else if (pressed && !canCuff(world) && canPet(world)) {
+    petDog(world);
   } else if (pressed && !canCuff(world) && secretToUse(world)) {
     useSecret(world, secretToUse(world)!);
   } else if (pressed && !canCuff(world) && useSpikes(world)) {

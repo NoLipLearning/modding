@@ -95,7 +95,7 @@ the car is inside whatever building it hit.
 
 `firWood` (a belt of forest along x: `len`, `d`, `seed`), `firTree` (`h`, `seed`), `burlTree`, `ferns` (`w`, `d`, `n`), `shingleShed`,
 `woodsHouse`, `backDeck`, `mossLog`, `woodsFloor` (`w`, `d`, `moss`) and `kibble`. To see them standing in place, and every
-raccoon pose: `/raccoons.html?show=place`, `poses`, `crowd` or `lady`, with `&eye=x,y,z&look=x,y,z`.
+raccoon pose: `/raccoons.html?show=place`, `poses`, `crowd`, `dead` or `lady`, with `&eye=x,y,z&look=x,y,z`.
 
 ### Raccoons
 
@@ -194,6 +194,10 @@ See them on `/stage.html?show=moves`, or one of them in time with `&move=kick&ev
 A look may also pin `hairdo` (`short`, `long`, `buzz`, `bald`, `bun`, `curly`, `set`, `crop`, `bob`), `old: true` (lines in the face, a softer build) and the outfits
 `western`, `workwear`, `sweatshirt` and `quilted`, which nobody is given at random.
 
+The suspect is dressed in the call's file (dispatch describes him). Everybody else in an ordinary call is
+dressed by hand in `packages/sim/src/wardrobe.ts`: give a new call a row there, one clear colour each.
+Nobody may match anybody else (`wardrobe.test.ts`), and people rolled from the seed swap a top that is taken.
+
 ### Beats: what they do on the words they say
 
 A moving mouth on a still body looks dead. A line can carry `beats`: small gestures that land on a
@@ -283,6 +287,28 @@ look at comes first. Real Calls get none of this: every glance there is copied f
 and fails on a face that flickers or a suspect who never says a word.
 
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
+
+### Bodies and big reactions
+
+In the ordinary calls bodies act by themselves, drawn only (`packages/client/src/render/bodyActing.ts`): weight goes
+from hip to hip, the chest comes round to whoever they deal with, talking leans in and puts a free hand on
+the loud words. It stops for a weapon, a wound, a walk, or a pose that isn't plain standing. A gesture or a
+prop keeps the arm it uses.
+
+**A take** is one big held reaction from somebody listening (`packages/sim/src/dialogue/takes.ts`). To ask for one,
+give the listener one of these faces in the line's `acting`: `stunned`, `mockShock`, `offended`, `alarmed`,
+`disbelief`, `disgusted` (a dip, a jump up, and held) or `caught`, `frozen` (shoulders up, dead still). There
+is one at most every 12 seconds, the other listeners keep their hands still for it, and the calls that are
+no joke never get one. In the dry calls it is always the stiff kind, nobody jumps. Put it on the line that
+is the joke, and use a smaller face for the rest.
+
+**Hands** never go into the head or chest: whatever the poses and gestures add up to, `armClear.ts` moves the
+arm out until it rests on the surface, eased so nothing snaps. So a pose may aim at the face; it will stop
+there. Within nine metres of the camera hands have fingers (`personHands.ts`): they close round what is held
+and follow the gesture's name (add new gestures to `DOING`). A hand that has been shot goes back to the mitten.
+
+**Light**: people carry a soft light from the bodycam in their own material (`bodyLight.ts`), full at night and
+faint by day, and heads don't throw shadow on their own faces. Put `ownLit` on anything new that people wear.
 
 ### Who looks at whom
 

@@ -98,6 +98,7 @@ function suspectFrame(d: Driver, t: number, startedDown = false): Frame['driver'
     phoneOut: d.phoneOut,
     doorAngle: d.doorAngle,
     ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
+    ...(d.pantsDown ? { pantsDown: true as const } : {}),
     ...(d.lost?.length ? { lost: d.lost.map((l) => ({ ...l, at: { ...l.at } })) } : {}),
     face: faceOf(d, startedDown),
     ...(d.reaction && !d.slump && d.hp > 0 && t < (d.reaction.release ?? d.reaction.until)
@@ -172,6 +173,7 @@ const stageFrame = (s: StageBody | undefined, t: number) => ({
   ...(s?.wear?.length ? { wear: s.wear } : {}),
   ...(s?.gaze !== undefined ? { gaze: s.gaze } : {}),
   ...(s?.attends ? { attends: true } : {}),
+  ...(s?.fingers && s.beats && t !== Infinity ? { fingers: s.fingers } : {}),
   ...(s?.face && t < (s.face.release ?? s.face.until) ? { expression: s.face } : {}),
 });
 
@@ -325,7 +327,12 @@ export function recordFrame(world: World): void {
     ...(world.k9 && world.k9.phase !== 'waiting' && world.k9.phase !== 'gone'
       ? {
           k9: {
-            dog: { pos: { ...world.k9.dog.pos }, yaw: world.k9.dog.yaw, mode: world.k9.dog.mode },
+            dog: {
+              pos: { ...world.k9.dog.pos },
+              yaw: world.k9.dog.yaw,
+              mode: world.k9.dog.mode,
+              ...(world.k9.find?.item && !world.k9.chase ? { item: world.k9.find.item } : {}),
+            },
             handler: { pos: { ...world.k9.handler.pos }, yaw: world.k9.handler.yaw },
           },
         }

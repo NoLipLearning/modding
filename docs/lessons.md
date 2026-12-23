@@ -113,6 +113,8 @@ costs you time, in the form "do this, because that happened".
 - Before calling a red browser check "old noise", read its error in the GitHub e2e log and play that one thing on the live build (Dec 23): of the
   checks red since Dec 21, five were only out of date (a tap of T now asks the first question, not "hands"; a case has five endings) and the "scene
   grows over ten calls" one counted before the town was drawn again. Checks nobody trusts hide the real break.
+- A sculpted body costs a second or more to build, so never sculpt it while somebody plays (Dec 23): `tools/k9/bake.mjs` bakes the K9 into one file.
+  Judge his moves with numbers (`packages/client/test/k9Dog.test.ts`): how fast a planted paw slides, not how a still looks.
 - Anything merged by material alone is one mesh the size of the town, so it is drawn whichever way you look (Dec 23): shelf goods, cushions and
   240 unused blood splashes made up half of every view on Low. Cut merged piles with `tiles()` in `batch.ts`, keep an instanced mesh's `count` at what
   is in use, and give small rounded boxes to `Batch`, which draws them square past 44 m. `npx playwright test townBudget` shows the numbers.
@@ -123,3 +125,6 @@ costs you time, in the form "do this, because that happened".
   one absolute level and `PLACED_MAKE_UP` gives back what the placing takes. A new recording run needs that command.
 - A queue that lets people talk over the radio has to say the radio line again (Dec 23): the sim times both lanes apart, the speaker has one voice, and
   most dispatch lines on ordinary calls were cut off before 60% was heard. A sound made of short puffs on a beat chuffs: overlap them (`noiseSwell`).
+- The raccoons (Dec 23): grown as soft shapes (`raccoonMesh.ts`), moved by `raccoonRig.ts`, placed by `raccoonView.ts`; look at `/raccoons.html?show=crowd|dead`.
+  The rules say where they are ten times a second. Easing towards the last spot made their speed pulse and drew them 29 cm behind the bullet;
+  carrying on the way they were going, on a spring, fixed both. A new move starts from where the body is and how fast it is going, never a cross-fade.
