@@ -45,8 +45,6 @@ function holding(kind: string, sex: 'm' | 'f' = 'm') {
 
   const { verts, nails } = digitsLayout(false);
   const each = verts / 5;
-  const middle = (points: THREE.Vector3[]) =>
-    points.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(points.length);
   /** The points of one finger without its nail, knuckle first. */
   const digit = (d: number) =>
     Array.from({ length: each }, (_, i) => d * each + i)
