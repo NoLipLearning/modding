@@ -4,7 +4,7 @@ Runs on Eric's Windows PC with the existing VoxCPM2 install (D:\\PaidLeaveVoices
 same voice reference clips, same settings (cfg 2.0, 10 steps, same seed rule as PD-All.py, which made the first 7,567 lines), so the
 voices sound the same. The speed comes from doing less and wasting less:
   * only lines the game has today (content/voices/lines.json) that have no VoxCPM clip yet
-    (dispatch stays Kokoro); lines already made in an earlier batch are reused, not remade
+    (dispatch too, since Dec 23); lines already made in an earlier batch are reused, not remade
   * the model loads once; each voice's reference clip is encoded once and reused for every line
   * saving, checking and m4a encoding run on background threads while the graphics card keeps going
   * one take per line; a checker listens for silence, clipping, wrong length and wrong words
@@ -54,7 +54,7 @@ SR = 48000
 # The voice settings. Do not lower these for speed: that is the quality rule of plan 17.
 CFG, STEPS = 2.0, 10
 SETTINGS = f'voxcpm2 cfg={CFG} steps={STEPS} seed=crc32(key)'
-VOICES = ['officer', 'civilian', 'driver', 'medic', 'narrator']  # dispatch stays Kokoro (Eric, Dec 19)
+VOICES = ['officer', 'civilian', 'driver', 'medic', 'narrator', 'dispatch']  # dispatch: Eric, Dec 23, "pick the vox voice anyday"
 PORT = 8765
 GAME = 'claude/practical-edison-bwcrqu'
 
@@ -191,6 +191,8 @@ def write_json(p: Path, data) -> None:
 
 
 def reference(voice: str) -> Path:
+    if voice == 'dispatch':  # designed from words alone; the older clip on the PC is a copy of the Kokoro dispatcher
+        return REPO / 'tools/voice-studio/dispatch.wav'
     return VOX / 'GameBatch' / 'references' / f'{voice}.wav'
 
 
@@ -220,34 +222,52 @@ def next_batch(fresh: bool = False) -> dict:
     return _NEXT
 
 
+def news() -> str:
+    """The newest version of the game branch on GitHub, or '' when it cannot be reached."""
+    if os.getenv('PD_LOCAL_LINES'):  # tests: the list in this folder
+        return hashlib.sha256((REPO / 'tools/voice-studio/next-batch.json').read_bytes()).hexdigest()
+    if not shutil.which('git') or git('fetch', '--quiet', 'origin', GAME).returncode:
+        return ''
+    return git('rev-parse', f'origin/{GAME}').stdout.strip()
+
+
+def reread() -> None:
+    """Take the lists from the game branch again, all together, while the app is open."""
+    global _NEXT, _LINES
+    _NEXT = next_batch(fresh=True)
+    _LINES = None
+
+
 def latest_lines(live: Live | None = None) -> list:
     """The game's line list from the game branch on GitHub (fetched once), without touching your files."""
     global _LINES
-    if _LINES is None:
+    lines = _LINES
+    if lines is None:
         if shutil.which('git') and not os.getenv('PD_LOCAL_LINES'):
             git('fetch', '--quiet', 'origin', GAME)
             r = git('show', f'origin/{GAME}:content/voices/lines.json')
             if r.returncode == 0:
-                _LINES = json.loads(r.stdout)
+                lines = json.loads(r.stdout)
                 if live:
                     live.log(f'Line list: latest game on GitHub ({GAME}).')
-        if _LINES is None:
-            _LINES = read_json(REPO / 'content/voices/lines.json', None)
-            if _LINES is None:
+        if lines is None:
+            lines = read_json(REPO / 'content/voices/lines.json', None)
+            if lines is None:
                 raise SystemExit(f'Cannot read {REPO / "content/voices/lines.json"}. Run this from the game folder.')
             if live:
                 live.log('Line list: content/voices/lines.json in this folder (could not reach GitHub).', 'warn')
-        there = {f'{l["voice"]}/{l["key"]}': l for l in _LINES}
+        there = {f'{l["voice"]}/{l["key"]}': l for l in lines}
         new = next_batch()
         # Two spellings can share a key ("Ow! Ow.", "Ow! Ow!"): the shared voices' own lines come first, so theirs counts.
-        for l in sorted(new.get('lines', []), key=lambda l: not l['who'].startswith(('officer', 'radio-units', 'x-'))):
+        for l in sorted(new.get('lines', []), key=lambda l: not l['who'].startswith(('officer', 'radio-units', 'x-', 'dispatch'))):
             if l['k'] not in there:
                 voice, key = l['k'].split('/')
                 there[l['k']] = dict(voice=voice, key=key, text=l['t'])
-                _LINES.append(there[l['k']])
+                lines.append(there[l['k']])
             if l.get('how') and l['who'] == 'officer':  # a cast person's delivery is theirs alone, not the shared voice's
                 there[l['k']]['how'] = l['how']
-    return _LINES
+        _LINES = lines  # whole, so another thread never sees half a list
+    return lines
 
 
 def game_lines(voices: list[str], live: Live | None = None) -> list[dict]:
@@ -275,7 +295,7 @@ def earlier_takes(dirs: list[Path]) -> dict[str, Path]:
         if not d.exists():
             continue
         for p in d.rglob('*.wav'):
-            if 'references' in p.parts or p.name.endswith('.part.wav'):
+            if 'references' in p.parts or p.parent.name == 'dispatch' or p.name.endswith('.part.wav'):  # dispatch has a new voice since
                 continue
             found.setdefault(f'{p.parent.name}/{p.stem}', p)
             found.setdefault(p.stem, p)
@@ -641,7 +661,7 @@ class Voice:
 
     def prompt(self, ref):
         """Encoded voice clip, once per clip. ref is a voice name (the game's 5 voices) or a WAV path."""
-        path = str(reference(ref) if isinstance(ref, str) and ref in VOICES + ['dispatch'] else ref)
+        path = str(reference(ref) if isinstance(ref, str) and ref in VOICES else ref)
         stt = os.stat(path)
         stamp = (stt.st_mtime_ns, stt.st_size)
         if self.stamps.get(path) != stamp:  # a person's new voice lands in the same file: never reuse the old one
@@ -705,7 +725,7 @@ class Voice:
                     gen.close()
                 a = wav.squeeze(0).float().cpu().numpy()
             else:
-                path = str(reference(ref) if ref in VOICES + ['dispatch'] else ref)
+                path = str(reference(ref) if ref in VOICES else ref)
                 a = np.asarray(self.model.generate(text=text, reference_wav_path=path, cfg_value=cfg,
                                                    inference_timesteps=steps)).squeeze()
         self.brake()  # the end of the clip counts too
@@ -793,7 +813,7 @@ def plan(args, live: Live) -> tuple[list[Job], dict[str, Path]]:
     by = {}
     for j in todo:
         by[j.voice] = by.get(j.voice, 0) + 1
-    live.log(f'Game lines for VoxCPM ({", ".join(args.voices)}): {len(lines)}. Dispatch stays Kokoro.')
+    live.log(f'Game lines for VoxCPM ({", ".join(args.voices)}): {len(lines)}.')
     live.log(f'  already in the game: {skip_game}')
     live.log(f'  already made by this engine: {skip_done}')
     live.log(f'  made in an earlier batch, reused by "send": {reuse}')
@@ -1072,7 +1092,8 @@ def send(args, live: Live) -> int:
         if job.name in flagged:
             held += 1
             continue
-        if mine.exists() and (args.out / job.voice / f'{job.key}.sig').exists():
+        sig = args.out / job.voice / f'{job.key}.sig'
+        if mine.exists() and sig.exists() and (job.voice != 'dispatch' or same(sig.read_text(), stamp(job))):  # never the old dispatcher
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(mine, dest)
             from_engine += 1
@@ -1121,6 +1142,12 @@ NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)  # no black boxes popping
 
 
 def git(*a: str) -> subprocess.CompletedProcess:
+    if a[0] == 'fetch':  # a stalled line or a sign-in question must not hold the app up all night
+        try:
+            return subprocess.run(['git', *a], cwd=REPO, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120,
+                                  env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'}, creationflags=NO_WINDOW)
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess(a, 124, '', 'took too long')
     return subprocess.run(['git', *a], cwd=REPO, capture_output=True, text=True, creationflags=NO_WINDOW)
 
 

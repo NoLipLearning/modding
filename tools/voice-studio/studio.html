@@ -91,6 +91,7 @@
   <button id="next" class="main" hidden></button>
   <details class="menu" id="menu"><summary>All steps</summary><div>
     <button id="newcalls" hidden>Record new calls<span id="sb"></span></button>
+    <button id="night" hidden aria-pressed="false">Carry on by itself<span id="sn"></span></button>
     <button id="fixwrong">Fix wrong voices<span id="s0"></span></button>
     <button id="sample">Sample everyone<span id="s1"></span></button>
     <button id="review">Review<span id="s2"></span></button>
@@ -124,7 +125,7 @@
       <p class="dim small">Said in a role's shared voice: you, medics, the narrator, and anything a person has no recording of yet.</p>
       <div id="voices">
         <label class="block"><input type="checkbox" value="officer"> Officer (you)</label><label class="block"><input type="checkbox" value="driver"> Suspects</label><label class="block"><input type="checkbox" value="civilian"> Bystanders</label>
-        <label class="block"><input type="checkbox" value="medic"> Medic</label><label class="block"><input type="checkbox" value="narrator"> Narrator</label><label class="block"><input type="checkbox" value="dispatch"> Dispatch (Kokoro today)</label>
+        <label class="block"><input type="checkbox" value="medic"> Medic</label><label class="block"><input type="checkbox" value="narrator"> Narrator</label><label class="block"><input type="checkbox" value="dispatch"> Dispatch</label>
       </div>
       <label class="block">Stop after <input id="limit" type="number" min="0" placeholder="all"> lines</label>
       <button id="go">Make shared lines</button><p class="dim small" id="tomake" style="margin:8px 0 0"></p>
@@ -287,7 +288,7 @@ const CHIPS = {
 };
 const ROLE = { officer: 'Officer (you)', driver: 'Suspects', civilian: 'Bystanders', medic: 'Medic', narrator: 'Narrator', dispatch: 'Dispatch' };
 // Where each line stands. Colours are fixed per state, so a filter never repaints them
-const PLAN = { done: ['Made in their new voice', '#338ced'], now: ['Making today', '#e76624'], pick: ['Waits for your pick', '#00a888'], batch: ['Made earlier, shared voice', '#d28e05'], ask: ['Waits for a dispatch voice', '#e24d8b'], later: ['Shared voice, not made yet', '#6d7f89'] };
+const PLAN = { done: ['Made in their new voice', '#338ced'], now: ['Making today', '#e76624'], pick: ['Waits for your pick', '#00a888'], batch: ['Made earlier, shared voice', '#d28e05'], ask: ['The new dispatcher, still to record', '#e24d8b'], later: ['Shared voice, not made yet', '#6d7f89'] };
 const NOW = { fresh: ['New voice', '#338ced'], old: ['Old computer voice', '#6d7f89'], '': ['Silent: a murmur or static, with a caption', '#eb6263'] };
 const plan = (l, p) => p ? l.m || l.g === 'own' ? 'done' : p.verdict === 'love' && !p.wrong ? 'now' : 'pick' : l.m || l.g === 'vox' || l.g === 'own' ? 'done' : l.v === 'dispatch' ? 'ask' : l.b ? 'batch' : 'later';
 const plays = l => l.g === 'vox' || l.g === 'own' ? 'fresh' : l.g;
@@ -365,10 +366,12 @@ $('#newcalls').onclick = () => {
     + (who.length ? ` ${who.join(' and ')} ${who.length > 1 ? 'have' : 'has'} no fitting voice yet: you get three to pick from.` : '')
     + (ear === 'on' ? '' : '\n\nThe word check is not on yet, so nobody would check the words. Better to wait until the bottom bar says "Word check on".'))) post('batch-make');
 };
+$('#night').onclick = () => post('keep-going', { on: !S.night });
 function buttons() {
   const n = f => people.filter(f).length, busy = !!S.task, bare = n(p => p.voice && !p.wrong && !p.verdict && !p.samples.length), none = bare + n(p => !p.voice && !p.tries.length && !p.trying), todo = n(ready), loved = n(p => p.verdict === 'love' && !p.wrong), left = people.filter(p => p.verdict === 'love' && !p.wrong).reduce((a, p) => a + Math.max(0, p.lines - p.made), 0);
   const wrong = n(p => p.wrong), fix = !S.ready ? 0 : n(p => p.wrong && !p.tries.length && !p.trying), unheard = n(p => p.voice && !p.wrong && p.verdict !== 'love');
   const pick = batch ? batch.need.length : 0, asks = batch ? batch.need.filter(p => !p.tries).length : 0, record = S.ready && batch && (batch.ready || asks);
+  $('#night').hidden = !batch && !S.night; $('#night').setAttribute('aria-pressed', !!S.night); $('#sn').textContent = S.night ? 'On: records new lists as they come in, until you press Stop' : 'Off. On: records new lists as they come in and chooses missing voices';
   $('#newcalls').hidden = !batch; $('#newcalls').disabled = busy || !record;
   if (batch) $('#sb').textContent = [batch.left ? `${(batch.total - batch.left).toLocaleString()} of ${batch.total.toLocaleString()} lines recorded` : 'All recorded', pick && `${plural(pick, 'person').replace('persons', 'people')} waiting for a voice`].filter(Boolean).join(', ');
   $('#s0').textContent = fix ? `3 to pick from for ${plural(fix, 'person')}. The old voice stays until you pick.`.replace('persons', 'people') : wrong ? `${wrong} waiting for your pick` : 'Every voice fits its person';
@@ -392,7 +395,7 @@ function drawPerson(force) {
   const keep = el.dataset.id === p.id ? { note: $('#note')?.value, desc: $('#desc')?.value, open: $('#design')?.open, like: $('#like')?.value, top: el.scrollTop } : {};
   const was = drawn && el.dataset.id === p.id ? JSON.parse(drawn)[0] : p; drawn = key; el.dataset.id = p.id;
   const f = files(p);
-  el.innerHTML = `<div class="hero">${p.img ? `<img src="/img/${esc(p.id)}.webp" alt="">` : ''}<div><h2>${esc(p.name)}</h2><p class="row">${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}${p.installed ? '<span class="tag">in the game</span>' : ''}<span class="dim small">${esc(p.call)}</span></p><p class="dim">${esc(p.bio)}</p></div></div>
+  el.innerHTML = `<div class="hero">${p.img ? `<img src="/img/${esc(p.id)}.webp" alt="">` : ''}<div><h2>${esc(p.name)}</h2><p class="row">${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}${p.installed ? '<span class="tag">in the game</span>' : ''}${p.chosen ? '<span class="tag" title="You were not there, so the studio chose this one from three tries. Redo or pick another any time.">chosen for you</span>' : ''}<span class="dim small">${esc(p.call)}</span></p><p class="dim">${esc(p.bio)}</p></div></div>
     ${f.length && p.voice ? `<div class="row" style="margin-bottom:8px"><button id="playall">Play all</button>${voiced(p.call).length > 1 ? `<button id="playcall">Hear all ${voiced(p.call).length} in this call</button>` : ''}<span class="dim small">Keys: Space plays, L loves, R redoes, Z undoes</span></div>${f.map(x => clip(...x)).join('')}`
       : p.voice ? `<p class="dim">The voice is ready. Their lines are not made yet.</p>${clip(p.voice, 'Hear the voice')}` : `<p class="dim">${p.note ? `Redo asked for: "${esc(p.note)}". ` : ''}${p.trying ? 'Making 3 voices to pick from. You can carry on with the next person.' : p.tries.length ? '' : 'Sample everyone gives them a voice, or make 3 to pick from below.'}</p>`}
     ${p.wrong && !choose(p) ? `<p class="bad">This voice is not a ${p.sex === 'f' ? 'woman' : 'man'}'s, so it stays out of the game. ${p.trying ? 'Making 3 to pick from.' : 'Make 3 voices below; this one stays until you pick.'}</p>` : ''}${choose(p) ? tryList(p) : ''}
@@ -529,7 +532,7 @@ function drawPlan() {
     [any.length, `<b>Lines any suspect can say: not today.</b> Names, excuses, and answers about what you find on them. In all ${perps} suspects' own voices that is ${num(any.length * perps)} recordings, about ${Math.round(days)} days nonstop, and only ${num(hit)} of them came up when a bot played every call three times. So they share one voice.${ready(any)}`],
     [crowd.length, `<b>Crowd shouts: not today.</b> Any bystander can say them, so they share one too.${ready(crowd)}`],
     [crew.length, `<b>You and the other patrol cars: not today.</b> You keep one voice; the cars share the bystander one.${ready(crew)}`],
-    [disp.length, '<b>Dispatch and Sgt. Dozer: waiting.</b> You have not picked a new dispatch voice yet.']];
+    [disp.length, '<b>The dispatcher.</b> A new voice, recorded with the new calls.']];
   set($('#why'), why.filter(([n]) => n).map(([n, t]) => `<div><b>${num(n)}</b><p>${t}</p></div>`).join('') + (leftover ? `<p class="dim small" style="margin:0">A line two people say counts twice, once for each voice. Not counted: ${num(leftover)} old recordings of lines that were rewritten since.</p>` : ''));
   // The table
   const rows = {}; for (const i of narrow(l, 'plan')) {
