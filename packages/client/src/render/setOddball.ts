@@ -217,9 +217,9 @@ export const ODDBALL_PIECES: Record<string, (p: SetParams) => THREE.Group | SetV
       [0.9, 0.18],
     ] as const)
       words.add(shine(0xffffff, 1.4), new THREE.BoxGeometry(w, 0.018, 0.004), [0, y, 0.066], [-0.15, 0, 0]);
-    const w = words.build('set:singingMachine:words', false);
-    group.add(w);
-    return { group, update: (set, _s, t) => (w.visible = set !== 'off' && t % 2.4 > 0.3) };
+    const shown = words.build('set:singingMachine:words', false);
+    group.add(shown);
+    return { group, update: (set, _s, t) => (shown.visible = set !== 'off' && t % 2.4 > 0.3) };
   },
   /** Peach crates stacked on their side of the truth: one says it was made in Georgia. */
   peachStall: () => {
