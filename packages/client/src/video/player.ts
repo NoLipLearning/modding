@@ -34,7 +34,7 @@ import type { GameRenderer } from '../render/renderer';
 import type { ChestRig } from '../render/viewmodel';
 import { camOffClockAt, camOffLook, type CamOffLook } from '../render/camOff';
 import type { Gore } from '../render/gore';
-import { officerPose, type WorldViews } from '../views';
+import { downPose, officerPose, shaking, type WorldViews } from '../views';
 import { createVideoControls } from '../ui/videoControls';
 import { frameAt, frameIndex, shotFrame } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
@@ -1041,7 +1041,8 @@ export function createVideoPlayer(d: VideoDeps) {
         off.root.rotation.y = fo.yaw + Math.PI;
         if (fo.seated) off.applyPose(POSES.sit);
         else
-          off.applyLivePose(fo.alive ? officerPose(fo) : POSES.down, {
+          off.applyLivePose(fo.alive ? officerPose(fo) : downPose(fo.tased), {
+            ...shaking(fo.tased),
             t: f.t,
             x: fo.pos.x,
             z: fo.pos.z,

@@ -103,7 +103,7 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
     if (down) {
       dropGun(world);
       d.phoneOut = false;
-      startRagdoll(world, 'tase');
+      startRagdoll(world, 'beanbag');
       setState(world, 'tased');
       driverSay(world, world.rng.pick(KNOCKED), true);
     } else if (STANDING.includes(st)) driverSay(world, world.rng.pick(STAGGER), true);
