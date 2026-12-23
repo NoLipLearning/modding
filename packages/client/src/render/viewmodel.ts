@@ -13,7 +13,7 @@ import { createTaserRig, type TaserState } from './taserModel';
 import { createSprayRig } from './sprayModel';
 import { buildLongGuns } from './longGunModel';
 import type { LongGunId } from '@ci/sim';
-import { buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL, mats } from './weaponModels';
+import { buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL } from './weaponModels';
 
 export type ChestRig = {
   /** weapon 0 = holstered, 1 = pistol, 2 = taser, 3 = pepper spray; aim 0..1; recoil 0..1; bob from the camera rig. */

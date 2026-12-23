@@ -31,24 +31,27 @@ const turn = (a: HandPose, b: HandPose) =>
   2 * Math.acos(Math.min(1, Math.abs(a.q.reduce((s, v, i) => s + v * b.q[i]!, 0))));
 
 describe("the officer's own hands", () => {
-  test.each(GESTURE_IDS.filter((g) => g !== 'bandage'))('%s comes from below the view, moves without a jump and goes back', (g) => {
-    const all = frames(g);
-    for (const hands of [all[0]!, all.at(-1)!])
-      for (const h of hands) if (g !== 'mantle' || hands !== all[0]) expect(h.y, g).toBeLessThan(-0.45);
-    for (let i = 1; i < all.length; i++)
-      for (const h of all[i]!) {
-        const was = all[i - 1]!.find((x) => x.side === h.side)!;
-        expect([...h.q, ...h.fingers, h.x, h.y, h.z].every(Number.isFinite)).toBe(true);
-        expect(h.fingers).toHaveLength(POSE_N);
-        // No faster than a thrown punch, no wrist spinning round between two frames.
-        expect(dist(h, was), `${g} at ${(i * DT).toFixed(2)}`).toBeLessThan(0.11);
-        expect(turn(h, was), `${g} at ${(i * DT).toFixed(2)}`).toBeLessThan(0.5);
-      }
-    // On screen when it lands.
-    const land = gestureLook(g, gestureContact(g));
-    expect(land.some((h) => h.y > -0.42)).toBe(true);
-    for (const hands of all) for (const h of hands) if (h.holds) expect(HAND_PROPS).toContain(h.holds);
-  });
+  test.each(GESTURE_IDS.filter((g) => g !== 'bandage'))(
+    '%s comes from below the view, moves without a jump and goes back',
+    (g) => {
+      const all = frames(g);
+      for (const hands of [all[0]!, all.at(-1)!])
+        for (const h of hands) if (g !== 'mantle' || hands !== all[0]) expect(h.y, g).toBeLessThan(-0.45);
+      for (let i = 1; i < all.length; i++)
+        for (const h of all[i]!) {
+          const was = all[i - 1]!.find((x) => x.side === h.side)!;
+          expect([...h.q, ...h.fingers, h.x, h.y, h.z].every(Number.isFinite)).toBe(true);
+          expect(h.fingers).toHaveLength(POSE_N);
+          // No faster than a thrown punch, no wrist spinning round between two frames.
+          expect(dist(h, was), `${g} at ${(i * DT).toFixed(2)}`).toBeLessThan(0.11);
+          expect(turn(h, was), `${g} at ${(i * DT).toFixed(2)}`).toBeLessThan(0.5);
+        }
+      // On screen when it lands.
+      const land = gestureLook(g, gestureContact(g));
+      expect(land.some((h) => h.y > -0.42)).toBe(true);
+      for (const hands of all) for (const h of hands) if (h.holds) expect(HAND_PROPS).toContain(h.holds);
+    },
+  );
 
   test.each(GESTURE_IDS)('%s never folds the wrist back on itself', (g) => {
     const rig = { L: createJointedHand('L'), R: createJointedHand('R') };
