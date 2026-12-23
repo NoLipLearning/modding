@@ -59,10 +59,10 @@ describe('what calls dress their scenes with', () => {
   });
 
   test('changing what is held and worn thirty times leaves nothing behind', () => {
-    const joints = [0, 1, 2, 3, 4, 5].map(() => new THREE.Group());
-    const [hand, spine, neck, hips, footL, footR] = joints as THREE.Group[] &
-      Record<0 | 1 | 2 | 3 | 4 | 5, THREE.Group>;
-    const carry = createCarry(hand, { spine, neck, hips, footL, footR });
+    const joints = [0, 1, 2, 3].map(() => new THREE.Group());
+    const [hand, spine, neck, hips] = joints as THREE.Group[] & Record<0 | 1 | 2 | 3, THREE.Group>;
+    const carry = createCarry(hand, { spine, neck, hips }, (f) => (feet = f));
+    let feet: object | undefined;
     const root = new THREE.Group();
     const litter = createLitter(root);
     const count = () => joints.reduce((n, j) => n + j.children.length, root.children.length);
@@ -71,7 +71,8 @@ describe('what calls dress their scenes with', () => {
       carry.wear([WEAR_KINDS[i % WEAR_KINDS.length]!]);
       carry.update(i);
       litter.apply([{ item: 'glass', pos: { x: i, y: 0, z: 0 }, ry: 0 }]);
-      expect(count()).toBe(3);
+      // Held, worn and lying there. What goes on a foot is part of the leg instead.
+      expect(count() + (feet ? 1 : 0)).toBe(3);
     }
     carry.hold(undefined);
     carry.wear(undefined);

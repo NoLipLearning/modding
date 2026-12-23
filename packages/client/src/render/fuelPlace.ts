@@ -229,12 +229,3 @@ export const FUEL_PIECES: Record<string, Make> = {
     return k.bake('set:tailgateDown');
   },
 };
-
-/** Brown strap sandals, on a bare foot (the joint is the ankle). */
-export function wornSandal(): THREE.Group {
-  const k = new PartKit();
-  k.box(0x3a2a1c, [0.25, 0.03, 0.52], [0, -0.279, 0.08]);
-  k.box(0x6a4a2c, [0.25, 0.06, 0.07], [0, -0.215, 0.2], [0.25, 0, 0]);
-  k.box(0x6a4a2c, [0.22, 0.07, 0.06], [0, -0.16, 0.05], [0.4, 0, 0]);
-  return k.build('wear:sandal');
-}

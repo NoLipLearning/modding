@@ -1,12 +1,12 @@
-import { wornSandal } from './fuelPlace';
+import type { Feet } from './sculpt/palette';
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
-import { CRASH_HOLDS, headphones, wornFlipFlop } from './crashKit';
+import { CRASH_HOLDS, headphones } from './crashKit';
 import { FIRE_WEARS } from './fireKit';
 import { boxCutter } from './pondKit';
 import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
-import { bikeLock, PUMP_HOLDS, sock } from './pumpCallKit';
+import { bikeLock, PUMP_HOLDS } from './pumpCallKit';
 import { HOME_HOLDS } from './homeKit';
 import { pinchedPistol, waistGrip } from './quikFuelKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
@@ -174,7 +174,7 @@ function inFist(kind: string): THREE.Group | null {
   return g;
 }
 
-type WornOn = 'spine' | 'neck' | 'hips' | 'footL' | 'footR';
+type WornOn = 'spine' | 'neck' | 'hips';
 type Worn = {
   on: WornOn;
   make: () => THREE.Group;
@@ -253,11 +253,6 @@ const WEARS: Record<string, Worn> = {
   napkinCollar: { on: 'neck', make: napkinCollar },
   bikeLock: { on: 'hips', make: bikeLock },
   waistGrip: { on: 'hips', make: waistGrip },
-  sockL: { on: 'footL', make: sock },
-  sandalL: { on: 'footL', make: wornSandal },
-  sandalR: { on: 'footR', make: wornSandal },
-  flipFlopL: { on: 'footL', make: wornFlipFlop },
-  flipFlopR: { on: 'footR', make: wornFlipFlop },
   backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },
   whiteBackpack: { on: 'spine', make: () => backpack(0xf2f0e8, 0xb8b4a8).build('wear:whiteBackpack') },
   /** The white one with raw steaks in it: a pink wet patch, and a drip down the side. */
@@ -342,7 +337,17 @@ const WEARS: Record<string, Worn> = {
   },
 };
 /** Every name `wear` may use. */
-export const WEAR_KINDS: readonly string[] = Object.keys(WEARS);
+
+/** Worn on a foot: part of the sculpted leg (anatomy.ts), so it fits, bends and bleeds like a shoe. */
+const ON_FOOT: Record<string, Feet> = {
+  sockL: { L: 'sock' },
+  sandalL: { L: 'sandal' },
+  sandalR: { R: 'sandal' },
+  flipFlopL: { L: 'flipflop' },
+  flipFlopR: { R: 'flipflop' },
+};
+
+export const WEAR_KINDS: readonly string[] = [...Object.keys(WEARS), ...Object.keys(ON_FOOT)];
 
 export type Carry = {
   /** What is in the right hand (undefined: nothing). */
@@ -353,7 +358,11 @@ export type Carry = {
 };
 
 /** The things one body carries. Models are built when they first change, never per frame. */
-export function createCarry(hand: THREE.Object3D, at: Record<WornOn, THREE.Object3D>): Carry {
+export function createCarry(
+  hand: THREE.Object3D,
+  at: Record<WornOn, THREE.Object3D>,
+  onFeet: (feet: Feet | undefined) => void = () => {},
+): Carry {
   let held: THREE.Group | null = null;
   let heldKind: string | undefined;
   let worn: { g: THREE.Group; update?: Worn['update'] }[] = [];
@@ -371,6 +380,8 @@ export function createCarry(hand: THREE.Object3D, at: Record<WornOn, THREE.Objec
       const key = kinds?.join() ?? '';
       if (key === wornKey) return;
       wornKey = key;
+      const feet = (kinds ?? []).map((k) => ON_FOOT[k]).filter((f) => !!f);
+      onFeet(feet.length ? Object.assign({}, ...feet) : undefined);
       for (const w of worn) dropModel(w.g);
       worn = (kinds ?? []).flatMap((k) => {
         const def = WEARS[k];

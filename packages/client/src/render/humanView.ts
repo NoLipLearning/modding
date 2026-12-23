@@ -1,3 +1,6 @@
+import type { Feet } from './sculpt/palette';
+import { copyHoles, isCloth, mendCloth, pierce } from './clothHoles';
+import { stumpMesh } from './stump';
 import { createCarry, type Carry } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import { buildItem } from './itemModels';
@@ -14,6 +17,7 @@ import { viewerNear, createFaceRig, liveFaces, type FaceRig } from './faceRig';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
 
+const _near = new THREE.Vector3();
 const _torn = new THREE.Vector3();
 const _tornB = new THREE.Vector3();
 import { createLife, type LifeInput } from './life';
@@ -38,6 +42,8 @@ export type HumanColors = {
   old?: boolean;
   /** No shoes on. */
   barefoot?: boolean;
+  /** What the call has put on each foot (see `carry.wear`). */
+  feet?: Feet;
   /** Man or woman (missing: a man). */
   sex?: Sex;
   /** Seen through the powder: a big head (sculpt/bigHead.ts). */
@@ -97,6 +103,15 @@ export type HumanView = {
   sculptShown(): boolean;
   /** Limbs a close shotgun blast took off (the sim's `Driver.lost`): the part goes and a stump shows. */
   setLost(lost: readonly { limb: string }[] | undefined): void;
+  /** A shot through loose cloth (an apron, a robe's skirt), in world space: it leaves holes of these radii (metres). */
+  pierce(at: THREE.Vector3Like, dir: THREE.Vector3Like, rin: number, rout: number): void;
+  /**
+   * Which part the shot meets first: the one the rules named or one it is joined to (the rules have no
+   * hand of its own, for one). `at` and `dir` are in the space of `pivot`.
+   */
+  partHit(pivot: JointName, at: THREE.Vector3Like, dir: THREE.Vector3Like): JointName;
+  /** The colour of the clothes, shoe or skin at a spot on a part, before anybody shot it. */
+  colorAt(pivot: JointName, local: THREE.Vector3Like): number | null;
   /** The colours the body is dressed in now. */
   look(): HumanColors;
   /** Shows a mood on the face (plan C9); undefined or 'calm' leaves the painted face alone. */
@@ -125,6 +140,21 @@ export type HumanView = {
 
 /** Joints with a pivot group (feet are part of the knee group). */
 type PivotName = Exclude<JointName, 'footL' | 'footR'>;
+/** Which parts run into each other. The head is left out: its hair, face and ears have rules of their own. */
+const JOINED: Partial<Record<PivotName, readonly PivotName[]>> = {
+  spine: ['hips', 'shoulderL', 'shoulderR', 'hipL', 'hipR'],
+  hips: ['spine', 'hipL', 'hipR'],
+  shoulderL: ['spine', 'elbowL'],
+  shoulderR: ['spine', 'elbowR'],
+  elbowL: ['shoulderL', 'handL'],
+  elbowR: ['shoulderR', 'handR'],
+  handL: ['elbowL'],
+  handR: ['elbowR'],
+  hipL: ['hips', 'kneeL'],
+  hipR: ['hips', 'kneeR'],
+  kneeL: ['hipL'],
+  kneeR: ['hipR'],
+};
 /** Pivots with their parent pivot, parents first. */
 const PARENTS: readonly (readonly [PivotName, PivotName | null])[] = [
   ['root', null],
@@ -263,6 +293,13 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const flying: { obj: THREE.Object3D; v: THREE.Vector3; spin: THREE.Vector3; last: number }[] = [];
 
   /** Every hole dug since the last heal, in units of the part as sculpted, to dig again when the shape changes. */
+  /** One hole in one part. */
+  const dig = (pivot: PivotName, at: THREE.Vector3Like, radius: number, seed: number, later?: boolean) => {
+    const [w, h] = sculpt.scaleOf(pivot);
+    digs.push({ pivot, x: at.x / w, y: at.y / h, z: at.z / w, r: radius, seed });
+    sculpt.carve(pivot, at, radius, seed, later);
+    if (pivot === 'handL' || pivot === 'handR') fingers.wound(pivot === 'handL' ? 'L' : 'R');
+  };
   const digs: { pivot: JointName; x: number; y: number; z: number; r: number; seed: number }[] = [];
 
   const bodyMeshes = meshes.slice();
@@ -310,6 +347,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   /** Puts what `colors` wears on again: hat, glasses and the rest. */
   const rewear = () => {
     const shown = bodyMeshes.length ? bodyMeshes[0]!.visible : true;
+    const cloth = digs.length ? wear.meshes.filter(isCloth) : [];
     for (const m of wear.meshes) {
       m.removeFromParent();
       const i = bodyMeshes.indexOf(m);
@@ -317,8 +355,11 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     }
     for (const l of wear.loose) l.obj.removeFromParent();
     flying.length = 0;
+    const old = wear.meshes;
     wear = addWear(colors, mounts);
     for (const m of wear.meshes) m.visible = shown;
+    wear.meshes.filter(isCloth).forEach((m, i) => cloth[i] && copyHoles(cloth[i], m));
+    old.forEach(mendCloth);
     bodyMeshes.push(...wear.meshes);
     wearing = wearKey(colors);
   };
@@ -372,7 +413,10 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   knifeModel.position.set(0, -0.015, 0.03);
   knife.add(knifeModel);
   knife.visible = false;
-  const carry = createCarry(held, { spine, neck, hips, footL: LL.knee, footR: RL.knee });
+  const carry = createCarry(held, { spine, neck, hips }, (feet) => {
+    colors = { ...colors, feet };
+    remake();
+  });
   const phone = group(held, 0, 0, 0);
   const phoneModel = buildItem('phone', false);
   phoneModel.quaternion.setFromRotationMatrix(
@@ -450,16 +494,13 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       character?.setBoneScale(pivot, k);
       let stump = stumps.get(limb);
       if (gone && !stump) {
-        const r = limb.startsWith('leg') ? 0.085 : limb.startsWith('arm') ? 0.068 : 0.05;
-        stump = new THREE.Mesh(
-          new THREE.SphereGeometry(r, 10, 8),
-          new THREE.MeshStandardMaterial({ color: 0x6a0d0d, roughness: 0.35 }),
-        );
-        stump.scale.y = 0.6;
+        stump = stumpMesh(limb.startsWith('leg') ? 0.235 : limb.startsWith('arm') ? 0.18 : 0.13);
         pivot.parent!.add(stump);
         stumps.set(limb, stump);
       }
-      if (stump) stump.visible = gone;
+      if (!stump) continue;
+      stump.visible = gone;
+      stump.position.copy(pivot.position); // at the joint, where the limb hung
     }
   };
   const showCharacter = () => {
@@ -467,6 +508,37 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     for (const m of bodyMeshes) m.visible = !on;
     if (character) character.object.visible = on;
     if (!on) free = true; // pivots may have been moved onto the bones
+  };
+
+  /** The body again for `colors`, with the same holes in the same places on the new shape. */
+  const remake = () => {
+    const wounds = digs.slice();
+    variant = variantFor(colors);
+    reshape();
+    fingers.dress();
+    shape = shapeKey(colors);
+    const nextWear = wearKey(colors);
+    // Knocked off already: a hat that is on the ground stays there.
+    if (nextWear !== wearing && !flying.length) rewear();
+    fitTrunk();
+    fitHead();
+    if (lostNow.length) applyLost();
+    face.sync();
+    rig?.dress(true);
+    // The same holes, in the same places on the new shape.
+    for (const d of wounds) {
+      const [w, h] = sculpt.scaleOf(d.pivot);
+      const at = _torn.set(d.x * w, d.y * h, d.z * w);
+      if (d.pivot === 'neck') {
+        // The skin is somewhere else on this head: come in from outside to find it.
+        const mid = new THREE.Vector3(0, 0.17 * h, 0);
+        const inward = mid.clone().sub(at).normalize();
+        const from = mid.clone().addScaledVector(inward, -1.2);
+        const skin = sculpt.probe('neck', from, inward, 1.2).enter;
+        if (skin && skin.distanceTo(at) < 0.4) at.set(skin.x, skin.y, skin.z);
+      }
+      sculpt.carve(d.pivot, at, d.r, d.seed, true);
+    }
   };
 
   rig?.dress();
@@ -495,10 +567,19 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       clock = t;
     },
     carve(pivot, local, radius, seed, later) {
-      const [w, h] = sculpt.scaleOf(pivot);
-      digs.push({ pivot, x: local.x / w, y: local.y / h, z: local.z / w, r: radius, seed });
-      sculpt.carve(pivot, local, radius, seed, later);
-      if (pivot === 'handL' || pivot === 'handR') fingers.wound(pivot === 'handL' ? 'L' : 'R');
+      dig(pivot as PivotName, local, radius, seed, later);
+      // The parts run into each other at the joints: whatever else the hole reaches is dug too, or the
+      // neighbour's cloth would show, whole, in the bottom of it.
+      const own = pivots[pivot as PivotName];
+      for (const near of JOINED[pivot as PivotName] ?? []) {
+        const other = pivots[near];
+        if (other.scale.x < 0.5) continue; // shot off
+        own.updateWorldMatrix(true, false);
+        other.updateWorldMatrix(true, false);
+        const p = other.worldToLocal(own.localToWorld(_near.copy(local as THREE.Vector3)));
+        const reach = near.startsWith('hand') ? 0.1 : 0.6;
+        if (sculpt.depth(near, p) * BODY_SCALE < radius * reach) dig(near, p, radius, seed, true);
+      }
       if (rig && pivot === 'neck') {
         const k = sculpt.head.scale.x;
         rig.wound(local.x / k, local.y / k, local.z / k, clock, radius / BODY_SCALE / k);
@@ -511,6 +592,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         home.updateWorldMatrix(true, false);
         const world = home.localToWorld(_torn.set(local.x, local.y, local.z));
         for (const m of wear.meshes) {
+          if (isCloth(m)) continue; // that gets a hole of its own: see `pierce`
           if (m.userData.torn || wear.loose.some((l) => l.obj === m)) continue;
           m.geometry.computeBoundingBox();
           m.updateWorldMatrix(true, false);
@@ -525,6 +607,35 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         }
       }
     },
+    pierce(at, dir, rin, rout) {
+      const d = _near.copy(dir as THREE.Vector3).normalize();
+      for (const m of wear.meshes) if (isCloth(m)) pierce(m, at, d, rin, rout);
+    },
+    partHit(pivot, at, dir) {
+      const own = pivots[pivot as PivotName];
+      if (!own || pivot === 'neck') return pivot;
+      own.updateWorldMatrix(true, false);
+      const d = new THREE.Vector3().copy(dir as THREE.Vector3).normalize();
+      const a = new THREE.Vector3().copy(at as THREE.Vector3).addScaledVector(d, -0.08);
+      const b = own.localToWorld(a.clone().add(d));
+      const wa = own.localToWorld(a.clone());
+      let best: JointName = pivot;
+      let first = sculpt.probe(pivot, a, d, 0.6).enter?.distanceTo(a) ?? 1e9;
+      for (const near of JOINED[pivot as PivotName] ?? []) {
+        const other = pivots[near];
+        if (other.scale.x < 0.5) continue;
+        other.updateWorldMatrix(true, false);
+        const p = other.worldToLocal(wa.clone());
+        const q = other.worldToLocal(b.clone()).sub(p).normalize();
+        const far = sculpt.probe(near, p, q, 0.6).enter?.distanceTo(p) ?? 1e9;
+        if (far < first - 0.004) {
+          first = far;
+          best = near;
+        }
+      }
+      return best;
+    },
+    colorAt: (pivot, local) => sculpt.colorAt(pivot, local)?.getHex() ?? null,
     probe(pivot, from, dir, maxDist) {
       return sculpt.probe(pivot, from, dir, maxDist);
     },
@@ -532,6 +643,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       digs.length = 0;
       sculpt.heal();
       fingers.heal();
+      wear.meshes.forEach(mendCloth);
       for (const m of wear.meshes)
         if (m.userData.torn) {
           m.scale.copy(m.userData.torn as THREE.Vector3);
@@ -586,33 +698,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     setBig(on) {
       if (!!colors.big === on) return;
       colors = { ...colors, big: on || undefined };
-      const wounds = digs.slice();
-      variant = variantFor(colors);
-      reshape();
-      fingers.dress();
-      shape = shapeKey(colors);
-      const nextWear = wearKey(colors);
-      // Knocked off already: a hat that is on the ground stays there.
-      if (nextWear !== wearing && !flying.length) rewear();
-      fitTrunk();
-      fitHead();
-      if (lostNow.length) applyLost();
-      face.sync();
-      rig?.dress(true);
-      // The same holes, in the same places on the new shape.
-      for (const d of wounds) {
-        const [w, h] = sculpt.scaleOf(d.pivot);
-        const at = _torn.set(d.x * w, d.y * h, d.z * w);
-        if (d.pivot === 'neck') {
-          // The skin is somewhere else on this head: come in from outside to find it.
-          const mid = new THREE.Vector3(0, 0.17 * h, 0);
-          const inward = mid.clone().sub(at).normalize();
-          const from = mid.clone().addScaledVector(inward, -1.2);
-          const skin = sculpt.probe('neck', from, inward, 1.2).enter;
-          if (skin && skin.distanceTo(at) < 0.4) at.set(skin.x, skin.y, skin.z);
-        }
-        sculpt.carve(d.pivot, at, d.r, d.seed, true);
-      }
+      remake();
     },
     setLook(look) {
       // Wear fields left out mean none (a look without them is a plain tee on an average build).
