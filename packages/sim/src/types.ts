@@ -659,6 +659,8 @@ export type Frame = {
   litter?: World['litter'];
   /** Extra suspects, same order as `world.extras` (missing when the call has none). */
   extras?: Frame['driver'][];
+  /** Faces and gestures of the medics, firefighters, handler and passers-by, by name (see `others.ts`). */
+  acting?: Record<string, import('./othersActing').OtherFrame>;
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
   k9?: { dog: { pos: Vec3; yaw: number; mode: K9Mode; item?: string }; handler: { pos: Vec3; yaw: number } };
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
@@ -861,6 +863,8 @@ export type Walker = {
 };
 
 export type World = {
+  /** Faces and gestures of everyone who is neither a suspect nor a bystander, by name (see `others.ts`). */
+  acting?: Record<string, import('./others').OtherBody>;
   /** Pieces of the call's scene that acts have changed, by id. Replaced, never edited: frames share it. */
   pieces?: Readonly<Record<string, PieceState>>;
   /** Things people put down or dropped. Replaced, never edited. */

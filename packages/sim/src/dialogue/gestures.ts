@@ -1,5 +1,6 @@
 import { dist2d, type BeatName, type HandName, type LineBeat } from '@ci/shared';
 import { autoBeats, joinBeats, officerBeat, strokeAt, wordTime } from '../beats';
+import { otherBody, otherOf, talkingMedic } from '../others';
 import { windingUp } from '../tells';
 import { actBeat, personOf } from '../stage';
 import type { Civilian, Driver, DriverState, World } from '../types';
@@ -75,6 +76,7 @@ export function canAct(world: World, who: string): boolean {
 
 /** Whether this person is only talking, so a gesture has room. */
 export function canGesture(world: World, who: string): boolean {
+  if (otherOf(world, who)) return !!otherBody(world, who);
   const p = personOf(world, who);
   // What the scene set comes first: something in hand, arms that are doing something, a walk, a look.
   const s = p?.stage;
@@ -89,20 +91,22 @@ export function canGesture(world: World, who: string): boolean {
   return TALKS.includes(d.state) && d.hp > 0 && !d.ragdoll && !d.slump && !d.fight?.stage && !d.walkBack && !windingUp(d); // prettier-ignore
 }
 
-const speaker = (e: Spoken): string =>
+const speaker = (world: World, e: Spoken): string =>
   e.type === 'speak' && e.who === 'civilian'
     ? (e.civ ?? '')
     : e.type === 'speak' && e.who === 'driver'
       ? e.si
         ? `extra${e.si}`
         : 'driver'
-      : 'officer';
+      : e.type === 'speak' && e.who === 'medic' && !world.incident.real
+        ? talkingMedic(world)
+        : 'officer';
 
 /** What people will do on the words of a line that starts now. */
 export function lineActs(world: World, e: Spoken): LineAct[] {
   const secs = e.dur ?? 0;
   if (secs < SHORT || STILL.includes(world.incident.id)) return [];
-  const who = speaker(e);
+  const who = speaker(world, e);
   const to = who === 'officer' ? (e.si ? `extra${e.si}` : 'driver') : undefined;
   let beats: LineBeat[] = autoBeats(e.text, who, secs, to);
   // An order opens with hands of its own (commandGesture), so its words wait for a later moment. Hands
@@ -183,6 +187,10 @@ function fidget(world: World): void {
 /** Once a tick: the gestures whose word has come. */
 export function doLineActs(world: World): void {
   fidget(world);
+  sayActs(world);
+}
+/** The same on patrol, where nobody is waiting about for the officer. */
+export function sayActs(world: World): void {
   const acts = world.floor.acts;
   if (!acts) return;
   // While somebody holds a take, only the one talking still moves their hands.
