@@ -1,3 +1,4 @@
+import { bodyFrame, dropPerson, hitAgain, type Blow } from './bodies';
 import { TASED } from './tased';
 import { estimateLineSeconds, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { planLane, walkInPoint, type Lane } from './backup';
@@ -645,9 +646,7 @@ function yelling(world: World, c: FireCrew): void {
             : world.t - c.since < 2.5
               ? 'arrive'
               : 'work';
-  const up = c.men
-    .map((m, i) => ({ m, i }))
-    .filter(({ m }) => !m.gone && !flat(m) && m.act !== 'down');
+  const up = c.men.map((m, i) => ({ m, i })).filter(({ m }) => !m.gone && !flat(m) && m.act !== 'down');
   if (up.length) {
     // Somebody who still has something to say about it, or else a scream (they never run out of those).
     const { i } = world.rng.pick(up);
@@ -696,10 +695,12 @@ export function shootFireman(
   dmg: number,
   by: 'officer' | 'driver',
   weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+  blow?: Blow,
 ): void {
   const c = world.fireCrew;
   const m = c?.men[i];
-  if (!c || !m || m.gone || m.act === 'down') return;
+  if (!c || !m || m.gone) return;
+  if (m.act === 'down') return hitAgain(world, `fire:${i}`, zone, weapon, blow);
   world.events.push({ t: world.t, type: 'civilianHit', id: `fire:${i}`, zone, dead: dmg >= 60, by, weapon });
   m.path = [];
   if (weapon === 'taser') {
@@ -710,9 +711,11 @@ export function shootFireman(
   }
   if (weapon !== 'pistol') {
     m.dryUntil = 0;
+    dropPerson(world, `fire:${i}`, 'beanbag', { zone, blow });
     knock(world, c, m, ahead(m.pos, m.yaw, 1));
     return;
   }
+  dropPerson(world, `fire:${i}`, 'shot', { zone, blow, dead: dmg >= 60 });
   doing(world, m, 'down');
   const near = c.men.findIndex((x) => x !== m && !x.gone && x.act !== 'down');
   if (near >= 0) yell(world, c, near, null);
@@ -735,10 +738,22 @@ export const fireFrame = (world: World): NonNullable<Frame['fires']> =>
     ...(f.piece ? { own: true as const } : {}),
   }));
 
-export const crewFrame = (c: FireCrew, now: number): NonNullable<Frame['fireCrew']> => ({
+export const crewFrame = (world: World, c: FireCrew, now = world.t): NonNullable<Frame['fireCrew']> => ({
   crew: CREW,
   men: c.men.flatMap((m, i) =>
-    m.gone ? [] : [{ i, x: cm(m.pos.x), z: cm(m.pos.z), yaw: cm(m.yaw), act: m.act, for: cm(now - m.since) }],
+    m.gone
+      ? []
+      : [
+          {
+            i,
+            x: cm(m.pos.x),
+            z: cm(m.pos.z),
+            yaw: cm(m.yaw),
+            act: m.act,
+            for: cm(now - m.since),
+            ...bodyFrame(world, `fire:${i}`),
+          },
+        ],
   ),
   jets: c.jets.map((j) => ({
     ...j,

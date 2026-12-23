@@ -37,6 +37,7 @@ import type {
   TimeOfDay,
   Vec3,
 } from '@ci/shared';
+import type { Fallen, Going } from './bodies';
 import type { Ragdoll } from './ragdoll/body';
 import type { EmsCall } from './ems';
 import type { Fire, FireWatch } from './fires';
@@ -548,6 +549,9 @@ export type Mission = {
 
 export type ObjectiveStatus = 'active' | 'done' | 'failed';
 
+/** A limp body on the ground: 45 particle floats, drawn with `ragdollSkeleton` (see `bodies.ts`). */
+export type LimpBody = readonly number[];
+
 export type Frame = {
   /** First officer shot this tick, before damage can force a drop or a fall. */
   atShot?: { si: number; driver: Frame['driver']; groundGun: Frame['groundGun'] };
@@ -611,6 +615,7 @@ export type Frame = {
     down?: boolean;
     tased?: TasedFrame;
     pose?: string;
+    body?: LimpBody;
   }[];
   driver: {
     pos: Vec3;
@@ -649,6 +654,7 @@ export type Frame = {
     phone: boolean;
     gone: boolean;
     tased?: TasedFrame;
+    body?: LimpBody;
     stride?: import('./gait').Stride;
   } & StageFrame)[];
   /** Pieces of the call's scene that have changed, and things people put down or dropped (see `stage.ts`). */
@@ -661,7 +667,14 @@ export type Frame = {
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
   critters?: { up: number[]; dead: number[] };
   ems?: {
-    medics: { pos: Vec3; yaw: number; pose: number[]; down?: boolean; tased?: TasedFrame }[];
+    medics: {
+      pos: Vec3;
+      yaw: number;
+      pose: number[];
+      down?: boolean;
+      tased?: TasedFrame;
+      body?: LimpBody;
+    }[];
     gurney: { pos: Vec3; yaw: number } | null;
   };
   /** What is on fire, or still smoking (missing when nothing has been). `own`: the scene draws its flames. */
@@ -683,7 +696,7 @@ export type Frame = {
    */
   fireCrew?: {
     crew: number;
-    men: { i: number; x: number; z: number; yaw: number; act: CrewAct; for: number }[];
+    men: { i: number; x: number; z: number; yaw: number; act: CrewAct; for: number; body?: LimpBody }[];
     /** Water in the air: whose nozzle, how it leaves it, how long it flies and whether it ends on the ground. */
     jets: (Jet & { man: number; t: number; hit?: true })[];
   };
@@ -856,6 +869,10 @@ export type Walker = {
 };
 
 export type World = {
+  /** Limp bodies of everyone who is not a suspect, by the id a round finds them by (see `bodies.ts`). */
+  bodies?: Record<string, Fallen>;
+  /** Where they were and how fast they were going, so a runner who is hit carries on (see `bodies.ts`). */
+  going?: Record<string, Going>;
   /** Pieces of the call's scene that acts have changed, by id. Replaced, never edited: frames share it. */
   pieces?: Readonly<Record<string, PieceState>>;
   /** Things people put down or dropped. Replaced, never edited. */

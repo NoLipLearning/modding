@@ -3,7 +3,7 @@ import { geometryNow } from '../stopCar';
 import { DT, type World } from '../types';
 import { forwardKinematics } from '../skeleton';
 import { driverSkeleton } from '../raycast';
-import { P, createRagdoll, lockShape, particlesFromSkeleton } from './body';
+import { P, createRagdoll, lockShape, particlesFromSkeleton, type Ragdoll } from './body';
 import { stepRagdoll } from './solver';
 import { applyImpulse, convulse, pushBody, topple } from './forces';
 import { TASED, lockedPose, tasedNow, tasedPower } from '../tased';
@@ -31,7 +31,7 @@ export const PART_TO_PARTICLE: readonly number[] = [
 /** Base knock-back speed (m/s) per body zone, before style and weapon multipliers. */
 const ZONE_SPEED: Record<Zone, number> = { head: 3.2, torso: 2.6, arm: 1.4, leg: 1.8 };
 /** How hard each weapon throws a body. Shotgun is for later weapons. */
-export const WEAPON_POWER = { pistol: 1, shotgun: 3, rifle: 1.6 } as const;
+export const WEAPON_POWER = { pistol: 1, shotgun: 3, rifle: 1.6, beanbag: 1.5 } as const;
 export type WeaponKind = keyof typeof WEAPON_POWER;
 /** Fraction of a hit's knock-back given to the whole body. */
 const BODY_SHARE = 0.25;
@@ -44,20 +44,18 @@ const LIMB_PARTICLES = [
 ] as const;
 const SPIN_PARTS = [P.handL, P.handR, P.footL, P.footR, P.head] as const;
 
-const styleOf = (w: World) => w.opts.ragdoll ?? DEFAULT_RAGDOLL_STYLE;
+export const styleOf = (w: World) => w.opts.ragdoll ?? DEFAULT_RAGDOLL_STYLE;
 /** Hidden roll: most hits look realistic, some are over the top. Cosmetic rng only. */
 const drama = (w: World) => (w.rngFx.next() < styleOf(w).dramaChance ? styleOf(w).dramaBoost : 1);
 
-function horizontalAwayFromOfficer(w: World): Vec3 {
-  const dx = w.driver.pos.x - w.officer.pos.x;
-  const dz = w.driver.pos.z - w.officer.pos.z;
+export function horizontalAwayFromOfficer(w: World, at: Vec3): Vec3 {
+  const dx = at.x - w.officer.pos.x;
+  const dz = at.z - w.officer.pos.z;
   const l = Math.hypot(dx, dz) || 1;
   return { x: dx / l, y: 0, z: dz / l };
 }
 
-function spin(w: World, boost: number): void {
-  const rd = w.driver.ragdoll;
-  if (!rd) return;
+function spin(w: World, rd: Ragdoll, boost: number): void {
   const a = w.rngFx.range(0, Math.PI * 2);
   applyImpulse(
     rd,
@@ -82,6 +80,31 @@ export function startRagdoll(w: World, kind: RagdollKind, push?: Push): boolean 
     d.ragdolled = true;
   }
   const rd = d.ragdoll;
+  // The joints of a wounded arm or leg go fully loose: a shot arm flops while the rest still holds.
+  if (kind !== 'beanbag') limpLimbs(rd, (k) => (d.wounds[3 + k * 2] ?? 0) + (d.wounds[4 + k * 2] ?? 0) > 0);
+  hitBody(w, rd, kind, horizontalAwayFromOfficer(w, d.pos), push);
+  return true;
+}
+
+/** Which of the four limbs (left arm, right arm, left leg, right leg) hang fully loose. */
+export function limpLimbs(rd: Ragdoll, hurt: (limb: number) => boolean): void {
+  LIMB_PARTICLES.forEach((ps, k) => {
+    for (const p of ps) rd.limp[p] = hurt(k) ? 1 : 0;
+  });
+}
+
+/**
+ * What a hit does to a limp body, whoever it belongs to: suspects (above) and everyone else
+ * (`bodies.ts`). `away` points from the officer to them.
+ */
+export function hitBody(
+  w: World,
+  rd: Ragdoll,
+  kind: Exclude<RagdollKind, 'tase'>,
+  away: Vec3,
+  push?: Push,
+): void {
+  const style = styleOf(w);
   const boost = drama(w);
   // Hit by something else while the current was in him: the body is loose again.
   if (rd.tased) {
@@ -91,17 +114,10 @@ export function startRagdoll(w: World, kind: RagdollKind, push?: Push): boolean 
   }
   if (kind === 'beanbag') {
     // The wind knocked out of him: he folds and goes over away from the officer.
-    applyImpulse(rd, P.head, horizontalAwayFromOfficer(w), 1.6 * style.impulse);
-    return true;
+    applyImpulse(rd, P.head, away, 1.6 * style.impulse);
+    if (!push) return;
   }
-  if (kind === 'takedown') {
-    applyImpulse(rd, P.neck, horizontalAwayFromOfficer(w), 2.5 * style.impulse * boost);
-  }
-  // The joints of a wounded arm or leg go fully loose: a shot arm flops while the rest still holds.
-  LIMB_PARTICLES.forEach((ps, k) => {
-    const hurt = (d.wounds[3 + k * 2] ?? 0) + (d.wounds[4 + k * 2] ?? 0) > 0;
-    for (const p of ps) rd.limp[p] = hurt ? 1 : 0;
-  });
+  if (kind === 'takedown') applyImpulse(rd, P.neck, away, 2.5 * style.impulse * boost);
   if (push) {
     applyImpulse(rd, push.particle, push.dir, push.speed * boost);
     // Where it landed shapes the fall: a head or shoulder hit spins the body, a hip hit folds it.
@@ -121,8 +137,7 @@ export function startRagdoll(w: World, kind: RagdollKind, push?: Push): boolean 
     // A share of every hit moves the whole body, so the fall reads as a fluid knock-back.
     pushBody(rd, push.dir, push.speed * boost * BODY_SHARE);
   }
-  spin(w, boost);
-  return true;
+  spin(w, rd, boost);
 }
 
 /** How fast a locked body starts to go over (radians a second), and the most a runner is carried along (m/s). */

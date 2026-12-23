@@ -1,3 +1,4 @@
+import { bodyOf } from './bodies';
 import { crewPose } from './fireCrewPose';
 import { dot, heightAt, normalize, sub, type Level, type Vec3, type Zone } from '@ci/shared';
 import { geometryNow } from './stopCar';
@@ -203,7 +204,7 @@ export function raycast(
   });
   for (const c of opts.civilians === false ? [] : world.civilians) {
     if (c.state === 'gone') continue;
-    const skel = forwardKinematics(c.pose, c.pos, c.yaw);
+    const skel = bodyOf(world, c.id) ?? forwardKinematics(c.pose, c.pos, c.yaw);
     for (const v of hitVolumes(skel, big)) {
       const t = rayCapsule(origin, rd, v.a, v.b, v.r);
       if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
@@ -217,8 +218,9 @@ export function raycast(
   // Passers-by on the pavements: shootable too (playtest), reported as civilians with a walker id.
   if (opts.civilians !== false)
     world.walkers.forEach((w, i) => {
-      if (w.down) return;
-      const skel = forwardKinematics(POSES.idle, w.pos, w.yaw);
+      const limp = bodyOf(world, walkerId(i));
+      if (w.down && !limp) return;
+      const skel = limp ?? forwardKinematics(POSES.idle, w.pos, w.yaw);
       for (const v of hitVolumes(skel, big)) {
         const t = rayCapsule(origin, rd, v.a, v.b, v.r);
         if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
@@ -232,8 +234,9 @@ export function raycast(
   // The ambulance crew: friendly fire is fire (playtest, Dec 10). Reported as civilians, id `medic:<i>`.
   if (opts.civilians !== false)
     (world.ems?.medics ?? []).forEach((m, i) => {
-      if (m.gone || m.down) return;
-      const skel = forwardKinematics(m.pose, m.pos, m.yaw);
+      const limp = bodyOf(world, `medic:${i}`);
+      if (m.gone || (m.down && !limp)) return;
+      const skel = limp ?? forwardKinematics(m.pose, m.pos, m.yaw);
       for (const v of hitVolumes(skel, big)) {
         const t = rayCapsule(origin, rd, v.a, v.b, v.r);
         if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
@@ -247,8 +250,9 @@ export function raycast(
   // The fire department, the same way (id `fire:<i>`).
   if (opts.civilians !== false)
     (world.fireCrew?.men ?? []).forEach((m, i) => {
-      if (m.gone || m.act === 'down') return;
-      const skel = forwardKinematics(crewPose(m.act, world.t - m.since, i), m.pos, m.yaw);
+      const limp = bodyOf(world, `fire:${i}`);
+      if (m.gone || (m.act === 'down' && !limp)) return;
+      const skel = limp ?? forwardKinematics(crewPose(m.act, world.t - m.since, i), m.pos, m.yaw);
       for (const v of hitVolumes(skel, big)) {
         const t = rayCapsule(origin, rd, v.a, v.b, v.r);
         if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;

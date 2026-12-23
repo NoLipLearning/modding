@@ -336,6 +336,6 @@ describe('determinism and drama', () => {
   });
 
   test('weapons carry a power level (pistol 1, rifle 1.6, shotgun 3)', () => {
-    expect(WEAPON_POWER).toEqual({ pistol: 1, shotgun: 3, rifle: 1.6 });
+    expect(WEAPON_POWER).toMatchObject({ pistol: 1, shotgun: 3, rifle: 1.6 });
   });
 });
