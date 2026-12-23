@@ -12,6 +12,12 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
  * call; on a co-op call, build the server's world and step it with the server's ticks).
  */
 const ALLOWED = new Set([
+  // Read-only: the cruiser a repair is for, whether it needs one, how worn is worn, and who is nearly out of ammo.
+  'fleetCar',
+  'needsFix',
+  'WEAR_SMOKE',
+  'WEAR_BAD',
+  'lowOnAmmo',
   // Read-only: how many firefighters there are, their sexes and poses, the engine's size, and where a jet of water is.
   'FIRE_CREW',
   'FIRE_SEX',
@@ -48,6 +54,12 @@ const ALLOWED = new Set([
   'posed',
   // Pure: lays a talking gesture on a pose the sheet made itself, and how long that gesture takes.
   'layBeat',
+  // Pure: gestures over a pose, and the names of medics, firefighters, the handler and passers-by in a frame.
+  'layGestures',
+  'medicWho',
+  'fireWho',
+  'walkerWho',
+  'HANDLER',
   'beatInfo',
   // Body proportions (constants and a pure function), so the drawn body matches the hit zones.
   'RIG',
@@ -236,8 +248,13 @@ const ALLOWED = new Set([
   'TALK',
 ]);
 
-/** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films. */
-const PREVIEW_ONLY: Record<string, string[]> = { '../src/preview/fire.ts': ['lightFire'] };
+/** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films, others.ts sends for an ambulance. */
+const PREVIEW_ONLY: Record<string, string[]> = {
+  '../src/preview/fire.ts': ['lightFire'],
+  '../src/preview/others.ts': ['lightFire', 'issueCommand'],
+};
+/** Preview pages that stand their own practice officer somewhere before filming. Never the game's own files. */
+const PREVIEW_STAGES = ['../src/preview/fleet.ts'];
 
 function simImports(src: string): string[] {
   const out: string[] = [];
@@ -267,6 +284,7 @@ describe('sim boundary', () => {
     const bad: string[] = [];
     for (const [file, src] of Object.entries(SOURCES))
       src.split('\n').forEach((line, i) => {
+        if (PREVIEW_STAGES.includes(file)) return;
         if (write.test(line)) bad.push(`${file}:${i + 1}: ${line.trim()}`);
       });
     expect(bad).toEqual([]);

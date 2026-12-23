@@ -1,5 +1,6 @@
 import { carOnGround, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
 import { solidsNearPoint } from './colliderGrid';
+import { WEAR_BAD, wearCar } from './fleet';
 import { DT, type PlayerInput, type Vehicle, type World } from './types';
 
 /**
@@ -40,6 +41,8 @@ const EXIT_SPEED = 2;
 /** A car on flats: top speed (walking pace) and how hard the rims slow it (m/s, m/s²). */
 export const FLAT_MAX = 1.6;
 export const FLAT_BRAKE = 7;
+/** Top speed of a cruiser that has hit too many things (m/s). Quick enough to be going on with. */
+export const WORN_MAX = 17;
 
 /** A point in the car's frame, in world space. */
 export function carPoint(car: Vehicle, local: { x: number; z: number }, y = 0): Vec3 {
@@ -283,6 +286,8 @@ export function updateCars(world: World): void {
     // On flat tyres the rims drag it down to walking pace (see `spikes.ts`).
     if (car.flats && Math.abs(v) > FLAT_MAX)
       v -= Math.sign(v) * Math.min(Math.abs(v) - FLAT_MAX, (FLAT_BRAKE + ACCEL) * DT);
+    // Beat up badly enough, it won't do its top speed (see `fleet.ts`).
+    if ((car.wear ?? 0) >= WEAR_BAD && v > WORN_MAX) v -= Math.min(v - WORN_MAX, (FLAT_BRAKE + ACCEL) * DT);
     car.speed = Math.max(-MAX_REVERSE, Math.min(MAX_SPEED, v));
     // Steering: right (+x) turns toward -x when facing +z; less lock at speed.
     const lock = MAX_STEER * (1 - 0.55 * Math.min(1, Math.abs(car.speed) / MAX_SPEED));
@@ -296,8 +301,10 @@ export function updateCars(world: World): void {
       // Scraped along a wall: kept going (the speed into the wall is gone).
     }
     if (hits(world, car)) {
-      if (Math.abs(car.speed) > 6)
+      if (Math.abs(car.speed) > 6) {
         world.events.push({ t: world.t, type: 'carCrash', speed: Math.abs(car.speed) });
+        wearCar(car, Math.abs(car.speed));
+      }
       const hitAt = car.speed;
       car.pos = was.pos;
       car.yaw = was.yaw;

@@ -171,3 +171,10 @@ costs you time, in the form "do this, because that happened".
   streets, so the town only has smooth humps on spare grass (`hills` in `neighborhood.json`) and drawn-only hills past
   the edge (`edges` of kind `hills`). `packages/sim/qa/hills.qa.test.ts` fails if one grows under a road, building or any
   call's things. Anything new drawn on the ground adds `groundY(x, z)`; anything new in the sim uses `heightAt`.
+- Fleet services' drone (Dec 23): `sim/src/fleet.ts` brings ammo and fixes the cruiser, on patrol and on a call; `/fleet.html?do=repair&wear=0.9&eye=1`
+  films it. A path check says yes to the empty nothing outside a building's walls (the apartment has no outdoors), so its first crate landed behind
+  a wall. Put things down in a named room or by a level's own exit point, and test it on every place.
+- A feature built on `Driver` reaches only suspects. Faces and gestures skipped medics, firefighters, the K9 handler and passers-by for that reason
+  (Eric, Dec 23). Make new person features work through `actorOf` (`sim/src/stage.ts`), which finds anybody, and test one of each kind.
+- Two things that move together need a check that they do not share the same space. The ambulance crew walked inside their own stretcher for
+  seconds and nobody saw it until Eric asked "why is the medic in the bed" (Dec 23). Look at a picture from the side, not only the front.
