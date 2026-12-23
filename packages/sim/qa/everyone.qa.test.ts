@@ -374,7 +374,8 @@ describe.each(FALLERS)('goes down as a limp body: %s', (who) => {
       return;
     }
     if (tool === 'beanbag') return;
-    run(c.w, 3);
+    // Long enough to slide off a fire engine they landed sitting against.
+    run(c.w, 5);
     const b = limp(c)!;
     expect(b, `${who} got up from the ${tool}`).not.toBeNull();
     // Lying on the floor, or draped over whatever they landed on.
