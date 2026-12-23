@@ -70,6 +70,8 @@ export type WorldViews = {
    * it), so arriving does not have to build everyone in the same frame. True when it built one.
    */
   prewarmBody(looks: readonly Look[]): boolean;
+  /** Sculpts one part (a head, a trunk) these people will need, so no frame has a whole body to do. False when none is missing. */
+  prewarmShapes(looks: readonly Look[]): boolean;
   /** Everyone with a big head from the next frame on, or back to normal (the powder, sim/src/trip.ts). */
   setBig(on: boolean): void;
   /** Builds one big-head shape these people (and the ambulance crew) will need. False when none is missing. */
@@ -563,6 +565,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       }
       return false;
     },
+    prewarmShapes: (looks) => looks.some((l) => prebuild(l)),
     setBig(on) {
       for (const h of [driver, officer, ...extras, ...civilians, ...mates, ...medics, ...walkers, k9Handler])
         h?.setBig(on);

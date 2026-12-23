@@ -304,6 +304,7 @@ export function createPlay(d: PlayDeps) {
     // Anything built ahead that this call did not use goes.
     d.views.dropPrewarmed();
     warmQueue = [];
+    shapeQueue = [];
     warmNext = true;
     gore.reset();
     cues.reset();
@@ -314,6 +315,8 @@ export function createPlay(d: PlayDeps) {
   /** Calls whose people have been built ahead, and the looks still to build (one a frame). */
   const warmed = new WeakSet<object>();
   let warmQueue: Look[] = [];
+  /** Everyone on that call, the suspect too: their bodies are sculpted a part a frame before anybody is put together. */
+  let shapeQueue: Look[] = [];
   /** On the way to a call with powder: whose big heads to build once the people are. */
   let bigQueue: Look[] = [];
   /** How hard the powder is working on screen (eases in and out), and when it landed. */
@@ -334,10 +337,15 @@ export function createPlay(d: PlayDeps) {
           ...(inc.civilians ?? []).flatMap((def, i) => looks.civilians[i] ?? def.look ?? []),
           ...looks.extras.flatMap((l) => l ?? []),
         ];
+        shapeQueue = [looks.driver, ...warmQueue];
         bigQueue = inc.trip ? [looks.driver, ...warmQueue] : [];
         const site = c.site ?? shift.level.sites?.find((x) => x.id === c.siteId);
         if (site) navGrid(siteLevel(shift.level, dressSite(shift.level, site, inc)));
       }
+    }
+    if (shapeQueue.length) {
+      if (!d.views.prewarmShapes(shapeQueue)) shapeQueue = [];
+      return;
     }
     if (warmQueue.length && !d.views.prewarmBody(warmQueue)) warmQueue = [];
     else if (!warmQueue.length && bigQueue.length && !d.views.prewarmBig(bigQueue)) bigQueue = [];

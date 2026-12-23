@@ -380,7 +380,10 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
  */
 const shape = (v: Variant) =>
   `${v.belly}${v.fem ? `f${v.bust ?? 2}` : ''}${v.old ? 'o' : ''}${v.loose ? 'l' : ''}`;
-const FRONT = new Map<string, number>();
+const FRONT = new Map<string, Map<number, number>>();
+/** The body being sampled and its fronts: naming it afresh for each of 100,000 points cost more than the maths. */
+let frontOf: Variant | null = null;
+let fronts = new Map<number, number>();
 function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt: number): number {
   const ax = Math.abs(x);
   let d = shirt;
@@ -402,8 +405,13 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt:
   const front = -z;
   // Where the trunk's front is at height `y` near the middle, so buttons sit on the cloth.
   const frontAt = (yy: number) => {
-    const key = `${shape(v)}|${yy}`;
-    const known = FRONT.get(key);
+    if (v !== frontOf) {
+      frontOf = v;
+      const key = shape(v);
+      fronts = FRONT.get(key) ?? new Map();
+      FRONT.set(key, fronts);
+    }
+    const known = fronts.get(yy);
     if (known !== undefined) return known;
     let zz = 0.35;
     for (let i = 0; i < 40 && zz > 0; i++) {
@@ -411,7 +419,7 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt:
       if (s < 0.002) break;
       zz -= s;
     }
-    FRONT.set(key, zz + 0.004);
+    fronts.set(yy, zz + 0.004);
     return zz + 0.004;
   };
   const band = (y0: number, y1: number) => Math.max(y - y1, y0 - y);
