@@ -56,7 +56,11 @@ type E<T extends string, D = object> = { t: number; type: T; oi?: number; si?: n
  * `wait` how long it waited for the floor before it could start (left out when it did not wait).
  */
 /** `rate` is how fast the line is delivered when not as recorded (panic, drink); `dur` already allows for it. */
-type Spoken = { dur?: number; wait?: number; rate?: number };
+/**
+ * `take`: which recording of the line, when it is said more than once (the first plays if that one isn't
+ * recorded). `loud`: how loud it is said (1 = as recorded), when the scene says so; otherwise its words tell.
+ */
+type Spoken = { dur?: number; wait?: number; rate?: number; take?: number; loud?: number };
 
 export type SimEvent =
   /** `heard`: dispatch said it on the drive over; it is on the record but not played again at the scene. */

@@ -2,7 +2,16 @@ import { actorFor, actorTake, voiceCast, lineKey, type Vec3, type VoiceId } from
 import { record } from './ledger';
 import { getVolumes, sfx } from './sfx';
 import { occlusionAt } from './acoustics';
-import { clipSoon, duckRadio, hasClip, playClip, playMumble, playPcm, stopClips } from './clips';
+import {
+  type Delivery,
+  clipSoon,
+  duckRadio,
+  hasClip,
+  playClip,
+  playMumble,
+  playPcm,
+  stopClips,
+} from './clips';
 import { SpeechQueue, VOICE_GAP, type Channel, type Spoken } from './speechQueue';
 import { mouths } from './mouthTrack';
 
@@ -212,6 +221,7 @@ export function sayOnCue(
   captionOnly = false,
   awaitingReply = false,
   mic?: { samples: Float32Array; rate: number },
+  how?: Delivery,
 ): Spoken {
   const channel: Channel = voice === 'dispatch' ? 'radio' : 'voice';
   queue.reserve(seconds + (awaitingReply ? 1.65 : VOICE_GAP));
@@ -229,7 +239,7 @@ export function sayOnCue(
   let stop: () => void = () => undefined;
   const c =
     (mic && playPcm(mic.samples, mic.rate, vol)) ||
-    playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from, 0, slot);
+    playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from, 0, slot, undefined, how);
   if (c) stop = c.stop;
   else if (channel === 'voice' || actorFor(slot)) {
     // No recording yet: the caption carries the words and a murmur stands in for the voice. The
@@ -237,7 +247,7 @@ export function sayOnCue(
     const m =
       actorFor(slot) || captionOnly ? null : playMumble(voice, seconds, vol, from, text, !!occ?.cutoff);
     const take = actorTake(slot, voice, lineKey(text));
-    if ((take && !voiceCast.seconds[take]) || (!take && captionOnly && !clipSoon(text, voice, slot)))
+    if ((take && !voiceCast.seconds[take]) || (!take && captionOnly && !clipSoon(text, voice, slot, how)))
       record({
         kind: 'mumble',
         speaker: voice,
@@ -260,10 +270,21 @@ export function sayOnCue(
     // fetch it now and, if it lands while the line still has a while to run, swap the murmur for
     // the real voice, joining the line where it has got to.
     const began = performance.now() / 1000;
-    void clipSoon(text, voice, slot)?.then((ok) => {
+    void clipSoon(text, voice, slot, how)?.then((ok) => {
       const gone = performance.now() / 1000 - began;
       if (!ok || onCue[channel]?.id !== id || gone > seconds * LATE_JOIN) return;
-      const late = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from, gone, slot);
+      const late = playClip(
+        text,
+        voice,
+        vol,
+        occ ? occ.cutoff : undefined,
+        rate,
+        from,
+        gone,
+        slot,
+        undefined,
+        how,
+      );
       if (!late) return;
       m?.stop();
       stop = late.stop;

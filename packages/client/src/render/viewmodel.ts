@@ -1,5 +1,6 @@
 import { fistLook, shoveLook } from './handPunch';
 import type { HandPose as GestureHand } from './gestures';
+import { PAPERWORK } from './paperwork';
 import * as THREE from 'three';
 import { createCasings } from './casings';
 import { createHandMotion, type HandPose } from './handMotion';
@@ -11,6 +12,19 @@ import { createSprayRig } from './sprayModel';
 import { buildLongGuns } from './longGunModel';
 import type { LongGunId } from '@ci/sim';
 import { buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL, mats } from './weaponModels';
+
+/**
+ * A flat piece of paperwork in a fist held up to the lens: gripped by its near end, pointing ahead, its
+ * face tilted back so the officer (and the bodycam) can read it.
+ */
+const HOLD_TILT = 0.8;
+const HOLD_AT = new THREE.Matrix4()
+  .makeBasis(
+    new THREE.Vector3(0, Math.cos(HOLD_TILT), Math.sin(HOLD_TILT)),
+    new THREE.Vector3(0, -Math.sin(HOLD_TILT), Math.cos(HOLD_TILT)),
+    new THREE.Vector3(1, 0, 0),
+  )
+  .setPosition(0, 0.05, 0.03);
 
 export type ChestRig = {
   /** weapon 0 = holstered, 1 = pistol, 2 = taser, 3 = pepper spray; aim 0..1; recoil 0..1; bob from the camera rig. */
@@ -204,6 +218,20 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       camera.add(m);
     }
     return m;
+  };
+
+  // What a gesture hand holds, one per thing and side, made the first time it is needed.
+  const gestureProps = new Map<string, THREE.Object3D>();
+  const gestureProp = (kind: string, side: 'L' | 'R') => {
+    const key = `${kind}:${side}`;
+    let p = gestureProps.get(key);
+    if (!p) {
+      p = PAPERWORK[kind]!();
+      p.traverse((o) => (o.frustumCulled = false));
+      p.applyMatrix4(HOLD_AT);
+      gestureProps.set(key, p);
+    }
+    return p;
   };
 
   // A softer falloff than physical (decay 1.25, not 2): far things stay lit as before, but a wall or
@@ -543,12 +571,18 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     },
     gesture(hands) {
       for (const m of gestureHands.values()) m.visible = false;
+      for (const p of gestureProps.values()) p.visible = false;
       for (const h of hands) {
         const m = gestureHand(h.shape, h.side);
         m.visible = true;
         m.position.set(h.x, h.y, h.z);
         m.rotation.set(h.rx, h.ry, h.rz);
         m.scale.setScalar(1.15);
+        if (h.holds) {
+          const p = gestureProp(h.holds, h.side);
+          p.visible = true;
+          m.add(p);
+        }
       }
     },
     tug(t) {
