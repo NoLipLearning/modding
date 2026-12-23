@@ -44,14 +44,14 @@
       "temper": "calm",
       "look": {
         "sex": "f",
-        "skin": 14725260,
-        "top": 14259758,
-        "bottom": 2569295,
-        "hair": 9058848,
-        "build": "slim",
-        "outfit": "western",
+        "skin": 14923158,
+        "top": 7633004,
+        "bottom": 5720126,
+        "hair": 14999768,
+        "build": "heavy",
+        "outfit": "cardigan",
         "glasses": false,
-        "hairdo": "curly",
+        "hairdo": "bun",
         "old": true
       }
     }
@@ -522,24 +522,28 @@
             },
             {
               "who": "driver",
-              "say": "Hi."
+              "say": "Hi.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "So, what's going on with your truck?"
+              "say": "So, what's going on with your truck?",
+              "gap": 0.3
             },
             {
               "who": "driver",
-              "say": "It's been hit, and we're waiting to see if I can't find a bed for it. Short bed. It's drivable."
+              "say": "It's been hit, and we're waiting to see if I can't find a bed for it, a short bed. It's drivable.",
+              "gap": 0.4
             },
             {
               "who": "officer",
               "say": "Yeah, but it's not legal, 'cause you got a busted taillight.",
-              "gap": 0.1
+              "gap": 0.2
             },
             {
               "who": "officer",
-              "say": "You got your driver's license and insurance on you?"
+              "say": "You got your driver's license and insurance on you?",
+              "gap": 0.4
             },
             {
               "act": {
@@ -557,12 +561,13 @@
             },
             {
               "who": "officer",
-              "say": "How long ago has it been like that?"
+              "say": "How long ago has it been like that?",
+              "gap": 0.4
             },
             {
               "who": "driver",
               "say": "Probably about six months.",
-              "gap": 1.6
+              "gap": 1.0
             }
           ],
           "next": "six"
@@ -578,38 +583,42 @@
             },
             {
               "who": "officer",
-              "say": "Oh, okay. Well, you've had plenty time to get it fixed."
+              "say": "Oh, okay. Well, you've had plenty of time to get it fixed."
             },
             {
               "who": "driver",
               "say": "I've driven it up here a lot.",
-              "gap": 0.1
+              "gap": 0.2
             },
             {
               "who": "officer",
-              "say": "Okay. Well-"
+              "say": "Okay.",
+              "gap": 0.2
             },
             {
               "who": "driver",
-              "say": "I drive to Harlow. I drive to Pell. I stay up the interstate.",
-              "gap": 0
+              "say": "I drive it to Harlow. I drive it to Dunmore. I stay up at the interstate.",
+              "gap": 0.8
             },
             {
               "who": "officer",
               "say": "You live here in town?",
-              "gap": 3
+              "gap": 1.0
             },
             {
               "who": "driver",
-              "say": "No, my name's Dobbins. I live out on Old Mill Road."
+              "say": "No, my name's Dobbins. I live out on Old Mill Road.",
+              "gap": 0.3
             },
             {
               "who": "officer",
-              "say": "Dobbins, huh?"
+              "say": "Dobbins, huh?",
+              "gap": 0.4
             },
             {
               "who": "driver",
-              "say": "Yeah, Dobbins."
+              "say": "Yeah. Dobbins, huh.",
+              "gap": 0
             },
             {
               "act": {
@@ -621,13 +630,13 @@
             },
             {
               "who": "officer",
-              "say": "Got you.",
-              "gap": 2
+              "say": "Gotcha.",
+              "gap": 1.0
             },
             {
               "who": "officer",
               "say": "Related to Wade?",
-              "gap": 1
+              "gap": 0.8
             },
             {
               "act": {
@@ -637,7 +646,8 @@
             },
             {
               "who": "driver",
-              "say": "I'm his mother."
+              "say": "I'm his mother.",
+              "gap": 0.1
             },
             {
               "act": {
@@ -647,12 +657,13 @@
             },
             {
               "who": "officer",
-              "say": "Oh. Okay."
+              "say": "Oh. Okay.",
+              "gap": 0.2
             },
             {
               "who": "officer",
-              "say": "Driver's, insurance.",
-              "gap": 1
+              "say": "Driver's license and insurance.",
+              "gap": 0.6
             },
             {
               "act": {
@@ -662,8 +673,8 @@
             },
             {
               "who": "driver",
-              "say": "Did you see, did you see my only vehicle insurance-",
-              "gap": 4
+              "say": "Did you see if I only- Where's my insurance-",
+              "gap": 3.4
             },
             {
               "act": {
@@ -680,7 +691,7 @@
             {
               "who": "officer",
               "say": "Yeah, busted taillight seems to be a pattern with the Dobbinses.",
-              "gap": 2.5
+              "gap": 2.4
             },
             {
               "act": {
@@ -691,23 +702,27 @@
             },
             {
               "who": "driver",
-              "say": "Well, y'all had a headlight out on one of your cop cars the other night."
+              "say": "Well, y'all had a headlight out on one of your cop cars the other night.",
+              "gap": 0.2
             },
             {
               "who": "officer",
-              "say": "We did?"
+              "say": "We did?",
+              "gap": 0.1
             },
             {
               "who": "driver",
-              "say": "Yeah. Yeah, but I just thought I'd tell you."
+              "say": "Yeah, but I just thought I'd tell you.",
+              "gap": 0.1
             },
             {
               "who": "officer",
-              "say": "We should have-"
+              "say": "We should have.",
+              "gap": 0
             },
             {
               "who": "driver",
-              "say": "Yeah, I guess I should have.",
+              "say": "Yeah, I guess you should have.",
               "gap": 0
             },
             {
@@ -718,11 +733,13 @@
             },
             {
               "who": "officer",
-              "say": "All right, sit tight for me."
+              "say": "All right, sit tight for me.",
+              "gap": 0.2
             },
             {
               "who": "driver",
-              "say": "What are you going to-"
+              "say": "What are you going to do?",
+              "gap": 0.6
             }
           ],
           "fork": {
@@ -787,8 +804,8 @@
             },
             {
               "who": "officer",
-              "say": "Failed to yield. No.",
-              "gap": 2.5
+              "say": "Stay in the vehicle.",
+              "gap": 1.6
             },
             {
               "act": {
@@ -821,7 +838,7 @@
             },
             {
               "who": "driver",
-              "say": "Oh, yeah. We're just looking for a bed, because we can't find a short bed. I mean, my brother's looking for it, we're-",
+              "say": "Oh, yeah, and we're just looking for a bed, because we can't find a short bed. I mean, my brother's looking for it.",
               "gap": 0
             },
             {
@@ -837,20 +854,23 @@
             },
             {
               "who": "driver",
-              "say": "I don't know if I can get the light. Does, they've got lights on them, don't they? They do have lights in them, and they do work."
+              "say": "I don't know if I can get the light. They've got lights on them, don't they? They do have lights in them, and they do work.",
+              "gap": 0.2
             },
             {
               "who": "officer",
-              "say": "Well, your, it's broken.",
-              "gap": 0
+              "say": "Well, it's broken.",
+              "over": 1.2
             },
             {
               "who": "driver",
-              "say": "Yeah, I know it's broken."
+              "say": "Yeah, I know it's broken.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "You hit your brake lights, that white bulb's going to blind somebody at night."
+              "say": "So if you hit your brake lights, that white bulb's gonna blind somebody at night.",
+              "gap": 0
             },
             {
               "act": {
@@ -861,11 +881,13 @@
             },
             {
               "who": "driver",
-              "say": "Oh, okay. Well, can I put red tape on it? Would that work?"
+              "say": "Oh, okay. Well, can I put red tape on it? Will that work?",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "Yeah, but I don't think, I don't think red tape's going to help you there. You don't have enough plastic to tape over."
+              "say": "Yeah, but I don't think, I don't think red tape's gonna help you there. You don't have enough plastic to tape over.",
+              "gap": 0.1
             },
             {
               "act": {
@@ -875,19 +897,23 @@
             },
             {
               "who": "driver",
-              "say": "Well, you know, I kind of hate to buy one if I'm going to get the whole bed, and it's going to have everything on it."
+              "say": "Well, you know, I kind of hate to buy one if I'm gonna get the whole bed, and it's gonna have everything on it.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "I got you."
+              "say": "I gotcha.",
+              "gap": 0
             },
             {
               "who": "driver",
-              "say": "You know, I just don't want to spend the money."
+              "say": "You know, I just don't wanna spend the money.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "I understand."
+              "say": "I understand.",
+              "gap": 0
             },
             {
               "act": {
@@ -898,7 +924,8 @@
             },
             {
               "who": "driver",
-              "say": "And you know, I don't drive it to Texas. I don't drive it in the city. I go to Dunmore, Harlow. I'm going right now to check on cattle."
+              "say": "And you know, I don't drive it to Texas. I don't drive it in the city. I go to Dunmore, Harlow. I'm going right now to check on cattle.",
+              "gap": 0
             }
           ],
           "fork": {
@@ -934,12 +961,12 @@
             },
             {
               "who": "officer",
-              "say": "Well, I did issue a, for a defective equipment. It's eighty dollars. Uh, you have till September sixteenth to take care of this."
+              "say": "Okay. Well, I did issue you a, for a defective equipment. It's eighty dollars. You have until September sixteenth to take care of this."
             },
             {
               "who": "officer",
-              "say": "Uh, get you to sign there with the X's.",
-              "gap": 0.8
+              "say": "Get you to sign there with the X's.",
+              "gap": 0
             },
             {
               "act": {
@@ -951,7 +978,8 @@
             },
             {
               "who": "driver",
-              "say": "So, you don't even give a warning for this?"
+              "say": "So you don't even give a warning for this?",
+              "gap": 0
             }
           ],
           "fork": {
@@ -1002,7 +1030,8 @@
             },
             {
               "who": "officer",
-              "say": "Well, I'm not going to give you a warning for something you've been driving for six months."
+              "say": "Well, I'm not gonna give you a warning for something you've been driving for six months.",
+              "gap": 0
             },
             {
               "act": {
@@ -1013,24 +1042,28 @@
             },
             {
               "who": "driver",
-              "say": "But you, you've seen me in here. You've seen me in Harlow."
+              "say": "But you've seen me in here. You've seen me in Harlow.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "I haven't."
+              "say": "No, I haven't.",
+              "gap": 0
             },
             {
               "who": "driver",
-              "say": "You had to. I've been up here."
+              "say": "You had to have. I've been up here.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "Nope."
+              "say": "Nope.",
+              "gap": 0
             },
             {
               "who": "officer",
               "say": "Either way, I'm issuing you a citation. Sign there, please.",
-              "gap": 1
+              "gap": 0.6
             },
             {
               "act": {
@@ -1041,15 +1074,18 @@
             },
             {
               "who": "driver",
-              "say": "Well, I don't want to sign it, 'cause I don't want to do eighty dollars."
+              "say": "Well, I don't wanna sign it, because I don't wanna do eighty dollars.",
+              "gap": 0.2
             },
             {
               "who": "officer",
-              "say": "You don't want to sign it?"
+              "say": "You don't want to sign it?",
+              "gap": 0
             },
             {
               "who": "driver",
-              "say": "No, because I don't think that I deserve to pay eighty dollars for something that is fixable, and I can fix it. That's-"
+              "say": "No, because I don't think that I deserve to pay eighty dollars for something that is fixable, and I can fix it, if that's all you want to do.",
+              "gap": 0
             }
           ],
           "fork": {
@@ -1393,12 +1429,12 @@
             {
               "who": "officer",
               "say": "'Cause you're under arrest. Step out.",
-              "gap": 0.2
+              "gap": 0
             },
             {
               "who": "officer",
               "say": "Step out of the vehicle.",
-              "gap": 1.5
+              "gap": 0.4
             },
             {
               "act": {
@@ -1409,21 +1445,23 @@
             },
             {
               "who": "driver",
-              "say": "No, I'm not."
+              "say": "No, I'm not.",
+              "gap": 0
             },
             {
               "who": "officer",
               "say": "Step out.",
-              "gap": 0.1
+              "gap": 0
             },
             {
               "who": "driver",
-              "say": "No, I'm not.",
-              "gap": 0.1
+              "say": "No.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "Step out. I'm giving you a lawful order, step out."
+              "say": "Step out. I'm giving you a lawful order to step out.",
+              "gap": 0
             },
             {
               "window": 1
@@ -1452,23 +1490,28 @@
             },
             {
               "who": "officer",
-              "say": "Step out."
+              "say": "Step out.",
+              "gap": 0.2
             },
             {
               "who": "driver",
-              "say": "No."
+              "say": "No.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "You're under arrest."
+              "say": "You're under arrest.",
+              "gap": 0
             },
             {
               "who": "driver",
-              "say": "No, I'm not."
+              "say": "No, I'm not.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "I'm placing you under arrest. Step out."
+              "say": "I'm placing you under arrest. Step out.",
+              "gap": 0
             },
             {
               "act": {
@@ -1478,16 +1521,18 @@
             },
             {
               "who": "driver",
-              "say": "You're full of shit. 'Cause you're not taking me under no damn arrest.",
-              "gap": 0.1
+              "say": "You are full of shit, because you're not placing me under no damn arrest.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "Step out."
+              "say": "Step out.",
+              "gap": 0
             },
             {
               "who": "driver",
-              "say": "I'm not."
+              "say": "No, I'm not.",
+              "gap": 0
             }
           ],
           "next": "offer"
@@ -1506,18 +1551,14 @@
               }
             },
             {
-              "who": "dispatch",
-              "say": "Twelve?",
-              "gap": 1.5
-            },
-            {
-              "who": "driver",
-              "say": "No."
+              "who": "officer",
+              "say": "Twelve, Nine.",
+              "gap": 1.2
             },
             {
               "who": "officer",
-              "say": "Do not. Do not take off.",
-              "gap": 1.5
+              "say": "Do not, do not take off.",
+              "gap": 0.8
             },
             {
               "act": {
@@ -1528,8 +1569,8 @@
             },
             {
               "who": "driver",
-              "say": "Give me that and I'll sign it.",
-              "gap": 0.3
+              "say": "Oh, shut up and give me that and I'll sign it.",
+              "gap": 0.2
             }
           ],
           "fork": {
@@ -1577,7 +1618,17 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Step out. We're beyond that."
+              "say": "Step out."
+            },
+            {
+              "who": "driver",
+              "say": "No.",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "We're beyond that.",
+              "gap": 0
             }
           ],
           "next": "beyond"
@@ -1735,27 +1786,12 @@
               "gap": 3
             },
             {
-              "who": "dispatch",
-              "say": "Twelve, the occupant is going to be one-",
-              "gap": 1.2
-            },
-            {
-              "who": "officer",
-              "say": "We're going to be-",
-              "gap": 0
-            },
-            {
-              "who": "dispatch",
-              "say": "Twelve.",
-              "gap": 0.1
-            },
-            {
               "until": "nearYard",
               "max": 16
             },
             {
               "who": "officer",
-              "say": "Pulling into the gas company yard.",
+              "say": "We're gonna be pulling into the gas company yard.",
               "gap": 0.2,
               "if": "!boxedIn"
             },
@@ -1842,17 +1878,27 @@
             {
               "who": "officer",
               "say": "Get out of the car!",
-              "gap": 0.2
-            },
-            {
-              "who": "officer",
-              "say": "Get out of the car!",
-              "gap": 0.6
-            },
-            {
-              "who": "officer",
-              "say": "Get out of the car!",
               "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "Get out of the car!",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "Get out of the car!",
+              "gap": 0.3
+            },
+            {
+              "who": "officer",
+              "say": "Get out of the car!",
+              "gap": 1.3
+            },
+            {
+              "who": "officer",
+              "say": "Get out of the car!",
+              "gap": 2.4
             }
           ],
           "fork": {
@@ -2144,7 +2190,17 @@
           "id": "pull",
           "steps": [
             {
+              "who": "officer",
+              "say": "Get out of the car!",
+              "gap": 0
+            },
+            {
               "do": "pull"
+            },
+            {
+              "who": "driver",
+              "say": "You better leave me-",
+              "gap": 0.1
             },
             {
               "until": "pulledOut",
@@ -2158,23 +2214,18 @@
             },
             {
               "who": "officer",
-              "say": "Put your hands behind your back.",
-              "gap": 0.6
+              "say": "Put your hands behind your back!",
+              "gap": 1.2
             },
             {
               "who": "driver",
               "say": "Leave me alone!",
-              "gap": 0.1
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "Put your hands behind your back! Now!",
-              "gap": 0.1
-            },
-            {
-              "who": "driver",
-              "say": "I'm scared! Leave me alone! I mean it! Leave me alone!",
-              "gap": 1.5
+              "say": "Put your hands behind your back!",
+              "gap": 0
             },
             {
               "act": {
@@ -2184,8 +2235,8 @@
             },
             {
               "who": "officer",
-              "say": "Put your hands behind your back!",
-              "over": 0.9
+              "say": "Now!",
+              "gap": 0.6
             },
             {
               "act": {
@@ -2197,14 +2248,29 @@
               "flag": "tryKick"
             },
             {
-              "who": "officer",
-              "say": "Put your hands behind your back!",
-              "gap": 2.5
+              "who": "driver",
+              "say": "I said leave me alone! I mean it! Leave me alone!",
+              "gap": 1.0
             },
             {
               "who": "officer",
-              "say": "Lay down and put your hands behind your back! Now!",
-              "gap": 1
+              "say": "Put your hands behind your back!",
+              "gap": 2.4
+            },
+            {
+              "who": "officer",
+              "say": "Put your hands behind your back!",
+              "gap": 3.0
+            },
+            {
+              "who": "officer",
+              "say": "Lay down and put your hands behind your back!",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "Now!",
+              "gap": 0.3
             },
             {
               "act": {
@@ -2215,18 +2281,18 @@
             },
             {
               "who": "driver",
-              "say": "No!",
-              "gap": 0.6
+              "say": "I will stand up!",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "No, you will not. You're going to get it again.",
-              "gap": 0.4,
+              "say": "No, you will not. You're gonna get it again.",
+              "gap": 0,
               "if": "tasedHer"
             },
             {
               "who": "officer",
-              "say": "No, you will not. You're going to get tased.",
+              "say": "No, you will not. You're gonna get tased.",
               "gap": 0.4,
               "if": "!tasedHer"
             },
@@ -2325,14 +2391,19 @@
             },
             {
               "who": "officer",
+              "say": "Twelve, dispatch, go ahead and start E.M.S.",
+              "gap": 4
+            },
+            {
+              "who": "officer",
               "say": "Uh, taser deployed, one female in custody.",
-              "gap": 2,
+              "gap": 0.3,
               "if": "tasedHer"
             },
             {
               "who": "officer",
               "say": "Uh, one female in custody.",
-              "gap": 2,
+              "gap": 0.4,
               "if": "!tasedHer"
             },
             {
@@ -2343,44 +2414,61 @@
             {
               "who": "officer",
               "say": "Why didn't you just sign the damn ticket?",
-              "gap": 3
+              "gap": 4.0
             },
             {
               "who": "driver",
-              "say": "Because I thought my ticket was clear with me! Because I have been in jail forever with this thing! I've been on this too! Can you sign for me?"
+              "say": "Because I felt like nobody'd be there with me, because I have been in here forever with this thing, and I know I'm not going to pay for it.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "Do you realize you just got yourself in a whole lot more trouble?"
+              "say": "Do you realize you just got yourself in a whole lot more trouble?",
+              "gap": 0.8
             },
             {
               "who": "driver",
               "say": "For what?",
-              "gap": 1.2
+              "gap": 0.4
             },
             {
               "who": "officer",
-              "say": "For running."
+              "say": "For running.",
+              "gap": 0.1
             },
             {
               "who": "driver",
-              "say": "Oh, I didn't run."
+              "say": "Oh, I didn't run.",
+              "gap": 0
             },
             {
               "who": "driver",
-              "say": "I told you you weren't going to arrest me. I pulled in here thinking that you would not.",
-              "gap": 0.8
+              "say": "I told you you weren't gonna arrest me. I pulled in here thinking that you would not.",
+              "gap": 0.4
             },
             {
               "who": "officer",
-              "say": "Here.",
-              "gap": 1
-            },
-            {
-              "who": "officer",
-              "say": "Go ahead and, go ahead and roll to your, roll to your back.",
-              "gap": 1.5
-            },
+              "say": "Here, go ahead and, go ahead and roll to your, roll to your back.",
+              "gap": 1.0
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Help her sit up",
+                "next": "satUp",
+                "use": true
+              }
+            ],
+            "silence": {
+              "after": 4,
+              "next": "satUp"
+            }
+          }
+        },
+        {
+          "id": "satUp",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -2396,51 +2484,57 @@
             {
               "who": "driver",
               "say": "I'm trying.",
-              "gap": 0.1
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "Are you hurt?"
+              "say": "Are you hurt?",
+              "gap": 0.2
             },
             {
               "who": "driver",
-              "say": "Yeah, I'm hurt."
+              "say": "Yeah, I'm hurt.",
+              "gap": 0.2
             },
             {
               "who": "officer",
-              "say": "What hurts?"
+              "say": "What hurts?",
+              "gap": 0
             },
             {
               "who": "driver",
               "say": "Everything.",
-              "gap": 1
+              "gap": 0.2
             },
             {
               "who": "officer",
               "say": "All right, I got E.M.S. on the way. Just hang tight.",
-              "gap": 1
+              "gap": 0.8
             },
             {
               "who": "driver",
-              "say": "You got a what on the way?"
+              "say": "You got a what on the way?",
+              "gap": 0.2
             },
             {
               "who": "officer",
-              "say": "I got ambulance on the way to check you out.",
-              "gap": 0.1
+              "say": "I got an ambulance on the way to check you out.",
+              "gap": 0
             },
             {
               "who": "driver",
-              "say": "Ambulance? I don't need an ambulance."
+              "say": "Ambulance? I don't need an ambulance!",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "Well, you got tased, so they got to check you out.",
-              "if": "tasedHer"
+              "say": "Well, you got tased, so they gotta check you out.",
+              "if": "tasedHer",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "Well, you hit the ground, so they got to check you out.",
+              "say": "Well, you hit the ground, so they gotta check you out.",
               "if": "!tasedHer"
             },
             {
@@ -2450,48 +2544,48 @@
             },
             {
               "who": "officer",
-              "say": "Yeah."
+              "say": "Yeah.",
+              "gap": 0.2
             },
             {
               "who": "driver",
-              "say": "Well, I'm, my hip, like, oh, don't do the arms that way.",
-              "gap": 1.5
+              "say": "Well, I'm, my hip- Oh, don't do the arm that way.",
+              "gap": 1.0
             },
             {
               "who": "officer",
-              "say": "Well, how you want me to hold you up?"
+              "say": "Well, how do you want me to hold you up?",
+              "over": 0.6
             },
             {
               "who": "driver",
-              "say": "I don't know. Can you get me in front?"
+              "say": "I don't know. Can you get me in front?",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "How about you just lean up against my leg, all right?"
+              "say": "How about you just lean up against my leg, all right?",
+              "gap": 0
             },
             {
               "who": "driver",
               "say": "Lean up against your leg?",
-              "gap": 0.1
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "Yeah."
-            },
-            {
-              "who": "officer",
-              "say": "Wait for them to get here.",
-              "gap": 1
+              "say": "Yeah. Wait for them to get here.",
+              "gap": 0
             },
             {
               "who": "driver",
               "say": "I'll wait for them to get here.",
-              "gap": 0.8
+              "gap": 0.4
             },
             {
               "who": "driver",
               "say": "Can you pick me up?",
-              "gap": 1.5
+              "gap": 1.2
             },
             {
               "act": {
@@ -2503,17 +2597,36 @@
             },
             {
               "who": "helper",
-              "say": "You want some help?",
-              "gap": 5
+              "say": "Can we help you?",
+              "gap": 5.6
             },
             {
               "who": "officer",
-              "say": "Yeah, if you don't mind. Help me get her up."
-            },
+              "say": "Yeah, if you don't mind. Help me get her up.",
+              "gap": 0
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Lift her up",
+                "next": "up",
+                "use": true
+              }
+            ],
+            "silence": {
+              "after": 4,
+              "next": "up"
+            }
+          }
+        },
+        {
+          "id": "up",
+          "steps": [
             {
               "who": "officer",
               "say": "Here we go.",
-              "gap": 2
+              "gap": 0.4
             },
             {
               "act": {
@@ -2553,7 +2666,7 @@
             {
               "who": "officer",
               "say": "Yeah, ten-four, she's in custody.",
-              "gap": 3
+              "gap": 3.0
             },
             {
               "act": {
@@ -2564,13 +2677,14 @@
               }
             },
             {
-              "who": "onlooker",
+              "who": "officer",
               "say": "How long has this truck been around here like that?",
-              "gap": 4
+              "gap": 6
             },
             {
               "who": "officer",
-              "say": "Sir, you guys go stand over there."
+              "say": "Sir, you guys go stand over there.",
+              "gap": 0
             },
             {
               "act": {
@@ -2590,27 +2704,28 @@
             },
             {
               "who": "officer",
-              "say": "All you had to do is sign the ticket.",
-              "gap": 4
+              "say": "All you do is sign the ticket.",
+              "gap": 5.6
             },
             {
               "who": "dispatch",
-              "say": "Twelve, would you like a ten-"
+              "say": "Twelve, would you like any deputies to-",
+              "gap": 0.8
             },
             {
               "who": "officer",
               "say": "Hold on.",
-              "gap": 0
+              "gap": 1.4
             },
             {
               "who": "officer",
               "say": "Twelve, can you ten-nine that?",
-              "gap": 1.5
+              "gap": 0.8
             },
             {
               "who": "driver",
-              "say": "Do you realize something? Nobody wants to help-",
-              "gap": 0.1
+              "say": "Do you realize something? Nobody wants to-",
+              "gap": 0
             },
             {
               "who": "dispatch",
@@ -2620,7 +2735,7 @@
             {
               "who": "officer",
               "say": "Uh, negative, deputies can ten twenty-two. Probably going to need E.M.S. out here to check her out. Uh, if you can, go ahead and get a hold of the wrecker.",
-              "gap": 1.5
+              "gap": 1.8
             },
             {
               "who": "dispatch",
@@ -2629,8 +2744,8 @@
             },
             {
               "who": "officer",
-              "say": "All right, walk to my car now.",
-              "gap": 1
+              "say": "All right, walk to my car, ma'am.",
+              "gap": 1.2
             },
             {
               "act": {
@@ -2650,12 +2765,13 @@
             },
             {
               "who": "driver",
-              "say": "Can I shut my pickup off and-"
+              "say": "Can I shut my pickup off and-",
+              "gap": 0
             },
             {
               "who": "officer",
               "say": "I'll, I'll, I'll turn it off for you. Come on.",
-              "gap": 0
+              "over": 0.6
             },
             {
               "until": "atUnit",
@@ -2663,36 +2779,57 @@
             },
             {
               "who": "officer",
-              "say": "That's, that's the taser cord. They're going to get that out of you, all right?",
+              "say": "That's, that's the taser cord. They're gonna get that out of you, all right?",
               "gap": 0.5,
               "if": "tasedHer"
             },
             {
               "who": "driver",
               "say": "Get it out of me?",
-              "if": "tasedHer"
+              "if": "tasedHer",
+              "gap": 0
             },
             {
               "who": "officer",
               "say": "Yeah, there's two prongs in you.",
-              "if": "tasedHer"
+              "if": "tasedHer",
+              "gap": 0
             },
             {
               "who": "driver",
               "say": "Two prongs in me?",
-              "if": "tasedHer"
+              "if": "tasedHer",
+              "gap": 0
             },
             {
               "who": "driver",
-              "say": "Oh, good.",
-              "gap": 1.2,
+              "say": "Oh, cute.",
+              "gap": 0.2,
               "if": "tasedHer"
             },
             {
               "who": "officer",
               "say": "Go ahead and have a seat. I'll turn the air on, I'll let you cool down.",
-              "gap": 1.5
-            },
+              "gap": 2.4
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sit her in the back",
+                "next": "inBack",
+                "use": true
+              }
+            ],
+            "silence": {
+              "after": 5,
+              "next": "inBack"
+            }
+          }
+        },
+        {
+          "id": "inBack",
+          "steps": [
             {
               "do": "load"
             },
@@ -2710,7 +2847,7 @@
             {
               "who": "officer",
               "say": "That's, that's as much as we got.",
-              "gap": 0
+              "over": 0.4
             }
           ],
           "next": "argue"
@@ -2732,7 +2869,7 @@
             {
               "who": "driver",
               "say": "Because I knew that you would arrest me. And-",
-              "gap": 0.8
+              "gap": 0.2
             },
             {
               "who": "officer",
@@ -2761,8 +2898,8 @@
             },
             {
               "who": "driver",
-              "say": "Do you know that nobody, nobody wants to come to Millbrook for any reason whatsoever, because they know it's going to be an eighty dollar fine for some dumb something, all the time.",
-              "gap": 0.8
+              "say": "Do you know that nobody, nobody wants to come to Millbrook for any reason whatsoever, because they know it's gonna be an eighty dollar fine for some dumb something, all the time.",
+              "gap": 0
             }
           ],
           "fork": {
@@ -2830,21 +2967,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "The street. Harlow. 'Cause I'm going through Harlow right now to go to Amity.",
+              "say": "Hell, the streets. Harlow, 'cause I'm going through Harlow right now to go to Amity.",
               "gap": 0.1
             },
             {
               "who": "officer",
-              "say": "You may not like the laws-"
+              "say": "You may not like the laws-",
+              "over": 0.4
             },
             {
               "who": "driver",
               "say": "And I bought groceries.",
-              "gap": 0
+              "over": 0.4
             },
             {
               "who": "officer",
-              "say": "You may not like the laws, but we are going to enforce them. Whether that be in Millbrook, the county, or wherever. Okay?"
+              "say": "You may not like the laws, but we are gonna enforce them. Whether that be in Millbrook, the county, or wherever. Okay?",
+              "over": 0.6
             }
           ],
           "next": "enforce2"
@@ -2854,7 +2993,7 @@
           "steps": [
             {
               "who": "officer",
-              "say": "You guys are going to learn the hard way that we're not putting up with it.",
+              "say": "You guys are gonna learn the hard way that we're not putting up with it.",
               "gap": 1
             },
             {
@@ -2866,30 +3005,32 @@
             {
               "who": "driver",
               "say": "Who is you guys?",
-              "gap": 0.8
+              "gap": 0
             },
             {
               "who": "officer",
               "say": "Just the, just-",
-              "gap": 0.8
+              "gap": 0.2
             },
             {
               "who": "driver",
-              "say": "You're just, you're just two people in the Dobbinses-",
-              "gap": 0
+              "say": "You're just, you're just picking on the Dobbinses.",
+              "over": 0.6
             },
             {
               "who": "officer",
               "say": "The citizens, the citizens of Millbrook. All right?",
-              "gap": 0
+              "over": 0.4
             },
             {
               "who": "driver",
-              "say": "The citizens of Millbrook."
+              "say": "The citizens of Millbrook.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "You break the law in Millbrook, we're going to enforce it."
+              "say": "You break the law in Millbrook, we're gonna enforce it.",
+              "gap": 0
             },
             {
               "act": {
@@ -2900,26 +3041,28 @@
             },
             {
               "who": "driver",
-              "say": "Yeah."
+              "say": "Yeah.",
+              "gap": 0
             },
             {
               "who": "officer",
-              "say": "Whether you're a Dobbins or not."
+              "say": "Whether you're a Dobbins or not.",
+              "gap": 0.2
             },
             {
               "who": "driver",
               "say": "Mm-hm.",
-              "gap": 0.8
+              "gap": 0.6
             },
             {
               "who": "officer",
               "say": "Okay?",
-              "gap": 1
+              "gap": 1.2
             },
             {
               "who": "driver",
               "say": "No.",
-              "gap": 0.6
+              "gap": 0
             },
             {
               "act": {
@@ -2931,7 +3074,7 @@
             {
               "who": "driver",
               "say": "You did this. You did not have to taser me.",
-              "gap": 1,
+              "gap": 0.6,
               "if": "tasedHer"
             },
             {
@@ -2947,15 +3090,15 @@
             },
             {
               "who": "driver",
-              "say": "Yeah, I tried to kick you, 'cause I'm a country girl. Because no, I didn't like it.",
-              "gap": 1.5,
+              "say": "Yeah, I tried to kick you, because I'm a country girl. Because no, I didn't like it.",
+              "gap": 1.4,
               "if": "tryKick"
             },
             {
               "who": "officer",
-              "say": "And that's why, because of it.",
-              "gap": 0,
-              "if": "tryKick"
+              "say": "And you got tased because of it.",
+              "if": ["tryKick", "tasedHer"],
+              "over": 0.4
             },
             {
               "who": "driver",
@@ -2965,12 +3108,13 @@
             },
             {
               "who": "officer",
-              "say": "Well, next time, listen to what I'm telling you to do."
+              "say": "Well, next time, listen to what I'm telling you to do.",
+              "gap": 0
             },
             {
               "who": "officer",
               "say": "You're the one that escalated this. All you had to do was sign, and you would have been on your way.",
-              "gap": 1.5
+              "gap": 1.8
             },
             {
               "act": {
@@ -2980,12 +3124,13 @@
             },
             {
               "who": "driver",
-              "say": "Fine, an eighty dollar ticket that I had no business in even getting."
+              "say": "Sign an eighty dollar ticket that I had no business in even getting.",
+              "gap": 0
             },
             {
               "who": "officer",
               "say": "You told me you've been driving that for six months. That's half a year.",
-              "gap": 0.1
+              "gap": 0
             },
             {
               "act": {
@@ -2997,21 +3142,219 @@
             {
               "who": "driver",
               "say": "That's right.",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "Okay.",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "And every time that we try to find-",
+              "gap": 0
+            },
+            {
+              "flag": "halfYear"
+            }
+          ],
+          "next": "keys"
+        },
+        {
+          "id": "keys",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "backSeatAway",
+                "face": "resentful"
+              }
+            },
+            {
+              "wait": 5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "backSeat",
+                "face": "sideeye"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Did you get my keys?"
+            },
+            {
+              "who": "officer",
+              "say": "I left them in there for the tow driver.",
+              "gap": 0.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "disbelief"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "For the what?",
+              "gap": 0.3
+            },
+            {
+              "who": "officer",
+              "say": "They're gonna tow your car.",
+              "gap": 0.1
+            },
+            {
+              "who": "driver",
+              "say": "They're gonna tow my car?",
+              "gap": 0.1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "furious"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I'm not paying no tow!",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "Stay in the car.",
+              "gap": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "Leave my car here, then. I'm not paying a tow.",
+              "gap": 0.2
+            },
+            {
+              "who": "officer",
+              "say": "Do you know the owner here?",
+              "gap": 1.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "smug"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Yes, I do. Very well.",
+              "gap": 0.1
+            },
+            {
+              "who": "officer",
+              "say": "I'll talk to him.",
+              "gap": 0.4
+            },
+            {
+              "who": "driver",
+              "say": "Yes, and leave it here. I'm not paying a tow.",
+              "gap": 0.1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "backSeatAway",
+                "face": "resentful"
+              }
+            },
+            {
+              "wait": 7
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "backSeat",
+                "face": "pleading"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Can you get my phone and dial a number for me?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "I will not",
+                "say": "I will not.",
+                "next": "phoneNo"
+              },
+              {
+                "label": "Dial it",
+                "say": "Okay. What's the number?",
+                "next": "phoneYes"
+              }
+            ],
+            "silence": {
+              "after": 3,
+              "next": "willNot"
+            }
+          }
+        },
+        {
+          "id": "willNot",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I will not.",
+              "gap": 0.1
+            }
+          ],
+          "next": "phoneNo"
+        },
+        {
+          "id": "phoneNo",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "disbelief"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "No? No, I need to call and tell Gene, a cousin. I was picking him up.",
+              "gap": 0.1
+            },
+            {
+              "flag": "toldGene"
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "phoneYes",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I don't know it. It's in the phone.",
               "gap": 0.8
             },
             {
               "who": "officer",
-              "say": "Okay."
+              "say": "Where's the phone?"
             },
             {
               "who": "driver",
-              "say": "The whole time that we try to find-"
+              "say": "It's in the truck.",
+              "gap": 1
             },
             {
-              "flag": "halfYear"
+              "flag": "dialed"
             },
             {
-              "wait": 1.2
+              "wait": 3
             }
           ],
           "end": 5,
