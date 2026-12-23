@@ -16,6 +16,7 @@ import {
   type Vec3,
 } from '@ci/shared';
 import { mainSuspect } from './suspects';
+import { nearestPlayer } from './player';
 import { COMMANDS, radioCall } from './commands';
 import { say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropPhone, pullOut, setState, startExit } from './driver/actions';
@@ -232,6 +233,14 @@ const nodeNow = (w: World): SceneNode => {
   return def.nodes.find((n) => n.id === w.scene!.node)!;
 };
 const players = (w: World): Officer[] => w.officers.filter((o) => !o.ai && !o.away && o.alive);
+/** Whoever the scene was talking to is out of it (down, or dropped out): it goes on with the nearest one left. */
+function keepSomeone(w: World): void {
+  const s = w.scene!;
+  const o = w.officers[s.by];
+  if (s.on < 0 || (o?.alive && !o.away)) return;
+  const by = nearestPlayer(w, person(w, sceneNow(w)!.with ?? 'driver')?.pos ?? w.driver.pos);
+  if (by >= 0) s.by = by;
+}
 const armedPlayer = (w: World): boolean => players(w).some((o) => o.weapon !== 0);
 
 function word(w: World, text: string): boolean {
@@ -939,9 +948,8 @@ function begin(world: World): void {
   f.held = {};
   if (f.exchange) f.exchange = { step: 'done', reply: '', until: world.t };
   const p = person(world, def.with ?? 'driver')!;
-  const near = players(world).sort((a, b) => dist2d(a.pos, p.pos) - dist2d(b.pos, p.pos))[0]!;
   s.on = i;
-  s.by = world.officers.indexOf(near);
+  s.by = Math.max(0, nearestPlayer(world, p.pos));
   s.drawn = armedPlayer(world);
   s.seen = world.events.length;
   s.due = -1;
@@ -1009,6 +1017,7 @@ function lineNext(
 export function updateScene(world: World): void {
   const s = world.scene;
   if (!s || world.mission.endReason === 'scene') return;
+  keepSomeone(world);
   doBeats(world);
   if (sceneHeld(world)) putOff(world);
   const cause = offScript(world);

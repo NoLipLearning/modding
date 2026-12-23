@@ -1,3 +1,4 @@
+import { calledFirst } from '@ci/shared';
 import type { Recording } from './recorder';
 import type { Review } from './review';
 import { coverStory } from './coverStory';
@@ -119,7 +120,6 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   const toHospital = ev.some((e) => e.type === 'emsTransport');
 
   const fates: IaCard['fates'] = [];
-  const suspect = (rec.suspect ?? 'Driver').toLowerCase();
   let fate: string;
   if (r.dead)
     fate = pick(seed, 'dead', [
@@ -155,7 +155,7 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
       'Went home. Told everyone at dinner.',
       'Free to go. Innocent, and late for work.',
     ]);
-  fates.push({ who: `The ${suspect}`, fate });
+  fates.push({ who: calledFirst(rec.suspect), fate });
   for (const x of r.extras ?? []) {
     const f =
       x.outcome === 'custody'

@@ -118,3 +118,7 @@ costs you time, in the form "do this, because that happened".
   is in use, and give small rounded boxes to `Batch`, which draws them square past 44 m. `npx playwright test townBudget` shows the numbers.
 - What a test compares between two players has to come from the sim (Dec 23): the co-op check failed half the time because a radio line that waited for
   this computer's own sound to finish was left out of `lines()`. Both games agreed all along.
+- Say a suspect's label through `calledInText` (Dec 23): lowercasing it gave "the mr. rudd falls to the ground" in the video and "the dale" on the review.
+- A script that lets a player do something must have a way on when that player goes down or drops out half way (Dec 23): the truck in the gas
+  station fire stopped in the flames and the tailgate opened in empty air. `packages/sim/qa/coopNew.ts` plays two players against copies rebuilt from
+  snapshots and compares every field; add a new call to its list.

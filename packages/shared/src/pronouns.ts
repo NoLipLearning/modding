@@ -30,3 +30,20 @@ export function aboutPerson(text: string, sex: Sex | undefined): string {
         : to;
   });
 }
+
+/** First names on the calls whose suspect goes by one. Everybody else is what they are: "Shoplifter", "Man at the grill". */
+const NAMES =
+  /^(?:(?:mr|mrs|ms|miss|dr)\. |(?:chad|dale|danny|delphine|dennis|gary|glenn|gordon|kevin|len|miles|ricky|ron|walter)\b)/i;
+/** Whether a suspect's label (`roles.driver.label`) is their name. */
+export const isNamed = (label: string): boolean => NAMES.test(label);
+
+/**
+ * A suspect in the middle of a sentence, from their label: "the shoplifter", but "Mr. Rudd", not "the mr. rudd".
+ * A note in brackets ("Chad (the streamer)") is for the screen, not for saying.
+ */
+export function calledInText(label = 'Driver'): string {
+  const plain = label.replace(/\s*\(.*\)$/, '');
+  return isNamed(plain) ? plain : `the ${plain.toLowerCase().replace(/^the /, '')}`;
+}
+/** The same at the start of a sentence. */
+export const calledFirst = (label?: string): string => calledInText(label).replace(/^the /, 'The ');

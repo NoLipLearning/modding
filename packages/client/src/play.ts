@@ -50,6 +50,7 @@ import {
   tripping,
 } from '@ci/sim';
 import type { Coop } from './net/coop';
+import { eventsPast, sameScene } from './net/sameScene';
 
 /** What he throws at the grill: a pale green nobody would put on a brisket. */
 const POWDER = 0xa8f0c0;
@@ -297,7 +298,7 @@ export function createPlay(d: PlayDeps) {
     watching = -1;
     micStore.newCall();
     // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
-    seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
+    seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : eventsPast(w, !!net));
     d.views.setLevel(w.level);
     dress(w);
     // Anything built ahead that this call did not use goes.
@@ -1336,9 +1337,12 @@ export function createPlay(d: PlayDeps) {
     replaceShift(s: Shift): void {
       shift = s;
       const w = shiftWorld(s);
-      // The resync's copy of the current world has the same events: don't play them again.
-      seenIn.set(w, seen);
-      follow();
+      // The resync's copy of the current world has the same events, and the same blood, wires and hands on
+      // screen: nothing is played again and nothing is cleared.
+      if (sameScene(world, w)) {
+        world = w;
+        if (s.call === w) lastCall = w;
+      } else follow();
     },
     get coop() {
       return net;
@@ -1391,7 +1395,7 @@ export function createPlay(d: PlayDeps) {
       d.views.setTeammates(coop ? coop.names : [], coop ? coop.me : -1);
       dress(w);
       // Joining or coming back to a call already under way: its past is not replayed (every old shot and line at once).
-      seen = coop && w.t > 2 ? w.events.length : 0;
+      seen = eventsPast(w, !!coop);
       fistAt = null;
       shoveAt = -1;
       yankAt = -1;
