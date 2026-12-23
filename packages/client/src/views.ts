@@ -233,6 +233,21 @@ function whoIsThere(
   return all;
 }
 
+/** How an officer on foot stands: gun low or aimed, and down on bent knees when they crouch. */
+export function officerPose(o: Frame['officer']): number[] {
+  const pose = POSES.offLow.map((v, k) => v + ((POSES.offAim[k] ?? v) - v) * o.aimBlend);
+  if (o.crouch)
+    for (const [k, v] of [
+      [2, 0.3],
+      [4, -0.25],
+      [6, -0.3],
+      [9, -0.3],
+    ] as const)
+      pose[k]! += v;
+  if (o.crouch) pose[0] = 0.4;
+  return pose;
+}
+
 /** Poses a suspect's body (main or extra) from a frame: ragdoll, or animated and facing the officer. */
 /** Whether the body joins in: in a call we wrote (a Real Call's moves are the video's), with no weapon out. */
 function actingOf(
@@ -275,7 +290,7 @@ function placeSuspect(
   const eyes = attention.look(key, f.t, seed, d.gaze, !!d.attends);
   // What they feel shows whatever their hands are doing: on the ground, on the phone, behind a knife.
   const performance = d.ragdoll ? undefined : performanceAt(d.expression, f.t, d.face);
-  if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d));
+  if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d), f.t);
   else {
     h.root.position.set(d.pos.x, d.pos.y, d.pos.z);
     // Seated with the legs out in front: only the head turns to the window, or the turn
@@ -292,6 +307,7 @@ function placeSuspect(
       lookAt: eyes,
       eyes: eyesOf(h),
       ...(d.fingers ? { fingers: d.fingers } : {}),
+      ...(d.stride ? { stride: d.stride } : {}),
       ...actingOf(scene, f, d, d.face === 'pain' || d.face === 'out'),
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
       ...((d.pose[6] ?? 0) > 0.58 && (d.pose[9] ?? 0) > 0.58 ? { armsHeld: true } : {}),
@@ -673,24 +689,21 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           officerFace(h, i, o);
           return;
         }
-        h.root.position.set(o.pos.x, o.pos.y + (o.crouch ? -0.35 : 0), o.pos.z);
+        h.root.position.set(o.pos.x, o.pos.y, o.pos.z);
         h.root.rotation.set(0, o.yaw + Math.PI, 0);
-        const pose = actPose(
-          POSES.offLow.map((v, k) => v + ((POSES.offAim[k] ?? v) - v) * o.aimBlend),
-          acts[i],
-          f.t,
-        ) as number[];
+        const pose = actPose(officerPose(o), acts[i], f.t) as number[];
         // Live pose: legs walk and run when they move (backup and co-op partners used to glide).
         if (o.alive)
           h.applyLivePose(pose, {
             t: f.t,
             x: o.pos.x,
             z: o.pos.z,
-            yaw: o.yaw,
+            yaw: o.yaw + Math.PI,
             lookAt: null,
             armsHeld: o.weapon !== 0,
           });
-        else h.applyPose(POSES.down);
+        else
+          h.applyLivePose(POSES.down, { t: f.t, x: o.pos.x, z: o.pos.z, yaw: o.yaw + Math.PI, lookAt: null });
         h.gun.visible = o.alive && o.weapon !== 0;
         h.tools.set(o.weapon, o.recoil, f.t, recorded, o.lg);
         h.update(f.t);
@@ -764,6 +777,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           lookAt: eyes,
           eyes: eyesOf(h),
           ...(c.fingers ? { fingers: c.fingers } : {}),
+          ...(c.stride ? { stride: c.stride } : {}),
           ...actingOf(speechScene, f, c, !!civFace(civHit[i], f.t)),
         });
         h.update(f.t);

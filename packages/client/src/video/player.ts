@@ -31,7 +31,7 @@ import type { GameRenderer } from '../render/renderer';
 import type { ChestRig } from '../render/viewmodel';
 import { camOffClockAt, camOffLook, type CamOffLook } from '../render/camOff';
 import type { Gore } from '../render/gore';
-import type { WorldViews } from '../views';
+import { officerPose, type WorldViews } from '../views';
 import { createVideoControls } from '../ui/videoControls';
 import { frameAt, frameIndex, shotFrame } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
@@ -1021,10 +1021,18 @@ export function createVideoPlayer(d: VideoDeps) {
         d.chest.set(0, 0, 0, 0, 0, fo.fl);
       }
       if (wide) {
-        off.root.position.set(fo.pos.x, fo.pos.y - (fo.crouch ? 0.35 : 0), fo.pos.z);
+        off.root.position.set(fo.pos.x, fo.pos.y, fo.pos.z);
         off.root.rotation.y = fo.yaw + Math.PI;
-        const pose = POSES.offLow.map((v, i) => v + ((POSES.offAim[i] ?? v) - v) * fo.aimBlend);
-        off.applyPose(fo.seated ? POSES.sit : fo.alive ? pose : POSES.down);
+        if (fo.seated) off.applyPose(POSES.sit);
+        else
+          off.applyLivePose(fo.alive ? officerPose(fo) : POSES.down, {
+            t: f.t,
+            x: fo.pos.x,
+            z: fo.pos.z,
+            yaw: fo.yaw + Math.PI,
+            lookAt: null,
+            armsHeld: fo.weapon !== 0,
+          });
         off.gun.visible = fo.alive && !fo.seated && fo.weapon !== 0;
         off.tools.set(fo.weapon, fo.recoil, f.t, true, fo.lg);
         off.update(f.t);
