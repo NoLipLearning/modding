@@ -44,7 +44,7 @@ import {
   offTheGround,
 } from './struggle';
 
-import { seedOf, staggerPose, twitchPose } from '../unsteady';
+import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
 import { setOff, strideAmount, strideRate, strideUnder, WALK_FROM } from '../gait';
 import { sceneHeld, scenePose } from '../scene';
 import { temperPose } from './temper';
@@ -216,11 +216,16 @@ export function escape(world: World, car = false): void {
 }
 
 const SEED = seedOf('driver');
-/** How close he is to falling over as he goes: what the scene says, or a bad leg and a lot of blood gone. */
+/**
+ * How close he is to falling over as he goes: what the scene says, or a bad leg and a lot of blood gone. Hands
+ * in cuffs stay in them, and by himself he keeps a weapon steady and his hands up.
+ */
 function unsteady(d: World['driver']): number {
+  if (d.state === 'cuffed') return 0;
   const asked = d.stage?.walk?.stagger;
   if (asked !== undefined) return asked;
-  if (d.bleed <= 0 || d.hp <= 0 || d.gunOut || d.state === 'armed') return 0;
+  if (d.bleed <= 0 || d.hp <= 0 || d.gunOut || d.knifeOut) return 0;
+  if (d.state === 'armed' || d.state === 'hands_up') return 0;
   if (!legHurt(d, 'L') && !legHurt(d, 'R')) return 0;
   return d.hp < 50 || torsoHurt(d) ? 0.7 : 0.4;
 }
@@ -228,7 +233,13 @@ function unsteady(d: World['driver']): number {
 function twitchy(d: World['driver']): number {
   if (d.hp <= 0 || d.state === 'tased') return 0;
   if (d.stage?.twitch !== undefined) return d.stage.twitch;
-  if (d.temper.kind !== 'nervous' || (d.state !== 'standing' && d.state !== 'hands_up')) return 0;
+  if (
+    d.gunOut ||
+    d.knifeOut ||
+    d.temper.kind !== 'nervous' ||
+    (d.state !== 'standing' && d.state !== 'hands_up')
+  )
+    return 0;
   return clamp((d.mood.panic - 60) / 60, 0, 0.6);
 }
 
@@ -736,8 +747,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       ...(loose ? { loose } : {}),
     };
   }
+  if (d.state === 'cuffed') delete d.sway;
+  const sway = swayTo(d, d.stride ? loose : 0);
   strideUnder(out, d.stride, () => {
-    if (d.stride && loose) staggerPose(out, SEED, world.t, loose, walkedFor(world, d));
+    if (sway) staggerPose(out, SEED, world.t, sway, walkedFor(world, d));
     woundPose(d, out, world.t, d.stride ? d.runPhase : null);
     if (d.state === 'tased' && d.t < 1.2)
       for (let i = 2; i < 12; i++) out[i]! += world.rng.range(-0.08, 0.08);
@@ -746,7 +759,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       out[4]! -= d.flinch * 0.5;
     }
     layBeats(world, d, out);
-    twitchPose(out, SEED, world.t, twitchy(d));
   });
+  // On top of the swing of the arms, not instead of it.
+  twitchPose(out, SEED, world.t, twitchy(d));
   d.pose = out;
 }

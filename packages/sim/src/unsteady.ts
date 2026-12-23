@@ -1,4 +1,5 @@
-import { clamp } from '@ci/shared';
+import { clamp, damp } from '@ci/shared';
+import { DT } from './types';
 
 /**
  * People who are hurt, terrified or on something: an unsteady walk and twitches, laid over whatever pose they
@@ -31,6 +32,15 @@ export function surge(seed: number, t: number, amt: number): number {
 }
 /** How far off the straight line they head (radians). */
 export const weave = (seed: number, t: number, amt: number): number => amt * 0.75 * lurch(seed, 2, t, 0.7);
+
+/** Goes into a stagger, or out of one, over half a second. Returns how far in they are. */
+export function swayTo(p: { sway?: number }, amt: number): number {
+  const now = damp(p.sway ?? 0, amt, 4, DT);
+  if (now > 0.02) return (p.sway = now);
+  if (amt > 0) p.sway = now;
+  else delete p.sway;
+  return 0;
+}
 
 /**
  * Keeping their balance while they go: arms flung out to the sides, one up as the other drops, the chest

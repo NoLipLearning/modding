@@ -29,7 +29,7 @@ import { bystanderBeat } from '../dialogue/beats';
 import { promptDue } from '../dialogue/silence';
 import { say } from '../dialogue/floor';
 import { endDoing, layBeats, stageTick, walkedFor } from '../stage';
-import { seedOf, staggerPose, twitchPose } from '../unsteady';
+import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
 
 const RADIUS = 0.28;
 const WALK = 1.35;
@@ -254,11 +254,12 @@ export function updateCivilians(world: World): void {
         ...(loose ? { loose } : {}),
       };
     }
+    const sway = swayTo(c, c.stride ? loose : 0);
     strideUnder(out, c.stride, () => {
-      if (c.stride && loose) staggerPose(out, seedOf(c.id), world.t, loose, walkedFor(world, c));
+      if (sway) staggerPose(out, seedOf(c.id), world.t, sway, walkedFor(world, c));
       layBeats(world, c, out);
-      if (c.state !== 'down') twitchPose(out, seedOf(c.id), world.t, c.stage?.twitch ?? 0);
     });
+    if (c.state !== 'down') twitchPose(out, seedOf(c.id), world.t, c.stage?.twitch ?? 0);
     c.pose = out;
   }
 }

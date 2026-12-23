@@ -178,7 +178,8 @@ a taser, cuffs, a run, a fight. What they held falls to the ground; what they we
 - **Twitching:** `twitch` (0 to 1) on any act: from then on the head, shoulders, hands and back jerk in fits,
   whatever else they do, until an act says `twitch: 0`. 0.3 is somebody unwell, 1 is somebody losing it.
 - **By themselves:** a suspect bleeding from a leg staggers, and a `nervous` one in high panic twitches, in every
-  call. Both are in `packages/sim/src/unsteady.ts`.
+  call. Not with a weapon out, hands up or in cuffs (cuffs beat even a scene's `stagger`), tased or dead. Both are
+  in `packages/sim/src/unsteady.ts`.
 - **Hills:** a level with `terrain` (a grid of heights, `packages/shared/src/terrain.ts`) has sloping ground:
   people, bodies, shots, blood and shells follow it. Pieces stand at the height in their `pos.y`. Cars and
   walking paths ignore it, so keep roads flat. Every level without it stays exactly as it was.

@@ -2,8 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { pose } from '../src/skeleton';
 import { seedOf, staggerPose, surge, twitchPose, weave } from '../src/unsteady';
 import { damageDriver } from '../src/combat';
-import { emptyInput, step } from '../src/index';
+import { emptyInput, runAct, step } from '../src/index';
 import { makeWorld, runUntil } from './helpers';
+import type { World } from '../src/index';
 
 /** Thirty people, twenty seconds each: long enough for every tic to come round many times. */
 const PEOPLE = Array.from({ length: 30 }, (_, i) => seedOf(`person-${i}`));
@@ -92,5 +93,74 @@ describe('in an ordinary call', () => {
       }
     }
     expect(lurching).toBeGreaterThan(200);
+  });
+
+  /** The suspect sent over to the officer by a scene, whatever state he is in. */
+  const sent = (over: Partial<World['driver']>, act: object, shot = true) => {
+    const w = makeWorld({ driverMode: 'flee', seed: 1 });
+    w.officer.hp = 1e6;
+    w.officer.pos = { x: -2.6, y: 0, z: 14 };
+    w.driver.exitAt = 0;
+    expect(runUntil(w, (x) => x.driver.state === 'standing', 6)).toBe(true);
+    w.driver.hp = 1e4;
+    if (shot) damageDriver(w, 'leg', { part: 10, dir: { x: 0, y: 0, z: 1 } });
+    w.driver.ragdoll = null;
+    delete w.driver.fight;
+    w.driver.flinch = 0;
+    Object.assign(w.driver, over);
+    runAct(w, { who: 'driver', do: 'walk', to: 'officer', ...act } as never);
+    return w;
+  };
+  /** Every tick of the next `n` in which he is on the move. */
+  const walk = (w: World, over: Partial<World['driver']>, n: number, each: () => void) => {
+    let going = 0;
+    for (let i = 0; i < n; i++) {
+      step(w, emptyInput(w));
+      Object.assign(w.driver, over);
+      if (!w.driver.stride) continue;
+      going++;
+      each();
+    }
+    expect(going).toBeGreaterThan(n / 3);
+  };
+
+  test('a bad leg never pulls hands out of cuffs, off a knife or down from a surrender', () => {
+    for (const over of [
+      { state: 'cuffed' },
+      { state: 'standing', knifeOut: true },
+      { state: 'standing', gunOut: true },
+    ] as Partial<World['driver']>[]) {
+      const w = sent(over, {});
+      walk(w, over, 60, () => expect(w.driver.stride!.loose, JSON.stringify(over)).toBeUndefined());
+    }
+    // Not even when the scene asks for it: the cuffs win.
+    const cuffed = { state: 'cuffed' } as const;
+    const w = sent(cuffed, { stagger: 1 });
+    walk(w, cuffed, 60, () => expect(w.driver.stride!.loose).toBeUndefined());
+  });
+
+  test('a mild twitch leaves the arms swinging as they walk', () => {
+    const w = sent({}, { twitch: 0.3 }, false);
+    walk(w, {}, 60, () => expect(w.driver.stride!.held).toBeUndefined());
+  });
+
+  test('the arms never snap in and out of a stagger, however slowly they go', () => {
+    const w = sent({}, { pace: 0.65, stagger: 0.8 }, false);
+    let last = w.driver.pose.slice();
+    let most = 0;
+    let starts = 0;
+    let going = false;
+    for (let i = 0; i < 300; i++) {
+      step(w, emptyInput(w));
+      const p = w.driver.pose;
+      // Once he is there and settled he is his own man again (and runs for it).
+      if (!w.driver.stage?.walk && !w.driver.sway) break;
+      for (const k of [6, 7, 9, 10]) most = Math.max(most, Math.abs(p[k]! - last[k]!));
+      if (!!w.driver.stride !== going) starts++;
+      going = !!w.driver.stride;
+      last = p.slice();
+    }
+    expect(starts).toBeGreaterThan(0);
+    expect(most).toBeLessThan(0.45);
   });
 });
