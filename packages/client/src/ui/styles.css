@@ -2094,6 +2094,11 @@ input[type='text'] {
   animation: newsStamp 0.2s 0.65s ease-in forwards;
   pointer-events: none;
 }
+/* Clear paper for the stamp to land on, so it never covers the story. */
+.news.slam .newsHead,
+.news.slam .newsSub {
+  margin-right: 112px;
+}
 @keyframes newsStamp {
   to {
     opacity: 0.85;

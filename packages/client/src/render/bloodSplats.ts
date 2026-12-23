@@ -36,6 +36,9 @@ export function createBloodSplats(
   const make = (geo: THREE.BufferGeometry, mat: THREE.Material) => {
     const m = new THREE.InstancedMesh(geo, mat, max);
     for (let i = 0; i < max; i++) m.setMatrixAt(i, HIDDEN);
+    // Only slots in use are drawn: with no blood down, a splash shape costs nothing at all (all the
+    // hidden ones together were about 25,000 triangles in every view of a clean town).
+    m.count = 0;
     m.frustumCulled = false;
     m.receiveShadow = true;
     scene.add(m);
@@ -69,6 +72,7 @@ export function createBloodSplats(
   const touched = new Set<THREE.InstancedMesh>();
   const put = (mesh: THREE.InstancedMesh, i: number, mat: THREE.Matrix4) => {
     mesh.setMatrixAt(i, mat);
+    if (mat !== HIDDEN) mesh.count = Math.max(mesh.count, i + 1);
     touched.add(mesh);
   };
   const flush = () => {
@@ -106,6 +110,7 @@ export function createBloodSplats(
         if (shine) put(shine, i, HIDDEN);
       }
       flush();
+      for (const mesh of [...blood, ...ink, ...(shine ? [shine] : [])]) mesh.count = 0;
       shapeOf.fill(-1);
       head = 0;
       used = 0;
