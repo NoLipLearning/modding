@@ -75,7 +75,7 @@ const railFor = (world: World, route: string): Rail => {
 };
 
 /** Something of the officer's in the way: how far the nose can still go. */
-function roomAhead(world: World, car: Vehicle): number {
+export function roomAhead(world: World, car: Vehicle): number {
   const nose = car.half?.z ?? 2.4;
   let room = Infinity;
   const s = Math.sin(car.yaw);
@@ -93,14 +93,14 @@ function roomAhead(world: World, car: Vehicle): number {
   return room;
 }
 
-const raise = (world: World, name: string): void => {
+export const raise = (world: World, name: string): void => {
   if (world.mission.flags.includes(name)) return;
   world.mission.flags.push(name);
   world.events.push({ t: world.t, type: 'flag', name });
 };
 
 /** How far off somebody on foot in front of the nose is. */
-function personAhead(world: World, car: Vehicle): number {
+export function peopleAhead(world: World, car: Vehicle): number {
   const s = Math.sin(car.yaw);
   const c = Math.cos(car.yaw);
   const nose = car.half?.z ?? 2.4;
@@ -137,7 +137,7 @@ function straightOn(
   const manned = d.state === 'in_car' && d.hp > 0;
   if (!manned) car.speed = Math.max(0, car.speed - BRAKE * DT);
   else car.speed = Math.min(way.top, car.speed + (way.away ? PULL * 1.4 : way.top) * DT);
-  const room = Math.max(0, Math.min(personAhead(world, car), roomAhead(world, car)));
+  const room = Math.max(0, Math.min(peopleAhead(world, car), roomAhead(world, car)));
   car.speed = Math.min(car.speed, Math.sqrt(2 * BRAKE * room));
   const step = Math.min(car.speed * DT, room, way.ahead - was);
   if (room < 0.05) {

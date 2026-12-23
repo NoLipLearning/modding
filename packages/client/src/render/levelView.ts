@@ -224,6 +224,8 @@ export function buildLevelView(
   const pieces: { id: string; view: SetView; hidden: boolean }[] = [];
   /** Things lying in the stopped car. */
   const riders: THREE.Group[] = [];
+  /** The call has a barrier that moves: the town's own is hidden near it. */
+  let movingArm = false;
   const scatter = new Scatter();
   const hash2 = (a: number, b: number) => {
     const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -354,6 +356,7 @@ export function buildLevelView(
         piece.group.visible = !prm.gone;
         if (p.id) pieces.push({ id: p.id, view: piece, hidden: !!prm.gone });
         if (prm.rides) riders.push(piece.group);
+        if (prm.model === 'crossingArm') movingArm = true;
         break;
       }
       case 'car': {
@@ -368,6 +371,13 @@ export function buildLevelView(
   scatter.flush(root);
   const detail = only ? null : buildWorldDetail(level, root, maxAniso, props);
   props.flush(root, true);
+  let armHidden = false;
+  const townArms = (shown: boolean) => {
+    armHidden = !shown;
+    scene.traverse((o) => {
+      if (o.name === 'laneArm' && Math.abs(o.position.z + 82) < 6) o.visible = shown;
+    });
+  };
   const strobes: { light: THREE.Light; color: 'red' | 'blue'; peak: number }[] = [];
   const litNow = litLevel();
   const blinkers: { light: THREE.Light; peak: number }[] = [];
@@ -484,6 +494,7 @@ export function buildLevelView(
     groundKnife,
     doors,
     applyPieces(state, t) {
+      if (movingArm && !armHidden) townArms(false);
       for (const p of pieces) {
         const s = state?.[p.id];
         p.view.group.visible = s ? s.set !== 'gone' : !p.hidden;
@@ -520,6 +531,7 @@ export function buildLevelView(
     },
     dispose() {
       disposed = true;
+      if (movingArm) townArms(true);
       sounds?.dispose();
       scene.onBeforeRender = prevBefore;
       root.removeFromParent();

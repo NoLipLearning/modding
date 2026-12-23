@@ -1,3 +1,4 @@
+import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
 import { eyeState } from './render/attention';
 import * as THREE from 'three';
@@ -683,7 +684,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const h = motorists[i]!;
         const s = Math.sin(c.yaw);
         const k = Math.cos(c.yaw);
-        h.root.position.set(c.pos.x + SEAT.x * k + SEAT.z * s, 0, c.pos.z - SEAT.x * s + SEAT.z * k);
+        // The man in the rail truck sits higher up, and lifts a hand as he goes by.
+        h.applyPose(c.hirail ? POSES.sitHand : POSES.sit);
+        h.root.position.set(
+          c.pos.x + SEAT.x * k + SEAT.z * s,
+          c.hirail ? RAIL_TOP : 0,
+          c.pos.z - SEAT.x * s + SEAT.z * k,
+        );
         h.root.rotation.set(0, c.yaw, 0);
       });
       // The dropped weapon lies where it fell: the pistol or the knife.

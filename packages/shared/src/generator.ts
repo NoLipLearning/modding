@@ -68,6 +68,7 @@ const NOT_INHERITED = [
   'real',
   'pain',
   'stopCar',
+  'passing',
 ];
 
 type Obj = Record<string, unknown>;

@@ -19,6 +19,7 @@ import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
 import { runAct } from './stage';
+import { sendPassing } from './passing';
 import { driveOff, stopCar, stopCarMoving } from './stopCar';
 import { noteForce } from './combat';
 import { PULL_S } from './driver/ai';
@@ -542,6 +543,7 @@ function run(world: World, st: SceneStep): number {
   else if ('sound' in st) world.events.push({ t: world.t, type: 'scene', cue: 'sound', id: st.sound });
   else if ('act' in st) runAct(world, st.act);
   else if ('drive' in st) driveOff(world, st.drive);
+  else if ('pass' in st) sendPassing(world);
   else if ('window' in st) {
     const car = stopCar(world);
     if (car) car.windowTo = st.window;

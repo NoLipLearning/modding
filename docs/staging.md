@@ -60,6 +60,7 @@ place: `/ticket-stop.html?show=place` or `yard`, with `&eye=x,y,z&look=x,y,z`.
 | `carGlass`, `flipFlop`                          | broken headlight and window over 2 metres of road, and one shoe                                                                      |
 | `carBalloons`, `carBed`, `carToothbrush`        | inside a stopped car: put them `at` `suspectCar` with no `off`. They ride along when it rolls; set them `gone` before it drives away |
 | `carFoil`, `carBottle`, `carInsulin`, `aidBag`  | the slumped driver's front seat, one per story (`version`), and the first-aid bag on the curb                                        |
+| `crossingArm`, `weedyRails`                     | the barrier across the lane, from its hinge (`set`: `up`), and sixty metres of rust and grass over the rails                         |
 | `crumpledOnes`, `twelveCents`, `pennyDish`      | small things for a counter: set `off.y` to its height                                                                                |
 | `binderOpen`, `receipts`, `sneaker`, `pumpLock` | on the ground by a pump, and the lock hanging open on it                                                                             |
 

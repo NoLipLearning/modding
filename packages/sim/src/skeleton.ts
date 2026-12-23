@@ -121,6 +121,20 @@ export const POSES = {
     hipRx: -1.45,
     kneeR: 0.1,
   }),
+  /** At the wheel with the window-side hand up: the man in the rail truck. */
+  sitHand: pose({
+    hipsY: 0.68,
+    shLx: -0.8,
+    shLz: 1.9,
+    elL: -0.8,
+    shRx: -0.95,
+    shRz: 0.8,
+    elR: -0.55,
+    hipLx: -1.45,
+    kneeL: 0.1,
+    hipRx: -1.45,
+    kneeR: 0.1,
+  }),
   slump: pose({
     hipsY: 0.68,
     spineX: 0.42,

@@ -95,6 +95,8 @@ export const SceneStepSchema = z.union([
   z.object({ until: If, max: z.number().positive().optional(), ...Only }).strict(),
   /** The stopped car leaves by one of the call's routes (`stopCar`); flag `arrived:name` when it gets there. */
   z.object({ drive: z.string(), ...Only }).strict(),
+  /** What comes through on this call (`passing`) sets off; flag `passed` when it is clear. */
+  z.object({ pass: z.literal(true), ...Only }).strict(),
   /** The driver's window: 0 open, 1 shut. It takes a couple of seconds. */
   z.object({ window: z.number().min(0).max(1), ...Only }).strict(),
   /** The main suspect does something. */

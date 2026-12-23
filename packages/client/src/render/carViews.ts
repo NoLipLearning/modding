@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { trafficPlate } from '@ci/shared';
 import { TRUNK_OPEN_S, type Frame } from '@ci/sim';
 import { buildAmbulance } from './ambulance';
+import { buildRailTruck, RAIL_TOP } from './railKit';
 import { buildCar, currentLivery, type CarView } from './car';
 import { newMotion, skidding, stepMotion, type MotionState } from './carMotion';
 import { createSkidMarks } from './skidMarks';
@@ -16,6 +17,8 @@ type Live = {
   blue?: THREE.PointLight;
   head?: THREE.SpotLight;
   cabin?: THREE.PointLight;
+  /** The rail truck's orange light. */
+  beacon?: THREE.MeshToonMaterial;
   /** Body lean and bounce (drawn only), and where the rear tyres were while skidding. */
   motion?: MotionState;
   tyres?: { x: number; z: number }[] | null;
@@ -76,15 +79,21 @@ export function createCarViews(scene: THREE.Scene) {
   const keyOf = (c: Car) =>
     c.ambulance
       ? 'ambulance'
-      : c.police
-        ? c.suv
-          ? 'suv'
-          : `police:${currentLivery()}`
-        : `car${c.color ?? 0x6e7378}`;
+      : c.hirail
+        ? 'railTruck'
+        : c.police
+          ? c.suv
+            ? 'suv'
+            : `police:${currentLivery()}`
+          : `car${c.color ?? 0x6e7378}`;
 
   function add(c: Car): Live {
     const key = keyOf(c);
     if (c.ambulance) return { key, view: buildAmbulance(root) };
+    if (c.hirail) {
+      const view = buildRailTruck(root);
+      return { key, view, beacon: view.beacon };
+    }
     if (!c.police) {
       const view = buildCar(
         { x: 0, y: 0, z: 0 },
@@ -142,13 +151,18 @@ export function createCarViews(scene: THREE.Scene) {
         const seated = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 1.3;
         const sway = c.ambulance ? 0.8 : seated ? 0.45 : 1;
         l.tyres = skids.track(c, skidding(m, c.speed), l.tyres ?? null);
-        l.view.group.position.set(c.pos.x, (fl ? -0.035 : 0) + m.heave * sway, c.pos.z);
+        l.view.group.position.set(
+          c.pos.x,
+          (fl ? -0.035 : 0) + (c.hirail ? RAIL_TOP : 0) + m.heave * sway,
+          c.pos.z,
+        );
         l.view.group.rotation.order = 'YXZ';
         l.view.group.rotation.set(
           (bit(0) + bit(1) - bit(2) - bit(3)) * 0.012 + m.pitch * sway,
           c.yaw,
           (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02 + m.roll * sway,
         );
+        if (l.beacon) l.beacon.emissiveIntensity = 0.4 + 9 * Math.max(0, Math.sin(t * 7)) ** 3;
         if (l.view.rearDoor) l.view.rearDoor.rotation.y = c.rear ?? 0;
         const tr = l.view.trunk;
         if (tr) {

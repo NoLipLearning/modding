@@ -764,6 +764,14 @@ export const IncidentSchema = z
       })
       .strict()
       .optional(),
+    /**
+     * Something that comes through once when a scene says so (`{ "pass": true }`): the rail truck. It goes
+     * in a straight line at `top` m/s and stops for anyone in its way. Flag `passed` after `clear` metres.
+     */
+    passing: z
+      .object({ from: XZ, to: XZ, top: z.number().positive(), clear: z.number().positive() })
+      .strict()
+      .optional(),
     /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
     place: z.string().optional(),
     /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */

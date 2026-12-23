@@ -3,6 +3,8 @@ import type { World } from './types';
 
 /** The stopped car's id: its prop at the site, and the car itself on a call where it can leave. */
 export const STOP_CAR = 'sedan';
+/** Something that comes through a call once (see `passing.ts`). */
+export const PASSING = 'passing';
 /** Its prop: the place's own, or the map's. */
 export const parkedCar = (world: Pick<World, 'level' | 'site'>) =>
   world.site?.adds?.props?.find((p) => p.id === STOP_CAR) ?? world.level.props.find((p) => p.id === STOP_CAR);
