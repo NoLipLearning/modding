@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { gestureDur, gestureLook, petAt } from '../src/render/gestures';
 import { readDog, wantFor, type DogMode } from '../src/render/dogView';
 import { dogMotion } from '../src/render/k9Motion';
 
@@ -70,5 +71,29 @@ describe('the K9 model', () => {
           head = at.clone();
         }
       }
+  });
+});
+
+describe('the hand that pets him', () => {
+  it('ends up over his head wherever he looks, and never on an arm too long', () => {
+    for (const x of [-0.1, 0, 0.1, 0.2])
+      for (const y of [-0.45, -0.3])
+        for (let u = 0.6; u < 2.2; u += 0.1) {
+          const crown = { x, y, z: -0.45 };
+          const [h] = petAt(gestureLook('pet', u), u, crown);
+          // This is the wrist: the palm lies a hand's length further on.
+          expect(Math.hypot(h!.x - x, h!.z - crown.z)).toBeLessThan(0.27);
+          expect(h!.y).toBeGreaterThan(y);
+          expect(Math.hypot(h!.x, h!.y, h!.z)).toBeLessThan(0.65);
+        }
+  });
+  it('comes and goes without a jump', () => {
+    const crown = { x: 0.2, y: -0.4, z: -0.45 };
+    const at = (u: number) => petAt(gestureLook('pet', u), u, crown)[0];
+    for (let u = 0; u + 1 / 60 < gestureDur('pet'); u += 1 / 60) {
+      const a = at(u),
+        b = at(u + 1 / 60);
+      if (a && b) expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeLessThan(0.06);
+    }
   });
 });

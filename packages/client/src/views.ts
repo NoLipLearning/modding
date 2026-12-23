@@ -37,6 +37,8 @@ import { suspectSlot, siteExtrasOf, type CivilianDef, type Level, type SimEvent 
 
 export type WorldViews = {
   /** Loose things a call's scenes move about. */
+  /** The spot between the K9's ears, in the world, or null when he isn't here. */
+  dogCrown(out: THREE.Vector3): THREE.Vector3 | null;
   sceneProps: ReturnType<typeof createSceneProps>;
   /** The level on show; replaced by `setLevel`. */
   readonly level: LevelView;
@@ -422,6 +424,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     strips,
     crashes,
     sceneProps,
+    dogCrown: (out) => k9Dog?.crown(out) ?? null,
     setLevel(next) {
       sceneProps.apply(null, [], 0);
       if (next === levelData) return;

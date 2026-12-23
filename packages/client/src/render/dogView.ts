@@ -19,6 +19,8 @@ export type DogView = {
     at?: { x: number; z: number; yaw: number },
     eyes?: { x: number; z: number },
   ): void;
+  /** The spot between his ears, in the world: where a hand that pets him goes. */
+  crown(out: THREE.Vector3): THREE.Vector3 | null;
   dispose(): void;
 };
 
@@ -176,6 +178,13 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       if (jump) for (let i = 0; i < 30; i++) dog.step(0.05, want);
       else if (dt > 0) dog.step(dt, want);
       warm = false;
+    },
+    crown(out) {
+      const { head, ear } = dog?.bone ?? {};
+      if (!head || !ear || !root.visible) return null;
+      root.updateWorldMatrix(true, true);
+      head.worldToLocal(ear.getWorldPosition(out)).setX(0);
+      return head.localToWorld(out);
     },
     dispose() {
       gone = true;
