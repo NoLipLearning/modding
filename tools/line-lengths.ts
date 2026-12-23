@@ -153,10 +153,13 @@ function check(): void {
  * recordings sit at -14.7, and the measured bodycam has the other person about 1 dB under.
  */
 const CAST_LEVEL_DB = -15.7;
-const CAST_GAIN_MAX = 5;
+/** Some designed voices record very softly (Kara next door talks at -39 dB), so there is room for 24 dB. */
+const CAST_GAIN_MAX = 16;
+/** Past this gain the loudest moment may not go over full volume, or a soft take would crackle. */
+const CAST_GAIN_FREE = 5;
 
-/** The level of the voiced part of a clip, so a short word with a long tail isn't taken for a soft one. */
-function voicedLevel(file: string): number | null {
+/** The level of the voiced part of a clip and its loudest moment, so a short word with a long tail isn't taken for a soft one. */
+function voicedLevel(file: string): { level: number; peak: number } | null {
   const run = spawnSync(
     'ffmpeg',
     ['-v', 'error', '-i', file, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'],
@@ -168,15 +171,19 @@ function voicedLevel(file: string): number | null {
   );
   const frame = 800;
   const power: number[] = [];
+  let peak = 0;
   for (let i = 0; i + frame <= x.length; i += frame) {
     let e = 0;
-    for (let j = i; j < i + frame; j++) e += x[j]! * x[j]!;
+    for (let j = i; j < i + frame; j++) {
+      e += x[j]! * x[j]!;
+      peak = Math.max(peak, Math.abs(x[j]!));
+    }
     power.push(e / frame);
   }
   const top = Math.max(0, ...power);
   const voiced = power.filter((p) => p > top * 0.01);
   if (!voiced.length || top <= 0) return null;
-  return 10 * Math.log10(voiced.reduce((a, b) => a + b, 0) / voiced.length);
+  return { level: 10 * Math.log10(voiced.reduce((a, b) => a + b, 0) / voiced.length), peak };
 }
 
 /** A soft take is brought all the way up; one louder than talk is left alone, since it was probably meant. */
@@ -188,12 +195,14 @@ function castLevels(): void {
   let unreadable = 0;
   for (const id of Object.keys(cast.seconds).sort()) {
     const file = `${VOICE_DIR}/cast/${id}.m4a`;
-    const level = existsSync(file) ? voicedLevel(file) : null;
-    if (level === null) {
+    const heard = existsSync(file) ? voicedLevel(file) : null;
+    if (heard === null) {
       unreadable++;
       continue;
     }
-    const gain = Math.min(CAST_GAIN_MAX, 10 ** ((CAST_LEVEL_DB - level) / 20));
+    const wanted = 10 ** ((CAST_LEVEL_DB - heard.level) / 20);
+    const room = Math.max(CAST_GAIN_FREE, Math.min(CAST_GAIN_MAX, 1 / heard.peak));
+    const gain = Math.min(wanted, room);
     if (gain > 1.05) out[id] = round(gain);
   }
   writeFileSync(CAST_LEVELS, `${JSON.stringify(out, null, 0).replaceAll(',', ',\n')}\n`);
