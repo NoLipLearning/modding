@@ -1,13 +1,8 @@
 import * as THREE from 'three';
-import {
-  HAND_SHAPES,
-  handGeometry,
-  handMaterial,
-  paintHand,
-  type HandLook,
-  type HandShape,
-} from './handSculpt';
-import { Bag, GRIP, gripSpace, mats, v } from './weaponModels';
+import { HAND_SHAPES, handMaterial, paintHand, type HandLook, type HandShape } from './handSculpt';
+import { stillHand } from './handRig';
+import { cuffMesh, elbowMesh, limbMesh, placeCuff, solveArm, spanLimb } from './handSleeve';
+import { GRIP, gripSpace, v } from './weaponModels';
 
 /**
  * The officer's first-person hands on the tools: where each sculpted hand sits on the pistol, taser
@@ -22,6 +17,8 @@ export type Hands = {
    * magazine: `carry` is the magazine's floor plate in gun space, `carryW` 0..1 how much it holds it.
    */
   pose(tool: number, join: number, carry?: THREE.Vector3, carryW?: number): void;
+  /** Runs the arms back to the shoulders. `tool` is where the tool is in camera space; `pitch` as in handRig. */
+  arms(tool: THREE.Matrix4, pitch: number): void;
   /** Skin and glove colours. */
   setLook(look: HandLook): void;
   triangles: number;
@@ -73,43 +70,59 @@ export const HAND_PLACES = { rightGrip: RIGHT_GRIP, rightCan: RIGHT_CAN, leftJoi
 
 /** The officer's hands, sculpted, in the grips the three tools need. */
 export function buildHands(): Hands {
-  const M = mats();
   const group = new THREE.Group();
   const mat = handMaterial();
   let triangles = 0;
-  const hand = (shape: HandShape, left: boolean): THREE.Mesh => {
-    const mesh = new THREE.Mesh(handGeometry(shape, left), mat);
-    mesh.frustumCulled = false;
-    triangles += mesh.geometry.index!.count / 3;
-    return mesh;
-  };
-  /** A cuff and a sleeve running back from the wrist toward the elbow. */
-  const arm = (): THREE.Group => {
+  const meshes: THREE.Mesh[] = [];
+  const hand = (shape: HandShape, left: boolean): THREE.Group => {
     const g = new THREE.Group();
-    new Bag()
-      .limb(M.cuff, v(0, -0.024, 0), v(0, -0.062, 0), 0.045)
-      .limb(M.sleeve, v(0, -0.062, 0), v(0, -0.4, 0), 0.054)
-      .build(g);
+    for (const geo of stillHand(shape, left)) {
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.frustumCulled = false;
+      triangles += geo.index!.count / 3;
+      meshes.push(mesh);
+      g.add(mesh);
+    }
     return g;
   };
-  // The forearms run back, down and out of the bottom corners of the view, whatever the wrist does.
-  const DOWN = v(0, -1, 0);
-  const inv = new THREE.Quaternion();
-  const aimArm = (a: THREE.Group, handQuat: THREE.Quaternion, toElbow: THREE.Vector3): void => {
-    a.quaternion.setFromUnitVectors(DOWN, toElbow).premultiply(inv.copy(handQuat).invert());
+  // The arms run to the officer's own elbows and shoulders (handRig.ts), whatever the wrist does.
+  const arm = (flip: 1 | -1) => {
+    const cuff = cuffMesh(0.041, 0.042, true);
+    const fore = limbMesh(0.038, 0.056, [0.16, 0.12]);
+    const upper = limbMesh(0.056, 0.068, [0.12, 0]);
+    const elbow = elbowMesh(0.056);
+    const parts = [cuff, fore, elbow, upper];
+    group.add(...parts);
+    return (hand: THREE.Group, tool: THREE.Matrix4, pitch: number): void => {
+      for (const p of parts) p.visible = hand.visible;
+      if (!hand.visible) return;
+      back.set(0, -1, 0).applyQuaternion(hand.quaternion);
+      W.copy(hand.position).addScaledVector(back, 0.03).applyMatrix4(tool);
+      solveArm(flip, W, null, pitch, S, E);
+      // Back into the tool's own space, where the hands are.
+      inv.copy(tool).invert();
+      for (const p of [W, S, E]) p.applyMatrix4(inv);
+      spanLimb(upper, E, S);
+      elbow.position.copy(E);
+      back.set(0, -1, 0).applyQuaternion(hand.quaternion);
+      placeCuff(cuff, W, E, back, S.set(1, 0, 0).applyQuaternion(hand.quaternion), 0.016);
+      spanLimb(fore, W.set(0, 0.034, 0).applyQuaternion(cuff.quaternion).add(cuff.position), E);
+    };
   };
-  const R_ELBOW = v(0.2, -0.24, 0.34).normalize();
-  const L_ELBOW = v(-0.24, -0.22, 0.34).normalize();
+  const inv = new THREE.Matrix4();
+  const back = new THREE.Vector3();
+  const W = new THREE.Vector3();
+  const E = new THREE.Vector3();
+  const S = new THREE.Vector3();
   const right = new THREE.Group();
   const grip = hand(HAND_SHAPES.gripRight, false);
   const can = hand(HAND_SHAPES.can, false);
-  const rArm = arm();
-  right.add(grip, can, rArm);
+  const rArm = arm(1);
+  right.add(grip, can);
   const left = new THREE.Group();
-  const lArm = arm();
-  left.add(hand(HAND_SHAPES.supportLeft, true), lArm);
+  const lArm = arm(-1);
+  left.add(hand(HAND_SHAPES.supportLeft, true));
   group.add(right, left);
-  const meshes = [grip, can, left.children[0] as THREE.Mesh];
   const carryAt = new THREE.Vector3();
   return {
     group,
@@ -130,8 +143,10 @@ export function buildHands(): Hands {
         left.position.lerp(carryAt.copy(carry).add(LEFT_CARRY.offset), w);
         left.quaternion.slerp(LEFT_CARRY.quat, w);
       }
-      aimArm(rArm, right.quaternion, R_ELBOW);
-      aimArm(lArm, left.quaternion, L_ELBOW);
+    },
+    arms(tool, pitch) {
+      rArm(right, tool, pitch);
+      lArm(left, tool, pitch);
     },
     setLook(look) {
       for (const m of meshes) paintHand(m.geometry, look);

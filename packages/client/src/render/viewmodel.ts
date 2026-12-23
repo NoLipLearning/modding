@@ -1,13 +1,14 @@
 import { fistLook, shoveLook } from './handPunch';
 import type { HandPose as GestureHand } from './gestures';
 import { handProp } from './handProps';
-import { createJointedHand, type JointedHand } from './handRig';
+import { createJointedHand, stillHand, type JointedHand } from './handRig';
+import { ARMS_SCALE } from './handSleeve';
 import { POSES } from './handPoses';
 import * as THREE from 'three';
 import { createCasings } from './casings';
 import { createHandMotion, type HandPose } from './handMotion';
 import { createHandSway, type SwayIn, type SwayOut } from './handSway';
-import { HAND_SHAPES, handGeometry, handMaterial, paintHand, type HandLook } from './handSculpt';
+import { HAND_SHAPES, handMaterial, paintHand, type HandLook } from './handSculpt';
 import { buildHands } from './handGrips';
 import { createTaserRig, type TaserState } from './taserModel';
 import { createSprayRig } from './sprayModel';
@@ -132,16 +133,26 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const hand = new THREE.Group();
   hand.visible = false;
   camera.add(hand);
-  const offHand = new THREE.Mesh(handGeometry(HAND_SHAPES.point, true), handMaterial());
-  offHand.frustumCulled = false;
-  hand.add(offHand);
+  const offHand = stillHand(HAND_SHAPES.point, true);
+  for (const g of offHand) hand.add(new THREE.Mesh(g, handMaterial()));
+  hand.traverse((o) => (o.frustumCulled = false));
   // The officer's empty hands, every joint of them (handRig.ts): the gestures, the big hook and the shove.
   // One each side, taken by the first of those that wants it this frame.
   const jointed: Record<'L' | 'R', JointedHand> = { L: createJointedHand('L'), R: createJointedHand('R') };
   const taken = { L: false, R: false };
+  const arms = new THREE.Group();
+  arms.scale.setScalar(ARMS_SCALE);
+  camera.add(arms);
+  const looking = new THREE.Euler();
+  /** The tool has moved: the arms follow it. */
+  const armsFollow = () => {
+    vm.updateMatrix();
+    hands.arms(vm.matrix, pitchNow());
+  };
+  const pitchNow = () => looking.setFromQuaternion(camera.quaternion, 'YXZ').x;
   for (const j of [jointed.L, jointed.R]) {
     j.group.visible = false;
-    camera.add(j.group);
+    arms.add(j.group);
   }
   const handQ = new THREE.Quaternion();
   const handE = new THREE.Euler();
@@ -156,9 +167,12 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     [0, true],
     [1, false],
   ] as const) {
-    const m = new THREE.Mesh(handGeometry(HAND_SHAPES.fist, left), handMaterial());
-    paintHand(m.geometry, BARE);
-    m.frustumCulled = false;
+    const m = new THREE.Group();
+    for (const g of stillHand(HAND_SHAPES.fist, left)) {
+      paintHand(g, BARE);
+      m.add(new THREE.Mesh(g, handMaterial()));
+    }
+    m.traverse((o) => (o.frustumCulled = false));
     // Knuckles toward us: the hands come from his side and wrap the slide and the barrel.
     m.rotation.set(Math.PI / 2, i ? 0.5 : -0.5, i ? -0.4 : 0.4);
     m.position.set(i ? 0.035 : -0.035, i ? -0.02 : 0.015, i ? -0.1 : -0.15);
@@ -251,7 +265,18 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     wall: Infinity,
     fx: 1,
   };
-  let swayNow: SwayOut = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0, tuck: 0, low: 0 };
+  let swayNow: SwayOut = {
+    x: 0,
+    y: 0,
+    z: 0,
+    pitch: 0,
+    yaw: 0,
+    roll: 0,
+    lagYaw: 0,
+    lagPitch: 0,
+    tuck: 0,
+    low: 0,
+  };
   // Where each tool sits on the belt, as an offset from the drawn pose: [x, y, z, pitch, yaw, roll].
   // The pistol is on the right hip, the taser across on the left, the spray front and centre.
   const BELT: readonly (readonly [number, number, number, number, number, number])[] = [
@@ -271,7 +296,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     swayLook: () => swayNow,
     setHandLook(look) {
       hands.setLook(look);
-      paintHand(offHand.geometry, look);
+      for (const g of offHand) paintHand(g, look);
       jointed.L.setLook(look);
       jointed.R.setLook(look);
     },
@@ -406,6 +431,9 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       // Sway, tuck against a wall, low ready and nerves (none in the video or the menu, where there is no `dt`).
       const busy = recoil > 0.02 || reload > 0 || trig > 0 || taserNow.left > 0 || pose.up < 1;
       swayNow = sway.update({ ...move, aim: a, busy }, dt ?? 0);
+      // Bare hands trail a turn and ride your steps as the tools do.
+      arms.position.set(bx * 0.8, -by * 0.35, 0);
+      arms.rotation.set(swayNow.lagPitch, swayNow.lagYaw, swayNow.lagYaw * 0.5);
       vm.position.x += swayNow.x;
       vm.position.y += swayNow.y;
       vm.position.z += swayNow.z;
@@ -452,6 +480,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
           vm.updateMatrix();
         }
       }
+      if (weapon) armsFollow();
       // The flashlight is the pistol's weapon light while the pistol is up (otherwise the chest mount).
       // Mostly camera-forward so it still lights the scene at low ready.
       if (weapon === 1) {
@@ -480,6 +509,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     },
     camOff(lower, reach, press) {
       vm.position.y -= lower * 0.4;
+      if (vm.visible) armsFollow();
       vm.visible = vm.visible && lower < 1;
       hand.visible = reach > 0.001;
       hand.scale.setScalar(OFF_HAND.scale);
@@ -494,7 +524,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       if (!f.visible) return 0;
       // Knuckles forward.
       handQ.setFromEuler(handE.set(f.rx, f.ry, f.rz)).multiply(NOSE_DOWN);
-      jointed[side].pose(f, handQ, POSES.fist);
+      jointed[side].pose(f, handQ, POSES.fist, pitchNow());
       jointed[side].group.visible = taken[side] = true;
       return f.roll;
     },
@@ -505,7 +535,12 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
         if (taken[k]) continue;
         const flip = k === 'R' ? 1 : -1;
         const at = { x: 0.2 * flip, y: lerp(-0.6, -0.2, s.reach), z: lerp(-0.3, -0.52, s.reach) };
-        jointed[k].pose(at, handQ.setFromEuler(handE.set(0.15, Math.PI - 0.25 * flip, 0)), POSES.press);
+        jointed[k].pose(
+          at,
+          handQ.setFromEuler(handE.set(0.15, Math.PI - 0.25 * flip, 0)),
+          POSES.press,
+          pitchNow(),
+        );
         jointed[k].group.visible = taken[k] = true;
       }
     },
@@ -514,7 +549,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       for (const h of hands) {
         if (taken[h.side]) continue;
         const j = jointed[h.side];
-        j.pose(h, handQ.set(...h.q), h.fingers);
+        j.pose(h, handQ.set(...h.q), h.fingers, pitchNow());
         j.group.visible = true;
         if (h.holds) gestureProp(h.holds, h.side).visible = true;
       }
@@ -533,6 +568,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       vm.rotation.z += Math.sin(clock * 17) * 0.06 * w + t.jolt * t.side * 0.45;
       vm.rotation.x += Math.sin(clock * 13) * 0.04 * w + t.jolt * 0.2;
       vm.rotation.y += t.jolt * t.side * 0.25;
+      armsFollow();
     },
     muzzleWorld() {
       camera.updateMatrixWorld();
