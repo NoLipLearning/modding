@@ -145,7 +145,10 @@ test('the locker locks what the rank has not reached and remembers the pick', as
   expect(errors).toEqual([]);
 });
 
-test('pepper spray settles a suspect, and the first burst builds no new shader', async ({ page, errors }) => {
+test('pepper spray blinds a fighting suspect, and the first burst builds no new shader', async ({
+  page,
+  errors,
+}) => {
   await seed(page, 100);
   await openGame(page);
   await page.evaluate(() => {
@@ -183,10 +186,12 @@ test('pepper spray settles a suspect, and the first burst builds no new shader',
   await shot(page, 'pepper');
   const r = await page.evaluate(() => {
     const w = window.__ci.world();
-    return { state: w.driver.state, spray: w.events.some((e) => e.type === 'spray') };
+    const d = w.driver as unknown as { fight?: { blind?: number } };
+    return { blind: d.fight?.blind !== undefined, spray: w.events.some((e) => e.type === 'spray') };
   });
   expect(r.spray).toBe(true);
-  expect(r.state).toBe('kneeling');
+  // He is blinded first; whether he then kneels, runs or swings is up to him (pepper.test.ts).
+  expect(r.blind).toBe(true);
   expect(await page.evaluate(() => window.__ci.programs())).toBe(before);
   expect(errors).toEqual([]);
 });

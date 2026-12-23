@@ -168,6 +168,8 @@ test('a tased fighter struggles back up onto his hands and knees and gets to his
     const w = window.__ci.world();
     w.officer.pos.x = w.driver.pos.x + 3.4;
     w.officer.pos.z = w.driver.pos.z - 1;
+    // His dropped gun is out of the picture, or he goes for it instead of just getting up.
+    (w as unknown as { groundGun: { visible: boolean } }).groundGun.visible = false;
   });
   await page.evaluate(() => {
     const ci = window.__ci;

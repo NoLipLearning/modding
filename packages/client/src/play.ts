@@ -668,11 +668,15 @@ export function createPlay(d: PlayDeps) {
       voice === 'officer'
         ? undefined
         : speakerSlot(world?.incident.id ?? '', e, world?.driver.personality?.id);
+    // What was said is the sim's schedule, the same on every player's computer. A radio line that
+    // waits its turn below counts too: whether it waits depends on this computer's own sound.
+    if (e.dur !== undefined) {
+      spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
+      if (spokenLog.length > 400) spokenLog.shift();
+    }
     if (e.dur === undefined || ((voice === 'dispatch' || e.type === 'radio') && sceneIsTalking()))
       return say(e.text, voice, urgent, volume, from, slot);
     if (e.type === 'speak' && e.over) talkOver();
-    spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
-    if (spokenLog.length > 400) spokenLog.shift();
     // A shout is louder as well as quicker (the sim has already set how fast it is said).
     const loud = e.loud === undefined && voice !== 'dispatch' && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
     const checkin = e.type === 'ask' ? e.id.startsWith('check:') : e.type === 'speak' && !!e.checkin;
