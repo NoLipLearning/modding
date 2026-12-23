@@ -849,6 +849,11 @@
  },
  {
   "voice": "civilian",
+  "key": "boo-he-didnt-even-do-anything-d8872e",
+  "text": "Boo! He didn't even do anything! He's a dog!"
+ },
+ {
+  "voice": "civilian",
   "key": "boo-im-sending-this-to-everybody-5ff684",
   "text": "Boo! I'm sending this to everybody."
  },
@@ -14101,6 +14106,11 @@
  },
  {
   "voice": "civilian",
+  "key": "the-dog-what-did-the-dog-404545",
+  "text": "The dog?! What did the dog do?!"
+ },
+ {
+  "voice": "civilian",
   "key": "the-dogs-been-watching-the-brisket-5e56fa",
   "text": "The dog's been watching the brisket all day. The dog has a claim too."
  },
@@ -16703,6 +16713,11 @@
  },
  {
   "voice": "civilian",
+  "key": "you-shot-the-dog-oh-my-ca8a50",
+  "text": "You shot the dog! Oh my God, you shot the dog!"
+ },
+ {
+  "voice": "civilian",
   "key": "you-should-tell-this-to-him-26d33b",
   "text": "You should tell this to him. He just walked in.",
   "slots": [
@@ -17111,6 +17126,11 @@
   "voice": "dispatch",
   "key": "all-units-reminder-shift-change-is-fe7c69",
   "text": "All units, reminder: shift change is when the shift changes. We are not offering clarification."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-sergeant-biscuit-is-now-4d8908",
+  "text": "All units, Sergeant Biscuit is now on paid leave. With pay."
  },
  {
   "voice": "dispatch",
@@ -17999,6 +18019,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "k9-unit-9-biscuit-is-down-5a5d04",
+  "text": "K9 Unit 9: Biscuit is down! Who shot my dog? Who shot my dog?!"
+ },
+ {
+  "voice": "dispatch",
   "key": "k9-unit-9-biscuit-says-right-17a3d6",
   "text": "K9 Unit 9: Biscuit says right there. Behind that."
  },
@@ -18014,13 +18039,28 @@
  },
  {
   "voice": "dispatch",
+  "key": "k9-unit-9-hes-hit-hes-36d2be",
+  "text": "K9 Unit 9: he's hit, he's walking. Everybody stop shooting for a second!"
+ },
+ {
+  "voice": "dispatch",
   "key": "k9-unit-9-hes-sitting-that-f400ca",
   "text": "K9 Unit 9: he's sitting. That means somebody's in there."
  },
  {
   "voice": "dispatch",
+  "key": "k9-unit-9-hey-hey-thats-02ac3a",
+  "text": "K9 Unit 9: hey! Hey! That's my dog! Quit shooting my dog!"
+ },
+ {
+  "voice": "dispatch",
   "key": "k9-unit-9-knife-on-the-357f47",
   "text": "K9 Unit 9: knife on the ground, by the dog. Can somebody grab that, please?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-my-dogs-been-264008",
+  "text": "K9 Unit 9: my dog's been shot! I need a vet out here, right now!"
  },
  {
   "voice": "dispatch",
@@ -18066,6 +18106,11 @@
   "voice": "dispatch",
   "key": "k9-unit-9-sergeant-biscuit-has-4b8f43",
   "text": "K9 Unit 9: Sergeant Biscuit has him by the pants. It's just the pants. We think."
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-somebody-just-hit-9bc5bb",
+  "text": "K9 Unit 9: somebody just hit my dog with a car! It was one of ours!"
  },
  {
   "voice": "dispatch",
