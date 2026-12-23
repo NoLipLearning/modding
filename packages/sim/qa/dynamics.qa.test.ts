@@ -130,8 +130,7 @@ describe('suspect dynamics: struggle under force, then it resolves', () => {
     expect(outcomes.has('fought')).toBe(true);
   });
 
-  test('taser: a probe sometimes misses, some men tear the wires out, some stay down, all of them end up somewhere', () => {
-    let partial = 0;
+  test('taser: every hit puts him down, some men tear the wires out, some stay down, all of them end up somewhere', () => {
     let pulled = 0;
     let stayedDown = 0;
     let gotUp = 0;
@@ -146,11 +145,7 @@ describe('suspect dynamics: struggle under force, then it resolves', () => {
         w.officer.weapon = 2;
         for (let i = 0; i < 18; i++) step(w, { ...look(w), aim: true, weapon: 2 });
         step(w, { ...look(w), aim: true, weapon: 2, fire: true });
-        const e = w.events.find((x) => x.type === 'taser');
-        if (e?.type === 'taser' && e.partial) {
-          partial++;
-          continue;
-        }
+        expect(w.driver.state, `${intent} ${seed}`).toBe('tased');
         w.groundGun.visible = false;
         for (let i = 0; i < 30 * 14; i++) step(w, look(w));
         if (w.driver.fight?.probesOut) pulled++;
@@ -158,8 +153,6 @@ describe('suspect dynamics: struggle under force, then it resolves', () => {
         else if (w.driver.state === 'prone') stayedDown++;
       }
     }
-    expect(partial).toBeGreaterThan(0);
-    expect(partial).toBeLessThan(SEEDS.length * 2 * 0.3);
     expect(pulled).toBeGreaterThan(0);
     expect(gotUp).toBeGreaterThan(0);
     expect(stayedDown).toBeGreaterThan(0);

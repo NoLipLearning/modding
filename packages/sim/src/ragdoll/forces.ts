@@ -44,26 +44,60 @@ export function twitch(rd: Ragdoll, rng: Rng, strength: number): void {
   }
 }
 
-const SHAKERS = [P.elbowL, P.handL, P.elbowR, P.handR, P.kneeL, P.footL, P.kneeR, P.footR];
+/** How far each part shakes (m) when the current runs through it. The trunk only buzzes. */
+const SHAKES: readonly (readonly [number, number])[] = [
+  [P.handL, 0.022],
+  [P.handR, 0.022],
+  [P.elbowL, 0.014],
+  [P.elbowR, 0.014],
+  [P.footL, 0.016],
+  [P.footR, 0.016],
+  [P.kneeL, 0.01],
+  [P.kneeR, 0.01],
+  [P.head, 0.01],
+  [P.shoulderL, 0.007],
+  [P.shoulderR, 0.007],
+];
+/** Nothing on a tased body moves up faster than this (m/s): he shakes on the ground, he doesn't leave it. */
+const MAX_UP = 0.45;
 
 /**
- * A taser cycle running through the body: every muscle fires at once, about fourteen times a
- * second. Arms and legs drum, the trunk bucks off the ground like a landed fish, and the head only
- * rattles a little (the neck is locked, not loose). `t` is seconds into the cycle.
+ * A taser cycle running through the body: every muscle locked and shaking ten to thirteen times a second.
+ * Each part swings to and fro about where it is (this tick's swing takes last tick's back out), and the
+ * swings add up to nothing, so it can't throw him anywhere. It used to kick him upwards thirty times a
+ * second, and he jumped a metre in the air (Eric, Dec 23). `t` is seconds into the cycle, `held` while
+ * his muscles still keep him on his feet (they stop each swing by themselves).
  */
-export function convulse(rd: Ragdoll, rng: Rng, t: number, strength: number): void {
+export function convulse(rd: Ragdoll, t: number, power: number, held: boolean): void {
   rd.sleeping = false;
   rd.calmTime = 0;
-  const beat = Math.sin(t * 14 * Math.PI * 2) >= 0 ? 1 : -1;
-  // Limbs: opposite sides fire on opposite beats, so he drums rather than just vibrates.
-  SHAKERS.forEach((i, k) => {
-    const side = k % 4 < 2 ? 1 : -1;
-    const d = { x: rng.range(-0.6, 0.6), y: beat * side * 0.9 + 0.35, z: rng.range(-0.6, 0.6) };
-    const l = Math.hypot(d.x, d.y, d.z) || 1;
-    kick(rd, i, { x: d.x / l, y: d.y / l, z: d.z / l }, strength * rng.range(0.5, 1));
+  const swing = (k: number, a: number, axis: number, at: number) => {
+    const w = 2 * Math.PI * (10 + ((k * 3 + axis) % 5) * 0.7);
+    return at < 0 ? 0 : a * w * Math.cos(w * at + k * 2.4 + axis * 1.7);
+  };
+  const add = SHAKES.map(([, a], k) =>
+    [0, 1, 2].map((x) => {
+      const size = a * power * (x === 1 ? 0.3 : 1);
+      return swing(k, size, x, t) - (held ? 0 : swing(k, size, x, t - TICK));
+    }),
+  );
+  const mean = [0, 1, 2].map((x) => add.reduce((n, v) => n + v[x]!, 0) / add.length);
+  SHAKES.forEach(([i], k) => {
+    for (let x = 0; x < 3; x++) rd.prev[i * 3 + x]! -= (add[k]![x]! - mean[x]!) * H;
   });
-  // Trunk: hips and chest take turns bucking.
-  kick(rd, P.pelvis, { x: 0, y: beat, z: 0 }, strength * 0.55);
-  kick(rd, P.neck, { x: 0, y: -beat, z: 0 }, strength * 0.4);
-  kick(rd, P.head, { x: rng.range(-1, 1), y: 0, z: rng.range(-1, 1) }, strength * 0.15);
+  for (let o = 1; o < rd.pos.length; o += 3) rd.prev[o] = Math.max(rd.prev[o]!, rd.pos[o]! - MAX_UP * H);
+}
+
+/** Sets a rigid body going over about its feet: `w` radians a second toward (dx, dz), carried along by (vx, vz). */
+export function topple(rd: Ragdoll, dx: number, dz: number, w: number, vx: number, vz: number): void {
+  const fx = (rd.pos[P.footL * 3]! + rd.pos[P.footR * 3]!) / 2;
+  const fy = Math.min(rd.pos[P.footL * 3 + 1]!, rd.pos[P.footR * 3 + 1]!);
+  const fz = (rd.pos[P.footL * 3 + 2]! + rd.pos[P.footR * 3 + 2]!) / 2;
+  for (let o = 0; o < rd.pos.length; o += 3) {
+    const y = rd.pos[o + 1]! - fy;
+    const along = (rd.pos[o]! - fx) * dx + (rd.pos[o + 2]! - fz) * dz;
+    rd.prev[o] = rd.pos[o]! - (dx * w * y + vx) * H;
+    rd.prev[o + 1] = rd.pos[o + 1]! + w * along * H;
+    rd.prev[o + 2] = rd.pos[o + 2]! - (dz * w * y + vz) * H;
+  }
 }
