@@ -128,6 +128,29 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     ...(a.ems ? { ems: lerpEms(a.ems, b.ems, k) } : {}),
     ...(a.k9 ? { k9: a.k9 } : {}),
     ...(a.critters ? { critters: a.critters } : {}),
+    ...(a.fires ? { fires: a.fires } : {}),
+    ...(a.fireCrew ? { fireCrew: lerpCrew(a.fireCrew, b.fireCrew, k) } : {}),
+  };
+}
+
+function lerpCrew(
+  a: NonNullable<Frame['fireCrew']>,
+  b: Frame['fireCrew'],
+  k: number,
+): NonNullable<Frame['fireCrew']> {
+  return {
+    ...a,
+    men: a.men.map((m) => {
+      const n = b?.men.find((x) => x.i === m.i);
+      if (!n) return m;
+      return {
+        ...m,
+        x: lerp(m.x, n.x, k),
+        z: lerp(m.z, n.z, k),
+        yaw: m.yaw + wrapAngle(n.yaw - m.yaw) * k,
+        for: n.act === m.act ? lerp(m.for, n.for, k) : m.for,
+      };
+    }),
   };
 }
 

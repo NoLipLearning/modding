@@ -31,6 +31,7 @@ export const OUTFITS = [
   'workwear',
   'sweatshirt',
   'quilted',
+  'turnout',
 ] as const;
 /** A hairstyle a call can ask for; otherwise it comes from the person's colours. */
 export const HAIRDOS = ['short', 'long', 'buzz', 'bald', 'bun', 'curly', 'set', 'crop', 'bob'] as const;
@@ -38,7 +39,7 @@ export type Hairdo = (typeof HAIRDOS)[number];
 export type Outfit = (typeof OUTFITS)[number];
 
 /** Hats that come off on a head hit. */
-export const HATS = ['cap', 'visor', 'beanie', 'hardhat', 'headlamp'] as const;
+export const HATS = ['cap', 'visor', 'beanie', 'hardhat', 'headlamp', 'fireHelmet', 'chiefHelmet'] as const;
 export type Hat = (typeof HATS)[number];
 
 /** How dispatch says it ("red cap", "a bathrobe"), for descriptions. */
@@ -59,6 +60,7 @@ export const OUTFIT_WORDS: Record<Outfit, string> = {
   workwear: 'tan work clothes',
   sweatshirt: 'old sweatshirt',
   quilted: 'quilted vest over a work shirt',
+  turnout: 'firefighter gear',
 };
 export const HAT_WORDS: Record<Hat, string> = {
   cap: 'cap',
@@ -66,4 +68,6 @@ export const HAT_WORDS: Record<Hat, string> = {
   beanie: 'beanie',
   hardhat: 'hard hat',
   headlamp: 'headlamp',
+  fireHelmet: 'fire helmet',
+  chiefHelmet: 'white fire helmet',
 };

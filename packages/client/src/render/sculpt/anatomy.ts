@@ -437,6 +437,19 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number, shirt:
       put(vest, 0.012, Slot.wear);
       for (const y0 of [1.2, 1.34]) put(Math.max(vest, band(y0, y0 + 0.035)), 0.017, Slot.wearLight);
       break;
+    case 'turnout': {
+      // A firefighter's coat: thick, with two rings of tape, a storm flap shut with clasps, a stand-up collar.
+      put(Math.max(band(HEM_LOOSE, 1.6), y > 1.5 ? 0.09 - Math.hypot(x, z) : -1), 0.017, Slot.top);
+      for (const y0 of [1.15, 1.4]) {
+        put(band(y0, y0 + 0.058), 0.021, Slot.wear);
+        put(band(y0 + 0.021, y0 + 0.037), 0.023, Slot.wearLight);
+      }
+      put(Math.max(front, ax - 0.034, band(HEM_LOOSE, 1.56)), 0.024, Slot.topDark);
+      for (const by of [1.27, 1.34, 1.49])
+        put(Math.max(front, ax - 0.048, band(by, by + 0.022)), 0.033, Slot.wearDark);
+      put(Math.max(band(1.545, 1.635), Math.hypot(x, z + 0.01) - 0.15), 0.03, Slot.topDark);
+      break;
+    }
     case 'bartender':
     case 'biker': {
       // Open down the front in a V that shows the shirt.
@@ -605,7 +618,8 @@ function elbowSdf(x: number, y: number, z: number, v: Variant): number {
   if (v.longSleeves) {
     const sleeve = cone(x, y, z, 0, 0.0, 0, 0, -0.255, 0.008, 0.069, 0.058);
     if (sleeve <= fore) {
-      out.slot = y < -0.235 ? Slot.topDark : Slot.top;
+      out.slot =
+        v.wear === 'turnout' && y < -0.15 && y > -0.2 ? Slot.wear : y < -0.235 ? Slot.topDark : Slot.top;
       return sleeve;
     }
   }
@@ -756,7 +770,12 @@ function kneeSdf(xs: number, y: number, z: number, v: Variant, side: 1 | -1 = 1)
     out.slot = slot;
     return foot;
   }
-  out.slot = y < hem + 0.045 ? Slot.bottomHem : Slot.bottom;
+  out.slot =
+    v.wear === 'turnout' && y > hem + 0.07 && y < hem + 0.16
+      ? Slot.wear
+      : y < hem + 0.045
+        ? Slot.bottomHem
+        : Slot.bottom;
   return shin;
 }
 
@@ -869,7 +888,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
       head: false,
       sample: elbowSdf,
       bone: foreArmBone,
-      variantKey: arm,
+      variantKey: (v) => arm(v) + (v.wear === 'turnout' ? 't' : ''),
     },
     ['elbowL', 'elbowR'],
     [0.26, 1.29, 0],
@@ -907,7 +926,10 @@ export const SEGMENTS: readonly SegmentDef[] = [
     },
     ['kneeL', 'kneeR'],
     [0.1, 0.47, 0],
-  ).map((s) => ({ ...s, variantKey: (v: Variant) => footwear(v, s.side) })),
+  ).map((s) => ({
+    ...s,
+    variantKey: (v: Variant) => footwear(v, s.side) + (v.wear === 'turnout' ? 't' : ''),
+  })),
 ];
 
 export const SEGMENT_BY_NAME = new Map(SEGMENTS.map((s) => [s.name, s]));

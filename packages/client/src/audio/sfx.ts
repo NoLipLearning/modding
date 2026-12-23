@@ -548,7 +548,7 @@ function noiseSwell(
 }
 
 /** The synth pieces, for sound modules that live in their own files (see toolSounds.ts). */
-export const synth = { noiseHit, tone, log, out, bus: (): AudioNode | null => sfxBus };
+export const synth = { noiseHit, noiseSwell, tone, log, out, bus: (): AudioNode | null => sfxBus };
 
 /** Footstep recipes per ground material: [dur, f0, f1, vol, filter, q, extra crunch bursts]. */
 const STEPS: Record<Surface, [number, number, number, number, BiquadFilterType, number, number]> = {

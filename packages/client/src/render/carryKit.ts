@@ -4,6 +4,7 @@ import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
 import { CRASH_HOLDS, headphones } from './crashKit';
 import { FIRE_WEARS } from './fireKit';
+import { airTank, FIRE_HOLDS } from './fireCrewKit';
 import { boxCutter } from './pondKit';
 import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
 import { bikeLock, PUMP_HOLDS } from './pumpCallKit';
@@ -25,6 +26,7 @@ const H = Math.PI / 2;
 /** Things in a hand, standing on their base at the origin. */
 const HOLDS: Record<string, () => THREE.Group> = {
   ...ODDBALL_HOLDS,
+  ...FIRE_HOLDS,
   glass: () =>
     new PartKit()
       .add(paint(0x86aebc, 0.08), new THREE.CylinderGeometry(0.056, 0.042, 0.23, 12, 1, true), [0, 0.115, 0])
@@ -247,6 +249,7 @@ const q0 = new THREE.Quaternion();
 
 const WEARS: Record<string, Worn> = {
   ...FIRE_WEARS,
+  airTank: { on: 'spine', make: airTank },
   neckBrace: { on: 'neck', make: neckBrace },
   lanyard: { on: 'neck', make: lanyard },
   headphones: { on: 'neck', make: headphones },

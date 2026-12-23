@@ -283,3 +283,29 @@ Object.assign(window, {
   },
 });
 document.title = 'ready';
+/** &show=engine: Engine 1 beside the patrol SUV. &from=x,y,z &at=x,y,z place the camera. */
+if (show === 'engine') {
+  const { buildFireEngine } = await import('../render/fireEngine');
+  const e = buildFireEngine(scene);
+  e.lightMats!.red.emissiveIntensity = Number(q.get('lit') ?? 2);
+  e.lightMats!.blue.emissiveIntensity = Number(q.get('lit') ?? 2) / 2;
+  if (!q.has('solo')) {
+    const g = new THREE.Group();
+    g.position.set(3.4, 0, 0.6);
+    scene.add(g);
+    buildCar(
+      { x: 0, y: 0, z: 0 },
+      { color: 0x101216, police: true, headOn: true, type: 'patrolSuv', plate: 'HC-0012' },
+      g,
+    );
+  }
+  sun.position.set(5, 8, 7);
+  const v3 = (s: string) => new THREE.Vector3(...(s.split(',').map(Number) as [number, number, number]));
+  cam.position.copy(v3(q.get('from') ?? '7,2.6,9'));
+  cam.lookAt(v3(q.get('look') ?? '0.8,1.2,0'));
+  let n = 0;
+  scene.traverse((o) => (n += ((o as THREE.Mesh).geometry?.attributes.position?.count ?? 0) / 3));
+  renderer.shadowMap.enabled = true;
+  renderer.render(scene, cam);
+  document.title = `${Math.round(n)} triangles`;
+}

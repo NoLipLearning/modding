@@ -1,0 +1,448 @@
+import * as THREE from 'three';
+import type { SimEvent, Level } from '@ci/shared';
+import { crewPose, ENGINE_HALF, FIRE_CREW, jetAt, THROW_AT, type Frame } from '@ci/sim';
+import { buildHold } from './carryKit';
+import { CREW_LOOKS, hasTank, HOSE_MEN, toolOf } from './fireCrewKit';
+import { DIE_S, fire, type FireDraw, type Seat } from './fireKit';
+import { createHumanView, type HumanView } from './humanView';
+import { createPuffs } from './smokePuffs';
+import { paint } from './partKit';
+import { toon } from './style';
+import { createDrops } from './water/waterDrops';
+import { WaterGrid } from './water/waterGrid';
+import { createWaterSurface } from './water/waterSurface';
+
+/**
+ * What a fire and the people putting it out look like: flames, twelve firefighters, their hoses, the
+ * water in the air and on the ground, and the smoke it all leaves behind. Everything it needs is in
+ * the frame (`fires`, `fireCrew`), so co-op players and the incident video see the same thing. Water
+ * and smoke move on by themselves between frames, and start again when a replay jumps.
+ */
+const SMOKE = 0x3a3634;
+const STEAM = 0xe6e9ec;
+const DIRTY = 0xa3a2a2;
+/** Drops each jet throws a second, and the litres in one when it lands. */
+const RATE = 75;
+const LITRES = 0.3;
+/** The smoke that hangs about once it is out (seconds), and how far it spreads. */
+const HANG_S = 32;
+const SPREAD = 4.5;
+const MAX_FIRES = 4;
+const MAX_PUFFS = 110;
+const MAX_DROPS = 520;
+
+const HOSE_SEG = 46;
+const HOSE_SIDES = 6;
+const HOSE_R = 0.045;
+
+/** A hose lying on the ground: a tube bent afresh every frame, never rebuilt. */
+function createHose(scene: THREE.Object3D) {
+  const count = (HOSE_SEG + 1) * HOSE_SIDES;
+  const geo = new THREE.BufferGeometry();
+  const pos = new THREE.BufferAttribute(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const nor = new THREE.BufferAttribute(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('position', pos);
+  geo.setAttribute('normal', nor);
+  const index: number[] = [];
+  for (let i = 0; i < HOSE_SEG; i++)
+    for (let j = 0; j < HOSE_SIDES; j++) {
+      const a = i * HOSE_SIDES + j;
+      const b = i * HOSE_SIDES + ((j + 1) % HOSE_SIDES);
+      index.push(a, b, a + HOSE_SIDES, b, b + HOSE_SIDES, a + HOSE_SIDES);
+    }
+  geo.setIndex(index);
+  const mesh = new THREE.Mesh(geo, paint(0xe8d9a8));
+  mesh.name = 'fireHose';
+  mesh.frustumCulled = false;
+  mesh.castShadow = true;
+  mesh.visible = false;
+  scene.add(mesh);
+  const curve = new THREE.CatmullRomCurve3([], false, 'centripetal');
+  const [p, d, side, up] = [0, 1, 2, 3].map(() => new THREE.Vector3()) as [
+    THREE.Vector3,
+    THREE.Vector3,
+    THREE.Vector3,
+    THREE.Vector3,
+  ];
+  return {
+    mesh,
+    lay(points: THREE.Vector3[]) {
+      curve.points = points;
+      for (let i = 0; i <= HOSE_SEG; i++) {
+        curve.getPoint(i / HOSE_SEG, p);
+        curve.getTangent(i / HOSE_SEG, d);
+        side.set(d.z, 0, -d.x);
+        if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
+        side.normalize();
+        up.crossVectors(d, side).normalize();
+        p.y = Math.max(HOSE_R, p.y);
+        for (let j = 0; j < HOSE_SIDES; j++) {
+          const a = (j / HOSE_SIDES) * Math.PI * 2;
+          const [c, s] = [Math.cos(a), Math.sin(a)];
+          const n = i * HOSE_SIDES + j;
+          nor.setXYZ(n, side.x * c + up.x * s, side.y * c + up.y * s, side.z * c + up.z * s);
+          pos.setXYZ(n, p.x + nor.getX(n) * HOSE_R, p.y + nor.getY(n) * HOSE_R, p.z + nor.getZ(n) * HOSE_R);
+        }
+      }
+      pos.needsUpdate = nor.needsUpdate = true;
+    },
+  };
+}
+
+export type FireDepartment = {
+  /** The ground they will be standing on: its walls hold the water in. */
+  setLevel(level: Level): void;
+  /** `eye` is where the picture is seen from. */
+  apply(f: Frame, eye: { x: number; z: number }): void;
+  /** Yells open mouths; a soaking splashes. */
+  note(e: SimEvent): void;
+  /** The bodies there are so far. */
+  crew: readonly HumanView[];
+};
+
+export function createFireDepartment(scene: THREE.Scene): FireDepartment {
+  const crew: HumanView[] = [];
+  let level: Level | null = null;
+  let last = -1;
+  let grid: WaterGrid | null = null;
+  let surface: ReturnType<typeof createWaterSurface> | null = null;
+  /** Where the grid lies. */
+  let laid = '';
+  const puffs = createPuffs(MAX_PUFFS);
+  const drops = createDrops(MAX_DROPS, (x, y, z, r) => {
+    // On something: it bounces off. On the ground: it stays.
+    grid?.add(x, z, LITRES * (r / 0.045) ** 2, 0.18);
+    if (rnd() < 0.55) drops.burst(x, y, z, 2, 1.3, 0.022);
+    if (hot && rnd() < 0.05 && Math.hypot(x - hot.x, z - hot.z) < hot.size + 0.6)
+      puffs.add(x, 0.3, z, { up: 1.5, r: 0.2, grow: 0.9, life: 4, color: STEAM });
+  });
+  scene.add(puffs.mesh, drops.mesh);
+  const hoses = HOSE_MEN.map(() => ({ ...createHose(scene), nozzle: buildHold('fireNozzle')! }));
+  for (const h of hoses) {
+    h.nozzle.visible = false;
+    h.nozzle.rotation.order = 'YXZ';
+    scene.add(h.nozzle);
+  }
+  let hot: { x: number; z: number; size: number } | null = null;
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const spread = (r: number) => (rnd() - 0.5) * 2 * r;
+
+  // The flames, made once and moved to wherever something is burning.
+  const seats = Array.from({ length: 22 }, (_, i): Seat => {
+    const r = Math.sqrt((i + 0.5) / 22);
+    const a = i * 2.4;
+    return {
+      x: Math.cos(a) * r,
+      y: 0,
+      z: Math.sin(a) * r,
+      h: (0.8 + 0.5 * ((i * 37) % 10) * 0.1) * (1.2 - r * 0.6),
+    };
+  });
+  const flames: { draw: FireDraw; scorch: THREE.Mesh }[] = Array.from({ length: MAX_FIRES }, () => {
+    const draw = fire('fire', seats, 1.4, 1);
+    draw.group.visible = false;
+    const scorch = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2),
+      toon(0x17120f, { transparent: true, opacity: 0.8, depthWrite: false }),
+    );
+    scorch.visible = false;
+    scene.add(draw.group, scorch);
+    return { draw, scorch };
+  });
+
+  const owed: Record<string, number> = {};
+  /** How many of something to make now, at `rate` a second. */
+  const due = (key: string, rate: number, dt: number): number => {
+    const n = (owed[key] ?? 0) + rate * dt;
+    const whole = Math.floor(n);
+    owed[key] = n - whole;
+    return whole;
+  };
+  const threw = new Map<number, number>();
+  const yelling = new Map<number, { from: number; until: number }>();
+  let now = 0;
+
+  const restart = () => {
+    grid?.place(0, 0);
+    surface?.draw();
+    puffs.clear();
+    drops.clear();
+    laid = '';
+    threw.clear();
+    yelling.clear();
+  };
+  const layGrid = (x: number, z: number) => {
+    const key = `${x}|${z}`;
+    if (laid === key) return;
+    laid = key;
+    if (!grid) {
+      grid = new WaterGrid();
+      surface = createWaterSurface(grid);
+      scene.add(surface.mesh);
+    }
+    const solid = (level?.colliders ?? []).filter(
+      (b) => b.center.y - b.half.y < 0.2 && b.center.y + b.half.y > 0.3 && b.half.x + b.half.z > 0.8,
+    );
+    grid.place(
+      x,
+      z,
+      // Nowhere is dead flat: shallow dips, so it lies in puddles.
+      (px, pz) => 0.012 * (Math.sin(px * 1.1 + pz * 0.4) + Math.sin(pz * 1.4 - px * 0.5) + 2) * 0.5,
+      (px, pz) =>
+        solid.some((b) => Math.abs(px - b.center.x) < b.half.x && Math.abs(pz - b.center.z) < b.half.z),
+    );
+  };
+
+  const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+  function drawFires(f: Frame, dt: number, eye: { x: number; z: number }): void {
+    const fires = f.fires ?? [];
+    hot = null;
+    flames.forEach(({ draw, scorch }, i) => {
+      const x = fires[i];
+      scorch.visible = !!x && !x.own;
+      if (!x) {
+        draw.group.visible = false;
+        return;
+      }
+      const near = Math.hypot(x.x - eye.x, x.z - eye.z) < 60;
+      const alight = x.out === undefined ? 1 : Math.max(0, 1 - x.out / (DIE_S * 0.5));
+      if (x.out === undefined || x.out < 20) hot ??= x;
+      if (x.own) draw.group.visible = false;
+      else {
+        const size = x.size * 0.8;
+        scorch.position.set(x.x, 0.014, x.z);
+        scorch.scale.setScalar(size * 1.25 * Math.min(1, x.age / 3));
+        draw.group.position.set(x.x, x.y, x.z);
+        draw.group.scale.set(size, Math.max(0.7, size), size);
+        const whoomp = Math.max(0, 1 - Math.abs(x.age - 0.35) / 0.4);
+        draw.draw(f.t + i * 3, alight * (0.35 + 0.75 * x.heat) * Math.min(1, x.age / 0.3) + whoomp * 0.8, 0);
+      }
+      if (!near || dt <= 0) return;
+      const r = x.size * 0.7;
+      if (alight > 0.2)
+        for (let n = due(`s${i}`, x.own ? 1 : 2.4 + x.heat * 2, dt); n > 0; n--)
+          puffs.add(x.x + spread(r), x.y + 1.1 + x.heat, x.z + spread(r), {
+            up: 2,
+            r: 0.35,
+            grow: 0.6 + x.size * 0.25,
+            life: 4,
+            color: SMOKE,
+          });
+      // Water on it: great rolls of steam that go sideways, at everybody.
+      for (let n = due(`w${i}`, x.steam * 9, dt); n > 0; n--) {
+        const a = rnd() * Math.PI * 2;
+        puffs.add(x.x + spread(r), x.y + 0.4, x.z + spread(r), {
+          up: 0.9,
+          vx: Math.cos(a) * 1.8,
+          vz: Math.sin(a) * 1.8,
+          r: 0.3,
+          grow: 0.55 + rnd() * 0.4,
+          life: 5,
+          color: rnd() < 0.7 ? STEAM : DIRTY,
+        });
+      }
+      // And once it is out, you can't see a thing.
+      if (x.out !== undefined && x.out < HANG_S)
+        for (let n = due(`h${i}`, (x.own ? 3 : 6.5) * (1 - x.out / HANG_S), dt); n > 0; n--) {
+          const a = rnd() * Math.PI * 2;
+          const d = Math.sqrt(rnd()) * SPREAD * Math.min(1, 0.3 + x.out / 8);
+          puffs.add(x.x + Math.cos(a) * d, 0.5 + rnd() * 1.1, x.z + Math.sin(a) * d, {
+            up: 0.25,
+            vx: Math.cos(a) * 0.4,
+            vz: Math.sin(a) * 0.4,
+            r: 0.4,
+            grow: 0.6 + rnd() * 0.45,
+            life: 7,
+            color: rnd() < 0.5 ? DIRTY : STEAM,
+          });
+        }
+    });
+  }
+
+  function drawCrew(f: Frame, dt: number): void {
+    const c = f.fireCrew;
+    // One body a frame, while the engine is still on its way.
+    if (c && crew.length < FIRE_CREW) {
+      const i = crew.length;
+      const h = createHumanView(CREW_LOOKS[i]!, scene);
+      h.gun.visible = h.phone.visible = h.knife.visible = false;
+      h.root.visible = false;
+      if (hasTank(i)) h.carry.wear(['airTank']);
+      crew.push(h);
+    }
+    crew.forEach((h, i) => {
+      const m = c?.men.find((x) => x.i === i);
+      h.root.visible = !!m;
+      if (!m) return;
+      h.root.position.set(m.x, 0, m.z);
+      h.root.rotation.set(0, m.yaw, 0);
+      h.carry.hold(toolOf(i, m.act));
+      const legs = m.act === 'walk' || m.act === 'run' || m.act === 'panic' || m.act === 'bucketRun';
+      h.applyLivePose(crewPose(m.act, m.for, i), {
+        t: f.t,
+        x: m.x,
+        z: m.z,
+        yaw: m.yaw,
+        lookAt: null,
+        armsHeld: !legs || m.act !== 'run',
+      });
+      h.update(f.t);
+      const y = yelling.get(i);
+      const loud = y && f.t >= y.from && f.t < y.until;
+      const open = loud ? 2 + (Math.sin((f.t - y.from) * 19) > -0.3 ? 1 : 0) : 0;
+      h.setFace(m.act === 'down' ? 'out' : m.act === 'panic' || loud ? 'pain' : undefined, open);
+      if (dt <= 0) return;
+      if (legs && grid && !grid.dry && grid.depthAt(m.x, m.z) > 0.006)
+        for (let n = due(`f${i}`, 5, dt); n > 0; n--) {
+          grid.push(m.x, m.z, 1.6);
+          drops.burst(m.x, 0.05, m.z, 2, 1.1, 0.022);
+        }
+      if (m.act === 'extinguish')
+        for (let n = due('can', 5, dt); n > 0; n--)
+          puffs.add(m.x + Math.sin(m.yaw) * 0.8, 0.95, m.z + Math.cos(m.yaw) * 0.8, {
+            up: 0.1,
+            vx: Math.sin(m.yaw) * 3 + spread(0.4),
+            vz: Math.cos(m.yaw) * 3 + spread(0.4),
+            r: 0.09,
+            grow: 0.5,
+            life: 2.4,
+            color: 0xf4f6f8,
+          });
+      const before = threw.get(i) ?? 9;
+      const at = m.act === 'throw' ? m.for : 9;
+      threw.set(i, at);
+      if (at >= THROW_AT && at < 9 && before < THROW_AT)
+        for (let n = 0; n < 26; n++) {
+          const a = m.yaw + spread(0.22);
+          const s = 3.6 + rnd() * 2.8;
+          drops.throw(
+            m.x + Math.sin(m.yaw) * 0.6,
+            1.1 + spread(0.12),
+            m.z + Math.cos(m.yaw) * 0.6,
+            Math.sin(a) * s,
+            1.6 + rnd(),
+            Math.cos(a) * s,
+            0.04 + rnd() * 0.05,
+          );
+        }
+    });
+    drawHoses(f);
+  }
+
+  function drawHoses(f: Frame): void {
+    const car = f.cars?.find((x) => x.engine);
+    hoses.forEach((hose, n) => {
+      const m = f.fireCrew?.men.find((x) => x.i === HOSE_MEN[n]);
+      hose.mesh.visible = hose.nozzle.visible = !!m && m.act !== 'down';
+      if (!m || !hose.mesh.visible) return;
+      const [s, c] = [Math.sin(m.yaw), Math.cos(m.yaw)];
+      const low = m.act === 'fallen' || m.act === 'getUp';
+      const high = m.act === 'whip' ? 1.2 : 0.8;
+      // The nozzle points where the water goes, and the hands are on it.
+      const j = f.fireCrew?.jets.find((x) => x.man === m.i);
+      const flat = j ? Math.hypot(j.vx, j.vz) : 1;
+      hose.nozzle.position.set(m.x + s * 0.42, low ? 0.35 : high, m.z + c * 0.42);
+      hose.nozzle.rotation.set(j ? -Math.atan2(j.vy, flat) : 0.2, j ? Math.atan2(j.vx, j.vz) : m.yaw, 0);
+      const back = hose.nozzle.localToWorld(v(0, -0.05, -0.3));
+      const pts = [
+        back,
+        v(m.x - s * 0.05 - c * 0.26, low ? 0.2 : high * 0.85, m.z - c * 0.05 + s * 0.26),
+        v(m.x - s * 0.75 - c * 0.2, low ? 0.05 : 0.34, m.z - c * 0.75 + s * 0.2),
+        v(m.x - s * 1.35, 0.05, m.z - c * 1.35),
+      ];
+      const from = pts[3]!;
+      // The pump panel is in the middle of whichever side of the engine faces them.
+      let to = v(m.x - s * 7, 0.05, m.z - c * 7);
+      if (car) {
+        const [cs, cc] = [Math.sin(car.yaw), Math.cos(car.yaw)];
+        const sd = (m.x - car.pos.x) * cc - (m.z - car.pos.z) * cs > 0 ? 1 : -1;
+        const along = 0.55 - n * 0.35;
+        const spot = (out: number, y: number) =>
+          v(car.pos.x + cc * sd * out + cs * along, y, car.pos.z - cs * sd * out + cc * along);
+        to = spot(ENGINE_HALF.x + 0.75, 0.05);
+        const wall = spot(ENGINE_HALF.x - 0.02, 0.92);
+        wind(pts, from, to, n);
+        pts.push(to, spot(ENGINE_HALF.x + 0.32, 0.6), wall);
+      } else {
+        wind(pts, from, to, n);
+        pts.push(to);
+      }
+      hose.lay(pts);
+    });
+  }
+  /** Loops on the ground between two places, always the same ones for the same hose. */
+  function wind(pts: THREE.Vector3[], a: THREE.Vector3, b: THREE.Vector3, n: number): void {
+    const d = Math.hypot(b.x - a.x, b.z - a.z);
+    if (d < 0.8) return;
+    const [ux, uz] = [(b.x - a.x) / d, (b.z - a.z) / d];
+    const w = Math.min(0.9, d * 0.12) * (n % 2 ? -1 : 1);
+    for (const [k, off] of [
+      [0.25, 1],
+      [0.5, -0.8],
+      [0.75, 0.7],
+    ] as const)
+      pts.push(v(a.x + (b.x - a.x) * k + uz * w * off, 0.05, a.z + (b.z - a.z) * k - ux * w * off));
+  }
+
+  function drawWater(f: Frame, dt: number): void {
+    const c = f.fireCrew;
+    const spot = hot ?? f.fires?.[0];
+    if (c?.jets.length && spot) layGrid(spot.x, spot.z);
+    for (const j of c?.jets ?? []) {
+      if (!HOSE_MEN.includes(j.man)) continue;
+      const count = due(`j${j.man}`, RATE, dt);
+      for (let n = 0; n < count; n++) {
+        // Spread over the frame, so the stream is even at any frame rate.
+        const back = ((n + rnd()) / count) * dt;
+        const p = jetAt(j, back);
+        const w = 1 + spread(0.045);
+        drops.throw(
+          p.x,
+          p.y,
+          p.z,
+          j.vx * w + spread(0.25),
+          j.vy * w - 9.8 * back + spread(0.25),
+          j.vz * w + spread(0.25),
+          0.034 + rnd() * 0.022,
+          j.hit ? j.t - back : undefined,
+        );
+      }
+    }
+    drops.update(dt);
+    if (grid && surface && grid.update(dt)) surface.draw();
+  }
+
+  return {
+    crew,
+    setLevel(next) {
+      level = next;
+      restart();
+    },
+    note(e) {
+      if (e.type === 'yell') yelling.set(e.man, { from: e.t, until: e.t + e.dur });
+      else if (e.type === 'soaked' && Math.abs(e.t - now) < 0.5)
+        drops.burst(e.at.x, 1, e.at.z, e.man === undefined ? 8 : 22, 2.4, 0.035);
+    },
+    apply(f, eye) {
+      now = f.t;
+      const gap = f.t - last;
+      last = f.t;
+      if (gap < 0 || gap > 0.6) restart();
+      const dt = gap > 0 && gap <= 0.6 ? Math.min(gap, 0.1) : 0;
+      const busy = f.fires || f.fireCrew || drops.count() || puffs.count() || (grid && !grid.dry);
+      if (!busy && !crew.some((h) => h.root.visible)) {
+        for (const x of flames) x.draw.group.visible = x.scorch.visible = false;
+        return;
+      }
+      drawFires(f, dt, eye);
+      drawCrew(f, dt);
+      drawWater(f, dt);
+      puffs.update(dt);
+    },
+  };
+}

@@ -14,6 +14,7 @@ import {
 } from '@ci/director';
 import { callLooks, darkAt, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
+import { createFireSound, WET_S, yellerName } from '../audio/fireSound';
 import { createPieceSounds } from '../audio/pieceSounds';
 import { raccoonChatter, raccoonEvent } from '../audio/raccoonSounds';
 import { sceneSound } from '../audio/sceneSound';
@@ -122,6 +123,8 @@ export function createVideoPlayer(d: VideoDeps) {
   const exporter = createExporter(d.screen);
   const partyMusic = createPieceMusic();
   const pieceSounds = createPieceSounds();
+  const fireSound = createFireSound();
+  let wetAt = -99;
   let cutaway = createCutaway(d.views.level.root);
   let cutRoot = d.views.level.root;
   let rec: Recording | null = null;
@@ -344,6 +347,9 @@ export function createVideoPlayer(d: VideoDeps) {
       });
     else if (e.type === 'radio')
       captions.push({ who: 'DISPATCH', text: e.text, until: e.t + heldFor(e, 4.5) });
+    else if (e.type === 'yell' && e.words && !captions.some((c) => c.until > e.t))
+      captions.push({ who: yellerName(e.man), text: e.words, until: e.t + e.dur + 0.3 });
+    else if (e.type === 'soaked' && e.man === undefined && (e.oi ?? 0) === camIdx) wetAt = e.t;
     if (captions.length > 2) captions.shift();
     if ((e.type === 'officerHit' || e.type === 'critterBite') && (e.oi ?? 0) === camIdx) lastHit = e.t;
     if (delayImpact && e.t === delayImpact.t) pendingImpact.push(e);
@@ -351,6 +357,7 @@ export function createVideoPlayer(d: VideoDeps) {
     d.views.officerAct(e);
     tools.event(e, live, camIdx);
     if (!live) return;
+    fireSound.event(e, d.views.camera.position);
     if (e.type === 'shot') {
       const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;
       if (mate) {
@@ -421,6 +428,7 @@ export function createVideoPlayer(d: VideoDeps) {
     phaseT = 0;
     frozen = null;
     lastHit = -99;
+    wetAt = -99;
     flash = 0;
     d.gore.reset();
     tools.reset();
@@ -971,6 +979,7 @@ export function createVideoPlayer(d: VideoDeps) {
       );
       partyMusic.update(live && !dark ? musicPiece(level?.props) : undefined, f.pieces, cam.position);
       if (live && !dark) pieceSounds.update(level?.props, f.pieces, f.t);
+      if (live && !dark) fireSound.update(f);
       tools.pose(fo, camIdx, t, r.bobX * 0.6, r.bobY, live ? dt * speed : 0);
       if (camOff) d.chest.camOff(camOff.lower, camOff.reach, camOff.press);
       const sec = !reconstruction && !dashOn && !dog && phase === 'play' ? secAt(f, fo) : null;
@@ -1080,6 +1089,7 @@ export function createVideoPlayer(d: VideoDeps) {
         recon: orbit,
         fade: camOff?.black || (dark && !secOn) ? 1 : 0,
         drops: d.gore.lens,
+        wet: dashOn || dog || secOn ? 0 : Math.max(0, 1 - Math.max(0, t - wetAt) / WET_S),
       },
       dt,
     );

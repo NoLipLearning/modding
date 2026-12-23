@@ -316,6 +316,7 @@ const LONG_SLEEVES = new Set([
   'workwear',
   'sweatshirt',
   'quilted',
+  'turnout',
 ]);
 /** Shirts worn tucked into a belt; the rest hang loose over the waistband. */
 const TUCKED = new Set(['suit', 'polo', 'western', 'workwear', 'bartender', 'apron']);
@@ -377,6 +378,7 @@ export function shoeFor(c: SculptColors): Shoe {
     case 'workwear':
     case 'biker':
     case 'hivis':
+    case 'turnout':
       return 'boot';
     case 'suit':
     case 'bartender':

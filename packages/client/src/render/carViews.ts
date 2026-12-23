@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { trafficPlate } from '@ci/shared';
 import { TRUNK_OPEN_S, type Frame } from '@ci/sim';
 import { buildAmbulance } from './ambulance';
+import { buildFireEngine } from './fireEngine';
 import { buildRailTruck, RAIL_TOP } from './railKit';
 import { buildCar, currentLivery, type CarView } from './car';
 import { newMotion, skidding, stepMotion, type MotionState } from './carMotion';
@@ -78,7 +79,9 @@ export function createCarViews(scene: THREE.Scene) {
 
   const keyOf = (c: Car) =>
     c.ambulance
-      ? 'ambulance'
+      ? c.engine
+        ? 'fireEngine'
+        : 'ambulance'
       : c.hirail
         ? 'railTruck'
         : c.police
@@ -89,6 +92,7 @@ export function createCarViews(scene: THREE.Scene) {
 
   function add(c: Car): Live {
     const key = keyOf(c);
+    if (c.engine) return { key, view: buildFireEngine(root) };
     if (c.ambulance) return { key, view: buildAmbulance(root) };
     if (c.hirail) {
       const view = buildRailTruck(root);
@@ -149,7 +153,7 @@ export function createCarViews(scene: THREE.Scene) {
         // the cabin doesn't swing through the camera).
         const m = stepMotion((l.motion ??= newMotion()), c, t);
         const seated = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 1.3;
-        const sway = c.ambulance ? 0.8 : seated ? 0.45 : 1;
+        const sway = c.engine ? 0.5 : c.ambulance ? 0.8 : seated ? 0.45 : 1;
         l.tyres = skids.track(c, skidding(m, c.speed), l.tyres ?? null);
         l.view.group.position.set(
           c.pos.x,

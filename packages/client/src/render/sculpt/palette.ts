@@ -83,6 +83,9 @@ function wearColors(c: SculptColors, h: number): [number, number, number, number
   switch (c.outfit) {
     case 'hivis':
       return [0xd8f020, 0x9aaa18, 0xc8ccd4, 0xc8ccd4];
+    case 'turnout':
+      // The tape: yellow with a silver line down the middle, and black clasps.
+      return [0xd9ee2a, 0x1c1c20, 0xdfe4ea, 0xb98a2c];
     case 'bartender':
       return [0x18181c, 0x0c0c0e, white, 0xbfa458];
     case 'biker':
@@ -175,6 +178,8 @@ function shoeColors(c: SculptColors, h: number): Record<number, number> {
     case 'workwear':
     case 'hivis':
       return pair(0xa0703a, 0x3a2414, 0xd8b030);
+    case 'turnout':
+      return pair(0x1d1d20, 0xd8b030, 0xd8b030);
     case 'biker':
       return pair(0x1c1a1a, 0x0c0c0c, 0x5a5a5a);
     case 'suit':

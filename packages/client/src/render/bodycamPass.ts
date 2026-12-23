@@ -10,7 +10,7 @@ const QUAD_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.x
 
 /** Chest-camera look: fisheye, chromatic edges, bloom, laggy exposure, compression smear, grain, vignette. */
 const POST_FS = /* glsl */ `
-uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom,uBloomCut,uMip,uSat,uTrip;
+uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom,uBloomCut,uMip,uSat,uTrip,uWet;
 varying vec2 vUv;
 ${LENS_GLSL}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -43,6 +43,20 @@ void main(){
   vec2 uv=vUv;
   if(uTrip>0.)uv=swim(uv);
   uv.x+=uRoll*(uv.y-.5);
+  float beads=0.;
+  if(uWet>0.){
+    /* Hosed: water sheeting down the glass, then beads that bend what is behind them, then gone. */
+    float run=sin(vUv.x*34.+sin(vUv.y*9.+uTime*5.)*1.6)*sin(vUv.x*13.-uTime*1.3);
+    uv.x+=run*.02*uWet*uWet;
+    uv.y+=(.5+.5*run)*.035*uWet*uWet;
+    vec2 cell=vec2(uRes.x/uRes.y,1.)*vec2(9.);
+    vec2 id=floor(vUv*cell);vec2 q0=fract(vUv*cell)-.5;
+    float h1=hash(id+3.),h2=hash(id+17.);
+    q0-=vec2(h1-.5,h2-.5)*.5;
+    float rad=.34*smoothstep(1.-uWet*1.1,1.6-uWet*1.1,hash(id+41.)+.25);
+    float in0=1.-smoothstep(rad*.75,rad+.001,length(q0));
+    if(rad>.02){uv-=q0*in0*.16;beads=in0*smoothstep(.0,.34,-(q0.x*.5-q0.y*.8)/max(rad,.05)*.34);}
+  }
   vec2 blk=floor(uv*uRes/8.);
   float bh=hash(blk+floor(uTime*24.));
   float bAmt=uBlock*step(.62,bh);
@@ -88,6 +102,7 @@ void main(){
   if(uG.x<0.||uG.x>1.||uG.y<0.||uG.y>1.)c=vec3(0.);
   float e=smoothstep(.2,.75,length(q));
   c=mix(c,vec3(.32,0.,0.),clamp(uDamage,0.,1.)*e*.85);
+  c+=beads*.22*min(1.,uWet*2.);
   c=mix(c,vec3(.36,.015,.02)*(.45+.8*l),lensBlood(vUv)*.88*(1.-uRecon));
   c*=1.-uFade;
   gl_FragColor=vec4(clamp(c,0.,1.),1.);
@@ -109,6 +124,8 @@ export type PostParams = {
   fade: number;
   /** How hard the powder is working: 0 not at all, about 0.7 through the call, over 1 as it lands. */
   trip?: number;
+  /** 0-1: how wet the lens is, hosed by the fire department. */
+  wet?: number;
   /** Blood on the lens (lensDrops data); none when left out. */
   drops?: Float32Array;
 };
@@ -160,6 +177,7 @@ export function createBodycamPass(
       uMip: { value: 0 },
       uSat: { value: 0.86 },
       uTrip: { value: 0 },
+      uWet: { value: 0 },
       uDrops: { value: Array.from({ length: LENS_DROPS }, () => new THREE.Vector4(0, 0, 0, -1)) },
     },
     vertexShader: QUAD_VS,
@@ -222,6 +240,7 @@ export function createBodycamPass(
       u.uFade!.value = p.fade;
       // The comfort setting calms the swimming, but the colours never go quite back.
       u.uTrip!.value = p.recon ? 0 : (p.trip ?? 0) * (0.35 + 0.65 * (p.fx ?? 1));
+      u.uWet!.value = p.recon ? 0 : (p.wet ?? 0);
       u.uBloom!.value = bloom ? 1 : 0;
       (u.uDrops!.value as THREE.Vector4[]).forEach((v, i) =>
         p.drops ? v.fromArray(p.drops, i * 4) : v.set(0, 0, 0, -1),
