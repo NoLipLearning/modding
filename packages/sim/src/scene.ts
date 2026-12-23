@@ -21,7 +21,7 @@ import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
-import { autoBeats, beatInfo, wordTime } from './beats';
+import { autoBeats, beatInfo, joinBeats, wordTime } from './beats';
 import { actBeat, runAct } from './stage';
 import { sendPassing } from './passing';
 import { driveOff, stopCar, stopCarMoving } from './stopCar';
@@ -49,7 +49,14 @@ export type SceneState = {
   node: string;
   step: number;
   /** What people are about to do on the words of the line being said. */
-  acts?: { at: number; who: string; do?: BeatName; face?: FaceName | null; hand?: 'left' | 'right' }[];
+  acts?: {
+    at: number;
+    who: string;
+    do?: BeatName;
+    face?: FaceName | null;
+    hand?: 'left' | 'right';
+    hold?: number;
+  }[];
   /** The next step can't happen before this; between scenes, the next one can't start before it. */
   at: number;
   /** Since when the player has had a choice in front of them (-1: no choice open). */
@@ -424,7 +431,7 @@ function planBeats(
   // Acted by the scene, not by the ordinary rules (gestures.ts).
   if (written || def?.acted) delete world.floor.acts;
   if (!beats.length) return;
-  s.acts = [
+  s.acts = joinBeats([
     ...(s.acts ?? []),
     ...beats.map((b) => ({
       at: world.t + Math.max(0, wordTime(text, b.on, secs) + (b.late ?? 0) - (b.do ? beatInfo(b.do).hit : 0)),
@@ -433,7 +440,7 @@ function planBeats(
       ...(b.face !== undefined ? { face: b.face } : {}),
       ...(b.hand ? { hand: b.hand } : {}),
     })),
-  ];
+  ]);
 }
 
 function doBeats(world: World): void {

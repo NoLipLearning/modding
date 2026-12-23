@@ -3,7 +3,8 @@
  *  - poses ease in and out with a spring per joint, and arms move a little ahead of the hips and
  *    knees, so going to hands up, kneeling or prone reads as one fluid motion instead of a snap;
  *  - a walk cycle whenever someone moves without the sim's own run cycle;
- *  - breathing and a slow weight shift while standing;
+ *  - breathing and a slow weight shift from leg to leg while standing;
+ *  - someone talking moves with their own voice: the head dips on the loud syllables;
  *  - the head turns to watch whoever they're watching (usually the nearest officer);
  *  - a hit (a bullet that doesn't drop him, a punch) knocks the body back and it wobbles as it
  *    recovers. Worked out from the hit's time, not stepped, so seeking a replay gives the same pose.
@@ -46,7 +47,17 @@ export type LifeInput = {
   /** The hands are busy (a raised gun, a gurney): walk with the legs only, no arm swing. */
   armsHeld?: boolean;
   listener?: { since: number; personality?: string };
+  /** How loud they are speaking right now, 0 (silent) to 3. */
+  voice?: number;
 };
+
+/**
+ * A spring alone is always late (a quarter of a second for a hand) and flattens anything quick, like a
+ * nod. Aiming it a little ahead, along the way the joint is already going, wins most of that back.
+ */
+const AHEAD = 0.75;
+/** A pose that changes faster than this (radians a second) is a cut or a shock, not a movement: no aiming ahead. */
+const TOO_FAST = 11;
 
 /** How long a hit's wobble lasts (seconds). */
 const JOLT_FOR = 1.4;
@@ -61,6 +72,10 @@ export function createLife(seed: number) {
   const pos = new Array<number>(N).fill(0);
   const vel = new Array<number>(N).fill(0);
   const out = new Array<number>(N).fill(0);
+  const goal = new Array<number>(N).fill(0);
+  const pace = new Array<number>(N).fill(0);
+  let loud = 0;
+  let stress = 0;
   let ready = false;
   let lastT = 0;
   let lastX = 0;
@@ -92,7 +107,10 @@ export function createLife(seed: number) {
         for (let i = 0; i < N; i++) {
           pos[i] = pose[i] ?? 0;
           vel[i] = 0;
+          goal[i] = pos[i]!;
+          pace[i] = 0;
         }
+        loud = stress = 0;
         ready = true;
         lastT = f.t;
         lastX = f.x;
@@ -115,7 +133,14 @@ export function createLife(seed: number) {
       // of time: the replay at 4x speed, or a slow frame.
       for (let i = 0; i < N; i++) {
         const w = OMEGA[i]!;
-        const target = pose[i] ?? 0;
+        const now = pose[i] ?? 0;
+        if (dt > 0) {
+          const v = (now - goal[i]!) / dt;
+          const move = dt < 0.1 && Math.abs(v) < TOO_FAST ? v : 0;
+          pace[i]! += (move - pace[i]!) * (1 - Math.exp(-45 * dt));
+          goal[i] = now;
+        }
+        const target = now + (AHEAD * 2 * pace[i]!) / w;
         const x = pos[i]! - target;
         const v = vel[i]!;
         const e = Math.exp(-w * dt);
@@ -169,6 +194,11 @@ export function createLife(seed: number) {
       } else if (upright) {
         // Breathing and a slow shift of weight from foot to foot.
         const b = Math.sin(f.t * 1.7 + ph);
+        // Stands on one leg for a while, then the other; the free knee goes slack.
+        const lean = Math.tanh(3 * Math.sin(f.t * 0.31 + ph)) * (legsStill ? 0.13 : 0);
+        const [hip, knee] = lean > 0 ? [12, 13] : [14, 15];
+        out[hip]! -= Math.abs(lean) / 2;
+        out[knee]! += Math.abs(lean);
         out[2]! += b * 0.012;
         out[7]! += b * 0.015;
         out[10]! -= b * 0.015;
@@ -176,6 +206,21 @@ export function createLife(seed: number) {
         out[4]! += Math.sin(f.t * 0.53 + ph * 2) * 0.03;
         out[8]! += Math.sin(f.t * 0.8 + ph) * 0.04;
         out[11]! += Math.sin(f.t * 0.9 + ph * 3) * 0.04;
+      }
+
+      // Talking: quick to rise with the voice, slow to fall, so it dips on stresses and rests in pauses.
+      const v = Math.min(1, (f.voice ?? 0) / 3);
+      loud += (v - loud) * (1 - Math.exp(-(v > loud ? 22 : 7) * dt));
+      stress += (loud - stress) * (1 - Math.exp(-2.2 * dt));
+      if (loud > 0.01) {
+        const beat = loud - stress;
+        out[4]! += beat * 0.17;
+        out[2]! += beat * 0.05;
+        out[5]! += stress * 0.09 * Math.sin(f.t * 1.9 + ph);
+        if ((pose[0] ?? 0) > 0.45 && !f.armsHeld) {
+          out[8]! -= Math.max(0, beat) * 0.14;
+          out[11]! -= Math.max(0, beat) * 0.2;
+        }
       }
 
       if (f.listener && speed < 0.35 && (pose[0] ?? 0) > 0.45 && !f.armsHeld) {
