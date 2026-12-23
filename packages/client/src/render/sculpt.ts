@@ -7,6 +7,7 @@ export {
   lookSeed,
   variantFor,
   sculptStats,
+  prebuild,
 } from './sculpt/body';
 export type { SculptBody, SculptQuality } from './sculpt/body';
 export { meshGrid, allocGrid } from './sculpt/mesher';

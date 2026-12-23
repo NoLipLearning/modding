@@ -54,6 +54,7 @@ if (every === 'm' || every === 'f') {
 }
 const gap = close ? 0.9 : 1.0;
 if (q.get('bare')) for (const l of looks) l.barefoot = true;
+if (q.get('big')) for (const l of looks) l.big = true;
 const views = looks.map((c, i) => {
   const v = createHumanView(c, scene);
   v.root.position.x = (i - (looks.length - 1) / 2) * gap;
@@ -74,6 +75,8 @@ if (wound)
     if (i % 2 === 1) v.carve('hipL', { x: 0, y: -0.2, z: 0.08 }, 0.07, 51 + i);
     v.carve('shoulderR', { x: 0, y: -0.15, z: 0.05 }, 0.055, 71 + i);
   });
+// ?swap=1: shot first, then turned into big heads (the wounds must come along).
+if (q.get('swap')) views.forEach((v) => v.setBig(true));
 const cam = new THREE.PerspectiveCamera(close ? 26 : 30, innerWidth / innerHeight, 0.1, 100);
 cam.position.set(0, close ? 1.35 : 1.15, close ? 5 : 6.4);
 cam.lookAt(0, close ? 1.2 : 0.92, 0);

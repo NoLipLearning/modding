@@ -47,8 +47,12 @@ import {
   type Look,
   suspectAt,
   walkerIndex,
+  tripping,
 } from '@ci/sim';
 import type { Coop } from './net/coop';
+
+/** What he throws at the grill: a pale green nobody would put on a brisket. */
+const POWDER = 0xa8f0c0;
 
 /** How much louder a shouted line is played. */
 /** Grunts, gasps and whimpers wait their turn: they never play on top of a spoken line. */
@@ -309,6 +313,10 @@ export function createPlay(d: PlayDeps) {
   /** Calls whose people have been built ahead, and the looks still to build (one a frame). */
   const warmed = new WeakSet<object>();
   let warmQueue: Look[] = [];
+  /** On the way to a call with powder: whose big heads to build once the people are. */
+  let bigQueue: Look[] = [];
+  /** How hard the powder is working on screen (eases in and out), and when it landed. */
+  let trip = 0;
   /**
    * While the unit drives to a call, builds that call's people one per frame and its walking map,
    * so arriving has almost nothing left to do (arriving used to freeze the game for a moment).
@@ -325,11 +333,13 @@ export function createPlay(d: PlayDeps) {
           ...(inc.civilians ?? []).flatMap((def, i) => looks.civilians[i] ?? def.look ?? []),
           ...looks.extras.flatMap((l) => l ?? []),
         ];
+        bigQueue = inc.trip ? [looks.driver, ...warmQueue] : [];
         const site = c.site ?? shift.level.sites?.find((x) => x.id === c.siteId);
         if (site) navGrid(siteLevel(shift.level, dressSite(shift.level, site, inc)));
       }
     }
     if (warmQueue.length && !d.views.prewarmBody(warmQueue)) warmQueue = [];
+    else if (!warmQueue.length && bigQueue.length && !d.views.prewarmBig(bigQueue)) bigQueue = [];
   }
   /** Set when the world on show changes: the next frame builds its shaders before it draws. */
   let warmNext = false;
@@ -991,6 +1001,18 @@ export function createPlay(d: PlayDeps) {
       case 'limbOff':
         sfx.thud(e.pos);
         break;
+      case 'trip': {
+        const at = new THREE.Vector3(e.at.x, e.at.y, e.at.z);
+        if (e.phase === 'hit') {
+          sfx.powder();
+          if (mine(e)) input.kick(0.05 * d.settings.camFx, 0.04 * d.settings.camFx);
+        } else if (e.to) {
+          sfx.tell(e.at);
+          const to = new THREE.Vector3(e.to.x, e.to.y, e.to.z).sub(at);
+          mist.fired(at, at, to, to.length() + 0.25, 0.2, POWDER);
+        }
+        break;
+      }
       case 'spray':
         sfx.spray();
         chest.sprayPressed();
@@ -1443,6 +1465,10 @@ export function createPlay(d: PlayDeps) {
       const k = net ? Math.min(1, net.sinceTick() / (DT * 1000)) : alpha;
       const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + k * DT) : w.frames[n - 1];
       if (f) {
+        const high = tripping(w);
+        if (w.incident.trip && !high && !w.mission.ended && !w.opts.patrol && w.tick % 6 === 0)
+          d.views.prewarmBig([d.views.driver, ...d.views.extras, ...d.views.civilians].map((h) => h.look()));
+        d.views.setBig(high);
         d.views.applyFrame(f);
         raccoonChatter(f.critters, f.t, f.officer.pos);
         d.views.strips.setGhost(stripGhost(w, net ? net.me : 0));
@@ -1560,6 +1586,16 @@ export function createPlay(d: PlayDeps) {
           (mateTool[i] ? toolSounds.draw : toolSounds.holster)({ x: o.pos.x, y: o.pos.y + 1.1, z: o.pos.z });
         });
         mist.update(input.paused ? 0 : dt, cam.position);
+        if (!input.paused) {
+          const since = w.t - (w.trip?.hitAt ?? Infinity);
+          // Hits hard, settles over a few seconds, then comes in slow waves until the call is over.
+          const to = !tripping(w)
+            ? 0
+            : 0.7 + 0.12 * Math.sin(since * 0.5) + 0.75 * Math.exp(-Math.max(0, since) / 2.2);
+          trip += (to - trip) * (1 - Math.exp(-dt * (to > trip ? 9 : 1.6)));
+          if (trip < 0.004) trip = 0;
+        }
+        sfx.tripHum(input.paused ? 0 : trip);
         const prevPhase = stepPhase;
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
         if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI))
@@ -1591,6 +1627,7 @@ export function createPlay(d: PlayDeps) {
             flash,
             recon: false,
             drops: gore.lens,
+            trip,
             fade:
               camOff?.black || sceneDark(w)
                 ? 1
