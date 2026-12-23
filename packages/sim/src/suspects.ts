@@ -18,6 +18,7 @@ const ABOUT_SUSPECT = new Set<SimEvent['type']>([
   'settled',
   'bledOut',
   'flee',
+  'hide',
   'escaped',
   'takedown',
   'cuffed',
@@ -107,7 +108,7 @@ export function targetSuspect(world: World): number {
   let best = 0;
   let bestScore = Infinity;
   allSuspects(world).forEach((d, i) => {
-    if (d.escaped) return;
+    if (d.escaped || d.hide?.phase === 'down') return;
     const dx = d.pos.x - o.pos.x;
     const dz = d.pos.z - o.pos.z;
     const dist = Math.hypot(dx, dz);

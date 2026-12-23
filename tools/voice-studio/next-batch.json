@@ -101680,6 +101680,180 @@
    "who": "narrator",
    "k": "narrator/the-officer-debriefs-the-k9-7d6794",
    "t": "The officer debriefs the K9."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/whered-he-go-whered-he-go-a78ee7",
+   "t": "Where'd he go? Where'd he go?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/i-lost-him-he-was-right-ad2fa1",
+   "t": "I lost him. He was right there."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/dispatch-i-lost-him-hes-around-6db6f1",
+   "t": "Dispatch, I lost him. He's around here somewhere."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/no-no-no-go-home-go-73d80e",
+   "t": "No. No, no. Go home. Go home!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/shh-shh-good-dog-shut-up-072d3d",
+   "t": "Shh! Shh! Good dog. Shut up!"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/whose-dog-is-this-whose-dog-ca8156",
+   "t": "Whose dog is this? Whose dog is this?"
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/i-wasnt-hiding-im-just-tired-c0b12c",
+   "t": "I wasn't hiding. I'm just tired."
+  },
+  {
+   "call": "shared",
+   "who": "x-suspect-chat",
+   "k": "driver/how-long-were-you-gonna-let-9ce665",
+   "t": "How long were you gonna let me squat here?"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/boo-you-almost-shot-the-dog-0f3688",
+   "t": "Boo! You almost shot the dog!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/hey-hey-watch-the-dog-e19f3c",
+   "t": "Hey! Hey! Watch the dog!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/thats-a-dog-you-nearly-shot-0370ec",
+   "t": "That's a dog! You nearly shot a dog!"
+  },
+  {
+   "call": "shared",
+   "who": "x-bystander-crowd",
+   "k": "civilian/boo-im-sending-this-to-everybody-5ff684",
+   "t": "Boo! I'm sending this to everybody."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-twelve-you-can-ask-for-60b7d7",
+   "t": "Copy, Twelve. You can ask for the K9. He finds people. Mostly people with food."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-biscuits-got-a-46fc73",
+   "t": "K9 Unit 9: Biscuit's got a scent. Just follow the dog."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-nose-is-down-320fa5",
+   "t": "K9 Unit 9: nose is down, he's working. Stay behind him."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-biscuit-says-right-17a3d6",
+   "t": "K9 Unit 9: Biscuit says right there. Behind that."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-hes-sitting-that-f400ca",
+   "t": "K9 Unit 9: he's sitting. That means somebody's in there."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-thats-not-an-dbecc4",
+   "t": "K9 Unit 9: that's not an alert. That's a cheeseburger."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-no-drugs-theres-a3f897",
+   "t": "K9 Unit 9: no drugs. There's food in there and he knows it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/k9-unit-9-negative-ignore-the-344cf4",
+   "t": "K9 Unit 9: negative. Ignore the drool. He smells fries."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/whered-she-go-whered-she-go-1b1e67",
+   "t": "Where'd she go? Where'd she go?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/i-lost-her-she-was-right-0a9f8d",
+   "t": "I lost her. She was right there."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/dispatch-i-lost-her-shes-around-9ee73c",
+   "t": "Dispatch, I lost her. She's around here somewhere."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/sergeant-biscuit-followed-a-smell-the-15f899",
+   "t": "Sergeant Biscuit followed a smell. The smell was the suspect."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/the-suspect-was-located-by-the-f187a7",
+   "t": "The suspect was located by the only officer who was looking."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/this-is-the-k9s-camera-the-9b560c",
+   "t": "This is the K9's camera. The hiding place did not work on the K9."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/at-this-point-nobody-knows-where-250ea5",
+   "t": "At this point, nobody knows where the suspect is. The suspect is hiding."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/the-suspect-is-now-hiding-this-1f368a",
+   "t": "The suspect is now hiding. This is also a crime."
+  },
+  {
+   "call": "shared",
+   "who": "narrator",
+   "k": "narrator/the-officers-lose-the-suspect-the-6f5ca8",
+   "t": "The officers lose the suspect. The camera keeps recording."
   }
  ]
 }

@@ -101,7 +101,7 @@ export function updateSilence(world: World): void {
     return;
   }
   const { near, facing } = officerNear(world);
-  const able = CAN_TALK.includes(d.state) && !d.slump;
+  const able = CAN_TALK.includes(d.state) && !d.slump && d.hide?.phase !== 'down';
   if (!able || near > SILENCE_RANGE) {
     // Not a conversation: nothing counts until they are face to face again.
     s.from = world.t;
