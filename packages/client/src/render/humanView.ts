@@ -7,6 +7,7 @@ import { BODY_SCALE, hipHeight, RIG, type Joint, type JointName, type Skeleton, 
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
+import { toonUnique } from './style';
 import { chunkOf, variantFor } from './sculpt/body';
 import { hatFit } from './sculpt/bigHead';
 import { addWear, type Wear } from './outfitKit';
@@ -14,6 +15,11 @@ import { viewerNear, createFaceRig, liveFaces, type FaceRig } from './faceRig';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
 
+/** The rolls of cloth over each shoe with the pants down: height on the shin, radius, thickness. */
+const PANTS_FOLDS = [
+  [-0.19, 0.112, 0.042],
+  [-0.135, 0.1, 0.038],
+] as const;
 const _torn = new THREE.Vector3();
 const _tornB = new THREE.Vector3();
 import { createLife, type LifeInput } from './life';
@@ -97,6 +103,8 @@ export type HumanView = {
   sculptShown(): boolean;
   /** Limbs a close shotgun blast took off (the sim's `Driver.lost`): the part goes and a stump shows. */
   setLost(lost: readonly { limb: string }[] | undefined): void;
+  /** The K9 got him by the pants (the sim's `Driver.pantsDown`): they are round his ankles, underwear showing. */
+  setPants(down: boolean): void;
   /** The colours the body is dressed in now. */
   look(): HumanColors;
   /** Shows a mood on the face (plan C9); undefined or 'calm' leaves the painted face alone. */
@@ -307,6 +315,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       bodyMeshes.splice(bodyMeshes.indexOf(m), 1);
     }
     sculpt = createSculptBody(colors, pivots);
+    sculpt.setPants(pantsDown);
     for (const m of sculpt.meshes) m.visible = shown;
     bodyMeshes.push(...sculpt.meshes);
   };
@@ -468,6 +477,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const stumps = new Map<string, THREE.Mesh>();
   let lostNow: readonly { limb: string }[] = [];
   let lostKey = '';
+  /** The pants bunched up over the shoes, made when they first come down. */
+  let bunched: THREE.Mesh[] = [];
+  let pantsDown = false;
   const applyLost = () => {
     for (const [limb, pivot] of Object.entries(LIMB_PIVOT)) {
       const gone = lostNow.some((l) => l.limb === limb);
@@ -567,6 +579,28 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       lostKey = key;
       lostNow = lost ?? [];
       applyLost();
+    },
+    setPants(down) {
+      if (down === pantsDown) return;
+      pantsDown = down;
+      sculpt.setPants(down);
+      for (const m of bunched) {
+        m.removeFromParent();
+        m.geometry.dispose();
+        (m.material as THREE.Material).dispose();
+      }
+      bunched = [];
+      if (!down) return;
+      const cloth = toonUnique({ color: colors.bottom });
+      for (const knee of [LL.knee, RL.knee])
+        for (const [y, r, thick] of PANTS_FOLDS) {
+          const m = new THREE.Mesh(new THREE.TorusGeometry(r, thick, 7, 18), cloth);
+          m.rotation.set(Math.PI / 2 + y * 0.9, 0.12, 0);
+          m.position.set(0, y, -0.01);
+          m.castShadow = true;
+          knee.add(m);
+          bunched.push(m);
+        }
     },
     disposePerformance() {
       face.disposePerformance();

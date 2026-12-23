@@ -5,12 +5,14 @@ import * as THREE from 'three';
  * put, and every change between moves is eased. The model he drives is `public/models/k9.bin`, made by
  * `tools/k9/bake.mjs` from the sculpt in `src/preview/k9Dogs.ts`.
  */
-export type Move = 'stand' | 'walk' | 'trot' | 'run';
+export type Move = 'stand' | 'walk' | 'trot' | 'run' | 'sprint';
 export type Want = {
   move: Move;
   sit?: boolean;
   sniff?: boolean;
   bow?: boolean;
+  /** 0-1: his weight against something on his left. */
+  lean?: number;
   tilt?: number;
   look?: number;
   lookUp?: number;
@@ -90,6 +92,20 @@ const GAIT: Record<Exclude<Move, 'stand'>, Gait> = {
     sway: 0.0,
     neck: 0.38,
   },
+  // After somebody: the same reach, but most of the stride is spent in the air.
+  sprint: {
+    off: [0.62, 0.5, 0, 0.11],
+    duty: 0.18,
+    stride: 0.31,
+    T: 0.29,
+    lift: 0.08,
+    low: 0.03,
+    bob: 0.026,
+    flex: 1.15,
+    nod: 0.055,
+    sway: 0,
+    neck: 0.45,
+  },
 };
 export type DogMotion = {
   root: THREE.Group;
@@ -131,6 +147,7 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
     sit: new Spring(0, 5.2),
     sniff: new Spring(0, 5),
     bow: new Spring(0, 6.5),
+    lean: new Spring(0, 4),
     tilt: new Spring(0, 9, 0.75),
     look: new Spring(0, 7),
     up: new Spring(0, 7),
@@ -184,6 +201,7 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
     const sit = w.sit.to(W.sit ? 1 : 0, dt),
       sniff = w.sniff.to(W.sniff ? 1 : 0, dt),
       bow = w.bow.to(W.bow ? 1 : 0, dt),
+      lean = w.lean.to(W.lean ?? 0, dt),
       tilt = w.tilt.to(W.tilt ?? 0, dt),
       look = w.look.to(W.look ?? 0, dt),
       lu = w.up.to(W.lookUp ?? 0, dt),
@@ -222,10 +240,10 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
         gather * 0.2 +
         breathe * 0.008 +
         (1 - G.flex) * c2(0.2) * 0.012 * go;
-    const pq = quat(pPitch, sway * 0.7 - turn * 0.1, sway * 0.5),
-      cq = quat(cPitch, -sway * 0.5 + turn * 0.16, -sway * 0.35),
+    const pq = quat(pPitch, sway * 0.7 - turn * 0.1, sway * 0.5 - lean * 0.09),
+      cq = quat(cPitch, -sway * 0.5 + turn * 0.16, -sway * 0.35 - lean * 0.2),
       sq = pq.clone().slerp(cq, 0.5);
-    const P = new THREE.Vector3(shift * 0.006 + sway * 0.05, py, pz),
+    const P = new THREE.Vector3(shift * 0.006 + sway * 0.05 + lean * 0.02, py, pz),
       Sp = from('pelvis', P, pq, 'spine'),
       C = from('spine', Sp, sq, 'chest');
     put('pelvis', P, pq);
@@ -250,7 +268,7 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
           breathe * 0.01 -
           gather * 0.1,
         look * 0.4 + turn * 0.3 + nose + tilt * 0.05,
-        tilt * 0.12,
+        tilt * 0.12 - lean * 0.26,
       ),
       H = from('neck', N, nq, 'head');
     const hq = quat(
@@ -262,7 +280,7 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
         hs * 0.12 +
         c2(0.1) * G.nod * go * 0.35,
       look + turn * 0.6 + nose * 2.2,
-      tilt * 0.42 + sway * 0.2,
+      tilt * 0.42 + sway * 0.2 - lean * 0.34,
     );
     put('neck', N, nq);
     put('head', H, hq);
@@ -274,7 +292,7 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
       hq.clone().multiply(quat(Math.max(-0.35, Math.min(0.9, -flop * 0.8)), 0, ro)),
     );
     // ---- tail ----
-    wag += dt * mix(5, 17, happy);
+    wag += dt * mix(5, 17, happy) * (1 - lean * 0.5);
     let tp = from('pelvis', P, pq, 't0'),
       tq = pq.clone().multiply(quat(sit * 0.05, 0, 0));
     for (let i = 0; i < 3; i++) {
