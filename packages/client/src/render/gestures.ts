@@ -1,3 +1,4 @@
+import type { BeatName } from '@ci/shared';
 import type { HAND_SHAPES } from './handSculpt';
 
 /**
@@ -28,7 +29,10 @@ export type GestureId =
   | 'bandage'
   | 'revive'
   | 'spikeLay'
-  | 'mantle';
+  | 'mantle'
+  | 'palm'
+  | 'shrug'
+  | 'chop';
 
 /** [time 0..1, x, y, z, rx, ry, rz] */
 type Key = readonly [number, number, number, number, number, number, number];
@@ -207,6 +211,70 @@ const G: Record<GestureId, Gesture> = {
           [0.3, -0.16, -0.1, -0.52, 0, 0.15, 0],
           [0.7, -0.16, -0.1, -0.55, 0, 0.15, 0],
           [1, -0.38, LOW, -0.4, 0, 0, 0],
+        ],
+      },
+    ],
+  },
+  // "Well": one hand turned up, as he explains.
+  palm: {
+    dur: 1.3,
+    contact: 0.28,
+    tracks: [
+      {
+        side: 'L',
+        shape: 'open',
+        keys: [
+          [0, -0.36, LOW, -0.4, -H, 0, 0],
+          [0.28, -0.2, -0.24, -0.52, -H - 0.1, -0.2, 2.7],
+          [0.7, -0.24, -0.25, -0.53, -H - 0.1, -0.3, 2.8],
+          [1, -0.38, LOW, -0.4, -H, 0, 0.5],
+        ],
+      },
+    ],
+  },
+  // "What do you want from me": both of them.
+  shrug: {
+    dur: 1.4,
+    contact: 0.28,
+    tracks: [
+      {
+        side: 'L',
+        shape: 'open',
+        keys: [
+          [0, -0.36, LOW, -0.4, -H, 0, 0],
+          [0.28, -0.26, -0.23, -0.5, -H - 0.1, -0.35, 2.7],
+          [0.65, -0.28, -0.24, -0.5, -H - 0.1, -0.35, 2.8],
+          [1, -0.38, LOW, -0.4, -H, 0, 0.5],
+        ],
+      },
+      {
+        side: 'R',
+        shape: 'open',
+        keys: [
+          [0, 0.36, LOW, -0.4, -H, 0, 0],
+          [0.28, 0.26, -0.23, -0.5, -H - 0.1, 0.35, -2.7],
+          [0.65, 0.28, -0.24, -0.5, -H - 0.1, 0.35, -2.8],
+          [1, 0.38, LOW, -0.4, -H, 0, -0.5],
+        ],
+      },
+    ],
+  },
+  // Edge of the hand coming down on the words that matter.
+  chop: {
+    dur: 1.2,
+    contact: 0.3,
+    tracks: [
+      {
+        side: 'L',
+        shape: 'open',
+        keys: [
+          [0, -0.34, LOW, -0.4, -H, 0, 0.8],
+          [0.16, -0.17, -0.12, -0.5, -H + 0.35, -0.1, 1.4],
+          [0.3, -0.17, -0.24, -0.54, -H, -0.1, 1.4],
+          [0.45, -0.17, -0.13, -0.5, -H + 0.35, -0.1, 1.4],
+          [0.6, -0.17, -0.24, -0.54, -H, -0.1, 1.4],
+          [0.75, -0.19, -0.24, -0.52, -H, -0.1, 1.4],
+          [1, -0.38, LOW, -0.4, -H, 0, 0.8],
         ],
       },
     ],
@@ -505,7 +573,12 @@ export function bandageLook(progress: number, t: number): HandPose[] {
 }
 
 /** The gesture one of our own events shows, if any (orders and doors are handled where they happen). */
-export function eventGesture(e: { type: string; how?: string; id?: string }): GestureId | null {
+export function eventGesture(e: {
+  type: string;
+  how?: string;
+  id?: string;
+  do?: BeatName;
+}): GestureId | null {
   switch (e.type) {
     case 'ask':
       return e.id === 'license' ? 'license' : null;
@@ -524,10 +597,31 @@ export function eventGesture(e: { type: string; how?: string; id?: string }): Ge
       return 'doorPull';
     case 'mantle':
       return 'mantle';
+    case 'beat':
+      return BEAT_HANDS[e.do!] ?? null;
     default:
       return null;
   }
 }
+
+/** What a beat of a scene's line (sim beats.ts) looks like from behind the bodycam. Nods don't show. */
+const BEAT_HANDS: Partial<Record<BeatName, GestureId>> = {
+  point: 'point',
+  outThere: 'point',
+  thumb: 'point',
+  palm: 'palm',
+  give: 'palm',
+  wave: 'stop',
+  stop: 'stop',
+  shrug: 'shrug',
+  fling: 'shrug',
+  chop: 'chop',
+  chops: 'chop',
+  beckon: 'beckon',
+  write: 'notebook',
+  radio: 'radio',
+  paper: 'ticket',
+};
 
 /** Which gesture an officer command shows (left hand; the gun stays up). */
 export function commandGesture(id: string): GestureId | null {

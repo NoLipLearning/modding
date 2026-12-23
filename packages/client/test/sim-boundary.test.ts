@@ -15,6 +15,8 @@ const ALLOWED = new Set([
   // Read-only: is a real call's scene playing, and which choices are open (to hide key hints while people talk).
   'sceneHasCall',
   'sceneChoices',
+  // Read-only: where a named point is (preview/talk.ts stands the camera by it).
+  'pointAt',
   // The Spike Strip mission's list of endings (read-only text, for the end report).
   'CHASE_ENDINGS',
   // Read-only: the check-in wheel's topic and choices, the back-answers on offer, and which voice says a line.

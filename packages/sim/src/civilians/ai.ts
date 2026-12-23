@@ -26,7 +26,7 @@ import { onGurney } from '../ems';
 import { bystanderBeat } from '../dialogue/beats';
 import { promptDue } from '../dialogue/silence';
 import { say } from '../dialogue/floor';
-import { endDoing, stageTick } from '../stage';
+import { endDoing, layBeats, stageTick } from '../stage';
 
 const RADIUS = 0.28;
 const WALK = 1.35;
@@ -239,6 +239,7 @@ export function updateCivilians(world: World): void {
       out[6]! -= s * amp * 0.8;
       out[9]! += s * amp * 0.8;
     }
+    layBeats(world, c, out);
     c.pose = out;
   }
 }

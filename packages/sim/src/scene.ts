@@ -1,7 +1,10 @@
 import {
   dist2d,
   isPhoneVoice,
+  type BeatName,
   type CommandId,
+  type FaceName,
+  type LineBeat,
   type SceneCause,
   type SceneChoice,
   type SceneIf,
@@ -17,7 +20,8 @@ import { dropPhone, pullOut, setState, startExit } from './driver/actions';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
-import { runAct } from './stage';
+import { autoBeats, beatInfo, wordTime } from './beats';
+import { actBeat, runAct } from './stage';
 import { driveOff, stopCar, stopCarMoving } from './stopCar';
 import { noteForce } from './combat';
 import { PULL_S } from './driver/ai';
@@ -42,6 +46,8 @@ export type SceneState = {
   done: { i: number; how: 'over' | 'broken' }[];
   node: string;
   step: number;
+  /** What people are about to do on the words of the line being said. */
+  acts?: { at: number; who: string; do?: BeatName; face?: FaceName | null; hand?: 'left' | 'right' }[];
   /** The next step can't happen before this; between scenes, the next one can't start before it. */
   at: number;
   /** Since when the player has had a choice in front of them (-1: no choice open). */
@@ -284,8 +290,20 @@ function person(world: World, who: string): { pos: Vec3; hp: number; busy: boole
 }
 
 /** Says a line now and returns how long it takes (nothing, if whoever says it isn't here). */
-function speak(world: World, who: string, raw: string | string[], over = false): number {
+function speak(
+  world: World,
+  who: string,
+  raw: string | string[],
+  over = false,
+  beats?: readonly LineBeat[],
+): number {
   const text = fillLine(world, Array.isArray(raw) ? raw[pickAt(world, raw.length)]! : raw);
+  const secs = utter(world, who, text, over);
+  if (secs > 0) planBeats(world, who, text, secs, over, beats);
+  return secs;
+}
+
+function utter(world: World, who: string, text: string, over: boolean): number {
   const by = world.scene!.by;
   if (who === 'dispatch') return sceneLine(world, { type: 'radio', text });
   if (who === 'unit14') return sceneLine(world, { type: 'radio', text, from: 'UNIT 14' });
@@ -296,6 +314,46 @@ function speak(world: World, who: string, raw: string | string[], over = false):
   if (/^extra\d$/.test(who))
     return sceneLine(world, { type: 'speak', who: 'driver', si: Number(who.slice(5)), text }, over);
   return sceneLine(world, { type: 'speak', who: 'civilian', civ: who, text }, over);
+}
+
+/** Lines up what people do on the words of a line that has just begun (beats.ts). */
+function planBeats(
+  world: World,
+  who: string,
+  text: string,
+  secs: number,
+  over: boolean,
+  written?: readonly LineBeat[],
+): void {
+  const s = world.scene!;
+  // A line cut off takes the rest of its gestures with it.
+  if (!over) delete s.acts;
+  const def = sceneNow(world);
+  const listener = who === 'officer' ? (def?.with ?? 'driver') : undefined;
+  const beats = written ?? (def?.acted ? autoBeats(text, who, secs, listener) : []);
+  if (!beats.length) return;
+  s.acts = [
+    ...(s.acts ?? []),
+    ...beats.map((b) => ({
+      at: world.t + Math.max(0, wordTime(text, b.on, secs) + (b.late ?? 0) - (b.do ? beatInfo(b.do).hit : 0)),
+      who: b.who ?? who,
+      ...(b.do ? { do: b.do } : {}),
+      ...(b.face !== undefined ? { face: b.face } : {}),
+      ...(b.hand ? { hand: b.hand } : {}),
+    })),
+  ];
+}
+
+function doBeats(world: World): void {
+  const s = world.scene!;
+  if (!s.acts?.length) return;
+  for (const a of s.acts) {
+    if (world.t < a.at) continue;
+    if (a.who !== 'officer') actBeat(world, a.who, a);
+    else if (a.do)
+      world.events.push({ t: world.t, type: 'beat', do: a.do, ...(s.by > 0 ? { oi: s.by } : {}) });
+  }
+  s.acts = s.acts.filter((a) => world.t < a.at);
 }
 
 function choose(world: World, c: SceneChoice): void {
@@ -309,7 +367,7 @@ function choose(world: World, c: SceneChoice): void {
     said =
       sceneLine(world, { type: 'cmd', id, text, group: 'radio', ...(s.by > 0 ? { oi: s.by } : {}) }) + GAP;
     radioCall(world, id);
-  } else if (c.say) said = speak(world, 'officer', c.say) + GAP;
+  } else if (c.say) said = speak(world, 'officer', c.say, false, c.beats) + GAP;
   go(world, c.next);
   s.at = world.t + said;
 }
@@ -497,7 +555,7 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
 /** Runs one step. Returns how long until the next one may happen. */
 function run(world: World, st: SceneStep): number {
   const s = world.scene!;
-  if ('say' in st) return speak(world, st.who, st.say, st.over !== undefined);
+  if ('say' in st) return speak(world, st.who, st.say, st.over !== undefined, st.beats);
   if ('wait' in st) return st.wait;
   if ('do' in st) return act(world, st.do);
   if ('until' in st) return 0;
@@ -671,6 +729,7 @@ function leave(world: World, n: SceneNode): boolean {
 export function updateScene(world: World): void {
   const s = world.scene;
   if (!s || world.mission.endReason === 'scene') return;
+  doBeats(world);
   if (sceneHeld(world)) putOff(world);
   const cause = offScript(world);
   sayAfter(world);

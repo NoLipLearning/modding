@@ -513,7 +513,7 @@ export function createVideoPlayer(d: VideoDeps) {
           ]
         : [];
     resetReactions();
-    d.views.setSpeechScene(r.incidentId, r.seed);
+    d.views.setSpeechScene(r.incidentId, r.seed, !!incident.scenes?.some((s) => s.acted));
     const looks = callLooks(incident, r.seed);
     tellSexes(incident, looks);
     d.views.setCivilians(incident.civilians, looks.civilians);

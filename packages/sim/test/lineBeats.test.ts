@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import { BEATS, buildCatalog } from '@ci/shared';
+import {
+  autoBeats,
+  beatInfo,
+  createWorld,
+  emptyInput,
+  layBeat,
+  lostBeats,
+  pointAt,
+  step,
+} from '../src/index';
+import { POSE_KEYS, POSES } from '../src/skeleton';
+import { wordTime } from '../src/beats';
+import { contentFolder } from './content';
+
+const REAL = buildCatalog(contentFolder('levels'), contentFolder('real'));
+const CALL = REAL.incidents.find((i) => i.id === 'real-eighty-dollar-ticket')!;
+const at = (name: (typeof BEATS)[number], t: number, arms?: 'none' | 'left') => {
+  const out = POSES.sit.slice();
+  layBeat(out, name, t, arms);
+  return out;
+};
+
+describe('beats: what people do on the words they say', () => {
+  it.each(BEATS)('%s starts and ends where the body was, without a jump', (name) => {
+    const { secs, hit } = beatInfo(name);
+    expect(hit).toBeLessThan(secs);
+    expect(at(name, 0)).toEqual(POSES.sit);
+    expect(at(name, secs)).toEqual(POSES.sit);
+    for (let t = 0; t < secs; t += 1 / 30) {
+      const [a, b] = [at(name, t), at(name, t + 1 / 30)];
+      POSE_KEYS.forEach((k, i) => expect(Math.abs(b[i]! - a[i]!), `${k} at ${t}`).toBeLessThan(0.55));
+    }
+  });
+
+  it('leaves cuffed arms where they are, but the head still talks', () => {
+    const arm = POSE_KEYS.indexOf('shRx');
+    expect(at('point', 0.4)[arm]).not.toBeCloseTo(POSES.sit[arm]!);
+    expect(at('point', 0.4, 'none')[arm]).toBe(POSES.sit[arm]);
+    expect(at('point', 0.4, 'none')).not.toEqual(POSES.sit);
+    expect(at('point', 0.4, 'left')[arm]).toBe(POSES.sit[arm]);
+  });
+
+  it('lands on the word', () => {
+    expect(wordTime('Yes, I do. Very well.', 'very', 2.1)).toBeCloseTo(1.1);
+  });
+
+  it('finds gestures in words nobody wrote any for, always the same ones', () => {
+    const line = "No, I'm not paying eighty dollars for that.";
+    expect(autoBeats(line, 'driver', 3)[0]).toEqual({ do: 'shake', on: 'No' });
+    expect(autoBeats(line, 'driver', 3)).toEqual(autoBeats(line, 'driver', 3));
+    expect(autoBeats('Step out of the car.', 'officer', 2, 'driver').map((b) => b.who)).toContain('driver');
+  });
+
+  it('every gesture written for the eighty dollar ticket is on words its line still has', () => {
+    const lost = CALL.scenes!.flatMap((s) =>
+      s.nodes.flatMap((n) =>
+        n.steps.flatMap((x) =>
+          'say' in x && x.beats ? [x.say].flat().flatMap((l) => lostBeats(l, x.beats!)) : [],
+        ),
+      ),
+    );
+    expect(lost).toEqual([]);
+  });
+
+  const stand = (call: typeof CALL, secs: number) => {
+    const w = createWorld(REAL.levels[call.level]!, call, { seed: 3, driverMode: 'asHappened' });
+    const did = new Set<string>();
+    for (let i = 0; i < secs * 30; i++) {
+      const p = pointAt(w, 'driverDoor')!;
+      const [dx, dz] = [p.x - w.officer.pos.x, p.z - w.officer.pos.z];
+      const far = Math.hypot(dx, dz) > 0.6;
+      step(w, { ...emptyInput(w), yaw: Math.atan2(-dx, -dz), move: { x: 0, z: far ? 1 : 0 } });
+      for (const b of w.driver.stage?.beats ?? []) did.add(`${b.do}@${b.from}`);
+    }
+    return { w, did };
+  };
+
+  it('she and the officer keep moving through a minute at the window', () => {
+    const { w, did } = stand(CALL, 75);
+    const hands = w.events.filter((e) => e.type === 'beat').length;
+    expect(did.size).toBeGreaterThan(20);
+    expect(hands).toBeGreaterThanOrEqual(4);
+  });
+
+  it('a call that does not ask for it gets none', () => {
+    const plain = {
+      ...CALL,
+      scenes: CALL.scenes!.map(({ acted: _, ...s }) => ({
+        ...s,
+        nodes: s.nodes.map((n) => ({
+          ...n,
+          steps: n.steps.map((x) => {
+            if (!('say' in x)) return x;
+            const { beats: _b, ...rest } = x;
+            return rest;
+          }),
+        })),
+      })),
+    };
+    const { w, did } = stand(plain, 40);
+    expect(did.size).toBe(0);
+    expect(w.events.some((e) => e.type === 'beat')).toBe(false);
+  });
+});
