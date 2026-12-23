@@ -133,6 +133,14 @@ export function suvRearDoor(k: Kit, s: number, o: THREE.Vector3): void {
     at(BELT, DOOR_Z + 0.03),
     V(s, 0.2, 0),
   );
+  k.quad(
+    'tint2',
+    at(BELT, -0.36),
+    at(top, -0.36),
+    at(top, DOOR_Z + 0.03),
+    at(BELT, DOOR_Z + 0.03),
+    V(-s, -0.2, 0),
+  );
 }
 
 function face(k: Kit): void {
@@ -224,16 +232,18 @@ export function suvParts(k: Kit): void {
     // Windscreen pillar, the wide post between the doors, and a solid rear quarter.
     k.strut('paint', V(s * 0.83, BELT, 0.98), V(s * 0.735, TOP - 0.02, 0.6), 0.07, 0.08);
     k.strut('paint', V(s * 0.8, 1.03, 1.4), V(s * 0.72, TOP - 0.02, 0.6), 0.07, 0.08);
-    k.quad(
-      'dark',
-      V(s * 0.83, BELT, 0.98),
-      V(s * 0.735, TOP - 0.02, 0.6),
-      V(s * 0.735, TOP - 0.03, 0.6),
-      V(s * 0.81, BELT, 1.4),
-      V(s, 0.2, 0),
-    );
+    // The gap between them, filled on both faces.
+    for (const out of [s, -s])
+      k.quad(
+        'dark',
+        V(s * 0.83, BELT, 0.98),
+        V(s * 0.8, BELT, 1.4),
+        V(s * 0.735, TOP - 0.02, 0.6),
+        V(s * 0.735, TOP - 0.03, 0.6),
+        V(out, 0.2, 0),
+      );
     side(k, 'trim', s, [-0.24, -0.24, -0.36, -0.36], 0.005);
-    side(k, 'paint', s, [DOOR_Z, DOOR_Z, -1.54, -1.54], 0.01);
+    side(k, 'paint', s, [DOOR_Z + 0.04, DOOR_Z + 0.04, -1.54, -1.54], 0.01);
     side(k, 'tint', s, [-1.52, -1.52, -1.92, -2.02]);
     side(k, 'paint', s, [-2.0, -1.9, -2.14, -2.27], 0.01);
     k.box('trim', 0.035, 0.04, 1.9, s * 0.66, SUV_ROOF + 0.02, -0.95);
@@ -258,6 +268,14 @@ export function suvParts(k: Kit): void {
     V(x1, TOP - 0.04, -2.12),
     V(-x1, TOP - 0.04, -2.12),
     V(0, 0.3, -1),
+  );
+  k.quad(
+    'tint',
+    V(-x0, BELT, -2.25),
+    V(x0, BELT, -2.25),
+    V(x1, TOP - 0.04, -2.1),
+    V(-x1, TOP - 0.04, -2.1),
+    V(0, -0.3, 1),
   );
   k.box('trim', 1.5, 0.03, 0.12, 0, 1.045, 1.42);
   k.box('paint', 1.36, 0.035, 0.2, 0, SUV_ROOF - 0.045, -2.24);
