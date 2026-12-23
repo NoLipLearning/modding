@@ -71,6 +71,38 @@ describe('one limp body for everyone (Eric, Dec 23)', () => {
     expect(w.bodies?.[c.id]).toBeUndefined();
   });
 
+  // "Remember funny comes from the ragdolls" (Eric, Dec 23).
+  test('a shotgun takes them off their feet, a beanbag folds them in half', () => {
+    for (const seed of [3, 4, 5]) {
+      const hit = (weapon: 'shotgun' | 'beanbag') => {
+        const w = bar(seed);
+        const c = w.civilians.find((x) => x.state === 'idle')!;
+        const by = weapon === 'beanbag' ? 'beanbag' : 'pistol';
+        hitCivilian(w, c.id, 'torso', by === 'pistol' ? 90 : 0, 'officer', by, { part: 1, dir: DIR, weapon });
+        return { w, c, rd: w.bodies![c.id]!.rd };
+      };
+      const s = hit('shotgun');
+      let air = 0;
+      for (let i = 0; i < 20; i++) {
+        step(s.w, emptyInput(s.w));
+        const feet = Math.min(s.rd.pos[P.footL * 3 + 1]!, s.rd.pos[P.footR * 3 + 1]!);
+        if (feet > 0.3) air++;
+      }
+      expect(air).toBeGreaterThan(5);
+
+      const b = hit('beanbag');
+      const len = (i: number, k: number) =>
+        Math.hypot(...[0, 1, 2].map((x) => b.rd.pos[i * 3 + x]! - b.rd.pos[k * 3 + x]!));
+      const tall = len(P.head, P.footL);
+      let least = tall;
+      for (let i = 0; i < 20; i++) {
+        step(b.w, emptyInput(b.w));
+        least = Math.min(least, len(P.head, P.footL), len(P.head, P.footR));
+      }
+      expect(least).toBeLessThan(tall * 0.8);
+    }
+  });
+
   test('shot while winded: they do not get up, and a round still finds the body', () => {
     const w = bar();
     const c = w.civilians.find((x) => x.state === 'idle')!;

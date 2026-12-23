@@ -103,17 +103,19 @@ export function topple(rd: Ragdoll, dx: number, dz: number, w: number, vx: numbe
 }
 
 /**
- * End over end about the hips, on top of whatever they are doing already: `w` radians a second, the head going
- * away from (dx, dz) and the feet toward it, and `twist` radians a second about the upright.
+ * Turns the whole body over in the air, about its own middle: `w` radians a second, head first toward (dx, dz),
+ * and `twist` radians a second about the upright.
  */
-export function cartwheel(rd: Ragdoll, dx: number, dz: number, w: number, twist: number): void {
-  const [cx, cy, cz] = [0, 1, 2].map((k) => rd.pos[P.pelvis * 3 + k]!) as [number, number, number];
+export function cartwheel(rd: Ragdoll, dx: number, dz: number, w: number, twist = 0): void {
+  const n = rd.pos.length / 3;
+  const mid = [0, 1, 2].map((x) => rd.pos.reduce((sum, v, o) => (o % 3 === x ? sum + v : sum), 0) / n);
+  rd.sleeping = false;
+  rd.calmTime = 0;
   for (let o = 0; o < rd.pos.length; o += 3) {
-    const x = rd.pos[o]! - cx;
-    const y = rd.pos[o + 1]! - cy;
-    const z = rd.pos[o + 2]! - cz;
-    rd.prev[o] = rd.prev[o]! + (dx * w * y - twist * z) * H;
-    rd.prev[o + 1] = rd.prev[o + 1]! - w * (x * dx + z * dz) * H;
-    rd.prev[o + 2] = rd.prev[o + 2]! + (dz * w * y + twist * x) * H;
+    const y = rd.pos[o + 1]! - mid[1]!;
+    const along = (rd.pos[o]! - mid[0]!) * dx + (rd.pos[o + 2]! - mid[2]!) * dz;
+    rd.prev[o]! -= (dx * w * y + twist * (rd.pos[o + 2]! - mid[2]!)) * H;
+    rd.prev[o + 1]! += w * along * H;
+    rd.prev[o + 2]! -= (dz * w * y - twist * (rd.pos[o]! - mid[0]!)) * H;
   }
 }
