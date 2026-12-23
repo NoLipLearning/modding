@@ -107,4 +107,107 @@ describe('who people look at', () => {
       expect(short, key).toBeLessThanOrEqual(1);
     }
   });
+
+  /** Whole looks shorter than 0.35 s in what `watch` saw. */
+  const flicks = (l: string[]) => {
+    let [run, n] = [0, 0];
+    for (let i = 1; i < l.length; i++)
+      if (l[i] === l[i - 1]) run++;
+      else {
+        if (run < 10) n++;
+        run = 0;
+      }
+    return n;
+  };
+  const shot = (t: number, x = 7, z = -3) =>
+    ({ type: 'shot', t, from: { x, y: 1, z } }) as unknown as SimEvent;
+
+  it('on the word also when the line had to wait its turn (t is when it really starts)', () => {
+    const text = 'I was just standing there and she threw a shoe at my head.';
+    const a = createAttention();
+    a.note(says({ who: 'driver', text, wait: 3 }));
+    const word = 10 + 4 * namesIn(text)[0]!.at;
+    expect(share(watch(a, who(), 's0', word, word + 0.6), 'c:karen')).toBe(1);
+  });
+
+  it('one of two drawn guns, not both by turns', () => {
+    const a = createAttention();
+    const seen: string[] = [];
+    for (let i = 0; i < 300; i++) {
+      const sway = 0.02 * Math.sin(i / 1.5);
+      a.see(
+        who({ o0: { x: -3 + sway, armed: true }, o1: { x: 1, z: 0, y: 1.4, side: 'officer', armed: true } }),
+      );
+      seen.push(a.look('s0', i / 30, 5)!.who!);
+    }
+    expect(new Set(seen).size).toBe(1);
+  });
+
+  it('towards the shooting for as long as it goes on, without flicking', () => {
+    for (const gap of [0.2, 0.5]) {
+      const a = createAttention();
+      a.see(who());
+      const [seen, passing]: string[][] = [[], []];
+      let next = 5;
+      for (let t = 5; t < 9; t += 1 / 30) {
+        if (t >= next) {
+          a.note(shot(next));
+          next += gap;
+        }
+        for (const [l, x] of [
+          [seen, a.look('c:karen', t, 5)],
+          [passing, a.passing('c:dave', t, 6)],
+        ] as const)
+          // prettier-ignore
+          l!.push(x && !x.who ? 'bang' : 'else');
+      }
+      for (const l of [seen, passing]) {
+        expect(share(l!.slice(15), 'bang'), `every ${gap}`).toBe(1);
+        expect(flicks(l!.slice(15))).toBe(0);
+      }
+    }
+  });
+
+  it('the way a far shot came from, at something near enough for the eyes and neck to turn to', () => {
+    const a = createAttention();
+    a.note(shot(5, 30, 2));
+    a.see(who());
+    for (const l of [a.look('c:karen', 6, 5)!, a.passing('c:karen', 6, 5)!]) {
+      expect(Math.hypot(l.x - 1, l.z - 2)).toBeLessThan(12);
+      expect(l.x).toBeGreaterThan(5);
+    }
+  });
+
+  it('a horde gunman who fires', () => {
+    const a = createAttention();
+    a.see(who());
+    a.note({ type: 'hordeShot', t: 5, id: 'dave', hit: false } as unknown as SimEvent);
+    expect(share(watch(a, who(), 'c:karen', 5.5, 6.3), 'c:dave')).toBe(1);
+  });
+
+  it('the officer who shouts from ten metres off, not the quiet one beside them', () => {
+    const a = createAttention();
+    a.note(says({ who: 'officer', oi: 0, text: 'Sir! Step away from the goat.' }));
+    const p = who({ o0: { z: -8 }, o1: { x: 1, z: 0, y: 1.4, side: 'officer' } });
+    expect(share(watch(a, p, 's0', 10.5, 13.9), 'o0')).toBeGreaterThan(0.6);
+  });
+
+  it('not a stranger walking by for "she", when nobody knows who he is', () => {
+    const text = 'I was just standing there and she threw a shoe at my head.';
+    const a = createAttention();
+    a.note(says({ who: 'driver', text }));
+    const word = 10 + 4 * namesIn(text)[0]!.at;
+    const p = who({ 'c:walker': { x: -1, z: 3, y: 1.4, side: 'other' } });
+    expect(share(watch(a, p, 's0', word, word + 0.6), 'c:karen')).toBe(1);
+  });
+
+  it('nobody for words that were never said, when a second suspect is cut off', () => {
+    const text = 'I was just standing there and she threw a shoe at my head.';
+    const a = createAttention();
+    a.note(says({ who: 'driver', si: 1, text }));
+    a.note({ type: 'cutOff', t: 10.5, who: 'driver' } as unknown as SimEvent);
+    const word = 10 + 4 * namesIn(text)[0]!.at;
+    const p = who({ s1: { x: 0, z: 3, y: 1.3, side: 'suspect', sex: 'm' } });
+    expect(share(watch(a, p, 's1', word, word + 0.6), 'c:karen')).toBe(0);
+  });
 });

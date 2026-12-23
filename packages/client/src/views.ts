@@ -170,6 +170,7 @@ function whoIsThere(
   civilians: HumanView[],
   civName: (i: number) => string,
   civOut: (i: number) => boolean,
+  walkers: HumanView[],
 ): Map<string, Person> {
   const all = new Map<string, Person>();
   [f.officer, ...(f.others ?? [])].forEach((o, i) =>
@@ -208,6 +209,7 @@ function whoIsThere(
       z: w.pos.z,
       y: w.down ? 0.3 : 1.4,
       side: 'other',
+      ...(walkers[i] ? { sex: walkers[i].look().sex === 'f' ? 'f' : 'm' } : {}),
       out: w.down ?? false,
     }),
   );
@@ -656,6 +658,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           civilians,
           (i) => `c:${civDefs[i]?.id}`,
           (i) => civFace(civHit[i], f.t) === 'out',
+          walkers,
         ),
       );
       const mainSlot = suspectSlot(speechScene, 0, f.driver.personality);

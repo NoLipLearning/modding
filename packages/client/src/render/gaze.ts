@@ -71,6 +71,9 @@ const chance = (seed: number, n: number) => {
 
 /** Too far away to be with somebody. */
 const NEAR = 9;
+/** As far as heads and eyes follow anybody (life.ts), and as far as a shot turns heads. */
+const REACH = 14;
+const HEARD = 40;
 /** How long a glance at the person being talked about lasts, and how far apart two of them are. */
 const GLANCE = 0.8;
 const APART = 1.9;
@@ -80,9 +83,13 @@ const HOLD = 0.4;
 export function createAttention() {
   let people = new Map<string, Person>();
   let talk: Talk | undefined;
-  let bang: { t: number; x: number; z: number } | undefined;
+  /** Shooting: when it began (heads turn once, not at every shot), the last shot, and where from since when. */
+  let bang: { t: number; last: number; x: number; z: number; moved: number } | undefined;
+  /** The latest moment asked about: a jump back means the replay was wound back. */
+  let clock = 0;
   /** Which officer each person is with, so they don't flick between two standing side by side. */
   const withOfficer = new Map<string, string>();
+  const withGun = new Map<string, string>();
 
   const far = (a: Person, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
   const at = (p: Person, head: number): Look => {
@@ -108,7 +115,7 @@ export function createAttention() {
     // Whoever is talking to them, else whoever is nearest, with a metre's grace for the one they had.
     const had = withOfficer.get(key);
     let best: string | undefined;
-    let d = 14;
+    let d = REACH;
     for (const [k, p] of people) {
       if (p.side !== 'officer' || p.out || k === key) continue;
       const m = far(me, p) - (k === had ? 1 : 0);
@@ -117,10 +124,48 @@ export function createAttention() {
     if (best) withOfficer.set(key, best);
     return best;
   }
+  /** The drawn gun they watch: the nearest, with a metre's grace for the one they had. */
+  function gunFor(key: string): string | undefined {
+    const me = people.get(key)!;
+    const threat = (p: Person) => !!p.armed && !p.out && p.side !== me.side;
+    let gun = nearest(key, threat);
+    const had = withGun.get(key);
+    const was = had && people.get(had);
+    if (gun && was && threat(was) && far(me, was) < far(me, people.get(gun)!) + 1) gun = had;
+    if (gun) withGun.set(key, gun);
+    else withGun.delete(key);
+    return gun;
+  }
+  /** Towards the shooting: a far shot becomes a spot the same way, near enough for a neck to turn to. */
+  function towards(me: Person, to: { x: number; z: number }): Look {
+    const k = Math.min(1, NEAR / Math.max(0.01, far(me, to)));
+    return { x: me.x + (to.x - me.x) * k, z: me.z + (to.z - me.z) * k, head: 1, now: true };
+  }
+  /** After winding back, what they were at later says nothing about now. */
+  function wound(t: number) {
+    if (t < clock - 0.5) {
+      withOfficer.clear();
+      withGun.clear();
+      held.clear();
+    }
+    clock = t;
+  }
+  /** No look is shorter than it takes to see it, unless something worth breaking off for turns up. */
+  function hold(key: string, t: number, look: Look | null): Look | null {
+    const was = held.get(key);
+    const same = was && look && was.look.who === look.who && (look.who || was.look.x === look.x);
+    if (was && look && !same && !look.now && t >= was.since && t < was.since + HOLD) {
+      const p = was.look.who && people.get(was.look.who);
+      if (p && !p.out) return at(p, was.look.head);
+    }
+    if (!look) held.delete(key);
+    else if (!same || t < was.since) held.set(key, { look, since: t });
+    return look;
+  }
   /** Who a word means, when `key` says it. */
   function meant(key: string, who: Name): string | undefined {
     if (who === 'officer') return officerFor(key);
-    return nearest(key, (p) => p.side !== 'officer' && (who === 'any' || !p.sex || p.sex === who));
+    return nearest(key, (p) => p.side !== 'officer' && (who === 'any' || p.sex === who));
   }
   /** The person `line`'s speaker is glancing at now, for a word he has just said. */
   function pointedAt(line: Talk, t: number, hold: number): string | undefined {
@@ -153,17 +198,17 @@ export function createAttention() {
     }
     // Everybody looks round at a bang, not all at once.
     const late = 0.14 + 0.2 * chance(seed, 1);
-    if (bang && t > bang.t + late && t < bang.t + BANG && far(me, bang) > 0.8)
-      return { x: bang.x, z: bang.z, head: 1, now: true };
+    if (bang && t > bang.t + late && t < bang.last + BANG && far(me, bang) > 0.8 && far(me, bang) < HEARD)
+      return towards(me, bang);
 
     let main: string | undefined;
     if (given) main = nearest(key, (p) => far(p, given) < 0.6);
     const line = talk && t >= talk.from - 0.15 && t < talk.until + 0.9 ? talk : undefined;
     // With two officers there: the one who is talking.
     const boss = line && people.get(line.key);
-    if (!main && boss?.side === 'officer' && far(me, boss) < NEAR) withOfficer.set(key, (main = line!.key));
+    if (!main && boss?.side === 'officer' && far(me, boss) < REACH) withOfficer.set(key, (main = line!.key));
     main ??= officerFor(key);
-    const gun = nearest(key, (p) => !!p.armed && p.side !== me.side);
+    const gun = gunFor(key);
     // Nobody takes their eyes off a gun that is out.
     if (gun) return { ...at(people.get(gun)!, 1), now: true };
     const to = main ? people.get(main) : undefined;
@@ -204,16 +249,31 @@ export function createAttention() {
     clear() {
       talk = bang = undefined;
       withOfficer.clear();
+      withGun.clear();
       held.clear();
+      clock = 0;
     },
     note(e: SimEvent) {
-      if (e.type === 'shot') bang = { t: e.t, x: e.from.x, z: e.from.z };
+      const from = e.type === 'shot' ? e.from : e.type === 'hordeShot' ? people.get(`c:${e.id}`) : undefined;
+      if (from) {
+        const { x, z } = from;
+        if (!bang || e.t < bang.last || e.t > bang.last + BANG)
+          bang = { t: e.t, last: e.t, x, z, moved: e.t };
+        else {
+          bang.last = e.t;
+          // Two people shooting at each other: heads go from one to the other, not at every shot.
+          if (e.t > bang.moved + 1) Object.assign(bang, { x, z, moved: e.t });
+        }
+      }
       const key = speakerKey(e);
       if (!key) return;
       if (e.type === 'cutOff') {
-        if (talk?.key === key) talk.until = Math.min(talk.until, e.t);
+        // The sim doesn't say which suspect was cut off; only one of them talks at a time.
+        if (talk && (talk.key === key || (e.who === 'driver' && talk.key[0] === 's')))
+          talk.until = Math.min(talk.until, e.t);
       } else if (e.type === 'speak' || e.type === 'ask' || e.type === 'cmd') {
-        const from = e.t + (e.wait ?? 0);
+        // `t` is when it is really said; `wait` is how long it had waited by then.
+        const from = e.t;
         const until = from + (e.dur ?? Math.max(0.8, e.text.length * 0.06));
         talk = { key, from, until, text: e.text, names: namesIn(e.text) };
       }
@@ -233,28 +293,21 @@ export function createAttention() {
       given?: { x: number; z: number } | null,
       attends = false,
     ): Look | null {
-      const look = choose(key, t, seed, given, attends);
-      const was = held.get(key);
-      const same = was && look && was.look.who === look.who && (look.who || was.look.x === look.x);
-      if (was && look && !same && !look.now && t >= was.since && t < was.since + HOLD) {
-        const p = was.look.who && people.get(was.look.who);
-        if (p && !p.out) return at(p, was.look.head);
-      }
-      if (!look) held.delete(key);
-      else if (!same || t < was.since) held.set(key, { look, since: t });
-      return look;
+      wound(t);
+      return hold(key, t, choose(key, t, seed, given, attends));
     },
     /** Somebody walking by: a look at whoever is talking or shouting, then back to where they are going. */
     passing(key: string, t: number, seed: number): Look | null {
       const me = people.get(key);
+      wound(t);
       if (!me || me.out) return null;
-      const loud = bang && t > bang.t + 0.2 && t < bang.t + 4 ? bang : undefined;
-      if (loud && far(me, loud) < 40) return { x: loud.x, z: loud.z, head: 1 };
+      const loud = bang && t > bang.t + 0.2 && t < bang.last + 4 ? bang : undefined;
+      if (loud && far(me, loud) < HEARD) return hold(key, t, towards(me, loud));
       const line = talk && t >= talk.from + 0.3 && t < talk.until + 0.5 ? people.get(talk.key) : undefined;
-      if (line && line !== me && far(me, line) < 8) return at(line, 0.8);
+      if (line && line !== me && far(me, line) < 8) return hold(key, t, at(line, 0.8));
       const near = officerFor(key);
-      if (!near || far(me, people.get(near)!) > 5) return null;
-      return (t / 2.6 + chance(seed, 5)) % 1 < 0.6 ? at(people.get(near)!, 0.7) : null;
+      if (!near || far(me, people.get(near)!) > 5) return hold(key, t, null);
+      return hold(key, t, (t / 2.6 + chance(seed, 5)) % 1 < 0.6 ? at(people.get(near)!, 0.7) : null);
     },
   };
 }
