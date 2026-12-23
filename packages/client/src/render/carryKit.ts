@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
+import { napkinCollar } from './anchorKit';
 import { CRASH_HOLDS, headphones, wornFlipFlop } from './crashKit';
 import { bikeLock, PUMP_HOLDS, sock } from './pumpCallKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
@@ -19,8 +20,10 @@ const H = Math.PI / 2;
 const HOLDS: Record<string, () => THREE.Group> = {
   glass: () =>
     new PartKit()
-      .add(paint(0xbcd6e0, 0.35), new THREE.CylinderGeometry(0.036, 0.03, 0.1, 10, 1, true), [0, 0.05, 0])
-      .tube(0x9ab8c4, [0.031, 0.031, 0.012], [0, 0.006, 0])
+      .add(paint(0x86aebc, 0.08), new THREE.CylinderGeometry(0.056, 0.042, 0.23, 12, 1, true), [0, 0.115, 0])
+      .tube(0x9ab8c4, [0.043, 0.043, 0.02], [0, 0.01, 0])
+      // The last of the foam, dried on the inside.
+      .tube(0xf4ead0, [0.051, 0.049, 0.012], [0, 0.15, 0], [0, 0, 0], 12)
       .build('hold:glass'),
   cup: () =>
     new PartKit()
@@ -217,6 +220,7 @@ const q0 = new THREE.Quaternion();
 
 const WEARS: Record<string, Worn> = {
   headphones: { on: 'neck', make: headphones },
+  napkinCollar: { on: 'neck', make: napkinCollar },
   bikeLock: { on: 'hips', make: bikeLock },
   sockL: { on: 'footL', make: sock },
   flipFlopL: { on: 'footL', make: wornFlipFlop },

@@ -3,6 +3,7 @@ import { createRng } from './rng';
 import { nearestDoor } from './doors';
 import { findPath, walkable } from './nav';
 import { mainSuspect } from './suspects';
+import { tied } from './stage';
 import { carPoint, DOORS, reachableSeat, seatOf } from './vehicle';
 import { pendingCall, type Shift } from './shift';
 import { DT, type PlayerInput, type Vehicle, type World } from './types';
@@ -451,7 +452,10 @@ export function rookieBot(seed: number, persona: Persona = PERSONAS.rookie): Roo
         say(input, 'stop');
         return;
       case 'hands_up':
-        say(input, 'knees');
+        // Told once that he can't kneel, a new player walks up and cuffs him as he is.
+        if (lastCmdId === 'knees' && tied(d)) {
+          if (walkTo(w, input, d.pos, 1.5, false)) input.interact = true;
+        } else say(input, 'knees');
         return;
       case 'kneeling':
       case 'prone':

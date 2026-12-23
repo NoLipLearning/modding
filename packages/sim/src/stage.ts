@@ -191,8 +191,10 @@ function pullFace(world: World, s: StageBody, name: ExpressionCue['name'] | null
 }
 
 function move(world: World, p: Person, s: StageBody, act: PersonAct): void {
-  s.busy = true;
   const d = act.do;
+  // Nobody walks off while still sitting in the car.
+  if (d === 'walk' && 'state' in p && p.state === 'in_car') return;
+  s.busy = true;
   if (act.h !== undefined) s.h = act.h;
   if (!d) return;
   // Anything but a glance ends the move they were in the middle of.

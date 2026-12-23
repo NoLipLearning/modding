@@ -18,11 +18,11 @@
       },
       {
         "k": "Caller",
-        "v": "Bartender: a regular won't leave and is 'officiating' a wedding nobody asked for"
+        "v": "Bartender: a regular won't leave. She wants somebody to give him a ride home."
       },
       {
         "k": "History",
-        "v": "Banned twice. Unbanned twice. Says he's the bar's 'unofficial mayor'."
+        "v": "Banned since August. Still comes in. Says he's the mayor."
       },
       {
         "k": "Units",
@@ -36,9 +36,15 @@
       "label": "The Regular",
       "brawlWith": null,
       "temper": "drunk",
-      "escapeRadio": "Unit 12, copy, he stumbled out the back. Unit 14 will check the alley. He's not fast.",
+      "escapeRadio": "Copy, Unit 12. He went out the back. He's not fast.",
       "look": {
-        "top": 9109504
+        "top": 5907504,
+        "bottom": 4867128,
+        "hair": 13223355,
+        "skin": 14257784,
+        "old": true,
+        "hairdo": "short",
+        "sex": "m"
       }
     }
   },
@@ -77,135 +83,126 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, drunk and disorderly at {address}. Bartender says a regular is refusing to leave and has started marrying people. Nobody asked him to."
+      "text": "Unit 12, {address}. A regular won't leave. She just wants him driven home."
     },
     {
       "at": 30,
-      "text": "Unit 12, bartender says he has now married two strangers and a coat rack."
+      "text": "Unit 12, she called back. She says he's doing another one."
     }
   ],
   "commandText": {
-    "calm": "Hey, buddy. Party's over. Let's get you some air before somebody gets hurt.",
-    "explain": "The bartender wants you to leave for the night. Walk out with me and this ends easy."
+    "calm": "Hey, buddy. You're alright. Nobody's mad at you. Let's just get you home.",
+    "explain": "She wants you to go home for the night. That's all this is."
   },
   "lines": {
     "agit": [
-      "I am the mayor of this bar!",
-      "Do you know who I am? Neither do I, but it's someone!",
-      "I've been coming here since before it was a bar. It was a different bar.",
-      "Dearly beloved! We are gathered here today!",
-      "This is my stool. It has my shape.",
-      "I'm not drunk, I'm emotionally hydrated.",
-      "Last call is a suggestion.",
-      "I pronounce you... arrested? No. That's you. That's your line.",
-      "You want to fight? I'll fight. After a nap."
+      "This is my stool.",
+      "I've been coming here twenty years.",
+      "Everybody's having a good time!",
+      "Do you know who I am?"
     ],
-    "gunOut": [
-      "Whoa, whoa! I'll go! I'll go!",
-      "For a drunk?! Put it away!",
-      "That is a big reaction, officer.",
-      "There's two of you. Why's there two of you?"
-    ],
-    "reach": [
-      "Lemme get my tab.",
-      "Hold on, my phone. I gotta call a cab. A horse cab.",
-      "My wallet's in here. Somewhere. In a pocket."
-    ],
-    "recording": [
-      "Film my good side. It's this one. No, this one.",
-      "Everybody's watching! This is my wedding!",
-      "Put it on the internet. I'm famous here."
-    ],
-    "stall": [
-      "One more drink. For the road. The road's thirsty.",
-      "I'm not done with my speech.",
-      "I can't leave. I'm officiating."
-    ],
-    "refuse": [
-      "I'm not going nowhere. This is my bar.",
-      "Make me. Politely.",
-      "My stool and I are a package deal."
-    ],
-    "yelled": [
-      "Don't yell, I'm sensitive.",
-      "Shhh! There's a wedding happening!",
-      "Indoor voice, officer. Bar voice."
-    ],
-    "calmOk": [
-      "Okay. You're right. You're right. You're a good cop. Good.",
-      "Alright. I'll go. Tell them I said goodbye.",
-      "Okay. Okay. I love this bar."
-    ],
-    "calmMeh": [
-      "Fine. But I'm the mayor.",
-      "Whatever, man. I'm calm. I'm the calmest.",
-      "Can I finish my drink? It's mostly ice."
-    ],
-    "explainOk": [
-      "She wants me gone? ...She's right. She's always right.",
-      "Okay. I'll walk. Slowly. With dignity.",
-      "Fine. I'll sleep it off. Not here though."
-    ],
-    "explainNo": [
-      "She can't ban me. I'm in the photos on the wall!",
-      "I'm a regular. Regulars have rights!",
-      "I'm the one who keeps this place in business!"
-    ]
+    "gunOut": ["Whoa, whoa! I'll go! I'll go!", "What's that for? What did I do?"],
+    "reach": ["Hold on, I got it written down.", "No, no, hang on, I got their names on here."],
+    "recording": ["Are we on TV? Hi, hon.", "Is that on? Is that on right now?"],
+    "stall": ["One more. Just one more.", "I'm not done talking."],
+    "refuse": ["I'm not going nowhere. This is my bar.", "You can't search a mayor."],
+    "yelled": ["Don't yell, I'm right here.", "There's people eating!"],
+    "calmOk": ["Okay. You're right. You're a good cop.", "Alright. I'll go."],
+    "calmMeh": ["I'm calm. I'm the calmest one here.", "I am down. I'm sitting down."],
+    "explainOk": ["She wants me gone? ...Okay.", "I'll walk. I can walk."],
+    "explainNo": ["She can't ban me. I'm on the wall!", "I'm a regular!"]
   },
   "civilians": {
     "otherMan": {
       "sex": "m",
       "name": "Groom",
       "odds": {
-        "refuse": 0.4,
-        "calm": 0.4,
-        "film": 0.2
+        "calm": 0.8,
+        "freeze": 0.2
       },
       "asHappened": "calm",
-      "say": [
-        "He married me to a woman I met eleven minutes ago.",
-        "Is it legally binding? Asking for my wife. New wife.",
-        "I just came in for wings.",
-        "He made us exchange coasters."
-      ]
+      "say": ["Can I eat? Is it okay if I eat?", "I just came in for wings.", "Okay, okay, we're going."],
+      "look": {
+        "skin": 14263418,
+        "top": 4876938,
+        "bottom": 2763828,
+        "hair": 5913122
+      }
     },
     "bartender": {
       "sex": "f",
-      "say": [
-        "I called. He's been 'officiating' for an hour.",
-        "He's banned. He was banned. Then I felt bad. Now he's banned again.",
-        "He tipped me in mints. Used mints.",
-        "Please take him somewhere that isn't here."
-      ]
+      "odds": {
+        "calm": 0.9,
+        "freeze": 0.1
+      },
+      "asHappened": "calm",
+      "say": ["Please just get him home.", "He's not driving. I have his keys."]
     },
     "patron": {
       "sex": "m",
-      "say": [
-        "He married me to the jukebox. I said yes.",
-        "Is this the wedding reception or the bar?",
-        "Best night I've had in years, honestly."
-      ]
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "say": ["What's the score? I can't see.", "Are you guys staying, or...?"]
     },
     "patron2": {
       "sex": "f",
-      "say": [
-        "He's been doing vows for an hour.",
-        "I'm the flower girl. Don't ask.",
-        "Can we keep him? Like, as a mascot?"
-      ]
-    }
+      "name": "Bride",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "say": ["Are you here for the wedding?", "He said I get the coaster. To keep."]
+    },
+    "lawyer": null
   },
   "objectives": {
     "contact": {
-      "text": "Talk to the regular"
+      "text": "Talk to the regular",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          },
+          {
+            "event": "speak",
+            "where": {
+              "who": "officer"
+            },
+            "count": 2
+          }
+        ]
+      }
     },
     "custody": {
-      "text": "Detain him or get him out of the bar",
-      "optional": true
+      "text": "Get him out of the bar",
+      "done": {
+        "event": null,
+        "any": [
+          {
+            "event": "cuffed"
+          },
+          {
+            "event": "end",
+            "where": {
+              "reason": "warned"
+            }
+          }
+        ]
+      }
     },
-    "other": {
-      "text": "Get the groom away from him"
-    },
+    "other": null,
+    "crowd": null,
     "ems": null
   },
   "triggers": {
@@ -218,7 +215,7 @@
         {
           "say": {
             "who": "driver",
-            "text": "Do you take this coat rack to be your lawfully wedded coat rack?"
+            "text": "Do you, Ben, take her, you know. Do you?"
           }
         }
       ]
@@ -228,7 +225,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at The Anchor. I can hear wedding vows from the street."
+            "text": "Twelve, I'm at The Anchor."
           }
         }
       ]
@@ -244,33 +241,18 @@
   },
   "story": {
     "vars": {
-      "first": ["Ricky", "Dale", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle", "Shane", "Marco"],
-      "last": [
-        "Mercer",
-        "Doyle",
-        "Pratt",
-        "Kowalski",
-        "Reyes",
-        "Haskins",
-        "Booker",
-        "Lund",
-        "Okafor",
-        "Varga"
-      ],
-      "alias": ["The Mayor", "Mayor of The Anchor", "Your Honor", "Big Earl. My name's not Earl"],
-      "drank": [
-        "eleven beers. Twelve. Eleven and a half",
-        "a pitcher. Of each kind",
-        "just the one. The one was a bucket"
-      ],
-      "smell": ["Reeks of beer, swaying, holding a coaster like a Bible"]
+      "first": ["Ricky", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle", "Shane", "Marco", "Glenn"],
+      "last": ["Mercer", "Doyle", "Pratt", "Kowalski", "Reyes", "Booker", "Lund", "Okafor", "Varga", "Tully"],
+      "alias": ["Mayor. Just put Mayor"],
+      "drank": ["Nine, I think.", "A pitcher. And then the other pitcher.", "I started at four."],
+      "smell": ["Reeks of beer, and there's a bar napkin tucked in his collar"]
     },
     "facts": [
       {
         "id": "drinking",
         "label": "Drinking",
         "truth": "{drank}",
-        "lie": ["two light beers"],
+        "lie": ["Two light beers."],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.5,
@@ -278,19 +260,16 @@
         },
         "evidence": {
           "near": "{smell}",
-          "witness": "the bartender says he's been drinking since four"
+          "witness": "the bartender says he's been here since four"
         },
-        "callout": "The bartender says you've been here since four. How much?",
-        "confess": [
-          "{truth}. It's a special occasion.",
-          "Fine. {truth}. I'm celebrating. Other people's weddings."
-        ]
+        "callout": "She says you've been here since four.",
+        "confess": ["Okay, it was some beers."]
       },
       {
         "id": "banned",
         "label": "Banned",
-        "truth": "yeah. Twice. Three times now",
-        "lie": ["never been banned in my life"],
+        "truth": "Yeah. A few times.",
+        "lie": ["Never been banned in my life."],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.4,
@@ -299,8 +278,8 @@
         "evidence": {
           "witness": "the bartender says he's banned"
         },
-        "callout": "The bartender says you're banned. Again.",
-        "confess": ["Okay, {truth}. But they always let me back.", "{truth}. It doesn't stick."]
+        "callout": "She says you're banned.",
+        "confess": ["She always lets me back in."]
       },
       {
         "id": "name",
@@ -316,8 +295,8 @@
           "license": "{first} {last}",
           "search": "ID in his wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": ["Fine. It's {truth}.", "...Yeah. {truth}. Happy?", "It's {truth}. I panicked."]
+        "callout": "It doesn't say mayor on here.",
+        "confess": ["That's from before I was mayor."]
       }
     ],
     "common": [],
@@ -327,8 +306,8 @@
         "label": "How much?",
         "text": "How much have you had tonight?",
         "fact": "drinking",
-        "truth": ["{claim}.", "{claim}. Who's counting? Not me."],
-        "lie": ["{claim}.", "{claim}. Maybe one."],
+        "truth": ["{claim}"],
+        "lie": ["{claim}"],
         "opens": ["banned"]
       },
       {
@@ -336,15 +315,15 @@
         "label": "Are you banned?",
         "text": "Aren't you banned from here?",
         "fact": "banned",
-        "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. That's a rumor. From the owner."]
+        "truth": ["{claim}"],
+        "lie": ["{claim}"]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": ["Yeah. Here.", "Here.", "Sure. Don't look at the photo."],
-        "lie": ["Left it at home.", "Don't have it on me.", "My ID is in my other pants. In my other life."],
+        "truth": ["Yeah. Here. It's one of these."],
+        "lie": ["She's got it. Behind the bar."],
         "gives": "license"
       },
       {
@@ -352,25 +331,22 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}.", "It's... {claim}."]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "bartender": [
-        "He's been here since four. He's banned. He keeps marrying people.",
-        "I cut him off an hour ago. He started serving himself."
-      ],
-      "patron": ["He married me to the jukebox. Lovely ceremony."],
-      "patron2": ["He's been doing vows for an hour. They're actually pretty good."]
+      "bartender": ["He's been here since four. He's banned, and he keeps marrying people."],
+      "patron": ["He married me to somebody. I wasn't really listening."],
+      "patron2": ["He did our vows. They were kind of nice."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 2nd, at approximately 10:40 p.m., an officer responded to a report of a disorderly patron at The Anchor bar. The following video was captured by the officer's body-worn camera. Several marriages performed during this incident are not legally binding.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 2nd, at approximately 10:40 p.m., an officer responded to The Anchor bar, where the staff had asked for a ride home for a customer. The following video was captured by the officer's body-worn camera. None of the marriages performed that night are legally binding.",
   "endings": [
     {
       "id": "talked",
       "name": "Annulled",
-      "text": "You talked him into a cab. He tried to marry the driver. The driver said maybe.",
+      "text": "He was driven home. The address he gave the officer was the bar's.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -382,7 +358,7 @@
     {
       "id": "cuffed",
       "name": "Till Death",
-      "text": "You cuffed him. He said 'I do'. That's not how cuffs work, but he's not wrong.",
+      "text": "He spent the night in a cell. The bartender came by in the morning with his jacket.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -391,7 +367,7 @@
     {
       "id": "fled",
       "name": "Runaway Groom",
-      "text": "He ran from The Anchor shouting 'speak now'. Nobody spoke.",
+      "text": "He left through the back and came in through the front. The second call came in at eleven.",
       "when": {
         "fled": true
       }
@@ -399,8 +375,1106 @@
     {
       "id": "divorce",
       "name": "Messy Divorce",
-      "text": "It went wrong at The Anchor. Everyone he married is very upset.",
+      "text": "He was a regular at The Anchor for twenty years. The photograph is still up. Nobody is sure which one he is.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "wedding",
+      "within": 4.5,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["vows", "low", "tv"]
+        },
+        {
+          "id": "vows",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "And if anybody here, if anybody has a reason these two should not, then you say it now!"
+            },
+            {
+              "who": "bartender",
+              "say": "I have a reason. I'm closing his tab."
+            },
+            {
+              "who": "driver",
+              "say": "Overruled!"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sit",
+                "h": 0.75
+              }
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "low",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Before you say anything, he's not a bad guy."
+            },
+            {
+              "who": "officer",
+              "say": "Which one?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Officer! Get up here! We need a witness!"
+            },
+            {
+              "who": "bartender",
+              "say": "That one."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sit",
+                "h": 0.75
+              }
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "tv",
+          "steps": [
+            {
+              "who": "patron",
+              "say": "You're in front of the TV."
+            },
+            {
+              "who": "officer",
+              "say": "Sorry. Which one's the-"
+            },
+            {
+              "who": "patron",
+              "say": "The one yelling. Can you move, though?",
+              "gap": 0
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Alright, bud. Hop down for me and come talk to me over here."
+            },
+            {
+              "who": "driver",
+              "say": "I can't right now. I'm in the middle of it."
+            },
+            {
+              "who": "officer",
+              "say": "In the middle of what?"
+            },
+            {
+              "who": "driver",
+              "say": "The vows."
+            },
+            {
+              "act": {
+                "who": "otherMan",
+                "do": "look",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "otherMan",
+              "say": "I just came in for wings."
+            },
+            {
+              "who": "driver",
+              "say": "He's nervous. I had a guy in here one time, he threw up on the pool table, and they're still together."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. How much have you had to drink tonight?"
+            },
+            {
+              "who": "driver",
+              "say": "Tonight, or in general?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Tonight",
+                "next": "tonight",
+                "say": "Tonight."
+              },
+              {
+                "label": "You gotta go home, man",
+                "next": "home",
+                "say": "You gotta go home, man."
+              },
+              {
+                "label": "Who are these two?",
+                "next": "couple",
+                "say": "Who are these two?"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "tonight_ask"
+            }
+          }
+        },
+        {
+          "id": "tonight_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Tonight."
+            }
+          ],
+          "next": "tonight"
+        },
+        {
+          "id": "tonight",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I had two."
+            },
+            {
+              "who": "bartender",
+              "say": "He's had nine."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "bartender"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "She's counting the little ones!"
+            },
+            {
+              "who": "bartender",
+              "say": "There's no little ones. I don't pour little ones."
+            }
+          ],
+          "next": "banned"
+        },
+        {
+          "id": "home",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I am home. Who do you think's in that picture?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "photos",
+                "stop": 0.9,
+                "then": "stand"
+              }
+            },
+            {
+              "until": "!apart:driver,photos,1.3",
+              "max": 12
+            },
+            {
+              "who": "officer",
+              "say": "Which one's you?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "photos"
+              }
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "That's Phil. That's Phil's brother. That's the guy with the boat, he owes me money. This one. No. That's Phil again."
+            }
+          ],
+          "next": "banned"
+        },
+        {
+          "id": "couple",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's the happiest couple I've ever done."
+            },
+            {
+              "who": "otherMan",
+              "say": "We don't know each other."
+            },
+            {
+              "act": {
+                "who": "patron2",
+                "do": "look",
+                "to": "otherMan"
+              }
+            },
+            {
+              "who": "patron2",
+              "say": "His name's Ben. He does gutters."
+            }
+          ],
+          "next": "banned"
+        },
+        {
+          "id": "banned",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "He's banned, by the way."
+            },
+            {
+              "who": "officer",
+              "say": "He's banned?"
+            },
+            {
+              "who": "bartender",
+              "say": "Since August."
+            },
+            {
+              "who": "officer",
+              "say": "So why's he in here?"
+            },
+            {
+              "who": "bartender",
+              "say": "I don't know. He comes in. He says hi to everybody, he brings me a thing from the farm stand. What am I gonna do, tackle him?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "defiant"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "You can't ban me. I'm the mayor!"
+            },
+            {
+              "who": "officer",
+              "say": "You're not the mayor."
+            },
+            {
+              "who": "driver",
+              "say": "Ask anybody! Ask him!"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "patron"
+              }
+            },
+            {
+              "who": "patron",
+              "say": "I'm watching the game."
+            },
+            {
+              "who": "driver",
+              "say": "He voted for me."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": null
+              }
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Let's get some air, Mr. Mayor",
+                "next": "air",
+                "say": "Okay, Mr. Mayor. Let's get some air."
+              },
+              {
+                "label": "Can I call someone to get you?",
+                "next": "call",
+                "say": "Is there somebody I can call to come get you?"
+              },
+              {
+                "label": "Ma'am, what'd you tell him?",
+                "next": "told",
+                "say": "Ma'am, what'd you tell him?"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "call_ask"
+            }
+          }
+        },
+        {
+          "id": "call_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Is there somebody I can call to come get you?"
+            }
+          ],
+          "next": "call"
+        },
+        {
+          "id": "air",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's respect. Did you hear that? Mister!"
+            },
+            {
+              "who": "officer",
+              "say": "Come on. Grab your coat."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "rack"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "That's not my coat. She's spoken for."
+            },
+            {
+              "who": "officer",
+              "say": "Who is?"
+            },
+            {
+              "who": "driver",
+              "say": "I did them at eight. Very quiet couple."
+            }
+          ],
+          "next": "bar"
+        },
+        {
+          "id": "call",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Call my wife."
+            },
+            {
+              "act": {
+                "who": "bartender",
+                "do": "look",
+                "to": "rack",
+                "secs": 5
+              }
+            },
+            {
+              "act": {
+                "who": "bartender",
+                "face": "sheepish"
+              }
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Okay. What's her number?"
+            },
+            {
+              "who": "driver",
+              "say": "She's got a new one."
+            },
+            {
+              "who": "officer",
+              "say": "What is it?"
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "She didn't say."
+            },
+            {
+              "act": {
+                "who": "bartender",
+                "face": null
+              }
+            }
+          ],
+          "next": "bar"
+        },
+        {
+          "id": "told",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "I told him it's time to go at eight, and I told him at nine, and then he did a toast to me and I felt bad."
+            },
+            {
+              "who": "driver",
+              "say": "It was a good toast."
+            },
+            {
+              "who": "bartender",
+              "say": "It was. It was nice."
+            }
+          ],
+          "next": "bar"
+        },
+        {
+          "id": "bar",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Alright. It's time to go, bud. Let's go."
+            },
+            {
+              "who": "driver",
+              "say": "I love this bar."
+            },
+            {
+              "who": "officer",
+              "say": "I know you do."
+            },
+            {
+              "who": "driver",
+              "say": "I love these people. I fucking love these people. And I love her. What's her name?"
+            },
+            {
+              "act": {
+                "who": "bartender",
+                "do": "look",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "bartender",
+              "say": "Fourteen years."
+            },
+            {
+              "who": "driver",
+              "say": "I know it's a D."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'll walk out with you",
+                "next": "walk",
+                "say": "I'll walk out with you."
+              },
+              {
+                "label": "Turn around. Hands behind you",
+                "next": "cuff",
+                "say": "Turn around. Hands behind your back."
+              },
+              {
+                "label": "Get out. Now. Move.",
+                "next": "shout",
+                "say": "Get out. Now. Move."
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "walk_ask"
+            }
+          }
+        },
+        {
+          "id": "walk_ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Come on. I'll walk out with you."
+            }
+          ],
+          "next": "walk"
+        },
+        {
+          "id": "walk",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Lemme finish my drink."
+            },
+            {
+              "who": "officer",
+              "say": "It's empty."
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "who": "driver",
+              "say": "Okay."
+            },
+            {
+              "flag": "walking"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "rack",
+                "stop": 1,
+                "then": "stand"
+              }
+            },
+            {
+              "who": "otherMan",
+              "say": "So is that legal? What he did?"
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "who": "patron2",
+              "say": "He signed something, though."
+            },
+            {
+              "until": "!apart:driver,rack,1.6",
+              "max": 16
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "wave",
+                "to": "rack"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "You two be good to each other."
+            },
+            {
+              "who": "officer",
+              "say": "Sir, watch the step. Watch the, there you go."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "doorway",
+                "stop": 0.4
+              }
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "end": 2,
+          "reason": "warned"
+        },
+        {
+          "id": "shout",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "yelling"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "You're gonna raise your voice at me? In here? In my house?"
+            },
+            {
+              "who": "patron",
+              "say": "Down in front!"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sit",
+                "h": 0.75
+              }
+            },
+            {
+              "who": "driver",
+              "say": "This is my stool! I'm not leaving my stool!"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "defiant"
+              }
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sit there, then. I'll wait",
+                "next": "wait",
+                "say": "Okay. Sit there, then. I'll wait."
+              },
+              {
+                "label": "Turn around. Hands behind you",
+                "next": "cuff",
+                "say": "Turn around. Hands behind your back."
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "wait"
+            }
+          }
+        },
+        {
+          "id": "wait",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "You're just gonna stand there?"
+            },
+            {
+              "who": "officer",
+              "say": "Yep."
+            },
+            {
+              "wait": 4
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": null
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Well, now it's weird. Now I don't wanna be here."
+            }
+          ],
+          "next": "walk"
+        },
+        {
+          "id": "cuff",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Behind me? I won't be able to see them."
+            },
+            {
+              "who": "officer",
+              "say": "You don't need to see them."
+            },
+            {
+              "who": "bartender",
+              "say": "Oh, come on. Do you have to do that?"
+            },
+            {
+              "who": "officer",
+              "say": "You called us."
+            },
+            {
+              "who": "bartender",
+              "say": "I called for a ride! I said that to the lady! I said, can somebody give him a ride."
+            },
+            {
+              "do": "kneel"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["What's that? Is that, no, no. This is a wedding!"],
+        "cuffed": ["They're gonna need me back here. I got one at eleven."],
+        "order": ["Shh, shh. One second. I'm almost done."]
+      },
+      "away": {
+        "dist": 9,
+        "lines": ["So do you do weddings?", "Hey! Hey, we're not done! You're the witness!"]
+      }
+    },
+    {
+      "id": "pat",
+      "within": 3,
+      "when": {
+        "event": "search"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You're not gonna find it."
+            },
+            {
+              "who": "officer",
+              "say": "Find what?"
+            },
+            {
+              "who": "driver",
+              "say": "The chip."
+            },
+            {
+              "who": "officer",
+              "say": "What chip?"
+            },
+            {
+              "who": "driver",
+              "say": "They put it in when I had my back done. It's in my ass. It's how they knew I was here."
+            },
+            {
+              "who": "officer",
+              "say": "The bartender called us."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, but how'd you know what street?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "You got anything sharp in your pockets?"
+            },
+            {
+              "who": "driver",
+              "say": "There's a fork."
+            },
+            {
+              "who": "officer",
+              "say": "Why do you have a fork?"
+            },
+            {
+              "who": "driver",
+              "say": "Is there two? There's supposed to be two."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "gunOut",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Hey! Hey, he's just drunk! Put it away!"
+            },
+            {
+              "who": "otherMan",
+              "say": "Get down. Get, just get under the table."
+            }
+          ],
+          "done": true
+        }
+      ],
+      "with": "bartender",
+      "within": 12,
+      "if": ["gunOut", "!armed"],
+      "ignores": ["gun", "order", "ran"]
+    },
+    {
+      "id": "tased",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "bartender",
+              "say": "Oh my God, he's sixty! Stop it!"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "with": "bartender",
+      "within": 12,
+      "if": "!armed",
+      "when": {
+        "event": "tased"
+      }
+    },
+    {
+      "id": "ran",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Give it a minute. He comes back in the other door."
+            }
+          ],
+          "done": true
+        }
+      ],
+      "with": "bartender",
+      "within": 18,
+      "when": {
+        "event": "flee"
+      }
+    },
+    {
+      "id": "shot",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "No. No! What's wrong with you?"
+            },
+            {
+              "who": "patron2",
+              "say": "Ben? Ben, are you okay?"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "with": "bartender",
+      "within": 16,
+      "if": "!armed",
+      "when": {
+        "event": "shot"
+      }
+    },
+    {
+      "id": "left",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Can I eat? Is it okay if I eat?"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "with": "otherMan",
+      "within": 8,
+      "if": ["cuffed", "!gunOut"]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "stool",
+        "kind": "stool",
+        "at": "suspectStart",
+        "off": {
+          "x": -2.55,
+          "z": -2.2
+        }
+      },
+      {
+        "id": "stool2",
+        "kind": "stool",
+        "at": "suspectStart",
+        "off": {
+          "x": -2.55,
+          "z": -3.8
+        }
+      },
+      {
+        "id": "table",
+        "kind": "weddingTable",
+        "at": "suspectStart",
+        "off": {
+          "x": 1.5,
+          "y": 0.75,
+          "z": -0.72
+        }
+      },
+      {
+        "id": "chairA",
+        "kind": "stool",
+        "at": "suspectStart",
+        "off": {
+          "x": 1.16,
+          "z": 0.12
+        },
+        "scale": 0.62
+      },
+      {
+        "id": "chairB",
+        "kind": "stool",
+        "at": "suspectStart",
+        "off": {
+          "x": 1.84,
+          "z": 0.12
+        },
+        "scale": 0.62
+      },
+      {
+        "id": "photos",
+        "kind": "regularsWall",
+        "at": "suspectStart",
+        "off": {
+          "x": 3.2,
+          "y": 1.2,
+          "z": -5.68
+        }
+      },
+      {
+        "id": "tv",
+        "kind": "barTv",
+        "at": "suspectStart",
+        "off": {
+          "x": -1.2,
+          "y": 1.75,
+          "z": 3.1
+        },
+        "rotY": 3.1416
+      },
+      {
+        "id": "rack",
+        "kind": "coatRack",
+        "at": "suspectStart",
+        "off": {
+          "x": 5.6,
+          "z": 1.2
+        },
+        "rotY": -2.2
+      },
+      {
+        "id": "doorway",
+        "kind": "stool",
+        "at": "barDoor",
+        "off": {
+          "x": -0.3,
+          "z": 1
+        },
+        "gone": true
+      }
+    ],
+    "people": {
+      "driver": {
+        "at": "suspectStart",
+        "off": {
+          "x": -2.55,
+          "z": -2.2
+        },
+        "to": "otherMan",
+        "do": "sit",
+        "h": 0.75,
+        "hold": "glass",
+        "wear": ["napkinCollar"]
+      },
+      "bartender": {
+        "at": "suspectStart",
+        "off": {
+          "x": -4.6,
+          "z": -2.4
+        },
+        "to": "driver",
+        "arms": "foldArms"
+      },
+      "otherMan": {
+        "at": "suspectStart",
+        "off": {
+          "x": 1.16,
+          "z": 0.12
+        },
+        "to": "table",
+        "do": "sit",
+        "h": 0.45
+      },
+      "patron2": {
+        "at": "suspectStart",
+        "off": {
+          "x": 1.84,
+          "z": 0.12
+        },
+        "to": "otherMan",
+        "do": "sit",
+        "h": 0.45
+      },
+      "patron": {
+        "at": "suspectStart",
+        "off": {
+          "x": -2.55,
+          "z": -3.8
+        },
+        "to": "tv",
+        "do": "sit",
+        "h": 0.75,
+        "hold": "bottle"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Somebody, ow, somebody shot the mayor!", "Oh. Oh no. That's me. That's mine."],
+      "hit": ["Ow! Who did that?", "Hey! I voted for you!"],
+      "tased": ["Aah! Aah, it's the chip! It's the chip!", "Aah! Okay! Okay, I concede!"],
+      "sprayed": ["Aah! Aah, that's strong! What is that? That's strong!"],
+      "held": ["Get off! I got a bad back! I got a chip!", "Mind the stool! Mind my stool!"],
+      "running": ["You'll never take, hang on, hang on.", "I know a back way!"],
+      "charging": ["You want a piece of the mayor?"],
+      "givesUp": ["Alright. I gotta sit. I gotta sit down."]
+    },
+    "otherMan": {
+      "shot": ["Aah! I came in for wings!"],
+      "hit": ["Ow! Hey!"],
+      "scared": ["Okay, okay, we're going."]
+    }
+  }
 }

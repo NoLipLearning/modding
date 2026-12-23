@@ -54,15 +54,16 @@ place: `/ticket-stop.html?show=place` or `yard`, with `&eye=x,y,z&look=x,y,z`.
 
 ### The chase endings and the test drive
 
-| Piece                                           | What it is, and its params                                                                                                           |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `gnomeSpill`, `gnome`                           | fourteen gnomes over about 3 by 3 metres (`mix` spreads them another way), and one standing                                          |
-| `carGlass`, `flipFlop`                          | broken headlight and window over 2 metres of road, and one shoe                                                                      |
-| `carBalloons`, `carBed`, `carToothbrush`        | inside a stopped car: put them `at` `suspectCar` with no `off`. They ride along when it rolls; set them `gone` before it drives away |
-| `carFoil`, `carBottle`, `carInsulin`, `aidBag`  | the slumped driver's front seat, one per story (`version`), and the first-aid bag on the curb                                        |
-| `crossingArm`, `weedyRails`                     | the barrier across the lane, from its hinge (`set`: `up`), and sixty metres of rust and grass over the rails                         |
-| `crumpledOnes`, `twelveCents`, `pennyDish`      | small things for a counter: set `off.y` to its height                                                                                |
-| `binderOpen`, `receipts`, `sneaker`, `pumpLock` | on the ground by a pump, and the lock hanging open on it                                                                             |
+| Piece                                               | What it is, and its params                                                                                                                                      |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gnomeSpill`, `gnome`                               | fourteen gnomes over about 3 by 3 metres (`mix` spreads them another way), and one standing                                                                     |
+| `carGlass`, `flipFlop`                              | broken headlight and window over 2 metres of road, and one shoe                                                                                                 |
+| `carBalloons`, `carBed`, `carToothbrush`            | inside a stopped car: put them `at` `suspectCar` with no `off`. They ride along when it rolls; set them `gone` before it drives away                            |
+| `carFoil`, `carBottle`, `carInsulin`, `aidBag`      | the slumped driver's front seat, one per story (`version`), and the first-aid bag on the curb                                                                   |
+| `crossingArm`, `weedyRails`                         | the barrier across the lane, from its hinge (`set`: `up`), and sixty metres of rust and grass over the rails                                                    |
+| `crumpledOnes`, `twelveCents`, `pennyDish`          | small things for a counter: set `off.y` to its height                                                                                                           |
+| `binderOpen`, `receipts`, `sneaker`, `pumpLock`     | on the ground by a pump, and the lock hanging open on it                                                                                                        |
+| `coatRack`, `weddingTable`, `regularsWall`, `barTv` | The Anchor: a coat stand in a veil, two coasters and wings for a table top, a dozen frames for a wall, the game on a bracket (lift the last three with `off.y`) |
 
 A driver who stands `at` `suspectCar` after a chase must be behind it (`off.z` below -2.5): the front of
 the car is inside whatever building it hit.
@@ -82,7 +83,7 @@ The key is `driver` (the main suspect), `extra1`, `extra2` or a bystander's id.
 | `shy`       | looks away whenever you look at them                                                                                                                                                                                           |
 | `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                                                                              |
 
-Wearing `bikeLock` means locked in place: they can't walk, run, kneel or lie down until an act does `"unwear": ["bikeLock"]`.
+Wearing `bikeLock` means locked in place: they can't walk, run, kneel or lie down until an act does `"unwear": ["bikeLock"]`. With their hands up they can be cuffed where they stand.
 
 Each staged bystander can be named as a target as `spot:<id>`, the place where they started.
 

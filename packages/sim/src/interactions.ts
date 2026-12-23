@@ -15,6 +15,7 @@ import {
 } from './suspects';
 import { kickableDoor, kickDoor, nearestDoor, peekDoor, toggleDoor } from './doors';
 import { startleFromKick } from './rooms';
+import { tied } from './stage';
 import { startRagdoll } from './ragdoll/control';
 import { fireTwist, hasTwist } from './driver/twists';
 import { bump } from './driver/mood';
@@ -46,6 +47,8 @@ export const canCuff = (w: World): boolean => {
     distDriver(w) < 1.9 &&
     (s === 'prone' ||
       s === 'kneeling' ||
+      // Locked to something, he can't kneel: hands up is as far as he can go.
+      (s === 'hands_up' && tied(w.driver)) ||
       s === 'struggling' ||
       (s === 'tased' && w.driver.t > 1) ||
       (s === 'down' && playingDead(w)))
