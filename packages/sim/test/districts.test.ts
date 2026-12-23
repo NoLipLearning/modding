@@ -21,7 +21,8 @@ describe('districts', () => {
   });
 
   test('a call says its district line once, the same for the same seed', () => {
-    const inc = CATALOG.incidents.find((i) => i.id === 'flamingo-violation')!;
+    // (Without its conversation: colour gives way to people talking.)
+    const inc = { ...CATALOG.incidents.find((i) => i.id === 'flamingo-violation')!, scenes: undefined };
     const lines = (seed: number) => {
       const w = createWorld(town, inc, { seed, driverMode: 'comply', site: 'park-lane' });
       // It is colour, so it waits for a quiet moment at the scene (up to RADIO_ASIDE_KEEP seconds).

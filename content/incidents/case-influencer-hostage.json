@@ -35,16 +35,13 @@
   },
   "roles": {
     "driver": {
-      "exitAfter": [
-        0,
-        0
-      ],
+      "exitAfter": [0, 0],
       "seat": "suspectStart",
       "label": "Chad (the streamer)",
       "onFoot": true,
       "fleeTo": "backYard",
       "onSight": true,
-      "escapeRadio": "Unit 12, copy, suspect ran out behind the station. Units are checking the lot.",
+      "escapeRadio": "Twelve, copy, out behind the station. Units are checking the lot.",
       "temper": "hostile"
     }
   },
@@ -61,32 +58,21 @@
     {
       "id": "fakeSurrender",
       "odds": 1,
-      "intents": [
-        "fight"
-      ]
+      "intents": ["fight"]
     },
     {
       "id": "boltPatdown",
       "odds": 0.35,
-      "intents": [
-        "flee",
-        "comply"
-      ]
+      "intents": ["flee", "comply"]
     }
   ],
   "maxTwists": 1,
   "beats": [
     {
       "id": "reach",
-      "after": [
-        20,
-        35
-      ],
+      "after": [20, 35],
       "requires": {
-        "states": [
-          "standing",
-          "hands_up"
-        ],
+        "states": ["standing", "hands_up"],
         "maxCompliance": 70
       }
     }
@@ -99,87 +85,48 @@
   "dispatch": [
     {
       "at": 1,
-      "text": "Unit 12, armed subject at the Quik Fuel on Alder. Multiple callers are watching it live. Several are tipping."
+      "text": "Unit twelve, man with a gun, Quik Fuel on Alder. We've got a bunch of callers. They're saying it's on the internet right now."
     },
     {
       "at": 28,
-      "text": "Unit 12, update: the \"hostage\" has told the chat \"this is fine.\" Dispatch cannot confirm this is fine."
+      "text": "Twelve, some callers say it's fake. We don't know that."
     }
   ],
   "lines": {
     "agit": [
-      "Chat, he is reaching. He is REACHING. Subscribe!",
-      "Do not shoot, I'm a creator!",
-      "This is a bit! This is content!",
-      "I'm doing a social experiment. On the public.",
-      "Say hi to the chat, officer!",
-      "I have a sponsor!"
+      "It's a prank!",
+      "Get the light on me! Get the light!",
+      "You're ruining it!",
+      "Marcus, tell them it's fine!"
     ],
-    "gunOut": [
-      "Whoa! Put that down!",
-      "You're gonna shoot me?!",
-      "Don't do it, man!"
-    ],
-    "reach": [
-      "Don't move! I'm just—",
-      "Back off, I mean it!",
-      "I'm not reaching, I'm not reaching!"
-    ],
-    "recording": [
-      "I'm not going back. I'm not.",
-      "Is that camera on? Turn it off!",
-      "Everybody's watching. Great.",
-      "Say cheese, officer! I'm a creator now!",
-      "Nobody film this! Okay, film this."
+    "gunOut": ["Whoa! Don't! Don't!", "It's a video!", "I'm putting it down! I'm putting it down!"],
+    "refuse": [
+      "No! I didn't do anything!",
+      "You can't take my phone!",
+      "I've got rights! I've got a channel!"
     ],
     "stall": [
-      "I'm not going anywhere.",
-      "Stay where you are!",
-      "I need a minute!",
-      "I'm waiting for my change. It's a principle.",
-      "I just need a second. It's a lot of bad decisions at once."
+      "Hang on, let me just sign off.",
+      "One second. One second!",
+      "Can we do this outside? The light's bad."
     ],
-    "yelled": [
-      "Stop yelling at me!",
-      "I can't think with you screaming!",
-      "Quit shouting!",
-      "You're louder than the alarm!",
-      "Relax, man. I'm the one with the day."
-    ],
-    "calmOk": [
-      "Okay... okay. I hear you.",
-      "Alright. I'm trying.",
-      "Okay. Tell me what to do."
-    ],
+    "recording": ["You've got a camera too!", "Can I get a copy of that?", "We could collab. I'm serious."],
+    "yelled": ["Don't yell! You're clipping the mic!", "Okay! Okay!", "You're scaring everybody!"],
+    "calmOk": ["Okay. Okay. I hear you.", "Tell me what to do.", "I'm breathing. I'm breathing."],
     "calmMeh": [
-      "Don't tell me to calm down.",
-      "You don't get it.",
-      "Everybody keeps telling me that."
+      "I'm calm! He's calm! Marcus is calm!",
+      "You're the one with the gun out!",
+      "I'm trying, bro!"
     ],
     "explainOk": [
-      "I just needed the money. I wasn't gonna hurt anybody.",
-      "Okay. Okay, I'll put it down.",
-      "Okay. I'm listening. I'm listening."
+      "They really called? They think it's real?",
+      "Okay. I don't want anybody to get hurt.",
+      "Okay. He can go. Marcus, you can go."
     ],
-    "explainNo": [
-      "The clerk's lying!",
-      "I never pointed it at anyone!",
-      "You don't know what happened in there!",
-      "I was never here. You're thinking of a different me.",
-      "That clerk is a liar. Famously. Ask the lottery tickets."
-    ]
+    "explainNo": ["It's content!", "Nobody's in danger!", "You don't get it, it's the whole bit!"]
   },
-  "talk": [
-    "calm",
-    "weapons",
-    "explain",
-    "arrest"
-  ],
-  "radio": [
-    "backup",
-    "ems",
-    "shotsFired"
-  ],
+  "talk": ["calm", "weapons", "explain", "arrest"],
+  "radio": ["backup", "ems", "shotsFired"],
   "civilians": [
     {
       "id": "clerk",
@@ -191,11 +138,7 @@
         "freeze": 1
       },
       "asHappened": "freeze",
-      "say": [
-        "He said this would be \"authentic\".",
-        "I'm not a hostage. I'm a co-star. I am being paid in nachos.",
-        "Please, he is going to ask me to say \"smash that like\"."
-      ]
+      "say": ["Can I go?", "I've got two kids.", "He hasn't put it down."]
     },
     {
       "id": "pizza",
@@ -214,12 +157,11 @@
         "hair": 2763306
       },
       "say": [
-        "Can you guys do the part where you shout again? The light was off.",
-        "He told me to hold the phone sideways.",
-        "Eight thousand viewers! Wow! Please shoot nobody!"
+        "Am I still filming?",
+        "It's his phone. I'm just holding it.",
+        "There's like nine thousand people on here."
       ],
-      "chance": 1,
-      "gag": "A delivery driver turns up with a hot pizza for the wrong address."
+      "chance": 1
     }
   ],
   "objectives": [
@@ -337,7 +279,7 @@
       },
       "do": [
         {
-          "radio": "Unit 14 is two minutes out."
+          "radio": "Fourteen's two minutes out, twelve."
         }
       ]
     }
@@ -350,15 +292,9 @@
   },
   "story": {
     "vars": {
-      "first": [
-        "Chad"
-      ],
-      "last": [
-        "Brewer"
-      ],
-      "alias": [
-        "Chaddington Prime"
-      ]
+      "first": ["Chad"],
+      "last": ["Brewer"],
+      "alias": ["Chaddington. It's my channel", "Just put the channel name"]
     },
     "cast": [
       {
@@ -368,21 +304,11 @@
           "flee": 1
         },
         "vars": {
-          "gun": [
-            "a nine-millimeter. In my waistband"
-          ],
-          "gunFound": [
-            "Loaded 9mm pistol in his waistband"
-          ],
-          "gunSeen": [
-            "the clerk says it looked real and he racked it"
-          ],
-          "why": [
-            "I wanted what's in the register. I wasn't gonna shoot nobody"
-          ],
-          "whySeen": [
-            "the clerk says he was told to open the register"
-          ],
+          "gun": ["a nine-millimeter. In my waistband"],
+          "gunFound": ["Loaded 9mm pistol in his waistband"],
+          "gunSeen": ["the clerk says it looked real and he racked it"],
+          "why": ["I wanted what's in the register. I wasn't gonna shoot nobody"],
+          "whySeen": ["the clerk says he was told to open the register"],
           "clerk": [
             "He told me to open the register. Then he saw your lights.",
             "He racked it and said 'the register'. It was real. I know real."
@@ -399,7 +325,8 @@
             "comply": 0.5,
             "flee": 0.9
           }
-        }
+        },
+        "id": "real"
       },
       {
         "weight": {
@@ -408,21 +335,11 @@
           "flee": 1
         },
         "vars": {
-          "gun": [
-            "a BB gun. It's a toy, man"
-          ],
-          "gunFound": [
-            "Plastic BB pistol, the orange tip painted black"
-          ],
-          "gunSeen": [
-            "the clerk says it looked real but he laughed it off"
-          ],
-          "why": [
-            "I was showing it to him. A joke. A really dumb joke"
-          ],
-          "whySeen": [
-            "the clerk says he laughed and called it a joke"
-          ],
+          "gun": ["a BB gun. It's a toy, man"],
+          "gunFound": ["Plastic BB pistol, the orange tip painted black"],
+          "gunSeen": ["the clerk says it looked real but he laughed it off"],
+          "why": ["I was showing it to him. A joke. A really dumb joke"],
+          "whySeen": ["the clerk says he laughed and called it a joke"],
           "clerk": [
             "He pulled it out and laughed. Said it was a joke. I didn't laugh.",
             "He showed me a gun and said 'just kidding'. Who does that?"
@@ -434,7 +351,8 @@
             "comply": 0.2,
             "flee": 0.6
           }
-        }
+        },
+        "id": "bb"
       }
     ],
     "facts": [
@@ -442,42 +360,30 @@
         "id": "gun",
         "label": "The gun",
         "truth": "{gun}",
-        "lie": [
-          "I don't have a gun!"
-        ],
+        "lie": ["I don't have a gun!"],
         "evidence": {
           "search": "{gunFound}",
           "witness": "{gunSeen}"
         },
-        "callout": "No gun? That's not what I've got here. Try again.",
-        "confess": [
-          "Okay! {truth}.",
-          "...Yeah. {truth}. I didn't use it."
-        ]
+        "callout": "That's not what I'm looking at. Try again.",
+        "confess": ["Okay! {truth}.", "Yeah. {truth}."]
       },
       {
         "id": "why",
         "label": "What he wanted",
         "truth": "{why}",
-        "lie": [
-          "nothing! I was buying smokes"
-        ],
+        "lie": ["Nothing! We're shooting a video!"],
         "evidence": {
           "witness": "{whySeen}"
         },
-        "callout": "Buying smokes? The clerk says different. What were you doing?",
-        "confess": [
-          "{truth}.",
-          "Fine. {truth}. Happy?"
-        ]
+        "callout": "The clerk says you told him to open the register.",
+        "confess": ["{truth}.", "Okay. {truth}."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.1,
@@ -487,12 +393,8 @@
           "license": "{first} {last}",
           "search": "ID in his wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}.",
-          "...Yeah. {truth}. Happy?",
-          "It's {truth}. I panicked."
-        ]
+        "callout": "Your ID says something else.",
+        "confess": ["{truth}.", "It's {truth}. Chad's my real name, though."]
       }
     ],
     "common": [],
@@ -502,49 +404,24 @@
         "label": "Any gun on you?",
         "text": "Do you have a gun on you right now?",
         "fact": "gun",
-        "truth": [
-          "{claim}.",
-          "Yeah. {claim}.",
-          "{claim}. I know how it looks."
-        ],
-        "lie": [
-          "{claim}",
-          "{claim} What gun?",
-          "{claim}. It's a lighter. A big lighter."
-        ],
-        "opens": [
-          "why"
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}"],
+        "opens": ["why"]
       },
       {
         "id": "why",
         "label": "Why the gun?",
         "text": "What were you doing with a gun at the counter?",
         "fact": "why",
-        "truth": [
-          "{claim}.",
-          "{claim}. Rent. It's always rent."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Menthols.",
-          "{claim}. A misunderstanding with the slushie."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}"]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Yeah. Here.",
-          "Here.",
-          "Sure. Here you go."
-        ],
-        "lie": [
-          "Left it at home.",
-          "Don't have it on me.",
-          "Lost my wallet. Tonight. Just now."
-        ],
+        "truth": ["It's in my wallet. My back pocket.", "You're gonna show my address! Okay. Here."],
+        "lie": ["It's in the car.", "I don't carry it when I film."],
         "gives": "license"
       },
       {
@@ -552,38 +429,31 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": [
-          "{claim}.",
-          "It's {claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "It's... {claim}."
-        ]
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "clerk": [
-        "{clerk}"
-      ]
+      "clerk": ["{clerk}"],
+      "pizza": ["He said it was a prank. He says that about everything."]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 11:52 p.m., an officer responded to a gas station where a man appeared to be holding a clerk at gunpoint while livestreaming. The following video was captured by the officer's body-worn camera.",
   "place": "Quik Fuel on Alder Street",
   "commandText": {
-    "explain": "Sir, the clerk called us. Put the gun down and let's talk about this."
+    "explain": "Chad, people called because they think you're gonna shoot him. Put it down and let him walk out."
   },
   "case": {
     "rank": 3,
     "slot": 4,
     "title": "The Influencer Hostage Situation",
     "teaser": "A man, a ring light, a \"hostage\", and four thousand followers who all think this is going great.",
-    "blurb": "A man at the Quik Fuel is holding a phone, a sidearm and a clerk, in that order of importance. The stream says \"LIVE\". The clerk's eyes say \"please\". Somebody is getting content out of this.",
+    "blurb": "A man at the Quik Fuel has a gun, a clerk and four thousand viewers. Some of the callers say it's fake. None of the callers are in the store.",
     "endings": [
       {
         "id": "wrap",
         "name": "That's a Wrap",
-        "text": "Cuffed, no shots, clerk out the door. The stream hit nine thousand views. The department made a statement about \"engagement\".",
+        "text": "He was arrested without a shot. The clerk finished his shift.",
         "when": {
           "cuffed": true,
           "shotsMax": 0
@@ -592,7 +462,7 @@
       {
         "id": "goingLive",
         "name": "Going Live Elsewhere",
-        "text": "He ran out the back, still streaming. For a full minute it was a very good chase video.",
+        "text": "He ran out the back, still streaming. Units followed the stream.",
         "when": {
           "fled": true
         }
@@ -600,7 +470,7 @@
       {
         "id": "viral",
         "name": "Viral for the Wrong Reasons",
-        "text": "Rounds were fired, and now it is clips. Everyone has an opinion. Nobody has a permit.",
+        "text": "Shots were fired. The video has been taken down eleven times.",
         "when": {
           "shotsMin": 1,
           "dead": false
@@ -609,9 +479,611 @@
       {
         "id": "demonetized",
         "name": "Demonetized",
-        "text": "The worst outcome. The stream was taken down, and the footage is in an evidence locker nobody can find.",
+        "text": "The worst outcome. The department has asked everyone to stop sharing it.",
         "when": {}
       }
     ]
-  }
+  },
+  "stage": {
+    "pieces": [
+      {
+        "id": "gun",
+        "kind": "counterPistol",
+        "at": "suspectStart",
+        "off": {
+          "x": -0.6,
+          "z": 1.0
+        },
+        "gone": true
+      }
+    ],
+    "people": {
+      "driver": {
+        "off": {
+          "x": -1.2,
+          "z": 1.6
+        },
+        "to": "clerk",
+        "hold": "pinchedPistol"
+      },
+      "pizza": {
+        "at": "suspectStart",
+        "off": {
+          "x": -3.4,
+          "z": -0.2
+        },
+        "to": "driver",
+        "arms": "photo",
+        "hold": "phoneUp"
+      },
+      "clerk": {
+        "to": "driver"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Oh my God, I'm shot! That's real! That's real!", "Aah! Mom! Call my mom!"],
+      "hit": ["Ow! Dude! My teeth!", "Ow! Not the face! Okay! Okay!"],
+      "tased": ["Aah! Aah, oh my God!", "Aah! Aah, turn it off! Turn it off!"],
+      "sprayed": ["Aah! My eyes! I can't read the chat!"],
+      "held": [
+        "You're hurting me! You're actually hurting me!",
+        "Ow! I'm not doing anything! Are you getting this?"
+      ],
+      "running": ["Go, go, go! Keep filming!", "It was a joke! It was a joke!"],
+      "givesUp": ["Okay. I'm done. Turn it off. I'm done."]
+    },
+    "clerk": {
+      "shot": ["Aah! I work here! I work here!"],
+      "hit": ["Ow! What did I do?"],
+      "scared": ["Please. Take whatever you want. Please."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "shop",
+      "acted": true,
+      "within": 10,
+      "start": "start",
+      "away": {
+        "dist": 13,
+        "lines": ["Are you leaving? Chat, he's leaving!", "Wait, so are we good?"]
+      },
+      "broken": {
+        "gun": ["Whoa! Whoa! It's a bit! It's a bit!", "Don't shoot! I've got subscribers! I've got a mom!"],
+        "tased": ["Aah! Aah, it's a prank! It's a prank!", "Okay! Oh my God! That's real!"],
+        "cuffed": [
+          "Did we get that? Did you get that, or was it off?",
+          "Tell Marcus I'm sorry. I thought he'd laugh."
+        ],
+        "order": ["Okay! Which hand? Which hand?", "I'm doing it! I'm doing it! Everybody relax!"]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["cops", "register"]
+        },
+        {
+          "id": "cops",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "pizza"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Chat! Chat, the cops are here! I told you! I told you they'd come! Say hi!"
+            },
+            {
+              "who": "clerk",
+              "say": "Please. Please, he's got a gun."
+            },
+            {
+              "who": "driver",
+              "say": "He's in on it! Marcus, tell him you're in on it!"
+            },
+            {
+              "who": "clerk",
+              "say": "I'm not in on shit!"
+            }
+          ],
+          "next": "gun"
+        },
+        {
+          "id": "register",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "clerk"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Do it again! Marcus, do the register again, he missed it!"
+            },
+            {
+              "who": "clerk",
+              "say": "I don't, sir, I don't know what you want me to do!"
+            },
+            {
+              "who": "pizza",
+              "say": "Cops."
+            },
+            {
+              "who": "driver",
+              "say": "What?"
+            },
+            {
+              "who": "pizza",
+              "say": "Cops. Behind you."
+            }
+          ],
+          "next": "gun"
+        },
+        {
+          "id": "gun",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Police! Don't move!"
+            },
+            {
+              "who": "driver",
+              "say": "It's a prank! It's a prank, bro, it's content!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Put the gun down",
+                "say": "Put the gun down! Put it down now!",
+                "cmd": "drop",
+                "next": "drop"
+              },
+              {
+                "label": "Chad, look at me",
+                "say": "Hey. Hey, look at me. Not the phone. Me.",
+                "next": "look"
+              },
+              {
+                "label": "Marcus, are you hurt?",
+                "say": "You behind the counter. Are you hurt?",
+                "next": "marcus"
+              }
+            ]
+          }
+        },
+        {
+          "id": "drop",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's fake! It's a fake gun!"
+            },
+            {
+              "who": "officer",
+              "say": "Then put it down!"
+            },
+            {
+              "who": "driver",
+              "say": "Okay, but you're making it weird! We've got four thousand people watching!"
+            }
+          ],
+          "next": "real"
+        },
+        {
+          "id": "look",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm looking! I'm looking at you!"
+            },
+            {
+              "who": "officer",
+              "say": "What's in your hand?"
+            },
+            {
+              "who": "driver",
+              "say": "It's a prop. It's for the video. It's fine."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. I want you to put it on the floor."
+            }
+          ],
+          "next": "real"
+        },
+        {
+          "id": "marcus",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "No. No, I'm okay. I just wanna go home."
+            },
+            {
+              "who": "driver",
+              "say": "He's fine! He's doing great!"
+            },
+            {
+              "who": "clerk",
+              "say": "I don't know this guy!"
+            }
+          ],
+          "next": "real"
+        },
+        {
+          "id": "real",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Chad."
+            },
+            {
+              "who": "driver",
+              "say": "Not now!"
+            },
+            {
+              "who": "pizza",
+              "say": "Which one is that?"
+            },
+            {
+              "who": "driver",
+              "say": "What do you mean, which one?"
+            }
+          ],
+          "branch": [
+            {
+              "if": "version:real",
+              "next": "realGun"
+            },
+            {
+              "next": "fakeGun"
+            }
+          ]
+        },
+        {
+          "id": "realGun",
+          "steps": [
+            {
+              "act": {
+                "who": "pizza",
+                "do": "look",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "pizza",
+              "say": "The orange one's in the car. I'm looking at it. It's on the dash."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Keep filming."
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "arms": "free"
+              }
+            },
+            {
+              "who": "pizza",
+              "say": "No, dude. I don't think so."
+            },
+            {
+              "who": "clerk",
+              "say": "Oh my God. Oh my God."
+            },
+            {
+              "flag": "knowsReal"
+            }
+          ],
+          "next": "talk"
+        },
+        {
+          "id": "fakeGun",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Did you bring the painted one or the other one?"
+            },
+            {
+              "who": "driver",
+              "say": "The painted one! It's the painted one!"
+            },
+            {
+              "who": "pizza",
+              "say": "Because they look the same."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "He pointed it right at my face! He didn't say anything about paint!"
+            }
+          ],
+          "next": "talk"
+        },
+        {
+          "id": "talk",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Chad. Nobody's laughing. Put it on the ground."
+            },
+            {
+              "who": "driver",
+              "say": "You can't put a gun on me, I've got people watching this!"
+            },
+            {
+              "who": "officer",
+              "say": "I don't care who's watching. Put it down."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "They're saying it's fake. The chat's saying it's fake. Tell them it's not fake, or, I mean, no-"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Turn the stream off",
+                "say": "You with the phone. Turn it off.",
+                "next": "off"
+              },
+              {
+                "label": "Why'd you come here tonight?",
+                "say": "What'd you come in here for, Chad?",
+                "next": "why"
+              },
+              {
+                "label": "Last time. Drop it",
+                "say": "Last time. Drop the gun!",
+                "cmd": "drop",
+                "next": "last"
+              }
+            ]
+          }
+        },
+        {
+          "id": "off",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Okay."
+            },
+            {
+              "who": "driver",
+              "say": "Don't turn it off! Do not turn it off! That's rent!"
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "arms": "free",
+                "hold": "phone"
+              }
+            },
+            {
+              "who": "pizza",
+              "say": "It's off."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Is it really off?"
+            },
+            {
+              "who": "pizza",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay. What do I do?"
+            }
+          ],
+          "next": "down"
+        },
+        {
+          "id": "why",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For the video!"
+            },
+            {
+              "who": "officer",
+              "say": "You told him to open the register."
+            },
+            {
+              "who": "driver",
+              "say": "That's the bit! That's the, you open it and then I go, just kidding! And everybody laughs!"
+            },
+            {
+              "who": "clerk",
+              "say": "You never said just kidding!"
+            },
+            {
+              "who": "driver",
+              "say": "I was getting to it!"
+            }
+          ],
+          "next": "down"
+        },
+        {
+          "id": "last",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Oh, shit! Okay, okay, okay! Don't shoot me! Don't shoot me, I've got it by the, look, two fingers! Two fingers!"
+            }
+          ],
+          "next": "down"
+        },
+        {
+          "id": "down",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Slow. On the floor. Now step away from it."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "hold": null
+              }
+            },
+            {
+              "act": {
+                "piece": "gun",
+                "set": "here"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I'm stepping! I'm stepping away!"
+            },
+            {
+              "do": "handsUp"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "Can I put my hands down?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Yeah, you can put them down."
+            },
+            {
+              "who": "clerk",
+              "say": "I'd rather not yet."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "On your knees",
+                "say": "On your knees. Hands on your head.",
+                "cmd": "ground",
+                "next": "cuff"
+              },
+              {
+                "label": "Turn around",
+                "say": "Turn around. Hands behind your back.",
+                "cmd": "behind",
+                "next": "cuff"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cuff",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is this gonna be on the news?"
+            },
+            {
+              "who": "officer",
+              "say": "Turn around."
+            },
+            {
+              "who": "driver",
+              "say": "Because my mom watches the news."
+            },
+            {
+              "who": "pizza",
+              "say": "Do you want me to stay, or can I go? I've got his car."
+            },
+            {
+              "who": "officer",
+              "say": "Nobody's going anywhere."
+            },
+            {
+              "who": "clerk",
+              "say": "Somebody's gotta watch the register. It's just me tonight."
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "marcusAfter",
+      "acted": true,
+      "within": 8,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You alright?"
+            },
+            {
+              "who": "clerk",
+              "say": "He bought gum. Before. He came in and he bought gum, and he was really nice."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "I gotta call my wife."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "acted": true,
+      "with": "clerk",
+      "within": 16,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Oh my God. Oh my God. Is he dead?"
+            },
+            {
+              "who": "pizza",
+              "say": "I turned it off. I swear I turned it off."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ]
 }
