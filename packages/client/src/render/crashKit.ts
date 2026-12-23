@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { RIG } from '@ci/sim';
+import { lay, patch, shove, type BodyFit } from './bodyFit';
 import type { SetParams, SetView } from './setKit';
 import { paint, PartKit } from './partKit';
 
@@ -173,18 +175,30 @@ export const CRASH_HOLDS: Record<string, () => THREE.Group> = {
   },
 };
 
-/** Big headphones pushed down round the neck, in the neck joint's own space. */
-export function headphones(): THREE.Group {
+/** Big headphones pushed down round the neck: on the shoulders, the cups in front. In the chest's space. */
+export function headphones(fit: BodyFit): THREE.Group {
   const k = new PartKit();
+  const r = 0.17;
+  // The band round the back of the neck, open at the front and hanging lower there.
+  const line = (z: number) => RIG.neckY + 0.02 - 0.4 * z;
+  const band = new THREE.TorusGeometry(r, 0.018, 7, 26, Math.PI * 1.25).rotateZ(-Math.PI * 0.125).rotateX(-H);
+  const p = band.attributes.position!;
+  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + line(p.getZ(i)));
   k.add(
     paint(0x1c1c22, 0.4),
-    new THREE.TorusGeometry(0.115, 0.013, 6, 14, Math.PI * 1.25),
-    [0, 0.03, -0.01],
-    [H, 0, -H * 1.75],
+    lay(fit, band, 0.02, (v) => {
+      const a = Math.atan2(v.x, v.z);
+      const z = Math.cos(a) * r;
+      return v.set(Math.sin(a) * r, line(z), z);
+    }),
+    [0, 0, 0],
   );
   for (const s of [-1, 1]) {
-    k.tube(0x1c1c22, [0.05, 0.05, 0.035], [s * 0.095, 0.0, 0.1], [H, 0, s * 0.35], 12);
-    k.tube(0xc23028, [0.03, 0.03, 0.04], [s * 0.095, 0.0, 0.1], [H, 0, s * 0.35], 12);
+    // A cup lies face down on the collarbone.
+    const [x, y, z] = [s * 0.12, RIG.neckY - 0.075, 0.13];
+    const out = z + shove(fit, patch(x, y, z, 0.09, 0.09), [0, 0, 1], 0.012);
+    k.tube(0x1c1c22, [0.066, 0.066, 0.044], [x, y, out], [H - 0.3, 0, 0], 14);
+    k.tube(0xc23028, [0.04, 0.04, 0.052], [x, y, out], [H - 0.3, 0, 0], 14);
   }
   return k.build('wear:headphones');
 }
