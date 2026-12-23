@@ -136,6 +136,34 @@ describe('the raccoons in the picture', () => {
       }
   });
 
+  it('a yard full of dead ones is no heavier than the ones that were alive in it', () => {
+    const scene = new THREE.Scene();
+    const view = createRaccoonView(scene);
+    const cam = new THREE.PerspectiveCamera();
+    cam.position.set(0, 1.4, 0);
+    cam.updateMatrixWorld();
+    const triangles = () =>
+      scene.children
+        .filter((m) => m.name === 'raccoons')
+        .reduce((n, m) => {
+          const g = (m as THREE.Mesh).geometry as THREE.InstancedBufferGeometry;
+          return n + (g.instanceCount * g.index!.count) / 3;
+        }, 0);
+    const yard = (n: number, pose: number) =>
+      Array.from({ length: n }, (_, i) => {
+        const r = 1 + Math.sqrt(i) * 0.55;
+        return [i, Math.sin(i * 2.4) * r, 0, Math.cos(i * 2.4) * r, i, pose, 1];
+      }).flat();
+    for (const m of scene.children)
+      if (m.name === 'raccoons')
+        m.onBeforeRender({} as never, scene, cam, {} as never, {} as never, {} as never);
+    for (let t = 0; t < 4; t += 0.1) view.apply({ up: yard(40, CRITTER_POSE.sit), dead: [] }, t);
+    const alive = triangles();
+    for (let t = 4; t < 9; t += 0.1) view.apply({ up: [], dead: yard(96, CRITTER_POSE.dead) }, t);
+    expect(triangles()).toBeLessThan(alive * 1.3);
+    view.dispose();
+  }, 60_000);
+
   it('has soles on its feet: no holes in a paw at any distance', () => {
     for (const fine of [1.3, 2, 3.2]) {
       const g = raccoonGeometry(joints(LOOKS.plain), fine);
