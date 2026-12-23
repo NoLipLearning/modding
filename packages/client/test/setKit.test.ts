@@ -42,7 +42,9 @@ describe('what calls dress their scenes with', () => {
       const { group } = buildSet(kind)!;
       const box = new THREE.Box3().setFromObject(group);
       expect(box.min.y).toBeGreaterThan(-0.03);
-      expect(box.min.y).toBeLessThan(0.05);
+      // Things lying in a stopped car are up on its seats instead.
+      if (/^car(Balloons|Bed|Toothbrush)$/.test(kind)) expect(box.max.y).toBeLessThan(1.5);
+      else expect(box.min.y).toBeLessThan(0.05);
       const c = cost(group);
       expect(c.draws).toBeLessThanOrEqual(6);
       expect(c.tris).toBeLessThan(4000);

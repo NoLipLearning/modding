@@ -1,0 +1,42 @@
+import { createWorld, emptyInput, sceneChoices, step, type DriverMode, type World } from '../src/index';
+import { CATALOG } from '../test/content';
+
+const town = CATALOG.levels['neighborhood']!;
+export const callOf = (id: string) => CATALOG.incidents.find((i) => i.id === id)!;
+
+/** Walks up, stays near the driver, and takes a choice labelled `want` whenever one is offered (else the first). */
+export function talkAt(
+  id: string,
+  want: string | string[],
+  mode: DriverMode = 'comply',
+  record = 'clean',
+  site: string | undefined = 'elm-motel',
+): World {
+  const wants = [want].flat();
+  const w = createWorld(town, callOf(id), {
+    seed: 2,
+    driverMode: mode,
+    ...(site ? { site } : {}),
+    storyVars: { record },
+  });
+  for (let i = 0; i < 30 * 200 && !w.mission.ended && !w.scene?.done.length; i++) {
+    const input = emptyInput(w);
+    const dx = w.driver.pos.x - w.officer.pos.x;
+    const dz = w.driver.pos.z - w.officer.pos.z;
+    input.yaw = Math.atan2(-dx, -dz);
+    // Someone in the car: up along its side to the window, not into the bumper.
+    const window = w.driver.state === 'in_car' ? w.site?.points?.driverStand : undefined;
+    if (window) {
+      const [wx, wz] = [window.x + 0.5 - w.officer.pos.x, window.z - w.officer.pos.z];
+      if (Math.hypot(wx, wz) > 0.5) {
+        input.yaw = Math.atan2(-wx, -wz);
+        input.move = { x: 0, z: 1 };
+      }
+    } else if (Math.hypot(dx, dz) > 1.9) input.move = { x: 0, z: 1 };
+    const open = sceneChoices(w);
+    if (open.length) input.ask = (open.find((o) => wants.includes(o.choice.label)) ?? open[0]!).id;
+    step(w, input);
+  }
+  for (let i = 0; i < 30 * 10 && !w.mission.ended; i++) step(w, emptyInput(w));
+  return w;
+}

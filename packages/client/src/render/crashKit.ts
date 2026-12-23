@@ -4,7 +4,7 @@ import { paint, PartKit } from './partKit';
 
 /**
  * What the four chase endings are about: the gnomes out of the trunk, the flip-flop and the glass,
- * the bag of nuggets and the headphones, the folder. Pieces and held things stand on the ground at
+ * the bag of nuggets and the headphones, the folder. And what three days of sleeping in a car leaves. Pieces and held things stand on the ground at
  * the origin, facing +z.
  */
 const H = Math.PI / 2;
@@ -88,6 +88,54 @@ export const CRASH_PIECES: Record<string, (p: SetParams) => THREE.Group | SetVie
     return k.build('set:carGlass');
   },
   /** One flip-flop, the right way up. */
+  /** In a stopped car (stand it on `suspectCar`): dealer balloons on the mirror, three days old. */
+  carBalloons: () => {
+    const k = new PartKit();
+    const all: [number, number, number, number, number][] = [
+      [RED, -0.2, 1.33, 0.5, 0.105],
+      [0xf4c430, 0.02, 1.2, 0.42, 0.088],
+      [BLUE, -0.32, 1.17, 0.46, 0.078],
+    ];
+    for (const [hex, x, y, z, r] of all) {
+      k.add(paint(hex, 0.35), new THREE.SphereGeometry(r, 10, 8).scale(1, 0.86, 1), [x, y, z]);
+      k.add(paint(hex, 0.4), new THREE.ConeGeometry(0.02, 0.03, 5), [x, y - r * 0.9, z]);
+      const mirror = new THREE.Vector3(0, 1.46, 0.62);
+      const tie = new THREE.Vector3(x, y - r * 0.9, z);
+      const mid = mirror.clone().add(tie).multiplyScalar(0.5);
+      const g = new THREE.CylinderGeometry(0.003, 0.003, mirror.distanceTo(tie), 4).applyQuaternion(
+        new THREE.Quaternion().setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          mirror.clone().sub(tie).normalize(),
+        ),
+      );
+      k.add(paint(BEARD, 0.7), g, [mid.x, mid.y, mid.z]);
+    }
+    return k.build('set:carBalloons');
+  },
+  /** In a stopped car: a pillow and a blanket that has been slept under, on the back seat. */
+  carBed: () => {
+    const k = new PartKit();
+    /** Something soft: a ball pressed flat. */
+    const soft = (hex: number, size: number[], at: [number, number, number], rot: [number, number, number]) =>
+      k.add(
+        paint(hex, 0.9),
+        new THREE.SphereGeometry(0.5, 12, 8).scale(size[0]!, size[1]!, size[2]!),
+        at,
+        rot,
+      );
+    soft(0xf6f2e6, [0.5, 0.19, 0.42], [0.45, 1.13, -0.95], [0, 0.1, 0.14]);
+    soft(0x7a4a6a, [0.95, 0.15, 0.56], [-0.2, 1.07, -0.93], [0, -0.08, 0.02]);
+    soft(0x8f5a7e, [0.5, 0.22, 0.36], [-0.42, 1.12, -0.9], [0.1, 0.4, -0.1]);
+    soft(0x7a4a6a, [0.42, 0.42, 0.07], [-0.34, 0.95, -0.66], [0.1, 0, 0.06]);
+    return k.build('set:carBed');
+  },
+  /** In a stopped car: a cup with a toothbrush in it, between the front seats. */
+  carToothbrush: () =>
+    new PartKit()
+      .tube(0xe9e2d3, [0.042, 0.034, 0.12], [0, 0.95, 0.05])
+      .box(0x2fb0a0, [0.014, 0.2, 0.012], [0.014, 1.06, 0.05], [0, 0, -0.16])
+      .box(0xffffff, [0.016, 0.045, 0.026], [0.03, 1.15, 0.062], [0, 0, -0.16])
+      .build('set:carToothbrush'),
   flipFlop: () => {
     const g = flipFlop(new PartKit()).build('set:flipFlop');
     g.scale.setScalar(2.1); // the size of the feet here
