@@ -3,6 +3,7 @@ import { DEFAULT_HAND_LOOK, handMaterial, paintHand, sculptHand, type HandLook }
 import type { HandShape, Vec } from './handSculpt';
 import { PartKit } from './partKit';
 import { mats } from './weaponModels';
+import { cuffMesh, elbowMesh, limbMesh, placeCuff, solveArm, spanLimb } from './handSleeve';
 
 /**
  * A hand whose every joint bends: the hands of the gestures, the fists and the shove. The palm is
@@ -261,34 +262,126 @@ function digitsGeometry(left: boolean): THREE.BufferGeometry {
   return geo;
 }
 
+/** A field over the palm: below zero is inside the shape that gets its own colour. */
+type Field = (x: number, y: number, z: number) => number;
+/** The strap round the wrist, the plate over the knuckles, and the grooves that split it in four. */
+const STRAP: Field = (_x, y) => Math.abs(y + 0.017) - 0.0065;
+const PLATE: Field = (x, y, z) => {
+  const dx = Math.max(0, Math.abs(x) - 0.026);
+  const dy = Math.max(0, Math.abs(y - 0.08) - 0.006);
+  return Math.max(Math.hypot(dx, dy) - 0.0095, z + 0.004);
+};
+const GROOVE_AT = [-0.0185, 0, 0.0185];
+const GROOVES: Field = (x) => Math.min(...GROOVE_AT.map((g) => Math.abs(x - g))) - 0.0009;
+/** The same grooves as straight edges: they are narrower than the triangles they run through. */
+const GROOVE_EDGES: readonly Field[] = GROOVE_AT.flatMap((g) => [
+  (x: number) => x - g - 0.0009,
+  (x: number) => x - g + 0.0009,
+]);
+
+/** Splits every triangle that a field's edge runs through, so its colour ends in a clean line. */
+function cut(pos: number[], nor: number[], tris: number[], f: Field): number[] {
+  const at = (i: number) => f(pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!);
+  const made = new Map<string, number>();
+  const between = (a: number, b: number): number => {
+    const key = a < b ? `${a},${b}` : `${b},${a}`;
+    const had = made.get(key);
+    if (had !== undefined) return had;
+    const fa = at(a);
+    const t = fa / (fa - at(b));
+    const n = pos.length / 3;
+    for (let k = 0; k < 3; k++) {
+      pos.push(pos[a * 3 + k]! + (pos[b * 3 + k]! - pos[a * 3 + k]!) * t);
+      nor.push(nor[a * 3 + k]! + (nor[b * 3 + k]! - nor[a * 3 + k]!) * t);
+    }
+    made.set(key, n);
+    return n;
+  };
+  const out: number[] = [];
+  for (let i = 0; i < tris.length; i += 3) {
+    const v = [tris[i]!, tris[i + 1]!, tris[i + 2]!];
+    const inside = v.map((k) => at(k) < 0);
+    const n = inside.filter(Boolean).length;
+    if (n === 0 || n === 3) {
+      out.push(...v);
+      continue;
+    }
+    // Turn it so the odd corner out comes first.
+    const odd = inside.indexOf(n === 1);
+    const [a, b, c] = [v[odd]!, v[(odd + 1) % 3]!, v[(odd + 2) % 3]!];
+    const ab = between(a, b);
+    const ac = between(a, c);
+    out.push(a, ab, ac, ab, b, c, ab, c, ac);
+  }
+  return out;
+}
+
 function palmGeometry(left: boolean): THREE.BufferGeometry {
-  const m = sculptHand(NO_FINGERS, left, 0.0042, []);
+  const m = sculptHand(NO_FINGERS, false, 0.0042, []);
+  const pos = [...m.position];
+  const nor = [...m.normal];
+  let tris = [...m.index];
+  for (const f of [STRAP, PLATE, ...GROOVE_EDGES]) tris = cut(pos, nor, tris, f);
+  // Each colour gets its own corners, so nothing bleeds across a line.
+  const position: number[] = [];
+  const normal: number[] = [];
+  const slot: number[] = [];
+  const seen = new Map<number, number>();
+  const index = tris.map((v, i) => {
+    const t = i - (i % 3);
+    const c = [0, 1, 2].map((k) => (pos[tris[t]! * 3 + k]! + pos[tris[t + 1]! * 3 + k]! + pos[tris[t + 2]! * 3 + k]!) / 3) as [number, number, number]; // prettier-ignore
+    const s = STRAP(...c) < 0 || (PLATE(...c) < 0 && GROOVES(...c) > 0) ? SLOT.guard : SLOT.glove;
+    const key = v * 4 + s;
+    let n = seen.get(key);
+    if (n === undefined) {
+      seen.set(key, (n = slot.length));
+      slot.push(s);
+      position.push(pos[v * 3]! * (left ? -1 : 1), pos[v * 3 + 1]!, pos[v * 3 + 2]!);
+      normal.push(nor[v * 3]! * (left ? -1 : 1), nor[v * 3 + 1]!, nor[v * 3 + 2]!);
+    }
+    return n;
+  });
+  if (left) for (let i = 0; i < index.length; i += 3) [index[i + 1], index[i + 2]] = [index[i + 2]!, index[i + 1]!]; // prettier-ignore
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(m.position, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3));
-  geo.setIndex(new THREE.BufferAttribute(m.index, 1));
-  geo.userData.slot = m.slot;
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  geo.setIndex(index);
+  geo.userData.slot = Uint8Array.from(slot);
   paintHand(geo, DEFAULT_HAND_LOOK);
   return geo;
 }
 
-/** The shoulder, in camera space for the right arm: the camera is on the chest, between the two. */
-const SHOULDER: Vec = [0.21, -0.2, 0.14];
-const UPPER = 0.3;
-const FORE = 0.27;
+/** A hand held in one shape for good (on a tool, on the bodycam's button): the same palm and fingers. */
+export function stillHand(shape: HandShape, left: boolean): THREE.BufferGeometry[] {
+  const digits = digitsGeometry(left);
+  drawDigits(
+    packPose(shape),
+    left ? -1 : 1,
+    (digits.getAttribute('position') as THREE.BufferAttribute).array as Float32Array,
+    (digits.getAttribute('normal') as THREE.BufferAttribute).array as Float32Array,
+  );
+  return [palmGeometry(left), digits];
+}
+
 const HAND_SCALE = 1.34;
 
 export type JointedHand = {
   group: THREE.Group;
   /** The hand itself: what it holds hangs on this. */
   hand: THREE.Group;
-  pose(at: { x: number; y: number; z: number }, q: THREE.Quaternion, fingers: FingerPose): void;
+  /** `pitch`: how far the camera looks up (radians). */
+  pose(
+    at: { x: number; y: number; z: number },
+    q: THREE.Quaternion,
+    fingers: FingerPose,
+    pitch?: number,
+  ): void;
   setLook(look: HandLook): void;
   dispose(): void;
 };
 
-export function createJointedHand(side: 'L' | 'R'): JointedHand {
-  const left = side === 'L';
+export function createJointedHand(which: 'L' | 'R'): JointedHand {
+  const left = which === 'L';
   const flip = left ? -1 : 1;
   const group = new THREE.Group();
   const hand = new THREE.Group();
@@ -310,37 +403,23 @@ export function createJointedHand(side: 'L' | 'R'): JointedHand {
     watch.position.y = -0.006;
     hand.add(watch);
   }
-  // Unit-long pieces, stretched between the joints: the cuff, the forearm, the elbow and the upper arm.
-  const limb = (m: THREE.Material, a: number, b: number) => {
-    const g = new THREE.CylinderGeometry(b, a, 1, 14, 1);
-    g.translate(0, 0.5, 0);
-    return new THREE.Mesh(g, m);
-  };
-  const cuff = limb(M.cuff, 0.051, 0.0525);
-  const fore = limb(M.sleeve, 0.048, 0.06);
-  const upper = limb(M.sleeve, 0.06, 0.07);
-  const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), M.sleeve);
+  // Stretched between the joints: the cuff, the forearm, the elbow and the upper arm.
+  const cuff = cuffMesh(0.058, 0.056, !left);
+  const fore = limbMesh(0.054, 0.08, [0.16, 0.12]);
+  const upper = limbMesh(0.08, 0.09, [0.12, 0]);
+  const elbow = elbowMesh(0.08);
   group.add(cuff, fore, upper, elbow);
   group.traverse((o) => (o.frustumCulled = false));
-  const UP = new THREE.Vector3(0, 1, 0);
-  const S = new THREE.Vector3(SHOULDER[0] * flip, SHOULDER[1], SHOULDER[2]);
+  const S = new THREE.Vector3();
   const W = new THREE.Vector3();
   const E = new THREE.Vector3();
-  const dir = new THREE.Vector3();
-  const pole = new THREE.Vector3();
+  const side = new THREE.Vector3();
   const back = new THREE.Vector3();
-  const span = (m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) => {
-    dir.subVectors(b, a);
-    const l = dir.length() || 1e-6;
-    m.position.copy(a);
-    m.scale.set(1, l, 1);
-    m.quaternion.setFromUnitVectors(UP, dir.divideScalar(l));
-  };
   const old = new Float32Array(POSE_N).fill(NaN);
   return {
     group,
     hand,
-    pose(at, q, fingers) {
+    pose(at, q, fingers, pitch = 0) {
       hand.position.set(at.x, at.y, at.z);
       hand.quaternion.copy(q);
       let moved = false;
@@ -355,35 +434,22 @@ export function createJointedHand(side: 'L' | 'R'): JointedHand {
         drawDigits(old, flip, p.array as Float32Array, n.array as Float32Array);
         p.needsUpdate = n.needsUpdate = true;
       }
-      // The arm: the wrist is where the glove ends, the elbow hangs out and down from the line to the shoulder.
+      // The arm: the wrist is where the glove ends.
       back.set(0, -1, 0).applyQuaternion(q);
       W.set(at.x, at.y, at.z).addScaledVector(back, 0.03);
-      dir.subVectors(W, S);
-      const d = dir.length();
-      dir.divideScalar(d || 1);
-      const grow = Math.max(1, (d * 1.04) / (UPPER + FORE));
-      const a = UPPER * grow;
-      const b = FORE * grow;
-      const along = (a * a - b * b + d * d) / (2 * d || 1);
-      const off = Math.sqrt(Math.max(0, a * a - along * along));
-      // The elbow sits behind the hand where it can, so the wrist never folds back on itself.
-      pole.set(0.55 * flip, -1, 0.25).addScaledVector(back, 0.9);
-      pole.addScaledVector(dir, -pole.dot(dir)).normalize();
-      E.copy(S).addScaledVector(dir, along).addScaledVector(pole, off);
-      span(fore, W, E);
-      span(upper, E, S);
+      solveArm(flip, W, back, pitch, S, E);
+      // The left cuff stops short of the watch; the forearm starts inside its far end.
+      placeCuff(cuff, W, E, back, side.set(1, 0, 0).applyQuaternion(q), left ? 0.008 : 0.022);
+      spanLimb(fore, W.set(0, 0.046, 0).applyQuaternion(cuff.quaternion).add(cuff.position), E);
+      spanLimb(upper, E, S);
       elbow.position.copy(E);
-      dir.subVectors(E, W).normalize();
-      pole.copy(W).addScaledVector(dir, -0.022);
-      E.copy(W).addScaledVector(dir, 0.03);
-      span(cuff, pole, E);
     },
     setLook(look) {
       paintHand(palm.geometry, look);
       paintHand(digits.geometry, look);
     },
     dispose() {
-      for (const m of [palm, digits, cuff, fore, upper, elbow]) m.geometry.dispose();
+      group.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
     },
   };
 }
