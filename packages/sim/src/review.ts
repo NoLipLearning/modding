@@ -1,4 +1,12 @@
-import { aboutPerson, GOOD_ENDINGS, type Grading, type SimEvent, type Temper } from '@ci/shared';
+import {
+  aboutPerson,
+  callClock,
+  clockJumps,
+  GOOD_ENDINGS,
+  type Grading,
+  type SimEvent,
+  type Temper,
+} from '@ci/shared';
 import { iaCard, type IaCard } from './ia';
 import type { Recording } from './recorder';
 import { LONG_GUN_NAME } from './longGuns';
@@ -541,12 +549,13 @@ export function computeReview(rec: Recording): Review {
         ? ('tased' as const)
         : undefined;
   const flags = ev.flatMap((e) => (e.type === 'flag' ? [e.name] : []));
+  const clock = callClock(clockJumps(rec.events), rec.duration, rec.clock);
   const base: Omit<Review, 'ia'> = {
     callId: rec.incidentId,
     seed: rec.seed,
     ...(rec.mods?.length ? { mods: rec.mods } : {}),
     ...(worst ? { bystander: worst } : {}),
-    ...(rec.clock ? { clock: rec.clock } : {}),
+    ...(clock ? { clock } : {}),
     ...(moodPath.length ? { moodPath } : {}),
     score,
     grade,

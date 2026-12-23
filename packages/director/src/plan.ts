@@ -3,6 +3,7 @@ import { aboutPerson, type SimEvent } from '@ci/shared';
 import { headlineFor, type Recording, type Review } from '@ci/sim';
 import { buildTimeline, type Chapter, type Marker } from './timeline';
 import { pressStatement } from './spin';
+import { callClock, clockJumps } from '@ci/shared';
 import { feet, pick, sceneOf, speechSeconds, speechSecondsLong, spokenClock, type Scene } from './narration';
 
 export type Freeze = {
@@ -60,6 +61,8 @@ export type VideoPlan = {
   shots: { t: number; by: 'officer' | 'driver' }[];
   /** Call start time, "HH:MM:SS" (the camera clock); missing means the default 02:14:07. */
   clock?: string;
+  /** Where a scene moved the time of day on (see `callClock`). */
+  clockJumps?: { t: number; clock: string }[];
 };
 
 /** Slow-motion speed just before a freeze frame. */
@@ -260,7 +263,8 @@ export function buildPlan(
   const Who = who.charAt(0).toUpperCase() + who.slice(1);
   const scene = sceneOf(rec.from ?? rec.incidentId);
   const hl: Highlight[] = [];
-  const clock = (t: number) => spokenClock(t, rec.clock);
+  const jumps = clockJumps(ev);
+  const clock = (t: number) => spokenClock(t, callClock(jumps, t, rec.clock));
 
   const exit = first('exit');
   if (exit)
@@ -744,6 +748,7 @@ export function buildPlan(
     news: { paper: news.paper, headline: news.headline, sub: news.sub },
     outro: { text: outroText, hold: speechSecondsLong(outroText) },
     clock: rec.clock,
+    ...(jumps.length ? { clockJumps: jumps } : {}),
     shots: ev.flatMap((e) => (e.type === 'shot' ? [{ t: e.t, by: e.by }] : [])),
   };
 }

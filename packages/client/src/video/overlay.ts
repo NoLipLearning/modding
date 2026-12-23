@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { callClock } from '@ci/shared';
 import { clockStr, feet, speechSeconds, type Freeze, type VideoPlan } from '@ci/director';
 import type { Review } from '@ci/sim';
 import { W, H, OUT } from '../render/renderer';
@@ -192,6 +193,8 @@ function titleCard(ctx: CanvasRenderingContext2D, faceBlur: boolean, caption: st
 }
 
 /** Pseudo-random 0..1 that only depends on its inputs, so the waveform replays identically. */
+/** What the camera's clock counts from now: a scene can move the time of day on. */
+const now = (s: OverlayState) => callClock(s.plan.clockJumps ?? [], s.t, s.plan.clock);
 const hash01 = (a: number, b: number) => {
   const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
   return x - Math.floor(x);
@@ -392,16 +395,16 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
     if (!s.orbit && s.angle === 'dash') {
       lowRes(ctx);
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
-      drawDashcamOverlay(ctx, s.t, s.plan.clock);
+      drawDashcamOverlay(ctx, s.t, now(s));
     } else if (!s.orbit && s.angle === 'sec') {
       lowRes(ctx);
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
-      drawSecurityOverlay(ctx, s.t, s.plan.clock, s.secTag ?? 'CAM 2');
+      drawSecurityOverlay(ctx, s.t, now(s), s.secTag ?? 'CAM 2');
     } else if (!s.orbit) {
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
       if (s.camOff?.glitch) drawStatic(ctx);
       else if (s.dark) drawCameraOff(ctx);
-      else if (!s.camOff?.black) drawBodycamOverlay(ctx, s.t, s.plan.clock, s.unit, s.camOff?.rec ?? true);
+      else if (!s.camOff?.black) drawBodycamOverlay(ctx, s.t, now(s), s.unit, s.camOff?.rec ?? true);
     }
     drawCaptions(ctx, s.captions, s.t, H - 90);
     const f = s.frozen;
@@ -482,8 +485,7 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
       );
     }
     if (!s.clip) timeline(ctx, s);
-    if (!s.clip)
-      txt(ctx, clockStr(s.t, false, s.plan.clock), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
+    if (!s.clip) txt(ctx, clockStr(s.t, false, now(s)), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
   }
   drawWatermark(ctx);
   if (s.recording) txt(ctx, '● REC', W - 34, H - 34, 16, '#ff5a4f', 'right');

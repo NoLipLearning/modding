@@ -155,6 +155,12 @@ a taser, cuffs, a run, a fight. What they held falls to the ground; what they we
 - **Pieces:** `set` is `gone`, `here`, or a word the piece's own `update` knows: a `speaker` has `on` and
   `off`, a `parkedCar` has `flash` (unlocked by a key fob) and `shut` (its open door closes).
 
+- **How they walk:** `walk` takes `pace` (metres a second, up to 4; an ordinary walk is about 1.4) and
+  `limp: true` (drags the left leg).
+- **Hills:** a level with `terrain` (a grid of heights, `packages/shared/src/terrain.ts`) has sloping ground:
+  people, bodies, shots, blood and shells follow it. Pieces stand at the height in their `pos.y`. Cars and
+  walking paths ignore it, so keep roads flat. Every level without it stays exactly as it was.
+
 ### Whole-body moves (close-up scenes)
 
 `do` also takes one of these. Each holds, with its own small motion, until the next `do`; `look` turns
@@ -170,6 +176,7 @@ See them on `/stage.html?show=moves`, or one of them in time with `&move=kick&ev
 | In cuffs          | `cuffedSit` (legs out), `lifted` (2.3 s: up to `cuffedStand`), `cuffedStand` (back to the officer, looks over a shoulder), `backSeat` (looks up at you), `backSeatAway` (won't look, head back now and then)                                                                                                                                                 |
 | Someone else      | `lift` (2.2 s: both hands under an arm, and up; same timing as `lifted`)                                                                                                                                                                                                                                                                                     |
 | On foot           | `squareUp`, `backOff` (palms out), `begKneel`, `sob`, `laughBent`, `outOfBreath`, `dance`, `stagger`, `tantrum`, `retch`, `shiver`, `peek` (past you, both sides), `shadowBox`, `preach`, `flex`, `tieShoe`                                                                                                                                                  |
+| Out of a window   | `climbOut` (2.4 s, with `to`: over a sill and down onto that point, from 0.5 to 1.9 s)                                                                                                                                                                                                                                                                       |
 | Up and down       | `sitDown` (1.8 s), `getUp` (2.4 s), `fallBack` (1.1 s, onto the backside), `hugKnees`                                                                                                                                                                                                                                                                        |
 | More in cuffs     | `cuffedKneel`, `cuffedSulk` (sat, chin on chest)                                                                                                                                                                                                                                                                                                             |
 | More at the wheel | `handsOnWheel` (ten and two), `headOnWheel`, `wheelDrum`                                                                                                                                                                                                                                                                                                     |
