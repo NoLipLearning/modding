@@ -58,6 +58,9 @@ const RISE_MOST = 3;
 /** Faster than this (m/s) was somebody being put somewhere, not running. */
 const FASTEST = 7;
 
+/** The K9 handler's id, for a round and for the body. */
+export const HANDLER = 'k9:handler';
+
 type Person = {
   pos: Vec3;
   yaw: number;
@@ -100,7 +103,15 @@ function personAt(world: World, id: string): Found | undefined {
   if (oi >= 0) {
     const o = world.officers[oi];
     // An officer's yaw points the other way from everybody else's.
-    return o && { who: { pos: o.pos, yaw: o.yaw + Math.PI }, down: !!o.down || !o.alive, pose: () => POSES.idle };
+    return (
+      o && { who: { pos: o.pos, yaw: o.yaw + Math.PI }, down: !!o.down || !o.alive, pose: () => POSES.idle }
+    );
+  }
+  if (id === HANDLER) {
+    const k = world.k9;
+    return k && k.phase !== 'waiting' && k.phase !== 'gone'
+      ? { who: k.handler, down: !!k.handler.down, pose: () => POSES.idle }
+      : undefined;
   }
   const c = world.civilians.find((x) => x.id === id);
   return c && c.state !== 'gone' ? { who: c, down: c.state === 'down', pose: () => c.pose } : undefined;
@@ -142,7 +153,8 @@ export function dropPerson(
   const { rd } = b;
   rd.drive = null;
   const { zone = 'torso', blow } = opts;
-  if (blow && !blow.thrown && blow.part >= 3) limpLimbs(rd, (k) => blow.part === 3 + k * 2 || blow.part === 4 + k * 2);
+  if (blow && !blow.thrown && blow.part >= 3)
+    limpLimbs(rd, (k) => blow.part === 3 + k * 2 || blow.part === 4 + k * 2);
   const thrown = opts.thrown ?? blow?.thrown;
   const push = blow && !thrown && shotPush(world, zone, blow.part, blow.dir, !opts.dead, blow.weapon);
   hitBody(world, rd, kind, horizontalAwayFromOfficer(world, who.pos), push || undefined);
@@ -232,6 +244,11 @@ function standUp(world: World, id: string, rd: Ragdoll): void {
     delete m.down;
     return;
   }
+  if (id === HANDLER && world.k9) {
+    world.k9.handler.yaw = yaw;
+    delete world.k9.handler.down;
+    return;
+  }
   const c = world.civilians.find((q) => q.id === id);
   if (!c) return;
   c.yaw = yaw;
@@ -243,6 +260,7 @@ function standUp(world: World, id: string, rd: Ragdoll): void {
 const everyone = (world: World): [string, Vec3][] => [
   ...world.civilians.map((c): [string, Vec3] => [c.id, c.pos]),
   ...world.walkers.map((w, i): [string, Vec3] => [`walker:${i}`, w.pos]),
+  ...(world.k9 ? [[HANDLER, world.k9.handler.pos] as [string, Vec3]] : []),
   ...(world.ems?.medics ?? []).map((m, i): [string, Vec3] => [`medic:${i}`, m.pos]),
   ...(world.fireCrew?.men ?? []).map((m, i): [string, Vec3] => [`fire:${i}`, m.pos]),
   ...world.officers.map((o, i): [string, Vec3] => [`officer:${i}`, o.pos]),

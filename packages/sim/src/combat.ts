@@ -1,4 +1,5 @@
-import { FALLS, dropPerson, hitAgain, type Blow } from './bodies';
+import { shootHandler } from './k9';
+import { FALLS, HANDLER, dropPerson, hitAgain, type Blow } from './bodies';
 import { critterIndex, crittersInFront, hurtCritter, scareCritters, type HurtBy } from './critters';
 import { stopCar, stopCarWindow } from './stopCar';
 import { rememberShot } from './recorder';
@@ -226,6 +227,7 @@ export function hitCivilian(
     world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead, by, weapon });
     return;
   }
+  if (id === HANDLER) return shootHandler(world, zone, dmg, by, weapon, blow);
   if (id.startsWith('fire:')) return shootFireman(world, Number(id.slice(5)), zone, dmg, by, weapon, blow);
   if (id.startsWith('medic:')) return shootMedic(world, Number(id.slice(6)), zone, dmg, by, weapon, blow);
   const c = world.civilians.find((x) => x.id === id);

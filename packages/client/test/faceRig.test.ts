@@ -511,9 +511,9 @@ describe('twice as many faces (Dec 23)', () => {
   });
 
   it('a bystander who is shot stops pulling faces: hurt, then still', () => {
-    expect(civFace(undefined, 9)).toBeUndefined();
+    expect(civFace(undefined, 9, true)).toBeUndefined();
     const hit = { hurt: 5, dead: 8 };
-    expect([4, 6, 9].map((t) => civFace(hit, t))).toEqual([undefined, 'pain', 'out']);
+    expect([4, 6, 9].map((t) => civFace(hit, t, true))).toEqual([undefined, 'pain', 'out']);
   });
 
   it('killed while still dazed from a tasing: the face goes still', () => {

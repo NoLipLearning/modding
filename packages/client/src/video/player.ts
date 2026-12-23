@@ -12,7 +12,16 @@ import {
   type Freeze,
   type VideoPlan,
 } from '@ci/director';
-import { callLooks, darkAt, headlineFor, POSES, ragdollSkeleton, type Frame, type Recording, type Review } from '@ci/sim';
+import {
+  callLooks,
+  darkAt,
+  headlineFor,
+  POSES,
+  ragdollSkeleton,
+  type Frame,
+  type Recording,
+  type Review,
+} from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { smokeSeen } from '../render/smokeEye';
 import { createFireSound, WET_S, yellerName } from '../audio/fireSound';
@@ -34,7 +43,7 @@ import type { ChestRig } from '../render/viewmodel';
 import { createTumbleCam } from '../render/tumbleCam';
 import { camOffClockAt, camOffLook, type CamOffLook } from '../render/camOff';
 import type { Gore } from '../render/gore';
-import { downPose, officerPose, shaking, type WorldViews } from '../views';
+import { downPose, officerPose, shaking, woundedBody, type WorldViews } from '../views';
 import { createVideoControls } from '../ui/videoControls';
 import { frameAt, frameIndex, shotFrame } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
@@ -303,6 +312,10 @@ export function createVideoPlayer(d: VideoDeps) {
   let delayImpact: SimEvent | undefined;
   const pendingImpact: SimEvent[] = [];
   function impactEffects(e: SimEvent, live: boolean) {
+    const wound = (x: SimEvent) => {
+      const h = woundedBody(x, d.views);
+      if (h) d.gore.applyEvent(x, h, live);
+    };
     if (
       e.type === 'shot' ||
       e.type === 'down' ||
@@ -314,21 +327,8 @@ export function createVideoPlayer(d: VideoDeps) {
       (e.type === 'taser' && !d.wires) ||
       (e.type === 'spray' && !d.mist)
     )
-      d.gore.applyEvent(
-        e,
-        (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
-          (e.si ? d.views.extras[e.si - 1] : undefined) ??
-          d.views.driver,
-        live,
-      );
-    for (const p of pelletShots(e))
-      d.gore.applyEvent(
-        p,
-        (p.hit?.kind === 'civilian' ? d.views.bodyHit(p.hit) : undefined) ??
-          (p.si ? d.views.extras[p.si - 1] : undefined) ??
-          d.views.driver,
-        live,
-      );
+      wound(e);
+    for (const p of pelletShots(e)) wound(p);
     if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
   }
   function applyEvent(e: SimEvent, live: boolean): void {
@@ -401,8 +401,7 @@ export function createVideoPlayer(d: VideoDeps) {
       if (e.kind === 'hit') sfx.kick(at);
       if (e.kind === 'hit' && !e.dead && e.who !== `officer:${camIdx}`)
         sfx.voice(['fear_squeal', 'hit_yelp_sharp', 'pain_high_voice'], at, 1, 0.3);
-    }
-    else if (e.type === 'door') {
+    } else if (e.type === 'door') {
       const dr = level.doors?.find((x) => x.id === e.id);
       const at = dr ? { ...dr.hinge, y: 1 } : undefined;
       if (e.how === 'kick') sfx.kick(at);

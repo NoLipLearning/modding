@@ -1,4 +1,4 @@
-import { bodyFrame } from './bodies';
+import { HANDLER, bodyFrame } from './bodies';
 import { reelFrame } from './carHit';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
@@ -282,7 +282,8 @@ export function recordFrame(world: World): void {
     ...reelFrame(world),
     officer: { ...officerFrame(o, world.t), ...bodyFrame(world, 'officer:0') },
     ...(world.officers.length > 1
-      ? { others: world.officers.slice(1).map((x, i) => ({
+      ? {
+          others: world.officers.slice(1).map((x, i) => ({
             ...officerFrame(x, world.t),
             ...bodyFrame(world, `officer:${i + 1}`),
           })),
@@ -355,7 +356,12 @@ export function recordFrame(world: World): void {
               mode: world.k9.dog.mode,
               ...(world.k9.find?.item && !world.k9.chase ? { item: world.k9.find.item } : {}),
             },
-            handler: { pos: { ...world.k9.handler.pos }, yaw: world.k9.handler.yaw },
+            handler: {
+              pos: { ...world.k9.handler.pos },
+              yaw: world.k9.handler.yaw,
+              ...(world.k9.handler.down ? { down: true } : {}),
+              ...bodyFrame(world, HANDLER),
+            },
           },
         }
       : {}),

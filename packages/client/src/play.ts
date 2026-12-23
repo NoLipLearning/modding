@@ -136,7 +136,7 @@ import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
 import { createTumbleCam } from './render/tumbleCam';
-import type { WorldViews } from './views';
+import { woundedBody, type WorldViews } from './views';
 import { CAPTION_PX, GORE_AMOUNT, type Settings } from './settings';
 import { frameOf, isOut, partnerEye, watchTarget } from './watch';
 
@@ -555,9 +555,9 @@ export function createPlay(d: PlayDeps) {
               false,
             );
         }
-        gore.applyEvent(e, bodyOf(e));
+        wound(e);
         d.views.jolt(e);
-        for (const p of pelletShots(e)) gore.applyEvent(p, bodyOf(p));
+        for (const p of pelletShots(e)) wound(p);
         break;
       }
       case 'taser':
@@ -805,10 +805,11 @@ export function createPlay(d: PlayDeps) {
     return si ? (suspectAt(w, si) ?? w.driver) : w.driver;
   };
   const driverAt = (w: World, e: SimEvent): Vec3 => ({ ...suspectOf(w, e).pos, y: 0.9 });
-  /** The body an event's wounds and blood go on. */
-  const bodyOf = (e: SimEvent) =>
-    (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
-    (e.si ? (d.views.extras[e.si - 1] ?? d.views.driver) : d.views.driver);
+  /** An event's wounds and blood, on the body they belong to. */
+  const wound = (e: SimEvent) => {
+    const h = woundedBody(e, d.views);
+    if (h) gore.applyEvent(e, h);
+  };
   // A cast suspect may use only their own reaction. Keep the original sound for uncast slots.
   function reaction(w: World, e: SimEvent, cue: VocalReaction, legacy: (pick: number) => void, quiet = true) {
     if (quiet && sceneIsTalking()) return;
@@ -1027,9 +1028,9 @@ export function createPlay(d: PlayDeps) {
           flash = 1.3;
           input.kick(0.012 * d.settings.camFx, (Math.random() - 0.5) * 0.02 * d.settings.camFx);
         }
-        gore.applyEvent(e, bodyOf(e));
+        wound(e);
         d.views.jolt(e);
-        for (const p of pelletShots(e)) gore.applyEvent(p, bodyOf(p));
+        for (const p of pelletShots(e)) wound(p);
         break;
       case 'taser':
         sfx.taser();
@@ -1325,7 +1326,7 @@ export function createPlay(d: PlayDeps) {
       case 'drip':
         // The med-bag hands are a first-person scene: only for the player who pressed it. A
         // partner's aid used to play it on everyone's screen and put their gun away for seconds.
-        if (e.type !== 'aid' || mine(e)) gore.applyEvent(e, bodyOf(e));
+        if (e.type !== 'aid' || mine(e)) wound(e);
         if (e.type === 'aid') {
           captions.push({
             who: mine(e) ? 'YOU' : mateName(e).toUpperCase(),

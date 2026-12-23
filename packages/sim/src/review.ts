@@ -498,9 +498,11 @@ export function computeReview(rec: Recording): Review {
   const civName = (id: string) =>
     id.startsWith('medic:')
       ? 'a paramedic'
-      : id.startsWith('fire:')
-        ? 'a firefighter'
-        : (rec.civilians?.find((c) => c.id === id)?.name.toLowerCase() ?? 'bystander');
+      : id === 'k9:handler'
+        ? 'the K9 handler'
+        : id.startsWith('fire:')
+          ? 'a firefighter'
+          : (rec.civilians?.find((c) => c.id === id)?.name.toLowerCase() ?? 'bystander');
   const civHits = ev.filter((e): e is Extract<SimEvent, { type: 'civilianHit' }> => e.type === 'civilianHit');
   // An armed bystander who joined in is a threat; an unarmed one only counts if shot.
   const byOfficer = civHits.filter(
@@ -510,7 +512,9 @@ export function computeReview(rec: Recording): Review {
       !(e.intervener === 'unarmed' && e.weapon !== 'pistol'),
   );
   for (const e of byOfficer)
-    if (e.id.startsWith('medic:') && e.weapon !== 'car') add(`Shot the ambulance crew (${civName(e.id)})`, -60);
+    if (e.id.startsWith('medic:') && e.weapon !== 'car')
+      add(`Shot the ambulance crew (${civName(e.id)})`, -60);
+    else if (e.id === 'k9:handler' && e.weapon === 'pistol') add('Shot the K9 handler', -45);
     else if (e.id.startsWith('fire:') && e.weapon === 'pistol') add('Shot a firefighter', -45);
     else if (e.weapon === 'pistol') add(`Shot a bystander (${civName(e.id)})`, -45);
     else if (e.weapon === 'car') add(`Parked on a bystander (${civName(e.id)})`, -5);

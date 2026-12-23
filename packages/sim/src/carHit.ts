@@ -1,5 +1,5 @@
 import type { Vec3 } from '@ci/shared';
-import { dropPerson } from './bodies';
+import { HANDLER, dropPerson } from './bodies';
 import { hitCivilian } from './combat';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { SHOT_YELPS, painOf, yelp } from './driver/yelps';
@@ -61,14 +61,13 @@ export function onFoot(world: World): OnFoot[] {
   world.walkers.forEach((w, i) => !w.down && add('walker', i, walkerId(i), w.pos));
   world.ems?.medics.forEach((m, i) => !m.gone && !m.down && add('medic', i, `medic:${i}`, m.pos));
   world.fireCrew?.men.forEach(
-    (m, i) =>
-      !m.gone && !['down', 'fallen', 'tased'].includes(m.act) && add('fire', i, `fire:${i}`, m.pos),
+    (m, i) => !m.gone && !['down', 'fallen', 'tased'].includes(m.act) && add('fire', i, `fire:${i}`, m.pos),
   );
   world.officers.forEach(
     (o, i) => o.alive && !o.seated && !o.away && add('officer', i, `officer:${i}`, o.pos),
   );
-  if (world.k9 && world.k9.phase !== 'gone' && world.k9.phase !== 'waiting')
-    add('handler', 0, 'handler', world.k9.handler.pos);
+  if (world.k9 && !world.k9.handler.down && world.k9.phase !== 'gone' && world.k9.phase !== 'waiting')
+    add('handler', 0, HANDLER, world.k9.handler.pos);
   return out;
 }
 
@@ -235,23 +234,30 @@ function throwPerson(
     case 'officer':
       throwOfficer(world, p.i, vel, at, dmg, car);
       break;
-    case 'handler':
-      dropPerson(world, 'handler', 'fall', { thrown: { vel, at }, up: CAR_HIT.out });
-      // Nobody to go limp yet: he is knocked off balance as hard as it goes.
-      if (!world.bodies?.handler) reel(world, 'handler', dir, 6);
-      break;
     default:
       dead = p.kind === 'civ' ? world.civilians[p.i]!.hp - dmg <= 0 : dmg >= 100;
       hitCivilian(world, p.id, 'leg', dmg, by, 'car', { part: 7, dir: vel, thrown: { vel, at }, dead });
       if (p.kind === 'civ' && !dead) world.civilians[p.i]!.sore = side > 0 ? 'R' : 'L';
   }
   // Head over heels, arms anywhere: no two of them go the same way.
-  const rd = p.kind === 'suspect' ? (p.i ? world.extras[p.i - 1]! : world.driver).ragdoll : world.bodies?.[p.id]?.rd;
+  const rd =
+    p.kind === 'suspect' ? (p.i ? world.extras[p.i - 1]! : world.driver).ragdoll : world.bodies?.[p.id]?.rd;
   if (rd) {
     const rng = world.rngFx;
-    cartwheel(rd, dir.x, dir.z, Math.min(9, 2.5 + hard * 0.5) * rng.range(0.8, 1.15), side * rng.range(-1, 4));
+    cartwheel(
+      rd,
+      dir.x,
+      dir.z,
+      Math.min(9, 2.5 + hard * 0.5) * rng.range(0.8, 1.15),
+      side * rng.range(-1, 4),
+    );
     for (const hand of [P.handL, P.handR, P.footL, P.footR])
-      applyImpulse(rd, hand, { x: rng.range(-1, 1), y: rng.range(0, 1), z: rng.range(-1, 1) }, rng.range(1, 3.5));
+      applyImpulse(
+        rd,
+        hand,
+        { x: rng.range(-1, 1), y: rng.range(0, 1), z: rng.range(-1, 1) },
+        rng.range(1, 3.5),
+      );
   }
   note(world, car, p, 'hit', v, dir, dead);
 }

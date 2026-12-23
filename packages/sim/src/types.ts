@@ -281,7 +281,15 @@ export type Officer = {
   /** Carrying a spike strip (see `spikes.ts`). */
   strip?: boolean;
   /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
-  down?: { at: number; until: number; prog: number; heldAt: number; tased?: boolean; back?: boolean; winded?: boolean };
+  down?: {
+    at: number;
+    until: number;
+    prog: number;
+    heldAt: number;
+    tased?: boolean;
+    back?: boolean;
+    winded?: boolean;
+  };
   /** Times got back up this call. */
   revived?: number;
   /** Their player has dropped out of a co-op game: they stand idle and cannot be hurt until the player is back. */
@@ -669,7 +677,10 @@ export type Frame = {
   /** Extra suspects, same order as `world.extras` (missing when the call has none). */
   extras?: Frame['driver'][];
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
-  k9?: { dog: { pos: Vec3; yaw: number; mode: K9Mode; item?: string }; handler: { pos: Vec3; yaw: number } };
+  k9?: {
+    dog: { pos: Vec3; yaw: number; mode: K9Mode; item?: string };
+    handler: { pos: Vec3; yaw: number; down?: boolean; body?: LimpBody };
+  };
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
   critters?: { up: number[]; dead: number[] };
   ems?: {
