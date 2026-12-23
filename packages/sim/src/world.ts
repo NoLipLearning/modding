@@ -66,6 +66,7 @@ import { updateSilence } from './dialogue/silence';
 import { updateUnasked } from './dialogue/unasked';
 import { updateBleed } from './bleed';
 import { noteTone, twoAtOnce } from './dialogue/delivery';
+import { doLineActs } from './dialogue/gestures';
 import { newScene, sceneHeld, sceneKeys, scenePlaying, updateScene } from './scene';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
@@ -687,6 +688,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateK9(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateScene(world);
+  doLineActs(world);
   updateMission(world);
   if (!scenePlaying(world)) updateNudge(world, inputs);
   updateFloor(world);
