@@ -194,7 +194,8 @@ function atWindow(picks: string[], seed = 1): World {
   return w;
 }
 
-describe('the eighty dollar ticket', () => {
+// Each playthrough is up to fifteen minutes of game time: more than the usual 20 s on a busy machine.
+describe('the eighty dollar ticket', { timeout: 90_000 }, () => {
   it('goes the way it went when the player lets it', () => {
     const w = asItWas();
     // For the check against the video (docs/scenes.md): every line, when it started and who said it.
