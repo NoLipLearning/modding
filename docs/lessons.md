@@ -105,3 +105,5 @@ costs you time, in the form "do this, because that happened".
   and wound at `/faces.html?show=moods|wear|hurt|crowd` (add `&faces=old` for the flat faces).
 - A thing worked out from last picture's matrices goes with last picture's time step (Dec 23): the heads' wobble divided the old position by the new
   `dt`, and a steady run shook whenever a picture came late. Film faces changing with `/faces.html?show=film`, not just holding still.
+- A spring that smooths drawn bodies also eats the acting (Dec 23): nods and hands landed an eighth of a second or more after the word, whatever the
+  keys said. Judge a gesture on what is drawn (`life.ts`), not on its keys: the spring now aims ahead along the way a joint is going.

@@ -41,12 +41,38 @@ describe('gestures on ordinary lines', () => {
     if (free > 3) expect(moved).toBeGreaterThan(free / 4);
   });
 
+  it('people left alone shift about, and a suspect never does what could pass for a reach', () => {
+    const did = new Map<string, Set<string>>();
+    for (const id of CALLS)
+      play(id, 45, (w) => {
+        for (const [who, p] of [
+          ['driver', w.driver] as const,
+          ...w.civilians.map((c) => ['other', c] as const),
+        ])
+          for (const b of p.stage?.beats ?? []) did.set(who, (did.get(who) ?? new Set()).add(b.do));
+      });
+    expect(did.get('other')!.size).toBeGreaterThan(5);
+    const never = [
+      'self',
+      'thumb',
+      'slap',
+      'scratch',
+      'rubNeckOnce',
+      'watch',
+      'pointDown',
+      'flinch',
+      'recoil',
+    ];
+    expect([...did.get('driver')!].filter((b) => never.includes(b))).toEqual([]);
+  });
+
   it('nobody does it in the crisis call', () => {
     const call = CATALOG.incidents.find((i) => i.id === 'person-in-crisis')!;
     const w = createWorld(CATALOG.levels[call.level]!, call, { seed: 4, driverMode: 'comply' });
     for (let i = 0; i < 900; i++) {
       step(w, emptyInput(w));
       expect(w.floor.acts ?? []).toEqual([]);
+      expect(w.driver.stage?.beats).toBeUndefined();
     }
   });
 });

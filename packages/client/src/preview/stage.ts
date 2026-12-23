@@ -1,8 +1,8 @@
 // PREVIEW ONLY: everything a call's `stage` can use, in rows, with its name (docs/staging.md).
-// /stage.html?show=people|moves|faces|holds|wears|pieces, and &turn=<radians> to walk round them.
+// /stage.html?show=people|moves|beats|faces|holds|wears|pieces, and &turn=<radians> to walk round them.
 import * as THREE from 'three';
-import { ARMS, BODIES, FACES, GESTURES, MOVES } from '@ci/shared';
-import { posed, rollLook, type Expression, type StageBody } from '@ci/sim';
+import { ARMS, BEATS, BODIES, FACES, GESTURES, MOVES } from '@ci/shared';
+import { beatInfo, layBeat, posed, rollLook, type Expression, type StageBody } from '@ci/sim';
 import { HOLD_KINDS, WEAR_KINDS } from '../render/carryKit';
 import { performanceAt } from '../render/expression';
 import { createHumanView, type HumanColors } from '../render/humanView';
@@ -104,10 +104,15 @@ type Shown = {
   piece?: string;
   face?: Expression;
   look?: HumanColors;
+  /** A beat, this many seconds in. */
+  beat?: { do: (typeof BEATS)[number]; at: number };
 };
 const LISTS: Record<string, Shown[]> = {
   people: [
-    ...BODIES.map((body) => ({ name: body, pose: { body, ...(body === 'sit' ? { h: 0.45 } : {}) } })),
+    ...BODIES.map((body) => ({
+      name: body,
+      pose: { body, ...(['sit', 'slouch', 'sitForward'].includes(body) ? { h: 0.45 } : {}) },
+    })),
     { name: 'sit h 0.75', pose: { body: 'sit' as const, h: 0.75, hold: 'glass' } },
     ...ARMS.map((arms) => ({ name: arms, pose: { arms, ...(arms === 'drink' ? { hold: 'glass' } : {}) } })),
     ...GESTURES.map((g) => ({ name: g, pose: { once: { do: g, until: 9 } } })),
@@ -127,6 +132,14 @@ const LISTS: Record<string, Shown[]> = {
             : {}),
         },
       })),
+  // Talking gestures on the word they land on; &beat=clap shows one of them from start to finish.
+  beats: q.get('beat')
+    ? Array.from({ length: 16 }, (_, i) => i * Number(q.get('every') ?? 0.12)).map((at) => ({
+        name: `${q.get('beat')} ${at.toFixed(2)}`,
+        pose: {},
+        beat: { do: q.get('beat') as (typeof BEATS)[number], at },
+      }))
+    : BEATS.map((name) => ({ name, pose: {}, beat: { do: name, at: beatInfo(name).hit + 0.05 } })),
   grandmas: (['driver', 'grandmaB', 'grandmaC'] as const).flatMap((k) => [
     { name: k, pose: {}, look: AS[k]! },
   ]),
@@ -171,7 +184,7 @@ const LISTS: Record<string, Shown[]> = {
   wears: WEAR_KINDS.map((wear) => ({ name: wear, pose: {}, wear })),
   pieces: SET_KINDS.map((piece) => ({ name: piece, piece })),
 };
-const list = LISTS[show] ?? [];
+const list = (LISTS[show] ?? []).slice(Number(q.get('skip') ?? 0), Number(q.get('to') ?? 999));
 const small = show === 'pieces';
 const per = Math.min(list.length, small ? 6 : Number(q.get('per') ?? 8));
 const gap = small ? 1.3 : 1.35;
@@ -197,7 +210,9 @@ list.forEach((s, i) => {
     const v = createHumanView(s.look ?? as ?? (rollLook(i + 3, 'civ:sheet') as HumanColors), scene);
     v.root.position.set(x, 0, z);
     v.root.rotation.y = turn;
-    v.applyPose(posed(s.pose!, 0.5));
+    const p = posed(s.pose!, 0.5);
+    if (s.beat) layBeat(p, s.beat.do, s.beat.at);
+    v.applyPose(p);
     v.carry.hold(s.pose?.hold);
     v.carry.wear(s.wear ? [s.wear] : undefined);
     if (s.face)

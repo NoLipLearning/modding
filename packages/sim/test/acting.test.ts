@@ -18,6 +18,9 @@ const SEATED: readonly Move[] = [
   'seatOut',
   'backSeat',
   'backSeatAway',
+  'handsOnWheel',
+  'headOnWheel',
+  'wheelDrum',
 ];
 
 describe('whole-body moves for close-up scenes', () => {

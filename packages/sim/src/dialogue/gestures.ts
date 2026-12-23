@@ -1,5 +1,5 @@
 import { dist2d, type BeatName, type LineBeat } from '@ci/shared';
-import { autoBeats, beatInfo, wordTime } from '../beats';
+import { autoBeats, beatInfo, joinBeats, wordTime } from '../beats';
 import { windingUp } from '../tells';
 import { actBeat, personOf } from '../stage';
 import type { Civilian, Driver, DriverState, World } from '../types';
@@ -24,10 +24,19 @@ type Spoken = {
   /** Which officer is speaking, in co-op. */
   oi?: number;
 };
-export type LineAct = { at: number; who: string; do: BeatName; hand?: 'left' };
+export type LineAct = { at: number; who: string; do: BeatName; hand?: 'left'; hold?: number };
 
 /** What to do instead of the ones that look like going for something. */
 const SAFE: Partial<Record<BeatName, BeatName>> = { self: 'palm', thumb: 'outThere', slap: 'chop' };
+/** The same for a suspect only: a hand behind the head, down low or thrown up in a start says something else there. */
+const SAFE_SUSPECT: Partial<Record<BeatName, BeatName>> = {
+  scratch: 'shrug',
+  rubNeckOnce: 'lookDown',
+  watch: 'lookDown',
+  pointDown: 'chop',
+  flinch: 'drawBack',
+  recoil: 'drawBack',
+};
 const TALKS: readonly DriverState[] = ['in_car', 'standing', 'hands_up', 'kneeling'];
 const CIV_TALKS: readonly Civilian['state'][] = ['idle', 'argue', 'film', 'cower'];
 /** Shorter than this, a line is over before a hand gets anywhere (seconds). */
@@ -43,7 +52,11 @@ export function canGesture(world: World, who: string): boolean {
   // What the scene set comes first: something in hand, arms that are doing something, a walk, a look.
   const s = p?.stage;
   if (!p || (s && (s.hold || s.once || s.walk || s.look || s.move))) return false;
-  if (s?.busy && (s.arms !== 'free' || !['stand', 'sit', 'lean'].includes(s.body))) return false;
+  if (
+    s?.busy &&
+    (s.arms !== 'free' || !['stand', 'sit', 'lean', 'slouch', 'sitForward', 'sitCross'].includes(s.body))
+  )
+    return false;
   if (!('state' in p) || !('temper' in p)) return CIV_TALKS.includes((p as Civilian).state) && world.driver.brawl !== (p as Civilian).id; // prettier-ignore
   const d = p as Driver;
   return TALKS.includes(d.state) && d.hp > 0 && !d.ragdoll && !d.slump && !d.fight?.stage && !d.walkBack && !windingUp(d); // prettier-ignore
@@ -72,9 +85,10 @@ export function lineActs(world: World, e: Spoken): LineAct[] {
     const from = world.officers[e.oi ?? 0] ?? world.officer;
     beats = near && dist2d(near.pos, from.pos) < EARSHOT ? beats.filter((b) => b.who) : [];
   }
-  return beats.slice(0, MOST).map((b) => {
+  const acts = beats.slice(0, MOST).map((b) => {
     const by = b.who ?? who;
-    const name = SAFE[b.do!] ?? b.do!;
+    const p = personOf(world, by);
+    const name = SAFE[b.do!] ?? (p && 'temper' in p ? SAFE_SUSPECT[b.do!] : undefined) ?? b.do!;
     return {
       at: world.t + Math.max(0, wordTime(e.text, b.on, secs) - beatInfo(name).hit),
       who: by,
@@ -85,10 +99,47 @@ export function lineActs(world: World, e: Spoken): LineAct[] {
         : {}),
     };
   });
+  return joinBeats<LineAct>(acts);
+}
+
+/** What people do with themselves while nobody is talking to them: by mood, and never near a pocket. */
+const FIDGETS = {
+  bystander: ['shift', 'scan', 'rubNeckOnce', 'watch', 'scratch', 'lookDown', 'shift', 'lookAway', 'sag'],
+  calm: ['shift', 'lookDown', 'scan', 'shift', 'sag'],
+  nervous: ['scan', 'shift', 'lookDown', 'scan', 'lookAway'],
+  hostile: ['puff', 'chinUp', 'headBack', 'shift', 'cock'],
+  drunk: ['shift', 'sag', 'lookUp', 'lookDown', 'scan'],
+} as const satisfies Record<string, readonly BeatName[]>;
+/** Everyone does one about this often (seconds), each at their own moment. */
+const FIDGET_S = 7;
+
+/**
+ * Somebody standing about shifts, looks round, checks a watch. Picked from the clock and who they are,
+ * not the dice, so it changes nothing else and co-op players see the same.
+ */
+function fidget(world: World): void {
+  // A scene that acts for itself says who does what.
+  const scene = world.incident.scenes?.[world.scene?.on ?? -1];
+  if (STILL.includes(world.incident.id) || scene?.acted || world.scene?.acts?.length) return;
+  const tick = Math.round(world.t * 30);
+  const every = FIDGET_S * 30;
+  const everyone = ['driver', ...world.extras.map((_, i) => `extra${i + 1}`), ...world.civilians.map((c) => c.id)]; // prettier-ignore
+  everyone.forEach((who, n) => {
+    if (tick < 60 || (tick + n * 67) % every) return;
+    const p = personOf(world, who);
+    if (!p || !canGesture(world, who) || p.stage?.beats || world.floor.acts?.some((a) => a.who === who))
+      return;
+    const d = 'temper' in p ? (p as Driver) : null;
+    if (d ? d.state !== 'standing' : (p as Civilian).state !== 'idle') return;
+    const list = FIDGETS[d ? d.temper.kind : 'bystander'];
+    const turn = (tick + n * 67) / every;
+    actBeat(world, who, { do: list[(turn * 5 + n * 3 + who.length) % list.length]! });
+  });
 }
 
 /** Once a tick: the gestures whose word has come. */
 export function doLineActs(world: World): void {
+  fidget(world);
   const acts = world.floor.acts;
   if (!acts) return;
   for (const a of acts) if (world.t >= a.at && canGesture(world, a.who)) actBeat(world, a.who, a);
