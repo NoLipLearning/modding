@@ -5,15 +5,15 @@ VoxCPM2 install in `D:\PaidLeaveVoices\Vox2` (the same one Voice Studio and PD-V
 
 **Start it:** double-click `tools\voice-engine\Voice-Engine.cmd` in the game folder and pick a number.
 
-| Pick | What it does |
-| --- | --- |
-| 1 | Shows how many lines still need a voice. Makes nothing. |
-| 2 | Speed test: 30 lines made the old way and the new way with the same seeds. Says how much faster it is and whether the audio is identical. Clips go to `golden\` to listen to. |
-| 3 | Makes 20 lines, as a quick try. |
-| 4 | Makes every missing line. Safe to close and start again: finished lines are kept. |
-| 5 | Copies finished clips into the game, rebuilds the voice list, saves them on a `voices/engine-<date>` branch on GitHub and opens the pull request page. |
-| 6 | Installs and tries the word check. It also installs itself the first time it is needed. |
-| 7 | Opens the live page for the last run. |
+| Pick | What it does                                                                                                                                                                  |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Shows how many lines still need a voice. Makes nothing.                                                                                                                       |
+| 2    | Speed test: 30 lines made the old way and the new way with the same seeds. Says how much faster it is and whether the audio is identical. Clips go to `golden\` to listen to. |
+| 3    | Makes 20 lines, as a quick try.                                                                                                                                               |
+| 4    | Makes every missing line. Safe to close and start again: finished lines are kept.                                                                                             |
+| 5    | Copies finished clips into the game, rebuilds the voice list, saves them on a `voices/engine-<date>` branch on GitHub and opens the pull request page.                        |
+| 6    | Installs and tries the word check. It also installs itself the first time it is needed.                                                                                       |
+| 7    | Opens the live page for the last run.                                                                                                                                         |
 
 ## Live log
 

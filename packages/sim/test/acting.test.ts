@@ -1,48 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildCatalog, dist2d, readActing } from '@ci/shared';
-import { createWorld, emptyInput, sceneChoices, stateHash, step, type World } from '../src/index';
+import { buildCatalog, readActing } from '@ci/shared';
+import { createWorld, emptyInput, sceneChoices, step, type World } from '../src/index';
 import { faceUntil, personOf } from '../src/stage';
+import { calls, lines, play, written } from './actingPlay';
 import { contentFolder } from './content';
-
-/** The acting written for the ordinary calls (docs/staging.md, "Acting"). */
-const GAME = buildCatalog(contentFolder('levels'), contentFolder('incidents'));
-const calls = Object.values(GAME.incidents).filter((i) => i.scenes?.length);
-
-type Line = { id: string; who: string; says: string[]; acting?: string | undefined };
-const lines: Line[] = calls.flatMap((c) =>
-  c.scenes!.flatMap((s) =>
-    s.nodes.flatMap((n) => [
-      ...n.steps.flatMap((p) =>
-        'say' in p && p.say !== undefined
-          ? [{ id: c.id, who: p.who, says: [p.say].flat(), acting: p.acting }]
-          : [],
-      ),
-      ...(n.fork?.choices ?? []).flatMap((o) =>
-        o.say ? [{ id: c.id, who: 'officer', says: [o.say], acting: o.acting }] : [],
-      ),
-    ]),
-  ),
-);
-const written = lines.filter((l) => l.acting);
-
-/** Stand by whoever talks and answer at once, taking a different answer each time. */
-export function play(id: string, seed: number, look: (w: World) => void, seconds = 40, talk = true): World {
-  const inc = calls.find((i) => i.id === id)!;
-  const w = createWorld(GAME.levels[inc.level]!, inc, { seed, driverMode: 'comply' });
-  let n = 0;
-  for (let i = 0; i < seconds * 30 && !w.mission.ended; i++) {
-    if (i === 30) w.officer.pos = { x: w.driver.pos.x - 1.3, y: w.driver.pos.y, z: w.driver.pos.z + 0.3 };
-    const open = talk ? sceneChoices(w) : [];
-    step(w, { ...emptyInput(w), ...(open.length ? { ask: open[n++ % open.length]!.id } : {}) });
-    look(w);
-  }
-  return w;
-}
-const people = (w: World) => [
-  'driver',
-  ...w.extras.map((_, i) => `extra${i + 1}`),
-  ...w.civilians.map((c) => c.id),
-];
 
 describe('acting written on the lines', () => {
   it('nearly every line has some', () => {
@@ -80,51 +41,73 @@ describe('acting written on the lines', () => {
   });
 });
 
-describe('how it plays', () => {
-  it.each(calls.filter((c) => lines.some((l) => l.id === c.id)).map((c) => c.id))(
-    '%s: people act while they talk, and no face flickers',
-    (id) => {
-      let talking = 0;
-      let faced = 0;
-      const flicker: string[] = [];
-      const bare = new Set<string>();
-      const last = new Map<string, { name: string; since: number }>();
-      play(id, 2, (w) => {
-        const now = w.floor.now.talk;
-        const [kind, civ, si] = (now?.who ?? '').split(':');
-        const who =
-          kind === 'civilian' ? civ! : kind === 'driver' ? (si && si !== '0' ? `extra${si}` : 'driver') : '';
-        const p = who ? personOf(w, who) : undefined;
-        if (p && w.t - now!.from > 0.5 && now!.until > w.t && p.hp > 0) {
-          talking++;
-          const own = p.stage?.face ?? ('reaction' in p ? p.reaction : undefined);
-          if (own && (own.release ?? own.until) > w.t) faced++;
-          else
-            bare.add(
-              `${who} ${p.state}: ${w.events.flatMap((e) => (e.type === 'speak' ? [e.text] : [])).at(-1)}`,
-            );
-        }
-        for (const q of people(w)) {
-          const f = personOf(w, q)?.stage?.face;
-          const old = last.get(q);
-          if (!f || old?.name === f.name) continue;
-          if (old && w.t - old.since < 0.3)
-            flicker.push(`${q} ${old.name} to ${f.name} at ${w.t.toFixed(1)}`);
-          last.set(q, { name: f.name, since: w.t });
-        }
-      });
-      if (process.env.ACTING)
-        console.log(
-          id,
-          talking,
-          (faced / Math.max(1, talking)).toFixed(2),
-          flicker.join('; '),
-          [...bare].join(' | '),
-        );
-      expect(talking).toBeGreaterThan(60);
-      expect(faced / talking).toBeGreaterThan(0.75);
-      expect(flicker).toEqual([]);
-    },
-  );
+describe('how people behave while others talk', () => {
+  const FACE = (w: World, who: string) => {
+    const f = personOf(w, who)?.stage?.face;
+    return f && (f.release ?? 0) > w.t ? f.name : undefined;
+  };
+  it("a line's face melts back, into the face the scene had set if there was one", () => {
+    const inc = structuredClone(calls.find((c) => c.id === 'spin-cycle')!);
+    delete inc.scenes;
+    const G = buildCatalog(contentFolder('levels'), contentFolder('incidents'));
+    const w = createWorld(G.levels[inc.level]!, inc, { seed: 1, driverMode: 'comply' });
+    const run = (s: number) => {
+      for (let i = 0; i < s * 30; i++) step(w, emptyInput(w));
+    };
+    const who = w.civilians[0]!.id;
+    w.officer.pos = { ...w.officer.pos, x: w.officer.pos.x + 200 };
+    run(0.5);
+    delete personOf(w, who)!.stage?.face;
+    faceUntil(w, who, 'smug', w.t + 1);
+    expect(FACE(w, who)).toBe('smug');
+    run(2.5);
+    expect(FACE(w, who)).not.toBe('smug');
+  });
+
+  it('listeners look at whoever talks, and only while they talk', () => {
+    let watching = 0;
+    let lines = 0;
+    play('spin-cycle', 2, (w) => {
+      const now = w.floor.now.talk;
+      const said = now?.who.startsWith('civilian:pizza') && now.until > w.t && w.t - now.from > 0.8;
+      const s = w.driver.stage;
+      if (said) {
+        lines++;
+        if (s?.gaze) watching++;
+      } else if (!now || now.until <= w.t) expect(s?.attends).toBeUndefined();
+    });
+    expect(lines).toBeGreaterThan(30);
+    expect(watching / lines).toBeGreaterThan(0.8);
+  });
+
+  it('someone left waiting for an answer does not stand there like a statue', () => {
+    const faces = new Set<string>();
+    let open = 0;
+    play(
+      'room-four',
+      2,
+      (w) => {
+        if (!sceneChoices(w).length) return;
+        open++;
+        const f = FACE(w, 'driver');
+        if (f) faces.add(f);
+      },
+      50,
+      false,
+    );
+    expect(open).toBeGreaterThan(200);
+    expect(faces.size).toBeGreaterThan(2);
+  });
+
+  it('leaves the Real Calls as they were filmed', () => {
+    const REAL = buildCatalog(contentFolder('levels'), contentFolder('real'));
+    for (const inc of Object.values(REAL.incidents).filter((c) => c.scenes?.length)) {
+      const w = createWorld(REAL.levels[inc.level]!, inc, { seed: 1, driverMode: 'asHappened' });
+      for (let i = 0; i < 900; i++) {
+        step(w, emptyInput(w));
+        for (const p of [w.driver, ...w.extras, ...w.civilians])
+          expect([p.stage?.attends, p.stage?.passing]).toEqual([undefined, undefined]);
+      }
+    }
+  });
 });
-void [dist2d, stateHash, faceUntil];

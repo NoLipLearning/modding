@@ -4,6 +4,7 @@ Hold the mic key (N, rebindable; on co-op calls N is the team radio, so mic mode
 Q, T and the wheel stay a full, equal way to play and are never changed by this.
 
 Built so far (plan: steps 1-4 of the Dec 12 build plan):
+
 - `mic/capture.ts`: raw sound while the key is held (AudioWorklet, 16 kHz mono, max 8 s, memory only).
 - `mic/intent.ts`: exact phrases first (`voiceCommands.ts`), then close guesses for safe orders. Scary
   orders (arrest, cuff, search, drop, ground, knees, shots fired) are never picked by a guess alone.
@@ -29,6 +30,7 @@ Not built yet (later steps): MP4 export with the voice and the Safari check, co-
 and the per-archetype reply packs, the half-day spike numbers (needs real mics and people).
 
 ## Dialogue round (Dec 13)
+
 - More things to say (all through the same hold-N key): name, whose car, where from, where going,
   been drinking, anything in the car, license, "are you lying", plus chat: insult, thanks, sorry, small
   talk (`packages/client/src/voiceCommands.ts`, chat in `packages/sim/src/dialogue/talk.ts`).
