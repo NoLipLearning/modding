@@ -45,7 +45,7 @@
       "temper": "hostile",
       "look": {
         "sex": "m",
-        "skin": 13142378,
+        "skin": 14395788,
         "top": 4864604,
         "bottom": 10259046,
         "hair": 9407108,
@@ -151,7 +151,7 @@
       "driver": {
         "do": "stand",
         "to": "pumpFace",
-        "wear": ["flipFlopL", "flipFlopR"]
+        "wear": ["sandalL", "sandalR"]
       },
       "buddy": {
         "do": "lean",
@@ -529,13 +529,13 @@
               }
             },
             {
-              "who": "officer",
-              "say": "Come here! Come here! Come here!",
-              "gap": 1.0,
-              "loud": 3
+              "do": "getUp"
             },
             {
-              "do": "getUp"
+              "who": "officer",
+              "say": "Come here! Come here! Come here!",
+              "gap": 0,
+              "loud": 3
             },
             {
               "act": {
@@ -1005,7 +1005,7 @@
                 "who": "driver",
                 "do": "walk",
                 "to": "gateFront",
-                "stop": 0.3
+                "stop": 0.12
               }
             },
             {
@@ -1019,7 +1019,7 @@
               "gap": 0.1
             },
             {
-              "until": "!apart:driver,gateFront,.8",
+              "until": "!apart:driver,gateFront,.25",
               "max": 22
             },
             {
@@ -1080,7 +1080,7 @@
                 "who": "driver",
                 "do": "sit",
                 "to": "clear",
-                "h": 0.86
+                "h": 0.96
               }
             },
             {

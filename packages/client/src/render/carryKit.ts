@@ -1,3 +1,4 @@
+import { wornSandal } from './fuelPlace';
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
@@ -253,6 +254,8 @@ const WEARS: Record<string, Worn> = {
   bikeLock: { on: 'hips', make: bikeLock },
   waistGrip: { on: 'hips', make: waistGrip },
   sockL: { on: 'footL', make: sock },
+  sandalL: { on: 'footL', make: wornSandal },
+  sandalR: { on: 'footR', make: wornSandal },
   flipFlopL: { on: 'footL', make: wornFlipFlop },
   flipFlopR: { on: 'footR', make: wornFlipFlop },
   backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },

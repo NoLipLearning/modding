@@ -20,7 +20,16 @@ const STEEL = 0x8c9198;
 const num = (v: unknown, or: number) => (typeof v === 'number' ? v : or);
 const str = (v: unknown, or: string) => (typeof v === 'string' ? v : or);
 
-function sign(g: THREE.Group, text: string, w: number, h: number, at: P3, ry: number, ink: string, board: string) {
+function sign(
+  g: THREE.Group,
+  text: string,
+  w: number,
+  h: number,
+  at: P3,
+  ry: number,
+  ink: string,
+  board: string,
+) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), signMat(text, ink, board, w, h));
   m.position.set(...at);
   m.rotation.y = ry;
@@ -63,7 +72,8 @@ export const FUEL_PIECES: Record<string, Make> = {
     // The panels and lamps underneath.
     for (let x = -w / 2 + 2; x < w / 2; x += 4) {
       k.box(0x6d6a62, [0.05, 0.02, d - 0.4], [x, 4.59, 0]);
-      for (const z of [-d / 4, d / 4]) k.box(0xe8e4d4, [0.7, 0.05, 0.7], [x + 2 > w / 2 ? x : x + 2, 4.58, z]);
+      for (const z of [-d / 4, d / 4])
+        k.box(0xe8e4d4, [0.7, 0.05, 0.7], [x + 2 > w / 2 ? x : x + 2, 4.58, z]);
     }
     const g = k.build('set:fuelCanopy');
     const text = str(p.text, 'LAST CHANCE FUEL');
@@ -92,13 +102,17 @@ export const FUEL_PIECES: Record<string, Make> = {
     k.box(0x2c2f34, [0.66, 0.1, 0.66], [0, 1.12, -2.6]);
     // The guard: half a drum of concrete, painted.
     const z = -len / 2 - 1;
-    k.add(paint(TEAL), new THREE.CylinderGeometry(0.85, 0.85, 0.95, 20, 1, false, H, Math.PI), [0, 0.47, z + 0.3]);
+    k.add(paint(TEAL), new THREE.CylinderGeometry(0.85, 0.85, 0.95, 20, 1, false, H, Math.PI), [
+      0,
+      0.47,
+      z + 0.3,
+    ]);
     k.box(TEAL, [1.7, 0.95, 0.05], [0, 0.47, z + 0.3]);
-    k.add(
-      paint(0xa8a294),
-      new THREE.CylinderGeometry(0.9, 0.9, 0.07, 20, 1, false, H, Math.PI),
-      [0, 0.97, z + 0.3],
-    );
+    k.add(paint(0xa8a294), new THREE.CylinderGeometry(0.9, 0.9, 0.07, 20, 1, false, H, Math.PI), [
+      0,
+      0.97,
+      z + 0.3,
+    ]);
     const g = k.build('set:fuelIsland');
     g.add(f);
     const n = str(p.text, '7');
@@ -135,7 +149,14 @@ export const FUEL_PIECES: Record<string, Make> = {
     k.add(paint(0x24304c), hull.rotateX(Math.PI).translate(0, 0, 0), [0, 1.5, 0]);
     k.box(0x24304c, [2.2, 0.75, 4.6], [0, 1.35, -0.4]);
     k.box(CREAM, [2.26, 0.14, 4.7], [0, 1.78, -0.4]);
-    k.add(paint(0x24304c), new THREE.ConeGeometry(1.1, 2.1, 4).rotateY(H / 2).rotateX(H).scale(1, 0.55, 1), [0, 1.42, 2.9]);
+    k.add(
+      paint(0x24304c),
+      new THREE.ConeGeometry(1.1, 2.1, 4)
+        .rotateY(H / 2)
+        .rotateX(H)
+        .scale(1, 0.55, 1),
+      [0, 1.42, 2.9],
+    );
     k.box(0x5a5e66, [1.7, 0.1, 3], [0, 1.88, -0.7]);
     k.box(0x9aa4ac, [1.6, 0.5, 0.05], [0, 2.12, 0.9], [-0.6, 0, 0]);
     for (const x of [-0.8, 0.8])
@@ -211,3 +232,12 @@ export const FUEL_PIECES: Record<string, Make> = {
     return k.build('set:tailgateDown');
   },
 };
+
+/** Brown strap sandals, on a bare foot (the joint is the ankle). */
+export function wornSandal(): THREE.Group {
+  const k = new PartKit();
+  k.box(0x3a2a1c, [0.25, 0.03, 0.52], [0, -0.279, 0.08]);
+  k.box(0x6a4a2c, [0.25, 0.06, 0.07], [0, -0.215, 0.2], [0.25, 0, 0]);
+  k.box(0x6a4a2c, [0.22, 0.07, 0.06], [0, -0.16, 0.05], [0.4, 0, 0]);
+  return k.build('wear:sandal');
+}
