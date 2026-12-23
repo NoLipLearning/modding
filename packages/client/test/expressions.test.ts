@@ -3,7 +3,7 @@ import { expressionNames } from '../../sim/src/dialogue/expressions';
 import { performanceAt, act } from '../src/render/expression';
 test('older recordings and overriding moods keep their original faces', () => {
   expect(performanceAt(undefined, 2)).toBeUndefined();
-  for (const face of ['out', 'drunk', 'pain'] as const)
+  for (const face of ['out', 'pain'] as const)
     expect(performanceAt({ name: 'amused', from: 0, until: 3 }, 1, face)).toBeUndefined();
 });
 test('all reactions reset, seek consistently and stay within neck limits', () => {

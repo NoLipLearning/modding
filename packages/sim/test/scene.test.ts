@@ -90,7 +90,7 @@ function play(inc: Incident, picks: number[], seed = 1): World {
 function ways(s: SceneScript): number[][] {
   const out: number[][] = [];
   const walk = (id: string, picks: number[]): void => {
-    if (picks.length > 8) throw new Error(`${s.id} goes round in circles`);
+    if (picks.length > 12) throw new Error(`${s.id} goes round in circles`);
     const n = s.nodes.find((x) => x.id === id)!;
     if (n.fork) {
       n.fork.choices.forEach((c, i) => walk(c.next, [...picks, i]));

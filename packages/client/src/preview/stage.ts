@@ -1,8 +1,8 @@
 // PREVIEW ONLY: everything a call's `stage` can use, in rows, with its name (docs/staging.md).
-// /stage.html?show=people|moves|faces|holds|wears|pieces, and &turn=<radians> to walk round them.
+// /stage.html?show=people|moves|beats|faces|holds|wears|pieces, and &turn=<radians> to walk round them.
 import * as THREE from 'three';
-import { ARMS, BODIES, FACES, GESTURES, MOVES } from '@ci/shared';
-import { posed, rollLook, type Expression, type StageBody } from '@ci/sim';
+import { ARMS, BEATS, BODIES, FACES, GESTURES, MOVES } from '@ci/shared';
+import { beatInfo, layBeat, posed, rollLook, type Expression, type StageBody } from '@ci/sim';
 import { HOLD_KINDS, WEAR_KINDS } from '../render/carryKit';
 import { performanceAt } from '../render/expression';
 import { createHumanView, type HumanColors } from '../render/humanView';
@@ -104,10 +104,15 @@ type Shown = {
   piece?: string;
   face?: Expression;
   look?: HumanColors;
+  /** A beat, this many seconds in. */
+  beat?: { do: (typeof BEATS)[number]; at: number };
 };
 const LISTS: Record<string, Shown[]> = {
   people: [
-    ...BODIES.map((body) => ({ name: body, pose: { body, ...(body === 'sit' ? { h: 0.45 } : {}) } })),
+    ...BODIES.map((body) => ({
+      name: body,
+      pose: { body, ...(['sit', 'slouch', 'sitForward'].includes(body) ? { h: 0.45 } : {}) },
+    })),
     { name: 'sit h 0.75', pose: { body: 'sit' as const, h: 0.75, hold: 'glass' } },
     ...ARMS.map((arms) => ({ name: arms, pose: { arms, ...(arms === 'drink' ? { hold: 'glass' } : {}) } })),
     ...GESTURES.map((g) => ({ name: g, pose: { once: { do: g, until: 9 } } })),
@@ -127,6 +132,14 @@ const LISTS: Record<string, Shown[]> = {
             : {}),
         },
       })),
+  // Talking gestures on the word they land on; &beat=clap shows one of them from start to finish.
+  beats: q.get('beat')
+    ? Array.from({ length: 16 }, (_, i) => i * Number(q.get('every') ?? 0.12)).map((at) => ({
+        name: `${q.get('beat')} ${at.toFixed(2)}`,
+        pose: {},
+        beat: { do: q.get('beat') as (typeof BEATS)[number], at },
+      }))
+    : BEATS.map((name) => ({ name, pose: {}, beat: { do: name, at: beatInfo(name).hit + 0.05 } })),
   grandmas: (['driver', 'grandmaB', 'grandmaC'] as const).flatMap((k) => [
     { name: k, pose: {}, look: AS[k]! },
   ]),
@@ -178,7 +191,10 @@ const LISTS: Record<string, Shown[]> = {
   ],
   pieces: SET_KINDS.map((piece) => ({ name: piece, piece })),
 };
-const list = LISTS[show] ?? [];
+const only = q.get('only')?.split(',');
+const list = (LISTS[show] ?? [])
+  .filter((s) => !only || only.includes(s.name))
+  .slice(Number(q.get('skip') ?? 0), Number(q.get('to') ?? 999));
 const small = show === 'pieces';
 const per = Math.min(list.length, small ? 6 : Number(q.get('per') ?? 8));
 const gap = small ? 1.3 : 1.35;
@@ -190,8 +206,9 @@ const far = Math.max(wide, tall) + 1;
 const depth = small ? 1.6 : 4.6;
 const mid = ((rows - 1) / 2) * -depth;
 cam.position.set(0, far * 0.55, mid + far);
-cam.lookAt(0, small ? 0.2 : 0.6, mid);
+cam.lookAt(0, small ? 0.2 : Number(q.get('aim') ?? 0.6), mid);
 cam.updateMatrixWorld();
+const moving: ((t: number) => void)[] = [];
 list.forEach((s, i) => {
   const x = ((i % per) - (per - 1) / 2) * gap;
   const z = -Math.floor(i / per) * depth;
@@ -205,7 +222,9 @@ list.forEach((s, i) => {
     const v = createHumanView(s.look ?? as ?? (rollLook(i + 3, 'civ:sheet') as HumanColors), scene);
     v.root.position.set(x, 0, z);
     v.root.rotation.y = turn;
-    v.applyPose(posed(s.pose!, 0.5));
+    const p = posed(s.pose!, 0.5);
+    if (s.beat) layBeat(p, s.beat.do, s.beat.at);
+    v.applyPose(p);
     v.carry.hold(s.pose?.hold);
     v.carry.wear(s.wear ? [s.wear] : undefined);
     if (s.face)
@@ -219,6 +238,13 @@ list.forEach((s, i) => {
         ),
       );
     for (let n = 0; n < 4; n++) v.update(100 + n / 30);
+    moving.push((t) => {
+      const { move } = s.pose!;
+      const p = posed(move ? { ...s.pose, move: { ...move, from: 0 } } : s.pose!, t);
+      if (s.beat) layBeat(p, s.beat.do, t % (beatInfo(s.beat.do).secs + 0.5));
+      v.applyLivePose(p, { t, x, z, yaw: turn, lookAt: null });
+      v.update(t);
+    });
   }
   const at = new THREE.Vector3(x, 0, z + (small ? 0.5 : 0.65)).project(cam);
   const l = document.createElement('div');
@@ -249,4 +275,11 @@ if (show === 'window') {
   cam.lookAt(0.45, 1.18, 0.12);
 }
 renderer.render(scene, cam);
+/** Everyone in motion, for making a clip: call it with rising times (seconds). */
+Object.assign(window, {
+  frameAt(t: number) {
+    for (const m of moving) m(t);
+    renderer.render(scene, cam);
+  },
+});
 document.title = 'ready';

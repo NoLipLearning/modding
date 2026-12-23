@@ -252,7 +252,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const rig: FaceRig | null = liveFaces()
     ? createFaceRig({
         seed: made,
-        quirk: (c.top ^ c.hair ^ (c.bottom >> 3)) & 3,
+        quirk: (c.top ^ c.hair ^ (c.bottom >> 3)) & 7,
         neck,
         root,
         head: () => sculpt.head,

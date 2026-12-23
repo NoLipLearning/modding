@@ -555,19 +555,23 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Hey, how you doing? You know why I stopped you?"
+              "say": "Hey, how you doing? You know why I stopped you?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Is it the balloons?"
+              "say": "Is it the balloons?",
+              "acting": "sheepish, thumb"
             },
             {
               "who": "officer",
-              "say": "It's not the balloons."
+              "say": "It's not the balloons.",
+              "acting": "driver:confused"
             },
             {
               "who": "driver",
-              "say": "They were on there when I got it. I didn't wanna just throw them out."
+              "say": "They were on there when I got it. I didn't wanna just throw them out.",
+              "acting": "innocent, shrug, sheepish@throw them out"
             }
           ],
           "next": "three"
@@ -577,23 +581,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm taking it back. I'm taking it back right now."
+              "say": "I'm taking it back. I'm taking it back right now.",
+              "acting": "panicked, whoa, point"
             },
             {
               "who": "officer",
-              "say": "Taking what back?"
+              "say": "Taking what back?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "The car. I was, I was literally on my way over there. It's right there, you can see the sign from here."
+              "say": "The car. I was, I was literally on my way over there. It's right there, you can see the sign from here.",
+              "acting": "evasive, forcedSmile, point@right there"
             },
             {
               "who": "officer",
-              "say": "So why'd you drive past it?"
+              "say": "So why'd you drive past it?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "I was gonna go around one time first."
+              "say": "I was gonna go around one time first.",
+              "acting": "sheepish"
             }
           ],
           "next": "three"
@@ -603,19 +612,23 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Is this your car?"
+              "say": "Is this your car?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Not yet."
+              "say": "Not yet.",
+              "acting": "forcedSmile, shift"
             },
             {
               "who": "officer",
-              "say": "What does not yet mean?"
+              "say": "What does not yet mean?",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
-              "say": "I'm still, I'm trying it out. You're supposed to try it out."
+              "say": "I'm still, I'm trying it out. You're supposed to try it out.",
+              "acting": "evasive, roll, innocent@supposed to"
             }
           ],
           "next": "three"
@@ -634,30 +647,36 @@
             },
             {
               "who": "officer",
-              "say": "So the guy at the lot says you took this out for a test drive."
+              "say": "So the guy at the lot says you took this out for a test drive.",
+              "acting": "driver:caught, dale:slowNod"
             },
             {
               "who": "driver",
-              "say": "Yeah."
+              "say": "Yeah.",
+              "acting": "innocent, nod"
             },
             {
               "who": "officer",
-              "say": "On Tuesday."
+              "say": "On Tuesday.",
+              "acting": "driver:evasive"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "He said take your time."
+              "say": "He said take your time.",
+              "acting": "innocent, openUp, dale:amused"
             },
             {
               "who": "officer",
-              "say": "It's Friday, man. It's been three days."
+              "say": "It's Friday, man. It's been three days.",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "He said it like twice, though."
+              "say": "He said it like twice, though.",
+              "acting": "defiant, count, dale:sheepish"
             }
           ],
           "fork": {
@@ -665,18 +684,21 @@
               {
                 "label": "Where've you been with it?",
                 "next": "where",
-                "say": "Where've you been with it?"
+                "say": "Where've you been with it?",
+                "acting": "driver:evasive"
               },
               {
                 "label": "What's with the pillow?",
                 "next": "three_whatswiththepi",
-                "say": "What's with the pillow?"
+                "say": "What's with the pillow?",
+                "acting": "driver:embarrassed"
               },
               {
                 "label": "Let me see your license",
                 "next": "three_letmeseeyourli",
                 "say": "Let me see your license.",
-                "cmd": "license"
+                "cmd": "license",
+                "acting": "driver:dreading"
               }
             ],
             "silence": {
@@ -690,15 +712,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Just around. I took it out to the lake. And then it got late, and I was gonna come back in the morning, but I'd kind of already set everything up."
+              "say": "Just around. I took it out to the lake. And then it got late, and I was gonna come back in the morning, but I'd kind of already set everything up.",
+              "acting": "evasive, wave, spacedOut@the lake, embarrassed@set everything up"
             },
             {
               "who": "officer",
-              "say": "Set what up?"
+              "say": "Set what up?",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Nothing. The seat."
+              "say": "Nothing. The seat.",
+              "acting": "caught, shake"
             }
           ],
           "next": "dale"
@@ -708,26 +733,31 @@
           "steps": [
             {
               "who": "driver",
-              "say": "That's for my back."
+              "say": "That's for my back.",
+              "acting": "innocent, thumb"
             },
             {
               "who": "officer",
-              "say": "It's on the back seat."
+              "say": "It's on the back seat.",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "Yeah."
+              "say": "Yeah.",
+              "acting": "forcedSmile, nods"
             },
             {
               "who": "officer",
-              "say": "There's a blanket. And that's a toothbrush, right there, in the cup holder."
+              "say": "There's a blanket. And that's a toothbrush, right there, in the cup holder.",
+              "acting": "driver:embarrassed"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "It's a really comfortable car."
+              "say": "It's a really comfortable car.",
+              "acting": "lovestruck"
             },
             {
               "flag": "slept"
@@ -740,15 +770,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Yeah. Sorry, it's under the, hang on. That's a sock."
+              "say": "Yeah. Sorry, it's under the, hang on. That's a sock.",
+              "acting": "embarrassed, scan, sheepish@That's a sock, puff"
             },
             {
               "who": "officer",
-              "say": "Take your time."
+              "say": "Take your time.",
+              "acting": "driver:grateful"
             },
             {
               "who": "driver",
-              "say": "Everybody keeps saying that."
+              "say": "Everybody keeps saying that.",
+              "acting": "resigned, shrug"
             }
           ],
           "next": "dale"
@@ -758,31 +791,38 @@
           "steps": [
             {
               "who": "dale",
-              "say": "There he is! There's my guy!"
+              "say": "There he is! There's my guy!",
+              "acting": "starstruck, openUp, driver:dreading"
             },
             {
               "who": "driver",
-              "say": "Oh, shit."
+              "say": "Oh, shit.",
+              "acting": "wincing, lookDown"
             },
             {
               "who": "dale",
-              "say": "How's she running?"
+              "say": "How's she running?",
+              "acting": "hopeful, cock, driver:nervousLaugh"
             },
             {
               "who": "driver",
-              "say": "Good. Really good, actually."
+              "say": "Good. Really good, actually.",
+              "acting": "sheepish, impressed@Really good"
             },
             {
               "who": "dale",
-              "say": "What'd I tell you?"
+              "say": "What'd I tell you?",
+              "acting": "proud, openUp"
             },
             {
               "who": "officer",
-              "say": "Sir, are you Dale? You're the one who called us?"
+              "say": "Sir, are you Dale? You're the one who called us?",
+              "acting": "dale:proud, driver:dreading"
             },
             {
               "who": "dale",
-              "say": "Yeah, yeah. What'd he put on it? Can I just see what he put on it?"
+              "say": "Yeah, yeah. What'd he put on it? Can I just see what he put on it?",
+              "acting": "hopeful, leanIn, driver:caught"
             },
             {
               "act": {
@@ -796,35 +836,43 @@
             },
             {
               "who": "dale",
-              "say": "Four hundred miles?"
+              "say": "Four hundred miles?",
+              "acting": "stunned, driver:sheepish"
             },
             {
               "who": "driver",
-              "say": "Is that a lot?"
+              "say": "Is that a lot?",
+              "acting": "innocent"
             },
             {
               "who": "dale",
-              "say": "Where the hell did you go?"
+              "say": "Where the hell did you go?",
+              "acting": "disbelief, fling"
             },
             {
               "who": "driver",
-              "say": "The lake."
+              "say": "The lake.",
+              "acting": "embarrassed, thumb"
             },
             {
               "who": "dale",
-              "say": "The lake's twelve miles!"
+              "say": "The lake's twelve miles!",
+              "acting": "furious, count, driver:caught"
             },
             {
               "who": "driver",
-              "say": "I went a couple times."
+              "say": "I went a couple times.",
+              "acting": "sheepish, count"
             },
             {
               "who": "officer",
-              "say": "Dale. Did you give him a time to be back? Did you say, like, an hour, anything?"
+              "say": "Dale. Did you give him a time to be back? Did you say, like, an hour, anything?",
+              "acting": "dale:evasive"
             },
             {
               "who": "dale",
-              "say": "I said take your time. That's just what you say to people. You don't think they're gonna do it."
+              "say": "I said take your time. That's just what you say to people. You don't think they're gonna do it.",
+              "acting": "sheepish, shrug, openUp@just what you say"
             }
           ],
           "branch": [
@@ -850,19 +898,23 @@
           "steps": [
             {
               "who": "officer",
-              "say": "But you reported it stolen."
+              "say": "But you reported it stolen.",
+              "acting": "dale:caught, driver:mockShock"
             },
             {
               "who": "dale",
-              "say": "I reported it out. The lady asked me was it stolen, and I said, well, he's not here."
+              "say": "I reported it out. The lady asked me was it stolen, and I said, well, he's not here.",
+              "acting": "evasive, openUp, count"
             },
             {
               "who": "officer",
-              "say": "So is it stolen or not?"
+              "say": "So is it stolen or not?",
+              "acting": "dale:evasive, driver:dreading"
             },
             {
               "who": "dale",
-              "say": "Is he buying it?"
+              "say": "Is he buying it?",
+              "acting": "scheming, thumb, driver:lightbulb"
             }
           ],
           "next": "decide"
@@ -872,23 +924,28 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Have you had anything to drink today?"
+              "say": "Have you had anything to drink today?",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
-              "say": "Today?"
+              "say": "Today?",
+              "acting": "evasive, cock"
             },
             {
               "who": "officer",
-              "say": "Today, yeah."
+              "say": "Today, yeah.",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "What time does that start from?"
+              "say": "What time does that start from?",
+              "acting": "guilty, pinch, dale:wincing"
             },
             {
               "who": "dale",
-              "say": "Oh, buddy."
+              "say": "Oh, buddy.",
+              "acting": "wincing, facepalm"
             }
           ],
           "next": "decide"
@@ -898,31 +955,37 @@
           "steps": [
             {
               "who": "dispatch",
-              "say": "Twelve, your driver's got a felony warrant. Aggravated assault. You want another unit?"
+              "say": "Twelve, your driver's got a felony warrant. Aggravated assault. You want another unit?",
+              "acting": "driver:dreading, dale:alarmed"
             },
             {
               "wait": 2
             },
             {
               "who": "dale",
-              "say": "That's probably a different one."
+              "say": "That's probably a different one.",
+              "acting": "forcedSmile, wave"
             },
             {
               "who": "driver",
-              "say": "Dale, go back over there."
+              "say": "Dale, go back over there.",
+              "acting": "deadpan"
             },
             {
               "who": "dale",
-              "say": "I've got a cousin with the same-"
+              "say": "I've got a cousin with the same-",
+              "acting": "innocent, thumb"
             },
             {
               "who": "driver",
               "say": "Go back over there, Dale.",
-              "gap": 0
+              "gap": 0,
+              "acting": "irritated, thumb"
             },
             {
               "who": "officer",
-              "say": "Turn the car off for me. Right now."
+              "say": "Turn the car off for me. Right now.",
+              "acting": "driver:frozen, dale:alarmed"
             }
           ],
           "branch": [
@@ -944,7 +1007,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Okay. Okay, it's off. I'm not gonna do anything, he's standing right there."
+              "say": "Okay. Okay, it's off. I'm not gonna do anything, he's standing right there.",
+              "acting": "dreading, whoa, dale:stunned"
             },
             {
               "do": "exit"
@@ -957,11 +1021,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm really sorry about your car, man."
+              "say": "I'm really sorry about your car, man.",
+              "acting": "ashamed, dale:confused"
             },
             {
               "who": "dale",
-              "say": "What do you mean, sorry?"
+              "say": "What do you mean, sorry?",
+              "acting": "confused, cock"
             },
             {
               "act": {
@@ -986,7 +1052,8 @@
             },
             {
               "who": "dale",
-              "say": "Hey! Hey! Where are you going?"
+              "say": "Hey! Hey! Where are you going?",
+              "acting": "panicked, wave"
             }
           ],
           "done": true
@@ -996,7 +1063,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Just move. Just move, both of you."
+              "say": "Just move. Just move, both of you.",
+              "acting": "dreading, wave, dale:terrified"
             },
             {
               "do": "reach"
@@ -1009,7 +1077,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Okay, so, here's where I'm at. You called us on this guy. He's had your car since Tuesday. And you're both just standing here talking about the lake."
+              "say": "Okay, so, here's where I'm at. You called us on this guy. He's had your car since Tuesday. And you're both just standing here talking about the lake.",
+              "acting": "driver:sheepish, dale:innocent"
             }
           ],
           "fork": {
@@ -1017,19 +1086,22 @@
               {
                 "label": "Dale, do you wanna press charges?",
                 "next": "decide_daledoyouwanna",
-                "say": "Dale, do you wanna press charges?"
+                "say": "Dale, do you wanna press charges?",
+                "acting": "dale:confused, driver:dreading"
               },
               {
                 "label": "Where have you been sleeping?",
                 "next": "decide_wherehaveyoube",
                 "say": "Where have you been sleeping?",
-                "if": "slept"
+                "if": "slept",
+                "acting": "driver:embarrassed"
               },
               {
                 "label": "Step out of the car",
                 "next": "decide_stepoutoftheca",
                 "say": "Step out of the car.",
-                "cmd": "out"
+                "cmd": "out",
+                "acting": "driver:dreading, dale:alarmed"
               }
             ],
             "silence": {
@@ -1043,23 +1115,28 @@
           "steps": [
             {
               "who": "dale",
-              "say": "For what?"
+              "say": "For what?",
+              "acting": "confused, openUp"
             },
             {
               "who": "officer",
-              "say": "He had your car for three days."
+              "say": "He had your car for three days.",
+              "acting": "driver:guilty, dale:skeptical"
             },
             {
               "who": "dale",
-              "say": "Well, sure, but now he knows the car."
+              "say": "Well, sure, but now he knows the car.",
+              "acting": "bargaining, openUp"
             },
             {
               "who": "driver",
-              "say": "I do like it."
+              "say": "I do like it.",
+              "acting": "lovestruck, nods"
             },
             {
               "who": "dale",
-              "say": "See, I can't get that from a guy who goes around the block!"
+              "say": "See, I can't get that from a guy who goes around the block!",
+              "acting": "starstruck, point, driver:proud"
             }
           ],
           "next": "haggle"
@@ -1072,26 +1149,31 @@
             },
             {
               "who": "driver",
-              "say": "It's just till tonight. My wife said Friday. I don't know what happens Friday, she just said Friday."
+              "say": "It's just till tonight. My wife said Friday. I don't know what happens Friday, she just said Friday.",
+              "acting": "embarrassed, chokingUp@My wife, confused@I don't know, dale:lightbulb"
             },
             {
               "wait": 2
             },
             {
               "who": "dale",
-              "say": "What did you, how much are you looking to put down?"
+              "say": "What did you, how much are you looking to put down?",
+              "acting": "scheming, rubHands"
             },
             {
               "who": "driver",
-              "say": "I've got like six hundred bucks."
+              "say": "I've got like six hundred bucks.",
+              "acting": "hopeful, count"
             },
             {
               "who": "officer",
-              "say": "Dale."
+              "say": "Dale.",
+              "acting": "dale:caught"
             },
             {
               "who": "dale",
-              "say": "I'm just asking him!"
+              "say": "I'm just asking him!",
+              "acting": "innocent, whoa"
             }
           ],
           "next": "haggle"
@@ -1101,26 +1183,31 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Okay. Can I take the pillow?"
+              "say": "Okay. Can I take the pillow?",
+              "acting": "resigned, thumb"
             },
             {
               "who": "officer",
-              "say": "Leave the pillow."
+              "say": "Leave the pillow.",
+              "acting": "driver:disappointed"
             },
             {
               "do": "exit"
             },
             {
               "who": "dale",
-              "say": "Is he done with it? Can I get in there?"
+              "say": "Is he done with it? Can I get in there?",
+              "acting": "hopeful, cock"
             },
             {
               "who": "officer",
-              "say": "Not yet."
+              "say": "Not yet.",
+              "acting": "dale:disappointed"
             },
             {
               "who": "dale",
-              "say": "Because I got a guy coming at four."
+              "say": "Because I got a guy coming at four.",
+              "acting": "innocent, thumb"
             }
           ],
           "done": true
@@ -1136,31 +1223,38 @@
             },
             {
               "who": "dale",
-              "say": "What if I did it at five nine?"
+              "say": "What if I did it at five nine?",
+              "acting": "bargaining, rubHands"
             },
             {
               "who": "driver",
-              "say": "The sign says five five."
+              "say": "The sign says five five.",
+              "acting": "skeptical, point"
             },
             {
               "who": "dale",
-              "say": "That was Tuesday."
+              "say": "That was Tuesday.",
+              "acting": "smug, shrug"
             },
             {
               "who": "driver",
-              "say": "The back window doesn't go down."
+              "say": "The back window doesn't go down.",
+              "acting": "judgmental, thumb"
             },
             {
               "who": "dale",
-              "say": "How do you know that?"
+              "say": "How do you know that?",
+              "acting": "suspicious, cock, driver:caught"
             },
             {
               "who": "driver",
-              "say": "I tried it. It got pretty hot in there."
+              "say": "I tried it. It got pretty hot in there.",
+              "acting": "sheepish, puff, dale:mockShock"
             },
             {
               "who": "dale",
-              "say": "Five seven, and I'll look at the window."
+              "say": "Five seven, and I'll look at the window.",
+              "acting": "bargaining, chop"
             }
           ],
           "fork": {
@@ -1168,12 +1262,14 @@
               {
                 "label": "Guys",
                 "next": "both",
-                "say": "Guys."
+                "say": "Guys.",
+                "acting": "dale:shushing, driver:caught"
               },
               {
                 "label": "Give him the keys. Right now",
                 "next": "haggle_givehimthekeys",
-                "say": "Hey! Give him the keys."
+                "say": "Hey! Give him the keys.",
+                "acting": "driver:caught, dale:disappointed"
               }
             ],
             "silence": {
@@ -1187,19 +1283,23 @@
           "steps": [
             {
               "who": "dale",
-              "say": "One second, officer."
+              "say": "One second, officer.",
+              "acting": "bargaining, stop"
             },
             {
               "who": "driver",
-              "say": "Five six."
+              "say": "Five six.",
+              "acting": "smug, chop"
             },
             {
               "who": "officer",
-              "say": "Are you two serious right now?"
+              "say": "Are you two serious right now?",
+              "acting": "driver:sheepish, dale:innocent"
             },
             {
               "who": "dale",
-              "say": "Are you taking him, or, I just need to know if I'm doing the paperwork."
+              "say": "Are you taking him, or, I just need to know if I'm doing the paperwork.",
+              "acting": "irritated, openUp"
             }
           ],
           "next": "close"
@@ -1209,15 +1309,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Yeah. Yeah, okay. Here."
+              "say": "Yeah. Yeah, okay. Here.",
+              "acting": "ashamed, give"
             },
             {
               "who": "dale",
-              "say": "These are warm. Why are these warm?"
+              "say": "These are warm. Why are these warm?",
+              "acting": "disgusted, cock"
             },
             {
               "who": "driver",
-              "say": "I sleep with them."
+              "say": "I sleep with them.",
+              "acting": "embarrassed, dale:stunned"
             }
           ],
           "next": "close"
@@ -1231,19 +1334,22 @@
                 "label": "Take it back. Don't do this again",
                 "next": "close_takeitbackdont",
                 "say": "Okay. Take the car back, and don't do this again.",
-                "cmd": "warn"
+                "cmd": "warn",
+                "acting": "driver:relieved, dale:hopeful"
               },
               {
                 "label": "I'm writing you a ticket",
                 "next": "close_imwritingyouat",
                 "say": "I'm writing you a ticket.",
-                "cmd": "ticket"
+                "cmd": "ticket",
+                "acting": "driver:resigned"
               },
               {
                 "label": "Turn around. Hands behind you",
                 "next": "close_turnaroundhand",
                 "say": "Turn around. Hands behind your back.",
-                "cmd": "arrest"
+                "cmd": "arrest",
+                "acting": "driver:stunned, dale:disappointed"
               }
             ]
           }
@@ -1253,15 +1359,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Yes, sir. Thank you."
+              "say": "Yes, sir. Thank you.",
+              "acting": "relieved, grateful, nods"
             },
             {
               "who": "dale",
-              "say": "Come on inside, I'll get you a coffee. You had lunch?"
+              "say": "Come on inside, I'll get you a coffee. You had lunch?",
+              "acting": "amused, beckon, driver:grateful"
             },
             {
               "who": "driver",
-              "say": "Not really."
+              "say": "Not really.",
+              "acting": "sheepish"
             }
           ],
           "end": 3,
@@ -1272,15 +1381,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Does that go with the car?"
+              "say": "Does that go with the car?",
+              "acting": "hopeful, cock"
             },
             {
               "who": "officer",
-              "say": "It goes with you."
+              "say": "It goes with you.",
+              "acting": "driver:disappointed, dale:lightbulb"
             },
             {
               "who": "dale",
-              "say": "I can knock that off the price. How much is it?"
+              "say": "I can knock that off the price. How much is it?",
+              "acting": "scheming, rubHands"
             }
           ],
           "end": 3,
@@ -1291,14 +1403,16 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Seriously? It's right there. I was a hundred feet away!"
+              "say": "Seriously? It's right there. I was a hundred feet away!",
+              "acting": "disbelief, point, wailing@feet away!"
             },
             {
               "do": "exit"
             },
             {
               "who": "dale",
-              "say": "So is that a no on the car?"
+              "say": "So is that a no on the car?",
+              "acting": "hopeful, openUp"
             }
           ],
           "done": true
@@ -1308,7 +1422,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Where've you been with it?"
+              "say": "Where've you been with it?",
+              "acting": "driver:evasive"
             }
           ],
           "next": "where"
@@ -1318,7 +1433,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Guys."
+              "say": "Guys.",
+              "acting": "dale:caught, driver:caught"
             }
           ],
           "next": "both"
@@ -1346,26 +1462,31 @@
           "steps": [
             {
               "who": "dale",
-              "say": "He's still interested, right?"
+              "say": "He's still interested, right?",
+              "acting": "hopeful, driver:sideeye"
             },
             {
               "who": "officer",
-              "say": "He's in handcuffs, Dale."
+              "say": "He's in handcuffs, Dale.",
+              "acting": "dale:stubborn"
             },
             {
               "who": "dale",
-              "say": "I'm not in a rush."
+              "say": "I'm not in a rush.",
+              "acting": "innocent, whoa"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Does it have a spare?"
+              "say": "Does it have a spare?",
+              "acting": "hopeful"
             },
             {
               "who": "dale",
-              "say": "It's got a full size spare!"
+              "say": "It's got a full size spare!",
+              "acting": "starstruck, clap"
             }
           ],
           "done": true

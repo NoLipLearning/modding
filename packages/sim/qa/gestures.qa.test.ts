@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld, emptyInput, step, type World } from '../src/index';
-import { canGesture, lineActs } from '../src/dialogue/gestures';
+import { canGesture, doLineActs, lineActs } from '../src/dialogue/gestures';
 import { POSE_KEYS, POSES } from '../src/skeleton';
-import { actBeat, layBeats } from '../src/stage';
+import { actBeat, layBeats, type StageBody } from '../src/stage';
 import { CATALOG } from '../test/content';
 
 /** People talk with their hands on ordinary calls too, and never in a way that hides a real danger. */
@@ -41,12 +41,57 @@ describe('gestures on ordinary lines', () => {
     if (free > 3) expect(moved).toBeGreaterThan(free / 4);
   });
 
+  it('people left alone shift about, and a suspect never does what could pass for a reach', () => {
+    const did = new Map<string, Set<string>>();
+    for (const id of CALLS)
+      play(id, 45, (w) => {
+        for (const [who, p] of [
+          ['driver', w.driver] as const,
+          ...w.civilians.map((c) => ['other', c] as const),
+        ])
+          for (const b of p.stage?.beats ?? []) did.set(who, (did.get(who) ?? new Set()).add(b.do));
+      });
+    expect(did.get('other')!.size).toBeGreaterThan(5);
+    const never = [
+      'self',
+      'thumb',
+      'slap',
+      'scratch',
+      'rubNeckOnce',
+      'watch',
+      'pointDown',
+      'flinch',
+      'recoil',
+    ];
+    expect([...did.get('driver')!].filter((b) => never.includes(b))).toEqual([]);
+  });
+
+  it.each(['calm', 'nervous', 'hostile', 'drunk'] as const)(
+    'a %s suspect left alone varies what they do',
+    (kind) => {
+      const did = new Set<string>();
+      const call = CATALOG.incidents.find((i) => i.id === 'noise-complaint')!;
+      const w = createWorld(CATALOG.levels[call.level]!, call, { seed: 4, driverMode: 'comply' });
+      Object.assign(w.driver, { state: 'standing' });
+      w.driver.temper.kind = kind;
+      delete w.scene;
+      for (let i = 0; i < 40 * 30; i++) {
+        w.t = i / 30;
+        delete w.driver.stage;
+        doLineActs(w);
+        for (const b of (w.driver.stage as StageBody | undefined)?.beats ?? []) did.add(b.do);
+      }
+      expect(did.size).toBeGreaterThanOrEqual(3);
+    },
+  );
+
   it('nobody does it in the crisis call', () => {
     const call = CATALOG.incidents.find((i) => i.id === 'person-in-crisis')!;
     const w = createWorld(CATALOG.levels[call.level]!, call, { seed: 4, driverMode: 'comply' });
     for (let i = 0; i < 900; i++) {
       step(w, emptyInput(w));
       expect(w.floor.acts ?? []).toEqual([]);
+      expect(w.driver.stage?.beats).toBeUndefined();
     }
   });
 });

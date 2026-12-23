@@ -12,7 +12,20 @@ import { z } from 'zod';
 const OffS = z.object({ x: z.number(), y: z.number(), z: z.number() }).partial().strict();
 
 /** How a body is held. It stays so until an order, a fright or another act ends it. */
-export const BODIES = ['stand', 'sit', 'sitFloor', 'crouch', 'lie', 'lean'] as const;
+export const BODIES = [
+  'stand',
+  'sit',
+  'sitFloor',
+  'crouch',
+  'lie',
+  'lean',
+  'squat',
+  'kneelOne',
+  'sitCross',
+  'slouch',
+  'sitForward',
+  'leanOver',
+] as const;
 /** What the arms do meanwhile (`free`: whatever suits the body and what is in the hand). */
 export const ARMS = [
   'free',
@@ -26,9 +39,34 @@ export const ARMS = [
   'carry',
   'hover',
   'photo',
+  'clasped',
+  'oneHip',
+  'hugSelf',
+  'thinking',
+  'onHead',
+  'coverFace',
+  'coverEars',
+  'holdBelly',
+  'rubNeck',
+  'shadeEyes',
+  'thumbsBelt',
+  'wring',
 ] as const;
 /** Things done once (about a second), after which the person goes back to what they were doing. */
-export const GESTURES = ['point', 'shove', 'pat', 'wave', 'keys', 'tryHandle'] as const;
+export const GESTURES = [
+  'point',
+  'shove',
+  'pat',
+  'wave',
+  'keys',
+  'tryHandle',
+  'knock',
+  'salute',
+  'offer',
+  'fanFace',
+  'dustOff',
+  'throwHands',
+] as const;
 /**
  * Whole-body acting for close-up scenes (sim/src/acting.ts has the poses): behind the wheel, on the
  * ground, in cuffs and on the back seat. Each holds until the next `do`.
@@ -57,6 +95,31 @@ export const MOVES = [
   'lift',
   'backSeat',
   'backSeatAway',
+  'squareUp',
+  'backOff',
+  'begKneel',
+  'sob',
+  'laughBent',
+  'outOfBreath',
+  'dance',
+  'stagger',
+  'tantrum',
+  'retch',
+  'shiver',
+  'peek',
+  'shadowBox',
+  'preach',
+  'flex',
+  'tieShoe',
+  'sitDown',
+  'getUp',
+  'fallBack',
+  'hugKnees',
+  'cuffedKneel',
+  'cuffedSulk',
+  'handsOnWheel',
+  'headOnWheel',
+  'wheelDrum',
 ] as const;
 export type Move = (typeof MOVES)[number];
 /** Faces people can pull (client/src/render/expressionStyles.ts draws them). */
@@ -100,6 +163,45 @@ export const FACES = [
   'yelling',
   'defiant',
   'hurt',
+  'listening',
+  'suspicious',
+  'skeptical',
+  'nervousLaugh',
+  'caught',
+  'scheming',
+  'bragging',
+  'bored',
+  'spacedOut',
+  'proud',
+  'jealous',
+  'gagging',
+  'wincing',
+  'sulking',
+  'begging',
+  'stunned',
+  'chokingUp',
+  'fuming',
+  'fakeCrying',
+  'whispering',
+  'shushing',
+  'mockShock',
+  'remembering',
+  'lightbulb',
+  'sniffling',
+  'starstruck',
+  'lovestruck',
+  'scoffing',
+  'snarling',
+  'dreading',
+  'hopeful',
+  'grateful',
+  'bargaining',
+  'stubborn',
+  'bitingBack',
+  'resigned',
+  'delirious',
+  'manic',
+  'wailing',
 ] as const;
 export type FaceName = (typeof FACES)[number];
 /**
@@ -131,6 +233,38 @@ export const BEATS = [
   'slap',
   'brow',
   'give',
+  'doubleTake',
+  'scan',
+  'lookUp',
+  'noNo',
+  'slowNod',
+  'cock',
+  'recoil',
+  'bounce',
+  'shift',
+  'puff',
+  'laugh',
+  'flinch',
+  'twist',
+  'openUp',
+  'whoa',
+  'plead',
+  'rubHands',
+  'scratch',
+  'temple',
+  'facepalm',
+  'swear',
+  'sweep',
+  'roll',
+  'thisBig',
+  'pinch',
+  'pointDown',
+  'clap',
+  'fistShake',
+  'count',
+  'wipeEyes',
+  'watch',
+  'rubNeckOnce',
   'beckon',
   'write',
   'radio',
@@ -154,6 +288,28 @@ export const LineBeatSchema = z
   .strict()
   .refine((b) => b.do !== undefined || b.face !== undefined, 'a beat does something or pulls a face');
 export type LineBeat = z.infer<typeof LineBeatSchema>;
+
+/**
+ * A line's acting in one short string (docs/staging.md, "Acting"): faces and gestures in the order they
+ * happen, `caught@badge, driver:sideeye, shrug@whatever`. Null when something in it isn't a name.
+ */
+export function readActing(text: string): LineBeat[] | null {
+  const out: LineBeat[] = [];
+  for (const part of text.split(',')) {
+    const m = /^\s*(?:([\w-]+):)?(\w+)(?:@(.+?))?\s*$/.exec(part);
+    if (!m) return null;
+    const [, who, name, on] = m;
+    const face = (FACES as readonly string[]).includes(name!);
+    if (!face && !(BEATS as readonly string[]).includes(name!)) return null;
+    out.push({
+      ...(face ? { face: name as FaceName } : { do: name as BeatName }),
+      ...(on ? { on } : {}),
+      ...(who ? { who } : {}),
+    });
+  }
+  return out;
+}
+export const ActingSchema = z.string().refine((t) => readActing(t) !== null, 'acting: not a face or gesture');
 
 const ArmsS = z.enum(ARMS);
 /** `do` takes either kind: an arms word leaves the body as it is. */

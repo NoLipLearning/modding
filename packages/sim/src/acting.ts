@@ -1,5 +1,19 @@
 import type { Move } from '@ci/shared';
-import { forwardKinematics, pose, POSE_KEYS, POSES, type PoseKey } from './skeleton';
+import { through } from './keys';
+import { MORE_MOVES } from './moreMoves';
+import {
+  add,
+  CUFFED_SIT,
+  CUFFED_STAND,
+  CUFFS,
+  now,
+  over,
+  seat,
+  SAT_ON_CUFFS,
+  type Angles,
+  type MoveDef,
+} from './moveKit';
+import { forwardKinematics, pose, POSES } from './skeleton';
 
 /**
  * Acted moves (Real Calls): whole-body acting for people in a car seat, on the ground, in cuffs or on
@@ -7,37 +21,6 @@ import { forwardKinematics, pose, POSE_KEYS, POSES, type PoseKey } from './skele
  * poses in time, plus the small motion that keeps it alive while it holds. Pure: the same name and
  * time always give the same pose, so both co-op players and the replay see the same thing.
  */
-type Angles = Partial<Record<PoseKey, number>>;
-type MoveDef = {
-  /** Key poses and when they are reached (seconds). The last one holds until the next act. */
-  keys: readonly (readonly [at: number, pose: readonly number[]])[];
-  /** Small motion on top, `t` seconds into the move. */
-  live?: (out: number[], t: number) => void;
-  /**
-   * Which way they turn: to the officer, straight ahead in the seat, out of the car's left door, round
-   * to put their back to the officer or (`round`) to end up facing them, or (left out) as they were.
-   */
-  turn?: 'officer' | 'ahead' | 'out' | 'away' | 'round';
-  /** Eyes: on the officer, or on what they are doing. */
-  eyes: 'officer' | 'own';
-  /** How quickly the body gets into it (higher is snappier). */
-  rate?: number;
-};
-
-const ix = (k: PoseKey) => POSE_KEYS.indexOf(k);
-const over = (base: readonly number[], o: Angles): number[] => POSE_KEYS.map((k, i) => o[k] ?? base[i]!);
-const add = (out: number[], k: PoseKey, v: number) => (out[ix(k)]! += v);
-/** A bump that comes and goes: `on` seconds out of every `every`, 0 to 1 and back. */
-const now = (t: number, every: number, on: number, from = 0) => {
-  const a = (((t - from) % every) + every) % every;
-  return a < on ? Math.sin((a / on) * Math.PI) : 0;
-};
-
-const seat = (o: Angles) => over(POSES.sit, o);
-/** Wrists together behind the back. */
-const CUFFS: Angles = { shLx: 0.6, shLz: -0.25, elL: -0.75, shRx: 0.6, shRz: 0.25, elR: -0.75 };
-/** Cuffed and sat back against them: the arms go in behind the back, so none shows beside the body. */
-const SAT_ON_CUFFS: Angles = { shLx: 0.55, shLz: -0.6, elL: -0.15, shRx: 0.55, shRz: 0.6, elR: -0.15 };
 /** Left forearm along the window sill, elbow out. */
 const ON_SILL: Angles = { shLx: 0, shLz: 1.75, elL: -1.3 };
 
@@ -94,19 +77,6 @@ const HELD_OUT = pose({
   kneeR: 1.85,
 });
 const HELD_BACK = over(HELD_OUT, { shRx: 0.75, shRz: 0.2, elR: -1.15, headX: -0.55 });
-const CUFFED_SIT = pose({
-  ...CUFFS,
-  hipsY: 0.14,
-  hipsRX: -0.12,
-  spineX: 0.18,
-  headX: -0.12,
-  hipLx: -1.24,
-  kneeL: 0.12,
-  hipRx: -1.22,
-  kneeR: 0.06,
-});
-const CUFFED_STAND = pose({ ...CUFFS, spineX: 0.12, headX: 0.05 });
-
 const PULLED: MoveDef['keys'] = [
   // Somebody has the right wrist; the left hand still wants the wheel.
   [0, over(SEAT_OUT, { spineX: 0.2, shRx: -1.4, shRz: 0.05, elR: -0.15, shLx: -0.5, shLz: 1.1 })],
@@ -157,6 +127,7 @@ const PULLED: MoveDef['keys'] = [
 ];
 
 const DEFS: Record<Move, MoveDef> = {
+  ...MORE_MOVES,
   // ---- behind the wheel ----
   sill: {
     keys: [[0, seat({ ...ON_SILL, spineY: 0.2, headX: -0.18 })]],
@@ -557,18 +528,16 @@ const DEFS: Record<Move, MoveDef> = {
   },
 };
 
-const smooth = (v: number) => v * v * (3 - 2 * v);
-
-function between(keys: MoveDef['keys'], t: number): number[] {
-  let i = keys.findIndex(([at]) => at > t);
-  if (i < 0) i = keys.length;
-  if (i === 0) return keys[0]![1].slice();
-  const [t0, a] = keys[i - 1]!;
-  const next = keys[i];
-  if (!next) return a.slice();
-  const k = smooth((t - t0) / (next[0] - t0));
-  return a.map((v, j) => v + (next[1][j]! - v) * k);
-}
+/** The pose at `t`: every joint moves smoothly through the key poses. */
+const between = (keys: MoveDef['keys'], t: number): number[] =>
+  keys[0]![1].map((_, j) =>
+    through(
+      keys.length,
+      (i) => keys[i]![0],
+      (i) => keys[i]![1][j]!,
+      t,
+    ),
+  );
 
 /** How far feet and knees may sink into the ground (soft gravel) before the whole body is lifted a little. */
 const SINK = 0.03;
@@ -583,7 +552,8 @@ function onGround(p: number[]): number[] {
   return p;
 }
 
-const SEATS: ReadonlySet<Move> = new Set<Move>([
+/** Moves done on a seat. */
+export const SEATS: ReadonlySet<Move> = new Set<Move>([
   'sill',
   'dig',
   'papers',
@@ -596,6 +566,9 @@ const SEATS: ReadonlySet<Move> = new Set<Move>([
   'seatOut',
   'backSeat',
   'backSeatAway',
+  'handsOnWheel',
+  'headOnWheel',
+  'wheelDrum',
 ]);
 
 /** The pose `t` seconds into a move. */
@@ -604,7 +577,7 @@ export function movePose(name: Move, t: number): number[] {
   const out = between(d.keys, t);
   d.live?.(out, t);
   // Someone on a seat has their feet wherever the car's floor is.
-  return SEATS.has(name) || (name === 'pulledOut' && t < 0.4) ? out : onGround(out);
+  return SEATS.has(name) || (name === 'pulledOut' && t < 0.36) ? out : onGround(out);
 }
 
 /** Pulled out of the driver's door, `t` from 0 (in the seat, turned to the door) to 1 (on the ground, chest down). */

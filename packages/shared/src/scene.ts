@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ActSchema, LineBeatSchema } from './stage';
+import { ActingSchema, ActSchema, LineBeatSchema } from './stage';
 
 /**
  * Scene scripts: conversations that play in order, line by line, with the player's choices branching
@@ -96,6 +96,8 @@ export const SceneStepSchema = z.union([
       loud: z.number().min(0.2).max(4).optional(),
       /** What they (and whoever is listening) do on the words: docs/staging.md. */
       beats: z.array(LineBeatSchema).optional(),
+      /** The same in short, for the ordinary calls: `caught@badge, driver:sideeye`. */
+      acting: ActingSchema.optional(),
       ...Only,
     })
     .strict(),
@@ -139,6 +141,7 @@ export const SceneChoiceSchema = z
     /** What the officer then says; left out, he says nothing and just does it. */
     say: z.string().optional(),
     beats: z.array(LineBeatSchema).optional(),
+    acting: ActingSchema.optional(),
     /** An order or a talk key that means the same thing ("out", "ticket"), so giving it picks this choice. */
     cmd: z.string().optional(),
     /** Done with the hands: the use key does it too, standing beside them. */

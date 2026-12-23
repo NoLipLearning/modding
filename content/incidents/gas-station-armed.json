@@ -563,7 +563,8 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "He's here. The police are here."
+              "say": "He's here. The police are here.",
+              "acting": "whispering, relieved"
             },
             {
               "act": {
@@ -577,15 +578,18 @@
             },
             {
               "who": "clerk",
-              "say": "She wants to know which one you are."
+              "say": "She wants to know which one you are.",
+              "acting": "dreading"
             },
             {
               "who": "officer",
-              "say": "Tell her I'm twelve."
+              "say": "Tell her I'm twelve.",
+              "acting": "clerk:confused"
             },
             {
               "who": "clerk",
-              "say": "He says he's twelve."
+              "say": "He says he's twelve.",
+              "acting": "deadpan"
             }
           ],
           "next": "main"
@@ -601,19 +605,23 @@
             },
             {
               "who": "driver",
-              "say": "Oh, shit."
+              "say": "Oh, shit.",
+              "acting": "caught"
             },
             {
               "who": "clerk",
-              "say": "He said oh shit."
+              "say": "He said oh shit.",
+              "acting": "whispering, driver:caught"
             },
             {
               "who": "driver",
-              "say": "No, I'm, just a coffee. I'm just getting a coffee."
+              "say": "No, I'm, just a coffee. I'm just getting a coffee.",
+              "acting": "nervousLaugh, whoa, forcedSmile@getting a coffee"
             },
             {
               "who": "clerk",
-              "say": "He doesn't have a coffee."
+              "say": "He doesn't have a coffee.",
+              "acting": "whispering, shake, driver:caught"
             },
             {
               "act": {
@@ -636,11 +644,13 @@
             },
             {
               "who": "driver",
-              "say": "Hey, officer. Everything's fine. She's fine."
+              "say": "Hey, officer. Everything's fine. She's fine.",
+              "acting": "forcedSmile, wave"
             },
             {
               "who": "clerk",
-              "say": "No. No, he's still standing here."
+              "say": "No. No, he's still standing here.",
+              "acting": "dreading, noNo"
             }
           ],
           "next": "main"
@@ -650,15 +660,18 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Sir, I need you to turn around and look at me."
+              "say": "Sir, I need you to turn around and look at me.",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "I'm just paying."
+              "say": "I'm just paying.",
+              "acting": "forcedSmile"
             },
             {
               "who": "officer",
-              "say": "Okay. Turn around for me anyway, nice and slow."
+              "say": "Okay. Turn around for me anyway, nice and slow.",
+              "acting": "driver:dreading"
             },
             {
               "act": {
@@ -669,15 +682,18 @@
             },
             {
               "who": "driver",
-              "say": "I got five bucks right there. I'm paying for the, for the gum."
+              "say": "I got five bucks right there. I'm paying for the, for the gum.",
+              "acting": "nervousLaugh, evasive@for the, pinch@gum"
             },
             {
               "who": "clerk",
-              "say": "He says he's paying for the gum."
+              "say": "He says he's paying for the gum.",
+              "acting": "whispering, skeptical@gum, driver:caught"
             },
             {
               "who": "officer",
-              "say": "Ma'am, can you put the phone down for me?"
+              "say": "Ma'am, can you put the phone down for me?",
+              "acting": "clerk:alarmed"
             },
             {
               "act": {
@@ -688,11 +704,13 @@
             },
             {
               "who": "clerk",
-              "say": "She said don't hang up."
+              "say": "She said don't hang up.",
+              "acting": "terrified, shake"
             },
             {
               "who": "officer",
-              "say": "Sir. Turn around."
+              "say": "Sir. Turn around.",
+              "acting": "driver:frozen"
             },
             {
               "act": {
@@ -707,17 +725,20 @@
             },
             {
               "who": "driver",
-              "say": "I'm just paying."
+              "say": "I'm just paying.",
+              "acting": "innocent"
             },
             {
               "who": "driver",
               "say": "Oh, God. Okay! I'm not touching it!",
-              "if": ["gunOut", "!sawGun"]
+              "if": ["gunOut", "!sawGun"],
+              "acting": "terrified, whoa"
             },
             {
               "who": "clerk",
               "say": "He's got his gun out. No, the cop. The cop does.",
-              "if": ["gunOut", "!sawGun"]
+              "if": ["gunOut", "!sawGun"],
+              "acting": "terrified, whispering, noNo@No"
             },
             {
               "flag": "sawGun",
@@ -730,18 +751,21 @@
                 "label": "Hands where I can see them",
                 "next": "hands",
                 "say": "Keep your hands where I can see them.",
-                "cmd": "hands"
+                "cmd": "hands",
+                "acting": "driver:trembling"
               },
               {
                 "label": "You got a gun on you?",
                 "next": "gun",
                 "say": "Do you have a gun on you?",
-                "cmd": "weapons"
+                "cmd": "weapons",
+                "acting": "driver:caught, clerk:nods"
               },
               {
                 "label": "Ma'am, walk away from the counter",
                 "next": "clerk",
-                "say": "Ma'am, walk away from the counter for me."
+                "say": "Ma'am, walk away from the counter for me.",
+                "acting": "clerk:frozen, driver:alarmed"
               }
             ],
             "silence": {
@@ -755,11 +779,13 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "Nobody's saying anything."
+              "say": "Nobody's saying anything.",
+              "acting": "whispering"
             },
             {
               "who": "officer",
-              "say": "Let me see your hands, sir."
+              "say": "Let me see your hands, sir.",
+              "acting": "driver:dreading"
             }
           ],
           "next": "hands"
@@ -769,19 +795,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "They're right here."
+              "say": "They're right here.",
+              "acting": "innocent"
             },
             {
               "who": "officer",
-              "say": "Both of them."
+              "say": "Both of them.",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
-              "say": "They are! They're both, that's both of them!"
+              "say": "They are! They're both, that's both of them!",
+              "acting": "panicked, confused@that's both, lookDown@that's both"
             },
             {
               "who": "officer",
-              "say": "No, the right one. Get your right hand away from your belt."
+              "say": "No, the right one. Get your right hand away from your belt.",
+              "acting": "driver:caught"
             },
             {
               "wait": 1.6
@@ -794,7 +824,8 @@
             },
             {
               "who": "driver",
-              "say": "I didn't know it was there. I didn't know my hand was there."
+              "say": "I didn't know it was there. I didn't know my hand was there.",
+              "acting": "embarrassed, disbelief@my hand"
             }
           ],
           "next": "joke"
@@ -804,19 +835,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "No."
+              "say": "No.",
+              "acting": "evasive"
             },
             {
               "who": "clerk",
-              "say": "Yes he does."
+              "say": "Yes he does.",
+              "acting": "deadpan, slowNod, driver:caught"
             },
             {
               "who": "driver",
-              "say": "Why would you, I don't have a gun!"
+              "say": "Why would you, I don't have a gun!",
+              "acting": "offended, forcedSmile@don't have"
             },
             {
               "who": "clerk",
-              "say": "He says he doesn't have it. He does, though."
+              "say": "He says he doesn't have it. He does, though.",
+              "acting": "whispering, slowNod@He does, driver:caught"
             }
           ],
           "next": "joke"
@@ -826,19 +861,23 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "Which way?"
+              "say": "Which way?",
+              "acting": "confused, scan"
             },
             {
               "who": "officer",
-              "say": "Away from him."
+              "say": "Away from him.",
+              "acting": "clerk:dreading"
             },
             {
               "who": "clerk",
-              "say": "She told me stay where I am."
+              "say": "She told me stay where I am.",
+              "acting": "stubborn, shake"
             },
             {
               "who": "officer",
-              "say": "I know what she told you. I'm the one standing here, and I'm telling you to move."
+              "say": "I know what she told you. I'm the one standing here, and I'm telling you to move.",
+              "acting": "clerk:stunned"
             },
             {
               "wait": 1.4
@@ -854,7 +893,8 @@
             },
             {
               "who": "clerk",
-              "say": "He's telling me to move."
+              "say": "He's telling me to move.",
+              "acting": "whispering"
             }
           ],
           "next": "joke"
@@ -878,30 +918,36 @@
             },
             {
               "who": "driver",
-              "say": "Can you tell him it was a joke?"
+              "say": "Can you tell him it was a joke?",
+              "acting": "pleading, forcedSmile@joke"
             },
             {
               "who": "clerk",
-              "say": "What?"
+              "say": "What?",
+              "acting": "disbelief"
             },
             {
               "who": "driver",
-              "say": "Just tell him. I was joking around. You laughed."
+              "say": "Just tell him. I was joking around. You laughed.",
+              "acting": "bargaining, forcedSmile@laughed"
             },
             {
               "wait": 2.2
             },
             {
               "who": "clerk",
-              "say": "I didn't laugh."
+              "say": "I didn't laugh.",
+              "acting": "deadpan, shake"
             },
             {
               "who": "driver",
-              "say": "You kinda did."
+              "say": "You kinda did.",
+              "acting": "hopeful, pinch"
             },
             {
               "who": "officer",
-              "say": "Hey. Don't talk to her, talk to me. What's that in your waistband?"
+              "say": "Hey. Don't talk to her, talk to me. What's that in your waistband?",
+              "acting": "driver:caught, clerk:sideeye"
             },
             {
               "act": {
@@ -917,17 +963,20 @@
             },
             {
               "who": "driver",
-              "say": "I'm trying to talk to you, everybody's talking at once!"
+              "say": "I'm trying to talk to you, everybody's talking at once!",
+              "acting": "wailing, temple"
             },
             {
               "who": "driver",
               "say": "Oh, God. Okay! I'm not touching it!",
-              "if": ["gunOut", "!sawGun"]
+              "if": ["gunOut", "!sawGun"],
+              "acting": "terrified, whoa"
             },
             {
               "who": "clerk",
               "say": "He's got his gun out. No, the cop. The cop does.",
-              "if": ["gunOut", "!sawGun"]
+              "if": ["gunOut", "!sawGun"],
+              "acting": "terrified, whispering, noNo@No"
             },
             {
               "flag": "sawGun",
@@ -939,17 +988,20 @@
               {
                 "label": "What's the joke?",
                 "next": "what",
-                "say": "Okay. So what's the joke?"
+                "say": "Okay. So what's the joke?",
+                "acting": "driver:embarrassed"
               },
               {
                 "label": "What's going on with you tonight?",
                 "next": "tonight",
-                "say": "What's going on with you tonight, man?"
+                "say": "What's going on with you tonight, man?",
+                "acting": "driver:chokingUp"
               },
               {
                 "label": "Last time. Hand off your belt.",
                 "next": "last",
-                "say": "Last time. Get your hand off your belt."
+                "say": "Last time. Get your hand off your belt.",
+                "acting": "driver:frozen, clerk:terrified"
               }
             ],
             "silence": {
@@ -963,7 +1015,8 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "They're just looking at each other."
+              "say": "They're just looking at each other.",
+              "acting": "whispering, scan"
             }
           ],
           "branch": [
@@ -985,7 +1038,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "What's going on with you tonight, man?"
+              "say": "What's going on with you tonight, man?",
+              "acting": "driver:chokingUp"
             }
           ],
           "next": "tonight"
@@ -996,22 +1050,26 @@
             {
               "who": "driver",
               "say": "I said open the register, but I said it like, I don't know how I said it.",
-              "if": "version:real"
+              "if": "version:real",
+              "acting": "embarrassed, confused@how I said, scratch@like"
             },
             {
               "who": "clerk",
               "say": "He said it twice.",
-              "if": "version:real"
+              "if": "version:real",
+              "acting": "deadpan, count"
             },
             {
               "who": "driver",
               "say": "I just showed it to her. I go, hey, look at this. And she went white.",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "guilty, lookDown@white"
             },
             {
               "who": "clerk",
               "say": "I thought I was gonna die.",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "trembling, chokingUp@die"
             },
             {
               "wait": 1.8,
@@ -1020,7 +1078,8 @@
             {
               "who": "driver",
               "say": "Really?",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "stunned, ashamed"
             }
           ],
           "next": "real"
@@ -1031,32 +1090,38 @@
             {
               "who": "driver",
               "say": "I'm four hundred short. That's all it is, it's four hundred dollars. They're gonna put a lock on it Friday and all my stuff's in there.",
-              "if": "version:real"
+              "if": "version:real",
+              "acting": "chokingUp, count@four hundred, ashamed@all my stuff"
             },
             {
               "who": "officer",
               "say": "A lock on what?",
-              "if": "version:real"
+              "if": "version:real",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
               "say": "All my stuff.",
-              "if": "version:real"
+              "if": "version:real",
+              "acting": "ashamed, sag"
             },
             {
               "who": "driver",
               "say": "Nothing. Nothing! I had a normal night! I bought it for my nephew!",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "panicked, noNo, evasive@nephew"
             },
             {
               "who": "officer",
               "say": "Bought what?",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
               "say": "The gum.",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "sheepish, pinch"
             }
           ],
           "next": "real"
@@ -1072,7 +1137,8 @@
             },
             {
               "who": "driver",
-              "say": "Okay, okay, okay. It's off. Look. Don't yell, I can't think when you yell."
+              "say": "Okay, okay, okay. It's off. Look. Don't yell, I can't think when you yell.",
+              "acting": "panicked, whoa, begging@Don't yell"
             }
           ],
           "next": "real"
@@ -1082,7 +1148,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "That thing on your hip. Is it real?"
+              "say": "That thing on your hip. Is it real?",
+              "acting": "driver:caught"
             },
             {
               "wait": 1.6,
@@ -1091,56 +1158,67 @@
             {
               "who": "driver",
               "say": "Yeah.",
-              "if": "version:real"
+              "if": "version:real",
+              "acting": "dreading"
             },
             {
               "who": "driver",
               "say": "No! It's a BB gun! It's plastic!",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "panicked, noNo"
             },
             {
               "who": "officer",
               "say": "It doesn't look like plastic.",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "driver:embarrassed"
             },
             {
               "who": "driver",
               "say": "I painted it.",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "ashamed"
             },
             {
               "who": "officer",
               "say": "Why would you paint it?",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "driver:embarrassed"
             },
             {
               "who": "driver",
               "say": "It had the orange thing on it!",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "disbelief, openUp"
             },
             {
               "who": "clerk",
-              "say": "Is it real? She's asking is it real."
+              "say": "Is it real? She's asking is it real.",
+              "acting": "whispering, leanIn"
             },
             {
               "who": "driver",
               "say": "I just said yeah!",
-              "if": "version:real"
+              "if": "version:real",
+              "acting": "irritated"
             },
             {
               "who": "driver",
               "say": "It's a BB gun, tell her it's a BB gun!",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "yelling, begging@tell her, openUp@tell her"
             },
             {
               "who": "driver",
               "say": "Oh, God. Okay! I'm not touching it!",
-              "if": ["gunOut", "!sawGun"]
+              "if": ["gunOut", "!sawGun"],
+              "acting": "terrified, whoa"
             },
             {
               "who": "clerk",
               "say": "He's got his gun out. No, the cop. The cop does.",
-              "if": ["gunOut", "!sawGun"]
+              "if": ["gunOut", "!sawGun"],
+              "acting": "terrified, whispering, noNo@No"
             },
             {
               "flag": "sawGun",
@@ -1152,13 +1230,15 @@
               {
                 "label": "Two fingers. Set it on the counter",
                 "next": "fingers",
-                "say": "Okay. Two fingers. Take it out and set it on the counter."
+                "say": "Okay. Two fingers. Take it out and set it on the counter.",
+                "acting": "driver:trembling"
               },
               {
                 "label": "Don't touch it. Get on the ground.",
                 "next": "ground",
                 "say": "Don't touch it. Get on the ground.",
-                "cmd": "ground"
+                "cmd": "ground",
+                "acting": "driver:terrified"
               }
             ],
             "silence": {
@@ -1172,7 +1252,8 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "They stopped talking again."
+              "say": "They stopped talking again.",
+              "acting": "whispering"
             }
           ],
           "branch": [
@@ -1194,7 +1275,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Okay. Two fingers. Take it out and set it on the counter."
+              "say": "Okay. Two fingers. Take it out and set it on the counter.",
+              "acting": "driver:trembling"
             }
           ],
           "next": "fingers"
@@ -1204,19 +1286,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "You're not gonna shoot me?"
+              "say": "You're not gonna shoot me?",
+              "acting": "terrified, begging"
             },
             {
               "who": "officer",
-              "say": "Not if you do it slow. Two fingers."
+              "say": "Not if you do it slow. Two fingers.",
+              "acting": "driver:trembling"
             },
             {
               "who": "driver",
-              "say": "Which two?"
+              "say": "Which two?",
+              "acting": "confused, pinch"
             },
             {
               "who": "officer",
-              "say": "I don't care which two. Your thumb and a finger. Slow."
+              "say": "I don't care which two. Your thumb and a finger. Slow.",
+              "acting": "driver:trembling"
             }
           ],
           "branch": [
@@ -1248,7 +1334,8 @@
             },
             {
               "who": "driver",
-              "say": "I can't. I'm sorry. I can't."
+              "say": "I can't. I'm sorry. I can't.",
+              "acting": "tearful, shake"
             },
             {
               "do": "reach"
@@ -1300,11 +1387,13 @@
             },
             {
               "who": "driver",
-              "say": "Okay. It's down. It's down. Oh, God."
+              "say": "Okay. It's down. It's down. Oh, God.",
+              "acting": "trembling, relieved"
             },
             {
               "who": "officer",
-              "say": "Good. Now step back from it. Keep going. Keep going. Right there."
+              "say": "Good. Now step back from it. Keep going. Keep going. Right there.",
+              "acting": "driver:exhausted, clerk:relieved"
             },
             {
               "act": {
@@ -1317,7 +1406,8 @@
             },
             {
               "who": "clerk",
-              "say": "He put it down. It's next to the register. Yeah. No, I'm not gonna touch it."
+              "say": "He put it down. It's next to the register. Yeah. No, I'm not gonna touch it.",
+              "acting": "whispering, relieved@Yeah, disgusted@touch it, shake@touch it"
             },
             {
               "act": {
@@ -1328,7 +1418,8 @@
             },
             {
               "who": "driver",
-              "say": "Can I sit? I gotta sit down."
+              "say": "Can I sit? I gotta sit down.",
+              "acting": "exhausted, chokingUp@gotta sit"
             }
           ],
           "fork": {
@@ -1336,12 +1427,14 @@
               {
                 "label": "Sit. Right there. Don't move.",
                 "next": "sit",
-                "say": "Sit. Right there. Don't move."
+                "say": "Sit. Right there. Don't move.",
+                "acting": "driver:grateful"
               },
               {
                 "label": "Turn around. Hands behind you.",
                 "next": "cuff",
-                "say": "Turn around. Hands behind your back."
+                "say": "Turn around. Hands behind your back.",
+                "acting": "driver:resigned"
               }
             ],
             "silence": {
@@ -1371,15 +1464,18 @@
             },
             {
               "who": "driver",
-              "say": "I wasn't gonna do it."
+              "say": "I wasn't gonna do it.",
+              "acting": "ashamed"
             },
             {
               "who": "officer",
-              "say": "Okay."
+              "say": "Okay.",
+              "acting": "driver:ashamed"
             },
             {
               "who": "driver",
-              "say": "I wasn't."
+              "say": "I wasn't.",
+              "acting": "chokingUp, shake"
             },
             {
               "wait": 2.2
@@ -1419,23 +1515,28 @@
             },
             {
               "who": "pizza",
-              "say": "Hey, two's not working."
+              "say": "Hey, two's not working.",
+              "acting": "bored, thumb, irritated"
             },
             {
               "who": "officer",
-              "say": "Ma'am, you can't come in here right now."
+              "say": "Ma'am, you can't come in here right now.",
+              "acting": "pizza:confused"
             },
             {
               "who": "pizza",
-              "say": "I paid already. I put twenty on two and it just says see cashier."
+              "say": "I paid already. I put twenty on two and it just says see cashier.",
+              "acting": "irritated, thumb, count@twenty"
             },
             {
               "who": "clerk",
-              "say": "She says see cashier."
+              "say": "She says see cashier.",
+              "acting": "deadpan"
             },
             {
               "who": "officer",
-              "say": "Ma'am. I need you back outside."
+              "say": "Ma'am. I need you back outside.",
+              "acting": "pizza:sulking"
             },
             {
               "act": {
@@ -1446,15 +1547,18 @@
             },
             {
               "who": "pizza",
-              "say": "I got three pizzas in the car. Is he okay?"
+              "say": "I got three pizzas in the car. Is he okay?",
+              "acting": "innocent, thumb, confused@okay"
             },
             {
               "who": "driver",
-              "say": "I'm okay."
+              "say": "I'm okay.",
+              "acting": "exhausted, forcedSmile"
             },
             {
               "who": "pizza",
-              "say": "Okay. So is it, do I use a different one, or-"
+              "say": "Okay. So is it, do I use a different one, or-",
+              "acting": "confused, thumb"
             }
           ],
           "next": "bye"
@@ -1464,7 +1568,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Fourteen, the gun's on the counter and he's on the floor. Come on in when you get here."
+              "say": "Fourteen, the gun's on the counter and he's on the floor. Come on in when you get here.",
+              "acting": "clerk:relieved"
             },
             {
               "act": {
@@ -1475,18 +1580,21 @@
             },
             {
               "who": "clerk",
-              "say": "She says I can hang up now. Can I hang up?"
+              "say": "She says I can hang up now. Can I hang up?",
+              "acting": "hopeful"
             },
             {
               "who": "officer",
-              "say": "Yeah. You can hang up."
+              "say": "Yeah. You can hang up.",
+              "acting": "clerk:relieved"
             },
             {
               "wait": 1.8
             },
             {
               "who": "clerk",
-              "say": "I'm gonna stay on."
+              "say": "I'm gonna stay on.",
+              "acting": "trembling, shake"
             }
           ],
           "end": 2,
@@ -1497,11 +1605,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Yeah. Okay. Yeah."
+              "say": "Yeah. Okay. Yeah.",
+              "acting": "resigned, nods"
             },
             {
               "who": "clerk",
-              "say": "Do you want your five dollars?"
+              "say": "Do you want your five dollars?",
+              "acting": "confused, point"
             },
             {
               "do": "kneel"
@@ -1514,11 +1624,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Right here?"
+              "say": "Right here?",
+              "acting": "dreading, pointDown"
             },
             {
               "who": "officer",
-              "say": "Right there. On your stomach."
+              "say": "Right there. On your stomach.",
+              "acting": "driver:resigned"
             }
           ],
           "branch": [
@@ -1556,7 +1668,8 @@
             },
             {
               "who": "driver",
-              "say": "Okay. Okay, I'm, no. No, no, no."
+              "say": "Okay. Okay, I'm, no. No, no, no.",
+              "acting": "panicked, noNo"
             },
             {
               "do": "run"
@@ -1569,11 +1682,13 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Okay. I'm going. It's still on me, I'm just telling you, it's still on me."
+              "say": "Okay. I'm going. It's still on me, I'm just telling you, it's still on me.",
+              "acting": "trembling, begging@just telling you"
             },
             {
               "who": "officer",
-              "say": "I know it is. Don't touch it."
+              "say": "I know it is. Don't touch it.",
+              "acting": "driver:dreading"
             },
             {
               "do": "layDown"
@@ -1601,7 +1716,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "And there's the gun. Right side, in the waistband."
+              "say": "And there's the gun. Right side, in the waistband.",
+              "acting": "driver:ashamed"
             },
             {
               "act": {
@@ -1616,17 +1732,20 @@
             {
               "who": "officer",
               "say": "It's plastic.",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "clerk:stunned, driver:smug"
             },
             {
               "who": "driver",
               "say": "I told you!",
-              "if": "version:bb"
+              "if": "version:bb",
+              "acting": "disbelief"
             },
             {
               "who": "clerk",
               "say": "Did he get it? She wants to know did he get it.",
-              "if": "version:real"
+              "if": "version:real",
+              "acting": "whispering, leanIn"
             }
           ],
           "done": true
@@ -1648,7 +1767,8 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "No, no, no, no, no."
+              "say": "No, no, no, no, no.",
+              "acting": "terrified, drawBack"
             }
           ],
           "done": true
@@ -1671,7 +1791,8 @@
             },
             {
               "who": "clerk",
-              "say": "He fell down. He's on the floor."
+              "say": "He fell down. He's on the floor.",
+              "acting": "stunned, whispering, lookDown"
             }
           ],
           "done": true
@@ -1693,7 +1814,8 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "He ran. He's by the pumps."
+              "say": "He ran. He's by the pumps.",
+              "acting": "stunned, thumb"
             }
           ],
           "done": true
@@ -1714,7 +1836,8 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "They're shooting. They're shooting in here. Please. Please."
+              "say": "They're shooting. They're shooting in here. Please. Please.",
+              "acting": "terrified, begging@Please"
             }
           ],
           "done": true
@@ -1758,23 +1881,28 @@
             },
             {
               "who": "pizza",
-              "say": "Hey, two's not working."
+              "say": "Hey, two's not working.",
+              "acting": "bored, thumb, irritated"
             },
             {
               "who": "officer",
-              "say": "Ma'am, you can't come in here right now."
+              "say": "Ma'am, you can't come in here right now.",
+              "acting": "pizza:confused"
             },
             {
               "who": "pizza",
-              "say": "I paid already. I put twenty on two and it just says see cashier."
+              "say": "I paid already. I put twenty on two and it just says see cashier.",
+              "acting": "irritated, thumb, count@twenty"
             },
             {
               "who": "clerk",
-              "say": "She says see cashier."
+              "say": "She says see cashier.",
+              "acting": "deadpan"
             },
             {
               "who": "officer",
-              "say": "Ma'am. I need you back outside."
+              "say": "Ma'am. I need you back outside.",
+              "acting": "pizza:sulking"
             },
             {
               "act": {
@@ -1785,15 +1913,18 @@
             },
             {
               "who": "pizza",
-              "say": "I got three pizzas in the car. Is he okay?"
+              "say": "I got three pizzas in the car. Is he okay?",
+              "acting": "innocent, thumb, confused@okay"
             },
             {
               "who": "driver",
-              "say": "I'm okay."
+              "say": "I'm okay.",
+              "acting": "exhausted, forcedSmile"
             },
             {
               "who": "pizza",
-              "say": "Okay. So is it, do I use a different one, or-"
+              "say": "Okay. So is it, do I use a different one, or-",
+              "acting": "confused, thumb"
             }
           ],
           "done": true
@@ -1809,7 +1940,8 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "He's in handcuffs. The other one. Not the cop."
+              "say": "He's in handcuffs. The other one. Not the cop.",
+              "acting": "whispering, relieved, shake@Not the cop"
             }
           ],
           "done": true

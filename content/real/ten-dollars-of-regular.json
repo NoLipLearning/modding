@@ -488,629 +488,9 @@
   "intro": "Gas station, Dry Lake Road.",
   "scenes": [
     {
-      "id": "fire",
-      "with": "buddy",
-      "within": 200,
-      "when": {
-        "flag": "onFire"
-      },
-      "ignores": ["gun", "order", "hit", "tased", "cuffed", "shot"],
-      "start": "zap",
-      "nodes": [
-        {
-          "id": "zap",
-          "steps": [
-            {
-              "act": {
-                "who": "filmer",
-                "do": "photo",
-                "to": "driver",
-                "hold": "phoneUp"
-              }
-            },
-            {
-              "act": {
-                "who": "buddy",
-                "do": "look",
-                "to": "driver",
-                "secs": 6
-              }
-            },
-            {
-              "who": "officer",
-              "say": "Get on the ground now!",
-              "gap": 0,
-              "loud": 3
-            },
-            {
-              "act": {
-                "who": "driver",
-                "face": "terrified"
-              }
-            },
-            {
-              "do": "getUp"
-            },
-            {
-              "who": "officer",
-              "say": "Come here! Come here! Come here!",
-              "gap": 0,
-              "loud": 3
-            },
-            {
-              "act": {
-                "who": "driver",
-                "do": "walk",
-                "to": "clear",
-                "stop": 0.25
-              }
-            },
-            {
-              "who": "filmer",
-              "say": "Guy just got tased.",
-              "over": 0.8
-            },
-            {
-              "who": "filmer",
-              "say": "Fire! Fire at the gas station!",
-              "gap": 0.2,
-              "loud": 2.2
-            },
-            {
-              "until": "!apart:driver,clear,1.2",
-              "max": 6
-            },
-            {
-              "who": "officer",
-              "say": "Lay down! On the ground! Get on the ground!",
-              "gap": 0,
-              "loud": 3
-            },
-            {
-              "do": "layDown"
-            },
-            {
-              "who": "driver",
-              "say": "Wait, dude, I got burns all over me!",
-              "gap": 0.2,
-              "loud": 2.2
-            },
-            {
-              "who": "officer",
-              "say": "I know, I, I know.",
-              "gap": 0.1
-            },
-            {
-              "act": {
-                "who": "driver",
-                "unwear": "flames",
-                "wear": "flamesLow"
-              }
-            },
-            {
-              "act": {
-                "who": "driver",
-                "face": "hurt"
-              }
-            },
-            {
-              "who": "driver",
-              "say": "Dude, it's hot!",
-              "gap": 0.2,
-              "loud": 2.2
-            },
-            {
-              "who": "officer",
-              "say": "Lay on the ground. Roll over. Roll over.",
-              "gap": 0.7
-            },
-            {
-              "act": {
-                "who": "driver",
-                "do": "rollOver"
-              }
-            },
-            {
-              "wait": 1.6
-            },
-            {
-              "who": "driver",
-              "say": "You're being a-",
-              "gap": 0.2
-            },
-            {
-              "act": {
-                "who": "driver",
-                "unwear": "flamesLow",
-                "wear": "smoulder"
-              }
-            },
-            {
-              "flag": "manOut"
-            },
-            {
-              "who": "officer",
-              "say": "Okay. Yes.",
-              "gap": 0
-            },
-            {
-              "who": "filmer",
-              "say": "It's on fire! You guys need to move!",
-              "gap": 0.4,
-              "loud": 2.2
-            },
-            {
-              "who": "officer",
-              "say": "Stay there.",
-              "gap": 0.6
-            }
-          ],
-          "fork": {
-            "choices": [
-              {
-                "label": "Move the truck",
-                "next": "drive",
-                "use": true,
-                "at": "driverDoor"
-              },
-              {
-                "label": "Tell his buddy to move it",
-                "say": "You! Move the truck!",
-                "next": "buddyDrives"
-              }
-            ],
-            "silence": {
-              "after": 16,
-              "next": "buddySay"
-            }
-          }
-        },
-        {
-          "id": "drive",
-          "steps": [
-            {
-              "act": {
-                "who": "buddy",
-                "do": "walk",
-                "to": "buddySafe",
-                "stop": 0.5
-              }
-            },
-            {
-              "drive": "clear",
-              "by": "officer"
-            },
-            {
-              "flag": "officerDrove"
-            },
-            {
-              "who": "officer",
-              "say": "Move the truck.",
-              "gap": 0.8
-            },
-            {
-              "until": "arrived:clear",
-              "max": 9
-            }
-          ],
-          "next": "out"
-        },
-        {
-          "id": "buddySay",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "Move the truck!",
-              "loud": 3
-            }
-          ],
-          "next": "buddyDrives"
-        },
-        {
-          "id": "buddyDrives",
-          "steps": [
-            {
-              "act": {
-                "who": "buddy",
-                "do": "walk",
-                "to": "driverDoor",
-                "stop": 0.7
-              }
-            },
-            {
-              "wait": 3.2
-            },
-            {
-              "drive": "clear",
-              "by": "buddy"
-            },
-            {
-              "flag": "buddyDrove"
-            },
-            {
-              "until": "arrived:clear",
-              "max": 12
-            }
-          ],
-          "next": "out"
-        },
-        {
-          "id": "out",
-          "steps": [
-            {
-              "flag": "truckMoved"
-            },
-            {
-              "act": {
-                "who": "clerk",
-                "do": "walk",
-                "to": "clerkNear",
-                "stop": 0.3
-              }
-            },
-            {
-              "until": "backAtHim",
-              "max": 22
-            },
-            {
-              "who": "officer",
-              "say": "Call the fire department."
-            },
-            {
-              "act": {
-                "who": "driver",
-                "do": "elbow"
-              }
-            },
-            {
-              "act": {
-                "who": "driver",
-                "face": "resentful"
-              }
-            },
-            {
-              "who": "driver",
-              "say": "Get my phone and wallet, please.",
-              "gap": 0
-            },
-            {
-              "who": "officer",
-              "say": "Look-",
-              "gap": 0.9
-            },
-            {
-              "who": "driver",
-              "say": "All I asked you was why I was being arrested, and you wouldn't explain it to me.",
-              "gap": 0
-            },
-            {
-              "act": {
-                "who": "driver",
-                "unwear": "smoulder"
-              }
-            },
-            {
-              "who": "officer",
-              "say": "Listen to me.",
-              "gap": 0.7
-            },
-            {
-              "act": {
-                "who": "driver",
-                "do": "pullFree"
-              },
-              "if": "!cuffed"
-            },
-            {
-              "who": "driver",
-              "say": "Dude, stop pulling, it hurts.",
-              "gap": 2.0
-            },
-            {
-              "who": "officer",
-              "say": "Stop, stop. Hold still. Okay. Are you okay?",
-              "gap": 1.0
-            },
-            {
-              "act": {
-                "who": "driver",
-                "do": "elbow"
-              },
-              "if": "!cuffed"
-            },
-            {
-              "act": {
-                "who": "driver",
-                "face": "exhausted"
-              }
-            },
-            {
-              "who": "driver",
-              "say": "No, I'm not. I got burns all over my hands and shit.",
-              "gap": 0.2
-            },
-            {
-              "who": "officer",
-              "say": "Okay. We're going to get you off the ground. Okay?",
-              "gap": 0.3
-            },
-            {
-              "act": {
-                "who": "clerk",
-                "do": "look",
-                "to": "officer",
-                "secs": 5
-              }
-            },
-            {
-              "who": "clerk",
-              "say": "Hey, partner, how do you put this out?",
-              "gap": 0.3
-            },
-            {
-              "who": "officer",
-              "say": "Okay, good.",
-              "gap": 0.2
-            },
-            {
-              "act": {
-                "piece": "fuelFire",
-                "set": "out"
-              }
-            },
-            {
-              "flag": "fireOut"
-            },
-            {
-              "who": "driver",
-              "say": "Would you tell my buddy, hey, Gil, take my truck and move it.",
-              "gap": 0.6
-            },
-            {
-              "who": "buddy",
-              "say": "No.",
-              "gap": 0.2
-            },
-            {
-              "who": "filmer",
-              "say": "Hey, you, you good? You got backup coming?",
-              "gap": 0.3
-            },
-            {
-              "who": "officer",
-              "say": "Hold still. I'm gonna get you up.",
-              "gap": 0
-            }
-          ],
-          "fork": {
-            "choices": [
-              {
-                "label": "Radio for help",
-                "next": "radio",
-                "cmd": "backup"
-              }
-            ],
-            "silence": {
-              "after": 5,
-              "next": "radio"
-            }
-          }
-        },
-        {
-          "id": "radio",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "Twelve. I'm at the, uh, Lost Chance.",
-              "gap": 2
-            },
-            {
-              "who": "officer",
-              "say": "Last Change. Last, uh.",
-              "gap": 1.6
-            },
-            {
-              "who": "officer",
-              "say": "I need medical and backup at my location."
-            },
-            {
-              "who": "officer",
-              "say": "It's Last Chance something.",
-              "gap": 1.8
-            },
-            {
-              "who": "officer",
-              "say": "What's your address?",
-              "gap": 1.6
-            },
-            {
-              "act": {
-                "who": "clerk",
-                "do": "look",
-                "to": "officer",
-                "secs": 5
-              }
-            },
-            {
-              "who": "clerk",
-              "say": "Uhh-",
-              "gap": 0.5
-            },
-            {
-              "who": "officer",
-              "say": "Yes.",
-              "gap": 0.3
-            },
-            {
-              "who": "clerk",
-              "say": "Forty-four Dry Lake Road."
-            },
-            {
-              "who": "officer",
-              "say": "Yeah. Get me everybody you can."
-            },
-            {
-              "flag": "helpComing"
-            },
-            {
-              "who": "officer",
-              "say": "All right. Look, look, look, look. I'm gonna get you off the ground. Give me your hands.",
-              "gap": 1.3
-            }
-          ],
-          "fork": {
-            "choices": [
-              {
-                "label": "Get him up",
-                "next": "up",
-                "use": true,
-                "at": "driver"
-              }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "up"
-            }
-          }
-        },
-        {
-          "id": "up",
-          "steps": [
-            {
-              "do": "getUp",
-              "if": "!cuffed"
-            },
-            {
-              "act": {
-                "who": "driver",
-                "do": "lifted"
-              },
-              "if": "cuffed"
-            },
-            {
-              "act": {
-                "who": "driver",
-                "face": "hurt"
-              }
-            },
-            {
-              "wait": 1
-            },
-            {
-              "who": "officer",
-              "say": "I'm going to sit you on the back of your truck."
-            },
-            {
-              "act": {
-                "who": "driver",
-                "do": "walk",
-                "to": "gateFront",
-                "stop": 0.12
-              }
-            },
-            {
-              "who": "driver",
-              "say": "Can I grab my wallet?",
-              "gap": 1.2
-            },
-            {
-              "who": "officer",
-              "say": "We'll get that off the ground in a minute.",
-              "gap": 0.1
-            },
-            {
-              "until": "!apart:driver,gateFront,.25",
-              "max": 22
-            },
-            {
-              "act": {
-                "who": "driver",
-                "do": "stand",
-                "to": "officer"
-              },
-              "if": "!cuffed"
-            }
-          ],
-          "fork": {
-            "choices": [
-              {
-                "label": "Open the tailgate",
-                "next": "gate",
-                "use": true,
-                "at": "truckBack"
-              }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "gate"
-            }
-          }
-        },
-        {
-          "id": "gate",
-          "steps": [
-            {
-              "act": {
-                "who": "driver",
-                "face": "deadpan"
-              }
-            },
-            {
-              "who": "driver",
-              "say": "It doesn't work that way. It won't work for you either, unless you have the key.",
-              "gap": 0.4
-            },
-            {
-              "wait": 1.6
-            },
-            {
-              "sound": "carDoor"
-            },
-            {
-              "act": {
-                "piece": "gate",
-                "set": "here"
-              }
-            },
-            {
-              "wait": 0.8
-            },
-            {
-              "act": {
-                "who": "driver",
-                "do": "sit",
-                "to": "clear",
-                "h": 0.96
-              }
-            },
-            {
-              "flag": "seated"
-            },
-            {
-              "act": {
-                "who": "driver",
-                "face": "exhausted"
-              }
-            },
-            {
-              "who": "officer",
-              "say": "Okay.",
-              "gap": 1
-            },
-            {
-              "wait": 3.5
-            }
-          ],
-          "end": 5,
-          "reason": "cleared"
-        }
-      ],
-      "acted": true,
-      "talk": 0.5
-    },
-    {
       "id": "pump",
       "within": 16,
+      "if": "!onFire",
       "first": true,
       "stubborn": true,
       "ignores": ["gun", "order"],
@@ -1128,7 +508,8 @@
             },
             {
               "who": "officer",
-              "say": "Hi."
+              "say": "Hi.",
+              "gap": 0.6
             },
             {
               "who": "officer",
@@ -2209,6 +1590,627 @@
       "broken": {
         "hit": ["What the fuck was that?"]
       },
+      "acted": true,
+      "talk": 0.5
+    },
+    {
+      "id": "fire",
+      "with": "buddy",
+      "within": 200,
+      "when": {
+        "flag": "onFire"
+      },
+      "ignores": ["gun", "order", "hit", "tased", "cuffed", "shot"],
+      "start": "zap",
+      "nodes": [
+        {
+          "id": "zap",
+          "steps": [
+            {
+              "act": {
+                "who": "filmer",
+                "do": "photo",
+                "to": "driver",
+                "hold": "phoneUp"
+              }
+            },
+            {
+              "act": {
+                "who": "buddy",
+                "do": "look",
+                "to": "driver",
+                "secs": 6
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Get on the ground now!",
+              "gap": 0,
+              "loud": 3
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "terrified"
+              }
+            },
+            {
+              "do": "getUp"
+            },
+            {
+              "who": "officer",
+              "say": "Come here! Come here! Come here!",
+              "gap": 0,
+              "loud": 3
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "clear",
+                "stop": 0.25
+              }
+            },
+            {
+              "who": "filmer",
+              "say": "Guy just got tased.",
+              "over": 0.8
+            },
+            {
+              "who": "filmer",
+              "say": "Fire! Fire at the gas station!",
+              "gap": 0.2,
+              "loud": 2.2
+            },
+            {
+              "until": "!apart:driver,clear,1.2",
+              "max": 6
+            },
+            {
+              "who": "officer",
+              "say": "Lay down! On the ground! Get on the ground!",
+              "gap": 0,
+              "loud": 3
+            },
+            {
+              "do": "layDown"
+            },
+            {
+              "who": "driver",
+              "say": "Wait, dude, I got burns all over me!",
+              "gap": 0.2,
+              "loud": 2.2
+            },
+            {
+              "who": "officer",
+              "say": "I know, I, I know.",
+              "gap": 0.1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "flames",
+                "wear": "flamesLow"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "hurt"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Dude, it's hot!",
+              "gap": 0.2,
+              "loud": 2.2
+            },
+            {
+              "who": "officer",
+              "say": "Lay on the ground. Roll over. Roll over.",
+              "gap": 0.7
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "rollOver"
+              }
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "You're being a-",
+              "gap": 0.2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "flamesLow",
+                "wear": "smoulder"
+              }
+            },
+            {
+              "flag": "manOut"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Yes.",
+              "gap": 0
+            },
+            {
+              "who": "filmer",
+              "say": "It's on fire! You guys need to move!",
+              "gap": 0.4,
+              "loud": 2.2
+            },
+            {
+              "who": "officer",
+              "say": "Stay there.",
+              "gap": 0.6
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Move the truck",
+                "next": "drive",
+                "use": true,
+                "at": "driverDoor"
+              },
+              {
+                "label": "Tell his buddy to move it",
+                "say": "You! Move the truck!",
+                "next": "buddyDrives"
+              }
+            ],
+            "silence": {
+              "after": 16,
+              "next": "buddySay"
+            }
+          }
+        },
+        {
+          "id": "drive",
+          "steps": [
+            {
+              "act": {
+                "who": "buddy",
+                "do": "walk",
+                "to": "buddySafe",
+                "stop": 0.5
+              }
+            },
+            {
+              "drive": "clear",
+              "by": "officer"
+            },
+            {
+              "flag": "officerDrove"
+            },
+            {
+              "who": "officer",
+              "say": "Move the truck.",
+              "gap": 0.8
+            },
+            {
+              "until": "arrived:clear",
+              "max": 9
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "buddySay",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Move the truck!",
+              "loud": 3
+            }
+          ],
+          "next": "buddyDrives"
+        },
+        {
+          "id": "buddyDrives",
+          "steps": [
+            {
+              "act": {
+                "who": "buddy",
+                "do": "walk",
+                "to": "driverDoor",
+                "stop": 0.7
+              }
+            },
+            {
+              "wait": 3.2
+            },
+            {
+              "drive": "clear",
+              "by": "buddy"
+            },
+            {
+              "flag": "buddyDrove"
+            },
+            {
+              "until": "arrived:clear",
+              "max": 12
+            }
+          ],
+          "next": "out"
+        },
+        {
+          "id": "out",
+          "steps": [
+            {
+              "flag": "truckMoved"
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "do": "walk",
+                "to": "clerkNear",
+                "stop": 0.3
+              }
+            },
+            {
+              "until": "backAtHim",
+              "max": 22
+            },
+            {
+              "who": "officer",
+              "say": "Call the fire department."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "elbow"
+              }
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "resentful"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Get my phone and wallet, please.",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "Look-",
+              "gap": 0.9
+            },
+            {
+              "who": "driver",
+              "say": "All I asked you was why I was being arrested, and you wouldn't explain it to me.",
+              "gap": 0
+            },
+            {
+              "act": {
+                "who": "driver",
+                "unwear": "smoulder"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Listen to me.",
+              "gap": 0.7
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "pullFree"
+              },
+              "if": "!cuffed"
+            },
+            {
+              "who": "driver",
+              "say": "Dude, stop pulling, it hurts.",
+              "gap": 2.0
+            },
+            {
+              "who": "officer",
+              "say": "Stop, stop. Hold still. Okay. Are you okay?",
+              "gap": 1.0
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "elbow"
+              },
+              "if": "!cuffed"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "exhausted"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "No, I'm not. I got burns all over my hands and shit.",
+              "gap": 0.2
+            },
+            {
+              "who": "officer",
+              "say": "Okay. We're going to get you off the ground. Okay?",
+              "gap": 0.3
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "do": "look",
+                "to": "officer",
+                "secs": 5
+              }
+            },
+            {
+              "who": "clerk",
+              "say": "Hey, partner, how do you put this out?",
+              "gap": 0.3
+            },
+            {
+              "who": "officer",
+              "say": "Okay, good.",
+              "gap": 0.2
+            },
+            {
+              "act": {
+                "piece": "fuelFire",
+                "set": "out"
+              }
+            },
+            {
+              "flag": "fireOut"
+            },
+            {
+              "who": "driver",
+              "say": "Would you tell my buddy, hey, Gil, take my truck and move it.",
+              "gap": 0.6
+            },
+            {
+              "who": "buddy",
+              "say": "No.",
+              "gap": 0.2
+            },
+            {
+              "who": "filmer",
+              "say": "Hey, you, you good? You got backup coming?",
+              "gap": 0.3
+            },
+            {
+              "who": "officer",
+              "say": "Hold still. I'm gonna get you up.",
+              "gap": 0
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Radio for help",
+                "next": "radio",
+                "cmd": "backup"
+              }
+            ],
+            "silence": {
+              "after": 5,
+              "next": "radio"
+            }
+          }
+        },
+        {
+          "id": "radio",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Twelve. I'm at the, uh, Lost Chance.",
+              "gap": 2
+            },
+            {
+              "who": "officer",
+              "say": "Last Change. Last, uh.",
+              "gap": 1.6
+            },
+            {
+              "who": "officer",
+              "say": "I need medical and backup at my location."
+            },
+            {
+              "who": "officer",
+              "say": "It's Last Chance something.",
+              "gap": 1.8
+            },
+            {
+              "who": "officer",
+              "say": "What's your address?",
+              "gap": 1.6
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "do": "look",
+                "to": "officer",
+                "secs": 5
+              }
+            },
+            {
+              "who": "clerk",
+              "say": "Uhh-",
+              "gap": 0.5
+            },
+            {
+              "who": "officer",
+              "say": "Yes.",
+              "gap": 0.3
+            },
+            {
+              "who": "clerk",
+              "say": "Forty-four Dry Lake Road."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. Get me everybody you can."
+            },
+            {
+              "flag": "helpComing"
+            },
+            {
+              "who": "officer",
+              "say": "All right. Look, look, look, look. I'm gonna get you off the ground. Give me your hands.",
+              "gap": 1.3
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Get him up",
+                "next": "up",
+                "use": true,
+                "at": "driver"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "up"
+            }
+          }
+        },
+        {
+          "id": "up",
+          "steps": [
+            {
+              "do": "getUp",
+              "if": "!cuffed"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "lifted"
+              },
+              "if": "cuffed"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "hurt"
+              }
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "officer",
+              "say": "I'm going to sit you on the back of your truck."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "gateFront",
+                "stop": 0.12
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Can I grab my wallet?",
+              "gap": 1.2
+            },
+            {
+              "who": "officer",
+              "say": "We'll get that off the ground in a minute.",
+              "gap": 0.1
+            },
+            {
+              "until": "!apart:driver,gateFront,.25",
+              "max": 22
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer"
+              },
+              "if": "!cuffed"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Open the tailgate",
+                "next": "gate",
+                "use": true,
+                "at": "truckBack"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "gate"
+            }
+          }
+        },
+        {
+          "id": "gate",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "deadpan"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It doesn't work that way. It won't work for you either, unless you have the key.",
+              "gap": 0.4
+            },
+            {
+              "wait": 1.6
+            },
+            {
+              "sound": "carDoor"
+            },
+            {
+              "act": {
+                "piece": "gate",
+                "set": "here"
+              }
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sit",
+                "to": "clear",
+                "h": 0.96
+              }
+            },
+            {
+              "flag": "seated"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "exhausted"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Okay.",
+              "gap": 1
+            },
+            {
+              "wait": 3.5
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        }
+      ],
       "acted": true,
       "talk": 0.5
     },

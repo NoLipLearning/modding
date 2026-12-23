@@ -500,15 +500,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Watch your feet! Watch your feet!"
+              "say": "Watch your feet! Watch your feet!",
+              "acting": "alarmed, whoa"
             },
             {
               "who": "officer",
-              "say": "Sir, let me see your hands!"
+              "say": "Sir, let me see your hands!",
+              "acting": "driver:irritated"
             },
             {
               "who": "driver",
-              "say": "They're full!"
+              "say": "They're full!",
+              "acting": "offended, lookDown"
             }
           ],
           "next": "what"
@@ -518,15 +521,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Not him. Not him."
+              "say": "Not him. Not him.",
+              "acting": "stubborn, shake"
             },
             {
               "who": "officer",
-              "say": "Hey! Police! Stand up!"
+              "say": "Hey! Police! Stand up!",
+              "acting": "driver:alarmed"
             },
             {
               "who": "driver",
-              "say": "Hang on, there's one rolling. Can you get that one?"
+              "say": "Hang on, there's one rolling. Can you get that one?",
+              "acting": "alarmed, point@that one, pleading@that one"
             }
           ],
           "next": "what"
@@ -544,7 +550,8 @@
             },
             {
               "who": "driver",
-              "say": "Don't step on them!"
+              "say": "Don't step on them!",
+              "acting": "panicked, whoa"
             }
           ],
           "next": "what"
@@ -554,30 +561,36 @@
           "steps": [
             {
               "who": "officer",
-              "say": "What is all this?"
+              "say": "What is all this?",
+              "acting": "driver:innocent"
             },
             {
               "who": "driver",
-              "say": "They're gnomes."
+              "say": "They're gnomes.",
+              "acting": "innocent, openUp"
             },
             {
               "who": "officer",
-              "say": "I can see they're gnomes. Why do you have them?"
+              "say": "I can see they're gnomes. Why do you have them?",
+              "acting": "driver:bitingBack"
             },
             {
               "who": "driver",
-              "say": "I'm gonna put them back."
+              "say": "I'm gonna put them back.",
+              "acting": "stubborn, nod"
             },
             {
               "who": "officer",
-              "say": "How many is this?"
+              "say": "How many is this?",
+              "acting": "driver:proud"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Forty. Forty-one, if he's here."
+              "say": "Forty. Forty-one, if he's here.",
+              "acting": "proud, remembering@if, lookDown@if"
             }
           ],
           "fork": {
@@ -585,18 +598,21 @@
               {
                 "label": "If who's here?",
                 "next": "who",
-                "say": "If who's here?"
+                "say": "If who's here?",
+                "acting": "driver:dreading, driver:lookDown"
               },
               {
                 "label": "You stole forty gnomes?",
                 "next": "what_youstolefortyg",
-                "say": "You stole forty gnomes?"
+                "say": "You stole forty gnomes?",
+                "acting": "driver:offended"
               },
               {
                 "label": "Stop touching them. Stand up",
                 "next": "what_stoptouchingth",
                 "say": "Stop touching them and stand up.",
-                "cmd": "hands"
+                "cmd": "hands",
+                "acting": "driver:irritated"
               }
             ],
             "silence": {
@@ -610,22 +626,26 @@
           "steps": [
             {
               "who": "driver",
-              "say": "My dad's."
+              "say": "My dad's.",
+              "acting": "tearful, sag"
             },
             {
               "who": "officer",
-              "say": "Your dad's what?"
+              "say": "Your dad's what?",
+              "acting": "driver:ashamed"
             },
             {
               "who": "driver",
-              "say": "My mom had a yard sale. She didn't know, she sold him with the hose and stuff."
+              "say": "My mom had a yard sale. She didn't know, she sold him with the hose and stuff.",
+              "acting": "remembering, resentful@sold him"
             },
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "It was two dollars."
+              "say": "It was two dollars.",
+              "acting": "chokingUp, pinch@two"
             },
             {
               "flag": "dad"
@@ -638,23 +658,28 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Borrowed."
+              "say": "Borrowed.",
+              "acting": "evasive, pinch"
             },
             {
               "who": "officer",
-              "say": "Did you ask?"
+              "say": "Did you ask?",
+              "acting": "driver:evasive"
             },
             {
               "who": "driver",
-              "say": "It was two in the morning."
+              "say": "It was two in the morning.",
+              "acting": "sheepish, scratch@morning"
             },
             {
               "who": "officer",
-              "say": "Then it's stealing."
+              "say": "Then it's stealing.",
+              "acting": "driver:guilty"
             },
             {
               "who": "driver",
-              "say": "I left a note! At some of them!"
+              "say": "I left a note! At some of them!",
+              "acting": "innocent, count@note, guilty@some of them"
             }
           ],
           "next": "fourteen"
@@ -664,15 +689,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm almost done."
+              "say": "I'm almost done.",
+              "acting": "stubborn"
             },
             {
               "who": "officer",
-              "say": "Stand up!"
+              "say": "Stand up!",
+              "acting": "driver:stubborn"
             },
             {
               "who": "driver",
-              "say": "Just let me do this row. I'm not hurting anybody, just let me do this row."
+              "say": "Just let me do this row. I'm not hurting anybody, just let me do this row.",
+              "acting": "pleading, plead@this row, begging@anybody"
             }
           ],
           "next": "fourteen"
@@ -682,7 +710,8 @@
           "steps": [
             {
               "who": "unit14",
-              "say": "Hey, twelve?"
+              "say": "Hey, twelve?",
+              "acting": "driver:dreading"
             },
             {
               "who": "officer",
@@ -705,19 +734,23 @@
             },
             {
               "who": "driver",
-              "say": "Is there anything on the bottom?"
+              "say": "Is there anything on the bottom?",
+              "acting": "hopeful, cock"
             },
             {
               "who": "unit14",
-              "say": "No."
+              "say": "No.",
+              "acting": "driver:disappointed"
             },
             {
               "who": "driver",
-              "say": "Then you can have it back."
+              "say": "Then you can have it back.",
+              "acting": "resigned, give"
             },
             {
               "who": "unit14",
-              "say": "I called that kid's mother!"
+              "say": "I called that kid's mother!",
+              "acting": "driver:bitingBack"
             }
           ],
           "next": "why"
@@ -727,33 +760,40 @@
           "steps": [
             {
               "who": "officer",
-              "say": "What's on the bottom?"
+              "say": "What's on the bottom?",
+              "acting": "driver:lookDown, driver:tearful"
             },
             {
               "who": "driver",
               "say": "Roy. It says Roy. He did it with a nail.",
-              "if": "dad"
+              "if": "dad",
+              "acting": "tearful, write@nail, self@Roy"
             },
             {
               "who": "driver",
               "say": "My dad's name. He scratched it on there with a nail. It says Roy.",
-              "if": "!dad"
+              "if": "!dad",
+              "acting": "remembering, chokingUp@Roy"
             },
             {
               "who": "officer",
-              "say": "And you don't know whose yard it's in."
+              "say": "And you don't know whose yard it's in.",
+              "acting": "driver:ashamed"
             },
             {
               "who": "driver",
-              "say": "She said Elm Heights."
+              "say": "She said Elm Heights.",
+              "acting": "resigned, shrug"
             },
             {
               "who": "officer",
-              "say": "That's like two hundred houses."
+              "say": "That's like two hundred houses.",
+              "acting": "driver:stubborn"
             },
             {
               "who": "driver",
-              "say": "Yeah. I'm on the third night."
+              "say": "Yeah. I'm on the third night.",
+              "acting": "exhausted, count@third"
             }
           ],
           "fork": {
@@ -761,17 +801,20 @@
               {
                 "label": "Alright. Which ones are left?",
                 "next": "flip",
-                "say": "Alright. Which ones are left?"
+                "say": "Alright. Which ones are left?",
+                "acting": "driver:hopeful"
               },
               {
                 "label": "Why didn't you just knock?",
                 "next": "why_whydidntyoujus",
-                "say": "Why didn't you just knock?"
+                "say": "Why didn't you just knock?",
+                "acting": "driver:confused"
               },
               {
                 "label": "Why'd you run from us?",
                 "next": "why_whydyourunfrom",
-                "say": "Why'd you run from us?"
+                "say": "Why'd you run from us?",
+                "acting": "driver:guilty"
               }
             ],
             "silence": {
@@ -785,14 +828,16 @@
           "steps": [
             {
               "who": "driver",
-              "say": "These. And whatever's under the car."
+              "say": "These. And whatever's under the car.",
+              "acting": "hopeful, pointDown@These"
             },
             {
               "wait": 3
             },
             {
               "who": "unit14",
-              "say": "No. No. This one says made in Ohio."
+              "say": "No. No. This one says made in Ohio.",
+              "acting": "driver:hopeful, driver:disappointed@Ohio"
             }
           ],
           "random": ["found", "notfound", "notfound"]
@@ -802,18 +847,21 @@
           "steps": [
             {
               "who": "driver",
-              "say": "And say what?"
+              "say": "And say what?",
+              "acting": "embarrassed, shrug"
             },
             {
               "who": "officer",
-              "say": "Say what you just told me."
+              "say": "Say what you just told me.",
+              "acting": "driver:stunned"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "That would've been a lot faster."
+              "say": "That would've been a lot faster.",
+              "acting": "deadpan, facepalm"
             }
           ],
           "next": "decide"
@@ -823,15 +871,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I had forty gnomes in the car!"
+              "say": "I had forty gnomes in the car!",
+              "acting": "disbelief, thisBig@forty"
             },
             {
               "who": "officer",
-              "say": "You could've just stopped."
+              "say": "You could've just stopped.",
+              "acting": "driver:resentful"
             },
             {
               "who": "driver",
-              "say": "You'd have taken them. And he might've been in there."
+              "say": "You'd have taken them. And he might've been in there.",
+              "acting": "resentful, tearful@been in there, lookDown@been"
             }
           ],
           "next": "decide"
@@ -841,18 +892,21 @@
           "steps": [
             {
               "who": "unit14",
-              "say": "Roy."
+              "say": "Roy.",
+              "acting": "driver:stunned, driver:doubleTake"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "What?"
+              "say": "What?",
+              "acting": "stunned"
             },
             {
               "who": "unit14",
-              "say": "This one says Roy."
+              "say": "This one says Roy.",
+              "acting": "driver:tearful, driver:self"
             },
             {
               "wait": 4
@@ -866,7 +920,8 @@
             },
             {
               "who": "driver",
-              "say": "He's missing his fishing pole."
+              "say": "He's missing his fishing pole.",
+              "acting": "lovestruck, chokingUp@pole, pinch@pole"
             },
             {
               "flag": "roy"
@@ -879,18 +934,21 @@
           "steps": [
             {
               "who": "driver",
-              "say": "That's all of them?"
+              "say": "That's all of them?",
+              "acting": "dreading, scan"
             },
             {
               "who": "officer",
-              "say": "That's all of them."
+              "say": "That's all of them.",
+              "acting": "driver:devastated"
             },
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "Then there's still the other side of the street."
+              "say": "Then there's still the other side of the street.",
+              "acting": "stubborn, outThere@other side"
             }
           ],
           "next": "decide"
@@ -901,37 +959,44 @@
             {
               "who": "dispatch",
               "say": "Twelve, he's suspended. Unpaid tickets.",
-              "if": "var:record=suspended"
+              "if": "var:record=suspended",
+              "acting": "driver:dreading"
             },
             {
               "who": "officer",
               "say": "Have you been drinking?",
-              "if": "var:record=dui"
+              "if": "var:record=dui",
+              "acting": "driver:embarrassed"
             },
             {
               "who": "driver",
               "say": "A few. You try it sober.",
-              "if": "var:record=dui"
+              "if": "var:record=dui",
+              "acting": "defiant, sheepish@sober, pinch@few"
             },
             {
               "who": "dispatch",
               "say": "Twelve, that plate's coming back stolen.",
-              "if": "var:record=stolen"
+              "if": "var:record=stolen",
+              "acting": "driver:caught"
             },
             {
               "who": "driver",
               "say": "I needed something with a bigger trunk.",
-              "if": "var:record=stolen"
+              "if": "var:record=stolen",
+              "acting": "sheepish, thisBig@trunk"
             },
             {
               "who": "dispatch",
               "say": "Twelve, he's got a felony warrant. Aggravated assault. Use caution.",
-              "if": "var:record=warrant"
+              "if": "var:record=warrant",
+              "acting": "driver:dreading"
             },
             {
               "who": "driver",
               "say": "I know about that. Just let me finish the row.",
-              "if": "var:record=warrant"
+              "if": "var:record=warrant",
+              "acting": "resigned, pleading@finish, plead@finish"
             }
           ],
           "branch": [
@@ -953,7 +1018,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm sorry. I'm really sorry. Can you put the rest back?"
+              "say": "I'm sorry. I'm really sorry. Can you put the rest back?",
+              "acting": "tearful, plead@really"
             },
             {
               "do": "run"
@@ -966,7 +1032,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Get away from them! Don't touch those!"
+              "say": "Get away from them! Don't touch those!",
+              "acting": "furious, stop"
             },
             {
               "do": "reach"
@@ -983,19 +1050,22 @@
                 "label": "Turn around. Hands behind you",
                 "next": "last_turnaroundhand",
                 "say": "Turn around. Hands behind your back.",
-                "cmd": "arrest"
+                "cmd": "arrest",
+                "acting": "driver:resigned"
               },
               {
                 "label": "You're putting every one back",
                 "next": "last_youreputtingev",
                 "say": "You're gonna put every one of these back.",
-                "cmd": "warn"
+                "cmd": "warn",
+                "acting": "driver:relieved"
               },
               {
                 "label": "That's forty tickets",
                 "next": "last_thatsfortytick",
                 "say": "That's forty tickets.",
-                "cmd": "ticket"
+                "cmd": "ticket",
+                "acting": "driver:disbelief"
               }
             ]
           }
@@ -1006,7 +1076,8 @@
             {
               "who": "driver",
               "say": "Can he ride up front?",
-              "if": "roy"
+              "if": "roy",
+              "acting": "hopeful, chokingUp@front"
             },
             {
               "who": "officer",
@@ -1016,17 +1087,20 @@
             {
               "who": "driver",
               "say": "Roy.",
-              "if": "roy"
+              "if": "roy",
+              "acting": "lovestruck, lookDown"
             },
             {
               "who": "officer",
               "say": "Yeah. Okay. He can ride up front.",
-              "if": "roy"
+              "if": "roy",
+              "acting": "driver:grateful, driver:nods"
             },
             {
               "who": "driver",
               "say": "Okay. Tell them I'm sorry about their yards.",
-              "if": "!roy"
+              "if": "!roy",
+              "acting": "ashamed, slowNod"
             }
           ],
           "done": true
@@ -1036,19 +1110,23 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I don't know which house is which."
+              "say": "I don't know which house is which.",
+              "acting": "confused, scan"
             },
             {
               "who": "officer",
-              "say": "You didn't write it down?"
+              "say": "You didn't write it down?",
+              "acting": "driver:sheepish"
             },
             {
               "who": "driver",
-              "say": "I was in a hurry!"
+              "say": "I was in a hurry!",
+              "acting": "embarrassed, fling"
             },
             {
               "who": "unit14",
-              "say": "I know where that one goes."
+              "say": "I know where that one goes.",
+              "acting": "driver:bitingBack"
             }
           ],
           "end": 3,
@@ -1059,15 +1137,18 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Is it per gnome?"
+              "say": "Is it per gnome?",
+              "acting": "bargaining, count"
             },
             {
               "who": "officer",
-              "say": "I don't know. I'll have to ask."
+              "say": "I don't know. I'll have to ask.",
+              "acting": "driver:hopeful"
             },
             {
               "who": "unit14",
-              "say": "I'd say per yard."
+              "say": "I'd say per yard.",
+              "acting": "driver:wincing"
             }
           ],
           "end": 3,
@@ -1078,7 +1159,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "If who's here?"
+              "say": "If who's here?",
+              "acting": "driver:dreading"
             }
           ],
           "next": "who"
@@ -1088,7 +1170,8 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Alright. Which ones are left?"
+              "say": "Alright. Which ones are left?",
+              "acting": "driver:hopeful"
             }
           ],
           "next": "flip"
@@ -1116,7 +1199,8 @@
           "steps": [
             {
               "who": "unit14",
-              "say": "What do I tell the kid's mother?"
+              "say": "What do I tell the kid's mother?",
+              "acting": "driver:guilty"
             },
             {
               "who": "officer",
@@ -1124,14 +1208,16 @@
             },
             {
               "who": "driver",
-              "say": "You could give her one."
+              "say": "You could give her one.",
+              "acting": "innocent, give"
             },
             {
               "wait": 2
             },
             {
               "who": "unit14",
-              "say": "They're not yours to give!"
+              "say": "They're not yours to give!",
+              "acting": "driver:caught, driver:drawBack"
             }
           ],
           "done": true
