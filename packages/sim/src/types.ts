@@ -287,7 +287,6 @@ export type Officer = {
     prog: number;
     heldAt: number;
     tased?: boolean;
-    back?: boolean;
     winded?: boolean;
   };
   /** Times got back up this call. */
@@ -519,8 +518,6 @@ export type Civilian = {
   sore?: import('./gait').Legs;
   /** Seconds left of reeling from a punch. */
   stagger: number;
-  /** Down because of a taser (see `tased.ts`). */
-  tased?: Tased;
   /** Plan 13: a horde fighter's brain (see `horde.ts`). */
   fighter?: Fighter;
   /** Plan 16 N1: traits and a short memory. */
@@ -585,8 +582,7 @@ export type Frame = {
     seated?: boolean;
     /** On the ground, able to be got back up (the officer's `down`). */
     lying?: boolean;
-    /** Lying there because of a taser: how long since, and which way over (see `tased.ts`). */
-    tased?: TasedFrame;
+    /** On the ground: the limp body. */
     body?: LimpBody;
     /** The long gun carried (in hand when `weapon` is 4, slung otherwise). */
     lg?: LongGunId;
@@ -632,7 +628,6 @@ export type Frame = {
     yaw: number;
     phase: number;
     down?: boolean;
-    tased?: TasedFrame;
     pose?: string;
     body?: LimpBody;
   }[];
@@ -672,7 +667,6 @@ export type Frame = {
     pose: number[];
     phone: boolean;
     gone: boolean;
-    tased?: TasedFrame;
     body?: LimpBody;
     stride?: import('./gait').Stride;
   } & StageFrame)[];
@@ -696,7 +690,6 @@ export type Frame = {
       yaw: number;
       pose: number[];
       down?: boolean;
-      tased?: TasedFrame;
       body?: LimpBody;
     }[];
     gurney: { pos: Vec3; yaw: number } | null;
@@ -881,8 +874,6 @@ export type Walker = {
   phase: number;
   /** Hit by a round or a dart: lying where they fell, walking no more. */
   down?: boolean;
-  /** It was a dart (see `tased.ts`). */
-  tased?: Tased;
   /** Stopped at a wait point (a bus stop, a shop window): seconds left, and the look named there. */
   waitT?: number;
   pose?: string;
@@ -905,6 +896,8 @@ export type World = {
   limps?: Record<string, { leg: 'L' | 'R'; until: number }>;
   /** When each of them last thumped against a car (see `limpCars.ts`). */
   thumps?: Record<string, number>;
+  /** How many people have gone down by taser: which fall is dealt next (`ragdoll/tase.ts`). */
+  tases?: number;
   /** Where they were and how fast they were going, so a runner who is hit carries on (see `bodies.ts`). */
   going?: Record<string, Going>;
   /** Faces and gestures of everyone who is neither a suspect nor a bystander, by name (see `others.ts`). */

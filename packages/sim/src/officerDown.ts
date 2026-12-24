@@ -1,5 +1,5 @@
 import type { Vec3 } from '@ci/shared';
-import { dropPerson, moveBody } from './bodies';
+import { dropPerson } from './bodies';
 import { endMission } from './mission';
 import { P } from './ragdoll/body';
 import { DT, type Officer, type PlayerInput, type World } from './types';
@@ -162,10 +162,8 @@ export function updateOfficerDown(world: World, input: PlayerInput): boolean {
     const dz = t.pos.z - o.pos.z;
     const far = Math.hypot(dx, dz);
     if (far > DRAG_GAP) {
-      const [x, z] = [t.pos.x, t.pos.z];
       t.pos.x = o.pos.x + (dx / far) * DRAG_GAP;
       t.pos.z = o.pos.z + (dz / far) * DRAG_GAP;
-      moveBody(world, `officer:${world.officers.indexOf(t)}`, t.pos.x - x, t.pos.z - z);
     }
     return true;
   }

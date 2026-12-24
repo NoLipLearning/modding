@@ -11,7 +11,6 @@ import { fireLongGun } from './beanbag';
 import { STAGGER_S } from './driver/woundPose';
 import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { apply, CHEST_Y, HEAD_Y } from './skeleton';
-import { tasedNow } from './tased';
 import { eyeOf } from './player';
 import { driverSkeleton, lineOfSight, raycast, walkerIndex, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
@@ -222,8 +221,7 @@ export function hitCivilian(
     if (!w) return;
     const dead = blow?.dead ?? dmg >= 60;
     if (w.down) return hitAgain(world, id, zone, weapon, { blow, by, dead });
-    if (weapon === 'taser') w.tased = tasedNow(world, w.pos, w.yaw);
-    else dropPerson(world, id, FALLS[weapon], { zone, blow, dead, up: weapon !== 'pistol' && !dead });
+    dropPerson(world, id, FALLS[weapon], { zone, blow, dead, up: weapon !== 'pistol' && !dead });
     w.down = true;
     world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead, by, weapon });
     return;
@@ -309,9 +307,8 @@ export function tasePartner(world: World, oi: number, by: number): void {
     ...(oi > 0 ? { oi } : {}),
   });
   o.alive = false;
-  // An officer's yaw points the other way from everybody else's.
-  const { back } = tasedNow(world, o.pos, o.yaw + Math.PI);
-  o.down = { at: world.t, until: world.t + OFFICER_TASED_S, prog: 0, heldAt: -1, tased: true, back };
+  dropPerson(world, `officer:${oi}`, 'tase');
+  o.down = { at: world.t, until: world.t + OFFICER_TASED_S, prog: 0, heldAt: -1, tased: true };
   world.events.push({ t: world.t, type: 'officerFell', ...(oi > 0 ? { oi } : {}) });
 }
 
@@ -523,7 +520,7 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
 /** Tased where they sit: they jolt and yell, and are still behind the wheel afterwards. */
 function taseInSeat(world: World): void {
   world.driver.tasedCount += 1;
-  world.driver.zapped = tasedNow(world, world.driver.pos, world.driver.yaw);
+  world.driver.zapped = { at: world.t };
   world.driver.phoneOut = false;
   world.events.push({ t: world.t, type: 'tased' });
   driverSay(world, 'Aaagh!', true);

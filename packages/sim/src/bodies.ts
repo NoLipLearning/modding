@@ -5,11 +5,12 @@ import { P, TICK, createRagdoll, particlesFromSkeleton } from './ragdoll/body';
 import { hitBody, horizontalAwayFromOfficer, limpLimbs, shotPush, styleOf } from './ragdoll/control';
 import type { RagdollKind, WeaponKind } from './ragdoll/control';
 import { applyImpulse, pushBody, twitch } from './ragdoll/forces';
+import { shock, shockStep } from './ragdoll/tase';
 import { ragdollSkeleton } from './ragdoll/skeleton';
 import { stepRagdoll } from './ragdoll/solver';
 import { POSES, forwardKinematics, type Skeleton } from './skeleton';
 import { OFF_CAR_S, limpAmong, onCar } from './limpCars';
-import { tasedPose } from './tased';
+import { TASED } from './tased';
 import type { LimpBody, World } from './types';
 import type { Ragdoll } from './ragdoll/body';
 
@@ -17,10 +18,10 @@ import type { Ragdoll } from './ragdoll/body';
  * One way of being hit and falling for everyone who is not a suspect: bystanders, rioters, passers-by,
  * medics and firefighters (Eric, Dec 23: "why don't some systems translate across characters"). It is the
  * suspect's own limp body and the same knock-back (`hitBody`), kept by the id a round finds a person by.
+ * The taser is one of the ways (`tase`, see `ragdoll/tase.ts`), and the only one that partners go down by.
  * A new kind of person needs one more case in `personAt`, and nothing else here.
  *
- * Whoever fells somebody marks them down as before and calls `dropPerson`. The taser is separate: it locks
- * people (see `tased.ts`) and never comes through here.
+ * Whoever fells somebody calls `dropPerson` and marks them down as before.
  */
 export type Fallen = {
   rd: Ragdoll;
@@ -52,6 +53,8 @@ export type Drop = {
 
 /** Seconds on the ground before somebody who is only winded starts to get up. */
 export const WINDED_S = 5;
+/** Slack on the ground after a taser before they start to. */
+const SLACK_S = 0.8;
 /** Pushing up onto hands and knees takes this long, and never longer than `RISE_MOST`. */
 const RISE_S = 1.3;
 const RISE_MOST = 3;
@@ -64,13 +67,14 @@ export const HANDLER = 'k9:handler';
 type Person = {
   pos: Vec3;
   yaw: number;
-  tased?: { at: number; back: boolean; from?: number[] };
 };
 type Found = {
   who: Person;
   /** Lying there, as far as the rest of the game is concerned. */
   down: boolean;
   pose: () => readonly number[];
+  /** An officer: `yaw` is where the player looks, the other way round from everybody else's. */
+  officer?: true;
 };
 
 const numbered = (id: string, kind: string): number =>
@@ -80,8 +84,7 @@ function personAt(world: World, id: string): Found | undefined {
   const wi = numbered(id, 'walker:');
   if (wi >= 0) {
     const w = world.walkers[wi];
-    const lying = () => (w?.tased ? tasedPose(POSES.idle, world.t - w.tased.at, w.tased.back) : POSES.idle);
-    return w && { who: w, down: !!w.down, pose: lying };
+    return w && { who: w, down: !!w.down, pose: () => POSES.idle };
   }
   const mi = numbered(id, 'medic:');
   if (mi >= 0) {
@@ -94,24 +97,21 @@ function personAt(world: World, id: string): Found | undefined {
     return m && !m.gone
       ? {
           who: m,
-          down: m.act === 'down' || m.act === 'fallen',
+          down: m.act === 'down' || m.act === 'fallen' || m.act === 'tased',
           pose: () => crewPose(m.act, world.t - m.since, fi),
         }
       : undefined;
-  }
-  const oi = numbered(id, 'officer:');
-  if (oi >= 0) {
-    const o = world.officers[oi];
-    // An officer's yaw points the other way from everybody else's.
-    return (
-      o && { who: { pos: o.pos, yaw: o.yaw + Math.PI }, down: !!o.down || !o.alive, pose: () => POSES.idle }
-    );
   }
   if (id === HANDLER) {
     const k = world.k9;
     return k && k.phase !== 'waiting' && k.phase !== 'gone'
       ? { who: k.handler, down: !!k.handler.down, pose: () => POSES.idle }
       : undefined;
+  }
+  const oi = numbered(id, 'officer:');
+  if (oi >= 0) {
+    const o = world.officers[oi];
+    return o && { who: o, down: !!o.down || !o.alive, pose: () => POSES.idle, officer: true };
   }
   const c = world.civilians.find((x) => x.id === id);
   return c && c.state !== 'gone' ? { who: c, down: c.state === 'down', pose: () => c.pose } : undefined;
@@ -127,31 +127,31 @@ export const bodyOf = (world: World, id: string): Skeleton | undefined => {
  * Somebody goes limp from how they are standing (or running), or the body on the ground is hit again.
  * Call it before the pose they are in is taken away. `up` lets them get to their feet again later.
  */
-export function dropPerson(
-  world: World,
-  id: string,
-  kind: Exclude<RagdollKind, 'tase'>,
-  opts: Drop = {},
-): void {
+export function dropPerson(world: World, id: string, kind: RagdollKind, opts: Drop = {}): void {
   const p = personAt(world, id);
   if (!p) return;
   const { who } = p;
+  const yaw = p.officer ? who.yaw + Math.PI : who.yaw;
+  const g = p.down ? undefined : world.going?.[id];
+  const lying = !!world.bodies?.[id] || Math.abs(p.pose()[1] ?? 0) > 0.6;
   let b = world.bodies?.[id];
   if (!b) {
     const pose = p.pose();
     const at = (dt: number) => {
-      const g = world.going?.[id];
-      const x = who.pos.x - (g && !p.down ? g.vx * dt : 0);
-      const z = who.pos.z - (g && !p.down ? g.vz * dt : 0);
-      return forwardKinematics(pose, { x, y: heightAt(world.level, x, z), z }, who.yaw);
+      const x = who.pos.x - (g?.vx ?? 0) * dt;
+      const z = who.pos.z - (g?.vz ?? 0) * dt;
+      return forwardKinematics(pose, { x, y: heightAt(world.level, x, z), z }, yaw);
     };
     b = { rd: createRagdoll(at(0), at(TICK), styleOf(world)) };
     (world.bodies ??= {})[id] = b;
-    // The current has nothing to hold up any more.
-    delete who.tased;
   }
   const { rd } = b;
   rd.drive = null;
+  const winded = kind === 'tase' ? TASED.cycle + SLACK_S : WINDED_S;
+  if (opts.up) b.upAt = world.t + (opts.up === true ? winded : opts.up);
+  else delete b.upAt;
+  if (kind === 'tase')
+    return shock(world, rd, { id, yaw, pose: p.pose(), vx: g?.vx ?? 0, vz: g?.vz ?? 0, lying });
   const { zone = 'torso', blow } = opts;
   if (blow && !blow.thrown && blow.part >= 3)
     limpLimbs(rd, (k) => blow.part === 3 + k * 2 || blow.part === 4 + k * 2);
@@ -164,12 +164,16 @@ export function dropPerson(
     pushBody(rd, vel, speed);
     if (at !== undefined) applyImpulse(rd, at, vel, speed * 0.6);
   }
-  if (opts.up) b.upAt = world.t + (opts.up === true ? WINDED_S : opts.up);
-  else delete b.upAt;
 }
 
-/** How each thing that is not a taser puts somebody down. */
-export const FALLS = { pistol: 'shot', beanbag: 'beanbag', spray: 'beanbag', car: 'fall' } as const;
+/** How each thing puts somebody down. */
+export const FALLS = {
+  pistol: 'shot',
+  beanbag: 'beanbag',
+  spray: 'beanbag',
+  taser: 'tase',
+  car: 'fall',
+} as const;
 
 /**
  * Somebody already on the ground is hit again: the body jolts. A round, or one hit too many (`dead`), means
@@ -179,11 +183,11 @@ export function hitAgain(
   world: World,
   id: string,
   zone: Zone,
-  weapon: keyof typeof FALLS | 'taser',
+  weapon: keyof typeof FALLS,
   { blow, by, dead }: { blow?: Blow; by: 'officer' | 'driver'; dead: boolean },
 ): void {
   // Strapped to the gurney: there is nowhere to fall.
-  if (weapon === 'taser' || weapon === 'spray' || (world.ems?.held && world.ems.patient === id)) return;
+  if (weapon === 'spray' || (world.ems?.held && world.ems.patient === id)) return;
   const winded = world.bodies?.[id]?.upAt !== undefined;
   const up = winded && weapon !== 'pistol' && !dead;
   dropPerson(world, id, FALLS[weapon], { zone, blow, dead, up });
@@ -193,18 +197,6 @@ export function hitAgain(
 /** The body is no longer theirs to lie in: lifted onto the gurney, or cleared away. */
 export function clearPerson(world: World, id: string): void {
   if (world.bodies) delete world.bodies[id];
-}
-
-/** Dragged along the ground by somebody. */
-export function moveBody(world: World, id: string, dx: number, dz: number): void {
-  const rd = world.bodies?.[id]?.rd;
-  if (!rd) return;
-  for (const a of [rd.pos, rd.prev, rd.lastTick])
-    for (let o = 0; o < a.length; o += 3) {
-      a[o] = a[o]! + dx;
-      a[o + 2] = a[o + 2]! + dz;
-    }
-  resting.delete(rd);
 }
 
 /** Which way the head lies from the hips. */
@@ -266,12 +258,26 @@ function standUp(world: World, id: string, rd: Ragdoll): void {
 
 const everyone = (world: World): [string, Vec3][] => [
   ...world.civilians.map((c): [string, Vec3] => [c.id, c.pos]),
+  ...world.officers.map((o, i): [string, Vec3] => [`officer:${i}`, o.pos]),
   ...world.walkers.map((w, i): [string, Vec3] => [`walker:${i}`, w.pos]),
   ...(world.k9 ? [[HANDLER, world.k9.handler.pos] as [string, Vec3]] : []),
   ...(world.ems?.medics ?? []).map((m, i): [string, Vec3] => [`medic:${i}`, m.pos]),
   ...(world.fireCrew?.men ?? []).map((m, i): [string, Vec3] => [`fire:${i}`, m.pos]),
   ...world.officers.map((o, i): [string, Vec3] => [`officer:${i}`, o.pos]),
 ];
+
+/** A partner is pulled along by whoever drags them: the body goes where they were put. */
+function dragAlong(rd: Ragdoll, to: Vec3): void {
+  const dx = to.x - rd.pos[P.pelvis * 3]!;
+  const dz = to.z - rd.pos[P.pelvis * 3 + 2]!;
+  if (Math.hypot(dx, dz) < 1e-6) return;
+  for (const at of [rd.pos, rd.prev, rd.lastTick])
+    for (let o = 0; o < at.length; o += 3) {
+      at[o]! += dx;
+      at[o + 2]! += dz;
+    }
+  rd.sleeping = false;
+}
 
 /** One tick for every body on the ground, after everyone has moved. */
 export function stepBodies(world: World): void {
@@ -300,6 +306,8 @@ export function stepBodies(world: World): void {
       standUp(world, id, rd);
       continue;
     }
+    if (p.officer) dragAlong(rd, p.who.pos);
+    if (rd.tased) shockStep(world, rd);
     if (rd.sleeping) continue;
     const { colliders, cars } = limpAmong(world, rd);
     stepRagdoll(rd, TICK, world.t, colliders, world.level.bounds, world.rngFx, hill, cars);
@@ -308,7 +316,7 @@ export function stepBodies(world: World): void {
     p.who.pos.x = x;
     p.who.pos.z = z;
     // Lying down, a person's head is behind them: what the ambulance crew goes by.
-    p.who.yaw = headWay(rd) + Math.PI;
+    if (!p.officer && !(rd.tased && !rd.tased.over)) p.who.yaw = headWay(rd) + Math.PI;
   }
 }
 

@@ -27,6 +27,8 @@ function frame(x: V, y: V): Mat3 {
   return [x.x, y.x, z.x, x.y, y.y, z.y, x.z, y.z, z.z];
 }
 const colX = (R: Mat3): V => ({ x: R[0], y: R[3], z: R[6] });
+const colY = (R: Mat3): V => ({ x: R[1], y: R[4], z: R[7] });
+const colZ = (R: Mat3): V => ({ x: R[2], y: R[5], z: R[8] });
 const anyPerp = (y: V): V =>
   Math.abs(y.x) < 0.9
     ? orth({ x: 1, y: 0, z: 0 }, y, { x: 0, y: 0, z: 1 })
@@ -37,6 +39,19 @@ function child(p: V, yDir: V, parentX: V): Joint {
   const y = norm(yDir, { x: 0, y: 1, z: 0 });
   const x = orth(parentX, y, anyPerp(y));
   return { p, R: frame(x, y) };
+}
+
+/**
+ * Nobody lies with his nose through the floor: the further the face points at the ground, the further the head
+ * is turned to the side, until he lies on his cheek.
+ */
+const CHEEK = 1.35;
+function cheekDown(j: Joint): Joint {
+  const down = Math.max(0, -colZ(j.R).y);
+  const a = CHEEK * down * down;
+  const [x, z] = [colX(j.R), colZ(j.R)];
+  const side = add(mul(x, Math.cos(a)), mul(z, -Math.sin(a)));
+  return { p: j.p, R: frame(side, colY(j.R)) };
 }
 
 /**
@@ -68,7 +83,7 @@ export function ragdollSkeleton(src: Ragdoll | Float64Array | readonly number[])
   const sy = orth(sub(neck, spineP), sx, hy);
   const spine: Joint = { p: spineP, R: frame(sx, sy) };
 
-  const neckJ = child(neck, sub(q(P.head), neck), sx);
+  const neckJ = cheekDown(child(neck, sub(q(P.head), neck), sx));
   const shoulderL = child(shLp, sub(shLp, q(P.elbowL)), sx);
   const elbowL = child(q(P.elbowL), sub(q(P.elbowL), q(P.handL)), colX(shoulderL.R));
   const shoulderR = child(shRp, sub(shRp, q(P.elbowR)), sx);

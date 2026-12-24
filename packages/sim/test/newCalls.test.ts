@@ -15,7 +15,7 @@ import barJson from '../../../content/incidents/bar-fight.json';
 import houseCallJson from '../../../content/incidents/barricaded-man.json';
 import type { Vec3 } from '@ci/shared';
 import { createWorld, type World, type WorldOpts } from '../src/index';
-import { runUntil } from './helpers';
+import { answering, runUntil } from './helpers';
 
 const cat = buildCatalog(
   [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, cartelJson, hoodJson],
@@ -113,9 +113,9 @@ describe('four new calls on the neighborhood map', () => {
     runUntil(
       w,
       (x) => x.mission.flags.includes('bladeDown') || x.driver.knifeOut,
-      // The whole talk, with nobody picking an answer: he puts it down at the end of it.
+      // The whole talk: he puts it down at the end of it.
       240,
-      (x) => ({ ...still(x), ...(n++ % 90 === 0 ? { command: 'calm' } : {}) }),
+      (x) => ({ ...answering(x), ...(n++ % 90 === 0 ? { command: 'calm' } : {}) }),
     );
     expect(w.driver.knifeOut).toBe(false);
     expect(w.mission.flags).toContain('bladeDown');
