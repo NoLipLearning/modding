@@ -1,6 +1,6 @@
 import type { GestureId } from './render/gestures';
 import { showSearchToast } from './ui/searchToast';
-import { showCode4Toast } from './ui/code4Toast';
+import { clearCallToasts, showCode4Toast } from './ui/code4Toast';
 import { createHordeHud, hordeFound } from './hordeHud';
 import { createRaccoonHud } from './raccoonHud';
 import { buildItemSet } from './render/itemModels';
@@ -1578,6 +1578,7 @@ export function createApp(screen: HTMLCanvasElement) {
       if (s) markSecret(s);
     }
   }
+  let toastMode: Mode = mode;
   function frame(dt: number, now: number): void {
     if ((prep || prepTimer) && mode !== 'review' && mode !== 'clip') stopPrep();
     const ms = lastNow ? now - lastNow : FRAME_BUDGET_MS;
@@ -1588,6 +1589,10 @@ export function createApp(screen: HTMLCanvasElement) {
       if (q) applyPreset(QUALITY[q]);
     }
     if (bugClips.recording) updateClipMics();
+    if (mode !== toastMode) {
+      if (toastMode === 'play') clearCallToasts();
+      toastMode = mode;
+    }
     // The bug button stays in the corner everywhere, except over the bug report it opens.
     const bugOpen = pauseUi.visible && !!bugView && !bugView.hidden;
     if (bugHint && bugHint.hidden !== bugOpen) bugHint.hidden = bugOpen;
