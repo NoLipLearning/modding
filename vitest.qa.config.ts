@@ -56,6 +56,8 @@ export default defineConfig({
       'packages/client/test/tased.test.ts',
       'packages/client/test/steps.test.ts',
       'packages/client/test/ankle.test.ts',
+      // The fallen lie on the ground, not in it, and so do hands and knees.
+      'packages/client/test/offFloor.test.ts',
       'packages/director/test/plan.test.ts',
       'packages/director/test/adaptive.test.ts',
       // The video of the newer calls says who and what was really there.

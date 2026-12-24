@@ -99,12 +99,17 @@ const NEUTRAL: Record<LineSet, readonly string[]> = {
   explainNo: ["That's not true!", "That's not what happened!", "You've got it wrong!"],
 };
 
+/** A call that turned into a shootout halfway: once a shot is fired, what they were nervous about before is over. */
+const shotUp = (world: World): boolean =>
+  world.incident.shootout === 'later' && world.events.some((e) => e.type === 'shot');
+
 /**
  * The suspect's lines for this call: the incident's own where it has them. Only the traffic stop
  * falls back to the roadside set; every other call falls back to the neutral one.
  */
 export const linesOf = (world: World, k: LineSet): readonly string[] =>
-  world.incident.lines?.[k] ?? (callKey(world.incident) === 'traffic-stop' ? LINES[k] : NEUTRAL[k]);
+  (k === 'agit' && shotUp(world) ? NEUTRAL.agit : world.incident.lines?.[k]) ??
+  (callKey(world.incident) === 'traffic-stop' ? LINES[k] : NEUTRAL[k]);
 
 /** How many of the suspect's last lines from a set a new line from it avoids (fewer for a short set). */
 const FRESH = 4;

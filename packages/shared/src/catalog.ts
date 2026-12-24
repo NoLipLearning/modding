@@ -86,7 +86,10 @@ export function buildCatalog(levelFiles: unknown[], incidentFiles: unknown[]): C
 /** A call's stage must fit every place it can happen, and its acts must name people and pieces it has. */
 function checkStage(level: Level, inc: Incident): void {
   const people = stagePeople(inc);
-  const pieces = new Set((inc.stage?.pieces ?? []).flatMap((p) => p.id ?? []));
+  // The call's own pieces, and those that are part of the place (a bank's vault).
+  const pieces = new Set(
+    [...(inc.stage?.pieces ?? []), ...level.props.filter((p) => p.kind === 'set')].flatMap((p) => p.id ?? []),
+  );
   const wrong = (what: string) => new Error(`incident ${inc.id}: ${what}`);
   for (const who of Object.keys(inc.stage?.people ?? {}))
     if (!people.includes(who)) throw wrong(`its stage places "${who}", who isn't on the call`);

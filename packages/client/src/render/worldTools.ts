@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import type { LongGunId } from '@ci/sim';
 import { toon } from './style';
 import { Bag, buildWorldPistol, glows } from './weaponModels';
+import { buildWorldLongGun, type WorldGunId } from './worldLongGuns';
 
 /** How long a partner's tool takes to come up out of the holster, seconds. */
 export const DRAW_SECONDS = 0.28;
@@ -37,31 +37,6 @@ export function buildWorldSpray(): THREE.Group {
   return group;
 }
 
-/**
- * A long gun seen in somebody else's hands: barrel along -z, the
- * stock back past the wrist. Partners with a long gun out used to show nothing at all.
- */
-export function buildWorldLongGun(id: LongGunId = 'shotgun'): THREE.Group {
-  const group = new THREE.Group();
-  const metal = toon(0x2a2d33, { raw: true });
-  const furniture = toon(id === 'beanbag' ? 0xf57b18 : 0x1a1b1f, { raw: true });
-  const b = new Bag();
-  b.box(0.04, 0.05, 0.3, metal, 0, -0.03, -0.12, 0, 0, 0, 0.006); // receiver
-  b.add(
-    new THREE.CylinderGeometry(0.011, 0.011, id === 'rifle' ? 0.24 : 0.36, 8).rotateX(Math.PI / 2),
-    metal,
-    0,
-    -0.01,
-    id === 'rifle' ? -0.38 : -0.44,
-  );
-  if (id === 'rifle') b.box(0.038, 0.13, 0.055, metal, 0, -0.1, -0.13, 0.15);
-  b.box(0.036, 0.04, 0.22, furniture, 0, -0.06, -0.36, 0, 0, 0, 0.008); // fore-end
-  b.box(0.032, 0.11, 0.045, furniture, 0, -0.1, 0.03, -0.25, 0, 0, 0.006); // pistol grip
-  b.box(0.04, 0.07, 0.24, furniture, 0, -0.05, 0.16, 0.08, 0, 0, 0.01); // stock
-  b.build(group);
-  return group;
-}
-
 export interface MateToolLook {
   /** Which tool shows: 0 none, 1 pistol, 2 taser, 3 spray, 4 long gun. */
   tool: number;
@@ -73,7 +48,7 @@ export interface MateToolLook {
 
 export interface MateTools {
   /** Shows the tool for this weapon number; `t` is the clock in seconds, `recoil` the officer's 0..1 kick. */
-  set(weapon: number, recoil: number, t: number, recorded?: boolean, longGun?: LongGunId): void;
+  set(weapon: number, recoil: number, t: number, recorded?: boolean, longGun?: WorldGunId): void;
   look(): MateToolLook;
 }
 
@@ -83,7 +58,7 @@ export interface MateTools {
  */
 export function createMateTools(hand: THREE.Group): MateTools {
   const long = new THREE.Group();
-  const variants = new Map<LongGunId, THREE.Group>();
+  const variants = new Map<WorldGunId, THREE.Group>();
   const models = [buildWorldPistol(), buildWorldTaser(), buildWorldSpray(), long];
   const swing = new THREE.Group();
   // Rotate around the centre of each handle, never around the slide.

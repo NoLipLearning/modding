@@ -11,7 +11,7 @@ import {
 import { findPath } from '../src/nav';
 import { CATALOG } from './content';
 
-/** Three Santas at the credit union: every way through, in the real town, on foot from the cruiser. */
+/** three ski masks at the credit union: every way through, in the real town, on foot from the cruiser. */
 const town = CATALOG.levels.neighborhood!;
 const inc = CATALOG.incidents.find((i) => i.id === 'bank-heist')!;
 const start = (mode: DriverMode, seed = 5): World => {
@@ -48,7 +48,7 @@ const at = (w: World, name: string) =>
   w.events.find((e) => e.type === 'flag' && e.name === name)?.t ?? Infinity;
 const heard = (w: World, bit: string) => w.events.some((e) => e.type === 'speak' && e.text.includes(bit));
 
-describe('three Santas at the credit union', () => {
+describe('three ski masks at the credit union', () => {
   test('text him, he walks out, everybody else gives up', () => {
     const wants = [
       "Text him. Say you're outside.",
@@ -60,6 +60,9 @@ describe('three Santas at the credit union', () => {
     const w = play(start('comply'), wants, (x) => x.driver.state === 'hands_up');
     expect(has(w, 'kidGone')).toBe(true);
     expect(w.extras[1]!.state).toBe('prone');
+    // His shotgun is on the ground, not still in his hand.
+    expect(w.extras[1]!.stage?.hold).toBeUndefined();
+    expect(w.litter?.map((l) => l.item)).toContain('shotgun');
     // She walked out of the door on her own two feet, and it stayed open for everybody.
     expect(has(w, 'ladyOut')).toBe(true);
     // With the kid outside, it is the big man who picks up the bag.
@@ -79,8 +82,39 @@ describe('three Santas at the credit union', () => {
     // The big man had his out all along; both of them are in it, the kid on the floor is not.
     expect(w.driver.state).toBe('armed');
     expect(w.extras[0]!.state).toBe('armed');
+    // The guns they stood there with are the guns they fire, and each is seen drawing his own.
+    expect([w.driver.big, w.extras[0]!.big]).toEqual(['rifle', 'lmg']);
+    const drew = w.events.filter((e) => e.type === 'reveal').map((e) => ('si' in e && e.si) || 0);
+    expect(drew.sort()).toEqual([0, 1]);
+    // It comes in bursts, and never without the wind-up first.
+    const one = shots(w).filter((e) => 'si' in e && e.si === 1);
+    expect(one[1]!.t - one[0]!.t).toBeLessThan(0.2);
+    const seen = w.events.find((e) => e.type === 'reveal')!.t;
+    expect(shots(w)[0]!.t - seen).toBeGreaterThan(0.5);
     expect(w.extras[1]!.state).toBe('prone');
   });
+
+  test.each([5, 6, 7])(
+    'once the shooting starts nobody calls for Ray or minds the clock (seed %i)',
+    (seed) => {
+      const own = new Set(inc.lines!.agit);
+      const w = play(start('fight', seed), ['Give me your keys'], (x) => heard(x, 'Nobody move!'));
+      const look = { yaw: 0, pitch: 0.9, weapon: 1 as const, aim: true };
+      for (let i = 0; i < 25; i++) step(w, { ...emptyInput(w), ...look });
+      step(w, { ...emptyInput(w), ...look, fire: true });
+      while (!w.events.some((e) => e.type === 'shot' && e.by === 'driver') && w.t < 200)
+        step(w, emptyInput(w));
+      const from = w.events.length;
+      for (let i = 0; i < 30 * 80; i++) {
+        // One of them goes down halfway, so the other says something about it.
+        if (i === 30 * 20) Object.assign(w.extras[0]!, { hp: 0, state: 'down' });
+        step(w, emptyInput(w));
+      }
+      const said = w.events.slice(from).flatMap((e) => (e.type === 'speak' ? [e.text] : []));
+      expect(said.length).toBeGreaterThan(0);
+      expect(said.filter((x) => x.includes('Ray') || own.has(x))).toEqual([]);
+    },
+  );
 
   test('send the ride home and there is nothing to run to', () => {
     const wants = ["You're done for the day. Go home.", 'How long is left on it?', "It's over. Put it down."];
@@ -109,7 +143,7 @@ describe('three Santas at the credit union', () => {
   test('a man standing there with a gun in his hand is a threat, and never "reaches" for anything', () => {
     const w = play(start('flee'), ['Give me your keys'], (x) => x.t > 90);
     const boyd = w.extras[0]!;
-    expect(boyd.stage?.hold).toBe('pistol');
+    expect(boyd.stage?.hold).toBe('lmg');
     expect(boyd.state).toBe('standing');
     expect(w.events.some((e) => e.type === 'reveal' && e.si === 1)).toBe(false);
     // Shoot him where he stands: justified.

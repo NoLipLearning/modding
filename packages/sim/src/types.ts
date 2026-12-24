@@ -22,6 +22,7 @@ import type { LifeState } from './brain/life';
 import type { TellKind } from './dialogue/talk';
 import type { Floor } from './dialogue/floor';
 import type {
+  BigGun,
   CommandId,
   DangerKind,
   Equipment,
@@ -343,7 +344,13 @@ export type Driver = {
   /** Dec 19: how he builds up to a fight and struggles under force (see `driver/fight.ts`); plain data. */
   fight?: Fight;
   /** An extra suspect only: their caption and review name, flee point and whether they carry a weapon. */
-  extra?: { label: string; unarmed: boolean; fleeTo?: string; style?: 'rusher' | 'holdout' };
+  extra?: {
+    label: string;
+    unarmed: boolean;
+    fleeTo?: string;
+    style?: 'rusher' | 'holdout';
+    gun?: BigGun;
+  };
   /** A danger tell running (plan 16 N3): the act waits for it to end. See `tells.ts`. */
   windup?: Windup;
   /** The once-per-state wind-up (a charge) that has already run since his last change of state. */
@@ -368,6 +375,10 @@ export type Driver = {
   /** Compliance at the previous beat check, to tell whether it is rising. */
   lastBeatCompliance: number;
   gunOut: boolean;
+  /** The gun that is out is a long one (missing: a pistol). */
+  big?: BigGun;
+  /** The rest of a burst already on its way: rounds left, and when the next one goes. */
+  burst?: { left: number; at: number };
   /** Holding a knife (a call whose `reachItem` is a knife). */
   knifeOut: boolean;
   phoneOut: boolean;
@@ -530,7 +541,7 @@ export type Civilian = {
   stage?: StageBody;
 };
 
-export type GroundGun = { visible: boolean; pos: Vec3; ry: number; item?: 'gun' | 'knife' };
+export type GroundGun = { visible: boolean; pos: Vec3; ry: number; item?: 'gun' | 'knife'; big?: BigGun };
 
 export type Mission = {
   ended: boolean;
@@ -643,6 +654,8 @@ export type Frame = {
     yaw: number;
     pose: number[];
     gunOut: boolean;
+    /** The gun that is out is a long one. */
+    big?: BigGun;
     /** Missing in older recordings. */
     knifeOut?: boolean;
     phoneOut: boolean;

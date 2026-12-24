@@ -430,6 +430,7 @@ function createExtras(world: World, at: Parameters<typeof rolePoint>[0]): Driver
       unarmed: !!def.unarmed,
       ...(def.fleeTo ? { fleeTo: def.fleeTo } : {}),
       ...(def.style ? { style: def.style } : {}),
+      ...(def.gun ? { gun: def.gun } : {}),
     };
     const mode = world.opts.driverMode;
     const odds = def.intents ?? world.incident.intents;

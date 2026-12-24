@@ -82,7 +82,8 @@ export function asSuspect<T>(world: World, i: number, fn: () => T): T {
     world.si = 0;
     for (let n = from; n < world.events.length; n++) {
       const e = world.events[n]!;
-      if (aboutSuspect(e)) e.si = i;
+      // One that already names somebody (two men drawing at once) is about him.
+      if (aboutSuspect(e) && !('si' in e && e.si !== undefined)) e.si = i;
     }
   }
 }

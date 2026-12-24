@@ -158,8 +158,8 @@ export const WARDROBE: Record<string, Record<string, Wear>> = {
     lawyer: { outfit: 'suit', top: 0x9aa0a8, bottom: 0x9aa0a8, glasses: true, hairdo: 'crop' },
   },
   'bank-heist': {
-    extra1: { outfit: 'biker', top: 0x2a2622, bottom: 0x4a3d2c, hairdo: 'buzz', hat: 'santa' },
-    extra2: { outfit: 'hoodie', top: 0x6fa04a, bottom: 0x5a6a80, hairdo: 'buzz', hat: 'santa' },
+    extra1: { outfit: 'biker', top: 0x1a1a1a, bottom: 0x2a2a2a, hairdo: 'buzz', hat: 'skiMask' },
+    extra2: { outfit: 'hoodie', top: 0x1c3060, bottom: 0x2c2c2c, hairdo: 'buzz', hat: 'skiMask' },
     ride: { outfit: 'polo', top: 0x3a7ab8, bottom: 0x3a3a44, hat: 'cap' },
     teller: { outfit: 'cardigan', top: 0xe8a0b8, bottom: 0x2b2d33, hairdo: 'long' },
     manager: { outfit: 'suit', top: 0x2f7a80, bottom: 0x2f7a80, hairdo: 'bun', glasses: true },

@@ -967,8 +967,8 @@
                 "next": "banned_2"
               },
               {
-                "label": "What'd he do in August?",
-                "say": "What'd he do in August?",
+                "label": "What'd he do?",
+                "say": "What'd he do?",
                 "acting": "bartender:exhausted",
                 "next": "banned_1b"
               }
@@ -982,6 +982,11 @@
               "who": "bartender",
               "say": "He married my brother to a coat.",
               "acting": "exhausted"
+            },
+            {
+              "who": "officer",
+              "say": "So why's he in here?",
+              "acting": "bartender:guilty"
             }
           ],
           "next": "banned_4"

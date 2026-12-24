@@ -101,12 +101,17 @@ const withFoot = (y: number): number => {
   const k = Math.max(0, Math.min(1, (SHIN_END - y) / (SHIN_END - SHOE_TOP)));
   return k * k * (3 - 2 * k);
 };
-function skinOf(position: Float32Array, side: 'L' | 'R', high: number): Built['skin'] {
+/**
+ * The toes of a chunky shoe come up as high as the ankle but are all shoe: the further in front of the leg, the
+ * lower a spot counts. (They used to stay behind with the shin, straight through the floor, when a foot pointed.)
+ */
+const asHigh = (y: number, z: number): number => y - 0.7 * Math.max(0, z - 0.13);
+function skinOf(position: Float32Array, side: 'L' | 'R', high: number, wide: number): Built['skin'] {
   const n = position.length / 3;
   const index = new Uint8Array(n * 4);
   const weight = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) {
-    const w = withFoot(position[i * 3 + 1]! * high);
+    const w = withFoot(asHigh(position[i * 3 + 1]! * high, position[i * 3 + 2]! * wide));
     index[i * 4 + 1] = side === 'L' ? 1 : 2;
     weight[i * 4] = 1 - w;
     weight[i * 4 + 1] = w;
@@ -205,7 +210,7 @@ function toBuilt(grid: Grid, name?: SegmentName): Built {
   sphere.radius += 0.02;
   const side = name && ankleSide(name);
   return {
-    ...(side ? { skin: skinOf(mesh.position, side, CHUNK[name!]![1]) } : {}),
+    ...(side ? { skin: skinOf(mesh.position, side, CHUNK[name!]![1], CHUNK[name!]![0]) } : {}),
     grid,
     mesh,
     position,
@@ -453,14 +458,24 @@ export function variantFor(c: SculptColors): Variant {
     17,
   );
   const big = c.big ? bigKind(c, fem, seed) : undefined;
+  const masked = c.hat === 'skiMask' && !officer;
   return {
     vest: officer,
     longSleeves: officer || LONG_SLEEVES.has(outfit),
     // A worn hat sits on real hair, not on the sculpted cap.
-    hair: c.hairdo && !officer ? c.hairdo : c.hat && hair === 'cap' ? 'short' : hair,
+    // A ski mask leaves no room for any: what comes out of it is a crop.
+    hair: masked
+      ? c.hairdo === 'bald'
+        ? 'bald'
+        : 'buzz'
+      : c.hairdo && !officer
+        ? c.hairdo
+        : c.hat && hair === 'cap'
+          ? 'short'
+          : hair,
     ...(c.hat ? { under: coverOf(c.hat) } : c.strapped ? { under: 'band' as const } : {}),
-    beard,
-    stache: !c.hairdo && !fem && !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
+    beard: beard && !masked,
+    stache: !masked && !c.hairdo && !fem && !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
     belly: c.build ? BELLY[c.build] : pick([0, 1, 1, 2] as const, 9),
     shirt: officer
       ? 0
@@ -575,13 +590,14 @@ export function createSculptBody(
       out.y += ANKLE_Y;
       return out;
     };
+    const high = (v: THREE.Vector3) => asHigh(v.y, v.z);
     const found: THREE.Vector3[] = [];
-    if (at.y >= SHIN_END) found.push(new THREE.Vector3(at.x, at.y, at.z));
-    if (back(1, _off).y <= SHOE_TOP) found.push(_off.clone());
-    const miss = (y: number) => back(withFoot(y), _off).y - y;
-    const step = (SHIN_END - SHOE_TOP) / 10;
+    if (asHigh(at.y, at.z) >= SHIN_END) found.push(new THREE.Vector3(at.x, at.y, at.z));
+    if (high(back(1, _off)) <= SHOE_TOP) found.push(_off.clone());
+    const miss = (y: number) => high(back(withFoot(y), _off)) - y;
+    const step = (SHIN_END - SHOE_TOP) / 20;
     let was = miss(SHOE_TOP);
-    for (let i = 1; i <= 10; i++) {
+    for (let i = 1; i <= 20; i++) {
       let lo = SHOE_TOP + (i - 1) * step;
       let hi = lo + step;
       const now = miss(hi);
@@ -691,7 +707,7 @@ export function createSculptBody(
       dress(geo, c, p.seg.name, data.position, data.slots, p.built, true, !!down);
     const side = ankleSide(p.seg.name);
     if (side) {
-      const skin = skinOf(data.position, side, p.mesh.scale.y)!;
+      const skin = skinOf(data.position, side, p.mesh.scale.y, p.mesh.scale.x)!;
       geo.setAttribute('skinIndex', skin[0]);
       geo.setAttribute('skinWeight', skin[1]);
     }

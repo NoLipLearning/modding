@@ -1,8 +1,8 @@
 // PREVIEW ONLY: everything a call's `stage` can use, in rows, with its name (docs/staging.md).
 // /stage.html?show=people|moves|beats|faces|holds|wears|pieces, and &turn=<radians> to walk round them.
 import * as THREE from 'three';
-import { ARMS, BEATS, BODIES, FACES, GESTURES, MOVES } from '@ci/shared';
-import { beatInfo, layBeat, posed, rollLook, type Expression, type StageBody } from '@ci/sim';
+import { ARMS, BEATS, BODIES, FACES, GESTURES, MOVES, type BigGun } from '@ci/shared';
+import { beatInfo, layBeat, posed, POSES, rollLook, type Expression, type StageBody } from '@ci/sim';
 import { HOLD_KINDS, WEAR_KINDS } from '../render/carryKit';
 import { performanceAt } from '../render/expression';
 import { createHumanView, type HumanColors } from '../render/humanView';
@@ -102,6 +102,8 @@ type Shown = {
   pose?: Partial<StageBody>;
   wear?: string;
   piece?: string;
+  /** Aiming this long gun. */
+  aim?: BigGun;
   face?: Expression;
   look?: HumanColors;
   /** A beat, this many seconds in. */
@@ -199,6 +201,25 @@ const LISTS: Record<string, Shown[]> = {
     { name: 'flamesLow', pose: { move: { name: 'rollOver', from: -1, yaw: 0 } }, wear: 'flamesLow' },
     { name: 'smoulder', pose: { move: { name: 'elbow', from: 0, yaw: 0 } }, wear: 'smoulder' },
   ],
+  // Three with ski masks, bags and long guns: held low, then aimed.
+  crew: [false, true].flatMap((aim) =>
+    (['rifle', 'lmg', 'shotgun'] as const).map((gun, i) => ({
+      name: gun,
+      pose: { hold: gun },
+      ...(aim ? { aim: gun } : {}),
+      wear: ['duffel', 'duffelFull', 'duffelRed'][i]!,
+      look: {
+        skin: [0xe0b896, 0x8a5a3c, 0xc59374][i]!,
+        top: [0x2b2e36, 0x33363c, 0x3a3f36][i]!,
+        bottom: 0x22252c,
+        hair: 0x3b2618,
+        hat: 'skiMask' as const,
+        outfit: (['workwear', 'biker', 'hoodie'] as const)[i]!,
+        build: (['average', 'stocky', 'slim'] as const)[i]!,
+        sex: 'm' as const,
+      },
+    })),
+  ),
   pieces: SET_KINDS.map((piece) => ({ name: piece, piece })),
 };
 const only = q.get('only')?.split(',');
@@ -234,8 +255,11 @@ list.forEach((s, i) => {
     v.root.rotation.y = turn;
     const p = posed(s.pose!, 0.5);
     if (s.beat) layBeat(p, s.beat.do, s.beat.at);
-    v.applyPose(p);
-    v.carry.hold(s.pose?.hold);
+    v.applyPose(s.aim ? POSES.aim : p);
+    if (s.aim) {
+      v.gun.visible = true;
+      v.tools.set(4, 0, 0, true, s.aim);
+    } else v.carry.hold(s.pose?.hold);
     v.carry.wear(s.wear ? [s.wear] : undefined);
     if (s.face)
       v.setFace(
@@ -250,7 +274,9 @@ list.forEach((s, i) => {
     for (let n = 0; n < 4; n++) v.update(100 + n / 30);
     moving.push((t) => {
       const { move } = s.pose!;
-      const p = posed(move ? { ...s.pose, move: { ...move, from: 0 } } : s.pose!, t);
+      const p = s.aim
+        ? POSES.aim.slice()
+        : posed(move ? { ...s.pose, move: { ...move, from: 0 } } : s.pose!, t);
       if (s.beat) layBeat(p, s.beat.do, t % (beatInfo(s.beat.do).secs + 0.5));
       const { arms } = s.pose!;
       const folded =

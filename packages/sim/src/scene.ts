@@ -25,7 +25,7 @@ import { nearestPlayer } from './player';
 import { COMMANDS, radioCall } from './commands';
 import { say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropPhone, pullOut, setState, startExit } from './driver/actions';
-import { PACED, paceGap, type PaceLine } from './dialogue/pace';
+import { GENTLE, isPaced, paceGap, type PaceLine } from './dialogue/pace';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff, raiseFlag } from './mission';
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, POSES, type PoseKey } from './skeleton';
@@ -133,8 +133,9 @@ function paced(
   const s = world.scene!;
   delete s.lap;
   if (!next || secs <= 0 || next.gap !== undefined || next.over !== undefined) return;
-  if (!PACED.includes(world.incident.id) || typeof next.say !== 'string') return;
-  const gap = paceGap(last, { who: next.who, text: next.say, acting: next.acting }, secs);
+  if (!isPaced(world.incident) || typeof next.say !== 'string') return;
+  const pace = paceGap(last, { who: next.who, text: next.say, acting: next.acting }, secs);
+  const gap = GENTLE.includes(world.incident.id) ? Math.max(0.2, pace) : pace;
   s.at = Math.max(world.t + 0.2, world.t + secs + gap);
   if (gap < 0) s.lap = true;
 }

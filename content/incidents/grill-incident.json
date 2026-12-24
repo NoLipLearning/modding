@@ -1232,14 +1232,14 @@
           "id": "pushed_1a",
           "steps": [
             {
-              "who": "otherMan",
-              "say": "You didn't write anything down.",
-              "acting": "suspicious"
-            },
-            {
               "who": "driver",
               "say": "I went around you.",
               "acting": "innocent, roll"
+            },
+            {
+              "who": "otherMan",
+              "say": "You didn't write anything down.",
+              "acting": "suspicious"
             }
           ],
           "next": "touched"

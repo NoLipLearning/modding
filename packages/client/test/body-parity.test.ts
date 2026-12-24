@@ -18,7 +18,7 @@ import { createHumanView, type HumanView } from '../src/render/humanView';
 
 const COLORS = { skin: 0x8a5a3c, top: 0x2d3138, bottom: 0x2b3552, hair: 0x14110f };
 
-function check(view: HumanView, skel: Skeleton, rotations: boolean) {
+function check(view: HumanView, skel: Skeleton, rotations: boolean, limp = false) {
   view.root.updateMatrixWorld(true);
   const p = new THREE.Vector3();
   const q = new THREE.Quaternion();
@@ -30,7 +30,8 @@ function check(view: HumanView, skel: Skeleton, rotations: boolean) {
       Math.abs(p.x - j.p.x) + Math.abs(p.y - j.p.y) + Math.abs(p.z - j.p.z),
       `${name} position`,
     ).toBeLessThan(1e-6);
-    if (!rotations) continue;
+    // A limp hand bends at the wrist where it meets the ground (offFloor.ts), so only its place is the sim's.
+    if (!rotations || (limp && name.startsWith('hand'))) continue;
     const e = obj.matrixWorld.elements; // column-major: X axis = e[0..2], Y = e[4..6], Z = e[8..10]
     const R = j.R; // row-major, columns are axes
     // The box rig root carries BODY_SCALE, so axes are normalised before comparing rotations.
@@ -70,7 +71,7 @@ describe('client body matches the sim skeleton', () => {
       stepRagdoll(rd, 1 / 30, i / 30, [], { minX: -40, maxX: 40, minZ: -40, maxZ: 40 }, rng);
     const skel = ragdollSkeleton(rd);
     view.applySkeleton(skel);
-    check(view, skel, true);
+    check(view, skel, true, true);
     // and back to an animated pose on the next run
     const again = forwardKinematics(POSES.sit, { x: 2, y: 0, z: 1 }, 0);
     view.applySkeleton(again);

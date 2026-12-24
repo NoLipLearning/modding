@@ -247,7 +247,8 @@ export function buildPalette(
     [Slot.belt]: c.vest ? 0x0c0c0c : 0x2a1c12,
     [Slot.buckle]: c.vest ? 0x9a9a9a : c.outfit === 'western' ? 0xe6e2d4 : 0xbfa458,
     [Slot.vest]: 0x121418,
-    [Slot.hand]: c.gloves ? 0x121212 : c.skin,
+    // Nobody wears a ski mask and leaves fingerprints.
+    [Slot.hand]: c.gloves || c.hat === 'skiMask' ? 0x121212 : c.skin,
     [Slot.hat]: c.vest ? shade(c.top, 0.7) : pick(h, 3, [0xb02a2a, 0x2a4a9a, 0x2a7a4a, 0xd8b030, 0x4a4a52]),
     ...(holeStyle() !== 'now' ? HOLE_WOUND : WOUND[goreStyle()]),
     [Slot.bone]: 0xe6dcc0,

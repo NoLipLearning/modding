@@ -1,4 +1,4 @@
-import { dist2d, levelGeometry, type Level, type Vec3 } from '@ci/shared';
+import { BIG_GUNS, dist2d, levelGeometry, type BigGun, type Level, type Vec3 } from '@ci/shared';
 import { solidTops } from '../jump';
 import { eyeOf } from '../player';
 import { above, lineOfSight } from '../raycast';
@@ -9,6 +9,7 @@ import { windupReady, windupSeconds } from '../tells';
 import { chase, driverSay, dropGun, setState } from './actions';
 import { SHOOTER_HIT } from './yelps';
 import { endDoing } from '../stage';
+import { allSuspects } from '../suspects';
 
 /**
  * Plan 13 step 7: shootouts. On a call marked `shootout`, an armed suspect with a gun fights from
@@ -202,7 +203,7 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
   if (down > s.friendsDown) {
     s.nerve -= SHOOT.friendDown * (down - s.friendsDown);
     s.friendsDown = down;
-    driverSay(world, world.rng.pick(['They got Ray!', "Man down! This ain't worth it!"]), true);
+    driverSay(world, "Man down! This ain't worth it!", true);
   }
   if (s.nerve <= 0) {
     driverSay(world, world.rng.pick(["I'm done! I'm done!", "Don't shoot! I give up!"]), true);
@@ -286,10 +287,11 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
           if (e.type === 'shot' && world.si) e.si = world.si;
         }
         s.rounds--;
-        s.left--;
-        d.fireCd = rr(world, SHOOT.gap);
+        // One blast or one long burst says what a pistol needs a few rounds for.
+        s.left -= d.big ? 2 : 1;
+        d.fireCd = rr(world, SHOOT.gap) + (d.big ? 0.4 : 0);
       }
-      if (s.left <= 0 || s.rounds <= 0 || d.flinch > 0.25) {
+      if (!d.burst && (s.left <= 0 || s.rounds <= 0 || d.flinch > 0.25)) {
         // A rusher doesn't duck: he keeps coming.
         s.phase = style === 'rusher' ? 'advance' : 'toCover';
         world.events.push({ t, type: 'shooter', phase: 'duck' });
@@ -381,8 +383,10 @@ function mayAdvance(world: World, d: Driver): boolean {
 /** The gun is in his hand and he means it. The first round still waits for the tell. */
 export function drawn(world: World, d: Driver, i: number): void {
   d.toldAt = world.t;
-  world.events.push({ t: world.t, type: 'reveal', item: 'gun', ...(i > 0 ? { si: i } : {}) });
+  world.events.push({ t: world.t, type: 'reveal', item: 'gun', ...(i > 0 || world.si ? { si: i } : {}) });
   // The one he has been holding all along is that same gun, not a second one.
+  const big = bigOf(d.stage?.hold) ?? d.extra?.gun;
+  if (big) d.big = big;
   endDoing(world, d, false);
   if (d.stage) delete d.stage.hold;
   d.gunOut = true;
@@ -393,7 +397,9 @@ export function drawn(world: World, d: Driver, i: number): void {
 }
 
 /** Holding a gun that everybody can see, without having aimed it at anyone yet (the stage's `hold`). */
-export const holdsGun = (d: Driver): boolean => d.stage?.hold === 'pistol';
+export const holdsGun = (d: Driver): boolean => d.stage?.hold === 'pistol' || !!bigOf(d.stage?.hold);
+/** The long gun a held thing is, if it is one. */
+const bigOf = (hold: string | undefined): BigGun | undefined => BIG_GUNS.find((g) => g === hold);
 
 /** A shootout call opens hot: every suspect who means to fight already has his gun out. */
 export function startShootout(world: World): void {
@@ -408,7 +414,8 @@ export function startShootout(world: World): void {
 /** Everyone still on his feet who came to fight goes for it now (a call whose shootout comes `later`). */
 export function breakOut(world: World): void {
   if (!world.incident.shootout || world.opts.rideAlong) return;
-  [world.driver, ...world.extras].forEach((d, i) => {
+  // It can be an extra's turn, and then `world.driver` is him.
+  allSuspects(world).forEach((d, i) => {
     if (d.intent !== 'fight' || d.state !== 'standing' || d.beatDone || d.hp <= 0 || d.ragdoll) return;
     if (d.extra?.unarmed) return;
     drawn(world, d, i);

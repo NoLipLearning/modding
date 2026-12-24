@@ -9,8 +9,11 @@ import { estimateLineSeconds } from '@ci/shared';
  */
 export type PaceLine = { who: string; text: string; acting?: string | undefined };
 
-/** Heard and approved on these calls first; the rest keep the old even pause until then. */
-export const PACED = ['traffic-stop', 'drunk-disorderly', 'grill-incident', 'hedge-feud', 'shoplifter'];
+/** Every ordinary call. The Real Calls keep the timing measured from their own video. */
+export const isPaced = (call: { real?: unknown }): boolean => !call.real;
+
+/** Nobody talks over a man who is thinking of killing himself. */
+export const GENTLE = ['person-in-crisis'];
 
 /** The most two lines may be heard at once: enough to sound like a row, short enough to follow. */
 export const MOST_OVER = 0.55;
