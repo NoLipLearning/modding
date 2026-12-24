@@ -96,6 +96,33 @@ export const MOVES = {
     }
     return alive(o, c, 0.7);
   },
+  /** Up on its behind with both paws in the air, swaying: praise be. Only the menu's film asks for it. */
+  praise: (c) => {
+    const o = stand(c.j);
+    sitUp(o, c.j);
+    const sway = sin(c.t * 3.1 + (c.seed % 3) * 0.12);
+    const pump = 0.5 + 0.5 * sin(c.t * 6.2 + (c.seed % 5) * 0.2);
+    o.roll = 0.12 * sway;
+    o.headX -= 0.3;
+    o.jaw = 0.1 + 0.1 * pump;
+    for (const l of [0, 1])
+      o.p[l] = [
+        (l ? 1 : -1) * 0.085 - 0.05 * sway,
+        c.j.at[B.chest]![1] + 0.33 + 0.03 * pump,
+        0.075,
+        -1.3,
+        0.2,
+      ];
+    return alive(o, c, 0.25);
+  },
+  /** Chest and chin on the ground, behind in the air. */
+  bow: (c) => {
+    const o = stand(c.j);
+    Object.assign(o, { y: -0.035, pitch: 0.42, arch: -0.05, neck: 0.12, headX: 0.12, lid: 0.8, tailX: 0.1, tailCurl: 0.1 }); // prettier-ignore
+    for (const l of [0, 1]) o.p[l]![2]! += 0.09;
+    o.tailY += 0.2 * sin(c.t * 5 + c.seed);
+    return alive(o, c, 0.1);
+  },
   eat: (c) => {
     const o = stand(c.j);
     sitUp(o, c.j);

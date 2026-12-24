@@ -9,12 +9,6 @@ export type RealCallsDeps = {
   play(id: string): void;
 };
 
-/** One line for the title screen's button. */
-export function realNote(calls: readonly Incident[]): string {
-  const n = calls.filter((c) => !c.real?.practice).length;
-  return n ? `Rebuilt from bodycam video · ${n} ${n === 1 ? 'call' : 'calls'}` : 'One practice scene so far';
-}
-
 function card(inc: Incident, d: RealCallsDeps): HTMLElement {
   const stamp = caseStamp(d.save(), inc.id);
   const root = el('article', 'realCard');
@@ -24,6 +18,11 @@ function card(inc: Incident, d: RealCallsDeps): HTMLElement {
     el('i', 'realRec'),
     el('span', '', inc.real!.practice ? 'Practice scene' : inc.briefing.caption),
   );
+  const shot = el('img', 'realShot');
+  shot.src = `./menu/calls/${inc.id}.webp`;
+  shot.alt = '';
+  shot.loading = 'lazy';
+  shot.addEventListener('error', () => shot.remove());
   const body = el('div', 'realBody');
   body.append(
     el('h3', 'realTitle', inc.title.split(':')[0]!),
@@ -45,7 +44,7 @@ function card(inc: Incident, d: RealCallsDeps): HTMLElement {
   play.dataset.act = 'play';
   play.addEventListener('click', () => d.play(inc.id));
   body.append(play);
-  root.append(tape, body);
+  root.append(tape, shot, body);
   return root;
 }
 
