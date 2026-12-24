@@ -1,5 +1,21 @@
 // PREVIEW ONLY: Eric's picks for movement: fighting the fall, dominoes, a funny way up, the slow-motion replay.
-import { Actor, P, pose, carIn, tag, name, POSES, THREE, applyImpulse, look, openSet, q, run, staggerPose, cartwheel } from './kit';
+import {
+  Actor,
+  P,
+  pose,
+  carIn,
+  tag,
+  name,
+  POSES,
+  THREE,
+  applyImpulse,
+  look,
+  openSet,
+  q,
+  run,
+  staggerPose,
+  cartwheel,
+} from './kit';
 
 const X0 = Number(q.get('x') ?? 0);
 const Z0 = Number(q.get('z') ?? 8);
@@ -10,10 +26,18 @@ const toward = (a: Actor, i: number, to: { x: number; y: number; z: number }, sp
   if (l > 0.04) applyImpulse(a.rd!, i, d, Math.min(speed, l * speed * 2.5));
 };
 /** The new part: arms go out to where the ground is coming from, or for a rail if there is one in reach. */
-export function brace(a: Actor, since: number, dir: { x: number; z: number }, rail?: { y: number; at: (p: { x: number; z: number }) => { x: number; z: number } }) {
+export function brace(
+  a: Actor,
+  since: number,
+  dir: { x: number; z: number },
+  rail?: { y: number; at: (p: { x: number; z: number }) => { x: number; z: number } },
+) {
   if (since > 1.1) return;
   const wind = Math.sin(since * 19);
-  for (const [h, sh, s] of [[P.handL, P.shoulderL, 1], [P.handR, P.shoulderR, -1]] as const) {
+  for (const [h, sh, s] of [
+    [P.handL, P.shoulderL, 1],
+    [P.handR, P.shoulderR, -1],
+  ] as const) {
     const from = a.at(sh);
     if (rail) {
       const r = rail.at(from);
@@ -24,7 +48,16 @@ export function brace(a: Actor, since: number, dir: { x: number; z: number }, ra
     }
     // First the arms go round like a windmill, then out in front of the face.
     const early = Math.max(0, 1 - since / 0.4);
-    toward(a, h, { x: from.x + dir.x * 0.42 + dir.z * s * 0.2, y: from.y - 0.25 + early * wind * s * 0.5, z: from.z + dir.z * 0.42 - dir.x * s * 0.2 }, 2.6);
+    toward(
+      a,
+      h,
+      {
+        x: from.x + dir.x * 0.42 + dir.z * s * 0.2,
+        y: from.y - 0.25 + early * wind * s * 0.5,
+        z: from.z + dir.z * 0.42 - dir.x * s * 0.2,
+      },
+      2.6,
+    );
   }
   // One foot is thrown out to save it.
   if (since < 0.45) {
@@ -60,7 +93,18 @@ export function tryUp(a: Actor, t: number, slips: number[], up: number, wobble: 
   if (t >= up) a.rise(POSES.crawl);
 }
 
-const PUSH = pose({ spineX: 0.25, shLx: -1.5, shLz: 0.05, elL: -0.1, shRx: -1.5, shRz: -0.05, elR: -0.1, hipLx: -0.45, kneeL: 0.3, hipRx: 0.35 });
+const PUSH = pose({
+  spineX: 0.25,
+  shLx: -1.5,
+  shLz: 0.05,
+  elL: -0.1,
+  shRx: -1.5,
+  shRz: -0.05,
+  elR: -0.1,
+  hipLx: -0.45,
+  kneeL: 0.3,
+  hipRx: 0.35,
+});
 export const falls = {
   /** The same shove three times, seen from the side: as it is now, fighting it, and with a rail to grab. */
   brace() {
@@ -110,8 +154,22 @@ export const falls = {
   domino() {
     const s = openSet();
     const n = 7;
-    const people = Array.from({ length: n }, (_, i) => new Actor(s, i + 1, { x: X0 + (i % 2 ? 0.1 : -0.08), y: 0, z: Z0 - i * 0.78 }, Math.PI * (i % 3 === 1 ? 0.08 : 0)));
-    const cop = new Actor(s, { skin: 0xc59374, top: 0x1b2234, bottom: 0x1b2234, hair: 0x2a2018, vest: true, gloves: true }, { x: X0, y: 0, z: Z0 + 1.25 }, Math.PI);
+    const people = Array.from(
+      { length: n },
+      (_, i) =>
+        new Actor(
+          s,
+          i + 1,
+          { x: X0 + (i % 2 ? 0.1 : -0.08), y: 0, z: Z0 - i * 0.78 },
+          Math.PI * (i % 3 === 1 ? 0.08 : 0),
+        ),
+    );
+    const cop = new Actor(
+      s,
+      { skin: 0xc59374, top: 0x1b2234, bottom: 0x1b2234, hair: 0x2a2018, vest: true, gloves: true },
+      { x: X0, y: 0, z: Z0 + 1.25 },
+      Math.PI,
+    );
     cop.act = (t, a) => a.ease(t > 0.7 && t < 1.25 ? PUSH : POSES.idle, 18);
     const hit = new Array(n).fill(Infinity) as number[];
     hit[0] = 0.9;
@@ -129,10 +187,20 @@ export const falls = {
         if (a.rd && b && hit[i + 1] === Infinity) {
           const h = a.at(P.head);
           const k = a.at(P.pelvis);
-          const near = Math.min(Math.hypot(h.x - b.pos.x, h.z - b.pos.z), Math.hypot(k.x - b.pos.x, k.z - b.pos.z));
+          const near = Math.min(
+            Math.hypot(h.x - b.pos.x, h.z - b.pos.z),
+            Math.hypot(k.x - b.pos.x, k.z - b.pos.z),
+          );
           if (near < 0.46) hit[i + 1] = t + 0.03;
         }
-        if (a.rd && t > 4.6 + i * 0.25) tryUp(a, t, i % 3 === 0 ? [5.6 + i * 0.25] : [], (i % 3 === 0 ? 7.2 : 6) + i * 0.25, i % 2 ? 0.8 : 0);
+        if (a.rd && t > 4.6 + i * 0.25)
+          tryUp(
+            a,
+            t,
+            i % 3 === 0 ? [5.6 + i * 0.25] : [],
+            (i % 3 === 0 ? 7.2 : 6) + i * 0.25,
+            i % 2 ? 0.8 : 0,
+          );
         else if (!a.rd && t > 5) tryUp(a, t, [], (i % 3 === 0 ? 7.2 : 6) + i * 0.25, i % 2 ? 0.8 : 0);
       };
     });
@@ -145,7 +213,9 @@ export const falls = {
   /** Three ways up, one of them ordinary. */
   getup() {
     const s = openSet();
-    const three = [0, 1, 2].map((i) => new Actor(s, [1, 2, 6][i]!, { x: X0 + (i - 1) * 1.7, y: 0, z: Z0 }, 0.1));
+    const three = [0, 1, 2].map(
+      (i) => new Actor(s, [1, 2, 6][i]!, { x: X0 + (i - 1) * 1.7, y: 0, z: Z0 }, 0.1),
+    );
     ['STEADY', 'WOBBLY', 'FALLS AGAIN'].forEach((n, i) => name(s, n, X0 + (i - 1) * 1.7, 2.05, Z0));
     three.forEach((a, i) => {
       let second = false;
@@ -185,7 +255,8 @@ export const falls = {
       }
       if (a.rd && t < HIT + 0.9) brace(a, t - HIT, { x: 1, z: 0 });
     };
-    const carX = (t: number) => X0 - 7.65 - (t < HIT ? (HIT - t) * V : -(V / 5) * (1 - Math.exp(-(t - HIT) * 5)));
+    const carX = (t: number) =>
+      X0 - 7.65 - (t < HIT ? (HIT - t) * V : -(V / 5) * (1 - Math.exp(-(t - HIT) * 5)));
     const clock = (u: number) => (u < 1.05 ? u : u < 6.3 ? 1.05 + (u - 1.05) * 0.22 : 2.205 + (u - 6.3));
     tag((u) => (u > 1.05 ? { left: 'FALL OF THE SHIFT', right: 'REPLAY ×0.2' } : { left: 'LIVE' }));
     run(
@@ -194,7 +265,12 @@ export const falls = {
       (t, cam) => {
         const p = a.rd ? a.at(P.pelvis) : { ...a.pos, y: 0.8 };
         const ang = -0.25 + t * 0.16;
-        look(cam, [p.x + Math.sin(ang) * 5.6, 0.7, p.z + Math.cos(ang) * 5.6], [p.x - 0.3, Math.max(0.6, p.y * 0.9), p.z], 46);
+        look(
+          cam,
+          [p.x + Math.sin(ang) * 5.6, 0.7, p.z + Math.cos(ang) * 5.6],
+          [p.x - 0.3, Math.max(0.6, p.y * 0.9), p.z],
+          46,
+        );
       },
       { clock, draw: (t) => car(carX(t), ZS, Math.PI / 2, t) },
     );

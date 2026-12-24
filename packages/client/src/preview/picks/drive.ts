@@ -1,5 +1,24 @@
 // PREVIEW ONLY: Eric's picks for driving: how it feels, runaways with a style, lawns with tyre marks, slides and dents.
-import { Actor, CAST, COP, NEW, P, THREE, applyImpulse, carIn, cartwheel, expr, heightAt, look, openSet, pose, q, run, tag, type Set } from './kit';
+import {
+  Actor,
+  CAST,
+  COP,
+  NEW,
+  P,
+  THREE,
+  applyImpulse,
+  carIn,
+  cartwheel,
+  expr,
+  heightAt,
+  look,
+  openSet,
+  pose,
+  q,
+  run,
+  tag,
+  type Set,
+} from './kit';
 import { createSkidMarks } from '../../render/skidMarks';
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -16,11 +35,14 @@ export function way(keys: Key[]) {
       // Never overshoots a stop: a car that waits must not creep back and spin round on the spot.
       const slope = (u: Key, v: Key) => (v[0] === u[0] ? 0 : (v[n] - u[n]) / (v[0] - u[0]));
       const mid = slope(p[1]!, p[2]!);
-      const ease = (m: number, side: number) => (side * mid <= 0 ? 0 : Math.sign(mid) * Math.min(Math.abs(m), 3 * Math.abs(mid), 3 * Math.abs(side)));
+      const ease = (m: number, side: number) =>
+        side * mid <= 0 ? 0 : Math.sign(mid) * Math.min(Math.abs(m), 3 * Math.abs(mid), 3 * Math.abs(side));
       const m1 = ease(slope(p[0]!, p[2]!), slope(p[0]!, p[1]!)) * h;
       const m2 = ease(slope(p[1]!, p[3]!), slope(p[2]!, p[3]!)) * h;
       const [a, b] = [k * k, k * k * k];
-      return (2 * b - 3 * a + 1) * p[1]![n] + (b - 2 * a + k) * m1 + (3 * a - 2 * b) * p[2]![n] + (b - a) * m2;
+      return (
+        (2 * b - 3 * a + 1) * p[1]![n] + (b - 2 * a + k) * m1 + (3 * a - 2 * b) * p[2]![n] + (b - a) * m2
+      );
     };
     return { x: cr(1), z: cr(2), back: !!p[1]![3] };
   };
@@ -43,7 +65,18 @@ export const drive = {
   feel() {
     const s = openSet();
     const car = carIn(s, cop);
-    const w = way([[0, 3, -52], [1, 3, -36], [2, 3, -18.5], [2.5, 2.6, -10.5], [3, 3.6, -5], [3.5, 8.5, -2.6], [4.3, 21, -2.6], [5.6, 45, -2.6]].map(([t, x, z]) => [t!, x!, z!] as Key));
+    const w = way(
+      [
+        [0, 3, -52],
+        [1, 3, -36],
+        [2, 3, -18.5],
+        [2.5, 2.6, -10.5],
+        [3, 3.6, -5],
+        [3.5, 8.5, -2.6],
+        [4.3, 21, -2.6],
+        [5.6, 45, -2.6],
+      ].map(([t, x, z]) => [t!, x!, z!] as Key),
+    );
     const marks = createSkidMarks(s.scene);
     void marks;
     // What was on the dashboard.
@@ -74,13 +107,21 @@ export const drive = {
         const k = NEW ? clamp((v - 6) / 12) : 0;
         wide += (k - wide) * 0.12;
         const j = NEW ? wide * 0.0075 + Math.min(0.012, Math.abs(lat) * 0.0009) : 0;
-        const eye = new THREE.Vector3(0.38 + Math.sin(t * 61) * j - (NEW ? Math.max(-0.12, Math.min(0.12, lat * 0.009)) : 0), 1.3 + Math.sin(t * 83) * j, -0.02 - (NEW ? long * 0.004 : 0));
+        const eye = new THREE.Vector3(
+          0.38 + Math.sin(t * 61) * j - (NEW ? Math.max(-0.12, Math.min(0.12, lat * 0.009)) : 0),
+          1.3 + Math.sin(t * 83) * j,
+          -0.02 - (NEW ? long * 0.004 : 0),
+        );
         const to = new THREE.Vector3(0.2, 1.12, 3);
         g.localToWorld(eye);
         g.localToWorld(to);
         cam.position.copy(eye);
         cam.up.set(0, 1, 0);
-        if (NEW) cam.up.applyAxisAngle(new THREE.Vector3(Math.sin(g.rotation.y), 0, Math.cos(g.rotation.y)), Math.max(-0.08, Math.min(0.08, lat * 0.006)));
+        if (NEW)
+          cam.up.applyAxisAngle(
+            new THREE.Vector3(Math.sin(g.rotation.y), 0, Math.cos(g.rotation.y)),
+            Math.max(-0.08, Math.min(0.08, lat * 0.006)),
+          );
         cam.fov = 58 + wide * 17;
         cam.near = 0.05;
         cam.lookAt(to);
@@ -133,23 +174,133 @@ export const drive = {
   runner() {
     const s = openSet();
     const who = Number(q.get('who') ?? 0);
-    const kinds = ['THE HIDER', 'THE RAMMER', 'THE PANICKER', 'THE AWFUL DRIVER', 'THE POLITE ONE', 'THE SHOW-OFF'];
+    const kinds = [
+      'THE HIDER',
+      'THE RAMMER',
+      'THE PANICKER',
+      'THE AWFUL DRIVER',
+      'THE POLITE ONE',
+      'THE SHOW-OFF',
+    ];
     const paint = [0xc9402f, 0x4a4f58, 0xf2c230, 0x4fa3d8, 0xf4e9d2, 0x8a3fc0][who]!;
     const a = carIn(s, { color: paint, type: who === 1 ? 'pickup' : who === 3 ? 'hatch' : 'sedan' });
     const b = carIn(s, cop);
     const runs: [Key[], Key[]][] = [
       // Pulls in along the kerb between parked cars and sits still. The cruiser goes by.
-      [[[0, -2.6, 24], [1.4, -2.6, 8], [2.4, -3.2, -9], [3.1, -5.1, -15.4], [3.5, -5.3, -17], [9, -5.3, -17.1]], [[0, -2.6, 46], [2, -2.6, 28], [3.8, -2.6, 8], [5.4, -2.6, -12], [7, -2.6, -34], [9, -2.6, -58]]],
+      [
+        [
+          [0, -2.6, 24],
+          [1.4, -2.6, 8],
+          [2.4, -3.2, -9],
+          [3.1, -5.1, -15.4],
+          [3.5, -5.3, -17],
+          [9, -5.3, -17.1],
+        ],
+        [
+          [0, -2.6, 46],
+          [2, -2.6, 28],
+          [3.8, -2.6, 8],
+          [5.4, -2.6, -12],
+          [7, -2.6, -34],
+          [9, -2.6, -58],
+        ],
+      ],
       // Stops dead, then comes back at you.
-      [[[0, -2.6, 16], [1.2, -2.6, 2], [1.9, -2.6, -2.5], [2.3, -2.6, -2.6, 1], [3.3, -2.6, 5.3, 1], [3.7, -2.6, 6.6], [4.3, -2.6, 6.4], [5.4, -2.6, -4], [6.5, -2.6, -20]], [[0, -2.6, 29], [1.4, -2.6, 16], [2.4, -2.6, 11.6], [3.3, -2.6, 11.2, 1], [3.7, -2.5, 12.6, 1], [4.3, -2.2, 14], [6.5, -2.2, 14]]],
+      [
+        [
+          [0, -2.6, 16],
+          [1.2, -2.6, 2],
+          [1.9, -2.6, -2.5],
+          [2.3, -2.6, -2.6, 1],
+          [3.3, -2.6, 5.3, 1],
+          [3.7, -2.6, 6.6],
+          [4.3, -2.6, 6.4],
+          [5.4, -2.6, -4],
+          [6.5, -2.6, -20],
+        ],
+        [
+          [0, -2.6, 29],
+          [1.4, -2.6, 16],
+          [2.4, -2.6, 11.6],
+          [3.3, -2.6, 11.2, 1],
+          [3.7, -2.5, 12.6, 1],
+          [4.3, -2.2, 14],
+          [6.5, -2.2, 14],
+        ],
+      ],
       // All over the road.
-      [[[0, -2.6, 20], [0.9, 2.4, 11], [1.8, -4.6, 2], [2.7, 3.6, -7], [3.4, -3.6, -14], [4.2, 2.8, -22], [5, -4.4, -30], [6, 2, -42]], [[0, -2.6, 34], [2, -2.6, 16], [4, -2.6, -6], [6, -2.6, -27]]],
+      [
+        [
+          [0, -2.6, 20],
+          [0.9, 2.4, 11],
+          [1.8, -4.6, 2],
+          [2.7, 3.6, -7],
+          [3.4, -3.6, -14],
+          [4.2, 2.8, -22],
+          [5, -4.4, -30],
+          [6, 2, -42],
+        ],
+        [
+          [0, -2.6, 34],
+          [2, -2.6, 16],
+          [4, -2.6, -6],
+          [6, -2.6, -27],
+        ],
+      ],
       // Kerb, stop, a bit of reverse, kerb.
-      [[[0, -2.6, 14], [1.2, -5.6, 6], [2, -7.6, 1.6], [2.5, -7.7, 1.2, 1], [2.9, -7.4, 1.6, 1], [3.7, -5, 5], [4.2, -5, 4.9], [5.2, -3, -1], [6.5, 1.4, -11]], [[0, -2.6, 28], [1.8, -2.6, 14], [2.8, -2.6, 10.8], [4.6, -2.6, 10.4], [6.5, -2.6, 0]]],
+      [
+        [
+          [0, -2.6, 14],
+          [1.2, -5.6, 6],
+          [2, -7.6, 1.6],
+          [2.5, -7.7, 1.2, 1],
+          [2.9, -7.4, 1.6, 1],
+          [3.7, -5, 5],
+          [4.2, -5, 4.9],
+          [5.2, -3, -1],
+          [6.5, 1.4, -11],
+        ],
+        [
+          [0, -2.6, 28],
+          [1.8, -2.6, 14],
+          [2.8, -2.6, 10.8],
+          [4.6, -2.6, 10.4],
+          [6.5, -2.6, 0],
+        ],
+      ],
       // Red light. He waits for it.
-      [[[0, -2.6, 24], [1.5, -2.6, 10.5], [2.1, -2.6, 8.4], [4.6, -2.6, 8.2], [5.6, -2.6, 2], [7, -2.6, -14]], [[0, -2.6, 36], [1.9, -2.6, 18.5], [2.6, -2.6, 14.9], [4.9, -2.6, 14.6], [6, -2.6, 8.5], [7, -2.6, -2]]],
+      [
+        [
+          [0, -2.6, 24],
+          [1.5, -2.6, 10.5],
+          [2.1, -2.6, 8.4],
+          [4.6, -2.6, 8.2],
+          [5.6, -2.6, 2],
+          [7, -2.6, -14],
+        ],
+        [
+          [0, -2.6, 36],
+          [1.9, -2.6, 18.5],
+          [2.6, -2.6, 14.9],
+          [4.9, -2.6, 14.6],
+          [6, -2.6, 8.5],
+          [7, -2.6, -2],
+        ],
+      ],
       // Round and round in the middle of the crossing.
-      [Array.from({ length: 27 }, (_, i): Key => [i * 0.25, Math.cos(i * 0.62) * 4.1, Math.sin(i * 0.62) * 4.1]), [[0, -2.6, 30], [1.5, -2.6, 17], [2.3, -2.6, 13.6], [6.5, -2.6, 13.4]]],
+      [
+        Array.from({ length: 27 }, (_, i): Key => [
+          i * 0.25,
+          Math.cos(i * 0.62) * 4.1,
+          Math.sin(i * 0.62) * 4.1,
+        ]),
+        [
+          [0, -2.6, 30],
+          [1.5, -2.6, 17],
+          [2.3, -2.6, 13.6],
+          [6.5, -2.6, 13.4],
+        ],
+      ],
     ];
     const [wa, wb] = [way(runs[who]![0]), way(runs[who]![1])];
     const say = [
@@ -167,8 +318,12 @@ export const drive = {
       return { left: kinds[who]!, ...(l ? { who: l[2], say: l[3] } : {}) };
     });
     if (who === 0)
-      for (const [i, z] of [-11, -23.2].entries()) carIn(s, { color: [0x5a7f9a, 0x6a5a48][i]!, type: 'sedan' })(-5.4, z, Math.PI, 0);
-    const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.26, 0.9, 14), new THREE.MeshLambertMaterial({ color: 0x3f6a4a }));
+      for (const [i, z] of [-11, -23.2].entries())
+        carIn(s, { color: [0x5a7f9a, 0x6a5a48][i]!, type: 'sedan' })(-5.4, z, Math.PI, 0);
+    const bin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.3, 0.26, 0.9, 14),
+      new THREE.MeshLambertMaterial({ color: 0x3f6a4a }),
+    );
     bin.castShadow = true;
     const show = who === 2;
     if (show) s.scene.add(bin);
@@ -177,7 +332,14 @@ export const drive = {
       [],
       (t, cam) => {
         const m = wa(t);
-        const f = [[4, 9, 12, -8], [3.5, 9, 17.5, 2.4], [2, 10, 15, -3], [3.5, 9, 17, 0], [3.5, 9, 18, 3], [3, 10.5, 19, 3]][who]!;
+        const f = [
+          [4, 9, 12, -8],
+          [3.5, 9, 17.5, 2.4],
+          [2, 10, 15, -3],
+          [3.5, 9, 17, 0],
+          [3.5, 9, 18, 3],
+          [3, 10.5, 19, 3],
+        ][who]!;
         const cz = who === 2 ? m.z : who === 0 ? 0 + Math.min(0, -(t - 1.5) * 2.2) : 2;
         look(cam, [f[0]! + 5, f[1]!, cz + f[2]!], [-1.6, 0, cz + f[3]!], 48);
       },
@@ -225,35 +387,53 @@ export const drive = {
     let trail: { x: number; z: number }[] | null = null;
     const [from, to] = JSON.parse(q.get('grass') ?? '[1,5]') as [number, number];
     tag(() => ({ left: 'NEW: over the lawn, with tyre marks' }));
-    run(s, [], (_t, cam) => look(cam, cam0.slice(0, 3) as [number, number, number], cam0.slice(3, 6) as [number, number, number], cam0[6] ?? 50), {
-      tick: (t) => {
-        const m = wa(t);
-        const on = t > from && t < to;
-        trail = mud.track({ pos: { x: m.x, z: m.z }, yaw: m.yaw }, on, trail);
-        if (on)
-          for (let i = 0; i < 2; i++) {
-            const c = clods[nth++ % clods.length]!;
-            const side = i ? 0.8 : -0.8;
-            Object.assign(c, { x: m.x - Math.sin(m.yaw) * 1.5 + Math.cos(m.yaw) * side, y: 0.15, z: m.z - Math.cos(m.yaw) * 1.5 - Math.sin(m.yaw) * side, vx: -Math.sin(m.yaw) * 3 + Math.sin(nth * 7) * 1.2, vy: 3 + (nth % 5) * 0.4, vz: -Math.cos(m.yaw) * 3 + Math.cos(nth * 5) * 1.2 });
+    run(
+      s,
+      [],
+      (_t, cam) =>
+        look(
+          cam,
+          cam0.slice(0, 3) as [number, number, number],
+          cam0.slice(3, 6) as [number, number, number],
+          cam0[6] ?? 50,
+        ),
+      {
+        tick: (t) => {
+          const m = wa(t);
+          const on = t > from && t < to;
+          trail = mud.track({ pos: { x: m.x, z: m.z }, yaw: m.yaw }, on, trail);
+          if (on)
+            for (let i = 0; i < 2; i++) {
+              const c = clods[nth++ % clods.length]!;
+              const side = i ? 0.8 : -0.8;
+              Object.assign(c, {
+                x: m.x - Math.sin(m.yaw) * 1.5 + Math.cos(m.yaw) * side,
+                y: 0.15,
+                z: m.z - Math.cos(m.yaw) * 1.5 - Math.sin(m.yaw) * side,
+                vx: -Math.sin(m.yaw) * 3 + Math.sin(nth * 7) * 1.2,
+                vy: 3 + (nth % 5) * 0.4,
+                vz: -Math.cos(m.yaw) * 3 + Math.cos(nth * 5) * 1.2,
+              });
+            }
+          for (const c of clods) {
+            c.vy -= 9.8 / 30;
+            c.x += c.vx / 30;
+            c.y += c.vy / 30;
+            c.z += c.vz / 30;
           }
-        for (const c of clods) {
-          c.vy -= 9.8 / 30;
-          c.x += c.vx / 30;
-          c.y += c.vy / 30;
-          c.z += c.vz / 30;
-        }
+        },
+        draw: (t) => {
+          const m = wa(t);
+          a(m.x, m.z, m.yaw, t);
+          const k = wb(Math.max(0, t - 1.35));
+          b(k.x, k.z, k.yaw, t, true);
+          for (const c of clods) {
+            c.m.visible = c.y > 0;
+            c.m.position.set(c.x, c.y + heightAt(s.level, c.x, c.z), c.z);
+          }
+        },
       },
-      draw: (t) => {
-        const m = wa(t);
-        a(m.x, m.z, m.yaw, t);
-        const k = wb(Math.max(0, t - 1.35));
-        b(k.x, k.z, k.yaw, t, true);
-        for (const c of clods) {
-          c.m.visible = c.y > 0;
-          c.m.position.set(c.x, c.y + heightAt(s.level, c.x, c.z), c.z);
-        }
-      },
-    });
+    );
   },
   /** Handbrake: the back end comes round, and the bin leaves a dent. */
   slide() {
@@ -268,18 +448,29 @@ export const drive = {
       return { x: -9 + go * 11 + e * 6.2 - 3, z: 1.5 + e * 1.2, yaw: Math.PI / 2 + e * 2.75 };
     };
     let bent = false;
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.27, 0.95, 16), new THREE.MeshLambertMaterial({ color: 0x3f6a4a }));
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.27, 0.95, 16),
+      new THREE.MeshLambertMaterial({ color: 0x3f6a4a }),
+    );
     pole.castShadow = true;
     s.scene.add(pole);
     const T = 2.35;
-    tag((t) => ({ left: 'LATER: handbrake slide', ...(t > 3.6 && t < 5.6 ? { who: 'Officer', say: 'That was there before.' } : {}) }));
+    tag((t) => ({
+      left: 'LATER: handbrake slide',
+      ...(t > 3.6 && t < 5.6 ? { who: 'Officer', say: 'That was there before.' } : {}),
+    }));
     run(
       s,
       [],
       (t, cam) => {
         const k = clamp((t - 3) / 1);
         const m = at(9);
-        look(cam, [m.x - 5 + 5.6 * k, 3.4 - 1.9 * k, m.z + 7.4 - 3.3 * k], [m.x - 1.8 + 2.2 * k, 0.75, m.z], 46);
+        look(
+          cam,
+          [m.x - 5 + 5.6 * k, 3.4 - 1.9 * k, m.z + 7.4 - 3.3 * k],
+          [m.x - 1.8 + 2.2 * k, 0.75, m.z],
+          46,
+        );
       },
       {
         draw: (t) => {
@@ -295,9 +486,17 @@ export const drive = {
           pole.rotation.set(f ? Math.min(f, 0.95) * 5 : 0, 0, f ? Math.min(f, 0.95) * 1.65 : 0);
           if (t > T && !bent) {
             bent = true;
-            dent(car.v.group, new THREE.Vector3(0.98, 0.78, -1.5), 0.55, new THREE.Vector3(-0.13, 0.02, 0.03));
+            dent(
+              car.v.group,
+              new THREE.Vector3(0.98, 0.78, -1.5),
+              0.55,
+              new THREE.Vector3(-0.13, 0.02, 0.03),
+            );
             for (let i = 0; i < 7; i++) {
-              const sc = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.008, 0.2 + (i % 3) * 0.13), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x9fb8a4 : 0xc9ccd4 }));
+              const sc = new THREE.Mesh(
+                new THREE.BoxGeometry(0.004, 0.008, 0.2 + (i % 3) * 0.13),
+                new THREE.MeshBasicMaterial({ color: i % 2 ? 0x9fb8a4 : 0xc9ccd4 }),
+              );
               sc.position.set(0.985, 0.72 + i * 0.035, -1.45 + (i % 4) * 0.09);
               sc.rotation.x = 0.12;
               car.v.group.add(sc);

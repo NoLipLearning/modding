@@ -7,7 +7,26 @@ import { buildFireEngine } from '../../render/fireEngine';
 import { CREW_LOOKS } from '../../render/fireCrewKit';
 import { fire } from '../../render/fireKit';
 import { createDrops } from '../../render/water/waterDrops';
-import { Actor, CAST, COP, NEW, P, POSES, THREE, applyImpulse, carIn, cartwheel, expr, heightAt, look, openSet, pose, run, tag, type Set } from './kit';
+import {
+  Actor,
+  CAST,
+  COP,
+  NEW,
+  P,
+  POSES,
+  THREE,
+  applyImpulse,
+  carIn,
+  cartwheel,
+  expr,
+  heightAt,
+  look,
+  openSet,
+  pose,
+  run,
+  tag,
+  type Set,
+} from './kit';
 import { tryUp } from './falls';
 import { give } from './fights';
 import type { HumanColors } from '../../render/humanView';
@@ -63,7 +82,12 @@ export const crews = {
         const k = clamp((t - 0.3) / 2.2);
         const turn = ease((t - 1.3) / 1.1);
         const go = Math.max(0, t - 2.4);
-        return { x: X - go * 1.1 - turn * 0.25, z: 1.7 - k * 2.75, yaw: Math.PI + (turn * Math.PI) / 2, tilt: 0 };
+        return {
+          x: X - go * 1.1 - turn * 0.25,
+          z: 1.7 - k * 2.75,
+          yaw: Math.PI + (turn * Math.PI) / 2,
+          tilt: 0,
+        };
       }
       const up = ease((t - 0.9) / 0.8) * (1 - ease((t - 4.1) / 0.8));
       const k = ease((t - 0.2) / 2.6);
@@ -97,7 +121,10 @@ export const crews = {
       c.a.mouth = NEW && t > 3.3 && t < 4 ? talk(t) : 0;
       c.put(t, g.x, g.z, g.yaw, g.tilt);
     };
-    run(s, [m0, m1], (_t, cam) => look(cam, [5.3, 1.95, -1.85], [1.5, 0.7, -0.75], 58), { tick: place, draw: place });
+    run(s, [m0, m1], (_t, cam) => look(cam, [5.3, 1.95, -1.85], [1.5, 0.7, -0.75], 58), {
+      tick: place,
+      draw: place,
+    });
   },
   /** Running round the engine: the hand goes into the paint, or stays out of it. */
   hands() {
@@ -122,8 +149,14 @@ export const crews = {
     const pal = new Actor(s, CAST[4]!, { x: 1.35, y: 0, z: Z + 0.35 }, -1.5);
     const ring = () => {
       const g = new THREE.Group();
-      const dough = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.028, 12, 22), new THREE.MeshLambertMaterial({ color: 0xc98a4a }));
-      const ice = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.0285, 12, 22).scale(1, 1, 0.8), new THREE.MeshLambertMaterial({ color: 0xf07fb4 }));
+      const dough = new THREE.Mesh(
+        new THREE.TorusGeometry(0.052, 0.028, 12, 22),
+        new THREE.MeshLambertMaterial({ color: 0xc98a4a }),
+      );
+      const ice = new THREE.Mesh(
+        new THREE.TorusGeometry(0.052, 0.0285, 12, 22).scale(1, 1, 0.8),
+        new THREE.MeshLambertMaterial({ color: 0xf07fb4 }),
+      );
       ice.position.z = 0.009;
       g.add(dough, ice);
       g.traverse((o) => (o.castShadow = true));
@@ -136,8 +169,16 @@ export const crews = {
     const T = 3.1;
     const HOLD = pose({ shRx: -0.75, shRz: -0.42, elR: -0.75, shLx: -0.2, elL: -0.4 });
     cop.act = (t) => {
-      cop.ease(t < T + 1.2 ? HOLD : t < T + 2.4 ? pose({ shRx: -1.0, shRz: -0.2, elR: -1.15, headX: 0.3 }) : HOLD, 6);
-      cop.look = t < T + 0.8 ? { x: 1.35, z: Z + 0.35 } : t < T + 2.1 ? { x: -0.75, z: Z + 0.6, y: 0.9 } : { x: -1.5, z: Z + 1.7, y: 0.3 };
+      cop.ease(
+        t < T + 1.2 ? HOLD : t < T + 2.4 ? pose({ shRx: -1.0, shRz: -0.2, elR: -1.15, headX: 0.3 }) : HOLD,
+        6,
+      );
+      cop.look =
+        t < T + 0.8
+          ? { x: 1.35, z: Z + 0.35 }
+          : t < T + 2.1
+            ? { x: -0.75, z: Z + 0.6, y: 0.9 }
+            : { x: -1.5, z: Z + 1.7, y: 0.3 };
       cop.mouth = t > 0.4 && t < 2.6 ? talk(t) : 0;
       if (t > T + 1.1) cop.face ??= expr('confused', t);
     };
@@ -148,35 +189,43 @@ export const crews = {
     };
     tag((t) => ({
       left: 'NEW: the dog has a habit',
-      ...(t > 0.4 && t < 2.6 ? { who: 'Officer', say: "He's the most disciplined animal on the force." } : t > T + 1.5 && t < T + 3 ? { who: 'Officer', say: 'I had a donut.' } : {}),
+      ...(t > 0.4 && t < 2.6
+        ? { who: 'Officer', say: "He's the most disciplined animal on the force." }
+        : t > T + 1.5 && t < T + 3
+          ? { who: 'Officer', say: 'I had a donut.' }
+          : {}),
     }));
     const mouth = new THREE.Vector3();
-    run(
-      s,
-      [cop, pal],
-      (_t, cam) => look(cam, [0.35, 1.25, Z + 4], [-0.1, 0.72, Z + 0.4], 42),
-      {
-        draw: (t) => {
-          const near = { x: -0.92, z: Z + 0.72 };
-          const go = ease((t - T - 0.25) / 1.3);
-          const step = ease((t - T + 0.45) / 0.5);
-          const at = { x: -1.35 + 0.42 * step - go * 0.75, z: Z + 1.15 - 0.42 * step + go * 0.55, yaw: go > 0.02 ? 2.35 - 2.2 * ease(go * 3) : 2.35 };
-          void near;
-          dog.update(t, t < T - 0.45 ? 'sit' : go > 0.98 ? (t > T + 2.4 ? 'sit' : 'play') : 'stand', { ...at, up: 0 }, { x: cop.pos.x, z: cop.pos.z });
-          s.scene.updateMatrixWorld(true);
-          const hand = (cop.v.pivots as Record<string, THREE.Object3D>).handR ?? cop.v.pivots.elbowR!;
-          if (t < T) {
-            hand.getWorldPosition(held.position);
-            held.position.y += 0.06;
-            held.position.z += 0.05;
-            held.rotation.set(0, 0.5, 0);
-          } else if (dog.mouth(mouth)) {
-            held.position.copy(mouth);
-            held.rotation.set(0.4, dog.root.rotation.y, 0);
-          }
-        },
+    run(s, [cop, pal], (_t, cam) => look(cam, [0.35, 1.25, Z + 4], [-0.1, 0.72, Z + 0.4], 42), {
+      draw: (t) => {
+        const near = { x: -0.92, z: Z + 0.72 };
+        const go = ease((t - T - 0.25) / 1.3);
+        const step = ease((t - T + 0.45) / 0.5);
+        const at = {
+          x: -1.35 + 0.42 * step - go * 0.75,
+          z: Z + 1.15 - 0.42 * step + go * 0.55,
+          yaw: go > 0.02 ? 2.35 - 2.2 * ease(go * 3) : 2.35,
+        };
+        void near;
+        dog.update(
+          t,
+          t < T - 0.45 ? 'sit' : go > 0.98 ? (t > T + 2.4 ? 'sit' : 'play') : 'stand',
+          { ...at, up: 0 },
+          { x: cop.pos.x, z: cop.pos.z },
+        );
+        s.scene.updateMatrixWorld(true);
+        const hand = (cop.v.pivots as Record<string, THREE.Object3D>).handR ?? cop.v.pivots.elbowR!;
+        if (t < T) {
+          hand.getWorldPosition(held.position);
+          held.position.y += 0.06;
+          held.position.z += 0.05;
+          held.rotation.set(0, 0.5, 0);
+        } else if (dog.mouth(mouth)) {
+          held.position.copy(mouth);
+          held.rotation.set(0.4, dog.root.rotation.y, 0);
+        }
       },
-    );
+    });
   },
   /** The medic has views on your parking. */
   parking() {
@@ -204,7 +253,11 @@ export const crews = {
     };
     tag((t) => ({
       left: 'NEW: the medic has a habit',
-      ...(t > 0.6 && t < 2.8 ? { who: 'Medic', say: 'Two wheels on the road this time.' } : t > 3.2 && t < 5.2 ? { who: 'Medic', say: "I'm writing down four." } : {}),
+      ...(t > 0.6 && t < 2.8
+        ? { who: 'Medic', say: 'Two wheels on the road this time.' }
+        : t > 3.2 && t < 5.2
+          ? { who: 'Medic', say: "I'm writing down four." }
+          : {}),
     }));
     run(s, [m, cop], (_t, cam) => look(cam, [1.5, 1.7, Z + 5.4], [4.7, 0.75, Z + 0.3], 46));
   },
@@ -219,15 +272,31 @@ export const crews = {
     ff.look = { x: cop.pos.x, z: cop.pos.z };
     const drops = createDrops(1600);
     s.scene.add(drops.mesh);
-    const blaze = fire('binFire', [[0, 0, 0.9], [0.2, 0.12, 0.6], [-0.2, -0.05, 0.7], [0.05, -0.2, 0.6]].map(([x, z, h]) => ({ x: x!, y: 0.75, z: z!, h: h! })), 3.4, 7);
+    const blaze = fire(
+      'binFire',
+      [
+        [0, 0, 0.9],
+        [0.2, 0.12, 0.6],
+        [-0.2, -0.05, 0.7],
+        [0.05, -0.2, 0.6],
+      ].map(([x, z, h]) => ({ x: x!, y: 0.75, z: z!, h: h! })),
+      3.4,
+      7,
+    );
     blaze.group.position.set(F.x, 0, F.z);
     s.scene.add(blaze.group);
-    const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.28, 0.85, 18), new THREE.MeshLambertMaterial({ color: 0x3f5a46 }));
+    const bin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.34, 0.28, 0.85, 18),
+      new THREE.MeshLambertMaterial({ color: 0x3f5a46 }),
+    );
     bin.position.set(F.x, 0.42, F.z);
     bin.castShadow = true;
     s.scene.add(bin);
     // The hose itself, along the road and up to his hands.
-    const pipe = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ color: 0xe8d9a8 }));
+    const pipe = new THREE.Mesh(
+      new THREE.BufferGeometry(),
+      new THREE.MeshLambertMaterial({ color: 0xe8d9a8 }),
+    );
     pipe.castShadow = true;
     s.scene.add(pipe);
     let last = 0;
@@ -255,7 +324,11 @@ export const crews = {
     };
     tag((t) => ({
       left: 'NEW: you hold the hose',
-      ...(t > 0.4 && t < 2 ? { who: 'Chief', say: "Lean into it. No, into it." } : t > 4.4 && t < 6.2 ? { who: 'Chief', say: 'Everybody does that once.' } : {}),
+      ...(t > 0.4 && t < 2
+        ? { who: 'Chief', say: 'Lean into it. No, into it.' }
+        : t > 4.4 && t < 6.2
+          ? { who: 'Chief', say: 'Everybody does that once.' }
+          : {}),
     }));
     run(s, [cop, ff], (_t, cam) => look(cam, [0.4, 2.0, Z + 6.6], [0.4, 0.85, Z - 0.2], 46), {
       draw: (t) => {
@@ -264,13 +337,23 @@ export const crews = {
         const on = t > 0.5 && t < 6;
         const free = t > T;
         const yaw = free ? 1.6 + Math.sin(t * 9) * 1.5 : cop.yaw;
-        const nose = free ? { x: -2.0 + Math.sin(t * 7) * 0.3, y: 0.5 + Math.abs(Math.sin(t * 8)) * 0.5, z: Z + 0.2 } : { x: cop.pos.x + Math.sin(yaw) * 0.55, y: 0.92, z: cop.pos.z + Math.cos(yaw) * 0.55 };
+        const nose = free
+          ? { x: -2.0 + Math.sin(t * 7) * 0.3, y: 0.5 + Math.abs(Math.sin(t * 8)) * 0.5, z: Z + 0.2 }
+          : { x: cop.pos.x + Math.sin(yaw) * 0.55, y: 0.92, z: cop.pos.z + Math.cos(yaw) * 0.55 };
         if (on)
           for (let i = 0; i < 9; i++) {
             const b = (i / 9) * dt;
             const v = 10;
             const up = free ? 4 : 2.3;
-            drops.throw(nose.x + Math.sin(yaw) * v * b, nose.y, nose.z + Math.cos(yaw) * v * b, Math.sin(yaw) * v + rnd() * 0.25, up + rnd() * 0.25, Math.cos(yaw) * v + rnd() * 0.25, 0.055);
+            drops.throw(
+              nose.x + Math.sin(yaw) * v * b,
+              nose.y,
+              nose.z + Math.cos(yaw) * v * b,
+              Math.sin(yaw) * v + rnd() * 0.25,
+              up + rnd() * 0.25,
+              Math.cos(yaw) * v + rnd() * 0.25,
+              0.055,
+            );
           }
         drops.update(dt, s.camera.position);
         blaze.draw(t, 1, 1);
@@ -278,7 +361,11 @@ export const crews = {
           new THREE.Vector3(-6.5, 0.05, Z + 1.6),
           new THREE.Vector3(-4.6, 0.05, Z + 1.1),
           new THREE.Vector3(-3.2, 0.05, Z - 0.6),
-          new THREE.Vector3(nose.x - Math.sin(yaw) * 0.9, Math.max(0.05, nose.y - 0.45), nose.z - Math.cos(yaw) * 0.9),
+          new THREE.Vector3(
+            nose.x - Math.sin(yaw) * 0.9,
+            Math.max(0.05, nose.y - 0.45),
+            nose.z - Math.cos(yaw) * 0.9,
+          ),
           new THREE.Vector3(nose.x - Math.sin(yaw) * 0.15, nose.y - 0.03, nose.z - Math.cos(yaw) * 0.15),
         ]);
         pipe.geometry.dispose();
@@ -311,12 +398,23 @@ export const crews = {
     };
     tag((t) => ({
       left: 'NEW: you push the stretcher',
-      ...(t > 0.3 && t < 1.8 ? { who: 'Medic', say: "It's a sprained wrist!" } : t > 2 && t < 3.6 ? { who: 'Patient', say: 'Go faster!' } : {}),
+      ...(t > 0.3 && t < 1.8
+        ? { who: 'Medic', say: "It's a sprained wrist!" }
+        : t > 2 && t < 3.6
+          ? { who: 'Patient', say: 'Go faster!' }
+          : {}),
     }));
     run(s, [cop, m], (t, cam) => look(cam, [x(t) - 0.2, 1.55, Z + 4.7], [x(t) - 0.9, 0.75, Z], 46), {
       draw: (t) => {
         c.a.mouth = t > 2 && t < 3 ? talk(t) : 0;
-        c.put(t, x(t), Z + Math.sin(t * 3 + 0.4) * 0.14, Math.PI / 2 + Math.sin(t * 3) * 0.09, 0, Math.sin(t * 7) * 0.05);
+        c.put(
+          t,
+          x(t),
+          Z + Math.sin(t * 3 + 0.4) * 0.14,
+          Math.PI / 2 + Math.sin(t * 3) * 0.09,
+          0,
+          Math.sin(t * 7) * 0.05,
+        );
       },
     });
   },
@@ -375,7 +473,15 @@ export const crews = {
     };
     tag((t) => ({
       left: 'NEW: the countdown',
-      ...(t > 0.9 && t < 1.7 ? { who: 'Medic', say: 'Three!' } : t >= 1.7 && t < 2.5 ? { who: 'Medic', say: 'Two! Hands off him!' } : t >= 2.5 && t < T ? { who: 'Medic', say: 'One! CLEAR!' } : t > 5.2 && t < 6.8 ? { who: 'Patient', say: 'I was asleep.' } : {}),
+      ...(t > 0.9 && t < 1.7
+        ? { who: 'Medic', say: 'Three!' }
+        : t >= 1.7 && t < 2.5
+          ? { who: 'Medic', say: 'Two! Hands off him!' }
+          : t >= 2.5 && t < T
+            ? { who: 'Medic', say: 'One! CLEAR!' }
+            : t > 5.2 && t < 6.8
+              ? { who: 'Patient', say: 'I was asleep.' }
+              : {}),
     }));
     run(s, [p, m, cop, by], (_t, cam) => look(cam, [0.1, 1.7, Z + 4.4], [-0.1, 0.6, Z - 0.2], 44));
   },

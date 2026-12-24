@@ -85,10 +85,7 @@ export class Actor {
     public pos: { x: number; y: number; z: number },
     public yaw = 0,
   ) {
-    this.v = createHumanView(
-      typeof look === 'number' ? { ...CAST[look % CAST.length]! } : look,
-      s.scene,
-    );
+    this.v = createHumanView(typeof look === 'number' ? { ...CAST[look % CAST.length]! } : look, s.scene);
     this.pos.y = heightAt(s.level, pos.x, pos.z);
     this.prevPos = { ...this.pos };
   }
@@ -166,8 +163,15 @@ export class Actor {
 }
 
 /** The cast: every skin, men unless a scene says otherwise. */
-const man = (skin: number, hair: number, hairdo: string, outfit: string, top: number, bottom: number, more: object = {}) =>
-  ({ skin, hair, hairdo, outfit, top, bottom, sex: 'm', ...more }) as unknown as HumanColors;
+const man = (
+  skin: number,
+  hair: number,
+  hairdo: string,
+  outfit: string,
+  top: number,
+  bottom: number,
+  more: object = {},
+) => ({ skin, hair, hairdo, outfit, top, bottom, sex: 'm', ...more }) as unknown as HumanColors;
 export const CAST: HumanColors[] = [
   man(0xe8b58c, 0x5a3a20, 'short', 'tee', 0xc9402f, 0x2c3a5c),
   man(0xf0c6a2, 0xb5762c, 'curly', 'hoodie', 0x3f7f5a, 0x3a3f4a),
@@ -186,7 +190,12 @@ export function run(
   s: Set,
   actors: Actor[],
   shot: (t: number, cam: THREE.PerspectiveCamera) => void,
-  more: { tick?: (t: number) => void; draw?: (t: number) => void; boxes?: unknown[]; clock?: (t: number) => number } = {},
+  more: {
+    tick?: (t: number) => void;
+    draw?: (t: number) => void;
+    boxes?: unknown[];
+    clock?: (t: number) => number;
+  } = {},
 ) {
   let n = 0;
   const rng = createRng(7);
@@ -287,9 +296,24 @@ export function tag(f: (t: number) => { left?: string; right?: string; say?: str
       const u = H / 540;
       for (const n of names) {
         const v = n.at.clone().project(n.s.camera);
-        if (v.z < 1) pill(n.text, ((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, n.size, 'center', n.text.startsWith('NEW') ? '#12723f' : '#10141ce0');
+        if (v.z < 1)
+          pill(
+            n.text,
+            ((v.x + 1) / 2) * W,
+            ((1 - v.y) / 2) * H,
+            n.size,
+            'center',
+            n.text.startsWith('NEW') ? '#12723f' : '#10141ce0',
+          );
       }
-      function pill(text: string, x: number, y: number, size: number, align: 'left' | 'right' | 'center', bg: string) {
+      function pill(
+        text: string,
+        x: number,
+        y: number,
+        size: number,
+        align: 'left' | 'right' | 'center',
+        bg: string,
+      ) {
         g.font = `800 ${size * u}px "DejaVu Sans", system-ui, sans-serif`;
         g.textBaseline = 'middle';
         const w = g.measureText(text).width + size * u;
@@ -303,7 +327,8 @@ export function tag(f: (t: number) => { left?: string; right?: string; say?: str
         g.textAlign = 'left';
         g.fillText(text, l + (size / 2) * u, y + h / 2 + u);
       }
-      if (o.left) pill(o.left, 16 * u, 16 * u, 26, 'left', o.left.startsWith('NEW') ? '#12723f' : '#10141ce0');
+      if (o.left)
+        pill(o.left, 16 * u, 16 * u, 26, 'left', o.left.startsWith('NEW') ? '#12723f' : '#10141ce0');
       if (o.right) pill(o.right, W - 16 * u, 16 * u, 22, 'right', '#a11d1de0');
       if (o.say) pill((o.who ? o.who + ': ' : '') + o.say, W / 2, H - 62 * u, 25, 'center', '#10141ce0');
     },
@@ -311,4 +336,11 @@ export function tag(f: (t: number) => { left?: string; right?: string; say?: str
 }
 export const NEW = q.get('v') !== 'now';
 /** Everybody's own patrol uniform. */
-export const COP = { skin: 0xc59374, top: 0x1b2234, bottom: 0x1b2234, hair: 0x2a2018, vest: true, gloves: true };
+export const COP = {
+  skin: 0xc59374,
+  top: 0x1b2234,
+  bottom: 0x1b2234,
+  hair: 0x2a2018,
+  vest: true,
+  gloves: true,
+};

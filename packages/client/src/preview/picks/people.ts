@@ -1,5 +1,21 @@
 // PREVIEW ONLY: Eric's picks for people: turning to whoever talks, the face going first, clothes going wrong.
-import { Actor, COP, NEW, POSES, THREE, expr, look, openSet, pose, CAST, q, run, tag, name, type Set } from './kit';
+import {
+  Actor,
+  COP,
+  NEW,
+  POSES,
+  THREE,
+  expr,
+  look,
+  openSet,
+  pose,
+  CAST,
+  q,
+  run,
+  tag,
+  name,
+  type Set,
+} from './kit';
 import type { HumanColors } from '../../render/humanView';
 
 const X = 0;
@@ -10,10 +26,16 @@ const talk = (t: number) => Math.max(0, Math.sin(t * 17) * 0.5 + Math.sin(t * 11
 function shoe(s: Set, x: number, z: number, yaw: number, color: number) {
   const m = new THREE.MeshLambertMaterial({ color });
   const g = new THREE.Group();
-  const sole = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.13, 4, 10).rotateX(Math.PI / 2).scale(1, 0.62, 1), m);
+  const sole = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.055, 0.13, 4, 10).rotateX(Math.PI / 2).scale(1, 0.62, 1),
+    m,
+  );
   const top = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.058, 0.09, 12), m);
   top.position.set(0, 0.05, -0.06);
-  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.04, 12).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x111111 }));
+  const hole = new THREE.Mesh(
+    new THREE.CircleGeometry(0.04, 12).rotateX(-Math.PI / 2),
+    new THREE.MeshLambertMaterial({ color: 0x111111 }),
+  );
   hole.position.set(0, 0.096, -0.06);
   g.add(sole, top, hole);
   g.traverse((o) => (o.castShadow = true));
@@ -33,8 +55,17 @@ export const people = {
       [6.3, 7.8, 'Old man', "It's the dog's."],
     ];
     const speaker = [2, 0, 4, 3];
-    const spots: [number, number][] = [[-1.7, 0.5], [-0.95, -0.7], [0, -1.05], [1.05, -0.65], [1.75, 0.55]];
-    const five = spots.map(([x, z], i) => new Actor(s, i === 4 ? COP : [6, 3, 1, 4][i]!, { x: X + x, y: 0, z: Z + z }, Math.atan2(-x, 0.9 - z)));
+    const spots: [number, number][] = [
+      [-1.7, 0.5],
+      [-0.95, -0.7],
+      [0, -1.05],
+      [1.05, -0.65],
+      [1.75, 0.55],
+    ];
+    const five = spots.map(
+      ([x, z], i) =>
+        new Actor(s, i === 4 ? COP : [6, 3, 1, 4][i]!, { x: X + x, y: 0, z: Z + z }, Math.atan2(-x, 0.9 - z)),
+    );
     const home = five.map((a) => a.yaw);
     tag((t) => {
       const l = lines.find((e) => t >= e[0] && t < e[1]);
@@ -69,7 +100,11 @@ export const people = {
     const F = NEW ? 2.05 : 2.75;
     tag((t) => ({
       left: NEW ? 'NEW: the face goes first' : 'NOW: face and words together',
-      ...(t > 0.4 && t < 2.2 ? { who: 'Officer', say: 'Your wife says you live here.' } : t > 2.75 && t < 4.3 ? { who: 'Him', say: 'Which wife?' } : {}),
+      ...(t > 0.4 && t < 2.2
+        ? { who: 'Officer', say: 'Your wife says you live here.' }
+        : t > 2.75 && t < 4.3
+          ? { who: 'Him', say: 'Which wife?' }
+          : {}),
     }));
     a.look = { x: X + 0.1, z: Z + 3, y: 1.3 };
     a.act = (t) => {
@@ -85,23 +120,28 @@ export const people = {
   clothes() {
     const s = openSet();
     const base = (n: number, o: Partial<HumanColors>) => ({ ...CAST[n]!, ...o });
-    const looks: HumanColors[] = [
-      base(0, {}),
-      base(2, { top: 0x3f7f9a }),
-      base(6, {}),
-      { ...COP },
-    ];
-    const four = looks.map((l, i) => new Actor(s, l, { x: X + (i - 1.5) * 1.15, y: 0, z: Z }, [0.15, 0.1, 0.35, -0.3][i]!));
-    ['LOST A SHOE', 'LOST THE PANTS', 'LOST HIS HARD HAT', 'FOUND A HARD HAT'].forEach((n, i) => name(s, n, X + (i - 1.5) * 1.15, i % 2 ? 1.98 : 2.2, Z, 20));
+    const looks: HumanColors[] = [base(0, {}), base(2, { top: 0x3f7f9a }), base(6, {}), { ...COP }];
+    const four = looks.map(
+      (l, i) => new Actor(s, l, { x: X + (i - 1.5) * 1.15, y: 0, z: Z }, [0.15, 0.1, 0.35, -0.3][i]!),
+    );
+    ['LOST A SHOE', 'LOST THE PANTS', 'LOST HIS HARD HAT', 'FOUND A HARD HAT'].forEach((n, i) =>
+      name(s, n, X + (i - 1.5) * 1.15, i % 2 ? 1.98 : 2.2, Z, 20),
+    );
     four[0]!.v.carry.wear(['sockL']);
     four[1]!.v.setPants(true);
     // A plain yellow hard hat, a little too small for him.
     const yellow = new THREE.MeshLambertMaterial({ color: 0xf2c21a });
     const hat = new THREE.Group();
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.235, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.82, 1.1), yellow);
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.235, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.82, 1.1),
+      yellow,
+    );
     const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.275, 0.022, 28).scale(1, 1, 1.16), yellow);
     brim.position.z = 0.025;
-    const ridge = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.02, 8, 24, Math.PI).rotateY(Math.PI / 2).scale(1, 0.86, 1.1), yellow);
+    const ridge = new THREE.Mesh(
+      new THREE.TorusGeometry(0.225, 0.02, 8, 24, Math.PI).rotateY(Math.PI / 2).scale(1, 0.86, 1.1),
+      yellow,
+    );
     hat.add(dome, brim, ridge);
     hat.traverse((o) => (o.castShadow = true));
     hat.scale.setScalar(1.24);
@@ -114,7 +154,11 @@ export const people = {
       a.face = expr(faces[i]!, 0);
       a.act = (t) => {
         if (i === 0) a.look = t % 5 < 2.6 ? { x: X - 1.35, z: Z + 0.75, y: 0 } : { x: X, z: Z + 6 };
-        if (i === 1) a.ease(pose({ shLx: -0.55, shLz: -0.3, elL: -0.75, shRx: -0.55, shRz: 0.3, elR: -0.75, spineX: 0.12 }), 6);
+        if (i === 1)
+          a.ease(
+            pose({ shLx: -0.55, shLz: -0.3, elL: -0.75, shRx: -0.55, shRz: 0.3, elR: -0.75, spineX: 0.12 }),
+            6,
+          );
         if (i === 2) a.look = { x: four[3]!.pos.x, z: four[3]!.pos.z, y: 1.5 };
         if (i === 3) a.look = { x: X, z: Z + 6 };
       };
@@ -134,12 +178,35 @@ export const people = {
       { outfit: 'bartender', hairdo: 'long', old: true },
       { outfit: 'tee', hairdo: 'bob', sex: 'f' as never, hat: 'beanie' },
     ];
-    const faces = ['suspicious', 'smug', 'judgmental', 'goofy', 'irritated', 'laughing', 'bored', 'sideeye'] as const;
+    const faces = [
+      'suspicious',
+      'smug',
+      'judgmental',
+      'goofy',
+      'irritated',
+      'laughing',
+      'bored',
+      'sideeye',
+    ] as const;
     const all = set.map((o, i) => {
       const r = CAST[(i * 3 + 1) % 8]!;
-      return new Actor(s, { ...r, hat: undefined, glasses: false, old: false, ...o } as HumanColors, { x: X + (i - 3.5) * 0.86, y: 0, z: Z + (i % 2) * 0.55 }, (3.5 - i) * 0.06);
+      return new Actor(
+        s,
+        { ...r, hat: undefined, glasses: false, old: false, ...o } as HumanColors,
+        { x: X + (i - 3.5) * 0.86, y: 0, z: Z + (i % 2) * 0.55 },
+        (3.5 - i) * 0.06,
+      );
     });
-    const P2 = [POSES.idle, POSES.agitated, POSES.converse, POSES.idle, pose({ shLx: -0.5, elL: -1.2, shLz: 0.5 }), POSES.idle, POSES.holdPhone, POSES.idle];
+    const P2 = [
+      POSES.idle,
+      POSES.agitated,
+      POSES.converse,
+      POSES.idle,
+      pose({ shLx: -0.5, elL: -1.2, shLz: 0.5 }),
+      POSES.idle,
+      POSES.holdPhone,
+      POSES.idle,
+    ];
     all.forEach((a, i) => {
       a.face = expr(faces[i]!, 0);
       a.act = () => a.ease(P2[i]!, 5);

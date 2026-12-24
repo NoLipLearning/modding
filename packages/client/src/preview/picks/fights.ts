@@ -1,5 +1,22 @@
 // PREVIEW ONLY: Eric's picks for fighting: silly weapons, a hit you can feel, a proper bar fight.
-import { Actor, COP, NEW, P, POSES, THREE, applyImpulse, cartwheel, expr, look, openSet, pose, CAST, run, tag, type Set } from './kit';
+import {
+  Actor,
+  COP,
+  NEW,
+  P,
+  POSES,
+  THREE,
+  applyImpulse,
+  cartwheel,
+  expr,
+  look,
+  openSet,
+  pose,
+  CAST,
+  run,
+  tag,
+  type Set,
+} from './kit';
 import { brace, tryUp } from './falls';
 import type { HumanColors } from '../../render/humanView';
 
@@ -32,8 +49,12 @@ export const SILLY = {
   chair() {
     const g = new THREE.Group();
     const metal = 0x9aa3ad;
-    const leg = (x: number, z: number) => g.add(mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.78, 8), metal, x, 0.34, z));
-    leg(-0.17, 0); leg(0.17, 0); leg(-0.17, 0.045); leg(0.17, 0.045);
+    const leg = (x: number, z: number) =>
+      g.add(mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.78, 8), metal, x, 0.34, z));
+    leg(-0.17, 0);
+    leg(0.17, 0);
+    leg(-0.17, 0.045);
+    leg(0.17, 0.045);
     g.add(mesh(new THREE.BoxGeometry(0.36, 0.3, 0.03), 0xb5452f, 0, 0.34, 0.03));
     g.add(mesh(new THREE.BoxGeometry(0.36, 0.17, 0.03), 0xb5452f, 0, 0.64, 0));
     g.add(mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.36, 8), metal, 0, 0.0, 0.02, 0, 0, Math.PI / 2));
@@ -73,11 +94,67 @@ const spikes = () => {
   }
   return new THREE.ShapeGeometry(sh);
 };
-const RAISE = pose({ hipsY: 0.94, spineX: -0.2, spineY: -0.3, shRx: -2.7, shRz: -0.25, elR: -0.5, shLx: -0.8, shLz: 0.3, elL: -0.8, kneeR: 0.3 });
-const CHOP = pose({ hipsY: 0.9, spineX: 0.6, spineY: 0.35, shRx: -1.75, shRz: 0.15, elR: -0.05, shLx: 0.4, shLz: 0.5, elL: -0.6, kneeL: 0.4, hipLx: -0.5 });
-const SIDE = pose({ hipsY: 0.92, spineY: -1.1, shRx: -1.4, shRz: -1.4, elR: -0.3, shLx: -1.1, elL: -0.8, kneeR: 0.35 });
-const SWIPE = pose({ hipsY: 0.92, spineY: 1.1, spineX: 0.15, shRx: -1.5, shRz: 0.7, elR: -0.1, shLx: 0.3, shLz: 0.6, elL: -0.7, kneeL: 0.35, hipLx: -0.35 });
-const GUARD = pose({ hipsY: 0.93, spineX: 0.12, shLx: -0.75, shLz: 0.3, elL: -1.35, shRx: -0.6, shRz: -0.3, elR: -1.45, kneeL: 0.2, kneeR: 0.2, hipLx: -0.2 });
+const RAISE = pose({
+  hipsY: 0.94,
+  spineX: -0.2,
+  spineY: -0.3,
+  shRx: -2.7,
+  shRz: -0.25,
+  elR: -0.5,
+  shLx: -0.8,
+  shLz: 0.3,
+  elL: -0.8,
+  kneeR: 0.3,
+});
+const CHOP = pose({
+  hipsY: 0.9,
+  spineX: 0.6,
+  spineY: 0.35,
+  shRx: -1.75,
+  shRz: 0.15,
+  elR: -0.05,
+  shLx: 0.4,
+  shLz: 0.5,
+  elL: -0.6,
+  kneeL: 0.4,
+  hipLx: -0.5,
+});
+const SIDE = pose({
+  hipsY: 0.92,
+  spineY: -1.1,
+  shRx: -1.4,
+  shRz: -1.4,
+  elR: -0.3,
+  shLx: -1.1,
+  elL: -0.8,
+  kneeR: 0.35,
+});
+const SWIPE = pose({
+  hipsY: 0.92,
+  spineY: 1.1,
+  spineX: 0.15,
+  shRx: -1.5,
+  shRz: 0.7,
+  elR: -0.1,
+  shLx: 0.3,
+  shLz: 0.6,
+  elL: -0.7,
+  kneeL: 0.35,
+  hipLx: -0.35,
+});
+const GUARD = pose({
+  hipsY: 0.93,
+  spineX: 0.12,
+  shLx: -0.75,
+  shLz: 0.3,
+  elL: -1.35,
+  shRx: -0.6,
+  shRz: -0.3,
+  elR: -1.45,
+  kneeL: 0.2,
+  kneeR: 0.2,
+  hipLx: -0.2,
+});
 
 export const fights = {
   /** Whatever is lying about: a fish, a folding chair, a traffic cone. */
@@ -97,7 +174,20 @@ export const fights = {
       b.face = expr(['smug', 'defiant', 'judgmental'][i] as 'smug', 0, T);
       const over = i !== 0;
       a.act = (t) => {
-        a.ease(t < T - 0.65 ? GUARD : t < T - 0.08 ? (over ? RAISE : SIDE) : t < T + 0.7 ? (over ? CHOP : SWIPE) : POSES.idle, t > T - 0.1 && t < T + 0.3 ? 26 : 9);
+        a.ease(
+          t < T - 0.65
+            ? GUARD
+            : t < T - 0.08
+              ? over
+                ? RAISE
+                : SIDE
+              : t < T + 0.7
+                ? over
+                  ? CHOP
+                  : SWIPE
+                : POSES.idle,
+          t > T - 0.1 && t < T + 0.3 ? 26 : 9,
+        );
         if (t > T + 0.7 && a.face?.name === 'furious') a.face = expr('proud', t);
       };
       b.act = (t) => {
@@ -132,7 +222,11 @@ export const fights = {
     const T = 1.4;
     give(a, () => new THREE.Group());
     a.face = expr('furious', 0);
-    a.act = (t) => a.ease(t < T - 0.55 ? GUARD : t < T - 0.07 ? POSES.hookWindR : t < T + 0.55 ? POSES.hookR : GUARD, t > T - 0.1 && t < T + 0.3 ? 28 : 9);
+    a.act = (t) =>
+      a.ease(
+        t < T - 0.55 ? GUARD : t < T - 0.07 ? POSES.hookWindR : t < T + 0.55 ? POSES.hookR : GUARD,
+        t > T - 0.1 && t < T + 0.3 ? 28 : 9,
+      );
     b.act = (t) => {
       if (t < T) b.ease(GUARD, 7);
       else if (!b.rd && t < T + 0.1) {
@@ -142,7 +236,15 @@ export const fights = {
       if (NEW && b.rd) brace(b, t - T, { x: 0.8, z: 0.5 });
     };
     // The puff where the fist lands.
-    const star = new THREE.Mesh(spikes(), new THREE.MeshBasicMaterial({ color: 0xfff3c0, transparent: true, side: THREE.DoubleSide, depthTest: false }));
+    const star = new THREE.Mesh(
+      spikes(),
+      new THREE.MeshBasicMaterial({
+        color: 0xfff3c0,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthTest: false,
+      }),
+    );
     star.visible = false;
     s.scene.add(star);
     const HOLD = 0.1;
@@ -154,7 +256,12 @@ export const fights = {
       (_t, cam) => {
         const k = NEW ? Math.max(0, 1 - (shown - T) / 0.38) * (shown >= T ? 1 : 0) : 0;
         const j = k * k * 0.075;
-        look(cam, [0.35 + Math.sin(shown * 91) * j, 1.3 + Math.sin(shown * 73) * j, Z - 2.7 + k * 0.16], [0.3 + Math.sin(shown * 67) * j, 0.98, Z], 44);
+        look(
+          cam,
+          [0.35 + Math.sin(shown * 91) * j, 1.3 + Math.sin(shown * 73) * j, Z - 2.7 + k * 0.16],
+          [0.3 + Math.sin(shown * 67) * j, 0.98, Z],
+          44,
+        );
         star.lookAt(cam.position);
         star.visible = NEW && shown >= T && shown < T + 0.16;
         star.position.set(0.16, 1.25, Z - 0.35);
@@ -227,7 +334,20 @@ export const fights = {
         }
       };
       holder.act = (t) => {
-        holder.ease(pose({ spineX: 0.25, shLx: -1.35, shLz: -0.05, elL: -0.45, shRx: -1.35, shRz: 0.05, elR: -0.45, hipLx: -0.3, kneeL: 0.3 }), 8);
+        holder.ease(
+          pose({
+            spineX: 0.25,
+            shLx: -1.35,
+            shLz: -0.05,
+            elL: -0.45,
+            shRx: -1.35,
+            shRz: 0.05,
+            elR: -0.45,
+            hipLx: -0.3,
+            kneeL: 0.3,
+          }),
+          8,
+        );
         holder.pos.x = C.x - 0.95 + Math.sin(t * 2.2 - 0.3) * 0.09;
         if (t > 4 && !holder.rd) {
           holder.limp([-1.6, 0.6, 0.6], P.neck, 1.5);
@@ -238,7 +358,10 @@ export const fights = {
         const go = Math.min(1, Math.max(0, (t - 1.6) / 1.3));
         chairer.pos.x = C.x + 1.5 - go * 0.55;
         chairer.pos.z = C.z - 0.75 + go * 0.35;
-        chairer.ease(t < 1.4 ? GUARD : t < 3.05 ? RAISE : t < 3.8 ? CHOP : GUARD, t > 3.05 && t < 3.4 ? 26 : 8);
+        chairer.ease(
+          t < 1.4 ? GUARD : t < 3.05 ? RAISE : t < 3.8 ? CHOP : GUARD,
+          t > 3.05 && t < 3.4 ? 26 : 8,
+        );
       };
       flier.act = (t) => {
         if (t > 0.8 && !flier.rd) {
@@ -267,7 +390,12 @@ export const fights = {
     tag(() => ({ left: NEW ? 'NEW: everybody, close together' : 'NOW: two men, two metres apart' }));
     run(s, cast, (t, cam) => {
       const j = NEW ? 0.012 : 0;
-      look(cam, [C.x + 0.4 + Math.sin(t * 9) * j, 1.55 + Math.sin(t * 13) * j, C.z + 3.05], [C.x, 0.85, C.z - 0.2], 62);
+      look(
+        cam,
+        [C.x + 0.4 + Math.sin(t * 9) * j, 1.55 + Math.sin(t * 13) * j, C.z + 3.05],
+        [C.x, 0.85, C.z - 0.2],
+        62,
+      );
     });
   },
 };

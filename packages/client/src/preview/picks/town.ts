@@ -10,7 +10,12 @@ export const town = {
     const s = openSet('drunk-disorderly', q.get('time') ?? 'day', (l) => {
       if (NEW)
         for (const [model, x, z, rotY, y] of PLACED)
-          l.props.push({ kind: 'prop', pos: { x, y: y ?? 0, z }, rotY, params: { model } } as (typeof l.props)[number]);
+          l.props.push({
+            kind: 'prop',
+            pos: { x, y: y ?? 0, z },
+            rotY,
+            params: { model },
+          } as (typeof l.props)[number]);
       return l;
     });
     const c = JSON.parse(q.get('cam') ?? '[0,8,20,0,0,0]') as number[];

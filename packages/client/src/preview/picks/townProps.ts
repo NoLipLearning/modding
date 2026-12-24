@@ -75,4 +75,26 @@ export const PLACED: [string, number, number, number, number?][] = [
   ['power_pole', 62.4, -98.6, 0],
 ];
 /** The rest live indoors: the bar, the donut shop and the new station. */
-export const INDOORS = ['bar_stool', 'pool_table', 'jukebox', 'dartboard', 'neon_sign', 'keg', 'booth', 'donut_case', 'donut_tower', 'coffee_urn', 'register_counter', 'evidence_bag', 'evidence_markers', 'breathalyzer', 'body_bag', 'road_flare', 'spike_strip2', 'clipboard', 'tape_stand', 'roof_coffee', 'gaming_chair'];
+export const INDOORS = [
+  'bar_stool',
+  'pool_table',
+  'jukebox',
+  'dartboard',
+  'neon_sign',
+  'keg',
+  'booth',
+  'donut_case',
+  'donut_tower',
+  'coffee_urn',
+  'register_counter',
+  'evidence_bag',
+  'evidence_markers',
+  'breathalyzer',
+  'body_bag',
+  'road_flare',
+  'spike_strip2',
+  'clipboard',
+  'tape_stand',
+  'roof_coffee',
+  'gaming_chair',
+];
