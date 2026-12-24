@@ -1,5 +1,8 @@
 import { getsUp } from './bleed';
-import { reeling } from './carHit';
+import { onFoot, reeling } from './carHit';
+import { solidsNearPoint } from './colliderGrid';
+import { collide } from './player';
+import { geometryNow } from './stopCar';
 import { FALLS, bodyFrame, clearPerson, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { makeRoom } from './personalSpace';
@@ -15,10 +18,17 @@ import {
   doing,
   goTo,
   GURNEY_REACH,
+  cotDepth,
+  cotIn,
   inGurney,
   newMedic,
   settle,
   sideStep,
+  standable,
+  clearance,
+  pressOn,
+  steerCot,
+  stepRound,
   towards,
   type Medic,
 } from './emsCrew';
@@ -222,6 +232,7 @@ export function updateEms(world: World): void {
   if (!e.onFoot && theirs) stolen(world, e, theirs);
   const car = e.onFoot ? undefined : theirs;
   const [a, b] = e.medics as [Medic, Medic];
+  const stood = a && { ...a.pos };
   switch (e.phase) {
     case 'enRoute':
       arrive(world, e);
@@ -249,6 +260,9 @@ export function updateEms(world: World): void {
       leave(world, e, car);
       break;
   }
+  // Off this call once the doors are shut on them, and not before: on the stretcher and off the call at once,
+  // they were lifted twice on a level with hills, and floated along 74 cm above it (Eric, Dec 24).
+  if (e.done.includes('took') && e.patient && !e.taken.includes(e.patient)) e.taken.push(e.patient);
   const was = e.medics[1] && { pos: { ...e.medics[1].pos }, yaw: e.medics[1].yaw };
   const were = e.medics.map((m) => ({ ...m.pos }));
   for (const m of e.medics)
@@ -257,20 +271,51 @@ export function updateEms(world: World): void {
     else if (!m.gone && !m.busy) animate(world, m, e.grip && m === e.medics[1]);
     else if (!m.gone && m.todo.length)
       settle(m, medicPose(m.act, world.t - m.since), m.act === 'cpr' ? 18 : 10);
-  if (e.medics[1]) follow(e, e.medics[1], car);
+  const pusher = e.medics[1];
+  const go = !!pusher && e.phase === 'wheel' && e.grip && pressOn(world, pusher);
+  if (
+    pusher &&
+    was &&
+    !go &&
+    e.grip &&
+    e.out &&
+    !pusher.busy &&
+    !pusher.seat &&
+    !pusher.gone &&
+    e.phase !== 'board'
+  )
+    steerCot(world, pusher, was);
+  if (pusher) follow(e, pusher, car);
   // Their partner is in the way of it as it swings: they hold it there until they have stepped clear.
   // Nor is it pushed into the partner's back: from there it is near enough (Eric, Dec 24: they stood in each other).
   const nose = (p: Vec3) => dist2d(p, e.medics[0]!.pos);
-  const into = !!was && nose(e.medics[1]!.pos) < 0.6 && nose(e.medics[1]!.pos) < nose(was.pos);
+  // Only for one in front of them: side by side, both waited for the other and nobody got anywhere.
+  const front = (p: Vec3, yaw: number) => {
+    const o = e.medics[0]!.pos;
+    return (o.x - p.x) * Math.sin(yaw) + (o.z - p.z) * Math.cos(yaw) > 0.7 * nose(p);
+  };
+  const into =
+    !!was &&
+    nose(e.medics[1]!.pos) < 0.6 &&
+    nose(e.medics[1]!.pos) < nose(was.pos) &&
+    front(was.pos, was.yaw);
   if (
     was &&
+    !go &&
     e.grip &&
+    // (Three looks and still no way past each other: on, then, rather than stand there for good.)
+    (e.medics[1]!.goal?.moved.stuck ?? 0) < 3 &&
     !e.medics[0]!.gone &&
     !e.medics[0]!.seat &&
     (into || (e.phase === 'wheel' && inGurney(e.medics[0]!.pos, e.gurney)))
   ) {
     // prettier-ignore
     Object.assign(e.medics[1]!, was);
+    // In a narrow aisle neither gets by: back a little with it, to let them out.
+    const back = ahead(was.pos, was.yaw, -0.8 * DT);
+    const roomy = standable(world, back) && world.cars.every((q) => clearance(q, back) > 0.25);
+    if (!into && roomy && cotIn(world, ahead(back, was.yaw, GURNEY_REACH), was.yaw) < 0.02)
+      e.medics[1]!.pos = back;
     follow(e, e.medics[1]!, car);
   }
   // Both sent to the same corner of a tight room, they stood inside each other (Eric, Dec 24).
@@ -283,19 +328,64 @@ export function updateEms(world: World): void {
     [m0, m1].every((m) => !m.gone && !m.seat && !m.down && !m.up && !m.busy)
   )
     makeRoom(world, m0.pos, m1.pos, 0.6);
+  // One close behind the other, against a rail or a wall: the second one round, or back.
+  // (Only the free one while the other has the stretcher: that one goes where it goes.)
+  if (m0 && m1 && !go && !e.lift && [m0, m1].every((m) => !m.gone && !m.seat && !m.down && !m.up && !m.busy))
+    stepRound(world, m0.pos, m1.pos, PASSING);
+  // Nor does the free one walk on into the one with the stretcher: a step behind, till there is room.
+  if (m0 && m1 && stood && !go && e.grip && !e.lift && !m0.seat && !m0.busy) {
+    const near = dist2d(m0.pos, m1.pos);
+    if (near < 0.55 && near < dist2d(stood, m1.pos) && !front(m1.pos, m1.yaw)) Object.assign(m0.pos, stood);
+  }
   if (e.held && e.patient && !e.lift && e.gurney.visible) onCot(world, e);
+  offPatient(world, e);
+  if (!go) roundPeople(world, e);
   // Nobody walks through the stretcher (Eric, Dec 23: "why is the medic in the bed").
   if (e.gurney.visible)
     e.medics.forEach((m, i) => {
       if (m.gone || m.seat || m.busy || (i === 1 && e.grip)) return;
-      if (m.act === 'walk' || m.act === 'stand' || m.act === 'drip') {
-        besideGurney(world, m, e.gurney);
-        // On top of their own walking it would be a leap.
-        const [dx, dz] = [m.pos.x - were[i]!.x, m.pos.z - were[i]!.z];
-        const over = Math.hypot(dx, dz) / (QUICK_STEP * DT);
-        if (over > 1 && !m.hop) m.pos = { x: were[i]!.x + dx / over, y: 0, z: were[i]!.z + dz / over };
-      }
+      if (m.act !== 'walk' && m.act !== 'stand' && m.act !== 'drip') return;
+      besideGurney(world, m, e.gurney);
+      // On top of their own walking it would be a leap.
+      const [dx, dz] = [m.pos.x - were[i]!.x, m.pos.z - were[i]!.z];
+      const over = Math.hypot(dx, dz) / (QUICK_STEP * DT);
+      if (over > 1 && !m.hop) m.pos = { x: were[i]!.x + dx / over, y: 0, z: were[i]!.z + dz / over };
+      // No room to get out of its way: he waits rather than walk on into it.
+      if (i === 0 && stood && cotDepth(m.pos, e.gurney) > Math.max(0, cotDepth(stood, e.gurney)))
+        Object.assign(m.pos, stood);
     });
+}
+
+/** Round whoever is standing in the way, not through them. The patient is theirs to get close to. */
+const PASSING = 0.45;
+function roundPeople(world: World, e: EmsCall): void {
+  const people = onFoot(world).filter((p) => p.kind !== 'medic');
+  const patient = e.patient && patientPos(world, e.patient);
+  for (const m of e.medics) {
+    if (m.gone || m.seat || m.up || m.down || m.busy) continue;
+    for (const p of people) if (p.pos !== patient) stepRound(world, m.pos, p.pos, PASSING);
+  }
+}
+
+/** Beside whoever is on the ground, never on top of them: sent somewhere they could not get to, they were. */
+const BESIDE = 0.5;
+function offPatient(world: World, e: EmsCall): void {
+  if (e.held || !e.patient || (e.phase !== 'treat' && e.phase !== 'approach') || !lying(world, e.patient))
+    return;
+  const p = patientPos(world, e.patient);
+  for (const m of e.medics) {
+    if (m.gone || m.seat || m.up || m.down || m.busy) continue;
+    const d = dist2d(m.pos, p);
+    if (d >= BESIDE) continue;
+    const yaw = d > 0.01 ? towards(p, m.pos) : e.gurney.yaw;
+    const by = [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, Math.PI].map((r) => ahead(p, yaw + r, BESIDE + 0.05));
+    const to = by.find((q) => standable(world, q) && world.cars.every((c) => clearance(c, q) > 0.2));
+    if (!to) continue;
+    const far = dist2d(m.pos, to);
+    const k = Math.min(1, (2 * DT) / Math.max(far, 0.001));
+    m.pos.x += (to.x - m.pos.x) * k;
+    m.pos.z += (to.z - m.pos.z) * k;
+  }
 }
 
 /** Whoever is on the stretcher goes where it goes. */
@@ -630,6 +720,13 @@ function load(world: World, e: EmsCall, car: Vehicle | undefined): void {
         m.busy = true;
         doing(world, m, 'lift');
         m.pos = { x: at.x + dx, y: 0, z: at.z + dz };
+        // Backed up against a wall with them: along it, not into it.
+        collide(
+          m.pos,
+          0.28,
+          solidsNearPoint(geometryNow(world).solids, m.pos.x, m.pos.z, 0.4),
+          world.level.bounds,
+        );
         settle(m, liftPose(up), 14);
       }
       if (t < HOLD_S + UP_S + ACROSS_S + DOWN_S + 0.1) return;
@@ -650,7 +747,6 @@ function load(world: World, e: EmsCall, car: Vehicle | undefined): void {
       g.deck = DECK_LOW + (DECK_HIGH - DECK_LOW) * ease((t - 0.25) / 0.7);
       if (t < 1.1) return;
       doing(world, b, 'push');
-      e.taken.push(e.patient!);
       e.seen.push(e.patient!);
       void car;
       setPhase(world, e, 'wheel');
@@ -679,7 +775,11 @@ function wheel(world: World, e: EmsCall, car: Vehicle | undefined): void {
   if (car && isMoving(car)) return;
   if (car && dist2d(b.pos, e.base) > 1.5) {
     // Something in the way of the last few steps: near enough. Any further off, they give up on it.
-    if (world.t - e.since < 90) return;
+    if (world.t - e.since < 90) {
+      // Got stuck on the way and stopped there: another go at it, rather than stand about with them.
+      if (there && b.goal && world.t - b.goal.moved.t > 2) delete b.goal;
+      return;
+    }
     if (dist2d(b.pos, e.base) > 6) giveUp(world, e);
     if (e.onFoot) return;
   }
@@ -854,6 +954,8 @@ function helpPartner(world: World, e: EmsCall, car: Vehicle | undefined): void {
   }
   delete m.up;
   m.busy = false;
+  // The stretcher stays where it is: still "in hand" afterwards, it jumped to them, ambulance or not.
+  e.grip = false;
   const side = ahead(hurt.pos, hurt.yaw + Math.PI / 2, 0.62);
   if (goTo(world, m, side, hurt.yaw - Math.PI / 2, 12)) doing(world, m, 'press');
   animate(world, m, false);

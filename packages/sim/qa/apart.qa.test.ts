@@ -43,6 +43,25 @@ describe('standing apart', () => {
   });
 });
 
+describe('letting people by', () => {
+  it('patrons on their way out of the bar do not walk through whoever stands in the doorway', () => {
+    const through: string[] = [];
+    for (const seed of [2, 5, 9]) {
+      const w = start('bar-fight', seed);
+      const bot = chaosBot(seed);
+      for (let i = 0; i < 60 * 30; i++) {
+        step(w, bot(w, 0));
+        const up = w.civilians.filter((c) => c.state !== 'gone' && c.state !== 'down' && !w.bodies?.[c.id]);
+        for (const a of up)
+          for (const b of up)
+            if (a.path.length && !b.path.length && gap(a.pos, b.pos) < 0.4)
+              through.push(`${seed} ${(i / 30).toFixed(1)} s: ${a.id} in ${b.id}`);
+      }
+    }
+    expect(through.length / 30, through.slice(0, 5).join(', ')).toBeLessThan(0.2);
+  });
+});
+
 describe('nobody stands in the furniture', () => {
   it('they step out of the sofa they were sitting on, and a walk-on never starts in the sink', () => {
     for (const [id, who] of [

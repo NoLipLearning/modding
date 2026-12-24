@@ -1,6 +1,6 @@
 import { wrapAngle, type Sex, type Vec3 } from '@ci/shared';
 import { pointAt } from './points';
-import { ahead, clearance, GURNEY_REACH, standable, towards } from './emsCrew';
+import { ahead, clearance, cotIn, GURNEY_REACH, standable, towards } from './emsCrew';
 import type { EmsCall } from './ems';
 import { P } from './ragdoll/body';
 import { startRagdoll } from './ragdoll/control';
@@ -235,6 +235,21 @@ export type Stations = {
 /** Room to stand there: no wall, and no car nearer than `room`. */
 const free = (world: World, p: Vec3, room: number): boolean =>
   standable(world, p) && world.cars.every((c) => clearance(c, p) > room);
+/** Room for the whole length of the stretcher with its middle at `g`, not only for its middle. */
+const cotFits = (world: World, g: Vec3, yaw: number): boolean =>
+  free(world, g, 0.35) && cotIn(world, g, yaw) < 0.04;
+const ROUND = [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5, Math.PI];
+/**
+ * Where the stretcher is left, pointing at them from a little way off: which way from `p`, and how far from
+ * them whoever pushes it stands. On the side the crew comes from if it fits there, all of it: their own
+ * ambulance is often right behind (it was left standing in the hood of it).
+ */
+function cotSpot(world: World, p: Vec3, toBase: number): { r: number; far: number } {
+  const spots = ROUND.flatMap((r) => [3.4, 2.7, 4.2].map((far) => ({ r: toBase + r, far })));
+  const at = (s: { r: number; far: number }) => ahead(p, s.r, s.far - GURNEY_REACH);
+  const stand = spots.filter((s) => free(world, ahead(p, s.r, s.far), 0.3) && free(world, at(s), 0.35));
+  return stand.find((s) => cotFits(world, at(s), s.r)) ?? stand[0] ?? { r: toBase, far: 3.4 };
+}
 export function stations(world: World, e: EmsCall): Stations {
   const p = patientPos(world, e.patient);
   const toBase = towards(p, e.base);
@@ -242,11 +257,12 @@ export function stations(world: World, e: EmsCall): Stations {
   if (d?.state === 'in_car') {
     const door = (d === world.driver && pointAt(world, 'driverDoor')) || ahead(p, toBase, 1.2);
     const back = towards(door, e.base);
+    const spot = cotSpot(world, door, back);
     return {
       treat: door,
-      push: ahead(door, back, 3.2),
+      push: ahead(door, spot.r, spot.far),
       treatFace: towards(door, p),
-      gurneyYaw: back + Math.PI,
+      gurneyYaw: spot.r + Math.PI,
       head: back,
     };
   }
@@ -267,18 +283,13 @@ export function stations(world: World, e: EmsCall): Stations {
       const push = ahead(g, head, -GURNEY_REACH);
       // Level with the chest, not the hips.
       const treat = ahead(ahead(p, l.perp, l.kneel), head, 0.3);
-      if (free(world, g, 0.35) && free(world, push, 0.3) && free(world, treat, 0.1))
+      if (cotFits(world, g, head) && free(world, push, 0.3) && free(world, treat, 0.1))
         return { treat, push, treatFace: head + Math.PI / 2 + (Math.sin(l.perp - head) * l.kneel > 0 ? Math.PI : 0), gurneyYaw: head, head }; // prettier-ignore
     }
     // Wedged in somewhere: from whichever side there is room, and the stretcher as near as it will go.
-    const round = [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5, Math.PI].map((r) => toBase + r);
+    const round = ROUND.map((r) => toBase + r);
     const treat = ahead(p, round.find((r) => free(world, ahead(p, r, 0.62), 0.1)) ?? toBase, 0.62);
-    const spot = round
-      .flatMap((r) => [3.4, 2.7].map((far) => ({ r, far })))
-      .find(
-        ({ r, far }) =>
-          free(world, ahead(p, r, far), 0.3) && free(world, ahead(p, r, far - GURNEY_REACH), 0.35),
-      ) ?? { r: toBase, far: 3.4 };
+    const spot = cotSpot(world, p, toBase);
     return { treat, push: ahead(p, spot.r, spot.far), treatFace: towards(treat, p), gurneyYaw: spot.r + Math.PI, head }; // prettier-ignore
   }
   // Standing: round to where they can look them in the eye; or, with no room there, from the way in.
@@ -288,11 +299,12 @@ export function stations(world: World, e: EmsCall): Stations {
       ? undefined
       : [0, 0.5, -0.5].map((r) => yaw + r).find((r) => free(world, ahead(p, r, 0.8), 0.15));
   const from = side ?? toBase;
+  const spot = cotSpot(world, p, toBase);
   return {
     treat: ahead(p, from, 0.8),
-    push: ahead(p, toBase, 3.2),
+    push: ahead(p, spot.r, spot.far),
     treatFace: from + Math.PI,
-    gurneyYaw: toBase + Math.PI,
+    gurneyYaw: spot.r + Math.PI,
     head: toBase,
   };
 }

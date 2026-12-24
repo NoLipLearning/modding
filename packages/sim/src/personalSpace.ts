@@ -118,8 +118,30 @@ function stepOut(world: World, p: Placed, lying: boolean): void {
   p.pos.z += dz * k;
 }
 
+/** Standing about, able to step aside; and how much room (m) they give: seen coming, so early. */
+const ON_FEET: readonly string[] = ['idle', 'handsUp', 'film', 'argue'];
+const BY = 1;
+/**
+ * Whoever stands about in a doorway steps aside for the ones on their way out: in the bar fight two patrons
+ * left through the lawyer who had just walked in by that door (Dec 24). Only the one standing moves.
+ */
+function letBy(world: World): void {
+  const here = world.civilians.filter(
+    (c) => c.state !== 'gone' && c.state !== 'down' && !world.bodies?.[c.id],
+  );
+  for (const c of here) {
+    if (c.path.length || c.fighter || c.stage?.move || !ON_FEET.includes(c.state) || onGurney(world, c.id))
+      continue;
+    if (ON_IT.includes(c.stage?.body ?? '')) continue;
+    for (const o of here)
+      if (o.path.length && (o.goal === 'leave' || o.goal === 'flee') && Math.abs(o.pos.y - c.pos.y) < 1)
+        makeRoom(world, c.pos, { ...o.pos }, BY);
+  }
+}
+
 const FLOORED: readonly string[] = ['prone', 'cuffed'];
 export function standClear(world: World): void {
+  letBy(world);
   for (const c of world.civilians) {
     if (
       c.fighter ||
