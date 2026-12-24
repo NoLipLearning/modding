@@ -174,6 +174,39 @@ describe('drawn', () => {
     expect(all.map((h) => h.root.position.x)).toEqual(PLACES);
   });
 
+  test('everybody hit but alive looks hurt, not dead, and the dead look dead', () => {
+    const all = everyone();
+    const faces = all.map((h) => vi.spyOn(h, 'setFace'));
+    const now = (t: number) => {
+      views.applyFrame(frame(t, lying(20, 30)));
+      return faces.map((f) => f.mock.lastCall![0]);
+    };
+    const hit = (t: number, dead: boolean) =>
+      IDS.forEach((id) =>
+        views.officerAct({ t, type: 'civilianHit', id, zone: 'leg', dead, weapon: 'pistol' } as never),
+      );
+    hit(6.1, false);
+    expect(now(6.2)).toEqual(IDS.map(() => 'pain'));
+    hit(6.3, true);
+    expect(now(6.4)).toEqual(IDS.map(() => 'out'));
+    // The replay wound back to before it killed them.
+    expect(now(6.2)).toEqual(IDS.map(() => 'pain'));
+    views.setSpeechScene('');
+    faces.forEach((f) => f.mockRestore());
+  });
+
+  test('spray hurts, and shuts the eyes of, everybody', () => {
+    const all = everyone();
+    const faces = all.map((h) => vi.spyOn(h, 'setFace'));
+    const reels = Object.fromEntries(IDS.map((id) => [id, [3, 1.5, 1] as [number, number, 1]]));
+    views.applyFrame({ ...frame(6.5), reels });
+    for (const [i, f] of faces.entries()) {
+      expect(f.mock.lastCall![0], IDS[i]).toBe('pain');
+      expect(f.mock.lastCall![4], IDS[i]).toMatchObject({ blind: true });
+    }
+    faces.forEach((f) => f.mockRestore());
+  });
+
   test('a new rioter in the place of a dead one has a living face', () => {
     const face = vi.spyOn(views.civilians[0]!, 'setFace');
     const at = (t: number) => {

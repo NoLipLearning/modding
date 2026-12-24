@@ -99,8 +99,8 @@ describe('everybody acts, not only suspects', () => {
   });
   test('the dog handler', () => {
     const seen = run(call(2, { k9: true }), 70, {}, call(2, { k9: true }));
-    expect(seen.handler!.faces.size).toBeGreaterThan(4);
-    expect(seen.handler!.beats.size).toBeGreaterThan(3);
+    expect(seen.k9!.faces.size).toBeGreaterThan(4);
+    expect(seen.k9!.beats.size).toBeGreaterThan(3);
   });
   test('the fire department', () => {
     const lit = () => {

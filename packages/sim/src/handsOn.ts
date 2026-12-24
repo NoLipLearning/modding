@@ -1,7 +1,7 @@
 import type { Vec3 } from '@ci/shared';
 import { HANDLER, dropPerson } from './bodies';
-import { CAR_HIT, onFoot, reel, reeling, type OnFoot } from './carHit';
-import { civSay, civUp, setState as setCivState, stungLine } from './civilians/ai';
+import { CAR_HIT, onFoot, reel, reeling, seesAgain, type OnFoot } from './carHit';
+import { civSay, setState as setCivState, stungLine } from './civilians/ai';
 import { letGoOfAll } from './ems';
 import { fellOver } from './fireCrew';
 import { officerFistsOf } from './fists';
@@ -143,6 +143,8 @@ export function punched(world: World, by: Officer, p: OnFoot): boolean {
   }
   reel(world, p.id, dir, HANDS.punch);
   offBalance(world, p);
+  const c = civOf(world, p);
+  if (c) civSay(world, c, stungLine(world, c, 'fist'), true);
   return false;
 }
 
@@ -152,6 +154,14 @@ function offBalance(world: World, p: OnFoot, secs: number = CAR_HIT.reel): void 
   if (p.kind !== 'officer') return;
   officerFistsOf(world.officers[p.i]!).reel = CAR_HIT.reel;
   world.events.push({ t: world.t, type: 'officerStagger', ...(p.i > 0 ? { oi: p.i } : {}) });
+}
+
+/** A round from a partner that leaves them standing: it knocks them off their stride. */
+export function rocked(world: World, oi: number, from: Vec3): void {
+  const p = onFoot(world).find((q) => q.kind === 'officer' && q.i === oi);
+  if (!p) return;
+  reel(world, p.id, awayFrom(from, p.pos), HANDS.punch);
+  offBalance(world, p);
 }
 
 /** Pepper spray in the face. False when it has nobody to blind this way (a rioter just drops). */
@@ -257,13 +267,4 @@ function faceWay(world: World, p: OnFoot, yaw: number): void {
               ? world.k9?.handler
               : undefined;
   if (who) who.yaw = yaw;
-}
-
-/** Their eyes clear, and the first thing they see is you. */
-function seesAgain(world: World, p: OnFoot): void {
-  const c = civOf(world, p);
-  if (c) return civUp(world, c);
-  if (p.kind !== 'walker') return;
-  const { x, z } = world.officer.pos;
-  world.walkers[p.i]!.react = { mode: 'flee', delay: 0, t: 5, then: 5, speed: 3.2, from: { x, z } };
 }

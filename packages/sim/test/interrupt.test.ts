@@ -134,15 +134,13 @@ describe('people interrupt back', () => {
 
   test('hostile and drunk people sometimes cut into a long line; calm and nervous people never do', () => {
     // "Calm down" often works the first time, so a hostile person gets few chances: ask enough of them.
-    const count = (temper: Temper) =>
-      Array.from({ length: 30 }, (_, i) => i + 1).reduce(
-        (n, seed) => n + butts(lecture(temper, seed)).length,
-        0,
-      );
-    expect(count('hostile')).toBeGreaterThan(0);
-    expect(count('drunk')).toBeGreaterThan(0);
-    expect(count('calm')).toBe(0);
-    expect(count('nervous')).toBe(0);
+    // (Stops at the first one: playing all thirty of each can outlast the time limit on a slow machine.)
+    const ever = (temper: Temper) =>
+      Array.from({ length: 30 }, (_, i) => i + 1).some((seed) => butts(lecture(temper, seed)).length > 0);
+    expect(ever('hostile')).toBe(true);
+    expect(ever('drunk')).toBe(true);
+    expect(ever('calm')).toBe(false);
+    expect(ever('nervous')).toBe(false);
   });
 
   test('it stops the officer mid-line, is rare, and nobody ends up talking at once', () => {

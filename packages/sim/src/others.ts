@@ -28,7 +28,8 @@ export const medicWho = (i: number): string => `medic:${i}`;
 export const fireWho = (i: number): string => `fire:${i}`;
 export const walkerWho = (i: number): string => `walker:${i}`;
 export const officerWho = (i: number): string => `officer:${i}`;
-export const HANDLER = 'handler';
+/** The dog's handler: one name for hits, falls, faces and gestures alike. */
+export const HANDLER = 'k9:handler';
 
 /** All of them who are out where they can be seen. */
 export function othersIn(world: World): Other[] {
@@ -49,7 +50,7 @@ export function othersIn(world: World): Other[] {
   ];
 }
 
-const KNOWN = /^(medic:|fire:|walker:|officer:|handler$)/;
+const KNOWN = /^(medic:|fire:|walker:|officer:|k9:handler$)/;
 export const otherOf = (world: World, who: string): Other | undefined =>
   KNOWN.test(who) ? othersIn(world).find((o) => o.who === who) : undefined;
 

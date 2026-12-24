@@ -1,6 +1,6 @@
 import { shootHandler } from './k9';
 import { getsUp, noteRound } from './bleed';
-import { sprayPerson } from './handsOn';
+import { rocked, sprayPerson } from './handsOn';
 import { onFoot } from './carHit';
 import { FALLS, HANDLER, WINDED_S, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { startBolt } from './k9Bolt';
@@ -316,6 +316,7 @@ export function partnerHit(world: World, oi: number, by: number): void {
     ...(oi > 0 ? { oi } : {}),
   });
   if (o.hp <= 0 && o.alive) officerFalls(world, o, from);
+  else rocked(world, oi, from);
 }
 
 /** Seconds a tased officer lies rigid on the ground, the same cycle a suspect gets. */

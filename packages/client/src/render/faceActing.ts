@@ -582,6 +582,8 @@ export type Input = {
   at?: number;
   /** Being tased: everything shakes and clenches. */
   shock?: boolean;
+  /** Pepper spray: whatever else the face does, the eyes stay shut. */
+  blind?: boolean;
 };
 /**
  * What a held expression does with itself (`k`: how much of it is showing). A face that arrives and then
@@ -1469,6 +1471,7 @@ export function createActor(seed: number, resting: Partial<Controls> = {}) {
         Object.assign(showed, shows);
       }
       want = take(mood, flip);
+      if (input.blind) Object.assign(want, { el: 0.04, er: 0.04, white: 0 });
       below = mood === under ? want : take(under, false);
       if (mood !== under && under !== 'calm' && mood !== 'out') tint();
       if (fresh) windUp();

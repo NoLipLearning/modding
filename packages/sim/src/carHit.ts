@@ -1,5 +1,6 @@
 import { heightAt, type Vec3 } from '@ci/shared';
 import { HANDLER, dropPerson } from './bodies';
+import { civUp } from './civilians/ai';
 import { hitCivilian } from './combat';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { SHOT_YELPS, painOf, yelp } from './driver/yelps';
@@ -216,6 +217,18 @@ function startle(world: World, p: OnFoot): void {
   }
 }
 
+/** Steady again, or their eyes clear, and the first thing they see is you. */
+export function seesAgain(world: World, p: OnFoot): void {
+  if (p.kind === 'civ') {
+    // Somebody who came to fight is not put off by a nudge.
+    const c = world.civilians[p.i]!;
+    return c.fighter ? undefined : civUp(world, c);
+  }
+  if (p.kind !== 'walker') return;
+  const { x, z } = world.officer.pos;
+  world.walkers[p.i]!.react = { mode: 'flee', delay: 0, t: 5, then: 5, speed: 3.2, from: { x, z } };
+}
+
 /** Everyone who is stumbling is carried along, slower and slower. Walls and cars still stop them. */
 function stepReels(world: World): void {
   if (!world.reels) return;
@@ -225,6 +238,7 @@ function stepReels(world: World): void {
     const p = up.get(id);
     if (!p || world.t >= r.until) {
       delete world.reels[id];
+      if (p) seesAgain(world, p);
       continue;
     }
     p.pos.x += r.vx * DT;

@@ -171,6 +171,9 @@ export function civUp(world: World, c: Civilian): void {
   onScared(world, c);
 }
 
+/** Curled up on their knees, hands by their head. Half way to standing they would hang in the air. */
+const COWER = POSES.kneel.map((v, i) => (i > 5 && i < 12 ? v + ((POSES.handsUp[i] ?? 0) - v) * 0.55 : v));
+
 function onScared(world: World, c: Civilian): void {
   c.scared = true;
   civSay(world, c, world.rng.pick(painOf(world, 'scared', CIV_LINES.scared[c.behavior], c.id)), true);
@@ -253,7 +256,7 @@ export function updateCivilians(world: World): void {
         case 'cower':
         case 'kneel':
           target = POSES.kneel;
-          if (c.state === 'cower') target = mix(POSES.kneel, POSES.handsUp, 0.55);
+          if (c.state === 'cower') target = COWER;
           yawT = toOfficer;
           break;
         case 'down':

@@ -181,6 +181,12 @@ describe('how the faces move', () => {
   const turn = (seed: number, mood: Input['mood'], n = 180) =>
     film(seed, n, (i) => ({ mood: i < 60 ? 'calm' : mood, under: 'calm' }));
 
+  it('a face full of pepper spray keeps its eyes shut the whole time', () => {
+    for (let seed = 1; seed < 12; seed++)
+      for (const o of film(seed, 270, () => ({ mood: 'pain', under: 'pain', blind: true })).slice(40))
+        expect(Math.max(o.el, o.er)).toBeLessThan(0.3);
+  });
+
   it('change in order: the brows are well on their way before the mouth, the mouth before the head', () => {
     let brow = 0;
     let mouth = 0;

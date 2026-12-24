@@ -9,7 +9,7 @@ import { updateHurt, type K9Down, type K9Outcry } from './k9Hurt';
 import { updateChase } from './k9Chase';
 import { dropFind, updateFind, type K9Find } from './k9Find';
 import { dropTrack, updateTrack, type K9Track } from './k9Track';
-import { findPath } from './nav';
+import { findPath, walkable } from './nav';
 import { pointAt } from './points';
 import { createRng } from './rng';
 import { rollFinds } from './search';
@@ -47,7 +47,8 @@ export type K9Unit = {
   at: number;
   since: number;
   dog: { pos: Vec3; yaw: number; mode: K9Mode };
-  handler: { pos: Vec3; yaw: number; down?: boolean };
+  /** `way`: the way round, while there is a wall between him and the dog. */
+  handler: { pos: Vec3; yaw: number; down?: boolean; way?: { at: number; path: Vec3[] } };
   /** The way the dog is walking, corner by corner. */
   path: Vec3[];
   /** Where it came from (and goes back to). */
@@ -200,6 +201,20 @@ function step(world: World, speed: number): boolean {
   return k.path.length === 0;
 }
 
+/** The next spot on the handler's way round whatever is between him and the dog, if anything is. */
+function wayRound(world: World): Vec3 | undefined {
+  const { dog, handler: h } = world.k9!;
+  if (walkable(world.level, h.pos, dog.pos)) {
+    delete h.way;
+    return undefined;
+  }
+  if (!h.way || world.t - h.way.at > 0.5)
+    h.way = { at: world.t, path: findPath(world.level, h.pos, dog.pos) ?? [] };
+  const { path } = h.way;
+  while (path.length && dist2d(path[0]!, h.pos) < 0.1) path.shift();
+  return path[0];
+}
+
 /** The handler keeps a lead's length behind the dog. */
 function heel(world: World): void {
   const k = world.k9!;
@@ -208,15 +223,19 @@ function heel(world: World): void {
   const d = dist2d(h.pos, k.dog.pos);
   if (d > 1.6) {
     // Left behind by a chase or a hug, he walks to catch up.
-    const t = Math.min(d - 1.6, 4.5 * DT) / d;
-    const x = h.pos.x + (k.dog.pos.x - h.pos.x) * t;
-    const z = h.pos.z + (k.dog.pos.z - h.pos.z) * t;
+    const next = wayRound(world);
+    const to = next ?? k.dog.pos;
+    const t = Math.min(1, Math.min(d - 1.6, 4.5 * DT) / (next ? dist2d(to, h.pos) : d));
+    const x = h.pos.x + (to.x - h.pos.x) * t;
+    const z = h.pos.z + (to.z - h.pos.z) * t;
     // He gives the dog more lead rather than walk into the stopped car.
     const car = pointAt(world, 'suspectCar');
     const inCar = car && ((x - car.x) / RING_M) ** 2 + ((z - car.z) / (RING_M * 1.3)) ** 2 < 0.62;
     if (!inCar) {
+      if (next) h.yaw = Math.atan2(x - h.pos.x, z - h.pos.z);
       h.pos.x = x;
       h.pos.z = z;
+      if (next) return;
     }
   }
   h.yaw = Math.atan2(k.dog.pos.x - h.pos.x, k.dog.pos.z - h.pos.z);

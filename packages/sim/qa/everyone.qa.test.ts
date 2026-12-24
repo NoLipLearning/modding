@@ -3,6 +3,7 @@ import {
   addOfficer,
   createWorld,
   emptyInput,
+  forwardKinematics,
   freshGun,
   hordeCivilians,
   issueCommand,
@@ -15,6 +16,7 @@ import type { Vec3 } from '@ci/shared';
 import { hitCivilian } from '../src/combat';
 import { eyeOf } from '../src/player';
 import { raycast } from '../src/raycast';
+import { findPath, walkable } from '../src/nav';
 import { P } from '../src/ragdoll/body';
 import { carBlocked, newCar } from '../src/vehicle';
 import { CATALOG } from '../test/content';
@@ -472,6 +474,71 @@ describe.each(HANDLED.filter((p) => p !== 'partner' && p !== 'Unit 14'))('shot i
     run(c.w, 12);
     expect(c.state()).toBe('down');
   });
+});
+
+describe.each(['bystander', 'passer-by'])('pushed about: %s', (who) => {
+  test.each(['shove', 'punch'] as const)(
+    'a %s frightens them, once they have caught their balance',
+    (tool) => {
+      const c = PEOPLE[who]!();
+      const { w } = c;
+      const civ = w.civilians.find((x) => x.id === c.aimed);
+      use(tool, c);
+      run(w, 2.5);
+      if (civ) expect(civ.scared, 'stands there as if nothing happened').toBe(true);
+      else expect(w.walkers[0]!.react?.mode).toBe('flee');
+    },
+  );
+});
+
+test('a round from a partner rocks an officer who stays on their feet', () => {
+  const c = PEOPLE.partner!();
+  use('pistol', c);
+  expect(officerState(c.w.officers[1]!)).toBe('up');
+  expect(c.w.events.some((e) => e.type === 'officerStagger' && e.oi === 1)).toBe(true);
+});
+
+test('somebody cowering has both feet on the ground', () => {
+  const c = PEOPLE.bystander!();
+  const civ = c.w.civilians.find((x) => x.id === c.aimed)!;
+  civ.scared = true;
+  civ.state = 'cower';
+  run(c.w, 2);
+  const sk = forwardKinematics(civ.pose, { x: 0, y: 0, z: 0 }, 0);
+  for (const p of [sk.footL.p, sk.footR.p, sk.kneeL.p, sk.kneeR.p]) expect(p.y).toBeGreaterThan(-0.08);
+  expect(Math.min(sk.footL.p.y, sk.kneeL.p.y), 'left leg in the air').toBeLessThan(0.07);
+  expect(Math.min(sk.footR.p.y, sk.kneeR.p.y), 'right leg in the air').toBeLessThan(0.07);
+});
+
+test('the K9 handler, left behind, walks round a house to his dog and not through it', () => {
+  const w = k9();
+  const { dog, handler } = w.k9!;
+  // Two spots with a wall between them and a way round it.
+  const b = w.level.bounds;
+  const spots: Vec3[][] = [];
+  for (let x = b.minX + 6; x < b.maxX - 14 && spots.length < 4; x += 5)
+    for (let z = b.minZ + 6; z < b.maxZ - 6 && spots.length < 4; z += 5) {
+      const [from, to] = [
+        { x, y: 0, z },
+        { x: x + 8, y: 0, z },
+      ];
+      if (!walkable(w.level, from, from) || !walkable(w.level, to, to) || walkable(w.level, from, to))
+        continue;
+      if ((findPath(w.level, from, to)?.length ?? 0) > 1) spots.push([from, to]);
+    }
+  expect(spots.length).toBeGreaterThan(2);
+  for (const [from, to] of spots) {
+    Object.assign(handler.pos, from);
+    let through = 0;
+    for (let n = 0; n < 30 * 15; n++) {
+      Object.assign(dog.pos, to);
+      const was = { ...handler.pos };
+      step(w, emptyInput(w));
+      if (!walkable(w.level, was, handler.pos)) through++;
+    }
+    expect(through, 'walked through a wall').toBe(0);
+    expect(Math.hypot(handler.pos.x - to!.x, handler.pos.z - to!.z), 'never got there').toBeLessThan(2.5);
+  }
 });
 
 test('the K9 runs from a shove and from spray, and a punch only knocks him over', () => {

@@ -1,5 +1,6 @@
 import { heightAt, hilly, type Vec3, type Zone } from '@ci/shared';
 import { civUp } from './civilians/ai';
+import { HANDLER } from './others';
 import { crewPose } from './fireCrewPose';
 import { P, TICK, createRagdoll, particlesFromSkeleton } from './ragdoll/body';
 import { hitBody, horizontalAwayFromOfficer, limpLimbs, shotPush, styleOf } from './ragdoll/control';
@@ -62,7 +63,7 @@ const RISE_MOST = 3;
 const FASTEST = 7;
 
 /** The K9 handler's id, for a round and for the body. */
-export const HANDLER = 'k9:handler';
+export { HANDLER };
 
 type Person = {
   pos: Vec3;
