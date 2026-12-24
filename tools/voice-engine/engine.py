@@ -480,6 +480,32 @@ def likeness(said: str, heard: str) -> float:
     return max(difflib.SequenceMatcher(None, a, b).ratio(), letters if letters >= 0.75 else 0)
 
 
+def shape(a, text: str) -> list[str]:
+    """What the word check cannot hear: a take that starts or stops in the middle of a sound, has a long hole in it (often with
+    a stray syllable after it), or drags or races. The limits come from 1,500 good clips and 235 bad ones (Dec 24)."""
+    import numpy as np
+    n = SR // 100
+    e = np.sqrt((np.asarray(a, np.float32)[:len(a) // n * n].reshape(-1, n) ** 2).mean(1))
+    loud = float(np.percentile(e, 95)) if len(e) >= 20 else 0.0
+    if not loud:
+        return []
+    on = np.flatnonzero(e > 0.1 * loud)
+    body, hole = (on[-1] - on[0] + 1) / 100, float(np.diff(on).max()) / 100 if len(on) > 1 else 0.0
+    letters = sum(c.isalnum() for c in text)
+    out = []
+    if float(e[:2].mean()) > 0.3 * loud:
+        out.append('starts in the middle of a sound')
+    if float(e[-2:].mean()) > 0.2 * loud:
+        out.append('stops in the middle of a sound')
+    if hole > 1.2:
+        out.append(f'a hole of {hole:.1f}s in it')
+    if letters >= 12 and body > 2.5 and letters / body < 5:
+        out.append(f'drags ({body:.1f}s for {letters} letters)')
+    if letters >= 8 and letters / body > 25:
+        out.append(f'races ({body:.1f}s for {letters} letters)')
+    return out
+
+
 class Checker:
     def __init__(self, live: Live, ear: Ear | None):
         self.live, self.ear, self.unheard = live, ear, 0
@@ -507,6 +533,7 @@ class Checker:
         tail = a[-int(0.04 * SR):] if len(a) > SR // 10 else a
         if len(a) > SR // 2 and float(np.sqrt(np.mean(tail ** 2))) > 0.25 * max(peak, 1e-6):
             problems.append('cut off at the end')
+        problems += shape(a, text) if not problems else []
         aloud = {w for w in words(how) if len(w) > 3} - set(words(text))
         if self.ear and (n >= 3 or aloud) and not problems:
             heard = self.ear.hear(a)
