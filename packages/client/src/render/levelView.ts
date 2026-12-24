@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { groundY, hillGeometry, knollGeometry, setTerrain } from './terrain';
 import { setWalls } from './offWalls';
 import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
-import { litLevel, renderTime } from './timeOfDay';
+import { lampLevel, litLevel, renderTime } from './timeOfDay';
 import { dimLit, flatShadows } from './dayLook';
 import { buildMarket } from './marketKit';
 import { buildGround } from './groundKit';
@@ -445,6 +445,8 @@ export function buildLevelView(
       shadowLights.push(light);
     }
     if (l.nightOnly) light.intensity *= litNow;
+    // The patrol car's own lamp: at full strength in sunlight it burns a face out to plain white.
+    if (l.id.endsWith('takedown')) light.intensity *= lampLevel();
     if (l.strobe) strobes.push({ light, color: l.strobe, peak: l.peak ?? 80 });
     if (l.blink) blinkers.push({ light, peak: light.intensity });
   }
