@@ -2,6 +2,7 @@ import type { Vec3 } from '@ci/shared';
 import { HANDLER, dropPerson } from './bodies';
 import { CAR_HIT, onFoot, reel, reeling, type OnFoot } from './carHit';
 import { civSay, civUp, setState as setCivState, stungLine } from './civilians/ai';
+import { letGoOfAll } from './ems';
 import { fellOver } from './fireCrew';
 import { officerFistsOf } from './fists';
 import { officerFalls } from './officerDown';
@@ -99,6 +100,7 @@ export function knockOver(
       return;
     case 'medic': {
       const m = world.ems!.medics[p.i]!;
+      letGoOfAll(world, m);
       m.down = true;
       m.pose = POSES.down.slice();
       m.blend = POSES.down.slice();
@@ -217,14 +219,10 @@ export function stepBlind(world: World): void {
     }
     const s = world.t - r.at;
     const officer = p.kind === 'officer';
-    // Both hands on the gurney: they stand there and swear.
-    const stuck = p.kind === 'medic' && world.ems?.held;
     const way = b.way + Math.sin(s * 1.9 + b.way * 3) * 1.1 + Math.sin(s * 0.8 + b.way) * 0.9;
     // In fits and starts.
-    const pace = stuck
-      ? 0
-      : (officer ? BLIND.sway : BLIND.pace) * (0.55 + 0.45 * Math.sin(s * 3.1 + b.way * 5));
-    if (!officer && !stuck && Math.hypot(p.pos.x - b.x, p.pos.z - b.z) < 1) {
+    const pace = (officer ? BLIND.sway : BLIND.pace) * (0.55 + 0.45 * Math.sin(s * 3.1 + b.way * 5));
+    if (!officer && Math.hypot(p.pos.x - b.x, p.pos.z - b.z) < 1) {
       p.pos.x = b.x;
       p.pos.z = b.z;
     }
@@ -258,8 +256,7 @@ function faceWay(world: World, p: OnFoot, yaw: number): void {
             : p.id === HANDLER
               ? world.k9?.handler
               : undefined;
-  // Holding the gurney they go on facing it.
-  if (who && !(p.kind === 'medic' && world.ems?.held)) who.yaw = yaw;
+  if (who) who.yaw = yaw;
 }
 
 /** Their eyes clear, and the first thing they see is you. */

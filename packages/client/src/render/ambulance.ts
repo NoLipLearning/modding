@@ -1,158 +1,362 @@
 import * as THREE from 'three';
-import { toonUnique } from './style';
+import { AMBULANCE_SIGNS, ambulanceParts, backDoor, DOOR } from './ambulanceShape';
 import type { CarView } from './car';
-import { mesh, std } from './materials';
+import { Kit } from './carKit';
+import { std } from './materials';
+import { toon, toonUnique } from './style';
 
 /**
- * The ambulance: a white box-body van with a red stripe, "MEDIC 7" down the sides and red and white
- * light bars that strobe while its lights are on. It fits the same footprint the sim gives every
- * car (4.8 m by 1.9 m), so it parks and collides like one. The light bars only glow (no real
- * lights): a light joining the scene mid-call would make every material rebuild its shader.
+ * Medic 7 of Paid Leave EMS, as a car view: `carViews.ts` drives it, swings its back doors and runs its
+ * lights. They only glow: a real light joining the scene mid-call would make every material rebuild its
+ * shader.
  */
+const RED = '#c4231a';
+const BLUE = '#1f4fb4';
 
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+let shared: Record<string, THREE.Material> | null = null;
+function mats(): Record<string, THREE.Material> {
+  shared ??= {
+    white: std(0xeeeee8, 0.35, 0.2),
+    counter: std(0xb9c0c6, 0.5),
+    trim: std(0x23262c, 0.7),
+    seam: std(0x9a9d9f, 0.8),
+    dark: std(0x101216, 0.9),
+    chrome: std(0xb4bac4, 0.22, 0.9),
+    plate: std(0x858c96, 0.5, 0.6),
+    rubber: std(0x111114, 0.9),
+    seat: std(0x3b414c, 0.9),
+    pad: std(0x2f5fa8, 0.7),
+    stripe: std(0xc4231a, 0.5),
+    amber2: std(0xe6b422, 0.6),
+    oxygen: std(0x3f9a5c, 0.4, 0.3),
+    tint: std(0x1c2a36, 0.1),
+    glint: std(0x8fb0c8, 0.1),
+    glass: toon(0x9fc0d2, { transparent: true, opacity: 0.22, depthWrite: false }),
+    tint2: toon(0x7fa0b2, { transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide }),
+    amber: toon(0xff9a1a, { emissive: 0xff8010, emissiveIntensity: 0.5 }),
+    clear: toon(0xe4ecff, { emissive: 0xcfdcff, emissiveIntensity: 0.4 }),
+    lamp: toon(0xfffbef, { emissive: 0xfff3d8, emissiveIntensity: 1.6 }),
+    screen: toon(0x0c2a22, { emissive: 0x1a6a50, emissiveIntensity: 0.6 }),
+    trace: toon(0x60ff90, { emissive: 0x50ff80, emissiveIntensity: 2 }),
+    head: toon(0xfff2d0, { emissive: 0xffe9b8, emissiveIntensity: 3 }),
+    tail: toon(0x5a0a08, { emissive: 0xff1a10, emissiveIntensity: 0.5 }),
+  };
+  return shared;
+}
+const GLOWS = [
+  'glass',
+  'tint2',
+  'glint',
+  'red',
+  'white2',
+  'amber',
+  'clear',
+  'lamp',
+  'head',
+  'tail',
+  'screen',
+];
 
-function sideTex(): THREE.CanvasTexture {
+let under: THREE.Material | null = null;
+/** The dark patch under it, as every car has. */
+function shadow(): THREE.Material {
+  if (under) return under;
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 128;
+  c.width = c.height = 128;
   const x = c.getContext('2d')!;
-  x.fillStyle = '#f1f1ec';
-  x.fillRect(0, 0, 512, 128);
-  x.fillStyle = '#c81e1e';
-  x.fillRect(0, 84, 512, 22);
-  x.fillStyle = '#c81e1e';
-  x.font = 'bold 54px sans-serif';
+  x.filter = 'blur(10px)';
+  x.fillStyle = '#000';
+  x.fillRect(26, 16, 76, 96);
+  return (under = toonUnique({
+    map: new THREE.CanvasTexture(c),
+    raw: true,
+    transparent: true,
+    opacity: 0.8,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+  }));
+}
+
+type Draw = (x: CanvasRenderingContext2D, w: number, h: number) => void;
+function sign(w: number, h: number, draw: Draw): THREE.Material {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  draw(c.getContext('2d')!, w, h);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  return toonUnique({ map, transparent: true, alphaTest: 0.3 });
+}
+const words = (x: CanvasRenderingContext2D, t: string, cx: number, cy: number, size: number) => {
+  x.font = `900 ${size}px sans-serif`;
   x.textAlign = 'center';
-  x.fillText('MEDIC 7', 300, 64);
-  // A blue six-armed star, the paramedic sign.
+  x.textBaseline = 'middle';
+  x.fillText(t, cx, cy);
+};
+/** Six arms: they help everybody, eventually. */
+function star(x: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
   x.save();
-  x.translate(74, 52);
-  x.fillStyle = '#1f4fb4';
-  for (let i = 0; i < 3; i++) {
-    x.rotate(Math.PI / 3);
-    x.fillRect(-9, -36, 18, 72);
+  x.translate(cx, cy);
+  for (const [fill, k] of [
+    ['#ffffff', 1.12],
+    [BLUE, 1],
+  ] as const) {
+    x.fillStyle = fill;
+    for (let i = 0; i < 3; i++) {
+      x.rotate(Math.PI / 3);
+      x.fillRect(-r * 0.27 * k, -r * k, r * 0.54 * k, r * 2 * k);
+    }
   }
   x.restore();
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+}
+/** Yellow and red stripes, rising to the middle of the van, with a plate of words on them. */
+const chevrons =
+  (text: string, up: 1 | -1): Draw =>
+  (x, w, h) => {
+    x.fillStyle = '#e7c21f';
+    x.fillRect(0, 0, w, h);
+    x.strokeStyle = RED;
+    x.lineWidth = 38;
+    for (let i = -6; i < 9; i++) {
+      x.beginPath();
+      x.moveTo(-30, i * 92 + (up > 0 ? w : 0));
+      x.lineTo(w + 30, i * 92 + (up > 0 ? 0 : w));
+      x.stroke();
+    }
+    x.fillStyle = '#f4f2ea';
+    x.fillRect(28, h * 0.36, w - 56, h * 0.3);
+    x.strokeStyle = '#17181b';
+    x.lineWidth = 6;
+    x.strokeRect(28, h * 0.36, w - 56, h * 0.3);
+    x.fillStyle = '#17181b';
+    words(x, text, w / 2, h * 0.52, text.length > 6 ? 56 : 70);
+  };
+
+type Signs = Record<'side' | 'nose' | 'over' | 'cab' | 'left' | 'right' | 'inside', THREE.Material>;
+const signs: { plain?: Signs; funny?: Signs } = {};
+/** `plain`: only what a real one says, for a real call that is played straight. */
+function lettering(plain: boolean): Signs {
+  return (signs[plain ? 'plain' : 'funny'] ??= {
+    side: sign(1024, 400, (x, w) => {
+      x.fillStyle = RED;
+      x.fillRect(0, 246, w, 62);
+      x.fillStyle = BLUE;
+      x.fillRect(0, 316, w, 16);
+      star(x, 150, 124, 104);
+      x.fillStyle = RED;
+      words(x, plain ? 'EMERGENCY' : 'PAID LEAVE EMS', 640, 76, 88);
+      x.fillStyle = BLUE;
+      words(x, plain ? 'MEDICAL SERVICES' : 'YOU CALLED. WE WERE AT LUNCH.', 640, 146, 37);
+      words(x, 'MEDIC 7', 640, 204, 52);
+      x.fillStyle = '#ffffff';
+      words(x, plain ? 'AMBULANCE' : 'EMERGENCY  ·  AMBULANCE  ·  $4,800 PER MILE', w / 2, 279, 36);
+    }),
+    // Back to front, for whoever is looking in their mirror.
+    nose: sign(512, 96, (x, w, h) => {
+      x.translate(w, 0);
+      x.scale(-1, 1);
+      x.fillStyle = RED;
+      x.fillRect(0, 0, w, h);
+      x.fillStyle = '#ffffff';
+      words(x, 'AMBULANCE', w / 2, h / 2 + 4, 74);
+    }),
+    over: sign(768, 110, (x, w, h) => {
+      x.fillStyle = RED;
+      x.fillRect(0, 0, w, h);
+      x.fillStyle = '#ffffff';
+      words(x, 'AMBULANCE', w / 2, h / 2 + 5, 92);
+    }),
+    cab: sign(256, 256, (x, w) => {
+      star(x, w / 2, 96, 78);
+      x.fillStyle = RED;
+      words(x, 'MEDIC 7', w / 2, 220, 52);
+    }),
+    left: sign(384, 344, chevrons(plain ? 'KEEP' : 'OUT OF', 1)),
+    right: sign(384, 344, chevrons(plain ? 'BACK' : 'NETWORK', -1)),
+    inside: sign(512, 128, (x, w, h) => {
+      x.fillStyle = '#e7c21f';
+      x.fillRect(0, 0, w, h);
+      x.strokeStyle = x.fillStyle = '#17181b';
+      x.lineWidth = 8;
+      x.strokeRect(8, 8, w - 16, h - 16);
+      words(x, plain ? 'SEAT BELTS ON' : 'TIPS APPRECIATED', w / 2, h / 2 + 3, 46);
+    }),
+  });
 }
 
-let sides: THREE.CanvasTexture | null = null;
-
-export function buildAmbulance(parent: THREE.Object3D): CarView {
-  const g = new THREE.Group();
-  parent.add(g);
-  const white = std(0xefefea, 0.4, 0.2);
-  const red = std(0xb51a1a, 0.45, 0.2);
-  const plastic = std(0x16171a, 0.7);
-  const rubber = std(0x0c0c0c, 0.9);
-  const chrome = std(0x9aa0a8, 0.25, 0.9);
-  const glass = toonUnique({
-    color: 0x0b0e12,
-    raw: true,
-    roughness: 0.06,
-    metalness: 0.9,
-    transparent: true,
-    opacity: 0.5,
-  });
-  sides ??= sideTex();
-  const side = toonUnique({ map: sides, roughness: 0.45, metalness: 0.15 });
-  // Box body (the back two thirds) and cab, both on a dark chassis.
-  mesh(new THREE.BoxGeometry(1.9, 0.26, 4.8), plastic, V(0, 0.42, 0), g);
-  const box = mesh(new THREE.BoxGeometry(1.98, 1.95, 3.2), white, V(0, 1.53, -0.8), g);
-  box.name = 'ambulanceBox';
-  for (const sx of [-1, 1]) {
-    const s = mesh(new THREE.PlaneGeometry(3.1, 0.78), side, V(sx * 0.995, 1.5, -0.8), g, false);
-    s.rotation.y = sx * (Math.PI / 2);
-    mesh(new THREE.BoxGeometry(0.02, 0.18, 4.7), red, V(sx * 0.95, 0.78, 0), g, false);
-  }
-  mesh(new THREE.BoxGeometry(1.86, 0.62, 1.6), white, V(0, 0.86, 1.6), g);
-  mesh(new THREE.BoxGeometry(1.8, 0.62, 1.05), white, V(0, 1.45, 1.25), g);
-  const wind = mesh(new THREE.BoxGeometry(1.7, 0.56, 0.06), glass, V(0, 1.45, 1.79), g, false);
-  wind.rotation.x = -0.32;
-  for (const sx of [-0.91, 0.91])
-    mesh(new THREE.BoxGeometry(0.03, 0.46, 0.8), glass, V(sx, 1.47, 1.3), g, false);
-  // Back doors: a seam, two windows, handles.
-  mesh(new THREE.BoxGeometry(0.03, 1.7, 0.02), plastic, V(0, 1.45, -2.41), g, false);
-  for (const sx of [-0.45, 0.45]) {
-    mesh(new THREE.BoxGeometry(0.62, 0.42, 0.02), glass, V(sx, 1.95, -2.415), g, false);
-    mesh(new THREE.BoxGeometry(0.14, 0.04, 0.04), chrome, V(sx * 0.3, 1.3, -2.43), g, false);
-  }
-  mesh(new THREE.BoxGeometry(1.9, 0.14, 0.24), plastic, V(0, 0.42, -2.45), g);
-  mesh(new THREE.BoxGeometry(1.8, 0.2, 0.12), plastic, V(0, 0.5, 2.42), g);
-  for (const wx of [-0.86, 0.86])
-    for (const wz of [1.6, -1.5]) {
-      mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 16), rubber, V(wx, 0.36, wz), g).rotation.z =
-        Math.PI / 2;
-      mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.27, 12), chrome, V(wx, 0.36, wz), g).rotation.z =
-        Math.PI / 2;
+export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
+  const group = new THREE.Group();
+  group.name = 'ambulance';
+  parent.add(group);
+  const red = toonUnique({ color: 0x8c0d0a, emissive: 0xff1010, emissiveIntensity: 0 });
+  const blue = toonUnique({ color: 0xc9ced6, emissive: 0xffffff, emissiveIntensity: 0 });
+  const m: Record<string, THREE.Material> = { ...mats(), red, white2: blue };
+  const fill = (kit: Kit, into: THREE.Object3D) => {
+    for (const [key, geo] of Object.entries(kit.build())) {
+      const o = new THREE.Mesh(geo, m[key] ?? m.trim!);
+      o.name = key === 'white' && into === group ? 'ambulanceBox' : `ambulance:${key}`;
+      o.castShadow = !GLOWS.includes(key);
+      o.receiveShadow = !m[key]?.transparent;
+      into.add(o);
     }
-  const head = toonUnique({ color: 0x222222, emissive: 0xfff2d8, emissiveIntensity: 7 });
-  for (const hx of [-0.66, 0.66])
-    mesh(new THREE.BoxGeometry(0.34, 0.16, 0.04), head, V(hx, 0.96, 2.41), g, false);
-  const tail = toonUnique({
-    color: 0x2a0505,
-    emissive: 0xff1a10,
-    emissiveIntensity: 0.6,
+  };
+  const kit = new Kit();
+  ambulanceParts(kit);
+  fill(kit, group);
+  const plane = (
+    into: THREE.Object3D,
+    mat: THREE.Material,
+    [w, h]: [number, number],
+    [x, y, z]: [number, number, number],
+    ry: number,
+    rx = 0,
+  ) => {
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    o.position.set(x, y, z);
+    o.rotation.set(rx, ry, 0, 'YXZ');
+    o.receiveShadow = true;
+    into.add(o);
+  };
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7.2), shadow());
+  shade.rotation.x = -Math.PI / 2;
+  shade.position.y = 0.012;
+  group.add(shade);
+  const s = lettering(plain);
+  for (const side of [-1, 1]) {
+    plane(group, s.side, [3.2, 1.25], [side * AMBULANCE_SIGNS.x, 1.6, -1.17], (side * Math.PI) / 2);
+    plane(group, s.cab, [0.5, 0.5], [side * 0.99, 0.93, 1.02], (side * Math.PI) / 2);
+  }
+  plane(group, s.nose, [1.3, 0.244], [0, 1.322, 2.42], 0, -1.32);
+  plane(group, s.over, [1.26, 0.18], [0, 2.29, 0.558], 0);
+  plane(group, s.inside, [0.6, 0.15], [0, 2.25, 0.485], Math.PI);
+  const doors = ([1, -1] as const).map((side) => {
+    const hinge = new THREE.Group();
+    hinge.name = 'ambulanceDoor';
+    hinge.position.set(side * DOOR.x, 0, DOOR.z);
+    const k = new Kit();
+    backDoor(k, side);
+    fill(k, hinge);
+    const at = AMBULANCE_SIGNS.door;
+    plane(hinge, side > 0 ? s.left : s.right, [at.w, at.h], [-side * (DOOR.w / 2), at.y, at.z], Math.PI);
+    group.add(hinge);
+    return hinge;
   });
-  for (const tx of [-0.8, 0.8])
-    mesh(new THREE.BoxGeometry(0.2, 0.36, 0.04), tail, V(tx, 0.9, -2.42), g, false);
-  // Light bars: red at the four top corners of the box and on the cab roof, white in between.
-  const redLight = toonUnique({
-    color: 0x330000,
-    emissive: 0xff1010,
-    emissiveIntensity: 0,
-  });
-  const whiteLight = toonUnique({
-    color: 0x333333,
-    emissive: 0xffffff,
-    emissiveIntensity: 0,
-  });
-  for (const sx of [-0.86, 0.86])
-    for (const sz of [0.74, -2.34])
-      mesh(new THREE.BoxGeometry(0.22, 0.14, 0.12), redLight, V(sx, 2.5, sz), g, false);
-  for (const sz of [0.75, -2.35])
-    mesh(new THREE.BoxGeometry(0.5, 0.12, 0.1), whiteLight, V(0, 2.5, sz), g, false);
-  mesh(new THREE.BoxGeometry(1.3, 0.1, 0.24), plastic, V(0, 1.8, 1.25), g);
-  mesh(new THREE.BoxGeometry(0.55, 0.1, 0.22), redLight, V(0.33, 1.88, 1.25), g, false);
-  mesh(new THREE.BoxGeometry(0.55, 0.1, 0.22), whiteLight, V(-0.33, 1.88, 1.25), g, false);
-  return { group: g, door: null, lightMats: { red: redLight, blue: whiteLight } };
+  return {
+    group,
+    door: null,
+    lightMats: { red, blue },
+    openBack: (r) => doors.forEach((d, i) => (d.rotation.y = i ? r : -r)),
+  };
 }
 
-/** A wheeled stretcher: an aluminium frame on folding legs, a dark mattress and a white sheet. Faces +z. */
-export function buildGurney(parent: THREE.Object3D): THREE.Group {
-  const g = new THREE.Group();
-  parent.add(g);
-  const metal = std(0xb8bcc2, 0.3, 0.85);
-  const pad = std(0x1d2230, 0.6, 0.05);
-  const sheet = std(0xe6e6e0, 0.85, 0);
-  const wheel = std(0x111111, 0.8);
-  mesh(new THREE.BoxGeometry(0.58, 0.07, 1.95), pad, V(0, 0.7, 0), g);
-  mesh(new THREE.BoxGeometry(0.6, 0.02, 1.2), sheet, V(0, 0.745, 0.3), g, false);
-  // Raised head end (toward -z, where it's pushed from), and a pillow.
-  const back = mesh(new THREE.BoxGeometry(0.58, 0.07, 0.6), pad, V(0, 0.78, -0.74), g);
-  back.rotation.x = -0.25;
-  mesh(new THREE.BoxGeometry(0.4, 0.07, 0.22), sheet, V(0, 0.84, -0.86), g, false);
-  for (const sx of [-0.3, 0.3]) mesh(new THREE.BoxGeometry(0.03, 0.03, 2.0), metal, V(sx, 0.64, 0), g);
-  mesh(new THREE.BoxGeometry(0.62, 0.03, 0.03), metal, V(0, 0.64, -1.0), g);
-  mesh(new THREE.BoxGeometry(0.62, 0.03, 0.03), metal, V(0, 0.64, 1.0), g);
-  // Side rails, up.
-  for (const sx of [-0.32, 0.32])
-    mesh(new THREE.BoxGeometry(0.02, 0.02, 1.1), metal, V(sx, 0.82, 0.1), g, false);
-  // Crossed legs and a base frame on four casters.
-  for (const sx of [-0.22, 0.22])
-    for (const tilt of [-0.55, 0.55]) {
-      const leg = mesh(new THREE.BoxGeometry(0.03, 0.03, 1.15), metal, V(sx, 0.37, 0), g, false);
-      leg.rotation.x = tilt;
+export type GurneyView = {
+  group: THREE.Group;
+  /** How high its mattress is over its wheels (m): the legs fold. Whether somebody is belted onto it, and has their drip on its pole. */
+  set(deck: number, load: boolean, drip: boolean): void;
+};
+const GURNEY = { hw: 0.29, half: 0.95, leg: 1.18 };
+
+/** The stretcher. It is pushed from -z; the head end, with its pillow, goes first (+z). */
+export function buildGurney(parent: THREE.Object3D): GurneyView {
+  const group = new THREE.Group();
+  group.name = 'gurney';
+  parent.add(group);
+  const m = mats();
+  const fill = (kit: Kit, name: string) => {
+    const g = new THREE.Group();
+    g.name = name;
+    for (const [key, geo] of Object.entries(kit.build())) {
+      const o = new THREE.Mesh(geo, m[key]!);
+      o.castShadow = o.receiveShadow = true;
+      g.add(o);
     }
-  for (const sx of [-0.22, 0.22])
-    mesh(new THREE.BoxGeometry(0.03, 0.03, 1.4), metal, V(sx, 0.1, 0), g, false);
-  for (const sx of [-0.22, 0.22])
-    for (const sz of [-0.68, 0.68]) {
-      const caster = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 10), wheel, V(sx, 0.05, sz), g, false);
-      caster.rotation.z = Math.PI / 2;
+    group.add(g);
+    return g;
+  };
+  const { hw, half, leg } = GURNEY;
+  // On the ground: a bright frame on four big casters, red brakes on two of them.
+  const k = new Kit();
+  for (const s of [-1, 1]) {
+    k.cyl('chrome', 0.018, 1.36, 8, s * 0.23, 0.15, 0, Math.PI / 2, 0, 0);
+    for (const z of [-0.68, 0.68]) {
+      k.cyl('rubber', 0.075, 0.035, 14, s * 0.25, 0.075, z);
+      k.cyl('chrome', 0.035, 0.045, 10, s * 0.25, 0.075, z);
+      k.box('trim', 0.055, 0.07, 0.03, s * 0.245, 0.145, z);
     }
-  return g;
+    k.box('stripe', 0.05, 0.015, 0.09, s * 0.25, 0.16, -0.76, 0.3);
+  }
+  for (const z of [-0.62, 0.62]) k.cyl('chrome', 0.016, 0.46, 8, 0, 0.15, z);
+  fill(k, 'gurney:base');
+  // The bed: a yellow frame, a thick mattress with a sheet over the middle of it, the head end raised a
+  // touch, a pillow, rails, a push bar, a pocket with the paperwork, and a pole for the drip.
+  for (const s of [-1, 1]) {
+    k.cyl('amber2', 0.02, half * 2 - 0.06, 8, s * hw, -0.08, 0, Math.PI / 2, 0, 0);
+    k.cyl('chrome', 0.013, 0.86, 8, s * (hw + 0.035), 0.12, 0.02, Math.PI / 2, 0, 0);
+    for (const z of [-0.38, 0.02, 0.42]) k.cyl('chrome', 0.011, 0.2, 6, s * (hw + 0.035), 0.02, z, 0, 0, 0);
+    k.strut(
+      'trim',
+      new THREE.Vector3(s * 0.24, -0.08, -0.85),
+      new THREE.Vector3(s * 0.24, 0.1, -1.0),
+      0.03,
+      0.03,
+    );
+  }
+  for (const z of [-half + 0.06, half - 0.04]) k.cyl('amber2', 0.02, hw * 2, 8, 0, -0.08, z);
+  k.cyl('trim', 0.022, 0.52, 10, 0, 0.1, -1.0);
+  k.box('pad', 0.56, 0.09, 1.28, 0, -0.045, -0.28);
+  k.box('pad', 0.56, 0.09, 0.62, 0, -0.012, 0.62, -0.12);
+  k.box('white', 0.575, 0.012, 1.0, 0, 0.003, -0.24);
+  k.box('white', 0.578, 0.07, 0.98, 0, -0.035, -0.24);
+  k.box('white', 0.4, 0.06, 0.24, 0, 0.05, 0.78, -0.12);
+  k.box('trim', 0.4, 0.14, 0.05, 0, -0.17, -0.86);
+  k.box('white', 0.3, 0.1, 0.03, 0.02, -0.11, -0.87, 0, 0, 0.06);
+  k.cyl('chrome', 0.011, 0.95, 6, hw + 0.03, 0.42, 0.84, 0, 0, 0);
+  k.box('chrome', 0.16, 0.014, 0.014, hw + 0.03, 0.89, 0.84);
+  const bed = fill(k, 'gurney:bed');
+  // The drip, on its pole whenever nobody is holding it up.
+  k.box('glint', 0.09, 0.15, 0.03, hw - 0.03, 0.8, 0.84);
+  k.box('white', 0.06, 0.06, 0.032, hw - 0.03, 0.8, 0.84);
+  k.cyl('glint', 0.005, 0.72, 5, hw - 0.03, 0.4, 0.8, 0.09, 0, 0.12);
+  const drip = fill(k, 'gurney:drip');
+  bed.add(drip);
+  // Two belts, over the chest and over the knees.
+  for (const [z, h] of [
+    [0.3, 0.3],
+    [-0.42, 0.22],
+  ] as const) {
+    const pts = [-1, -0.92, -0.62, 0, 0.62, 0.92, 1].map((x) => new THREE.Vector3(x * hw, h * (1 - Math.abs(x) ** 3.2) - 0.06, z)); // prettier-ignore
+    for (let i = 1; i < pts.length; i++) k.strut('stripe', pts[i - 1]!, pts[i]!, 0.012, 0.012);
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1]!, pts[i]!];
+      k.quad('stripe', a.clone().setZ(z - 0.03), b.clone().setZ(z - 0.03), b.clone().setZ(z + 0.03), a.clone().setZ(z + 0.03), new THREE.Vector3(0, 1, 0)); // prettier-ignore
+    }
+    k.box('chrome', 0.07, 0.014, 0.075, 0.03, h - 0.055, z);
+  }
+  const belts = fill(k, 'gurney:belts');
+  bed.add(belts);
+  // Two pairs of crossed legs.
+  const legs = [1, -1].flatMap((t) =>
+    [-1, 1].map((s) => {
+      const o = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.028, leg), m.chrome!);
+      o.position.x = s * (t > 0 ? 0.21 : 0.18);
+      o.castShadow = true;
+      group.add(o);
+      return { o, t };
+    }),
+  );
+  const set = (deck: number, load: boolean, hung: boolean) => {
+    bed.position.y = deck;
+    belts.visible = load;
+    drip.visible = hung;
+    const h = Math.max(0.02, deck - 0.09 - 0.15);
+    const tilt = Math.asin(Math.min(0.95, h / leg));
+    for (const { o, t } of legs) {
+      o.position.y = 0.15 + h / 2;
+      o.rotation.x = t * tilt;
+    }
+  };
+  set(0.74, false, false);
+  return { group, set };
 }

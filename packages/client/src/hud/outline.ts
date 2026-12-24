@@ -1,7 +1,7 @@
 import {
   allSuspects,
   canSecure,
-  CAR_DOORS,
+  doorsOf,
   carPoint,
   doorSegment,
   eyeOf,
@@ -121,7 +121,7 @@ export function useTarget(w: World): UseTarget | null {
   }
   const seat = reachableSeat(w);
   if (seat) {
-    const d = CAR_DOORS[seat.seat]!;
+    const d = doorsOf(seat.car)[seat.seat]!;
     const side = Math.sign(d.x);
     const pts = [-0.9, 0.6].flatMap((z) =>
       [0.35, 1.25].map((y) => carPoint(seat.car, { x: side * 0.95, z: d.z + z }, y)),

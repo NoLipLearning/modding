@@ -101,6 +101,8 @@ export type FireMan = {
   lieFor?: number;
   /** Buckets: full. */
   full?: true;
+  /** On the medics' stretcher: how high (m). */
+  ride?: number;
   /** Hoses: which fire he is on, until when, where the water is coming down, and a whirl he can't stop. */
   aim?: { fire: number; until: number; x: number; y: number; z: number };
   spin?: { from: number; yaw: number; dir: 1 | -1 };
@@ -1144,6 +1146,7 @@ export const crewFrame = (world: World, c: FireCrew, now = world.t): NonNullable
             yaw: cm(m.yaw),
             act: m.act,
             for: cm(now - m.since),
+            ...(m.ride !== undefined ? { ride: cm(m.ride) } : {}),
             ...bodyFrame(world, `fire:${i}`),
           },
         ],

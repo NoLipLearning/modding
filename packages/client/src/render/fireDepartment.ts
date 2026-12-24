@@ -7,6 +7,7 @@ import {
   fireWho,
   jetAt,
   layBeat,
+  ON_COT,
   smokeReach,
   THROW_AT,
   type Frame,
@@ -348,11 +349,11 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const m = c?.men.find((x) => x.i === i);
       h.root.visible = !!m;
       if (!m) return;
-      h.root.position.set(m.x, 0, m.z);
+      h.root.position.set(m.x, m.ride ?? 0, m.z);
       h.root.rotation.set(0, m.yaw, 0);
       h.carry.hold(toolOf(i, m.act));
       const legs = m.act === 'walk' || m.act === 'run' || m.act === 'panic' || m.act === 'bucketRun';
-      const pose = crewPose(m.act, m.for, i).slice();
+      const pose = (m.ride ? ON_COT : crewPose(m.act, m.for, i)).slice();
       const hack = f.t - (coughs.get(i) ?? -9);
       const choking = hack >= 0 && hack < COUGH_S;
       // A Real Call: the sim leaves faces and gestures to the video, so only the cough and the yell show.
