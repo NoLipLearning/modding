@@ -131,6 +131,9 @@ function doorParts(k: Kit, s: number, o: THREE.Vector3, sp: Spec, police: boolea
     P(0.8, 0.97, BPILLAR),
     V(s, 0.2, 0),
   );
+  // A frame round it, or the glass of an open door hangs in the air like a sheet of paper.
+  const frame = [P(0.8, 0.97, sp.fb), P(0.71, gy, sp.ft), P(0.71, gy, BPILLAR), P(0.8, 0.97, BPILLAR)];
+  for (let i = 0; i < 3; i++) k.strut('trim', frame[i]!, frame[i + 1]!, 0.03, 0.03);
   if (!police) {
     k.box('lining', 0.065, 0.55, 1.14, X(-0.062), o.y + 0.055, o.z - 0.575);
     k.box('lining', 0.104, 0.065, 0.62, X(-0.13), o.y + 0.144, o.z - 0.552);

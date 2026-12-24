@@ -217,13 +217,7 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
   mesh(new THREE.BoxGeometry(0.21, 0.05, 0.005), m.chrome, V(0, CAR_ROOF - 0.19, 0.674), g, false);
   // Sun visors.
   for (const sx of [0.4, -0.4])
-    mesh(
-      new THREE.BoxGeometry(0.4, 0.015, 0.16),
-      m.seat,
-      V(sx, CAR_ROOF - 0.08, 0.62),
-      g,
-      false,
-    );
+    mesh(new THREE.BoxGeometry(0.4, 0.015, 0.16), m.seat, V(sx, CAR_ROOF - 0.08, 0.62), g, false);
 
   // The cage between the front and back seats: a frame and a scuffed plexiglass window.
   const frame = std(0x0e0f11, 0.6, 0.4);
@@ -255,7 +249,13 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
   const radio = mesh(new THREE.PlaneGeometry(0.1, 0.025), m.screen, V(-0.25, 1.085, 0.629), g, false);
   radio.rotation.y = Math.PI;
   // A coffee, because of course.
-  mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.14, 10), std(0xe9e2d3, 0.7), V(0.02, 1.045, -0.22), g, false);
+  mesh(
+    new THREE.CylinderGeometry(0.04, 0.035, 0.14, 10),
+    std(0xe9e2d3, 0.7),
+    V(0.02, 1.045, -0.22),
+    g,
+    false,
+  );
 }
 
 function addBelongings(g: THREE.Object3D, key: string) {

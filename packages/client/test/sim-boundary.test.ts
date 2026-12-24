@@ -244,6 +244,7 @@ const ALLOWED = new Set([
   'smartDefault',
   'useHint',
   'visibleCues',
+  'commandTarget',
   'someoneInView',
   // Read-only: what you are looking at that you can use (the glow outline).
   'allSuspects',
