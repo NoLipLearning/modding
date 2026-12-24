@@ -37,6 +37,8 @@ export default defineConfig({
       // Hands stay out of faces and never snap; nobody in a call wears anybody else's top.
       'packages/client/test/peopleHands.test.ts',
       'packages/sim/test/wardrobe.test.ts',
+      // Hats fit over every hairdo and head, and straps, cords and bags lie on every body.
+      'packages/client/test/hatFit.test.ts',
       // Feet stay where they are put, knees bend the right way, and nobody glides along on stiff legs.
       'packages/sim/test/gait.test.ts',
       // Hurt and panicking people lurch and twitch, and still get where they are going.
