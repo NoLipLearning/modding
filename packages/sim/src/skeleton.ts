@@ -73,6 +73,8 @@ export const seatHips = (metres: number): number =>
 export const CAR_SEAT = 0.49;
 /** The `hipsY` of anyone in a car. The short-legged body (Dec 9) had been left sunk through the seat to its chin. */
 export const CAR_HIPS = seatHips(CAR_SEAT);
+/** In a car: heels on the floor of the footwell (`FOOTWELL` in the client's carShapes.ts), soles on the pedals. */
+export const CAR_LEGS = { hipLx: -1.85, kneeL: 1.25, hipRx: -1.85, kneeR: 1.25 } as const;
 
 const BASE: Record<PoseKey, number> = {
   hipsY: 0.97,
@@ -116,16 +118,13 @@ export const POSES = {
   /** In a car, both hands on the wheel (`WHEEL` in the client's civilianTrim.ts). */
   sit: pose({
     hipsY: CAR_HIPS,
-    shLx: -0.95,
-    shLz: -0.45,
-    elL: -0.75,
-    shRx: -0.95,
-    shRz: 0.45,
-    elR: -0.75,
-    hipLx: -1.45,
-    kneeL: 0.1,
-    hipRx: -1.45,
-    kneeR: 0.1,
+    shLx: -0.75,
+    shLz: -0.3,
+    elL: -0.55,
+    shRx: -0.75,
+    shRz: 0.3,
+    elR: -0.55,
+    ...CAR_LEGS,
   }),
   /** In a car's other seat, hands in the lap. */
   ride: pose({
@@ -136,10 +135,7 @@ export const POSES = {
     shRx: -0.55,
     shRz: 0.4,
     elR: -0.15,
-    hipLx: -1.45,
-    kneeL: 0.1,
-    hipRx: -1.45,
-    kneeR: 0.1,
+    ...CAR_LEGS,
   }),
   /** At the wheel with the window-side hand up: the man in the rail truck. */
   sitHand: pose({
@@ -147,13 +143,10 @@ export const POSES = {
     shLx: -0.8,
     shLz: 1.9,
     elL: -0.8,
-    shRx: -0.95,
-    shRz: 0.45,
-    elR: -0.75,
-    hipLx: -1.45,
-    kneeL: 0.1,
-    hipRx: -1.45,
-    kneeR: 0.1,
+    shRx: -0.75,
+    shRz: 0.3,
+    elR: -0.55,
+    ...CAR_LEGS,
   }),
   slump: pose({
     hipsY: CAR_HIPS,
@@ -165,10 +158,7 @@ export const POSES = {
     shRx: -0.5,
     shRz: -0.1,
     elR: -0.9,
-    hipLx: -1.45,
-    kneeL: 1.35,
-    hipRx: -1.45,
-    kneeR: 1.35,
+    ...CAR_LEGS,
   }),
   handsUp: pose({ shLx: -1.0, shLz: 1.2, elL: -1.6, shRx: -1.0, shRz: -1.2, elR: -1.6 }),
   reach: pose({

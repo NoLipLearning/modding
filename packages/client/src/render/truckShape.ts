@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FOOTWELL, PEDALS } from './footwell';
 import { CAR_SEAT } from '@ci/sim';
 import type { Kit } from './carKit';
 import { face } from './civilianTrim';
@@ -41,6 +42,10 @@ function lower(): THREE.BufferGeometry {
   s.moveTo(-2.58, 0.62);
   s.lineTo(WR - ARCH, 0.56);
   s.absarc(WR, 0.5, ARCH, Math.PI - 0.12, 0, true);
+  s.lineTo(-0.3, bot);
+  s.lineTo(0.03, 0.45);
+  s.lineTo(1.12, 0.45);
+  s.lineTo(1.15, bot);
   s.lineTo(WF - ARCH, bot);
   s.absarc(WF, 0.5, ARCH, Math.PI, 0.12, true);
   s.lineTo(2.9, 0.62);
@@ -50,7 +55,9 @@ function lower(): THREE.BufferGeometry {
   s.lineTo(1.6, 1.24);
   s.lineTo(1.36, 1.19);
   s.lineTo(1.12, BELT);
-  s.lineTo(1.12, 0.62);
+  s.lineTo(1.12, 0.5);
+  s.lineTo(FOOTWELL.back, 0.5);
+  s.lineTo(FOOTWELL.back, 0.62);
   s.lineTo(CAB_BACK + 0.06, 0.62);
   s.lineTo(CAB_BACK + 0.06, BELT);
   s.lineTo(CAB_BACK - 0.05, BELT);
@@ -133,7 +140,10 @@ export function truckDoor(k: Kit, s: number, o: THREE.Vector3): void {
 
 export function truckParts(k: Kit): void {
   k.put('paint', lower());
-  k.box('dark', 1.5, 0.22, 5.0, 0, 0.5, 0);
+  // The dark under it, low where the footwell is.
+  k.box('dark', 1.5, 0.22, 2.5, 0, 0.5, -1.25);
+  k.box('dark', 1.5, 0.1, 1.12, 0, 0.42, 0.56);
+  k.box('dark', 1.5, 0.22, 1.38, 0, 0.5, 1.81);
   cab(k);
   bed(k);
   nose(k);
@@ -271,8 +281,12 @@ function nose(k: Kit): void {
 
 function inside(k: Kit): void {
   const up = TRUCK_SEAT_UP;
-  k.box('lining', 1.8, 0.03, 2.32, 0, 0.65, -0.06);
-  k.box('lining', 1.8, 0.5, 0.05, 0, 0.9, 1.1);
+  k.box('lining', 1.8, 0.03, 1.28, 0, 0.65, -0.58);
+  k.box('lining', 1.8, 0.14, 0.02, 0, 0.59, FOOTWELL.back + 0.01);
+  k.box('lining', 1.8, 0.025, 1.04, 0, FOOTWELL.top - 0.0125 + up, 0.58);
+  k.box('lining', 1.8, 0.64, 0.05, 0, 0.83, 1.1);
+  for (const s of [-1, 1]) k.box('lining', 0.02, 0.2, 1.04, s * 0.9, 0.62, 0.58);
+  for (const p of PEDALS) k.box('lining', 0.1, 0.13, 0.025, 0.42 + p.x, p.y + up, 0.15 + p.z, p.tilt);
   k.box('dark', 1.6, 0.02, 1.8, 0, 1.905, -0.28);
   // Dash: long flat top, hood over the dials, vents and radio.
   k.box('lining', 1.74, 0.3, 0.32, 0, 1.05, 0.96);
@@ -287,16 +301,17 @@ function inside(k: Kit): void {
   k.put(
     'lining',
     new THREE.TorusGeometry(0.19, 0.018, 6, 18),
-    new THREE.Matrix4().makeRotationX(0.42).setPosition(0.42, 1.24, 0.62),
+    new THREE.Matrix4().makeRotationX(0.42).setPosition(0.42, 1.13, 0.59),
   );
-  k.box('lining', 0.36, 0.03, 0.028, 0.42, 1.24, 0.62, 0.42);
-  k.box('lining', 0.13, 0.11, 0.07, 0.42, 1.23, 0.62, 0.42);
-  k.box('lining', 0.07, 0.07, 0.3, 0.42, 1.17, 0.78, 0.42);
-  k.box('chrome', 0.16, 0.014, 0.014, 0.56, 1.22, 0.73, 0, 0.3);
+  k.box('lining', 0.36, 0.03, 0.028, 0.42, 1.13, 0.59, 0.42);
+  k.box('lining', 0.13, 0.11, 0.07, 0.42, 1.12, 0.59, 0.42);
+  k.box('lining', 0.07, 0.07, 0.3, 0.42, 1.06, 0.75, 0.42);
+  k.box('chrome', 0.16, 0.014, 0.014, 0.56, 1.11, 0.7, 0, 0.3);
   // Two seats, with the seat's top at the height the driver sits.
   for (const s of [-1, 1]) {
     const x = s * 0.42;
     k.box('lining', 0.54, 0.06, 0.56, x, CAR_SEAT - 0.04 + up, 0.15);
+    k.box('lining', 0.46, 0.16, 0.4, x, 0.38 + up, 0.05);
     k.box('fabric', 0.4, 0.03, 0.48, x, CAR_SEAT - 0.012 + up, 0.17);
     k.box('lining', 0.54, 0.76, 0.14, x, 0.84 + up, -0.18, -0.12);
     k.box('fabric', 0.38, 0.64, 0.04, x, 0.84 + up, -0.1, -0.12);

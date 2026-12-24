@@ -300,7 +300,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   /** In a car. An arm held out in front there has the wheel in its hand. */
   let driving = false;
   const onWheel = (a: { sh: THREE.Object3D; el: THREE.Object3D }) =>
-    a.sh.rotation.x < -0.8 && a.sh.rotation.x > -1.35 && a.el.rotation.x > -0.95;
+    a.sh.rotation.x < -0.72 && a.sh.rotation.x > -1.35 && a.el.rotation.x > -0.95;
   const fingers = createPersonHands(
     { L: L.hand, R: R.hand },
     (side) => sculpt.meshes.find((m) => m.parent === (side === 'L' ? L.hand : R.hand)),

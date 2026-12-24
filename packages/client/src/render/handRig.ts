@@ -60,6 +60,8 @@ const smooth = (x: number) => {
 function rings(len: number, r: number, hem: number): { s: number; r: number; slot: number }[] {
   const out: { s: number; r: number; slot: number }[] = [];
   const gloveN = 6;
+  // A round knuckle, inside the palm on a straight finger: a fist turns this end outward.
+  for (const [back, wide] of [[0.75, 0.01], [0.62, 0.55], [0.35, 0.88]] as const) out.push({ s: -r * back, r: r * 1.1 * wide, slot: SLOT.glove }); // prettier-ignore
   for (let i = 0; i < gloveN; i++) out.push({ s: (hem * i) / (gloveN - 1), r: r * 1.1, slot: SLOT.glove });
   // A rolled hem, then bare skin a little thinner.
   out.push({ s: hem + 0.0015, r: r * 1.06, slot: SLOT.glove });

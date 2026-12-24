@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FOOTWELL, PEDALS } from './footwell';
 import type { Kit } from './carKit';
 import { CAR_ROOF, CAR_SEAT } from '@ci/sim';
 import type { CarType } from './carShapes';
@@ -133,8 +134,8 @@ export function wheelFace(k: Kit, type: CarType, s: number, z: number) {
   const u = type === 'sedan' ? 0 : type === 'hatch' ? 170 : 340;
   face(k, new THREE.CircleGeometry(0.22, 16), s * 0.982, 0.34, z, (s * Math.PI) / 2, u + 3, 4, 162, 162);
 }
-/** The middle of an ordinary car's steering wheel: under the chin and within reach of the hands. */
-export const WHEEL = { y: 1.0, z: 0.49 };
+/** The middle of an ordinary car's steering wheel: well under the chin and within reach of the hands. */
+export const WHEEL = { y: 0.89, z: 0.46 };
 
 export function civilianTrim(k: Kit, type: CarType) {
   const truck = type === 'pickup';
@@ -156,9 +157,12 @@ export function civilianTrim(k: Kit, type: CarType) {
     }
   }
   // The front footwell ends before either wheel arch. Leave the back bench on the rear shelf.
-  k.box('lining', 1.72, 0.42, 0.04, 0, 0.63, 0.86);
-  for (const px of [0.31, 0.501]) k.box('lining', 0.098, 0.122, 0.043, px, 0.522, 0.8, -0.29);
-  k.box('lining', 1.72, 0.025, 1.6, 0, 0.415, 0.06);
+  k.box('lining', 1.72, 0.53, 0.04, 0, 0.575, 0.86);
+  for (const s of [-1, 1]) k.box('lining', 0.02, 0.2, 0.8, s * 0.86, 0.415, 0.46);
+  for (const p of PEDALS) k.box('lining', 0.1, 0.13, 0.025, 0.42 + p.x, p.y, 0.15 + p.z, p.tilt);
+  k.box('lining', 1.72, 0.025, 0.8, 0, 0.415, -0.34);
+  k.box('lining', 1.72, 0.1, 0.02, 0, 0.375, FOOTWELL.back + 0.01);
+  k.box('lining', 1.72, 0.025, 0.8, 0, FOOTWELL.top - 0.0125, 0.46);
   k.box('lining', 1.47, 0.38, 0.12, 0, 1.15, -1.24, -0.15);
   k.box('fabric', 1.45, 0.07, 0.51, 0, 0.994, -0.94);
   // Its face stays a hand's width ahead of the wheel, or the fingers sink into it.
@@ -175,6 +179,7 @@ export function civilianTrim(k: Kit, type: CarType) {
     const x = s * 0.4;
     k.box('lining', 0.061, 0.448, 0.067, s * 0.806, 0.75, -0.3);
     k.box('lining', 0.5, 0.06, 0.51, x, CAR_SEAT - 0.04, 0.09);
+    k.box('lining', 0.44, 0.15, 0.38, x, 0.38, 0.05);
     k.box('fabric', 0.35, 0.03, 0.445, x, CAR_SEAT - 0.012, 0.1);
     k.box('lining', 0.49, 0.74, 0.132, x, 0.83, -0.18, -0.12);
     k.box('fabric', 0.329, 0.62, 0.048, x, 0.84, -0.1, -0.12);

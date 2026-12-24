@@ -384,7 +384,16 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   // Planted on the road (playtest: cars looked like they floated). A dark underbody fills the see-
   // through gap under the sills, and a soft contact shadow sits under the whole car.
   const sh0 = mats();
-  if (!truck) mesh(new THREE.BoxGeometry(1.62, 0.2, 4.1), sh0.dark, { x: 0, y: 0.27, z: 0 }, g, false);
+  // The chassis, lower under the footwell so it doesn't lie over the floor in there (length, height, y, z).
+  const chassis = truck
+    ? []
+    : [
+        [2.05, 0.2, 0.27, -1.025],
+        [1, 0.11, 0.225, 0.5],
+        [1.05, 0.2, 0.27, 1.525],
+      ];
+  for (const [l, h, y, z] of chassis as [number, number, number, number][])
+    mesh(new THREE.BoxGeometry(1.62, h, l), sh0.dark, { x: 0, y, z }, g, false);
   const shadow = mesh(
     new THREE.PlaneGeometry(truck ? 2.7 : 2.5, truck ? 6.7 : 5.4),
     sh0.ground,

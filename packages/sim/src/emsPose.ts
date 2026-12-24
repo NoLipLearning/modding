@@ -124,7 +124,7 @@ const DOOR_OUT = pose({
   elR: -0.25,
 });
 const CLIMB = pose({ spineX: 0.45, headX: -0.2, shLx: -1.9, shLz: 0.35, elL: -0.3, shRx: -1.9, shRz: -0.3, elR: -0.3, hipLx: -1.3, kneeL: 1.35, hipRx: 0.1, kneeR: 0.15 }); // prettier-ignore
-const WHEEL = pose({ hipsY: CAR_HIPS, headX: -0.05, shLx: -0.95, shLz: -0.45, elL: -0.75, shRx: -0.95, shRz: 0.45, elR: -0.75, hipLx: -1.45, kneeL: 1.0, hipRx: -1.45, kneeR: 1.0 }); // prettier-ignore
+const WHEEL = pose({ hipsY: CAR_HIPS, headX: -0.05, shLx: -0.75, shLz: -0.3, elL: -0.55, shRx: -0.75, shRz: 0.3, elR: -0.55, hipLx: -1.45, kneeL: 1.0, hipRx: -1.45, kneeR: 1.0 }); // prettier-ignore
 const RIDE = pose({ hipsY: CAR_HIPS, headX: 0.05, shLx: -0.6, elL: -0.7, shRx: -0.6, elR: -0.7, hipLx: -1.45, kneeL: 1.0, hipRx: -1.45, kneeR: 1.0 }); // prettier-ignore
 /** Sat on the bench in the back, leaning over whoever is on the stretcher. */
 const ATTEND = pose({ hipsY: seatHips(0.6), spineX: 0.35, headX: 0.15, shLx: -1.1, elL: -0.4, shRx: -1.1, elR: -0.4, hipLx: -1.45, kneeL: 1.4, hipRx: -1.45, kneeR: 1.4 }); // prettier-ignore
