@@ -1,5 +1,6 @@
 import { dist2d, type BeatName, type HandName, type LineBeat } from '@ci/shared';
-import { autoBeats, joinBeats, officerBeat, strokeAt, wordTime } from '../beats';
+import { autoBeats, joinBeats, strokeAt, wordTime } from '../beats';
+import { officerDoes } from '../officerActing';
 import { otherBody, otherOf, talkingMedic } from '../others';
 import { windingUp } from '../tells';
 import { actBeat, personOf } from '../stage';
@@ -198,7 +199,7 @@ export function sayActs(world: World): void {
   const talker = still ? speakerNow(world) : undefined;
   for (const a of acts) {
     if (world.t < a.at) continue;
-    if (a.hands) officerBeat(world, a, a.oi);
+    if (a.hands) officerDoes(world, a, a.oi);
     else if (canGesture(world, a.who) && (!still || a.who === talker)) actBeat(world, a.who, a);
   }
   const left = acts.filter((a) => world.t < a.at);
