@@ -47,7 +47,7 @@ for (let k = 0; k < crowd; k++)
 for (let k = 0; k < chains; k++) one(some(DOING), [some(HAPPENS), some(HAPPENS), some(HAPPENS)]);
 for (const x of Object.keys(DOING).filter((k) => k.includes(x0)))
   for (const y of Object.keys(HAPPENS).filter((k) => k.includes(y0))) one(x, y);
-if (out && !chains && !crowd) writeFileSync(out, JSON.stringify(Object.fromEntries(seen), null, 1));
+if (out && !chains && !crowd && !twins) writeFileSync(out, JSON.stringify(Object.fromEntries(seen), null, 1));
 console.log(`${n} pairs, ${seen.size} kinds of trouble`);
 for (const [b, all] of [...seen].sort((a, c) => c[1].length - a[1].length))
   console.log(`\n${all.length}x ${b}\n   ${all.slice(0, 4).join('\n   ')}`);

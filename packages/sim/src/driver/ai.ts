@@ -742,7 +742,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       break;
   }
-  if (d.fallOut !== undefined && outOfTheSeat(world, seat)) [target, yawT, poseRate] = [POSES.slump, ahead, 14];
+  if (d.fallOut !== undefined && outOfTheSeat(world, seat))
+    [target, yawT, poseRate] = [POSES.slump, ahead, 14];
   if (d.state === 'in_car' && !d.slump) target = seatedArms(world, d, target);
   if (d.state === 'in_car' && zapped(world, d)) [target, poseRate] = [lockedPose(target), 24];
   // The script has him in the middle of a move (acting.ts), in the seat, on the ground or in cuffs.
