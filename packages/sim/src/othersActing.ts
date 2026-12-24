@@ -6,7 +6,8 @@ import { guessFace } from './dialogue/guessFace';
 import { NO_JOKE } from './dialogue/takes';
 import { freeHands } from './emsPose';
 import type { CrewAct } from './fireCrewPose';
-import { fireWho, HANDLER, medicWho, otherBody, othersIn, walkerWho, type OtherBody } from './others';
+import { officerCue } from './officerActing';
+import { fireWho, HANDLER, medicWho, officerWho, otherBody, othersIn, walkerWho, type OtherBody } from './others'; // prettier-ignore
 import { actBeat, faceFresh, facePassing, faceUntil } from './stage';
 import type { Walker, World } from './types';
 
@@ -16,7 +17,7 @@ import type { Walker, World } from './types';
  * this is for the rest of the time. Picked from the clock and who they are, never the dice, so it
  * changes nothing else and every player sees the same.
  */
-type Cue = {
+export type Cue = {
   /** A new key is a new moment: its first face and gesture come at once. */
   key: string;
   faces: readonly FaceName[];
@@ -274,15 +275,17 @@ function overheard(world: World): void {
           do: x.do!,
           from: world.t + Math.max(0, wordTime(e.words!, x.on, e.dur) - strokeAt(x)),
         }));
-    } else if (e.type === 'cough' && e.who.startsWith('fire:')) {
-      const b = otherBody(world, e.who);
+    } else if (e.type === 'cough' && /^(fire:|officer)/.test(e.who)) {
+      const who = e.who.startsWith('fire:') ? e.who : officerWho(e.oi ?? 0);
+      const b = otherBody(world, who);
       if (!b) continue;
       delete b.beats;
-      noiseFace(world, e.who, b, 'gagging', world.t + e.dur);
-      actBeat(world, e.who, { do: 'cough' });
-    } else if (e.type === 'soaked' && e.man !== undefined) {
-      const b = otherBody(world, fireWho(e.man));
-      if (b) noiseFace(world, fireWho(e.man), b, 'mockShock', world.t + 1.2);
+      noiseFace(world, who, b, 'gagging', world.t + e.dur);
+      actBeat(world, who, { do: 'cough' });
+    } else if (e.type === 'soaked' || (e.type === 'trip' && e.phase === 'hit')) {
+      const who = e.type === 'soaked' && e.man !== undefined ? fireWho(e.man) : officerWho(e.oi ?? 0);
+      const b = otherBody(world, who);
+      if (b) noiseFace(world, who, b, 'mockShock', world.t + 1.2);
     }
   }
 }
@@ -302,6 +305,14 @@ export function actOthers(world: World): void {
   if (world.fireCrew && world.fireCrew.phase !== 'gone')
     world.fireCrew.men.forEach((m, i) => !m.gone && act(world, fireWho(i), crewCue(world, i)));
   world.walkers.forEach((w, i) => !w.down && act(world, walkerWho(i), walkerCue(world, w)));
+  world.officers.forEach((o, i) => {
+    const who = officerWho(i);
+    const b = o.alive && !o.down ? otherBody(world, who) : undefined;
+    if (!b) return;
+    act(world, who, officerCue(world, o));
+    if (o.hp < (b.hp ?? o.hp) - 0.5) noiseFace(world, who, b, 'wincing', world.t + 1.4);
+    b.hp = o.hp;
+  });
   overheard(world);
 }
 

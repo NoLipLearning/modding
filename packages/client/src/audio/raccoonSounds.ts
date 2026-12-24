@@ -37,6 +37,19 @@ function splat(at: Vec3, big: boolean): void {
     for (let i = 0; i < 4; i++) noiseHit(d, 0.05, 1400, 300, 0.14, 'lowpass', 1, 0.14 + i * r(0.05, 0.09));
 }
 
+/** The K9: one high cry, and a couple of smaller ones after it if he is still with us. */
+function yelp(at: Vec3, dead: boolean): void {
+  const d = out(at);
+  const f = r(980, 1180);
+  for (let i = 0; i < (dead ? 1 : 3); i++) {
+    const from = i ? i * 0.24 + 0.1 : 0;
+    const vol = i ? 0.09 : 0.2;
+    tone(d, f * (1 - i * 0.08), i ? 0.13 : 0.2, vol, 'triangle', f * 0.52, from);
+    tone(d, f * 2.02 * (1 - i * 0.08), i ? 0.1 : 0.15, vol * 0.35, 'sawtooth', f * 1.1, from);
+    noiseHit(d, 0.05, 2400, 1200, vol * 0.5, 'bandpass', 1.4, from);
+  }
+}
+
 let screamAt = 0;
 let nextChat = 0;
 
@@ -46,9 +59,17 @@ export function raccoonEvent(e: SimEvent): void {
   if (e.type === 'critterHit') {
     log(`raccoon:${e.dead ? 'dead' : 'hurt'}`);
     splat(e.p, !!e.burst);
+    if (e.body) return;
     if (now - screamAt > 0.12) {
       screamAt = now;
       scream(e.p, e.dead ? 0.13 : 0.17, e.dead ? 0.18 : 0.34);
+    }
+  } else if (e.type === 'k9Hit') {
+    log(`k9:${e.dead ? 'dead' : e.body ? 'body' : 'hurt'}`);
+    if (e.by !== 'taser') splat(e.p, false);
+    if (!e.body && now - screamAt > 0.12) {
+      screamAt = now;
+      yelp(e.p, e.dead);
     }
   } else if (e.type === 'critterBite') {
     log('raccoon:bite');

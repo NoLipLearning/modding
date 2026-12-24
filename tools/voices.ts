@@ -56,6 +56,11 @@ import {
   GRAB_LINES,
   TASE_SCREAMS,
   YELP_LINES,
+  DOG_DOWN_RADIO,
+  DOG_HURT_RADIO,
+  DOG_LEAVE_RADIO,
+  DOG_RUN_OVER_RADIO,
+  DOG_SHOT_BOOS,
   RADIO_AD_LINES,
   QUIPS,
   SIGHTS,
@@ -639,6 +644,9 @@ function listLines(): void {
   for (const t of [...TASE_SCREAMS, ...GRAB_LINES, GRAB_GIVE_UP]) add('driver', t);
   // Yelps and screams only come out when force is used, so the bot can't be trusted to hit them all.
   for (const t of YELP_LINES) add('driver', t);
+  // The police dog getting shot or run over: up to the player, so the bot rarely does it.
+  for (const t of [...DOG_DOWN_RADIO, ...DOG_HURT_RADIO, DOG_RUN_OVER_RADIO, DOG_LEAVE_RADIO]) add('dispatch', t);
+  for (const t of DOG_SHOT_BOOS) add('civilian', t);
   // The car radio's ads (plan S6), read by the narrator.
   for (const t of RADIO_AD_LINES) add('narrator', t);
   // Fleet services on flat tyres (spike strips).

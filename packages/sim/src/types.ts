@@ -705,6 +705,8 @@ export type Frame = {
     out?: number;
     own?: true;
   }[];
+  /** Fire running along the ground (`fireLines.ts`): x, z and how high it burns, over and over. */
+  fireLines?: number[];
   /**
    * The fire department (see `fireCrew.ts`). `crew` while they are only on their way: how many bodies to
    * have ready. What somebody is doing is a name and how long they have been at it (`crewPose`).
@@ -998,6 +1000,7 @@ export type World = {
   ems?: EmsCall;
   /** Things alight or smoking, what has been shot at, and the fire department once it is called. */
   fires?: Fire[];
+  fireLines?: import('./fireLines').FireLine[];
   fireWatch?: FireWatch;
   fireCrew?: FireCrew;
   smoke?: import('./smoke').Smoke;
