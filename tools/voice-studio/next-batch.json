@@ -102917,6 +102917,54 @@
   },
   {
    "call": "shared",
+   "who": "medic",
+   "k": "medic/breathings-shallow-second-dose-of-narcan-89d0e7",
+   "t": "Breathing's shallow. Second dose of Narcan. Okay, she's coming round. Good luck with her."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/fire-rescue-ambulance-where-is-she-1aadc8",
+   "t": "Fire rescue, ambulance. Where is she?"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/maam-can-you-hear-me-okay-db700c",
+   "t": "Ma'am, can you hear me? Okay. Pressure here. Good work, officer."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/no-pulse-shes-gone-well-leave-fd4370",
+   "t": "No pulse. She's gone. We'll leave her for the coroner."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/officer-theres-nothing-wrong-with-this-6f817d",
+   "t": "Officer, there's nothing wrong with this lady. Next time call her a cab."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/okay-shes-breathing-pulse-is-weak-0c3c02",
+   "t": "Okay, she's breathing. Pulse is weak. Let's get her on the cot."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/pinpoint-pupils-narcan-going-in-there-f0dd02",
+   "t": "Pinpoint pupils. Narcan going in. There she is. She's all yours, officer."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/shes-fine-vitals-are-good-were-fad370",
+   "t": "She's fine. Vitals are good. We're clearing."
+  },
+  {
+   "call": "shared",
    "who": "officer",
    "k": "officer/all-those-mugs-and-you-didnt-628e5c",
    "t": "All those mugs and you didn't get a spot?"
