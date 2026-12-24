@@ -30,7 +30,7 @@ import { POSES } from '../skeleton';
 import { above, lineOfSight } from '../raycast';
 import { findPath } from '../nav';
 import { walkStep } from '../walk';
-import { onward } from './onward';
+import { heldUp, onward } from './onward';
 import { freeSpot } from '../personalSpace';
 import { pointAt } from '../points';
 import { fireTwist } from '../driver/twists';
@@ -332,6 +332,10 @@ const mix = (a: readonly number[], b: readonly number[], k: number) =>
 function stepAlong(world: World, c: Civilian, speed: number): number {
   if (!c.path.length) return arrive(world, c);
   const { yaw } = walkStep(world, c.pos, c.path, speed, RADIUS);
+  if (c.left !== undefined && heldUp(world, c)) {
+    c.path = [];
+    return arrive(world, c);
+  }
   return yaw;
 }
 
@@ -342,6 +346,7 @@ function arrive(world: World, c: Civilian): number {
     if (c.left === undefined) world.events.push({ t: world.t, type: 'civilianLeft', id: c.id });
     c.left ??= world.t;
     const on = onward(world, c);
+    delete c.leaving;
     if (!on) setState(world, c, 'gone');
     else {
       c.path = on;

@@ -174,6 +174,27 @@ describe('HUD words never print over each other', () => {
     expect(tool!.y1 - tool!.y0).toBeGreaterThan(16);
   });
 
+  // Found in review (Dec 24): the growing tick ran into the next row, and every part shrank with it.
+  test.each([1.25, 1.5])('big text (x%s): ticking off an objective does not shrink the rest', (k) => {
+    setTextScale(k);
+    const w = world('bar-fight', 14);
+    const stamp = () => {
+      const [x] = pick(words(w, {}), /UNIT 12/);
+      return x!.y1 - x!.y0;
+    };
+    const before = stamp();
+    const sizes = new Set<number>();
+    for (const i of (w.incident.objectives ?? []).keys()) {
+      if (w.mission.objectives[i] === 'done') continue;
+      w.mission.objectives[i] = 'done';
+      for (let n = 0; n < 90; n++) {
+        w.t += 1 / 30;
+        sizes.add(stamp());
+      }
+    }
+    expect([...sizes]).toEqual([before]);
+  });
+
   test("the gear wheel's small print fits its slice", () => {
     const wheel = createWheel();
     wheel.gear.show();

@@ -1,7 +1,7 @@
 import type { World } from '@ci/sim';
 import { W } from '../render/renderer';
 import { DISPLAY, radioStrip, stampScale, txt } from './draw';
-import { fs } from './scale';
+import { fs, isMeasuring } from './scale';
 
 /** Seconds the whole list stays up after an objective is done or failed. */
 export const OBJECTIVE_FLASH_S = 4;
@@ -113,7 +113,7 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
     const y = top0 + n * fs(ROW);
     const isCur = i === cur;
     const age = st === 'active' ? 99 : w.t - (watch!.changedAt[i] ?? -99);
-    const pop = age >= 0 && age < TICK_S ? 1 - age / TICK_S : 0;
+    const pop = !isMeasuring() && age >= 0 && age < TICK_S ? 1 - age / TICK_S : 0;
     const mark = st === 'done' ? '✓' : st === 'failed' ? '✗' : ob.optional ? '◦' : '•';
     const base = st === 'done' ? '#7fd69a' : st === 'failed' ? '#ff8a84' : '#ffffff';
     const alpha = st === 'active' ? (isCur ? 1 : 0.55) : 0.8;

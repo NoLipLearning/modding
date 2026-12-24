@@ -1,5 +1,5 @@
 import { H, W } from '../render/renderer';
-import { setTextScale, textScale } from './scale';
+import { setMeasuring, setTextScale, textScale } from './scale';
 
 /**
  * Room for big text. At 100 percent every part of the HUD has its own place and this does nothing.
@@ -143,9 +143,13 @@ function place(
       const m: Marks = { ink: [], plate: [] };
       setTextScale(x.scale);
       ctx.save();
+      setMeasuring(true);
       x.draw(sketch(ctx, m));
+      setMeasuring(false);
       ctx.restore();
-      if (tangled(m) || outside(m) || placed.some((q) => clash(m, q))) continue;
+      // One that runs into itself even at its smallest is no reason to make all the others small.
+      const knot = tangled(m) && x.step < steps.length - 1;
+      if (knot || outside(m) || placed.some((q) => clash(m, q))) continue;
       took = m;
       plan.set(p, x);
       break;

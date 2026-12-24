@@ -15685,18 +15685,6 @@
    "line": "He's hit the statue of the founder. The founder is down."
   },
   {
-   "id": "house-main-e",
-   "name": "a house on Main St",
-   "at": {
-    "x": 19.5,
-    "z": 44
-   },
-   "into": {
-    "x": 1,
-    "z": 0
-   }
-  },
-  {
    "id": "house-main-w",
    "name": "a house by the park",
    "at": {

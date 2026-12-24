@@ -15,6 +15,17 @@ const FAR = 45;
 /** They give up on finding a corner to go round after this long (s). */
 const MOST = 60;
 
+/** This long without getting any nearer (a door swung into the way, a car parked in it) and they try another way (s). */
+const HELD = 2;
+
+/** On the way out of sight and not getting on, or at it for too long. */
+export function heldUp(world: World, c: Civilian): boolean {
+  let to = 0;
+  c.path.reduce((a, b) => ((to += dist2d(a, b)), b), c.pos);
+  if (!c.leaving || to < c.leaving.best - 0.1) c.leaving = { best: to, at: world.t };
+  return world.t - c.leaving.at > HELD || world.t - (c.left ?? world.t) > MOST;
+}
+
 const watched = (world: World, p: Vec3): boolean =>
   world.officers.some(
     (o) =>

@@ -55,3 +55,26 @@ test('nobody who leaves stops inside the man in a suit who stands by the door', 
   // Walking past is a tick or two; on the same spot was 72 of them.
   expect(on).toBeLessThan(15);
 });
+
+// Found in review (Dec 24): the door of room 4 swung into her way, and she walked on the spot against it for good.
+test.each([1, 2, 3])(
+  'checkout-time (seed %i): a door in the way does not keep her walking for ever',
+  (seed) => {
+    const inc = CATALOG.incidents.find((x) => x.id === 'checkout-time')!;
+    const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed, driverMode: 'comply', twists: 'none' });
+    for (let i = 0; i < 30; i++) step(w, emptyInput(w));
+    for (let i = 0; i < 30 * 120; i++) {
+      if (i % 90 === 0)
+        for (const c of w.civilians)
+          if (c.state !== 'walk' && c.state !== 'gone') {
+            c.behavior = 'calm';
+            civilianOrder(w, c, 'leave');
+          }
+      step(w, emptyInput(w));
+    }
+    expect(w.civilians.filter((c) => c.left !== undefined && c.state !== 'gone').map((c) => c.id)).toEqual(
+      [],
+    );
+    expect(w.events.some((e) => e.type === 'civilianLeft')).toBe(true);
+  },
+);

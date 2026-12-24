@@ -523,6 +523,8 @@ export type Civilian = {
   goal: CivGoal | null;
   /** When they got off the call; they walk on until nobody can see them (`onward.ts`). */
   left?: number;
+  /** On the way out of sight: how close they have got to the next corner (m), and when. */
+  leaving?: { best: number; at: number };
   /** How many times each order has been given to them. */
   told: Record<string, number>;
   /** Something frightening has happened (shots, a kicked door, a gun out). */
