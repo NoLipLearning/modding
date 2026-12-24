@@ -83,7 +83,9 @@ export function drawQuick(
   const fresh = followUps(w);
   const sel = q.sel;
   const rowH = fs(24);
-  const y0 = Math.min(H / 2 + 6, bottom - (lines.length + 1) * rowH);
+  // At chest height: beside the crosshair it lay over the face of anybody a step to the right.
+  // Bigger letters need that room for the prompt below.
+  const y0 = Math.min(H / 2 + (fs(100) > 100 ? 6 : 76), bottom - (lines.length + 1) * rowH);
   // The key label's width (a rebound key can be longer than one letter): the other lines line up after it.
   ctx.font = `700 ${fs(18)}px ${DISPLAY}`;
   const indent = Math.max(28, ctx.measureText(`${talkKey}   `).width);
