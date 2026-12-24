@@ -69,10 +69,15 @@ export function getsUp(
   return (zone === 'leg' || zone === 'arm') && (blow?.weapon ?? 'pistol') === 'pistol';
 }
 
-/** Records a round in somebody who is not a suspect: they bleed, and a leg is a leg they limp on. */
+/** Records a round in somebody who is not a suspect: they bleed, limp on a hit leg, and a hit arm hangs. */
 export function noteRound(world: World, id: string, zone: Zone, part?: number): void {
   const b = ((world.bleeds ??= {})[id] ??= { rate: 0, n: 0 });
   b.rate = Math.min(BLEED_MAX, b.rate + BLEED_PER_WOUND[zone]);
+  if (zone === 'arm') {
+    const arm = part !== undefined && part >= 5 ? 'R' : 'L';
+    const was = world.arms?.[id];
+    (world.arms ??= {})[id] = was && was !== arm ? 'LR' : arm;
+  }
   if (zone !== 'leg') return;
   const leg = part !== undefined && part >= 9 ? 'R' : 'L';
   const c = world.civilians.find((x) => x.id === id);

@@ -113,7 +113,12 @@ export type FireDepartment = {
   /** The ground they will be standing on: its walls hold the water in. */
   setLevel(level: Level): void;
   /** `eye` is where the picture is seen from. */
-  apply(f: Frame, eye: { x: number; y: number; z: number }, lying?: (id: string) => Face | undefined): void;
+  apply(
+    f: Frame,
+    eye: { x: number; y: number; z: number },
+    lying?: (id: string) => Face | undefined,
+    up?: (id: string) => Face | undefined,
+  ): void;
   /** Yells open mouths; a soaking splashes. */
   note(e: SimEvent): void;
   /** The bodies there are so far, by their number in the crew (`fire:<i>`). */
@@ -126,6 +131,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
   let last = -1;
   /** How somebody who was hit looks, lying there; nothing when it was the smoke. */
   let hurt: ((id: string) => Face | undefined) | undefined;
+  /** The same for one who was shot and is up again. */
+  let sore: ((id: string) => Face | undefined) | undefined;
   let grid: WaterGrid | null = null;
   let surface: ReturnType<typeof createWaterSurface> | null = null;
   /** Where the grid lies. */
@@ -393,7 +400,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
             ? (hurt?.(fireWho(i)) ?? 'out')
             : m.body || (plain && (m.act === 'panic' || loud || choking))
               ? 'pain'
-              : undefined,
+              : sore?.(fireWho(i)),
         slot: fireSlot(i),
         open,
       });
@@ -535,8 +542,9 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       else if (e.type === 'soaked' && Math.abs(e.t - now) < 0.5)
         drops.burst(e.at.x, 1, e.at.z, e.man === undefined ? 8 : 22, 2.4, 0.035);
     },
-    apply(f, eye, lying) {
+    apply(f, eye, lying, up) {
       hurt = lying;
+      sore = up;
       now = f.t;
       const gap = f.t - last;
       last = f.t;

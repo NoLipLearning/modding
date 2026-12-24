@@ -218,8 +218,20 @@ const OTHERS: Record<Face, Partial<Controls>> = {
 /** Being hurt is not one face held: teeth, then a groan, then eyes to the sky. */
 const HURTS: Partial<Controls>[] = [
   {},
-  { open: 0.5, clench: 0.1, bl: 0.4, br: 0.4, tl: 0.9, tr: 0.9 },
-  { el: 0.75, er: 0.75, white: 0.6, pupil: 0.7, sq: 0.2, gy: 0.7, open: 0.3, clench: 0.3, tl: 1, tr: 1 },
+  { smile: -0.5, open: 0.5, clench: 0.1, bl: 0.4, br: 0.4, tl: 0.9, tr: 0.9 },
+  {
+    smile: -0.8,
+    el: 0.75,
+    er: 0.75,
+    white: 0.6,
+    pupil: 0.7,
+    sq: 0.2,
+    gy: 0.7,
+    open: 0.3,
+    clench: 0.3,
+    tl: 1,
+    tr: 1,
+  },
   { el: 0.06, er: 0.06, pucker: 0.6, clench: 0, puffL: 0.7, puffR: 0.7 },
   // The howl; the hiss, with one eye to see how bad it is; biting it back; gone grey and dizzy.
   { open: 0.85, clench: 0, wide: 1.1, tl: 1.1, tr: 1.1, bl: 0.3, br: 0.3, pitch: -0.2, tear: 0.7 },
@@ -227,6 +239,7 @@ const HURTS: Partial<Controls>[] = [
     el: 0.7,
     er: 0.04,
     clench: 1,
+    smile: -0.6,
     wide: 1.25,
     slant: 0.8,
     white: 0.5,

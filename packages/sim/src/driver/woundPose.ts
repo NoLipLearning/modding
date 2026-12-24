@@ -1,4 +1,4 @@
-import { limpPose, onFeet, type Legs } from '../gait';
+import { hangArm, limpPose, onFeet, type Legs } from '../gait';
 import type { Driver } from '../types';
 
 /**
@@ -44,16 +44,8 @@ export function woundPose(d: Driver, out: number[], t: number, running: number |
   // still holds a weapon.
   const hangL = armHurt(d, 'L');
   const hangR = armHurt(d, 'R') && !armed;
-  if (hangL) {
-    out[6] = 0.08;
-    out[7] = 0.06;
-    out[8] = -0.05;
-  }
-  if (hangR) {
-    out[9] = 0.08;
-    out[10] = -0.06;
-    out[11] = -0.05;
-  }
+  if (hangL) hangArm(out, 'L');
+  if (hangR) hangArm(out, 'R');
   if (torsoHurt(d)) {
     // Hunched over, a free hand pressed to the wound.
     out[2] = (out[2] ?? 0) + 0.3;

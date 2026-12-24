@@ -64,6 +64,30 @@ describe.each(BODIES)('a %s that is hit', (_name, spec, size, hard) => {
     expect(top).toBeGreaterThan(0.55);
     expect(upside).toBe(true);
   });
+  it('tased, it shakes all over on the spot and never goes up in the air, thirty times', () => {
+    for (let n = 0; n < 30; n++) {
+      const f = new Flop(spec, size, n * 77 + 5);
+      f.start(startOf(spec), [0, 0, 0]);
+      const from = f.middle(new THREE.Vector3()).y;
+      f.hit(PARTS[n % 7]!, { x: Math.sin(n), y: 0, z: Math.cos(n) }, 0.7, true);
+      let top = 0;
+      let shaken = 0;
+      let still = 0;
+      let was = [...f.p];
+      for (let i = 0; i < 240 && !f.asleep; i++) {
+        f.step(1 / 30, 0, 0);
+        top = Math.max(top, f.middle(new THREE.Vector3()).y);
+        const moved = f.p.reduce((a, v, k) => a + Math.abs(v - was[k]!), 0) / was.length;
+        if (i > 18 && i < 42) shaken += moved / 23;
+        if (i > 80 && i < 90) still += moved / 9;
+        was = [...f.p];
+      }
+      expect(top).toBeLessThan(from + 0.15);
+      expect(shaken).toBeGreaterThan(0.012);
+      expect(still).toBeLessThan(0.002);
+      expect(f.asleep).toBe(true);
+    }
+  });
 });
 
 /** How far a point is from the nearest capsule of its part (0: inside it), in the animal's own lengths. */

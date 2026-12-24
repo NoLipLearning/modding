@@ -18,7 +18,7 @@ const PUSH: Record<DogHit['by'], number> = {
   beanbag: 3.4,
   taser: 0.6,
   punch: 1.6,
-  car: 6.5,
+  car: 8.5,
 };
 /** How far the blood spreads round a hole (his own lengths). */
 const BLEEDS = { head: 0.055, body: 0.075, tail: 0.04, leg: 0.042 };
