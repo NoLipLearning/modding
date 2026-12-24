@@ -1,7 +1,8 @@
 import type { Feet } from './sculpt/palette';
 import { copyHoles, isCloth, mendCloth, pierce } from './clothHoles';
 import { stumpMesh } from './stump';
-import { createCarry, type Carry } from './carryKit';
+import { NO_BODY, type BodyFit } from './bodyFit';
+import { createCarry, type WornOn, type Carry } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import { buildItem } from './itemModels';
 import * as THREE from 'three';
@@ -13,8 +14,7 @@ import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
 import { toonUnique } from './style';
 import { chunkOf, variantFor } from './sculpt/body';
-import { hatFit } from './sculpt/bigHead';
-import { addWear, type Wear } from './outfitKit';
+import { addWear, hatSize, shapeHat, type Wear } from './outfitKit';
 import { viewerNear, createFaceRig, liveFaces, type FaceRig } from './faceRig';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
@@ -53,6 +53,8 @@ export type HumanColors = {
   bare?: boolean;
   /** What the call has put on each foot (see `carry.wear`). */
   feet?: Feet;
+  /** A strap round the head (see `carry.wear`): it presses the hair like a hat does. */
+  strapped?: boolean;
   /** Man or woman (missing: a man). */
   sex?: Sex;
   /** Seen through the powder: a big head (sculpt/bigHead.ts). */
@@ -125,6 +127,8 @@ export type HumanView = {
   colorAt(pivot: JointName, local: THREE.Vector3Like): number | null;
   /** The K9 got him by the pants (the sim's `Driver.pantsDown`): they are round his ankles, underwear showing. */
   setPants(down: boolean): void;
+  /** The body to lay something worn on, in a joint's space (see bodyFit.ts). */
+  fitOf(on: WornOn): BodyFit;
   /** The colours the body is dressed in now. */
   look(): HumanColors;
   /** Shows a mood on the face (plan C9); undefined or 'calm' leaves the painted face alone. */
@@ -229,6 +233,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const neck = group(spine, 0, RIG.neckY, 0);
   // Hats, glasses and hair details were made for the small head: they ride a group the head's size.
   const headMount = group(neck, 0, 0, 0);
+  /** For what a call straps round the head: the size of hat this one takes. */
+  const browMount = group(headMount, 0, 0, 0);
   const arm = (side: number) => {
     const sh = group(spine, side * RIG.shoulderX, RIG.shoulderY, 0);
     const el = group(sh, 0, -RIG.upperArm, 0);
@@ -281,15 +287,14 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const fitHead = () => {
     const big = variantFor(colors).big;
     const k = chunkOf('neck', big);
-    const fit = big ? hatFit(big) : null;
     headMount.scale.set(k[0], k[1], k[0]);
+    const size = hatSize(variantFor(colors).hair);
+    browMount.scale.set(size, 1, size);
     for (const l of wear.loose) {
       const g = l.obj;
       if (g.parent !== l.home) continue;
-      if (fit && l.what === 'hat') {
-        g.scale.set(fit.wide, 1, Math.max(fit.wide, fit.deep));
-        g.position.set(0, 0.2 * (fit.tall - 1), 0);
-      } else if (fit) {
+      if (l.what === 'hat') shapeHat(g, big);
+      else if (big) {
         g.scale.set(1.12, 1.12, 1.3);
         g.position.set(0, -0.02, 0.012);
       } else {
@@ -462,13 +467,27 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   knifeModel.position.set(0, -0.015, 0.03);
   knife.add(knifeModel);
   knife.visible = false;
+  /** How far a spot is outside the trunk and the neck, standing straight: what worn things lie on. */
+  const fitOf = (on: WornOn): BodyFit => {
+    const up = on === 'spine' ? 0 : on === 'hips' ? RIG.spineY : on === 'neck' ? -RIG.neckY : null;
+    if (up === null) return NO_BODY;
+    return {
+      depth: ({ x, y, z }) =>
+        Math.min(
+          sculpt.depth('spine', { x, y: y - up, z }),
+          sculpt.depth('hips', { x, y: y - up + RIG.spineY, z }),
+          sculpt.depth('neck', { x, y: y - up - RIG.neckY, z }),
+        ),
+    };
+  };
   const carry = createCarry(
     held,
-    { spine, neck, hips, footL: LL.knee, footR: RL.knee, handL: L.hand },
-    (feet) => {
-      colors = { ...colors, feet };
+    { spine, neck, head: browMount, hips, footL: LL.knee, footR: RL.knee, handL: L.hand },
+    (feet, strapped) => {
+      colors = { ...colors, feet, strapped: strapped || undefined };
       remake();
     },
+    fitOf,
   );
   const phone = group(held, 0, 0, 0);
   const phoneModel = buildItem('phone', false);
@@ -624,6 +643,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     if (nextWear !== wearing && !flying.length) rewear();
     fitTrunk();
     fitHead();
+    carry.refit();
     if (lostNow.length) applyLost();
     face.sync();
     rig?.dress(true);
@@ -746,6 +766,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     sculptShown() {
       return !(character && wantCharacter);
     },
+    fitOf,
     look() {
       return colors;
     },
@@ -828,7 +849,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       variant = variantFor(colors);
       const nextShape = shapeKey(colors);
       const nextWear = wearKey(colors);
-      if (nextShape !== shape) {
+      const reshaped = nextShape !== shape;
+      if (reshaped) {
         digs.length = 0;
         reshape();
         shape = nextShape;
@@ -845,6 +867,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (nextWear !== wearing || flying.length) rewear();
       fitTrunk();
       fitHead();
+      if (reshaped) carry.refit();
       rig?.dress(true);
     },
     knockOff(t, dx, dz, what = 'hat') {

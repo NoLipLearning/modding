@@ -60,10 +60,10 @@ describe('what calls dress their scenes with', () => {
   });
 
   test('changing what is held and worn thirty times leaves nothing behind', () => {
-    const joints = [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Group());
-    const [hand, spine, neck, hips, footL, footR, handL] = joints as THREE.Group[] &
-      Record<0 | 1 | 2 | 3 | 4 | 5 | 6, THREE.Group>;
-    const carry = createCarry(hand, { spine, neck, hips, footL, footR, handL }, (f) => (feet = f));
+    const joints = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Group());
+    const [hand, spine, neck, hips, footL, footR, handL, head] = joints as THREE.Group[] &
+      Record<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7, THREE.Group>;
+    const carry = createCarry(hand, { spine, neck, head, hips, footL, footR, handL }, (f) => (feet = f));
     let feet: object | undefined;
     const root = new THREE.Group();
     const litter = createLitter(root);
