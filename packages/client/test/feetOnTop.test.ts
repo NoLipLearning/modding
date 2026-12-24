@@ -4,6 +4,7 @@ import { heightAt, SEA, type Level } from '@ci/shared';
 import { expect, it, vi } from 'vitest';
 import { buildEdges } from '../src/render/edgeKit';
 import { dryGround } from '../src/render/terrain';
+import { buildWorldDetail } from '../src/render/worldDetail';
 
 /**
  * People and wheels stand on the boardwalk and the pier, not sunk in them (Eric, Dec 24: "you always end up
@@ -54,4 +55,27 @@ it('the sea is well below the planks, with no ground over it', () => {
   };
   expect(at(110, 30)).toBe(0);
   expect(at(60, 30)).toBeGreaterThan(0);
+});
+
+it('house porches, steps and kerbs are where feet are too', () => {
+  const houses = level.props.filter((p) => p.kind === 'house');
+  const town = new THREE.Group();
+  buildWorldDetail(level, town, 1);
+  town.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster();
+  const high = (x: number, z: number) => {
+    ray.set(new THREE.Vector3(x, 0.45, z), new THREE.Vector3(0, -1, 0));
+    ray.far = 0.45;
+    return ray.intersectObject(town, true).find((h) => (h.object as THREE.Mesh).isMesh)?.point.y ?? 0;
+  };
+  expect(houses.length).toBeGreaterThan(5);
+  for (const h of houses) {
+    const w = (h.params as { w: number }).w / 2;
+    const [c, s] = [Math.cos(h.rotY ?? 0), Math.sin(h.rotY ?? 0)];
+    // Out of the front door, which is at z = -1 in the house's own space.
+    for (const out of [0.3, 0.7, 1.05, 1.45, 2.2]) {
+      const [x, z] = [h.pos.x + (w + out) * c - s, h.pos.z - (w + out) * s - c];
+      expect(high(x, z), `${out} m out of the door at ${x.toFixed(1)}, ${z.toFixed(1)}`).toBeLessThan(0.06);
+    }
+  }
 });
