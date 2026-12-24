@@ -104,7 +104,9 @@ function personAt(world: World, id: string): Found | undefined {
   const oi = numbered(id, 'officer:');
   if (oi >= 0) {
     const o = world.officers[oi];
-    return o && !o.away ? { who: o, down: !!o.down?.tased, pose: () => POSES.idle, officer: true } : undefined;
+    return o && !o.away
+      ? { who: o, down: !!o.down?.tased, pose: () => POSES.idle, officer: true }
+      : undefined;
   }
   const c = world.civilians.find((x) => x.id === id);
   return c && c.state !== 'gone' ? { who: c, down: c.state === 'down', pose: () => c.pose } : undefined;

@@ -19,7 +19,6 @@ import {
   POSES,
   ragdollSkeleton,
   rollLook,
-  tasedPose,
   walkerId,
   walkerIndex,
   walkerWho,
@@ -160,9 +159,9 @@ const OFFICER_LOOK = {
 
 /** How long a hit shows on the face of somebody who is on their feet (again). */
 const SORE_S = 1.5;
-/** On the ground or on the gurney: limp, gone over stiff from a taser, or posed lying (older recordings). */
+/** On the ground or on the gurney: limp, or posed lying (older recordings). */
 export const civLies = (c: NonNullable<Frame['civilians']>[number]): boolean =>
-  !!c.body || !!c.tased || (c.pose[0] ?? 1) < 0.35;
+  !!c.body || (c.pose[0] ?? 1) < 0.35;
 /** A bystander's face once they have been hit: hurt until they are up again, and still when they died of it. */
 export const civFace = (hit: { hurt: number; dead: number } | undefined, t: number, lies: boolean) => {
   if (!hit || t < hit.hurt) return undefined;
@@ -372,11 +371,8 @@ function placeSuspect(
   );
 }
 
-/** How somebody lies who is down: shot, or going over stiff from a taser (`tased.ts` in the sim). */
-export const downPose = (z?: TasedFrame): readonly number[] =>
-  z ? tasedPose(POSES.idle, z.for, z.back) : POSES.down;
 /** For `applyLivePose`: the shaking that goes with it. */
-export const shaking = (z?: TasedFrame): { tased?: number } => (z ? { tased: z.for } : {});
+const shaking = (z?: TasedFrame): { tased?: number } => (z ? { tased: z.for } : {});
 
 /** How long a tased face shakes. */
 const TASED_FACE = 5;
@@ -775,14 +771,14 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             lookAt: null,
             armsHeld: o.weapon !== 0,
           });
+        else if (o.body) h.applySkeleton(ragdollSkeleton(o.body), f.t);
         else
-          h.applyLivePose(downPose(o.tased), {
+          h.applyLivePose(POSES.down, {
             t: f.t,
             x: o.pos.x,
             z: o.pos.z,
             yaw: o.yaw + Math.PI,
             lookAt: null,
-            ...shaking(o.tased),
           });
         h.gun.visible = o.alive && o.weapon !== 0;
         h.tools.set(o.weapon, o.recoil, f.t, recorded, o.lg);
@@ -863,7 +859,6 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             ...(c.fingers ? { fingers: c.fingers } : {}),
             ...(c.stride ? { stride: c.stride } : {}),
             ...actingOf(speechScene, f, c, !!face),
-            ...shaking(c.tased),
           });
         h.update(f.t);
         const performance = performanceAt(c.expression, f.t, face);
@@ -930,7 +925,6 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           eyes,
           tall: 1.4,
           armsHeld: busy,
-          ...shaking(m.tased),
           ...(m.down ? { face: 'out' as const } : {}),
           ...(talking ? { slot: 'medic' } : {}),
         });
@@ -1007,7 +1001,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.position.set(w.pos.x, groundY(w.pos.x, w.pos.z), w.pos.z);
         h.root.rotation.set(0, w.yaw, 0);
         // A passer-by who was hit lies where they fell; the rest walk with the live cycle (knees, arms).
-        let pose = downPose(w.tased);
+        let pose = POSES.down as readonly number[];
         if (w.down || w.body) delete walkerBlend[i];
         else {
           // Plan 16 N5: ducking, frozen or filming after a shot (the sim names the pose).
@@ -1030,7 +1024,6 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           yaw: w.yaw,
           eyes,
           holding: h.phone.visible,
-          ...shaking(w.tased),
           ...(w.down || w.body ? { face: 'pain' as const } : {}),
           slot: speechScene + '/' + walkerId(i),
         });

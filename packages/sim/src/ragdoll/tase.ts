@@ -6,6 +6,7 @@ import type { World } from '../types';
 import { seedOf } from '../unsteady';
 import { P, lockShape, particlesFromSkeleton, type Ragdoll } from './body';
 import { convulse, topple, twirl } from './forces';
+import { RIGID } from './solver';
 
 /**
  * The taser on a limp body, whoever's it is: suspects (`control.ts`) and everyone else (`bodies.ts`). The
@@ -50,6 +51,11 @@ export type TaseRun = {
   vx: number;
   vz: number;
   over: boolean;
+  /** The shape they locked in, and which way up that is by now (`holdShape` in solver.ts). */
+  shape?: number[];
+  turn: number[];
+  /** Was propped up against something, and is sliding down it. */
+  slid?: boolean;
 };
 
 /** The most a runner is carried along (m/s). */
@@ -58,6 +64,8 @@ const CARRY = 2.6;
 const DROP_S = 0.3;
 /** How long going over may take (s) before the body counts as down. */
 const GOING_OVER = 1.3;
+/** Not lying down yet: the head is this high (m). */
+const PROPPED = 0.45;
 
 /** Where the arms lock (indexes of a pose: shoulders 6, 7, 9, 10, elbows 8, 11). */
 const ARMS: readonly ((pose: number[], from: readonly number[], onFace: boolean) => void)[] = [
@@ -92,7 +100,7 @@ export function dealFall(seed: number, n: number): TaseFall {
   const d = Math.floor(n / DECK.length);
   const now = deck(d);
   const before = d > 0 ? deck(d - 1) : [];
-  if (now[0] === before.at(-1)) now.push(now.shift()!);
+  if (now[0] === before.at(-1)) [now[0], now[1]] = [now[1]!, now[0]!];
   return now[n % DECK.length]!;
 }
 
@@ -131,7 +139,8 @@ export function shock(w: World, rd: Ragdoll, who: Shocked): void {
     lowPose = pose.slice();
     if (low === 'knees') [lowPose[0], lowPose[13], lowPose[15]] = [POSES.kneel[0]!, 1.57, 1.57];
     else {
-      [lowPose[0], lowPose[2]] = [0.16, 0.1];
+      // Leaning back already.
+      [lowPose[0], lowPose[1]] = [0.16, -0.3];
       [lowPose[12], lowPose[13], lowPose[14], lowPose[15]] = [-1.5, 0, -1.5, 0];
     }
   }
@@ -147,14 +156,22 @@ export function shock(w: World, rd: Ragdoll, who: Shocked): void {
     low: low ? DROP_S + rng.range(0.15, 0.45) : 0,
     yaw: who.yaw,
     way: who.yaw + f.way + (f.spin ? rng.range(0, 2 * Math.PI) : rng.range(-0.3, 0.3)),
-    speed: who.lying ? 0 : rng.range(1.3, 2.1),
+    speed: who.lying ? 0 : rng.range(1.3, 2.1) * (low === 'seat' ? 1.8 : 1),
     spin: (f.spin ?? rng.range(0, 0.8)) * side,
     pose,
     ...(lowPose ? { lowPose } : {}),
     vx: who.vx * k,
     vz: who.vz * k,
     over: false,
+    turn: [0, 0, 0, 1],
   };
+}
+
+/** The shape a body has now: where each of its stiff parts is, from their middle. */
+function shapeOf(rd: Ragdoll): number[] {
+  const at = RIGID.map((i) => [0, 1, 2].map((x) => rd.pos[i * 3 + x]!));
+  const mid = [0, 1, 2].map((x) => at.reduce((sum, p) => sum + p[x]!, 0) / at.length);
+  return at.flatMap((p) => p.map((v, x) => v - mid[x]!));
 }
 
 /** Whether it has them on the ground by now: a stiff body lying down needs less work to stay stiff. */
@@ -167,12 +184,23 @@ export function release(rd: Ragdoll, t: number): void {
   rd.stiffUntil = Math.min(rd.stiffUntil, t);
 }
 
+/** Down and shaking, they stay where they fell: a stiff body would shiver itself across the road. */
+function stayPut(rd: Ragdoll): void {
+  const n = rd.pos.length / 3;
+  for (const x of [0, 2]) {
+    let drift = 0;
+    for (let o = x; o < rd.pos.length; o += 3) drift += (rd.pos[o]! - rd.prev[o]!) / n;
+    for (let o = x; o < rd.pos.length; o += 3) rd.prev[o]! += drift;
+  }
+}
+
 /** One tick of the current: held up by their own locked muscles, then over they go, then shaking on the ground. */
 export function shockStep(w: World, rd: Ragdoll): void {
   const z = rd.tased!;
   const s = w.t - z.at;
   const run = w.t - z.zap;
   if (run >= TASED.cycle) return release(rd, w.t);
+  const [headX, headZ] = [rd.pos[P.head * 3]!, rd.pos[P.head * 3 + 2]!];
   const held = s < z.lock + z.low;
   if (held) {
     // A runner's last steps carry them a little before they lock.
@@ -184,9 +212,7 @@ export function shockStep(w: World, rd: Ragdoll): void {
     const yaw = z.yaw + z.spin * turn * 0.7;
     const pose = z.lowPose && s >= z.lock ? z.lowPose : z.pose;
     rd.drive = {
-      target: particlesFromSkeleton(
-        forwardKinematics(pose, { x, y: heightAt(w.level, x, zz), z: zz }, yaw),
-      ),
+      target: particlesFromSkeleton(forwardKinematics(pose, { x, y: heightAt(w.level, x, zz), z: zz }, yaw)),
       strength: 1,
     };
   } else {
@@ -194,14 +220,18 @@ export function shockStep(w: World, rd: Ragdoll): void {
     if (!z.over) {
       z.over = true;
       lockShape(rd);
+      z.shape = shapeOf(rd);
       if (z.speed) {
         const on = z.fall === 'knees' && z.lowPose ? KNEES : z.lowPose ? SEAT : FEET;
         topple(rd, Math.sin(z.way), Math.cos(z.way), z.speed, z.vx * 0.25, z.vz * 0.25, on);
         twirl(rd, z.spin);
       }
     }
-    rd.stiffUntil = z.zap + TASED.cycle;
+    // Propped up against a car or a wall: the knees give, and they slide down it, still shaking.
+    if (landed(z, w.t) && rd.pos[P.head * 3 + 1]! - heightAt(w.level, headX, headZ) > PROPPED) z.slid = true;
+    rd.stiffUntil = z.slid ? w.t : z.zap + TASED.cycle;
   }
+  if (landed(z, w.t)) stayPut(rd);
   // Tipping off the knees or the seat, the other end of a stiff body has to come up.
   const rises = !!z.lowPose && z.over && !landed(z, w.t);
   convulse(rd, run, tasedPower(run) * rd.style.twitch, held, rises ? 3 : undefined);

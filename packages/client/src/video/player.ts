@@ -12,7 +12,16 @@ import {
   type Freeze,
   type VideoPlan,
 } from '@ci/director';
-import { callLooks, darkAt, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
+import {
+  callLooks,
+  darkAt,
+  headlineFor,
+  POSES,
+  ragdollSkeleton,
+  type Frame,
+  type Recording,
+  type Review,
+} from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { smokeSeen } from '../render/smokeEye';
 import { createFleetSound } from '../audio/fleetSound';
@@ -34,7 +43,7 @@ import type { GameRenderer } from '../render/renderer';
 import type { ChestRig } from '../render/viewmodel';
 import { camOffClockAt, camOffLook, type CamOffLook } from '../render/camOff';
 import type { Gore } from '../render/gore';
-import { downPose, officerPose, shaking, woundedBody, type WorldViews } from '../views';
+import { officerPose, woundedBody, type WorldViews } from '../views';
 import { createVideoControls } from '../ui/videoControls';
 import { frameAt, frameIndex, shotFrame } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
@@ -1031,9 +1040,9 @@ export function createVideoPlayer(d: VideoDeps) {
         off.root.position.set(fo.pos.x, fo.pos.y, fo.pos.z);
         off.root.rotation.y = fo.yaw + Math.PI;
         if (fo.seated) off.applyPose(POSES.sit);
+        else if (fo.body) off.applySkeleton(ragdollSkeleton(fo.body), f.t);
         else
-          off.applyLivePose(fo.alive ? officerPose(fo) : downPose(fo.tased), {
-            ...shaking(fo.tased),
+          off.applyLivePose(fo.alive ? officerPose(fo) : POSES.down, {
             t: f.t,
             x: fo.pos.x,
             z: fo.pos.z,
