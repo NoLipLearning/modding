@@ -1,0 +1,1337 @@
+{
+ "branch": "voices/takes-redo-1224",
+ "refs": {
+  "shout": [
+   "officer/living-room-clear-ce7efd",
+   "officer/gun-hes-got-a-gun-in-534c6c",
+   "officer/back-bedroom-clear-38eb18",
+   "officer/police-show-me-your-hands-2b9b57",
+   "officer/get-out-of-here-go-leave-22fb61"
+  ],
+  "rudd": [
+   "../cast/s-real-ten-dollars-of-regular/driver/get-off-me-d4c69f",
+   "../cast/s-real-ten-dollars-of-regular/driver/dude-its-hot-777449",
+   "../cast/s-real-ten-dollars-of-regular/driver/aaah-oh-shit-c5e880",
+   "../cast/s-real-ten-dollars-of-regular/driver/aah-my-eyes-351db4"
+  ],
+  "filmer": [
+   "../cast/b-real-ten-dollars-of-regular-filmer/civilian/fire-fire-at-the-gas-station-6a965c",
+   "../cast/b-real-ten-dollars-of-regular-filmer/civilian/its-on-fire-you-guys-need-8ce1ea"
+  ],
+  "fire0": [
+   "../cast/b-fire-0/civilian/its-out-its-out-a16ebd",
+   "../cast/b-fire-0/civilian/switch-everybody-switch-6e3c6c",
+   "../cast/b-fire-0/civilian/guys-theres-no-fire-there-is-7665ef"
+  ],
+  "fire1": [
+   "../cast/b-fire-1/civilian/get-in-just-get-in-95230d",
+   "../cast/b-fire-1/civilian/it-moved-its-over-here-now-ad1780",
+   "../cast/b-fire-1/civilian/we-just-did-this-c90f51"
+  ],
+  "fire2": [
+   "../cast/b-fire-2/civilian/its-pulling-me-its-pulling-me-7e1f23",
+   "../cast/b-fire-2/civilian/gah-my-eyes-ce8bf1",
+   "../cast/b-fire-2/civilian/slow-down-slow-down-e21360"
+  ],
+  "fire3": [
+   "../cast/b-fire-3/civilian/i-am-not-stopping-1db76d",
+   "../cast/b-fire-3/civilian/oh-that-is-nasty-fa61fd",
+   "../cast/b-fire-3/civilian/that-one-was-out-i-put-f65d0e"
+  ],
+  "fire4": [
+   "../cast/b-fire-4/civilian/quit-turning-around-8ff752",
+   "../cast/b-fire-4/civilian/im-right-behind-you-f86308",
+   "../cast/b-fire-4/civilian/my-mask-is-in-the-truck-ee6899"
+  ],
+  "fire5": [
+   "../cast/b-fire-5/civilian/turn-it-off-turn-it-off-ac3969",
+   "../cast/b-fire-5/civilian/somebody-grab-my-legs-58ca9f",
+   "../cast/b-fire-5/civilian/somebody-move-the-truck-aebe90"
+  ],
+  "fire6": [
+   "../cast/b-fire-6/civilian/bucket-coming-through-bucket-9e3cc8",
+   "../cast/b-fire-6/civilian/can-we-call-somebody-who-do-93c4b6",
+   "../cast/b-fire-6/civilian/behind-you-bucket-cf1832"
+  ],
+  "fire7": [
+   "../cast/b-fire-7/civilian/watch-out-watch-out-3d0fa9",
+   "../cast/b-fire-7/civilian/hot-hot-hot-hot-b868a8",
+   "../cast/b-fire-7/civilian/theres-a-hole-in-mine-a9d39a"
+  ],
+  "fire8": [
+   "../cast/b-fire-8/civilian/is-this-one-expired-76696f",
+   "../cast/b-fire-8/civilian/im-coming-im-coming-13a8f7",
+   "../cast/b-fire-8/civilian/got-it-i-got-it-76d798"
+  ],
+  "fire9": [
+   "../cast/b-fire-9/civilian/fire-fire-fire-15540e",
+   "../cast/b-fire-9/civilian/i-did-it-i-did-it-d44fb4",
+   "../cast/b-fire-9/civilian/its-following-me-its-following-me-9d89f1"
+  ],
+  "fire10": [
+   "../cast/b-fire-10/civilian/stomp-on-it-stomp-on-it-a336fa",
+   "../cast/b-fire-10/civilian/stand-back-stand-back-0f05fb",
+   "../cast/b-fire-10/civilian/im-going-in-effb07"
+  ],
+  "fire11": [
+   "../cast/b-fire-11/civilian/im-here-im-here-what-do-29a1c5",
+   "../cast/b-fire-11/civilian/theres-another-one-behind-you-e8dd5a",
+   "../cast/b-fire-11/civilian/its-kevins-hose-kevin-has-the-269ee0"
+  ]
+ },
+ "lines": [
+  {
+   "to": "vox/officer/youve-got-a-gnome-a98a1a",
+   "takes": 1,
+   "from": 1,
+   "text": "You've got a gnome?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/theyre-coats-sir-c59843",
+   "takes": 1,
+   "from": 1,
+   "text": "They're coats, sir",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/you-felt-bad-b3e8c9",
+   "takes": 1,
+   "from": 1,
+   "text": "You felt bad?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/whatd-he-do-d27ad5",
+   "takes": 1,
+   "from": 1,
+   "text": "What'd he do?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/you-been-drinking-59b40f",
+   "takes": 1,
+   "from": 1,
+   "text": "You been drinking?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/you-could-tell-her-05cdc6",
+   "takes": 1,
+   "from": 1,
+   "text": "You could tell her.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/you-cant-get-it-35bdad",
+   "takes": 1,
+   "from": 1,
+   "text": "You can't get it?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/you-kept-it-cc2a17",
+   "takes": 1,
+   "from": 1,
+   "text": "You kept it?",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "cast/b-bank-heist-teller/civilian/two-hundred-and-eleven-dollars-2794d7",
+   "takes": 1,
+   "from": 1,
+   "text": "Two hundred and eleven dollars.",
+   "ref": "cast:b-bank-heist-teller",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "$211."
+   ]
+  },
+  {
+   "to": "cast/p-over/driver/three-and-a-half-09fc9e",
+   "takes": 1,
+   "from": 1,
+   "text": "Three and a half.",
+   "ref": "cast:p-over",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "3.5.",
+    "3 1/2."
+   ]
+  },
+  {
+   "to": "cast/s-grill-incident/driver/okay-okay-can-somebody-turn-that-01a414",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay, okay. Can somebody turn that down? Can you turn it down to like two twenty-five?",
+   "ref": "cast:s-grill-incident",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "Okay, okay. Can somebody turn that down? Can you turn it down to like 225?"
+   ]
+  },
+  {
+   "to": "cast/s-grill-incident/driver/youre-gonna-take-it-where-b15eb6",
+   "takes": 1,
+   "from": 1,
+   "text": "You're gonna take it where?",
+   "ref": "cast:s-grill-incident",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "You're going to take it where?"
+   ]
+  },
+  {
+   "to": "cast/p-stolencar/driver/i-dont-know-like-tomorrow-6a47b1",
+   "takes": 1,
+   "from": 1,
+   "text": "I don't know. Like tomorrow.",
+   "ref": "cast:p-stolencar",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "cast/s-case-pump-three/driver/a-dollar-eighty-three-942645",
+   "takes": 1,
+   "from": 1,
+   "text": "A dollar eighty-three.",
+   "ref": "cast:s-case-pump-three",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "$1.83.",
+    "A dollar 83."
+   ]
+  },
+  {
+   "to": "cast/s-case-complaint-unit-12/driver/aah-aah-oh-god-8694e9",
+   "takes": 1,
+   "from": 1,
+   "text": "Aah! Aah, oh, God!",
+   "ref": "cast:s-case-complaint-unit-12",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "Oh God!",
+    "Ah, ah, oh God!"
+   ]
+  },
+  {
+   "to": "cast/s-case-do-not-disturb/driver/you-gotta-talk-to-her-a-e09c59",
+   "takes": 1,
+   "from": 1,
+   "text": "You gotta talk to her a little.",
+   "ref": "cast:s-case-do-not-disturb",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "You got to talk to her a little."
+   ]
+  },
+  {
+   "to": "cast/b-case-karaoke-night-lawyer/civilian/i-could-be-0b63d0",
+   "takes": 1,
+   "from": 1,
+   "text": "I could be.",
+   "ref": "cast:b-case-karaoke-night-lawyer",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "cast/s-free-refill/driver/i-left-a-tip-i-left-32ce9b",
+   "takes": 1,
+   "from": 1,
+   "text": "I left a tip! I left a tip!",
+   "ref": "cast:s-free-refill",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "cast/s-case-bake-sale-cartel/driver/two-hundred-and-twelve-dollars-two-9c4031",
+   "takes": 1,
+   "from": 1,
+   "text": "Two hundred and twelve dollars. Two hundred and ten, Earl's short.",
+   "ref": "cast:s-case-bake-sale-cartel",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "$212. $210, Earl's short.",
+    "$212. 210. Earl's short."
+   ]
+  },
+  {
+   "to": "cast/s-free-refill/driver/a-dollar-ten-4dc7a5",
+   "takes": 1,
+   "from": 1,
+   "text": "A dollar ten.",
+   "ref": "cast:s-free-refill",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "$1.10.",
+    "A dollar 10."
+   ]
+  },
+  {
+   "to": "cast/p-nervous/driver/jun-banerjee-why-54cd19",
+   "takes": 1,
+   "from": 1,
+   "text": "Jun Banerjee. Why?",
+   "ref": "cast:p-nervous",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "June Banerjee. Why?",
+    "Joon Banerjee. Why?",
+    "John Banerjee. Why?"
+   ]
+  },
+  {
+   "to": "cast/s-end-of-the-pier/driver/its-gus-sharkey-896db9",
+   "takes": 1,
+   "from": 1,
+   "text": "It's Gus Sharkey.",
+   "ref": "cast:s-end-of-the-pier",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "It's Gus Sharky.",
+    "It's Gus Sharkie."
+   ]
+  },
+  {
+   "to": "cast/s-cartel-shootout/driver/its-duane-whitcomb-833d3f",
+   "takes": 1,
+   "from": 1,
+   "text": "It's Duane Whitcomb.",
+   "ref": "cast:s-cartel-shootout",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "It's Dwayne Whitcomb.",
+    "It's Dwayne Whitcombe."
+   ]
+  },
+  {
+   "to": "cast/s-evidence-return/driver/its-wade-ostrowski-fa7e73",
+   "takes": 1,
+   "from": 1,
+   "text": "It's Wade Ostrowski.",
+   "ref": "cast:s-evidence-return",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "It's Wade Ostrowsky.",
+    "It's Wade Ostroski."
+   ]
+  },
+  {
+   "to": "cast/p-streamer/driver/okay-okay-my-hands-are-up-6e9f8d",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay! Okay! My hands are up!",
+   "ref": "cast:p-streamer",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "cast/p-streamer/driver/okay-theyre-behind-my-back-cde709",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay, they're behind my back.",
+   "ref": "cast:p-streamer",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "cast/p-stolencar/driver/walt-nguyen-why-3f8dea",
+   "takes": 1,
+   "from": 1,
+   "text": "Walt Nguyen. Why?",
+   "ref": "cast:p-stolencar",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "Walt Nguyen. Why?",
+    "Walt Win. Why?",
+    "Walt Newen. Why?"
+   ]
+  },
+  {
+   "to": "cast/p-hurry/driver/its-walt-nguyen-e3c771",
+   "takes": 1,
+   "from": 1,
+   "text": "It's Walt Nguyen.",
+   "ref": "cast:p-hurry",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "It's Walt Win.",
+    "It's Walt Newen."
+   ]
+  },
+  {
+   "to": "cast/p-theater/driver/its-walt-nguyen-e3c771",
+   "takes": 1,
+   "from": 1,
+   "text": "It's Walt Nguyen.",
+   "ref": "cast:p-theater",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "It's Walt Win.",
+    "It's Walt Newen."
+   ]
+  },
+  {
+   "to": "cast/p-stoner/driver/walt-nguyen-why-3f8dea",
+   "takes": 1,
+   "from": 1,
+   "text": "Walt Nguyen. Why?",
+   "ref": "cast:p-stoner",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "Walt Win. Why?",
+    "Walt Newen. Why?"
+   ]
+  },
+  {
+   "to": "cast/s-drunk-disorderly/driver/shh-shh-shh-i-know-3a985a",
+   "takes": 1,
+   "from": 1,
+   "text": "Shh, shh, shh. I know.",
+   "ref": "cast:s-drunk-disorderly",
+   "how": "",
+   "tries": 14,
+   "calm": true,
+   "hear": [
+    "I know.",
+    "Shh, I know."
+   ]
+  },
+  {
+   "to": "cast/s-pump-dispute/driver/you-talk-a-lot-you-know-fe8f1e",
+   "takes": 1,
+   "from": 1,
+   "text": "You talk a lot, you know that?",
+   "ref": "cast:s-pump-dispute",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "cast/s-evidence-return/driver/you-talk-a-lot-you-know-fe8f1e",
+   "takes": 1,
+   "from": 1,
+   "text": "You talk a lot, you know that?",
+   "ref": "cast:s-evidence-return",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "cast/b-case-mailbox-bandit-shopper/civilian/im-not-saying-anything-im-just-7d7408",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm not saying anything. I'm just standing here with a baguette.",
+   "ref": "cast:b-case-mailbox-bandit-shopper",
+   "how": "",
+   "tries": 14,
+   "calm": true
+  },
+  {
+   "to": "vox/driver/aah-aah-aah-db1503",
+   "takes": 1,
+   "from": 1,
+   "text": "Aah! Aah! Aah!",
+   "ref": "voice:driver",
+   "how": "",
+   "tries": 10
+  },
+  {
+   "to": "cast/b-real-raccoon-flood-deputy/civilian/okay-ba9eeb",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay.",
+   "ref": "cast:b-real-raccoon-flood-deputy",
+   "how": "",
+   "tries": 8,
+   "calm": true
+  },
+  {
+   "to": "cast/b-real-raccoon-flood-deputy/civilian/where-are-they-going-f42f96",
+   "takes": 1,
+   "from": 1,
+   "text": "Where are they going?",
+   "ref": "cast:b-real-raccoon-flood-deputy",
+   "how": "",
+   "tries": 8,
+   "calm": true
+  },
+  {
+   "to": "cast/b-real-raccoon-flood-deputy/civilian/i-just-came-to-see-it-c7af20",
+   "takes": 1,
+   "from": 1,
+   "text": "I just came to see it.",
+   "ref": "cast:b-real-raccoon-flood-deputy",
+   "how": "",
+   "tries": 8,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/no-no-stay-in-there-stay-785fb5",
+   "takes": 1,
+   "from": 1,
+   "text": "No, no, stay in there! Stay in there!",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/stay-back-stay-back-a852c5",
+   "takes": 1,
+   "from": 1,
+   "text": "Stay back! Stay back!",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/stop-right-there-13a53b",
+   "takes": 1,
+   "from": 1,
+   "text": "Stop right there!",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/get-back-get-back-0c58ec",
+   "takes": 1,
+   "from": 1,
+   "text": "Get back! Get back!",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/dont-dont-come-up-here-e336e0",
+   "takes": 1,
+   "from": 1,
+   "text": "Don't! Don't come up here!",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/get-on-the-ground-now-9a51bc",
+   "takes": 1,
+   "from": 1,
+   "text": "Get on the ground now!",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/come-here-come-here-come-here-09ca60",
+   "takes": 1,
+   "from": 1,
+   "text": "Come here! Come here! Come here!",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/lay-down-on-the-ground-get-d820c4",
+   "takes": 1,
+   "from": 1,
+   "text": "Lay down! On the ground! Get on the ground!",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/i-know-i-i-know-caa267",
+   "takes": 1,
+   "from": 1,
+   "text": "I know, I, I know.",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/lay-on-the-ground-roll-over-0a66a8",
+   "takes": 1,
+   "from": 1,
+   "text": "Lay on the ground. Roll over. Roll over.",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/okay-yes-214921",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay. Yes.",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/stay-there-722936",
+   "takes": 1,
+   "from": 1,
+   "text": "Stay there.",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/you-move-the-truck-54cd05",
+   "takes": 1,
+   "from": 1,
+   "text": "You! Move the truck!",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/move-the-truck-4fa2b1",
+   "takes": 1,
+   "from": 1,
+   "text": "Move the truck.",
+   "ref": "shout",
+   "how": "shouting, furious",
+   "tries": 8
+  },
+  {
+   "to": "vox/officer/look-e6ef56",
+   "takes": 1,
+   "from": 1,
+   "text": "Look-",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 10,
+   "calm": true
+  },
+  {
+   "to": "vox/officer/twelve-im-at-the-uh-lost-21c97e",
+   "takes": 1,
+   "from": 1,
+   "text": "Twelve. I'm at the, uh, Lost Chance.",
+   "ref": "voice:officer",
+   "how": "",
+   "tries": 10,
+   "calm": true
+  },
+  {
+   "to": "cast/s-real-ten-dollars-of-regular/driver/what-am-i-being-arrested-for-3237b0",
+   "takes": 1,
+   "from": 1,
+   "text": "What am I being arrested for?",
+   "ref": "rudd",
+   "how": "shouting, in pain",
+   "tries": 10
+  },
+  {
+   "to": "cast/s-real-ten-dollars-of-regular/driver/fuck-you-arrest-me-429cf9",
+   "takes": 1,
+   "from": 1,
+   "text": "Fuck you, arrest me.",
+   "ref": "rudd",
+   "how": "shouting, in pain",
+   "tries": 10
+  },
+  {
+   "to": "cast/s-real-ten-dollars-of-regular/driver/dude-its-hot-777449",
+   "takes": 1,
+   "from": 1,
+   "text": "Dude, it's hot!",
+   "ref": "rudd",
+   "how": "shouting, in pain",
+   "tries": 10
+  },
+  {
+   "to": "cast/s-real-ten-dollars-of-regular/driver/wait-dude-i-got-burns-all-a2bb66",
+   "takes": 1,
+   "from": 1,
+   "text": "Wait, dude, I got burns all over me!",
+   "ref": "rudd",
+   "how": "shouting, in pain",
+   "tries": 10
+  },
+  {
+   "to": "cast/s-real-ten-dollars-of-regular/driver/dude-stop-pulling-it-hurts-c009e0",
+   "takes": 1,
+   "from": 1,
+   "text": "Dude, stop pulling, it hurts.",
+   "ref": "rudd",
+   "how": "shouting, in pain",
+   "tries": 10
+  },
+  {
+   "to": "cast/s-real-ten-dollars-of-regular/driver/youre-being-a-3ac4aa",
+   "takes": 1,
+   "from": 1,
+   "text": "You're being a-",
+   "ref": "rudd",
+   "how": "shouting, in pain",
+   "tries": 10
+  },
+  {
+   "to": "cast/b-real-ten-dollars-of-regular-filmer/civilian/holy-shit-63c26f",
+   "takes": 1,
+   "from": 1,
+   "text": "Holy shit.",
+   "ref": "filmer",
+   "how": "shouting, alarmed",
+   "tries": 10
+  },
+  {
+   "to": "cast/b-real-ten-dollars-of-regular-filmer/civilian/its-on-fire-you-guys-need-8ce1ea",
+   "takes": 1,
+   "from": 1,
+   "text": "It's on fire! You guys need to move!",
+   "ref": "filmer",
+   "how": "shouting, alarmed",
+   "tries": 10
+  },
+  {
+   "to": "cast/b-real-ten-dollars-of-regular-clerk/civilian/hey-partner-how-do-you-put-3002eb",
+   "takes": 1,
+   "from": 1,
+   "text": "Hey, partner, how do you put this out?",
+   "ref": "cast:b-real-ten-dollars-of-regular-clerk",
+   "how": "",
+   "tries": 10,
+   "calm": true
+  },
+  {
+   "to": "cast/b-fire-0/civilian/go-go-go-go-9b6a7a",
+   "takes": 1,
+   "from": 1,
+   "text": "Go, go, go, go!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/everybody-out-everybody-off-the-truck-61adb3",
+   "takes": 1,
+   "from": 1,
+   "text": "Everybody out! Everybody off the truck!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/the-fire-hit-the-fire-650367",
+   "takes": 1,
+   "from": 1,
+   "text": "The fire! Hit the fire!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/left-your-left-no-your-left-57e37d",
+   "takes": 1,
+   "from": 1,
+   "text": "Left! Your left! No, your left!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/why-is-he-on-the-ground-d907e8",
+   "takes": 1,
+   "from": 1,
+   "text": "Why is he on the ground?",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/who-is-on-that-hose-daa08f",
+   "takes": 1,
+   "from": 1,
+   "text": "Who is on that hose?",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/more-water-i-want-more-water-c6bc13",
+   "takes": 1,
+   "from": 1,
+   "text": "More water! I want more water!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/what-was-in-the-bucket-what-088d99",
+   "takes": 1,
+   "from": 1,
+   "text": "What was in the bucket? What was in the bucket?",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/stop-turn-it-off-it-is-eeb54a",
+   "takes": 1,
+   "from": 1,
+   "text": "Stop! Turn it off! It is out!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/back-on-the-truck-move-22187b",
+   "takes": 1,
+   "from": 1,
+   "text": "Back on the truck! Move!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/who-has-the-air-does-anybody-1a72fc",
+   "takes": 1,
+   "from": 1,
+   "text": "Who has the air? Does anybody have air?",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/why-is-there-more-of-it-917784",
+   "takes": 1,
+   "from": 1,
+   "text": "Why is there more of it?",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/that-is-a-second-fire-who-d711bc",
+   "takes": 1,
+   "from": 1,
+   "text": "That is a second fire! Who made a second fire?",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/other-side-other-side-dd07f0",
+   "takes": 1,
+   "from": 1,
+   "text": "Other side! Other side!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/go-around-go-around-0baa69",
+   "takes": 1,
+   "from": 1,
+   "text": "Go around! Go around!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/the-truck-its-going-for-the-0698a2",
+   "takes": 1,
+   "from": 1,
+   "text": "The truck! It's going for the truck!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/cut-it-off-cut-it-off-83d3df",
+   "takes": 1,
+   "from": 1,
+   "text": "Cut it off! Cut it off!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/okay-okay-trucks-fine-87c107",
+   "takes": 1,
+   "from": 1,
+   "text": "Okay! Okay! Truck's fine!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/the-trucks-on-fire-the-truck-abfbf9",
+   "takes": 1,
+   "from": 1,
+   "text": "The truck's on fire! The truck is on fire!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-0/civilian/nope-nope-everybody-in-92e441",
+   "takes": 1,
+   "from": 1,
+   "text": "Nope! Nope! Everybody in!",
+   "ref": "fire0",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-1/civilian/i-got-it-i-got-it-0b414e",
+   "takes": 1,
+   "from": 1,
+   "text": "I got it! I got it! I don't got it!",
+   "ref": "fire1",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-1/civilian/i-cant-see-shit-60bf66",
+   "takes": 1,
+   "from": 1,
+   "text": "I can't see shit!",
+   "ref": "fire1",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-1/civilian/which-one-is-the-fire-8b253a",
+   "takes": 1,
+   "from": 1,
+   "text": "Which one is the fire?",
+   "ref": "fire1",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-1/civilian/im-still-seeing-orange-5b3392",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm still seeing orange!",
+   "ref": "fire1",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-1/civilian/its-in-my-lungs-its-in-34925a",
+   "takes": 1,
+   "from": 1,
+   "text": "It's in my lungs! It's in my lungs!",
+   "ref": "fire1",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-1/civilian/not-the-truck-not-the-truck-242703",
+   "takes": 1,
+   "from": 1,
+   "text": "Not the truck! Not the truck!",
+   "ref": "fire1",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-2/civilian/hold-it-hold-it-down-6bb0f7",
+   "takes": 1,
+   "from": 1,
+   "text": "Hold it! Hold it down!",
+   "ref": "fire2",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-3/civilian/get-out-of-the-way-get-feaade",
+   "takes": 1,
+   "from": 1,
+   "text": "Get out of the way! Get out of the way!",
+   "ref": "fire3",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-3/civilian/is-it-working-9d906f",
+   "takes": 1,
+   "from": 1,
+   "text": "Is it working?",
+   "ref": "fire3",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-3/civilian/which-way-which-way-743e95",
+   "takes": 1,
+   "from": 1,
+   "text": "Which way? Which way?",
+   "ref": "fire3",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-3/civilian/i-cant-hit-it-its-too-6d670d",
+   "takes": 1,
+   "from": 1,
+   "text": "I can't hit it! It's too fast!",
+   "ref": "fire3",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-3/civilian/drive-drive-drive-76687d",
+   "takes": 1,
+   "from": 1,
+   "text": "Drive! Drive! Drive!",
+   "ref": "fire3",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-4/civilian/my-boots-are-full-f0a97d",
+   "takes": 1,
+   "from": 1,
+   "text": "My boots are full!",
+   "ref": "fire4",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-4/civilian/who-did-that-89f670",
+   "takes": 1,
+   "from": 1,
+   "text": "Who did that?",
+   "ref": "fire4",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-5/civilian/i-cant-let-go-2bfc04",
+   "takes": 1,
+   "from": 1,
+   "text": "I can't let go!",
+   "ref": "fire5",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-5/civilian/oh-god-oh-god-oh-god-27f851",
+   "takes": 1,
+   "from": 1,
+   "text": "Oh God, oh God, oh God!",
+   "ref": "fire5",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-5/civilian/im-so-dizzy-e30831",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm so dizzy!",
+   "ref": "fire5",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-5/civilian/somebody-move-the-truck-aebe90",
+   "takes": 1,
+   "from": 1,
+   "text": "Somebody move the truck!",
+   "ref": "fire5",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-6/civilian/where-do-we-fill-these-55ddd8",
+   "takes": 1,
+   "from": 1,
+   "text": "Where do we fill these?",
+   "ref": "fire6",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-6/civilian/that-was-not-water-f8433b",
+   "takes": 1,
+   "from": 1,
+   "text": "That was not water!",
+   "ref": "fire6",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-6/civilian/wrong-bucket-wrong-bucket-1b5550",
+   "takes": 1,
+   "from": 1,
+   "text": "Wrong bucket! Wrong bucket!",
+   "ref": "fire6",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-7/civilian/watch-out-watch-out-3d0fa9",
+   "takes": 1,
+   "from": 1,
+   "text": "Watch out! Watch out!",
+   "ref": "fire7",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-8/civilian/pull-the-pin-i-pulled-the-a6148e",
+   "takes": 1,
+   "from": 1,
+   "text": "Pull the pin! I pulled the pin!",
+   "ref": "fire8",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-8/civilian/its-in-my-mouth-d93a6f",
+   "takes": 1,
+   "from": 1,
+   "text": "It's in my mouth!",
+   "ref": "fire8",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-8/civilian/i-swallowed-it-i-swallowed-some-cd37ea",
+   "takes": 1,
+   "from": 1,
+   "text": "I swallowed it! I swallowed some!",
+   "ref": "fire8",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-8/civilian/im-drowning-54ded9",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm drowning!",
+   "ref": "fire8",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-8/civilian/its-back-it-came-back-ef75a9",
+   "takes": 1,
+   "from": 1,
+   "text": "It's back! It came back!",
+   "ref": "fire8",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-8/civilian/im-stuck-in-the-hose-8db44b",
+   "takes": 1,
+   "from": 1,
+   "text": "I'm stuck in the hose!",
+   "ref": "fire8",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-9/civilian/holy-shit-its-a-fire-b3b493",
+   "takes": 1,
+   "from": 1,
+   "text": "Holy shit, it's a fire!",
+   "ref": "fire9",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-9/civilian/its-so-hot-why-is-it-cda44e",
+   "takes": 1,
+   "from": 1,
+   "text": "It's so hot! Why is it so hot?",
+   "ref": "fire9",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-9/civilian/were-all-gonna-die-ffe7e7",
+   "takes": 1,
+   "from": 1,
+   "text": "We're all gonna die!",
+   "ref": "fire9",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-9/civilian/somebody-call-the-fire-department-0d0ae9",
+   "takes": 1,
+   "from": 1,
+   "text": "Somebody call the fire department!",
+   "ref": "fire9",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-9/civilian/wait-wait-for-me-039e1a",
+   "takes": 1,
+   "from": 1,
+   "text": "Wait! Wait for me!",
+   "ref": "fire9",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-9/civilian/hey-hey-i-live-there-92954f",
+   "takes": 1,
+   "from": 1,
+   "text": "Hey! Hey! I live there!",
+   "ref": "fire9",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-9/civilian/is-this-bad-for-you-dfe695",
+   "takes": 1,
+   "from": 1,
+   "text": "Is this bad for you?",
+   "ref": "fire9",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-9/civilian/i-cant-see-am-i-dead-439a97",
+   "takes": 1,
+   "from": 1,
+   "text": "I can't see! Am I dead?",
+   "ref": "fire9",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-9/civilian/is-it-dead-is-it-dead-950ae9",
+   "takes": 1,
+   "from": 1,
+   "text": "Is it dead? Is it dead?",
+   "ref": "fire9",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-9/civilian/did-anybody-see-that-432c17",
+   "takes": 1,
+   "from": 1,
+   "text": "Did anybody see that?",
+   "ref": "fire9",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-10/civilian/almost-through-befaf0",
+   "takes": 1,
+   "from": 1,
+   "text": "Almost through!",
+   "ref": "fire10",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-10/civilian/i-quit-smoking-for-this-470469",
+   "takes": 1,
+   "from": 1,
+   "text": "I quit smoking for this?",
+   "ref": "fire10",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "cast/b-fire-10/civilian/leave-it-its-theirs-now-f990d6",
+   "takes": 1,
+   "from": 1,
+   "text": "Leave it! It's theirs now!",
+   "ref": "fire10",
+   "how": "shouting, panicked",
+   "tries": 7
+  },
+  {
+   "to": "vox/medic/clear-5c6e12",
+   "takes": 1,
+   "from": 1,
+   "text": "Clear!",
+   "ref": "voice:medic",
+   "how": "shouting",
+   "tries": 12
+  },
+  {
+   "to": "vox/medic/hey-thats-our-ambulance-1fec32",
+   "takes": 1,
+   "from": 1,
+   "text": "Hey! That's our ambulance!",
+   "ref": "voice:medic",
+   "how": "shouting",
+   "tries": 12
+  },
+  {
+   "to": "vox/medic/whoa-whoa-whoa-the-doors-are-76a8a7",
+   "takes": 1,
+   "from": 1,
+   "text": "Whoa, whoa, whoa! The doors are open!",
+   "ref": "voice:medic",
+   "how": "shouting",
+   "tries": 12
+  }
+ ]
+}
