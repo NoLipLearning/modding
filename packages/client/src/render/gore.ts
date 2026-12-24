@@ -33,6 +33,8 @@ export type Gore = {
 };
 
 const MAXP = 1200;
+/** A handgun's hole going in and coming out (radius, metres), and how much each further round there adds. */
+const PISTOL = { in: 0.018, out: 0.032, grow: 0.45 };
 const FORWARD = new THREE.Vector3(0, 0, 1);
 
 /**
@@ -535,14 +537,24 @@ export function createGore(
               big = !proTune().flat && (stage > 1 || list.filter((h) => h.big).length < 2);
               list.push({ pivot: name, at: at.clone(), big: big && stage === 1 });
             }
-            const rout =
-              hs === 'chunk'
+            // A handgun: a small dark hole in, a somewhat bigger one out, about three times life size so a
+            // bodycam can see it. Rounds in the same place open it up to the big torn wound.
+            const neat = hs === 'pro' && !proTune().flat && !proTune().comic && proTune().entry === 1;
+            const pistol = neat && !e.gun;
+            const more = stage - 1;
+            const rout = pistol
+              ? Math.min(PISTOL.out * (1 + PISTOL.grow * more), base * 1.75)
+              : hs === 'chunk'
                 ? Math.min(0.16, base * 1.9)
                 : hs === 'pro'
                   ? Math.min(0.13, base * (big ? 1.15 + 0.12 * Math.min(6, stage - 1) : 0.6) * gunOut)
                   : base;
-            const rin =
-              hs === 'pro'
+            const rin = pistol
+              ? Math.min(
+                  Math.max(PISTOL.in * (1 + PISTOL.grow * more), name.startsWith('hand') ? 0.03 : 0),
+                  base,
+                )
+              : hs === 'pro'
                 ? Math.max(
                     proTune().flat ? 0.02 : 0.03,
                     base * (0.45 + 0.1 * Math.min(7, stage - 1)) * proTune().entry,
@@ -552,6 +564,8 @@ export function createGore(
                   : hs === 'chunk'
                     ? rout * 0.7
                     : rout * 0.6;
+            if (name === 'handL' || name === 'handR')
+              driver.shotHand(name === 'handL' ? 'L' : 'R', entry, dir);
             driver.pierce(flesh.p, e.dir, rin * 1.15, rout);
             const inP = (hit.enter ?? entry).clone().addScaledVector(dir, (rin * 0.35) / BODY_SCALE);
             driver.carve(name, inP, rin, seed, true);
@@ -606,7 +620,7 @@ export function createGore(
             if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
             side.normalize();
             const up = dir.clone().cross(side).normalize();
-            const bites = hs === 'pro' ? (big ? 4 : 1) : rout > 0.06 ? 3 : 2;
+            const bites = hs === 'pro' ? (big && !(pistol && !more) ? 4 : 1) : rout > 0.06 ? 3 : 2;
             for (let b = 0; b < bites; b++) {
               const a = ((hash32(seed, 10 + b) % 1000) / 1000) * Math.PI * 2;
               const off = (rout * 0.8) / BODY_SCALE;
