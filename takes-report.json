@@ -1,0 +1,562 @@
+[
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 0.67,
+  "hz": 160,
+  "tilt": 7.4,
+  "seconds": 3.2,
+  "seed": 2261201903,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t2",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 1.11,
+  "hz": 164,
+  "tilt": 8.4,
+  "seconds": 3.36,
+  "seed": 416343125,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t3",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 1.28,
+  "hz": 174,
+  "tilt": 8.4,
+  "seconds": 2.88,
+  "seed": 413378124,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t4",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 1.31,
+  "hz": 195,
+  "tilt": 7.3,
+  "seconds": 3.52,
+  "seed": 533619285,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t5",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 1.32,
+  "hz": 171,
+  "tilt": 8.7,
+  "seconds": 3.2,
+  "seed": 1873057498,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t6",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 1.8,
+  "hz": 194,
+  "tilt": 8.9,
+  "seconds": 3.68,
+  "seed": 1876415683,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t7",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 2.04,
+  "hz": 211,
+  "tilt": 8.7,
+  "seconds": 3.04,
+  "seed": 2178528751,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t8",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 2.07,
+  "hz": 202,
+  "tilt": 9.3,
+  "seconds": 3.52,
+  "seed": 1758024387,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t9",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 2.41,
+  "hz": 214,
+  "tilt": 9.6,
+  "seconds": 4.16,
+  "seed": 4141778297,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t10",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 2.9,
+  "hz": 261,
+  "tilt": 8.6,
+  "seconds": 3.2,
+  "seed": 2175465462,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t11",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 3.13,
+  "hz": 293,
+  "tilt": 7.5,
+  "seconds": 3.2,
+  "seed": 1712511729,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t12",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 3.23,
+  "hz": 300,
+  "tilt": 7.4,
+  "seconds": 3.04,
+  "seed": 286648935,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t13",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 3.49,
+  "hz": 267,
+  "tilt": 10.0,
+  "seconds": 3.04,
+  "seed": 4138583904,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t14",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 5.79,
+  "hz": 400,
+  "tilt": 9.6,
+  "seconds": 3.84,
+  "seed": 4055892857,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t21",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": -0.19,
+  "hz": 179,
+  "tilt": 3.7,
+  "seconds": 4.32,
+  "seed": 1873057498,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t22",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 0.13,
+  "hz": 160,
+  "tilt": 5.7,
+  "seconds": 4.8,
+  "seed": 4141778297,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t23",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 0.27,
+  "hz": 154,
+  "tilt": 6.5,
+  "seconds": 4.16,
+  "seed": 4138583904,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t24",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 0.53,
+  "hz": 156,
+  "tilt": 7.1,
+  "seconds": 3.36,
+  "seed": 413378124,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t25",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 0.7,
+  "hz": 200,
+  "tilt": 5.3,
+  "seconds": 4.48,
+  "seed": 1876415683,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t26",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 1.04,
+  "hz": 179,
+  "tilt": 7.4,
+  "seconds": 4.64,
+  "seed": 2178528751,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t27",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 1.14,
+  "hz": 169,
+  "tilt": 8.3,
+  "seconds": 3.68,
+  "seed": 533619285,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t28",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 1.2,
+  "hz": 240,
+  "tilt": 4.6,
+  "seconds": 4.8,
+  "seed": 2261201903,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t29",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 1.51,
+  "hz": 197,
+  "tilt": 7.9,
+  "seconds": 4.48,
+  "seed": 1758024387,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t30",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 1.54,
+  "hz": 235,
+  "tilt": 5.9,
+  "seconds": 3.36,
+  "seed": 2175465462,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t31",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 1.75,
+  "hz": 235,
+  "tilt": 6.5,
+  "seconds": 3.68,
+  "seed": 416343125,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t32",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 2.36,
+  "hz": 273,
+  "tilt": 6.3,
+  "seconds": 3.52,
+  "seed": 286648935,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t33",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 2.79,
+  "hz": 250,
+  "tilt": 8.8,
+  "seconds": 5.12,
+  "seed": 4055892857,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576-t34",
+  "text": "I'm getting it. It's in the... hang on. It's in the other one.",
+  "force": 3.46,
+  "hz": 286,
+  "tilt": 8.9,
+  "seconds": 3.52,
+  "seed": 1712511729,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": -0.45,
+  "hz": 146,
+  "tilt": 4.7,
+  "seconds": 2.4,
+  "seed": 3046977760,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t2",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": -0.07,
+  "hz": 186,
+  "tilt": 3.7,
+  "seconds": 1.76,
+  "seed": 737781059,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t3",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 0.75,
+  "hz": 174,
+  "tilt": 6.8,
+  "seconds": 2.24,
+  "seed": 2135552938,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t4",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 0.92,
+  "hz": 169,
+  "tilt": 7.6,
+  "seconds": 2.72,
+  "seed": 575662440,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t5",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 1.08,
+  "hz": 211,
+  "tilt": 5.8,
+  "seconds": 3.2,
+  "seed": 1560188373,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t6",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 1.46,
+  "hz": 245,
+  "tilt": 5.1,
+  "seconds": 2.72,
+  "seed": 3002135801,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t7",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 1.59,
+  "hz": 243,
+  "tilt": 5.6,
+  "seconds": 3.2,
+  "seed": 2437386886,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t8",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 1.87,
+  "hz": 235,
+  "tilt": 6.8,
+  "seconds": 2.88,
+  "seed": 1536381388,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t9",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 2.0,
+  "hz": 250,
+  "tilt": 6.4,
+  "seconds": 2.56,
+  "seed": 139379516,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t10",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 2.35,
+  "hz": 286,
+  "tilt": 5.5,
+  "seconds": 3.04,
+  "seed": 1430837758,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t11",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 2.59,
+  "hz": 286,
+  "tilt": 6.3,
+  "seconds": 2.08,
+  "seed": 3862995472,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t12",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 2.65,
+  "hz": 290,
+  "tilt": 6.2,
+  "seconds": 2.4,
+  "seed": 3321349231,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t13",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 3.21,
+  "hz": 300,
+  "tilt": 7.3,
+  "seconds": 2.56,
+  "seed": 747921754,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t14",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 7.58,
+  "hz": 571,
+  "tilt": 5.6,
+  "seconds": 2.56,
+  "seed": 3264872566,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t21",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": -2.22,
+  "hz": 124,
+  "tilt": 0.7,
+  "seconds": 2.56,
+  "seed": 3046977760,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t22",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": -0.29,
+  "hz": 164,
+  "tilt": 4.3,
+  "seconds": 3.2,
+  "seed": 1536381388,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t23",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": -0.29,
+  "hz": 160,
+  "tilt": 4.5,
+  "seconds": 2.72,
+  "seed": 575662440,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t24",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 0.18,
+  "hz": 176,
+  "tilt": 5.0,
+  "seconds": 2.72,
+  "seed": 139379516,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t25",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 0.27,
+  "hz": 203,
+  "tilt": 3.8,
+  "seconds": 3.04,
+  "seed": 2437386886,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t26",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 0.43,
+  "hz": 169,
+  "tilt": 6.1,
+  "seconds": 3.52,
+  "seed": 3321349231,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t27",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 1.11,
+  "hz": 218,
+  "tilt": 5.5,
+  "seconds": 3.52,
+  "seed": 1560188373,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t28",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 1.3,
+  "hz": 211,
+  "tilt": 6.5,
+  "seconds": 3.04,
+  "seed": 2135552938,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t29",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 1.33,
+  "hz": 261,
+  "tilt": 3.8,
+  "seconds": 3.04,
+  "seed": 1430837758,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t30",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 1.64,
+  "hz": 255,
+  "tilt": 5.1,
+  "seconds": 2.56,
+  "seed": 747921754,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t31",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 1.76,
+  "hz": 261,
+  "tilt": 5.1,
+  "seconds": 3.36,
+  "seed": 737781059,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t32",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 1.83,
+  "hz": 273,
+  "tilt": 4.7,
+  "seconds": 2.88,
+  "seed": 3002135801,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t33",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 3.71,
+  "hz": 364,
+  "tilt": 5.4,
+  "seconds": 3.36,
+  "seed": 3862995472,
+  "how": "slow, unhurried, distracted"
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe-t34",
+  "text": "I don't know. I wasn't... I was driving.",
+  "force": 5.39,
+  "hz": 453,
+  "tilt": 5.5,
+  "seconds": 3.68,
+  "seed": 3264872566,
+  "how": "slow, unhurried, distracted"
+ }
+]
