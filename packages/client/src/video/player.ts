@@ -323,6 +323,7 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'drip' ||
       e.type === 'critterHit' ||
       e.type === 'carThump' ||
+      e.type === 'carGlass' ||
       e.type === 'k9Hit' ||
       (e.type === 'taser' && !d.wires) ||
       (e.type === 'spray' && !d.mist)
@@ -423,6 +424,7 @@ export function createVideoPlayer(d: VideoDeps) {
       if (own && mode === 'real') sayMic(e.text, own.clip);
       else if (own && mode === 'game') void say(e.text, 'officer');
     } else if (e.type === 'crash') sfx.crash({ ...e.pos, y: 1 });
+    else if (e.type === 'carGlass') sfx.carGlass(e.p);
     else if (e.type === 'carHit') {
       const at = { ...e.at, y: 0.8 };
       sfx.thud(at);

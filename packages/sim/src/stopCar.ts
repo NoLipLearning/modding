@@ -1,5 +1,6 @@
 import { escape } from './driver/ai';
 import { parkedCar, STOP_CAR } from './points';
+import { parkedKey } from './carGlass';
 import { poseAt, railOf, type Rail } from './pursuitRail';
 import { clamp, levelGeometry, type Vec3 } from '@ci/shared';
 import { carPoint, DRIVER_DOOR, newCar, SEATS, seatYaw } from './vehicle';
@@ -76,6 +77,14 @@ function getOut(world: World, car: Vehicle): void {
   delete car.by;
 }
 
+/** A bystander shot at its wheel falls out beside it; with nobody driving, it rolls to a stop. */
+export function shotAtWheel(world: World, who: { id: string; pos: Vec3 }): void {
+  const car = world.cars.find((c) => c.by === who.id);
+  if (!car) return;
+  who.pos = carPoint(car, DRIVER_DOOR);
+  delete car.by;
+}
+
 /** It sets off along one of the call's routes. `by`: somebody other than its driver takes the wheel. */
 export function driveOff(world: World, route: string, by?: string, oi = 0): void {
   const way = world.incident.stopCar?.routes[route];
@@ -85,6 +94,9 @@ export function driveOff(world: World, route: string, by?: string, oi = 0): void
     const prop = parkedCar(world);
     if (!prop) return;
     car = newCar(STOP_CAR, prop.pos, prop.rotY ?? 0, false);
+    // Windows it lost while it was only parked there stay broken.
+    const lost = world.glass?.[parkedKey(prop.pos)];
+    if (lost) car.glass = lost;
     world.cars.push(car);
   }
   if (by) {

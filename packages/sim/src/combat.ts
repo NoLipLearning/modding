@@ -6,7 +6,6 @@ import { FALLS, HANDLER, WINDED_S, dropPerson, hitAgain, type Blow, type Weapon 
 import { startBolt } from './k9Bolt';
 import { K9_TAG, hurtDog } from './k9Hurt';
 import { critterIndex, crittersInFront, hurtCritter, scareCritters, type HurtBy } from './critters';
-import { stopCar, stopCarWindow } from './stopCar';
 import { rememberShot } from './recorder';
 import { fakeDown, wildDamage } from './driver/wildcards';
 import { hitZone, shaky, SHAKY_AIM, woundOfficer } from './officerWounds';
@@ -14,9 +13,11 @@ import { noteWound } from './bleed';
 import { fireLongGun } from './beanbag';
 import { STAGGER_S } from './driver/woundPose';
 import { BIG_GUNS, clamp, normalize, type BigGun, type Hit, type Vec3, type Zone } from '@ci/shared';
-import { apply, CHEST_Y, HEAD_Y } from './skeleton';
+import { apply, CHEST_Y, HEAD_Y, hitVolumes } from './skeleton';
 import { eyeOf } from './player';
-import { driverSkeleton, lineOfSight, raycast, walkerIndex, type RayHit } from './raycast';
+import { pointAt } from './points';
+import { breakPanes, type PaneHit } from './carGlass';
+import { driverSkeleton, lineOfSight, raycast, suspectSkeleton, walkerIndex, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { holdsGun } from './driver/shootout';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
@@ -146,6 +147,12 @@ export function damageDriver(
   const dmg = wildDamage(world, zone, hit?.dmg ?? world.equipment.pistol.damage[zone]);
   d.hp -= dmg;
   d.wounded = true;
+  // Shot in the back seat of the patrol car: hurt enough to fall, they fall out of its open door.
+  const door = d.loaded && d.hp < 50 && pointAt(world, 'unitDoor');
+  if (door) {
+    delete d.loaded;
+    d.pos = { ...door };
+  }
   noteWound(d, zone, hit?.part, dmg);
   d.flinch = 0.3;
   const push = (fall: boolean) =>
@@ -374,7 +381,8 @@ export function tasePartner(world: World, oi: number, by: number): void {
     ...(oi > 0 ? { oi } : {}),
   });
   o.alive = false;
-  dropPerson(world, `officer:${oi}`, 'tase');
+  // In a car they go limp in the seat: dropped as a body they came out through the roof.
+  if (!o.seated) dropPerson(world, `officer:${oi}`, 'tase');
   o.down = { at: world.t, until: world.t + OFFICER_TASED_S, prog: 0, heldAt: -1, tased: true };
   world.events.push({ t: world.t, type: 'officerFell', ...(oi > 0 ? { oi } : {}) });
 }
@@ -393,7 +401,11 @@ export function beanbagPartner(world: World, oi: number, by: number, dir: Vec3):
     ff: by,
     ...(oi > 0 ? { oi } : {}),
   });
-  dropPerson(world, `officer:${oi}`, 'beanbag', { zone: 'torso', blow: { part: 1, dir, weapon: 'beanbag' } });
+  if (!o.seated)
+    dropPerson(world, `officer:${oi}`, 'beanbag', {
+      zone: 'torso',
+      blow: { part: 1, dir, weapon: 'beanbag' },
+    });
   officerFalls(world, o, undefined, WINDED_S);
 }
 
@@ -450,7 +462,9 @@ export function officerFire(world: World): void {
     const r = () => world.rng.range(-1, 1) * spread;
     const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
     const shooter = world.officers.indexOf(o);
-    const hit = raycast(world, eye, dir, gun.range, { shooter });
+    const glass: PaneHit[] = [];
+    const hit = raycast(world, eye, dir, gun.range, { shooter, glass });
+    breakPanes(world, glass);
     // The shot is judged on the suspect it hit, or the one it was aimed at.
     const si = hit?.kind === 'driver' ? (hit.si ?? 0) : targetSuspect(world);
     const pest = atCritters(world, [hit]);
@@ -494,15 +508,14 @@ export function officerFire(world: World): void {
     o.taser = 0;
     o.nextShot = world.t + tz.fireInterval;
     // Eric (Dec 12): the taser works on everybody, partners included.
-    const hit = raycast(world, eye, fwd, tz.range, { shooter: world.officers.indexOf(o) });
+    const hit = raycast(world, eye, fwd, tz.range, { shooter: world.officers.indexOf(o), glass: 'stop' });
     const pest = atCritters(world, [hit]);
     const zapped = !!hit && critterShot(world, hit, 'taser', fwd);
     if (!pest) noteForce(world, 'taser');
     const si = hit?.kind === 'driver' ? (hit.si ?? 0) : 0;
     const st = suspectAt(world, si)!.state;
-    // Through the open window of a car that can leave, it hurts (the seat holds them up).
-    const inSeat =
-      hit?.kind === 'driver' && !si && st === 'in_car' && !!stopCar(world) && stopCarWindow(world) < 0.5;
+    // Through an open or broken window it hurts (the seat holds them up); whole glass stops the darts.
+    const inSeat = hit?.kind === 'driver' && !si && st === 'in_car';
     const hitDriver =
       hit?.kind === 'driver' && (inSeat || (st !== 'in_car' && st !== 'cuffed' && st !== 'down'));
     if (hit?.kind === 'civilian') hitCivilian(world, hit.id, 'torso', 0, 'officer', 'taser');
@@ -554,12 +567,14 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
   if (!stung.length && !atCritters(world, [])) noteForce(world, 'spray');
   const cosCone = Math.cos(pz.cone);
   /** Distance to a point if it is inside the cone and in view, else -1. */
-  const inCone = (p: Vec3): number => {
+  const inCone = (p: Vec3, inCar = false): number => {
     const to = { x: p.x - eye.x, y: p.y - eye.y, z: p.z - eye.z };
     const d = Math.hypot(to.x, to.y, to.z);
     if (d > pz.range || d < 0.01) return -1;
     if ((to.x * fwd.x + to.y * fwd.y + to.z * fwd.z) / d < cosCone) return -1;
-    return lineOfSight(world, eye, p) ? d : -1;
+    if (!inCar) return lineOfSight(world, eye, p) ? d : -1;
+    const hit = raycast(world, eye, to, d, { driver: false, civilians: false, glass: 'stop' });
+    return hit ? -1 : d;
   };
   let best: { d: number; si: number; civ?: string } | null = null;
   const consider = (d: number, si: number, civ?: string) => {
@@ -567,7 +582,13 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
   };
   for (let si = 0; si <= world.extras.length; si++) {
     const s = suspectAt(world, si)!;
-    if (s.escaped || s.state === 'in_car') continue;
+    if (s.escaped) continue;
+    if (s.state === 'in_car') {
+      // Behind whole glass he never feels it; through a window that is open or broken he does.
+      const { a, b } = hitVolumes(suspectSkeleton(s)).find((v) => v.zone === 'head')!;
+      consider(inCone({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }, true), si);
+      continue;
+    }
     // Spray goes for the face, so a level aim at arm's length still lands on the short new bodies.
     consider(inCone({ x: s.pos.x, y: HEAD_Y, z: s.pos.z }), si);
   }
@@ -592,6 +613,14 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
     const d = world.driver;
     if (GIVING_UP.includes(d.state) || (d.state === 'standing' && d.compliance >= 60))
       aggression(world, 'pepper spray on a compliant suspect');
+    if (d.state === 'in_car' && !d.slump) {
+      // Shut in there with it: he has to come out for air (once whoever is talking has done).
+      d.phoneOut = false;
+      d.exitAt = Math.min(d.exitAt, world.t + 1);
+      const lines = painOf(world, 'sprayed', SPRAY_LINES);
+      driverSay(world, lines[Math.round(world.t * 30) % lines.length]!, true);
+      return;
+    }
     if (!SPRAYABLE.includes(d.state)) return;
     dropGun(world);
     d.phoneOut = false;
@@ -740,7 +769,14 @@ export function driverFire(world: World): void {
     sp.hitRange[0],
     sp.hitRange[1],
   );
-  const block = raycast(world, muzzle, dir, dist, { driver: false, critters: true });
+  /** The windows each round he lets off goes through: those come down once it is known which way it went. */
+  const round = (d: Vec3, range: number) => {
+    const glass: PaneHit[] = [];
+    return { glass, hit: raycast(world, muzzle, d, range, { driver: false, critters: true, glass }) };
+  };
+  const straight = round(dir, dist);
+  let glass = straight.glass;
+  const block = straight.hit;
   let hit: Hit;
   let stray: RayHit | null = null;
   // Fair play (plan W13): a suspect's first shot never hits an officer who does not have them on
@@ -752,7 +788,9 @@ export function driverFire(world: World): void {
   else if (world.rng.next() < p && !offScreen) hit = { kind: 'officer' };
   else if (offScreen) {
     const md = normalize({ x: dir.x + 0.07, y: dir.y + 0.02, z: dir.z - 0.07 });
-    const far = raycast(world, muzzle, md, 80, { driver: false, critters: true });
+    const wide = round(md, 80);
+    const far = wide.hit;
+    glass = wide.glass;
     stray = far;
     // A warning shot must not drop a bystander either.
     hit = far?.kind === 'civilian' ? null : toHit(far);
@@ -762,9 +800,10 @@ export function driverFire(world: World): void {
       y: dir.y + world.rng.range(-0.06, 0.03),
       z: dir.z + world.rng.range(-0.08, 0.08),
     });
-    stray = raycast(world, muzzle, md, 80, { driver: false, critters: true });
+    ({ hit: stray, glass } = round(md, 80));
     hit = toHit(stray);
   }
+  breakPanes(world, glass);
   if (big) {
     const { rounds, gap } = BIG_GUN[big];
     const left = (world.driver.burst?.left ?? rounds) - 1;
@@ -780,7 +819,8 @@ export function driverFire(world: World): void {
             y: dir.y + world.rng.range(-0.06, 0.06),
             z: dir.z + world.rng.range(-0.09, 0.09),
           });
-          const far = raycast(world, muzzle, md, 60, { driver: false, critters: true });
+          const { hit: far, glass: also } = round(md, 60);
+          breakPanes(world, also);
           return { dir: md, hit: far?.kind === 'world' ? toHit(far) : null };
         }).filter((x) => x.hit)
       : [];

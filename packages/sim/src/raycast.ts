@@ -3,6 +3,7 @@ import { crewPose } from './fireCrewPose';
 import { dot, heightAt, normalize, sub, type AnimalPart, type Level, type Vec3, type Zone } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { anyBoxNearRay, boxesNearRay } from './colliderGrid';
+import { throughCars, type PaneHit } from './carGlass';
 import { CRITTER_TAG, type Critter } from './critters';
 import { DOG, RACCOON, hitAnimal, type Stance } from './animalShape';
 import { DOG_SIZE, K9_TAG, dogStance } from './k9Hurt';
@@ -16,7 +17,7 @@ import { ragdollSkeleton } from './ragdoll/skeleton';
 export type RayHit =
   | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number; si?: number }
   | { kind: 'civilian'; id: string; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number }
-  | { kind: 'world'; p: Vec3; n: Vec3; dist: number; tag: string; part?: AnimalPart };
+  | { kind: 'world'; p: Vec3; n: Vec3; dist: number; tag: string; part?: AnimalPart; pane?: PaneHit };
 
 const at = (o: Vec3, d: Vec3, t: number): Vec3 => ({ x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t });
 
@@ -274,7 +275,17 @@ export function raycast(
   origin: Vec3,
   dir: Vec3,
   maxDist: number,
-  opts: { driver?: boolean; civilians?: boolean; shooter?: number; critters?: boolean } = {},
+  opts: {
+    driver?: boolean;
+    civilians?: boolean;
+    shooter?: number;
+    critters?: boolean;
+    /**
+     * Something fired: cars are their own shape with windows in it (`carGlass.ts`), not boxes. A list: it goes
+     * through glass, and the windows it went through are put on it. `stop`: whole glass stops it (tag `glass`).
+     */
+    glass?: PaneHit[] | 'stop';
+  } = {},
 ): RayHit | null {
   const rd = normalize(dir);
   const big = tripping(world);
@@ -328,7 +339,8 @@ export function raycast(
   if (opts.civilians !== false)
     (world.ems?.medics ?? []).forEach((m, i) => {
       const limp = bodyOf(world, `medic:${i}`);
-      if (m.gone || m.seat || (m.down && !limp)) return;
+      // Sat in the ambulance, only a shot that can get in through its windows finds them.
+      if (m.gone || (m.seat && !opts.glass) || (m.down && !limp)) return;
       const skel = limp ?? forwardKinematics(m.pose, m.up ? { ...m.pos, y: m.pos.y + m.up } : m.pos, m.yaw);
       for (const v of hitVolumes(skel, big)) {
         const t = rayCapsule(origin, rd, v.a, v.b, v.r);
@@ -381,11 +393,16 @@ export function raycast(
   // says which officer fired; the hit is tagged `officer:<index>`.
   if (opts.shooter !== undefined)
     world.officers.forEach((o, oi) => {
-      if (oi === opts.shooter || !o.alive || o.away || o.seated) return;
+      if (oi === opts.shooter || !o.alive || o.away || (o.seated && !opts.glass)) return;
       const rise = heightAt(world.level, o.pos.x, o.pos.z);
-      const a = { x: o.pos.x, y: rise + (o.down ? 0.2 : 0.3), z: o.pos.z };
-      const b = { x: o.pos.x, y: rise + (o.down ? 0.3 : o.crouch ? 1.1 : 1.6), z: o.pos.z };
-      const t = rayCapsule(origin, rd, a, b, o.down ? 0.45 : 0.27);
+      const sat = o.seated ? o.pos.y + (o.perch ?? 0) : 0;
+      const a = { x: o.pos.x, y: o.seated ? sat + 0.5 : rise + (o.down ? 0.2 : 0.3), z: o.pos.z };
+      const b = {
+        x: o.pos.x,
+        y: o.seated ? sat + 1.26 : rise + (o.down ? 0.3 : o.crouch ? 1.1 : 1.6),
+        z: o.pos.z,
+      };
+      const t = rayCapsule(origin, rd, a, b, o.down ? 0.45 : o.seated ? 0.2 : 0.27);
       if (t < 0 || t > maxDist || (best && t >= best.dist)) return;
       const p = at(origin, rd, t);
       best = {
@@ -421,7 +438,22 @@ export function raycast(
         raccoon(c, c.st === 'down' ? 'down' : c.st === 'beg' || c.st === 'eat' ? 'up' : 'stand');
   if (dog && !dog.down) biscuit();
   const solid = geometryNow(world).colliders;
+  const cars = opts.glass ? throughCars(world, solid, origin, rd, maxDist) : null;
+  if (cars) {
+    const pane = opts.glass === 'stop' ? cars.panes[0] : undefined;
+    const stop = pane ?? cars.metal;
+    if (stop && (!best || stop.dist < (best as RayHit).dist))
+      best = {
+        kind: 'world',
+        p: at(origin, rd, stop.dist),
+        n: stop.n,
+        dist: stop.dist,
+        tag: pane ? 'glass' : 'car',
+        ...(pane ? { pane } : {}),
+      };
+  }
   for (const i of boxesNearRay(solid, origin, rd, maxDist)) {
+    if (cars?.mine.has(i)) continue;
     const c = solid[i]!;
     const r = rayBox(origin, rd, c.center, c.half);
     if (!r || r.t > maxDist || (best && r.t >= best.dist)) continue;
@@ -458,6 +490,10 @@ export function raycast(
   if (animals && (!end || (end.kind === 'world' && !end.part && !end.tag.startsWith('officer:')))) {
     for (const c of world.critters?.list ?? []) if (c.st === 'dead' && !c.burst) raccoon(c, 'down');
     if (dog?.down) biscuit();
+  }
+  if (cars && Array.isArray(opts.glass)) {
+    const far = (best as RayHit | null)?.dist ?? maxDist;
+    opts.glass.push(...cars.panes.filter((p) => p.dist < far));
   }
   return best;
 }

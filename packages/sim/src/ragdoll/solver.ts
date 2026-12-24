@@ -590,6 +590,8 @@ function fleshOut(rd: Ragdoll, boxes: readonly Box[], budget: Float64Array, cont
   for (const f of FLESH) {
     const [a, b] = [f.a * 3, f.b * 3];
     for (const box of boxes) {
+      // Half under a parked car, a thigh against its box walked the whole body in underneath, bit by bit.
+      if (box.tag === 'car') continue;
       const left = Math.min(budget[f.a]!, budget[f.b]!);
       if (left <= 0) break;
       const m = wayOut(

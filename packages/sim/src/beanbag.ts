@@ -1,5 +1,6 @@
 import { normalize, type Vec3 } from '@ci/shared';
 import { atCritters, beanbagPartner, critterShot, damageDriver, hitCivilian } from './combat';
+import { breakPanes } from './carGlass';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { raycast } from './raycast';
@@ -59,7 +60,9 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
   const hit = raycast(world, eye, dir, bb.range, {
     critters: true,
     shooter: world.officers.indexOf(o),
+    glass: 'stop',
   });
+  if (hit?.kind === 'world' && hit.pane) breakPanes(world, [hit.pane]);
   const cop = hit?.kind === 'world' && hit.tag.startsWith('officer:') ? Number(hit.tag.slice(8)) : -1;
   if (cop >= 0) beanbagPartner(world, cop, world.officers.indexOf(o), dir);
   const pest = atCritters(world, [hit]);
@@ -120,6 +123,8 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
       setState(world, 'tased');
       driverSay(world, world.rng.pick(KNOCKED), true);
     } else if (STANDING.includes(st)) driverSay(world, world.rng.pick(STAGGER), true);
+    // In through a window that is out: the seat holds him up, and he has something to say.
+    else if (st === 'in_car' && !d.slump) driverSay(world, STAGGER[world.tick % STAGGER.length]!, true);
   });
 }
 

@@ -171,6 +171,7 @@ export function createCarViews(scene: THREE.Scene) {
         if (l.beacon) l.beacon.emissiveIntensity = 0.4 + 9 * Math.max(0, Math.sin(t * 7)) ** 3;
         if (l.view.rearDoor) l.view.rearDoor.rotation.y = c.rear ?? 0;
         l.view.openBack?.(c.rear ?? 0);
+        l.view.setGlass?.(c.glass ?? 0);
         const tr = l.view.trunk;
         if (tr) {
           // Up fast, a moment's hold, then down (TRUNK_OPEN_S seconds in all, as the sim has it).

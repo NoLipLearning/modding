@@ -1,4 +1,4 @@
-import type { Frame } from '@ci/sim';
+import { parkedKey, type Frame } from '@ci/sim';
 import { fir } from './raccoonPlace';
 import { buildSet, type SetView } from './setKit';
 import * as THREE from 'three';
@@ -36,7 +36,9 @@ export type LevelView = {
   /** The suspect's car door, when the level has a sedan. */
   sedanDoor: THREE.Group | null;
   /** Puts that car where it has driven to, with its window as far up as it is (a call where it can leave). */
-  placeStopCar(c: { pos: THREE.Vector3Like; yaw: number; window?: number }): void;
+  placeStopCar(c: { pos: THREE.Vector3Like; yaw: number; window?: number; glass?: number }): void;
+  /** Takes out the windows shot out of the parked cars (`Frame.glass`). */
+  breakGlass(broken: Frame['glass']): void;
   /** A dropped pistol and a dropped knife (the sim drops `y = 0.02`); `views` shows whichever fell. */
   groundGun: THREE.Group;
   /** The same for each long gun a suspect can drop. */
@@ -250,6 +252,9 @@ export function buildLevelView(
   const shadowLights: (THREE.SpotLight | THREE.PointLight)[] = [];
   let patrol: CarView | null = null;
   let sedan: CarView | null = null;
+  const parked = new Map<string, CarView>();
+  /** Whether the stopped car is one of the moving ones here: its windows then come with its place. */
+  let driven = false;
   const pieces: { id: string; view: SetView; hidden: boolean }[] = [];
   /** Things lying in the stopped car. */
   const riders: THREE.Group[] = [];
@@ -393,6 +398,7 @@ export function buildLevelView(
       case 'car': {
         const view = buildCar(p.pos, prm as unknown as CarParams, root);
         view.group.rotation.y = p.rotY ?? 0;
+        parked.set(parkedKey(p.pos), view);
         if (p.id === 'patrol') patrol = view;
         if (p.id === 'sedan') sedan = view;
         break;
@@ -517,13 +523,18 @@ export function buildLevelView(
     sedanDoor: (sedan as CarView | null)?.door ?? null,
     placeStopCar(c) {
       const car = sedan as CarView | null;
+      driven = true;
       car?.group.position.set(c.pos.x, c.pos.y, c.pos.z);
       if (car) car.group.rotation.y = c.yaw;
       car?.setWindow?.(c.window ?? 0);
+      car?.setGlass?.(c.glass ?? 0);
       for (const r of riders) {
         r.position.set(c.pos.x, c.pos.y, c.pos.z);
         r.rotation.y = c.yaw;
       }
+    },
+    breakGlass(broken) {
+      for (const [at, view] of parked) if (view !== sedan || !driven) view.setGlass?.(broken?.[at] ?? 0);
     },
     groundGun,
     groundBig,

@@ -54,6 +54,11 @@ export type CoopHooks = {
   watching?(): boolean;
   /** The call ended on the server (finished, or the host ended it early). */
   onEnd?(): void;
+  /**
+   * The line dropped mid-call and this copy of the call can't go on: it was over before you got back
+   * in ('over', you are in the room's lobby), or the room is gone or full, or never answered ('gone').
+   */
+  onStranded?(why: 'over' | 'gone'): void;
   /** Voice set-up data from another player. */
   onSignal?(from: string, data: unknown): void;
 };
@@ -154,6 +159,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
   let myName = '';
   let rejoinLeft = 0;
   let rejoinTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Trying to get back into a call, up to and including the last try. */
+  let gettingBack = false;
 
   /** The connection dropped mid-call: join the same room again under the same name. */
   function tryRejoin(): void {
@@ -197,10 +204,21 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       outbox.length = 0;
       // Mid-call the server keeps your officer for you: try to get back to them.
       const watching = (was === 'ended' || was === 'lobby') && hooks.watching?.();
-      if ((was === 'playing' || watching) && code && myName) rejoinLeft = REJOIN_TRIES;
+      if ((was === 'playing' || watching) && code && myName) {
+        rejoinLeft = REJOIN_TRIES;
+        gettingBack = true;
+      }
       if (rejoinLeft > 0 && was !== 'idle') rejoinTimer = setTimeout(tryRejoin, rejoinMs);
       if (was !== 'idle') hooks.onClose();
+      if (gettingBack && rejoinLeft <= 0) stranded('gone');
     };
+  }
+
+  function stranded(why: 'over' | 'gone'): void {
+    if (!gettingBack) return;
+    gettingBack = false;
+    rejoinLeft = 0;
+    hooks.onStranded?.(why);
   }
 
   /** Applies one tick from the server to the local copy of the call. */
@@ -237,6 +255,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         if (!m.playing && status !== 'ended') status = 'lobby';
         if (!m.playing) rejoinLeft = 0;
         hooks.onRoom();
+        if (!m.playing) stranded('over');
         return;
       case 'start':
         shift = m.shift ? shiftFrom(m.shift) : null;
@@ -244,6 +263,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         me = m.you;
         names = m.names;
         rejoinLeft = 0;
+        gettingBack = false;
         ticks.length = 0;
         pending = [];
         resyncing = false;
@@ -291,9 +311,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         return;
       case 'error':
         // The room is gone or full: no use knocking again.
-        if (rejoinLeft > 0 && (m.code === 'noRoom' || m.code === 'full' || m.code === 'version'))
-          rejoinLeft = 0;
         hooks.onError(m.text);
+        if (m.code === 'noRoom' || m.code === 'full' || m.code === 'version') stranded('gone');
         return;
       case 'pong':
         lag.pong(performance.now() - m.at, m.load);
@@ -422,6 +441,9 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     leave(): void {
       status = 'idle';
       rejoinLeft = 0;
+      gettingBack = false;
+      // A room asked for but never opened must not be opened by the next connection.
+      outbox.length = 0;
       if (rejoinTimer) clearTimeout(rejoinTimer);
       rejoinTimer = null;
       ticks.length = 0;

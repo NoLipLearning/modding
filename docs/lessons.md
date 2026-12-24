@@ -256,3 +256,6 @@ costs you time, in the form "do this, because that happened".
 - Bodies, animals and crowds (Dec 24): limp bodies meet a sofa in its drawn shape and roll off each other (`limpCars.ts`, `ragdoll/solver.ts`), animals
   keep their skin out of the ground and lie on slopes (`animalFloor.ts`), and `spread` in `horde.ts` and `strollStep` in `traffic.ts` keep fighters and
   walkers apart. Turning every fallen head sideways fixed the hair buns but hid every face: only fix the ones that need it, and look at a picture.
+- Shots and sight are two questions (Dec 24): `raycast` met cars as plain boxes, so nobody in one could be shot. Anything that is fired now passes
+  `glass` (a list: it goes through and `breakPanes` takes the windows out; `'stop'`: whole glass stops it, for darts, spray and beanbags). Sight,
+  walking and driving still use the boxes. A new weapon must say which it is, or it stops at the box again.

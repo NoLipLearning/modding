@@ -394,7 +394,7 @@ export class Lobby {
       case 'host':
       case 'join': {
         if (msg.v !== NET_VERSION)
-          return error('version', 'this game is a different version; reload the page');
+          return error('version', 'This game is a different version. Reload the page.');
         room?.remove(peer);
         peer.name = msg.name;
         if (msg.t === 'host') {
@@ -405,8 +405,8 @@ export class Lobby {
           return;
         }
         const r = this.rooms.get(msg.code.toUpperCase());
-        if (!r) return error('noRoom', `no room ${msg.code.toUpperCase()}`);
-        if (!r.add(peer)) return error('full', 'that room is full');
+        if (!r) return error('noRoom', `No room ${msg.code.toUpperCase()}. Check the code with the host.`);
+        if (!r.add(peer)) return error('full', 'That room is full.');
         return;
       }
       case 'start': {

@@ -19,6 +19,7 @@ afterEach(() => {
 });
 
 function setup(watching = false) {
+  const stranded: string[] = [];
   const lobby = new server.Lobby(content, () => 0.5);
   class FakeSocket {
     static OPEN = 1;
@@ -55,11 +56,12 @@ function setup(watching = false) {
       onWorld: noop,
       onError: noop,
       onClose: noop,
+      onStranded: (why: string) => stranded.push(why),
     },
     () => 'ws://fake',
     5,
   );
-  return { lobby, coop, socks };
+  return { lobby, coop, socks, stranded };
 }
 
 describe('co-op jitter buffer', () => {
@@ -113,6 +115,58 @@ describe('co-op rejoin (O5)', () => {
     expect(s.coop.me).toBe(0);
     expect(s.coop.world!.officers).toHaveLength(2);
     expect(s.coop.world!.officers[0]!.away).toBeUndefined();
+  });
+});
+
+describe('a call that cannot go on never leaves you on a frozen screen', () => {
+  const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+  async function inCall() {
+    const s = setup();
+    s.coop.host('Eric', { incidentId: 'traffic-stop', seed: 3, driverMode: 'comply' });
+    await wait();
+    return s;
+  }
+  test('it ended while the line was down', async () => {
+    const s = await inCall();
+    const partner = s.lobby.connect(() => undefined);
+    partner.receive(JSON.stringify({ t: 'join', v: V, code: s.coop.code, name: 'P2' }));
+    s.coop.start();
+    s.socks[0]!.cut();
+    partner.receive(JSON.stringify({ t: 'stop' }));
+    await wait(30);
+    expect(s.stranded).toEqual(['over']);
+    expect(s.coop.status).toBe('lobby');
+  });
+  test('the room is gone (the server restarted)', async () => {
+    const s = await inCall();
+    s.coop.start();
+    // Alone in the room: it closes with the line.
+    s.socks[0]!.cut();
+    expect(s.coop.rejoining).toBe(true);
+    await wait(30);
+    expect(s.stranded).toEqual(['gone']);
+    expect(s.coop.rejoining).toBe(false);
+  });
+  test('the server never answers', async () => {
+    const s = await inCall();
+    s.coop.start();
+    // From here on every new line is dead on arrival.
+    const Dead = class {
+      static OPEN = 1;
+      readyState = 0;
+      onclose: (() => void) | null = null;
+      constructor() {
+        queueMicrotask(() => {
+          this.readyState = 3;
+          this.onclose?.();
+        });
+      }
+      send() {}
+      close() {}
+    };
+    globalThis.WebSocket = Dead as unknown as typeof WebSocket;
+    s.socks[0]!.cut();
+    await expect.poll(() => s.stranded, { timeout: 2000 }).toEqual(['gone']);
   });
 });
 

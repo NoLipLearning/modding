@@ -334,6 +334,7 @@ export function createApp(screen: HTMLCanvasElement) {
         showReview(lastReview, reviewHandlers, bestNote, lastGain);
         schedulePrep();
       }
+      labelAgain();
     },
   });
   let lastWorld: World | null = null;
@@ -928,6 +929,7 @@ export function createApp(screen: HTMLCanvasElement) {
     endSting(lastGain, rec.grades.includes('F'));
     lastTomorrow = coop.shift ? undefined : tomorrowLines(save.career.xp, CASE_INCIDENTS);
     showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow, endingNotes);
+    labelAgain();
     if (DEMO && !shift.opts.tutorial && save.career.shifts >= DEMO_SHIFTS)
       showDemoEnd(FULL_COUNTS.calls, FULL_COUNTS.cases);
     if (betaAllowed && settings.shareNumbers) addQuestions('shift', save.career.shifts, beta.track);
@@ -950,7 +952,11 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     // After a co-op shift the host starts another for everyone; the others wait for that.
     again: () =>
-      !coop.shift ? startShift(freshSeed(lastRun)) : coop.isHost ? coop.start(coop.mission!) : toMenu(),
+      !coop.shift
+        ? startShift(freshSeed(lastRun))
+        : coop.isHost && coop.status !== 'closed'
+          ? coop.start(coop.mission!)
+          : toCoop(),
     // The Daily has only the day's seed (its "again" is the practice run), and a co-op shift is the host's.
     get sameSeed() {
       return coop.shift || lastRun.daily ? null : () => startShift(lastRun);
@@ -975,7 +981,15 @@ export function createApp(screen: HTMLCanvasElement) {
     setScene('menu');
     if (editing.backFromCall()) return;
     const inRoom = coop.status === 'lobby' || coop.status === 'playing' || coop.status === 'ended';
+    // "On the call as ..." is over.
+    if (inRoom) panel.status('');
     menu.show(inRoom ? 'coop' : menu.screen === 'dev' ? 'dev' : 'home');
+  }
+
+  /** To the Co-op screen: the lobby, or the form when the room is gone. */
+  function toCoop(): void {
+    toMenu();
+    menu.go('coop');
   }
 
   function finish(world: World): void {
@@ -1004,6 +1018,7 @@ export function createApp(screen: HTMLCanvasElement) {
       mode = 'review';
       setScene('quiet');
       showReview(lastReview, reviewHandlers, bestNote);
+      labelAgain();
       schedulePrep();
       return;
     }
@@ -1056,6 +1071,7 @@ export function createApp(screen: HTMLCanvasElement) {
     mode = 'review';
     setScene('quiet');
     showReview(lastReview, reviewHandlers, bestNote, lastGain, caseNote);
+    labelAgain();
     if (betaAllowed && settings.shareNumbers) addQuestions('call', save.career.shifts, beta.track);
     schedulePrep();
   }
@@ -1079,8 +1095,8 @@ export function createApp(screen: HTMLCanvasElement) {
     // After a co-op call the host runs it again for everyone; the others wait for that.
     again: () => {
       if (!coop.world) return start(freshSeed(lastRun));
-      if (coop.isHost) coop.start(coopPick());
-      else toMenu();
+      if (coop.isHost && coop.status !== 'closed') coop.start(coopPick());
+      else toCoop();
     },
     get sameSeed() {
       return coop.world ? null : () => start(lastRun);
@@ -1377,10 +1393,11 @@ export function createApp(screen: HTMLCanvasElement) {
   // Co-op: the server steps the call, this page plays its copy as one of the officers.
   const coopHud = document.getElementById('coopHud')!;
   const showCoopHud = (lost = false) => {
-    coopHud.hidden = mode !== 'play' || !play.coop;
+    // The pause card has its own connection box (and its title sits where this line is).
+    coopHud.hidden = mode !== 'play' || !play.coop || pauseUi.visible;
     coopHud.classList.toggle('lost', lost);
     coopHud.dataset.lag = lost ? 'bad' : coop.lag.summary().grade;
-    if (lost) coopHud.textContent = 'Connection to the co-op server lost. The call can’t go on.';
+    if (lost) coopHud.textContent = 'Connection lost. Your officer is safe. Getting you back in…';
     else coopHud.textContent = coopHudText(coop, voice);
   };
   // The pause screen's connection box, and the report Eric pastes after a laggy session.
@@ -1424,6 +1441,7 @@ export function createApp(screen: HTMLCanvasElement) {
   const coop = createCoop({
     onRoom: () => {
       panel.refresh();
+      labelAgain();
       voice.sync();
     },
     onSignal: (from, data) => voice.onSignal(from, data),
@@ -1478,8 +1496,37 @@ export function createApp(screen: HTMLCanvasElement) {
       );
       if (mode === 'play' && play.coop) showCoopHud(true);
       panel.refresh();
+      labelAgain();
+    },
+    // The call on screen can't go on: never leave the player looking at a frozen one.
+    onStranded: (why) => {
+      const text =
+        why === 'over'
+          ? 'The call ended while you were away. Back in the lobby.'
+          : 'The room is gone, so the call could not go on. Host a new one or join a friend.';
+      if (why === 'gone') leaveRoom();
+      if (mode === 'play' && play.coop) {
+        play.stop();
+        stopSpeech();
+        toMenu();
+        menu.go('coop');
+      }
+      panel.status(text);
     },
   });
+  /** After a co-op call only the host can run the next one: the others' button says where it goes. */
+  function labelAgain(): void {
+    const b = document.getElementById('againBtn');
+    if (!b?.firstChild || !(coop.world || coop.shift)) return;
+    const own = (b.dataset.own ??= b.firstChild.textContent ?? '');
+    const runs = coop.isHost && coop.status !== 'closed';
+    b.firstChild.textContent = runs
+      ? own
+      : coop.status === 'closed'
+        ? 'Back to co-op '
+        : 'Back to the lobby ';
+    if (!runs) b.removeAttribute('title');
+  }
   /** A co-op call or shift starts (or you joined one under way). */
   function coopBegin(world: World, shift: Shift | null, me: number): void {
     initAudio();
@@ -1642,14 +1689,14 @@ export function createApp(screen: HTMLCanvasElement) {
           pendingClip = null;
         }
       }
-      if (play.coop && coop.status !== 'closed') {
+      if (play.coop) {
         voice.update();
-        showCoopHud();
+        showCoopHud(coop.status !== 'playing' && coop.status !== 'ended');
         if (pauseUi.visible && now - lagShownAt > 500) {
           lagShownAt = now;
           renderLagPanel(lagBox, coop.lag.summary());
         }
-      } else if (!play.coop) coopHud.hidden = true;
+      } else coopHud.hidden = true;
       return;
     }
     coopHud.hidden = true;

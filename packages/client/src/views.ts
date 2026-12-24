@@ -965,6 +965,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
       });
       const stopped = f.cars?.find((c) => c.stopped);
+      level.breakGlass(f.glass);
       if (stopped) level.placeStopCar(stopped);
       cars.apply(
         f.cars?.filter((c) => !c.stopped),
@@ -1195,6 +1196,10 @@ function withExtras(base: LevelView, extra: LevelView | null): LevelView {
     root: base.root,
     sedanDoor: extra.sedanDoor ?? base.sedanDoor,
     placeStopCar: extra.sedanDoor ? extra.placeStopCar : base.placeStopCar,
+    breakGlass(broken) {
+      base.breakGlass(broken);
+      extra.breakGlass(broken);
+    },
     groundGun: base.groundGun,
     groundBig: base.groundBig,
     groundKnife: base.groundKnife,

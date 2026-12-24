@@ -11,6 +11,7 @@ import {
   threatNow,
   VERMIN,
 } from './combat';
+import { breakPanes, type PaneHit } from './carGlass';
 import { noteWound } from './bleed';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { limbFrom, takeLimb } from './limbs';
@@ -87,7 +88,9 @@ export function fireShotgun(world: World, eye: Vec3, fwd: Vec3): void {
       y: fwd.y + (side.y * Math.cos(a) + up.y * Math.sin(a)) * rad,
       z: fwd.z + (side.z * Math.cos(a) + up.z * Math.sin(a)) * rad,
     });
-    const hit = raycast(world, eye, dir, sg.range, { shooter: world.officers.indexOf(o) });
+    const glass: PaneHit[] = [];
+    const hit = raycast(world, eye, dir, sg.range, { shooter: world.officers.indexOf(o), glass });
+    breakPanes(world, glass);
     const zone: Zone | null = hit && hit.kind !== 'world' ? hit.zone : null;
     const dmg = zone && hit ? sg.damage[zone] * pelletScale(hit.dist, sg.falloff, sg.farScale) : 0;
     pellets.push({ dir, hit, dmg });

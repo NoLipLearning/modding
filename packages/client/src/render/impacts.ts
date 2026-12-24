@@ -16,6 +16,8 @@ import { createChips } from './chips';
 export type Impacts = {
   /** One `shot` that hit the world. `fly` false (seeking) skips the dust and puts the debris at rest. */
   hit(e: SimEvent, fly: boolean): void;
+  /** A car window going (`carGlass`): it comes down in pieces. */
+  glass(e: Extract<SimEvent, { type: 'carGlass' }>, fly: boolean): void;
   /** A burst of pepper spray: a trail of orange puffs from the nozzle to where it ends. */
   spray(e: Extract<SimEvent, { type: 'spray' }>): void;
   update(dt: number): void;
@@ -28,6 +30,8 @@ const Z = new THREE.Vector3(0, 0, 1);
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 /** Glass hits one pane takes before it goes. */
 const PANE_HITS = 3;
+/** What a broken window comes down as. */
+const SHARDS = [0xd6ecf6, 0xa8d0e2, 0xeef8fc];
 
 // ---- Decal pool -----------------------------------------------------------------------------
 
@@ -331,7 +335,6 @@ export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | n
             panes.set(key, rec);
           }
           if (rec?.broken) break;
-          const shard = [0xd6ecf6, 0xa8d0e2, 0xeef8fc];
           if (rec) rec.hits++;
           if (rec && rec.hits >= PANE_HITS) {
             shatter(key, rec);
@@ -341,11 +344,11 @@ export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | n
             for (let i = 0; i < 6; i++)
               mid.add(new THREE.Vector3(g.getX(rec.base + i), g.getY(rec.base + i), g.getZ(rec.base + i)));
             mid.multiplyScalar(1 / 6).applyMatrix4(rec.mesh.matrixWorld);
-            chips.throw(mid, n, 22, hash32(seed, 3), shard, fly, { speed: 1.8, size: 0.9, flat: true });
+            chips.throw(mid, n, 22, hash32(seed, 3), SHARDS, fly, { speed: 1.8, size: 0.9, flat: true });
           } else {
             // Sized to sit inside a side window; a few hits in one pane still bring it down.
             webs.add(lift(at, n, 0.008), n, 0.5 + r() * 0.14, spin, key || undefined);
-            chips.throw(at, n, 4, hash32(seed, 1), shard, fly, { speed: 1.5, size: 0.6, flat: true });
+            chips.throw(at, n, 4, hash32(seed, 1), SHARDS, fly, { speed: 1.5, size: 0.6, flat: true });
           }
           break;
         }
@@ -356,6 +359,12 @@ export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | n
           break;
         }
       }
+    },
+    glass(e, fly) {
+      const at = new THREE.Vector3(e.p.x, e.p.y, e.p.z);
+      const n = new THREE.Vector3(e.n.x, e.n.y, e.n.z);
+      const seed = hash32(Math.round(e.t * 100), Math.round(e.p.x * 100));
+      chips.throw(at, n, 22, seed, SHARDS, fly, { speed: 1.8, size: 0.9, flat: true });
     },
     spray(e) {
       const d = { x: e.b.x - e.a.x, y: e.b.y - e.a.y, z: e.b.z - e.a.z };
