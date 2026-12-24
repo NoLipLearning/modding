@@ -185,7 +185,8 @@ export function meetCars(rd: Ragdoll, cars: readonly CarSolid[], sub: number): v
       prev[o + 2] = pos[o + 2]! - (vz + k * c.speed) * H;
       rd.sleeping = false;
       rd.calmTime = 0;
-      rd.onCar = 0;
+      // Lying against its wheel is not being on it.
+      if (pos[P.pelvis * 3 + 1]! - c.y > 0.6) rd.onCar = 0;
     }
   }
 }
