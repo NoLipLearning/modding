@@ -38,6 +38,8 @@ export const INTERRUPT_GRACE = 0.6;
 /** "Never": an answer or a radio call waits as long as it takes. A plain number so the world stays JSON. */
 const NEVER = 1e9;
 
+const ON_THE_WAY = /\b(unit 14|fourteen)\b.*\b(en route|minutes? out|on the way)\b|^K9 Unit \d/i;
+
 export type SpokenEvent = Extract<SimEvent, { type: 'speak' | 'cmd' | 'ask' | 'radio' }>;
 /** A line to say: its event without the time, which the floor fills in. */
 export type Line = SpokenEvent extends infer E ? (E extends SpokenEvent ? Omit<E, 't'> : never) : never;
@@ -531,6 +533,8 @@ export function updateFloor(world: World): void {
   }
   const before = f.waiting.length;
   f.waiting = f.waiting.filter((w) => {
+    // Help on its way, or a dog still sniffing, is no news once the call is over.
+    if (world.mission.ended && w.lane === 'radio' && ON_THE_WAY.test(w.e.text)) return false;
     if (!speakerDead(world, w.e)) return true;
     if (w.e.type === 'speak' && w.e.checkin) f.exchange = { step: 'done', reply: '', until: world.t };
     return false;

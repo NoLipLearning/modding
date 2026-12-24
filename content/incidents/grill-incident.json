@@ -1235,9 +1235,14 @@
               "who": "otherMan",
               "say": "P, U, S, H.",
               "acting": "proud"
+            },
+            {
+              "who": "driver",
+              "say": "I went around you.",
+              "acting": "innocent, roll"
             }
           ],
-          "next": "pushed_1z"
+          "next": "touched"
         },
         {
           "id": "pushed_1z",

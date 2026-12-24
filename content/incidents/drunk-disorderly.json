@@ -749,7 +749,13 @@
         },
         {
           "id": "tonight_3",
-          "steps": [],
+          "steps": [
+            {
+              "who": "driver",
+              "say": "She's counting the little ones!",
+              "acting": "offended, pinch@little ones"
+            }
+          ],
           "fork": {
             "choices": [
               {
@@ -781,11 +787,6 @@
         {
           "id": "tonight_3z",
           "steps": [
-            {
-              "who": "driver",
-              "say": "She's counting the little ones!",
-              "acting": "offended, pinch@little ones"
-            },
             {
               "who": "bartender",
               "say": "There's no little ones. I don't pour little ones.",

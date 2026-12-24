@@ -1870,7 +1870,7 @@
               "say": "Oh, I'm going to."
             }
           ],
-          "next": "lean_maamthisisthep_2"
+          "next": "lean_maamthisisthep_5"
         },
         {
           "id": "lean_maamthisisthep_2",
@@ -3166,7 +3166,7 @@
               "acting": "caught"
             }
           ],
-          "next": "susp_3"
+          "next": "ask"
         },
         {
           "id": "susp_3",
@@ -4533,7 +4533,7 @@
               "say": "I don't know yet."
             }
           ],
-          "next": "choice2_7"
+          "next": "run"
         },
         {
           "id": "choice2_6b",
@@ -5390,7 +5390,7 @@
               "say": "There was nobody there."
             }
           ],
-          "next": "openC_6"
+          "next": "license"
         },
         {
           "id": "openC_6",
@@ -5834,7 +5834,7 @@
               "acting": "suspicious"
             }
           ],
-          "next": "hold_3"
+          "next": "found"
         },
         {
           "id": "hold_2b",
@@ -5845,7 +5845,7 @@
               "acting": "proud"
             }
           ],
-          "next": "hold_3"
+          "next": "found"
         },
         {
           "id": "hold_3",
@@ -6533,7 +6533,7 @@
               "acting": "caught"
             }
           ],
-          "next": "openC_2"
+          "next": "stop"
         },
         {
           "id": "openC_2",
@@ -10119,6 +10119,10 @@
               "who": "driver",
               "say": "For what?",
               "acting": "bored"
+            },
+            {
+              "who": "officer",
+              "say": "You know how fast you were going?"
             }
           ],
           "next": "patrol_1"
@@ -11251,7 +11255,7 @@
             },
             {
               "who": "officer",
-              "say": "You've got blood on you."
+              "say": "Is that blood?"
             }
           ],
           "next": "openA_3"
@@ -12867,7 +12871,7 @@
               "acting": "defiant"
             }
           ],
-          "next": "drink_whoseideawasit_2"
+          "next": "rolling"
         },
         {
           "id": "drink_whoseideawasit_2",
@@ -13230,7 +13234,7 @@
               "acting": "offended"
             }
           ],
-          "next": "walk_7"
+          "next": "walk_8"
         },
         {
           "id": "walk_6b",
