@@ -1,4 +1,4 @@
-import { layGestures, TASED, type Face, type Frame } from '@ci/sim';
+import { layGestures, ragdollSkeleton, TASED, type Face, type Frame } from '@ci/sim';
 import { mouths } from '../audio/mouthTrack';
 import { eyeState } from './attention';
 import { performanceAt } from './expression';
@@ -23,6 +23,8 @@ export function drawOther(
   seed: number,
   p: {
     pose: readonly number[];
+    /** Knocked down: the limp body they fell as, in place of the pose. */
+    limp?: Parameters<typeof ragdollSkeleton>[0] | undefined;
     x: number;
     z: number;
     yaw: number;
@@ -47,19 +49,21 @@ export function drawOther(
   const fingers = a?.beats && layGestures(pose, a.beats, f.t, { arms: a.hands ?? 'both', seed });
   const mouth = (p.slot ? mouths.read(p.slot) : 0) || (p.open ?? 0);
   const eyes = face ? null : (a?.gaze ?? p.eyes);
-  h.applyLivePose(pose, {
-    t: f.t,
-    x: p.x,
-    z: p.z,
-    yaw: p.yaw,
-    lookAt: eyes,
-    ...(a ? { voice: mouth & 3 } : {}),
-    ...(p.tased !== undefined ? { tased: p.tased } : {}),
-    ...(p.tall ? { eyes: p.tall } : {}),
-    ...(p.armsHeld ? { armsHeld: true } : {}),
-    ...(fingers ? { fingers } : {}),
-    ...(a ? { acting: { off: weaponOut(f), holding: !!p.holding } } : {}),
-  });
+  if (p.limp) h.applySkeleton(ragdollSkeleton(p.limp), f.t);
+  else
+    h.applyLivePose(pose, {
+      t: f.t,
+      x: p.x,
+      z: p.z,
+      yaw: p.yaw,
+      lookAt: eyes,
+      ...(a ? { voice: mouth & 3 } : {}),
+      ...(p.tased !== undefined ? { tased: p.tased } : {}),
+      ...(p.tall ? { eyes: p.tall } : {}),
+      ...(p.armsHeld ? { armsHeld: true } : {}),
+      ...(fingers ? { fingers } : {}),
+      ...(a ? { acting: { off: weaponOut(f), holding: !!p.holding } } : {}),
+    });
   h.update(f.t);
   h.setFace(
     face,

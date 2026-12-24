@@ -1,3 +1,4 @@
+import { FALLS, clearPerson, dropPerson, hitAgain, type Blow } from './bodies';
 import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { POSES } from './skeleton';
 import { tasedNow, tasedPose } from './tased';
@@ -302,6 +303,9 @@ function assess(world: World, e: EmsCall): EmsOutcome {
 function treat(world: World, e: EmsCall): void {
   if (world.t - e.since < TREAT_S) return;
   const [a, b] = e.medics as [Medic, Medic];
+  // Only winded, and back on their feet while the crew was still looking: nobody to carry.
+  const up = civOf(world, e.patient);
+  if (e.outcome === 'transport' && up && up.state !== 'down') e.outcome = 'release';
   if (e.outcome === 'transport') {
     setPhase(world, e, 'load');
     // The one at the gurney keeps hold of it; the other turns to him.
@@ -311,6 +315,7 @@ function treat(world: World, e: EmsCall): void {
     // Off the ground and straightened out for the gurney.
     const d = world.driver;
     if (!civOf(world, e.patient)) d.ragdoll = null;
+    else clearPerson(world, e.patient!);
     e.held = true;
     medicSay(world, 'On the cot. On three. One, two, three.');
     return;
@@ -471,11 +476,14 @@ export function shootMedic(
   dmg: number,
   by: 'officer' | 'driver',
   weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+  blow?: Blow,
 ): void {
   const e = world.ems;
   const m = e?.medics[i];
-  if (!e || !m || m.gone || m.down) return;
+  if (!e || !m || m.gone) return;
+  if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, { blow, by, dead: dmg >= 60 });
   const first = !e.medics.some((x) => x.down);
+  if (weapon !== 'taser') dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead: dmg >= 60 });
   m.down = true;
   m.path = [];
   if (weapon === 'taser') m.tased = tasedNow(world, m.pos, m.yaw, m.pose);

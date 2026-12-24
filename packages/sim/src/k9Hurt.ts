@@ -170,6 +170,8 @@ function outcry(world: World): void {
   const age = world.t - o.at;
   if (!o.told && age >= TOLD_S) {
     o.told = true;
+    // Somebody who has been shot himself has other things to say.
+    if (k.handler.down) return;
     const lines = o.dead ? DOG_DOWN_RADIO : DOG_HURT_RADIO;
     radio(
       world,
