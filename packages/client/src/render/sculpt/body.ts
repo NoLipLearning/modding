@@ -459,7 +459,15 @@ export function variantFor(c: SculptColors): Variant {
     longSleeves: officer || LONG_SLEEVES.has(outfit),
     // A worn hat sits on real hair, not on the sculpted cap.
     // A ski mask leaves no room for any: what comes out of it is a crop.
-    hair: masked ? (c.hairdo === 'bald' ? 'bald' : 'buzz') : c.hairdo && !officer ? c.hairdo : c.hat && hair === 'cap' ? 'short' : hair,
+    hair: masked
+      ? c.hairdo === 'bald'
+        ? 'bald'
+        : 'buzz'
+      : c.hairdo && !officer
+        ? c.hairdo
+        : c.hat && hair === 'cap'
+          ? 'short'
+          : hair,
     ...(c.hat ? { under: coverOf(c.hat) } : c.strapped ? { under: 'band' as const } : {}),
     beard: beard && !masked,
     stache: !masked && !c.hairdo && !fem && !beard && (seed >> 7) % (officer ? 3 : 6) === 0,

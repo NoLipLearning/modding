@@ -66,7 +66,14 @@ const BIG_WORDS: Record<BigGun, string> = {
  */
 export const BIG_GUN: Record<
   BigGun,
-  { rounds: number; gap: number; hit: number; near: [number, number]; far: [number, number]; range: [number, number] }
+  {
+    rounds: number;
+    gap: number;
+    hit: number;
+    near: [number, number];
+    far: [number, number];
+    range: [number, number];
+  }
 > = {
   shotgun: { rounds: 1, gap: 0, hit: 0.7, near: [44, 58], far: [9, 16], range: [4, 14] },
   rifle: { rounds: 3, gap: 0.1, hit: 0.44, near: [13, 19], far: [13, 19], range: [0, 1] },
@@ -726,7 +733,10 @@ export function driverFire(world: World): void {
   const sp = world.equipment.suspectPistol;
   const big = world.driver.big;
   const p = clamp(
-    (big ? BIG_GUN[big].hit : sp.baseHit) - dist * sp.hitFalloff - (moving ? sp.movingPenalty : 0) - (o.crouch ? sp.crouchPenalty : 0),
+    (big ? BIG_GUN[big].hit : sp.baseHit) -
+      dist * sp.hitFalloff -
+      (moving ? sp.movingPenalty : 0) -
+      (o.crouch ? sp.crouchPenalty : 0),
     sp.hitRange[0],
     sp.hitRange[1],
   );

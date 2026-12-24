@@ -274,7 +274,9 @@ list.forEach((s, i) => {
     for (let n = 0; n < 4; n++) v.update(100 + n / 30);
     moving.push((t) => {
       const { move } = s.pose!;
-      const p = s.aim ? POSES.aim.slice() : posed(move ? { ...s.pose, move: { ...move, from: 0 } } : s.pose!, t);
+      const p = s.aim
+        ? POSES.aim.slice()
+        : posed(move ? { ...s.pose, move: { ...move, from: 0 } } : s.pose!, t);
       if (s.beat) layBeat(p, s.beat.do, t % (beatInfo(s.beat.do).secs + 0.5));
       const { arms } = s.pose!;
       const folded =
