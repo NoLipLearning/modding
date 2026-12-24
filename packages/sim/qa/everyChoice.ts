@@ -66,9 +66,9 @@ const calls = Object.values(CATALOG.incidents)
     (i.scenes ?? []).filter((s) => s.nodes.some((n) => n.fork)).map((s) => [i.id, s.id] as const),
   );
 
-/** Part `part` of four, so the parts play side by side. */
+/** Part `part` of eight, so the parts play side by side. */
 export function everyChoice(part: number): void {
-  test.each(calls.filter((_, n) => n % 4 === part))(
+  test.each(calls.filter((_, n) => n % 8 === part))(
     '%s, %s: every choice is reached and answered',
     (id, scene) => {
       const who = id === 'traffic-stop' && PERSONALITIES.find((p) => p.id === scene)?.id;

@@ -61,43 +61,85 @@ function gridOf(boxes: readonly Box[]): Grid {
 }
 
 /**
+ * Visits the boxes a ray of length `maxDist` might touch, in no order and some of them more than once,
+ * until `stop` says it has seen enough. Returns whether it did.
+ */
+export function anyBoxNearRay(
+  boxes: readonly Box[],
+  ro: Vec3,
+  rd: Vec3,
+  maxDist: number,
+  stop: (i: number) => boolean,
+): boolean {
+  const g = gridOf(boxes);
+  for (const i of g.big) if (stop(i)) return true;
+  // The stretch of the ray inside [lo, hi] on one axis, as distances along it.
+  let near = 0;
+  let far = 0;
+  const clip = (o: number, d: number, lo: number, hi: number): void => {
+    if (Math.abs(d) < 1e-12) {
+      const inside = o >= lo && o <= hi;
+      near = inside ? 0 : 1;
+      far = inside ? maxDist : 0;
+      return;
+    }
+    const a = (lo - o) / d;
+    const b = (hi - o) / d;
+    near = Math.max(0, Math.min(a, b));
+    far = Math.min(maxDist, Math.max(a, b));
+  };
+  const cell = (v: number, min: number, n: number) =>
+    Math.max(0, Math.min(n - 1, Math.floor((v - min) / CELL)));
+  clip(ro.x, rd.x, g.minX - PAD, g.minX + g.nx * CELL + PAD);
+  let from = near;
+  let to = far;
+  clip(ro.z, rd.z, g.minZ - PAD, g.minZ + g.nz * CELL + PAD);
+  from = Math.max(from, near);
+  to = Math.min(to, far);
+  if (!g.nx || from > to) return false;
+  const xa = ro.x + rd.x * from;
+  const xb = ro.x + rd.x * to;
+  const last = cell(Math.max(xa, xb) + PAD, g.minX, g.nx);
+  for (let ix = cell(Math.min(xa, xb) - PAD, g.minX, g.nx); ix <= last; ix++) {
+    const lo = g.minX + ix * CELL;
+    clip(ro.x, rd.x, lo - PAD, lo + CELL + PAD);
+    const a = Math.max(from, near);
+    const b = Math.min(to, far);
+    if (a > b) continue;
+    const za = ro.z + rd.z * a;
+    const zb = ro.z + rd.z * b;
+    const end = cell(Math.max(za, zb) + PAD, g.minZ, g.nz);
+    for (let iz = cell(Math.min(za, zb) - PAD, g.minZ, g.nz); iz <= end; iz++) {
+      const list = g.cells.get(ix * g.nz + iz);
+      if (list) for (const i of list) if (stop(i)) return true;
+    }
+  }
+  return false;
+}
+
+/**
  * The boxes a ray of length `maxDist` might touch, as places in `boxes`, in their original order
  * (when two are hit at the same distance, the first one listed must still win).
  */
 export function boxesNearRay(boxes: readonly Box[], ro: Vec3, rd: Vec3, maxDist: number): number[] {
-  const g = gridOf(boxes);
-  const found = new Set(g.big);
-  // The stretch of the ray inside [lo, hi] on one axis, as distances along it.
-  const clip = (o: number, d: number, lo: number, hi: number): [number, number] => {
-    if (Math.abs(d) < 1e-12) return o >= lo && o <= hi ? [0, maxDist] : [1, 0];
-    const a = (lo - o) / d;
-    const b = (hi - o) / d;
-    return [Math.max(0, Math.min(a, b)), Math.min(maxDist, Math.max(a, b))];
-  };
-  const cell = (v: number, min: number, n: number) =>
-    Math.max(0, Math.min(n - 1, Math.floor((v - min) / CELL)));
-  const [t0, t1] = clip(ro.x, rd.x, g.minX - PAD, g.minX + g.nx * CELL + PAD);
-  const [u0, u1] = clip(ro.z, rd.z, g.minZ - PAD, g.minZ + g.nz * CELL + PAD);
-  const from = Math.max(t0, u0);
-  const to = Math.min(t1, u1);
-  if (g.nx && from <= to) {
-    const xa = ro.x + rd.x * from;
-    const xb = ro.x + rd.x * to;
-    const last = cell(Math.max(xa, xb) + PAD, g.minX, g.nx);
-    for (let ix = cell(Math.min(xa, xb) - PAD, g.minX, g.nx); ix <= last; ix++) {
-      const lo = g.minX + ix * CELL;
-      const [s0, s1] = clip(ro.x, rd.x, lo - PAD, lo + CELL + PAD);
-      const a = Math.max(from, s0);
-      const b = Math.min(to, s1);
-      if (a > b) continue;
-      const za = ro.z + rd.z * a;
-      const zb = ro.z + rd.z * b;
-      const end = cell(Math.max(za, zb) + PAD, g.minZ, g.nz);
-      for (let iz = cell(Math.min(za, zb) - PAD, g.minZ, g.nz); iz <= end; iz++)
-        for (const i of g.cells.get(ix * g.nz + iz) ?? []) found.add(i);
-    }
-  }
+  const found = new Set<number>();
+  anyBoxNearRay(boxes, ro, rd, maxDist, (i) => {
+    found.add(i);
+    return false;
+  });
   return [...found].sort((a, b) => a - b);
+}
+
+/** Visits every box that could overlap a footprint, some of them more than once, in no order. */
+export function eachBoxOver(boxes: readonly Box[], s: Aabb2, visit: (b: Box) => void): void {
+  const g = gridOf(boxes);
+  for (const i of g.big) visit(boxes[i]!);
+  if (!g.nx) return;
+  const x1 = Math.min(g.nx - 1, Math.floor((s.maxX + PAD - g.minX) / CELL));
+  const z0 = Math.max(0, Math.floor((s.minZ - PAD - g.minZ) / CELL));
+  const z1 = Math.min(g.nz - 1, Math.floor((s.maxZ + PAD - g.minZ) / CELL));
+  for (let ix = Math.max(0, Math.floor((s.minX - PAD - g.minX) / CELL)); ix <= x1; ix++)
+    for (let iz = z0; iz <= z1; iz++) for (const i of g.cells.get(ix * g.nz + iz) ?? []) visit(boxes[i]!);
 }
 
 const pointCache = new WeakMap<readonly Aabb2[], Map<string, Aabb2[]>>();
