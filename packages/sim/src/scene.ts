@@ -26,7 +26,9 @@ import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, POSES, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
-import { autoBeats, beatInfo, joinBeats, officerBeat, strokeAt, wordTime } from './beats';
+import { autoBeats, beatInfo, joinBeats, strokeAt, wordTime } from './beats';
+import { officerDoes } from './officerActing';
+import { officerWho } from './others';
 import { actBeat, endDoing, faceFresh, faceUntil, personOf, placeOf, runAct } from './stage';
 import { canAct, canGesture, safeBeat } from './dialogue/gestures';
 import { faceTrouble, whileWaiting } from './dialogue/attention';
@@ -546,7 +548,10 @@ function doBeats(world: World): void {
       if (a.do && !(a.heard && holdStill(world)) && canAct(world, a.who))
         actBeat(world, a.who, { do: a.do, ...(a.hold ? { hold: a.hold } : {}) });
     } else if (a.who !== 'officer') actBeat(world, a.who, a);
-    else if (a.do || a.hands) officerBeat(world, a, s.by);
+    else {
+      if (a.face) faceUntil(world, officerWho(s.by ?? 0), a.face, a.until ?? world.t + LINGER);
+      if (a.do || a.hands) officerDoes(world, a, s.by);
+    }
   }
   s.acts = s.acts.filter((a) => world.t < a.at || waits(a));
 }
