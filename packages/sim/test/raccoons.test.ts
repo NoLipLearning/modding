@@ -73,7 +73,8 @@ function shootThem(w: World, seconds: number, accuracy = 1, every = 9): void {
     const off = accuracy < 1 && (Math.floor(i / every) * 7919) % 10 >= accuracy * 10 ? 0.25 : 0;
     go(w, {
       yaw: Math.atan2(o.pos.x - c.x, o.pos.z - c.z) + off,
-      pitch: Math.atan2(c.y + 0.18 * c.size - 1.35, d),
+      // The middle of the body: lower down are the legs, with real gaps between them.
+      pitch: Math.atan2(c.y + 0.24 * c.size - 1.35, d),
       weapon: 1,
       aim: d > 4,
       fire: i % every < 2,

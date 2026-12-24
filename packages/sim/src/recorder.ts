@@ -4,6 +4,7 @@ import { fleetFrame } from './fleet';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
 import { crewFrame, fireFrame } from './fireCrew';
+import { lineFrame } from './fireLines';
 import { faceOf } from './faces';
 import { defOf } from './driver/personality';
 import type { StageBody } from './stage';
@@ -12,6 +13,7 @@ import { stripsIn } from './spikes';
 import { callKind } from './pacing';
 import type { Driver, Frame, Officer, World } from './types';
 import { crowdPose } from './crowd';
+import { othersFrame } from './othersActing';
 import { lifePose } from './brain/life';
 
 export type Recording = {
@@ -277,6 +279,7 @@ export function recordFrame(world: World): void {
     if (frame && person && !person.slump && person.hp > 0)
       frame.listening = { since: line.from, officer: Number(line.who.slice(8)) || 0 };
   }
+  const others = othersFrame(world);
   world.frames.push({
     ...(shot?.t === world.t ? { atShot: shot.state } : {}),
     t: world.t,
@@ -369,9 +372,11 @@ export function recordFrame(world: World): void {
         }
       : {}),
     ...(world.fires?.length ? { fires: fireFrame(world) } : {}),
+    ...(world.fireLines?.length ? { fireLines: lineFrame(world) } : {}),
     ...(world.fireCrew && world.fireCrew.phase !== 'gone'
       ? { fireCrew: crewFrame(world, world.fireCrew) }
       : {}),
+    ...(others ? { acting: others } : {}),
     ...(world.ems && world.ems.medics.length
       ? {
           ems: {

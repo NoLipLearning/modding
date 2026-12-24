@@ -1,9 +1,11 @@
 import { HANDLER, bodyOf } from './bodies';
 import { crewPose } from './fireCrewPose';
-import { dot, heightAt, normalize, sub, type Level, type Vec3, type Zone } from '@ci/shared';
+import { dot, heightAt, normalize, sub, type AnimalPart, type Level, type Vec3, type Zone } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { boxesNearRay } from './colliderGrid';
-import { CRITTER_TAG } from './critters';
+import { CRITTER_TAG, type Critter } from './critters';
+import { DOG, RACCOON, hitAnimal, type Stance } from './animalShape';
+import { DOG_SIZE, K9_TAG, dogStance } from './k9Hurt';
 import { doorSegment } from './doors';
 import { partLost } from './limbs';
 import { tripping } from './trip';
@@ -14,7 +16,7 @@ import { ragdollSkeleton } from './ragdoll/skeleton';
 export type RayHit =
   | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number; si?: number }
   | { kind: 'civilian'; id: string; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number }
-  | { kind: 'world'; p: Vec3; n: Vec3; dist: number; tag: string };
+  | { kind: 'world'; p: Vec3; n: Vec3; dist: number; tag: string; part?: AnimalPart };
 
 const at = (o: Vec3, d: Vec3, t: number): Vec3 => ({ x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t });
 
@@ -297,29 +299,27 @@ export function raycast(
         tag: `officer:${oi}`,
       };
     });
-  // Raccoons stop a round too: tagged `critter:<id>`, and only for somebody pulling a trigger.
-  if (world.critters && (opts.critters || opts.shooter !== undefined))
-    for (const c of world.critters.list) {
-      if (c.st === 'dead') continue;
-      const s = c.size;
-      const up = c.st === 'beg' ? 1 : 0;
-      const l = up ? 0.04 : 0.22 * s;
-      const fx = Math.sin(c.yaw) * l;
-      const fz = Math.cos(c.yaw) * l;
-      const y = c.y + 0.2 * s;
-      const a = { x: c.x - fx, y, z: c.z - fz };
-      const b = { x: c.x + fx, y: y + up * 0.36 * s, z: c.z + fz };
-      const t = rayCapsule(origin, rd, a, b, 0.19 * s);
-      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
-      const p = at(origin, rd, t);
-      best = {
-        kind: 'world',
-        p,
-        n: normalize(sub(p, closestOnSegment(p, a, b))),
-        dist: t,
-        tag: `${CRITTER_TAG}${c.id}`,
-      };
-    }
+  // Raccoons and the K9 stop a round too: tagged `critter:<id>` and `k9`, and only for somebody pulling a trigger.
+  const animals = opts.critters || opts.shooter !== undefined;
+  const animal = (tag: string, h: ReturnType<typeof hitAnimal>) => {
+    if (!h || h.t > maxDist || (best && h.t >= best.dist)) return;
+    best = { kind: 'world', p: at(origin, rd, h.t), n: h.n, dist: h.t, tag, part: h.part };
+  };
+  const raccoon = (c: Critter, stance: Exclude<Stance, 'sit'>) =>
+    animal(`${CRITTER_TAG}${c.id}`, hitAnimal(rayCapsule, origin, rd, RACCOON[stance], c));
+  const dog =
+    animals && world.k9 && world.k9.phase !== 'waiting' && world.k9.phase !== 'gone' ? world.k9 : null;
+  const biscuit = () => {
+    const { pos, yaw, mode } = dog!.dog;
+    const y = heightAt(world.level, pos.x, pos.z);
+    const place = { x: pos.x, y, z: pos.z, yaw, size: DOG_SIZE };
+    animal(K9_TAG, hitAnimal(rayCapsule, origin, rd, DOG[dogStance(mode)], place));
+  };
+  if (animals)
+    for (const c of world.critters?.list ?? [])
+      if (c.st !== 'dead')
+        raccoon(c, c.st === 'down' ? 'down' : c.st === 'beg' || c.st === 'eat' ? 'up' : 'stand');
+  if (dog && !dog.down) biscuit();
   const solid = geometryNow(world).colliders;
   for (const i of boxesNearRay(solid, origin, rd, maxDist)) {
     const c = solid[i]!;
@@ -344,6 +344,12 @@ export function raycast(
     const t = -origin.y / rd.y;
     if (t >= 0 && t <= maxDist && (!best || t < best.dist))
       best = { kind: 'world', p: at(origin, rd, t), n: { x: 0, y: 1, z: 0 }, dist: t, tag: 'ground' };
+  }
+  // A body on the ground takes a round that would have gone into the dirt. It never shields anybody.
+  const end = best as RayHit | null;
+  if (animals && (!end || (end.kind === 'world' && !end.part && !end.tag.startsWith('officer:')))) {
+    for (const c of world.critters?.list ?? []) if (c.st === 'dead' && !c.burst) raccoon(c, 'down');
+    if (dog?.down) biscuit();
   }
   return best;
 }

@@ -21,6 +21,7 @@ const TYPES: Record<string, string> = {
   '.wasm': 'application/wasm',
   '.m4a': 'audio/mp4',
   '.mp4': 'audio/mp4',
+  '.webm': 'video/webm',
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
   '.wav': 'audio/wav',

@@ -2,6 +2,7 @@ import type { Driver, World } from '../types';
 import type { SpokenEvent } from './floor';
 import { guessFace, plainFace } from './guessFace';
 import { faceFresh, facePassing, faceUntil, personOf } from '../stage';
+import { talkingMedic } from '../others';
 import { expressionFor, type Expression, type ExpressionCue } from './expressions';
 
 const endings: Partial<Record<Expression, Expression>> = {
@@ -140,7 +141,15 @@ export const LINGER = 2.4;
 export function reactToTurn(world: World, e: SpokenEvent, duration: number) {
   if (e.type === 'speak' && !world.incident.real) {
     const who =
-      e.who === 'civilian' ? (e.civ ?? '') : e.who === 'driver' ? (e.si ? `extra${e.si}` : 'driver') : '';
+      e.who === 'civilian'
+        ? (e.civ ?? '')
+        : e.who === 'driver'
+          ? e.si
+            ? `extra${e.si}`
+            : 'driver'
+          : e.who === 'medic'
+            ? talkingMedic(world)
+            : '';
     // Still in the face of their last line: it goes on. A bystander's comes from the words.
     const p = who ? personOf(world, who) : undefined;
     const own = p && 'temper' in p ? p : undefined;

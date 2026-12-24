@@ -1046,10 +1046,212 @@ ul.officers li.bad {
   border-left-color: var(--amber);
   padding-left: 20px;
 }
+.home .navBtn .nd,
 .navBtn:hover .nd,
 .navBtn:focus-visible .nd,
 .navBtn.primary .nd {
   opacity: 1;
+}
+.home .navBtn .nd {
+  color: #b3bccb;
+}
+.navRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.optBtn {
+  appearance: none;
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: rgba(11, 14, 19, 0.7);
+  color: var(--fg);
+  font: 600 15px var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.optBtn:hover,
+.optBtn:focus-visible {
+  outline: none;
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+/* Other officers' cameras behind the menu (backdrop.ts). A little oversize, to lose the lens's black edge. */
+#backdrop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+#backdrop[hidden] {
+  display: none;
+}
+#backdrop video,
+#backdrop canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+#backdrop video {
+  transform: scale(1.07);
+}
+#backdrop .on {
+  visibility: visible;
+}
+#backdrop canvas {
+  image-rendering: pixelated;
+  opacity: 0.85;
+}
+.liveTag {
+  position: absolute;
+  top: clamp(20px, 5vh, 48px);
+  right: clamp(16px, 5vw, 80px);
+  text-align: right;
+  font: 14px/1.5 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 4px #000;
+}
+.liveTag[hidden] {
+  display: none;
+}
+.liveTag i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #ff3b30;
+}
+.dailyStrip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(440px, 100%);
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: rgba(11, 14, 19, 0.92);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  border-radius: 3px;
+}
+.dailyStrip div {
+  flex: 1;
+}
+.dailyStrip b {
+  display: block;
+  font: 700 21px var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.dailyStrip span {
+  font-size: 14px;
+  line-height: 1.35;
+  color: #c3cad6;
+}
+.dailyStrip .btn {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding: 9px 16px;
+}
+@media (min-width: 1040px) {
+  .dailyStrip {
+    position: absolute;
+    right: clamp(16px, 5vw, 80px);
+    bottom: 88px;
+    margin: 0;
+  }
+}
+/* On a phone the title needs that corner. */
+@media (max-width: 720px) {
+  .liveTag {
+    display: none;
+  }
+}
+
+/* Pick a call: four tabs, one screen each. */
+.pickTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 14px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.pickTabs button {
+  appearance: none;
+  padding: 9px 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: 700 19px var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.pickTabs button:hover,
+.pickTabs button:focus-visible {
+  outline: none;
+  color: var(--fg);
+  background: rgba(240, 165, 58, 0.1);
+}
+.pickTabs [aria-current] {
+  color: var(--amber);
+  border-bottom-color: var(--amber);
+}
+.trainGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+.trainCard {
+  appearance: none;
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #0d1118;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+.trainCard:hover,
+.trainCard:focus-visible {
+  outline: none;
+  border-color: var(--amber);
+}
+.trainCard b {
+  font: 700 24px var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.trainCard span {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.persCols {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .persCols {
+    grid-template-columns: 1fr 340px;
+    align-items: start;
+  }
 }
 .navBtn.primary .nt {
   color: var(--amber);
@@ -1058,9 +1260,6 @@ ul.officers li.bad {
 .navBtn.dev .nt {
   color: #7fd1ff;
   font-size: 20px;
-}
-.home .warn {
-  max-width: 440px;
 }
 .homeFoot {
   margin-top: 28px;
@@ -1140,23 +1339,6 @@ h3 {
 .btn2.wide {
   width: 100%;
   margin-top: 10px;
-}
-.orLine {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 16px 0 12px;
-  font-family: var(--mono);
-  font-size: 14px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.orLine::before,
-.orLine::after {
-  content: '';
-  flex: 1;
-  border-top: 1px solid var(--line);
 }
 .coopRow #joinCode {
   flex: 1;
@@ -1402,23 +1584,14 @@ input[type='text'] {
 }
 
 /* Career: rank strip, XP block and promotion stamp, personnel file, locker. */
-.rankLine {
-  margin: 0 0 14px;
-  max-width: 420px;
-  font-family: var(--mono);
-  font-size: 14px;
-}
-.rl-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.rl-top b {
+#rankLine b {
   color: var(--amber);
   font-weight: 600;
+}
+#rankLine .xpBar {
+  display: block;
+  height: 4px;
+  max-width: 220px;
 }
 .xpBar {
   height: 6px;
@@ -1704,29 +1877,18 @@ input[type='text'] {
   }
 }
 
-/* Daily Shift: the title-screen panel, modifier lists, the start card, mutators and the share line. */
+/* Daily Shift: the Career screen's panel, modifier lists, the start card, mutators and the share line. */
 .screen.home {
   position: relative;
 }
 .dailyPanel {
-  width: min(440px, 100%);
   box-sizing: border-box;
-  margin: 18px 0 0;
   padding: 14px 16px 14px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-top: 3px solid var(--amber);
   border-radius: 3px;
   font-family: var(--body);
-}
-@media (min-width: 1040px) {
-  .dailyPanel {
-    position: absolute;
-    top: clamp(24px, 6vh, 64px);
-    right: clamp(16px, 5vw, 80px);
-    width: 380px;
-    margin: 0;
-  }
 }
 .dp-head {
   display: flex;
@@ -2252,17 +2414,6 @@ input[type='text'] {
 }
 
 /* Play screen: the other ways to play, under the Patrol Shift. */
-.playMore {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.playMore .btn2 {
-  flex: 1 1 180px;
-}
-.playMore .nd {
-  opacity: 0.7;
-}
 /* Settings: the Quick tab shows only the six that matter (plan W14); All shows everything. */
 .setTabs {
   display: flex;
@@ -2722,6 +2873,7 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
  * The contents stay on the dark panel, so every control keeps the contrast it was drawn for.
  */
 .screen.card:not([data-screen='cases']):not(.devCard) {
+  box-sizing: border-box;
   padding: 14px;
   border: 6px solid #3b2a1a;
   background:
@@ -3067,6 +3219,13 @@ details.byBook .grade {
 }
 .bugClip .note {
   margin: 2px 0;
+}
+
+.realShot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
 }
 
 /* Real Calls: a dark strip of footage on each card, with its recording light. */

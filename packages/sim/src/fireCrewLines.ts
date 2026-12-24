@@ -9,6 +9,17 @@ export type YellWhen =
   | 'work'
   /** It has just gone up again. */
   | 'flare'
+  /** It has jumped to something else. */
+  | 'spread'
+  /** Everybody round to the other side. */
+  | 'swap'
+  /** A line of it is running at the truck, and then it isn't any more. */
+  | 'truck'
+  | 'saved'
+  /** They have lost, and so has the truck. */
+  | 'lost'
+  /** It burned out by itself, in front of the one they left behind. */
+  | 'alone'
   /** Hosed off their feet. */
   | 'hit'
   /** It is out, and only the captain has noticed. */
@@ -104,6 +115,40 @@ export const FIRE_YELLS: readonly Yell[] = [
   ...y(9, 'smoke', 'Is this bad for you?', "I can't see! Am I dead?"),
   ...y(10, 'smoke', 'I quit smoking for this?'),
   ...y(11, 'smoke', 'Where did everybody go?'),
+  // It is not staying where it was.
+  ...y(0, 'spread', 'Why is there more of it?', 'That is a second fire! Who made a second fire?'),
+  ...y(1, 'spread', "It moved! It's over here now!"),
+  ...y(3, 'spread', 'That one was out! I put that one out!'),
+  ...y(6, 'spread', "I've only got the one bucket!"),
+  ...y(8, 'spread', "It's back! It came back!"),
+  ...y(9, 'spread', "It's following me! It's following me!"),
+  ...y(11, 'spread', "There's another one! Behind you!"),
+  // Round and round.
+  ...y(0, 'swap', 'Switch! Everybody switch!', 'Other side! Other side!', 'Go around! Go around!'),
+  ...y(1, 'swap', 'We just did this!'),
+  ...y(2, 'swap', 'Slow down! Slow down!'),
+  ...y(3, 'swap', 'Which way? Which way?'),
+  ...y(4, 'swap', "Whoa! Whoa! I'm still holding it!"),
+  ...y(5, 'swap', "I'm so dizzy!"),
+  ...y(8, 'swap', "I'm stuck in the hose!"),
+  // It has seen the truck.
+  ...y(0, 'truck', "The truck! It's going for the truck!", 'Cut it off! Cut it off!'),
+  ...y(1, 'truck', 'Not the truck! Not the truck!'),
+  ...y(3, 'truck', "I can't hit it! It's too fast!"),
+  ...y(5, 'truck', 'Somebody move the truck!'),
+  ...y(6, 'truck', 'My lunch is in there!'),
+  ...y(8, 'truck', "I'm coming! I'm coming!"),
+  ...y(10, 'truck', 'Stomp on it! Stomp on it!'),
+  ...y(0, 'saved', "Okay! Okay! Truck's fine!"),
+  ...y(8, 'saved', 'Got it! I got it!'),
+  ...y(9, 'saved', 'Is it dead? Is it dead?'),
+  // Very rarely.
+  ...y(0, 'lost', "The truck's on fire! The truck is on fire!", 'Nope! Nope! Everybody in!'),
+  ...y(1, 'lost', 'Get in! Just get in!'),
+  ...y(3, 'lost', 'Drive! Drive! Drive!'),
+  ...y(6, 'lost', 'Can we call somebody? Who do we call?'),
+  ...y(10, 'lost', "Leave it! It's theirs now!"),
+  ...y(9, 'alone', 'I did it! I did it!', 'Did anybody see that?'),
   ...y(2, 'hit', 'Gah! My eyes!'),
   ...y(4, 'hit', 'Who did that?'),
   ...y(8, 'hit', "I'm drowning!"),
@@ -136,4 +181,5 @@ export const FIRE_SEX: readonly ('m' | 'f')[] = ['m', 'm', 'f', 'f', 'm', 'm', '
 export const FIRE_RADIO = {
   bin: 'Engine 1, trash can fire. Send whoever is awake.',
   fire: 'Engine 1, respond to a fire. Police are on scene, so expect it to be worse.',
+  lost: "All units, that's Engine 1 going past you. Yes, it's on fire. They know.",
 } as const;

@@ -185,13 +185,28 @@ export async function centreLuminance(page: Page): Promise<number> {
 /** Opens one menu screen from the title screen the way a player does (the dev menu by its key). */
 export async function menuTo(
   page: Page,
-  screen: 'calls' | 'real' | 'coop' | 'settings' | 'controls' | 'dev' | 'personnel' | 'locker' | 'cases',
+  screen:
+    | 'calls'
+    | 'real'
+    | 'training'
+    | 'coop'
+    | 'settings'
+    | 'controls'
+    | 'dev'
+    | 'personnel'
+    | 'locker'
+    | 'cases',
 ): Promise<void> {
-  // Some screens sit one level down: Play > single call, Settings > Controls, Career > Locker.
-  const parent = { calls: 'shift', controls: 'settings', locker: 'personnel' }[screen as string];
+  // Some screens sit one level down: Pick a call's tabs, Settings > Controls, Career > Locker.
+  const parent = {
+    calls: 'real',
+    cases: 'real',
+    training: 'real',
+    controls: 'settings',
+    locker: 'personnel',
+  }[screen as string];
   if (screen === 'dev') await page.keyboard.press('Backquote');
   else if (parent) {
-    if (parent === 'shift') await page.evaluate(() => window.__ci.skipRideAlong());
     await page.locator(`#menu .home [data-go=${parent}]`).click();
     await page.locator(`#menu section[data-screen=${parent}] [data-go=${screen}]`).click();
   } else await page.locator(`#menu .home [data-go=${screen}]`).click();
