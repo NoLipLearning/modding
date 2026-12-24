@@ -537,7 +537,15 @@ export function createPlay(d: PlayDeps) {
       case 'cmd':
       case 'ask':
       case 'speak':
-        caption(mateName(e).toUpperCase(), e.text, voiced(e, 'officer', vol, at), 'voice');
+        // Unit 14 is his own man with his own voice; a friend's officer sounds like any officer.
+        if (e.type === 'speak' && w.officers[e.oi ?? 0]?.ai)
+          caption(
+            mateName(e).toUpperCase(),
+            e.text,
+            voiced(e, 'civilian', vol, at, false, undefined, 'unit14'),
+            'voice',
+          );
+        else caption(mateName(e).toUpperCase(), e.text, voiced(e, 'officer', vol, at), 'voice');
         break;
       case 'shot': {
         const gun = d.views.teammates[e.oi ?? 0]?.gun;
@@ -700,11 +708,13 @@ export function createPlay(d: PlayDeps) {
     urgent = false,
     /** Dispatch only: the line was talked over and starts again now. */
     again?: (s: Spoken) => void,
+    /** Whose voice, when the event alone doesn't say. */
+    as?: string,
   ): Promise<Spoken | null> | Spoken => {
     const slot =
       voice === 'officer'
         ? undefined
-        : speakerSlot(world?.incident.id ?? '', e, world?.driver.personality?.id);
+        : (as ?? speakerSlot(world?.incident.id ?? '', e, world?.driver.personality?.id));
     // What was said is the sim's schedule, the same on every player's computer. A radio line that
     // waits its turn below counts too: whether it waits depends on this computer's own sound.
     if (e.dur !== undefined) {
@@ -1557,7 +1567,8 @@ export function createPlay(d: PlayDeps) {
       const alpha = frozen ? 1 : loop.advance(dt, !net && input.paused);
       const w = world;
       if (shift) {
-        for (; radioSeen < shift.radio.length; radioSeen++) voiceShiftLine(shift.radio[radioSeen]!, caption);
+        for (; radioSeen < shift.radio.length; radioSeen++)
+          voiceShiftLine(shift.radio[radioSeen]!, caption, w.officer.pos);
         // A call just accepted: the "on your way" sting.
         prewarmCall();
         const taken = shift.calls.filter((c) => c.acceptedAt !== undefined).length;

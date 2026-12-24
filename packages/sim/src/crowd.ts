@@ -6,8 +6,8 @@ import { DT, type Walker, type World } from './types';
 /**
  * Plan 16 N5: bystanders on the patrol map react to noise. A gunshot (or a taser) makes people
  * within earshot duck, run from it, freeze, or stand off and film on a phone, then calm down and
- * go back to their walk. Cars nearby speed away. Pose and movement only: nothing is said, and
- * nobody here reads traits or personality.
+ * go back to their walk. Cars nearby speed away. Pose and movement only (what they
+ * say about it is in `streetTalk.ts`), and nobody here reads traits or personality.
  *
  * Randomness comes from this file's own stream (`world.crowd.rng`, a plain number so snapshots and
  * co-op twins carry it), never `world.rng`, so nothing else in a run shifts.
@@ -36,6 +36,8 @@ export type Reaction = {
   indirect?: boolean;
   /** A nearby friend broke the initial freeze. Follow after a short beat. */
   followFriend?: boolean;
+  /** What set it off, so they can say something about it (see `streetTalk.ts`). */
+  why?: 'shot' | 'taser' | 'fight';
   /** What they are doing once `delay` has run out. */
   mode: 'duck' | 'flee' | 'freeze' | 'film' | 'return';
   /** Seconds before they notice (they carry on walking meanwhile). */
@@ -166,6 +168,7 @@ function hear(
       then: flee,
       speed,
       from: { x: at.x, z: at.z },
+      why: kind,
       ...(r?.home ? { home: r.home } : {}),
     };
     delete w.waitT;

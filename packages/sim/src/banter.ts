@@ -59,6 +59,18 @@ export const BANTER_LINES: readonly string[] = [
   "All units, press conference got moved to four. If you were there Friday, don't come.",
   'Unit seven, copy, no injuries. What about before you got there?',
   'Unit ten, I need a time on that. Your report says noon and it was dark out.',
+  'Unit nine, the noodle place called. You left your gun belt in the bathroom.',
+  'Unit nine, they want to know if they can keep the belt.',
+  "Unit six, I can't send somebody closer. You're the closest. I can see you.",
+  "Unit three, she says you never touched him. I didn't ask yet. Why is she saying that?",
+  "All units, a man, no shirt, on a horse. That's all they gave me.",
+  'All units, on the horse guy. It is not his horse.',
+  'Unit two, are you out of breath or are you crying?',
+  "Unit seven, a stomach ache is not officer down. Please don't say officer down.",
+  "All units, there's a man in a lobster suit on Main. Do not chase him. We're not doing that again.",
+  "Unit ten, that's your ex on line two. She says you'll know which one.",
+  'Unit four, you rammed the wrong van. The right van stopped to help you.',
+  "All units, whoever put in for hazard pay for the stairs, it's denied.",
 ];
 
 /** Lines that only fit a crew: two or more officers on the shift (plan O9). */

@@ -568,6 +568,14 @@
  },
  {
   "voice": "civilian",
+  "key": "am-i-parked-bad-i-can-bfb2e4",
+  "text": "Am I parked bad? I can move it.",
+  "slots": [
+   "walkon/delivery"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "am-i-still-filming-c0409e",
   "text": "Am I still filming?"
  },
@@ -813,6 +821,14 @@
  },
  {
   "voice": "civilian",
+  "key": "ask-your-chief-what-the-water-66d0fa",
+  "text": "Ask your chief what the water tower is for. Watch his eyes.",
+  "slots": [
+   "walkon/conspiracyUncle"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "at-my-house-92fec7",
   "text": "At my house.",
   "slots": [
@@ -986,6 +1002,14 @@
  },
  {
   "voice": "civilian",
+  "key": "bro-i-just-did-shoulders-3632f9",
+  "text": "Bro. I just did shoulders.",
+  "slots": [
+   "walkon/gymGuy"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "bro-my-cousin-put-in-four-8550de",
   "text": "Bro, my cousin put in four hundred bucks. Ask me what he's got now."
  },
@@ -1019,6 +1043,14 @@
   "text": "Call Terry.",
   "slots": [
    "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "call-the-union-then-call-the-9bb810",
+  "text": "Call the union. Then call the ambulance. No, ambulance. Ambulance first.",
+  "slots": [
+   "unit14"
   ]
  },
  {
@@ -1134,6 +1166,14 @@
   "voice": "civilian",
   "key": "can-i-go-now-6c3089",
   "text": "Can I go now?"
+ },
+ {
+  "voice": "civilian",
+  "key": "can-i-help-you-no-really-998d62",
+  "text": "Can I help you? No, really, can I?",
+  "slots": [
+   "walkon/appMom"
+  ]
  },
  {
   "voice": "civilian",
@@ -1317,6 +1357,14 @@
  },
  {
   "voice": "civilian",
+  "key": "can-you-do-that-to-a-7d747c",
+  "text": "Can you do that to a renter?",
+  "slots": [
+   "walkon/hoaPresident"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "can-you-get-me-a-plate-0f7349",
   "text": "Can you get me a plate? I'm on leave."
  },
@@ -1458,6 +1506,14 @@
  },
  {
   "voice": "civilian",
+  "key": "come-on-man-i-just-ate-10ba36",
+  "text": "Come on, man! I just ate!",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "complaint-four-hundred-and-one-is-8a0cf7",
   "text": "Complaint four hundred and one is about your parking, your tone and a coffee."
  },
@@ -1515,6 +1571,22 @@
   "voice": "civilian",
   "key": "could-you-repeat-that-but-slower-3bc33c",
   "text": "Could you repeat that, but slower, and with more mystery?"
+ },
+ {
+  "voice": "civilian",
+  "key": "could-you-take-our-picture-you-d2182f",
+  "text": "Could you take our picture? You can put the gun down first.",
+  "slots": [
+   "walkon/tourist"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "cuffs-are-on-whose-are-those-4ad3eb",
+  "text": "Cuffs are on. Whose are those? Are those mine? I want them back.",
+  "slots": [
+   "unit14"
+  ]
  },
  {
   "voice": "civilian",
@@ -1631,6 +1703,14 @@
   "voice": "civilian",
   "key": "did-you-get-approval-for-this-36b8ce",
   "text": "Did you get approval for this? You didn't!"
+ },
+ {
+  "voice": "civilian",
+  "key": "did-you-guys-find-that-cat-8dc084",
+  "text": "Did you guys find that cat? It turned out to be my cat.",
+  "slots": [
+   "walkon/appMom"
+  ]
  },
  {
   "voice": "civilian",
@@ -1759,6 +1839,14 @@
  },
  {
   "voice": "civilian",
+  "key": "do-not-make-it-go-twice-6d73d6",
+  "text": "Do not make it go twice. I had it go twice.",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "do-we-say-ten-four-or-43ea8e",
   "text": "Do we say \"ten four\" or \"copy\"? I have been saying both."
  },
@@ -1766,6 +1854,14 @@
   "voice": "civilian",
   "key": "do-you-guys-still-have-that-0d14f1",
   "text": "Do you guys still have that vending machine?"
+ },
+ {
+  "voice": "civilian",
+  "key": "do-you-have-gum-no-after-ea4bb5",
+  "text": "Do you have gum? No, after. After.",
+  "slots": [
+   "unit14"
+  ]
  },
  {
   "voice": "civilian",
@@ -1779,8 +1875,24 @@
  },
  {
   "voice": "civilian",
+  "key": "do-you-know-if-theres-a-1e136f",
+  "text": "Do you know if there's a second Oak Street?",
+  "slots": [
+   "walkon/delivery"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "do-you-know-what-pink-does-9f4888",
   "text": "Do you know what pink does to property values?"
+ },
+ {
+  "voice": "civilian",
+  "key": "do-you-know-who-i-am-9a841b",
+  "text": "Do you know who I am? I am the president.",
+  "slots": [
+   "walkon/hoaPresident"
+  ]
  },
  {
   "voice": "civilian",
@@ -1796,6 +1908,14 @@
   "text": "Do you want me to stay, or can I go? I've got his car.",
   "slots": [
    "case-influencer-hostage/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "do-you-want-to-see-my-4c669f",
+  "text": "Do you want to see my passport? Is that it?",
+  "slots": [
+   "walkon/tourist"
   ]
  },
  {
@@ -1875,6 +1995,14 @@
   "text": "Don't eat anything she gives you!",
   "slots": [
    "case-bake-sale-cartel/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "dont-film-it-thats-what-they-23254c",
+  "text": "Don't film it, that's what they want!",
+  "slots": [
+   "walkon/conspiracyUncle"
   ]
  },
  {
@@ -2085,6 +2213,22 @@
  },
  {
   "voice": "civilian",
+  "key": "dude-he-went-so-stiff-70995e",
+  "text": "Dude, he went so stiff.",
+  "slots": [
+   "walkon/stoner"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "dude-that-is-somebodys-dinner-45503b",
+  "text": "Dude! That is somebody's dinner!",
+  "slots": [
+   "walkon/delivery"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "eastbound-on-5th-st-313462",
   "text": "Eastbound on 5th St."
  },
@@ -2242,6 +2386,14 @@
  },
  {
   "voice": "civilian",
+  "key": "excuse-me-2483ee",
+  "text": "Excuse me!",
+  "slots": [
+   "walkon/nosyNeighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "excuse-me-is-this-the-famous-1ff6d0",
   "text": "Excuse me, is this the famous street? From the show?"
  },
@@ -2264,6 +2416,14 @@
   "text": "Fifty miles. It's on the form.",
   "slots": [
    "birch-produce/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "finally-hes-in-number-nine-bring-74fa11",
+  "text": "Finally. He's in number nine. Bring the big one.",
+  "slots": [
+   "walkon/hoaPresident"
   ]
  },
  {
@@ -2574,6 +2734,14 @@
  },
  {
   "voice": "civilian",
+  "key": "gentlemen-there-is-a-form-01edbd",
+  "text": "Gentlemen! There is a form!",
+  "slots": [
+   "walkon/hoaPresident"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "georgia-db5616",
   "text": "Georgia.",
   "slots": [
@@ -2587,10 +2755,26 @@
  },
  {
   "voice": "civilian",
+  "key": "get-down-get-down-the-soup-3f487b",
+  "text": "Get down! Get down! The soup!",
+  "slots": [
+   "walkon/delivery"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "get-down-get-just-get-under-a87ce5",
   "text": "Get down. Get, just get under the table.",
   "slots": [
    "drunk-disorderly/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "get-down-that-was-not-a-3fb25a",
+  "text": "Get down! That was not a normal gun!",
+  "slots": [
+   "walkon/conspiracyUncle"
   ]
  },
  {
@@ -2617,6 +2801,14 @@
   "text": "Get in the car, Ricky.",
   "slots": [
    "case-karaoke-night/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "get-in-the-car-whose-kid-26c827",
+  "text": "Get in the car! Whose kid is this? Get in the car!",
+  "slots": [
+   "walkon/appMom"
   ]
  },
  {
@@ -2697,6 +2889,14 @@
  },
  {
   "voice": "civilian",
+  "key": "go-ahead-scan-it-scan-my-8c866d",
+  "text": "Go ahead. Scan it. Scan my face.",
+  "slots": [
+   "walkon/conspiracyUncle"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "go-around-go-around-0baa69",
   "text": "Go around! Go around!",
   "slots": [
@@ -2709,6 +2909,14 @@
   "text": "Go, go, go, go!",
   "slots": [
    "fire/0"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "go-go-go-knees-up-bd4a52",
+  "text": "Go, go, go! Knees up!",
+  "slots": [
+   "walkon/gymGuy"
   ]
  },
  {
@@ -2774,6 +2982,14 @@
  },
  {
   "voice": "civilian",
+  "key": "got-him-did-your-camera-get-e05959",
+  "text": "Got him! Did your camera get that?",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "got-it-i-got-it-76d798",
   "text": "Got it! I got it!",
   "slots": [
@@ -2812,6 +3028,14 @@
   "text": "Gus! Gus, put it down, he doesn't know you!",
   "slots": [
    "end-of-the-pier/jogger"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "guys-guys-im-just-trying-to-36b420",
+  "text": "Guys. Guys, I'm just trying to get by.",
+  "slots": [
+   "walkon/delivery"
   ]
  },
  {
@@ -2855,6 +3079,22 @@
   "voice": "civilian",
   "key": "hang-on-im-still-filming-824591",
   "text": "Hang on, I'm still filming."
+ },
+ {
+  "voice": "civilian",
+  "key": "harold-get-the-camera-not-that-a1695f",
+  "text": "Harold, get the camera. Not that one.",
+  "slots": [
+   "walkon/tourist"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "harold-harold-that-was-a-real-5fe093",
+  "text": "Harold! Harold, that was a real one!",
+  "slots": [
+   "walkon/tourist"
+  ]
  },
  {
   "voice": "civilian",
@@ -3337,6 +3577,14 @@
   "text": "He had it by the neck.",
   "slots": [
    "bar-fight/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "he-had-it-coming-you-should-e5359b",
+  "text": "He had it coming. You should see his gutters.",
+  "slots": [
+   "walkon/hoaPresident"
   ]
  },
  {
@@ -4322,6 +4570,14 @@
   "text": "He'll go to his mom's.",
   "slots": [
    "domestic-3b/kara"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "hello-are-we-not-supposed-to-ab47f8",
+  "text": "Hello. Are we not supposed to be here?",
+  "slots": [
+   "walkon/tourist"
   ]
  },
  {
@@ -5329,6 +5585,14 @@
  },
  {
   "voice": "civilian",
+  "key": "hey-hands-hands-84622a",
+  "text": "Hey! Hands! Hands!",
+  "slots": [
+   "walkon/conspiracyUncle"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "hey-he-was-done-he-was-cea004",
   "text": "Hey, he was done! He was done, man! It was over!",
   "slots": [
@@ -5345,6 +5609,14 @@
  },
  {
   "voice": "civilian",
+  "key": "hey-hey-i-am-typing-this-3b9e31",
+  "text": "Hey! Hey! I am typing this!",
+  "slots": [
+   "walkon/appMom"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "hey-hey-i-live-there-92954f",
   "text": "Hey! Hey! I live there!",
   "slots": [
@@ -5357,6 +5629,14 @@
   "text": "Hey, hey! I'm just the driver!",
   "slots": [
    "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "hey-hey-somebody-hug-somebody-55bac5",
+  "text": "Hey, hey. Somebody hug somebody.",
+  "slots": [
+   "walkon/stoner"
   ]
  },
  {
@@ -5483,6 +5763,14 @@
  },
  {
   "voice": "civilian",
+  "key": "hey-you-wanna-go-no-okay-db31eb",
+  "text": "Hey! You wanna go? No? Okay.",
+  "slots": [
+   "walkon/gymGuy"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "hi-683af6",
   "text": "Hi.",
   "slots": [
@@ -5498,6 +5786,14 @@
   "voice": "civilian",
   "key": "hi-im-with-the-union-did-e0e419",
   "text": "Hi. I'm with the union. Did you fire your weapon tonight, yes or no? Don't tell me."
+ },
+ {
+  "voice": "civilian",
+  "key": "hi-nobody-wants-to-say-it-9daaa8",
+  "text": "Hi. Nobody wants to say it, but the siren is a lot.",
+  "slots": [
+   "walkon/appMom"
+  ]
  },
  {
   "voice": "civilian",
@@ -5576,6 +5872,14 @@
  },
  {
   "voice": "civilian",
+  "key": "hit-him-in-the-liver-where-e337d8",
+  "text": "Hit him in the liver! Where is the liver?",
+  "slots": [
+   "walkon/gymGuy"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "hit-me-i-dare-you-bd7c05",
   "text": "Hit me! I dare you!"
  },
@@ -5611,6 +5915,14 @@
   "text": "Hold on. It says here abandoned. It says nobody's paid on it for nine months.",
   "slots": [
    "unit-13/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "hold-on-linda-hold-on-they-3bfdb5",
+  "text": "Hold on, Linda, hold on. They are fighting.",
+  "slots": [
+   "walkon/nosyNeighbor"
   ]
  },
  {
@@ -5762,6 +6074,14 @@
  },
  {
   "voice": "civilian",
+  "key": "how-much-is-that-vest-like-993b69",
+  "text": "How much is that vest? Like, how heavy? I don't mean money.",
+  "slots": [
+   "walkon/gymGuy"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "how-would-i-hes-got-a-4b82cf",
   "text": "How would I? He's got a goddamn lighthouse on his head!",
   "slots": [
@@ -5852,6 +6172,14 @@
   "text": "I am not stopping!",
   "slots": [
    "fire/3"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-am-right-behind-you-i-a9d474",
+  "text": "I am right behind you! I am sort of behind you!",
+  "slots": [
+   "unit14"
   ]
  },
  {
@@ -6015,6 +6343,22 @@
   "voice": "civilian",
   "key": "i-called-yesterday-nobody-came-945e72",
   "text": "I called yesterday. Nobody came."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-called-you-nine-times-about-feea97",
+  "text": "I called you nine times about a wind chime. Nine.",
+  "slots": [
+   "walkon/hoaPresident"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-called-you-people-in-march-04a973",
+  "text": "I called you people in March. I'm still home.",
+  "slots": [
+   "walkon/nosyNeighbor"
+  ]
  },
  {
   "voice": "civilian",
@@ -6248,6 +6592,14 @@
   "text": "I could hold it for him.",
   "slots": [
    "unit-13/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-could-smell-that-could-you-9e0890",
+  "text": "I could smell that. Could you smell that?",
+  "slots": [
+   "walkon/stoner"
   ]
  },
  {
@@ -6622,6 +6974,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-dont-know-who-im-rooting-dc1c90",
+  "text": "I don't know who I'm rooting for.",
+  "slots": [
+   "walkon/stoner"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-dont-know-youd-have-to-9edf71",
   "text": "I don't know. You'd have to ask corporate."
  },
@@ -6639,6 +6999,14 @@
   "text": "I don't need to sit in it.",
   "slots": [
    "unit-13/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-dont-own-a-microwave-anymore-0648c4",
+  "text": "I don't own a microwave anymore. Sleep like a baby.",
+  "slots": [
+   "walkon/conspiracyUncle"
   ]
  },
  {
@@ -6713,6 +7081,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-felt-that-did-you-feel-7797e0",
+  "text": "I felt that. Did you feel that? In the teeth?",
+  "slots": [
+   "walkon/conspiracyUncle"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-fined-him-three-times-he-52d9da",
   "text": "I fined him three times. He mailed the fines back inside a flamingo."
  },
@@ -6720,6 +7096,14 @@
   "voice": "civilian",
   "key": "i-forgot-my-locker-number-2090ff",
   "text": "I forgot my locker number."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-forgot-where-i-live-no-9bc000",
+  "text": "I forgot where I live. No, no, I got it. I got it.",
+  "slots": [
+   "walkon/stoner"
+  ]
  },
  {
   "voice": "civilian",
@@ -6753,6 +7137,14 @@
   "voice": "civilian",
   "key": "i-got-here-thursday-or-friday-738359",
   "text": "I got here Thursday. Or Friday. Is it still the weekend?"
+ },
+ {
+  "voice": "civilian",
+  "key": "i-got-him-i-got-him-324085",
+  "text": "I got him! I got him! Ow! I got him!",
+  "slots": [
+   "unit14"
+  ]
  },
  {
   "voice": "civilian",
@@ -6826,6 +7218,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-had-a-dentist-appointment-i-de38e1",
+  "text": "I had a dentist appointment! I almost went!",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-had-a-ginger-ale-at-13d4b1",
   "text": "I had a ginger ale at nine o'clock.",
   "slots": [
@@ -6854,6 +7254,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-had-one-of-his-fries-10159c",
+  "text": "I had one of his fries. Is that a crime?",
+  "slots": [
+   "walkon/delivery"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-had-popcorn-ive-been-watching-688e0b",
   "text": "I had popcorn. I've been watching for two hours.",
   "slots": [
@@ -6869,6 +7277,14 @@
   "voice": "civilian",
   "key": "i-had-to-make-a-second-600bb9",
   "text": "I had to make a second pot just for him."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-have-a-hip-that-is-6bb589",
+  "text": "I have a hip! That is a hip!",
+  "slots": [
+   "walkon/nosyNeighbor"
+  ]
  },
  {
   "voice": "civilian",
@@ -7076,6 +7492,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-knew-it-i-said-it-98c13e",
+  "text": "I knew it. I said it to Linda. I said today.",
+  "slots": [
+   "walkon/nosyNeighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-knocked-he-offered-me-a-4a5dce",
   "text": "I knocked. He offered me a wristband."
  },
@@ -7137,6 +7561,14 @@
   "text": "I know what it says. I put it up there.",
   "slots": [
    "free-refill/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-know-what-that-light-on-b8b8e7",
+  "text": "I know what that light on your chest is. It's on.",
+  "slots": [
+   "walkon/conspiracyUncle"
   ]
  },
  {
@@ -7372,6 +7804,14 @@
   "voice": "civilian",
   "key": "i-paid-her-two-dollars-for-e2b384",
   "text": "I paid her two dollars for my table. She gave me a receipt and a look."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-pay-for-this-you-know-c5f82e",
+  "text": "I pay for this, you know. You standing there.",
+  "slots": [
+   "walkon/appMom"
+  ]
  },
  {
   "voice": "civilian",
@@ -7627,6 +8067,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-swear-to-god-if-i-a2ecf6",
+  "text": "I swear to God, if I throw up again!",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-swung-back-out-of-respect-510543",
   "text": "I swung back out of respect."
  },
@@ -7713,6 +8161,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-thought-you-said-this-was-3098a1",
+  "text": "I thought you said this was the other guy.",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-thought-you-were-a-crazy-aca8d7",
   "text": "I thought you were a crazy person!",
   "slots": [
@@ -7770,6 +8226,14 @@
   "voice": "civilian",
   "key": "i-told-you-to-pick-up-03231c",
   "text": "I told you to pick up."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-took-the-test-for-your-a6f735",
+  "text": "I took the test for your job. They said it was my answers.",
+  "slots": [
+   "walkon/gymGuy"
+  ]
  },
  {
   "voice": "civilian",
@@ -8237,6 +8701,14 @@
   "voice": "civilian",
   "key": "if-im-late-i-get-a-2dd623",
   "text": "If I'm late, I get a sad face. A real one, from my manager."
+ },
+ {
+  "voice": "civilian",
+  "key": "if-its-about-the-trash-cans-256bc8",
+  "text": "If it's about the trash cans, that's him, not me.",
+  "slots": [
+   "walkon/nosyNeighbor"
+  ]
  },
  {
   "voice": "civilian",
@@ -8827,6 +9299,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-good-im-so-normal-right-c3c07d",
+  "text": "I'm good. I'm so normal right now.",
+  "slots": [
+   "walkon/stoner"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-here-for-a-quiet-weekend-37e49f",
   "text": "I'm here for a quiet weekend. It's in the brochure. There is no brochure."
  },
@@ -9272,6 +9752,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-not-running-this-is-my-358323",
+  "text": "I'm not running. This is my rest day. Oh, my God, I'm running.",
+  "slots": [
+   "walkon/gymGuy"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-not-saying-anything-im-just-7d7408",
   "text": "I'm not saying anything. I'm just standing here with a baguette."
  },
@@ -9301,6 +9789,14 @@
   "text": "I'm not supposed to say. It's pretty good, though.",
   "slots": [
    "case-complaint-unit-12/neighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "im-not-supposed-to-stand-on-6320da",
+  "text": "I'm not supposed to stand on this leg. Take your time, though.",
+  "slots": [
+   "unit14"
   ]
  },
  {
@@ -9377,6 +9873,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-on-a-walk-people-walk-9b2e72",
+  "text": "I'm on a walk. People walk.",
+  "slots": [
+   "walkon/nosyNeighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-on-alder-9b79d9",
   "text": "I'm on Alder.",
   "slots": [
@@ -9387,6 +9891,14 @@
   "voice": "civilian",
   "key": "im-on-break-i-cant-take-7dc33a",
   "text": "I'm on break. I can't take the head off on break. It's in the contract."
+ },
+ {
+  "voice": "civilian",
+  "key": "im-on-him-thats-my-elbow-5647a3",
+  "text": "I'm on him! That's my elbow! That's my own elbow!",
+  "slots": [
+   "unit14"
+  ]
  },
  {
   "voice": "civilian",
@@ -9877,6 +10389,14 @@
  },
  {
   "voice": "civilian",
+  "key": "is-he-okay-is-your-camera-c5b5a5",
+  "text": "Is he... Okay. Is your camera on? Is mine?",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "is-he-recording-d2ce7b",
   "text": "Is he recording?",
   "slots": [
@@ -9905,6 +10425,14 @@
   "text": "Is he talking to you?",
   "slots": [
    "traffic-stop/phone:mom"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "is-it-a-cop-oh-it-e507b2",
+  "text": "Is it a cop? Oh, it is a cop. Hi.",
+  "slots": [
+   "walkon/stoner"
   ]
  },
  {
@@ -9981,6 +10509,14 @@
   "text": "Is it real? She's asking is it real.",
   "slots": [
    "gas-station-armed/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "is-it-safe-here-the-website-7b1f77",
+  "text": "Is it safe here? The website had two stars.",
+  "slots": [
+   "walkon/tourist"
   ]
  },
  {
@@ -10116,6 +10652,14 @@
  },
  {
   "voice": "civilian",
+  "key": "is-that-legal-is-he-allowed-b2a207",
+  "text": "Is that legal? Is he allowed to do that?",
+  "slots": [
+   "walkon/appMom"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "is-that-necessary-0f9812",
   "text": "Is that necessary?",
   "slots": [
@@ -10144,6 +10688,14 @@
   "voice": "civilian",
   "key": "is-that-thing-recording-814222",
   "text": "Is that thing recording?"
+ },
+ {
+  "voice": "civilian",
+  "key": "is-that-what-that-sounds-like-960985",
+  "text": "Is that what that sounds like?",
+  "slots": [
+   "walkon/nosyNeighbor"
+  ]
  },
  {
   "voice": "civilian",
@@ -10220,6 +10772,14 @@
  },
  {
   "voice": "civilian",
+  "key": "is-this-about-the-house-with-873e82",
+  "text": "Is this about the house with the blue door?",
+  "slots": [
+   "walkon/nosyNeighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "is-this-about-the-thing-with-ed6e51",
   "text": "Is this about the thing with the garbage cans?"
  },
@@ -10234,6 +10794,14 @@
   "text": "Is this bad for you?",
   "slots": [
    "fire/9"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "is-this-gonna-be-long-ive-525b6c",
+  "text": "Is this gonna be long? I've got a sandwich in the car.",
+  "slots": [
+   "unit14"
   ]
  },
  {
@@ -10277,6 +10845,14 @@
   "voice": "civilian",
   "key": "is-this-paid-leave-d8dc3b",
   "text": "Is this paid leave?!"
+ },
+ {
+  "voice": "civilian",
+  "key": "is-this-part-of-it-is-3c7e93",
+  "text": "Is this part of it? Is this the tour?",
+  "slots": [
+   "walkon/tourist"
+  ]
  },
  {
   "voice": "civilian",
@@ -10345,6 +10921,14 @@
   "voice": "civilian",
   "key": "it-is-a-seventy-five-dollar-c9997a",
   "text": "It is a seventy-five dollar fine. He is acting like it is a hundred."
+ },
+ {
+  "voice": "civilian",
+  "key": "it-is-after-nine-oh-god-6ff5c5",
+  "text": "It is after nine! Oh, God. Oh, God.",
+  "slots": [
+   "walkon/hoaPresident"
+  ]
  },
  {
   "voice": "civilian",
@@ -10439,6 +11023,14 @@
   "text": "It says peaches, too. Under it. Georgia peaches.",
   "slots": [
    "birch-produce/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "it-says-theyre-outside-nobodys-outside-ca7e41",
+  "text": "It says they're outside. Nobody's outside.",
+  "slots": [
+   "walkon/delivery"
   ]
  },
  {
@@ -11053,6 +11645,14 @@
  },
  {
   "voice": "civilian",
+  "key": "its-legal-now-right-everywhere-or-a499b5",
+  "text": "It's legal now, right? Everywhere, or just in the house?",
+  "slots": [
+   "walkon/stoner"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "its-like-sixty-degrees-074f53",
   "text": "It's like sixty degrees.",
   "slots": [
@@ -11137,6 +11737,14 @@
   "text": "It's not even heated!",
   "slots": [
    "unit-13/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "its-not-mine-i-mean-the-d1188f",
+  "text": "It's not mine. I mean, the food. It's not my food.",
+  "slots": [
+   "walkon/delivery"
   ]
  },
  {
@@ -11547,6 +12155,14 @@
  },
  {
   "voice": "civilian",
+  "key": "ive-got-a-knee-stop-ive-0b5851",
+  "text": "I've got a knee! Stop! I've got a knee!",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "ive-got-a-picture-of-it-a751ee",
   "text": "I've got a picture of it from last week."
  },
@@ -11713,6 +12329,22 @@
   "voice": "civilian",
   "key": "ive-written-a-review-of-this-c864b6",
   "text": "I've written a review of this crime. Two stars. The second one is for you."
+ },
+ {
+  "voice": "civilian",
+  "key": "jeez-is-mine-that-loud-f46fbc",
+  "text": "Jeez. Is mine that loud?",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "jesus-50c52b",
+  "text": "Jesus!",
+  "slots": [
+   "walkon/delivery"
+  ]
  },
  {
   "voice": "civilian",
@@ -11984,6 +12616,14 @@
  },
  {
   "voice": "civilian",
+  "key": "look-at-their-shoes-same-shoes-7b24e5",
+  "text": "Look at their shoes! Same shoes! Those are actors!",
+  "slots": [
+   "walkon/conspiracyUncle"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "look-at-this-this-is-what-62bafb",
   "text": "Look at this. This is what he paid with. It's a coupon.",
   "slots": [
@@ -12133,6 +12773,14 @@
  },
  {
   "voice": "civilian",
+  "key": "my-bad-wait-no-that-was-886107",
+  "text": "My bad. Wait. No, that was you.",
+  "slots": [
+   "walkon/stoner"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "my-boots-are-full-f0a97d",
   "text": "My boots are full!",
   "slots": [
@@ -12254,6 +12902,14 @@
  },
  {
   "voice": "civilian",
+  "key": "my-wifes-lawyer-called-during-lunch-c46125",
+  "text": "My wife's lawyer called. During lunch. Who calls during lunch?",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "nine-months-its-right-there-9966a4",
   "text": "Nine months! It's right there!",
   "slots": [
@@ -12299,6 +12955,14 @@
   "text": "No. Don't do more.",
   "slots": [
    "park-streaker/jogger"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "no-dont-stop-them-yet-3dd349",
+  "text": "No, don't stop them yet.",
+  "slots": [
+   "walkon/nosyNeighbor"
   ]
  },
  {
@@ -12795,6 +13459,14 @@
  },
  {
   "voice": "civilian",
+  "key": "nope-they-dont-tip-enough-nope-bdbd46",
+  "text": "Nope. They don't tip enough. Nope.",
+  "slots": [
+   "walkon/delivery"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "not-a-d-b8ac0b",
   "text": "Not a D.",
   "slots": [
@@ -12855,6 +13527,14 @@
   "text": "Not near the pump! Not near the pump!",
   "slots": [
    "case-pump-three/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "not-on-the-grass-get-off-656336",
+  "text": "Not on the grass! Get off the grass!",
+  "slots": [
+   "walkon/hoaPresident"
   ]
  },
  {
@@ -13114,6 +13794,14 @@
  },
  {
   "voice": "civilian",
+  "key": "oh-god-okay-okay-which-one-15f391",
+  "text": "Oh, God. Okay. Okay. Which one of us was that?",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "oh-good-is-my-dish-in-ef8c5e",
   "text": "Oh, good. Is my dish in there? It's a blue dish with a lid.",
   "slots": [
@@ -13138,10 +13826,26 @@
  },
  {
   "voice": "civilian",
+  "key": "oh-goodness-6f78fd",
+  "text": "Oh! Goodness.",
+  "slots": [
+   "walkon/tourist"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "oh-hi-is-this-are-you-40b46f",
   "text": "Oh. Hi. Is this, are you here for the, no. Okay.",
   "slots": [
    "noise-complaint/kara"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "oh-his-whole-back-lit-up-f3e530",
+  "text": "Oh! His whole back lit up!",
+  "slots": [
+   "walkon/gymGuy"
   ]
  },
  {
@@ -13174,6 +13878,14 @@
   "text": "Oh, man.",
   "slots": [
    "pump-dispute/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "oh-man-i-gotta-go-which-1498f1",
+  "text": "Oh, man. I gotta go. Which way is go?",
+  "slots": [
+   "walkon/stoner"
   ]
  },
  {
@@ -13251,6 +13963,14 @@
   "text": "Oh my God! I'm on the board!",
   "slots": [
    "flamingo-violation/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "oh-my-god-is-he-okay-1c97fc",
+  "text": "Oh my God. Is he okay? Is he Kyle?",
+  "slots": [
+   "walkon/delivery"
   ]
  },
  {
@@ -13386,6 +14106,14 @@
  },
  {
   "voice": "civilian",
+  "key": "oh-my-god-we-are-on-c8439a",
+  "text": "Oh my God! We are on vacation!",
+  "slots": [
+   "walkon/tourist"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "oh-my-god-why-would-you-99308b",
   "text": "Oh my God. Why would you do that?",
   "slots": [
@@ -13435,6 +14163,14 @@
  },
  {
   "voice": "civilian",
+  "key": "oh-no-oh-he-wet-himself-6a7c0e",
+  "text": "Oh, no. Oh, he wet himself.",
+  "slots": [
+   "walkon/tourist"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "oh-no-that-was-here-that-9d16a9",
   "text": "Oh. No, that was here. That was here already.",
   "slots": [
@@ -13447,6 +14183,14 @@
   "text": "Oh! Oh, dear God!",
   "slots": [
    "bake-sale/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "oh-oh-i-did-not-need-cf803f",
+  "text": "Oh! Oh, I did not need to see that.",
+  "slots": [
+   "walkon/appMom"
   ]
  },
  {
@@ -13479,6 +14223,14 @@
   "text": "Oh! Oh, you shot me! I work here!",
   "slots": [
    "report-an-officer/neighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "oh-right-in-the-wallet-e52e5d",
+  "text": "Oh! Right in the wallet!",
+  "slots": [
+   "unit14"
   ]
  },
  {
@@ -13528,6 +14280,14 @@
   "text": "Oh, that's so nice.",
   "slots": [
    "park-streaker/jogger"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "oh-they-got-him-they-got-205e80",
+  "text": "Oh, they got him. They got him good.",
+  "slots": [
+   "walkon/nosyNeighbor"
   ]
  },
  {
@@ -13606,6 +14366,14 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-i-am-leaving-it-on-ab7761",
+  "text": "Okay, I am leaving it on the porch.",
+  "slots": [
+   "walkon/delivery"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "okay-im-coming-930867",
   "text": "Okay, I'm coming."
  },
@@ -13651,6 +14419,14 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-nobody-write-anything-down-yet-cb8c51",
+  "text": "Okay. Nobody write anything down yet.",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "okay-okay-301c36",
   "text": "Okay. Okay."
  },
@@ -13658,6 +14434,14 @@
   "voice": "civilian",
   "key": "okay-okay-enough-4066f7",
   "text": "Okay! Okay! Enough!"
+ },
+ {
+  "voice": "civilian",
+  "key": "okay-okay-he-felt-that-one-6f669d",
+  "text": "Okay! Okay, he felt that one.",
+  "slots": [
+   "unit14"
+  ]
  },
  {
   "voice": "civilian",
@@ -13741,6 +14525,14 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-so-i-drove-here-so-f95692",
+  "text": "Okay. So I drove here, so you do the report.",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "okay-so-is-it-do-i-ef1652",
   "text": "Okay. So is it, do I use a different one, or-",
   "slots": [
@@ -13769,6 +14561,14 @@
   "text": "Okay. Wow.",
   "slots": [
    "case-the-will/grandson"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "okay-wow-badge-number-818178",
+  "text": "Okay, wow. Badge number?",
+  "slots": [
+   "walkon/appMom"
   ]
  },
  {
@@ -13896,6 +14696,14 @@
   "voice": "civilian",
   "key": "ow-did-that-get-clipped-somebody-991f7b",
   "text": "Ow! Did that get clipped? Somebody clip that!"
+ },
+ {
+  "voice": "civilian",
+  "key": "ow-did-you-just-push-me-5b5b00",
+  "text": "Ow! Did you just push me?",
+  "slots": [
+   "walkon/appMom"
+  ]
  },
  {
   "voice": "civilian",
@@ -14635,6 +15443,14 @@
  },
  {
   "voice": "civilian",
+  "key": "see-that-goes-in-your-blood-a00eeb",
+  "text": "See, that goes in your blood. It stays in there.",
+  "slots": [
+   "walkon/conspiracyUncle"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "see-this-is-what-i-get-207430",
   "text": "See? This is what I get. All morning, this is what I get.",
   "slots": [
@@ -14807,8 +15623,24 @@
  },
  {
   "voice": "civilian",
+  "key": "shots-fired-who-fired-did-i-840462",
+  "text": "Shots fired! Who fired? Did I fire?",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "should-i-be-writing-this-down-05e016",
   "text": "Should I be writing this down? What if I write it down wrong?"
+ },
+ {
+  "voice": "civilian",
+  "key": "should-we-do-something-i-dont-cc8537",
+  "text": "Should we do something? I don't want to do something.",
+  "slots": [
+   "walkon/tourist"
+  ]
  },
  {
   "voice": "civilian",
@@ -15195,6 +16027,14 @@
  },
  {
   "voice": "civilian",
+  "key": "somebody-painted-a-mailbox-ive-got-5605b3",
+  "text": "Somebody painted a mailbox. I've got a list. It's a short list.",
+  "slots": [
+   "walkon/hoaPresident"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "somebody-still-owes-me-for-the-ad080e",
   "text": "Somebody still owes me for the glass.",
   "slots": [
@@ -15238,6 +16078,14 @@
   "text": "Somebody's gotta watch the register. It's just me tonight.",
   "slots": [
    "case-influencer-hostage/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "somebodys-leaf-blower-was-going-at-2cc037",
+  "text": "Somebody's leaf blower was going at seven. Seven.",
+  "slots": [
+   "walkon/appMom"
   ]
  },
  {
@@ -15292,6 +16140,14 @@
  },
  {
   "voice": "civilian",
+  "key": "sorry-sorry-wait-you-hit-me-37adce",
+  "text": "Sorry! Sorry. Wait, you hit me.",
+  "slots": [
+   "walkon/tourist"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "speak-now-pig-0cac55",
   "text": "Speak now, pig!"
  },
@@ -15312,6 +16168,14 @@
   "voice": "civilian",
   "key": "stay-calm-everyone-i-am-mostly-cffa12",
   "text": "Stay calm, everyone. I am mostly saying that for me."
+ },
+ {
+  "voice": "civilian",
+  "key": "stay-down-sir-trust-me-they-9d4855",
+  "text": "Stay down, sir. Trust me. They did me at the academy.",
+  "slots": [
+   "unit14"
+  ]
  },
  {
   "voice": "civilian",
@@ -15391,6 +16255,14 @@
   "text": "Take him around the side, the front one's sticking.",
   "slots": [
    "evidence-return/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "take-it-across-the-street-that-310fca",
+  "text": "Take it across the street! That side is the county!",
+  "slots": [
+   "walkon/hoaPresident"
   ]
  },
  {
@@ -15502,6 +16374,14 @@
   "text": "Thanks a lot, man.",
   "slots": [
    "case-karaoke-night/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "that-car-cant-be-there-i-e1cf9e",
+  "text": "That car can't be there. I don't care that it's a police car.",
+  "slots": [
+   "walkon/hoaPresident"
   ]
  },
  {
@@ -15662,6 +16542,14 @@
   "text": "That window's closed, ma'am.",
   "slots": [
    "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "thatd-do-nothing-to-me-id-e9d7d1",
+  "text": "That'd do nothing to me. I'd just stand there.",
+  "slots": [
+   "walkon/gymGuy"
   ]
  },
  {
@@ -16129,6 +17017,14 @@
   "text": "That's true.",
   "slots": [
    "pump-dispute/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "thats-two-weeks-off-get-behind-cc8e51",
+  "text": "That's two weeks off! Get behind something!",
+  "slots": [
+   "unit14"
   ]
  },
  {
@@ -16751,6 +17647,14 @@
  },
  {
   "voice": "civilian",
+  "key": "there-are-children-here-there-could-4377a2",
+  "text": "There are children here! There could be children here!",
+  "slots": [
+   "walkon/appMom"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "there-arent-any-plain-ones-thats-9580bf",
   "text": "There aren't any plain ones! That's why you're here!",
   "slots": [
@@ -16763,6 +17667,14 @@
   "text": "There. Forty-three. Are you happy? Now it's forty-three.",
   "slots": [
    "flamingo-violation/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "there-has-got-to-be-a-728e85",
+  "text": "There has got to be a bathroom around here.",
+  "slots": [
+   "unit14"
   ]
  },
  {
@@ -16787,6 +17699,14 @@
   "text": "There it is. That's it. It's the one song.",
   "slots": [
    "noise-complaint/neighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "there-it-is-two-oclock-right-0e7289",
+  "text": "There it is! Two o'clock! Right when I said!",
+  "slots": [
+   "walkon/conspiracyUncle"
   ]
  },
  {
@@ -16833,6 +17753,14 @@
   "voice": "civilian",
   "key": "there-were-two-briskets-at-four-b61354",
   "text": "There were two briskets at four this morning. There is one now. Nobody's saying why."
+ },
+ {
+  "voice": "civilian",
+  "key": "there-you-go-that-wasnt-so-8cc168",
+  "text": "There you go. That wasn't so bad. Was that bad?",
+  "slots": [
+   "unit14"
+  ]
  },
  {
   "voice": "civilian",
@@ -17119,6 +18047,14 @@
   "text": "They kinda are.",
   "slots": [
    "free-refill/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "they-moved-that-stop-sign-it-9b7f58",
+  "text": "They moved that stop sign. It was over there. Nobody'll say it.",
+  "slots": [
+   "walkon/conspiracyUncle"
   ]
  },
  {
@@ -17694,6 +18630,14 @@
  },
  {
   "voice": "civilian",
+  "key": "unbelievable-unbelievable-2e69b6",
+  "text": "Unbelievable. Unbelievable!",
+  "slots": [
+   "walkon/hoaPresident"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "unhand-me-im-an-officer-of-0b1b78",
   "text": "Unhand me! I'm an officer of the, ow! Ow!",
   "slots": [
@@ -17709,6 +18653,22 @@
   "voice": "civilian",
   "key": "unit-12-your-car-was-in-7c695a",
   "text": "Unit 12, your car was in the road. He has moved it for you."
+ },
+ {
+  "voice": "civilian",
+  "key": "unit-14-on-scene-9f7a78",
+  "text": "Unit 14, on scene.",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "unit-14-on-scene-ive-got-20fe1e",
+  "text": "Unit 14, on scene. I've got cover, go ahead.",
+  "slots": [
+   "unit14"
+  ]
  },
  {
   "voice": "civilian",
@@ -17732,6 +18692,14 @@
   "voice": "civilian",
   "key": "use-code-copcore-for-ten-percent-876a71",
   "text": "Use code COPCORE for ten percent off nothing. I'm still waiting on the sponsor."
+ },
+ {
+  "voice": "civilian",
+  "key": "use-your-legs-why-is-nobody-40bd74",
+  "text": "Use your legs! Why is nobody using their legs?",
+  "slots": [
+   "walkon/gymGuy"
+  ]
  },
  {
   "voice": "civilian",
@@ -17803,6 +18771,22 @@
  },
  {
   "voice": "civilian",
+  "key": "was-that-a-firework-somebody-say-469c2c",
+  "text": "Was that a firework? Somebody say it was a firework.",
+  "slots": [
+   "walkon/appMom"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "watch-it-4a58d7",
+  "text": "Watch it!",
+  "slots": [
+   "walkon/delivery"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "watch-it-watch-it-hes-got-4005bf",
   "text": "Watch it, watch it, he's got glass!",
   "slots": [
@@ -17815,6 +18799,14 @@
   "text": "Watch out! Watch out!",
   "slots": [
    "fire/7"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "watch-your-head-when-you-get-6c8227",
+  "text": "Watch your head when you get in. I have to say that. Last guy sued.",
+  "slots": [
+   "unit14"
   ]
  },
  {
@@ -18064,6 +19056,14 @@
  },
  {
   "voice": "civilian",
+  "key": "weve-been-looking-for-the-beach-8fc641",
+  "text": "We've been looking for the beach for an hour.",
+  "slots": [
+   "walkon/tourist"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "weve-gotta-vote-on-it-610be4",
   "text": "We've gotta vote on it.",
   "slots": [
@@ -18292,6 +19292,14 @@
   "voice": "civilian",
   "key": "what-is-wrong-with-you-people-3d121a",
   "text": "What is wrong with you people?"
+ },
+ {
+  "voice": "civilian",
+  "key": "what-its-a-pre-workout-its-78970f",
+  "text": "What? It's a pre-workout. It's powder. It's fine.",
+  "slots": [
+   "walkon/gymGuy"
+  ]
  },
  {
   "voice": "civilian",
@@ -18664,8 +19672,24 @@
  },
  {
   "voice": "civilian",
+  "key": "who-was-it-did-you-see-90bf15",
+  "text": "Who was it? Did you see who it was?",
+  "slots": [
+   "walkon/nosyNeighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "whoa-are-you-guys-real-cops-32fe28",
   "text": "Whoa. Are you guys real cops?"
+ },
+ {
+  "voice": "civilian",
+  "key": "whoa-hey-man-33a949",
+  "text": "Whoa. Hey, man.",
+  "slots": [
+   "walkon/stoner"
+  ]
  },
  {
   "voice": "civilian",
@@ -18707,6 +19731,14 @@
   "text": "Whoa! Whoa! I'm still holding it!",
   "slots": [
    "fire/4"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "whoa-whoa-whoa-was-that-me-89d579",
+  "text": "Whoa! Whoa, whoa. Was that me?",
+  "slots": [
+   "walkon/stoner"
   ]
  },
  {
@@ -18797,6 +19829,14 @@
   "text": "Why didn't you yell?",
   "slots": [
    "welfare-check/grandson"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "why-do-they-always-run-why-95dfe3",
+  "text": "Why do they always run? Why is it always when I have the good shoes on?",
+  "slots": [
+   "unit14"
   ]
  },
  {
@@ -19243,6 +20283,14 @@
  },
  {
   "voice": "civilian",
+  "key": "you-go-left-no-my-left-d2c1b6",
+  "text": "You go left! No, my left!",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "you-got-a-napkin-e6c37f",
   "text": "You got a napkin?"
  },
@@ -19250,6 +20298,22 @@
   "voice": "civilian",
   "key": "you-guys-are-making-it-worse-2c5967",
   "text": "You guys are making it worse!"
+ },
+ {
+  "voice": "civilian",
+  "key": "you-guys-ever-just-turn-it-fc455d",
+  "text": "You guys ever just turn it off? The lights? Just drive?",
+  "slots": [
+   "walkon/stoner"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "you-guys-get-a-gym-at-85fafa",
+  "text": "You guys get a gym at the station? Is it any good?",
+  "slots": [
+   "walkon/gymGuy"
+  ]
  },
  {
   "voice": "civilian",
@@ -19284,10 +20348,26 @@
  },
  {
   "voice": "civilian",
+  "key": "you-have-the-right-to-remain-42b55c",
+  "text": "You have the right to remain silent. Nobody ever does it.",
+  "slots": [
+   "unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "you-im-pointing-at-you-71aee6",
   "text": "You. I'm pointing at you.",
   "slots": [
    "shoplifter/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "you-just-put-something-on-me-7c6422",
+  "text": "You just put something on me. What did you put on me?",
+  "slots": [
+   "walkon/conspiracyUncle"
   ]
  },
  {
@@ -19313,6 +20393,14 @@
  },
  {
   "voice": "civilian",
+  "key": "you-looking-at-the-calves-go-3500b2",
+  "text": "You looking at the calves? Go ahead.",
+  "slots": [
+   "walkon/gymGuy"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "you-need-a-hand-i-can-fd425d",
   "text": "You need a hand? I can hold somebody. I can hold somebody for you."
  },
@@ -19322,6 +20410,14 @@
   "text": "You need a ride or anything?",
   "slots": [
    "pump-dispute/coworker"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "you-need-me-to-do-anything-2ced85",
+  "text": "You need me to do anything? I'm okay just standing here.",
+  "slots": [
+   "unit14"
   ]
  },
  {
@@ -19534,6 +20630,14 @@
  },
  {
   "voice": "civilian",
+  "key": "your-cars-been-here-twice-today-e38818",
+  "text": "Your car's been here twice today. I'm not complaining.",
+  "slots": [
+   "walkon/nosyNeighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "your-cruiser-has-been-parked-here-8d061d",
   "text": "Your cruiser has been parked here four minutes. That's a violation of bylaw nine."
  },
@@ -19628,6 +20732,14 @@
  },
  {
   "voice": "civilian",
+  "key": "youre-standing-on-a-common-area-412b69",
+  "text": "You're standing on a common area.",
+  "slots": [
+   "walkon/hoaPresident"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "youre-supposed-to-tilt-it-down-b8ccb4",
   "text": "You're supposed to tilt it down.",
   "slots": [
@@ -19646,6 +20758,14 @@
   "voice": "civilian",
   "key": "youre-trespassing-0673c6",
   "text": "You're trespassing!"
+ },
+ {
+  "voice": "civilian",
+  "key": "youre-under-arrest-are-you-listening-659c1f",
+  "text": "You're under arrest! Are you listening? Slow down!",
+  "slots": [
+   "unit14"
+  ]
  },
  {
   "voice": "civilian",
@@ -19717,6 +20837,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "all-units-a-man-no-shirt-2ed799",
+  "text": "All units, a man, no shirt, on a horse. That's all they gave me."
+ },
+ {
+  "voice": "dispatch",
   "key": "all-units-be-advised-mandatory-team-76635e",
   "text": "All units be advised, mandatory team building tonight. Bring a friend. Do not bring a friend."
  },
@@ -19784,6 +20909,11 @@
   "voice": "dispatch",
   "key": "all-units-new-policy-the-new-39e36f",
   "text": "All units, new policy: the new policy memo will be summarized in a follow-up memo."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-on-the-horse-guy-b37a60",
+  "text": "All units, on the horse guy. It is not his horse."
  },
  {
   "voice": "dispatch",
@@ -20077,6 +21207,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "all-units-theres-a-man-in-f91329",
+  "text": "All units, there's a man in a lobster suit on Main. Do not chase him. We're not doing that again."
+ },
+ {
+  "voice": "dispatch",
   "key": "all-units-two-to-a-car-581fdc",
   "text": "All units, two to a car means two reports. Not one report with two names on it."
  },
@@ -20089,6 +21224,11 @@
   "voice": "dispatch",
   "key": "all-units-weve-got-a-ladder-60f554",
   "text": "All units, we've got a ladder in the road, out by the overpass. Caller says it's across both lanes."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-whoever-put-in-for-429e21",
+  "text": "All units, whoever put in for hazard pay for the stairs, it's denied."
  },
  {
   "voice": "dispatch",
@@ -24382,6 +25522,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-four-you-rammed-the-wrong-be1ed9",
+  "text": "Unit four, you rammed the wrong van. The right van stopped to help you."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-fourteen-i-can-hear-you-7ab75c",
   "text": "Unit fourteen, I can hear you. I just don't know what you want."
  },
@@ -24432,6 +25577,16 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-nine-the-noodle-place-called-b54b1e",
+  "text": "Unit nine, the noodle place called. You left your gun belt in the bathroom."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-nine-they-want-to-know-335d14",
+  "text": "Unit nine, they want to know if they can keep the belt."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-nine-we-found-your-taser-1fc4b1",
   "text": "Unit nine, we found your taser. It was in the break room."
  },
@@ -24454,6 +25609,11 @@
   "voice": "dispatch",
   "key": "unit-one-theres-smoke-at-the-adc6e4",
   "text": "Unit one, there's smoke at the high school. It's the science room. It's fine, they said it's fine."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-seven-a-stomach-ache-is-a3eef8",
+  "text": "Unit seven, a stomach ache is not officer down. Please don't say officer down."
  },
  {
   "voice": "dispatch",
@@ -24507,6 +25667,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-six-i-cant-send-somebody-ec3465",
+  "text": "Unit six, I can't send somebody closer. You're the closest. I can see you."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-six-she-says-a-mans-8f1b57",
   "text": "Unit six, she says a man's been jogging behind her for a mile. Could be he's just jogging."
  },
@@ -24547,6 +25712,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-ten-thats-your-ex-on-86fe96",
+  "text": "Unit ten, that's your ex on line two. She says you'll know which one."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-ten-the-mayors-locked-out-57487f",
   "text": "Unit ten, the mayor's locked out of his car."
  },
@@ -24569,6 +25739,11 @@
   "voice": "dispatch",
   "key": "unit-three-is-the-goose-still-160356",
   "text": "Unit three, is the goose still there? I've got people calling about the goose."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-three-she-says-you-never-ccab44",
+  "text": "Unit three, she says you never touched him. I didn't ask yet. Why is she saying that?"
  },
  {
   "voice": "dispatch",
@@ -24794,6 +25969,11 @@
   "voice": "dispatch",
   "key": "unit-twelve-your-other-cars-still-b51104",
   "text": "Unit twelve, your other car's still running at the last one. Did you both ride back?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-two-are-you-out-of-8ef1bc",
+  "text": "Unit two, are you out of breath or are you crying?"
  },
  {
   "voice": "dispatch",

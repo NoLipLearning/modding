@@ -351,8 +351,10 @@ def slot_card(slot):
     inc, _, who = slot.partition('/')
     if '#' in who:
         return 'p-' + who.split('#')[1]
-    if who == 'unit14':
+    if 'unit14' in (inc, who):
         return 'unit14'
+    if inc == 'walkon':
+        return 'w-' + who
     if who == 'driver':
         return 's-' + inc
     return ('s-' if who.startswith('extra') else 'b-') + inc + '-' + who.replace(':', '-')
