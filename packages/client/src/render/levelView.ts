@@ -2,7 +2,7 @@ import { parkedKey, type Frame } from '@ci/sim';
 import { fir } from './raccoonPlace';
 import { buildSet, type SetView } from './setKit';
 import * as THREE from 'three';
-import { groundY, hillGeometry, knollGeometry, setTerrain } from './terrain';
+import { dryGround, groundY, hillGeometry, knollGeometry, setTerrain } from './terrain';
 import { setWalls } from './offWalls';
 import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
 import { lampLevel, litLevel, renderTime } from './timeOfDay';
@@ -158,6 +158,8 @@ export function buildLevelView(
     moon.shadow.mapSize.set(2048, 2048);
     // Less than this brings the shadow a little nearer to the feet, and dotted stripes on every sunlit wall.
     moon.shadow.bias = -0.0006;
+    // (Walls the sun only grazes, like the side of an ambulance, still got ragged light patches without this.)
+    moon.shadow.normalBias = 0.06;
     root.add(moon.target);
   }
 
@@ -232,7 +234,7 @@ export function buildLevelView(
     const under = level.terrain ? { y: -0.05, n: 40 } : { y: -0.01, n: 1 };
     lay(
       mesh(
-        new THREE.PlaneGeometry(size, size, under.n, under.n),
+        dryGround(level, size, under.n),
         toonUnique({ map: lot, roughness: 1, color: 0x6f9a68, ...UNDER }),
         V((level.bounds.minX + level.bounds.maxX) / 2, under.y, (level.bounds.minZ + level.bounds.maxZ) / 2),
         root,

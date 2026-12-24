@@ -5,6 +5,7 @@ import { litLevel } from './timeOfDay';
 import { setFlat, toon, toonUnique } from './style';
 import { Batch, type Frame } from './batch';
 import { addHouse } from './houseKit';
+import { KERB } from './groundKit';
 import { BUSH, Scatter, addBin, addChainLink, addHydrant, addMailbox, addPlanter } from './streetKit';
 import { slabTex } from './worldTex';
 import { itemParts, type ItemKind } from './itemModels';
@@ -418,7 +419,7 @@ export function buildWorldDetail(
     }
     // Door step and porch light over the door (z = -1): on, flickering, or dead.
     const doorZ = -1;
-    solid.box(M(0x555552, 0.9), 0.5, 0.12, 1.4, fx + 0.25, 0.06, doorZ, f);
+    solid.box(M(0x555552, 0.9), 0.5, 0.12, 1.4, fx + 0.25, -0.045, doorZ, f);
     const state = hash(p.pos.x, p.pos.z, 77);
     const bulb = state < 0.55 ? bulbOn : state < 0.75 ? bulbFlick : bulbOff;
     solid.box(bulb, 0.12, 0.16, 0.12, fx + 0.1, 2.45, doorZ, f);
@@ -507,7 +508,7 @@ export function buildWorldDetail(
     }
   }
   // Curbs along every sidewalk that meets a road, broken at the cross streets.
-  const curbH = 0.13;
+  const curbH = KERB;
   const bays = serviceAprons(level);
   for (const a of strips) {
     const w = a.maxX - a.minX;

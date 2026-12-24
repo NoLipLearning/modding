@@ -8,6 +8,8 @@ type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
 const overlaps = (a: Rect, b: Rect) =>
   a.minX < b.maxX && a.maxX > b.minX && a.minZ < b.maxZ && a.maxZ > b.minZ;
 
+/** How high a kerb stands (m). People walk level across it, so at 12 cm their shoes went through it. */
+export const KERB = 0.05;
 const LAWNS = [0x31502a, 0x2d4a27, 0x36562d, 0x2a4524, 0x34532c];
 
 /**
@@ -204,8 +206,8 @@ export function buildGround(level: Level, root: THREE.Object3D): void {
         if (t1 - t > 0.5) {
           const len = t1 - t;
           const mid = (t + t1) / 2;
-          if (alongZ) b.box(kerb, 0.18, 0.12, len, touch, 0.06, mid);
-          else b.box(kerb, len, 0.12, 0.18, mid, 0.06, touch);
+          if (alongZ) b.box(kerb, 0.18, KERB, len, touch, KERB / 2, mid);
+          else b.box(kerb, len, KERB, 0.18, mid, KERB / 2, touch);
         }
         t = Math.max(t, g1);
       }

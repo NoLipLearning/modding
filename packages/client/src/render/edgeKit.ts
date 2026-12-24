@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Level } from '@ci/shared';
-import { seededRng } from '@ci/shared';
+import { SEA, seededRng } from '@ci/shared';
 import { Batch, type Frame } from './batch';
 import { signFaces, signTexture, stripeTexture } from './signKit';
 import { addChainLink } from './streetKit';
@@ -17,6 +17,8 @@ export type EdgeView = {
 
 const FACING: Record<'n' | 's' | 'e' | 'w', number> = { n: Math.PI, s: 0, e: -Math.PI / 2, w: Math.PI / 2 };
 
+/** The top of the planks of the boardwalk and the pier: just over the ground, where feet are. */
+const PLANKS = 0.012;
 const WATER = { day: 0x2f6f7a, dusk: 0x3a4660, night: 0x0e1c2a };
 
 /**
@@ -141,10 +143,12 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
       }),
     );
     m.rotation.x = -Math.PI / 2;
-    m.position.set((a.minX + a.maxX) / 2, 0.02, (a.minZ + a.maxZ) / 2);
+    m.position.set((a.minX + a.maxX) / 2, SEA, (a.minZ + a.maxZ) / 2);
     m.receiveShadow = true;
     m.name = 'water';
     extra.push(m);
+    // The bank down to it, all the way along the shore.
+    b.box(concrete, 0.3, 1.6, a.maxZ - a.minZ, a.minX - 0.14, -0.82, (a.minZ + a.maxZ) / 2);
   }
 
   /** Gravel bed, sleepers and two rails; crossings where a road meets it, a fence on the town side. */
@@ -313,15 +317,16 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
     const w = a.maxX - a.minX;
     const len = a.maxZ - a.minZ;
     const cz = (a.minZ + a.maxZ) / 2;
-    b.box(wood, w, 0.14, len, (a.minX + a.maxX) / 2, 0.07, cz);
+    // (The top of the planks is where people's feet are. It was 14 cm higher, and everybody stood sunk in it.)
+    b.box(wood, w, 0.14, len, (a.minX + a.maxX) / 2, PLANKS - 0.07, cz);
     for (let z = a.minZ + 1.2; z < a.maxZ; z += 1.2)
-      b.box(woodDark, w, 0.02, 0.05, (a.minX + a.maxX) / 2, 0.145, z);
+      b.box(woodDark, w, 0.02, 0.05, (a.minX + a.maxX) / 2, PLANKS - 0.005, z);
     // The quay face down to the water.
-    b.box(woodDark, 0.3, 0.6, len, a.maxX + 0.15, -0.16, cz);
+    b.box(woodDark, 0.3, 1.6, len, a.maxX + 0.15, -0.8, cz);
     const piers = edges.filter((e) => e.kind === 'pier' && e.area).map((e) => e.area!);
     const gap = (z: number) => piers.some((p) => z > p.minZ - 0.2 && z < p.maxZ + 0.2);
     const rx = a.maxX - 0.1;
-    for (let z = a.minZ; z <= a.maxZ; z += 2) if (!gap(z)) b.box(white, 0.12, 1.1, 0.12, rx, 0.69, z);
+    for (let z = a.minZ; z <= a.maxZ; z += 2) if (!gap(z)) b.box(white, 0.12, 1.22, 0.12, rx, 0.61, z);
     let s0: number | null = null;
     for (let z = a.minZ; z <= a.maxZ + 0.01; z += 0.5) {
       const open = !gap(z) && z < a.maxZ;
@@ -344,17 +349,17 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
         3.8,
         z,
       );
-      disc(lampPool, lx + 1, z, 3.2, 0.16);
+      disc(lampPool, lx + 1, z, 3.2, PLANKS + 0.015);
       const st = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 14), streaks);
       st.rotation.x = -Math.PI / 2;
-      st.position.set(a.maxX + 8, 0.05, z);
+      st.position.set(a.maxX + 8, SEA + 0.03, z);
       st.renderOrder = 2;
       extra.push(st);
     }
     // Benches facing the water every 20 m, and two coin telescopes.
     for (let z = a.minZ + 6; z < a.maxZ; z += 20) {
       if (gap(z)) continue;
-      const f: Frame = { x: a.maxX - 1.4, y: 0.14, z, ry: 0 };
+      const f: Frame = { x: a.maxX - 1.4, y: PLANKS, z, ry: 0 };
       b.box(wood, 0.5, 0.06, 1.8, 0, 0.45, 0, f);
       b.box(wood, 0.06, 0.45, 1.8, -0.25, 0.72, 0, f);
       for (const dz of [-0.75, 0.75]) b.box(toon(0x2a2d33), 0.45, 0.45, 0.06, 0, 0.22, dz, f);
@@ -362,7 +367,7 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
     for (const z of [cz - len * 0.22, cz + len * 0.28]) {
       if (gap(z)) continue;
       const x = a.maxX - 0.8;
-      b.box(toon(0x2a2d33), 0.14, 1.1, 0.14, x, 0.69, z);
+      b.box(toon(0x2a2d33), 0.14, 1.22, 0.14, x, 0.61, z);
       b.add(toon(0x2f7fd0), new THREE.CylinderGeometry(0.16, 0.13, 0.6, 10), x + 0.1, 1.35, z, {
         rz: Math.PI / 2,
       });
@@ -374,13 +379,13 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
     const cx = (a.minX + a.maxX) / 2;
     const cz = (a.minZ + a.maxZ) / 2;
     const len = a.maxX - a.minX;
-    b.box(wood, len, 0.14, a.maxZ - a.minZ, cx, 0.07, cz);
+    b.box(wood, len, 0.14, a.maxZ - a.minZ, cx, PLANKS - 0.07, cz);
     for (let x = a.minX + 0.6; x < a.maxX; x += 1.2)
-      b.box(woodDark, 0.05, 0.02, a.maxZ - a.minZ, x, 0.145, cz);
+      b.box(woodDark, 0.05, 0.02, a.maxZ - a.minZ, x, PLANKS - 0.005, cz);
     for (let x = a.minX + 2; x <= a.maxX; x += 3)
       for (const z of [a.minZ + 0.2, a.maxZ - 0.2]) {
-        b.add(woodDark, new THREE.CylinderGeometry(0.14, 0.14, 1.6, 7), x, -0.4, z);
-        b.box(white, 0.1, 1.1, 0.1, x, 0.69, z);
+        b.add(woodDark, new THREE.CylinderGeometry(0.14, 0.14, 1.9, 7), x, -0.8, z);
+        b.box(white, 0.1, 1.22, 0.1, x, 0.61, z);
       }
     for (const z of [a.minZ + 0.2, a.maxZ - 0.2])
       for (const y of [1.18, 0.7]) b.box(white, len, 0.07, 0.07, cx, y, z);
@@ -393,7 +398,7 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
       3.6,
       a.maxZ - 0.4,
     );
-    disc(lampPool, a.maxX - 1.4, cz, 2.6, 0.16);
+    disc(lampPool, a.maxX - 1.4, cz, 2.6, PLANKS + 0.015);
   }
 
   function barricade(e: Edge) {
@@ -467,15 +472,17 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
 
   function boat(e: Edge) {
     const at = e.at!;
-    const f: Frame = { x: at.x, y: 0, z: at.z, ry: FACING[e.facing ?? 'e'] };
+    const f: Frame = { x: at.x, y: SEA, z: at.z, ry: FACING[e.facing ?? 'e'] };
     const style = e.style ?? 'row';
     if (style === 'fishing') {
       b.box(toon(0xc8352a), 2.4, 1, 6.5, 0, 0.1, 0, f);
-      b.add(toon(0xc8352a), new THREE.ConeGeometry(1.2, 1.8, 4), 0, 0.1, 4.1, {
-        frame: f,
-        rx: Math.PI / 2,
-        ry: Math.PI / 4,
-      });
+      const bow = new THREE.Shape([
+        new THREE.Vector2(-1.2, 0),
+        new THREE.Vector2(1.2, 0),
+        new THREE.Vector2(0, 1.6),
+      ]);
+      const wedge = new THREE.ExtrudeGeometry(bow, { depth: 1, bevelEnabled: false }).rotateX(Math.PI / 2);
+      b.add(toon(0xc8352a), wedge, 0, 0.6, 3.25, { frame: f });
       b.box(white, 1.8, 1.4, 2, 0, 1.3, -0.8, f);
       b.box(toon(0x2a3a4a), 1.82, 0.4, 1.4, 0, 1.6, -0.4, f);
       b.box(steel, 0.08, 3.2, 0.08, 0, 2.2, 1.6, f);

@@ -23,9 +23,12 @@ it.each(['neighborhood', 'route9'])('%s: the grass under the road is drawn behin
   const views = createWorldViews(CATALOG.levels[id]!, 1);
   const under: THREE.Mesh[] = [];
   views.scene.traverse((o) => {
-    const m = o as THREE.Mesh<THREE.PlaneGeometry, THREE.Material>;
-    if (!m.isMesh || m.geometry.type !== 'PlaneGeometry' || m.position.y >= 0) return;
-    if (Math.min(m.geometry.parameters.width, m.geometry.parameters.height) >= 200) under.push(m);
+    const m = o as THREE.Mesh;
+    // (Not a plain square everywhere: the town's grass has a hole where the sea is.)
+    if (!m.isMesh || m.name === 'water' || m.position.y >= 0) return;
+    m.geometry.computeBoundingBox();
+    const size = m.geometry.boundingBox!.getSize(new THREE.Vector3());
+    if (Math.min(size.x, size.y) >= 200 && size.z < 0.01) under.push(m);
   });
   expect(under).toHaveLength(1);
   const mat = under[0]!.material as THREE.Material;
