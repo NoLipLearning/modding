@@ -7,6 +7,7 @@ import {
   emptyInput,
   issueCommand,
   lightFire,
+  setFight,
   shiftWorld,
   stateHash,
   step,
@@ -107,6 +108,8 @@ describe('everybody acts, not only suspects', () => {
       const w = call(1);
       run(w, 1);
       lightFire(w, { x: w.officer.pos.x + 5, y: 0, z: w.officer.pos.z + 5, size: 1.2, cause: 'bin' });
+      for (let i = 0; i < 30 * 60 && !w.fireCrew?.fight; i++) run(w, 1 / 30);
+      setFight(w, 'hoses');
       return w;
     };
     const fast: string[] = [];

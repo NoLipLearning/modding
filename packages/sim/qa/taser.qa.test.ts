@@ -5,6 +5,7 @@ import {
   dealFall,
   emptyInput,
   lightFire,
+  setFight,
   P,
   stateHash,
   step,
@@ -109,6 +110,8 @@ function townWithFire(seed: number): World {
   const o = w.officer.pos;
   lightFire(w, { x: o.x + 5, y: 0, z: o.z + 5, size: 1.2, cause: 'bin' });
   for (let i = 0; i < 30 * 60 && !last(w).fireCrew?.men.some((m) => m.i === 0); i++) step(w, emptyInput(w));
+  // On the ground with the rest, not up on the roof with the water cannon.
+  setFight(w, 'hoses');
   return w;
 }
 

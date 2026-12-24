@@ -139,6 +139,8 @@ const PEOPLE: Record<string, () => Case> = {
     lightFire(w, { x: o.x + 5, y: 0, z: o.z + 5, size: 1.2, cause: 'bin' } as never);
     const out = () => w.fireCrew?.men.findIndex((m) => !m.gone && (m.act as string) !== 'ride') ?? -1;
     until(w, () => out() >= 0, 80);
+    // On the ground with the rest, not up on the roof with the water cannon.
+    setFight(w, 'hoses');
     run(w, 1);
     const i = out();
     const m = w.fireCrew!.men[i]!;
