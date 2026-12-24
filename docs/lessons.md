@@ -239,3 +239,5 @@ costs you time, in the form "do this, because that happened".
 - Voice lines and blacks (Dec 24): `VOICES_NO_BOT=1 npm run voices` writes only the lines it finds without the bots, so it drops thousands of recorded
   ones from `content/voices/lines.json`. Merge its new lines in by hand and check the diff. And the toon look adds colour to anything that isn't an
   exact grey, so a "black" or steel with a hint of blue comes out blue: use equal red, green and blue (0x1b1b1b).
+- A review line is a claim (Dec 24): "No force used" looked only at guns and tasers, so pepper spray and fists didn't count, and a man on foot had a
+  gun "under the driver's seat" because the text was written for the traffic stop. When you add a tool or a kind of call, run `tools/personas.ts`.

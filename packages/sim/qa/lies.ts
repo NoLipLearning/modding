@@ -19,7 +19,7 @@ export function lies(w: World, r: Review, head: Headline): string[] {
   const force = [
     on('shot').some((e) => e.by === 'officer' && !e.critter) && 'shot',
     on('spray').some((e) => e.hit) && 'spray',
-    on('punch').some((e) => e.by === 'officer') && 'punch',
+    on('punch').some((e) => e.by === 'officer' && e.phase === 'land' && e.hit) && 'punch',
     on('taser').some((e) => e.hit && !e.critter) && 'taser',
     on('beanbag').some((e) => e.hit && !e.critter) && 'beanbag',
     on('takedown').length > 0 && 'takedown',

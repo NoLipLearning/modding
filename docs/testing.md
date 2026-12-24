@@ -9,25 +9,25 @@ here is only reachable with `?test=1` in the page address or from the developer 
 Claude can't hear, so every sound the game starts is written down as one line in the **sound
 ledger**. Each line says:
 
-| Field | Meaning |
-|---|---|
-| `game`, `wall` | game time (seconds into the call) and real time when it started |
-| `kind` | `clip` (a recorded voice line), `mumble` (no clip: the murmur, or radio static), `browserVoice` (the browser read it out), `sting` (music sting), `event` (any other sound effect, by name) |
-| `speaker` | who said it (`officer`, `driver`, `dispatch`...) or the sound's name (`shot`, `door:open`) |
-| `text`, `key` | the words and the clip key, for speech |
-| `bus` | where it went: `dry` (your own voice), `sfx` (the scene), `radio`, `music` |
-| `gain` | how loud it was started (before the master volume) |
-| `at`, `bearing`, `side`, `distance` | where it was placed, and where that is for your ears: `bearing` in degrees clockwise from straight ahead, `side` is ahead, left, right or behind |
-| `muffled` | heard through a wall or door |
-| `seconds` | how long it lasts, when known |
+| Field                               | Meaning                                                                                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game`, `wall`                      | game time (seconds into the call) and real time when it started                                                                                                                             |
+| `kind`                              | `clip` (a recorded voice line), `mumble` (no clip: the murmur, or radio static), `browserVoice` (the browser read it out), `sting` (music sting), `event` (any other sound effect, by name) |
+| `speaker`                           | who said it (`officer`, `driver`, `dispatch`...) or the sound's name (`shot`, `door:open`)                                                                                                  |
+| `text`, `key`                       | the words and the clip key, for speech                                                                                                                                                      |
+| `bus`                               | where it went: `dry` (your own voice), `sfx` (the scene), `radio`, `music`                                                                                                                  |
+| `gain`                              | how loud it was started (before the master volume)                                                                                                                                          |
+| `at`, `bearing`, `side`, `distance` | where it was placed, and where that is for your ears: `bearing` in degrees clockwise from straight ahead, `side` is ahead, left, right or behind                                            |
+| `muffled`                           | heard through a wall or door                                                                                                                                                                |
+| `seconds`                           | how long it lasts, when known                                                                                                                                                               |
 
 The last 2,000 lines are kept. From the test hook:
 
 ```js
-__ci.sound.ledger()    // every line
-__ci.sound.summary()   // this call: per speaker, real clips against fallbacks, and the fallback lines
-__ci.sound.clear()
-__ci.audio()           // the old short strings (clip:officer/key, mumble:driver, shot), still kept
+__ci.sound.ledger(); // every line
+__ci.sound.summary(); // this call: per speaker, real clips against fallbacks, and the fallback lines
+__ci.sound.clear();
+__ci.audio(); // the old short strings (clip:officer/key, mumble:driver, shot), still kept
 ```
 
 A **fallback** (`mumble` or `browserVoice`) means a caption had no recorded voice. There are two
@@ -55,9 +55,9 @@ Known limit: the ledger does not yet tell a recorded sound effect from a synthes
 `npm run chaos` plays every call with random inputs and no screen. Besides crashes and broken
 numbers it now checks, five times a second of game time:
 
-| Problem | Meaning | Fails the run? |
-|---|---|---|
-| `outOfMap` | a person or a car is more than 3 m past the map's edge | yes |
+| Problem            | Meaning                                                                       | Fails the run?          |
+| ------------------ | ----------------------------------------------------------------------------- | ----------------------- |
+| `outOfMap`         | a person or a car is more than 3 m past the map's edge                        | yes                     |
 | `carThroughPerson` | a car moving faster than 2 m/s has someone on their feet well inside its body | no, listed as a warning |
 
 `carThroughPerson` is a warning because cars don't stop for people yet (ambient traffic drives
@@ -109,6 +109,34 @@ Known leak found by it on Dec 8, 2026: each new call leaves about 16 shapes behi
 nothing done (373 after call 1, 488 after call 8). Shots and tases add nothing on top. The tests
 are marked as expected to fail (`KNOWN_LEAK`) until that is fixed; take the flag out with the fix.
 
+## One thing on top of another
+
+Most faults left are where two features meet. `tools/pairs.ts` puts a suspect in the middle of one of 27 things (getting
+out of the car, being cuffed, kneeling, tased...), makes one of 39 others happen to him, and then looks for 20 seconds
+for anything that can't be: two states at once, a dead man holding a gun, somebody stuck for good, a call that won't end.
+
+```bash
+node --import tsx tools/pairs.ts                 # every pair (1,053, about 10 minutes)
+node --import tsx tools/pairs.ts cuffed taser    # the pairs whose names contain these words, with what happened
+node --import tsx tools/pairs.ts chain 300 7     # 300 random chains of three, from seed 7
+node --import tsx tools/pairs.ts people 300 7    # the same on bystanders, medics, firefighters, partners, the K9 handler
+node --import tsx tools/pairs.ts twins 200 7     # a partner joins in the middle: both games must stay the same
+```
+
+A new thing a person can do goes in `DOING`, and a new thing that can happen in `HAPPENS` (`packages/sim/qa/pairs.ts`).
+
+## Awkward players
+
+`tools/personas.ts` plays every call as ten people who don't play it straight (does nothing, walks off mid-sentence,
+shoots everybody, sprays and punches, uses every tool on the dead, Code 4 at once...). It checks that the call can still
+end, and that the review, the paper and Internal Affairs say only what happened (`packages/sim/qa/lies.ts`).
+
+```bash
+node --import tsx tools/personas.ts                            # everybody on every call, about 10 minutes
+node --import tsx tools/personas.ts shoots bake out.jsonl fight # one kind of player, one call, against a fighter
+```
+
+A new line in the review needs a rule in `lies.ts` for when it would be untrue.
 
 ## The quick QA check (`npm run qa`)
 

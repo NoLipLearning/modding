@@ -5,6 +5,7 @@ import { officerFalls } from '../src/officerDown';
 import { eyeOf } from '../src/player';
 import { P } from '../src/ragdoll/body';
 import { DOING, HAPPENS, him, pair, run, type Setup } from './pairs';
+import { twin } from './twins';
 
 /**
  * One thing happening on top of another (Dec 24). `tools/pairs.ts` tries every pair; the ones that
@@ -94,4 +95,13 @@ describe('an officer who is only winded', () => {
     expect(w.officer.alive).toBe(true);
     expect(w.mission.ended).toBe(false);
   });
+});
+
+test('a partner who joins in the middle of it sees exactly the same call', () => {
+  for (const [x, y] of [
+    ['sitting in his car', 'shot dead'],
+    ['cuffed', 'taser'],
+    ['standing', 'beanbag'],
+  ] as const)
+    expect(twin(x, y, 9, 5), `${x} + ${y}`).toBeNull();
 });

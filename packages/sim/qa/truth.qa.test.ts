@@ -8,6 +8,7 @@ import {
   toRecording,
   type Recording,
 } from '../src/index';
+import { matchesWhen } from '../src/cases';
 import { shiftAwards } from '../src/awards';
 import { hitCivilian, tasePartner } from '../src/combat';
 import { officerFalls } from '../src/officerDown';
@@ -70,6 +71,7 @@ describe('force is force', () => {
     const r = computeReview(rec([shot, { t: 9, type: 'cuffed' }]));
     expect(r.verdict.text).toBe('No force used');
     expect(headlineFor(r).bucket).not.toBe('goodShoot');
+    expect(matchesWhen({ cuffed: true, shotsMax: 0 }, r)).toBe(true);
     expect(r.items.map(([t]) => t)).toContain('Resolved without deadly force');
   });
 });

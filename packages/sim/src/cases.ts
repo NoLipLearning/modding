@@ -22,8 +22,10 @@ export function matchesWhen(w: CaseWhen, r: Review): boolean {
   if (w.fled !== undefined && r.fled !== w.fled) return false;
   if (w.officerDown !== undefined && r.officerDown !== w.officerDown) return false;
   if (w.injured !== undefined && r.injured !== w.injured) return false;
-  if (w.shotsMax !== undefined && r.shots > w.shotsMax) return false;
-  if (w.shotsMin !== undefined && r.shots < w.shotsMin) return false;
+  // Rounds at people: a raccoon shot on the way in doesn't spoil a call that was talked down.
+  const shots = r.shots - (r.pestShots ?? 0);
+  if (w.shotsMax !== undefined && shots > w.shotsMax) return false;
+  if (w.shotsMin !== undefined && shots < w.shotsMin) return false;
   if (w.outcome && !w.outcome.some((o) => r.outcome.startsWith(o))) return false;
   if (w.gradeAtLeast && GRADE_RANK[r.grade] < GRADE_RANK[w.gradeAtLeast]) return false;
   if (w.gradeAtMost && GRADE_RANK[r.grade] > GRADE_RANK[w.gradeAtMost]) return false;
