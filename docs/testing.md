@@ -84,7 +84,7 @@ npm run film -- traffic-stop --until 'w.driver.tasedCount > 0' --for 6   # from 
 It writes `film-out/NAME.mp4`, `NAME.jpg` (up to twenty stills on one sheet, the second on each: look at this one) and
 `NAME.json` (every event and line with its time). All the options are at the top of `tools/film/film.mjs`.
 
-- **It jumps.** Everything before the first wanted picture is played without painting, about a hundred times faster than live.
+- **It jumps.** Everything before the first wanted picture is played without painting, several times faster than live.
 - **It paints with Mesa**, twice as fast as the software drawing inside Chrome and sharper (`drawnBy` in
   `tools/motion/browser.mjs`; the contact sheets use it too). `DRAW=swiftshader` goes back.
 - **The same command gives the same film**: the clock is held and chance is seeded, so before and after differ only by the change.
