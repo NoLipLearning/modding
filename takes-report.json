@@ -1,0 +1,1272 @@
+[
+ {
+  "clip": "vox/officer/youve-got-a-gnome-a98a1a",
+  "text": "You've got a gnome?",
+  "force": -1.83,
+  "hz": 190,
+  "tilt": -1.8,
+  "seconds": 1.12,
+  "seed": 3546113691,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/theyre-coats-sir-c59843",
+  "text": "They're coats, sir",
+  "force": -1.07,
+  "hz": 261,
+  "tilt": -3.4,
+  "seconds": 1.12,
+  "seed": 2417665126,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-felt-bad-b3e8c9",
+  "text": "You felt bad?",
+  "force": -0.29,
+  "hz": 235,
+  "tilt": 0.4,
+  "seconds": 1.12,
+  "seed": 1818591430,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/whatd-he-do-d27ad5",
+  "text": "What'd he do?",
+  "force": 0.25,
+  "hz": 267,
+  "tilt": 0.3,
+  "seconds": 0.8,
+  "seed": 3789474022,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-been-drinking-59b40f",
+  "text": "You been drinking?",
+  "force": 1.34,
+  "hz": 240,
+  "tilt": 5.0,
+  "seconds": 0.96,
+  "seed": 2797820055,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-could-tell-her-05cdc6",
+  "text": "You could tell her.",
+  "force": -0.7,
+  "hz": 222,
+  "tilt": -0.2,
+  "seconds": 1.12,
+  "seed": 1587153878,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-cant-get-it-35bdad",
+  "text": "You can't get it?",
+  "force": 1.04,
+  "hz": 286,
+  "tilt": 1.6,
+  "seconds": 1.12,
+  "seed": 2848193344,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-kept-it-cc2a17",
+  "text": "You kept it?",
+  "force": 0.45,
+  "hz": 245,
+  "tilt": 2.1,
+  "seconds": 0.8,
+  "seed": 3591681343,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-bank-heist-teller/civilian/two-hundred-and-eleven-dollars-2794d7",
+  "text": "Two hundred and eleven dollars.",
+  "force": -1.96,
+  "hz": 264,
+  "tilt": -6.2,
+  "seconds": 2.24,
+  "seed": 493830845,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-over/driver/three-and-a-half-09fc9e",
+  "text": "Three and a half.",
+  "force": -3.97,
+  "hz": 194,
+  "tilt": -8.4,
+  "seconds": 1.28,
+  "seed": 2820277618,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-grill-incident/driver/okay-okay-can-somebody-turn-that-01a414",
+  "text": "Okay, okay. Can somebody turn that down? Can you turn it down to like two twenty-five?",
+  "force": 1.23,
+  "hz": 308,
+  "tilt": 1.0,
+  "seconds": 4.48,
+  "seed": 2832345838,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-grill-incident/driver/youre-gonna-take-it-where-b15eb6",
+  "text": "You're gonna take it where?",
+  "force": 2.41,
+  "hz": 387,
+  "tilt": 0.2,
+  "seconds": 1.44,
+  "seed": 3366272182,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/i-dont-know-like-tomorrow-6a47b1",
+  "text": "I don't know. Like tomorrow.",
+  "force": -2.5,
+  "hz": 154,
+  "tilt": -1.8,
+  "seconds": 3.52,
+  "seed": 2881206768,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-pump-three/driver/a-dollar-eighty-three-942645",
+  "text": "A dollar eighty-three.",
+  "force": 0.56,
+  "hz": 293,
+  "tilt": -0.2,
+  "seconds": 1.44,
+  "seed": 124686655,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-complaint-unit-12/driver/aah-aah-oh-god-8694e9",
+  "text": "Aah! Aah, oh, God!",
+  "force": -0.64,
+  "hz": 273,
+  "tilt": -2.7,
+  "seconds": 1.76,
+  "seed": 3839179501,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-do-not-disturb/driver/you-gotta-talk-to-her-a-e09c59",
+  "text": "You gotta talk to her a little.",
+  "force": -2.99,
+  "hz": 179,
+  "tilt": -4.7,
+  "seconds": 1.28,
+  "seed": 2656183044,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-case-karaoke-night-lawyer/civilian/i-could-be-0b63d0",
+  "text": "I could be.",
+  "force": -1.5,
+  "hz": 160,
+  "tilt": 0.8,
+  "seconds": 1.12,
+  "seed": 3345177757,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-free-refill/driver/i-left-a-tip-i-left-32ce9b",
+  "text": "I left a tip! I left a tip!",
+  "force": 3.36,
+  "hz": 353,
+  "tilt": 4.9,
+  "seconds": 2.4,
+  "seed": 1000264508,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-bake-sale-cartel/driver/two-hundred-and-twelve-dollars-two-9c4031",
+  "text": "Two hundred and twelve dollars. Two hundred and ten, Earl's short.",
+  "force": -5.79,
+  "hz": 145,
+  "tilt": -11.2,
+  "seconds": 5.6,
+  "seed": 1681037504,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-free-refill/driver/a-dollar-ten-4dc7a5",
+  "text": "A dollar ten.",
+  "force": 1.79,
+  "hz": 293,
+  "tilt": 3.5,
+  "seconds": 1.12,
+  "seed": 209919415,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-nervous/driver/jun-banerjee-why-54cd19",
+  "text": "Jun Banerjee. Why?",
+  "force": 0.43,
+  "hz": 255,
+  "tilt": 1.4,
+  "seconds": 2.08,
+  "seed": 780205779,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-end-of-the-pier/driver/its-gus-sharkey-896db9",
+  "text": "It's Gus Sharkey.",
+  "force": 3.32,
+  "hz": 316,
+  "tilt": 6.8,
+  "seconds": 1.76,
+  "seed": 2787205223,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-cartel-shootout/driver/its-duane-whitcomb-833d3f",
+  "text": "It's Duane Whitcomb.",
+  "force": 3.42,
+  "hz": 414,
+  "tilt": 1.8,
+  "seconds": 1.28,
+  "seed": 1836280699,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-evidence-return/driver/its-wade-ostrowski-fa7e73",
+  "text": "It's Wade Ostrowski.",
+  "force": -0.01,
+  "hz": 333,
+  "tilt": -4.1,
+  "seconds": 1.28,
+  "seed": 4033569827,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-streamer/driver/okay-okay-my-hands-are-up-6e9f8d",
+  "text": "Okay! Okay! My hands are up!",
+  "force": 0.51,
+  "hz": 250,
+  "tilt": 2.0,
+  "seconds": 2.72,
+  "seed": 3865073852,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-streamer/driver/okay-theyre-behind-my-back-cde709",
+  "text": "Okay, they're behind my back.",
+  "force": 0.38,
+  "hz": 240,
+  "tilt": 2.1,
+  "seconds": 1.92,
+  "seed": 2289731421,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/walt-nguyen-why-3f8dea",
+  "text": "Walt Nguyen. Why?",
+  "force": -3.78,
+  "hz": 146,
+  "tilt": -5.2,
+  "seconds": 2.08,
+  "seed": 3329204996,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-hurry/driver/its-walt-nguyen-e3c771",
+  "text": "It's Walt Nguyen.",
+  "force": -3.82,
+  "hz": 203,
+  "tilt": -8.5,
+  "seconds": 0.96,
+  "seed": 1523589427,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-theater/driver/its-walt-nguyen-e3c771",
+  "text": "It's Walt Nguyen.",
+  "force": -3.24,
+  "hz": 245,
+  "tilt": -9.0,
+  "seconds": 0.96,
+  "seed": 3031891075,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stoner/driver/walt-nguyen-why-3f8dea",
+  "text": "Walt Nguyen. Why?",
+  "force": -2.67,
+  "hz": 120,
+  "tilt": -0.5,
+  "seconds": 2.24,
+  "seed": 357281467,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-drunk-disorderly/driver/shh-shh-shh-i-know-3a985a",
+  "text": "Shh, shh, shh. I know.",
+  "force": 1.68,
+  "hz": 300,
+  "tilt": 2.7,
+  "seconds": 3.84,
+  "seed": 1782862504,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-pump-dispute/driver/you-talk-a-lot-you-know-fe8f1e",
+  "text": "You talk a lot, you know that?",
+  "force": 1.53,
+  "hz": 324,
+  "tilt": 1.0,
+  "seconds": 1.92,
+  "seed": 1176293428,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-evidence-return/driver/you-talk-a-lot-you-know-fe8f1e",
+  "text": "You talk a lot, you know that?",
+  "force": 0.05,
+  "hz": 353,
+  "tilt": -5.0,
+  "seconds": 1.92,
+  "seed": 2610960828,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-case-mailbox-bandit-shopper/civilian/im-not-saying-anything-im-just-7d7408",
+  "text": "I'm not saying anything. I'm just standing here with a baguette.",
+  "force": -5.9,
+  "hz": 132,
+  "tilt": -10.8,
+  "seconds": 3.52,
+  "seed": 3594419082,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/aah-aah-aah-db1503",
+  "text": "Aah! Aah! Aah!",
+  "force": -0.27,
+  "hz": 140,
+  "tilt": 5.6,
+  "seconds": 2.56,
+  "seed": 2711416499,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-real-raccoon-flood-deputy/civilian/okay-ba9eeb",
+  "text": "Okay.",
+  "force": -5.45,
+  "hz": 114,
+  "tilt": -8.5,
+  "seconds": 0.64,
+  "seed": 1865928137,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-real-raccoon-flood-deputy/civilian/where-are-they-going-f42f96",
+  "text": "Where are they going?",
+  "force": -5.15,
+  "hz": 104,
+  "tilt": -7.1,
+  "seconds": 1.12,
+  "seed": 3058628070,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-real-raccoon-flood-deputy/civilian/i-just-came-to-see-it-c7af20",
+  "text": "I just came to see it.",
+  "force": -5.56,
+  "hz": 98,
+  "tilt": -7.9,
+  "seconds": 1.44,
+  "seed": 2076655756,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/no-no-stay-in-there-stay-785fb5",
+  "text": "No, no, stay in there! Stay in there!",
+  "force": 4.04,
+  "hz": 400,
+  "tilt": 4.4,
+  "seconds": 2.56,
+  "seed": 1086239477,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/stay-back-stay-back-a852c5",
+  "text": "Stay back! Stay back!",
+  "force": 4.84,
+  "hz": 444,
+  "tilt": 4.4,
+  "seconds": 1.76,
+  "seed": 1515249544,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/stop-right-there-13a53b",
+  "text": "Stop right there!",
+  "force": 3.31,
+  "hz": 429,
+  "tilt": 0.6,
+  "seconds": 1.44,
+  "seed": 3861674101,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-back-get-back-0c58ec",
+  "text": "Get back! Get back!",
+  "force": 5.91,
+  "hz": 444,
+  "tilt": 7.5,
+  "seconds": 1.44,
+  "seed": 3344652623,
+  "how": "shouting, furious"
+ },
+ {
+  "clip": "vox/officer/dont-dont-come-up-here-e336e0",
+  "text": "Don't! Don't come up here!",
+  "force": 2.76,
+  "hz": 375,
+  "tilt": 1.9,
+  "seconds": 1.6,
+  "seed": 383794904,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/get-on-the-ground-now-9a51bc",
+  "text": "Get on the ground now!",
+  "force": 5.25,
+  "hz": 429,
+  "tilt": 6.5,
+  "seconds": 1.6,
+  "seed": 2316646123,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/come-here-come-here-come-here-09ca60",
+  "text": "Come here! Come here! Come here!",
+  "force": 5.71,
+  "hz": 500,
+  "tilt": 3.9,
+  "seconds": 1.92,
+  "seed": 1759013286,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/lay-down-on-the-ground-get-d820c4",
+  "text": "Lay down! On the ground! Get on the ground!",
+  "force": 4.19,
+  "hz": 429,
+  "tilt": 3.3,
+  "seconds": 3.2,
+  "seed": 497652955,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/i-know-i-i-know-caa267",
+  "text": "I know, I, I know.",
+  "force": 3.32,
+  "hz": 462,
+  "tilt": -1.1,
+  "seconds": 1.92,
+  "seed": 4053913493,
+  "how": "shouting, furious"
+ },
+ {
+  "clip": "vox/officer/lay-on-the-ground-roll-over-0a66a8",
+  "text": "Lay on the ground. Roll over. Roll over.",
+  "force": 3.53,
+  "hz": 480,
+  "tilt": -1.5,
+  "seconds": 2.56,
+  "seed": 4153295024,
+  "how": "shouting, furious"
+ },
+ {
+  "clip": "vox/officer/okay-yes-214921",
+  "text": "Okay. Yes.",
+  "force": 3.49,
+  "hz": 400,
+  "tilt": 2.7,
+  "seconds": 1.28,
+  "seed": 615339564,
+  "how": "shouting, furious"
+ },
+ {
+  "clip": "vox/officer/stay-there-722936",
+  "text": "Stay there.",
+  "force": 5.31,
+  "hz": 444,
+  "tilt": 5.7,
+  "seconds": 0.8,
+  "seed": 1330616206,
+  "how": "shouting, furious"
+ },
+ {
+  "clip": "vox/officer/you-move-the-truck-54cd05",
+  "text": "You! Move the truck!",
+  "force": 3.89,
+  "hz": 444,
+  "tilt": 1.5,
+  "seconds": 1.6,
+  "seed": 1522737397,
+  "how": "shouting, furious"
+ },
+ {
+  "clip": "vox/officer/move-the-truck-4fa2b1",
+  "text": "Move the truck.",
+  "force": 3.36,
+  "hz": 414,
+  "tilt": 1.6,
+  "seconds": 0.96,
+  "seed": 425957996,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/look-e6ef56",
+  "text": "Look-",
+  "force": -0.73,
+  "hz": 0,
+  "tilt": -1.0,
+  "seconds": 0.64,
+  "seed": 3479621962,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/twelve-im-at-the-uh-lost-21c97e",
+  "text": "Twelve. I'm at the, uh, Lost Chance.",
+  "force": -1.48,
+  "hz": 214,
+  "tilt": -2.0,
+  "seconds": 2.72,
+  "seed": 3944159933,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-ten-dollars-of-regular/driver/what-am-i-being-arrested-for-3237b0",
+  "text": "What am I being arrested for?",
+  "force": 3.34,
+  "hz": 353,
+  "tilt": 4.8,
+  "seconds": 1.92,
+  "seed": 1032124880,
+  "how": "shouting, in pain"
+ },
+ {
+  "clip": "cast/s-real-ten-dollars-of-regular/driver/fuck-you-arrest-me-429cf9",
+  "text": "Fuck you, arrest me.",
+  "force": 7.54,
+  "hz": 571,
+  "tilt": 5.5,
+  "seconds": 1.76,
+  "seed": 1629016536,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-ten-dollars-of-regular/driver/dude-its-hot-777449",
+  "text": "Dude, it's hot!",
+  "force": 6.48,
+  "hz": 429,
+  "tilt": 10.2,
+  "seconds": 2.88,
+  "seed": 4228438275,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-ten-dollars-of-regular/driver/wait-dude-i-got-burns-all-a2bb66",
+  "text": "Wait, dude, I got burns all over me!",
+  "force": 4.3,
+  "hz": 375,
+  "tilt": 6.5,
+  "seconds": 2.56,
+  "seed": 814802350,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-ten-dollars-of-regular/driver/dude-stop-pulling-it-hurts-c009e0",
+  "text": "Dude, stop pulling, it hurts.",
+  "force": 5.39,
+  "hz": 375,
+  "tilt": 9.8,
+  "seconds": 2.08,
+  "seed": 1947947292,
+  "how": "shouting, in pain"
+ },
+ {
+  "clip": "cast/s-real-ten-dollars-of-regular/driver/youre-being-a-3ac4aa",
+  "text": "You're being a-",
+  "force": 7.7,
+  "hz": 600,
+  "tilt": 4.4,
+  "seconds": 4.0,
+  "seed": 417538224,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-real-ten-dollars-of-regular-filmer/civilian/holy-shit-63c26f",
+  "text": "Holy shit.",
+  "force": 5.53,
+  "hz": 421,
+  "tilt": 7.7,
+  "seconds": 0.96,
+  "seed": 3678883977,
+  "how": "shouting, alarmed"
+ },
+ {
+  "clip": "cast/b-real-ten-dollars-of-regular-filmer/civilian/its-on-fire-you-guys-need-8ce1ea",
+  "text": "It's on fire! You guys need to move!",
+  "force": 5.84,
+  "hz": 414,
+  "tilt": 9.0,
+  "seconds": 4.16,
+  "seed": 3057102784,
+  "how": "shouting, alarmed"
+ },
+ {
+  "clip": "cast/b-real-ten-dollars-of-regular-clerk/civilian/hey-partner-how-do-you-put-3002eb",
+  "text": "Hey, partner, how do you put this out?",
+  "force": -4.74,
+  "hz": 149,
+  "tilt": -8.3,
+  "seconds": 1.6,
+  "seed": 2465156202,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/go-go-go-go-9b6a7a",
+  "text": "Go, go, go, go!",
+  "force": 7.66,
+  "hz": 571,
+  "tilt": 5.9,
+  "seconds": 1.6,
+  "seed": 1927779061,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/everybody-out-everybody-off-the-truck-61adb3",
+  "text": "Everybody out! Everybody off the truck!",
+  "force": 7.53,
+  "hz": 522,
+  "tilt": 8.2,
+  "seconds": 3.2,
+  "seed": 4017294625,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/the-fire-hit-the-fire-650367",
+  "text": "The fire! Hit the fire!",
+  "force": 6.69,
+  "hz": 545,
+  "tilt": 4.4,
+  "seconds": 2.4,
+  "seed": 2568339035,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/left-your-left-no-your-left-57e37d",
+  "text": "Left! Your left! No, your left!",
+  "force": 7.5,
+  "hz": 571,
+  "tilt": 5.4,
+  "seconds": 2.56,
+  "seed": 819604490,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/why-is-he-on-the-ground-d907e8",
+  "text": "Why is he on the ground?",
+  "force": 5.94,
+  "hz": 480,
+  "tilt": 5.7,
+  "seconds": 1.6,
+  "seed": 3881982737,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/who-is-on-that-hose-daa08f",
+  "text": "Who is on that hose?",
+  "force": 5.82,
+  "hz": 545,
+  "tilt": 1.8,
+  "seconds": 1.28,
+  "seed": 1278030927,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/more-water-i-want-more-water-c6bc13",
+  "text": "More water! I want more water!",
+  "force": 5.65,
+  "hz": 522,
+  "tilt": 2.6,
+  "seconds": 2.4,
+  "seed": 4139068658,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/what-was-in-the-bucket-what-088d99",
+  "text": "What was in the bucket? What was in the bucket?",
+  "force": 6.27,
+  "hz": 571,
+  "tilt": 1.7,
+  "seconds": 3.52,
+  "seed": 710711413,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/stop-turn-it-off-it-is-eeb54a",
+  "text": "Stop! Turn it off! It is out!",
+  "force": 7.37,
+  "hz": 545,
+  "tilt": 6.4,
+  "seconds": 2.72,
+  "seed": 1770008350,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/back-on-the-truck-move-22187b",
+  "text": "Back on the truck! Move!",
+  "force": 7.53,
+  "hz": 545,
+  "tilt": 6.9,
+  "seconds": 2.08,
+  "seed": 3633814959,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/who-has-the-air-does-anybody-1a72fc",
+  "text": "Who has the air? Does anybody have air?",
+  "force": 4.86,
+  "hz": 462,
+  "tilt": 3.5,
+  "seconds": 2.72,
+  "seed": 749603557,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/why-is-there-more-of-it-917784",
+  "text": "Why is there more of it?",
+  "force": 4.66,
+  "hz": 500,
+  "tilt": 0.8,
+  "seconds": 1.28,
+  "seed": 196167225,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/that-is-a-second-fire-who-d711bc",
+  "text": "That is a second fire! Who made a second fire?",
+  "force": 6.16,
+  "hz": 500,
+  "tilt": 5.3,
+  "seconds": 3.2,
+  "seed": 2852232665,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/other-side-other-side-dd07f0",
+  "text": "Other side! Other side!",
+  "force": 5.81,
+  "hz": 511,
+  "tilt": 3.7,
+  "seconds": 1.92,
+  "seed": 2973709704,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/go-around-go-around-0baa69",
+  "text": "Go around! Go around!",
+  "force": 7.17,
+  "hz": 545,
+  "tilt": 5.8,
+  "seconds": 1.44,
+  "seed": 800125534,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/the-truck-its-going-for-the-0698a2",
+  "text": "The truck! It's going for the truck!",
+  "force": 8.28,
+  "hz": 571,
+  "tilt": 7.8,
+  "seconds": 2.24,
+  "seed": 1812665127,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/cut-it-off-cut-it-off-83d3df",
+  "text": "Cut it off! Cut it off!",
+  "force": 8.66,
+  "hz": 571,
+  "tilt": 8.9,
+  "seconds": 1.76,
+  "seed": 1047888129,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/okay-okay-trucks-fine-87c107",
+  "text": "Okay! Okay! Truck's fine!",
+  "force": 8.51,
+  "hz": 571,
+  "tilt": 8.4,
+  "seconds": 2.72,
+  "seed": 3829157297,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/the-trucks-on-fire-the-truck-abfbf9",
+  "text": "The truck's on fire! The truck is on fire!",
+  "force": 6.24,
+  "hz": 545,
+  "tilt": 3.0,
+  "seconds": 3.2,
+  "seed": 2598453473,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-0/civilian/nope-nope-everybody-in-92e441",
+  "text": "Nope! Nope! Everybody in!",
+  "force": 7.28,
+  "hz": 522,
+  "tilt": 7.5,
+  "seconds": 2.08,
+  "seed": 3199684739,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-1/civilian/i-got-it-i-got-it-0b414e",
+  "text": "I got it! I got it! I don't got it!",
+  "force": 6.59,
+  "hz": 364,
+  "tilt": 14.0,
+  "seconds": 2.4,
+  "seed": 3224955621,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-1/civilian/i-cant-see-shit-60bf66",
+  "text": "I can't see shit!",
+  "force": 10.32,
+  "hz": 500,
+  "tilt": 17.7,
+  "seconds": 2.08,
+  "seed": 1629898106,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-1/civilian/which-one-is-the-fire-8b253a",
+  "text": "Which one is the fire?",
+  "force": 7.37,
+  "hz": 480,
+  "tilt": 10.0,
+  "seconds": 1.12,
+  "seed": 2782484366,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-1/civilian/im-still-seeing-orange-5b3392",
+  "text": "I'm still seeing orange!",
+  "force": 9.38,
+  "hz": 500,
+  "tilt": 14.9,
+  "seconds": 1.76,
+  "seed": 2191262046,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-1/civilian/its-in-my-lungs-its-in-34925a",
+  "text": "It's in my lungs! It's in my lungs!",
+  "force": 11.44,
+  "hz": 545,
+  "tilt": 18.6,
+  "seconds": 3.2,
+  "seed": 4147360132,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-1/civilian/not-the-truck-not-the-truck-242703",
+  "text": "Not the truck! Not the truck!",
+  "force": 6.58,
+  "hz": 353,
+  "tilt": 14.6,
+  "seconds": 2.24,
+  "seed": 741677541,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-2/civilian/hold-it-hold-it-down-6bb0f7",
+  "text": "Hold it! Hold it down!",
+  "force": 8.14,
+  "hz": 571,
+  "tilt": 7.3,
+  "seconds": 1.92,
+  "seed": 3692379521,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-3/civilian/get-out-of-the-way-get-feaade",
+  "text": "Get out of the way! Get out of the way!",
+  "force": 11.44,
+  "hz": 571,
+  "tilt": 17.2,
+  "seconds": 2.56,
+  "seed": 1692737463,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-3/civilian/is-it-working-9d906f",
+  "text": "Is it working?",
+  "force": 4.9,
+  "hz": 429,
+  "tilt": 5.4,
+  "seconds": 1.44,
+  "seed": 1482590673,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-3/civilian/which-way-which-way-743e95",
+  "text": "Which way? Which way?",
+  "force": 8.33,
+  "hz": 545,
+  "tilt": 9.3,
+  "seconds": 1.76,
+  "seed": 3558521363,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-3/civilian/i-cant-hit-it-its-too-6d670d",
+  "text": "I can't hit it! It's too fast!",
+  "force": 8.85,
+  "hz": 480,
+  "tilt": 14.4,
+  "seconds": 2.72,
+  "seed": 4206043983,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-3/civilian/drive-drive-drive-76687d",
+  "text": "Drive! Drive! Drive!",
+  "force": 8.4,
+  "hz": 444,
+  "tilt": 15.0,
+  "seconds": 2.24,
+  "seed": 939072974,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-4/civilian/my-boots-are-full-f0a97d",
+  "text": "My boots are full!",
+  "force": 1.69,
+  "hz": 400,
+  "tilt": -2.7,
+  "seconds": 2.08,
+  "seed": 1248318156,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-4/civilian/who-did-that-89f670",
+  "text": "Who did that?",
+  "force": 3.78,
+  "hz": 437,
+  "tilt": 1.6,
+  "seconds": 1.92,
+  "seed": 3208820226,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-5/civilian/i-cant-let-go-2bfc04",
+  "text": "I can't let go!",
+  "force": 10.59,
+  "hz": 571,
+  "tilt": 14.7,
+  "seconds": 1.28,
+  "seed": 2692686778,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-5/civilian/oh-god-oh-god-oh-god-27f851",
+  "text": "Oh God, oh God, oh God!",
+  "force": 10.46,
+  "hz": 600,
+  "tilt": 12.7,
+  "seconds": 2.08,
+  "seed": 2120515377,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-5/civilian/im-so-dizzy-e30831",
+  "text": "I'm so dizzy!",
+  "force": 9.71,
+  "hz": 571,
+  "tilt": 12.0,
+  "seconds": 1.6,
+  "seed": 2364833227,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-5/civilian/somebody-move-the-truck-aebe90",
+  "text": "Somebody move the truck!",
+  "force": 9.04,
+  "hz": 571,
+  "tilt": 10.0,
+  "seconds": 1.44,
+  "seed": 407518801,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-6/civilian/where-do-we-fill-these-55ddd8",
+  "text": "Where do we fill these?",
+  "force": 5.82,
+  "hz": 522,
+  "tilt": 3.1,
+  "seconds": 1.44,
+  "seed": 173606032,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-6/civilian/that-was-not-water-f8433b",
+  "text": "That was not water!",
+  "force": 5.29,
+  "hz": 500,
+  "tilt": 2.7,
+  "seconds": 1.76,
+  "seed": 2612166290,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-6/civilian/wrong-bucket-wrong-bucket-1b5550",
+  "text": "Wrong bucket! Wrong bucket!",
+  "force": 6.41,
+  "hz": 571,
+  "tilt": 2.1,
+  "seconds": 2.08,
+  "seed": 4103756045,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-7/civilian/watch-out-watch-out-3d0fa9",
+  "text": "Watch out! Watch out!",
+  "force": 11.3,
+  "hz": 600,
+  "tilt": 15.2,
+  "seconds": 2.72,
+  "seed": 3277085258,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-8/civilian/pull-the-pin-i-pulled-the-a6148e",
+  "text": "Pull the pin! I pulled the pin!",
+  "force": 2.36,
+  "hz": 429,
+  "tilt": -2.2,
+  "seconds": 2.56,
+  "seed": 3618102042,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-8/civilian/its-in-my-mouth-d93a6f",
+  "text": "It's in my mouth!",
+  "force": 4.25,
+  "hz": 429,
+  "tilt": 3.5,
+  "seconds": 1.76,
+  "seed": 2870761382,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-8/civilian/i-swallowed-it-i-swallowed-some-cd37ea",
+  "text": "I swallowed it! I swallowed some!",
+  "force": 4.45,
+  "hz": 400,
+  "tilt": 5.6,
+  "seconds": 2.88,
+  "seed": 528687553,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-8/civilian/im-drowning-54ded9",
+  "text": "I'm drowning!",
+  "force": 4.46,
+  "hz": 414,
+  "tilt": 4.9,
+  "seconds": 1.44,
+  "seed": 1321106153,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-8/civilian/its-back-it-came-back-ef75a9",
+  "text": "It's back! It came back!",
+  "force": 4.66,
+  "hz": 444,
+  "tilt": 3.8,
+  "seconds": 2.72,
+  "seed": 2173776275,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-8/civilian/im-stuck-in-the-hose-8db44b",
+  "text": "I'm stuck in the hose!",
+  "force": 3.38,
+  "hz": 462,
+  "tilt": -1.0,
+  "seconds": 2.08,
+  "seed": 3945247354,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-9/civilian/holy-shit-its-a-fire-b3b493",
+  "text": "Holy shit, it's a fire!",
+  "force": 7.53,
+  "hz": 571,
+  "tilt": 5.5,
+  "seconds": 1.92,
+  "seed": 2465757834,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-9/civilian/its-so-hot-why-is-it-cda44e",
+  "text": "It's so hot! Why is it so hot?",
+  "force": 8.11,
+  "hz": 600,
+  "tilt": 5.7,
+  "seconds": 2.24,
+  "seed": 511851140,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-9/civilian/were-all-gonna-die-ffe7e7",
+  "text": "We're all gonna die!",
+  "force": 8.45,
+  "hz": 600,
+  "tilt": 6.7,
+  "seconds": 1.44,
+  "seed": 2472548102,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-9/civilian/somebody-call-the-fire-department-0d0ae9",
+  "text": "Somebody call the fire department!",
+  "force": 6.79,
+  "hz": 545,
+  "tilt": 4.7,
+  "seconds": 1.92,
+  "seed": 3955648652,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-9/civilian/wait-wait-for-me-039e1a",
+  "text": "Wait! Wait for me!",
+  "force": 6.41,
+  "hz": 600,
+  "tilt": 0.6,
+  "seconds": 1.28,
+  "seed": 3557422573,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-9/civilian/hey-hey-i-live-there-92954f",
+  "text": "Hey! Hey! I live there!",
+  "force": 7.45,
+  "hz": 545,
+  "tilt": 6.7,
+  "seconds": 2.72,
+  "seed": 3801414817,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-9/civilian/is-this-bad-for-you-dfe695",
+  "text": "Is this bad for you?",
+  "force": 6.27,
+  "hz": 600,
+  "tilt": 0.2,
+  "seconds": 1.6,
+  "seed": 378793794,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-9/civilian/i-cant-see-am-i-dead-439a97",
+  "text": "I can't see! Am I dead?",
+  "force": 7.65,
+  "hz": 571,
+  "tilt": 5.9,
+  "seconds": 2.4,
+  "seed": 3266644334,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-9/civilian/is-it-dead-is-it-dead-950ae9",
+  "text": "Is it dead? Is it dead?",
+  "force": 6.48,
+  "hz": 545,
+  "tilt": 3.8,
+  "seconds": 2.4,
+  "seed": 2269331731,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-9/civilian/did-anybody-see-that-432c17",
+  "text": "Did anybody see that?",
+  "force": 7.77,
+  "hz": 571,
+  "tilt": 6.2,
+  "seconds": 1.6,
+  "seed": 578777708,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-10/civilian/almost-through-befaf0",
+  "text": "Almost through!",
+  "force": 6.81,
+  "hz": 545,
+  "tilt": 4.7,
+  "seconds": 1.28,
+  "seed": 3342172607,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-10/civilian/i-quit-smoking-for-this-470469",
+  "text": "I quit smoking for this?",
+  "force": 7.53,
+  "hz": 586,
+  "tilt": 4.7,
+  "seconds": 1.92,
+  "seed": 1008055418,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "cast/b-fire-10/civilian/leave-it-its-theirs-now-f990d6",
+  "text": "Leave it! It's theirs now!",
+  "force": 5.87,
+  "hz": 571,
+  "tilt": 0.5,
+  "seconds": 2.08,
+  "seed": 3115219338,
+  "how": "shouting, panicked"
+ },
+ {
+  "clip": "vox/medic/clear-5c6e12",
+  "text": "Clear!",
+  "force": 1.91,
+  "hz": 462,
+  "tilt": -5.4,
+  "seconds": 0.96,
+  "seed": 85004966,
+  "how": ""
+ },
+ {
+  "clip": "vox/medic/hey-thats-our-ambulance-1fec32",
+  "text": "Hey! That's our ambulance!",
+  "force": 1.01,
+  "hz": 375,
+  "tilt": -3.3,
+  "seconds": 1.6,
+  "seed": 3366945162,
+  "how": "shouting"
+ },
+ {
+  "clip": "vox/medic/whoa-whoa-whoa-the-doors-are-76a8a7",
+  "text": "Whoa, whoa, whoa! The doors are open!",
+  "force": 1.35,
+  "hz": 500,
+  "tilt": -9.1,
+  "seconds": 2.72,
+  "seed": 1119931546,
+  "how": "shouting"
+ }
+]
