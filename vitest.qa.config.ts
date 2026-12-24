@@ -38,6 +38,8 @@ export default defineConfig({
       'packages/client/test/loop.test.ts',
       'packages/client/test/calmHead.test.ts',
       'packages/client/test/holding.test.ts',
+      // The bank's dye pack goes up as pink smoke, never as lumps of blood.
+      'packages/client/test/dyeSmoke.test.ts',
       // Water from a hose cuts holes in flames and smoke.
       'packages/client/test/waterCuts.test.ts',
       // Hands stay out of faces and never snap; nobody in a call wears anybody else's top.
