@@ -2,6 +2,7 @@ import type { SimEvent } from '@ci/shared';
 import * as THREE from 'three';
 import { CARRIED, floorFrom, layOut, onSlope, skinEnds, type Floor } from './animalFloor';
 import { CARRIER, Flop, flopReader, flopSpec, type FlopPart, type FlopRest } from './flop';
+import { flopMeets } from './flopMeets';
 import type { dogMotion } from './k9Motion';
 
 /**
@@ -103,7 +104,7 @@ export function dogFall(
   );
   /** Every bone on his feet, counted from the spot he fell on. */
   const standing = new Map(names.map((n) => [n, new THREE.Matrix4()]));
-  type At = { x: number; z: number; vx: number; vz: number; yaw: number };
+  type At = { up?: number; x: number; z: number; vx: number; vz: number; yaw: number };
   function readStanding(p: At): void {
     place.compose(
       u.set(
@@ -304,7 +305,7 @@ export function dogFall(
         from.set(p.x, 0, p.z);
         floor = floorFrom({ x: p.x, z: p.z }, size);
         readStanding(p);
-        flop = new Flop(spec, size, 4021);
+        flop = new Flop(spec, size, 4021, 0, flopMeets(from, size));
         flop.start(points(), [p.vx, 0, p.vz]);
         readFallen();
         compare();
@@ -336,7 +337,7 @@ export function dogFall(
         flop.climb(points(), 0.04 + 0.96 * k * k);
         w = k * k * (3 - 2 * k);
       }
-      flop.step(Math.min(0.1, dt), (p.x - from.x) / size, (p.z - from.z) / size);
+      flop.step(Math.min(0.1, dt), (p.x - from.x) / size, (p.z - from.z) / size, (p.up ?? 0) / size);
       readFallen();
       if (rising !== undefined) compare();
       write(w, shut);

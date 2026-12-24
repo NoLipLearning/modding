@@ -389,7 +389,8 @@ export {
   SCENT_LINES,
   THERE_LINES,
 } from './k9Track';
-export { CAR_ROOF } from './ragdoll/carSolid';
+export { UP_MOST } from './animalToss';
+export { CAR_ROOF, ballOnCar, carSolid, type CarSolid, type Loose } from './ragdoll/carSolid';
 export * from './fireWays';
 export {
   bodyTypeOf,
