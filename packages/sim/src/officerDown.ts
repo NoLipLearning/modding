@@ -27,6 +27,9 @@ const DRAG_GAP = 0.95;
 export const BACKUP_REVIVE_LINE = 'Unit 14. Up you get. I am not doing your paperwork as well.';
 
 const isDown = (o: Officer) => !!o.down;
+/** Flat for a moment, tased or winded: up again on their own, so nothing is over because of it. */
+export const upSoon = (o: Officer): boolean => !!(o.down?.tased || o.down?.winded);
+
 const oiTag = (world: World, o: Officer) => {
   const oi = world.officers.indexOf(o);
   return oi > 0 ? { oi } : {};
