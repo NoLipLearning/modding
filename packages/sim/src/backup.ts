@@ -2,6 +2,7 @@ import { BACKUP_HINT, makeBrain } from './brain';
 import { CHEST_Y } from './skeleton';
 import { dist2d, type CommandId, type Vec3 } from '@ci/shared';
 import { doorSegment } from './doors';
+import { copBarks, type CopBarks } from './copBarks';
 import { canTakedown } from './interactions';
 import { officerSay, radio } from './mission';
 import { hasMod } from './modifiers';
@@ -64,6 +65,8 @@ export type BackupBrain = {
   youOrdered: boolean;
   /** When he last gave an order himself, to tell yours apart. */
   ownCmdAt: number;
+  /** What he has remarked on so far (see `copBarks.ts`). */
+  barks?: CopBarks;
   spawnedAt: number;
   onSceneAt: number;
   fireToggle: boolean;
@@ -525,6 +528,7 @@ export function backupInput(world: World, o: Officer): PlayerInput {
       busy ? `${BACKUP_NAME}, on scene. I've got cover, go ahead.` : `${BACKUP_NAME}, on scene.`,
     );
   }
+  copBarks(world, o, brain);
   // He can't see somebody who is hiding either.
   if (d.escaped || d.hide?.phase === 'down') {
     moveTo(world, o, brain, input, me.pos, 3);

@@ -329,6 +329,8 @@ export * from './longGuns';
 export * from './beanbag';
 export * from './pacing';
 export * from './sights';
+export { STREET_LINES, streetSlot, streetTalk, streetVoice } from './streetTalk';
+export { COP_LINES } from './copBarks';
 export * from './aftermath';
 export { FLAT_MAX, FLAT_BRAKE } from './vehicle';
 export * from './pursuit';

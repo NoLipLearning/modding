@@ -25,6 +25,7 @@ import {
   walkerId,
   walkerIndex,
   walkerWho,
+  streetSlot,
   type Frame,
   type Look,
   type TasedFrame,
@@ -1100,7 +1101,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           eyes,
           holding: h.phone.visible,
           face: w.down || w.body ? lyingFace(walkerWho(i), f.t) : soreFace(walkerWho(i), f),
-          slot: speechScene + '/' + walkerId(i),
+          slot: streetSlot(i),
         });
       });
       // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).

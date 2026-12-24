@@ -65,6 +65,8 @@ import {
   RADIO_AD_LINES,
   QUIPS,
   SIGHTS,
+  STREET_LINES,
+  COP_LINES,
   FIRST_SHIFT_LINE,
   FIXED_RADIO,
   FLAT_RADIO,
@@ -570,6 +572,11 @@ function listLines(): void {
           t,
         );
 
+  // The street (streetTalk.ts), each in the voice of the character that walker is, and Unit 14's remarks.
+  for (const [who, cues] of Object.entries(STREET_LINES))
+    for (const t of Object.values(cues).flat()) add('civilian', t, `walkon/${who}`);
+  for (const t of Object.values(COP_LINES).flat()) add('civilian', t, 'unit14');
+
   // Quiet-stretch dispatch chatter, and the town secrets (said as play.ts voiceSecret cleans them up).
   for (const t of [...BANTER_LINES, ...CREW_LINES]) add('dispatch', t);
   // After-call radio (shift.ts radioFollowup): dispatch's line, then partner Dale's answer.
@@ -646,7 +653,8 @@ function listLines(): void {
   // Yelps and screams only come out when force is used, so the bot can't be trusted to hit them all.
   for (const t of YELP_LINES) add('driver', t);
   // The police dog getting shot or run over: up to the player, so the bot rarely does it.
-  for (const t of [...DOG_DOWN_RADIO, ...DOG_HURT_RADIO, DOG_RUN_OVER_RADIO, DOG_LEAVE_RADIO]) add('dispatch', t);
+  for (const t of [...DOG_DOWN_RADIO, ...DOG_HURT_RADIO, DOG_RUN_OVER_RADIO, DOG_LEAVE_RADIO])
+    add('dispatch', t);
   for (const t of DOG_SHOT_BOOS) add('civilian', t);
   // The car radio's ads (plan S6), read by the narrator.
   for (const t of RADIO_AD_LINES) add('narrator', t);
