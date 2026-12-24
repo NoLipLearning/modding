@@ -11,7 +11,8 @@ from a clip of the same person already shouting. List:
 
 `ref` is a name from refs, "voice:officer" for a shared voice, or "cast:<person id>". Of the tries whose words are right, the
 most forceful are kept, the calmest of them first: take 1 is <to>.m4a, take 2 <to>-t2.m4a and so on, so a line gets angrier.
-`calm: true` keeps an even spread instead. `hear: ["$211."]` lists other spellings the word check may hear, for numbers and names. The clips go to GitHub on their own branch; no file or branch in the game folder is
+`calm: true` keeps an even spread instead. `hear: ["$211."]` lists other spellings the word check may hear, for numbers and names.
+`"clean": ["shout"]` beside refs takes the background hum out of those refs first. The clips go to GitHub on their own branch; no file or branch in the game folder is
 touched, and a report.json beside them says how each one measured.
 """
 import argparse
@@ -62,15 +63,28 @@ def pick(good: list[dict], n: int, calm: bool) -> list[dict]:
     return [good[round(i * (len(good) - 1) / max(1, n - 1))] for i in range(n)] if len(good) > n else good
 
 
-def join_clips(names: list[str], out: Path) -> Path:
+def hush(a):
+    """The hum between the words taken out. The model copies a hum in the voice clip, and then hangs on it for seconds."""
+    import numpy as np
+    n = E.SR // 100
+    if len(a) < 20 * n:
+        return a
+    e = np.sqrt((a[:len(a) // n * n].reshape(-1, n) ** 2).mean(1))
+    on = np.convolve(e > 0.04 * np.percentile(e, 95), np.ones(7), 'same') > 0  # 30 ms kept on both sides of a sound
+    gain = np.convolve(np.repeat(on.astype(np.float32), n), np.ones(n) / n, 'same')
+    return (a[:len(gain)] * gain).astype(np.float32)
+
+
+def join_clips(names: list[str], out: Path, clean: bool = False) -> Path:
     """The clips one after the other, with a short breath between, as one WAV for the model to copy."""
     import numpy as np
     parts = []
     for n in names:
         src = E.REPO / VOICE / 'vox' / f'{n}.m4a'
-        raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(src), '-f', 'f32le', '-ac', '1', '-ar', str(E.SR), '-'],
+        raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(src), *(['-af', 'highpass=f=70,afftdn=nr=20:nf=-45'] if clean else []), '-f', 'f32le', '-ac', '1', '-ar', str(E.SR), '-'],
                              capture_output=True, check=True).stdout
-        parts += [np.frombuffer(raw, np.float32), np.zeros(int(0.15 * E.SR), np.float32)]
+        x = np.frombuffer(raw, np.float32)
+        parts += [hush(x) if clean else x, np.zeros(int(0.15 * E.SR), np.float32)]
     E.write_wav(out, np.concatenate(parts))
     return out
 
@@ -108,7 +122,7 @@ def main() -> int:
     work = a.out / 'takes' / job['branch'].split('/')[-1]
     work.mkdir(parents=True, exist_ok=True)
     live = E.Live(work)
-    refs = {k: join_clips(v, work / 'refs' / f'{k}.wav') for k, v in job['refs'].items()}
+    refs = {k: join_clips(v, work / 'refs' / f'{k}.wav', k in job.get('clean', [])) for k, v in job['refs'].items()}
     ear = None if a.fake else E.Ear(live)
     if ear and not ear.start():
         raise SystemExit('The word check did not start, so nobody would hear a wrong word. Stopped.')
