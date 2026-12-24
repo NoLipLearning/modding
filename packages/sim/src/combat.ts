@@ -1,5 +1,9 @@
 import { shootHandler } from './k9';
-import { FALLS, HANDLER, dropPerson, hitAgain, type Blow } from './bodies';
+import { getsUp, noteRound } from './bleed';
+import { sprayPerson } from './handsOn';
+import { onFoot } from './carHit';
+import { FALLS, HANDLER, WINDED_S, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
+import { startBolt } from './k9Bolt';
 import { K9_TAG, hurtDog } from './k9Hurt';
 import { critterIndex, crittersInFront, hurtCritter, scareCritters, type HurtBy } from './critters';
 import { stopCar, stopCarWindow } from './stopCar';
@@ -206,13 +210,35 @@ export function collapseDriver(world: World, h: Pick<Hurt, 'zone' | 'part' | 'di
   }
 }
 
+/**
+ * Anybody who is not a suspect or an officer is hit by something. A round leaves them bleeding; spray blinds
+ * them, unless they are a rioter, or already on the ground.
+ */
 export function hitCivilian(
   world: World,
   id: string,
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'car' = 'pistol',
+  weapon: Weapon = 'pistol',
+  blow?: Blow,
+): void {
+  if (
+    weapon === 'spray' &&
+    sprayPerson(world, id, by, by === 'officer' ? world.officer.pos : world.driver.pos)
+  )
+    return;
+  landOn(world, id, zone, dmg, by, weapon, blow);
+  if (weapon === 'pistol') noteRound(world, id, zone, blow?.part);
+}
+
+function landOn(
+  world: World,
+  id: string,
+  zone: Zone,
+  dmg: number,
+  by: 'officer' | 'driver',
+  weapon: Weapon = 'pistol',
   blow?: Blow,
 ): void {
   const wi = walkerIndex(id);
@@ -222,7 +248,12 @@ export function hitCivilian(
     if (!w) return;
     const dead = blow?.dead ?? dmg >= 60;
     if (w.down) return hitAgain(world, id, zone, weapon, { blow, by, dead });
-    dropPerson(world, id, FALLS[weapon], { zone, blow, dead, up: weapon !== 'pistol' && !dead });
+    dropPerson(world, id, FALLS[weapon], {
+      zone,
+      blow,
+      dead,
+      up: getsUp(world, id, zone, weapon, dead, blow),
+    });
     w.down = true;
     world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead, by, weapon });
     return;
@@ -311,6 +342,24 @@ export function tasePartner(world: World, oi: number, by: number): void {
   dropPerson(world, `officer:${oi}`, 'tase');
   o.down = { at: world.t, until: world.t + OFFICER_TASED_S, prog: 0, heldAt: -1, tased: true };
   world.events.push({ t: world.t, type: 'officerFell', ...(oi > 0 ? { oi } : {}) });
+}
+
+/** A beanbag in the back of a partner: flat on their face, winded, and up again in a moment. */
+export function beanbagPartner(world: World, oi: number, by: number, dir: Vec3): void {
+  const o = world.officers[oi];
+  if (!o || o.away || !o.alive || o.down) return;
+  const from = world.officers[by]?.pos ?? o.pos;
+  world.events.push({
+    t: world.t,
+    type: 'officerHit',
+    hp: o.hp,
+    by: 'beanbag',
+    at: { x: Math.round(from.x * 100) / 100, z: Math.round(from.z * 100) / 100 },
+    ff: by,
+    ...(oi > 0 ? { oi } : {}),
+  });
+  dropPerson(world, `officer:${oi}`, 'beanbag', { zone: 'torso', blow: { part: 1, dir, weapon: 'beanbag' } });
+  officerFalls(world, o, undefined, WINDED_S);
 }
 
 /** What the review says of a round spent on a raccoon: nothing. */
@@ -487,9 +536,12 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
     // Spray goes for the face, so a level aim at arm's length still lands on the short new bodies.
     consider(inCone({ x: s.pos.x, y: HEAD_Y, z: s.pos.z }), si);
   }
-  for (const c of world.civilians)
-    if (c.state !== 'down' && c.state !== 'gone')
-      consider(inCone({ x: c.pos.x, y: HEAD_Y, z: c.pos.z }), -1, c.id);
+  for (const p of onFoot(world))
+    if (p.kind !== 'suspect' && !(p.kind === 'officer' && world.officers[p.i] === o))
+      consider(inCone({ x: p.pos.x, y: p.pos.y + HEAD_Y, z: p.pos.z }), -1, p.id);
+  const k = world.k9;
+  if (k && !k.down && k.phase !== 'waiting' && k.phase !== 'gone')
+    consider(inCone({ x: k.dog.pos.x, y: k.dog.pos.y + 0.35, z: k.dog.pos.z }), -1, K9_TAG);
   const hit = best as { d: number; si: number; civ?: string } | null;
   const b = hit
     ? { x: eye.x + fwd.x * hit.d, y: eye.y + fwd.y * hit.d, z: eye.z + fwd.z * hit.d }
@@ -497,6 +549,9 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
   const si = hit && hit.si > 0 ? hit.si : 0;
   world.events.push({ t: world.t, type: 'spray', hit: !!hit, a: eye, b, ...(si ? { si } : {}) });
   if (!hit) return;
+  // The dog wants nothing to do with it: off he goes.
+  if (hit.civ === K9_TAG) return startBolt(world, o.pos);
+  if (hit.civ?.startsWith('officer:')) return void sprayPerson(world, hit.civ, 'officer', o.pos);
   if (hit.civ) return hitCivilian(world, hit.civ, 'torso', 0, 'officer', 'spray');
   asSuspect(world, hit.si, () => {
     const d = world.driver;

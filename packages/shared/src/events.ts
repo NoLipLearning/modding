@@ -232,7 +232,7 @@ export type SimEvent =
       'officerHit',
       {
         hp: number;
-        by?: 'gun' | 'knife' | 'fist' | 'taser' | 'car';
+        by?: 'gun' | 'knife' | 'fist' | 'taser' | 'car' | 'spray' | 'beanbag';
         at?: { x: number; z: number };
         zone?: 'arm' | 'leg' | 'torso';
         /** Friendly fire: the partner (officer index) who fired the round (plan O9). */

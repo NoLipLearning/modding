@@ -2,7 +2,7 @@ import type { Frame } from '@ci/sim';
 import { fir } from './raccoonPlace';
 import { buildSet, type SetView } from './setKit';
 import * as THREE from 'three';
-import { hillGeometry, setTerrain } from './terrain';
+import { groundY, hillGeometry, knollGeometry, setTerrain } from './terrain';
 import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
 import { litLevel, renderTime } from './timeOfDay';
 import { dimLit, flatShadows } from './dayLook';
@@ -22,7 +22,7 @@ import { buildWorldDetail } from './worldDetail';
 import { mesh, noiseTex, std } from './materials';
 import { Batch } from './batch';
 import { buildItem } from './itemModels';
-import { Scatter, addBin, addMailbox, addTree } from './streetKit';
+import { Scatter, addBin, addMailbox, addTree, dressKnolls } from './streetKit';
 import { lineRun, setWorldAniso, slabTex } from './worldTex';
 
 export type LevelView = {
@@ -224,6 +224,13 @@ export function buildLevelView(
       );
       land.receiveShadow = true;
     }
+    const centre = { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 };
+    const knolls = knollGeometry(level, { ...centre, size });
+    if (knolls) {
+      const grass = toonUnique({ map: lot, roughness: 1, color: 0x6f9a68, vertexColors: true });
+      mesh(knolls, grass, V(0, 0, 0), root, false).receiveShadow = true;
+      dressKnolls(level, props);
+    }
     buildStreets(level, root, maxAniso);
     edges = buildEdges(level, root, props);
     shops = buildShops(level, root, props);
@@ -300,7 +307,7 @@ export function buildLevelView(
       case 'tree':
         // `h` makes it a tall fir that many metres high; without it, a yard tree of size `s`.
         if (typeof prm.h === 'number') fir(props, x, z, prm.h, hash2(x, z) * 100, !!prm.low);
-        else addTree(props, x, z, prm.s as number, hash2(x, z));
+        else addTree(props, x, z, prm.s as number, hash2(x, z), groundY(x, z));
         break;
       case 'mailbox':
         addMailbox(props, { x, y: 0, z, ry: x < 0 ? Math.PI / 2 : -Math.PI / 2 }, 0x2a3a5a);

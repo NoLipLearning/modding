@@ -1,5 +1,6 @@
 import { civilianTrim, wheelFace } from './civilianTrim';
 import * as THREE from 'three';
+import { CAR_ROOF } from '@ci/sim';
 import { Kit } from './carKit';
 import { suvParts, suvRearDoor, SUV_REAR_DOOR, SUV_ROOF } from './suvShape';
 import { TRUCK_DOOR, truckDoor, truckParts } from './truckShape';
@@ -32,10 +33,10 @@ type Spec = {
   archR: number;
 };
 const SPECS: Record<TrafficType | 'patrolSuv', Spec> = {
-  sedan: { roof: 1.52, fb: 0.95, ft: 0.7, rb: -1.62, rt: -1.28, rw: -1.45, archR: 0.42 },
-  hatch: { roof: 1.56, fb: 0.95, ft: 0.7, rb: -2.08, rt: -1.88, rw: -1.45, archR: 0.42 },
+  sedan: { roof: CAR_ROOF, fb: 0.95, ft: 0.7, rb: -1.62, rt: -1.28, rw: -1.45, archR: 0.42 },
+  hatch: { roof: CAR_ROOF, fb: 0.95, ft: 0.7, rb: -2.08, rt: -1.88, rw: -1.45, archR: 0.42 },
   patrolSuv: { roof: SUV_ROOF, fb: 0.95, ft: 0.62, rb: -2.2, rt: -1.98, rw: -1.45, archR: 0.42 },
-  pickup: { roof: 1.6, fb: 0.95, ft: 0.72, rb: -1.5, rt: -1.45, rw: -1.5, archR: 0.4 },
+  pickup: { roof: CAR_ROOF, fb: 0.95, ft: 0.72, rb: -1.5, rt: -1.45, rw: -1.5, archR: 0.4 },
 };
 
 export const BELT = 0.96;

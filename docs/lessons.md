@@ -189,6 +189,10 @@ costs you time, in the form "do this, because that happened".
 - Better writing took the player's part away: the rewritten calls (Dec 22) had the officer say nearly everything by himself, with the first
   choice after half a minute or more, and Eric stopped playing them ("it just plays without me"). Count the choices when you rewrite a talk,
   not only how it reads: `packages/sim/qa/choices.qa.test.ts`.
+- **Hills in town are `hills` in the level file, and streets stay flat** (Dec 23): cars, aim and call spots assume flat
+  streets, so the town only has smooth humps on spare grass (`hills` in `neighborhood.json`) and drawn-only hills past
+  the edge (`edges` of kind `hills`). `packages/sim/qa/hills.qa.test.ts` fails if one grows under a road, building or any
+  call's things. Anything new drawn on the ground adds `groundY(x, z)`; anything new in the sim uses `heightAt`.
 - Cars and people (Eric, Dec 23: "ragdoll from a car hit, stumble from a car tap"): `sim/src/carHit.ts`, with the speeds in `CAR_HIT`. `onFoot` lists every
   kind of person who can be hit: a new kind of person goes in there, and in `personAt` in `bodies.ts`. `reel()` makes anybody stumble without falling, so
   use it for shoves too. Film it at `/carhit.html?who=medic&speed=9` (2 is a tap, `&own=1` with `who=officer` is their own bodycam).

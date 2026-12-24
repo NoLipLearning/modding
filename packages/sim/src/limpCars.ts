@@ -1,9 +1,9 @@
-import type { Box } from '@ci/shared';
+import { carOnGround, heightAt, type Box, type Vec3 } from '@ci/shared';
 import { P, SUBSTEPS, TICK, type Ragdoll } from './ragdoll/body';
 import { carSolid, type CarSolid } from './ragdoll/carSolid';
 import { applyImpulse, cartwheel, pushBody } from './ragdoll/forces';
 import { geometryNow } from './stopCar';
-import type { World } from './types';
+import type { Vehicle, World } from './types';
 
 /** Limp bodies and cars: which cars a body can touch, and what happens to it on one (see `carHit.ts`). */
 
@@ -15,6 +15,12 @@ export const onCar = (rd: Ragdoll): boolean => (rd.onCar ?? 99) < 5;
 const near = (rd: Ragdoll, x: number, z: number, r: number): boolean =>
   Math.hypot(rd.pos[P.pelvis * 3]! - x, rd.pos[P.pelvis * 3 + 2]! - z) < r;
 
+/** Where a car stands: on a grassy hill it is up on the slope. */
+const stands = (world: World, car: Vehicle): Vec3 => ({
+  ...car.pos,
+  y: car.pos.y + carOnGround(world.level, car.pos, car.yaw).y,
+});
+
 /** What a limp body can run into: the level, and the cars in their own shape instead of as boxes. */
 export function limpAmong(world: World, rd: Ragdoll): { colliders: readonly Box[]; cars: CarSolid[] } {
   const { colliders } = geometryNow(world);
@@ -24,7 +30,7 @@ export function limpAmong(world: World, rd: Ragdoll): { colliders: readonly Box[
     b.tag === 'car' && close.some((c) => Math.hypot(c.pos.x - b.center.x, c.pos.z - b.center.z) < 0.6);
   return {
     colliders: colliders.some(same) ? colliders.filter((b) => !same(b)) : colliders,
-    cars: close.map(carSolid),
+    cars: close.map((c) => carSolid({ ...c, pos: stands(world, c) })),
   };
 }
 
@@ -53,7 +59,7 @@ export function limpNearCars(world: World, id: string, rd: Ragdoll, dead: boolea
       ...(dead ? { dead } : {}),
     });
     // Off the glass and up: mostly a hop, and now and then right off the car, turning over as they go.
-    if (at(1) > 0.8) {
+    if (at(1) - heightAt(world.level, at(0), at(2)) > 0.8) {
       const rng = world.rngFx;
       const big = thump > 4.5 && rng.next() < FLUNG;
       const up = big ? Math.min(6, thump * 0.75) : Math.min(3.6, thump * VAULT) * rng.range(0.3, 1.2);
@@ -76,8 +82,10 @@ export function limpNearCars(world: World, id: string, rd: Ragdoll, dead: boolea
     const lx = dx * c - dz * s;
     const lz = dx * s + dz * c;
     const half = car.half ?? { x: 0.95, z: 2.4 };
-    if (Math.abs(lx) > half.x + 0.3 || Math.abs(lz) > half.z + 0.3) continue;
-    const y = rd.pos[P.pelvis * 3 + 1]! - car.pos.y;
+    const y = rd.pos[P.pelvis * 3 + 1]! - stands(world, car).y;
+    // Hung over the edge, hips past the nose, is still on it: let go there, they stayed draped for half a minute.
+    const edge = y > 0.6 && onCar(rd) ? 0.9 : 0.3;
+    if (Math.abs(lx) > half.x + edge || Math.abs(lz) > half.z + edge) continue;
     if (y > 0.6) {
       // Lying on a car that has stopped: they slither off it, over the nose if they are on the hood.
       if (fast > 2.5 || !onCar(rd) || rd.sleeping) continue;

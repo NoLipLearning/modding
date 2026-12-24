@@ -9,6 +9,7 @@ import { updateSecrets } from './secrets';
 import {
   dressSite,
   heightAt,
+  hilly,
   levelGeometry,
   siteLevel,
   type Equipment,
@@ -77,6 +78,7 @@ import { updateInterruptions } from './dialogue/interrupt';
 import { updateSilence } from './dialogue/silence';
 import { updateUnasked } from './dialogue/unasked';
 import { updateBleed } from './bleed';
+import { stepBlind } from './handsOn';
 import { noteTone, twoAtOnce } from './dialogue/delivery';
 import { doLineActs, sayActs } from './dialogue/gestures';
 import { actOthers } from './othersActing';
@@ -673,6 +675,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     settleFaces(world);
     // Walkers on patrol remember what they saw the officer do (they keep their distance later).
     feedBrains(world);
+    updateBleed(world);
+    stepBlind(world);
     stepBodies(world);
     recordFrame(world);
     if (world.frames.length > 8) world.frames.splice(0, world.frames.length - 8);
@@ -736,6 +740,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateInterruptions(world);
   updateSilence(world);
   updateUnasked(world);
+  stepBlind(world);
   updateBleed(world);
   feedBrains(world);
   stepBodies(world);
@@ -745,14 +750,21 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
 
 /** On a level with hills, whoever was moved this tick stands on the slope rather than at 0. */
 function standOnHills(world: World): void {
-  if (!world.level.terrain) return;
+  if (!hilly(world.level)) return;
   const lift = (pos: Vec3) => {
     // Parked out of sight below the map: left there.
     if (pos.y > -50) pos.y = heightAt(world.level, pos.x, pos.z);
   };
   for (const d of [world.driver, ...world.extras])
     if (!d.ragdoll && d.state !== 'in_car' && d.state !== 'exiting') lift(d.pos);
-  for (const p of [...world.civilians, ...world.walkers, ...(world.ems?.medics ?? [])]) lift(p.pos);
+  for (const p of [
+    ...world.civilians,
+    ...world.walkers,
+    ...(world.ems?.medics ?? []),
+    ...(world.fireCrew?.men ?? []),
+    ...(world.k9 ? [world.k9.handler] : []),
+  ])
+    lift(p.pos);
   // On the medics' stretcher: that much above the slope. In the ambulance: out of sight.
   const e = world.ems;
   for (const id of e ? [...e.taken, ...(e.held && e.patient ? [e.patient] : [])] : []) {

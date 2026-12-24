@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { HOT, lump } from './flames';
 import { toon } from './style';
+import { groundY, layOnHill } from './terrain';
 import { wetAt, type Cut } from './waterCuts';
 
 /**
@@ -58,6 +59,7 @@ export function createFireTrail(scene: THREE.Object3D) {
       if (!line || !bits) return;
       for (let b = 0; b < bits; b++) {
         const [x, z, h] = [line[b * 3]!, line[b * 3 + 1]!, line[b * 3 + 2]!];
+        const floor = groundY(x, z);
         const key = `${x}|${z}`;
         if (!seen.has(key)) {
           seen.add(key);
@@ -65,7 +67,11 @@ export function createFireTrail(scene: THREE.Object3D) {
           // Lifted a hair each, so they don't flicker through one another.
           burnt.setMatrixAt(
             laid % MAX_BURNT,
-            mat4.compose(at.set(x, 0.022 + (laid % 7) * 0.0004, z), q.identity(), s.set(r, 1, r)),
+            mat4.compose(
+              at.set(x, floor + 0.022 + (laid % 7) * 0.0004, z),
+              layOnHill(q.identity(), x, z),
+              s.set(r, 1, r),
+            ),
           );
           burnt.instanceMatrix.needsUpdate = true;
           burnt.count = Math.min(MAX_BURNT, ++laid);
@@ -85,6 +91,7 @@ export function createFireTrail(scene: THREE.Object3D) {
             1e-4,
             h * (0.46 + 0.3 * rnd(i, 5)) * Math.min(1, 0.45 + k * 3) * (1 - k) ** 0.7 * wet,
           );
+          at.y += floor;
           e.set(0, i, Math.sin(t * 2 + i) * 0.25 * k);
           mat4.compose(at, q.setFromEuler(e), s.set(r, r * (1.05 + 1.1 * k), r));
           body.setMatrixAt(b * EACH + n, mat4);

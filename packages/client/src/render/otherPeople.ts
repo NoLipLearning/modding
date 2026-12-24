@@ -41,7 +41,8 @@ export function drawOther(
     open?: number;
   },
 ): void {
-  const { face } = p;
+  // A face full of pepper spray hurts, whoever's it is.
+  const face = p.face ?? (f.reels?.[who]?.[2] ? 'pain' : undefined);
   const a = face ? undefined : f.acting?.[who];
   const pose = p.pose.slice();
   const fingers = a?.beats && layGestures(pose, a.beats, f.t, { arms: a.hands ?? 'both', seed });

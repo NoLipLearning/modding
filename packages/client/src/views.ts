@@ -7,7 +7,7 @@ import { createDogView, loadDog, type DogView } from './render/dogView';
 import { toonUnique } from './render/style';
 import { createRaccoonView, type RaccoonView } from './render/raccoonView';
 import { createGroundLimbs } from './render/groundLimbs';
-import { groundY } from './render/terrain';
+import { carSits, groundY } from './render/terrain';
 import { createSceneProps } from './render/sceneProps';
 import type { TimeOfDay } from '@ci/shared';
 import { renderTime, setRenderTime } from './render/timeOfDay';
@@ -356,6 +356,7 @@ function placeSuspect(
     if (!h.rig) act(h.pivots.neck, performance);
     if (seated && h.pivots.neck) h.pivots.neck.rotation.y += d.yaw - rootYaw;
   }
+  h.fitRoof(f.t, !!d.inCar && !d.ragdoll);
   h.setLost(d.lost);
   h.setPants(!!d.pantsDown);
   h.update(f.t);
@@ -385,7 +386,7 @@ const shaking = (z?: TasedFrame): { tased?: number } => (z ? { tased: z.for } : 
 export const reeled = (
   f: Frame,
   id: string | undefined,
-): { reel?: readonly [number, number]; limp?: 'L' | 'R' } => {
+): { reel?: readonly [number, number, 1?]; limp?: 'L' | 'R' } => {
   const r = id === undefined ? undefined : f.reels?.[id];
   const l = id === undefined ? undefined : f.limps?.[id];
   return { ...(r ? { reel: r } : {}), ...(l ? { limp: l } : {}) };
@@ -552,6 +553,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     h.gun.visible = o.alive && !o.seated && o.weapon !== 0;
     if (o.seated) {
       h.applyPose(POSES.sit);
+      h.fitRoof(f.t, true);
       h.update(f.t);
       h.setFace(
         o.alive ? undefined : 'out',
@@ -1095,10 +1097,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.applyPose(c.hirail ? POSES.sitHand : POSES.sit);
         h.root.position.set(
           c.pos.x + SEAT.x * k + SEAT.z * s,
-          c.hirail ? RAIL_TOP : 0,
+          (c.hirail ? RAIL_TOP : 0) + carSits(c.pos, c.yaw).y,
           c.pos.z - SEAT.x * s + SEAT.z * k,
         );
         h.root.rotation.set(0, c.yaw, 0);
+        h.fitRoof(f.t, true);
         h.update(f.t);
       });
       // What the medics have put on people: once everybody is where they are going to be.

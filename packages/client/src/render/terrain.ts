@@ -1,17 +1,21 @@
 import * as THREE from 'three';
-import { heightAt, type Level } from '@ci/shared';
+import { carOnGround, heightAt, hilly, type Level } from '@ci/shared';
 
 /**
- * The hills of the level on show (`terrain` in its file), for everything drawn on the ground: marks,
+ * The hills of the level on show (`terrain` or `hills` in its file), for everything drawn on the ground: marks,
  * shells, torn limbs. Every other level is flat, where the height is 0 and nothing is tilted.
  */
 let level: Level | null = null;
 
 /** Called when a level's view is built, before anything of it is drawn. */
 export function setTerrain(next: Level): void {
-  level = next.terrain ? next : null;
+  level = hilly(next) ? next : null;
 }
 export const groundY = (x: number, z: number): number => (level ? heightAt(level, x, z) : 0);
+
+/** How a car sits on the ground there (see `carOnGround`). */
+export const carSits = (p: { x: number; z: number }, yaw: number) =>
+  level ? carOnGround(level, p, yaw) : { y: 0, nose: 0, left: 0 };
 
 const UP = new THREE.Vector3(0, 1, 0);
 const normal = new THREE.Vector3();
@@ -64,5 +68,59 @@ export function hillGeometry(l: Level): THREE.BufferGeometry | null {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.computeVertexNormals();
+  return g;
+}
+
+const RINGS = 9;
+const SPOKES = 28;
+/**
+ * The little grassy hills of a level (`hills`), smooth, with the same grass on them as the flat ground (`lot` says how
+ * that is laid) and a lighter crown, so that a low hump still shows on a dull day.
+ */
+export function knollGeometry(
+  l: Level,
+  lot: { x: number; z: number; size: number },
+): THREE.BufferGeometry | null {
+  if (!l.hills?.length) return null;
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const uv: number[] = [];
+  const col: number[] = [];
+  const index: number[] = [];
+  for (const k of l.hills) {
+    const first = pos.length / 3;
+    for (let r = 0; r <= RINGS; r++)
+      for (let s = 0; s < SPOKES; s++) {
+        const a = (s / SPOKES) * Math.PI * 2;
+        const x = k.x + Math.cos(a) * k.rx * (r / RINGS);
+        const z = k.z + Math.sin(a) * k.rz * (r / RINGS);
+        const y = heightAt(l, x, z);
+        pos.push(x, y, z);
+        const e = 0.1;
+        normal
+          .set(
+            heightAt(l, x - e, z) - heightAt(l, x + e, z),
+            2 * e,
+            heightAt(l, x, z - e) - heightAt(l, x, z + e),
+          )
+          .normalize();
+        nor.push(normal.x, normal.y, normal.z);
+        uv.push((x - lot.x + lot.size / 2) / 5, (lot.z - z + lot.size / 2) / 5);
+        // Lighter and yellower toward the top, a touch darker round the foot where the ground turns up.
+        const up = Math.min(1, y / 1.2);
+        const foot = Math.sin(Math.min(1, (1 - r / RINGS) / 0.45) * Math.PI) * 0.1;
+        col.push(1 + up * 1.9 - foot, 1 + up * 1.25 - foot, 1 + up * 0.5 - foot);
+        if (r === RINGS) continue;
+        const [i, j] = [first + r * SPOKES + s, first + r * SPOKES + ((s + 1) % SPOKES)];
+        if (r > 0) index.push(i, j, i + SPOKES);
+        index.push(j, j + SPOKES, i + SPOKES);
+      }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(index);
   return g;
 }

@@ -31,9 +31,12 @@ describe('traffic stop: the driver stays seated', () => {
     atWindow(w);
     run(w, 60);
     expect(w.driver.state).toBe('in_car');
+    // The picture is told, so his head is kept under the roof.
+    expect(w.frames.at(-1)!.driver.inCar).toBe(true);
     expect(w.events.some((e) => e.type === 'exit')).toBe(false);
     say(w, 'out');
     expect(['exiting', 'standing']).toContain(w.driver.state);
+    expect(w.frames.at(-1)!.driver.inCar).toBeUndefined();
   });
 
   test('he turns toward the officer at the window and the quick list leads with a question', () => {

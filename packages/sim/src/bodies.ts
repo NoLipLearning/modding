@@ -1,4 +1,4 @@
-import { heightAt, type Vec3, type Zone } from '@ci/shared';
+import { heightAt, hilly, type Vec3, type Zone } from '@ci/shared';
 import { civUp } from './civilians/ai';
 import { crewPose } from './fireCrewPose';
 import { P, TICK, createRagdoll, particlesFromSkeleton } from './ragdoll/body';
@@ -173,7 +173,9 @@ export const FALLS = {
   spray: 'beanbag',
   taser: 'tase',
   car: 'fall',
+  fist: 'takedown',
 } as const;
+export type Weapon = keyof typeof FALLS;
 
 /**
  * Somebody already on the ground is hit again: the body jolts. A round, or one hit too many (`dead`), means
@@ -183,7 +185,7 @@ export function hitAgain(
   world: World,
   id: string,
   zone: Zone,
-  weapon: keyof typeof FALLS,
+  weapon: Weapon,
   { blow, by, dead }: { blow?: Blow; by: 'officer' | 'driver'; dead: boolean },
 ): void {
   // Strapped to the gurney: there is nowhere to fall.
@@ -263,7 +265,6 @@ const everyone = (world: World): [string, Vec3][] => [
   ...(world.k9 ? [[HANDLER, world.k9.handler.pos] as [string, Vec3]] : []),
   ...(world.ems?.medics ?? []).map((m, i): [string, Vec3] => [`medic:${i}`, m.pos]),
   ...(world.fireCrew?.men ?? []).map((m, i): [string, Vec3] => [`fire:${i}`, m.pos]),
-  ...world.officers.map((o, i): [string, Vec3] => [`officer:${i}`, o.pos]),
 ];
 
 /** A partner is pulled along by whoever drags them: the body goes where they were put. */
@@ -291,7 +292,7 @@ export function stepBodies(world: World): void {
   }
   world.going = going;
   if (!world.bodies) return;
-  const hill = world.level.terrain ? (x: number, z: number) => heightAt(world.level, x, z) : undefined;
+  const hill = hilly(world.level) ? (x: number, z: number) => heightAt(world.level, x, z) : undefined;
   for (const [id, b] of Object.entries(world.bodies)) {
     const p = personAt(world, id);
     // Gone, driven away, or the slot is somebody new.

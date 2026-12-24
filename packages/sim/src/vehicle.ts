@@ -1,4 +1,4 @@
-import { levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
+import { carOnGround, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
 import { strikePeople } from './carHit';
 import { solidsNearPoint } from './colliderGrid';
 import { WEAR_BAD, wearCar } from './fleet';
@@ -69,6 +69,10 @@ export function carPoint(car: Vehicle, local: { x: number; z: number }, y = 0): 
   const c = Math.cos(car.yaw);
   return { x: car.pos.x + local.x * c + local.z * s, y, z: car.pos.z - local.x * s + local.z * c };
 }
+
+/** Where whoever has this seat is; up on a hill with the car, if it has driven onto one. */
+const seatSpot = (world: World, car: Vehicle, seat: number): Vec3 =>
+  carPoint(car, seatsIn(car)[seat]!, carOnGround(world.level, car.pos, car.yaw).y);
 
 export function newCar(id: string, pos: Vec3, yaw = 0, police = true): Vehicle {
   return {
@@ -274,7 +278,7 @@ export function updateSeated(world: World, input: PlayerInput): boolean {
   o.pitch = Math.max(-1.35, Math.min(1.35, input.pitch));
   if (input.weapon !== undefined) o.weapon = input.weapon;
   o.vel = { x: 0, y: 0, z: 0 };
-  o.pos = carPoint(mine.car, seatsIn(mine.car)[mine.seat]!);
+  o.pos = seatSpot(world, mine.car, mine.seat);
   // Also when they were sat in it as this call began.
   if (isVan(mine.car)) o.perch = VAN_PERCH;
   return true;
@@ -340,7 +344,7 @@ export function updateCars(world: World): void {
   for (const car of world.cars)
     car.seats.forEach((oi, seat) => {
       const o = oi >= 0 ? world.officers[oi] : undefined;
-      if (o) o.pos = carPoint(car, seatsIn(car)[seat]!);
+      if (o) o.pos = seatSpot(world, car, seat);
     });
 }
 

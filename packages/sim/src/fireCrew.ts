@@ -1,4 +1,6 @@
-import { bodyFrame, dropPerson, hitAgain, type Blow } from './bodies';
+import { getsUp } from './bleed';
+import { reeling } from './carHit';
+import { WINDED_S, bodyFrame, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { TASED } from './tased';
 import { estimateLineSeconds, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { planLane, walkInPoint, type Lane } from './backup';
@@ -483,6 +485,8 @@ const far = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function go(world: World, m: FireMan, act: CrewAct, speed = RUN): boolean {
   if (!m.path.length) return true;
+  // Shoved, punched or clipped by a car: finding their feet first.
+  if (reeling(world, `fire:${world.fireCrew!.men.indexOf(m)}`)) return false;
   doing(world, m, act);
   // They do not knock. That is what the axe is for.
   burstDoors(world, m.pos);
@@ -1056,13 +1060,25 @@ function leave(world: World, c: FireCrew, car: Vehicle | undefined): void {
 }
 
 /** Friendly fire: `i` is shot. The rest carry on; there are eleven more. */
+/** Knocked off his feet with nothing worse than a sore back: up again after `secs`. The body is the caller's. */
+export function fellOver(world: World, i: number, secs: number): void {
+  const c = world.fireCrew;
+  const m = c?.men[i];
+  if (!c || !m) return;
+  m.path = [];
+  m.dryUntil = world.t + secs + 4;
+  doing(world, m, 'fallen');
+  m.lieFor = secs;
+  yell(world, c, i, null);
+}
+
 export function shootFireman(
   world: World,
   i: number,
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'car',
+  weapon: Weapon,
   blow?: Blow,
 ): void {
   const c = world.fireCrew;
@@ -1086,6 +1102,10 @@ export function shootFireman(
     if (flat(m)) return;
     dropPerson(world, `fire:${i}`, 'tase');
     return doing(world, m, 'tased');
+  }
+  if (weapon === 'pistol' && getsUp(world, `fire:${i}`, zone, weapon, dead, blow)) {
+    dropPerson(world, `fire:${i}`, 'shot', { zone, blow });
+    return fellOver(world, i, WINDED_S);
   }
   if (weapon !== 'pistol' && weapon !== 'car') {
     m.dryUntil = 0;
