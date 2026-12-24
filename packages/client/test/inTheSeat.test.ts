@@ -2,6 +2,7 @@ import { wrapAngle, type SimEvent } from '@ci/shared';
 import { createWorld, emptyInput, POSES, seatHeading, step, type Frame, type World } from '@ci/sim';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CATALOG } from '../../sim/test/content';
+import { Vector3 } from 'three';
 import { createWorldViews, type WorldViews } from '../src/views';
 
 /** Drivers in their seats: what the motion watchdog (tools/motion) found. */
@@ -55,6 +56,16 @@ describe('sitting in a car', () => {
         const g = { ...f, t: f.t + i / 30, driver: { ...f.driver, yaw } };
         expect(Math.abs(drawn(g).neck)).toBeLessThan(1.35);
       }
+  });
+  it('keeps both hands down on the wheel, not up in the face', () => {
+    // Dec 24: the car they sit in counted as a wall, and it pushed their arms up over the eyes.
+    const f = structuredClone(run(world('traffic-stop'), 1));
+    const { h } = drawn({ ...f, driver: { ...f.driver, pose: [...POSES.sit] } });
+    const y = (k: 'neck' | 'handL' | 'handR') => h.pivots[k]!.getWorldPosition(new Vector3()).y;
+    for (const k of ['handL', 'handR'] as const) {
+      expect(y(k), k).toBeLessThan(y('neck'));
+      expect(y(k), k).toBeGreaterThan(y('neck') - 0.2);
+    }
   });
   it('comes round smoothly while the legs unfold, getting out', () => {
     const f = structuredClone(run(world('traffic-stop'), 1));

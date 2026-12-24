@@ -269,3 +269,6 @@ costs you time, in the form "do this, because that happened".
 - Looking at a picture of every call (Dec 24): `std` and `toon` hand out one shared material per colour, so setting `emissive` on one lit up the back of
   every sign in town. Anything you change after making it needs `toonUnique`. Ground layers get their order from the polygon offset, not from height:
   people stand at zero, so more than about a centimetre of drawn ground hides their feet. And a sign has a front: look at it from where the officer stands.
+- People in cars (Dec 24): the body got shorter legs, nobody moved the seats, and a later fix pushed heads lower still to clear the roof, so everyone
+  sat half a metre deep in their seat. Seat height is one number now (`CAR_SEAT` in `skeleton.ts`) and the roof another (`CAR_ROOF`): move the car to
+  the person, never the person into the car. A pose that looks right in a preview can still go wrong in the game, where `offWalls` moves arms: look at both.

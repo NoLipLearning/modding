@@ -396,10 +396,10 @@ export function raycast(
       if (oi === opts.shooter || !o.alive || o.away || (o.seated && !opts.glass)) return;
       const rise = heightAt(world.level, o.pos.x, o.pos.z);
       const sat = o.seated ? o.pos.y + (o.perch ?? 0) : 0;
-      const a = { x: o.pos.x, y: o.seated ? sat + 0.5 : rise + (o.down ? 0.2 : 0.3), z: o.pos.z };
+      const a = { x: o.pos.x, y: o.seated ? sat + 0.66 : rise + (o.down ? 0.2 : 0.3), z: o.pos.z };
       const b = {
         x: o.pos.x,
-        y: o.seated ? sat + 1.26 : rise + (o.down ? 0.3 : o.crouch ? 1.1 : 1.6),
+        y: o.seated ? sat + 1.42 : rise + (o.down ? 0.3 : o.crouch ? 1.1 : 1.6),
         z: o.pos.z,
       };
       const t = rayCapsule(origin, rd, a, b, o.down ? 0.45 : o.seated ? 0.2 : 0.27);

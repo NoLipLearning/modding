@@ -1,4 +1,4 @@
-import { pose } from './skeleton';
+import { CAR_HIPS, pose, seatHips } from './skeleton';
 
 /**
  * What a medic is doing. The pose is worked out from this and the time (`medicPose`), the way the
@@ -124,10 +124,10 @@ const DOOR_OUT = pose({
   elR: -0.25,
 });
 const CLIMB = pose({ spineX: 0.45, headX: -0.2, shLx: -1.9, shLz: 0.35, elL: -0.3, shRx: -1.9, shRz: -0.3, elR: -0.3, hipLx: -1.3, kneeL: 1.35, hipRx: 0.1, kneeR: 0.15 }); // prettier-ignore
-const WHEEL = pose({ hipsY: 0.68, headX: -0.05, shLx: -1.15, shLz: -0.15, elL: -0.45, shRx: -1.15, shRz: 0.15, elR: -0.45, hipLx: -1.45, kneeL: 1.0, hipRx: -1.45, kneeR: 1.0 }); // prettier-ignore
-const RIDE = pose({ hipsY: 0.68, headX: 0.05, shLx: -0.6, elL: -0.7, shRx: -0.6, elR: -0.7, hipLx: -1.45, kneeL: 1.0, hipRx: -1.45, kneeR: 1.0 }); // prettier-ignore
+const WHEEL = pose({ hipsY: CAR_HIPS, headX: -0.05, shLx: -0.95, shLz: -0.45, elL: -0.75, shRx: -0.95, shRz: 0.45, elR: -0.75, hipLx: -1.45, kneeL: 1.0, hipRx: -1.45, kneeR: 1.0 }); // prettier-ignore
+const RIDE = pose({ hipsY: CAR_HIPS, headX: 0.05, shLx: -0.6, elL: -0.7, shRx: -0.6, elR: -0.7, hipLx: -1.45, kneeL: 1.0, hipRx: -1.45, kneeR: 1.0 }); // prettier-ignore
 /** Sat on the bench in the back, leaning over whoever is on the stretcher. */
-const ATTEND = pose({ hipsY: 0.68, spineX: 0.35, headX: 0.15, shLx: -1.1, elL: -0.4, shRx: -1.1, elR: -0.4, hipLx: -1.45, kneeL: 1.4, hipRx: -1.45, kneeR: 1.4 }); // prettier-ignore
+const ATTEND = pose({ hipsY: seatHips(0.6), spineX: 0.35, headX: 0.15, shLx: -1.1, elL: -0.4, shRx: -1.1, elR: -0.4, hipLx: -1.45, kneeL: 1.4, hipRx: -1.45, kneeR: 1.4 }); // prettier-ignore
 
 /** Flat on their back on the stretcher, arms at their sides. */
 export const ON_COT = pose({ hipsY: 0.14, hipsRX: -1.5, spineX: 0.12, headX: 0.22, shLx: 0, shLz: 0.12, elL: -0.1, shRx: 0, shRz: -0.12, elR: -0.1, hipLx: 0, kneeL: 0.05, hipRx: 0, kneeR: 0.05 }); // prettier-ignore

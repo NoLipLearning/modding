@@ -65,7 +65,7 @@ export {
   walkerIndex,
   type RayHit,
 } from './raycast';
-export { someoneInView } from './civilians/target';
+export { commandTarget, someoneInView } from './civilians/target';
 export {
   issueCommand,
   canSearch,

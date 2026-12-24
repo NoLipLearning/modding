@@ -7,6 +7,7 @@ import {
   sceneChoices,
   sceneHasCall,
   seatOf,
+  commandTarget,
   someoneInView,
   type World,
 } from '@ci/sim';
@@ -93,7 +94,9 @@ export function hintsNow(w: World, notesOpen: boolean): HintId[] {
   if (d.state === 'cuffed' && !searched && near < 3 && !watching) out.push('search');
   if (canClear(w) && (d.state === 'cuffed' ? searched : w.t > 20) && w.t > 8) out.push('codeFour');
   if (!o.fl && isDark(w) && w.t > 3) out.push('light');
-  if (someoneInView(w) && near < 12 && !watching) out.push('talk');
+  // Nobody chats with the dead, unless somebody else is standing there.
+  const answers = d.hp > 0 || commandTarget(w).kind === 'civilian';
+  if (answers && someoneInView(w) && near < 12 && !watching) out.push('talk');
   if (!notesOpen && w.events.some((e) => e.type === 'note')) out.push('notes');
   return out;
 }

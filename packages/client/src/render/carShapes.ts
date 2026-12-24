@@ -40,6 +40,8 @@ const SPECS: Record<TrafficType | 'patrolSuv', Spec> = {
 };
 
 export const BELT = 0.96;
+/** The metal floor under the front seats. */
+export const CABIN_FLOOR = 0.4;
 /** The front door's hinge, as the sim and the traffic stop expect it. */
 export const DOOR_PIVOT = new THREE.Vector3(0.93, 0.62, 0.85);
 export const doorPivot = (type: CarType): THREE.Vector3 => (type === 'workTruck' ? TRUCK_DOOR : DOOR_PIVOT);
@@ -53,7 +55,7 @@ const smooth = (t: number) => {
 };
 
 /** The lower body: side profile extruded across, with a small chamfer, then the plan tapered. */
-function bodyGeo(type: TrafficType, police: boolean): THREE.BufferGeometry {
+function bodyGeo(type: TrafficType): THREE.BufferGeometry {
   const sp = SPECS[type];
   const s = new THREE.Shape();
   const bot = 0.36;
@@ -68,12 +70,13 @@ function bodyGeo(type: TrafficType, police: boolean): THREE.BufferGeometry {
   s.lineTo(2.05, 0.9);
   s.lineTo(1.6, 0.94);
   s.lineTo(1.0, BELT);
-  if (!police) {
-    s.lineTo(0.88, BELT);
-    s.lineTo(0.88, 0.505);
-    s.lineTo(-0.986, 0.505);
-    s.lineTo(-0.986, BELT);
-  }
+  // Hollow from the pedals to the back seat, for everybody's legs.
+  s.lineTo(0.88, BELT);
+  s.lineTo(0.88, CABIN_FLOOR);
+  s.lineTo(-0.72, CABIN_FLOOR);
+  s.lineTo(-0.72, 0.505);
+  s.lineTo(-0.986, 0.505);
+  s.lineTo(-0.986, BELT);
   if (type === 'sedan') {
     s.lineTo(-1.7, BELT);
     s.lineTo(-2.05, 0.98);
@@ -128,6 +131,9 @@ function doorParts(k: Kit, s: number, o: THREE.Vector3, sp: Spec, police: boolea
     P(0.8, 0.97, BPILLAR),
     V(s, 0.2, 0),
   );
+  // A frame round it, or the glass of an open door hangs in the air like a sheet of paper.
+  const frame = [P(0.8, 0.97, sp.fb), P(0.71, gy, sp.ft), P(0.71, gy, BPILLAR), P(0.8, 0.97, BPILLAR)];
+  for (let i = 0; i < 3; i++) k.strut('trim', frame[i]!, frame[i + 1]!, 0.03, 0.03);
   if (!police) {
     k.box('lining', 0.065, 0.55, 1.14, X(-0.062), o.y + 0.055, o.z - 0.575);
     k.box('lining', 0.104, 0.065, 0.62, X(-0.13), o.y + 0.144, o.z - 0.552);
@@ -146,7 +152,7 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
   const gy = roof - 0.05;
   const top = roof - 0.03;
   // Under the body, so the arches and the gap below the doors read as dark.
-  k.box('dark', 1.4, 0.3, 4.1, 0, 0.3, 0);
+  k.box('dark', 1.4, 0.25, 4.1, 0, 0.275, 0);
   // Greenhouse: roof, pillars (the B-pillar blacked out), glass.
   k.box('paint', 1.56, 0.07, ft - rt + 0.18, 0, roof - 0.035, (ft + rt) / 2);
   for (const s of [-1, 1]) {
@@ -210,6 +216,8 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
   k.cyl('chrome', 0.04, 0.2, 6, 0.5, 0.3, -2.4, Math.PI / 2, 0, 0);
   // Doors: the rear door panel and the seams; the front door is separate (it can swing open).
   for (const s of [-1, 1]) {
+    // The body's cut-out starts a little ahead of the door: closed, or its bulkhead shows as a dark strip.
+    k.box('paint', 0.03, 0.56, 0.08, s * 0.884, 0.68, 0.89);
     if (!police) {
       k.box('trim', 0.014, 0.037, 0.985, s * 0.958, 0.556, -0.81);
       k.box('lining', 0.06, 0.55, 0.988, s * 0.867, 0.674, -0.81);
@@ -274,7 +282,7 @@ export function carGeometry(type: CarType, police: boolean): CarGeo {
     else if (type === 'patrolSuv') suvParts(k);
     else {
       carParts(k, type, police);
-      k.put('paint', bodyGeo(type, police));
+      k.put('paint', bodyGeo(type));
     }
     const hang = (kit: Kit, s: number, o: THREE.Vector3) =>
       truck ? truckDoor(kit, s, o) : doorParts(kit, s, o, SPECS[type], police);

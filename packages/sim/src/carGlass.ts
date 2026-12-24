@@ -1,4 +1,5 @@
 import { carOnGround, trafficPlate, type Box, type Vec3 } from '@ci/shared';
+import { CAR_ROOF } from './ragdoll/carSolid';
 import { STOP_CAR } from './points';
 import type { Vehicle, World } from './types';
 
@@ -55,9 +56,9 @@ const car = (roof: number, fb: number, ft: number, rb: number, rt: number, tail:
 };
 
 export const GLAZING: Record<BodyType, Glazing> = {
-  sedan: car(1.62, 0.95, 0.7, -1.62, -1.28, [[-2.05, 0.98], [-2.3, 0.93], [-2.36, 0.7]]), // prettier-ignore
-  hatch: car(1.62, 0.95, 0.7, -2.08, -1.88, [[-2.2, 0.96], [-2.36, 0.74]]), // prettier-ignore
-  pickup: car(1.62, 0.95, 0.72, -1.5, -1.45, [[-1.53, 0.86], [-2.3, 0.86], [-2.3, 1.24], [-2.36, 1.24]]), // prettier-ignore
+  sedan: car(CAR_ROOF, 0.95, 0.7, -1.62, -1.28, [[-2.05, 0.98], [-2.3, 0.93], [-2.36, 0.7]]), // prettier-ignore
+  hatch: car(CAR_ROOF, 0.95, 0.7, -2.08, -1.88, [[-2.2, 0.96], [-2.36, 0.74]]), // prettier-ignore
+  pickup: car(CAR_ROOF, 0.95, 0.72, -1.5, -1.45, [[-1.53, 0.86], [-2.3, 0.86], [-2.3, 1.24], [-2.36, 1.24]]), // prettier-ignore
   patrolSuv: {
     line: [
       [2.36, 0.2], [2.4, 0.56], [2.37, 0.82], [2.14, 1.01], [1.4, 1.03], [0.6, 1.7], [0.3, 1.81],

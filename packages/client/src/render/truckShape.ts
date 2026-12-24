@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CAR_SEAT } from '@ci/sim';
 import type { Kit } from './carKit';
 import { face } from './civilianTrim';
 
@@ -272,7 +273,7 @@ function inside(k: Kit): void {
   const up = TRUCK_SEAT_UP;
   k.box('lining', 1.8, 0.03, 2.32, 0, 0.65, -0.06);
   k.box('lining', 1.8, 0.5, 0.05, 0, 0.9, 1.1);
-  k.box('dark', 1.66, 0.02, 1.8, 0, 1.87, -0.28);
+  k.box('dark', 1.6, 0.02, 1.8, 0, 1.905, -0.28);
   // Dash: long flat top, hood over the dials, vents and radio.
   k.box('lining', 1.74, 0.3, 0.32, 0, 1.05, 0.96);
   k.box('primer', 1.7, 0.03, 0.025, 0, 1.03, 0.795);
@@ -295,12 +296,12 @@ function inside(k: Kit): void {
   // Two seats, with the seat's top at the height the driver sits.
   for (const s of [-1, 1]) {
     const x = s * 0.42;
-    k.box('lining', 0.54, 0.3, 0.56, x, 0.69 + up, 0.13);
-    k.box('fabric', 0.4, 0.03, 0.48, x, 0.845 + up, 0.15);
-    k.box('lining', 0.54, 0.62, 0.14, x, 1.1 + up, -0.22, -0.14);
-    k.box('fabric', 0.38, 0.52, 0.04, x, 1.1 + up, -0.14, -0.14);
-    k.box('lining', 0.28, 0.16, 0.12, x, 1.48 + up, -0.29);
-    k.box('buckle', 0.045, 0.07, 0.06, s * 0.15, 0.9 + up, 0.02);
+    k.box('lining', 0.54, 0.06, 0.56, x, CAR_SEAT - 0.04 + up, 0.15);
+    k.box('fabric', 0.4, 0.03, 0.48, x, CAR_SEAT - 0.012 + up, 0.17);
+    k.box('lining', 0.54, 0.76, 0.14, x, 0.84 + up, -0.18, -0.12);
+    k.box('fabric', 0.38, 0.64, 0.04, x, 0.84 + up, -0.1, -0.12);
+    k.box('lining', 0.28, 0.16, 0.12, x, 1.3 + up, -0.25);
+    k.box('buckle', 0.045, 0.07, 0.06, s * 0.15, CAR_SEAT + 0.04 + up, 0.0);
     k.box('fabric', 0.44, 0.02, 0.18, x, 1.83, 0.52);
     k.box('lining', 0.26, 0.14, 0.1, s * 0.48, 1.5, -1.11);
   }

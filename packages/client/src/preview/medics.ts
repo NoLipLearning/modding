@@ -1,5 +1,5 @@
 // PREVIEW ONLY: the ambulance crew at work, with the real rules, from any side.
-// /medics.html?do=hurt|dead|fine|od (od: with &call=slumped-driver)&on=scene|van|a|b|gurney&from=3,1.7,4&look=0,0.6,0 (from the thing `on` names, turned with it)
+// /medics.html?do=hurt|dead|fine|od|sit (sit: nobody called, he is still in his car; od: with &call=slumped-driver)&on=scene|van|a|b|gurney&from=3,1.7,4&look=0,0.6,0 (from the thing `on` names, turned with it)
 // window.frameAt(seconds after they pull up) plays on and draws one picture, and says who is doing what.
 // window.shoot({on, from, look, fov}) points the camera somewhere else first.
 import { buildCatalog } from '@ci/shared';
@@ -46,15 +46,17 @@ const one = () => {
 };
 for (let i = 0; i < 45; i++) one();
 const what = q.get('do') ?? 'hurt';
-if (what !== 'od') {
+if (what !== 'od' && what !== 'sit') {
   // Out of his car first.
   stagePatient(w, 'out');
   for (let i = 0; i < 300 && w.driver.state !== 'standing'; i++) one();
 }
 // Out in the road, where the camera can see him.
-stagePatient(w, what as 'hurt' | 'dead' | 'fine' | 'od');
-issueCommand(w, 'ems');
-for (let i = 0; i < 30 * 90 && !w.ems?.medics.length; i++) one();
+if (what !== 'sit') {
+  stagePatient(w, what as 'hurt' | 'dead' | 'fine' | 'od');
+  issueCommand(w, 'ems');
+}
+for (let i = 0; what !== 'sit' && i < 30 * 90 && !w.ems?.medics.length; i++) one();
 const t0 = w.t;
 const v3 = (s: string) => s.split(',').map(Number) as [number, number, number];
 type Shot = { on: string; from: string; look: string; fov: number };
