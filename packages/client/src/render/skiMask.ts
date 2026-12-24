@@ -23,9 +23,7 @@ export const MASK_CUTS = {
     [0, 0.063, 0.054, 0.026, 0],
   ],
   /** One wide slit, no mouth. */
-  slit: [
-    [0, 0.188, 0.112, 0.036, 0],
-  ],
+  slit: [[0, 0.188, 0.112, 0.036, 0]],
   /** Home made, cut with the mask on. */
   crooked: [
     [-0.061, 0.179, 0.036, 0.03, 0.3],
@@ -43,7 +41,10 @@ const inHole = ([hx, hy, w, h, tilt]: Hole, x: number, y: number): [number, numb
   return [(Math.abs(u) ** 2.5 + Math.abs(v) ** 2.5) ** 0.4, u, v];
 };
 
-export function skiMaskGeometry(of: Variant, cut: MaskCut): { knit: THREE.BufferGeometry; rims: THREE.BufferGeometry[] } {
+export function skiMaskGeometry(
+  of: Variant,
+  cut: MaskCut,
+): { knit: THREE.BufferGeometry; rims: THREE.BufferGeometry[] } {
   const seg = SEGMENT_BY_NAME.get('neck')!;
   const bare: Variant = { ...of, beard: false, stache: false };
   delete bare.under;

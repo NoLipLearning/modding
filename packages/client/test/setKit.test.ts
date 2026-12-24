@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { Act } from '@ci/shared';
 import { buildHold, createCarry, createLitter, HOLD_KINDS, WEAR_KINDS } from '../src/render/carryKit';
 import { buildSet, SET_KINDS } from '../src/render/setKit';
@@ -16,6 +16,16 @@ const cost = (g: THREE.Object3D) => {
   });
   return { draws, tris };
 };
+/** The bank's signs are painted on a canvas, and there is none here. */
+const withCanvas = () => {
+  const g: object = new Proxy(
+    { measureText: () => ({ width: 1 }) },
+    { get: (t, k) => (k in t ? t[k as never] : k === 'then' ? undefined : () => g), set: () => true },
+  );
+  vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => g }) });
+};
+afterEach(() => vi.unstubAllGlobals());
+
 /** Everything any call names in its stage or in an act, wherever the act sits. */
 const acts = (x: unknown): Act[] =>
   !x || typeof x !== 'object'
@@ -31,7 +41,7 @@ describe('what calls dress their scenes with', () => {
       for (const h of [...people.map((p) => p.hold), ...did.map((a) => a.hold)])
         if (h) expect(HOLD_KINDS, inc.id).toContain(h);
       for (const w of [...people.flatMap((p) => p.wear ?? []), ...did.map((a) => a.wear)])
-        if (w) expect([...WEAR_KINDS, 'bare'], inc.id).toContain(w);
+        if (w) expect([...WEAR_KINDS, 'bare', 'bareHead'], inc.id).toContain(w);
     }
   });
 
@@ -40,6 +50,7 @@ describe('what calls dress their scenes with', () => {
   test.each(SET_KINDS.filter((k) => !OWN.includes(k)))(
     'piece %s stands on the ground and is cheap',
     (kind) => {
+      if (/^bank/.test(kind)) withCanvas();
       const { group } = buildSet(kind)!;
       const box = new THREE.Box3().setFromObject(group);
       expect(box.min.y).toBeGreaterThan(-0.03);
@@ -49,13 +60,15 @@ describe('what calls dress their scenes with', () => {
       else if (!/^(fuelCanopy|tailgateDown)$/.test(kind)) expect(box.min.y).toBeLessThan(0.05);
       const c = cost(group);
       expect(c.draws).toBeLessThanOrEqual(6);
-      expect(c.tris).toBeLessThan(4000);
+      // A whole room of a building is one piece.
+      expect(c.tris).toBeLessThan(/^bank(Lobby|Tellers|Vault)$/.test(kind) ? 16000 : 4000);
     },
   );
 
   test.each(HOLD_KINDS)('held %s is small enough for a hand', (kind) => {
     const size = new THREE.Box3().setFromObject(buildHold(kind)!).getSize(new THREE.Vector3());
-    expect(Math.max(size.x, size.y, size.z)).toBeLessThan(0.8);
+    // A machine gun takes both of them.
+    expect(Math.max(size.x, size.y, size.z)).toBeLessThan(kind === 'lmg' ? 0.95 : 0.8);
     expect(cost(buildHold(kind)!).draws).toBeLessThanOrEqual(8);
   });
 

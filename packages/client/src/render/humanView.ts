@@ -99,6 +99,8 @@ export type HumanView = {
   setLook(c: Omit<HumanColors, 'vest' | 'gloves'>): void;
   /** Takes every stitch off them, or dresses them again. */
   setBare(on: boolean): void;
+  /** The hat or mask is off (`bareHead` in a call's `wear`), or back on. */
+  setBareHead(on: boolean): void;
   /** Turns them into their big-head self and back (sculpt/bigHead.ts), wounds and all. */
   setBig(on: boolean): void;
   /**
@@ -865,6 +867,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (!!colors.big === on) return;
       colors = { ...colors, big: on || undefined };
       remake();
+    },
+    setBareHead(on) {
+      for (const l of wear.loose) if (l.what === 'hat') l.obj.visible = !on;
     },
     setBare(on) {
       if (on !== !!colors.bare) this.setLook({ ...colors, bare: on });

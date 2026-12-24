@@ -367,6 +367,7 @@ function placeSuspect(
   h.carry.hold(d.gunOut || d.knifeOut || d.phoneOut ? undefined : d.hold);
   h.carry.wear(d.wear);
   h.setBare(!!d.wear?.includes('bare'));
+  h.setBareHead(!!d.wear?.includes('bareHead'));
   h.setFace(
     d.face,
     mouths.read(slot),

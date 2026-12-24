@@ -11,7 +11,7 @@ import {
 import { findPath } from '../src/nav';
 import { CATALOG } from './content';
 
-/** Three Santas at the credit union: every way through, in the real town, on foot from the cruiser. */
+/** three ski masks at the credit union: every way through, in the real town, on foot from the cruiser. */
 const town = CATALOG.levels.neighborhood!;
 const inc = CATALOG.incidents.find((i) => i.id === 'bank-heist')!;
 const start = (mode: DriverMode, seed = 5): World => {
@@ -48,7 +48,7 @@ const at = (w: World, name: string) =>
   w.events.find((e) => e.type === 'flag' && e.name === name)?.t ?? Infinity;
 const heard = (w: World, bit: string) => w.events.some((e) => e.type === 'speak' && e.text.includes(bit));
 
-describe('three Santas at the credit union', () => {
+describe('three ski masks at the credit union', () => {
   test('text him, he walks out, everybody else gives up', () => {
     const wants = [
       "Text him. Say you're outside.",
@@ -109,7 +109,7 @@ describe('three Santas at the credit union', () => {
   test('a man standing there with a gun in his hand is a threat, and never "reaches" for anything', () => {
     const w = play(start('flee'), ['Give me your keys'], (x) => x.t > 90);
     const boyd = w.extras[0]!;
-    expect(boyd.stage?.hold).toBe('pistol');
+    expect(boyd.stage?.hold).toBe('lmg');
     expect(boyd.state).toBe('standing');
     expect(w.events.some((e) => e.type === 'reveal' && e.si === 1)).toBe(false);
     // Shoot him where he stands: justified.
