@@ -50,6 +50,8 @@ export interface MateTools {
   /** Shows the tool for this weapon number; `t` is the clock in seconds, `recoil` the officer's 0..1 kick. */
   set(weapon: number, recoil: number, t: number, recorded?: boolean, longGun?: WorldGunId): void;
   look(): MateToolLook;
+  /** Which long gun is out, if one is. */
+  long(): string | undefined;
 }
 
 /**
@@ -99,5 +101,6 @@ export function createMateTools(hand: THREE.Group): MateTools {
       swing.rotation.x = kick - (1 - rise) * 1.1;
     },
     look: () => ({ tool, rise, kick }),
+    long: () => (tool === 4 ? long.children.find((m) => m.visible)?.name : undefined),
   };
 }
