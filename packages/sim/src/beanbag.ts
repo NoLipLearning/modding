@@ -1,5 +1,5 @@
 import { normalize, type Vec3 } from '@ci/shared';
-import { atCritters, beanbagPartner, critterShot, hitCivilian } from './combat';
+import { atCritters, beanbagPartner, critterShot, damageDriver, hitCivilian } from './combat';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { raycast } from './raycast';
@@ -98,7 +98,8 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
     const close = hit.dist <= bb.knockDownRange;
     const head = hit.zone === 'head';
     const down = (close || head) && STANDING.includes(st);
-    if (head) d.hp -= bb.headDamage;
+    const kills = head && d.hp > 0 && d.hp <= bb.headDamage;
+    if (head && !kills) d.hp -= bb.headDamage;
     world.events.push({
       t: world.t,
       type: 'beanbag',
@@ -109,7 +110,10 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
       zone: hit.zone,
       ...(si ? { si } : {}),
     });
-    if (down) {
+    // One to the head can finish a man who was already badly hurt: he dies of it like of any other hit.
+    if (kills) {
+      damageDriver(world, 'head', { part: hit.part, dir, dmg: bb.headDamage, weapon: 'beanbag' });
+    } else if (down) {
       dropGun(world);
       d.phoneOut = false;
       startRagdoll(world, 'beanbag', shotPush(world, hit.zone, hit.part, dir, false, 'beanbag'));

@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest';
-
+import { emptyInput, freshGun, step, suspectSkeleton } from '../src/index';
 import { setState } from '../src/driver/actions';
+import { eyeOf } from '../src/player';
 import { P } from '../src/ragdoll/body';
-import { DOING, HAPPENS, him, run, type Setup } from './pairs';
+import { DOING, HAPPENS, him, pair, run, type Setup } from './pairs';
 
 /**
  * One thing happening on top of another (Dec 24). `tools/pairs.ts` tries every pair; the ones that
@@ -38,4 +39,41 @@ describe('hit in the seat, or halfway out of the car: he falls out of it, limp',
     expect(Math.hypot(hips.x - seat.x, hips.z - seat.z)).toBeGreaterThan(0.5);
     expect(hips.y).toBeLessThan(0.6);
   });
+});
+
+test('knocked flat while reeling from a shot: he does not drop a second time after getting up', () => {
+  const r = pair('reeling from a shot', 'a car');
+  expect([...r.bad.keys()]).toEqual([]);
+  expect(r.path).not.toMatch(/standing > [\d.]+ down/);
+});
+
+test('a beanbag to the head of a badly hurt man kills him: he is not left half dead', () => {
+  const s = DOING.standing!();
+  const d = him(s);
+  d.hp = 20;
+  const o = s.w.officer;
+  o.longGun = freshGun('beanbag', s.w.equipment);
+  Object.assign(o, { weapon: 4, aimBlend: 1, nextShot: 0 });
+  for (let n = 0; n < 40 && d.hp > 0; n++) {
+    o.pos = { x: d.pos.x, y: d.pos.y, z: d.pos.z + 2 };
+    o.nextShot = 0;
+    o.longGun.mag = 4;
+    d.hp = 20;
+    if (d.state !== 'standing') break;
+    const pitch = Math.atan2(suspectSkeleton(d).neck.p.y + 0.3 - eyeOf(o).y, 2);
+    step(s.w, { ...emptyInput(s.w), yaw: 0, pitch, weapon: 4, aim: true, fire: n % 2 === 1 });
+  }
+  expect(s.w.events.some((e) => e.type === 'beanbag' && e.zone === 'head')).toBe(true);
+  expect(d.hp).toBeLessThanOrEqual(0);
+  expect(d.state).toBe('down');
+  expect(s.w.events.filter((e) => e.type === 'down')).toMatchObject([{ dead: true }]);
+});
+
+test('shot in handcuffs: he goes down with his hands still behind him', () => {
+  const s = DOING.cuffed!();
+  HAPPENS['shot dead']!(s);
+  run(s.w, 4);
+  const [l, r] = [at(s, P.handL), at(s, P.handR)];
+  expect(Math.hypot(l.x - r.x, l.y - r.y, l.z - r.z)).toBeLessThan(0.3);
+  expect(him(s).state).toBe('down');
 });

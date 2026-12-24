@@ -441,6 +441,8 @@ export type Driver = {
   zapped?: Tased;
   /** Knocked flat by a car: when he has had enough of lying there (see `carHit.ts`). */
   floored?: number;
+  /** Shot while handcuffed: he goes down, and the cuffs stay on. */
+  inCuffs?: true;
   /** Hit in the seat or on the way out of the car: when he tumbles out of the door, limp (see `outOfTheSeat`). */
   fallOut?: number;
   settledLogged: boolean;
