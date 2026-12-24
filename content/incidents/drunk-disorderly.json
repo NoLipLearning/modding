@@ -185,7 +185,7 @@
         "calm": 1
       },
       "asHappened": "calm",
-      "say": ["Are you here for the wedding?", "He said I get the coaster. To keep."]
+      "say": ["Are you here for the wedding?", "I don't even know his last name."]
     },
     "lawyer": null
   },
@@ -651,8 +651,8 @@
             },
             {
               "who": "driver",
-              "say": "He's nervous. I had a guy in here one time, he threw up on the pool table, and they're still together.",
-              "acting": "judgmental, thumb, remembering@one time, gagging@threw up, proud@still together"
+              "say": "He's nervous. He's fine. They're always, I had one guy throw up. He's fine.",
+              "acting": "judgmental, thumb, remembering@one guy, gagging@throw up"
             }
           ],
           "next": "main_7"
@@ -727,6 +727,16 @@
         {
           "id": "tonight",
           "steps": [
+            {
+              "who": "driver",
+              "say": "Tonight. Okay. What time is it now?",
+              "acting": "confused"
+            },
+            {
+              "who": "officer",
+              "say": "Sir. How many?",
+              "acting": "driver:sheepish"
+            },
             {
               "who": "driver",
               "say": "I had two.",
@@ -1187,18 +1197,18 @@
             },
             {
               "who": "driver",
-              "say": "That's not my coat. She's spoken for.",
-              "acting": "mockShock, stop, whispering@spoken for"
+              "say": "That's not my coat. I had a, did I come in with a coat?",
+              "acting": "confused, stop"
             },
             {
               "who": "officer",
-              "say": "Who is?",
-              "acting": "driver:lovestruck"
+              "say": "I don't know, sir. Is it one of those?",
+              "acting": "driver:mockShock"
             },
             {
               "who": "driver",
-              "say": "I did them at eight. Very quiet couple.",
-              "acting": "lovestruck, whispering@quiet"
+              "say": "No, no. Those two are together. I did them at eight.",
+              "acting": "mockShock, whispering@together"
             }
           ],
           "next": "bar"
@@ -1458,7 +1468,7 @@
             },
             {
               "who": "bartender",
-              "say": "Fourteen years.",
+              "say": "Fourteen years I've been here.",
               "acting": "deadpan, count"
             }
           ],
@@ -1588,8 +1598,8 @@
                 "next": "walk_3"
               },
               {
-                "label": "Leave it for the mayor",
-                "say": "Leave it for the mayor",
+                "label": "Leave the drink, bud",
+                "say": "Leave the drink, bud",
                 "acting": "driver:proud",
                 "next": "walk_3"
               }

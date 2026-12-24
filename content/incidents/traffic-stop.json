@@ -2701,8 +2701,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I've got a feeling you're about to tell me.",
-              "acting": "sarcastic"
+              "say": "I don't know. I wasn't, I was driving.",
+              "acting": "irritated"
             }
           ],
           "next": "speed"
@@ -2785,8 +2785,8 @@
           "fork": {
             "choices": [
               {
-                "label": "You were the traffic, sir",
-                "say": "You were the traffic, sir.",
+                "label": "There wasn't any traffic, sir",
+                "say": "There wasn't any traffic, sir.",
                 "acting": "driver:offended",
                 "next": "speed_3"
               },
@@ -2962,7 +2962,7 @@
             {
               "who": "driver",
               "say": "It's a six-person, with the lights. He's very happy with it.",
-              "acting": "bragging, thisBig, proud@very happy"
+              "acting": "bragging"
             },
             {
               "who": "officer",
@@ -2972,7 +2972,17 @@
             {
               "who": "driver",
               "say": "You can ask him.",
-              "acting": "smug, thumb"
+              "acting": "smug"
+            },
+            {
+              "who": "officer",
+              "say": "Sir. Your license.",
+              "acting": "driver:irritated"
+            },
+            {
+              "who": "driver",
+              "say": "I'm getting it. It's in the, hang on. It's in the other one.",
+              "acting": "irritated"
             }
           ],
           "next": "license"
@@ -3050,8 +3060,8 @@
                 "next": "license_1a"
               },
               {
-                "label": "I'll tell him nothing. Sit tight",
-                "say": "I'll tell him nothing. Sit tight",
+                "label": "Just sit tight for me, sir",
+                "say": "Just sit tight for me, sir",
                 "acting": "driver:sulking",
                 "next": "license_1b"
               }

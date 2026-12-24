@@ -377,7 +377,7 @@ export function updateK9(world: World): void {
       if (world.t < k.at) return;
       // A call that is already over (or a suspect who has gone) doesn't need a dog.
       if (world.mission.ended || world.driver.escaped) return setPhase(world, 'gone');
-      radio(world, `${K9_NAME} on scene. ${DOG_NAME} is going to have a sniff round the vehicle.`);
+      radio(world, `${K9_NAME} on scene. ${DOG_NAME} is gonna take a walk around the car.`);
       world.events.push({ t: world.t, type: 'k9', result: 'arrived' });
       k.path = [ring(world)[0]!];
       setPhase(world, 'approach');

@@ -834,8 +834,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Saved it from what?",
-              "acting": "disbelief, openUp"
+              "say": "It was not on fire!",
+              "acting": "offended, openUp"
             }
           ],
           "next": "main"
@@ -1233,8 +1233,8 @@
           "steps": [
             {
               "who": "otherMan",
-              "say": "P, U, S, H.",
-              "acting": "proud"
+              "say": "You didn't write anything down.",
+              "acting": "suspicious"
             },
             {
               "who": "driver",
@@ -1267,6 +1267,16 @@
               "who": "officer",
               "say": "Did anybody hit anybody?",
               "acting": "driver:innocent, otherMan:evasive"
+            },
+            {
+              "who": "driver",
+              "say": "He took my food. That's what happened.",
+              "acting": "stubborn"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. But did anybody get hit?",
+              "acting": "driver:sulking, otherMan:evasive"
             },
             {
               "who": "driver",
@@ -1461,8 +1471,8 @@
                 "next": "whose_5"
               },
               {
-                "label": "Did you name it?",
-                "say": "Did you name it?",
+                "label": "Did you mark it or anything?",
+                "say": "Did you mark it or anything?",
                 "acting": "driver:embarrassed, otherMan:judgmental",
                 "next": "whose_4a"
               }
@@ -1477,13 +1487,13 @@
             },
             {
               "who": "driver",
-              "say": "No.",
-              "acting": "embarrassed"
+              "say": "Mark it? No. Who marks it?",
+              "acting": "confused"
             },
             {
               "who": "otherMan",
-              "say": "He named it.",
-              "acting": "judgmental"
+              "say": "You just, you know which one's yours.",
+              "acting": "stubborn"
             }
           ],
           "next": "tray"
@@ -1671,6 +1681,11 @@
               "who": "patron2",
               "say": "That's just his face.",
               "acting": "caught"
+            },
+            {
+              "who": "patron",
+              "say": "He's been like that all day.",
+              "acting": "deadpan, slowNod"
             }
           ],
           "next": "tray_6"
@@ -1696,6 +1711,11 @@
               "who": "patron2",
               "say": "He's fine. He's just laying down.",
               "acting": "forcedSmile, wave"
+            },
+            {
+              "who": "patron",
+              "say": "He's been like that all day.",
+              "acting": "deadpan, slowNod"
             }
           ],
           "next": "tray_6"
@@ -1703,11 +1723,6 @@
         {
           "id": "tray_6",
           "steps": [
-            {
-              "who": "patron",
-              "say": "He's been like that all day.",
-              "acting": "deadpan, slowNod"
-            },
             {
               "who": "patron2",
               "say": "He's old. He's an old dog.",
@@ -1759,8 +1774,8 @@
                 "next": "tray_15"
               },
               {
-                "label": "That's an impressive dog",
-                "say": "That's an impressive dog",
+                "label": "How is he not sick?",
+                "say": "How is he not sick?",
                 "acting": "patron2:proud, otherMan:devastated",
                 "next": "tray_14a"
               }
