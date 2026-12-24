@@ -232,3 +232,7 @@ costs you time, in the form "do this, because that happened".
 - When several choices lead back to the same next line, read that line after each of them: about 70 answers fitted only the question the officer
   used to ask by himself (Dec 23). Give a choice its own answer, or skip the line that no longer fits. After rewriting a talk, run
   `EVERY_CHOICE=all npx vitest run -c vitest.qa.config.ts everyChoice` (about 20 minutes): it walks to every choice of every call.
+- Fires (Dec 24): `sim/src/fireWays.ts` decides how a fire spreads from what is burning (tyres off cars, a wall of flame on grass and gas, embers from
+  the rest) and `pickFight` in `fireCrew.ts` how the crew fights it. Anything that knocks people over goes through `bowlOver` in `carHit.ts`, which
+  works on every kind of person. A test about the hoses must call `setFight(w, 'hoses')` first, because the crew may bring foam. And a limp body can
+  come to rest pressed into a wall: whoever gets up must do so on the last clear floor (`clear` on a firefighter).

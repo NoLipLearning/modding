@@ -189,7 +189,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
   const ways = createWaysView(scene);
   let cuts: Cut[] = [];
 
-  /** Preview only: less smoke, to see the idea. */
+  /** Foam smothers it: less smoke to see through. */
   let thin = 1;
   const owed: Record<string, number> = {};
   /** How many of something to make now, at `rate` a second. */
@@ -330,10 +330,10 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
   }
 
   /** The fire that runs: flames all along it, and smoke coming off it. */
-  function drawTrail(f: Frame, dt: number): void {
+  function drawTrail(f: Frame, dt: number, eye: { x: number; z: number }): void {
     const line = [...(f.fireLines ?? []), ...(f.fireWays?.bits ?? [])];
     trail.draw(line, f.t, cuts);
-    ways.draw(f);
+    ways.draw(f, eye);
     const bits = line.length / 3;
     for (let n = bits ? due('trail', Math.min(7, bits * 0.5), dt) : 0; n > 0; n--) {
       const k = Math.floor(rnd() * bits) * 3;
@@ -397,7 +397,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
         slot: fireSlot(i),
         open,
       });
-      if (m.y) h.root.position.y = m.y;
+      if (m.y) h.root.position.y += m.y;
       if (dt <= 0) return;
       if (legs && grid && !grid.dry && grid.depthAt(m.x, m.z) > 0.006)
         for (let n = due(`f${i}`, 5, dt); n > 0; n--) {
@@ -543,15 +543,22 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       if (gap < 0 || gap > 0.6) restart();
       const dt = gap > 0 && gap <= 0.6 ? Math.min(gap, 0.1) : 0;
       const busy =
-        f.fires || f.fireLines || f.fireCrew || drops.count() || puffs.count() || (grid && !grid.dry);
+        f.fires ||
+        f.fireLines ||
+        f.fireWays ||
+        f.fireCrew ||
+        drops.count() ||
+        puffs.count() ||
+        (grid && !grid.dry);
       if (!busy && !crew.some((h) => h.root.visible)) {
         for (const x of flames) x.draw.group.visible = x.scorch.visible = false;
+        ways.draw(f, eye);
         return;
       }
       cuts = cutsOf(f);
-      thin = f.fireWays ? 0.22 : 1;
+      thin = f.fireWays?.foamy ? 0.45 : 1;
       drawFires(f, dt, eye);
-      drawTrail(f, dt);
+      drawTrail(f, dt, eye);
       drawCrew(f, dt);
       drawWater(f, dt, eye);
       puffs.update(dt, eye, cuts);

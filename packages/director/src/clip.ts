@@ -36,6 +36,8 @@ function weight(e: SimEvent): number {
     case 'stab':
       return e.hit ? 7 : 3;
     case 'carHit':
+      // A tyre, the roof gun, foam: funny, but there are a lot of them.
+      if (/^(tyre|cannon|foam|blanket)$/.test(e.car)) return 3;
       return e.kind === 'hit' ? 9 : 5;
     case 'carCrash':
       return 6;

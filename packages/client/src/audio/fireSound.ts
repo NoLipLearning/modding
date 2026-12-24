@@ -70,6 +70,12 @@ export function createFireSound(): {
       beat = b;
       for (const x of f.fires ?? [])
         if (!x.own && x.out === undefined) sfx.fireBurn({ x: x.x, y: x.y + 0.5, z: x.z });
+      // Rubber on tarmac, on fire.
+      for (const o of f.fireWays?.tyres ?? []) {
+        const d = synth.out({ x: o.x, y: 0.4, z: o.z });
+        synth.noiseSwell(d, 260, 'bandpass', 0.8, 0.05 * o.speed);
+        synth.noiseSwell(d, 1100, 'bandpass', 0.5, 0.05);
+      }
       const jets = f.fireCrew?.jets ?? [];
       if (!jets.length) return;
       // One hiss for all the hoses, where they are between them.
@@ -80,6 +86,9 @@ export function createFireSound(): {
       }
       const d = synth.out(mid);
       const k = 0.6 + 0.2 * jets.length;
+      // The gun on the roof roars; foam only fizzes.
+      if (jets.some((j) => j.man >= 20)) synth.noiseSwell(d, 180, 'lowpass', 0.7, 0.3);
+      if (f.fireWays?.foamy) return synth.noiseSwell(d, 5200, 'bandpass', 0.4, 0.14 * k);
       synth.noiseSwell(d, 3200, 'bandpass', 0.5, 0.16 * k);
       synth.noiseSwell(d, 700, 'bandpass', 0.7, 0.12 * k);
     },

@@ -137,7 +137,7 @@ export const CRITTER_TAG = 'critter:';
 export const critterIndex = (tag: string): number =>
   tag.startsWith(CRITTER_TAG) ? Number(tag.slice(CRITTER_TAG.length)) : -1;
 
-const alive = (c: Critter) => c.st !== 'dead';
+export const alive = (c: Critter) => c.st !== 'dead';
 export const crittersUp = (w: World): number => (w.critters?.list ?? []).filter(alive).length;
 /** How many are still to be dealt with. */
 export const crittersLeft = (w: World): number =>

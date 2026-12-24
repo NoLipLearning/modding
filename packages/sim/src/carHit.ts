@@ -155,7 +155,7 @@ export function strikePeople(world: World, car: Vehicle): boolean {
 
 function note(
   world: World,
-  car: Vehicle,
+  car: { id: string },
   p: OnFoot,
   kind: 'tap' | 'hit',
   speed: number,
@@ -203,7 +203,7 @@ export function reel(
 export const reeling = (world: World, id: string): boolean => (world.reels?.[id]?.until ?? -1) > world.t;
 
 /** What a tap does to whatever they were in the middle of. */
-function startle(world: World, p: OnFoot): void {
+export function startle(world: World, p: OnFoot): void {
   if (p.kind === 'civ') world.civilians[p.i]!.stagger = CAR_HIT.reel;
   else if (p.kind === 'suspect')
     asSuspect(world, p.i, () => {
@@ -329,6 +329,44 @@ function sweep(
       rng.range(1, 3.5),
     );
 }
+
+/**
+ * Bowled over by something that is not a car: a burning tyre, a water cannon, wet foam underfoot. The same
+ * fall as a car hit for everybody, and nobody is hurt by it: they all get up again.
+ */
+export function bowlOver(
+  world: World,
+  p: OnFoot,
+  dir: { x: number; z: number },
+  speed: number,
+  by: 'tyre' | 'cannon' | 'foam' | 'blanket',
+): void {
+  const vel = { x: dir.x, y: 0.4, z: dir.z };
+  const side = world.rngFx.next() < 0.5 ? 1 : -1;
+  const at = side > 0 ? P.kneeR : P.kneeL;
+  if (world.reels) delete world.reels[p.id];
+  if (p.kind === 'suspect') {
+    const d = p.i ? world.extras[p.i - 1]! : world.driver;
+    throwSuspect(world, p.i, at, Math.max(0, Math.min(2, d.hp - 1)));
+  } else if (p.kind === 'officer') {
+    dropPerson(world, p.id, 'fall', { thrown: { vel, at } });
+    officerFalls(world, world.officers[p.i]!, undefined, BOWLED_S);
+  } else {
+    const dmg = p.kind === 'civ' ? Math.max(0, Math.min(2, world.civilians[p.i]!.hp - 1)) : 2;
+    hitCivilian(world, p.id, 'leg', dmg, 'driver', 'car', {
+      part: 7,
+      dir: vel,
+      thrown: { vel, at },
+      dead: false,
+    });
+  }
+  const rd =
+    p.kind === 'suspect' ? (p.i ? world.extras[p.i - 1]! : world.driver).ragdoll : world.bodies?.[p.id]?.rd;
+  if (rd) sweep(world, rd, dir, side, speed, 0.3);
+  note(world, { id: by }, p, 'hit', speed, dir, false);
+}
+/** An officer is back up sooner than after a car (s). */
+const BOWLED_S = 2.2;
 
 /** Returns true when it killed him. */
 function throwSuspect(world: World, i: number, at: number, dmg: number): boolean {

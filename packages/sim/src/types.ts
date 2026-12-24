@@ -728,7 +728,7 @@ export type Frame = {
     out?: number;
     own?: true;
   }[];
-  /** Preview only: other ways to spread and to fight (`fireWays.ts`). */
+  /** Burning ground, embers, tyres, foam and the blanket (`fireWays.ts`). */
   fireWays?: import('./fireWays').WaysFrame;
   /** Fire running along the ground (`fireLines.ts`): x, z and how high it burns, over and over. */
   fireLines?: number[];

@@ -8,12 +8,14 @@ import {
   hordeCivilians,
   issueCommand,
   lightFire,
+  setFight,
   spawnAmbient,
   step,
   type World,
 } from '../src/index';
 import type { Vec3 } from '@ci/shared';
 import { hitCivilian } from '../src/combat';
+import { waysOf } from '../src/fireWays';
 import { eyeOf } from '../src/player';
 import { raycast } from '../src/raycast';
 import { findPath, walkable } from '../src/nav';
@@ -349,6 +351,47 @@ describe.each(LIMP.filter((p) => p !== 'rioter' && !p.includes('suspect')))('aft
     const r = runInto(who, 7, 10);
     expect(['down', 'prone', 'out']).not.toContain(r.c.state());
     expect(r.w.bodies ?? {}).toEqual({});
+  });
+});
+
+/** Dec 24: a burning car's tyres roll through whoever is there, and embers land on anybody's hat. */
+describe.each(Object.keys(PEOPLE))('fire and: %s', (who) => {
+  const out = () => {
+    const c = PEOPLE[who]!();
+    setFight(c.w, 'hoses');
+    const { spot } = openRoad(c.w);
+    Object.assign(c.who.pos, spot);
+    if (who === 'K9 handler') Object.assign(c.w.k9!.dog.pos, { x: spot.x + 1.8, z: spot.z });
+    const id = who === 'suspect' ? 'suspect:0' : who === 'second suspect' ? 'suspect:1' : c.aimed!;
+    return { c, id, w: c.w, spot };
+  };
+  test('a burning tyre takes their legs, and they get up from it', () => {
+    const { c, w, spot } = out();
+    // Right behind them: somebody with somewhere to be would have walked on.
+    waysOf(w).tyres.push({
+      x: spot.x,
+      z: spot.z - 0.7,
+      yaw: 0,
+      roll: 0,
+      speed: 5,
+      from: w.t,
+      drop: 0,
+      of: -1,
+      hit: [],
+    });
+    run(w, 0.6);
+    expect(['down', 'prone', 'out']).toContain(c.state());
+    if (who === 'rioter' || who.includes('suspect')) return;
+    run(w, 11);
+    expect(['down', 'out']).not.toContain(c.state());
+  });
+  test.skipIf(who === 'K9 dog')('an ember on the hat: they stumble about with it, on their feet', () => {
+    const { c, w, id, spot } = out();
+    waysOf(w).embers.push({ x: spot.x, y: 1.6, z: spot.z, vx: 0, vy: 0, vz: 0, from: w.t, t: 0.05, of: -1 });
+    run(w, 0.3);
+    expect(w.frames.at(-1)!.fireWays!.hats.map((h) => h.id)).toEqual([id]);
+    if (who !== 'firefighter') expect(w.frames.at(-1)!.reels?.[id]).toBeDefined();
+    expect(['down', 'prone', 'out']).not.toContain(c.state());
   });
 });
 

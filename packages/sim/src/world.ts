@@ -70,6 +70,7 @@ import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } f
 import { updateEms } from './ems';
 import { civOf, HIDDEN_Y, suspectOf } from './emsPatient';
 import { updateFires } from './fires';
+import { waysHash } from './fireWays';
 import { updateSmoke } from './smoke';
 import { updateFireCrew } from './fireCrew';
 import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
@@ -879,6 +880,7 @@ export function stateHash(world: World): string {
       : []),
     ...(world.fires ?? []).flatMap((f) => [f.x, f.z, f.heat, f.outAt ?? -1]),
     ...(world.fireLines ?? []).flatMap((l) => [l.id, ...l.lit]),
+    ...(world.fireWays ? waysHash(world.fireWays) : []),
     ...(world.fireCrew
       ? [world.fireCrew.phase, ...world.fireCrew.men.flatMap((m) => [m.act, m.pos.x, m.pos.z, m.yaw])]
       : []),

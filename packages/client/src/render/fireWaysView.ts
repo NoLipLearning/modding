@@ -3,8 +3,12 @@ import { jetAt, type Frame } from '@ci/sim';
 import { HOT, lump } from './flames';
 import { buildHold } from './carryKit';
 import { toon } from './style';
+import { groundY } from './terrain';
 
-/** Preview only: how the other ways to spread and to fight look (`fireWays.ts` in the rules). */
+/**
+ * Burning tyres, embers and hats, foam, the picnic blanket and the gun on the roof (`fireWays.ts` in the
+ * rules says where). Burning ground is drawn with the lines of fire (`fireTrail.ts`).
+ */
 const FOAM = 700;
 const EMBER = 160;
 const N = 14;
@@ -25,7 +29,7 @@ export function createWaysView(scene: THREE.Object3D) {
     EMBER,
   );
   flame.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(EMBER * 3).fill(1), 3);
-  const tyres = Array.from({ length: 5 }, () => {
+  const tyres = Array.from({ length: 8 }, () => {
     const g = new THREE.Group();
     const m = new THREE.Mesh(
       new THREE.TorusGeometry(0.27, 0.115, 10, 20).rotateY(Math.PI / 2),
@@ -65,6 +69,7 @@ export function createWaysView(scene: THREE.Object3D) {
   gun.rotation.order = 'YXZ';
   gun.visible = false;
   scene.add(sheet, gun);
+  const all = [foam, flame, sheet, gun, ...tyres];
   const mat = new THREE.Matrix4();
   const at = new THREE.Vector3();
   const q = new THREE.Quaternion();
@@ -73,9 +78,14 @@ export function createWaysView(scene: THREE.Object3D) {
   const tint = new THREE.Color();
 
   return {
-    draw(f: Frame) {
+    /** `eye`: whose own hat is not drawn, a hand's breadth over the lens. */
+    draw(f: Frame, eye: { x: number; z: number }) {
       const w = f.fireWays;
-      if (!w) return;
+      if (!w) {
+        for (const o of all) o.visible = false;
+        return;
+      }
+      foam.visible = flame.visible = true;
       const t = f.t;
       let n = 0;
       const ball = (x: number, y: number, z: number, r: number, flat = 1) => {
@@ -84,13 +94,14 @@ export function createWaysView(scene: THREE.Object3D) {
       };
       for (let i = 0; i < w.foam.length; i += 3) {
         const [x, z, r] = [w.foam[i]!, w.foam[i + 1]!, w.foam[i + 2]!];
+        const y = groundY(x, z);
         const wob = 1 + 0.03 * Math.sin(t * 2 + i);
-        ball(x, r * 0.12, z, r * 0.75 * wob, 0.8);
+        ball(x, y + r * 0.12, z, r * 0.75 * wob, 0.8);
         for (let k = 0; k < 4; k++) {
           const a = k * 1.57 + rnd(i, 9) * 6;
           ball(
             x + Math.cos(a) * r * 0.42,
-            r * (0.15 + 0.3 * rnd(i, k)),
+            y + r * (0.15 + 0.3 * rnd(i, k)),
             z + Math.sin(a) * r * 0.42,
             r * (0.34 + 0.2 * rnd(i, k + 5)) * wob,
           );
@@ -103,6 +114,7 @@ export function createWaysView(scene: THREE.Object3D) {
               const u = (((k + t * 26) / 26) % 1) * j.t;
               const p = jetAt(j, u);
               const r = 0.07 + (u / j.t) * 0.2 * (0.6 + 0.6 * rnd(k, 1));
+              p.y += groundY(j.x, j.z);
               ball(p.x + (rnd(k, 2) - 0.5) * r, p.y + (rnd(k, 3) - 0.5) * r, p.z + (rnd(k, 4) - 0.5) * r, r);
             }
       foam.count = n;
@@ -124,17 +136,26 @@ export function createWaysView(scene: THREE.Object3D) {
           flame.setColorAt(n++, tint.copy(HOT[Math.floor(c)]!));
         }
       };
-      w.embers.forEach((x, i) => lick(x.x, x.y, x.z, x.big, i));
+      w.embers.forEach((x) => lick(x.x, x.y + groundY(x.x, x.z), x.z, 0.5, x.n % 97));
+      w.hats.forEach((h, i) => {
+        if (Math.hypot(h.x - eye.x, h.z - eye.z) > 0.5)
+          lick(h.x, 1.45 + groundY(h.x, h.z), h.z, 0.85, 100 + i);
+      });
       tyres.forEach((g, i) => {
         const o = w.tyres[i];
         g.visible = !!o;
         if (!o) return;
-        g.position.set(o.x, 0.385 + Math.abs(Math.sin(o.roll * 0.7)) * 0.1 * Math.min(1, o.speed / 3), o.z);
+        const y = groundY(o.x, o.z);
+        g.position.set(
+          o.x,
+          y + 0.385 + Math.abs(Math.sin(o.roll * 0.7)) * 0.1 * Math.min(1, o.speed / 3),
+          o.z,
+        );
         g.rotation.order = 'YXZ';
         g.rotation.set(0, o.yaw, Math.sin(t * 5) * 0.12 + Math.max(0, 1 - o.speed) * 1.3);
         g.children[0]!.rotation.x = o.roll;
-        lick(o.x, 0.5, o.z, 0.75, 40 + i, 1.3);
-        lick(o.x - Math.sin(o.yaw) * 0.35, 0.35, o.z - Math.cos(o.yaw) * 0.35, 0.6, 50 + i);
+        lick(o.x, y + 0.5, o.z, 0.75, 40 + i, 1.3);
+        lick(o.x - Math.sin(o.yaw) * 0.35, y + 0.35, o.z - Math.cos(o.yaw) * 0.35, 0.6, 50 + i);
       });
       flame.count = n;
       flame.instanceMatrix.needsUpdate = flame.instanceColor!.needsUpdate = true;
@@ -144,6 +165,7 @@ export function createWaysView(scene: THREE.Object3D) {
       if (b) {
         const p = cloth.attributes.position!;
         const [sn, cs] = [Math.sin(b.yaw), Math.cos(b.yaw)];
+        const wide = 2.1 * (0.32 + 0.68 * b.open);
         const under = f.fires?.find((x) => x.out === undefined && Math.hypot(x.x - b.x, x.z - b.z) < 1.2);
         for (let i = 0; i < p.count; i++) {
           const u = ((i % (N + 1)) / N) * 2 - 1;
@@ -160,8 +182,9 @@ export function createWaysView(scene: THREE.Object3D) {
             mid * mid * lump * (1 + 0.35 * Math.sin(t * 13 + u * 5) * Math.cos(t * 9 + v * 6)) +
             0.03 * Math.sin(u * 13 + v * 7);
           const y = held + (Math.max(0.03, lain) - held) * b.down;
-          const [x, z] = [u * 2.1 * (1 - 0.05 * mid), v * 2.1];
-          p.setXYZ(i, b.x + x * cs + z * sn, y, b.z - x * sn + z * cs);
+          const [x, z] = [u * wide * (1 - 0.05 * mid), v * wide];
+          const [px, pz] = [b.x + x * cs + z * sn, b.z - x * sn + z * cs];
+          p.setXYZ(i, px, y + groundY(px, pz), pz);
         }
         p.needsUpdate = true;
         cloth.computeVertexNormals();
@@ -169,7 +192,7 @@ export function createWaysView(scene: THREE.Object3D) {
       const j = f.fireCrew?.jets.find((x) => x.man === 21);
       gun.visible = !!j;
       if (j) {
-        gun.position.set(j.x, j.y, j.z);
+        gun.position.set(j.x, j.y + groundY(j.x, j.z), j.z);
         gun.rotation.set(-Math.atan2(j.vy, Math.hypot(j.vx, j.vz)), Math.atan2(j.vx, j.vz), 0);
         gun.translateZ(-0.7);
       }

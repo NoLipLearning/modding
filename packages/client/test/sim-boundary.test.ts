@@ -267,7 +267,7 @@ const ALLOWED = new Set([
 
 /** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films, others.ts sends for an ambulance. */
 const PREVIEW_ONLY: Record<string, string[]> = {
-  '../src/preview/fire.ts': ['lightFire', 'doomCrew'],
+  '../src/preview/fire.ts': ['lightFire', 'doomCrew', 'setFight'],
   '../src/preview/carHit.ts': ['lightFire', 'issueCommand', 'carBlocked'],
   '../src/preview/others.ts': ['stepAll', 'lightFire', 'issueCommand'],
   '../src/preview/medics.ts': ['issueCommand', 'stagePatient'],

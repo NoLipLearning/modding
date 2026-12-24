@@ -1,8 +1,8 @@
 // PREVIEW ONLY: the fire department at work, on a real level with the real rules.
 // /fire.html?t=20&from=8,3,9&look=0,1,0 (seconds after it is lit; the camera, from the fire)
-// &call=bar-fight&who=patron (someone in that call as they cough) &lineup=1 (the twelve side by side) &level=route9 &cause=car|bin|pump &fx=1 (the bodycam look) &seed=1 &xz=11,-1.7 (exactly there; a third number is how high) &day=1 &lose=1 (it beats them); window.frameAt(seconds) plays on.
+// &call=bar-fight&who=patron (someone in that call as they cough) &lineup=1 (the twelve side by side) &level=route9 &cause=car|bin|pump &fx=1 (the bodycam look) &seed=1 &xz=11,-1.7 (exactly there; a third number is how high) &day=1 &lose=1 (it beats them) &fight=cannon|foam|blanket|hoses (instead of what they would pick); window.frameAt(seconds) plays on.
 import { buildCatalog } from '@ci/shared';
-import { createWorld, doomCrew, emptyInput, lightFire, newWays, step } from '@ci/sim';
+import { createWorld, doomCrew, emptyInput, lightFire, setFight, step } from '@ci/sim';
 import { QUALITY } from '../quality';
 import { createBloodSplats } from '../render/bloodSplats';
 import { poolOutline, startPool } from '../render/bloodTrail';
@@ -46,9 +46,8 @@ const at = spot
   ? { x: spot[0]!, y: spot[2] ?? 0, z: spot[1]! }
   : { x: by.x + near[0], y: 0, z: by.z + near[1] };
 lightFire(w, { ...at, size: Number(q.get('size') ?? 1.2), cause: (q.get('cause') ?? 'bin') as 'bin' });
-if (q.has('spread') || q.has('fight'))
-  w.fireWays = newWays((q.get('spread') ?? 'line') as 'line', (q.get('fight') ?? 'hoses') as 'hoses');
 const t0 = w.t;
+let told = false;
 let seen = w.events.length;
 /** Milliseconds each picture's `applyFrame` took. */
 const cost: number[] = [];
@@ -111,6 +110,10 @@ if (q.has('blood')) {
 const frameAt = (t: number): void => {
   while (w.t < t0 + t) {
     if (q.has('lose')) doomCrew(w);
+    if (q.has('fight') && !told && w.fireCrew?.men.length) {
+      setFight(w, q.get('fight') as 'foam');
+      told = true;
+    }
     step(w, emptyInput(w));
     for (; seen < w.events.length; seen++) views.officerAct(w.events[seen]!);
     const a = performance.now();
@@ -144,7 +147,7 @@ const frameAt = (t: number): void => {
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
   cam.lookAt(at.x + lx, ly, at.z + lz);
-  post.smoke = w.fireWays ? null : smokeSeen(w.frames.at(-1), cam);
+  post.smoke = smokeSeen(w.frames.at(-1), cam);
   out.render(views.scene, cam, post, 1 / 30);
 };
 Object.assign(window, { frameAt, world: w, cost, gl: out.gl });

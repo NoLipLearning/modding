@@ -142,6 +142,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     ...(a.critters ? { critters: a.critters } : {}),
     ...(a.fires ? { fires: a.fires } : {}),
     ...(a.fireLines ? { fireLines: a.fireLines } : {}),
+    ...(a.fireWays ? { fireWays: lerpWays(a.fireWays, b.fireWays, k) } : {}),
     ...(a.fireCrew ? { fireCrew: lerpCrew(a.fireCrew, b.fireCrew, k) } : {}),
   };
 }
@@ -172,6 +173,39 @@ function lerpFleet(
       const n = b?.drones.find((x) => x.kind === d.kind);
       return n ? { ...d, pos: lv(d.pos, n.pos, k), yaw: d.yaw + wrapAngle(n.yaw - d.yaw) * k } : d;
     }),
+  };
+}
+
+/** What flies, rolls and gets carried moves between two frames; the rest stays as recorded. */
+function lerpWays(
+  a: NonNullable<Frame['fireWays']>,
+  b: Frame['fireWays'],
+  k: number,
+): NonNullable<Frame['fireWays']> {
+  if (!b) return a;
+  const s = b.sheet;
+  return {
+    ...a,
+    embers: a.embers.map((e) => {
+      const n = b.embers.find((x) => x.n === e.n);
+      return n ? { ...e, x: lerp(e.x, n.x, k), y: lerp(e.y, n.y, k), z: lerp(e.z, n.z, k) } : e;
+    }),
+    tyres: a.tyres.map((o) => {
+      const n = b.tyres.find((x) => x.n === o.n);
+      return n ? { ...o, x: lerp(o.x, n.x, k), z: lerp(o.z, n.z, k), roll: lerp(o.roll, n.roll, k) } : o;
+    }),
+    ...(a.sheet && s
+      ? {
+          sheet: {
+            ...a.sheet,
+            x: lerp(a.sheet.x, s.x, k),
+            z: lerp(a.sheet.z, s.z, k),
+            y: lerp(a.sheet.y, s.y, k),
+            down: lerp(a.sheet.down, s.down, k),
+            open: lerp(a.sheet.open, s.open, k),
+          },
+        }
+      : {}),
   };
 }
 

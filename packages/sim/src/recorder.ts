@@ -388,7 +388,7 @@ export function recordFrame(world: World): void {
         }
       : {}),
     ...(world.fires?.length ? { fires: fireFrame(world) } : {}),
-    ...(world.fireWays ? { fireWays: waysFrame(world)! } : {}),
+    ...(world.fireWays ? { fireWays: waysFrame(world) } : {}),
     ...(world.fireLines?.length ? { fireLines: lineFrame(world) } : {}),
     // (Whoever was shot is still lying there after the engine has left without them.)
     ...(world.fireCrew &&
