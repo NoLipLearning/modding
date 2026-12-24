@@ -39,7 +39,16 @@ export type Hairdo = (typeof HAIRDOS)[number];
 export type Outfit = (typeof OUTFITS)[number];
 
 /** Hats that come off on a head hit. */
-export const HATS = ['cap', 'visor', 'beanie', 'hardhat', 'headlamp', 'fireHelmet', 'chiefHelmet'] as const;
+export const HATS = [
+  'cap',
+  'visor',
+  'beanie',
+  'hardhat',
+  'headlamp',
+  'fireHelmet',
+  'chiefHelmet',
+  'santa',
+] as const;
 export type Hat = (typeof HATS)[number];
 
 /** How dispatch says it ("red cap", "a bathrobe"), for descriptions. */
@@ -67,6 +76,7 @@ export const HAT_WORDS: Record<Hat, string> = {
   visor: 'visor',
   beanie: 'beanie',
   hardhat: 'hard hat',
+  santa: 'Santa hat',
   headlamp: 'headlamp',
   fireHelmet: 'fire helmet',
   chiefHelmet: 'white fire helmet',

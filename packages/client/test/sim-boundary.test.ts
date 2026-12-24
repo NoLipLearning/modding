@@ -271,7 +271,7 @@ const PREVIEW_ONLY: Record<string, string[]> = {
   '../src/preview/menuFilm.ts': ['POSE_KEYS', 'pose'],
 };
 /** Preview pages that stand people and cars somewhere before filming. Never the game's own files. */
-const PREVIEW_STAGES = ['../src/preview/fleet.ts', '../src/preview/carHit.ts'];
+const PREVIEW_STAGES = ['../src/preview/fleet.ts', '../src/preview/carHit.ts', '../src/preview/bank.ts'];
 
 function simImports(src: string): string[] {
   const out: string[] = [];

@@ -339,6 +339,18 @@ function hat(kind: Hat, g: THREE.Object3D, color: number, add: Add): void {
       one.rotation.x = -0.16;
       break;
     }
+    case 'santa': {
+      // A party-bag one: a fat wool brim, a cone that gives up halfway, and a bobble hanging off the side.
+      const wool = 0xf2eee4;
+      const red = 0xc4161c;
+      cap(red, 0.016);
+      band(wool, 0.036, EDGE_Y + 0.014, 0.044);
+      add(cyl(0.066, 0.108, 0.075, 16), red, g, 0.006, top - 0.002, back - 0.012).rotation.z = -0.18;
+      add(cyl(0.037, 0.068, 0.085, 12), red, g, 0.042, top + 0.052, back - 0.018).rotation.z = -0.75;
+      add(cyl(0.018, 0.04, 0.1, 10), red, g, 0.115, top + 0.056, back - 0.02).rotation.z = -1.85;
+      add(new THREE.IcosahedronGeometry(0.038, 1), wool, g, 0.172, top + 0.03, back - 0.02);
+      break;
+    }
     case 'headlamp':
       band(0x1c1c20, 0.006, EDGE_Y + 0.012, 0.026);
       add(cyl(0.03, 0.034, 0.03, 14), 0x2a2a30, g, 0, EDGE_Y + 0.012, back + d + 0.016).rotation.x =

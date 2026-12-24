@@ -100,10 +100,16 @@ describe('hats', () => {
 });
 
 describe('worn things', () => {
-  // Not fire, and not what is on a wrist or the head (hats, above).
-  const ON_TRUNK = WEAR_KINDS.filter((k) => !/flame|smoulder|wristband|headlamp/.test(k));
-  /** How much of it may be inside: the foot of a collar rests in the shoulders, a gown ends at the arms. */
-  const REST: Record<string, number> = { neckBrace: 0.22, headphones: 0.1, gownTop: 0.1, waistGrip: 0.05 };
+  // Not fire, and not what is on a wrist, the face or the head (hats, above).
+  const ON_TRUNK = WEAR_KINDS.filter((k) => !/flame|smoulder|wristband|headlamp|fakeBeard/.test(k));
+  /** How much of it may be inside: the foot of a collar rests in the shoulders, a gown ends at the arms, a stain is half in the shirt. */
+  const REST: Record<string, number> = {
+    neckBrace: 0.22,
+    headphones: 0.1,
+    gownTop: 0.1,
+    waistGrip: 0.05,
+    dyed: 0.3,
+  };
   it.each(ON_TRUNK)('%s lies on every body, not in it', (kind) => {
     const bad: string[] = [];
     for (const sex of ['m', 'f'] as const)

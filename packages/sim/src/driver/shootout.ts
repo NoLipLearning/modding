@@ -8,6 +8,7 @@ import { DT, type Driver, type World } from '../types';
 import { windupReady, windupSeconds } from '../tells';
 import { chase, driverSay, dropGun, setState } from './actions';
 import { SHOOTER_HIT } from './yelps';
+import { endDoing } from '../stage';
 
 /**
  * Plan 13 step 7: shootouts. On a call marked `shootout`, an armed suspect with a gun fights from
@@ -377,18 +378,48 @@ function mayAdvance(world: World, d: Driver): boolean {
   return !holder || holder === d || holder.shooter?.phase === 'advance';
 }
 
+/** The gun is in his hand and he means it. The first round still waits for the tell. */
+export function drawn(world: World, d: Driver, i: number): void {
+  d.toldAt = world.t;
+  world.events.push({ t: world.t, type: 'reveal', item: 'gun', ...(i > 0 ? { si: i } : {}) });
+  // The one he has been holding all along is that same gun, not a second one.
+  endDoing(world, d, false);
+  if (d.stage) delete d.stage.hold;
+  d.gunOut = true;
+  d.state = 'armed';
+  d.t = 0;
+  d.beatDone = true;
+  d.fireCd = d.firstShot;
+}
+
+/** Holding a gun that everybody can see, without having aimed it at anyone yet (the stage's `hold`). */
+export const holdsGun = (d: Driver): boolean => d.stage?.hold === 'pistol';
+
 /** A shootout call opens hot: every suspect who means to fight already has his gun out. */
 export function startShootout(world: World): void {
-  if (!world.incident.shootout || world.opts.rideAlong) return;
+  if (world.incident.shootout !== true || world.opts.rideAlong) return;
   [world.driver, ...world.extras].forEach((d, i) => {
     if (d.intent !== 'fight') return;
-    // The gun in his hand is the tell: no shot before TELL_S from here.
-    d.toldAt = world.t;
-    world.events.push({ t: world.t, type: 'reveal', item: 'gun', ...(i > 0 ? { si: i } : {}) });
-    d.gunOut = true;
-    d.state = 'armed';
-    d.t = 0;
+    drawn(world, d, i);
     d.exitAt = 0;
-    d.beatDone = true;
   });
+}
+
+/** Everyone still on his feet who came to fight goes for it now (a call whose shootout comes `later`). */
+export function breakOut(world: World): void {
+  if (!world.incident.shootout || world.opts.rideAlong) return;
+  [world.driver, ...world.extras].forEach((d, i) => {
+    if (d.intent !== 'fight' || d.state !== 'standing' || d.beatDone || d.hp <= 0 || d.ragdoll) return;
+    if (d.extra?.unarmed) return;
+    drawn(world, d, i);
+  });
+}
+
+/** Once a tick on such a call: one gun out, or one round fired by anybody, and it is on. */
+export function updateBreakOut(world: World): void {
+  if (world.incident.shootout !== 'later') return;
+  let on = [world.driver, ...world.extras].some((d) => d.gunOut);
+  for (let i = world.events.length - 1; !on && i >= 0 && world.events[i]!.t >= world.t - DT / 2; i--)
+    on = world.events[i]!.type === 'shot';
+  if (on) breakOut(world);
 }

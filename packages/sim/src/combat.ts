@@ -14,6 +14,7 @@ import { apply, CHEST_Y, HEAD_Y } from './skeleton';
 import { eyeOf } from './player';
 import { driverSkeleton, lineOfSight, raycast, walkerIndex, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
+import { holdsGun } from './driver/shootout';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
 import { officerFalls } from './officerDown';
 import { shotPush, startRagdoll, type WeaponKind } from './ragdoll/control';
@@ -57,7 +58,7 @@ export const KNIFE = { reach: 1.25, interval: [0.9, 1.4], hit: 0.7, damage: [30,
 /** Deadly force is justified only by a gun in hand, or a knife close enough to reach the officer. */
 export function threatNow(world: World): { threat: boolean; reason: string } {
   const d = world.driver;
-  if (d.gunOut) return { threat: true, reason: 'driver holding a handgun' };
+  if (d.gunOut || holdsGun(d)) return { threat: true, reason: 'driver holding a handgun' };
   if (d.knifeOut) {
     const near =
       Math.hypot(d.pos.x - world.officer.pos.x, d.pos.z - world.officer.pos.z) < KNIFE_THREAT_RANGE;
