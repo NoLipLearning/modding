@@ -329,6 +329,10 @@ Who does what for whom is a list of steps per outcome in `sim/src/emsCare.ts` (`
 them: `emsVan.ts` and `client/src/render/ambulance.ts`. Look at them: `/medics.html?do=hurt` (`dead`, `fine`, or `od` with
 `&call=slumped-driver`). Checked by `sim/qa/medics.qa.test.ts`.
 
+An officer can do anything to them half way through: take the van (`stolen` in `ems.ts`), sit in it, call another, shoot one of them. While
+they are at its back doors `car.loading` holds it still. Whoever is on the stretcher belongs to the crew only while `e.held`; a patient who gets
+up is let go (`lostThem`).
+
 ### Bodies and big reactions
 
 In the ordinary calls bodies act by themselves, drawn only (`packages/client/src/render/bodyActing.ts`): weight goes

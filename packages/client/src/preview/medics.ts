@@ -19,7 +19,8 @@ const catalog = buildCatalog(
 const call = catalog.incidents.find((i) => i.id === (q.get('call') ?? 'traffic-stop'))!;
 const w = createWorld(catalog.levels[call.level]!, call, {
   seed: Number(q.get('seed') ?? 3),
-  driverMode: 'comply',
+  // The one at the wheel who would have run is the overdose.
+  driverMode: q.get('do') === 'od' ? 'flee' : 'comply',
   twists: 'none',
 });
 setRenderTime(q.has('night') ? 'night' : 'day');

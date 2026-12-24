@@ -3,6 +3,7 @@ import { pointAt } from './points';
 import { ahead, clearance, GURNEY_REACH, standable, towards } from './emsCrew';
 import type { EmsCall } from './ems';
 import { P } from './ragdoll/body';
+import { startRagdoll } from './ragdoll/control';
 import { CAR_HALF } from './vehicle';
 import type { Civilian, Driver, DriverState, Vehicle, World } from './types';
 
@@ -137,6 +138,9 @@ export function stagePatient(world: World, what: 'out' | 'hurt' | 'dead' | 'fine
   }
   if (what !== 'od') d.pos = { x: d.pos.x + 2.4, y: 0, z: d.pos.z - 1 };
   world.officer.pos = { x: d.pos.x + 3, y: 0, z: d.pos.z - 2 };
+  // Down the way anybody really goes down: limp.
+  d.prevPos = { ...d.pos };
+  if (what === 'hurt' || what === 'dead') startRagdoll(world, 'shot');
   if (what === 'hurt') Object.assign(d, { state: 'down', wounded: true, hp: 70 });
   if (what === 'dead') Object.assign(d, { state: 'down', wounded: true, hp: 0 });
 }
