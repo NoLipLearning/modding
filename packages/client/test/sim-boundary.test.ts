@@ -245,6 +245,7 @@ const ALLOWED = new Set([
   'useHint',
   'visibleCues',
   'commandTarget',
+  'HEAD_Y',
   'someoneInView',
   // Read-only: what you are looking at that you can use (the glow outline).
   'allSuspects',
@@ -254,6 +255,11 @@ const ALLOWED = new Set([
   'doorSegment',
   'eyeOf',
   'lineOfSight',
+  // Read-only: what the officer, or a camera in the video, can really see (nothing points through walls).
+  'clearView',
+  'seesSuspect',
+  'cameraSees',
+  'targetSuspect',
   'nearestDoor',
   'reachableSeat',
   'CAM_OFF_PRESS',

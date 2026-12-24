@@ -282,3 +282,5 @@ costs you time, in the form "do this, because that happened".
 - The boardwalk and the pier were drawn with their planks 14 cm up while everybody stands at zero, and the pictures that were meant to prove "nothing
   clips" showed it (Dec 24). Checking only the thing you changed misses the rest of the frame. A ray straight down at everybody's feet, in every call,
   found it in a minute and a half: do that after drawing any floor. The sea is `SEA` in `terrain.ts`, and `heightAt` knows it.
+- No x-ray (Eric, Dec 24): anything that points at a person (outline, ring in the video, the word KNIFE) asks `packages/sim/src/sight.ts` first. A
+  check on one point of a hand flickers, because the own hip covers it: look at the whole hand and what it holds. `noXray.test.ts` keeps it so.

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { callClock } from '@ci/shared';
 import { clockStr, feet, speechSeconds, type Freeze, type VideoPlan } from '@ci/director';
-import type { Review } from '@ci/sim';
+import type { Review, SightTarget } from '@ci/sim';
 import { W, H, OUT } from '../render/renderer';
 import { LENS_K } from '../render/bodycamPass';
 import {
@@ -51,9 +51,8 @@ export type OverlayState = {
   review: Review;
   recording: boolean;
   camera: THREE.PerspectiveCamera;
-  handWorld: THREE.Vector3;
-  chestWorld: THREE.Vector3;
-  headWorld: THREE.Vector3;
+  /** Where that part of a suspect is, or null when a wall, a shut door or a car hides it from this camera. */
+  spot: (part: SightTarget, si?: number) => THREE.Vector3 | null;
   officerChest: THREE.Vector3;
   faceBlur: boolean;
   /** One line under the title card: call type, place and time. */
@@ -123,10 +122,11 @@ const drawWatermark = (ctx: CanvasRenderingContext2D) =>
 
 /** Pixelates the driver's head; true when it actually drew a block over it. */
 function pixelateHead(ctx: CanvasRenderingContext2D, s: OverlayState): boolean {
-  const pp = project(s.camera, s.headWorld);
-  if (!pp) return false;
+  const head = s.spot('head');
+  const pp = head && project(s.camera, head);
+  if (!head || !pp) return false;
   const p = throughLens(pp, LENS_K);
-  const dist = s.camera.position.distanceTo(s.headWorld);
+  const dist = s.camera.position.distanceTo(head);
   if (dist < 0.3) return false;
   const size = Math.min(
     260,
@@ -249,16 +249,27 @@ function dispatchCard(ctx: CanvasRenderingContext2D, s: OverlayState): void {
   }
 }
 
+/** Where on the picture a ring goes, or null when what it is round is out of the frame or behind something. */
+export function inPicture(
+  s: Pick<OverlayState, 'camera' | 'spot'>,
+  part: SightTarget,
+  si?: number,
+): { at: THREE.Vector3; p: { x: number; y: number } } | null {
+  const at = s.spot(part, si);
+  const pp = at && project(s.camera, at);
+  if (!pp) return null;
+  const p = throughLens(pp, LENS_K);
+  return p.x < 0 || p.y < 0 || p.x > W || p.y > H ? null : { at, p };
+}
+
 /** Department-style rings on the live footage: a white outer and a coloured inner ring, with a label. */
 function drawHighlights(ctx: CanvasRenderingContext2D, s: OverlayState): void {
   for (const h of s.plan.highlights) {
     const el = s.t - h.t;
     if (el < 0 || el > h.dur) continue;
-    const target = h.target === 'hand' ? s.handWorld : s.chestWorld;
-    const pp = project(s.camera, target);
-    if (!pp) continue;
-    const p = throughLens(pp, LENS_K);
-    if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) continue;
+    const seen = inPicture(s, h.target, h.si);
+    if (!seen) continue;
+    const { at: target, p } = seen;
     const grow = 1 + 0.7 * Math.max(0, 1 - el / 0.25);
     const fade = Math.min(1, (h.dur - el) / 0.3);
     const r = Math.min(140, Math.max(26, 120 / s.camera.position.distanceTo(target))) * grow;
@@ -417,10 +428,9 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
     if (!f && !s.orbit && !s.camOff?.black && !s.dark) drawHighlights(ctx, s);
     if (f && !s.orbit) {
       txt(ctx, '■ FREEZE FRAME', 28, 70, 15, '#ffd34d');
-      const target = f.target === 'hand' ? s.handWorld : f.target === 'chest' ? s.chestWorld : null;
-      const pp = target ? project(s.camera, target) : null;
-      if (target && pp) {
-        const p = throughLens(pp, LENS_K);
+      const seen = f.target && inPicture(s, f.target, f.si);
+      if (seen) {
+        const { at: target, p } = seen;
         const r =
           Math.min(140, Math.max(26, 120 / s.camera.position.distanceTo(target))) *
           (1 + 0.06 * Math.sin(s.frozenEl * 6));
@@ -491,7 +501,9 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
       );
     }
     if (!s.clip) timeline(ctx, s);
-    if (!s.clip) txt(ctx, clockStr(s.t, false, now(s)), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
+    // The bodycam, dash and other cameras print the time themselves (it used to sit on top of their REC).
+    if (!s.clip && (s.orbit || s.dark || s.camOff?.black))
+      txt(ctx, clockStr(s.t, false, now(s)), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
   }
   drawWatermark(ctx);
   if (s.recording) txt(ctx, '● REC', W - 34, H - 34, 16, '#ff5a4f', 'right');
