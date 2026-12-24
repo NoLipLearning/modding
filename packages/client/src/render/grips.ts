@@ -211,7 +211,7 @@ export const GRIPS: Partial<Record<string, Grip>> = {
   towel: { as: 'bar', r: 0.03, mid: [0, 0.02, 0] },
   // By the handle, the bowl of it out to the left.
   hugeMug: { as: 'bar', r: 0.018, mid: [0.19, 0.095, 0], fingers: [0, 0, -1] },
-  laundryBag: { as: 'bar', r: 0.045, mid: [0, 0.545, 0], size: 0.8 },
+  laundryBag: { as: 'bar', r: 0.045, mid: [0, 0.545, 0], size: 0.68, hangs: true },
   // By its handles.
   foodBag: { as: 'bar', r: 0.014, mid: [0, 0.345, 0], thumb: [1, 0, 0], fingers: [0, -1, 0], hangs: true },
   foodBagArm: { as: 'palm', mid: [0.02, 0.07, -0.072], thumb: [0, 1, 0], fingers: [-1, 0, 0] },
@@ -308,5 +308,13 @@ export const GRIPS: Partial<Record<string, Grip>> = {
   },
   // By the hook it hangs from; the bag by its handles.
   drip: { as: 'bar', r: 0.02, mid: [-0.08, 0.11, 0], thumb: [1, 0, 0], fingers: [0, 1, 0], hangs: true },
-  jumpBag: { as: 'bar', r: 0.026, mid: [0, -0.024, 0], thumb: [1, 0, 0], fingers: [0, -1, 0], hangs: true },
+  jumpBag: {
+    as: 'bar',
+    r: 0.026,
+    mid: [0, -0.024, 0],
+    thumb: [1, 0, 0],
+    fingers: [0, -1, 0],
+    size: 0.9,
+    hangs: true,
+  },
 };
