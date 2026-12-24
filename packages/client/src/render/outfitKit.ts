@@ -1,14 +1,16 @@
 import * as THREE from 'three';
 import type { Hat, Outfit } from '@ci/shared';
 import { asCloth } from './clothHoles';
-import { ownLit } from './bodyLight';
+import { bodyLit, ownLit } from './bodyLight';
 import { std } from './materials';
 import type { DetailMounts } from './humanDetail';
 import { lookSeed, variantFor, BUILD_WIDTH } from './sculpt/body';
 import { bigPoint, type BigKind } from './sculpt/bigHead';
 import { EDGE_DROP, EDGE_Y, EDGE_Z } from './sculpt/hatLine';
 import type { HairStyle } from './sculpt/anatomy';
+import { hanging } from './sculpt/fabric';
 import { APRON_COLORS, type SculptColors } from './sculpt/palette';
+import { capAlbedo, saturate, setFlat, toonGradient } from './style';
 
 /**
  * Outfits and wearables (character plan C8): small shapes added onto the sculpted body, in the same
@@ -69,6 +71,47 @@ const mat = (hex: number) => {
   return m;
 };
 
+/** Cloth in the very colour the body has it (the town's materials are a shade lighter), with its weave. */
+const cloths = new Map<string, THREE.Material>();
+const cloth = (hex: number, kind: 'wool' | 'cotton' | 'twill') => {
+  const k = `${hex}|${kind}`;
+  let m = cloths.get(k);
+  if (!m) {
+    const toon = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
+    capAlbedo(saturate(toon.color.setHex(hex)));
+    setFlat(toon, false);
+    cloths.set(k, (m = hanging(bodyLit(toon), kind)));
+  }
+  return m;
+};
+/** Shades a spot of cloth: 1 as it is, less for a hem, a seam or a pocket's edge. */
+function tone(geo: THREE.BufferGeometry, at: (x: number, y: number, z: number) => number): void {
+  const p = geo.getAttribute('position');
+  const c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) c.fill(at(p.getX(i), p.getY(i), p.getZ(i)), i * 3, i * 3 + 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+}
+/** A skirt that hangs in folds: they start at the waist and are deepest at the hem, which is sewn. */
+const skirt = (top: number, low: number, h: number, folds: number, deep: number) =>
+  shared(`skirt${top}|${low}|${h}|${folds}|${deep}`, () => {
+    const g = new THREE.CylinderGeometry(top, low, h, 72, 8);
+    const p = g.getAttribute('position');
+    const hem = -h / 2 + 0.04;
+    for (let i = 0; i < p.count; i++) {
+      let y = p.getY(i);
+      // Two rows close together, so the hem has a sharp edge.
+      if (Math.abs(y - (-h / 2 + h / 8)) < 1e-4) y = hem;
+      else if (Math.abs(y - (-h / 2 + h / 4)) < 1e-4) y = hem + 0.004;
+      const a = Math.atan2(p.getX(i), p.getZ(i));
+      const down = 0.5 - y / h;
+      const out = 1 + (deep * down * (1 + Math.sin(a * folds + 1.3 * Math.sin(a * 3)))) / low;
+      p.setXYZ(i, p.getX(i) * out, y, p.getZ(i) * out);
+    }
+    g.computeVertexNormals();
+    tone(g, (_x, y) => (y < hem + 0.002 ? 0.72 : 1));
+    return g;
+  });
+
 /**
  * The hat block: half the width and depth of the crown, its middle and its top, over the bare skull and
  * the pressed hair (sculpt/hatLine.ts). In the hat's own space, whose edge is level.
@@ -111,6 +154,19 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     m.position.set(x, y, z);
     return keep(m, p);
   };
+  /** Cloth that hangs from the hips. */
+  const hang = (
+    geo: THREE.BufferGeometry,
+    hex: number,
+    kind: 'wool' | 'cotton' | 'twill',
+    x: number,
+    y: number,
+    z: number,
+  ) => {
+    const m = new THREE.Mesh(geo, cloth(hex, kind));
+    m.position.set(x, y, z);
+    return keep(m, at.hips);
+  };
   const fx = (x: number) => x * w; // across the chest, the build's width
   const outfit: Outfit = c.outfit ?? 'tee';
   // Vests, hi-vis, the bib of an apron, ties, collars, pockets and buttons are sculpted into the
@@ -119,11 +175,28 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
   switch (outfit) {
     case 'apron': {
       // The skirt wraps round the front of the hips; a flat board stood off them at both sides.
-      const skirt = new THREE.BoxGeometry(fx(0.34), 0.42, 0.012, 8);
-      const p = skirt.getAttribute('position');
-      for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.07 * (p.getX(i) / fx(0.17)) ** 2);
-      skirt.computeVertexNormals();
-      asCloth(add(skirt, tint(APRON_COLORS, 3), at.hips, 0, -0.16, front + 0.012));
+      const half = fx(0.17);
+      const panel = shared(`apron${half}|${v.belly}`, () => {
+        const g = new THREE.BoxGeometry(half * 2, 0.42, 0.012, 34, 42);
+        const p = g.getAttribute('position');
+        for (let i = 0; i < p.count; i++) {
+          const [x, y] = [p.getX(i), p.getY(i)];
+          const down = 0.5 - y / 0.42;
+          p.setZ(
+            i,
+            p.getZ(i) - 0.058 * (x / half) ** 2 + 0.007 * down * (1 + Math.sin((x / half) * 9 + 0.6)),
+          );
+        }
+        g.computeVertexNormals();
+        // Its hem all round, and one wide pocket with a seam down the middle.
+        tone(g, (x, y) => {
+          const edge = Math.max(Math.abs(x) - half, -0.21 - y);
+          const box = Math.max(Math.abs(x) - 0.1, Math.abs(y - 0.06) - 0.07);
+          return edge > -0.013 || Math.abs(box) < 0.0055 || (box < 0 && Math.abs(x) < 0.004) ? 0.72 : 1;
+        });
+        return g;
+      });
+      asCloth(hang(panel, tint(APRON_COLORS, 3), 'cotton', 0, -0.16, front + 0.016));
       break;
     }
     case 'bartender':
@@ -135,18 +208,19 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
       break;
     case 'turnout': {
       // The coat's skirt, with a last ring of tape round the hem.
-      const skirt = add(cyl(fx(0.205), fx(0.226), 0.24, 14), c.top, at.hips, 0, -0.06, 0);
-      const tape = add(cyl(fx(0.226), fx(0.229), 0.05, 14), 0xd9ee2a, at.hips, 0, -0.145, 0);
-      skirt.scale.z = tape.scale.z = 0.8;
-      asCloth(skirt);
+      const coat = hang(skirt(fx(0.2), fx(0.226), 0.3, 5, 0.002), c.top, 'twill', 0, -0.03, 0);
+      const tape = add(cyl(fx(0.231), fx(0.234), 0.05, 32), 0xd9ee2a, at.hips, 0, -0.13, 0);
+      const line = add(cyl(fx(0.2335), fx(0.2345), 0.016, 32), 0xdfe4ea, at.hips, 0, -0.13, 0);
+      coat.scale.z = tape.scale.z = line.scale.z = 0.8;
+      asCloth(coat);
       break;
     }
     case 'robe': {
       // A skirt of towelling round the hips and thighs, not two flat boards (they stood off the legs
       // like a sandwich board from the side).
-      const skirt = add(cyl(fx(0.2), fx(0.235), 0.5, 14), c.top, at.hips, 0, -0.2, 0);
-      skirt.scale.z = 0.78;
-      asCloth(skirt);
+      const robe = hang(skirt(fx(0.188), fx(0.222), 0.58, 11, 0.01), c.top, 'wool', 0, -0.16, 0);
+      robe.scale.z = 0.78;
+      asCloth(robe);
       break;
     }
     default:
