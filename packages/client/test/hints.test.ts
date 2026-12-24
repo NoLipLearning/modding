@@ -42,6 +42,18 @@ describe('key hints', () => {
     expect(hintsNow(w, false)).toContain('light');
   });
 
+  test('does not offer to talk to a driver who is dead at the wheel', () => {
+    const w = world();
+    run(w, 5);
+    const d = w.driver;
+    const o = w.officer;
+    o.pos = { ...d.pos, x: d.pos.x + 1.5 };
+    o.yaw = Math.PI / 2;
+    expect(hintsNow(w, false)).toContain('talk');
+    d.hp = 0;
+    expect(hintsNow(w, false)).not.toContain('talk');
+  });
+
   test('offers reload only with an empty weapon and a spare mag', () => {
     const w = world();
     run(w, 5);

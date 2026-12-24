@@ -55,16 +55,16 @@ describe('the dark patrol SUV of the $80 ticket stop', () => {
     expect(d.min.z).toBeLessThan(-0.9);
     expect(carGeometry('sedan', true).rearDoor).toBeUndefined();
     // Nothing of the painted body fills the space over the bench, nor the doorway on that side.
-    const room = new THREE.Box3(
-      new THREE.Vector3(-1, SUV_BENCH.y + 0.06, -1.25),
-      new THREE.Vector3(0.6, 1.7, -0.75),
-    );
+    const rooms = [
+      new THREE.Box3(new THREE.Vector3(-0.64, SUV_BENCH.y + 0.06, -1.25), new THREE.Vector3(0.6, 1.7, -0.75)),
+      new THREE.Box3(new THREE.Vector3(-1, 0.98, -1.25), new THREE.Vector3(0.6, 1.7, -0.75)),
+    ];
     const p = body.paint!.attributes.position!;
     const tri = new THREE.Triangle();
     let hits = 0;
     for (let i = 0; i < p.count; i += 3) {
       tri.setFromAttributeAndIndices(p as THREE.BufferAttribute, i, i + 1, i + 2);
-      if (room.intersectsTriangle(tri)) hits++;
+      if (rooms.some((room) => room.intersectsTriangle(tri))) hits++;
     }
     expect(hits).toBe(0);
   });

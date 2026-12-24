@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { MOVES, type Move } from '@ci/shared';
 import { movePose, moveInfo, pulledOut } from '../src/acting';
-import { forwardKinematics, POSE_KEYS, type JointName } from '../src/skeleton';
+import { forwardKinematics, POSE_KEYS, POSES, type JointName } from '../src/skeleton';
 
 const ORIGIN = { x: 0, y: 0, z: 0 };
 /** On a seat the feet hang below it or rest on the car's floor. */
@@ -44,7 +44,7 @@ describe('whole-body moves for close-up scenes', () => {
 
   test('the pull-out starts in the seat and ends face down, and a time outside it is safe', () => {
     const hips = (t: number) => pulledOut(t)[POSE_KEYS.indexOf('hipsY')]!;
-    expect(hips(0)).toBeCloseTo(0.68);
+    expect(hips(0)).toBeCloseTo(POSES.sit[POSE_KEYS.indexOf('hipsY')]!);
     expect(hips(1)).toBeCloseTo(0.15);
     expect(pulledOut(-1)).toEqual(pulledOut(0));
     expect(pulledOut(3)).toEqual(pulledOut(1));

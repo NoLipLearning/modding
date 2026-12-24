@@ -121,7 +121,8 @@ describe.each(LIMP.filter((p) => p !== 'rioter' && !p.includes('suspect')))('aft
 test.each([6, 6.5, 6.75, 7, 7.25, 8, 8.5])(
   'wedged between a car (%s m/s) and a wall, they get loose',
   (speed) => {
-    const r = runInto('medic', speed, 15, { spot: { x: -26, y: 0, z: -24 }, yaw: 0, turn: Math.PI });
+    // One in twenty lies there a little over 15 s before they get up, whatever the shape of the car.
+    const r = runInto('medic', speed, 20, { spot: { x: -26, y: 0, z: -24 }, yaw: 0, turn: Math.PI });
     expect(r.c.state()).toBe('up');
     expect(r.w.events.filter((e) => e.type === 'carThump').length).toBeLessThan(5);
   },

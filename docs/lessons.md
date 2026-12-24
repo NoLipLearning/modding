@@ -273,3 +273,6 @@ costs you time, in the form "do this, because that happened".
 - **Look at the whole picture before sending it (Eric, Dec 24).** Check the parts that did not change as well: words over
   faces, stamps behind buttons, signs in the air, feet that are missing, plain boxes. `tools/motion/sheets.mjs` photographs every call.
   The picture server does not notice edits: start it again after a change, or you judge the old game.
+- People in cars (Dec 24): the body got shorter legs, nobody moved the seats, and a later fix pushed heads lower still to clear the roof, so everyone
+  sat half a metre deep in their seat. Seat height is one number now (`CAR_SEAT` in `skeleton.ts`) and the roof another (`CAR_ROOF`): move the car to
+  the person, never the person into the car. A pose that looks right in a preview can still go wrong in the game, where `offWalls` moves arms: look at both.

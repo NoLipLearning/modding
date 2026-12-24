@@ -13,6 +13,8 @@ export type HandUse = {
   hold?: string;
   /** The gesture each hand is making (a beat's name), left then right. */
   doing?: readonly [string | null, string | null];
+  /** Which hands are on a steering wheel: they close round it. */
+  wheel?: readonly [boolean, boolean];
   /** How far each elbow is bent, 0 or more: a raised hand opens. */
   bent: readonly [number, number];
 };
@@ -161,6 +163,7 @@ export function createPersonHands(
         let goal: ArrayLike<number>;
         if (use.hold && i) goal = grip ? fingersFor(grip) : POSES.hook;
         else if (act) goal = POSES[DOING[act] ?? 'open'];
+        else if (use.wheel?.[i]) goal = POSES.hook;
         else if (grip?.both && bent) goal = fingersFor(grip);
         else goal = bent ? POSES.open : POSES.loose;
         let moved = false;
