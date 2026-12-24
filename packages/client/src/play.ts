@@ -133,6 +133,7 @@ import { HIT_MARK_S, type HitMark } from './hud/hitDir';
 import { setTextScale } from './hud/scale';
 import { createHints, type Hint, type HintStore } from './hud/hints';
 import { fillKeys, SERGEANT, tutorialState } from './hud/tutorial';
+import { facesOnScreen } from './hud/offFaces';
 import { screenBox, useTarget, type Box, type UseTarget } from './hud/outline';
 import { helpWaypoint, isLost, waypointFor, waypointScreen } from './hud/waypoint';
 import { speakerName } from './hud/draw';
@@ -1867,6 +1868,7 @@ export function createPlay(d: PlayDeps) {
             : {}),
           hint,
           outline,
+          faces: wheel.quick.lines.length ? facesOnScreen(d.views.people(), cam.position, project) : [],
           waypoint,
           captions,
           hits: hitMarks,

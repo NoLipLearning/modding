@@ -13,7 +13,11 @@ import {
   useHint,
   sceneHasCall,
   sceneChoices,
+  commandTarget,
   someoneInView,
+  seesSuspect,
+  allSuspects,
+  targetSuspect,
   visibleCues,
   type Shift,
   type World,
@@ -51,6 +55,13 @@ import { fs, textScale } from './scale';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
 import type { MicHud } from '../mic/mic';
 import { GEAR_UNLOCKS, longGunUnlocked, rankLabel } from '../cosmetics';
+
+/** Whether what the person you face is doing can be seen: never "KNIFE" through a wall. (A bystander you face always is.) */
+function facingInSight(w: World): boolean {
+  if (commandTarget(w).kind === 'civilian') return true;
+  const d = allSuspects(w)[targetSuspect(w)];
+  return !!d && seesSuspect(w, d);
+}
 
 /** At a patrol car's trunk: what the long-gun key would do now (take, swap or put back), if anything. */
 function longGunHint(w: World): string | null {
@@ -140,6 +151,8 @@ export type HudState = {
   hint?: Hint | null;
   /** The screen rectangle of what you are looking at that you can use (drawn as a glow outline). */
   outline?: Box | null;
+  /** The faces of the people close by, on the screen: the talk list stays off them. */
+  faces?: readonly Box[];
   /** Voice control is on: whether it is listening, and the last phrase it heard (for a moment). */
   voice?: { listening: boolean; blocked: boolean; heard?: { text: string; ok: boolean } };
   /** Mic mode (hold the mic key to talk). */
@@ -224,7 +237,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (canBandage(o) && !o.wound?.bandage) add(`${keyLabel(k.bandage)}  Hold: bandage yourself (bleeding)`);
   if (canClear(w)) add(`${keyLabel(k.codeFour)}  Code 4, scene clear`);
   const wheelOpen = !!s.wheel?.open || !!s.wheel?.gear.open;
-  const cues = s.cueHints && near && o.alive && !wheelOpen ? visibleCues(w) : [];
+  const cues = s.cueHints && near && o.alive && !wheelOpen && facingInSight(w) ? visibleCues(w) : [];
   if (cues.length)
     extra('cues', 7, (ctx) =>
       txt(ctx, cues.join('  ·  '), W / 2, barY() - 28, 15, '#ffd34d', 'center', DISPLAY, '600'),
@@ -232,7 +245,18 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   // Not under the controls list, which used to print over it. A scene's choice stays to its right.
   const saidNo = [w.mission.refused, o.refused].some((r) => r && w.t - r.t < 3);
   if (wheel && near && o.alive && !wheelOpen && !s.paused && (!s.showHelp || choosing))
-    part('quick', 5, (ctx) => drawQuick(ctx, w, wheel.quick, barY() - 50, keyLabel(k.talk), saidNo));
+    part('quick', 5, (ctx) =>
+      drawQuick(
+        ctx,
+        w,
+        wheel.quick,
+        barY() - 50,
+        keyLabel(k.talk),
+        saidNo,
+        s.faces,
+        s.showHelp || s.showNotes,
+      ),
+    );
   if (pr && !wheelOpen)
     part('prompt', 3, (ctx) => drawPrompt(ctx, parsePrompt(pr), W / 2, barY() - 6, { size: 19 }));
   if (hint && !wheelOpen && !s.paused)

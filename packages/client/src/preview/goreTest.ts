@@ -6,7 +6,7 @@ import type { SimEvent } from '@ci/shared';
 import { createGore } from '../render/gore';
 import { createGroundLimbs } from '../render/groundLimbs';
 import { createHumanView, type HumanColors } from '../render/humanView';
-import { prebuild } from '../render/sculpt/body';
+import { CHUNK, prebuild } from '../render/sculpt/body';
 
 const q = new URLSearchParams(location.search);
 const part = q.get('part') ?? 'chest';
@@ -55,6 +55,9 @@ const SETS: Record<string, HumanColors[]> = {
     roll(11, { sex: 'm', outfit: 'robe' }),
   ] as HumanColors[],
 };
+// ?hands=0.8: everybody's hands at that share of their size.
+const handSize = Number(q.get('hands') ?? 1);
+for (const h of ['handL', 'handR'] as const) CHUNK[h] = [2.2 * handSize, 2.2 * handSize];
 const looks = SETS[q.get('set') ?? 'people']!;
 const gore = createGore(scene, () => 1);
 const AIM: Record<string, { part: number; y: number; x?: number; z?: number; r?: number; look: number }> = {
@@ -63,14 +66,15 @@ const AIM: Record<string, { part: number; y: number; x?: number; z?: number; r?:
   belly: { part: 1, y: 0.12, look: 0.85 },
   waist: { part: 2, y: 0.02, x: 0.05, look: 0.6 },
   arm: { part: 3, y: -0.12, look: 0.9 },
-  hand: { part: 4, y: -0.27, look: 0.65 },
+  hand: { part: 4, y: -0.33, x: -0.02, look: 0.65 },
+  finger: { part: 4, y: -0.52, x: -0.05, z: 0.02, r: 0.085, look: 0.55 },
   thigh: { part: 7, y: -0.12, look: 0.4 },
   shin: { part: 8, y: -0.06, look: 0.25 },
   foot: { part: 8, y: -0.24, z: 0.12, r: 0.066, look: 0.14 },
   toe: { part: 8, y: -0.245, z: 0.2, r: 0.066, look: 0.14 },
 };
 const aim = AIM[part] ?? AIM[q.get('look') ?? 'chest']!;
-const pose = POSES.idle;
+const pose = q.get('pose') === 'up' ? POSES.handsUp : POSES.idle;
 const views = looks.map((c, i) => {
   while (prebuild({ ...c, big: q.get('big') === '1' || undefined })); // as the loading screen does
   const v = createHumanView({ ...c, big: q.get('big') === '1' || undefined }, scene);
@@ -89,7 +93,8 @@ const shoot = (n: number) =>
       part === 'foot' || part === 'shin' ? -0.35 : -0.05,
       back ? 1 : -1,
     );
-    if (back) dir.z = -1;
+    // &back=1: shot in the back. &exit=1 with it: shot in the chest, seen from behind (the way out).
+    if (back) dir.z = q.get('exit') ? 1 : -1;
     dir.normalize();
     const mid = pivot.localToWorld(
       new THREE.Vector3((aim.x ?? 0) + n * 0.02, aim.y - n * 0.015, aim.z ?? spec.a.z),
@@ -142,7 +147,14 @@ const near = q.get('near') === '1';
 cam.fov = near ? 9 : wide ? 32 : 17;
 cam.position.set(0, aim.look + 0.6, wide ? 6.4 : 6.4);
 if (near) cam.position.set(2.4, 1.9, 6);
-cam.lookAt(0, wide ? 0.85 : aim.look, 0);
+// ?close=1: one person, near enough to see a finger. &who= which one.
+const close = q.get('close') === '1';
+const who = views[Number(q.get('who') ?? 1)]!.root.position.x;
+if (close) {
+  cam.fov = Number(q.get('fov') ?? 16);
+  cam.position.set(who + 0.9, aim.look + 0.3, 2.6);
+}
+cam.lookAt(close ? who + 0.15 : 0, wide ? 0.85 : aim.look, 0);
 cam.updateProjectionMatrix();
 // Everything is played through unseen, then drawn once.
 const shows = Number(q.get('wait') ?? 40) + 30 + shots * 9;

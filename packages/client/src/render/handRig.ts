@@ -280,6 +280,64 @@ export function digitsLayout(left: boolean): {
   });
 }
 const LAYOUTS: ReturnType<typeof digitsLayout>[] = [];
+
+/** Where a round took a finger off: which one (4 is the thumb), and the ring the stump ends at. */
+export type Stump = { digit: number; row: number };
+/** The first ring that stands clear of the palm, on a finger and on the thumb. */
+const CLEAR = 9;
+/** The middle and the thickness of one ring of a drawn digit. */
+function ring(pos: ArrayLike<number>, digit: number, row: number): [number, number, number, number] {
+  const from = LAY.digits[digit]!.at + row * SEG;
+  let [x, y, z] = [0, 0, 0];
+  for (let i = from; i < from + SEG; i++) {
+    x += pos[i * 3]! / SEG;
+    y += pos[i * 3 + 1]! / SEG;
+    z += pos[i * 3 + 2]! / SEG;
+  }
+  const o = from * 3;
+  return [x, y, z, Math.hypot(pos[o]! - x, pos[o + 1]! - y, pos[o + 2]! - z)];
+}
+/**
+ * The finger a round meets, or null when it goes into the palm (or past the hand). `o` and `d` are the
+ * shot in the hand's own space, `pos` the digits as drawn. `slack` is how near a miss still counts.
+ */
+export function digitHit(
+  pos: ArrayLike<number>,
+  o: THREE.Vector3Like,
+  d: THREE.Vector3Like,
+  slack = 0.004,
+): Stump | null {
+  let best: Stump | null = null;
+  let first = Infinity;
+  LAY.digits.forEach((g, digit) => {
+    for (let row = CLEAR; row < g.rows.length; row++) {
+      const [x, y, z, r] = ring(pos, digit, row);
+      const t = (x - o.x) * d.x + (y - o.y) * d.y + (z - o.z) * d.z;
+      const off = Math.hypot(x - o.x - d.x * t, y - o.y - d.y * t, z - o.z - d.z * t);
+      if (off > r + slack) continue;
+      const near = t + off; // the ring the round goes through the middle of
+      if (near < first) [first, best] = [near, { digit, row: Math.min(row, g.rows.length - 4) }];
+    }
+  });
+  return best;
+}
+/** Ends a drawn digit at its stump: everything past it is folded into the middle of the cut. */
+export function cutDigit(pos: Float32Array, nor: Float32Array, { digit, row }: Stump): void {
+  const [x, y, z] = ring(pos, digit, row);
+  const [bx, by, bz] = ring(pos, digit, row - 1);
+  const l = Math.hypot(x - bx, y - by, z - bz) || 1;
+  const g = LAY.digits[digit]!;
+  for (let i = g.at + row * SEG; i < g.nailAt + NAIL_U * NAIL_V; i++) {
+    pos.set([x, y, z], i * 3);
+    nor.set([(x - bx) / l, (y - by) / l, (z - bz) / l], i * 3);
+  }
+}
+/** How red a corner of the hand is beside a stump: 1 on the cut, less for a few rings below it. */
+export function stumpRed(i: number, { digit, row }: Stump): number {
+  const g = LAY.digits[digit]!;
+  if (i < g.at || i >= g.nailAt + NAIL_U * NAIL_V) return 0;
+  return Math.min(1, Math.max(0, 1 - (row - 1 - Math.floor((i - g.at) / SEG)) * 0.3));
+}
 /** The palm alone, coarser than the officer's own: it is seen from a metre or more. Shared, not to be changed. */
 export const palmMesh = (left: boolean) => (PALMS[left ? 1 : 0] ??= sculptHand(NO_FINGERS, left, 0.006, []));
 const PALMS: ReturnType<typeof sculptHand>[] = [];

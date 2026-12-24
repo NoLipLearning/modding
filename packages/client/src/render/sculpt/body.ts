@@ -3,6 +3,7 @@ import { createDetail, fabricMask, supportsDetail } from './clothDetail';
 import * as THREE from 'three';
 import { bodyLit } from '../bodyLight';
 import { clothed, dress } from './fabric';
+import { createDots, type Dots } from './dots';
 import { bakeTile, paintPicture, PARTS } from './paint';
 import { setFlat, toonGradient } from '../style';
 import { BODY_SCALE, type JointName } from '@ci/sim';
@@ -314,10 +315,15 @@ type Part = {
   soaks: Soak[];
   soakedAt: number;
   detail?: ReturnType<typeof createDetail>;
+  /** Handgun holes too small to dig here. */
+  dots?: Dots;
   /** Carved but not rebuilt yet (see `carve`'s `later`). */
   stale: boolean;
 };
 
+/** Handgun holes under this size (metres) are drawn, not dug, on the parts sculpted too coarsely for them. */
+const DOT_MAX = 0.033;
+const DOTTED = /^(hips|hip|knee|shoulder|elbow)/;
 const segmentOf = (pivot: JointName) =>
   (pivot === 'footL' ? 'kneeL' : pivot === 'footR' ? 'kneeR' : pivot) as SegmentName;
 
@@ -729,15 +735,13 @@ export function createSculptBody(
   let clock = 0;
   /** Built or healed since the last `update`. */
   let fresh = true;
+  /** The world's down in this part's own space. */
+  const downOf = (p: Part) => _down.set(0, -1, 0).applyQuaternion(p.mesh.getWorldQuaternion(_q).invert());
   /** Paints the spreading stains onto a wounded part's colours as they stand at `clock`. */
   const stain = (p: Part) => {
     if (!p.wound || !p.soaks.length) return;
     if (p.detail) {
-      p.detail.update(
-        p.soaks,
-        clock,
-        _down.set(0, -1, 0).applyQuaternion(p.mesh.getWorldQuaternion(_q).invert()),
-      );
+      p.detail.update(p.soaks, clock, downOf(p));
       p.soakedAt = clock;
       return;
     }
@@ -750,7 +754,7 @@ export function createSculptBody(
       p.soaks,
       colorsOf(p.seg.name),
       clock,
-      _down.set(0, -1, 0).applyQuaternion(p.mesh.getWorldQuaternion(_q).invert()),
+      downOf(p),
       p.mesh.scale.y / p.mesh.scale.x,
       wet?.array as Uint8Array | undefined,
     );
@@ -815,6 +819,7 @@ export function createSculptBody(
       picture.value?.dispose();
       material.dispose();
       legMat.dispose();
+      for (const p of parts.values()) p.dots?.material.dispose();
     },
     setLook(look) {
       c = look;
@@ -843,6 +848,7 @@ export function createSculptBody(
         }
       fresh = false;
       for (const p of parts.values()) {
+        if (p.dots) p.dots.update(t, downOf(p));
         if (!p.wound || !p.soaks.length) continue;
         if (p.detail) {
           stain(p);
@@ -913,12 +919,24 @@ export function createSculptBody(
       const sx = p.mesh.scale.x;
       const sy = p.mesh.scale.y;
       const local = sx === 1 && sy === 1 ? at : { x: at.x / sx, y: at.y / sy, z: at.z / sx };
+      if (radius < DOT_MAX && DOTTED.test(p.seg.name) && !p.grid) {
+        if (!p.dots) {
+          const legs = !!p.built.skin;
+          p.dots = createDots(legs ? legMaterial(picture) : bodyMaterial(picture), p.mesh.scale);
+          p.mesh.material = p.dots.material;
+        }
+        p.dots.add(local, radius, clock);
+        return;
+      }
       if (!p.grid) {
         const g = p.built.grid;
         p.grid = { ...g, d: g.d.slice(), slot: g.slot.slice() };
       }
-      if (!p.soaks.some((k) => Math.hypot(k.x - local.x, k.y - local.y, k.z - local.z) < 0.05))
-        p.soaks.push({ x: local.x, y: local.y, z: local.z, t0: clock });
+      // A stain is as big as its hole, the same on a part that is drawn wider than the trunk.
+      const size = Math.min(1, 0.3 + radius * 9) * Math.min(1, CHUNK.spine![0] / sx);
+      const same = p.soaks.find((k) => Math.hypot(k.x - local.x, k.y - local.y, k.z - local.z) < 0.05);
+      if (same) same.size = Math.max(same.size ?? 1, size);
+      else p.soaks.push({ x: local.x, y: local.y, z: local.z, t0: clock, size });
       const t0 = performance.now();
       carveGrid(
         p.grid,
@@ -994,6 +1012,11 @@ export function createSculptBody(
         p.grid = null;
         p.stale = false;
         p.soaks.length = 0;
+        if (p.dots) {
+          p.dots.material.dispose();
+          delete p.dots;
+          p.mesh.material = p.built.skin ? legMat : material;
+        }
         if (!p.wound) continue;
         p.mesh.geometry = p.base;
         if (p.detail) {
@@ -1007,7 +1030,7 @@ export function createSculptBody(
     },
     carved() {
       let n = 0;
-      for (const p of parts.values()) if (p.wound) n++;
+      for (const p of parts.values()) if (p.wound || p.dots) n++;
       return n;
     },
     triangles() {

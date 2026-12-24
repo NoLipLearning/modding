@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Meets } from './flopMeets';
 
 /**
  * A small animal's body with nobody in it (the raccoons, and the K9): two dozen weighted points held
@@ -39,6 +40,9 @@ const HZ = 120;
 const TURNS = 7;
 const TIRED_S = 1.1;
 const SLEEP_S = 5;
+/** What is left of a fall after the ground, and what the ground takes from a slide each step. */
+const BOUNCE = 0.36;
+const SLIDE = 0.045;
 
 /** Which bone carries each point, told by the caller's own names. */
 export type Carrier = 'hips' | 'chest' | 'head' | `knee${number}` | `paw${number}` | `tail${number}`;
@@ -82,8 +86,8 @@ export function flopSpec(j: FlopRest): FlopSpec {
   stiff(HL, HR, HT, HB, TR);
   stiff(KL, KR, NO, NK);
   // The back: it folds, stretches and twists, each only so far.
-  tie(ST, HT, 0.8, 1.1, 0.7);
-  tie(SB, HB, 0.62, 1.12, 0.7);
+  tie(ST, HT, 0.88, 1.1, 0.7);
+  tie(SB, HB, 0.78, 1.12, 0.7);
   tie(SL, HL, 0.72, 1.08, 0.7);
   tie(SR, HR, 0.72, 1.08, 0.7);
   tie(SL, HR, 0.8, 1.06, 0.6);
@@ -100,7 +104,8 @@ export function flopSpec(j: FlopRest): FlopSpec {
     const other = l < 2 ? SL + (1 - l) : HL + (3 - l);
     tie(T, K, 1, 1, 0.9);
     tie(K, F, 1, 1, 0.9);
-    ties.push([T, F, (far(T, K) + far(K, F)) * 0.5, 9, 0.6]);
+    // Limp, but long: legs that fold up under it make a heap of it, legs that stick out are the joke.
+    ties.push([T, F, (far(T, K) + far(K, F)) * 0.74, 9, 0.5]);
     // A leg swings under the body and out to its own side, never up over the back or through the ribs.
     ties.push([K, over, max(t * 0.85, far(K, over) * 0.72), 9, 0.4]);
     ties.push([F, over, far(F, over) * 0.68, 9, 0.35]);
@@ -148,6 +153,8 @@ export class Flop {
     private size: number,
     private seed: number,
     private floor = 0,
+    /** The cars and the walls (left out: only the ground). */
+    private meets?: Meets,
   ) {}
 
   private rnd(): number {
@@ -242,11 +249,29 @@ export class Flop {
     return out.multiplyScalar(0.25);
   }
 
-  /** `x`, `z`: where the rules have it. It is drawn toward that without being stopped in its tracks. */
-  step(dt: number, x: number, z: number): void {
+  /**
+   * `x`, `z`: where the rules have it, and `y` how high. It is drawn toward that without being stopped in its
+   * tracks, and never pulled down.
+   */
+  step(dt: number, x: number, z: number, y = 0): void {
+    const m = this.middle(TMP2);
+    // A car comes over it, or carries it off: no sleeping through that.
+    const going = !this.aim && !!this.meets?.look(m.x, m.z, m.y, !this.asleep);
+    if (going) {
+      if (this.asleep && m.y * this.size < 0.4) this.bump();
+      this.asleep = false;
+      this.quiet = 0;
+      this.age = min(this.age, SLEEP_S - 2);
+    }
     if (this.asleep) return;
     const n = max(1, min(24, Math.round(dt * HZ)));
-    for (let i = 0; i < n; i++) this.tick(x, z);
+    for (let i = 0; i < n; i++) this.tick(x, z, y, (n - 1 - i) / HZ);
+  }
+
+  /** The wheels go over it where it lies. */
+  private bump(): void {
+    const i = Math.floor(this.rnd() * N);
+    for (let k = 0; k < N; k++) this.kick(k, 0, k === i ? 2.4 : 0.9 * this.rnd(), 0);
   }
 
   private left = 0;
@@ -270,7 +295,7 @@ export class Flop {
       this.kick(i, x, y, z);
     }
   }
-  private tick(x: number, z: number): void {
+  private tick(x: number, z: number, y: number, left: number): void {
     const { p, o } = this;
     const { r, w, ties } = this.spec;
     const h = 1 / HZ;
@@ -295,11 +320,14 @@ export class Flop {
       const m = this.middle(TMP2);
       // The whole of it is carried along, so this never bends or turns it.
       const [ex, ez] = [(x - m.x) * 0.035, (z - m.z) * 0.035];
+      const ey = y > 0.05 ? max(0, y + 0.13 - m.y) * 0.16 : 0;
       for (let i = 0; i < N; i++) {
         p[i * 3]! += ex;
         o[i * 3]! += ex;
         p[i * 3 + 2]! += ez;
         o[i * 3 + 2]! += ez;
+        p[i * 3 + 1]! += ey;
+        o[i * 3 + 1]! += ey;
       }
     }
     for (let turn = 0; turn < TURNS; turn++) {
@@ -320,6 +348,7 @@ export class Flop {
       }
       for (let i = 0; i < N; i++) p[i * 3 + 1] = max(this.floor + r[i]!, p[i * 3 + 1]!);
     }
+    if (!this.aim) this.meets?.push(p, o, r, h, left);
     // On the ground: a small bounce, and a drag that turns into a full stop.
     let fast = 0;
     for (let i = 0; i < N; i++) {
@@ -327,9 +356,9 @@ export class Flop {
       if (p[b]! <= this.floor + r[i]! + 1e-5 && !this.aim) {
         const vy = p[b]! - o[b]!;
         const fall = -vy * HZ * this.size;
-        o[b] = fall > 0.9 ? p[b]! + vy * 0.22 : p[b]!;
+        o[b] = fall > 0.9 ? p[b]! + vy * BOUNCE : p[b]!;
         const s = hypot(p[a]! - o[a]!, p[c]! - o[c]!) * HZ * this.size;
-        const drag = s < 0.12 ? 0.9 : 0.09;
+        const drag = s < 0.12 ? 0.9 : SLIDE;
         o[a]! += (p[a]! - o[a]!) * drag;
         o[c]! += (p[c]! - o[c]!) * drag;
       }

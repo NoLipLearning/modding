@@ -1,5 +1,6 @@
 import type { AnimalPart, Vec3 } from '@ci/shared';
 import { offPeople, offThings, onTheirFeet, type Long } from './animalRoom';
+import { carThrow, toss } from './animalToss';
 import { partKind } from './animalShape';
 import { officerFalls } from './officerDown';
 import { freshGun } from './longGuns';
@@ -113,6 +114,8 @@ const HURTS = { head: 4, body: 1, leg: 0.5, tail: 0.5 } as const;
 /** Knocked flat and still alive: this long before it finds its feet (seconds). */
 /** How long one staggers about after the taser. */
 const DIZZY_S = 2.6;
+/** Off a car and on the ground: this long before it gets up. */
+const OFF_CAR_S = 0.8;
 const DOWN_S: Record<HurtBy, number> = {
   gun: 0.7,
   shotgun: 1,
@@ -130,7 +133,8 @@ const THROW: Record<HurtBy, readonly [number, number]> = {
   beanbag: [5, 2.2],
   taser: [0.4, 0.4],
   punch: [4, 2],
-  car: [9, 4],
+  // As fast as the car goes: see `carThrow`.
+  car: [0, 0],
 };
 /** A shotgun this close, or a car this fast (m/s), leaves nothing to fall over. */
 const BURST_M = 6;
@@ -217,7 +221,7 @@ export function placeCritters(world: World): void {
 
 /** Out of walls, trees and cars, and inside the map. */
 function settle(world: World, c: Critter): boolean {
-  return offThings(world, c, c.yaw, bodyOf(c));
+  return offThings(world, c, c.yaw, bodyOf(c), c.y > 0.05 ? c.y : 0);
 }
 
 const go = (c: Critter, st: CritterState, t: number, dur = 0) => {
@@ -348,7 +352,7 @@ export function hurtCritter(
     ...(body ? { body: true } : {}),
     ...(oi > 0 ? { oi } : {}),
   });
-  const [push, up] = THROW[by];
+  const [push, up] = by === 'car' ? (Object.values(carThrow(far)) as [number, number]) : THROW[by];
   // It keeps some of the way it was going. The rest of the same shell adds nothing to that.
   const share = body ? (world.t - c.at < 0.05 ? 0 : 0.6) : 1;
   if (share) {
@@ -478,18 +482,13 @@ export function updateCritters(world: World): void {
 /** Through the air, down, and along the ground to a stop: the dead stay there, the others get up. */
 function thrown(world: World, c: Critter): void {
   if (!c.vx && !c.vz && !c.vy && !c.y) return;
-  c.x += c.vx * DT;
-  c.z += c.vz * DT;
-  c.vy = (c.vy ?? 0) - 9.8 * DT;
-  c.y += c.vy * DT;
-  if (c.y <= 0) {
-    c.y = 0;
-    delete c.vy;
-    c.vx *= 0.88;
-    c.vz *= 0.88;
-  }
+  const b = { x: c.x, y: c.y, z: c.z, vx: c.vx, vy: c.vy ?? 0, vz: c.vz };
+  const on = toss(world, b);
+  Object.assign(c, b);
+  if (!c.y) delete c.vy;
   settle(world, c);
-  if (Math.hypot(c.vx, c.vz) < 0.05) c.vx = c.vz = 0;
+  // It finds its feet once it is off the car.
+  if (on && c.st === 'down') c.until = Math.max(c.until, world.t + OFF_CAR_S);
 }
 
 const way = (from: readonly { x: number; z: number }[], c: { x: number; z: number }) =>
@@ -726,6 +725,8 @@ function runOver(world: World, k: Critters): void {
       const dx = c.x - car.pos.x;
       const dz = c.z - car.pos.z;
       if (Math.abs(dx * cs - dz * s) > 1.05 || Math.abs(dx * s + dz * cs) > 2.6) continue;
+      // Under the car or up on it: only the bumper can hit one that is down (it came up through the hood).
+      if (c.st === 'down' && (c.y > 0.3 || (dx * s + dz * cs) * at < 2)) continue;
       hurtCritter(
         world,
         c.id,

@@ -244,7 +244,7 @@ const frameAt = (t: number): void => {
       step(w, input);
     }
     for (; seen < w.events.length; seen++) {
-      if (['carHit', 'k9Hit'].includes(w.events[seen]!.type)) hit = true;
+      if (['carHit', 'k9Hit', 'critterHit'].includes(w.events[seen]!.type)) hit = true;
       views.officerAct(w.events[seen]!);
       if (['critterHit', 'k9Hit'].includes(w.events[seen]!.type)) views.animalHit(w.events[seen]!);
     }

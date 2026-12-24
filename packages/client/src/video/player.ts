@@ -12,7 +12,17 @@ import {
   type Freeze,
   type VideoPlan,
 } from '@ci/director';
-import { callLooks, darkAt, headlineFor, laterAt, type Frame, type Recording, type Review } from '@ci/sim';
+import {
+  cameraSees,
+  type SightTarget,
+  callLooks,
+  darkAt,
+  headlineFor,
+  laterAt,
+  type Frame,
+  type Recording,
+  type Review,
+} from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { smokeSeen } from '../render/smokeEye';
 import { createFleetSound } from '../audio/fleetSound';
@@ -605,6 +615,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const heard = r.officers?.length ? [] : heardFor(r.incidentId);
     plan = buildAdaptivePlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro, {
       avoid: heard,
+      level,
     });
     if (!quiet) rememberHeard(r.incidentId, plan);
     controls.setTimeline(plan.duration, plan.markers, plan.chapters);
@@ -1162,10 +1173,15 @@ export function createVideoPlayer(d: VideoDeps) {
     );
     cutaway.restore();
     flash = Math.max(0, flash - dt * 10);
-    const sk = d.views.driver;
-    const handWorld = sk.gun.getWorldPosition(new THREE.Vector3());
-    const chestWorld = sk.pivots.spine!.localToWorld(new THREE.Vector3(0, 0.28, 0));
-    const headWorld = sk.head.getWorldPosition(new THREE.Vector3());
+    /** Where to draw a ring on a suspect, or null when this camera has something in the way of them. */
+    const spot = (part: SightTarget, si = 0): THREE.Vector3 | null => {
+      const h = si ? d.views.extras[si - 1] : d.views.driver;
+      const body = si ? f?.extras?.[si - 1] : f?.driver;
+      if (!f || !h || !body || !cameraSees(level, f, cam.position, body, part)) return null;
+      if (part === 'hand') return h.gun.getWorldPosition(new THREE.Vector3());
+      if (part === 'head') return h.head.getWorldPosition(new THREE.Vector3());
+      return h.pivots.spine!.localToWorld(new THREE.Vector3(0, 0.28, 0));
+    };
     const officerChest = fo ? new THREE.Vector3(fo.pos.x, 1.3, fo.pos.z) : new THREE.Vector3();
     faceBlurred = drawVideoOverlay(d.renderer.ctx, {
       phase,
@@ -1190,9 +1206,7 @@ export function createVideoPlayer(d: VideoDeps) {
       review,
       recording: exporter.active,
       camera: cam,
-      handWorld,
-      chestWorld,
-      headWorld,
+      spot,
       officerChest,
       ...(camOff ? { camOff } : {}),
       dark: dark && !secOn,

@@ -394,6 +394,7 @@ export function recordFrame(world: World): void {
               pos: { ...world.k9.dog.pos },
               yaw: world.k9.dog.yaw,
               mode: world.k9.dog.mode,
+              ...(world.k9.down?.y ? { up: world.k9.down.y } : {}),
               ...(world.k9.find?.item && !world.k9.chase ? { item: world.k9.find.item } : {}),
             },
             handler: {
