@@ -1,0 +1,1522 @@
+[
+ {
+  "clip": "cast/w-delivery/civilian/am-i-parked-bad-i-can-bfb2e4",
+  "text": "Am I parked bad? I can move it.",
+  "force": 1.01,
+  "hz": 320,
+  "tilt": -0.4,
+  "seconds": 1.92,
+  "seed": 2616604319,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/ask-your-chief-what-the-water-66d0fa",
+  "text": "Ask your chief what the water tower is for. Watch his eyes.",
+  "force": -2.52,
+  "hz": 140,
+  "tilt": -1.1,
+  "seconds": 3.52,
+  "seed": 2092324680,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/bro-i-just-did-shoulders-3632f9",
+  "text": "Bro. I just did shoulders.",
+  "force": -3.39,
+  "hz": 174,
+  "tilt": -5.6,
+  "seconds": 1.6,
+  "seed": 4149734233,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/call-the-union-then-call-the-9bb810",
+  "text": "Call the union. Then call the ambulance. No, ambulance. Ambulance first.",
+  "force": -2.64,
+  "hz": 158,
+  "tilt": -2.5,
+  "seconds": 6.24,
+  "seed": 1758405418,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/civilian/can-i-help-you-no-really-998d62",
+  "text": "Can I help you? No, really, can I?",
+  "force": -4.39,
+  "hz": 190,
+  "tilt": -9.5,
+  "seconds": 3.68,
+  "seed": 3702697495,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/can-you-do-that-to-a-7d747c",
+  "text": "Can you do that to a renter?",
+  "force": -0.57,
+  "hz": 188,
+  "tilt": 2.1,
+  "seconds": 1.6,
+  "seed": 3076010197,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/come-on-man-i-just-ate-10ba36",
+  "text": "Come on, man! I just ate!",
+  "force": 0.44,
+  "hz": 279,
+  "tilt": 0.2,
+  "seconds": 2.4,
+  "seed": 1467998308,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-tourist/civilian/could-you-take-our-picture-you-d2182f",
+  "text": "Could you take our picture? You can put the gun down first.",
+  "force": 0.09,
+  "hz": 333,
+  "tilt": -3.8,
+  "seconds": 3.2,
+  "seed": 281164518,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/cuffs-are-on-whose-are-those-4ad3eb",
+  "text": "Cuffs are on. Whose are those? Are those mine? I want them back.",
+  "force": -3.4,
+  "hz": 143,
+  "tilt": -3.9,
+  "seconds": 4.48,
+  "seed": 2662742032,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/civilian/did-you-guys-find-that-cat-8dc084",
+  "text": "Did you guys find that cat? It turned out to be my cat.",
+  "force": -3.19,
+  "hz": 240,
+  "tilt": -8.6,
+  "seconds": 3.2,
+  "seed": 207850752,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/do-not-make-it-go-twice-6d73d6",
+  "text": "Do not make it go twice. I had it go twice.",
+  "force": -2.91,
+  "hz": 143,
+  "tilt": -2.5,
+  "seconds": 3.36,
+  "seed": 3950608447,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/do-you-have-gum-no-after-ea4bb5",
+  "text": "Do you have gum? No, after. After.",
+  "force": -2.68,
+  "hz": 158,
+  "tilt": -2.6,
+  "seconds": 4.48,
+  "seed": 3776919496,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-delivery/civilian/do-you-know-if-theres-a-1e136f",
+  "text": "Do you know if there's a second Oak Street?",
+  "force": 1.06,
+  "hz": 364,
+  "tilt": -2.6,
+  "seconds": 1.92,
+  "seed": 3532804295,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/do-you-know-who-i-am-9a841b",
+  "text": "Do you know who I am? I am the president.",
+  "force": 0.32,
+  "hz": 258,
+  "tilt": 0.9,
+  "seconds": 2.24,
+  "seed": 1846386721,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/do-you-want-to-see-my-4c669f",
+  "text": "Do you want to see my passport? Is that it?",
+  "force": -0.09,
+  "hz": 324,
+  "tilt": -3.9,
+  "seconds": 2.24,
+  "seed": 2183456983,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/dont-film-it-thats-what-they-23254c",
+  "text": "Don't film it, that's what they want!",
+  "force": 0.09,
+  "hz": 222,
+  "tilt": 2.2,
+  "seconds": 1.76,
+  "seed": 2263240797,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-stoner/civilian/dude-he-went-so-stiff-70995e",
+  "text": "Dude, he went so stiff.",
+  "force": -6.78,
+  "hz": 138,
+  "tilt": -13.8,
+  "seconds": 1.92,
+  "seed": 2103656517,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-delivery/civilian/dude-that-is-somebodys-dinner-45503b",
+  "text": "Dude! That is somebody's dinner!",
+  "force": 6.07,
+  "hz": 522,
+  "tilt": 3.8,
+  "seconds": 2.08,
+  "seed": 2127373238,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/excuse-me-2483ee",
+  "text": "Excuse me!",
+  "force": 3.1,
+  "hz": 500,
+  "tilt": -3.9,
+  "seconds": 1.12,
+  "seed": 3196549967,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/finally-hes-in-number-nine-bring-74fa11",
+  "text": "Finally. He's in number nine. Bring the big one.",
+  "force": 0.25,
+  "hz": 179,
+  "tilt": 5.1,
+  "seconds": 2.88,
+  "seed": 690060206,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/gentlemen-there-is-a-form-01edbd",
+  "text": "Gentlemen! There is a form!",
+  "force": 4.65,
+  "hz": 480,
+  "tilt": 1.8,
+  "seconds": 1.92,
+  "seed": 3623950041,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-delivery/civilian/get-down-get-down-the-soup-3f487b",
+  "text": "Get down! Get down! The soup!",
+  "force": 7.67,
+  "hz": 571,
+  "tilt": 5.9,
+  "seconds": 2.24,
+  "seed": 2936441218,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/get-down-that-was-not-a-3fb25a",
+  "text": "Get down! That was not a normal gun!",
+  "force": 1.0,
+  "hz": 316,
+  "tilt": -0.1,
+  "seconds": 3.36,
+  "seed": 1440495189,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/civilian/get-in-the-car-whose-kid-26c827",
+  "text": "Get in the car! Whose kid is this? Get in the car!",
+  "force": 4.26,
+  "hz": 500,
+  "tilt": -0.4,
+  "seconds": 3.04,
+  "seed": 3264350838,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/go-ahead-scan-it-scan-my-8c866d",
+  "text": "Go ahead. Scan it. Scan my face.",
+  "force": -0.87,
+  "hz": 166,
+  "tilt": 2.4,
+  "seconds": 2.24,
+  "seed": 4006366385,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/go-go-go-knees-up-bd4a52",
+  "text": "Go, go, go! Knees up!",
+  "force": -1.23,
+  "hz": 267,
+  "tilt": -4.2,
+  "seconds": 2.08,
+  "seed": 3099208409,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/unit14/civilian/got-him-did-your-camera-get-e05959",
+  "text": "Got him! Did your camera get that?",
+  "force": -0.39,
+  "hz": 255,
+  "tilt": -1.0,
+  "seconds": 2.56,
+  "seed": 4246442718,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-delivery/civilian/guys-guys-im-just-trying-to-36b420",
+  "text": "Guys. Guys, I'm just trying to get by.",
+  "force": 1.28,
+  "hz": 308,
+  "tilt": 1.1,
+  "seconds": 3.68,
+  "seed": 2490982778,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/harold-get-the-camera-not-that-a1695f",
+  "text": "Harold, get the camera. Not that one.",
+  "force": 1.02,
+  "hz": 300,
+  "tilt": 0.8,
+  "seconds": 3.04,
+  "seed": 264546986,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/harold-harold-that-was-a-real-5fe093",
+  "text": "Harold! Harold, that was a real one!",
+  "force": 5.6,
+  "hz": 444,
+  "tilt": 6.6,
+  "seconds": 3.52,
+  "seed": 2077452870,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/he-had-it-coming-you-should-e5359b",
+  "text": "He had it coming. You should see his gutters.",
+  "force": 2.35,
+  "hz": 296,
+  "tilt": 5.0,
+  "seconds": 2.4,
+  "seed": 1325509107,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/hello-are-we-not-supposed-to-ab47f8",
+  "text": "Hello. Are we not supposed to be here?",
+  "force": -0.97,
+  "hz": 279,
+  "tilt": -4.1,
+  "seconds": 2.08,
+  "seed": 1990418337,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/hey-hands-hands-84622a",
+  "text": "Hey! Hands! Hands!",
+  "force": 4.29,
+  "hz": 343,
+  "tilt": 8.2,
+  "seconds": 1.6,
+  "seed": 141853397,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/civilian/hey-hey-i-am-typing-this-3b9e31",
+  "text": "Hey! Hey! I am typing this!",
+  "force": 7.21,
+  "hz": 534,
+  "tilt": 6.6,
+  "seconds": 3.04,
+  "seed": 1122625875,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-stoner/civilian/hey-hey-somebody-hug-somebody-55bac5",
+  "text": "Hey, hey. Somebody hug somebody.",
+  "force": -5.71,
+  "hz": 124,
+  "tilt": -9.8,
+  "seconds": 2.08,
+  "seed": 933089708,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/hey-you-wanna-go-no-okay-db31eb",
+  "text": "Hey! You wanna go? No? Okay.",
+  "force": -1.18,
+  "hz": 261,
+  "tilt": -3.7,
+  "seconds": 2.4,
+  "seed": 2443657722,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-appMom/civilian/hi-nobody-wants-to-say-it-9daaa8",
+  "text": "Hi. Nobody wants to say it, but the siren is a lot.",
+  "force": -5.36,
+  "hz": 171,
+  "tilt": -11.4,
+  "seconds": 4.16,
+  "seed": 291624629,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/hit-him-in-the-liver-where-e337d8",
+  "text": "Hit him in the liver! Where is the liver?",
+  "force": 0.85,
+  "hz": 343,
+  "tilt": -2.1,
+  "seconds": 2.08,
+  "seed": 2817213331,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/hold-on-linda-hold-on-they-3bfdb5",
+  "text": "Hold on, Linda, hold on. They are fighting.",
+  "force": -4.26,
+  "hz": 185,
+  "tilt": -8.8,
+  "seconds": 4.0,
+  "seed": 2100714303,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/how-much-is-that-vest-like-993b69",
+  "text": "How much is that vest? Like, how heavy? I don't mean money.",
+  "force": -3.31,
+  "hz": 136,
+  "tilt": -3.3,
+  "seconds": 4.0,
+  "seed": 3115419773,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/i-am-right-behind-you-i-a9d474",
+  "text": "I am right behind you! I am sort of behind you!",
+  "force": -1.13,
+  "hz": 218,
+  "tilt": -1.2,
+  "seconds": 4.48,
+  "seed": 451404757,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/i-called-you-nine-times-about-feea97",
+  "text": "I called you nine times about a wind chime. Nine.",
+  "force": -0.03,
+  "hz": 169,
+  "tilt": 4.8,
+  "seconds": 4.0,
+  "seed": 23152149,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/i-called-you-people-in-march-04a973",
+  "text": "I called you people in March. I'm still home.",
+  "force": -3.41,
+  "hz": 279,
+  "tilt": -11.4,
+  "seconds": 4.0,
+  "seed": 2984081201,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-stoner/civilian/i-could-smell-that-could-you-9e0890",
+  "text": "I could smell that. Could you smell that?",
+  "force": -5.64,
+  "hz": 135,
+  "tilt": -10.2,
+  "seconds": 2.4,
+  "seed": 3233101222,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-stoner/civilian/i-dont-know-who-im-rooting-dc1c90",
+  "text": "I don't know who I'm rooting for.",
+  "force": -7.04,
+  "hz": 135,
+  "tilt": -14.4,
+  "seconds": 1.6,
+  "seed": 523391384,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/i-dont-own-a-microwave-anymore-0648c4",
+  "text": "I don't own a microwave anymore. Sleep like a baby.",
+  "force": -3.68,
+  "hz": 129,
+  "tilt": -4.0,
+  "seconds": 3.52,
+  "seed": 3651397278,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/i-felt-that-did-you-feel-7797e0",
+  "text": "I felt that. Did you feel that? In the teeth?",
+  "force": -3.62,
+  "hz": 164,
+  "tilt": -5.7,
+  "seconds": 4.0,
+  "seed": 2701123057,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-stoner/civilian/i-forgot-where-i-live-no-9bc000",
+  "text": "I forgot where I live. No, no, I got it. I got it.",
+  "force": -5.35,
+  "hz": 158,
+  "tilt": -10.6,
+  "seconds": 3.84,
+  "seed": 2695067242,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/i-got-him-i-got-him-324085",
+  "text": "I got him! I got him! Ow! I got him!",
+  "force": 0.94,
+  "hz": 273,
+  "tilt": 2.0,
+  "seconds": 3.36,
+  "seed": 4115376040,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/i-had-a-dentist-appointment-i-de38e1",
+  "text": "I had a dentist appointment! I almost went!",
+  "force": 0.74,
+  "hz": 286,
+  "tilt": 0.7,
+  "seconds": 3.68,
+  "seed": 3200574974,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-delivery/civilian/i-had-one-of-his-fries-10159c",
+  "text": "I had one of his fries. Is that a crime?",
+  "force": 1.95,
+  "hz": 280,
+  "tilt": 4.7,
+  "seconds": 3.04,
+  "seed": 1082281509,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/i-have-a-hip-that-is-6bb589",
+  "text": "I have a hip! That is a hip!",
+  "force": 2.55,
+  "hz": 414,
+  "tilt": -0.9,
+  "seconds": 2.4,
+  "seed": 777958692,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/i-knew-it-i-said-it-98c13e",
+  "text": "I knew it. I said it to Linda. I said today.",
+  "force": -3.67,
+  "hz": 255,
+  "tilt": -10.9,
+  "seconds": 5.28,
+  "seed": 3026083109,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/i-know-what-that-light-on-b8b8e7",
+  "text": "I know what that light on your chest is. It's on.",
+  "force": -2.91,
+  "hz": 113,
+  "tilt": -0.8,
+  "seconds": 2.72,
+  "seed": 53560215,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/civilian/i-pay-for-this-you-know-c5f82e",
+  "text": "I pay for this, you know. You standing there.",
+  "force": -6.27,
+  "hz": 161,
+  "tilt": -13.5,
+  "seconds": 3.04,
+  "seed": 845626597,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/i-swear-to-god-if-i-a2ecf6",
+  "text": "I swear to God, if I throw up again!",
+  "force": 0.85,
+  "hz": 273,
+  "tilt": 1.7,
+  "seconds": 3.04,
+  "seed": 2212173179,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/i-thought-you-said-this-was-3098a1",
+  "text": "I thought you said this was the other guy.",
+  "force": -2.58,
+  "hz": 156,
+  "tilt": -2.2,
+  "seconds": 2.72,
+  "seed": 1594977296,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/i-took-the-test-for-your-a6f735",
+  "text": "I took the test for your job. They said it was my answers.",
+  "force": -3.02,
+  "hz": 160,
+  "tilt": -3.7,
+  "seconds": 3.04,
+  "seed": 2188081922,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/if-its-about-the-trash-cans-256bc8",
+  "text": "If it's about the trash cans, that's him, not me.",
+  "force": -3.98,
+  "hz": 240,
+  "tilt": -10.9,
+  "seconds": 3.68,
+  "seed": 1283662311,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-stoner/civilian/im-good-im-so-normal-right-c3c07d",
+  "text": "I'm good. I'm so normal right now.",
+  "force": -7.27,
+  "hz": 138,
+  "tilt": -15.3,
+  "seconds": 3.36,
+  "seed": 3528650846,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/im-not-running-this-is-my-358323",
+  "text": "I'm not running. This is my rest day. Oh, my God, I'm running.",
+  "force": -3.3,
+  "hz": 158,
+  "tilt": -4.4,
+  "seconds": 3.84,
+  "seed": 1945919495,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/im-not-supposed-to-stand-on-6320da",
+  "text": "I'm not supposed to stand on this leg. Take your time, though.",
+  "force": -2.64,
+  "hz": 160,
+  "tilt": -2.6,
+  "seconds": 3.68,
+  "seed": 4174203467,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/im-on-a-walk-people-walk-9b2e72",
+  "text": "I'm on a walk. People walk.",
+  "force": -2.34,
+  "hz": 300,
+  "tilt": -9.3,
+  "seconds": 2.24,
+  "seed": 4198096263,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/im-on-him-thats-my-elbow-5647a3",
+  "text": "I'm on him! That's my elbow! That's my own elbow!",
+  "force": -0.21,
+  "hz": 235,
+  "tilt": 0.6,
+  "seconds": 4.0,
+  "seed": 4161216403,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/is-he-okay-is-your-camera-c5b5a5",
+  "text": "Is he... Okay. Is your camera on? Is mine?",
+  "force": -3.06,
+  "hz": 162,
+  "tilt": -3.9,
+  "seconds": 4.32,
+  "seed": 557311338,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-stoner/civilian/is-it-a-cop-oh-it-e507b2",
+  "text": "Is it a cop? Oh, it is a cop. Hi.",
+  "force": -5.06,
+  "hz": 122,
+  "tilt": -7.8,
+  "seconds": 2.88,
+  "seed": 3748982281,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/is-it-safe-here-the-website-7b1f77",
+  "text": "Is it safe here? The website had two stars.",
+  "force": 0.14,
+  "hz": 261,
+  "tilt": 0.2,
+  "seconds": 3.36,
+  "seed": 449423548,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/civilian/is-that-legal-is-he-allowed-b2a207",
+  "text": "Is that legal? Is he allowed to do that?",
+  "force": -3.71,
+  "hz": 231,
+  "tilt": -9.6,
+  "seconds": 2.72,
+  "seed": 1917157228,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/is-that-what-that-sounds-like-960985",
+  "text": "Is that what that sounds like?",
+  "force": -1.62,
+  "hz": 270,
+  "tilt": -5.5,
+  "seconds": 4.48,
+  "seed": 3688782906,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/is-this-about-the-house-with-873e82",
+  "text": "Is this about the house with the blue door?",
+  "force": -3.12,
+  "hz": 211,
+  "tilt": -6.8,
+  "seconds": 2.24,
+  "seed": 3885636362,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/is-this-gonna-be-long-ive-525b6c",
+  "text": "Is this gonna be long? I've got a sandwich in the car.",
+  "force": -3.43,
+  "hz": 141,
+  "tilt": -3.9,
+  "seconds": 3.36,
+  "seed": 2406159878,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/is-this-part-of-it-is-3c7e93",
+  "text": "Is this part of it? Is this the tour?",
+  "force": -0.22,
+  "hz": 333,
+  "tilt": -4.8,
+  "seconds": 4.0,
+  "seed": 349518903,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/it-is-after-nine-oh-god-6ff5c5",
+  "text": "It is after nine! Oh, God. Oh, God.",
+  "force": 4.27,
+  "hz": 462,
+  "tilt": 1.7,
+  "seconds": 3.04,
+  "seed": 3272984031,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-delivery/civilian/it-says-theyre-outside-nobodys-outside-ca7e41",
+  "text": "It says they're outside. Nobody's outside.",
+  "force": 2.07,
+  "hz": 324,
+  "tilt": 2.6,
+  "seconds": 2.56,
+  "seed": 3622919990,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-stoner/civilian/its-legal-now-right-everywhere-or-a499b5",
+  "text": "It's legal now, right? Everywhere, or just in the house?",
+  "force": -6.58,
+  "hz": 133,
+  "tilt": -12.9,
+  "seconds": 3.68,
+  "seed": 3777277487,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-delivery/civilian/its-not-mine-i-mean-the-d1188f",
+  "text": "It's not mine. I mean, the food. It's not my food.",
+  "force": 1.82,
+  "hz": 375,
+  "tilt": -0.9,
+  "seconds": 5.28,
+  "seed": 308245728,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/ive-got-a-knee-stop-ive-0b5851",
+  "text": "I've got a knee! Stop! I've got a knee!",
+  "force": 0.86,
+  "hz": 308,
+  "tilt": -0.1,
+  "seconds": 3.36,
+  "seed": 3276589702,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/jeez-is-mine-that-loud-f46fbc",
+  "text": "Jeez. Is mine that loud?",
+  "force": -2.54,
+  "hz": 158,
+  "tilt": -2.2,
+  "seconds": 2.08,
+  "seed": 2864931194,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-delivery/civilian/jesus-50c52b",
+  "text": "Jesus!",
+  "force": 9.04,
+  "hz": 600,
+  "tilt": 8.5,
+  "seconds": 1.12,
+  "seed": 4245559086,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/look-at-their-shoes-same-shoes-7b24e5",
+  "text": "Look at their shoes! Same shoes! Those are actors!",
+  "force": 2.46,
+  "hz": 353,
+  "tilt": 2.2,
+  "seconds": 3.84,
+  "seed": 950090435,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-stoner/civilian/my-bad-wait-no-that-was-886107",
+  "text": "My bad. Wait. No, that was you.",
+  "force": -6.25,
+  "hz": 132,
+  "tilt": -11.9,
+  "seconds": 3.68,
+  "seed": 1124261705,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/my-wifes-lawyer-called-during-lunch-c46125",
+  "text": "My wife's lawyer called. During lunch. Who calls during lunch?",
+  "force": -3.43,
+  "hz": 150,
+  "tilt": -4.4,
+  "seconds": 5.44,
+  "seed": 2403051451,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/no-dont-stop-them-yet-3dd349",
+  "text": "No, don't stop them yet.",
+  "force": -3.94,
+  "hz": 174,
+  "tilt": -7.2,
+  "seconds": 2.24,
+  "seed": 1310419281,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-delivery/civilian/nope-they-dont-tip-enough-nope-bdbd46",
+  "text": "Nope. They don't tip enough. Nope.",
+  "force": 1.94,
+  "hz": 387,
+  "tilt": -1.2,
+  "seconds": 3.2,
+  "seed": 1171367275,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/not-on-the-grass-get-off-656336",
+  "text": "Not on the grass! Get off the grass!",
+  "force": 2.99,
+  "hz": 353,
+  "tilt": 3.8,
+  "seconds": 2.24,
+  "seed": 1184836392,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/unit14/civilian/oh-god-okay-okay-which-one-15f391",
+  "text": "Oh, God. Okay. Okay. Which one of us was that?",
+  "force": -2.63,
+  "hz": 188,
+  "tilt": -4.0,
+  "seconds": 4.32,
+  "seed": 4163139613,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/oh-goodness-6f78fd",
+  "text": "Oh! Goodness.",
+  "force": 5.57,
+  "hz": 558,
+  "tilt": 0.3,
+  "seconds": 1.6,
+  "seed": 1652863062,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/oh-his-whole-back-lit-up-f3e530",
+  "text": "Oh! His whole back lit up!",
+  "force": -1.87,
+  "hz": 273,
+  "tilt": -6.4,
+  "seconds": 1.6,
+  "seed": 4131737686,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-stoner/civilian/oh-man-i-gotta-go-which-1498f1",
+  "text": "Oh, man. I gotta go. Which way is go?",
+  "force": -5.84,
+  "hz": 113,
+  "tilt": -9.6,
+  "seconds": 3.04,
+  "seed": 4186536160,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-delivery/civilian/oh-my-god-is-he-okay-1c97fc",
+  "text": "Oh my God. Is he okay? Is he Kyle?",
+  "force": 1.23,
+  "hz": 343,
+  "tilt": -0.9,
+  "seconds": 3.04,
+  "seed": 640341709,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/oh-my-god-we-are-on-c8439a",
+  "text": "Oh my God! We are on vacation!",
+  "force": 7.57,
+  "hz": 545,
+  "tilt": 7.0,
+  "seconds": 3.04,
+  "seed": 3300039793,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/oh-no-oh-he-wet-himself-6a7c0e",
+  "text": "Oh, no. Oh, he wet himself.",
+  "force": -1.19,
+  "hz": 286,
+  "tilt": -5.1,
+  "seconds": 2.56,
+  "seed": 3297970389,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/civilian/oh-oh-i-did-not-need-cf803f",
+  "text": "Oh! Oh, I did not need to see that.",
+  "force": 1.79,
+  "hz": 387,
+  "tilt": -1.7,
+  "seconds": 2.88,
+  "seed": 662782137,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/unit14/civilian/oh-right-in-the-wallet-e52e5d",
+  "text": "Oh! Right in the wallet!",
+  "force": 1.29,
+  "hz": 343,
+  "tilt": -0.8,
+  "seconds": 2.08,
+  "seed": 1668153095,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/oh-they-got-him-they-got-205e80",
+  "text": "Oh, they got him. They got him good.",
+  "force": -2.83,
+  "hz": 273,
+  "tilt": -9.3,
+  "seconds": 2.88,
+  "seed": 735944149,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-delivery/civilian/okay-i-am-leaving-it-on-ab7761",
+  "text": "Okay, I am leaving it on the porch.",
+  "force": -1.06,
+  "hz": 293,
+  "tilt": -5.1,
+  "seconds": 2.56,
+  "seed": 3572315528,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/okay-nobody-write-anything-down-yet-cb8c51",
+  "text": "Okay. Nobody write anything down yet.",
+  "force": -2.21,
+  "hz": 154,
+  "tilt": -0.9,
+  "seconds": 2.72,
+  "seed": 2385971191,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/okay-okay-he-felt-that-one-6f669d",
+  "text": "Okay! Okay, he felt that one.",
+  "force": -0.67,
+  "hz": 240,
+  "tilt": -1.0,
+  "seconds": 2.72,
+  "seed": 2787599313,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/unit14/civilian/okay-so-i-drove-here-so-f95692",
+  "text": "Okay. So I drove here, so you do the report.",
+  "force": -3.02,
+  "hz": 154,
+  "tilt": -3.4,
+  "seconds": 4.32,
+  "seed": 2547927719,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/civilian/okay-wow-badge-number-818178",
+  "text": "Okay, wow. Badge number?",
+  "force": -3.76,
+  "hz": 203,
+  "tilt": -8.3,
+  "seconds": 2.4,
+  "seed": 2403400282,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/civilian/ow-did-you-just-push-me-5b5b00",
+  "text": "Ow! Did you just push me?",
+  "force": 1.86,
+  "hz": 400,
+  "tilt": -2.2,
+  "seconds": 2.08,
+  "seed": 767809533,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/see-that-goes-in-your-blood-a00eeb",
+  "text": "See, that goes in your blood. It stays in there.",
+  "force": -2.49,
+  "hz": 146,
+  "tilt": -1.4,
+  "seconds": 3.52,
+  "seed": 143254369,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/shots-fired-who-fired-did-i-840462",
+  "text": "Shots fired! Who fired? Did I fire?",
+  "force": -1.2,
+  "hz": 240,
+  "tilt": -2.6,
+  "seconds": 3.68,
+  "seed": 525726977,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-tourist/civilian/should-we-do-something-i-dont-cc8537",
+  "text": "Should we do something? I don't want to do something.",
+  "force": -1.6,
+  "hz": 324,
+  "tilt": -8.4,
+  "seconds": 2.72,
+  "seed": 1858229522,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/somebody-painted-a-mailbox-ive-got-5605b3",
+  "text": "Somebody painted a mailbox. I've got a list. It's a short list.",
+  "force": 0.47,
+  "hz": 255,
+  "tilt": 1.6,
+  "seconds": 3.36,
+  "seed": 3597120818,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/civilian/somebodys-leaf-blower-was-going-at-2cc037",
+  "text": "Somebody's leaf blower was going at seven. Seven.",
+  "force": -5.35,
+  "hz": 209,
+  "tilt": -13.4,
+  "seconds": 3.52,
+  "seed": 2481379090,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/sorry-sorry-wait-you-hit-me-37adce",
+  "text": "Sorry! Sorry. Wait, you hit me.",
+  "force": 6.07,
+  "hz": 462,
+  "tilt": 7.1,
+  "seconds": 2.88,
+  "seed": 1979011986,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/unit14/civilian/stay-down-sir-trust-me-they-9d4855",
+  "text": "Stay down, sir. Trust me. They did me at the academy.",
+  "force": -2.43,
+  "hz": 146,
+  "tilt": -1.2,
+  "seconds": 4.0,
+  "seed": 2556730400,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/take-it-across-the-street-that-310fca",
+  "text": "Take it across the street! That side is the county!",
+  "force": 4.43,
+  "hz": 387,
+  "tilt": 6.2,
+  "seconds": 3.04,
+  "seed": 3745246778,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/that-car-cant-be-there-i-e1cf9e",
+  "text": "That car can't be there. I don't care that it's a police car.",
+  "force": 0.28,
+  "hz": 197,
+  "tilt": 4.2,
+  "seconds": 3.2,
+  "seed": 204760808,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/thatd-do-nothing-to-me-id-e9d7d1",
+  "text": "That'd do nothing to me. I'd just stand there.",
+  "force": -3.51,
+  "hz": 167,
+  "tilt": -5.5,
+  "seconds": 2.56,
+  "seed": 1380706894,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/thats-two-weeks-off-get-behind-cc8e51",
+  "text": "That's two weeks off! Get behind something!",
+  "force": -0.13,
+  "hz": 267,
+  "tilt": -0.9,
+  "seconds": 3.2,
+  "seed": 1074462169,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-appMom/civilian/there-are-children-here-there-could-4377a2",
+  "text": "There are children here! There could be children here!",
+  "force": 3.4,
+  "hz": 444,
+  "tilt": 0.0,
+  "seconds": 3.04,
+  "seed": 185304027,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/unit14/civilian/there-has-got-to-be-a-728e85",
+  "text": "There has got to be a bathroom around here.",
+  "force": -3.14,
+  "hz": 152,
+  "tilt": -3.6,
+  "seconds": 2.88,
+  "seed": 3168239148,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/there-it-is-two-oclock-right-0e7289",
+  "text": "There it is! Two o'clock! Right when I said!",
+  "force": 5.29,
+  "hz": 414,
+  "tilt": 7.4,
+  "seconds": 2.88,
+  "seed": 1623797693,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/there-you-go-that-wasnt-so-8cc168",
+  "text": "There you go. That wasn't so bad. Was that bad?",
+  "force": -2.77,
+  "hz": 160,
+  "tilt": -2.9,
+  "seconds": 4.16,
+  "seed": 2777633041,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/they-moved-that-stop-sign-it-9b7f58",
+  "text": "They moved that stop sign. It was over there. Nobody'll say it.",
+  "force": -2.38,
+  "hz": 148,
+  "tilt": -1.2,
+  "seconds": 3.2,
+  "seed": 123765375,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/unbelievable-unbelievable-2e69b6",
+  "text": "Unbelievable. Unbelievable!",
+  "force": 4.38,
+  "hz": 394,
+  "tilt": 5.8,
+  "seconds": 2.72,
+  "seed": 3674412083,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/use-your-legs-why-is-nobody-40bd74",
+  "text": "Use your legs! Why is nobody using their legs?",
+  "force": 0.1,
+  "hz": 300,
+  "tilt": -2.0,
+  "seconds": 3.04,
+  "seed": 2481261490,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-appMom/civilian/was-that-a-firework-somebody-say-469c2c",
+  "text": "Was that a firework? Somebody say it was a firework.",
+  "force": -4.54,
+  "hz": 214,
+  "tilt": -11.2,
+  "seconds": 4.32,
+  "seed": 4088562401,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-delivery/civilian/watch-it-4a58d7",
+  "text": "Watch it!",
+  "force": 8.24,
+  "hz": 522,
+  "tilt": 10.3,
+  "seconds": 0.8,
+  "seed": 2242672631,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/unit14/civilian/watch-your-head-when-you-get-6c8227",
+  "text": "Watch your head when you get in. I have to say that. Last guy sued.",
+  "force": -2.89,
+  "hz": 163,
+  "tilt": -3.5,
+  "seconds": 5.28,
+  "seed": 1008205673,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-tourist/civilian/weve-been-looking-for-the-beach-8fc641",
+  "text": "We've been looking for the beach for an hour.",
+  "force": -3.25,
+  "hz": 188,
+  "tilt": -5.9,
+  "seconds": 3.2,
+  "seed": 698140946,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/what-its-a-pre-workout-its-78970f",
+  "text": "What? It's a pre-workout. It's powder. It's fine.",
+  "force": -2.23,
+  "hz": 182,
+  "tilt": -2.5,
+  "seconds": 4.0,
+  "seed": 3725409222,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/who-was-it-did-you-see-90bf15",
+  "text": "Who was it? Did you see who it was?",
+  "force": -3.91,
+  "hz": 273,
+  "tilt": -12.5,
+  "seconds": 2.4,
+  "seed": 2853603916,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-stoner/civilian/whoa-hey-man-33a949",
+  "text": "Whoa. Hey, man.",
+  "force": -6.8,
+  "hz": 106,
+  "tilt": -12.1,
+  "seconds": 1.28,
+  "seed": 3682957088,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-stoner/civilian/whoa-whoa-whoa-was-that-me-89d579",
+  "text": "Whoa! Whoa, whoa. Was that me?",
+  "force": 0.49,
+  "hz": 414,
+  "tilt": -7.0,
+  "seconds": 2.72,
+  "seed": 2812688268,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/unit14/civilian/why-do-they-always-run-why-95dfe3",
+  "text": "Why do they always run? Why is it always when I have the good shoes on?",
+  "force": -3.37,
+  "hz": 146,
+  "tilt": -4.0,
+  "seconds": 4.48,
+  "seed": 3642148355,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/you-go-left-no-my-left-d2c1b6",
+  "text": "You go left! No, my left!",
+  "force": -0.79,
+  "hz": 212,
+  "tilt": 0.1,
+  "seconds": 3.2,
+  "seed": 1131633230,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "cast/w-stoner/civilian/you-guys-ever-just-turn-it-fc455d",
+  "text": "You guys ever just turn it off? The lights? Just drive?",
+  "force": -6.05,
+  "hz": 129,
+  "tilt": -11.1,
+  "seconds": 3.84,
+  "seed": 771233290,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/you-guys-get-a-gym-at-85fafa",
+  "text": "You guys get a gym at the station? Is it any good?",
+  "force": -4.23,
+  "hz": 150,
+  "tilt": -6.8,
+  "seconds": 3.04,
+  "seed": 1724054438,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/you-have-the-right-to-remain-42b55c",
+  "text": "You have the right to remain silent. Nobody ever does it.",
+  "force": -2.73,
+  "hz": 145,
+  "tilt": -2.0,
+  "seconds": 3.84,
+  "seed": 2819477027,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/you-just-put-something-on-me-7c6422",
+  "text": "You just put something on me. What did you put on me?",
+  "force": -5.44,
+  "hz": 103,
+  "tilt": -7.8,
+  "seconds": 3.84,
+  "seed": 3158427091,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-gymGuy/civilian/you-looking-at-the-calves-go-3500b2",
+  "text": "You looking at the calves? Go ahead.",
+  "force": -3.73,
+  "hz": 152,
+  "tilt": -5.4,
+  "seconds": 2.24,
+  "seed": 1288554928,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/you-need-me-to-do-anything-2ced85",
+  "text": "You need me to do anything? I'm okay just standing here.",
+  "force": -1.97,
+  "hz": 154,
+  "tilt": -0.2,
+  "seconds": 4.48,
+  "seed": 4141547454,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-nosyNeighbor/civilian/your-cars-been-here-twice-today-e38818",
+  "text": "Your car's been here twice today. I'm not complaining.",
+  "force": -4.86,
+  "hz": 226,
+  "tilt": -12.9,
+  "seconds": 3.2,
+  "seed": 1015040745,
+  "how": ""
+ },
+ {
+  "clip": "cast/w-hoaPresident/civilian/youre-standing-on-a-common-area-412b69",
+  "text": "You're standing on a common area.",
+  "force": 0.48,
+  "hz": 197,
+  "tilt": 4.8,
+  "seconds": 2.4,
+  "seed": 320551540,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/youre-under-arrest-are-you-listening-659c1f",
+  "text": "You're under arrest! Are you listening? Slow down!",
+  "force": 1.1,
+  "hz": 296,
+  "tilt": 1.2,
+  "seconds": 3.36,
+  "seed": 825179846,
+  "how": "loud, urgent"
+ },
+ {
+  "clip": "vox/dispatch/all-units-a-man-no-shirt-2ed799",
+  "text": "All units, a man, no shirt, on a horse. That's all they gave me.",
+  "force": -1.75,
+  "hz": 231,
+  "tilt": -3.8,
+  "seconds": 5.28,
+  "seed": 1352841920,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/all-units-on-the-horse-guy-b37a60",
+  "text": "All units, on the horse guy. It is not his horse.",
+  "force": -1.1,
+  "hz": 238,
+  "tilt": -2.2,
+  "seconds": 3.84,
+  "seed": 971282310,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/all-units-theres-a-man-in-f91329",
+  "text": "All units, there's a man in a lobster suit on Main. Do not chase him. We're not doing that again.",
+  "force": -0.47,
+  "hz": 273,
+  "tilt": -2.2,
+  "seconds": 6.4,
+  "seed": 2378830848,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/all-units-whoever-put-in-for-429e21",
+  "text": "All units, whoever put in for hazard pay for the stairs, it's denied.",
+  "force": -0.63,
+  "hz": 258,
+  "tilt": -1.9,
+  "seconds": 4.32,
+  "seed": 536352874,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/unit-four-you-rammed-the-wrong-be1ed9",
+  "text": "Unit four, you rammed the wrong van. The right van stopped to help you.",
+  "force": -1.07,
+  "hz": 255,
+  "tilt": -3.1,
+  "seconds": 4.64,
+  "seed": 1095654229,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/unit-nine-the-noodle-place-called-b54b1e",
+  "text": "Unit nine, the noodle place called. You left your gun belt in the bathroom.",
+  "force": -2.21,
+  "hz": 235,
+  "tilt": -5.4,
+  "seconds": 5.12,
+  "seed": 3850883626,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/unit-nine-they-want-to-know-335d14",
+  "text": "Unit nine, they want to know if they can keep the belt.",
+  "force": -1.59,
+  "hz": 250,
+  "tilt": -4.3,
+  "seconds": 3.2,
+  "seed": 2727990440,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/unit-seven-a-stomach-ache-is-a3eef8",
+  "text": "Unit seven, a stomach ache is not officer down. Please don't say officer down.",
+  "force": -0.64,
+  "hz": 267,
+  "tilt": -2.4,
+  "seconds": 4.8,
+  "seed": 565128537,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/unit-six-i-cant-send-somebody-ec3465",
+  "text": "Unit six, I can't send somebody closer. You're the closest. I can see you.",
+  "force": 0.15,
+  "hz": 293,
+  "tilt": -1.4,
+  "seconds": 5.28,
+  "seed": 2625731859,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/unit-ten-thats-your-ex-on-86fe96",
+  "text": "Unit ten, that's your ex on line two. She says you'll know which one.",
+  "force": -0.17,
+  "hz": 279,
+  "tilt": -1.7,
+  "seconds": 4.32,
+  "seed": 2570034681,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/unit-three-she-says-you-never-ccab44",
+  "text": "Unit three, she says you never touched him. I didn't ask yet. Why is she saying that?",
+  "force": -0.81,
+  "hz": 224,
+  "tilt": -0.6,
+  "seconds": 6.24,
+  "seed": 1542701996,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/unit-two-are-you-out-of-8ef1bc",
+  "text": "Unit two, are you out of breath or are you crying?",
+  "force": -0.91,
+  "hz": 231,
+  "tilt": -1.2,
+  "seconds": 3.52,
+  "seed": 1437465030,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/unit-14-on-scene-9f7a78",
+  "text": "Unit 14, on scene.",
+  "force": -3.88,
+  "hz": 145,
+  "tilt": -5.5,
+  "seconds": 2.88,
+  "seed": 3374991185,
+  "how": ""
+ },
+ {
+  "clip": "cast/unit14/civilian/unit-14-on-scene-ive-got-20fe1e",
+  "text": "Unit 14, on scene. I've got cover, go ahead.",
+  "force": -2.96,
+  "hz": 146,
+  "tilt": -2.8,
+  "seconds": 4.16,
+  "seed": 2098369761,
+  "how": ""
+ }
+]
