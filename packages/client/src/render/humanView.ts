@@ -171,6 +171,9 @@ export type HumanView = {
   fitRoof(t: number, inCar: boolean): void;
 };
 
+/** As far round as a head goes on its shoulders (radians). */
+export const NECK = 1.3;
+
 /** Joints with a pivot group (feet are part of the knee group). */
 type PivotName = Exclude<JointName, 'footL' | 'footR'>;
 /** Which parts run into each other. The head is left out: its hair, face and ears have rules of their own. */
@@ -1044,6 +1047,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         const rock = (hips.rotation.z - roll) * (1 - 0.6 * (life.gait.loose ?? 0));
         spine.rotation.z -= rock * 0.75;
         neck.rotation.z -= rock * 0.25;
+        // The pose, where they look and how they act can together ask for more than a neck has.
+        neck.rotation.y = Math.max(-NECK, Math.min(NECK, neck.rotation.y));
         setAnkles();
         settle(f.t);
       };

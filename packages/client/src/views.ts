@@ -32,7 +32,7 @@ import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
 import { prebuild } from './render/sculpt';
-import { createHumanView, type HumanView } from './render/humanView';
+import { createHumanView, NECK, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
 import { drawOther, weaponOut } from './render/otherPeople';
 import { actOf, actPose, type OfficerAct } from './render/officerActs';
@@ -397,9 +397,6 @@ function placeSuspect(
   const neck = h.pivots.neck;
   if (neck && !d.ragdoll) neck.rotation.y = clamp(neck.rotation.y, -NECK, NECK);
 }
-
-/** As far round as a head goes on its shoulders (radians). */
-const NECK = 1.3;
 
 /** For `applyLivePose`: the shaking that goes with it. */
 const shaking = (z?: TasedFrame): { tased?: number } => (z ? { tased: z.for } : {});
