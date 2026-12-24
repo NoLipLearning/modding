@@ -253,6 +253,8 @@ const ALLOWED = new Set([
   'DT',
   'HIT_PARTS',
   'BODY_SCALE',
+  // Read-only: how high an ordinary car's roof is.
+  'CAR_ROOF',
   'LEAN_OFFSET',
   'POSES',
   'RADIO',
