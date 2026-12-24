@@ -132,6 +132,8 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
     ev.some((e) => e.type === 'k9' && e.result === 'alert') ||
     // Pulled a weapon on camera: nobody walks out of that one "innocent".
     ev.some((e) => !e.si && ((e.type === 'reveal' && e.item !== 'phone') || e.type === 'stab')) ||
+    // Asleep drunk at the wheel is a DUI, whatever the outcome line calls it.
+    rec.slump === 'drunk' ||
     /warrant|stolen|DUI|arrest/i.test(r.outcome);
   const tainted = r.unjustified > 0;
   // Him, not a bystander: they take whoever is worst.

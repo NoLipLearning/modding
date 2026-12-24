@@ -117,6 +117,13 @@ describe('who got hurt', () => {
     expect(computeReview(rec([e])).ia!.fates.find((f) => f.who === 'Medic 7')!.fate).toMatch(/Killed/);
   });
 
+  test('a man arrested drunk at the wheel is not "innocent"', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const r = computeReview(rec([{ t: 5, type: 'cuffed' }], { seed, slump: 'drunk' }));
+      expect(r.ia!.fates[0]!.fate).toMatch(/Convicted/);
+    }
+  });
+
   test('nobody grades the search of a dead man', () => {
     const talk: SimEvent = { t: 2, type: 'cmd', id: 'explain', text: 'Hi', group: 'talk' };
     const down: SimEvent = { t: 8, type: 'down', pos: v, dead: true, ragdoll: true };
