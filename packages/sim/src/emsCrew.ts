@@ -3,6 +3,9 @@ import { findPath, walkable } from './nav';
 import { POSES } from './skeleton';
 import { CAR_HALF, carPoint, collideCars } from './vehicle';
 import { walkStep } from './walk';
+import { solidsNearPoint } from './colliderGrid';
+import { geometryNow } from './stopCar';
+import { collide } from './player';
 import { DT, type Vehicle, type World } from './types';
 import type { EmsOutcome } from './ems';
 import { medicPose, type MedicAct } from './emsPose';
@@ -49,6 +52,12 @@ export type Medic = {
   out?: { pos: Vec3; yaw: number };
   /** On the way into or out of that seat: where from, and since when. */
   hop?: { pos: Vec3; yaw: number; up: number; at: number };
+  /** Pushing the stretcher up against something: for how long by now (s), and until when they lift it through. */
+  jam?: { s: number; free: number; n: number };
+  /** Where the one pushing was last getting anywhere, since when, and until when they just go. */
+  slow?: { x: number; z: number; t: number; go: number };
+  /** Lifting it over a rail: to here. */
+  over?: Vec3;
   /** Gone for good (off with the ambulance, or out the way they came). */
   gone: boolean;
   /** Shot (friendly fire): lies where he fell, and the crew stops work. */
@@ -246,11 +255,186 @@ function aroundCars(world: World, from: Vec3, path: Vec3[]): Vec3[] {
   return out.concat(todo);
 }
 
-/** In the space of the stretcher itself, or about to be. */
-export function inGurney(p: Vec3, g: { pos: Vec3; yaw: number }): boolean {
+/** How far in the space of the stretcher somebody is (m, with a little room round it): 0 or less is clear of it. */
+export function cotDepth(p: Vec3, g: { pos: Vec3; yaw: number }): number {
   const [s, c] = [Math.sin(g.yaw), Math.cos(g.yaw)];
   const [dx, dz] = [p.x - g.pos.x, p.z - g.pos.z];
-  return Math.abs(dx * c - dz * s) < GURNEY_HALF.x + 0.1 && Math.abs(dx * s + dz * c) < GURNEY_HALF.z + 0.05;
+  return Math.min(
+    GURNEY_HALF.x + 0.1 - Math.abs(dx * c - dz * s),
+    GURNEY_HALF.z + 0.05 - Math.abs(dx * s + dz * c),
+  );
+}
+/** In the space of the stretcher itself, or about to be. */
+export const inGurney = (p: Vec3, g: { pos: Vec3; yaw: number }): boolean => cotDepth(p, g) > 0;
+
+/** On his way past somebody: `p` moves out of `o`, a little sideways, slower than anybody walks. */
+export function stepRound(world: World, p: Vec3, o: Vec3, room: number): void {
+  const [dx, dz] = [p.x - o.x, p.z - o.z];
+  const d = Math.hypot(dx, dz);
+  if (d >= room) return;
+  const k = Math.min(room - d, 1.8 * DT);
+  const [ux, uz] = d > 0.01 ? [dx / d, dz / d] : [1, 0];
+  for (const [x, z] of [
+    [ux - uz * 0.6, uz + ux * 0.6],
+    [ux + uz * 0.6, uz - ux * 0.6],
+  ] as const) {
+    const to = { x: p.x + x * k, y: p.y, z: p.z + z * k };
+    if (world.cars.some((c) => clearance(c, to) < RADIUS - 0.05)) continue;
+    if (!standable(world, to)) {
+      // Close by a wall already: as long as they stay out of it.
+      if (standable(world, p)) continue;
+      const out = { ...to };
+      collide(
+        out,
+        RADIUS,
+        solidsNearPoint(geometryNow(world).solids, to.x, to.z, RADIUS),
+        world.level.bounds,
+      );
+      if (Math.hypot(out.x - to.x, out.z - to.z) > 0.01) continue;
+    }
+    p.x = to.x;
+    p.z = to.z;
+    return;
+  }
+}
+
+/** The outline of the stretcher, and the middle of it: [across, along]. */
+const COT: readonly (readonly [number, number])[] = [-1, -0.5, 0, 0.5, 1].flatMap((z) =>
+  [-1, 0, 1].map((x) => [x * GURNEY_HALF.x, z * GURNEY_HALF.z] as const),
+);
+/**
+ * How far the stretcher would be into a wall, the furniture or a car (m), and the way out of it, by the spot
+ * on it that is in deepest. 0: it is clear.
+ */
+function cotHit(world: World, g: Vec3, yaw: number): { deep: number; x: number; z: number } {
+  const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
+  const near = solidsNearPoint(geometryNow(world).solids, g.x, g.z, 1.1);
+  const cars = world.cars.filter((v) => clearance(v, g) < 1.1);
+  const hit = { deep: 0, x: 0, z: 0 };
+  if (!near.length && !cars.length) return hit;
+  const take = (deep: number, x: number, z: number) => {
+    if (deep > hit.deep) Object.assign(hit, { deep, x, z });
+  };
+  for (const [u, v] of COT) {
+    const p = { x: g.x + u * c + v * s, y: 0, z: g.z - u * s + v * c };
+    for (const b of near) {
+      const [l, r, k, f] = [p.x - b.minX, b.maxX - p.x, p.z - b.minZ, b.maxZ - p.z];
+      const least = Math.min(l, r, k, f);
+      if (least <= 0) continue;
+      // Out of it towards the middle of the stretcher, or a thin wall would push it on through.
+      const wide = b.maxX - b.minX > b.maxZ - b.minZ;
+      if (wide && (g.z < b.minZ || g.z > b.maxZ)) take(g.z < b.minZ ? k : f, 0, g.z < b.minZ ? -1 : 1);
+      else if (!wide && (g.x < b.minX || g.x > b.maxX)) take(g.x < b.minX ? l : r, g.x < b.minX ? -1 : 1, 0);
+      else if (least === l || least === r) take(least, least === l ? -1 : 1, 0);
+      else take(least, 0, least === k ? -1 : 1);
+    }
+    for (const car of cars) {
+      const half = car.half ?? CAR_HALF;
+      const q = toLocal(car, p);
+      const [ox, oz] = [half.x - Math.abs(q.x), half.z - Math.abs(q.z)];
+      if (ox <= 0 || oz <= 0) continue;
+      const [cs, cc] = [Math.sin(car.yaw), Math.cos(car.yaw)];
+      if (ox < oz) take(ox, Math.sign(q.x || 1) * cc, -Math.sign(q.x || 1) * cs);
+      else take(oz, Math.sign(q.z || 1) * cs, Math.sign(q.z || 1) * cc);
+    }
+  }
+  return hit;
+}
+export const cotIn = (world: World, g: Vec3, yaw: number): number => cotHit(world, g, yaw).deep;
+
+/** Not a metre further in this long (s), and for how long they then go straight on whatever is in the way. */
+const SLOW_S = 5;
+const GO_S = 10;
+/** The highest thing (m) a stretcher is lifted over, and how fast (m/s). */
+const LOW = 1.3;
+const HOIST = 0.8;
+/** The first free spot straight ahead on the other side of a rail or a low wall, if that is what stops them. */
+function overIt(world: World, m: Medic): Vec3 | undefined {
+  const to = m.path[0] ?? m.goal?.to;
+  if (!to) return undefined;
+  const yaw = towards(m.pos, to);
+  const tall = (p: Vec3) =>
+    geometryNow(world).colliders.some(
+      ({ center: c, half: h }) =>
+        c.y + h.y > LOW &&
+        c.y - h.y < 1.5 &&
+        Math.abs(p.x - c.x) < h.x + 0.1 &&
+        Math.abs(p.z - c.z) < h.z + 0.1,
+    );
+  for (let d = 0.2; d < 1.5; d += 0.1) {
+    const p = ahead(m.pos, yaw, d);
+    if (tall(p)) return undefined;
+    if (d > 0.6 && standable(world, p) && world.cars.every((c) => clearance(c, p) > RADIUS)) return p;
+  }
+  return undefined;
+}
+/**
+ * Whether the one pushing has been getting nowhere: then they stop minding each other and the van, lift it
+ * over the rail if there is one, and go. On the pier they shuffled for two minutes with a man on the stretcher.
+ */
+export function pressOn(world: World, m: Medic): boolean {
+  if (m.over) {
+    const d = Math.hypot(m.over.x - m.pos.x, m.over.z - m.pos.z);
+    const k = Math.min(1, (HOIST * DT) / Math.max(d, 0.001));
+    m.pos.x += (m.over.x - m.pos.x) * k;
+    m.pos.z += (m.over.z - m.pos.z) * k;
+    if (k < 1) return true;
+    delete m.over;
+    delete m.goal;
+  }
+  const s = m.slow;
+  if (s && world.t < s.go) return true;
+  if (!s || s.go || Math.hypot(m.pos.x - s.x, m.pos.z - s.z) > 1)
+    m.slow = { x: m.pos.x, z: m.pos.z, t: world.t, go: 0 };
+  else if (world.t - s.t > SLOW_S) {
+    s.go = world.t + GO_S;
+    m.over = overIt(world, m);
+    if (!m.over) delete m.over;
+  }
+  return false;
+}
+
+/** How long the stretcher may be wedged before they simply lift it over whatever it is, and how long that takes (s). */
+const JAM_S = 1.5;
+const LIFT_S = 4;
+/** How fast it is shoved clear of things (m/s). */
+const CLEAR = 3;
+/**
+ * Whoever pushes the stretcher takes the corners wide enough for all of it (Eric, Dec 24: it went through the
+ * side of the ambulance and the sofa): what it runs into pushes it, and them, back; and it does not swing
+ * round into anything. Wedged in a room too tight for it, they get through all the same. `was`: before this
+ * tick's step.
+ */
+export function steerCot(world: World, m: Medic, was: { pos: Vec3; yaw: number }): void {
+  const cot = (yaw = m.yaw) => ahead(m.pos, yaw, GURNEY_REACH);
+  let hit = cotHit(world, cot(), m.yaw);
+  const jam = m.jam;
+  if (jam && world.t < jam.free) return;
+  if (hit.deep < 0.02) {
+    // (Clear for a moment is not past it: they were pushed back and forth in front of it for good.)
+    if (jam && jam.s > 0) jam.s = Math.max(0, jam.s - DT * 0.25);
+    return;
+  }
+  const s = (jam?.s ?? 0) + DT;
+  const n = jam?.n ?? 0;
+  // Three times as long each time: between the van and the rail of a pier they shuffled for two minutes.
+  m.jam = s > JAM_S ? { s: 0, free: world.t + LIFT_S * 3 ** n, n: n + 1 } : { s, free: 0, n };
+  // Not round any further, if that is what did it.
+  const straight = cotHit(world, cot(was.yaw), was.yaw);
+  if (straight.deep < hit.deep - 0.005) {
+    m.yaw = was.yaw;
+    hit = straight;
+  }
+  let left = CLEAR * DT;
+  for (let k = 0; k < 3 && hit.deep > 0.01 && left > 0; k++) {
+    const d = Math.min(hit.deep, left);
+    left -= d;
+    const to = { x: m.pos.x + hit.x * d, y: m.pos.y, z: m.pos.z + hit.z * d };
+    if (!standable(world, to) || world.cars.some((c) => clearance(c, to) < RADIUS - 0.05)) return;
+    m.pos.x = to.x;
+    m.pos.z = to.z;
+    hit = cotHit(world, cot(), m.yaw);
+  }
 }
 
 /** How fast he gets out of its way: a quick step, not a jump. */

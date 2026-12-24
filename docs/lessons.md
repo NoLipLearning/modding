@@ -259,3 +259,6 @@ costs you time, in the form "do this, because that happened".
 - Shots and sight are two questions (Dec 24): `raycast` met cars as plain boxes, so nobody in one could be shot. Anything that is fired now passes
   `glass` (a list: it goes through and `breakPanes` takes the windows out; `'stop'`: whole glass stops it, for darts, spray and beanbags). Sight,
   walking and driving still use the boxes. A new weapon must say which it is, or it stops at the box again.
+- **Keeping things out of walls can get them stuck (Dec 24).** The stretcher that no longer goes through the van kept two
+  medics shuffling on the pier for two minutes. Whenever a rule holds somebody back, time the whole job before and after,
+  and give them a way out (`pressOn` in `emsCrew.ts`).

@@ -16,6 +16,11 @@ import { rollFinds } from './search';
 import { isStop } from './stop';
 import { mainSuspect } from './suspects';
 import { DT, type World } from './types';
+import { solidsNearPoint } from './colliderGrid';
+import { collide } from './player';
+import { geometryNow } from './stopCar';
+import { collideCars } from './vehicle';
+import { wayTo } from './emsCrew';
 
 /**
  * The K9 unit (playtest, Dec 10: "with certain missions, a K9 can be involved depending on the stop").
@@ -195,11 +200,38 @@ function step(world: World, speed: number): boolean {
     p.x = next.x;
     p.z = next.z;
     k.path.shift();
+    clearOfThings(world, p, DOG_R);
   } else {
+    const was = { x: p.x, z: p.z };
     p.x += (dx / d) * s;
     p.z += (dz / d) * s;
+    clearOfThings(world, p, DOG_R);
+    // Brushing along a car or a wall he keeps his pace, rather than drag himself round its corner.
+    const [mx, mz] = [p.x - was.x, p.z - was.z];
+    const went = Math.hypot(mx, mz);
+    if (went > s * 0.3 && went < s * 0.98) {
+      p.x += (mx / went) * (s - went);
+      p.z += (mz / went) * (s - went);
+      clearOfThings(world, p, DOG_R);
+    }
+    // That spot is up against something: this is as near as he gets, and on to the next.
+    if (
+      d < 1 &&
+      d - Math.hypot(next.x - p.x, next.z - p.z) < s * 0.1 &&
+      Math.hypot(p.x - was.x, p.z - was.z) < s * 0.3
+    )
+      k.path.shift();
   }
   return k.path.length === 0;
+}
+
+/** How much room the dog and his handler take up (m). */
+const DOG_R = 0.2;
+const HANDLER_R = 0.32;
+/** Out of the cars and the walls (Eric, Dec 24: the two of them walked through the police car). */
+function clearOfThings(world: World, p: Vec3, r: number): void {
+  collide(p, r, solidsNearPoint(geometryNow(world).solids, p.x, p.z, r + 0.2), world.level.bounds);
+  collideCars(world, p, r);
 }
 
 /** The next spot on the handler's way round whatever is between him and the dog, if anything is. */
@@ -221,6 +253,21 @@ function heel(world: World): void {
   const k = world.k9!;
   const h = k.handler;
   if (h.down) return;
+  follow(world);
+  const { pos } = h;
+  const near = dist2d(pos, k.dog.pos);
+  // The dog comes back past him: he takes a step back rather than stand in him.
+  if (near < BESIDE && near > 0.01) {
+    const s = Math.min(BESIDE - near, 2 * DT) / near;
+    pos.x += (pos.x - k.dog.pos.x) * s;
+    pos.z += (pos.z - k.dog.pos.z) * s;
+  }
+  clearOfThings(world, pos, HANDLER_R);
+}
+const BESIDE = 0.6;
+function follow(world: World): void {
+  const k = world.k9!;
+  const h = k.handler;
   const d = dist2d(h.pos, k.dog.pos);
   if (d > 1.6) {
     // Left behind by a chase or a hug, he walks to catch up.
@@ -380,7 +427,7 @@ export function updateK9(world: World): void {
       if (world.mission.ended || world.driver.escaped) return setPhase(world, 'gone');
       radio(world, `${K9_NAME} on scene. ${DOG_NAME} is gonna take a walk around the car.`);
       world.events.push({ t: world.t, type: 'k9', result: 'arrived' });
-      k.path = [ring(world)[0]!];
+      k.path = wayTo(world, k.dog.pos, ring(world)[0]!);
       setPhase(world, 'approach');
       k.dog.mode = 'walk';
       break;
@@ -398,7 +445,8 @@ export function updateK9(world: World): void {
       }
       break;
     case 'sniff':
-      if (step(world, SNIFF)) {
+      // Done with the ring, he goes in to the door a little quicker than he sniffs.
+      if (step(world, k.path.length > 1 ? SNIFF : SNIFF * 1.4)) {
         const dice = createRng((world.seed ^ 0xf00d) >>> 0);
         const food = !k.hit && dice.next() < FOOD_CHANCE;
         k.dog.mode = k.hit ? 'sit' : food ? 'drool' : 'stand';
