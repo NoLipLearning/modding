@@ -20,6 +20,7 @@ import {
   swing as unswing,
   type Stride,
 } from '@ci/sim';
+import type { Folded } from './foldArms';
 import type { Gait } from './steps';
 import { wrapAngle } from '@ci/shared';
 
@@ -72,6 +73,8 @@ export type LifeInput = {
   voice?: number;
   /** The gesture each hand is making (`Frame`'s `fingers`). */
   fingers?: readonly [string | null, string | null];
+  /** Arms crossed or wrapped round themselves (`Frame`'s `folded`). */
+  folded?: Folded;
   /** In a call's conversation: the body acts too (bodyActing.ts). */
   acting?: { off?: boolean; holding?: boolean; take?: { at: number; kind: 'jump' | 'freeze' } };
 };

@@ -1207,7 +1207,12 @@
                 "label": "Write it",
                 "say": "Hundred and ten. Sign there.",
                 "next": "ticket",
-                "cmd": "ticket"
+                "cmd": "ticket",
+                "beats": [
+                  {
+                    "hands": "ticket"
+                  }
+                ]
               },
               {
                 "label": "Let it go",
@@ -1227,7 +1232,12 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Hundred and ten. Sign there."
+              "say": "Hundred and ten. Sign there.",
+              "beats": [
+                {
+                  "hands": "ticket"
+                }
+              ]
             }
           ],
           "next": "ticket"
@@ -1239,14 +1249,48 @@
               "flag": "ticketed"
             },
             {
+              "wait": 0.4
+            },
+            {
               "act": {
                 "who": "driver",
-                "do": "stand",
-                "hold": "pen"
+                "do": "offer"
               }
             },
             {
-              "wait": 2.5
+              "wait": 0.7
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer",
+                "arms": "signing",
+                "hold": "ticketBook"
+              }
+            },
+            {
+              "wait": 2.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "offer"
+              }
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "stand",
+                "to": "officer",
+                "hold": "ticket"
+              }
+            },
+            {
+              "wait": 1.2
             },
             {
               "who": "driver",

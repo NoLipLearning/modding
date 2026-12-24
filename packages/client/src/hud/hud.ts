@@ -144,7 +144,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (s.camOff?.black) return;
   if (s.camOff?.glitch) return drawStatic(ctx);
   if (s.dark) {
-    drawCameraOff(ctx);
+    drawCameraOff(ctx, w.scene?.later);
     drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx, true);
     return;
   }

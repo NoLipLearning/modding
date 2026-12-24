@@ -12,6 +12,8 @@ export const LIQUID = {
   /** `pool`: lying on the ground. `air`: flying, a shade brighter, as it has the light behind it. */
   blood: { pool: 0x3a0000, air: 0x6a0202 },
   water: { pool: 0x0e394f, air: 0x226a8c },
+  /** What a bank puts in a bag of money it would like back. */
+  dye: { pool: 0xa3102e, air: 0xd01c3c },
 } as const;
 
 export function liquidMaterial(color: THREE.ColorRepresentation, smooth = false): THREE.MeshToonMaterial {

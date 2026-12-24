@@ -220,6 +220,8 @@ export type SimEvent =
         at?: { x: number; y: number; z: number };
         /** `place`: the officers were put somewhere else, looking this way. */
         yaw?: number;
+        /** `camOff`: the call skips ahead, to this time and place. */
+        later?: string;
         /** `place`: and the bodycam's clock says this from here on. */
         clock?: string;
       }

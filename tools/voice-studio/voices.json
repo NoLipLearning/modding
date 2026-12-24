@@ -193,5 +193,12 @@
  "b-fire-8": "A nasal man of forty, confused and choking",
  "b-fire-9": "A young man of twenty, hysterical, high voice, never seen a fire",
  "b-fire-10": "A tough woman of forty, far too excited about her axe",
- "b-fire-11": "A sleepy man of twenty-eight who has just run a mile"
+ "b-fire-11": "A sleepy man of twenty-eight who has just run a mile",
+ "s-bank-heist": "A tired man in his forties with a hoarse, reasonable voice, a planner whose plan is not going well",
+ "s-bank-heist-extra1": "A huge man in his thirties with a very deep, slow, flat voice, says as little as he can",
+ "s-bank-heist-extra2": "A nineteen-year-old man with a light, polite, slightly lost voice",
+ "b-bank-heist-ride": "A worn-out man in his thirties with a soft, worried, always-apologizing voice, a rideshare driver",
+ "b-bank-heist-teller": "A bored woman in her twenties with a flat, dry, end-of-shift voice",
+ "b-bank-heist-manager": "A composed woman in her fifties with a crisp, weary, customer-service voice",
+ "b-bank-heist-customer": "An impatient woman in her seventies with a sharp, creaky, no-nonsense voice"
 }

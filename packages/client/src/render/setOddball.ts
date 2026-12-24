@@ -533,9 +533,9 @@ export const ODDBALL_HOLDS: Record<string, () => THREE.Group> = {
     new PartKit()
       .tube(0xe8e2d0, [0.12, 0.1, 0.19], [0, 0.095, 0], undefined, 16)
       .tube(0x3a2010, [0.108, 0.108, 0.006], [0, 0.189, 0], undefined, 16)
-      .box(0xe8e2d0, [0.05, 0.02, 0.025], [0.145, 0.14, 0])
-      .box(0xe8e2d0, [0.05, 0.02, 0.025], [0.145, 0.05, 0])
-      .box(0xe8e2d0, [0.02, 0.11, 0.025], [0.17, 0.095, 0])
+      .box(0xe8e2d0, [0.09, 0.024, 0.03], [0.15, 0.165, 0])
+      .box(0xe8e2d0, [0.09, 0.024, 0.03], [0.15, 0.025, 0])
+      .tube(0xe8e2d0, [0.017, 0.017, 0.164], [0.19, 0.095, 0], undefined, 10)
       .build('hold:hugeMug'),
   laundryBag: () =>
     new PartKit()

@@ -12,7 +12,7 @@ import {
   type Freeze,
   type VideoPlan,
 } from '@ci/director';
-import { callLooks, darkAt, headlineFor, type Frame, type Recording, type Review } from '@ci/sim';
+import { callLooks, darkAt, headlineFor, laterAt, type Frame, type Recording, type Review } from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { smokeSeen } from '../render/smokeEye';
 import { createFleetSound } from '../audio/fleetSound';
@@ -1130,6 +1130,7 @@ export function createVideoPlayer(d: VideoDeps) {
       officerChest,
       ...(camOff ? { camOff } : {}),
       dark: dark && !secOn,
+      ...(dark ? { later: laterAt(rec.events, t) } : {}),
       faceBlur: d.faceBlur(),
       caption: incident.briefing.caption,
       ...(clipMode ? { clip: true } : {}),

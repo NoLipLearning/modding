@@ -84,8 +84,9 @@ export function plateTex(text: string): THREE.CanvasTexture {
   x.textAlign = 'center';
   x.fillText('HARLOW STATE', 128, 30);
   x.fillStyle = '#111';
-  x.font = 'bold 62px monospace';
-  x.fillText(text, 128, 98);
+  // Inside the border, whatever the font's width.
+  x.font = 'bold 58px monospace';
+  x.fillText(text, 128, 97, 222);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;

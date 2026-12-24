@@ -134,14 +134,16 @@ export function wheelFace(k: Kit, type: CarType, s: number, z: number) {
 }
 export function civilianTrim(k: Kit, type: CarType) {
   const truck = type === 'pickup';
+  /** The face of the tail lamps (carShapes.ts). */
+  const back = truck ? -2.385 : -2.36;
   face(k, new THREE.PlaneGeometry(0.85, 0.17), 0, 0.676, 2.395, 0, truck ? 256 : 0, 403, 256, 109);
   for (const s of [-1, 1]) {
     k.box('chrome', 0.33, 0.013, 0.015, s * 0.62, 0.802, 2.36);
     k.box('dark', 0.015, 0.117, 0.012, s * 0.617, 0.742, 2.362);
     k.box('dark', 0.3, 0.087, 0.018, s * 0.55, 0.46, 2.405);
     k.box('chrome', 0.21, 0.016, 0.01, s * 0.55, 0.463, 2.418);
-    k.box('clear', 0.132, 0.044, 0.01, s * 0.504, 0.8, -2.362);
-    k.box('dark', 0.012, 0.117, 0.01, s * 0.657, 0.84, -2.363);
+    k.box('clear', 0.132, 0.044, 0.01, s * 0.504, 0.8, back - 0.002);
+    k.box('dark', 0.012, 0.117, 0.01, s * 0.657, 0.84, back - 0.003);
     k.box('trim', 0.64, 0.015, 0.021, s * 0.393, 1.001, 1.013, 0, s * 0.095);
     if (truck) k.box('trim', 0.154, 0.056, 1.84, s * 0.988, 0.338, -0.06);
     if (type === 'hatch') {

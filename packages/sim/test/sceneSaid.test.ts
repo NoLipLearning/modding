@@ -37,7 +37,7 @@ describe('how a scene line is said', () => {
     expect(sceneAhead(w).map((e) => e.take)).toEqual([undefined, 2]);
   });
 
-  it('`talk` sets how loud plain lines are and leaves the shouts alone', () => {
+  it('plain talk in a scene is as loud as plain talk anywhere else: only the words decide', () => {
     const w = said(
       [
         { who: 'officer', say: 'Hello.' },
@@ -45,7 +45,7 @@ describe('how a scene line is said', () => {
       ],
       0.5,
     );
-    expect(spoken(w).map((e) => e.loud)).toEqual([0.5, undefined]);
+    expect(spoken(w).map((e) => e.loud)).toEqual([undefined, undefined]);
   });
 
   it('a take nobody has recorded lasts as long as the first, which plays in its place', () => {
@@ -76,7 +76,7 @@ describe('the $80 fight', () => {
       (l) => l.scene.id === 'yard' && l.who === 'officer' && String(l.say).endsWith('!'),
     );
     expect(shouts.length).toBeGreaterThan(10);
-    for (const l of shouts) expect(l.loud! / l.scene.talk!, String(l.say)).toBeGreaterThanOrEqual(5);
+    for (const l of shouts) expect(l.loud, String(l.say)).toBeGreaterThanOrEqual(3);
     const takes = shouts.map((l) => `${String(l.say)}#${l.take ?? 1}`);
     expect(new Set(takes).size).toBe(takes.length);
   });

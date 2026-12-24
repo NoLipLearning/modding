@@ -6,6 +6,7 @@ import houseJson from '../../../content/levels/house.json';
 import donutJson from '../../../content/levels/donut-shop.json';
 import motelJson from '../../../content/levels/motel-room.json';
 import lobbyJson from '../../../content/levels/station-lobby.json';
+import bankJson from '../../../content/levels/bank.json';
 import cartelJson from '../../../content/levels/cartel-yard.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
@@ -14,7 +15,7 @@ import { createWorld, matchingSites, restore, snapshot, step, emptyInput } from 
 import { run, runUntil } from './helpers';
 
 const cat = buildCatalog(
-  [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, cartelJson, hoodJson],
+  [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, bankJson, cartelJson, hoodJson],
   [trafficJson, domesticJson],
 );
 const hood = cat.levels.neighborhood!;
@@ -51,6 +52,7 @@ describe('the patrol map', () => {
       'birch-flats:frontDoor',
       'park-lane:frontDoor',
       'donut-shop:frontDoor',
+      'petty-cash:frontDoor',
     ]);
     const orig = apt.doors!.find((d) => d.id === 'frontDoor')!;
     expect(front[0]!.hinge).toEqual({ ...orig.hinge, x: orig.hinge.x + 13, z: orig.hinge.z + 12 });

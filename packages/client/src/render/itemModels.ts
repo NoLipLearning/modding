@@ -68,12 +68,24 @@ function make(kind: ItemKind): Parts {
   const p = new Parts();
   switch (kind) {
     case 'phone': {
-      const bezel = t(0x1c1e26, 0.1);
-      p.box(t(0xc43c6e, 0.25), 0.158, 0.012, 0.078, 0, 0.006, 0, 0, 0.008);
-      p.box(bezel, 0.146, 0.003, 0.068, 0, 0.0125, 0, 0, 0.002);
+      const cover = t(0xc43c6e, 0.25);
+      const dark = t(0x1c1e26, 0.1);
+      const white = lit(0xffffff, 0xffffff, 1.1);
+      p.box(cover, 0.158, 0.012, 0.078, 0, 0.006, 0, 0, 0.008);
+      p.box(dark, 0.146, 0.003, 0.068, 0, 0.0125, 0, 0, 0.002);
       p.box(lit(0x0a0c14, 0x7aa4ff, 1.5), 0.134, 0.002, 0.058, 0, 0.0145, 0.0);
-      p.add(t(0x15161a), new THREE.CylinderGeometry(0.006, 0.006, 0.004, 8), -0.062, 0.0135, 0.0);
-      p.box(lit(0xffffff, 0xffffff, 1.1), 0.02, 0.0015, 0.004, 0.02, 0.0155, 0); // a notification stripe
+      p.add(dark, new THREE.CylinderGeometry(0.006, 0.006, 0.004, 8), -0.062, 0.0135, 0.0);
+      // What is on it: a bar at the top, rows of little pictures, a message.
+      p.box(white, 0.006, 0.0015, 0.05, 0.057, 0.0155, 0);
+      const apps = [0xffc83a, 0x5ad06a, 0xff5a5a].map((c) => lit(c, c, 1));
+      for (let i = 0; i < 6; i++)
+        p.box(apps[((i >> 1) + (i % 2)) % 3]!, 0.015, 0.0015, 0.014, 0.034 - (i % 2) * 0.022, 0.0155, -0.018 + (i >> 1) * 0.018); // prettier-ignore
+      p.box(white, 0.03, 0.0015, 0.05, -0.022, 0.0155, 0);
+      // On the back: the camera, two eyes and a light.
+      p.box(dark, 0.036, 0.005, 0.036, 0.052, -0.0015, -0.014, 0, 0.004);
+      for (const z of [-0.022, -0.006])
+        p.add(white, new THREE.TorusGeometry(0.0055, 0.0012, 5, 12), 0.056, -0.0042, z, Math.PI / 2, 0, 0);
+      p.add(white, new THREE.CylinderGeometry(0.003, 0.003, 0.002, 8), 0.042, -0.0045, -0.014);
       break;
     }
     case 'knife': {

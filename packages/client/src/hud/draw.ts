@@ -111,10 +111,19 @@ export function drawStatic(ctx: CanvasRenderingContext2D): void {
   }
 }
 
-/** The bodycam is switched off mid-call: nothing to see, only the voices. */
-export function drawCameraOff(ctx: CanvasRenderingContext2D): void {
+/**
+ * The bodycam is dark mid-call: nothing to see, only the voices. Either the officer switched it off, or
+ * the call skips ahead and `later` says to when and where ("10:02 AM, Quarry Road").
+ */
+export function drawCameraOff(ctx: CanvasRenderingContext2D, later?: string): void {
   ctx.fillStyle = '#050505';
   ctx.fillRect(0, 0, W, H);
+  if (later) {
+    const [time, ...where] = later.split(', ');
+    txt(ctx, time!, W / 2, H / 2 - 4, 54, '#ffffff', 'center');
+    txt(ctx, where.join(', '), W / 2, H / 2 + 34, 24, 'rgba(255,255,255,0.7)', 'center');
+    return;
+  }
   txt(ctx, 'NO VIDEO', W / 2, H / 2 - 8, 26, 'rgba(255,255,255,0.55)', 'center');
   txt(ctx, 'Camera switched off by the officer', W / 2, H / 2 + 20, 15, 'rgba(255,255,255,0.35)', 'center');
 }

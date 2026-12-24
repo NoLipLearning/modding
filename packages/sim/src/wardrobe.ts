@@ -157,6 +157,14 @@ export const WARDROBE: Record<string, Record<string, Wear>> = {
     hoa: { outfit: 'cardigan', top: 0xc8a0e0, bottom: 0xd8d0c0, hairdo: 'set', old: true },
     lawyer: { outfit: 'suit', top: 0x9aa0a8, bottom: 0x9aa0a8, glasses: true, hairdo: 'crop' },
   },
+  'bank-heist': {
+    extra1: { outfit: 'biker', top: 0x2a2622, bottom: 0x4a3d2c, hairdo: 'buzz', hat: 'santa' },
+    extra2: { outfit: 'hoodie', top: 0x6fa04a, bottom: 0x5a6a80, hairdo: 'buzz', hat: 'santa' },
+    ride: { outfit: 'polo', top: 0x3a7ab8, bottom: 0x3a3a44, hat: 'cap' },
+    teller: { outfit: 'cardigan', top: 0xe8a0b8, bottom: 0x2b2d33, hairdo: 'long' },
+    manager: { outfit: 'suit', top: 0x2f7a80, bottom: 0x2f7a80, hairdo: 'bun', glasses: true },
+    customer: { outfit: 'quilted', top: 0x9a5ab0, bottom: 0x8a8478, hairdo: 'set', old: true },
+  },
 };
 
 /** The people who can wander into any call (`content/incidents/walk-ons.json`). */
