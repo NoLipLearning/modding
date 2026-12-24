@@ -127,6 +127,11 @@ The key is `driver` (the main suspect), `extra1`, `extra2` or a bystander's id.
 | `limp`      | `L`, `R` or `LR`: the leg they favour all call long; they walk and run with a limp, and slower                                                                                                                                                                                                                                                                                                                             |
 | `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                                                                                                                                                                                                                                                                          |
 
+**Hats and worn things fit themselves.** A new hat goes in `hat()` (`outfitKit.ts`) on the one `HAT` block; the hair
+under it gives way and big heads bend it (`sculpt/hatLine.ts`), so a new hairdo needs no hat numbers either. A new worn
+thing gets a `fit` and uses `strap`, `lay`, `shove` or `swell` (`bodyFit.ts`) to lie on whoever wears it. Look at all of
+them on everyone at `/hats.html?set=m` (`f`, `old`, `big`, `crew`, `worn`; `&view=side`); `hatFit.test.ts` checks them.
+
 Wearing `bikeLock` means locked in place: they can't walk, run, kneel or lie down until an act does `"unwear": "bikeLock"`. With their hands up they can be cuffed where they stand.
 
 Each staged bystander can be named as a target as `spot:<id>`, the place where they started.
@@ -302,7 +307,7 @@ and fails on a face that flickers or a suspect who never says a word.
 
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
 
-### Everybody else: medics, firefighters, the dog's handler, passers-by
+### Everybody else: medics, firefighters, the dog's handler, passers-by, officers
 
 They have the same faces, gestures and fingers as a suspect, through the same code. `sim/src/others.ts` gives each a name
 (`medic:0`, `fire:3`, `handler`, `walker:7`) and keeps their acting in `world.acting`, so `faceUntil`, `actBeat` and the rest of
@@ -310,6 +315,11 @@ They have the same faces, gestures and fingers as a suspect, through the same co
 of them with `drawOther` (`client/src/render/otherPeople.ts`). A new kind of person needs a line in `othersIn`, a cue, and `drawOther`.
 Hands that hold something say so in the cue's `hands`. Real Calls are left alone. Look at them: `/others.html?show=medic`
 (`handler`, `walker`, `fire`; `&n=` picks which). Checked by `sim/qa/others.qa.test.ts`.
+
+Officers (`officer:0` is the host, `officer:1` a partner or Unit 14) are in it too, for whoever is looking at them and for the
+incident video: `sim/src/officerActing.ts` has their moods, which body gesture goes with each bodycam hand move (`SEEN_AS`) and with
+each order (`ORDER_HANDS`). `officer:smug` in a line's `acting` shows on that officer. The head never turns on its own to look at
+somebody: a partner's head shows where the player looks. Look at one: `/others.html?show=officer&act=order` (`talk`, `aim`, `hurt`, `down`, `cuffed`).
 
 ### Bodies and big reactions
 

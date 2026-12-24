@@ -1,8 +1,10 @@
 // PREVIEW ONLY: the people who aren't suspects, up close, in a real call with the real rules.
-// /others.html?show=medic|handler|walker|fire|suspect&n=0 (which of them). `frameAt(seconds)` plays on and draws; the
+// /others.html?show=medic|handler|walker|fire|officer|suspect&n=0 (which of them). `frameAt(seconds)` plays on and draws; the
 // camera stays in front of them. &far=2.2 stands further off, &round=1.5 to their side, &act=chat waits for a passer-by doing that.
+// An officer is your co-op partner: &act=order|talk|aim|hurt|down|cuffed is what goes on.
 import { buildCatalog } from '@ci/shared';
 import {
+  addOfficer,
   createShift,
   createWorld,
   emptyInput,
@@ -11,6 +13,7 @@ import {
   shiftWorld,
   startRagdoll,
   step,
+  stepAll,
   stepShift,
   type World,
 } from '@ci/sim';
@@ -50,6 +53,26 @@ if (show === 'walker') {
     ...(show === 'handler' ? { k9: true } : {}),
   });
   tick = () => step(w, emptyInput(w));
+  if (show === 'officer') {
+    const mate = addOfficer(w);
+    const doing = q.get('act') ?? 'talk';
+    const says = { order: 'hands', talk: 'license' }[doing] as 'hands' | undefined;
+    tick = () => {
+      const at = Math.round(w.t * 30);
+      const o = w.officers[mate]!;
+      if (at === 100 && doing === 'cuffed') Object.assign(w.driver, { state: 'cuffed' });
+      if (at === 100 && doing === 'hurt') o.hp -= 30;
+      if (at === 100 && doing === 'down') Object.assign(o, { hp: 0, alive: false, down: { at: w.t, until: w.t + 60, prog: 0, heldAt: -1 } }); // prettier-ignore
+      stepAll(w, [
+        emptyInput(w),
+        {
+          ...emptyInput(w, mate),
+          ...(at > 40 && doing === 'aim' ? { weapon: 1 as const, aim: true } : {}),
+          ...(at === 100 && says ? { command: says } : {}),
+        },
+      ]);
+    };
+  }
 }
 setRenderTime('day');
 const views = createWorldViews(w.level, 8);
@@ -65,10 +88,14 @@ const one = () => {
   for (; seen < w.events.length; seen++) {
     const e = w.events[seen]!;
     views.officerAct(e);
+    if (show === 'officer' && (e.type === 'cmd' || e.type === 'ask'))
+      mouths.mime('officer', e.text, e.dur ?? 2, () => w.t);
     if (e.type === 'speak' && e.who === 'medic') mouths.mime('medic', e.text, e.dur ?? 2, () => w.t);
   }
   views.applyFrame(w.frames.at(-1)!);
+  if (show === 'officer') views.applyTeammates(w.frames.at(-1)!);
 };
+if (show === 'officer') views.setTeammates(['You', 'Unit 2'], 0);
 for (let i = 0; i < 45; i++) one();
 if (show === 'medic') {
   Object.assign(w.driver, { state: 'down', wounded: true, hp: 70 });
@@ -87,6 +114,7 @@ const body = () => {
   if (show === 'handler') return w.k9?.handler;
   if (show === 'suspect') return w.driver; // &fall=1: knocked flat, as a ragdoll
   if (show === 'fire') return w.fireCrew?.men[who];
+  if (show === 'officer') return { pos: w.officers[1]!.pos, yaw: w.officers[1]!.yaw + Math.PI };
   return w.walkers[who];
 };
 const there = () => {
@@ -119,6 +147,7 @@ const frameAt = (t: number): string => {
   views.camera.fov = 45;
   views.camera.updateProjectionMatrix();
   views.applyFrame(w.frames.at(-1)!);
+  if (show === 'officer') views.applyTeammates(w.frames.at(-1)!);
   out.render(views.scene, views.camera, post, 1 / 30);
   return (w.frames.at(-1) as { acting?: object }).acting ? 'acting' : '';
 };
