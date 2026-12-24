@@ -120,11 +120,8 @@ function bleedOthers(world: World): void {
     const b = ((world.bleeds ??= {})[id] ??= { rate, n: 0 });
     b.rate = rate;
     if (rate <= 0 || b.n >= OTHER_DRIPS) return;
-    if (!b.at) {
-      b.at = { x: pos.x, z: pos.z };
-      return;
-    }
-    const moved = Math.hypot(pos.x - b.at.x, pos.z - b.at.z);
+    // The first one falls where they stand; after that, as far apart as they bleed slowly.
+    const moved = b.at ? Math.hypot(pos.x - b.at.x, pos.z - b.at.z) : dripSpacing(rate);
     if (moved < dripSpacing(rate)) return;
     b.at = { x: pos.x, z: pos.z };
     // Not a jump from one place to another.
