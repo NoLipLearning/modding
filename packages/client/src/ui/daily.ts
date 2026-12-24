@@ -42,7 +42,7 @@ export type DailyHandlers = {
 };
 
 /**
- * The Daily panel on the title screen: today's modifiers, your result, the streak and the last
+ * The Daily panel on the Career screen: today's modifiers, your result, the streak and the last
  * seven days. `refresh` redraws it from the save (and the date, which may have rolled over).
  */
 export function bindDailyPanel(root: HTMLElement, h: DailyHandlers): (save: SaveData) => void {
@@ -151,6 +151,26 @@ export function bindDailyPanel(root: HTMLElement, h: DailyHandlers): (save: Save
     root.append(actions);
     if (rec)
       root.append(el('p', 'dp-note', 'Practice runs are labelled and never replace your official result.'));
+  };
+}
+
+/** The Daily on the title screen: one line and a button. Streaks and best scores are on the Career screen. */
+export function bindDailyStrip(root: HTMLElement, h: DailyHandlers): (save: SaveData) => void {
+  return (save) => {
+    const today = todayUtc();
+    const rec = save.daily.find((d) => d.date === today);
+    const text = el('div');
+    const mods = dailyOf(today).mods.map((id) => modById(id).name);
+    text.append(
+      el('b', '', 'Daily Shift'),
+      el('span', '', rec?.done ? `Today: ${rec.score} pts · ${gradeText(rec.grades)}` : mods.join(' + ')),
+    );
+    const start = el('button', 'btn', rec ? 'Practice' : 'Play');
+    start.id = 'dailyStripBtn';
+    start.type = 'button';
+    start.title = "Everyone gets today's call sheet. One official run.";
+    start.addEventListener('click', h.start);
+    root.replaceChildren(text, start);
   };
 }
 
