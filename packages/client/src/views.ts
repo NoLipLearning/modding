@@ -50,7 +50,7 @@ import { createRain } from './render/rain';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
 import { createAttention, type Attention, type Person } from './render/gaze';
 import { mouths, OFFICER_MOUTH } from './audio/mouthTrack';
-import { suspectSlot, siteExtrasOf, type CivilianDef, type Level, type SimEvent } from '@ci/shared';
+import { BIG_GUNS, suspectSlot, siteExtrasOf, type CivilianDef, type Level, type SimEvent } from '@ci/shared';
 
 export type WorldViews = {
   /** Loose things a call's scenes move about. */
@@ -361,11 +361,13 @@ function placeSuspect(
   h.setPants(!!d.pantsDown);
   h.update(f.t);
   h.gun.visible = d.gunOut;
+  if (d.gunOut) h.tools.set(d.big ? 4 : 1, 0, f.t, false, d.big);
   h.knife.visible = !!d.knifeOut;
   h.phone.visible = d.phoneOut;
   h.carry.hold(d.gunOut || d.knifeOut || d.phoneOut ? undefined : d.hold);
   h.carry.wear(d.wear);
   h.setBare(!!d.wear?.includes('bare'));
+  h.setBareHead(!!d.wear?.includes('bareHead'));
   h.setFace(
     d.face,
     mouths.read(slot),
@@ -1116,9 +1118,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       medicKit.apply(f.ems);
       // The dropped weapon lies where it fell: the pistol or the knife.
       const knife = f.groundGun.item === 'knife';
+      const { big } = f.groundGun;
       for (const [g, on] of [
-        [level.groundGun, !knife],
+        [level.groundGun, !knife && !big],
         [level.groundKnife, knife],
+        ...BIG_GUNS.map((g) => [level.groundBig[g], g === big] as const),
       ] as const) {
         g.visible = f.groundGun.visible && on;
         g.position.set(f.groundGun.pos.x, f.groundGun.pos.y, f.groundGun.pos.z);
@@ -1157,6 +1161,7 @@ function withExtras(base: LevelView, extra: LevelView | null): LevelView {
     sedanDoor: extra.sedanDoor ?? base.sedanDoor,
     placeStopCar: extra.sedanDoor ? extra.placeStopCar : base.placeStopCar,
     groundGun: base.groundGun,
+    groundBig: base.groundBig,
     groundKnife: base.groundKnife,
     doors: base.doors,
     applyPieces(state, t) {

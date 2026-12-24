@@ -67,10 +67,10 @@
    "id": "s-bank-heist",
    "group": "suspect",
    "name": "Glenn",
-   "call": "Three Santas at the credit union",
+   "call": "Three ski masks at the credit union",
    "bio": "He planned it for a year. The safe is on a timer.",
-   "quote": "It's a beard.",
-   "where": "Three Santas at the credit union",
+   "quote": "It's a ski mask.",
+   "where": "Three ski masks at the credit union",
    "slot": "bank-heist/driver",
    "sex": "m",
    "look": {
@@ -85,10 +85,10 @@
    "id": "s-bank-heist-extra1",
    "group": "suspect",
    "name": "Boyd",
-   "call": "Three Santas at the credit union",
-   "bio": "The big one with the gun. He picked the hats.",
+   "call": "Three ski masks at the credit union",
+   "bio": "The big one with the biggest gun. He picked the masks.",
    "quote": "I could point it.",
-   "where": "Three Santas at the credit union",
+   "where": "Three ski masks at the credit union",
    "slot": "bank-heist/extra1",
    "sex": "m",
    "look": {
@@ -103,10 +103,10 @@
    "id": "s-bank-heist-extra2",
    "group": "suspect",
    "name": "Kyle",
-   "call": "Three Santas at the credit union",
+   "call": "Three ski masks at the credit union",
    "bio": "The one with the bag. He thinks his ride is here.",
    "quote": "Hey. Is this for Kyle?",
-   "where": "Three Santas at the credit union",
+   "where": "Three ski masks at the credit union",
    "slot": "bank-heist/extra2",
    "sex": "m",
    "look": {
@@ -121,10 +121,10 @@
    "id": "b-bank-heist-ride",
    "group": "bystander",
    "name": "Dennis",
-   "call": "Three Santas at the credit union",
+   "call": "Three ski masks at the credit union",
    "bio": "He drives rideshare. Nobody told him what for.",
    "quote": "I'm not parked. I'm waiting.",
-   "where": "Three Santas at the credit union",
+   "where": "Three ski masks at the credit union",
    "slot": "bank-heist/ride",
    "sex": "m",
    "look": {
@@ -139,10 +139,10 @@
    "id": "b-bank-heist-teller",
    "group": "bystander",
    "name": "Teller",
-   "call": "Three Santas at the credit union",
+   "call": "Three ski masks at the credit union",
    "bio": "She's off at five either way.",
    "quote": "I'm good, actually.",
-   "where": "Three Santas at the credit union",
+   "where": "Three ski masks at the credit union",
    "slot": "bank-heist/teller",
    "sex": "f",
    "look": {
@@ -157,10 +157,10 @@
    "id": "b-bank-heist-manager",
    "group": "bystander",
    "name": "Manager",
-   "call": "Three Santas at the credit union",
+   "call": "Three ski masks at the credit union",
    "bio": "She has explained the timer several times.",
    "quote": "It's on a timer. I can't open it either.",
-   "where": "Three Santas at the credit union",
+   "where": "Three ski masks at the credit union",
    "slot": "bank-heist/manager",
    "sex": "f",
    "look": {
@@ -175,10 +175,10 @@
    "id": "b-bank-heist-customer",
    "group": "bystander",
    "name": "Next in Line",
-   "call": "Three Santas at the credit union",
+   "call": "Three ski masks at the credit union",
    "bio": "She's been here since ten after four.",
    "quote": "Are you gonna hold my spot?",
-   "where": "Three Santas at the credit union",
+   "where": "Three ski masks at the credit union",
    "slot": "bank-heist/customer",
    "sex": "f",
    "look": {
@@ -781,9 +781,144 @@
  "lines": [
   {
    "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/its-december-man-i-figured-they-5e02e9",
+   "t": "It's December, man. I figured they were going skiing."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/ski-masks-b3f21a",
+   "t": "Ski masks."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/thats-what-the-last-one-said-26fb21",
+   "t": "That's what the last one said. With the mask."
+  },
+  {
+   "call": "bank-heist",
+   "who": "dispatch",
+   "k": "dispatch/backups-two-minutes-out-they-pulled-3dcdf5",
+   "t": "Backup's two minutes out. They pulled over a guy with skis."
+  },
+  {
+   "call": "bank-heist",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-one-ski-mask-c2ca8a",
+   "t": "Copy, Unit 12. One ski mask on foot behind the credit union. Units are looking. It's cold, so that's everybody."
+  },
+  {
+   "call": "bank-heist",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-silent-alarm-petty-cash-7ef21d",
+   "t": "Unit 12, silent alarm, Petty Cash Credit Union on Market. Three guys in ski masks. Big guns."
+  },
+  {
+   "call": "bank-heist",
    "who": "s-bank-heist",
-   "k": "driver/can-you-get-this-beard-off-3a8385",
-   "t": "Can you get this beard off me? It's in my mouth."
+   "k": "driver/aah-its-in-the-wool-its-abc641",
+   "t": "Aah! It's in the wool! It's in the wool!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/aah-oh-god-get-the-mask-991505",
+   "t": "Aah! Oh God, get the mask off me!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/can-somebody-get-this-mask-26f442",
+   "t": "Can somebody get this mask?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/can-you-get-this-mask-off-25f6e2",
+   "t": "Can you get this mask off me? I'm looking out the mouth."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/i-went-once-its-expensive-712ab0",
+   "t": "I went once. It's expensive."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/im-not-fighting-im-stuck-in-6317ac",
+   "t": "I'm not fighting! I'm stuck in the strap!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/is-that-on-good-thing-i-cc636f",
+   "t": "Is that on? Good thing I wore the mask!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/it-was-the-closest-one-d238cc",
+   "t": "It was the closest one."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/it-was-the-closest-one-it-0437ad",
+   "t": "It was the closest one. It had parking."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-a-ski-mask-149dbc",
+   "t": "It's a ski mask."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-not-illegal-to-be-cold-17096b",
+   "t": "It's not illegal to be cold!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/no-thats-my-phone-33abb2",
+   "t": "No. That's my phone."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/no-thats-my-phone-its-a-6192af",
+   "t": "No. That's my phone. It's a big phone."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/ow-it-turned-around-i-cant-8df9bb",
+   "t": "Ow! It turned around! I can't see!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/you-try-standing-here-in-all-cbba8f",
+   "t": "You try standing here in all this wool!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/theres-an-alarm-going-at-the-5ee59d",
+   "t": "There's an alarm going at the station and you're all in ski masks. That's why I'm here. Put the guns down."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/you-ski-5fbe25",
+   "t": "You ski?"
   },
   {
    "call": "bank-heist",
@@ -1087,12 +1222,6 @@
   },
   {
    "call": "bank-heist",
-   "who": "b-bank-heist-customer",
-   "k": "civilian/thats-what-the-last-one-said-c396de",
-   "t": "That's what the last one said. With the beard."
-  },
-  {
-   "call": "bank-heist",
    "who": "s-bank-heist-extra2",
    "k": "driver/hey-is-this-for-kyle-1b8872",
    "t": "Hey. Is this for Kyle?"
@@ -1324,30 +1453,6 @@
    "who": "s-bank-heist",
    "k": "driver/boyd-dont-point-it-39d943",
    "t": "Boyd. Don't point it."
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist",
-   "k": "driver/its-a-beard-fdfcdc",
-   "t": "It's a beard."
-  },
-  {
-   "call": "bank-heist",
-   "who": "officer",
-   "k": "officer/i-can-see-your-whole-chin-a3bad7",
-   "t": "I can see your whole chin."
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist",
-   "k": "driver/is-it-down-you-said-it-085d75",
-   "t": "Is it down? You said it was fine."
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist-extra1",
-   "k": "driver/it-was-fine-from-over-here-56b759",
-   "t": "It was fine from over here."
   },
   {
    "call": "bank-heist",
@@ -1975,12 +2080,6 @@
   },
   {
    "call": "bank-heist",
-   "who": "b-bank-heist-ride",
-   "k": "civilian/santa-5c2039",
-   "t": "Santa."
-  },
-  {
-   "call": "bank-heist",
    "who": "officer",
    "k": "officer/which-one-2d0f52",
    "t": "Which one?"
@@ -1990,12 +2089,6 @@
    "who": "b-bank-heist-ride",
    "k": "civilian/all-of-them-eb6ee0",
    "t": "All of them."
-  },
-  {
-   "call": "bank-heist",
-   "who": "b-bank-heist-ride",
-   "k": "civilian/its-december-man-i-had-an-db080f",
-   "t": "It's December, man. I had an elf this morning."
   },
   {
    "call": "bank-heist",
@@ -2085,22 +2178,8 @@
   {
    "call": "bank-heist",
    "who": "s-bank-heist",
-   "k": "driver/aah-oh-god-get-the-hat-fde4b4",
-   "t": "Aah! Oh God, get the hat off me!",
-   "how": "shouting, in pain"
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist",
    "k": "driver/ow-i-was-talking-ae9a31",
    "t": "Ow! I was talking!",
-   "how": "shouting, in pain"
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist",
-   "k": "driver/ow-not-the-beard-baede3",
-   "t": "Ow! Not the beard!",
    "how": "shouting, in pain"
   },
   {
@@ -2116,19 +2195,6 @@
    "k": "driver/aah-turn-it-off-turn-it-63e3d6",
    "t": "Aah! Turn it off, turn it off!",
    "how": "shouting, in pain"
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist",
-   "k": "driver/aah-its-in-the-beard-its-724129",
-   "t": "Aah! It's in the beard! It's in the beard!",
-   "how": "shouting, in pain"
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist",
-   "k": "driver/im-not-fighting-im-stuck-in-795b83",
-   "t": "I'm not fighting! I'm stuck in the beard!"
   },
   {
    "call": "bank-heist",
@@ -2396,12 +2462,6 @@
   {
    "call": "bank-heist",
    "who": "s-bank-heist",
-   "k": "driver/is-that-on-does-it-get-c4eb84",
-   "t": "Is that on? Does it get the beard?"
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist",
    "k": "driver/you-cant-film-in-a-bank-0af744",
    "t": "You can't film in a bank! There's a sign!"
   },
@@ -2492,12 +2552,6 @@
   {
    "call": "bank-heist",
    "who": "s-bank-heist",
-   "k": "driver/you-try-standing-here-in-this-887e5f",
-   "t": "You try standing here in this beard!"
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist",
    "k": "driver/im-fine-im-just-hot-feb4e5",
    "t": "I'm fine. I'm just hot."
   },
@@ -2524,12 +2578,6 @@
    "who": "s-bank-heist",
    "k": "driver/who-hit-the-button-nobody-was-02c3cb",
    "t": "Who hit the button? Nobody was supposed to hit the button!"
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist",
-   "k": "driver/its-not-illegal-to-be-santa-a7b155",
-   "t": "It's not illegal to be Santa!"
   },
   {
    "call": "bank-heist",
@@ -2606,38 +2654,14 @@
   {
    "call": "bank-heist",
    "who": "dispatch",
-   "k": "dispatch/unit-12-silent-alarm-petty-cash-e0b9ef",
-   "t": "Unit 12, silent alarm, Petty Cash Credit Union on Market. Three guys dressed as Santa. At least one gun."
-  },
-  {
-   "call": "bank-heist",
-   "who": "dispatch",
    "k": "dispatch/twelve-managers-still-on-with-us-8ccb38",
    "t": "Twelve, manager's still on with us. She says take your time, they're all waiting on the safe."
-  },
-  {
-   "call": "bank-heist",
-   "who": "dispatch",
-   "k": "dispatch/copy-unit-12-one-santa-on-1c6ce6",
-   "t": "Copy, Unit 12. One Santa on foot behind the credit union. Units are looking. There's a lot of them out today."
-  },
-  {
-   "call": "bank-heist",
-   "who": "dispatch",
-   "k": "dispatch/backups-two-minutes-out-they-pulled-2ba017",
-   "t": "Backup's two minutes out. They pulled over the wrong Santa."
   },
   {
    "call": "bank-heist",
    "who": "narrator",
    "k": "narrator/paid-leave-police-department-critical-in-6ae719",
    "t": "Paid Leave Police Department. Critical incident briefing. On December 23rd, at approximately 4:47 p.m., an officer responded to a robbery in progress at the Petty Cash Credit Union on Market Street. The robbery had been in progress for some time. The following video was captured by the officer's body-worn camera. It may contain graphic content."
-  },
-  {
-   "call": "bank-heist",
-   "who": "officer",
-   "k": "officer/theres-an-alarm-going-at-the-cd55b9",
-   "t": "There's an alarm going at the station and you're all dressed as Santa. That's why I'm here. Put the guns down."
   },
   {
    "call": "bank-heist",
@@ -2767,12 +2791,6 @@
    "who": "s-bank-heist",
    "k": "driver/back-pocket-im-not-reaching-for-9565fd",
    "t": "Back pocket. I'm not reaching for it."
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist",
-   "k": "driver/can-somebody-get-this-beard-ddbba6",
-   "t": "Can somebody get this beard?"
   },
   {
    "call": "bank-heist",

@@ -24,7 +24,7 @@ test('the safe swings open and the dye pack goes off out loud, and only then', (
   const s = createPieceSounds();
   const at = { x: 0, y: 0, z: 0 };
   const props = [
-    { id: 'safe', pos: at, params: { model: 'bankSafe' } },
+    { id: 'safe', pos: at, params: { model: 'bankVault' } },
     { id: 'bag', pos: at, params: { model: 'dyeBag' } },
   ];
   const names = (from: number) => JSON.stringify(audioLog.slice(from));

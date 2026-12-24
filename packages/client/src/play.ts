@@ -66,6 +66,7 @@ import { actorReaction, resetReactions } from './audio/clips';
 import { voicePick } from './audio/voicePick';
 import { tellSexes } from './audio/voiceTone';
 import { sceneSound } from './audio/sceneSound';
+import { muzzleOf } from './render/worldLongGuns';
 import { bodySlot, isPhoneVoice, speakerSlot, suspectSlot, type VocalReaction } from '@ci/shared';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
@@ -1011,9 +1012,12 @@ export function createPlay(d: PlayDeps) {
             input.kick((0.07 + Math.random() * 0.03) * k, (Math.random() - 0.5) * 0.05 * k);
           } else input.kick(0.032 + Math.random() * 0.018, (Math.random() - 0.5) * 0.024);
         } else {
-          const mz = d.views.driver.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
+          // Whoever fired it: the first suspect or one of the others.
+          const him = e.si ? w.extras[e.si - 1] : w.driver;
+          const mz = muzzleOf((d.views.extras[(e.si ?? 0) - 1] ?? d.views.driver).gun, him?.big);
           d.views.flashes.flash(mz, 1);
           sfx.shot(mz);
+          if (e.gun) sfx.boom(mz);
           flash = Math.max(flash, 0.4);
           if (e.hit?.kind !== 'officer') {
             sfx.whiz();

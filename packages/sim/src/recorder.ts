@@ -108,6 +108,7 @@ function suspectFrame(d: Driver, t: number, startedDown = false): Frame['driver'
     pose: d.pose.slice(),
     ...(d.stride && !d.ragdoll ? { stride: { ...d.stride } } : {}),
     gunOut: d.gunOut,
+    ...(d.gunOut && d.big ? { big: d.big } : {}),
     knifeOut: d.knifeOut,
     phoneOut: d.phoneOut,
     doorAngle: d.doorAngle,
@@ -221,6 +222,7 @@ function changedHands(a: Frame, b: Frame) {
     held(a.driver, b.driver) ||
     a.groundGun.visible !== b.groundGun.visible ||
     a.groundGun.item !== b.groundGun.item ||
+    a.groundGun.big !== b.groundGun.big ||
     a.pieces !== b.pieces ||
     a.litter !== b.litter ||
     a.civilians?.some((x, i) => x.hold !== b.civilians?.[i]?.hold || x.wear !== b.civilians?.[i]?.wear) ||

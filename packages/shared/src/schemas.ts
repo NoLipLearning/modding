@@ -633,6 +633,10 @@ export const CIVILIAN_BEHAVIORS = ['calm', 'panic', 'freeze', 'film', 'refuse'] 
 const CivBehaviorS = z.enum(CIVILIAN_BEHAVIORS);
 export type CivilianBehavior = z.infer<typeof CivBehaviorS>;
 const HexS = z.number().int().min(0).max(0xffffff);
+/** The long guns a suspect can bring: a shotgun, a rifle, and a belt-fed one. */
+export const BIG_GUNS = ['shotgun', 'rifle', 'lmg'] as const;
+const BigGunS = z.enum(BIG_GUNS);
+export type BigGun = z.infer<typeof BigGunS>;
 /** What a person wears (plan C8): all optional, rolled from the seed when a call does not say. */
 const WearS = {
   outfit: z.enum(OUTFITS).optional(),
@@ -915,6 +919,8 @@ export const IncidentSchema = z
               .optional(),
             asHappened: Intent.optional(),
             unarmed: z.boolean().optional(),
+            /** The big gun he brought. With `hold` in his stage he has it out from the start. */
+            gun: BigGunS.optional(),
             /** How he fights a shootout: `rusher` charges in the open, `holdout` digs in and never advances. */
             style: ShooterStyleS.optional(),
             temper: TemperS.optional(),
