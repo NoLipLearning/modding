@@ -27,28 +27,32 @@ function drive(w: World, pos: { x: number; y: number; z: number }, speed: number
   w.cars = [car];
 }
 
-test('thirty hits on the same person: always a real throw, never into orbit, nothing left behind', () => {
-  const w = field(1);
-  const mate = w.officers[1]!;
-  for (let n = 0; n < 30; n++) {
-    const was = w.events.length;
-    drive(w, mate.pos, 6 + (n % 6) * 2);
-    let high = 0;
-    for (let i = 0; i < 300; i++) {
-      step(w, emptyInput(w));
-      const b = w.bodies?.['officer:1']?.rd.pos;
-      for (let o = 1; b && o < b.length; o += 3) high = Math.max(high, b[o]!);
-      expect(Number.isFinite(mate.pos.x + mate.pos.z)).toBe(true);
+// Seed 3 once left them draped over the nose of the car for half a minute.
+test.each([1, 3])(
+  'thirty hits on the same person: always a real throw, never into orbit, nothing left behind (%i)',
+  (seed) => {
+    const w = field(seed);
+    const mate = w.officers[1]!;
+    for (let n = 0; n < 30; n++) {
+      const was = w.events.length;
+      drive(w, mate.pos, 6 + (n % 6) * 2);
+      let high = 0;
+      for (let i = 0; i < 300; i++) {
+        step(w, emptyInput(w));
+        const b = w.bodies?.['officer:1']?.rd.pos;
+        for (let o = 1; b && o < b.length; o += 3) high = Math.max(high, b[o]!);
+        expect(Number.isFinite(mate.pos.x + mate.pos.z)).toBe(true);
+      }
+      expect(w.events.slice(was).some((e) => e.type === 'carHit' && e.kind === 'hit')).toBe(true);
+      expect(high).toBeGreaterThan(1);
+      expect(high).toBeLessThan(5);
+      expect(mate.alive && !mate.down).toBe(true);
+      expect(mate.hp).toBeGreaterThan(0);
     }
-    expect(w.events.slice(was).some((e) => e.type === 'carHit' && e.kind === 'hit')).toBe(true);
-    expect(high).toBeGreaterThan(1);
-    expect(high).toBeLessThan(5);
-    expect(mate.alive && !mate.down).toBe(true);
-    expect(mate.hp).toBeGreaterThan(0);
-  }
-  expect(w.bodies ?? {}).toEqual({});
-  expect(w.reels ?? {}).toEqual({});
-});
+    expect(w.bodies ?? {}).toEqual({});
+    expect(w.reels ?? {}).toEqual({});
+  },
+);
 
 test('two hits from different seeds do not look the same', () => {
   const end = (seed: number) => {

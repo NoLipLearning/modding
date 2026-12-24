@@ -203,7 +203,7 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
         )
       : v.under
         ? smin(hair, sph(mx, my, mz, 0, 1.662, -0.118, 0.036), 0.012)
-        : Math.min(hair, sph(mx, my, mz, 0, 1.838, -0.07, 0.046));
+        : Math.min(hair, sph(mx, my, mz, 0, 1.79, -0.125, 0.05));
   if (v.under) hair = -smin(-hair, pressed(v.under, y - 1.65, z) / HK - skull, 0.012);
   let hat = 1e9;
   if (v.hair === 'cap') {

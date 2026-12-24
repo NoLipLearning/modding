@@ -82,8 +82,10 @@ export function limpNearCars(world: World, id: string, rd: Ragdoll, dead: boolea
     const lx = dx * c - dz * s;
     const lz = dx * s + dz * c;
     const half = car.half ?? { x: 0.95, z: 2.4 };
-    if (Math.abs(lx) > half.x + 0.3 || Math.abs(lz) > half.z + 0.3) continue;
     const y = rd.pos[P.pelvis * 3 + 1]! - stands(world, car).y;
+    // Hung over the edge, hips past the nose, is still on it: let go there, they stayed draped for half a minute.
+    const edge = y > 0.6 && onCar(rd) ? 0.9 : 0.3;
+    if (Math.abs(lx) > half.x + edge || Math.abs(lz) > half.z + edge) continue;
     if (y > 0.6) {
       // Lying on a car that has stopped: they slither off it, over the nose if they are on the hood.
       if (fast > 2.5 || !onCar(rd) || rd.sleeping) continue;

@@ -356,6 +356,7 @@ function placeSuspect(
     if (!h.rig) act(h.pivots.neck, performance);
     if (seated && h.pivots.neck) h.pivots.neck.rotation.y += d.yaw - rootYaw;
   }
+  h.fitRoof(f.t, !!d.inCar && !d.ragdoll);
   h.setLost(d.lost);
   h.setPants(!!d.pantsDown);
   h.update(f.t);
@@ -552,6 +553,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     h.gun.visible = o.alive && !o.seated && o.weapon !== 0;
     if (o.seated) {
       h.applyPose(POSES.sit);
+      h.fitRoof(f.t, true);
       h.update(f.t);
       h.setFace(
         o.alive ? undefined : 'out',
@@ -1099,6 +1101,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           c.pos.z - SEAT.x * s + SEAT.z * k,
         );
         h.root.rotation.set(0, c.yaw, 0);
+        h.fitRoof(f.t, true);
         h.update(f.t);
       });
       // What the medics have put on people: once everybody is where they are going to be.

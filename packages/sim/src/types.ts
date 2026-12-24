@@ -647,6 +647,8 @@ export type Frame = {
     knifeOut?: boolean;
     phoneOut: boolean;
     doorAngle: number;
+    /** Sitting in a car: their own, or the back of the patrol car. */
+    inCar?: true;
     /** Their stride, already swung into `pose` (missing while they stand, and in older recordings). */
     stride?: import('./gait').Stride;
     /** 45 particle floats while ragdolled, else null. */

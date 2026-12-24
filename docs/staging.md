@@ -133,6 +133,10 @@ under it gives way and big heads bend it (`sculpt/hatLine.ts`), so a new hairdo 
 thing gets a `fit` and uses `strap`, `lay`, `shove` or `swell` (`bodyFit.ts`) to lie on whoever wears it. Look at all of
 them on everyone at `/hats.html?set=m` (`f`, `old`, `big`, `crew`, `worn`; `&view=side`); `hatFit.test.ts` checks them.
 
+Heads stay under car roofs: anybody sitting in a car is let down in the seat by `fitRoof` (`humanView.ts`) when their
+hair or hat is too tall. Look at every hairdo in every car at `/seats.html?set=m` (`f`, `hats`; `&view=side|front|top`);
+`roofFit.test.ts` checks them. The height of an ordinary car's roof is `CAR_ROOF` in the sim, for drawing and for falls.
+
 Wearing `bikeLock` means locked in place: they can't walk, run, kneel or lie down until an act does `"unwear": "bikeLock"`. With their hands up they can be cuffed where they stand.
 
 Each staged bystander can be named as a target as `spot:<id>`, the place where they started.
