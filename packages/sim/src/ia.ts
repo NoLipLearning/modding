@@ -33,6 +33,13 @@ export type IaCard = {
 };
 
 /** A section number that is always the same for the same wording. */
+const ROUGHED = {
+  taser: 'Tased your own partner',
+  spray: 'Pepper-sprayed your own partner',
+  beanbag: 'Shot your own partner with a beanbag',
+  fist: 'Punched your own partner',
+};
+
 function code(text: string): string {
   let h = 2166136261;
   for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
@@ -94,12 +101,16 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   const seed = rec.seed ?? 0;
   const violations = r.items.filter(([, pts]) => pts < 0).map(([text]) => ({ code: code(text), text }));
   const shotMedic = ev.some(
-    (e) => e.type === 'civilianHit' && e.by === 'officer' && e.id.startsWith('medic:'),
+    (e) =>
+      e.type === 'civilianHit' &&
+      e.by === 'officer' &&
+      (e.weapon ?? 'pistol') === 'pistol' &&
+      e.id.startsWith('medic:'),
   );
   // Friendly fire: a round in a partner is a firing offence; a taser or a fist is "a training exercise".
   const shotCop = ev.some((e) => e.type === 'officerHit' && e.ff !== undefined && (e.by ?? 'gun') === 'gun');
   const roughedCop = ev.find(
-    (e) => e.type === 'officerHit' && e.ff !== undefined && (e.by === 'taser' || e.by === 'fist'),
+    (e) => e.type === 'officerHit' && e.ff !== undefined && !!e.by && e.by !== 'gun' && e.by !== 'car',
   );
   const serious = r.unjustified > 0 || r.civiliansHitByOfficer > 0 || shotCop || !!roughedCop;
   const killedBystander = r.civilians.some((c) => c.outcome === 'killed');
@@ -192,7 +203,7 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   else if (roughedCop?.type === 'officerHit')
     violations.push({
       code: code('partner roughed'),
-      text: roughedCop.by === 'taser' ? 'Tased your own partner' : 'Punched your own partner',
+      text: ROUGHED[roughedCop.by as keyof typeof ROUGHED] ?? 'Punched your own partner',
     });
   const memo =
     consequence === 'Paid leave' && roughedCop?.type === 'officerHit'

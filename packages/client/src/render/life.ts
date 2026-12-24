@@ -63,7 +63,7 @@ export type LifeInput = {
   /** Seconds since the taser got them: every muscle locked, and shaking (`tased.ts` in the sim). */
   tased?: number;
   /** Knocked off balance: seconds since, and how much of it is left, 1 to 0 (`carHit.ts` in the sim). */
-  reel?: readonly [since: number, left: number];
+  reel?: readonly [since: number, left: number, blind?: 1];
   /** Hurt by a car: the leg they limp on. */
   limp?: 'L' | 'R';
   /** The stride the sim has already swung into the pose (`Frame`'s `stride`). */

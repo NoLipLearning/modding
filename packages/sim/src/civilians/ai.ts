@@ -1,4 +1,7 @@
-import { FALLS, dropPerson, type Blow } from '../bodies';
+import { getsUp } from '../bleed';
+import { reeling } from '../carHit';
+import { blinded } from '../handsOn';
+import { FALLS, dropPerson, type Blow, type Weapon } from '../bodies';
 import {
   LIMP_PACE,
   limpPose,
@@ -102,7 +105,20 @@ export function createCivilians(world: World): Civilian[] {
     });
 }
 
-const HURT_BY = { pistol: 'shot', taser: 'tased', spray: 'sprayed', beanbag: 'hit', car: 'hit' } as const;
+const HURT_BY = {
+  pistol: 'shot',
+  taser: 'tased',
+  spray: 'sprayed',
+  beanbag: 'hit',
+  car: 'hit',
+  fist: 'hit',
+} as const;
+
+/** Hurt, but nobody was shot: the lines that say neither that nor blood. */
+const STUNG = CIV_LINES.hurt.filter((l) => !/shot|hit!|blood/.test(l));
+/** What a bystander yells when this lands on them. */
+export const stungLine = (world: World, c: Civilian, weapon: Weapon): string =>
+  world.rng.pick(painOf(world, HURT_BY[weapon], weapon === 'pistol' ? CIV_LINES.hurt : STUNG, c.id));
 
 export const civActive = (c: Civilian) => c.state !== 'gone' && c.state !== 'down';
 
@@ -118,7 +134,7 @@ export function civSay(world: World, c: Civilian, text: string, force = false): 
   );
 }
 
-function setState(world: World, c: Civilian, s: CivState): void {
+export function setState(world: World, c: Civilian, s: CivState): void {
   if (c.state === s) return;
   c.state = s;
   c.t = 0;
@@ -189,7 +205,8 @@ export function updateCivilians(world: World): void {
       continue;
     }
     const from = { ...c.pos };
-    if (c.state !== 'down' && !c.scared && frightened(world, c)) onScared(world, c);
+    const blind = blinded(world, c.id);
+    if (!blind && c.state !== 'down' && !c.scared && frightened(world, c)) onScared(world, c);
     const o = world.officer;
     const toOfficer = Math.atan2(o.pos.x - c.pos.x, o.pos.z - c.pos.z);
     const near = dist2d(o.pos, c.pos) < 9 && o.alive;
@@ -204,7 +221,7 @@ export function updateCivilians(world: World): void {
     if (aid?.helper === c && (c.state === 'idle' || c.state === 'cower')) {
       target = POSES.assist;
       yawT = Math.atan2(aid.patient.pos.x - c.pos.x, aid.patient.pos.z - c.pos.z);
-    } else
+    } else if (!blind)
       switch (c.state) {
         case 'idle': {
           // The call's stage has them busy with something: they keep at it.
@@ -258,7 +275,9 @@ export function updateCivilians(world: World): void {
     for (let i = 0; i < target.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, target[i] ?? 0, 7, DT);
     const out = c.blend.slice();
     // Whatever moves them (fleeing, leaving, walked about by the call), the legs step with it.
-    const speed = dist2d(c.pos, from) / DT;
+    // Shoved or blind, it is not their own doing, but their feet still have to keep up.
+    const push = reeling(world, c.id) ? world.going?.[c.id] : undefined;
+    const speed = Math.max(dist2d(c.pos, from) / DT, push ? Math.hypot(push.vx, push.vz) : 0);
     const stepping = !!c.stride;
     delete c.stride;
     const loose = c.stage?.walk?.stagger ?? 0;
@@ -392,7 +411,7 @@ export function damageCivilian(
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'car',
+  weapon: Weapon,
   blow?: Blow,
 ): void {
   c.hp -= dmg;
@@ -405,7 +424,7 @@ export function damageCivilian(
     zone,
     blow,
     dead,
-    up: weapon !== 'pistol' && !dead && !world.horde,
+    up: !world.horde && getsUp(world, c.id, zone, weapon, dead, blow),
   });
   setState(world, c, 'down');
   // Plan 13: a bystander who joined the fight is no longer a bystander (armed: fair game).
@@ -414,5 +433,5 @@ export function damageCivilian(
       ? { intervener: c.fighter.weapon === 'fist' ? ('unarmed' as const) : ('armed' as const) }
       : {};
   world.events.push({ t: world.t, type: 'civilianHit', id: c.id, zone, dead, by, weapon, ...iv });
-  if (!dead) civSay(world, c, world.rng.pick(painOf(world, HURT_BY[weapon], CIV_LINES.hurt, c.id)), true);
+  if (!dead) civSay(world, c, stungLine(world, c, weapon), true);
 }

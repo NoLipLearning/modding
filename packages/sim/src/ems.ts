@@ -1,4 +1,6 @@
-import { FALLS, bodyFrame, clearPerson, dropPerson, hitAgain, type Blow } from './bodies';
+import { getsUp } from './bleed';
+import { reeling } from './carHit';
+import { FALLS, bodyFrame, clearPerson, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { POSES } from './skeleton';
 import { planLane, walkInPoint, type Lane } from './backup';
@@ -198,8 +200,20 @@ export function updateEms(world: World): void {
     }
     delete theirs.loading;
   }
+  // Shoved, punched, clipped by a car or sprayed: whatever they had hold of, they let go of it.
+  const off = e.medics.filter((m, i) => !m.gone && !m.seat && !m.down && reeling(world, `medic:${i}`));
+  for (const m of off) letGoOfAll(world, m);
   if (e.medics.some((m) => m.down)) {
     helpPartner(world, e, theirs);
+    return;
+  }
+  if (off.length) {
+    // The other one waits until they are steady again; nothing is loaded or driven off meanwhile.
+    rollOut(e, theirs);
+    if (e.held && e.patient && e.gurney.visible) onCot(world, e);
+    for (const m of e.medics)
+      if (m.seat) ride(world, theirs, m);
+      else if (!m.gone) animate(world, m, false);
     return;
   }
   if (!e.onFoot && theirs) stolen(world, e, theirs);
@@ -800,7 +814,7 @@ export function shootMedic(
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'car',
+  weapon: Weapon,
   blow?: Blow,
 ): void {
   const e = world.ems;
@@ -809,31 +823,45 @@ export function shootMedic(
   const dead = blow?.dead ?? dmg >= 60;
   if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, { blow, by, dead });
   const first = !e.medics.some((x) => x.down);
-  // Knocked down by a car and still alive: up again, and back to work.
-  const up = weapon === 'car' && !dead;
+  // Knocked down and still in one piece: up again, and back to work.
+  const up = getsUp(world, `medic:${i}`, zone, weapon, dead, blow);
   dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead, up });
   m.down = true;
-  m.path = [];
   // (Up again, they start over on whatever they had in hand.)
   if (!up) m.todo = [];
-  m.busy = false;
-  delete m.up;
-  delete m.goal;
-  if (i === 1) e.grip = false;
+  letGoOfAll(world, m);
   m.pose = POSES.down.slice();
   m.blend = POSES.down.slice();
   world.events.push({ t: world.t, type: 'civilianHit', id: `medic:${i}`, zone, dead, by, weapon });
-  dropPatient(world, e);
-  if (!first || weapon === 'car') return;
+  if (!first || (up && weapon !== 'pistol')) return;
   const other = e.medics.find((x) => !x.down && !x.gone);
   if (other) {
-    other.path = [];
-    other.todo = [];
-    delete other.goal;
+    if (!up) {
+      other.path = [];
+      other.todo = [];
+      delete other.goal;
+    }
     medicSay(world, world.rng.pick(MEDIC_SHOT));
   }
   if (by === 'officer')
     radio(world, `All units, ${MEDIC_NAME} reports a crew member shot. By police. Again.`);
+}
+
+/**
+ * A medic knocked off balance or off their feet has hold of nothing any more: not the stretcher, not the
+ * patient, not the back step of the ambulance. Steady again, they start over on what they were doing.
+ */
+export function letGoOfAll(world: World, m: Medic): void {
+  const e = world.ems!;
+  const car = world.cars.find((c) => c.id === AMBULANCE);
+  if (m.up && car && !m.down) m.pos = carPoint(car, ASIDE);
+  delete m.up;
+  delete m.climbFrom;
+  delete m.goal;
+  m.path = [];
+  m.busy = false;
+  if (m === e.medics[1]) e.grip = false;
+  dropPatient(world, e);
 }
 
 /** Shot in the middle of a lift: whoever they were lifting goes down with a bump. */

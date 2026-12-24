@@ -624,8 +624,8 @@ export type Frame = {
   fleet?: ReturnType<typeof import('./fleet').fleetFrame>;
   /** Smashed fronts: where the car went in, which way it was facing, and how long ago (s). */
   crashes?: { x: number; z: number; yaw: number; age: number }[];
-  /** Who is stumbling, by id: seconds since, and how much of it is left (1 to 0). */
-  reels?: Record<string, readonly [since: number, left: number]>;
+  /** Who is stumbling, by id: seconds since, how much of it is left (1 to 0), and `1` for a face full of spray. */
+  reels?: Record<string, readonly [since: number, left: number, blind?: 1]>;
   /** The leg each of these is limping on since a car hit them (suspects and bystanders carry theirs in `stride`). */
   limps?: Record<string, 'L' | 'R'>;
   /** Pedestrians (patrol map only). */
@@ -919,8 +919,10 @@ export type World = {
   bodies?: Record<string, Fallen>;
   /** Knocked off balance and stumbling, by the same ids (see `carHit.ts`). */
   reels?: Record<string, Reel>;
-  /** Which leg a car hurt, and until when they limp on it, by the same ids (see `carHit.ts`). */
+  /** Which leg a car or a round hurt, and until when they limp on it, by the same ids (see `carHit.ts`). */
   limps?: Record<string, { leg: 'L' | 'R'; until: number }>;
+  /** Who else is bleeding, by the same ids: how fast, and the drops they have left (see `bleed.ts`). */
+  bleeds?: Record<string, import('./bleed').Bleeding>;
   /** When each of them last thumped against a car (see `limpCars.ts`). */
   thumps?: Record<string, number>;
   /** How many people have gone down by taser: which fall is dealt next (`ragdoll/tase.ts`). */
