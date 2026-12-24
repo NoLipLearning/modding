@@ -30,6 +30,7 @@ import { POSES } from '../skeleton';
 import { above, lineOfSight } from '../raycast';
 import { findPath } from '../nav';
 import { walkStep } from '../walk';
+import { onward } from './onward';
 import { freeSpot } from '../personalSpace';
 import { pointAt } from '../points';
 import { fireTwist } from '../driver/twists';
@@ -180,13 +181,24 @@ export function civUp(world: World, c: Civilian): void {
 /** Curled up on their knees, hands by their head. Half way to standing they would hang in the air. */
 const COWER = POSES.kneel.map((v, i) => (i > 5 && i < 12 ? v + ((POSES.handsUp[i] ?? 0) - v) * 0.55 : v));
 
+/** Their way out of the call: beside anybody who is standing there, not inside them. */
+function wayOut(world: World, c: Civilian): Vec3 {
+  const def = world.incident.civilians!.find((d) => d.id === c.id)!;
+  const there = world.civilians.filter((o) => o !== c && o.state !== 'gone' && o.state !== 'walk');
+  return freeSpot(
+    world,
+    pointAt(world, def.exit)!,
+    there.map((o) => o.pos),
+  );
+}
+
 function onScared(world: World, c: Civilian): void {
   c.scared = true;
   civSay(world, c, world.rng.pick(painOf(world, 'scared', CIV_LINES.scared[c.behavior], c.id)), true);
   if (c.state === 'walk' && c.goal === 'leave') return;
   switch (c.behavior) {
     case 'panic': {
-      const exit = pointAt(world, world.incident.civilians!.find((d) => d.id === c.id)!.exit)!;
+      const exit = wayOut(world, c);
       if (!walkTo(world, c, exit, 'flee')) setState(world, c, 'cower');
       break;
     }
@@ -327,8 +339,14 @@ function arrive(world: World, c: Civilian): number {
   const goal = c.goal;
   c.goal = null;
   if (goal === 'leave' || goal === 'flee') {
-    setState(world, c, 'gone');
-    world.events.push({ t: world.t, type: 'civilianLeft', id: c.id });
+    if (c.left === undefined) world.events.push({ t: world.t, type: 'civilianLeft', id: c.id });
+    c.left ??= world.t;
+    const on = onward(world, c);
+    if (!on) setState(world, c, 'gone');
+    else {
+      c.path = on;
+      c.goal = goal;
+    }
   } else setState(world, c, 'idle');
   return c.yaw;
 }
@@ -352,7 +370,6 @@ export function civilianOrder(world: World, c: Civilian, id: OrderId): void {
   if (!civActive(c)) return;
   const n = (c.told[id] = (c.told[id] ?? 0) + 1);
   const ok = n >= NEEDS[c.behavior] || (c.scared && c.behavior !== 'refuse');
-  const def = world.incident.civilians!.find((d) => d.id === c.id)!;
   const o = world.officer;
   switch (id) {
     case 'leave':
@@ -368,7 +385,7 @@ export function civilianOrder(world: World, c: Civilian, id: OrderId): void {
       }
       const to =
         id === 'leave'
-          ? pointAt(world, def.exit)!
+          ? wayOut(world, c)
           : (() => {
               // Stop a step short of the officer, on their side.
               const dx = c.pos.x - o.pos.x;
@@ -376,6 +393,8 @@ export function civilianOrder(world: World, c: Civilian, id: OrderId): void {
               const l = Math.hypot(dx, dz) || 1;
               return { x: o.pos.x + (dx / l) * 1.2, y: 0, z: o.pos.z + (dz / l) * 1.2 };
             })();
+      // Off the call already and on their way: that is what they are doing.
+      if (id === 'leave' && c.left !== undefined && c.state === 'walk') return;
       if (walkTo(world, c, to, id === 'leave' ? 'leave' : 'come'))
         civSay(world, c, world.rng.pick(id === 'leave' ? CIV_LINES.comply : CIV_LINES.come), true);
       return;

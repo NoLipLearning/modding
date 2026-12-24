@@ -521,6 +521,8 @@ export type Civilian = {
   blend: number[];
   path: Vec3[];
   goal: CivGoal | null;
+  /** When they got off the call; they walk on until nobody can see them (`onward.ts`). */
+  left?: number;
   /** How many times each order has been given to them. */
   told: Record<string, number>;
   /** Something frightening has happened (shots, a kicked door, a gun out). */
