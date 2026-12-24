@@ -9,25 +9,25 @@ here is only reachable with `?test=1` in the page address or from the developer 
 Claude can't hear, so every sound the game starts is written down as one line in the **sound
 ledger**. Each line says:
 
-| Field | Meaning |
-|---|---|
-| `game`, `wall` | game time (seconds into the call) and real time when it started |
-| `kind` | `clip` (a recorded voice line), `mumble` (no clip: the murmur, or radio static), `browserVoice` (the browser read it out), `sting` (music sting), `event` (any other sound effect, by name) |
-| `speaker` | who said it (`officer`, `driver`, `dispatch`...) or the sound's name (`shot`, `door:open`) |
-| `text`, `key` | the words and the clip key, for speech |
-| `bus` | where it went: `dry` (your own voice), `sfx` (the scene), `radio`, `music` |
-| `gain` | how loud it was started (before the master volume) |
-| `at`, `bearing`, `side`, `distance` | where it was placed, and where that is for your ears: `bearing` in degrees clockwise from straight ahead, `side` is ahead, left, right or behind |
-| `muffled` | heard through a wall or door |
-| `seconds` | how long it lasts, when known |
+| Field                               | Meaning                                                                                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game`, `wall`                      | game time (seconds into the call) and real time when it started                                                                                                                             |
+| `kind`                              | `clip` (a recorded voice line), `mumble` (no clip: the murmur, or radio static), `browserVoice` (the browser read it out), `sting` (music sting), `event` (any other sound effect, by name) |
+| `speaker`                           | who said it (`officer`, `driver`, `dispatch`...) or the sound's name (`shot`, `door:open`)                                                                                                  |
+| `text`, `key`                       | the words and the clip key, for speech                                                                                                                                                      |
+| `bus`                               | where it went: `dry` (your own voice), `sfx` (the scene), `radio`, `music`                                                                                                                  |
+| `gain`                              | how loud it was started (before the master volume)                                                                                                                                          |
+| `at`, `bearing`, `side`, `distance` | where it was placed, and where that is for your ears: `bearing` in degrees clockwise from straight ahead, `side` is ahead, left, right or behind                                            |
+| `muffled`                           | heard through a wall or door                                                                                                                                                                |
+| `seconds`                           | how long it lasts, when known                                                                                                                                                               |
 
 The last 2,000 lines are kept. From the test hook:
 
 ```js
-__ci.sound.ledger()    // every line
-__ci.sound.summary()   // this call: per speaker, real clips against fallbacks, and the fallback lines
-__ci.sound.clear()
-__ci.audio()           // the old short strings (clip:officer/key, mumble:driver, shot), still kept
+__ci.sound.ledger(); // every line
+__ci.sound.summary(); // this call: per speaker, real clips against fallbacks, and the fallback lines
+__ci.sound.clear();
+__ci.audio(); // the old short strings (clip:officer/key, mumble:driver, shot), still kept
 ```
 
 A **fallback** (`mumble` or `browserVoice`) means a caption had no recorded voice. There are two
@@ -55,9 +55,9 @@ Known limit: the ledger does not yet tell a recorded sound effect from a synthes
 `npm run chaos` plays every call with random inputs and no screen. Besides crashes and broken
 numbers it now checks, five times a second of game time:
 
-| Problem | Meaning | Fails the run? |
-|---|---|---|
-| `outOfMap` | a person or a car is more than 3 m past the map's edge | yes |
+| Problem            | Meaning                                                                       | Fails the run?          |
+| ------------------ | ----------------------------------------------------------------------------- | ----------------------- |
+| `outOfMap`         | a person or a car is more than 3 m past the map's edge                        | yes                     |
 | `carThroughPerson` | a car moving faster than 2 m/s has someone on their feet well inside its body | no, listed as a warning |
 
 `carThroughPerson` is a warning because cars don't stop for people yet (ambient traffic drives
@@ -109,7 +109,6 @@ Known leak found by it on Dec 8, 2026: each new call leaves about 16 shapes behi
 nothing done (373 after call 1, 488 after call 8). Shots and tases add nothing on top. The tests
 are marked as expected to fail (`KNOWN_LEAK`) until that is fixed; take the flag out with the fix.
 
-
 ## The quick QA check (`npm run qa`)
 
 Every pull request runs this before it merges. It is simulation only (no browser), runs on all cores
@@ -125,3 +124,17 @@ and takes about a minute. It has three parts:
    ragdoll, the dead staying silent, voice lines not overlapping, and co-op sync.
 
 To add a check, write the test, add it under `packages/sim/qa/` and keep the whole run under about 2 minutes.
+
+## Listening without ears: `tools/audio-scan/`
+
+- **Every recording:** `python3 tools/audio-scan/scan.py --out DIR` measures all 31,700 clips (dead air, cut words, holes, hiss,
+  hum, clipping, level; `--sample 500` for a quick look), then `report.py DIR` lists the faults and `DIR/redo.json`, the lines
+  that only a new recording can fix. `texts.ts DIR` finds the words of lines written in scripts. Numpy and ffmpeg only.
+- **What reaches the speakers:** start Vite, then `node tools/audio-scan/tape.mjs --port 5173 --out DIR [scenario ...]`. It plays
+  the real game on a clock of its own and renders the real sound graph frame by frame, so a slow computer records exactly what
+  a player hears. `python3 tools/audio-scan/mix.py DIR/<scenario>` gives, per spoken line, how loud it is and how far it stands
+  over everything else, and says if anything clips. The scenarios (`scenarios.mjs`) are whole calls with a bot, `everyEvent`
+  (one of every event the rules send, from you and from a partner: which are silent?), `leaks` (what still sounds when paused,
+  left or restarted) and `placement` (one sound at a time all round the listener).
+- Do not edit the client while a tape runs: Vite then serves a second copy of the sound module and the taps go quiet. Record at
+  48 kHz (the default): at half that the left-right panner takes 5 dB more off a voice.

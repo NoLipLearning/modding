@@ -42,8 +42,11 @@ const PAD = 0.04;
 const MAX_EDGE = 0.05;
 /** A person's own take is only cut where this much dead air or more stands at an end. */
 const CAST_EDGE = 0.25;
-/** This far under the voice, a take is dead air. */
-const CAST_SILENCE_DB = -45;
+/** This far under the voice a take is dead air (or its hiss), and a sound shorter than this many hundredths is a click. */
+const CAST_SILENCE_DB = -36;
+const CLICK = 3;
+/** Kept on each side of a person's own take, for the breath and the ring of the voice. */
+const CAST_PAD = 0.08;
 /** Sound cards write clips in blocks: ffmpeg's length can be this much past the last sample it hands over. */
 const BLOCKS_S = 0.1;
 /**
@@ -295,16 +298,19 @@ async function voicedLevel(file: string): Promise<Heard | null> {
   const floor = mean * 10 ** (CAST_SILENCE_DB / 10);
   const step = RATE / 100;
   const loud: number[] = [];
+  let on = 0;
   for (let i = 0; i + step <= w.length; i += step) {
     let e = 0;
     for (let j = i; j < i + step; j++) e += w[j]! * w[j]!;
-    if (e / step > floor) loud.push(i);
+    on = e / step > floor ? on + 1 : 0;
+    if (on === CLICK) for (let k = CLICK - 1; k > 0; k--) loud.push(i - k * step);
+    if (on >= CLICK) loud.push(i);
   }
   return {
     level: 10 * Math.log10(mean),
     peak,
-    from: loud[0]! / RATE,
-    to: (loud.at(-1)! + step) / RATE,
+    from: (loud[0] ?? 0) / RATE,
+    to: loud.length ? (loud.at(-1)! + step) / RATE : x.length / RATE,
     dur: x.length / RATE,
   };
 }
@@ -336,12 +342,12 @@ async function castLevels(): Promise<void> {
   const out: Record<string, number> = {};
   const windows: Record<string, [from: number, seconds: number]> = {};
   for (const [id, heard] of Object.entries(levels)) {
-    const lead = heard.from >= CAST_EDGE ? heard.from - PAD : 0;
-    const end = heard.dur - heard.to >= CAST_EDGE ? heard.to + PAD : heard.dur;
+    const lead = heard.from >= CAST_EDGE ? heard.from - CAST_PAD : 0;
+    const end = heard.dur - heard.to >= CAST_EDGE ? heard.to + CAST_PAD : heard.dur;
     if (lead || end < heard.dur) {
       windows[id] = [round(lead, 1000), round(end - lead, 1000)];
       cast.seconds[id] = windows[id][1];
-    }
+    } else if (Math.abs(cast.seconds[id]! - heard.dur) > 0.1) cast.seconds[id] = round(heard.dur);
     const want = id.includes('/reaction/') ? Math.max(TALK_DB, heard.level) : TALK_DB;
     const gain = Math.max(GAIN_MIN, gainTo(want, heard));
     // Every take is in the table, so a test can tell when a new group of voices was never measured.
