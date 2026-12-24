@@ -33,7 +33,7 @@ import { driverBrain, feedBrains } from './brain/attach';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { dashArrive, rollWildcard, updateWildcard } from './driver/wildcards';
-import { startShootout } from './driver/shootout';
+import { startShootout, updateBreakOut } from './driver/shootout';
 import { updateHeat } from './heat';
 import { updateGrab } from './grab';
 import { COMMANDS, issueCommand } from './commands';
@@ -67,6 +67,7 @@ import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
 import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
+import { civOf, HIDDEN_Y, suspectOf } from './emsPatient';
 import { updateFires } from './fires';
 import { updateSmoke } from './smoke';
 import { updateFireCrew } from './fireCrew';
@@ -723,6 +724,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateCritters(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateScene(world);
+  updateBreakOut(world);
   doLineActs(world);
   actOthers(world);
   settleFaces(world);
@@ -751,6 +753,12 @@ function standOnHills(world: World): void {
   for (const d of [world.driver, ...world.extras])
     if (!d.ragdoll && d.state !== 'in_car' && d.state !== 'exiting') lift(d.pos);
   for (const p of [...world.civilians, ...world.walkers, ...(world.ems?.medics ?? [])]) lift(p.pos);
+  // On the medics' stretcher: that much above the slope. In the ambulance: out of sight.
+  const e = world.ems;
+  for (const id of e ? [...e.taken, ...(e.held && e.patient ? [e.patient] : [])] : []) {
+    const p = suspectOf(world, id) ?? civOf(world, id);
+    if (p) p.pos.y = e!.held && id === e!.patient ? p.pos.y + e!.lifted : HIDDEN_Y;
+  }
 }
 
 function idleInput(o: Officer): PlayerInput {
@@ -845,6 +853,16 @@ export function stateHash(world: World): string {
           world.k9.dog.pos.z,
           world.k9.petBy ?? -1,
           world.k9.hp ?? 100,
+        ]
+      : []),
+    ...(world.ems
+      ? [
+          world.ems.phase,
+          world.ems.part,
+          world.ems.patient,
+          world.ems.gurney.pos.x,
+          world.ems.gurney.pos.z,
+          ...world.ems.medics.flatMap((m) => [m.act, m.pos.x, m.pos.z, m.yaw]),
         ]
       : []),
     ...(world.fires ?? []).flatMap((f) => [f.x, f.z, f.heat, f.outAt ?? -1]),

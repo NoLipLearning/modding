@@ -31,12 +31,15 @@ const make = (inc = shop, seed = 3) => createWorld(town, inc, { seed, driverMode
 describe('a call dresses its own scene', () => {
   test('its pieces stand there only for that call, block the way, and the town is not rebuilt', () => {
     const w = make();
-    const props = w.level.props.filter((p) => p.kind === 'set');
-    expect(props.map((p) => p.params!.model)).toEqual(['stoolDown']);
-    expect(town.props.some((p) => p.kind === 'set')).toBe(false);
+    // Pieces the town itself keeps standing (the rope posts in the credit union) are not the call's.
+    const pieces = (l: { props: typeof town.props }) =>
+      l.props.filter((p) => p.kind === 'set').map((p) => p.params!.model);
+    const always = pieces(town);
+    expect(pieces(w.level)).toEqual([...always, 'stoolDown']);
+    expect(always).not.toContain('stoolDown');
     expect(w.level.solids.length).toBe(siteLevel(town, null).solids.length + 1);
     const plain = createWorld(town, call('shoplifter', undefined), { seed: 3, driverMode: 'comply' });
-    expect(plain.level.props.some((p) => p.kind === 'set')).toBe(false);
+    expect(pieces(plain.level)).toEqual(always);
     expect(make().level.solids).toBe(w.level.solids);
   });
 

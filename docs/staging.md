@@ -71,22 +71,23 @@ In the hand: `nozzle`, `extinguisher`. On the feet: `sandalL`, `sandalR`, `flipF
 
 ### The chase endings and the test drive
 
-| Piece                                               | What it is, and its params                                                                                                                                      |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gnomeSpill`, `gnome`                               | fourteen gnomes over about 3 by 3 metres (`mix` spreads them another way), and one standing                                                                     |
-| `carGlass`, `flipFlop`                              | broken headlight and window over 2 metres of road, and one shoe                                                                                                 |
-| `carBalloons`, `carBed`, `carToothbrush`            | inside a stopped car: put them `at` `suspectCar` with no `off`. They ride along when it rolls; set them `gone` before it drives away                            |
-| `carFoil`, `carBottle`, `carInsulin`, `aidBag`      | the slumped driver's front seat, one per story (`version`), and the first-aid bag on the curb                                                                   |
-| `crossingArm`, `weedyRails`                         | the barrier across the lane, from its hinge (`set`: `up`), and sixty metres of rust and grass over the rails                                                    |
-| `crumpledOnes`, `twelveCents`, `pennyDish`          | small things for a counter: set `off.y` to its height                                                                                                           |
-| `phoneDown`, `coffeeCups`, `crullerBox`, `pinkOnes` | more counter things: a phone, paper cups, an open box of crullers, a few pink donuts. Set `off.y` to the height                                                 |
-| `caneDown`, `takeout`, `breadDown`, `flourSacks`    | on the floor: a cane, days of takeout, a baguette, two sacks                                                                                                    |
-| `tvGame`                                            | a game on a TV that is already there, moving. Put it a hair in front of the screen                                                                              |
-| `halfHedge`                                         | a hedge cut in half at the waist, clippings on the lawn                                                                                                         |
-| `orangeCord`                                        | an extension cord from its plug end, `len` metres; `tug` pulls it a foot                                                                                        |
-| `binderOpen`, `receipts`, `sneaker`, `pumpLock`     | on the ground by a pump, and the lock hanging open on it                                                                                                        |
-| `gumAndFive`, `counterPistol`                       | for the Quik Fuel counter: a five and a pack of gum, and a pistol lying on its side. The man there wears `waistGrip` and holds `pinchedPistol`                  |
-| `coatRack`, `weddingTable`, `regularsWall`, `barTv` | The Anchor: a coat stand in a veil, two coasters and wings for a table top, a dozen frames for a wall, the game on a bracket (lift the last three with `off.y`) |
+| Piece                                               | What it is, and its params                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gnomeSpill`, `gnome`                               | fourteen gnomes over about 3 by 3 metres (`mix` spreads them another way), and one standing                                                                                                                                                                                                                                  |
+| `carGlass`, `flipFlop`                              | broken headlight and window over 2 metres of road, and one shoe                                                                                                                                                                                                                                                              |
+| `carBalloons`, `carBed`, `carToothbrush`            | inside a stopped car: put them `at` `suspectCar` with no `off`. They ride along when it rolls; set them `gone` before it drives away                                                                                                                                                                                         |
+| `carFoil`, `carBottle`, `carInsulin`, `aidBag`      | the slumped driver's front seat, one per story (`version`), and the first-aid bag on the curb                                                                                                                                                                                                                                |
+| `crossingArm`, `weedyRails`                         | the barrier across the lane, from its hinge (`set`: `up`), and sixty metres of rust and grass over the rails                                                                                                                                                                                                                 |
+| `crumpledOnes`, `twelveCents`, `pennyDish`          | small things for a counter: set `off.y` to its height                                                                                                                                                                                                                                                                        |
+| `phoneDown`, `coffeeCups`, `crullerBox`, `pinkOnes` | more counter things: a phone, paper cups, an open box of crullers, a few pink donuts. Set `off.y` to the height                                                                                                                                                                                                              |
+| `caneDown`, `takeout`, `breadDown`, `flourSacks`    | on the floor: a cane, days of takeout, a baguette, two sacks                                                                                                                                                                                                                                                                 |
+| `tvGame`                                            | a game on a TV that is already there, moving. Put it a hair in front of the screen                                                                                                                                                                                                                                           |
+| `halfHedge`                                         | a hedge cut in half at the waist, clippings on the lawn                                                                                                                                                                                                                                                                      |
+| `orangeCord`                                        | an extension cord from its plug end, `len` metres; `tug` pulls it a foot                                                                                                                                                                                                                                                     |
+| `binderOpen`, `receipts`, `sneaker`, `pumpLock`     | on the ground by a pump, and the lock hanging open on it                                                                                                                                                                                                                                                                     |
+| `gumAndFive`, `counterPistol`                       | for the Quik Fuel counter: a five and a pack of gum, and a pistol lying on its side. The man there wears `waistGrip` and holds `pinchedPistol`                                                                                                                                                                               |
+| `bankSafe`, `queueRope`, `dyeBag`                   | for a bank: a safe with a clock (`params.from` seconds; set it to `count`, then `open`), a velvet rope (`params.len`), a money bag (`burst` goes off, `red` is how it stays). Worn with them: the hat `santa` in their look, `fakeBeard`, `fakeBeardDown`, `dyed`. A man may hold a `pistol`: it counts as a gun in his hand |
+| `coatRack`, `weddingTable`, `regularsWall`, `barTv` | The Anchor: a coat stand in a veil, two coasters and wings for a table top, a dozen frames for a wall, the game on a bracket (lift the last three with `off.y`)                                                                                                                                                              |
 
 A driver who stands `at` `suspectCar` after a chase must be behind it (`off.z` below -2.5): the front of
 the car is inside whatever building it hit.
@@ -320,6 +321,18 @@ Officers (`officer:0` is the host, `officer:1` a partner or Unit 14) are in it t
 incident video: `sim/src/officerActing.ts` has their moods, which body gesture goes with each bodycam hand move (`SEEN_AS`) and with
 each order (`ORDER_HANDS`). `officer:smug` in a line's `acting` shows on that officer. The head never turns on its own to look at
 somebody: a partner's head shows where the player looks. Look at one: `/others.html?show=officer&act=order` (`talk`, `aim`, `hurt`, `down`, `cuffed`).
+
+### The ambulance crew
+
+Two medics, two jobs. Medic 0 has the patient and starts at once; medic 1 drives, opens the back, brings the stretcher and helps.
+Who does what for whom is a list of steps per outcome in `sim/src/emsCare.ts` (`carePlan`); add an animation as a `MedicAct` in
+`emsPose.ts`, and what is in their hands in `medicHolds` and `client/src/render/medicKit.ts`. The van, its doors and the stretcher through
+them: `emsVan.ts` and `client/src/render/ambulance.ts`. Look at them: `/medics.html?do=hurt` (`dead`, `fine`, or `od` with
+`&call=slumped-driver`). Checked by `sim/qa/medics.qa.test.ts`.
+
+An officer can do anything to them half way through: take the van (`stolen` in `ems.ts`), sit in it, call another, shoot one of them. While
+they are at its back doors `car.loading` holds it still. Whoever is on the stretcher belongs to the crew only while `e.held`; a patient who gets
+up is let go (`lostThem`).
 
 ### Bodies and big reactions
 

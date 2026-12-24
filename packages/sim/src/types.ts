@@ -274,6 +274,8 @@ export type Officer = {
   lean: number;
   /** In a car seat (the camera sits lower; walking and shooting are off). */
   seated?: boolean;
+  /** How much higher than in a cruiser this seat is (m): the ambulance's cab. */
+  perch?: number;
   /** Set on the AI backup officer: what he's doing. No player drives him. */
   ai?: BackupBrain;
   /** Plan 16 N1: the backup officer's traits and a short memory (players have none). */
@@ -545,6 +547,8 @@ export type Mission = {
   triggersFired: boolean[];
   /** Flags set by triggers (scenario-local state). */
   flags: string[];
+  /** Flags a scene has set going that go up later (`in`), and when. */
+  due?: { flag: string; at: number }[];
   /** Set once required objectives left open at the end have been failed. */
   finalized: boolean;
   /** Never-stuck help (see `nudge.ts`): when the call last moved, how far the help has gone, events read. */
@@ -580,6 +584,8 @@ export type Frame = {
     lean: number;
     /** In a car seat. */
     seated?: boolean;
+    /** How much higher than in a cruiser they sit (m): the ambulance. */
+    perch?: number;
     /** On the ground, able to be got back up (the officer's `down`). */
     lying?: boolean;
     /** On the ground: the limp body. */
@@ -629,6 +635,7 @@ export type Frame = {
     phase: number;
     down?: boolean;
     pose?: string;
+    ride?: number;
     body?: LimpBody;
   }[];
   driver: {
@@ -689,10 +696,22 @@ export type Frame = {
       pos: Vec3;
       yaw: number;
       pose: number[];
+      /** Which of the two this is (0, the one who treats, when missing), and what they have in their hand. */
+      i?: number;
+      item?: string;
+      /** Metres off the ground: up in the ambulance. */
+      up?: number;
       down?: boolean;
       body?: LimpBody;
     }[];
-    gurney: { pos: Vec3; yaw: number } | null;
+    /** `up`: how far its wheels are off the ground. `deck`: how high the mattress is above them. */
+    gurney: { pos: Vec3; yaw: number; up?: number; deck: number; load?: boolean } | null;
+    /** The open bag beside the patient, and the defibrillator. */
+    kit?: { x: number; z: number; yaw: number; defib?: true };
+    /** What has been put on the patient, and who that is: `bandage` is the part of them (see `HIT_PARTS`). */
+    on?: { id: string; mask?: true; pads?: true; bandage?: number };
+    /** The dead, under a sheet: ids. */
+    covered?: string[];
   };
   /** What is on fire, or still smoking (missing when nothing has been). `own`: the scene draws its flames. */
   fires?: {
@@ -715,7 +734,7 @@ export type Frame = {
    */
   fireCrew?: {
     crew: number;
-    men: { i: number; x: number; z: number; yaw: number; act: CrewAct; for: number; body?: LimpBody }[];
+    men: { i: number; x: number; z: number; yaw: number; act: CrewAct; for: number; ride?: number; body?: LimpBody }[]; // prettier-ignore
     /** Water in the air: whose nozzle, how it leaves it, how long it flies and whether it ends on the ground. */
     jets: (Jet & { man: number; t: number; hit?: true })[];
   };
@@ -745,9 +764,13 @@ export type Vehicle = {
   input?: { throttle: number; steer: number };
   /** The ambulance (see `ems.ts`): drawn as one, and driven by its crew through `input`. */
   ambulance?: boolean;
+  /** Its own crew are in it and driving: nobody else can get in. */
+  crewed?: boolean;
+  /** The crew is at its back doors: it stays where it is, whoever is at the wheel. */
+  loading?: boolean;
   /** The fire engine (see `fireCrew.ts`). It is driven like the ambulance (`ambulance` is set too). */
   engine?: true;
-  /** A patrol SUV with a back seat to put someone in, and how far its rear door is open (radians). */
+  /** A patrol SUV with a back seat to put someone in, and how far its rear door is open (radians). The ambulance's back doors too. */
   suv?: true;
   rear?: number;
   /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
@@ -877,6 +900,8 @@ export type Walker = {
   /** Stopped at a wait point (a bus stop, a shop window): seconds left, and the look named there. */
   waitT?: number;
   pose?: string;
+  /** On the medics' stretcher: how high (m). Below the ground once the ambulance has them. */
+  ride?: number;
   /** Seconds before this walker will stop at a wait point again. */
   waitCool?: number;
   /** Plan 16 N1: traits and a short memory. */

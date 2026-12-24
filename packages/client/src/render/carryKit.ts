@@ -2,9 +2,11 @@ import type { Feet } from './sculpt/palette';
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
+import { dyed, fakeBeard, fakeBeardDown } from './bankKit';
 import { CRASH_HOLDS, headphones } from './crashKit';
 import { FIRE_WEARS } from './fireKit';
 import { airTank, FIRE_HOLDS, harness } from './fireCrewKit';
+import { MEDIC_HOLDS, MEDIC_WEARS } from './medicKit';
 import { boxCutter } from './pondKit';
 import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
 import { bikeLock, PUMP_HOLDS } from './pumpCallKit';
@@ -40,6 +42,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .build('hold:tableLeg'),
   ...ODDBALL_HOLDS,
   ...FIRE_HOLDS,
+  ...MEDIC_HOLDS,
   glass: () =>
     new PartKit()
       .add(paint(0x86aebc, 0.08), new THREE.CylinderGeometry(0.056, 0.042, 0.23, 12, 1, true), [0, 0.115, 0])
@@ -149,7 +152,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
 /** Every name `hold` may use. */
 export const HOLD_KINDS: readonly string[] = [
   ...Object.keys(HOLDS),
-  ...ITEM_KINDS.filter((k) => k !== 'pistol' && k !== 'cuffs'),
+  ...ITEM_KINDS.filter((k) => k !== 'cuffs'),
 ];
 
 /** One held or put-down thing, resting on its base at the origin. */
@@ -339,6 +342,7 @@ const WEARS: Record<string, Worn> = {
   bootL: { on: 'footL', make: boot },
   bootR: { on: 'footR', make: boot },
   ...FIRE_WEARS,
+  ...MEDIC_WEARS,
   airTank: { on: 'spine', make: airTank },
   neckBrace: { on: 'neck', make: neckBrace },
   lanyard: { on: 'spine', make: lanyard },
@@ -346,6 +350,9 @@ const WEARS: Record<string, Worn> = {
   napkinCollar: { on: 'spine', make: napkinCollar },
   bikeLock: { on: 'hips', make: bikeLock },
   waistGrip: { on: 'hips', make: waistGrip },
+  fakeBeard: { on: 'neck', make: fakeBeard },
+  fakeBeardDown: { on: 'neck', make: fakeBeardDown },
+  dyed: { on: 'spine', make: dyed },
   backpack: { on: 'spine', make: (fit) => backpack(0x2c4a7a, 0x1a2c4c, fit).k.build('wear:backpack') },
   whiteBackpack: {
     on: 'spine',

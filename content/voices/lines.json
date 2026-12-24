@@ -72,6 +72,14 @@
  },
  {
   "voice": "civilian",
+  "key": "aah-i-dont-have-insurance-for-9d91eb",
+  "text": "Aah! I don't have insurance for this!",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "aah-i-just-deliver-d92e59",
   "text": "Aah! I just deliver!",
   "slots": [
@@ -161,6 +169,22 @@
   "text": "Aah! I'm off at two!",
   "slots": [
    "donut-heist/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "aah-im-off-in-ten-minutes-c85211",
+  "text": "Aah! I'm off in ten minutes!",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "aah-im-seventy-one-years-old-819e3b",
+  "text": "Aah! I'm seventy-one years old!",
+  "slots": [
+   "bank-heist/customer"
   ]
  },
  {
@@ -300,6 +324,14 @@
  },
  {
   "voice": "civilian",
+  "key": "aah-somebody-call-the-region-a4995c",
+  "text": "Aah! Somebody call the region!",
+  "slots": [
+   "bank-heist/manager"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "aah-what-did-i-do-it-508fde",
   "text": "Aah! What did I do? It was a mix! It was just a mix!",
   "slots": [
@@ -360,6 +392,14 @@
   "text": "All of it?",
   "slots": [
    "case-duck-pond-accords/jogger"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "all-of-them-eb6ee0",
+  "text": "All of them.",
+  "slots": [
+   "bank-heist/ride"
   ]
  },
  {
@@ -627,6 +667,14 @@
  },
  {
   "voice": "civilian",
+  "key": "are-they-opening-back-up-or-3546fe",
+  "text": "Are they opening back up, or?",
+  "slots": [
+   "bank-heist/customer"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "are-you-crazy-e92793",
   "text": "Are you crazy?"
  },
@@ -634,6 +682,14 @@
   "voice": "civilian",
   "key": "are-you-getting-this-get-this-0a9993",
   "text": "Are you getting this? Get this!"
+ },
+ {
+  "voice": "civilian",
+  "key": "are-you-gonna-hold-my-spot-a585a0",
+  "text": "Are you gonna hold my spot?",
+  "slots": [
+   "bank-heist/customer"
+  ]
  },
  {
   "voice": "civilian",
@@ -1844,6 +1900,14 @@
  },
  {
   "voice": "civilian",
+  "key": "dont-look-at-me-when-you-0ef5eb",
+  "text": "Don't look at me when you say it.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "dont-look-at-the-car-0a421a",
   "text": "Don't look at the car.",
   "slots": [
@@ -2609,6 +2673,14 @@
  },
  {
   "voice": "civilian",
+  "key": "glenn-4a2571",
+  "text": "Glenn?",
+  "slots": [
+   "bank-heist/manager"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "glenn-glenn-stop-it-ff480e",
   "text": "Glenn! Glenn, stop it!",
   "slots": [
@@ -3253,6 +3325,14 @@
  },
  {
   "voice": "civilian",
+  "key": "he-had-four-point-nine-stars-0f5af6",
+  "text": "He had four point nine stars.",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "he-had-it-by-the-neck-6e77a9",
   "text": "He had it by the neck.",
   "slots": [
@@ -3422,6 +3502,19 @@
   "voice": "civilian",
   "key": "he-knew-where-the-back-door-ac5a18",
   "text": "He knew where the back door was before I did."
+ },
+ {
+  "voice": "civilian",
+  "key": "he-knew-which-drawer-sticks-nobody-b9b85c",
+  "text": "He knew which drawer sticks. Nobody knows that. Me and Tina know that."
+ },
+ {
+  "voice": "civilian",
+  "key": "he-knows-im-outside-fc7cda",
+  "text": "He knows I'm outside.",
+  "slots": [
+   "bank-heist/ride"
+  ]
  },
  {
   "voice": "civilian",
@@ -3762,6 +3855,14 @@
  },
  {
   "voice": "civilian",
+  "key": "he-said-nobody-talk-da804e",
+  "text": "He said nobody talk.",
+  "slots": [
+   "bank-heist/manager"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "he-said-oh-shit-e70e07",
   "text": "He said oh shit.",
   "slots": [
@@ -3986,6 +4087,14 @@
  },
  {
   "voice": "civilian",
+  "key": "he-took-my-keys-f20386",
+  "text": "He took my keys!",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "he-took-my-spot-behind-the-ced501",
   "text": "He took my spot behind the dumpster."
  },
@@ -4021,6 +4130,14 @@
   "text": "He took two cases of beer. He walked right by me with one on each side, like he worked here, and then he held the door for a lady on his way out.",
   "slots": [
    "shoplifter/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "he-trained-me-228542",
+  "text": "He trained me.",
+  "slots": [
+   "bank-heist/manager"
   ]
  },
  {
@@ -5232,6 +5349,14 @@
   "text": "Hey! Hey! I live there!",
   "slots": [
    "fire/9"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "hey-hey-im-just-the-driver-93d65d",
+  "text": "Hey, hey! I'm just the driver!",
+  "slots": [
+   "bank-heist/ride"
   ]
  },
  {
@@ -6531,6 +6656,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-dont-talk-to-them-it-289c8e",
+  "text": "I don't talk to them. It says quiet ride, I'm quiet.",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-dont-want-a-supervisor-i-389622",
   "text": "I don't want a supervisor. I want a manager. There's a difference."
  },
@@ -6701,6 +6834,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-had-a-pickup-at-five-66ae4a",
+  "text": "I had a pickup at five."
+ },
+ {
+  "voice": "civilian",
   "key": "i-had-a-whole-opening-worked-2f8ab9",
   "text": "I had a whole opening worked out in the car."
  },
@@ -6762,6 +6900,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-have-to-call-the-region-283395",
+  "text": "I have to call the region after this."
+ },
+ {
+  "voice": "civilian",
   "key": "i-heard-her-scream-and-something-bfd8c9",
   "text": "I heard her scream and something smash. Third time this year."
  },
@@ -6814,6 +6957,11 @@
   "slots": [
    "noise-complaint/kara"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-just-have-the-one-thing-0a3621",
+  "text": "I just have the one thing."
  },
  {
   "voice": "civilian",
@@ -6956,6 +7104,11 @@
   "slots": [
    "room-four/grandson"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-know-him-thats-glenn-he-f00a36",
+  "text": "I know him. That's Glenn. He used to have my office."
  },
  {
   "voice": "civilian",
@@ -7364,6 +7517,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-said-it-was-a-tuesday-991363",
+  "text": "I said it was a Tuesday!",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-said-take-your-time-thats-594a9e",
   "text": "I said take your time. That's just what you say to people. You don't think they're gonna do it.",
   "slots": [
@@ -7581,6 +7742,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-told-him-tuesday-i-said-bdfa52",
+  "text": "I told him Tuesday. I said it like four times.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-told-jen-this-bar-was-82fdfc",
   "text": "I told Jen this bar was a bad idea."
  },
@@ -7763,6 +7932,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-was-here-before-them-6d7830",
+  "text": "I was here before them."
+ },
+ {
+  "voice": "civilian",
   "key": "i-was-here-first-e8828d",
   "text": "I was here first."
  },
@@ -7925,6 +8099,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-wouldnt-hold-that-one-dc3c28",
+  "text": "I wouldn't hold that one.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "id-advise-them-to-stop-cbc4bd",
   "text": "I'd advise them to stop.",
   "slots": [
@@ -7987,6 +8169,14 @@
  },
  {
   "voice": "civilian",
+  "key": "id-like-to-go-988d0d",
+  "text": "I'd like to go.",
+  "slots": [
+   "bank-heist/manager"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "id-like-to-speak-to-whoever-6b948b",
   "text": "I'd like to speak to whoever is in charge of the police."
  },
@@ -8026,6 +8216,14 @@
   "voice": "civilian",
   "key": "if-elected-ill-make-sure-this-093db1",
   "text": "If elected, I'll make sure this never happens. Whatever this is."
+ },
+ {
+  "voice": "civilian",
+  "key": "if-i-cancel-it-comes-out-6d201d",
+  "text": "If I cancel, it comes out of my end.",
+  "slots": [
+   "bank-heist/ride"
+  ]
  },
  {
   "voice": "civilian",
@@ -8391,6 +8589,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-down-here-with-the-pens-81b4dd",
+  "text": "I'm down here with the pens.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-down-im-down-im-in-396aa4",
   "text": "I'm down! I'm down! I'm in the hedge!",
   "slots": [
@@ -8537,6 +8743,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-going-to-my-sons-b6a671",
+  "text": "I'm going to my son's.",
+  "slots": [
+   "bank-heist/customer"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-going-to-need-a-ruling-da431d",
   "text": "I'm going to need a ruling on the brownies too, while you're here."
  },
@@ -8596,6 +8810,14 @@
   "text": "I'm gonna wait outside.",
   "slots": [
    "evidence-return/shopper"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "im-good-actually-201fd4",
+  "text": "I'm good, actually.",
+  "slots": [
+   "bank-heist/teller"
   ]
  },
  {
@@ -8785,6 +9007,11 @@
  },
  {
   "voice": "civilian",
+  "key": "im-just-standing-here-6528fa",
+  "text": "I'm just standing here."
+ },
+ {
+  "voice": "civilian",
   "key": "im-just-telling-you-what-i-00d694",
   "text": "I'm just telling you what I heard.",
   "slots": [
@@ -8836,6 +9063,14 @@
   "text": "I'm lying down! I'm already lying down!",
   "slots": [
    "case-union-party/dutch"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "im-next-49b509",
+  "text": "I'm next.",
+  "slots": [
+   "bank-heist/customer"
   ]
  },
  {
@@ -9013,6 +9248,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-not-parked-im-waiting-00d6fa",
+  "text": "I'm not parked. I'm waiting.",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-not-pouring-it-123c27",
   "text": "I'm not pouring it.",
   "slots": [
@@ -9111,6 +9354,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-off-at-five-anyway-207246",
+  "text": "I'm off at five anyway.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-okay-dont-take-him-yet-b75e07",
   "text": "I'm okay. Don't take him yet, though."
  },
@@ -9168,6 +9419,14 @@
   "text": "I'm on the board. I'm the secretary. I sign all of them.",
   "slots": [
    "case-hoa-standoff/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "im-on-the-floor-everybody-get-228966",
+  "text": "I'm on the floor. Everybody get on the floor.",
+  "slots": [
+   "bank-heist/manager"
   ]
  },
  {
@@ -9255,6 +9514,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-still-next-im-just-next-5f8fb7",
+  "text": "I'm still next. I'm just next down here.",
+  "slots": [
+   "bank-heist/customer"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-still-on-hold-b5f9ca",
   "text": "I'm still on hold."
  },
@@ -9273,6 +9540,11 @@
   "slots": [
    "fire/8"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "im-supposed-to-be-off-at-412039",
+  "text": "I'm supposed to be off at five."
  },
  {
   "voice": "civilian",
@@ -9363,6 +9635,14 @@
   "voice": "civilian",
   "key": "im-under-a-doctors-care-668202",
   "text": "I'm under a doctor's care."
+ },
+ {
+  "voice": "civilian",
+  "key": "im-under-the-car-im-staying-dd7a62",
+  "text": "I'm under the car. I'm staying under the car.",
+  "slots": [
+   "bank-heist/ride"
+  ]
  },
  {
   "voice": "civilian",
@@ -9787,6 +10067,14 @@
  },
  {
   "voice": "civilian",
+  "key": "is-somebody-gonna-open-another-window-28617b",
+  "text": "Is somebody gonna open another window?",
+  "slots": [
+   "bank-heist/customer"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "is-somebody-with-him-somebody-stay-ef112d",
   "text": "Is somebody with him? Somebody stay with him!",
   "slots": [
@@ -9950,6 +10238,14 @@
  },
  {
   "voice": "civilian",
+  "key": "is-this-gonna-mess-up-my-2bbc0c",
+  "text": "Is this gonna mess up my rating?",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "is-this-gonna-take-long-4f9766",
   "text": "Is this gonna take long?",
   "slots": [
@@ -10027,6 +10323,14 @@
   "text": "It didn't sound like bread!",
   "slots": [
    "donut-heist/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "it-does-itself-b3fe8c",
+  "text": "It does itself!",
+  "slots": [
+   "bank-heist/manager"
   ]
  },
  {
@@ -10118,6 +10422,14 @@
  },
  {
   "voice": "civilian",
+  "key": "it-says-it-right-there-its-66211a",
+  "text": "It says it right there. It's the big red numbers.",
+  "slots": [
+   "bank-heist/manager"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "it-says-leave-it-with-the-df3f9b",
   "text": "It says leave it with the officer. I think that's you?"
  },
@@ -10157,6 +10469,11 @@
   "voice": "civilian",
   "key": "it-still-says-see-cashier-1b05df",
   "text": "It still says see cashier."
+ },
+ {
+  "voice": "civilian",
+  "key": "it-still-says-waiting-d88710",
+  "text": "It still says waiting."
  },
  {
   "voice": "civilian",
@@ -10317,6 +10634,14 @@
   "text": "It's a chair! It's one chair!",
   "slots": [
    "unit-13/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "its-a-credit-union-969d31",
+  "text": "It's a credit union.",
+  "slots": [
+   "bank-heist/manager"
   ]
  },
  {
@@ -10482,6 +10807,14 @@
   "text": "It's customers only.",
   "slots": [
    "case-pump-three/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "its-december-man-i-had-an-db080f",
+  "text": "It's December, man. I had an elf this morning.",
+  "slots": [
+   "bank-heist/ride"
   ]
  },
  {
@@ -10776,6 +11109,14 @@
  },
  {
   "voice": "civilian",
+  "key": "its-my-sisters-car-c39fc9",
+  "text": "It's my sister's car.",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "its-ninety-degrees-in-here-ef89e2",
   "text": "It's ninety degrees in here.",
   "slots": [
@@ -10824,6 +11165,14 @@
  },
  {
   "voice": "civilian",
+  "key": "its-on-a-timer-i-cant-cf1b96",
+  "text": "It's on a timer. I can't open it either.",
+  "slots": [
+   "bank-heist/manager"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "its-on-camera-the-camera-is-4989eb",
   "text": "It's on camera. The camera is also a lie, but still."
  },
@@ -10834,6 +11183,11 @@
   "slots": [
    "bake-sale/clerk"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "its-on-the-sign-its-a-80bfdb",
+  "text": "It's on the sign. It's a big sign."
  },
  {
   "voice": "civilian",
@@ -11038,6 +11392,14 @@
  },
  {
   "voice": "civilian",
+  "key": "its-wednesday-da1a24",
+  "text": "It's Wednesday.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "its-what-he-wants-he-told-06e99e",
   "text": "It's what he wants. He told me."
  },
@@ -11079,6 +11441,14 @@
  },
  {
   "voice": "civilian",
+  "key": "ive-been-here-since-ten-after-6da7f2",
+  "text": "I've been here since ten after four. I'm next.",
+  "slots": [
+   "bank-heist/customer"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "ive-been-here-twenty-minutes-and-c23895",
   "text": "I've been here twenty minutes and I've had one bite."
  },
@@ -11101,6 +11471,14 @@
   "voice": "civilian",
   "key": "ive-been-standing-here-for-ten-024e0c",
   "text": "I've been standing here for ten minutes. Nobody's said one word to me."
+ },
+ {
+  "voice": "civilian",
+  "key": "ive-been-standing-right-here-68918b",
+  "text": "I've been standing right here!",
+  "slots": [
+   "bank-heist/manager"
+  ]
  },
  {
   "voice": "civilian",
@@ -11776,6 +12154,11 @@
  },
  {
   "voice": "civilian",
+  "key": "my-drawers-already-closed-out-8cf3c9",
+  "text": "My drawer's already closed out."
+ },
+ {
+  "voice": "civilian",
   "key": "my-fish-has-started-swimming-in-8acfa2",
   "text": "My fish has started swimming in time with the bass."
  },
@@ -12254,6 +12637,14 @@
  },
  {
   "voice": "civilian",
+  "key": "no-she-doesnt-know-i-do-ec78a5",
+  "text": "No. She doesn't know I do this.",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "no-thats-okay-1064e1",
   "text": "No, that's okay.",
   "slots": [
@@ -12301,6 +12692,14 @@
  },
  {
   "voice": "civilian",
+  "key": "nobody-he-didnt-look-at-anybody-198aab",
+  "text": "Nobody. He didn't look at anybody.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "nobody-its-been-empty-since-46615e",
   "text": "Nobody. It's been empty since-",
   "slots": [
@@ -12327,6 +12726,11 @@
   "voice": "civilian",
   "key": "nobody-touch-the-karaoke-machine-its-2c5076",
   "text": "Nobody touch the karaoke machine. It's not ours and it's still plugged into our mains."
+ },
+ {
+  "voice": "civilian",
+  "key": "nobody-touch-the-pens-628274",
+  "text": "Nobody touch the pens."
  },
  {
   "voice": "civilian",
@@ -12506,6 +12910,14 @@
   "text": "Now?",
   "slots": [
    "donut-heist/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "now-hes-coming-out-i-think-c6695b",
+  "text": "Now he's coming out. I think it's just the one guy.",
+  "slots": [
+   "bank-heist/ride"
   ]
  },
  {
@@ -13168,6 +13580,14 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-he-says-one-sec-221f2f",
+  "text": "Okay. He says one sec.",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "okay-he-was-singing-i-swear-a9b910",
   "text": "Okay, he was singing. I swear to God, he was singing two seconds ago.",
   "slots": [
@@ -13245,6 +13665,14 @@
   "text": "Okay. Okay, I'm calling.",
   "slots": [
    "case-duck-pond-accords/jogger"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "okay-okay-im-going-im-walking-68b9a4",
+  "text": "Okay. Okay, I'm going. I'm walking, though, my foot's asleep.",
+  "slots": [
+   "bank-heist/ride"
   ]
  },
  {
@@ -13570,6 +13998,14 @@
  },
  {
   "voice": "civilian",
+  "key": "ow-im-on-a-trip-f4c625",
+  "text": "Ow! I'm on a trip!",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "ow-im-on-the-board-0a0e25",
   "text": "Ow! I'm on the board!"
  },
@@ -13726,6 +14162,14 @@
  },
  {
   "voice": "civilian",
+  "key": "ow-theres-a-camera-right-there-a7f81a",
+  "text": "Ow! There's a camera right there!",
+  "slots": [
+   "bank-heist/manager"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "ow-this-is-a-rental-this-a530e3",
   "text": "Ow! This is a rental! This is a rental!"
  },
@@ -13750,6 +14194,7 @@
   "key": "ow-what-did-i-do-bdc82e",
   "text": "Ow! What did I do?",
   "slots": [
+   "bank-heist/teller",
    "case-influencer-hostage/clerk",
    "welfare-check/grandson"
   ]
@@ -13785,6 +14230,14 @@
  },
  {
   "voice": "civilian",
+  "key": "ow-where-are-your-manners-e554b0",
+  "text": "Ow! Where are your manners?",
+  "slots": [
+   "bank-heist/customer"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "ow-you-touch-me-again-and-5165a9",
   "text": "Ow! You touch me again and see!",
   "slots": [
@@ -13813,6 +14266,14 @@
   "text": "Parking.",
   "slots": [
    "case-complaint-unit-12/neighbor"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "pennies-465f3e",
+  "text": "Pennies.",
+  "slots": [
+   "bank-heist/manager"
   ]
  },
  {
@@ -14096,6 +14557,14 @@
   "text": "Roy. In nail.",
   "slots": [
    "aftermath-gnomes/unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "santa-5c2039",
+  "text": "Santa.",
+  "slots": [
+   "bank-heist/ride"
   ]
  },
  {
@@ -14498,6 +14967,14 @@
  },
  {
   "voice": "civilian",
+  "key": "so-do-i-stay-or-5e3b11",
+  "text": "So do I stay, or?",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "so-do-i-still-file-this-43db64",
   "text": "So do I still file this?",
   "slots": [
@@ -14554,6 +15031,14 @@
  },
  {
   "voice": "civilian",
+  "key": "so-is-that-a-cancel-dcb141",
+  "text": "So is that a cancel?",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "so-is-that-a-no-on-457693",
   "text": "So is that a no on three?",
   "slots": [
@@ -14574,6 +15059,14 @@
   "text": "So is that legal? What he did?",
   "slots": [
    "drunk-disorderly/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "so-is-this-window-open-now-a60635",
+  "text": "So is this window open now?",
+  "slots": [
+   "bank-heist/customer"
   ]
  },
  {
@@ -14973,6 +15466,7 @@
   "key": "thank-you-3c6945",
   "text": "Thank you.",
   "slots": [
+   "bank-heist/manager",
    "case-karaoke-night/bartender",
    "grill-incident/otherMan",
    "hedge-feud/sister"
@@ -15160,6 +15654,14 @@
   "text": "That window doesn't open!",
   "slots": [
    "case-do-not-disturb/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "that-windows-closed-maam-68385d",
+  "text": "That window's closed, ma'am.",
+  "slots": [
+   "bank-heist/teller"
   ]
  },
  {
@@ -15477,6 +15979,14 @@
  },
  {
   "voice": "civilian",
+  "key": "thats-my-lunch-0d55de",
+  "text": "That's my lunch.",
+  "slots": [
+   "bank-heist/manager"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "thats-my-name-4ca097",
   "text": "That's my name.",
   "slots": [
@@ -15671,6 +16181,14 @@
  },
  {
   "voice": "civilian",
+  "key": "thats-what-the-last-one-said-c396de",
+  "text": "That's what the last one said. With the beard.",
+  "slots": [
+   "bank-heist/customer"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "thats-why-im-spinning-at-you-474968",
   "text": "That's why I'm spinning at you. You're the target market's favourite thing."
  },
@@ -15760,6 +16278,14 @@
   "text": "The contents! It says it right there! All contents! That's the chair, that's the lamp, that's the rug, that's whatever's in the bucket!",
   "slots": [
    "unit-13/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "the-cop-did-604168",
+  "text": "The cop did!",
+  "slots": [
+   "bank-heist/ride"
   ]
  },
  {
@@ -15880,6 +16406,14 @@
   "voice": "civilian",
   "key": "the-lemon-bars-are-really-good-c9b03a",
   "text": "The lemon bars are really good, though."
+ },
+ {
+  "voice": "civilian",
+  "key": "the-lights-dont-8f9f9c",
+  "text": "The lights don't.",
+  "slots": [
+   "bank-heist/customer"
+  ]
  },
  {
   "voice": "civilian",
@@ -16057,6 +16591,14 @@
   "voice": "civilian",
   "key": "the-tape-is-from-the-shoot-b2b3ad",
   "text": "The tape is from the shoot. We bought it online. It came with a badge."
+ },
+ {
+  "voice": "civilian",
+  "key": "the-truck-came-at-three-811712",
+  "text": "The truck came at three.",
+  "slots": [
+   "bank-heist/manager"
+  ]
  },
  {
   "voice": "civilian",
@@ -16544,6 +17086,14 @@
  },
  {
   "voice": "civilian",
+  "key": "they-did-have-a-bag-408cb3",
+  "text": "They did have a bag.",
+  "slots": [
+   "bank-heist/ride"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "they-do-this-every-week-0dc44f",
   "text": "They do this every week.",
   "slots": [
@@ -16569,6 +17119,14 @@
   "text": "They kinda are.",
   "slots": [
    "free-refill/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "they-put-it-in-as-one-7eba59",
+  "text": "They put it in as one stop.",
+  "slots": [
+   "bank-heist/ride"
   ]
  },
  {
@@ -16706,6 +17264,14 @@
  },
  {
   "voice": "civilian",
+  "key": "theyre-not-supposed-to-do-that-07f6a8",
+  "text": "They're not supposed to do that inside.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "theyre-not-supposed-to-park-there-ea784e",
   "text": "They're not supposed to park there, either."
  },
@@ -16747,6 +17313,11 @@
   "slots": [
    "gas-station-armed/clerk"
   ]
+ },
+ {
+  "voice": "civilian",
+  "key": "theyre-usually-pretty-quick-f70468",
+  "text": "They're usually pretty quick."
  },
  {
   "voice": "civilian",
@@ -16840,6 +17411,14 @@
   "voice": "civilian",
   "key": "this-is-my-home-too-5fd391",
   "text": "This is my home too!"
+ },
+ {
+  "voice": "civilian",
+  "key": "this-is-my-light-bill-49ea8b",
+  "text": "This is my light bill.",
+  "slots": [
+   "bank-heist/customer"
+  ]
  },
  {
   "voice": "civilian",
@@ -16950,6 +17529,14 @@
   "voice": "civilian",
   "key": "three-days-i-bring-him-tea-c707c1",
   "text": "Three days. I bring him tea, and he tells me it's bad."
+ },
+ {
+  "voice": "civilian",
+  "key": "three-guys-they-went-in-the-1b578e",
+  "text": "Three guys. They went in the bank, they said keep it running.",
+  "slots": [
+   "bank-heist/ride"
+  ]
  },
  {
   "voice": "civilian",
@@ -17072,6 +17659,14 @@
   "voice": "civilian",
   "key": "two-hours-today-same-song-and-f2b6e8",
   "text": "Two hours today. Same song. And all day yesterday, and I called yesterday too."
+ },
+ {
+  "voice": "civilian",
+  "key": "two-hundred-and-eleven-dollars-2794d7",
+  "text": "Two hundred and eleven dollars.",
+  "slots": [
+   "bank-heist/teller"
+  ]
  },
  {
   "voice": "civilian",
@@ -17229,6 +17824,14 @@
  },
  {
   "voice": "civilian",
+  "key": "we-changed-it-a7d64d",
+  "text": "We changed it.",
+  "slots": [
+   "bank-heist/manager"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "we-close-at-nine-6959be",
   "text": "We close at nine."
  },
@@ -17284,6 +17887,14 @@
   "text": "We have ice.",
   "slots": [
    "bake-sale/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "we-have-less-d41288",
+  "text": "We have less.",
+  "slots": [
+   "bank-heist/manager"
   ]
  },
  {
@@ -18256,6 +18867,14 @@
  },
  {
   "voice": "civilian",
+  "key": "working-c7f8ce",
+  "text": "Working.",
+  "slots": [
+   "bank-heist/teller"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "would-you-287c0d",
   "text": "Would you?",
   "slots": [
@@ -18526,6 +19145,14 @@
  },
  {
   "voice": "civilian",
+  "key": "you-could-make-it-quieter-7a187a",
+  "text": "You could make it quieter.",
+  "slots": [
+   "bank-heist/manager"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "you-did-603c4f",
   "text": "You did!",
   "slots": [
@@ -18562,6 +19189,14 @@
   "text": "You didn't finish it!",
   "slots": [
    "case-karaoke-night/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "you-didnt-move-the-seat-did-f5d809",
+  "text": "You didn't move the seat, did you?",
+  "slots": [
+   "bank-heist/ride"
   ]
  },
  {
@@ -19502,6 +20137,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "backups-two-minutes-out-they-pulled-2ba017",
+  "text": "Backup's two minutes out. They pulled over the wrong Santa."
+ },
+ {
+  "voice": "dispatch",
   "key": "be-advised-carpooling-to-calls-saves-31ed9b",
   "text": "Be advised, carpooling to calls saves the department eleven dollars a year. Thank you for your sacrifice."
  },
@@ -19717,6 +20357,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "copy-unit-12-another-unit-is-8c9964",
+  "text": "Copy, Unit 12. Another unit is already starting."
+ },
+ {
+  "voice": "dispatch",
   "key": "copy-unit-12-drones-on-its-31f416",
   "text": "Copy, Unit 12. Drone's on its way with more."
  },
@@ -19774,6 +20419,11 @@
   "voice": "dispatch",
   "key": "copy-unit-12-old-man-one-9cb838",
   "text": "Copy, Unit 12. Old man, one shoe. We will keep an eye out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-one-santa-on-1c6ce6",
+  "text": "Copy, Unit 12. One Santa on foot behind the credit union. Units are looking. There's a lot of them out today."
  },
  {
   "voice": "dispatch",
@@ -20794,6 +21444,11 @@
   "voice": "dispatch",
   "key": "twelve-ive-got-the-market-manager-7f8df7",
   "text": "Twelve, I've got the market manager on the phone. She's out by the fruit."
+ },
+ {
+  "voice": "dispatch",
+  "key": "twelve-managers-still-on-with-us-8ccb38",
+  "text": "Twelve, manager's still on with us. She says take your time, they're all waiting on the safe."
  },
  {
   "voice": "dispatch",
@@ -22424,6 +23079,11 @@
   "voice": "dispatch",
   "key": "unit-12-silent-alarm-at-the-6262f3",
   "text": "Unit 12, silent alarm at the Quik Fuel on Alder, and a nine one one hang-up. We think it's three. Masks and guns."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-silent-alarm-petty-cash-e0b9ef",
+  "text": "Unit 12, silent alarm, Petty Cash Credit Union on Market. Three guys dressed as Santa. At least one gun."
  },
  {
   "voice": "dispatch",
@@ -26030,6 +26690,14 @@
  },
  {
   "voice": "driver",
+  "key": "aah-aah-okay-im-done-fa1d14",
+  "text": "Aah! Aah, okay, I'm done!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "aah-aah-okay-im-sorry-10c4af",
   "text": "Aah! Aah, okay! I'm sorry!",
   "slots": [
@@ -26201,6 +26869,14 @@
   "text": "Aah! Aah, take it! Take the four dollars!",
   "slots": [
    "pump-dispute/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "aah-aah-thats-all-of-them-6991c7",
+  "text": "Aah! Aah, that's all of them, that's all my teeth!",
+  "slots": [
+   "bank-heist/extra1"
   ]
  },
  {
@@ -26528,6 +27204,14 @@
  },
  {
   "voice": "driver",
+  "key": "aah-i-cant-see-glenn-i-c3aab7",
+  "text": "Aah! I can't see! Glenn, I can't see!",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "aah-i-cant-see-i-cant-47d714",
   "text": "Aah! I can't see! I can't see, where's the door?",
   "slots": [
@@ -26737,6 +27421,14 @@
  },
  {
   "voice": "driver",
+  "key": "aah-im-shot-im-shot-boyd-8258b7",
+  "text": "Aah! I'm shot! I'm shot, Boyd!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "aah-im-shot-im-shot-f3f227",
   "text": "Aah! I'm shot! I'm shot!"
  },
@@ -26754,6 +27446,14 @@
   "text": "Aah! I'm shot! Who's, somebody take over!",
   "slots": [
    "cartel-shootout/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "aah-im-sorry-im-sorry-4f1b8c",
+  "text": "Aah! I'm sorry! I'm sorry!",
+  "slots": [
+   "bank-heist/extra2"
   ]
  },
  {
@@ -26843,10 +27543,26 @@
  },
  {
   "voice": "driver",
+  "key": "aah-its-in-the-beard-its-724129",
+  "text": "Aah! It's in the beard! It's in the beard!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "aah-its-off-its-off-a1cb55",
   "text": "Aah! It's off! It's off!",
   "slots": [
    "noise-complaint/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "aah-its-spicy-why-is-it-8f1218",
+  "text": "Aah! It's spicy! Why is it spicy?",
+  "slots": [
+   "bank-heist/extra2"
   ]
  },
  {
@@ -26901,6 +27617,14 @@
   "voice": "driver",
   "key": "aah-mom-mom-1d4de0",
   "text": "Aah! Mom! Mom!"
+ },
+ {
+  "voice": "driver",
+  "key": "aah-mom-oh-my-god-mom-2baf09",
+  "text": "Aah! Mom! Oh my God, Mom!",
+  "slots": [
+   "bank-heist/extra2"
+  ]
  },
  {
   "voice": "driver",
@@ -27195,6 +27919,14 @@
   "text": "Aah! Oh God! Don't tell my wife! Don't tell her where I was!",
   "slots": [
    "free-refill/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "aah-oh-god-get-the-hat-fde4b4",
+  "text": "Aah! Oh God, get the hat off me!",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -27786,6 +28518,14 @@
  },
  {
   "voice": "driver",
+  "key": "aah-thats-my-good-side-d3c7fa",
+  "text": "Aah! That's my good side!",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "aah-thats-real-oh-god-thats-dd1181",
   "text": "Aah! That's real! Oh God, that's real!",
   "slots": [
@@ -27845,6 +28585,7 @@
   "key": "aah-turn-it-off-turn-it-63e3d6",
   "text": "Aah! Turn it off! Turn it off!",
   "slots": [
+   "bank-heist/driver",
    "traffic-stop/driver#chief",
    "traffic-stop/driver#streamer"
   ]
@@ -27946,6 +28687,14 @@
   "voice": "driver",
   "key": "aah-you-shot-me-575a25",
   "text": "Aah! You shot me!"
+ },
+ {
+  "voice": "driver",
+  "key": "aah-you-shot-me-in-a-1d7264",
+  "text": "Aah! You shot me? In a bank?",
+  "slots": [
+   "bank-heist/extra1"
+  ]
  },
  {
   "voice": "driver",
@@ -28965,6 +29714,14 @@
  },
  {
   "voice": "driver",
+  "key": "alright-im-done-it-was-pennies-7c40e2",
+  "text": "Alright. I'm done. It was pennies anyway.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "alright-im-done-thats-enough-ca6f1c",
   "text": "Alright. I'm done. That's enough.",
   "slots": [
@@ -28996,6 +29753,11 @@
  },
  {
   "voice": "driver",
+  "key": "alright-im-listening-524b8e",
+  "text": "Alright. I'm listening."
+ },
+ {
+  "voice": "driver",
   "key": "alright-im-not-going-anywhere-8bb9b0",
   "text": "Alright. I'm not going anywhere."
  },
@@ -29003,6 +29765,11 @@
   "voice": "driver",
   "key": "alright-im-not-running-probably-5d59fb",
   "text": "Alright. I'm not running. Probably."
+ },
+ {
+  "voice": "driver",
+  "key": "alright-im-putting-it-down-156864",
+  "text": "Alright. I'm putting it down."
  },
  {
   "voice": "driver",
@@ -29888,6 +30655,14 @@
  },
  {
   "voice": "driver",
+  "key": "are-we-stopping-68477f",
+  "text": "Are we stopping?",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "are-you-a-supervisor-e55bf6",
   "text": "Are you a supervisor?",
   "slots": [
@@ -29985,6 +30760,14 @@
  },
  {
   "voice": "driver",
+  "key": "are-you-gonna-say-something-34c5ca",
+  "text": "Are you gonna say something?",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "are-you-gonna-stay-till-they-0a49c4",
   "text": "Are you gonna stay till they get here?",
   "slots": [
@@ -30013,6 +30796,14 @@
   "text": "Are you leaving? Chat, he's leaving!",
   "slots": [
    "case-influencer-hostage/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-leaving-is-he-leaving-31cfeb",
+  "text": "Are you leaving? Is he leaving?",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -30370,6 +31161,14 @@
  },
  {
   "voice": "driver",
+  "key": "at-who-77e56d",
+  "text": "At who?",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "attitude-i-havent-even-met-him-6798c8",
   "text": "Attitude. I haven't even met him!",
   "slots": [
@@ -30410,6 +31209,11 @@
   "voice": "driver",
   "key": "back-pocket-cc865c",
   "text": "Back pocket."
+ },
+ {
+  "voice": "driver",
+  "key": "back-pocket-im-not-reaching-for-9565fd",
+  "text": "Back pocket. I'm not reaching for it."
  },
  {
   "voice": "driver",
@@ -30910,6 +31714,22 @@
   "text": "Boy, it's cold! It got cold out!",
   "slots": [
    "shoplifter/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "boyd-bc7aea",
+  "text": "Boyd!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "boyd-dont-point-it-39d943",
+  "text": "Boyd. Don't point it.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -31670,6 +32490,14 @@
  },
  {
   "voice": "driver",
+  "key": "can-i-go-back-in-c8214f",
+  "text": "Can I go back in?",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "can-i-go-home-now-d88695",
   "text": "Can I go home now?"
  },
@@ -31927,6 +32755,14 @@
  },
  {
   "voice": "driver",
+  "key": "can-somebody-get-this-beard-ddbba6",
+  "text": "Can somebody get this beard?",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "can-somebody-hand-me-a-towel-0c29ee",
   "text": "Can somebody hand me a towel?"
  },
@@ -31965,6 +32801,11 @@
   "voice": "driver",
   "key": "can-we-check-the-other-machine-b2b973",
   "text": "Can we check the other machine first?"
+ },
+ {
+  "voice": "driver",
+  "key": "can-we-do-this-after-fb4c3d",
+  "text": "Can we do this after?"
  },
  {
   "voice": "driver",
@@ -32113,6 +32954,14 @@
   "voice": "driver",
   "key": "can-you-get-that-light-out-5199c2",
   "text": "Can you get that light out of my face?"
+ },
+ {
+  "voice": "driver",
+  "key": "can-you-get-this-beard-off-3a8385",
+  "text": "Can you get this beard off me? It's in my mouth.",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -32844,10 +33693,26 @@
  },
  {
   "voice": "driver",
+  "key": "cool-the-other-two-are-gonna-723a70",
+  "text": "Cool. The other two are gonna be a few minutes.",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "cop-cop-theres-a-cop-b96343",
   "text": "Cop! Cop, there's a cop!",
   "slots": [
    "robbery-in-progress/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "cop-fe8de7",
+  "text": "Cop.",
+  "slots": [
+   "bank-heist/extra1"
   ]
  },
  {
@@ -33671,6 +34536,14 @@
  },
  {
   "voice": "driver",
+  "key": "dennis-dennis-go-f842a4",
+  "text": "Dennis! Dennis, go!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "dennis-fogg-023ab5",
   "text": "Dennis Fogg."
  },
@@ -33708,6 +34581,14 @@
   "voice": "driver",
   "key": "dennis-osgood-okay-please-dont-call-2c50d6",
   "text": "Dennis Osgood. Okay? Please don't call my house."
+ },
+ {
+  "voice": "driver",
+  "key": "dennis-start-the-car-914534",
+  "text": "Dennis! Start the car!",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -35473,6 +36354,11 @@
  },
  {
   "voice": "driver",
+  "key": "dont-yell-shell-lose-her-place-a7218f",
+  "text": "Don't yell! She'll lose her place!"
+ },
+ {
+  "voice": "driver",
   "key": "dont-yell-the-walls-are-paper-24fc6b",
   "text": "Don't yell! The walls are paper! Room 3 can hear you!"
  },
@@ -36090,6 +36976,14 @@
  },
  {
   "voice": "driver",
+  "key": "everybody-get-down-46943d",
+  "text": "Everybody get down!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "everybody-has-parties-d69fe6",
   "text": "Everybody has parties!"
  },
@@ -36112,6 +37006,11 @@
   "voice": "driver",
   "key": "everybody-just-stay-back-370a1a",
   "text": "Everybody just stay back!"
+ },
+ {
+  "voice": "driver",
+  "key": "everybody-just-stay-where-you-are-2cc261",
+  "text": "Everybody just stay where you are!"
  },
  {
   "voice": "driver",
@@ -36208,6 +37107,11 @@
   "voice": "driver",
   "key": "everybody-wanted-the-recipe-book-funny-80b205",
   "text": "Everybody wanted the recipe book. Funny how nobody wanted to sit there and count nickels."
+ },
+ {
+  "voice": "driver",
+  "key": "everybody-was-calm-before-you-got-6b6619",
+  "text": "Everybody was calm before you got here!"
  },
  {
   "voice": "driver",
@@ -37255,6 +38159,14 @@
   "voice": "driver",
   "key": "fine-i-cut-it-half-my-3da641",
   "text": "Fine. I cut it. Half. My half."
+ },
+ {
+  "voice": "driver",
+  "key": "fine-i-didnt-even-wanna-come-044507",
+  "text": "Fine. I didn't even wanna come.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
  },
  {
   "voice": "driver",
@@ -39649,6 +40561,14 @@
  },
  {
   "voice": "driver",
+  "key": "for-kyle-three-people-76d396",
+  "text": "For Kyle? Three people?",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "for-music-214e2e",
   "text": "For music?",
   "slots": [
@@ -40769,6 +41689,14 @@
  },
  {
   "voice": "driver",
+  "key": "get-off-youre-wrinkling-it-0527fd",
+  "text": "Get off! You're wrinkling it!",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "get-out-get-out-of-my-c58601",
   "text": "Get out! Get out of my house!"
  },
@@ -41178,6 +42106,11 @@
  },
  {
   "voice": "driver",
+  "key": "glenn-hollis-08a655",
+  "text": "Glenn Hollis."
+ },
+ {
+  "voice": "driver",
   "key": "glenn-lund-90263d",
   "text": "Glenn Lund."
  },
@@ -41267,6 +42200,14 @@
   "text": "Go, go, go! Keep filming!",
   "slots": [
    "case-influencer-hostage/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "go-go-out-the-back-acee41",
+  "text": "Go! Go out the back!",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -41808,6 +42749,14 @@
   "voice": "driver",
   "key": "gus-whitby-4ec8fc",
   "text": "Gus Whitby."
+ },
+ {
+  "voice": "driver",
+  "key": "guys-guys-thats-not-dennis-d45e4f",
+  "text": "Guys! Guys, that's not Dennis!",
+  "slots": [
+   "bank-heist/extra2"
+  ]
  },
  {
   "voice": "driver",
@@ -43770,6 +44719,14 @@
  },
  {
   "voice": "driver",
+  "key": "hes-not-pointing-it-at-anybody-bd3e36",
+  "text": "He's not pointing it at anybody.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "hes-not-tall-ccf6a2",
   "text": "He's not tall.",
   "slots": [
@@ -44152,6 +45109,14 @@
  },
  {
   "voice": "driver",
+  "key": "hey-is-this-for-kyle-1b8872",
+  "text": "Hey. Is this for Kyle?",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "hey-its-a-bike-lock-and-8dd123",
   "text": "Hey! It's a bike lock and a binder, that's all it is!"
  },
@@ -44249,6 +45214,11 @@
   "voice": "driver",
   "key": "hey-put-that-away-efa46b",
   "text": "Hey! Put that away!"
+ },
+ {
+  "voice": "driver",
+  "key": "hey-put-that-away-theres-people-311721",
+  "text": "Hey! Put that away, there's people in here!"
  },
  {
   "voice": "driver",
@@ -44367,6 +45337,14 @@
   "voice": "driver",
   "key": "hi-before-you-start-no-acf5ce",
   "text": "Hi. Before you start: no."
+ },
+ {
+  "voice": "driver",
+  "key": "hi-marcy-314022",
+  "text": "Hi, Marcy.",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -44549,6 +45527,16 @@
   "voice": "driver",
   "key": "hold-on-im-moving-them-into-41fa18",
   "text": "Hold on, I'm moving them into formation."
+ },
+ {
+  "voice": "driver",
+  "key": "hold-on-its-caught-on-my-7a7355",
+  "text": "Hold on, it's caught on my belt!"
+ },
+ {
+  "voice": "driver",
+  "key": "hold-on-its-counting-down-72d043",
+  "text": "Hold on, it's counting down!"
  },
  {
   "voice": "driver",
@@ -45222,6 +46210,11 @@
  },
  {
   "voice": "driver",
+  "key": "how-long-now-somebody-read-me-79e1b3",
+  "text": "How long now? Somebody read me the clock!"
+ },
+ {
+  "voice": "driver",
   "key": "how-long-were-you-gonna-let-9ce665",
   "text": "How long were you gonna let me squat here?"
  },
@@ -45764,6 +46757,11 @@
  },
  {
   "voice": "driver",
+  "key": "i-can-hear-you-its-a-22b78f",
+  "text": "I can hear you! It's a small bank!"
+ },
+ {
+  "voice": "driver",
   "key": "i-can-hear-you-its-a-9fc672",
   "text": "I can hear you! It's a thin door!"
  },
@@ -46154,6 +47152,14 @@
  },
  {
   "voice": "driver",
+  "key": "i-cant-ive-been-thinking-about-5c89d7",
+  "text": "I can't. I've been thinking about that safe for like a year.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "i-cant-leave-im-officiating-9af06e",
   "text": "I can't leave. I'm officiating."
  },
@@ -46389,6 +47395,14 @@
  },
  {
   "voice": "driver",
+  "key": "i-could-point-it-7b2e3d",
+  "text": "I could point it.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "i-could-see-though-8c4077",
   "text": "I could see, though.",
   "slots": [
@@ -46475,6 +47489,14 @@
   "text": "I did, a little.",
   "slots": [
    "welfare-check/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "i-did-i-drove-for-the-c6e572",
+  "text": "I did. I drove for the app for a while.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -47316,6 +48338,14 @@
   "text": "I don't know. That's why I'm asking.",
   "slots": [
    "domestic-3b/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "i-dont-know-these-guys-i-4b5979",
+  "text": "I don't know these guys! I don't know them!",
+  "slots": [
+   "bank-heist/extra2"
   ]
  },
  {
@@ -49364,6 +50394,14 @@
  },
  {
   "voice": "driver",
+  "key": "i-meant-them-i-meant-the-5dee4e",
+  "text": "I meant them! I meant the customers!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "i-measured-it-with-a-laser-11c9bd",
   "text": "I measured it with a laser. A cat laser, but still."
  },
@@ -49938,6 +50976,14 @@
  },
  {
   "voice": "driver",
+  "key": "i-put-the-timer-in-it-9d0372",
+  "text": "I put the timer in. It was five minutes when I was here.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "i-quit-counting-at-twenty-something-e0f56b",
   "text": "I quit counting at twenty-something."
  },
@@ -50098,6 +51144,14 @@
  },
  {
   "voice": "driver",
+  "key": "i-said-that-i-said-its-bd6d6b",
+  "text": "I said that. I said it's not Dennis!",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "i-said-to-him-i-said-d7bafb",
   "text": "I said to him, I said just give me the one end."
  },
@@ -50136,6 +51190,14 @@
   "text": "I say I'm fishing.",
   "slots": [
    "end-of-the-pier/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "i-see-him-91963b",
+  "text": "I see him.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -50612,6 +51674,14 @@
  },
  {
   "voice": "driver",
+  "key": "i-told-them-one-of-us-78e2fa",
+  "text": "I told them one of us should stay in the car.",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "i-told-you-1f1c49",
   "text": "I told you.",
   "slots": [
@@ -50766,6 +51836,16 @@
   "voice": "driver",
   "key": "i-used-to-paint-those-parking-df797f",
   "text": "I used to paint those parking signs. Including that one."
+ },
+ {
+  "voice": "driver",
+  "key": "i-used-to-work-here-they-204d58",
+  "text": "I used to work here. They let me go in March. That's all it is."
+ },
+ {
+  "voice": "driver",
+  "key": "i-used-to-work-here-they-4de550",
+  "text": "I used to work here. They let me go in March."
  },
  {
   "voice": "driver",
@@ -50933,6 +52013,11 @@
   "voice": "driver",
   "key": "i-was-calm-i-was-reading-9725a8",
   "text": "I was calm. I was reading."
+ },
+ {
+  "voice": "driver",
+  "key": "i-was-calm-ive-been-calm-80fa9c",
+  "text": "I was calm! I've been calm for ten minutes!"
  },
  {
   "voice": "driver",
@@ -51575,6 +52660,14 @@
   "voice": "driver",
   "key": "i-work-at-the-library-its-14b163",
   "text": "I work at the library. It's a lot quieter than this."
+ },
+ {
+  "voice": "driver",
+  "key": "i-worked-here-eleven-years-35e0aa",
+  "text": "I worked here. Eleven years.",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -53448,6 +54541,11 @@
  },
  {
   "voice": "driver",
+  "key": "im-fine-im-just-hot-feb4e5",
+  "text": "I'm fine. I'm just hot."
+ },
+ {
+  "voice": "driver",
   "key": "im-fine-im-just-hungry-2c6928",
   "text": "I'm fine. I'm just hungry."
  },
@@ -54210,6 +55308,14 @@
  },
  {
   "voice": "driver",
+  "key": "im-just-making-conversation-b0838b",
+  "text": "I'm just making conversation.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "im-just-my-pants-are-falling-9bde38",
   "text": "I'm just, my pants are falling down."
  },
@@ -54598,6 +55704,14 @@
  },
  {
   "voice": "driver",
+  "key": "im-not-doing-anything-im-just-252ae2",
+  "text": "I'm not doing anything! I'm just laying here!",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "im-not-doing-anything-im-just-b69b0d",
   "text": "I'm not doing anything! I'm just standing here!",
   "slots": [
@@ -54753,6 +55867,14 @@
  },
  {
   "voice": "driver",
+  "key": "im-not-even-pushing-yet-62d09b",
+  "text": "I'm not even pushing yet!",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "im-not-fighting-im-just-heavy-3624b7",
   "text": "I'm not fighting! I'm just heavy!",
   "slots": [
@@ -54766,6 +55888,14 @@
   "slots": [
    "barricaded-man/driver",
    "end-of-the-pier/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-fighting-im-stuck-in-795b83",
+  "text": "I'm not fighting! I'm stuck in the beard!",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -54796,6 +55926,11 @@
   "slots": [
    "bar-fight/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-getting-on-that-floor-77df37",
+  "text": "I'm not getting on that floor."
  },
  {
   "voice": "driver",
@@ -54872,6 +56007,14 @@
  },
  {
   "voice": "driver",
+  "key": "im-not-going-back-485cee",
+  "text": "I'm not going back.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "im-not-going-back-im-not-86ee26",
   "text": "I'm not going back. I'm not."
  },
@@ -54925,6 +56068,14 @@
   "text": "I'm not gonna do anything. I'm just sitting here. I'm not doing anything.",
   "slots": [
    "traffic-stop/driver#wanted"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-gonna-say-it-was-eb5833",
+  "text": "I'm not gonna say it was Tina.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -55208,6 +56359,11 @@
  },
  {
   "voice": "driver",
+  "key": "im-not-reaching-its-falling-out-3575f4",
+  "text": "I'm not reaching! It's falling out!"
+ },
+ {
+  "voice": "driver",
   "key": "im-not-refusing-im-asking-796015",
   "text": "I'm not refusing, I'm asking."
  },
@@ -55295,6 +56451,14 @@
   "text": "I'm not saying he looked at them.",
   "slots": [
    "traffic-stop/driver#chief"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-scared-of-a-bag-69b517",
+  "text": "I'm not scared of a bag.",
+  "slots": [
+   "bank-heist/extra1"
   ]
  },
  {
@@ -56692,6 +57856,14 @@
  },
  {
   "voice": "driver",
+  "key": "is-he-in-trouble-5c6b6a",
+  "text": "Is he in trouble?",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "is-he-leaving-did-he-leave-c4eb96",
   "text": "Is he leaving? Did he leave?",
   "slots": [
@@ -56820,6 +57992,14 @@
   "text": "Is it diet?",
   "slots": [
    "slumped-driver/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "is-it-down-you-said-it-085d75",
+  "text": "Is it down? You said it was fine.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -57233,6 +58413,14 @@
  },
  {
   "voice": "driver",
+  "key": "is-that-a-uniform-1975b0",
+  "text": "Is that a uniform?",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "is-that-all-you-got-997a60",
   "text": "Is that all you got?!"
  },
@@ -57366,6 +58554,11 @@
   "voice": "driver",
   "key": "is-that-on-can-you-point-78b66d",
   "text": "Is that on? Can you point it up a little?"
+ },
+ {
+  "voice": "driver",
+  "key": "is-that-on-does-it-get-c4eb84",
+  "text": "Is that on? Does it get the beard?"
  },
  {
   "voice": "driver",
@@ -57968,6 +59161,14 @@
  },
  {
   "voice": "driver",
+  "key": "it-got-in-my-mouth-6e400a",
+  "text": "It got in my mouth!",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "it-got-out-of-hand-the-d1fd37",
   "text": "It got out of hand. The whole meeting got out of hand."
  },
@@ -58331,6 +59532,14 @@
  },
  {
   "voice": "driver",
+  "key": "it-was-fine-from-over-here-56b759",
+  "text": "It was fine from over here.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "it-was-for-my-birthday-921a0e",
   "text": "It was for my birthday.",
   "slots": [
@@ -58478,6 +59687,14 @@
   "text": "It was mine! It was for me!",
   "slots": [
    "report-an-officer/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "it-was-mostly-waiting-6eef9c",
+  "text": "It was mostly waiting.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -58683,6 +59900,14 @@
   "text": "It's a BB gun, tell her it's a BB gun!",
   "slots": [
    "gas-station-armed/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "its-a-beard-fdfcdc",
+  "text": "It's a beard.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -59330,6 +60555,11 @@
   "voice": "driver",
   "key": "its-all-zipped-up-already-9ca2ac",
   "text": "It's all zipped up already."
+ },
+ {
+  "voice": "driver",
+  "key": "its-almost-done-its-on-a-c4ce3e",
+  "text": "It's almost done! It's on a timer!"
  },
  {
   "voice": "driver",
@@ -60950,6 +62180,11 @@
  },
  {
   "voice": "driver",
+  "key": "its-glenn-hollis-9427c6",
+  "text": "It's Glenn Hollis."
+ },
+ {
+  "voice": "driver",
   "key": "its-going-22-in-a-45-903a3a",
   "text": "It's going 22 in a 45, which is somehow more suspicious, isn't it. I knew it as soon as I saw the lights. My heart knew."
  },
@@ -61001,6 +62236,14 @@
   "voice": "driver",
   "key": "its-got-a-dinosaur-on-the-327f44",
   "text": "It's got a dinosaur on the back. Some kid drew it. I didn't open that one."
+ },
+ {
+  "voice": "driver",
+  "key": "its-got-a-wheel-on-it-d067bf",
+  "text": "It's got a wheel on it! You don't put a wheel on nothing!",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -61466,6 +62709,11 @@
   "voice": "driver",
   "key": "its-in-my-truck-482e7f",
   "text": "It's in my truck."
+ },
+ {
+  "voice": "driver",
+  "key": "its-in-my-wallet-a04627",
+  "text": "It's in my wallet."
  },
  {
   "voice": "driver",
@@ -62886,6 +64134,11 @@
  },
  {
   "voice": "driver",
+  "key": "its-my-phone-im-getting-my-b302e1",
+  "text": "It's my phone! I'm getting my phone!"
+ },
+ {
+  "voice": "driver",
   "key": "its-my-phone-its-my-mom-40ee87",
   "text": "It's my phone. It's my mom calling."
  },
@@ -63047,6 +64300,11 @@
   "voice": "driver",
   "key": "its-nice-out-here-fe03c7",
   "text": "It's nice out here."
+ },
+ {
+  "voice": "driver",
+  "key": "its-nick-just-nick-5ddb1e",
+  "text": "It's, Nick. Just Nick."
  },
  {
   "voice": "driver",
@@ -63260,10 +64518,23 @@
  },
  {
   "voice": "driver",
+  "key": "its-not-illegal-to-be-santa-a7b155",
+  "text": "It's not illegal to be Santa!"
+ },
+ {
+  "voice": "driver",
   "key": "its-not-junior-0baada",
   "text": "It's not Junior.",
   "slots": [
    "traffic-stop/driver#stolencar"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "its-not-long-you-can-wait-795418",
+  "text": "It's not long. You can wait with us, if you want.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -63313,6 +64584,14 @@
   "text": "It's not nothing!",
   "slots": [
    "case-duck-pond-accords/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "its-not-over-yet-42accd",
+  "text": "It's not over yet!",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -63618,6 +64897,7 @@
   "key": "its-open-fbcbc1",
   "text": "It's open.",
   "slots": [
+   "bank-heist/extra1",
    "traffic-stop/driver#traveler"
   ]
  },
@@ -63856,6 +65136,14 @@
   "text": "It's really cold out there!",
   "slots": [
    "shoplifter/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "its-really-itchy-00ee90",
+  "text": "It's really itchy.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -66177,6 +67465,11 @@
  },
  {
   "voice": "driver",
+  "key": "just-give-us-two-more-minutes-71d4a0",
+  "text": "Just give us two more minutes!"
+ },
+ {
+  "voice": "driver",
   "key": "just-go-home-just-go-home-d06fde",
   "text": "Just go home. Just go home, go home."
  },
@@ -66274,6 +67567,14 @@
   "text": "Just let me go! Just let me go!",
   "slots": [
    "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "just-let-me-see-it-let-25b644",
+  "text": "Just let me see it. Let me see it, and then we can talk about the rest.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -66938,6 +68239,14 @@
   "text": "Kinda.",
   "slots": [
    "noise-complaint/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "kyle-b93d50",
+  "text": "Kyle!",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -67878,6 +69187,14 @@
  },
  {
   "voice": "driver",
+  "key": "like-for-the-app-16932d",
+  "text": "Like, for the app?",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "like-gym-clothes-i-just-came-265707",
   "text": "Like gym clothes. I just came from the gym.",
   "slots": [
@@ -68420,6 +69737,14 @@
  },
  {
   "voice": "driver",
+  "key": "maam-just-go-with-him-a6b839",
+  "text": "Ma'am, just go with him.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "maam-maam-hes-leaving-so-can-16dc8d",
   "text": "Ma'am? Ma'am, he's leaving, so can I-",
   "slots": [
@@ -68885,6 +70210,14 @@
  },
  {
   "voice": "driver",
+  "key": "me-and-nobody-71ad4b",
+  "text": "Me and nobody.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "me-for-real-ec288d",
   "text": "Me? For real?",
   "slots": [
@@ -69175,6 +70508,14 @@
  },
  {
   "voice": "driver",
+  "key": "mine-that-was-my-desk-the-5f0c64",
+  "text": "Mine. That was my desk. The one with the plant.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "mine-whose-would-it-be-366390",
   "text": "Mine. Whose would it be?"
  },
@@ -69325,6 +70666,14 @@
  },
  {
   "voice": "driver",
+  "key": "money-its-a-bank-b141bf",
+  "text": "Money! It's a bank!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "more-of-you-are-coming-okay-5f8c7d",
   "text": "More of you are coming? Okay. Sure."
  },
@@ -69411,6 +70760,14 @@
   "voice": "driver",
   "key": "move-left-youre-covering-the-comments-97334e",
   "text": "Move left? You're covering the comments."
+ },
+ {
+  "voice": "driver",
+  "key": "move-move-move-938157",
+  "text": "Move! Move, move!",
+  "slots": [
+   "bank-heist/extra1"
+  ]
  },
  {
   "voice": "driver",
@@ -71310,6 +72667,11 @@
  },
  {
   "voice": "driver",
+  "key": "nick-just-nick-a66c28",
+  "text": "Nick. Just Nick."
+ },
+ {
+  "voice": "driver",
   "key": "nine-both-sides-b4f3bc",
   "text": "Nine! Both sides!",
   "slots": [
@@ -71380,6 +72742,7 @@
   "text": "No.",
   "slots": [
    "aftermath-flip-flops/driver",
+   "bank-heist/extra1",
    "bar-fight/driver",
    "barricaded-man/driver",
    "case-bake-sale-cartel/driver",
@@ -72184,6 +73547,11 @@
  },
  {
   "voice": "driver",
+  "key": "no-ive-come-this-far-570ddf",
+  "text": "No. I've come this far."
+ },
+ {
+  "voice": "driver",
   "key": "no-ive-only-got-the-two-750dcf",
   "text": "No. I've only got the two.",
   "slots": [
@@ -72677,6 +74045,11 @@
  },
  {
   "voice": "driver",
+  "key": "no-that-was-the-whole-plan-0dc5a1",
+  "text": "No. That was the whole plan."
+ },
+ {
+  "voice": "driver",
   "key": "no-thats-a-meat-thermometer-not-3febef",
   "text": "No. That's a meat thermometer, not a weapon."
  },
@@ -73001,6 +74374,7 @@
   "key": "nobody-fb7f6c",
   "text": "Nobody.",
   "slots": [
+   "bank-heist/driver",
    "case-union-party/driver",
    "pump-dispute/driver",
    "robbery-in-progress/driver"
@@ -73099,8 +74473,21 @@
  },
  {
   "voice": "driver",
+  "key": "nobody-told-me-that-241755",
+  "text": "Nobody told me that.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "nobody-told-me-to-stop-i-713836",
   "text": "Nobody told me to stop. I heard a noise and I went."
+ },
+ {
+  "voice": "driver",
+  "key": "nobody-touch-anything-were-good-769f0c",
+  "text": "Nobody touch anything! We're good!"
  },
  {
   "voice": "driver",
@@ -75086,6 +76473,14 @@
  },
  {
   "voice": "driver",
+  "key": "oh-man-thats-rough-d609d8",
+  "text": "Oh, man. That's rough.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "oh-my-eyes-i-cant-see-6e7ba3",
   "text": "Oh, my eyes. I can't see. Where are you?",
   "slots": [
@@ -75461,6 +76856,14 @@
  },
  {
   "voice": "driver",
+  "key": "oh-shit-oh-shit-ce15d2",
+  "text": "Oh, shit. Oh, shit!",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "oh-shit-oh-shit-shit-okay-0faf0c",
   "text": "Oh, shit. Oh, shit, shit. Okay. Dearly beloved!",
   "slots": [
@@ -75471,6 +76874,14 @@
   "voice": "driver",
   "key": "oh-shit-okay-im-putting-the-713456",
   "text": "Oh, shit! Okay! I'm putting the box down!"
+ },
+ {
+  "voice": "driver",
+  "key": "oh-shit-okay-okay-e691e1",
+  "text": "Oh, shit. Okay. Okay.",
+  "slots": [
+   "bank-heist/extra2"
+  ]
  },
  {
   "voice": "driver",
@@ -76426,6 +77837,11 @@
  },
  {
   "voice": "driver",
+  "key": "okay-hes-got-one-too-everybody-dcfabe",
+  "text": "Okay, he's got one too. Everybody relax."
+ },
+ {
+  "voice": "driver",
   "key": "okay-hes-writing-it-hes-just-b775b0",
   "text": "Okay. He's writing it. He's just writing.",
   "slots": [
@@ -76538,6 +77954,11 @@
   "voice": "driver",
   "key": "okay-i-dont-want-trouble-eaa26f",
   "text": "Okay! I don't want trouble!"
+ },
+ {
+  "voice": "driver",
+  "key": "okay-i-figured-somebody-hit-the-088fd2",
+  "text": "Okay. I figured somebody hit the button."
  },
  {
   "voice": "driver",
@@ -77458,6 +78879,11 @@
  },
  {
   "voice": "driver",
+  "key": "okay-ive-been-in-there-before-19ed67",
+  "text": "Okay. I've been in there before."
+ },
+ {
+  "voice": "driver",
   "key": "okay-just-dont-laugh-c98461",
   "text": "Okay. Just don't laugh."
  },
@@ -77696,6 +79122,11 @@
   "voice": "driver",
   "key": "okay-no-not-for-gas-i-50feac",
   "text": "Okay. no. Not for gas I didn't get."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-nobodys-getting-hurt-i-said-4270bf",
+  "text": "Okay. Nobody's getting hurt. I said that at the start."
  },
  {
   "voice": "driver",
@@ -78166,6 +79597,14 @@
  },
  {
   "voice": "driver",
+  "key": "okay-okay-im-down-i-wanna-b2fd85",
+  "text": "Okay. Okay, I'm down. I wanna go home.",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "okay-okay-im-down-im-down-d5d0aa",
   "text": "Okay. Okay. I'm down, I'm down, don't do that again.",
   "slots": [
@@ -78494,6 +79933,14 @@
  },
  {
   "voice": "driver",
+  "key": "okay-okay-my-arm-doesnt-do-cd89d1",
+  "text": "Okay! Okay, my arm doesn't do that!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "okay-okay-my-bad-94448d",
   "text": "Okay. Okay. My bad.",
   "slots": [
@@ -78791,6 +80238,14 @@
   "text": "Okay. Okay. What do I do?",
   "slots": [
    "case-influencer-hostage/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "okay-okay-whats-in-it-28ec5c",
+  "text": "Okay. Okay! What's in it?",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -79785,8 +81240,18 @@
  },
  {
   "voice": "driver",
+  "key": "okay-yeah-im-calm-cdaec6",
+  "text": "Okay. Yeah. I'm calm."
+ },
+ {
+  "voice": "driver",
   "key": "okay-yeah-im-done-ce57e7",
   "text": "Okay. Yeah. I'm done."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-yeah-its-right-here-c627d9",
+  "text": "Okay. Yeah. It's right here."
  },
  {
   "voice": "driver",
@@ -79892,6 +81357,14 @@
   "voice": "driver",
   "key": "okay-you-can-check-me-f251ec",
   "text": "Okay. You can check me."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-you-can-have-one-561acd",
+  "text": "Okay. You can have one.",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -80956,6 +82429,14 @@
  },
  {
   "voice": "driver",
+  "key": "ow-i-was-talking-ae9a31",
+  "text": "Ow! I was talking!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "ow-i-wasnt-finished-a661f7",
   "text": "Ow! I wasn't finished!",
   "slots": [
@@ -81339,6 +82820,14 @@
  },
  {
   "voice": "driver",
+  "key": "ow-not-the-beard-baede3",
+  "text": "Ow! Not the beard!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "ow-not-the-face-okay-okay-02c087",
   "text": "Ow! Not the face! Okay! Okay!",
   "slots": [
@@ -81380,6 +82869,14 @@
   "text": "Ow! Okay! I'll pay for it!",
   "slots": [
    "checkout-time/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "ow-okay-im-cuffed-already-15b53e",
+  "text": "Ow! Okay! I'm cuffed already!",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -81853,6 +83350,22 @@
   "text": "Ow! Who did that?",
   "slots": [
    "drunk-disorderly/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "ow-why-im-just-the-bag-4af687",
+  "text": "Ow! Why? I'm just the bag!",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "ow-you-hit-like-my-sister-13aedb",
+  "text": "Ow! You hit like my sister!",
+  "slots": [
+   "bank-heist/extra1"
   ]
  },
  {
@@ -84232,6 +85745,14 @@
  },
  {
   "voice": "driver",
+  "key": "she-said-the-twenty-third-9e4f46",
+  "text": "She said the twenty-third.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "she-said-yes-in-the-car-128cfc",
   "text": "She said yes in the car.",
   "slots": [
@@ -84280,6 +85801,14 @@
   "text": "She told you that?",
   "slots": [
    "domestic-3b/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "she-told-you-to-say-that-f4720e",
+  "text": "She told you to say that.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -84752,6 +86281,7 @@
   "key": "shit-a856eb",
   "text": "Shit.",
   "slots": [
+   "bank-heist/driver",
    "traffic-stop/driver#wanted"
   ]
  },
@@ -85723,6 +87253,14 @@
  },
  {
   "voice": "driver",
+  "key": "so-whats-everybody-doing-for-christmas-926050",
+  "text": "So what's everybody doing for Christmas?",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "so-whats-the-plan-buddy-ed3120",
   "text": "So what's the plan, buddy?"
  },
@@ -85732,6 +87270,14 @@
   "text": "So when he calls me, what do I say?",
   "slots": [
    "traffic-stop/driver#over"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "so-you-been-busy-0cbc11",
+  "text": "So. You been busy?",
+  "slots": [
+   "bank-heist/extra1"
   ]
  },
  {
@@ -85915,6 +87461,16 @@
   "slots": [
    "room-four/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "somebody-told-me-thered-be-money-8c5819",
+  "text": "Somebody told me there'd be money in it. That's all it is."
+ },
+ {
+  "voice": "driver",
+  "key": "somebody-told-me-thered-be-money-dd2b3a",
+  "text": "Somebody told me there'd be money in it."
  },
  {
   "voice": "driver",
@@ -87323,6 +88879,14 @@
  },
  {
   "voice": "driver",
+  "key": "thanks-they-came-in-a-three-24135a",
+  "text": "Thanks. They came in a three pack.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "thanks-youve-got-a-good-voice-b85857",
   "text": "Thanks. You've got a good voice for this."
  },
@@ -88109,6 +89673,7 @@
   "key": "thats-it-702cc3",
   "text": "That's it?",
   "slots": [
+   "bank-heist/driver",
    "shoplifter/driver",
    "stuck-at-crossing/driver",
    "traffic-stop/driver#streamer",
@@ -88263,6 +89828,11 @@
  },
  {
   "voice": "driver",
+  "key": "thats-me-its-glenn-hollis-5ae3b3",
+  "text": "That's me. It's Glenn Hollis."
+ },
+ {
+  "voice": "driver",
   "key": "thats-me-its-kevin-barrow-thats-ecd87f",
   "text": "That's me. It's Kevin Barrow. That's an old picture."
  },
@@ -88335,6 +89905,14 @@
   "voice": "driver",
   "key": "thats-me-its-trent-whitcomb-thats-69987b",
   "text": "That's me. It's Trent Whitcomb. That's an old picture."
+ },
+ {
+  "voice": "driver",
+  "key": "thats-messed-up-49507f",
+  "text": "That's messed up.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
  },
  {
   "voice": "driver",
@@ -88916,6 +90494,14 @@
  },
  {
   "voice": "driver",
+  "key": "thats-nice-c304e7",
+  "text": "That's nice.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "thats-not-a-bake-sale-rule-521319",
   "text": "That's not a bake sale rule, that's a bake sale opinion!"
  },
@@ -88956,6 +90542,14 @@
   "text": "That's not an answer.",
   "slots": [
    "traffic-stop/driver#traveler"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "thats-not-dennis-2826ee",
+  "text": "That's not Dennis.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -89024,6 +90618,14 @@
   "voice": "driver",
   "key": "thats-not-i-can-explain-that-69ca2c",
   "text": "That's not, I can explain that one."
+ },
+ {
+  "voice": "driver",
+  "key": "thats-not-kyle-5dcae2",
+  "text": "That's not Kyle.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
  },
  {
   "voice": "driver",
@@ -91275,6 +92877,14 @@
  },
  {
   "voice": "driver",
+  "key": "then-what-do-i-have-cc5006",
+  "text": "Then what do I have?",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "then-what-was-i-driving-in-47978f",
   "text": "Then what was I driving in?",
   "slots": [
@@ -91650,6 +93260,14 @@
  },
  {
   "voice": "driver",
+  "key": "theres-a-timer-on-the-safe-018c9c",
+  "text": "There's a timer on the safe.",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "theres-a-two-oclock-on-sunday-838cd7",
   "text": "There's a two o'clock on Sunday.",
   "slots": [
@@ -91704,6 +93322,14 @@
   "voice": "driver",
   "key": "theres-no-call-for-that-fb95b0",
   "text": "There's no call for that."
+ },
+ {
+  "voice": "driver",
+  "key": "theres-no-dennis-e54d2b",
+  "text": "There's no Dennis.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
  },
  {
   "voice": "driver",
@@ -92348,6 +93974,14 @@
   "text": "They make a lot of these.",
   "slots": [
    "alley-prowler/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "they-make-you-work-it-e97e2e",
+  "text": "They make you work it?",
+  "slots": [
+   "bank-heist/extra1"
   ]
  },
  {
@@ -93337,6 +94971,14 @@
  },
  {
   "voice": "driver",
+  "key": "this-is-on-you-glenn-b5986f",
+  "text": "This is on you, Glenn.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "this-is-page-ten-youre-making-9ff0e4",
   "text": "This is page ten! You're making a page ten!",
   "slots": [
@@ -94284,6 +95926,11 @@
  },
  {
   "voice": "driver",
+  "key": "turn-that-off-my-mother-watches-90b30e",
+  "text": "Turn that off! My mother watches those!"
+ },
+ {
+  "voice": "driver",
   "key": "turn-that-off-please-72bd61",
   "text": "Turn that off. Please."
  },
@@ -94504,6 +96151,14 @@
   "voice": "driver",
   "key": "two-beers-and-a-speech-maybe-391819",
   "text": "Two beers and a speech. Maybe two."
+ },
+ {
+  "voice": "driver",
+  "key": "two-boyds-got-a-gun-and-32b098",
+  "text": "Two. Boyd's got a gun, and Glenn's got one too, but he's, he's nice.",
+  "slots": [
+   "bank-heist/extra2"
+  ]
  },
  {
   "voice": "driver",
@@ -96567,6 +98222,11 @@
  },
  {
   "voice": "driver",
+  "key": "we-left-our-wallets-at-home-75fa27",
+  "text": "We left our wallets at home. On purpose."
+ },
+ {
+  "voice": "driver",
   "key": "we-needed-the-money-96245d",
   "text": "We needed the money."
  },
@@ -96586,6 +98246,22 @@
   "text": "We skip some.",
   "slots": [
    "shoplifter/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "we-still-got-the-bag-from-54c9ff",
+  "text": "We still got the bag. From the drawers.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "we-still-got-the-bag-though-771675",
+  "text": "We still got the bag, though. From the drawers.",
+  "slots": [
+   "bank-heist/extra2"
   ]
  },
  {
@@ -96612,6 +98288,14 @@
   "voice": "driver",
   "key": "we-were-about-to-stop-anyway-90edea",
   "text": "We were about to stop anyway."
+ },
+ {
+  "voice": "driver",
+  "key": "we-were-almost-done-01bd3c",
+  "text": "We were almost done!",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -97013,6 +98697,11 @@
  },
  {
   "voice": "driver",
+  "key": "were-almost-done-come-back-in-3f3890",
+  "text": "We're almost done! Come back in five!"
+ },
+ {
+  "voice": "driver",
   "key": "were-at-four-hundred-viewers-officer-faed3c",
   "text": "We're at four hundred viewers, officer. That's your biggest audience ever, statistically."
  },
@@ -97087,6 +98776,14 @@
  },
  {
   "voice": "driver",
+  "key": "were-not-were-waiting-on-the-08a227",
+  "text": "We're not. We're waiting on the safe.",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "were-on-leave-this-is-what-f9c20a",
   "text": "We're on leave! This is what leave looks like!"
  },
@@ -97094,6 +98791,14 @@
   "voice": "driver",
   "key": "were-shooting-come-back-at-the-02a211",
   "text": "We're shooting! Come back at the premiere!"
+ },
+ {
+  "voice": "driver",
+  "key": "were-stopping-boyd-put-it-down-869303",
+  "text": "We're stopping, Boyd. Put it down.",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -97359,6 +99064,14 @@
  },
  {
   "voice": "driver",
+  "key": "what-do-you-mean-theres-no-1d1499",
+  "text": "What do you mean there's no Dennis?",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "what-do-you-mean-two-what-76d527",
   "text": "What do you mean, two what? Two, two of them. And then there was a toast.",
   "slots": [
@@ -97418,6 +99131,14 @@
   "voice": "driver",
   "key": "what-does-it-say-on-there-038f11",
   "text": "What does it say on there?"
+ },
+ {
+  "voice": "driver",
+  "key": "what-else-189045",
+  "text": "What else?",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -98139,6 +99860,14 @@
  },
  {
   "voice": "driver",
+  "key": "whats-the-difference-f10ac6",
+  "text": "What's the difference?",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "whats-the-difference-love-i-put-dbf23b",
   "text": "What's the difference? Love! I put love in the bag!"
  },
@@ -98400,6 +100129,14 @@
  },
  {
   "voice": "driver",
+  "key": "wheres-kyle-b11629",
+  "text": "Where's Kyle?",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "wheres-my-buick-it-was-right-bee077",
   "text": "Where's my Buick? It was right here."
  },
@@ -98427,6 +100164,14 @@
   "text": "Where's Ray?",
   "slots": [
    "robbery-in-progress/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "wheres-the-money-59cf8c",
+  "text": "Where's the money?",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -98625,7 +100370,8 @@
   "key": "who-did-6a486e",
   "text": "Who did?",
   "slots": [
-   "aftermath-drive-through/driver"
+   "aftermath-drive-through/driver",
+   "bank-heist/driver"
   ]
  },
  {
@@ -98640,6 +100386,11 @@
   "slots": [
    "traffic-stop/driver#theater"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "who-hit-the-button-nobody-was-02c3cb",
+  "text": "Who hit the button? Nobody was supposed to hit the button!"
  },
  {
   "voice": "driver",
@@ -98956,6 +100707,11 @@
  },
  {
   "voice": "driver",
+  "key": "whoa-nobodys-shot-anybody-66b083",
+  "text": "Whoa! Nobody's shot anybody!"
+ },
+ {
+  "voice": "driver",
   "key": "whoa-not-near-the-ducks-fd243f",
   "text": "Whoa! Not near the ducks!"
  },
@@ -99056,6 +100812,14 @@
   "text": "Whoa! They're peaches! They're just peaches!",
   "slots": [
    "birch-produce/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "whoa-we-were-just-waiting-019606",
+  "text": "Whoa! We were just waiting!",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -99377,9 +101141,18 @@
   "key": "why-18f40e",
   "text": "Why?",
   "slots": [
+   "bank-heist/extra2",
    "case-union-party/driver",
    "person-in-crisis/driver",
    "traffic-stop/driver#stolencar"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "why-am-i-red-glenn-why-281262",
+  "text": "Why am I red? Glenn, why am I red?",
+  "slots": [
+   "bank-heist/extra2"
   ]
  },
  {
@@ -100731,6 +102504,16 @@
  },
  {
   "voice": "driver",
+  "key": "yeah-i-didnt-take-it-out-6ded4d",
+  "text": "Yeah. I didn't take it out, though."
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-i-didnt-take-it-out-937954",
+  "text": "Yeah. I didn't take it out, though. I'm not touching it."
+ },
+ {
+  "voice": "driver",
   "key": "yeah-i-didnt-think-hed-do-510533",
   "text": "Yeah. I didn't think he'd do it.",
   "slots": [
@@ -100997,6 +102780,14 @@
   "voice": "driver",
   "key": "yeah-ian-willoughby-14c925",
   "text": "Yeah. Ian Willoughby."
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-ill-hold-it-42fdc3",
+  "text": "Yeah. I'll hold it.",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -101338,6 +103129,16 @@
   "slots": [
    "traffic-stop/driver#nervous"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-its-in-my-belt-bf6d61",
+  "text": "Yeah. It's in my belt."
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-its-in-my-belt-im-0d6397",
+  "text": "Yeah. It's in my belt. I'm not touching it."
  },
  {
   "voice": "driver",
@@ -101980,6 +103781,11 @@
  },
  {
   "voice": "driver",
+  "key": "yeah-no-thats-what-it-is-9315ce",
+  "text": "Yeah. No, that's what it is."
+ },
+ {
+  "voice": "driver",
   "key": "yeah-no-yeah-it-was-stupid-ff533a",
   "text": "Yeah. No, yeah. It was stupid."
  },
@@ -102018,6 +103824,7 @@
   "key": "yeah-okay-61515a",
   "text": "Yeah. Okay.",
   "slots": [
+   "bank-heist/driver",
    "person-in-crisis/driver",
    "slumped-driver/driver"
   ]
@@ -102417,6 +104224,14 @@
   "voice": "driver",
   "key": "yeah-phil-tull-happy-be73f9",
   "text": "...Yeah. Phil Tull. Happy?"
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-pick-one-b68c7a",
+  "text": "Yeah. Pick one.",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -102918,6 +104733,14 @@
   "text": "Yeah, well.",
   "slots": [
    "barricaded-man/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-were-gonna-have-a-talk-2d876e",
+  "text": "Yeah. We're gonna have a talk about that.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -103739,6 +105562,11 @@
  },
  {
   "voice": "driver",
+  "key": "you-cant-film-in-a-bank-0af744",
+  "text": "You can't film in a bank! There's a sign!"
+ },
+ {
+  "voice": "driver",
   "key": "you-cant-film-in-here-its-e6688a",
   "text": "You can't film in here! It's on the sign!"
  },
@@ -103978,6 +105806,14 @@
  },
  {
   "voice": "driver",
+  "key": "you-did-say-that-fca49e",
+  "text": "You did say that.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "you-didnt-ask-me-if-i-306f04",
   "text": "You didn't ask me if I was hurt. You ask that first.",
   "slots": [
@@ -104144,6 +105980,14 @@
   "voice": "driver",
   "key": "you-dont-have-to-holler-at-ae1e81",
   "text": "You don't have to holler at me."
+ },
+ {
+  "voice": "driver",
+  "key": "you-dont-have-to-say-it-7a76ea",
+  "text": "You don't have to say it like that.",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -104404,6 +106248,11 @@
  },
  {
   "voice": "driver",
+  "key": "you-first-d7b80f",
+  "text": "You first."
+ },
+ {
+  "voice": "driver",
   "key": "you-gave-me-a-warning-and-358e3f",
   "text": "You gave me a warning and you didn't wave back."
  },
@@ -104554,6 +106403,14 @@
   "voice": "driver",
   "key": "you-got-the-wrong-guy-7d20d6",
   "text": "You got the wrong guy!"
+ },
+ {
+  "voice": "driver",
+  "key": "you-gotta-do-the-safe-c4f1d9",
+  "text": "You gotta do the safe!",
+  "slots": [
+   "bank-heist/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -104898,6 +106755,14 @@
  },
  {
   "voice": "driver",
+  "key": "you-picked-the-day-67dede",
+  "text": "You picked the day!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "you-practice-that-in-the-mirror-657fa6",
   "text": "You practice that in the mirror?"
  },
@@ -105004,6 +106869,14 @@
   "text": "You said Rob.",
   "slots": [
    "case-pump-three/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "you-said-the-twenty-third-cd7e80",
+  "text": "You said the twenty-third!",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -105291,6 +107164,11 @@
   "voice": "driver",
   "key": "you-try-it-in-this-fbbd27",
   "text": "You try it. In this."
+ },
+ {
+  "voice": "driver",
+  "key": "you-try-standing-here-in-this-887e5f",
+  "text": "You try standing here in this beard!"
  },
  {
   "voice": "driver",
@@ -106152,6 +108030,14 @@
  },
  {
   "voice": "driver",
+  "key": "youre-not-dennis-27793b",
+  "text": "You're not Dennis.",
+  "slots": [
+   "bank-heist/extra2"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "youre-not-even-gonna-watch-me-737f19",
   "text": "You're not even gonna watch me?",
   "slots": [
@@ -106762,6 +108648,11 @@
  },
  {
   "voice": "medic",
+  "key": "clear-5c6e12",
+  "text": "Clear!"
+ },
+ {
+  "voice": "medic",
   "key": "doors-locked-officer-can-you-get-785c7c",
   "text": "Door's locked, officer. Can you get it open?"
  },
@@ -106779,6 +108670,11 @@
   "voice": "medic",
   "key": "hes-fine-vitals-are-good-were-dc509a",
   "text": "He's fine. Vitals are good. We're clearing."
+ },
+ {
+  "voice": "medic",
+  "key": "hey-thats-our-ambulance-1fec32",
+  "text": "Hey! That's our ambulance!"
  },
  {
   "voice": "medic",
@@ -106817,8 +108713,18 @@
  },
  {
   "voice": "medic",
+  "key": "not-breathing-starting-compressions-5e3773",
+  "text": "Not breathing. Starting compressions."
+ },
+ {
+  "voice": "medic",
   "key": "nothing-a-few-stitches-wont-fix-9b0c84",
   "text": "Nothing a few stitches won't fix. You can make your own way to the E.R."
+ },
+ {
+  "voice": "medic",
+  "key": "officer-down-ive-got-you-stay-b9c3d6",
+  "text": "Officer down! I've got you. Stay with me. You're not dying on my shift, I get off at six."
  },
  {
   "voice": "medic",
@@ -106842,6 +108748,11 @@
  },
  {
   "voice": "medic",
+  "key": "okay-officer-thats-a-scratch-a-bfebfb",
+  "text": "Okay, officer, that's a scratch. A big one. Up you get."
+ },
+ {
+  "voice": "medic",
   "key": "okay-shes-breathing-pulse-is-weak-0c3c02",
   "text": "Okay, she's breathing. Pulse is weak. Let's get her on the cot."
  },
@@ -106854,6 +108765,11 @@
   "voice": "medic",
   "key": "on-the-cot-on-three-one-6d2119",
   "text": "On the cot. On three. One, two, three."
+ },
+ {
+  "voice": "medic",
+  "key": "out-officer-this-is-not-a-86008a",
+  "text": "Out, officer. This is not a taxi. A taxi is cheaper."
  },
  {
   "voice": "medic",
@@ -106882,8 +108798,23 @@
  },
  {
   "voice": "medic",
+  "key": "walking-it-off-okay-less-paperwork-10f574",
+  "text": "Walking it off. Okay. Less paperwork."
+ },
+ {
+  "voice": "medic",
+  "key": "whoa-whoa-whoa-the-doors-are-76a8a7",
+  "text": "Whoa, whoa, whoa! The doors are open!"
+ },
+ {
+  "voice": "medic",
   "key": "you-shot-my-partner-im-a-442242",
   "text": "You shot my partner! I'm a paramedic! It says it on my back!"
+ },
+ {
+  "voice": "medic",
+  "key": "youre-driving-fine-mercy-general-the-0a054c",
+  "text": "You're driving? Fine. Mercy General. The brakes are more of a suggestion."
  },
  {
   "voice": "narrator",
@@ -107069,6 +109000,11 @@
   "voice": "narrator",
   "key": "paid-leave-police-department-critical-in-6ab06b",
   "text": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 5:50 p.m., an officer responded to the end of the harbor pier, where a fisherman had refused to leave for three days until he caught something. He had caught two shoes. The following video was captured by the officer's body-worn camera."
+ },
+ {
+  "voice": "narrator",
+  "key": "paid-leave-police-department-critical-in-6ae719",
+  "text": "Paid Leave Police Department. Critical incident briefing. On December 23rd, at approximately 4:47 p.m., an officer responded to a robbery in progress at the Petty Cash Credit Union on Market Street. The robbery had been in progress for some time. The following video was captured by the officer's body-worn camera. It may contain graphic content."
  },
  {
   "voice": "narrator",
@@ -107484,6 +109420,11 @@
   "voice": "officer",
   "key": "all-of-them-eb6ee0",
   "text": "All of them."
+ },
+ {
+  "voice": "officer",
+  "key": "all-of-them-right-now-1f19d3",
+  "text": "All of them. Right now."
  },
  {
   "voice": "officer",
@@ -107917,6 +109858,11 @@
  },
  {
   "voice": "officer",
+  "key": "back-office-clear-09edf5",
+  "text": "Back office clear!"
+ },
+ {
+  "voice": "officer",
   "key": "back-room-clear-cacb40",
   "text": "Back room clear!"
  },
@@ -107929,6 +109875,11 @@
   "voice": "officer",
   "key": "back-up-466f87",
   "text": "Back up."
+ },
+ {
+  "voice": "officer",
+  "key": "bank-floor-clear-3dbe75",
+  "text": "Bank floor clear!"
  },
  {
   "voice": "officer",
@@ -108727,6 +110678,11 @@
  },
  {
   "voice": "officer",
+  "key": "did-you-know-what-this-was-a6981f",
+  "text": "Did you know what this was?"
+ },
+ {
+  "voice": "officer",
   "key": "did-you-make-these-3271bc",
   "text": "Did you make these?"
  },
@@ -109047,6 +111003,11 @@
  },
  {
   "voice": "officer",
+  "key": "do-me-a-favor-text-him-f82936",
+  "text": "Do me a favor. Text him and say you're outside."
+ },
+ {
+  "voice": "officer",
   "key": "do-they-8c80ff",
   "text": "Do they?"
  },
@@ -109322,6 +111283,11 @@
  },
  {
   "voice": "officer",
+  "key": "dont-talk-to-them-afa4c4",
+  "text": "Don't talk to them."
+ },
+ {
+  "voice": "officer",
   "key": "dont-tell-the-others-i-like-163503",
   "text": "Don't tell the others I like you."
  },
@@ -109477,6 +111443,11 @@
  },
  {
   "voice": "officer",
+  "key": "every-year-e6db53",
+  "text": "Every year."
+ },
+ {
+  "voice": "officer",
   "key": "everybody-else-is-here-100b82",
   "text": "Everybody else is here."
  },
@@ -109574,6 +111545,11 @@
   "voice": "officer",
   "key": "fine-hang-on-396b58",
   "text": "Fine. Hang on."
+ },
+ {
+  "voice": "officer",
+  "key": "fine-ill-wait-3651c3",
+  "text": "Fine. I'll wait."
  },
  {
   "voice": "officer",
@@ -109834,6 +111810,11 @@
   "voice": "officer",
   "key": "get-on-the-ground-get-down-62a600",
   "text": "Get on the ground! Get down!"
+ },
+ {
+  "voice": "officer",
+  "key": "get-on-the-ground-kyle-33aca4",
+  "text": "Get on the ground, Kyle."
  },
  {
   "voice": "officer",
@@ -110317,6 +112298,11 @@
  },
  {
   "voice": "officer",
+  "key": "hands-let-me-see-your-hands-195f9d",
+  "text": "Hands! Let me see your hands!"
+ },
+ {
+  "voice": "officer",
   "key": "hands-on-the-wheel-both-of-15b75a",
   "text": "Hands on the wheel. Both of them."
  },
@@ -110649,6 +112635,11 @@
   "voice": "officer",
   "key": "here-213b65",
   "text": "Here."
+ },
+ {
+  "voice": "officer",
+  "key": "here-heres-your-keys-4d2774",
+  "text": "Here. Here's your keys."
  },
  {
   "voice": "officer",
@@ -111132,6 +113123,11 @@
  },
  {
   "voice": "officer",
+  "key": "hold-still-482839",
+  "text": "Hold still."
+ },
+ {
+  "voice": "officer",
   "key": "hold-up-a-second-come-here-580dac",
   "text": "Hold up a second. Come here, let me talk to you."
  },
@@ -111367,6 +113363,11 @@
  },
  {
   "voice": "officer",
+  "key": "how-long-is-left-on-it-5802c4",
+  "text": "How long is left on it?"
+ },
+ {
+  "voice": "officer",
   "key": "how-long-is-this-complaint-9793a1",
   "text": "How long is this complaint?"
  },
@@ -111434,6 +113435,11 @@
   "voice": "officer",
   "key": "how-many-have-you-lost-e02e44",
   "text": "How many have you lost?"
+ },
+ {
+  "voice": "officer",
+  "key": "how-many-inside-90ff6f",
+  "text": "How many inside?"
  },
  {
   "voice": "officer",
@@ -111617,6 +113623,11 @@
  },
  {
   "voice": "officer",
+  "key": "how-much-was-in-the-bag-d1ded6",
+  "text": "How much was in the bag?"
+ },
+ {
+  "voice": "officer",
   "key": "how-old-are-you-b24323",
   "text": "How old are you?"
  },
@@ -111629,6 +113640,11 @@
   "voice": "officer",
   "key": "how-old-is-she-55ef9f",
   "text": "How old is she?"
+ },
+ {
+  "voice": "officer",
+  "key": "how-was-that-278acc",
+  "text": "How was that?"
  },
  {
   "voice": "officer",
@@ -111669,6 +113685,11 @@
   "voice": "officer",
   "key": "howd-you-get-here-today-175b6c",
   "text": "How'd you get here today?"
+ },
+ {
+  "voice": "officer",
+  "key": "howd-you-know-this-place-7ac1b9",
+  "text": "How'd you know this place?"
  },
  {
   "voice": "officer",
@@ -111819,6 +113840,11 @@
   "voice": "officer",
   "key": "i-can-see-your-sleeve-danny-5114c1",
   "text": "I can see your sleeve, Danny. Let's get that looked at."
+ },
+ {
+  "voice": "officer",
+  "key": "i-can-see-your-whole-chin-a3bad7",
+  "text": "I can see your whole chin."
  },
  {
   "voice": "officer",
@@ -112602,6 +114628,11 @@
  },
  {
   "voice": "officer",
+  "key": "i-understand-34b7d4",
+  "text": "I understand."
+ },
+ {
+  "voice": "officer",
   "key": "i-wanna-hear-it-from-you-a05a09",
   "text": "I wanna hear it from you"
  },
@@ -112857,6 +114888,11 @@
  },
  {
   "voice": "officer",
+  "key": "ill-wait-65b0e0",
+  "text": "I'll wait"
+ },
+ {
+  "voice": "officer",
   "key": "ill-walk-on-that-side-3e72e2",
   "text": "I'll walk on that side."
  },
@@ -113004,6 +115040,11 @@
   "voice": "officer",
   "key": "im-gonna-need-you-to-say-722aba",
   "text": "I'm gonna need you to say that again"
+ },
+ {
+  "voice": "officer",
+  "key": "im-gonna-need-your-keys-50639a",
+  "text": "I'm gonna need your keys."
  },
  {
   "voice": "officer",
@@ -113342,6 +115383,11 @@
  },
  {
   "voice": "officer",
+  "key": "im-working-it-too-d9ba46",
+  "text": "I'm working it too."
+ },
+ {
+  "voice": "officer",
   "key": "im-working-maam-who-called-a87c43",
   "text": "I'm working, ma'am. Who called?"
  },
@@ -113669,6 +115715,11 @@
   "voice": "officer",
   "key": "is-she-awake-ed6776",
   "text": "Is she awake?"
+ },
+ {
+  "voice": "officer",
+  "key": "is-she-here-5b0e54",
+  "text": "Is she here?"
  },
  {
   "voice": "officer",
@@ -114217,6 +116268,11 @@
  },
  {
   "voice": "officer",
+  "key": "it-says-glenn-on-your-account-d47bd1",
+  "text": "It says Glenn on your account card."
+ },
+ {
+  "voice": "officer",
   "key": "it-says-here-you-sold-that-29796c",
   "text": "It says here you sold that car, Walter."
  },
@@ -114672,6 +116728,11 @@
  },
  {
   "voice": "officer",
+  "key": "its-not-gonna-go-how-you-2cb3ee",
+  "text": "It's not gonna go how you think."
+ },
+ {
+  "voice": "officer",
   "key": "its-not-gonna-turn-green-ab25a7",
   "text": "It's not gonna turn green"
  },
@@ -114719,6 +116780,11 @@
   "voice": "officer",
   "key": "its-outside-1b147c",
   "text": "It's outside?"
+ },
+ {
+  "voice": "officer",
+  "key": "its-over-whatever-youve-got-on-c2fc93",
+  "text": "It's over. Whatever you've got on you, put it down."
  },
  {
   "voice": "officer",
@@ -115182,6 +117248,11 @@
  },
  {
   "voice": "officer",
+  "key": "kyles-outside-5abeb7",
+  "text": "Kyle's outside."
+ },
+ {
+  "voice": "officer",
   "key": "laptops-back-active-felony-warrant-aggra-72fc54",
   "text": "Laptop's back. Active felony warrant, aggravated assault. Use caution."
  },
@@ -115302,6 +117373,11 @@
  },
  {
   "voice": "officer",
+  "key": "let-me-see-what-i-can-8e010b",
+  "text": "Let me see what I can do."
+ },
+ {
+  "voice": "officer",
   "key": "let-me-see-your-arm-5e8406",
   "text": "Let me see your arm."
  },
@@ -115329,6 +117405,11 @@
   "voice": "officer",
   "key": "let-them-die-58eda6",
   "text": "Let them die"
+ },
+ {
+  "voice": "officer",
+  "key": "let-these-people-go-7a98c9",
+  "text": "Let these people go."
  },
  {
   "voice": "officer",
@@ -115517,6 +117598,11 @@
  },
  {
   "voice": "officer",
+  "key": "maam-come-on-youre-coming-with-c51788",
+  "text": "Ma'am. Come on, you're coming with me."
+ },
+ {
+  "voice": "officer",
   "key": "maam-come-over-here-3dbac4",
   "text": "Ma'am, come over here."
  },
@@ -115539,6 +117625,11 @@
   "voice": "officer",
   "key": "maam-did-you-sign-that-letter-1c43d9",
   "text": "Ma'am, did you sign that letter?"
+ },
+ {
+  "voice": "officer",
+  "key": "maam-dont-go-anywhere-f4a519",
+  "text": "Ma'am, don't go anywhere."
  },
  {
   "voice": "officer",
@@ -116072,6 +118163,11 @@
  },
  {
   "voice": "officer",
+  "key": "no-leave-it-on-4e8c85",
+  "text": "No. Leave it on."
+ },
+ {
+  "voice": "officer",
   "key": "no-maam-fa9da2",
   "text": "No, ma'am"
  },
@@ -116349,6 +118445,16 @@
   "voice": "officer",
   "key": "not-on-here-youre-not-780708",
   "text": "Not on here you're not."
+ },
+ {
+  "voice": "officer",
+  "key": "not-really-88241e",
+  "text": "Not really."
+ },
+ {
+  "voice": "officer",
+  "key": "not-today-maam-a93b65",
+  "text": "Not today, ma'am."
  },
  {
   "voice": "officer",
@@ -117237,6 +119343,11 @@
  },
  {
   "voice": "officer",
+  "key": "on-who-06b5de",
+  "text": "On who?"
+ },
+ {
+  "voice": "officer",
   "key": "on-your-knees-hands-on-your-8575a9",
   "text": "On your knees. Hands on your head."
  },
@@ -117259,6 +119370,11 @@
   "voice": "officer",
   "key": "one-at-a-time-kyle-is-594002",
   "text": "One at a time! Kyle, is it Kyle? What happened?"
+ },
+ {
+  "voice": "officer",
+  "key": "one-ba2719",
+  "text": "One?"
  },
  {
   "voice": "officer",
@@ -117474,6 +119590,11 @@
   "voice": "officer",
   "key": "police-is-anybody-in-there-bd4b61",
   "text": "Police! Is anybody in there?"
+ },
+ {
+  "voice": "officer",
+  "key": "police-nobody-move-a7cfe8",
+  "text": "Police! Nobody move!"
  },
  {
   "voice": "officer",
@@ -118037,6 +120158,11 @@
  },
  {
   "voice": "officer",
+  "key": "she-saw-it-in-your-belt-72dd3b",
+  "text": "She saw it in your belt."
+ },
+ {
+  "voice": "officer",
   "key": "she-saw-the-store-tray-in-c88501",
   "text": "She saw the store tray in your car."
  },
@@ -118084,6 +120210,11 @@
   "voice": "officer",
   "key": "she-says-you-just-went-at-c06596",
   "text": "She says you just went at it."
+ },
+ {
+  "voice": "officer",
+  "key": "she-says-you-know-your-way-e9f12d",
+  "text": "She says you know your way around in there."
  },
  {
   "voice": "officer",
@@ -119297,6 +121428,11 @@
  },
  {
   "voice": "officer",
+  "key": "so-you-knew-there-was-a-dfdb4b",
+  "text": "So you knew there was a timer."
+ },
+ {
+  "voice": "officer",
   "key": "so-you-mailed-them-your-plate-2f2ecc",
   "text": "So you mailed them your plate"
  },
@@ -119759,6 +121895,11 @@
   "voice": "officer",
   "key": "ten-percent-for-the-roof-ce4200",
   "text": "Ten percent for the roof?"
+ },
+ {
+  "voice": "officer",
+  "key": "text-him-anyway-514d87",
+  "text": "Text him anyway."
  },
  {
   "voice": "officer",
@@ -120637,6 +122778,11 @@
  },
  {
   "voice": "officer",
+  "key": "thats-the-worst-robbery-ive-ever-ac1ba1",
+  "text": "That's the worst robbery I've ever seen."
+ },
+ {
+  "voice": "officer",
   "key": "thats-two-df25c0",
   "text": "That's two"
  },
@@ -121292,6 +123438,11 @@
  },
  {
   "voice": "officer",
+  "key": "theres-an-alarm-going-at-the-cd55b9",
+  "text": "There's an alarm going at the station and you're all dressed as Santa. That's why I'm here. Put the guns down."
+ },
+ {
+  "voice": "officer",
   "key": "theres-an-empty-bottle-on-that-34f122",
   "text": "There's an empty bottle on that bench."
  },
@@ -121349,6 +123500,11 @@
   "voice": "officer",
   "key": "theres-nothing-coming-sir-daf524",
   "text": "There's nothing coming, sir."
+ },
+ {
+  "voice": "officer",
+  "key": "theres-nothing-in-that-safe-951fda",
+  "text": "There's nothing in that safe."
  },
  {
   "voice": "officer",
@@ -121459,6 +123615,11 @@
   "voice": "officer",
   "key": "theyre-listening-sir-go-on-632fb3",
   "text": "They're listening, sir. Go on"
+ },
+ {
+  "voice": "officer",
+  "key": "theyre-robbing-the-bank-833f2c",
+  "text": "They're robbing the bank."
  },
  {
   "voice": "officer",
@@ -122977,6 +125138,11 @@
  },
  {
   "voice": "officer",
+  "key": "walk-out-of-here-with-me-648766",
+  "text": "Walk out of here with me. Right now, before this gets worse."
+ },
+ {
+  "voice": "officer",
   "key": "walk-though-6c7e31",
   "text": "Walk, though."
  },
@@ -123119,6 +125285,11 @@
   "voice": "officer",
   "key": "well-lets-see-what-he-thinks-857412",
   "text": "Well, let's see what he thinks of the ramp."
+ },
+ {
+  "voice": "officer",
+  "key": "well-whoever-it-was-they-told-c9db04",
+  "text": "Well, whoever it was, they told you wrong."
  },
  {
   "voice": "officer",
@@ -123452,6 +125623,11 @@
  },
  {
   "voice": "officer",
+  "key": "what-did-they-look-like-595630",
+  "text": "What did they look like?"
+ },
+ {
+  "voice": "officer",
   "key": "what-did-you-do-to-him-2b7ff3",
   "text": "What did you do to him?"
  },
@@ -123459,6 +125635,11 @@
   "voice": "officer",
   "key": "what-did-you-say-to-him-f464b5",
   "text": "What did you say to him?"
+ },
+ {
+  "voice": "officer",
+  "key": "what-did-you-think-was-in-4c8020",
+  "text": "What did you think was in it?"
  },
  {
   "voice": "officer",
@@ -124592,6 +126773,11 @@
  },
  {
   "voice": "officer",
+  "key": "whats-on-your-face-f36b10",
+  "text": "What's on your face?"
+ },
+ {
+  "voice": "officer",
   "key": "whats-on-your-hands-9b49fb",
   "text": "What's on your hands?"
  },
@@ -124694,6 +126880,11 @@
   "voice": "officer",
   "key": "whats-the-garage-code-52fc3a",
   "text": "What's the garage code?"
+ },
+ {
+  "voice": "officer",
+  "key": "whats-the-holdup-0669fb",
+  "text": "What's the holdup?"
  },
  {
   "voice": "officer",
@@ -125732,6 +127923,11 @@
  },
  {
   "voice": "officer",
+  "key": "who-told-you-there-was-money-9a2bce",
+  "text": "Who told you there was money in there?"
+ },
+ {
+  "voice": "officer",
   "key": "who-took-your-sock-5ca0ee",
   "text": "Who took your sock?"
  },
@@ -126132,6 +128328,11 @@
  },
  {
   "voice": "officer",
+  "key": "why-didnt-you-just-go-work-bfede5",
+  "text": "Why didn't you just go work someplace else?"
+ },
+ {
+  "voice": "officer",
   "key": "why-didnt-you-just-knock-16d7c8",
   "text": "Why didn't you just knock?"
  },
@@ -126292,6 +128493,16 @@
  },
  {
   "voice": "officer",
+  "key": "whyd-you-look-at-her-bf7e29",
+  "text": "Why'd you look at her?"
+ },
+ {
+  "voice": "officer",
+  "key": "whyd-you-pick-this-bank-373cda",
+  "text": "Why'd you pick this bank?"
+ },
+ {
+  "voice": "officer",
   "key": "whyd-you-run-from-us-2ce8be",
   "text": "Why'd you run from us?"
  },
@@ -126429,6 +128640,11 @@
   "voice": "officer",
   "key": "yeah-here-sorry-6bf8a7",
   "text": "Yeah. Here. Sorry."
+ },
+ {
+  "voice": "officer",
+  "key": "yeah-hop-in-761685",
+  "text": "Yeah. Hop in."
  },
  {
   "voice": "officer",
@@ -126582,6 +128798,11 @@
  },
  {
   "voice": "officer",
+  "key": "yeah-thats-a-cancel-edec05",
+  "text": "Yeah. That's a cancel."
+ },
+ {
+  "voice": "officer",
   "key": "yeah-thats-it-bea4bd",
   "text": "Yeah. That's it."
  },
@@ -126724,6 +128945,11 @@
   "voice": "officer",
   "key": "you-behind-the-counter-are-you-73450c",
   "text": "You behind the counter. Are you hurt?"
+ },
+ {
+  "voice": "officer",
+  "key": "you-big-guy-put-that-gun-17dcef",
+  "text": "You. Big guy. Put that gun on the floor."
  },
  {
   "voice": "officer",
@@ -127062,6 +129288,11 @@
  },
  {
   "voice": "officer",
+  "key": "you-didnt-tell-him-that-3e0470",
+  "text": "You didn't tell him that?"
+ },
+ {
+  "voice": "officer",
   "key": "you-didnt-write-it-down-5602c1",
   "text": "You didn't write it down?"
  },
@@ -127364,6 +129595,11 @@
   "voice": "officer",
   "key": "you-had-two-police-cars-behind-f9faf2",
   "text": "You had two police cars behind you for four miles."
+ },
+ {
+  "voice": "officer",
+  "key": "you-have-any-id-on-you-c8a9a7",
+  "text": "You have any ID on you?"
  },
  {
   "voice": "officer",
@@ -130267,6 +132503,11 @@
  },
  {
   "voice": "officer",
+  "key": "youre-done-for-the-day-go-0be359",
+  "text": "You're done for the day. Go home."
+ },
+ {
+  "voice": "officer",
   "key": "youre-driving-him-home-d6dcb1",
   "text": "You're driving him home?"
  },
@@ -130309,6 +132550,11 @@
   "voice": "officer",
   "key": "youre-gonna-put-every-one-of-b2b2ec",
   "text": "You're gonna put every one of these back."
+ },
+ {
+  "voice": "officer",
+  "key": "youre-good-b1bbe1",
+  "text": "You're good?"
  },
  {
   "voice": "officer",
@@ -130524,6 +132770,11 @@
   "voice": "officer",
   "key": "youre-waving-pretty-hard-8fed59",
   "text": "You're waving pretty hard"
+ },
+ {
+  "voice": "officer",
+  "key": "youre-what-077a41",
+  "text": "You're what?"
  },
  {
   "voice": "officer",
