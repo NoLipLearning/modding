@@ -381,7 +381,8 @@ export function tasePartner(world: World, oi: number, by: number): void {
     ...(oi > 0 ? { oi } : {}),
   });
   o.alive = false;
-  dropPerson(world, `officer:${oi}`, 'tase');
+  // In a car they go limp in the seat: dropped as a body they came out through the roof.
+  if (!o.seated) dropPerson(world, `officer:${oi}`, 'tase');
   o.down = { at: world.t, until: world.t + OFFICER_TASED_S, prog: 0, heldAt: -1, tased: true };
   world.events.push({ t: world.t, type: 'officerFell', ...(oi > 0 ? { oi } : {}) });
 }
@@ -400,7 +401,11 @@ export function beanbagPartner(world: World, oi: number, by: number, dir: Vec3):
     ff: by,
     ...(oi > 0 ? { oi } : {}),
   });
-  dropPerson(world, `officer:${oi}`, 'beanbag', { zone: 'torso', blow: { part: 1, dir, weapon: 'beanbag' } });
+  if (!o.seated)
+    dropPerson(world, `officer:${oi}`, 'beanbag', {
+      zone: 'torso',
+      blow: { part: 1, dir, weapon: 'beanbag' },
+    });
   officerFalls(world, o, undefined, WINDED_S);
 }
 

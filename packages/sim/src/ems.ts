@@ -907,6 +907,11 @@ export function shootMedic(
       e.base = carPoint(van, { x: 0, z: AT_BACK });
       world.events.push({ t: world.t, type: 'emsArrived' });
       setPhase(world, e, 'approach');
+    } else if (e.phase === 'leaving') {
+      // They all get back in before it goes: it used to reverse off empty with the other one dragged beside it.
+      delete van.crewed;
+      setPhase(world, e, 'board');
+      e.part = 3;
     }
   }
   // Knocked down and still in one piece: up again, and back to work.

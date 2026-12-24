@@ -22,7 +22,7 @@ import { raycast, suspectSkeleton, type RayHit } from '../src/raycast';
 import { hitVolumes } from '../src/skeleton';
 import { carPoint, newCar, seatsIn } from '../src/vehicle';
 import { CATALOG, contentFolder } from '../test/content';
-import { damageDriver, hitCivilian } from '../src/combat';
+import { beanbagPartner, damageDriver, hitCivilian, tasePartner } from '../src/combat';
 import { setState } from '../src/driver/actions';
 import { driveOff } from '../src/stopCar';
 import { run, until } from './people';
@@ -288,6 +288,47 @@ describe('at the window of a real stop', () => {
     expect(m.seat).toBeUndefined();
     run(w, 3);
     expect(w.cars.find((c) => c.ambulance)!.speed).toBe(0);
+  });
+});
+
+describe('knocked about in a car, not killed', () => {
+  test.each(['beanbag', 'taser'])(
+    'a partner hit by a %s at the wheel stays in the seat and comes round',
+    (tool) => {
+      const w = stop();
+      const mate = addOfficer(w);
+      const o = w.officers[mate]!;
+      const car = w.cars[0] ?? newCar('unit', { x: 8, y: 0, z: 8 }, 0);
+      if (!w.cars.length) w.cars.push(car);
+      car.seats[0] = mate;
+      o.seated = true;
+      o.pos = carPoint(car, seatsIn(car)[0]!);
+      if (tool === 'taser') tasePartner(w, mate, 0);
+      else beanbagPartner(w, mate, 0, { x: 1, y: 0, z: 0 });
+      expect(o.down).toBeTruthy();
+      expect(w.bodies?.[`officer:${mate}`]).toBeUndefined();
+      run(w, 12);
+      expect(o.down).toBeUndefined();
+      expect(o.alive).toBe(true);
+      expect(o.seated).toBe(true);
+    },
+  );
+
+  test('a medic knocked out of the ambulance as it leaves gets back in before it goes', () => {
+    const { w } = medicIn(0);
+    const e = w.ems!;
+    const until = (done: () => boolean, s: number) => {
+      for (let n = 0; n < s * 30 && !done(); n++) step(w, emptyInput(w));
+      return done();
+    };
+    expect(until(() => e.phase === 'leaving', 200)).toBe(true);
+    run(w, 1.5);
+    const i = e.medics.findIndex((m) => !!m.seat);
+    hitCivilian(w, `medic:${i}`, 'torso', 10, 'officer', 'beanbag');
+    expect(e.medics[i]!.down).toBeTruthy();
+    expect(until(() => e.phase === 'leaving', 60)).toBe(true);
+    expect(e.medics.every((m) => m.seat && !m.down)).toBe(true);
+    expect(until(() => !w.cars.some((c) => c.ambulance), 60)).toBe(true);
   });
 });
 
