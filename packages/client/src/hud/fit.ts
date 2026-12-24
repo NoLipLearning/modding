@@ -69,10 +69,11 @@ function sketch(ctx: CanvasRenderingContext2D, out: Marks): CanvasRenderingConte
       at.y += y * at.k;
     },
     scale: (k: number) => (at.k *= k),
-    // An open wheel's slices are a panel too: near enough two crossed boxes in the circle.
+    // An open wheel's slices are a panel too: near enough three crossed boxes in the circle.
     arc: (x: number, y: number, r: number) => {
       if (r < 100) return;
       for (const [w, h] of [
+        [0.2, 0.98],
         [0.45, 0.89],
         [0.89, 0.45],
       ] as const)
