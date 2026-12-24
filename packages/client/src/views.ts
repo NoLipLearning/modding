@@ -86,6 +86,8 @@ export type WorldViews = {
   setLook(look: NightLook | null, time?: TimeOfDay | null, ownClock?: boolean): void;
   driver: HumanView;
   officer: HumanView;
+  /** Everybody who has a body now, shown or not. */
+  people(): (HumanView | null | undefined)[];
   flashes: FlashLights;
   camera: THREE.PerspectiveCamera;
   /** Skinned pack characters (when loaded) or the code-built box people. */
@@ -761,8 +763,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       bringDog();
       return !made;
     },
-    setBig(on) {
-      for (const h of [
+    people() {
+      return [
         driver,
         officer,
         ...extras,
@@ -772,8 +774,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         ...fireDept.crew,
         ...walkers,
         k9Handler,
-      ])
-        h?.setBig(on);
+      ];
+    },
+    setBig(on) {
+      for (const h of this.people()) h?.setBig(on);
     },
     prewarmBig(looks) {
       return [...looks, OFFICER_LOOK, ...walkers.map((h) => h.look()), ...MEDIC_LOOKS].some((l) =>

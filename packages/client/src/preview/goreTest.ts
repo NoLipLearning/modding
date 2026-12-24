@@ -93,7 +93,8 @@ const shoot = (n: number) =>
       part === 'foot' || part === 'shin' ? -0.35 : -0.05,
       back ? 1 : -1,
     );
-    if (back) dir.z = -1;
+    // &back=1: shot in the back. &exit=1 with it: shot in the chest, seen from behind (the way out).
+    if (back) dir.z = q.get('exit') ? 1 : -1;
     dir.normalize();
     const mid = pivot.localToWorld(
       new THREE.Vector3((aim.x ?? 0) + n * 0.02, aim.y - n * 0.015, aim.z ?? spec.a.z),
