@@ -1,5 +1,5 @@
 // PREVIEW ONLY: the people who aren't suspects, up close, in a real call with the real rules.
-// /others.html?show=medic|handler|walker|fire&n=0 (which of them). `frameAt(seconds)` plays on and draws; the
+// /others.html?show=medic|handler|walker|fire|suspect&n=0 (which of them). `frameAt(seconds)` plays on and draws; the
 // camera stays in front of them. &far=2.2 stands further off, &round=1.5 to their side, &act=chat waits for a passer-by doing that.
 import { buildCatalog } from '@ci/shared';
 import {
@@ -9,6 +9,7 @@ import {
   issueCommand,
   lightFire,
   shiftWorld,
+  startRagdoll,
   step,
   stepShift,
   type World,
@@ -84,6 +85,7 @@ let who = n;
 const body = () => {
   if (show === 'medic') return w.ems?.medics[who];
   if (show === 'handler') return w.k9?.handler;
+  if (show === 'suspect') return w.driver; // &fall=1: knocked flat, as a ragdoll
   if (show === 'fire') return w.fireCrew?.men[who];
   return w.walkers[who];
 };
@@ -98,6 +100,11 @@ const there = () => {
 };
 for (let i = 0; i < 30 * 240 && !there(); i++) {
   one();
+}
+if (q.get('fall')) {
+  Object.assign(w.driver, { state: 'down', pos: { ...w.officer.pos, x: w.officer.pos.x + 2.5 } });
+  one();
+  startRagdoll(w, 'shot', { particle: 1, dir: { x: 0.9, y: 0.2, z: 0.3 }, speed: 4 });
 }
 const t0 = w.t;
 const round = Number(q.get('round') ?? 0.35);
