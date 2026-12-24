@@ -44,6 +44,9 @@ const badly = (world: World, d: Driver): boolean =>
     d.slump === 'overdose' ||
     (d === world.driver && !!world.incident.roles.driver.startsDown));
 
+/** Only tased or winded: they get to their feet by themselves. */
+const getsUp = (world: World, id: string): boolean => world.bodies?.[id]?.upAt !== undefined;
+
 /**
  * Who the crew goes to next: an officer who is down, then whoever is hurt and alive, then somebody who was
  * hit in a fight, and the dead last. Null when nobody (else) needs them.
@@ -58,7 +61,7 @@ export function pickPatient(world: World, seen: readonly string[] = []): string 
     ...world.officers.flatMap((o, i) => (o.down && !o.down.tased ? [`officer:${i}`] : [])),
     ...suspects.flatMap(({ d, id }) => (d.hp > 0 && badly(world, d) ? [id] : [])),
     ...world.civilians.flatMap((c) => (c.state === 'down' && c.hp > 0 ? [c.id] : [])),
-    ...world.walkers.flatMap((w, i) => (w.down && !w.tased ? [`walker:${i}`] : [])),
+    ...world.walkers.flatMap((w, i) => (w.down && !getsUp(world, `walker:${i}`) ? [`walker:${i}`] : [])),
     ...fire.flatMap((m, i) => (m.act === 'down' && !m.gone ? [`fire:${i}`] : [])),
     ...(beaten && beaten.state !== 'gone' && beaten.state !== 'down' ? [beaten.id] : []),
     ...suspects.flatMap(({ d, id }) => (d.hp <= 0 && !d.escaped ? [id] : [])),
@@ -148,16 +151,16 @@ export function stagePatient(world: World, what: 'out' | 'hurt' | 'dead' | 'fine
 /** Which way their head points from their hips, lying down. */
 export function headDir(world: World, id: string | null): number {
   const d = suspectOf(world, id);
-  if (d?.ragdoll) {
-    const at = (p: number) => ({ x: d.ragdoll!.pos[p * 3]!, y: 0, z: d.ragdoll!.pos[p * 3 + 2]! });
+  const rd = d ? d.ragdoll : id ? world.bodies?.[id]?.rd : undefined;
+  if (rd) {
+    const at = (p: number) => ({ x: rd.pos[p * 3]!, y: 0, z: rd.pos[p * 3 + 2]! });
     return towards(at(P.pelvis), at(P.head));
   }
   if (d) return d.state === 'down' ? d.yaw + Math.PI : d.yaw; // face down (prone, cuffed): head ahead
   const o = officerOf(world, id);
   if (o) return o.yaw; // officers face the other way round from everyone else
   const x = civOf(world, id) ?? walkerOf(world, id) ?? firemanOf(world, id);
-  const onFront = !!x && 'tased' in x && !!x.tased && !x.tased.back;
-  return (x?.yaw ?? 0) + (onFront ? 0 : Math.PI); // face up: the head is behind the hips
+  return (x?.yaw ?? 0) + Math.PI; // face up: the head is behind the hips
 }
 
 /** Somebody on the call could still hurt the crew: armed, running, fighting, or meaning to. */

@@ -282,7 +282,7 @@ export type Officer = {
   /** Carrying a spike strip (see `spikes.ts`). */
   strip?: boolean;
   /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
-  down?: { at: number; until: number; prog: number; heldAt: number; tased?: boolean; back?: boolean };
+  down?: { at: number; until: number; prog: number; heldAt: number; tased?: boolean };
   /** Times got back up this call. */
   revived?: number;
   /** Their player has dropped out of a co-op game: they stand idle and cannot be hurt until the player is back. */
@@ -510,8 +510,6 @@ export type Civilian = {
   sore?: import('./gait').Legs;
   /** Seconds left of reeling from a punch. */
   stagger: number;
-  /** Down because of a taser (see `tased.ts`). */
-  tased?: Tased;
   /** Plan 13: a horde fighter's brain (see `horde.ts`). */
   fighter?: Fighter;
   /** Plan 16 N1: traits and a short memory. */
@@ -578,8 +576,8 @@ export type Frame = {
     perch?: number;
     /** On the ground, able to be got back up (the officer's `down`). */
     lying?: boolean;
-    /** Lying there because of a taser: how long since, and which way over (see `tased.ts`). */
-    tased?: TasedFrame;
+    /** On the ground because of a taser: the limp body. */
+    body?: LimpBody;
     /** The long gun carried (in hand when `weapon` is 4, slung otherwise). */
     lg?: LongGunId;
   };
@@ -620,7 +618,6 @@ export type Frame = {
     yaw: number;
     phase: number;
     down?: boolean;
-    tased?: TasedFrame;
     pose?: string;
     ride?: number;
     body?: LimpBody;
@@ -661,7 +658,6 @@ export type Frame = {
     pose: number[];
     phone: boolean;
     gone: boolean;
-    tased?: TasedFrame;
     body?: LimpBody;
     stride?: import('./gait').Stride;
   } & StageFrame)[];
@@ -690,7 +686,6 @@ export type Frame = {
       /** Metres off the ground: up in the ambulance. */
       up?: number;
       down?: boolean;
-      tased?: TasedFrame;
       body?: LimpBody;
     }[];
     /** `up`: how far its wheels are off the ground. `deck`: how high the mattress is above them. */
@@ -886,8 +881,6 @@ export type Walker = {
   phase: number;
   /** Hit by a round or a dart: lying where they fell, walking no more. */
   down?: boolean;
-  /** It was a dart (see `tased.ts`). */
-  tased?: Tased;
   /** Stopped at a wait point (a bus stop, a shop window): seconds left, and the look named there. */
   waitT?: number;
   pose?: string;
@@ -906,6 +899,8 @@ export type Walker = {
 export type World = {
   /** Limp bodies of everyone who is not a suspect, by the id a round finds them by (see `bodies.ts`). */
   bodies?: Record<string, Fallen>;
+  /** How many people have gone down by taser: which fall is dealt next (`ragdoll/tase.ts`). */
+  tases?: number;
   /** Where they were and how fast they were going, so a runner who is hit carries on (see `bodies.ts`). */
   going?: Record<string, Going>;
   /** Faces and gestures of everyone who is neither a suspect nor a bystander, by name (see `others.ts`). */

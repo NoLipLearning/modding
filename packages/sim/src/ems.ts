@@ -1,7 +1,6 @@
 import { FALLS, bodyFrame, clearPerson, dropPerson, hitAgain, type Blow } from './bodies';
 import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { POSES } from './skeleton';
-import { tasedNow, tasedPose } from './tased';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { doorDistance } from './doors';
 import { assess, carePlan, DECK_HIGH, DECK_LOW, medicSay, takeGurney, work } from './emsCare';
@@ -190,8 +189,6 @@ function sendOne(world: World): void {
 /** One tick of the ambulance and its crew. */
 export function updateEms(world: World): void {
   const e = world.ems;
-  for (const m of e?.medics ?? [])
-    if (m.tased) m.pose = m.blend = tasedPose(m.tased.from ?? POSES.idle, world.t - m.tased.at, m.tased.back);
   if (!e || e.phase === 'gone') return;
   const theirs = world.cars.find((c) => c.id === AMBULANCE);
   if (theirs?.loading) {
@@ -750,7 +747,6 @@ export function emsFrame(world: World, e: EmsCall): NonNullable<Frame['ems']> {
           ...(item && !(grip && i === 1) ? { item } : {}),
           ...(m.up ? { up: cm(m.up) } : {}),
           ...(m.down ? { down: true } : {}),
-          ...(m.tased ? { tased: { back: m.tased.back, for: world.t - m.tased.at } } : {}),
           ...bodyFrame(world, `medic:${i}`),
         },
       ];
@@ -812,17 +808,14 @@ export function shootMedic(
   if (!e || !m || m.gone || m.seat) return;
   if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, { blow, by, dead: dmg >= 60 });
   const first = !e.medics.some((x) => x.down);
-  if (weapon !== 'taser') dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead: dmg >= 60 });
+  dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead: dmg >= 60 });
   m.down = true;
   m.path = [];
   m.todo = [];
   m.busy = false;
   delete m.up;
-  if (weapon === 'taser') m.tased = tasedNow(world, m.pos, m.yaw, m.pose);
-  else {
-    m.pose = POSES.down.slice();
-    m.blend = POSES.down.slice();
-  }
+  m.pose = POSES.down.slice();
+  m.blend = POSES.down.slice();
   world.events.push({ t: world.t, type: 'civilianHit', id: `medic:${i}`, zone, dead: dmg >= 60, by, weapon });
   dropPatient(world, e);
   if (!first) return;

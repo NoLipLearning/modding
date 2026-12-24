@@ -2,17 +2,16 @@ import { describe, expect, test } from 'vitest';
 import {
   addOfficer,
   createWorld,
-  crewPose,
+  dealFall,
   emptyInput,
   lightFire,
   P,
-  POSES,
   stateHash,
   step,
   stepAll,
-  TASED,
-  tasedPose,
-  type TasedFrame,
+  TASE_FALLS,
+  type Ragdoll,
+  type TaseFall,
   type World,
 } from '../src/index';
 import { hitCivilian, tasePartner } from '../src/combat';
@@ -23,12 +22,11 @@ import { aimAndFire, driverReady, makeWorld, run } from '../test/helpers';
 
 /**
  * Eric (Dec 23): "the taser should work on everyone the same when they get tased, not suppose to be a jump in
- * the air, just a really shaky tense up to the ground."
+ * the air, just a really shaky tense up to the ground", then "dont make every taser fall the same".
  *
- * Before: 72 of 72 tased suspects who went down were thrown clear off the ground (their lowest point got 0.5 to
- * 1.4 m up), and a few did not go down at all.
+ * So the rule is one (`check`, for every kind of person) and the falls are many (`ragdoll/tase.ts`).
  */
-const SEEDS = Array.from({ length: 24 }, (_, i) => i + 1);
+const FALLS = Object.keys(TASE_FALLS) as TaseFall[];
 const idle = (w: World) =>
   w.officers.length > 1
     ? stepAll(
@@ -37,49 +35,67 @@ const idle = (w: World) =>
       )
     : step(w, emptyInput(w));
 
+/** Follows one of them from the probes landing until the cycle is nearly over. */
+function check(w: World, body: () => Ragdoll | null | undefined, who: string, stood = true) {
+  const first = body();
+  expect(first, `${who}: a limp body`).toBeTruthy();
+  const from = w.t;
+  const at = (i: number, x: number) => body()!.pos[i * 3 + x]!;
+  const floor = Math.min(at(P.footL, 1), at(P.footR, 1), at(P.pelvis, 1));
+  const head = at(P.head, 1) - floor;
+  let [shook, n] = [0, 0];
+  let last: Float64Array | null = null;
+  while (w.t - from < 5.2) {
+    idle(w);
+    const t = w.t - from;
+    const say = `${who} at ${t.toFixed(2)}`;
+    const p = body()!.pos;
+    expect(body()!.tased, `${say}: the current is on`).toBeDefined();
+    const ys = Array.from({ length: p.length / 3 }, (_, i) => p[i * 3 + 1]! - floor);
+    expect(Math.min(...ys), `${say}: something touches the ground`).toBeLessThan(0.15);
+    expect(ys[P.head]!, `${say}: the head does not go up`).toBeLessThan(head + 0.08);
+    if (stood && t < 0.3) expect(ys[P.head]!, `${say}: still on their feet`).toBeGreaterThan(head * 0.85);
+    // Somebody who came down against a car slides down the side of it.
+    const propped = body()!.tased!.slid ? 0.4 : 0.15;
+    if (t > 4) {
+      expect(ys[P.pelvis]!, `${say}: lies there`).toBeLessThan(0.35);
+      expect(ys[P.head]!, `${say}: lies there`).toBeLessThan(0.35 + propped);
+    }
+    if (last && t > 4) {
+      n++;
+      for (const i of [P.handL, P.handR, P.footL, P.footR])
+        shook += Math.hypot(p[i * 3]! - last[i * 3]!, p[i * 3 + 2]! - last[i * 3 + 2]!) * 7.5;
+    }
+    last = p.slice();
+  }
+  expect(shook / n, `${who}: shakes on the ground`).toBeGreaterThan(0.25);
+  return body()!.tased!.fall;
+}
+
 describe('a tased suspect', () => {
   test.each(['comply', 'flee', 'fight'] as const)(
-    '%s: locks up, goes down, never leaves the ground',
+    '%s: locks up, goes down, never leaves the ground, whichever way he falls',
     (intent) => {
-      for (const seed of SEEDS) {
+      const seen = new Set<TaseFall>();
+      for (let seed = 1; seed <= 21; seed++) {
         const w = driverReady(intent, intent === 'fight' ? 'armed' : 'holding', { seed });
         w.officer.hp = 1e6;
+        w.tases = seed;
         if (seed % 2) run(w, 1.2);
-        aimAndFire(w, 2);
-        const who = `${intent} ${seed}`;
-        expect(w.driver.state, who).toBe('tased');
         const stood = Math.abs(w.driver.pose[1] ?? 0) < 0.6 && (w.driver.pose[0] ?? 0) > 0.8;
-        const head = w.driver.ragdoll!.pos[P.head * 3 + 1]!;
-        let shook = 0;
-        let n = 0;
-        let last: Float64Array | null = null;
-        while (w.driver.state === 'tased') {
-          const p = w.driver.ragdoll!.pos;
-          const ys = Array.from({ length: p.length / 3 }, (_, i) => p[i * 3 + 1]!);
-          const t = w.driver.t;
-          expect(Math.min(...ys), `${who}: something touches the ground at ${t}`).toBeLessThan(0.15);
-          expect(ys[P.head]!, `${who}: the head does not go up at ${t}`).toBeLessThan(head + 0.08);
-          if (stood && t < TASED.lock - 0.1)
-            expect(ys[P.head]!, `${who}: still on his feet at ${t}`).toBeGreaterThan(head * 0.85);
-          if (t > 1.6) expect(ys[P.pelvis]!, `${who}: lies flat at ${t}`).toBeLessThan(0.3);
-          if (last && t > 1.6 && t < 5) {
-            n++;
-            for (const i of [P.handL, P.handR, P.footL, P.footR])
-              shook += Math.hypot(p[i * 3]! - last[i * 3]!, p[i * 3 + 2]! - last[i * 3 + 2]!) * 7.5;
-          }
-          last = p.slice();
-          step(w, emptyInput(w));
-        }
-        expect(shook / n, `${who}: shakes on the ground`).toBeGreaterThan(0.25);
+        aimAndFire(w, 2);
+        const who = `${intent} ${seed} ${w.driver.ragdoll?.tased?.fall}`;
+        expect(w.driver.state, who).toBe('tased');
+        seen.add(check(w, () => w.driver.ragdoll, who, stood));
       }
+      expect(seen.size).toBeGreaterThanOrEqual(5);
     },
   );
 });
 
-/** Somebody who is not a suspect: how they get tased, and the pose they are drawn in. */
-type Case = { w: World; zap: () => void; pose: () => readonly number[]; tased: () => TasedFrame | undefined };
+/** Somebody who is not a suspect: the id their body is kept by, and how they get tased. */
+type Case = { w: World; id: string; zap?: () => void };
 const last = (w: World) => w.frames.at(-1)!;
-const drawn = (z: TasedFrame | undefined) => (z ? tasedPose(POSES.idle, z.for, z.back) : POSES.down);
 
 function townWithFire(seed: number): World {
   const incident = CATALOG.incidents.find((i) => i.id === 'traffic-stop')!;
@@ -101,14 +117,7 @@ const PEOPLE: Record<string, (seed: number) => Case> = {
     const w = createWorld(CATALOG.levels[incident.level]!, incident, { seed, driverMode: 'comply' });
     run(w, 1);
     const c = w.civilians[0]!;
-    const n = w.civilians.indexOf(c);
-    const at = () => last(w).civilians![n]!;
-    return {
-      w,
-      zap: () => hitCivilian(w, c.id, 'torso', 1, 'officer', 'taser'),
-      pose: () => at().pose,
-      tased: () => at().tased,
-    };
+    return { w, id: c.id };
   },
   rioter(seed) {
     const base = CATALOG.incidents.find((i) => i.id === 'bar-fight')!;
@@ -122,14 +131,7 @@ const PEOPLE: Record<string, (seed: number) => Case> = {
     for (let i = 0; i < 900 && !w.civilians.some((c) => c.fighter && c.state !== 'gone'); i++) idle(w);
     run(w, 1);
     const c = w.civilians.find((x) => x.fighter && x.state !== 'gone' && x.state !== 'down')!;
-    const n = w.civilians.indexOf(c);
-    const at = () => last(w).civilians![n]!;
-    return {
-      w,
-      zap: () => hitCivilian(w, c.id, 'torso', 1, 'officer', 'taser'),
-      pose: () => at().pose,
-      tased: () => at().tased,
-    };
+    return { w, id: c.id };
   },
   'passer-by'(seed) {
     const w = makeWorld({ seed });
@@ -142,13 +144,7 @@ const PEOPLE: Record<string, (seed: number) => Case> = {
         speed: 0,
       } as unknown as World['walkers'][number],
     ];
-    const at = () => last(w).walkers![0]!;
-    return {
-      w,
-      zap: () => hitCivilian(w, 'walker:0', 'torso', 1, 'officer', 'taser'),
-      pose: () => drawn(at().tased),
-      tased: () => at().tased,
-    };
+    return { w, id: 'walker:0' };
   },
   medic(seed) {
     const w = makeWorld({ seed });
@@ -158,65 +154,76 @@ const PEOPLE: Record<string, (seed: number) => Case> = {
       medics: [newMedic({ x: 4, y: 0, z: 4 }, 0), newMedic({ x: 5, y: 0, z: 4 }, 0)],
       gurney: { visible: false, pos: { x: 0, y: 0, z: 0 }, yaw: 0 },
     } as unknown as World['ems'];
-    const at = () => last(w).ems!.medics[0]!;
-    return {
-      w,
-      zap: () => hitCivilian(w, 'medic:0', 'torso', 1, 'officer', 'taser'),
-      pose: () => at().pose,
-      tased: () => at().tased,
-    };
+    return { w, id: 'medic:0' };
   },
   firefighter(seed) {
     const w = townWithFire(seed);
-    const at = () => last(w).fireCrew!.men.find((m) => m.i === 0)!;
-    return {
-      w,
-      zap: () => hitCivilian(w, 'fire:0', 'torso', 1, 'officer', 'taser'),
-      pose: () => crewPose(at().act, at().for, 0),
-      tased: () => (at().act === 'tased' ? { for: at().for, back: true } : undefined),
-    };
+    return { w, id: 'fire:0' };
   },
   partner(seed) {
     const w = makeWorld({ seed });
     addOfficer(w, 'P2');
     stepAll(w, [emptyInput(w, 0), emptyInput(w, 1)]);
-    const at = () => last(w).others![0]!;
-    return { w, zap: () => tasePartner(w, 1, 0), pose: () => drawn(at().tased), tased: () => at().tased };
+    return { w, id: 'officer:1', zap: () => tasePartner(w, 1, 0) };
   },
 };
 
-describe('everyone else goes down the same way', () => {
-  test.each(Object.keys(PEOPLE))(
-    '%s: locked standing, over like a plank, flat until the cycle ends',
-    (kind) => {
-      for (const seed of [1, 2, 3]) {
-        const { w, zap, pose, tased } = PEOPLE[kind]!(seed);
-        const from = w.t;
-        zap();
-        for (let i = 0; i < 30 * 5.2; i++) {
-          idle(w);
-          const s = w.t - from;
-          const z = tased();
-          const who = `${kind} ${seed} at ${s.toFixed(2)}`;
-          expect(z, who).toBeDefined();
-          expect(Math.abs(z!.for - s), who).toBeLessThan(0.07);
-          const p = pose();
-          // Nobody gets any higher than they stood, and nobody is down before the rest.
-          expect(p[0]!, who).toBeLessThan(1.02);
-          if (s > 0.2 && s < TASED.lock) expect(Math.abs(p[1]!), who).toBeLessThan(0.15);
-          if (s > TASED.lock + TASED.fall + 0.1) {
-            expect(Math.abs(p[1]!), who).toBeGreaterThan(1.4);
-            expect(p[0]!, who).toBeLessThan(0.25);
-          }
-        }
-      }
-    },
-  );
+describe('everyone else goes down by the same rule, with the same mix', () => {
+  test.each(Object.keys(PEOPLE))('%s', (kind) => {
+    const seen: TaseFall[] = [];
+    for (let n = 0; n < FALLS.length; n++) {
+      const { w, id, zap } = PEOPLE[kind]!(3);
+      w.tases = n;
+      if (zap) zap();
+      else hitCivilian(w, id, 'torso', 1, 'officer', 'taser');
+      seen.push(check(w, () => w.bodies?.[id]?.rd, `${kind} ${dealFall(w.seed, n)}`));
+      expect(seen[n]).toBe(dealFall(w.seed, n));
+    }
+    // All seven, one of each, whoever they are.
+    expect(new Set(seen).size).toBe(FALLS.length);
+  });
+
+  test('never the same fall twice running', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const dealt = Array.from({ length: 35 }, (_, n) => dealFall(seed, n));
+      dealt.forEach((f, n) => n && expect(f, `seed ${seed}, tase ${n}`).not.toBe(dealt[n - 1]));
+      for (const f of FALLS) expect(dealt.filter((x) => x === f).length).toBe(5);
+    }
+  });
+
+  test('they look different: where the head goes, how long it takes, what is bent', () => {
+    const shapes = FALLS.map((_, n) => {
+      const { w, id } = PEOPLE.bystander!(3);
+      w.tases = n;
+      const { yaw, pos } = w.civilians[0]!;
+      const from = { ...pos };
+      hitCivilian(w, id, 'torso', 1, 'officer', 'taser');
+      // Where the head, the hips and a foot are at three moments, as seen from where they stood.
+      return [0.9, 0.7, 1.4].flatMap((s) => {
+        run(w, s);
+        const p = w.bodies![id]!.rd.pos;
+        return [P.head, P.pelvis, P.footL].flatMap((i) => {
+          const [x, z] = [p[i * 3]! - from.x, p[i * 3 + 2]! - from.z];
+          return [
+            x * Math.cos(yaw) - z * Math.sin(yaw),
+            p[i * 3 + 1]!,
+            x * Math.sin(yaw) + z * Math.cos(yaw),
+          ];
+        });
+      });
+    });
+    shapes.forEach((a, i) =>
+      shapes.slice(0, i).forEach((b, j) => {
+        const apart = Math.hypot(...a.map((v, k) => v - b[k]!));
+        expect(apart, `${dealFall(3, i)} and ${dealFall(3, j)}`).toBeGreaterThan(0.6);
+      }),
+    );
+  });
 
   test('behind the wheel: locked in the seat for the cycle, and still in it afterwards', () => {
     const w = makeWorld({ seed: 2, driverMode: 'comply' });
     run(w, 0.5);
-    w.driver.zapped = { at: w.t, back: true };
+    w.driver.zapped = { at: w.t };
     run(w, 1);
     expect(last(w).driver.tased?.for).toBeGreaterThan(0.9);
     expect(w.driver.pose[8]!).toBeLessThan(-1.5);

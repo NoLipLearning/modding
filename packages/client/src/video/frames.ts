@@ -1,5 +1,5 @@
 import { lerp, wrapAngle } from '@ci/shared';
-import { swing, type Frame, type TasedFrame } from '@ci/sim';
+import { swing, type Frame } from '@ci/sim';
 
 /** Index of the last frame at or before t (binary search). */
 export function frameIndex(frames: readonly Frame[], t: number): number {
@@ -19,10 +19,6 @@ const lv = (a: { x: number; y: number; z: number }, b: typeof a, k: number) => (
   z: lerp(a.z, b.z, k),
 });
 
-/** The taser's clock runs on between two frames. */
-const later = (z: TasedFrame | undefined, dt: number): { tased?: TasedFrame } =>
-  z ? { tased: { ...z, for: z.for + dt } } : {};
-
 type Limp = { body?: NonNullable<Frame['civilians']>[number]['body'] };
 /** A limp body between two frames. In only one of them (going down, getting up): as the earlier one has it. */
 const limp = ({ body: p }: Limp, q: Limp['body'], k: number): Limp =>
@@ -37,7 +33,7 @@ function lerpOfficer(a: Frame['officer'], b: Frame['officer'], k: number): Frame
     aimBlend: lerp(a.aimBlend, b.aimBlend, k),
     recoil: lerp(a.recoil, b.recoil, k),
     lean: lerp(a.lean ?? 0, b.lean ?? 0, k),
-    ...later(a.tased, b.tased ? (b.tased.for - (a.tased?.for ?? 0)) * k : 0),
+    ...limp(a, b.body, k),
   };
 }
 
@@ -114,7 +110,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               pos: lv(w.pos, n.pos, k),
               yaw: w.yaw + wrapAngle(n.yaw - w.yaw) * k,
               phase: lerp(w.phase, n.phase, k),
-              ...(w.down ? { down: true, ...later(w.tased, t - a.t) } : {}),
+              ...(w.down ? { down: true } : {}),
               ...(w.pose ? { pose: w.pose } : {}),
               ...limp(w, n.body, k),
             };
@@ -131,7 +127,6 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               pos: lv(c.pos, n.pos, k),
               yaw: c.yaw + wrapAngle(n.yaw - c.yaw) * k,
               ...between(c, n, k),
-              ...later(c.tased, t - a.t),
               ...limp(c, n.body, k),
             };
           }),
@@ -211,7 +206,7 @@ function lerpEms(a: NonNullable<Frame['ems']>, b: Frame['ems'], k: number): NonN
         yaw: m.yaw + wrapAngle(n.yaw - m.yaw) * k,
         pose: m.pose.map((v, q) => lerp(v, n.pose[q] ?? v, k)),
         ...(m.up || n.up ? { up: lerp(m.up ?? 0, n.up ?? 0, k) } : {}),
-        ...later(m.tased, n.tased ? (n.tased.for - (m.tased?.for ?? 0)) * k : 0),
+        ...(m.down ? { down: true } : {}),
         ...limp(m, n.body, k),
       };
     }),

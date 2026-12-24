@@ -374,3 +374,13 @@ One function in `setKit.ts` or `carryKit.ts`, standing on the ground at the orig
 `PartKit` merges it to one draw per material. No real lights (one slows the whole town): use
 `shine`. `packages/client/test/setKit.test.ts` checks its size and cost, and that every name a call
 uses exists. A person, piece or point that isn't there stops the call from loading, with the reason.
+
+## What clothes are made of
+
+Everything anybody wears is part of the body's sculpt (`render/sculpt/anatomy.ts`), so it tears and falls with
+it. On top of that each person has a picture of their clothes, made from the same shapes (`sculpt/paint.ts`):
+that is where thin things go (stitches, pockets, zips, belt loops). To add one, draw it in `anatomy.ts` where
+`fine.on` is set, and the picture has it. The cloth itself (denim, knit, leather, folds) is `sculpt/fabric.ts`;
+a new outfit picks its fabric in `fabricOf`. A wound turns the picture off where the body changed, and blood is
+drawn over it. See everybody: `/clothes.html?set=m|f|crew|rolled|calls&view=front|side|back&near=chest|legs&wound=1`.
+Check: `packages/client/test/clothes.test.ts`, in `npm run qa`.
