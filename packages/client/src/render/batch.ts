@@ -105,6 +105,7 @@ export class Batch {
       const m = new THREE.Mesh(merged, mat);
       m.castShadow = cast && !mat.transparent;
       m.receiveShadow = !mat.transparent;
+      m.renderOrder = (mat.userData.order as number | undefined) ?? 0;
       return m;
     };
     // The shared-colour piles hold most of the town, so each is cut into map tiles: a view only
@@ -256,7 +257,14 @@ function plainFlat(mat: THREE.Material): boolean | null {
   if (t.map || t.alphaMap || t.normalMap || t.bumpMap || t.lightMap || t.aoMap || t.emissiveMap) return null;
   if (t.displacementMap || t.vertexColors || t.wireframe) return null;
   if (t.transparent || t.opacity !== 1 || t.alphaTest !== 0 || t.side !== THREE.FrontSide) return null;
-  if (!t.depthWrite || !t.depthTest || !t.colorWrite || t.polygonOffset) return null;
+  if (
+    !t.depthWrite ||
+    !t.depthTest ||
+    !t.colorWrite ||
+    t.polygonOffset ||
+    t.depthFunc !== THREE.LessEqualDepth
+  )
+    return null;
   if (t.emissive.r + t.emissive.g + t.emissive.b > 0) return null;
   if (t.gradientMap !== toonGradient() || !t.fog || !t.toneMapped) return null;
   if (t.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return null;

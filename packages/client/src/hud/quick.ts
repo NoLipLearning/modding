@@ -77,22 +77,27 @@ export function drawQuick(
   bottom: number,
   /** The player's own talk key, as it is shown ("T" unless rebound). */
   talkKey = 'T',
+  /** Something is printed below the crosshair just now ("Not yet: ..."): the list stays above it. */
+  up = false,
 ): void {
   const lines = q.lines;
   if (!lines.length) return;
   const fresh = followUps(w);
   const sel = q.sel;
   const rowH = fs(24);
-  const y0 = Math.min(H / 2 + 6, bottom - (lines.length + 1) * rowH);
+  // At chest height: beside the crosshair it lay over the face of anybody a step to the right.
+  // Bigger letters need that room for the prompt below.
+  const y0 = Math.min(H / 2 + (up || fs(100) > 100 ? 6 : 76), bottom - (lines.length + 1) * rowH);
   // The key label's width (a rebound key can be longer than one letter): the other lines line up after it.
   ctx.font = `700 ${fs(18)}px ${DISPLAY}`;
   const indent = Math.max(28, ctx.measureText(`${talkKey}   `).width);
   const widest = indent + Math.max(...lines.map((id) => ctx.measureText(lineLabel(w, id)).width));
   // Clear of someone standing at talking distance, and a long line still ends on the screen.
   const x = Math.min(W / 2 + 104, W - widest - 40);
-  // A choice in a scene is waiting for the player: a dark panel keeps it readable over anything.
-  if (sceneChoices(w).length) {
-    ctx.fillStyle = 'rgba(0,0,0,.62)';
+  // A dark panel keeps the list readable over a shirt or a bright wall; darker for a choice that waits.
+  const choice = sceneChoices(w).length > 0;
+  if (choice || lines.length > 1) {
+    ctx.fillStyle = choice ? 'rgba(0,0,0,.62)' : 'rgba(0,0,0,.45)';
     ctx.beginPath();
     ctx.roundRect(x - 16, y0 - fs(26), widest + 32, (lines.length + 1) * rowH + fs(14), 8);
     ctx.fill();

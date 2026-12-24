@@ -72,6 +72,9 @@ const AMBER = '240,165,58';
  * short toast; failed ones turn red. The whole list shows with the Tab help list, and for a few
  * seconds when an objective changes.
  */
+/** How much bigger the mark of a line just finished starts out. */
+const POP = 0.3;
+
 export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: boolean): void {
   const obs = w.incident.objectives ?? [];
   if (!obs.length) return;
@@ -116,19 +119,21 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
     const pop = !isMeasuring() && age >= 0 && age < TICK_S ? 1 - age / TICK_S : 0;
     const mark = st === 'done' ? '✓' : st === 'failed' ? '✗' : ob.optional ? '◦' : '•';
     const base = st === 'done' ? '#7fd69a' : st === 'failed' ? '#ff8a84' : '#ffffff';
-    const alpha = st === 'active' ? (isCur ? 1 : 0.55) : 0.8;
+    const alpha = st === 'active' ? (isCur ? 1 : 0.8) : 0.9;
     const label = `${ob.text}${ob.optional && !ob.now && st === 'active' ? ' (optional)' : ''}`;
     const size = isCur ? 18 : 16;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.font = `${isCur ? 700 : 600} ${fs(size)}px ${DISPLAY}`;
     const tw = ctx.measureText(label).width + fs(17);
+    // Every line has a dark plate: bare grey words were lost over a bright sky or a sign.
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.beginPath();
+    if (isCur) ctx.roundRect(right - tw - 14, y - fs(19), tw + 22, fs(27), 4);
+    else ctx.roundRect(right - tw - 6, y - fs(17), tw + 14, fs(ROW), 3);
+    ctx.fill();
     if (isCur) {
-      // The one to do now: a dark plate with an amber edge.
-      ctx.fillStyle = 'rgba(0,0,0,.5)';
-      ctx.beginPath();
-      ctx.roundRect(right - tw - 14, y - fs(19), tw + 22, fs(27), 4);
-      ctx.fill();
+      // The one to do now has an amber edge.
       ctx.fillStyle = `rgb(${AMBER})`;
       ctx.fillRect(right - tw - 14, y - fs(19), 3, fs(27));
       // Stuck on it a while (plan W5): the plate pulses amber until something happens.
@@ -147,9 +152,10 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
       ctx.fill();
     }
     txt(ctx, label, right - fs(24), y, size, base, 'right', DISPLAY, isCur ? '700' : '600');
-    // The mark pops up bigger and settles, round its own middle: growing upwards it ran into REC.
-    const drop = fs(size) * 0.9 * pop * 0.35;
-    txt(ctx, mark, right, y + drop, Math.round(size * (1 + 0.9 * pop)), base, 'right', DISPLAY, '700');
+    // The mark pops up bigger and settles, round its own middle: growing upwards it ran into REC. No
+    // bigger than its own gap, or it covers the last letter of the line.
+    const drop = fs(size) * POP * pop * 0.35;
+    txt(ctx, mark, right, y + drop, Math.round(size * (1 + POP * pop)), base, 'right', DISPLAY, '700');
     ctx.restore();
   });
   const t = watch.toast;
