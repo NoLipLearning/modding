@@ -409,10 +409,11 @@ export function setListener(pos: Vec3, fwd: Vec3, up: Vec3): void {
 }
 
 /**
- * What placing a voice in the world costs it: measured in Chrome with speech-like noise, the panner takes 7 to 9 dB
- * off, so people two steps away were half as loud as the officer and the radio, whatever their recording was set to.
+ * What placing a voice in the world costs it. It was 2.2 (7 dB), from noise measured at one ear; taped as a player
+ * hears it (both ears, 48 kHz, whole calls, Dec 24) that put people 2 to 3 dB over the officer's and dispatch's plain
+ * talk. Everybody talks equally loud.
  */
-export const PLACED_MAKE_UP = 2.2;
+export const PLACED_MAKE_UP = 1.6;
 /**
  * Sounds people make without raising their voice, where the recording is louder than talk: how far each comes
  * down to be level with it (measured, Dec 23: a man out of breath was as loud as somebody shouting).
