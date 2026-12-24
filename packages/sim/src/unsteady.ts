@@ -132,7 +132,7 @@ export function reelPose(
     // Bent over with the heels of both hands in their eyes, rubbing, coughing.
     const k = Math.min(1, since / 0.25) * Math.min(1, left * 1.5);
     const rub = 0.16 * Math.sin(t * 11 + seed);
-    const to = [-2.3, 0.4 + rub, -2.05, -2.3, -0.4 + rub, -2.05];
+    const to = [-1.8 + rub, -0.4, -0.25, -1.8 - rub, 0.4, -0.25];
     for (let i = 0; i < 6; i++) out[6 + i]! += (to[i]! - out[6 + i]!) * k;
     const cough = Math.max(0, Math.sin(t * 2.3 + seed)) * Math.sin(t * 17);
     out[2]! += k * (0.3 + 0.1 * cough);
