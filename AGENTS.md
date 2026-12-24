@@ -130,6 +130,12 @@ can read it. Tools and how to read them: `docs/testing.md`.
   lines had a real recording and which fell back to the murmur.
 - **A change to how something looks** attaches before and after pictures taken the same way on the
   same machine.
+- **A quick picture check goes with every change a player could see (Eric, Dec 24).** Photograph the calls it
+  touches plus two others picked at random (six calls at most), lay them out on one sheet and look at it once,
+  whole frame: words over faces, things cut off, floating, sunk in, inside each other or out of place. Commands:
+  "Contact sheets" in `docs/testing.md`. Keep it to a few minutes: no full run of every call, no extra agents.
+  Fix what is clearly wrong and say what you caught. **Not sure if something is a fault? Show Eric the picture
+  and ask.**
 - **Something that happens many times in a shift** (shots, tases, arrivals) is tested many times,
   not once. Most leaks and slowdowns only show on the thirtieth repeat.
 

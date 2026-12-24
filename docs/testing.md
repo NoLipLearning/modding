@@ -149,6 +149,8 @@ A new line in the review needs a rule in `lies.ts` for when it would be untrue.
   `node tools/motion/sheets.mjs --out DIR` takes every call's opening from the eye and the side and one
   moment later on, then `python3 tools/motion/tile.py DIR OUTDIR` lays them out in labelled sheets.
   `still.mjs` takes one moment of one call.
+  For the quick check with each change add `--calls a,b,c` (six at most, about half a minute each). Start the still
+  server again after an edit, or the pictures show the old game.
 - **The flicker test**: `sheets.mjs --flicker` draws a frozen moment again with the camera a millimetre away
   and lists the patches that change (`flicker.jsonl`). `still` must be 0, or the test itself is at fault.
 

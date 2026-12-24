@@ -102,6 +102,7 @@ costs you time, in the form "do this, because that happened".
   already shouting as the reference (`tools/voice-studio/takes.py`, which also makes several takes of a line: `<key>-t2`, `-t3`). A hum in the voice clip is copied too, and the
   model then hangs on it for seconds and adds a stray syllable: 103 of one driver's 282 clips had that. Take the hum out of the clip first
   (`clean` in the list); `shape` in `engine.py` now refuses takes with holes or that start or stop mid-sound, which the word check can't hear.
+  Compare lengths after a redo too: a two word line came back with four seconds of breathing behind it and stalled its scene.
 - A passing sound check can be luck (Dec 23): the dialogue score passed on two hand-picked seeds while a typical stop had dispatch talking over
   people three times. New line lengths moved the timing and it failed. When a seeded check fails after a change of length, look at 20 seeds first.
 - Anything stuck on a head has to bend with it (Dec 23): faces are rubber now (`faceRig.ts`), so hats, glasses, beards and wounds hang from the
