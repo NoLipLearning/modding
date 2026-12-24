@@ -66,6 +66,14 @@ describe('force is force', () => {
       expect(headlineFor({ ...r, seed }).headline).not.toMatch(/Calm Voice|Uses Words|Without Incident/);
   });
 
+  test('a justified round or a missed dart is not a fist', () => {
+    const shot: SimEvent = { t: 5, type: 'shot', by: 'officer', weapon: 'pistol', from: v, dir: v, justified: true, reason: '', state: 'holding', hit: null }; // prettier-ignore
+    for (let seed = 0; seed < 20; seed++) {
+      const cover = computeReview(rec([shot, { t: 9, type: 'cuffed' }], { seed })).ia!.cover;
+      expect(cover).toMatch(/Force was used/);
+    }
+  });
+
   test('a round into a raccoon is not a shooting', () => {
     const shot: SimEvent = { t: 5, type: 'shot', by: 'officer', weapon: 'pistol', from: v, dir: v, justified: true, reason: '', state: 'holding', hit: null, critter: true }; // prettier-ignore
     const r = computeReview(rec([shot, { t: 9, type: 'cuffed' }]));
@@ -103,6 +111,19 @@ describe('who got hurt', () => {
     expect(r.items.filter(([t]) => t.startsWith('Shot a bystander'))).toHaveLength(1);
   });
 
+  test('a bystander the suspect wounded and the officer finished off is on the officer', () => {
+    const w = shop();
+    const c = w.civilians[0]!;
+    hitCivilian(w, c.id, 'torso', 30, 'driver');
+    run(w, 0.5);
+    for (let k = 0; k < 5; k++) {
+      hitCivilian(w, c.id, 'torso', 30, 'officer');
+      run(w, 0.5);
+    }
+    const r = computeReview(toRecording(w));
+    expect(r.items.filter(([t]) => t.startsWith('Shot a bystander'))).toHaveLength(1);
+  });
+
   test('the suspect does not "die in hospital" because a bystander was taken there', () => {
     for (let seed = 0; seed < 40; seed++) {
       const r = computeReview(
@@ -132,6 +153,15 @@ describe('who got hurt', () => {
         rec([{ t: 5, type: 'reveal', item: 'knife' }, { t: 7, type: 'stab', hit: true }, { t: 9, type: 'officerDown' }], { seed, intent: 'fight' }), // prettier-ignore
       );
       expect(r.ia!.fates[0]!.fate).toMatch(/at large|Never found/);
+    }
+  });
+
+  test('a man shot down after he hurt the officer is not "at large"', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const r = computeReview(
+        rec([{ t: 5, type: 'reveal', item: 'gun' } as SimEvent, { t: 7, type: 'down', pos: v, dead: false, ragdoll: true }, { t: 9, type: 'officerDown' }], { seed, intent: 'fight' }), // prettier-ignore
+      );
+      expect(r.ia!.fates[0]!.fate).not.toMatch(/at large|Never found/);
     }
   });
 

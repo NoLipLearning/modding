@@ -212,7 +212,10 @@ export function hitAgain(
       dead,
       by,
       weapon,
-      ...(winded ? {} : { again: true as const }),
+      // The first hit on them is already counted, but only against whoever gave it.
+      ...(!winded && world.events.some((e) => e.type === 'civilianHit' && e.id === id && e.by === by)
+        ? { again: true as const }
+        : {}),
     });
 }
 

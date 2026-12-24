@@ -94,6 +94,10 @@ const LINES = {
     'The {who} received a complimentary eye rinse, administered in advance.',
   ],
   tased: ['The {who} was tased as a courtesy.', "The {who} was briefly paused for everyone's safety."],
+  force: [
+    'Force was used. The department puts the amount at "some".',
+    'Force was used on the {who}, all of it the approved kind.',
+  ],
   clean: [
     'Nothing happened. Internal Affairs is suspicious.',
     'No force was used. The officer has been asked to explain himself.',
@@ -146,6 +150,9 @@ export function coverStory(rec: Recording, r: Omit<Review, 'ia'>): string {
   if (tases > 0) return say('tased');
   // Beanbags, fists and tackles: "no force was used" is a lie even this department can't print.
   if (ev.some((e) => e.type === 'beanbag' && e.hit && !e.critter)) return say('bystanderBeanbag');
-  if (r.verdict.tone !== 'none') return say('bystanderFist');
+  // Fists only when a fist or a tackle landed: a justified round or a missed dart is not "de-escalated by hand".
+  if (ev.some((e) => (e.type === 'punch' && e.by === 'officer' && e.hit) || (e.type === 'takedown' && e.ok)))
+    return say('bystanderFist');
+  if (r.verdict.tone !== 'none') return say('force');
   return say('clean');
 }

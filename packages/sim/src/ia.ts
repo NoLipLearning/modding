@@ -140,6 +140,8 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   // Him, not a bystander: they take whoever is worst.
   const toHospital = ev.some((e) => e.type === 'emsTransport' && e.patient === 'driver');
 
+  const shotDown = ev.some((e) => e.type === 'down' && !e.si && e.ragdoll);
+
   const fates: IaCard['fates'] = [];
   let fate: string;
   if (rec.serious) fate = rec.serious.fates[howHeEnded(r)];
@@ -149,7 +151,7 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
       'Deceased. The family has retained a lawyer with a billboard.',
     ]);
   // Put the officer down and was never caught: he didn't go "home to dinner" either.
-  else if (r.fled || (r.officerDown && armed && !r.cuffed))
+  else if (r.fled || (r.officerDown && armed && !r.cuffed && !r.injured && !toHospital && !shotDown))
     fate = pick(seed, 'fled', [
       'Still at large. Posted your bodycam footage with a laughing emoji.',
       'Never found. Rumored to be running a food truck two towns over.',

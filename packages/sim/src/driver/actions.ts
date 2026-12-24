@@ -28,6 +28,7 @@ export function setState(world: World, s: DriverState): void {
   if (tied(d) && (s === 'flee' || s === 'kneeling' || s === 'prone')) s = 'hands_up';
   if (d.state === s) return;
   if (d.state === 'cuffed' && s === 'down') d.inCuffs = true;
+  else if (s !== 'down') delete d.inCuffs;
   // Knocked flat while still reeling from a shot: that is the fall it was going to end in. (Left on, it
   // dropped him a second time, out of nowhere, once he had fought his way back up.)
   if (s === 'down' || s === 'prone' || s === 'tased') delete d.fight?.hurt;
