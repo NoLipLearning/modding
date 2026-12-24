@@ -97,6 +97,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, k)),
     // Things that lie where they are: passed through as they stand.
     ...(a.reels ? { reels: a.reels } : {}),
+    ...(a.limps ? { limps: a.limps } : {}),
     ...(a.strips ? { strips: a.strips } : {}),
     ...(a.fleet ? { fleet: lerpFleet(a.fleet, b.fleet, k) } : {}),
     ...(a.crashes ? { crashes: a.crashes.map((c) => ({ ...c, age: c.age + (t - a.t) })) } : {}),

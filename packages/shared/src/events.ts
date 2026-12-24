@@ -256,6 +256,8 @@ export type SimEvent =
         dead?: boolean;
       }
     >
+  /** Somebody who was thrown lands on a car: the hood, the windshield, the roof. `speed` is how hard. */
+  | E<'carThump', { who: string; speed: number; at: { x: number; y: number; z: number }; dead?: boolean }>
   | E<'violation', { id: string }>
   | E<'pullingOver', { id: string }>
   /** Plan 16 N7: an ambient driver leans on the horn (blocked), and a rare, minor road-rage outburst. */
@@ -546,6 +548,7 @@ export const SIM_EVENT_TYPES = [
   'carRadio',
   'carCrash',
   'carHit',
+  'carThump',
   'violation',
   'pullingOver',
   'carHonk',

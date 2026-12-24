@@ -377,10 +377,14 @@ export const downPose = (z?: TasedFrame): readonly number[] =>
 /** For `applyLivePose`: the shaking that goes with it. */
 export const shaking = (z?: TasedFrame): { tased?: number } => (z ? { tased: z.for } : {});
 
-/** For `applyLivePose`: stumbling, for anybody a car (or anything else) knocked off balance. */
-export const reeled = (f: Frame, id: string | undefined): { reel?: readonly [number, number] } => {
+/** For `applyLivePose`: stumbling, for anybody a car (or anything else) knocked off balance, and limping after. */
+export const reeled = (
+  f: Frame,
+  id: string | undefined,
+): { reel?: readonly [number, number]; limp?: 'L' | 'R' } => {
   const r = id === undefined ? undefined : f.reels?.[id];
-  return r ? { reel: r } : {};
+  const l = id === undefined ? undefined : f.limps?.[id];
+  return { ...(r ? { reel: r } : {}), ...(l ? { limp: l } : {}) };
 };
 
 /** How long a tased face shakes. */

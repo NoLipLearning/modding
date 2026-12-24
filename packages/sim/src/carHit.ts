@@ -6,13 +6,14 @@ import { SHOT_YELPS, painOf, yelp } from './driver/yelps';
 import { officerFistsOf } from './fists';
 import { officerFalls } from './officerDown';
 import { collide } from './player';
+import { OFF_CAR_S, limpNearCars, onCar } from './limpCars';
 import { P, SUBSTEPS, TICK, type Ragdoll } from './ragdoll/body';
 import { startRagdoll } from './ragdoll/control';
-import { applyImpulse, cartwheel, pushBody } from './ragdoll/forces';
+import { applyImpulse, cartwheel } from './ragdoll/forces';
 import { walkerId } from './raycast';
 import { geometryNow } from './stopCar';
 import { asSuspect } from './suspects';
-import { DT, type Driver, type Vehicle, type World } from './types';
+import { DT, type Driver, type Frame, type Vehicle, type World } from './types';
 import { CAR_HALF } from './vehicle';
 
 /**
@@ -22,7 +23,7 @@ import { CAR_HALF } from './vehicle';
  *  - barely moving (under `tap`): people are solid, the car stops against them;
  *  - a tap: they stumble out of the way, arms going, and stay on their feet;
  *  - a hit: they go limp and fly, over the hood if it was fast enough, and get up again if they lived;
- *  - whoever is limp is rolled, carried or shoved by any car that meets them (`rollBodies`).
+ *  - whoever is limp meets the car's own shape: over the hood, off the windshield, down the side (`limpCars.ts`).
  */
 export const CAR_HIT = {
   /** Metres a second: below `tap` nothing happens, from `hit` they fly (about 9 mph). */
@@ -30,12 +31,17 @@ export const CAR_HIT = {
   hit: 4,
   /** Clipped by the side of a car going past instead of its nose. */
   sideHit: 10,
+  /** From this fast, one in so many is thrown clear of the car instead of going over it. */
+  launchFrom: 5.5,
+  launch: 0.12,
   /** This fast kills. */
   kill: 16,
   /** Half a person's width. */
   person: 0.3,
   /** How long a stumble lasts. */
   reel: 0.9,
+  /** How long they limp once they are up. */
+  limp: 25,
   /** Seconds on the ground before getting up. */
   out: 3.2,
   /** A car never takes an officer below this. */
@@ -44,6 +50,8 @@ export const CAR_HIT = {
 
 /** Somebody knocked off balance: carried along at (vx, vz) and dying down until `until`. */
 export type Reel = { at: number; until: number; vx: number; vz: number };
+
+const H = TICK / SUBSTEPS;
 
 type Kind = 'suspect' | 'civ' | 'walker' | 'medic' | 'fire' | 'officer' | 'handler';
 type OnFoot = { id: string; kind: Kind; i: number; pos: Vec3 };
@@ -116,7 +124,7 @@ export function strikePeople(world: World, car: Vehicle): boolean {
     collide(p.pos, r, geometryNow(world).solids, world.level.bounds);
     const got = (p.pos.x - was.x) * dir.x + (p.pos.z - was.z) * dir.z;
     if (v >= (front ? CAR_HIT.hit : CAR_HIT.sideHit)) {
-      throwPerson(world, car, p, front, side, v, dir);
+      throwPerson(world, car, p, front, side, v, dir, front ? Math.min(1, Math.abs(lx) / half.x) : 1);
       if (player) car.speed *= 0.88;
       else if (car.rail === undefined) car.speed *= 0.3;
       continue;
@@ -217,10 +225,10 @@ function throwPerson(
   side: number,
   v: number,
   dir: { x: number; z: number },
+  off: number,
 ): void {
   const hard = front ? v : v * 0.5;
-  const go = Math.min(11, hard * 0.85);
-  const vel = { x: dir.x * go, y: Math.min(4.6, 0.7 + hard * 0.27), z: dir.z * go };
+  const vel = { x: dir.x, y: 0.5, z: dir.z };
   // The leg nearer the middle of the car is the one it takes.
   const at = side > 0 ? P.kneeR : P.kneeL;
   const dmg = Math.min(200, (hard / CAR_HIT.kill) ** 2 * 100);
@@ -229,7 +237,7 @@ function throwPerson(
   let dead = false;
   switch (p.kind) {
     case 'suspect':
-      dead = throwSuspect(world, p.i, vel, at, dmg);
+      dead = throwSuspect(world, p.i, at, dmg);
       break;
     case 'officer':
       throwOfficer(world, p.i, vel, at, dmg, car);
@@ -239,38 +247,56 @@ function throwPerson(
       hitCivilian(world, p.id, 'leg', dmg, by, 'car', { part: 7, dir: vel, thrown: { vel, at }, dead });
       if (p.kind === 'civ' && !dead) world.civilians[p.i]!.sore = side > 0 ? 'R' : 'L';
   }
-  // Head over heels, arms anywhere: no two of them go the same way.
   const rd =
     p.kind === 'suspect' ? (p.i ? world.extras[p.i - 1]! : world.driver).ragdoll : world.bodies?.[p.id]?.rd;
-  if (rd) {
-    const rng = world.rngFx;
-    cartwheel(
-      rd,
-      dir.x,
-      dir.z,
-      Math.min(9, 2.5 + hard * 0.5) * rng.range(0.8, 1.15),
-      side * rng.range(-1, 4),
-    );
-    for (const hand of [P.handL, P.handR, P.footL, P.footR])
-      applyImpulse(
-        rd,
-        hand,
-        { x: rng.range(-1, 1), y: rng.range(0, 1), z: rng.range(-1, 1) },
-        rng.range(1, 3.5),
-      );
-  }
+  if (rd) sweep(world, rd, dir, side, hard, off);
+  if (!dead && p.kind !== 'suspect' && p.kind !== 'civ')
+    (world.limps ??= {})[p.id] = {
+      leg: side > 0 ? 'R' : 'L',
+      until: world.t + CAR_HIT.out + CAR_HIT.limp,
+    };
   note(world, car, p, 'hit', v, dir, dead);
 }
 
-/** The whole body goes at `vel`, and the leg that was hit goes ahead of it. */
-function fling(rd: Ragdoll, vel: Vec3, at: number): void {
-  const speed = Math.hypot(vel.x, vel.y, vel.z);
-  pushBody(rd, vel, speed);
-  applyImpulse(rd, at, vel, speed * 0.6);
+/**
+ * What the bumper does to a body: it takes the legs, and the rest of them is still where it was. So they fold
+ * down onto the hood, and the car itself does the rest (`limpCars.ts`): windshield, roof, and off. Now and
+ * then the bumper catches them just right and throws them clear, and a corner spins them away to the side.
+ */
+function sweep(
+  world: World,
+  rd: Ragdoll,
+  dir: { x: number; z: number },
+  side: number,
+  hard: number,
+  off: number,
+): void {
+  const rng = world.rngFx;
+  const corner = off > 0.7;
+  const clear = !corner && hard > CAR_HIT.launchFrom && rng.next() < CAR_HIT.launch;
+  const go = hard * (clear ? rng.range(1.5, 1.75) : corner ? rng.range(0.4, 0.6) : rng.range(0.25, 0.5));
+  const up = clear ? 2.4 + hard * rng.range(0.2, 0.32) : rng.range(1.9, 2.7) + hard * 0.06;
+  // Off a corner they go out to the side they were standing on.
+  const out = corner ? side * hard * rng.range(0.1, 0.28) : rng.range(-0.8, 0.8);
+  // The usual speed limit on a limp body would take the turn out of them: a car is faster than that.
+  rd.style = { ...rd.style, maxSpeed: 26 };
+  const v = [dir.x * go + dir.z * out, Math.min(5.4, up), dir.z * go - dir.x * out];
+  for (let o = 0; o < rd.pos.length; o++) rd.prev[o] = rd.pos[o]! - v[o % 3]! * H;
+  const over = Math.min(11, 3 + hard * 0.5) * rng.range(0.8, 1.2);
+  // Feet first from under them, the head back toward the car; thrown clear, either way over.
+  const way = clear && rng.next() < 0.5 ? 1 : -1;
+  cartwheel(rd, dir.x * way, dir.z * way, over, side * (corner ? rng.range(3, 8) : rng.range(-2, 4)));
+  for (const hand of [P.handL, P.handR, P.footL, P.footR])
+    applyImpulse(
+      rd,
+      hand,
+      { x: rng.range(-1, 1), y: rng.range(0, 1), z: rng.range(-1, 1) },
+      rng.range(1, 3.5),
+    );
 }
 
 /** Returns true when it killed him. */
-function throwSuspect(world: World, i: number, vel: Vec3, at: number, dmg: number): boolean {
+function throwSuspect(world: World, i: number, at: number, dmg: number): boolean {
   return asSuspect(world, i, () => {
     const d = world.driver;
     d.hp -= dmg;
@@ -280,7 +306,6 @@ function throwSuspect(world: World, i: number, vel: Vec3, at: number, dmg: numbe
     if (d.hp < 50) d.wounded = true;
     dropGun(world);
     const ragdoll = startRagdoll(world, 'fall');
-    if (d.ragdoll) fling(d.ragdoll, vel, at);
     const pos = { x: d.pos.x, y: d.pos.y + 0.9, z: d.pos.z };
     if (d.hp <= 0) {
       d.deadLogged = true;
@@ -319,7 +344,7 @@ function throwOfficer(world: World, i: number, vel: Vec3, at: number, dmg: numbe
 /** A suspect who still has somewhere to be fights his way back up, limping. */
 function getUps(world: World): void {
   [world.driver, ...world.extras].forEach((d, i) => {
-    if (d.floored === undefined || world.t < d.floored) return;
+    if (d.floored === undefined || world.t < d.floored || (d.ragdoll && onCar(d.ragdoll))) return;
     delete d.floored;
     if (d.state !== 'prone' || d.intent === 'comply' || d.hp <= 25) return;
     asSuspect(world, i, () => {
@@ -329,100 +354,30 @@ function getUps(world: World): void {
   });
 }
 
-/** How high a car is at `lz` metres ahead of its middle: hood, cabin, trunk. */
-function topOf(car: Vehicle, lz: number): number {
-  // The metal, and half a body's thickness on top of it.
-  if (car.engine) return 2.8;
-  if (car.ambulance) return lz > 1.3 ? 1.1 : 2.3;
-  return lz > 0.95 ? 1 : lz < -1.65 ? 1.06 : 1.62;
-}
-/** Below this a part goes under the car instead of being pushed by it. */
-const CLEARANCE = 0.24;
-const H = TICK / SUBSTEPS;
-
-/** Cars are solid to limp bodies: they roll over the hood, slide off it, or are shoved along. */
-function rollBody(world: World, rd: Ragdoll): void {
-  const { pos, prev } = rd;
-  for (const car of world.cars) {
-    const half = car.half ?? CAR_HALF;
-    const px = pos[P.pelvis * 3]! - car.pos.x;
-    const pz = pos[P.pelvis * 3 + 2]! - car.pos.z;
-    const moving = Math.abs(car.speed) > 0.2;
-    if (Math.hypot(px, pz) > half.z + 2 || (rd.sleeping && !moving)) continue;
-    const s = Math.sin(car.yaw);
-    const c = Math.cos(car.yaw);
-    const cvx = s * car.speed;
-    const cvz = c * car.speed;
-    const way = Math.sign(car.speed) || 1;
-    let under = false;
-    for (let o = 0; o < pos.length; o += 3) {
-      const dx = pos[o]! - car.pos.x;
-      const dz = pos[o + 2]! - car.pos.z;
-      const lx = dx * c - dz * s;
-      const lz = dx * s + dz * c;
-      if (Math.abs(lx) > half.x || Math.abs(lz) > half.z) continue;
-      const y = pos[o + 1]! - car.pos.y;
-      const top = topOf(car, lz);
-      if (y > top) continue;
-      if (y < CLEARANCE) {
-        under = true;
-        continue;
-      }
-      rd.sleeping = false;
-      rd.calmTime = 0;
-      const vx = (pos[o]! - prev[o]!) / H;
-      const vy = (pos[o + 1]! - prev[o + 1]!) / H;
-      const vz = (pos[o + 2]! - prev[o + 2]!) / H;
-      const up = top - y;
-      const nose = half.z - lz * way;
-      const flank = half.x - Math.abs(lx);
-      let [nx, ny, nz] = [vx, vy, vz];
-      // Whatever is over the bumper rides up onto it.
-      if (up <= flank && (up <= nose + 0.35 || !moving)) {
-        pos[o + 1] = pos[o + 1]! + Math.min(up, 0.3);
-        ny = Math.max(vy, moving ? Math.min(2.2, Math.abs(car.speed) * 0.2) : 0);
-        // The paint drags them along a little.
-        nx = vx + (cvx - vx) * 0.12;
-        nz = vz + (cvz - vz) * 0.12;
-      } else if (nose <= flank) {
-        const out = Math.min(nose, 0.5) * way;
-        pos[o] = pos[o]! + s * out;
-        pos[o + 2] = pos[o + 2]! + c * out;
-        nx = cvx * 1.05;
-        nz = cvz * 1.05;
-      } else {
-        const out = Math.min(flank, 0.3) * (lx < 0 ? -1 : 1);
-        pos[o] = pos[o]! + c * out;
-        pos[o + 2] = pos[o + 2]! - s * out;
-        const into = (vx * c - vz * s) * Math.sign(out);
-        if (into < 0) {
-          nx -= c * into * Math.sign(out);
-          nz += s * into * Math.sign(out);
-        }
-      }
-      prev[o] = pos[o]! - nx * H;
-      prev[o + 1] = pos[o + 1]! - ny * H;
-      prev[o + 2] = pos[o + 2]! - nz * H;
-    }
-    // Run over where they lie: every wheel gives them a thump.
-    if (under && Math.abs(car.speed) > 1.5 && world.rngFx.next() < 0.3) {
-      const i = world.rngFx.pick([P.head, P.pelvis, P.kneeL, P.kneeR, P.handL, P.handR]);
-      applyImpulse(rd, i, { x: cvx * 0.1, y: 1, z: cvz * 0.1 }, Math.min(3, 1 + Math.abs(car.speed) * 0.2));
-    }
-  }
-}
-
 /** One tick, once every car has moved. `updateCars` has already dealt with the cars that are driven. */
 export function updateCarHits(world: World): void {
   for (const car of world.cars) if (car.rail !== undefined) strikePeople(world, car);
   stepReels(world);
+  for (const [id, l] of Object.entries(world.limps ?? {})) if (world.t >= l.until) delete world.limps![id];
   getUps(world);
-  for (const b of Object.values(world.bodies ?? {})) rollBody(world, b.rd);
-  for (const d of [world.driver, ...world.extras]) if (d.ragdoll) rollBody(world, d.ragdoll);
+  // An officer is not back on their feet while they are still on somebody's hood.
+  world.officers.forEach((o, i) => {
+    const rd = world.bodies?.[`officer:${i}`]?.rd;
+    if (o.down?.winded && rd && onCar(rd)) o.down.until = Math.max(o.down.until, world.t + OFF_CAR_S);
+  });
+  for (const [id, b] of Object.entries(world.bodies ?? {}))
+    limpNearCars(world, id, b.rd, b.upAt === undefined && !id.startsWith('officer:'));
+  [world.driver, ...world.extras].forEach(
+    (d, i) => d.ragdoll && limpNearCars(world, `suspect:${i}`, d.ragdoll, d.hp <= 0),
+  );
 }
 
 /** For the picture: how long each has been reeling, and how much of it is left (1 to 0). */
-export function reelFrame(world: World): { reels?: Record<string, [since: number, left: number]> } {
+export function reelFrame(world: World): Pick<Frame, 'reels' | 'limps'> {
+  const limps = Object.entries(world.limps ?? {}).map(([id, l]) => [id, l.leg] as const);
+  return { ...(limps.length ? { limps: Object.fromEntries(limps) } : {}), ...reelsNow(world) };
+}
+function reelsNow(world: World): Pick<Frame, 'reels'> {
   if (!world.reels) return {};
   const cm = (n: number) => Math.round(n * 1000) / 1000;
   return {

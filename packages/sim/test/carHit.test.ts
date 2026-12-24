@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { addOfficer, createWorld, emptyInput, step, type World } from '../src/index';
 import { restore, snapshot } from '../src/snapshot';
+import { PARTICLE_RADIUS } from '../src/ragdoll/body';
+import { carGap, carSolid } from '../src/ragdoll/carSolid';
 import { newCar } from '../src/vehicle';
 import { CATALOG } from './content';
 
@@ -73,4 +75,59 @@ test('co-op: joined in mid-air, both see the same fall', () => {
   expect(w.bodies?.[civ.id]).toBeDefined();
   expect(other.frames.at(-1)!.civilians).toEqual(w.frames.at(-1)!.civilians);
   expect(other.frames.at(-1)!.driver).toEqual(w.frames.at(-1)!.driver);
+});
+
+/** Eric, Dec 23: "make sure when the car is hitting them they aren't levitating", and that the body meets the car. */
+test('nobody floats: they land on the car, and in the air they only ever fall', () => {
+  let hits = 0;
+  let met = 0;
+  let held = 0;
+  let flung = 0;
+  for (const gas of [1, 0, -1])
+    for (const speed of [6, 9, 12, 16])
+      for (let seed = 1; seed <= 6; seed++) {
+        const w = field(seed);
+        const mate = w.officers[1]!;
+        drive(w, mate.pos, speed);
+        const car = w.cars[0]!;
+        let touched = false;
+        let high = 0;
+        let was: { y: number; vy: number } | undefined;
+        for (let i = 0; i < 75; i++) {
+          step(w, { ...emptyInput(w), move: { x: 0, z: i > 4 ? gas : 0 } });
+          const p = w.bodies?.['officer:1']?.rd.pos;
+          if (!p) continue;
+          const gap = carGap(carSolid(car), p);
+          const low = Math.min(...PARTICLE_RADIUS.map((r, k) => p[k * 3 + 1]! - r));
+          const y = p.reduce((n, v, o) => (o % 3 === 1 ? n + v / PARTICLE_RADIUS.length : n), 0);
+          const vy = was ? (y - was.y) * 30 : 0;
+          if (gap < 0.03) touched = true;
+          // Nothing under them and nothing touching them: whatever is not falling is floating.
+          if (was && i > 6 && low > 0.06 && gap > 0.06 && vy - was.vy > -0.1) held++;
+          was = { y, vy };
+          high = Math.max(high, y);
+        }
+        hits++;
+        if (touched) met++;
+        if (high > 1.9) flung++;
+      }
+  // Before this, a car that braked never touched them at all: they flew along in front of it.
+  expect(met / hits).toBeGreaterThan(0.8);
+  expect(held / hits).toBeLessThan(0.5);
+  // Now and then somebody is launched right off the car, and most are not.
+  expect(flung / hits).toBeGreaterThan(0.1);
+  expect(flung / hits).toBeLessThan(0.7);
+});
+
+test('nobody ends up lying on a parked car, or gets to their feet on one', () => {
+  for (let seed = 1; seed <= 8; seed++) {
+    const w = field(seed);
+    const mate = w.officers[1]!;
+    drive(w, mate.pos, 9);
+    for (let i = 0; i < 330; i++) step(w, { ...emptyInput(w), move: { x: 0, z: i < 75 ? -1 : 0 } });
+    expect(mate.down ?? false).toBe(false);
+    const car = w.cars[0]!;
+    expect(Math.abs(mate.pos.x - car.pos.x) > 0.9 || Math.abs(mate.pos.z - car.pos.z) > 2.3).toBe(true);
+    expect(w.limps?.['officer:1']).toBeDefined();
+  }
 });

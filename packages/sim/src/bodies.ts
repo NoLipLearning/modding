@@ -8,7 +8,7 @@ import { applyImpulse, pushBody, twitch } from './ragdoll/forces';
 import { ragdollSkeleton } from './ragdoll/skeleton';
 import { stepRagdoll } from './ragdoll/solver';
 import { POSES, forwardKinematics, type Skeleton } from './skeleton';
-import { geometryNow } from './stopCar';
+import { OFF_CAR_S, limpAmong, onCar } from './limpCars';
 import { tasedPose } from './tased';
 import type { LimpBody, World } from './types';
 import type { Ragdoll } from './ragdoll/body';
@@ -294,12 +294,15 @@ export function stepBodies(world: World): void {
       continue;
     }
     const { rd } = b;
+    // Nobody gets to their feet on a car: they have to come off it first.
+    if (b.upAt !== undefined && onCar(rd)) b.upAt = Math.max(b.upAt, world.t + OFF_CAR_S);
     if (b.upAt !== undefined && world.t >= b.upAt && rise(world, rd, world.t - b.upAt)) {
       standUp(world, id, rd);
       continue;
     }
     if (rd.sleeping) continue;
-    stepRagdoll(rd, TICK, world.t, geometryNow(world).colliders, world.level.bounds, world.rngFx, hill);
+    const { colliders, cars } = limpAmong(world, rd);
+    stepRagdoll(rd, TICK, world.t, colliders, world.level.bounds, world.rngFx, hill, cars);
     const x = rd.pos[P.pelvis * 3]!;
     const z = rd.pos[P.pelvis * 3 + 2]!;
     p.who.pos.x = x;

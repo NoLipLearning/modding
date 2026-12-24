@@ -1,6 +1,7 @@
 import type { Aabb2, Box } from '@ci/shared';
 import { BODY_SCALE } from '../skeleton';
 import type { Rng } from '../rng';
+import { meetCars, type CarSolid } from './carSolid';
 import {
   CONSTRAINTS,
   ITERATIONS,
@@ -414,8 +415,10 @@ export function stepRagdoll(
   bounds: Aabb2,
   _rng: Rng,
   ground?: GroundHeight,
+  cars?: readonly CarSolid[],
 ): void {
   if (rd.sleeping) return;
+  if (rd.onCar !== undefined) rd.onCar++;
   const { pos, prev, style } = rd;
   const h = dt / SUBSTEPS;
   const px = pos[P.pelvis * 3]!,
@@ -475,6 +478,7 @@ export function stepRagdoll(
       collide(rd, boxes, bounds, budget, contact, ground);
     }
     contactResponse(rd, contact);
+    if (cars?.length) meetCars(rd, cars, s);
     // Constraints and collisions can also add speed; keep every particle under the style's cap.
     for (let o = 0; o < pos.length; o += 3) {
       const vx = pos[o]! - prev[o]!,

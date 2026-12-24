@@ -1,5 +1,5 @@
 import { heightAt, type Vec3, type Zone } from '@ci/shared';
-import { geometryNow } from '../stopCar';
+import { limpAmong } from '../limpCars';
 import { DT, type World } from '../types';
 import { forwardKinematics } from '../skeleton';
 import { driverSkeleton } from '../raycast';
@@ -302,7 +302,8 @@ export function updateRagdollFollow(w: World): void {
   if (tantrum) tantrumSpin(w);
   if (tantrum && d.t < DT * 1.5) driverSay(w, "I'm not resisting! I'm SPINNING!", true);
   const hill = w.level.terrain ? (x: number, z: number) => heightAt(w.level, x, z) : undefined;
-  stepRagdoll(rd, DT, w.t, geometryNow(w).colliders, w.level.bounds, w.rngFx, hill);
+  const { colliders, cars } = limpAmong(w, rd);
+  stepRagdoll(rd, DT, w.t, colliders, w.level.bounds, w.rngFx, hill, cars);
   const px = rd.pos[P.pelvis * 3]!;
   const pz = rd.pos[P.pelvis * 3 + 2]!;
   d.pos = { x: px, y: heightAt(w.level, px, pz), z: pz };

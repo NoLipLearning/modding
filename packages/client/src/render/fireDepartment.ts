@@ -331,6 +331,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
           lookAt: null,
           armsHeld: !legs || m.act !== 'run',
           ...(f.reels?.[`fire:${i}`] ? { reel: f.reels[`fire:${i}`]! } : {}),
+          ...(f.limps?.[`fire:${i}`] ? { limp: f.limps[`fire:${i}`]! } : {}),
         });
       h.update(f.t);
       const y = yelling.get(i);

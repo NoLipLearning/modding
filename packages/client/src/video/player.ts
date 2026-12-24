@@ -326,6 +326,7 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'aid' ||
       e.type === 'drip' ||
       e.type === 'critterHit' ||
+      e.type === 'carThump' ||
       (e.type === 'taser' && !d.wires) ||
       (e.type === 'spray' && !d.mist)
     )
@@ -404,6 +405,9 @@ export function createVideoPlayer(d: VideoDeps) {
       if (e.kind === 'hit') sfx.kick(at);
       if (e.kind === 'hit' && !e.dead && e.who !== `officer:${camIdx}`)
         sfx.voice(['fear_squeal', 'hit_yelp_sharp', 'pain_high_voice'], at, 1, 0.3);
+    } else if (e.type === 'carThump') {
+      sfx.kick(e.at);
+      sfx.thud(e.at);
     } else if (e.type === 'door') {
       const dr = level.doors?.find((x) => x.id === e.id);
       const at = dr ? { ...dr.hinge, y: 1 } : undefined;

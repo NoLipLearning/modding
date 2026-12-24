@@ -251,6 +251,8 @@ export function createPlay(d: PlayDeps) {
   /** Where recent hits on this officer came from (the red which-side arcs). */
   let hitMarks: HitMark[] = [];
   let flash = 0;
+  /** When somebody last cried out landing on a car. */
+  let lastOof = -9;
   let testInput: Partial<PlayerInput> = {};
   /** Test only (proof pictures): the sim stops moving on its own; `advance` still steps it. */
   let frozen = false;
@@ -1295,6 +1297,17 @@ export function createPlay(d: PlayDeps) {
         }
         break;
       }
+      case 'carThump':
+        // Onto the hood, off the windshield: sheet metal, and them.
+        sfx.kick(e.at);
+        sfx.thud(e.at);
+        if (e.speed > 6) sfx.crash(e.at);
+        gore.applyEvent(e, d.views.driver);
+        if (!e.dead && Math.abs(w.t - lastOof) > 1 && e.who !== `officer:${net ? net.me : 0}`) {
+          lastOof = w.t;
+          quietVoice(['hit_yelp_sharp', 'pain_high_voice'], e.at, 0.8, 0.3);
+        }
+        break;
       case 'spiked':
         sfx.tyre({ ...e.pos, y: 0.3 });
         break;
