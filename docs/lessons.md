@@ -243,3 +243,6 @@ costs you time, in the form "do this, because that happened".
   `ragdoll/body.ts` must match the drawn body, and every drawn person goes through `offFloor` in `humanView.ts` last, which lifts and bends them out of
   the floor. Anybody new on a call is placed with `freeSpot`, and two people who work side by side call `makeRoom` (`personalSpace.ts`).
   `offFloor.test.ts` and `apart.qa.test.ts` measure it, on the drawn skin.
+- Walls, furniture and gestures (Dec 24): `offWalls.ts` keeps drawn arms and guns out of walls, counters and cars (`setWalls` on every new level,
+  `setCarsAt` every picture), and `standClear` in `personalSpace.ts` steps people out of furniture they were left standing in. A pose that starts with
+  the hand inside the head gets thrown by `armClear`, so fix the pose's own angles: `posesClear.test.ts` measures them with that switched off.

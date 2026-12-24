@@ -1,5 +1,9 @@
-import type { Vec3 } from '@ci/shared';
+import type { Aabb2, Vec3 } from '@ci/shared';
+import { solidsNearPoint } from './colliderGrid';
+import { onGurney } from './ems';
 import { walkable } from './nav';
+import { collide } from './player';
+import { geometryNow } from './stopCar';
 import { DT, type World } from './types';
 
 /** Two people with these big heads stand at least this far apart (m), or they are inside each other. */
@@ -36,5 +40,104 @@ export function makeRoom(world: World, a: Vec3, b: Vec3, room = ELBOW_ROOM): voi
   ] as const) {
     const to = { x: p.x + dx * k, y: p.y, z: p.z + dz * k };
     if (walkable(world.level, p, to)) Object.assign(p, { x: to.x, z: to.z });
+  }
+}
+
+/** How much room somebody takes up on the floor (m), and how far from the hips a lying body still is one. */
+const BODY = 0.26;
+const LYING = 0.55;
+/** Sitting, lying or leaning on it because the call has them there. */
+const ON_IT: readonly string[] = [
+  'sit',
+  'slouch',
+  'sitForward',
+  'sitCross',
+  'lean',
+  'leanOver',
+  'lie',
+  'sitFloor',
+];
+
+const inside = (s: Aabb2, x: number, z: number, r: number) =>
+  x > s.minX - r && x < s.maxX + r && z > s.minZ - r && z < s.maxZ + r;
+
+/** The way out of the furniture somebody is standing in: the side they face, if there is room for them there. */
+function wayOut(solids: readonly Aabb2[], p: Vec3, yaw: number): { x: number; z: number } | null {
+  const s = solids.find((b) => inside(b, p.x, p.z, 0));
+  if (!s) return null;
+  const r = BODY + 0.02;
+  let best: { x: number; z: number } | null = null;
+  let least = Infinity;
+  for (const [x, z] of [
+    [s.minX - r, p.z],
+    [s.maxX + r, p.z],
+    [p.x, s.minZ - r],
+    [p.x, s.maxZ + r],
+  ] as const) {
+    if (solids.some((b) => inside(b, x, z, BODY))) continue;
+    const far = Math.hypot(x - p.x, z - p.z);
+    const cost = far - 0.6 * (((x - p.x) * Math.sin(yaw) + (z - p.z) * Math.cos(yaw)) / (far || 1));
+    if (cost < least) [least, best] = [cost, { x, z }];
+  }
+  return best;
+}
+
+/** People stand outside the edges a player is kept in: on a neighbour's side of a wall, say. */
+const ANYWHERE = { minX: -Infinity, maxX: Infinity, minZ: -Infinity, maxZ: Infinity };
+type Placed = { pos: Vec3; yaw: number; stage?: { body?: string; move?: unknown } };
+
+/**
+ * Nobody stands, kneels or lies in a wall, a table or the sofa they just got up from: whoever does takes a
+ * quick step out of it (Eric, Dec 24). Walking people already go round things; this is for the ones who are
+ * put somewhere, get up, or go down where they are. Straight there on the first tick of a call.
+ */
+function stepOut(world: World, p: Placed, lying: boolean): void {
+  if (p.pos.y < -1 || p.stage?.move) return;
+  const near = solidsNearPoint(geometryNow(world).solids, p.pos.x, p.pos.z, 1.2);
+  if (!near.length) return;
+  let to = wayOut(near, p.pos, p.yaw);
+  if (!to) {
+    // Beside it, but too close; a body on the floor is long.
+    const [sx, cx] = [Math.sin(p.yaw) * LYING, Math.cos(p.yaw) * LYING];
+    to = { x: p.pos.x, z: p.pos.z };
+    for (const k of lying ? [0, 1, -1] : [0]) {
+      const at = { x: p.pos.x + sx * k, y: 0, z: p.pos.z + cx * k };
+      const out = { ...at };
+      collide(out, BODY, near, ANYWHERE);
+      to.x += out.x - at.x;
+      to.z += out.z - at.z;
+    }
+    // Out of one thing and into the next: better left where they are.
+    if (near.some((b) => inside(b, to!.x, to!.z, BODY - 0.02))) return;
+  }
+  const [dx, dz] = [to.x - p.pos.x, to.z - p.pos.z];
+  const d = Math.hypot(dx, dz);
+  if (d < 0.005) return;
+  const k = world.tick <= 1 ? 1 : Math.min(1, (ASIDE * DT) / d);
+  p.pos.x += dx * k;
+  p.pos.z += dz * k;
+}
+
+const FLOORED: readonly string[] = ['prone', 'cuffed'];
+export function standClear(world: World): void {
+  for (const c of world.civilians) {
+    if (
+      c.fighter ||
+      c.path.length ||
+      c.state === 'gone' ||
+      c.state === 'down' ||
+      world.bodies?.[c.id] ||
+      onGurney(world, c.id)
+    )
+      continue;
+    if (c.state === 'idle' && ON_IT.includes(c.stage?.body ?? '')) continue;
+    stepOut(world, c, false);
+  }
+  for (const [k, d] of [world.driver, ...world.extras].entries()) {
+    if (onGurney(world, k ? `extra${k}` : 'driver')) continue;
+    if (d.ragdoll || d.loaded || d.state === 'in_car' || d.state === 'exiting' || d.state === 'down')
+      continue;
+    if (d.state === 'standing' && ON_IT.includes(d.stage?.body ?? '')) continue;
+    stepOut(world, d, FLOORED.includes(d.state));
   }
 }
