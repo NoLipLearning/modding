@@ -9,15 +9,15 @@ import type { SetView } from '../src/render/setKit';
 test('the dye pack bursts into see-through smoke that thins away, not lumps of blood', () => {
   const bag = BANK_PIECES.dyeBag!({} as never) as SetView;
   const smoke = bag.group.getObjectByName('dyeSmoke') as THREE.Points;
-  bag.update!('', 0);
+  bag.update!('', 0, 0);
   expect(smoke.visible).toBe(false);
-  bag.update!('burst', 1);
+  bag.update!('burst', 1, 0);
   expect(smoke.visible).toBe(true);
   expect((smoke.material as THREE.Material).transparent).toBe(true);
   let solid = 0;
   bag.group.traverse((o) => (solid += o instanceof THREE.InstancedMesh ? 1 : 0));
   expect(solid).toBe(0);
-  bag.update!('burst', DYE_SMOKE_LIFE);
+  bag.update!('burst', DYE_SMOKE_LIFE, 0);
   expect(smoke.visible).toBe(false);
   const left = (t: number) =>
     Array.from({ length: 70 }, (_, i) => dyePuff(i, t).alpha).reduce((a, b) => a + b);
