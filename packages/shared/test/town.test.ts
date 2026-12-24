@@ -70,6 +70,37 @@ describe('town guard rails', () => {
     expect(bad.map(([k]) => k)).toEqual([]);
   });
 
+  // Dec 24: Town Hall stood on the gate of the commerce park, so the cartel call opened facing a wall.
+  test('no building stands on a place from its own map file, or on another building', () => {
+    const raw = Object.fromEntries(files('levels').map((f) => [loadLevel(f).id, loadLevel(f)]));
+    // (Without a sign: the motel's closed rooms, which share a wall with the open ones on purpose.)
+    const shops = (raw.neighborhood!.buildings ?? []).filter((b) => b.sign);
+    const bad: string[] = [];
+    for (const p of raw.neighborhood!.place ?? []) {
+      // Its rooms count too: an apartment block has walls, but nothing solid of its own.
+      const walls = (raw[p.level]!.interior?.walls ?? []).map(({ from, to }) => ({
+        minX: Math.min(from.x, to.x),
+        maxX: Math.max(from.x, to.x),
+        minZ: Math.min(from.z, to.z),
+        maxZ: Math.max(from.z, to.z),
+      }));
+      for (const s of [...raw[p.level]!.solids, ...walls]) {
+        const at = {
+          minX: s.minX + p.at.x,
+          maxX: s.maxX + p.at.x,
+          minZ: s.minZ + p.at.z,
+          maxZ: s.maxZ + p.at.z,
+        };
+        for (const b of shops)
+          if (!b.hollow && !b.cut && overlap(at, b.area)) bad.push(`${b.sign} on ${p.id}`);
+      }
+    }
+    shops.forEach((a, i) =>
+      shops.slice(i + 1).forEach((b) => overlap(a.area, b.area) && bad.push(`${a.sign} on ${b.sign}`)),
+    );
+    expect([...new Set(bad)]).toEqual([]);
+  });
+
   test('street dressing keeps 3.5 m clear of every scene point and off roads and walking lines', () => {
     const raw = Object.fromEntries(files('levels').map((f) => [loadLevel(f).id, loadLevel(f)]));
     const placed = placeBuildings(raw.neighborhood!, raw);
