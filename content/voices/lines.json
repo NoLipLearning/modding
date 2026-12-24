@@ -10811,8 +10811,8 @@
  },
  {
   "voice": "civilian",
-  "key": "its-december-man-i-had-an-db080f",
-  "text": "It's December, man. I had an elf this morning.",
+  "key": "its-december-man-i-figured-they-5e02e9",
+  "text": "It's December, man. I figured they were going skiing.",
   "slots": [
    "bank-heist/ride"
   ]
@@ -14561,14 +14561,6 @@
  },
  {
   "voice": "civilian",
-  "key": "santa-5c2039",
-  "text": "Santa.",
-  "slots": [
-   "bank-heist/ride"
-  ]
- },
- {
-  "voice": "civilian",
   "key": "say-hi-say-hi-to-everybody-c71f73",
   "text": "Say hi! Say hi to everybody!"
  },
@@ -14937,6 +14929,14 @@
   "text": "Six steps.",
   "slots": [
    "aftermath-flip-flops/unit14"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "ski-masks-b3f21a",
+  "text": "Ski masks.",
+  "slots": [
+   "bank-heist/ride"
   ]
  },
  {
@@ -16181,8 +16181,8 @@
  },
  {
   "voice": "civilian",
-  "key": "thats-what-the-last-one-said-c396de",
-  "text": "That's what the last one said. With the beard.",
+  "key": "thats-what-the-last-one-said-26fb21",
+  "text": "That's what the last one said. With the mask.",
   "slots": [
    "bank-heist/customer"
   ]
@@ -20137,8 +20137,8 @@
  },
  {
   "voice": "dispatch",
-  "key": "backups-two-minutes-out-they-pulled-2ba017",
-  "text": "Backup's two minutes out. They pulled over the wrong Santa."
+  "key": "backups-two-minutes-out-they-pulled-3dcdf5",
+  "text": "Backup's two minutes out. They pulled over a guy with skis."
  },
  {
   "voice": "dispatch",
@@ -20422,8 +20422,8 @@
  },
  {
   "voice": "dispatch",
-  "key": "copy-unit-12-one-santa-on-1c6ce6",
-  "text": "Copy, Unit 12. One Santa on foot behind the credit union. Units are looking. There's a lot of them out today."
+  "key": "copy-unit-12-one-ski-mask-c2ca8a",
+  "text": "Copy, Unit 12. One ski mask on foot behind the credit union. Units are looking. It's cold, so that's everybody."
  },
  {
   "voice": "dispatch",
@@ -23082,8 +23082,8 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-silent-alarm-petty-cash-e0b9ef",
-  "text": "Unit 12, silent alarm, Petty Cash Credit Union on Market. Three guys dressed as Santa. At least one gun."
+  "key": "unit-12-silent-alarm-petty-cash-7ef21d",
+  "text": "Unit 12, silent alarm, Petty Cash Credit Union on Market. Three guys in ski masks. Big guns."
  },
  {
   "voice": "dispatch",
@@ -27543,8 +27543,8 @@
  },
  {
   "voice": "driver",
-  "key": "aah-its-in-the-beard-its-724129",
-  "text": "Aah! It's in the beard! It's in the beard!",
+  "key": "aah-its-in-the-wool-its-abc641",
+  "text": "Aah! It's in the wool! It's in the wool!",
   "slots": [
    "bank-heist/driver"
   ]
@@ -27923,8 +27923,8 @@
  },
  {
   "voice": "driver",
-  "key": "aah-oh-god-get-the-hat-fde4b4",
-  "text": "Aah! Oh God, get the hat off me!",
+  "key": "aah-oh-god-get-the-mask-991505",
+  "text": "Aah! Oh God, get the mask off me!",
   "slots": [
    "bank-heist/driver"
   ]
@@ -32755,8 +32755,8 @@
  },
  {
   "voice": "driver",
-  "key": "can-somebody-get-this-beard-ddbba6",
-  "text": "Can somebody get this beard?",
+  "key": "can-somebody-get-this-mask-26f442",
+  "text": "Can somebody get this mask?",
   "slots": [
    "bank-heist/driver"
   ]
@@ -32957,8 +32957,8 @@
  },
  {
   "voice": "driver",
-  "key": "can-you-get-this-beard-off-3a8385",
-  "text": "Can you get this beard off me? It's in my mouth.",
+  "key": "can-you-get-this-mask-off-25f6e2",
+  "text": "Can you get this mask off me? I'm looking out the mouth.",
   "slots": [
    "bank-heist/driver"
   ]
@@ -52634,6 +52634,14 @@
  },
  {
   "voice": "driver",
+  "key": "i-went-once-its-expensive-712ab0",
+  "text": "I went once. It's expensive.",
+  "slots": [
+   "bank-heist/extra1"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "i-went-over-it-50c82d",
   "text": "I went over it.",
   "slots": [
@@ -55892,8 +55900,8 @@
  },
  {
   "voice": "driver",
-  "key": "im-not-fighting-im-stuck-in-795b83",
-  "text": "I'm not fighting! I'm stuck in the beard!",
+  "key": "im-not-fighting-im-stuck-in-6317ac",
+  "text": "I'm not fighting! I'm stuck in the strap!",
   "slots": [
    "bank-heist/driver"
   ]
@@ -57996,14 +58004,6 @@
  },
  {
   "voice": "driver",
-  "key": "is-it-down-you-said-it-085d75",
-  "text": "Is it down? You said it was fine.",
-  "slots": [
-   "bank-heist/driver"
-  ]
- },
- {
-  "voice": "driver",
   "key": "is-it-far-b2f615",
   "text": "Is it far?",
   "slots": [
@@ -58557,8 +58557,8 @@
  },
  {
   "voice": "driver",
-  "key": "is-that-on-does-it-get-c4eb84",
-  "text": "Is that on? Does it get the beard?"
+  "key": "is-that-on-good-thing-i-cc636f",
+  "text": "Is that on? Good thing I wore the mask!"
  },
  {
   "voice": "driver",
@@ -59532,14 +59532,6 @@
  },
  {
   "voice": "driver",
-  "key": "it-was-fine-from-over-here-56b759",
-  "text": "It was fine from over here.",
-  "slots": [
-   "bank-heist/extra1"
-  ]
- },
- {
-  "voice": "driver",
   "key": "it-was-for-my-birthday-921a0e",
   "text": "It was for my birthday.",
   "slots": [
@@ -59814,6 +59806,16 @@
  },
  {
   "voice": "driver",
+  "key": "it-was-the-closest-one-d238cc",
+  "text": "It was the closest one."
+ },
+ {
+  "voice": "driver",
+  "key": "it-was-the-closest-one-it-0437ad",
+  "text": "It was the closest one. It had parking."
+ },
+ {
+  "voice": "driver",
   "key": "it-was-two-dollars-124100",
   "text": "It was two dollars.",
   "slots": [
@@ -59900,14 +59902,6 @@
   "text": "It's a BB gun, tell her it's a BB gun!",
   "slots": [
    "gas-station-armed/driver"
-  ]
- },
- {
-  "voice": "driver",
-  "key": "its-a-beard-fdfcdc",
-  "text": "It's a beard.",
-  "slots": [
-   "bank-heist/driver"
   ]
  },
  {
@@ -60390,6 +60384,14 @@
   "text": "It's a six-person, with the lights. He's very happy with it.",
   "slots": [
    "traffic-stop/driver#chief"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "its-a-ski-mask-149dbc",
+  "text": "It's a ski mask.",
+  "slots": [
+   "bank-heist/driver"
   ]
  },
  {
@@ -64518,8 +64520,8 @@
  },
  {
   "voice": "driver",
-  "key": "its-not-illegal-to-be-santa-a7b155",
-  "text": "It's not illegal to be Santa!"
+  "key": "its-not-illegal-to-be-cold-17096b",
+  "text": "It's not illegal to be cold!"
  },
  {
   "voice": "driver",
@@ -74091,6 +74093,16 @@
  },
  {
   "voice": "driver",
+  "key": "no-thats-my-phone-33abb2",
+  "text": "No. That's my phone."
+ },
+ {
+  "voice": "driver",
+  "key": "no-thats-my-phone-its-a-6192af",
+  "text": "No. That's my phone. It's a big phone."
+ },
+ {
+  "voice": "driver",
   "key": "no-thats-okay-i-think-i-cea91a",
   "text": "No, that's okay, I think I got it.",
   "slots": [
@@ -82587,6 +82599,14 @@
  },
  {
   "voice": "driver",
+  "key": "ow-it-turned-around-i-cant-8df9bb",
+  "text": "Ow! It turned around! I can't see!",
+  "slots": [
+   "bank-heist/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "ow-its-ripping-its-ripping-29db34",
   "text": "Ow! It's ripping! It's ripping!",
   "slots": [
@@ -82817,14 +82837,6 @@
   "voice": "driver",
   "key": "ow-not-so-loud-please-02d723",
   "text": "Ow... not so loud, please."
- },
- {
-  "voice": "driver",
-  "key": "ow-not-the-beard-baede3",
-  "text": "Ow! Not the beard!",
-  "slots": [
-   "bank-heist/driver"
-  ]
  },
  {
   "voice": "driver",
@@ -107167,8 +107179,8 @@
  },
  {
   "voice": "driver",
-  "key": "you-try-standing-here-in-this-887e5f",
-  "text": "You try standing here in this beard!"
+  "key": "you-try-standing-here-in-all-cbba8f",
+  "text": "You try standing here in all this wool!"
  },
  {
   "voice": "driver",
@@ -113840,11 +113852,6 @@
   "voice": "officer",
   "key": "i-can-see-your-sleeve-danny-5114c1",
   "text": "I can see your sleeve, Danny. Let's get that looked at."
- },
- {
-  "voice": "officer",
-  "key": "i-can-see-your-whole-chin-a3bad7",
-  "text": "I can see your whole chin."
  },
  {
   "voice": "officer",
@@ -123438,8 +123445,8 @@
  },
  {
   "voice": "officer",
-  "key": "theres-an-alarm-going-at-the-cd55b9",
-  "text": "There's an alarm going at the station and you're all dressed as Santa. That's why I'm here. Put the guns down."
+  "key": "theres-an-alarm-going-at-the-5ee59d",
+  "text": "There's an alarm going at the station and you're all in ski masks. That's why I'm here. Put the guns down."
  },
  {
   "voice": "officer",
@@ -130020,6 +130027,11 @@
   "voice": "officer",
   "key": "you-sit-there-im-gonna-go-f50981",
   "text": "You sit there. I'm gonna go talk to Ronnie."
+ },
+ {
+  "voice": "officer",
+  "key": "you-ski-5fbe25",
+  "text": "You ski?"
  },
  {
   "voice": "officer",

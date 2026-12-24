@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { patch, shove, strap, type BodyFit } from './bodyFit';
 import { LIQUID, liquidMaterial, splashBlobs } from './liquid';
-import { paint, PartKit, shine } from './partKit';
+import { paint, PartKit } from './partKit';
 import type { SetParams, SetView } from './setKit';
 import { cloud } from './smokePuffs';
 import { toonUnique } from './style';

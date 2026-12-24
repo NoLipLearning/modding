@@ -9,6 +9,7 @@ import { windupReady, windupSeconds } from '../tells';
 import { chase, driverSay, dropGun, setState } from './actions';
 import { SHOOTER_HIT } from './yelps';
 import { endDoing } from '../stage';
+import { allSuspects } from '../suspects';
 
 /**
  * Plan 13 step 7: shootouts. On a call marked `shootout`, an armed suspect with a gun fights from
@@ -382,7 +383,7 @@ function mayAdvance(world: World, d: Driver): boolean {
 /** The gun is in his hand and he means it. The first round still waits for the tell. */
 export function drawn(world: World, d: Driver, i: number): void {
   d.toldAt = world.t;
-  world.events.push({ t: world.t, type: 'reveal', item: 'gun', ...(i > 0 ? { si: i } : {}) });
+  world.events.push({ t: world.t, type: 'reveal', item: 'gun', ...(i > 0 || world.si ? { si: i } : {}) });
   // The one he has been holding all along is that same gun, not a second one.
   const big = bigOf(d.stage?.hold) ?? d.extra?.gun;
   if (big) d.big = big;
@@ -413,7 +414,8 @@ export function startShootout(world: World): void {
 /** Everyone still on his feet who came to fight goes for it now (a call whose shootout comes `later`). */
 export function breakOut(world: World): void {
   if (!world.incident.shootout || world.opts.rideAlong) return;
-  [world.driver, ...world.extras].forEach((d, i) => {
+  // It can be an extra's turn, and then `world.driver` is him.
+  allSuspects(world).forEach((d, i) => {
     if (d.intent !== 'fight' || d.state !== 'standing' || d.beatDone || d.hp <= 0 || d.ragdoll) return;
     if (d.extra?.unarmed) return;
     drawn(world, d, i);

@@ -993,6 +993,18 @@ export const BANK_ROOM: Record<string, (p: SetParams) => THREE.Group | SetView> 
     d.tube(BRASS, [0.03, 0.03, 0.07], [-0.3, 0.0, 0.225], [H, 0, 0], 10);
     for (const y of [-0.36, 0.36]) d.box(IRON, [0.5, 0.13, 0.08], [HOLE - 0.12, y, 0.17]);
     d.tube(IRON, [0.055, 0.055, 1.0], [HOLE + 0.12, 0, 0.14], [0, 0, 0], 12);
+    // Its back, seen once it is open: the plate, the bars that drive the bolts, and the gears between them.
+    disc(IRON, HOLE - 0.12, 0.02, -0.255);
+    disc(0xb8b8b4, HOLE - 0.2, 0.02, -0.265);
+    disc(BRASS, 0.2, 0.05, -0.29);
+    disc(IRON, 0.1, 0.05, -0.32);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      d.box(IRON, [0.5, 0.07, 0.04], [c * 0.46, s * 0.46, -0.29], [0, 0, a]);
+      d.tube(BRASS, [0.075, 0.075, 0.03], [c * 0.3, s * 0.3, -0.32], [H, 0, 0], 14);
+      d.box(BRASS, [0.12, 0.1, 0.05], [c * 0.62, s * 0.62, -0.3], [0, 0, a]);
+    }
     const leaf = d.bake('set:bankVault:door');
     leaf.position.x = -(HOLE + 0.12);
     const w = new PartKit();

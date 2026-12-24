@@ -60,6 +60,9 @@ describe('three ski masks at the credit union', () => {
     const w = play(start('comply'), wants, (x) => x.driver.state === 'hands_up');
     expect(has(w, 'kidGone')).toBe(true);
     expect(w.extras[1]!.state).toBe('prone');
+    // His shotgun is on the ground, not still in his hand.
+    expect(w.extras[1]!.stage?.hold).toBeUndefined();
+    expect(w.litter?.map((l) => l.item)).toContain('shotgun');
     // She walked out of the door on her own two feet, and it stayed open for everybody.
     expect(has(w, 'ladyOut')).toBe(true);
     // With the kid outside, it is the big man who picks up the bag.
@@ -79,6 +82,15 @@ describe('three ski masks at the credit union', () => {
     // The big man had his out all along; both of them are in it, the kid on the floor is not.
     expect(w.driver.state).toBe('armed');
     expect(w.extras[0]!.state).toBe('armed');
+    // The guns they stood there with are the guns they fire, and each is seen drawing his own.
+    expect([w.driver.big, w.extras[0]!.big]).toEqual(['rifle', 'lmg']);
+    const drew = w.events.filter((e) => e.type === 'reveal').map((e) => ('si' in e && e.si) || 0);
+    expect(drew.sort()).toEqual([0, 1]);
+    // It comes in bursts, and never without the wind-up first.
+    const one = shots(w).filter((e) => 'si' in e && e.si === 1);
+    expect(one[1]!.t - one[0]!.t).toBeLessThan(0.2);
+    const seen = w.events.find((e) => e.type === 'reveal')!.t;
+    expect(shots(w)[0]!.t - seen).toBeGreaterThan(0.5);
     expect(w.extras[1]!.state).toBe('prone');
   });
 
