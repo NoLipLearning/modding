@@ -1611,6 +1611,9 @@
               "say": "The gum.",
               "if": "version:bb",
               "acting": "sheepish, pinch"
+            },
+            {
+              "flag": "toldShort"
             }
           ],
           "next": "real"
@@ -2077,6 +2080,12 @@
             },
             {
               "who": "driver",
+              "say": "I'm four hundred short. That's all it is, it's four hundred dollars. They're gonna put a lock on it Friday and all my stuff's in there.",
+              "acting": "chokingUp, count@four hundred, ashamed@all my stuff",
+              "if": ["version:real", "!toldShort"]
+            },
+            {
+              "who": "driver",
               "say": "Get the four hundred. And then I don't know.",
               "acting": "exhausted",
               "if": "version:real"
@@ -2138,6 +2147,9 @@
               "who": "pizza",
               "say": "Hey, two's not working.",
               "acting": "bored, thumb, irritated"
+            },
+            {
+              "flag": "twoTalk"
             }
           ],
           "next": "pizza_4"
@@ -2209,7 +2221,7 @@
                 "label": "Use three",
                 "say": "Use three",
                 "acting": "pizza:grateful",
-                "next": "pizza_11z"
+                "next": "bye"
               },
               {
                 "label": "Does it look okay in here?",
@@ -2636,7 +2648,8 @@
       "within": 30,
       "if": [
         "cuffed",
-        "!gunOut"
+        "!gunOut",
+        "!twoTalk"
       ],
       "start": "a",
       "nodes": [

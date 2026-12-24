@@ -679,12 +679,6 @@
                 "say": "What time do you think it is?",
                 "acting": "driver:exhausted",
                 "next": "long_1a"
-              },
-              {
-                "label": "What'd he do when you fell, Tyler?",
-                "say": "What'd he do when you fell, Tyler?",
-                "acting": "grandson:evasive",
-                "next": "long_1b"
               }
             ]
           }
@@ -703,17 +697,6 @@
             }
           ],
           "next": "long_2"
-        },
-        {
-          "id": "long_1b",
-          "steps": [
-            {
-              "who": "grandson",
-              "say": "I wasn't here. I just got here.",
-              "acting": "evasive"
-            }
-          ],
-          "next": "long_4"
         },
         {
           "id": "long_2",
@@ -918,6 +901,11 @@
               "who": "grandson",
               "say": "Could we, sorry, could we just have two minutes first? There's one thing he needs to do, and then he's all yours.",
               "acting": "bargaining, whoa, count@two minutes, forcedSmile@all yours, driver:resigned"
+            },
+            {
+              "who": "grandson",
+              "say": "It's a signature. It's nothing. It's six signatures.",
+              "acting": "evasive"
             }
           ],
           "next": "amb_2"
@@ -934,12 +922,6 @@
                 "next": "amb_3"
               },
               {
-                "label": "What's the one thing?",
-                "say": "What's the one thing?",
-                "acting": "grandson:evasive",
-                "next": "amb_2a"
-              },
-              {
                 "label": "No",
                 "say": "No",
                 "acting": "grandson:pleading",
@@ -947,17 +929,6 @@
               }
             ]
           }
-        },
-        {
-          "id": "amb_2a",
-          "steps": [
-            {
-              "who": "grandson",
-              "say": "It's a signature. It's nothing. It's six signatures.",
-              "acting": "evasive"
-            }
-          ],
-          "next": "amb_3"
         },
         {
           "id": "amb_2b",
@@ -1413,6 +1384,9 @@
               "who": "grandson",
               "say": "It's in the car.",
               "acting": "guilty, thumb, driver:disappointed"
+            },
+            {
+              "flag": "soup"
             }
           ],
           "next": "who"
@@ -1832,6 +1806,7 @@
             {
               "who": "driver",
               "say": "Did he take his soup?",
+              "if": "soup",
               "acting": "chokingUp"
             }
           ],

@@ -62,6 +62,10 @@ export default defineConfig({
       'packages/client/test/ankle.test.ts',
       // The fallen lie on the ground, not in it, and so do hands and knees.
       'packages/client/test/offFloor.test.ts',
+      // Arms and guns stop at walls.
+      'packages/client/test/offWalls.test.ts',
+      // No gesture puts a hand in a head or throws an arm.
+      'packages/client/test/posesClear.test.ts',
       'packages/director/test/plan.test.ts',
       'packages/director/test/adaptive.test.ts',
       // The video of the newer calls says who and what was really there.

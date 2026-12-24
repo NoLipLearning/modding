@@ -399,7 +399,7 @@
               "acting": "alarmed"
             }
           ],
-          "next": "resident_1"
+          "next": "residentz"
         },
         {
           "id": "residentz",
@@ -743,6 +743,14 @@
                 "do": "look",
                 "to": "linda"
               }
+            },
+            {
+              "who": "driver",
+              "say": "That's Linda! Don't move Linda, she likes that light!",
+              "acting": "alarmed, stop, lovestruck@she likes"
+            },
+            {
+              "flag": "metLinda"
             }
           ],
           "next": "stuff_1"
@@ -782,11 +790,6 @@
           "id": "stuff_1z",
           "steps": [
             {
-              "who": "driver",
-              "say": "That's Linda! Don't move Linda, she likes that light!",
-              "acting": "alarmed, stop, lovestruck@she likes"
-            },
-            {
               "who": "sister",
               "say": "He gets mail here! I had to get him a box! I'm bringing him his mail!",
               "acting": "furious, count@I had to get, fling@bringing him"
@@ -814,24 +817,13 @@
                 "next": "wall_1"
               },
               {
-                "label": "That's not pipes",
-                "say": "That's not pipes",
+                "label": "So what's that noise?",
+                "say": "So what's that noise?",
                 "acting": "driver:caught, sister:suspicious",
-                "next": "wall_0a"
+                "next": "wall_1"
               }
             ]
           }
-        },
-        {
-          "id": "wall_0a",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "What's not pipes?",
-              "acting": "caught"
-            }
-          ],
-          "next": "wall_2"
         },
         {
           "id": "wall_1",
@@ -1308,6 +1300,12 @@
               "who": "sister",
               "say": "Leave the plant. I'll water the plant.",
               "acting": "guilty, driver:hurt"
+            },
+            {
+              "who": "driver",
+              "say": "That's Linda! Don't move Linda, she likes that light!",
+              "if": "!metLinda",
+              "acting": "alarmed, stop, lovestruck@she likes"
             }
           ],
           "next": "pack_5"
@@ -1341,7 +1339,7 @@
               "acting": "offended"
             }
           ],
-          "next": "pack_6"
+          "next": "pack_5z"
         },
         {
           "id": "pack_5z",
@@ -1427,6 +1425,11 @@
               "who": "driver",
               "say": "The briefcase. It's just batteries.",
               "acting": "caught"
+            },
+            {
+              "who": "officer",
+              "say": "Did he pay for that room?",
+              "acting": "sister:furious"
             }
           ],
           "next": "ronnie2_4"

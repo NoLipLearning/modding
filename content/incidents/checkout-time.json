@@ -550,6 +550,9 @@
               "who": "sister",
               "say": "He's been in the shower since nine.",
               "acting": "deadpan, count@nine"
+            },
+            {
+              "flag": "sinceNine"
             }
           ],
           "next": "what"
@@ -682,6 +685,14 @@
               {
                 "label": "How long's he been in there?",
                 "say": "How long's he been in there?",
+                "if": "!sinceNine",
+                "acting": "sister:furious",
+                "next": "what_1"
+              },
+              {
+                "label": "Is he alright?",
+                "say": "Is he alright?",
+                "if": "sinceNine",
                 "acting": "sister:furious",
                 "next": "what_1"
               }
@@ -903,6 +914,9 @@
               "who": "sister",
               "say": "The coffee's free in the lobby!",
               "acting": "disbelief, thumb"
+            },
+            {
+              "flag": "noTowel"
             }
           ],
           "next": "noise"
@@ -944,6 +958,7 @@
               {
                 "label": "That didn't sound like a towel",
                 "say": "That didn't sound like a towel",
+                "if": "!noTowel",
                 "acting": "driver:panicked",
                 "next": "noise_2b"
               }
@@ -1150,6 +1165,7 @@
               {
                 "label": "Is this the towel?",
                 "say": "Is this the towel?",
+                "if": "!noTowel",
                 "acting": "driver:embarrassed",
                 "next": "truth_0b"
               }
@@ -1213,8 +1229,8 @@
           "fork": {
             "choices": [
               {
-                "label": "What was it held on with?",
-                "say": "What was it held on with?",
+                "label": "What gum?",
+                "say": "What gum?",
                 "acting": "driver:furious, sister:embarrassed",
                 "next": "truth_7z"
               },

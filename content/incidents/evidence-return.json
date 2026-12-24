@@ -622,20 +622,11 @@
               "acting": "proud"
             }
           ],
-          "next": "what"
+          "next": "what_blower"
         },
         {
           "id": "scrape_3b",
           "steps": [
-            {
-              "who": "driver",
-              "say": "It says evidence on it!",
-              "acting": "irritated"
-            },
-            {
-              "who": "officer",
-              "say": "So what is it?"
-            },
             {
               "who": "driver",
               "say": "I'm turning something in!",
@@ -818,7 +809,27 @@
               "acting": "offended, openUp"
             }
           ],
-          "next": "what"
+          "next": "what_blower"
+        },
+        {
+          "id": "what_blower",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "That slot's for envelopes",
+                "say": "That slot's for envelopes.",
+                "acting": "driver:confused",
+                "next": "what_1"
+              },
+              {
+                "label": "Sir, that's a mail slot",
+                "say": "Sir, that's a mail slot",
+                "acting": "driver:confused",
+                "next": "what_1"
+              }
+            ]
+          }
         },
         {
           "id": "what",
@@ -1301,21 +1312,10 @@
                 "label": "What are you here for, sir?",
                 "say": "What are you here for, sir?",
                 "acting": "shopper:hopeful, driver:caught",
-                "next": "elm_9b"
+                "next": "elm_9z"
               }
             ]
           }
-        },
-        {
-          "id": "elm_9b",
-          "steps": [
-            {
-              "who": "shopper",
-              "say": "A bike. But hang on.",
-              "acting": "confused"
-            }
-          ],
-          "next": "elm_9z"
         },
         {
           "id": "elm_9z",
@@ -1382,6 +1382,19 @@
                 "do": "look",
                 "to": "shopper"
               }
+            },
+            {
+              "who": "shopper",
+              "say": "You were in my garage?",
+              "acting": "stunned, driver:caught"
+            },
+            {
+              "who": "driver",
+              "say": "The door was wide open! I didn't go in in, I leaned. Who leaves a door open like that?",
+              "acting": "offended, thisBig@wide open, leanIn@leaned, judgmental@like that"
+            },
+            {
+              "flag": "garageSaid"
             }
           ],
           "next": "found_2"
@@ -1401,7 +1414,7 @@
                 "label": "How far did you lean?",
                 "say": "How far did you lean?",
                 "acting": "driver:caught",
-                "next": "found_2z"
+                "next": "found_2a"
               }
             ]
           }
@@ -1415,23 +1428,7 @@
               "acting": "caught"
             }
           ],
-          "next": "back"
-        },
-        {
-          "id": "found_2z",
-          "steps": [
-            {
-              "who": "shopper",
-              "say": "You were in my garage?",
-              "acting": "stunned, driver:caught"
-            },
-            {
-              "who": "driver",
-              "say": "The door was wide open! I didn't go in in, I leaned. Who leaves a door open like that?",
-              "acting": "offended, thisBig@wide open, leanIn@leaned, judgmental@like that"
-            }
-          ],
-          "next": "back"
+          "next": "notice"
         },
         {
           "id": "notice",
@@ -1482,6 +1479,30 @@
               "who": "driver",
               "say": "I brought it back! Why is nobody saying that? I walked in here on my own two feet and I brought it back!",
               "acting": "hurt, self, count@two feet"
+            },
+            {
+              "who": "officer",
+              "say": "You said you found it.",
+              "if": "!garageSaid",
+              "acting": "driver:caught, shopper:suspicious"
+            },
+            {
+              "who": "driver",
+              "say": "I did! I found it! It was in his garage!",
+              "if": "!garageSaid",
+              "acting": "proud, nods, caught@garage, shopper:stunned"
+            },
+            {
+              "who": "shopper",
+              "say": "You were in my garage?",
+              "if": "!garageSaid",
+              "acting": "stunned, driver:caught"
+            },
+            {
+              "who": "driver",
+              "say": "The door was wide open! I didn't go in in, I leaned. Who leaves a door open like that?",
+              "if": "!garageSaid",
+              "acting": "offended, thisBig@wide open, leanIn@leaned, judgmental@like that"
             },
             {
               "who": "shopper",
@@ -1720,6 +1741,9 @@
               "who": "driver",
               "say": "Because it's the right thing to do! And my mom saw it in the kitchen.",
               "acting": "proud, chinUp, sheepish@kitchen"
+            },
+            {
+              "flag": "momSaid"
             }
           ],
           "next": "why_1"
@@ -1933,6 +1957,18 @@
               "who": "driver",
               "say": "Nobody's gonna say thank you to me? Nobody?",
               "acting": "hurt, scan, openUp"
+            },
+            {
+              "who": "officer",
+              "say": "What made you bring it back?",
+              "if": "!momSaid",
+              "acting": "driver:proud"
+            },
+            {
+              "who": "driver",
+              "say": "Because it's the right thing to do! And my mom saw it in the kitchen.",
+              "if": "!momSaid",
+              "acting": "proud, chinUp, sheepish@kitchen"
             }
           ],
           "next": "pull_9"

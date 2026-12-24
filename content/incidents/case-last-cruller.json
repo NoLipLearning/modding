@@ -395,6 +395,9 @@
               "who": "clerk",
               "say": "He said excuse me. And then he went over the counter.",
               "acting": "confused"
+            },
+            {
+              "flag": "wentOver"
             }
           ],
           "next": "main"
@@ -511,6 +514,9 @@
               "who": "driver",
               "say": "You can't. There's flour in front of the gate.",
               "acting": "judgmental"
+            },
+            {
+              "flag": "flour"
             }
           ],
           "next": "main_4"
@@ -569,6 +575,7 @@
                 "label": "Did you jump that counter?",
                 "next": "jump",
                 "say": "Did you jump that counter?",
+                "if": "!wentOver",
                 "acting": "driver:proud, clerk:amused"
               }
             ]
@@ -1019,6 +1026,9 @@
           "id": "cant_3",
           "steps": [
             {
+              "flag": "knee"
+            },
+            {
               "who": "driver",
               "say": "It's my knee. It went when I landed. I heard it go.",
               "acting": "ashamed, pointDown@knee, wincing@heard it go"
@@ -1041,7 +1051,7 @@
             "choices": [
               {
                 "label": "Okay. Let's get you out of there.",
-                "next": "out",
+                "next": "outWay",
                 "say": "Okay. Let's get you out of there.",
                 "acting": "driver:relieved"
               },
@@ -1059,6 +1069,30 @@
               }
             ]
           }
+        },
+        {
+          "id": "outWay",
+          "steps": [],
+          "branch": [
+            {
+              "if": "flour",
+              "next": "outFlour"
+            },
+            {
+              "next": "out"
+            }
+          ]
+        },
+        {
+          "id": "outFlour",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Can somebody move that flour?",
+              "acting": "pizza:exhausted"
+            }
+          ],
+          "next": "out_1"
         },
         {
           "id": "out",
@@ -1440,7 +1474,14 @@
             {
               "who": "clerk",
               "say": "He's got a bad knee! He can't even go anywhere!",
+              "if": "knee",
               "acting": "panicked, whoa"
+            },
+            {
+              "who": "clerk",
+              "say": "He's an old man! He's sixty-seven!",
+              "if": "!knee",
+              "acting": "panicked, plead"
             }
           ],
           "done": true
@@ -1490,6 +1531,7 @@
             {
               "who": "clerk",
               "say": "I thought you said it was your knee!",
+              "if": "knee",
               "acting": "disbelief, fling"
             },
             {

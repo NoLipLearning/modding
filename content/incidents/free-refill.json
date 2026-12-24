@@ -697,6 +697,9 @@
               "who": "bartender",
               "say": "Him. In the tie. He's been here since nine.",
               "acting": "deadpan, point"
+            },
+            {
+              "flag": "sinceNine"
             }
           ],
           "next": "count_1"
@@ -830,6 +833,7 @@
               {
                 "label": "When did he get here?",
                 "say": "When did he get here?",
+                "if": "!sinceNine",
                 "acting": "bartender:exhausted",
                 "next": "ask_1"
               },
@@ -1435,11 +1439,6 @@
               "who": "driver",
               "say": "The first. I had to train the new guy. Two weeks, I trained him, and I didn't know what for.",
               "acting": "remembering, count@Two weeks, chokingUp@what for, bartender:guilty"
-            },
-            {
-              "who": "bartender",
-              "say": "Why didn't you just say something?",
-              "acting": "guilty, openUp"
             }
           ],
           "next": "after_6"
@@ -1478,6 +1477,11 @@
         {
           "id": "after_6z",
           "steps": [
+            {
+              "who": "bartender",
+              "say": "Why didn't you just say something?",
+              "acting": "guilty, openUp"
+            },
             {
               "who": "driver",
               "say": "To who? You? You hate me!",

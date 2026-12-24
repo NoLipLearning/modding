@@ -2694,6 +2694,14 @@
  },
  {
   "voice": "civilian",
+  "key": "fourteen-years-ive-been-here-fb6429",
+  "text": "Fourteen years I've been here.",
+  "slots": [
+   "drunk-disorderly/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "friday-and-then-i-want-the-795fae",
   "text": "Friday. And then I want the room, and I want whoever's in three.",
   "slots": [
@@ -2869,6 +2877,14 @@
   "text": "Glenn?",
   "slots": [
    "bank-heist/manager"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "glenn-cut-it-in-half-glenn-b87d40",
+  "text": "Glenn cut it in half! Glenn, next door! I come out to get the paper, and he's, he's just standing there with that thing, and then he ran in the house!",
+  "slots": [
+   "hedge-feud/sister"
   ]
  },
  {
@@ -6826,6 +6842,11 @@
   "voice": "civilian",
   "key": "i-dont-consent-to-this-187ce1",
   "text": "I don't consent to this!"
+ },
+ {
+  "voice": "civilian",
+  "key": "i-dont-even-know-his-last-aa5735",
+  "text": "I don't even know his last name."
  },
  {
   "voice": "civilian",
@@ -18690,6 +18711,14 @@
  },
  {
   "voice": "civilian",
+  "key": "up-where-is-that-my-ladder-8347b2",
+  "text": "Up where? Is that my ladder?",
+  "slots": [
+   "hedge-feud/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "use-code-copcore-for-ten-percent-876a71",
   "text": "Use code COPCORE for ten percent off nothing. I'm still waiting on the sponsor."
  },
@@ -20241,6 +20270,14 @@
  },
  {
   "voice": "civilian",
+  "key": "you-didnt-write-anything-down-ebaa22",
+  "text": "You didn't write anything down.",
+  "slots": [
+   "grill-incident/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "you-dont-have-a-card-you-4ba9ed",
   "text": "You don't have a card! You gave me quarters!",
   "slots": [
@@ -20376,6 +20413,14 @@
   "text": "You just walked in.",
   "slots": [
    "evidence-return/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "you-just-you-know-which-ones-896cac",
+  "text": "You just, you know which one's yours.",
+  "slots": [
+   "grill-incident/otherMan"
   ]
  },
  {
@@ -21984,6 +22029,11 @@
   "voice": "dispatch",
   "key": "k9-unit-9-on-scene-sergeant-56b758",
   "text": "K9 Unit 9 on scene. Sergeant Biscuit is going to have a sniff round the vehicle."
+ },
+ {
+  "voice": "dispatch",
+  "key": "k9-unit-9-on-scene-sergeant-fcbfbf",
+  "text": "K9 Unit 9 on scene. Sergeant Biscuit is gonna take a walk around the car."
  },
  {
   "voice": "dispatch",
@@ -44839,6 +44889,14 @@
  },
  {
   "voice": "driver",
+  "key": "he-took-my-food-thats-what-f7c96b",
+  "text": "He took my food. That's what happened.",
+  "slots": [
+   "grill-incident/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "he-touched-me-first-he-just-edc799",
   "text": "He touched me first! He just told you he touched me!",
   "slots": [
@@ -45867,6 +45925,14 @@
   "voice": "driver",
   "key": "hes-my-son-please-dont-tell-0c3f55",
   "text": "He's my son. Please don't tell him."
+ },
+ {
+  "voice": "driver",
+  "key": "hes-nervous-hes-fine-theyre-always-c4bd0c",
+  "text": "He's nervous. He's fine. They're always, I had one guy throw up. He's fine.",
+  "slots": [
+   "drunk-disorderly/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -49463,6 +49529,14 @@
   "text": "I don't know. I stopped at it, though. I know I stopped.",
   "slots": [
    "traffic-stop/driver#stoner"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "i-dont-know-i-wasnt-i-bf54fe",
+  "text": "I don't know. I wasn't, I was driving.",
+  "slots": [
+   "traffic-stop/driver#chief"
   ]
  },
  {
@@ -55889,6 +55963,14 @@
  },
  {
   "voice": "driver",
+  "key": "im-getting-it-its-in-the-6f5576",
+  "text": "I'm getting it. It's in the, hang on. It's in the other one.",
+  "slots": [
+   "traffic-stop/driver#chief"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "im-getting-it-its-just-so-f336bf",
   "text": "I'm getting it. It's just so you know where I'm at, mentally. He didn't even help me carry it, he stood there with a sandwich.",
   "slots": [
@@ -56493,6 +56575,11 @@
   "slots": [
    "bar-fight/driver"
   ]
+ },
+ {
+  "voice": "driver",
+  "key": "im-just-looking-man-okay-e1823c",
+  "text": "I'm just looking, man, okay?"
  },
  {
   "voice": "driver",
@@ -58381,6 +58468,11 @@
  },
  {
   "voice": "driver",
+  "key": "im-still-shopping-b6bf64",
+  "text": "I'm still shopping."
+ },
+ {
+  "voice": "driver",
   "key": "im-still-testing-the-test-isnt-d839fb",
   "text": "I'm still testing! The test isn't done!"
  },
@@ -59202,6 +59294,11 @@
   "voice": "driver",
   "key": "is-it-getting-the-numbers-come-0415ec",
   "text": "Is it getting the numbers? Come closer."
+ },
+ {
+  "voice": "driver",
+  "key": "is-it-getting-the-yard-get-806bcf",
+  "text": "Is it getting the yard? Get the yard."
  },
  {
   "voice": "driver",
@@ -60449,6 +60546,14 @@
   "voice": "driver",
   "key": "it-looked-better-from-the-ladder-c39b6a",
   "text": "It looked better from the ladder.",
+  "slots": [
+   "hedge-feud/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "it-looked-even-from-up-there-8a5162",
+  "text": "It looked even. From up there, it looked even.",
   "slots": [
    "hedge-feud/driver"
   ]
@@ -71304,6 +71409,14 @@
  },
  {
   "voice": "driver",
+  "key": "mark-it-no-who-marks-it-7274e1",
+  "text": "Mark it? No. Who marks it?",
+  "slots": [
+   "grill-incident/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "mark-just-mark-f10d3a",
   "text": "Mark. Just Mark."
  },
@@ -74281,6 +74394,14 @@
  },
  {
   "voice": "driver",
+  "key": "no-i-mean-i-know-him-7cec78",
+  "text": "No. I mean, I know him from, like, around.",
+  "slots": [
+   "shoplifter/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "no-i-mean-kind-of-earlier-b20e54",
   "text": "No. I mean kind of earlier, but I was at home for that.",
   "slots": [
@@ -74973,6 +75094,14 @@
   "voice": "driver",
   "key": "no-no-this-ones-on-me-20bb11",
   "text": "No, no, this one's on me."
+ },
+ {
+  "voice": "driver",
+  "key": "no-no-those-two-are-together-eb3783",
+  "text": "No, no. Those two are together. I did them at eight.",
+  "slots": [
+   "drunk-disorderly/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -91847,6 +91976,14 @@
  },
  {
   "voice": "driver",
+  "key": "thats-not-my-coat-i-had-31f0a9",
+  "text": "That's not my coat. I had a, did I come in with a coat?",
+  "slots": [
+   "drunk-disorderly/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "thats-not-my-coat-shes-spoken-fb0259",
   "text": "That's not my coat. She's spoken for.",
   "slots": [
@@ -96870,6 +97007,14 @@
   "text": "Tonight? Nothing. It went okay.",
   "slots": [
    "traffic-stop/driver#theater"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "tonight-okay-what-time-is-it-61a4be",
+  "text": "Tonight. Okay. What time is it now?",
+  "slots": [
+   "drunk-disorderly/driver"
   ]
  },
  {
@@ -111885,6 +112030,11 @@
  },
  {
   "voice": "officer",
+  "key": "did-you-mark-it-or-anything-3e2497",
+  "text": "Did you mark it or anything?"
+ },
+ {
+  "voice": "officer",
   "key": "did-you-mean-it-5feb46",
   "text": "Did you mean it?"
  },
@@ -114425,6 +114575,11 @@
  },
  {
   "voice": "officer",
+  "key": "how-is-he-not-sick-f4d89f",
+  "text": "How is he not sick?"
+ },
+ {
+  "voice": "officer",
   "key": "how-long-a-week-2f97c3",
   "text": "How long a week?"
  },
@@ -115287,6 +115442,11 @@
   "voice": "officer",
   "key": "i-dont-know-sir-im-out-10caf7",
   "text": "I don't know, sir. I'm out here."
+ },
+ {
+  "voice": "officer",
+  "key": "i-dont-know-sir-is-it-cbded3",
+  "text": "I don't know, sir. Is it one of those?"
  },
  {
   "voice": "officer",
@@ -118315,6 +118475,11 @@
  },
  {
   "voice": "officer",
+  "key": "just-sit-tight-for-me-sir-650194",
+  "text": "Just sit tight for me, sir"
+ },
+ {
+  "voice": "officer",
   "key": "just-some-whatever-youre-okay-with-8c1b35",
   "text": "Just, some. Whatever you're okay with."
  },
@@ -118502,6 +118667,11 @@
   "voice": "officer",
   "key": "leave-it-for-the-mayor-acfa95",
   "text": "Leave it for the mayor"
+ },
+ {
+  "voice": "officer",
+  "key": "leave-the-drink-bud-c3f8f0",
+  "text": "Leave the drink, bud"
  },
  {
   "voice": "officer",
@@ -118767,6 +118937,11 @@
   "voice": "officer",
   "key": "maam-can-he-just-stay-till-53363b",
   "text": "Ma'am, can he just stay till five?"
+ },
+ {
+  "voice": "officer",
+  "key": "maam-can-you-just-put-another-94018d",
+  "text": "Ma'am, can you just put another one in?"
  },
  {
   "voice": "officer",
@@ -119732,6 +119907,11 @@
   "voice": "officer",
   "key": "okay-ba9eeb",
   "text": "Okay."
+ },
+ {
+  "voice": "officer",
+  "key": "okay-but-did-anybody-get-hit-09929d",
+  "text": "Okay. But did anybody get hit?"
  },
  {
   "voice": "officer",
@@ -121842,6 +122022,11 @@
   "voice": "officer",
   "key": "sir-hey-turn-around-for-me-939dd8",
   "text": "Sir! Hey, turn around for me."
+ },
+ {
+  "voice": "officer",
+  "key": "sir-how-many-3de3d1",
+  "text": "Sir. How many?"
  },
  {
   "voice": "officer",
@@ -124527,6 +124712,11 @@
   "voice": "officer",
   "key": "there-was-nobody-there-25d781",
   "text": "There was nobody there."
+ },
+ {
+  "voice": "officer",
+  "key": "there-wasnt-any-traffic-sir-f9d45b",
+  "text": "There wasn't any traffic, sir."
  },
  {
   "voice": "officer",
@@ -134082,5 +134272,25 @@
   "voice": "officer",
   "key": "youve-made-your-point-1e40b1",
   "text": "You've made your point"
+ },
+ {
+  "voice": "officer",
+  "key": "whose-party-is-this-sir-c4bb30",
+  "text": "Whose party is this, sir?"
+ },
+ {
+  "voice": "officer",
+  "key": "sir-are-you-driving-1d2d5d",
+  "text": "Sir, are you driving?"
+ },
+ {
+  "voice": "officer",
+  "key": "its-more-than-a-couple-sir-75ce1a",
+  "text": "It's more than a couple, sir"
+ },
+ {
+  "voice": "officer",
+  "key": "do-you-own-this-place-sir-2f96b3",
+  "text": "Do you own this place, sir?"
  }
 ]

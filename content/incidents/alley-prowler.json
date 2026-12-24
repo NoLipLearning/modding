@@ -1192,6 +1192,12 @@
           "steps": [
             {
               "wait": 1
+            },
+            {
+              "act": {
+                "piece": "ownersCar",
+                "set": "flash"
+              }
             }
           ],
           "next": "opens_1"
@@ -1231,15 +1237,8 @@
           "id": "opens_1z",
           "steps": [
             {
-              "act": {
-                "piece": "ownersCar",
-                "set": "flash"
-              }
-            },
-            {
               "who": "driver",
               "say": "There you go.",
-              "gap": 2,
               "acting": "proud, clerk:stunned"
             }
           ],
@@ -1373,6 +1372,17 @@
                 "who": "driver",
                 "unwear": "backpack"
               }
+            },
+            {
+              "act": {
+                "piece": "bag",
+                "set": "here"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's mostly junk. People don't keep anything good in there, it's napkins, it's chargers, I got like three garage door openers.",
+              "acting": "bored, count@napkins, confused@garage door"
             }
           ],
           "next": "junk_1"
@@ -1392,13 +1402,13 @@
                 "label": "What do you do with it all?",
                 "say": "What do you do with it all?",
                 "acting": "driver:sheepish",
-                "next": "junk_1z"
+                "next": "junk_1a"
               },
               {
                 "label": "Anything of his in there?",
                 "say": "Anything of his in there?",
                 "acting": "driver:sheepish",
-                "next": "junk_1z"
+                "next": "junk_3"
               }
             ]
           }
@@ -1410,23 +1420,6 @@
               "who": "driver",
               "say": "I don't know. I don't have a garage.",
               "acting": "sheepish"
-            }
-          ],
-          "next": "junk_3"
-        },
-        {
-          "id": "junk_1z",
-          "steps": [
-            {
-              "act": {
-                "piece": "bag",
-                "set": "here"
-              }
-            },
-            {
-              "who": "driver",
-              "say": "It's mostly junk. People don't keep anything good in there, it's napkins, it's chargers, I got like three garage door openers.",
-              "acting": "bored, count@napkins, confused@garage door"
             }
           ],
           "next": "junk_3"
@@ -1655,7 +1648,7 @@
               "say": "See? See?"
             }
           ],
-          "next": "check_7"
+          "next": "decide"
         },
         {
           "id": "check_7",

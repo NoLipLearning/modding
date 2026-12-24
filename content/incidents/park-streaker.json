@@ -856,6 +856,11 @@
               "who": "driver",
               "say": "You called the cops on me?",
               "acting": "hurt, openUp"
+            },
+            {
+              "who": "jogger",
+              "say": "I did, but that was before the part about the canoe.",
+              "acting": "sheepish, starstruck@canoe, whoa"
             }
           ],
           "next": "ducks_4"
@@ -889,7 +894,7 @@
               "acting": "amused"
             }
           ],
-          "next": "ducks_4z"
+          "next": "wedding"
         },
         {
           "id": "ducks_4b",
@@ -898,17 +903,6 @@
               "who": "jogger",
               "say": "I'm a little bit invested.",
               "acting": "embarrassed"
-            }
-          ],
-          "next": "ducks_4z"
-        },
-        {
-          "id": "ducks_4z",
-          "steps": [
-            {
-              "who": "jogger",
-              "say": "I did, but that was before the part about the canoe.",
-              "acting": "sheepish, starstruck@canoe, whoa"
             }
           ],
           "next": "wedding"

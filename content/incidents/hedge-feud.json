@@ -120,7 +120,7 @@
       "It's my reading glasses."
     ],
     "recording": [
-      "Good. Film the property line.",
+      "Is it getting the yard? Get the yard.",
       "Did you get the hedge? Get it from this side.",
       "Is she on there, too? She should be on there."
     ],
@@ -671,7 +671,7 @@
             },
             {
               "who": "sister",
-              "say": "He cut it in half! I come out to get the paper, and he's standing there with that thing, and then he ran in the house!",
+              "say": "Glenn cut it in half! Glenn, next door! I come out to get the paper, and he's, he's just standing there with that thing, and then he ran in the house!",
               "acting": "furious, chop@in half, mockShock@standing there, thumb@ran in"
             }
           ],
@@ -1558,19 +1558,19 @@
             },
             {
               "who": "driver",
-              "say": "It looked better from the ladder.",
+              "say": "It looked even. From up there, it looked even.",
               "if": "!apart:sister,officer,14",
-              "acting": "confused, dreading@ladder, sister:suspicious@ladder"
+              "acting": "confused, dreading@up there, sister:suspicious@up there"
             },
             {
               "who": "sister",
-              "say": "What ladder? You didn't have a ladder.",
+              "say": "Up where? Is that my ladder?",
               "if": "!apart:sister,officer,14",
-              "acting": "suspicious, disbelief@have a ladder"
+              "acting": "suspicious, disbelief@my ladder"
             },
             {
               "who": "officer",
-              "say": "What's a new one cost?",
+              "say": "Ma'am, can you just put another one in?",
               "if": "!apart:sister,officer,14",
               "acting": "sister:hurt"
             },
@@ -1607,7 +1607,7 @@
             },
             {
               "who": "driver",
-              "say": "It looked better from the ladder.",
+              "say": "It looked even. From up there, it looked even.",
               "if": "apart:sister,officer,14",
               "acting": "ashamed, sag"
             },

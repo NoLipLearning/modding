@@ -6,6 +6,7 @@ import { createCarry, inFist, penInLeft, type Carry, type WornOn } from './carry
 import { createMateTools, type MateTools } from './worldTools';
 import * as THREE from 'three';
 import { bendOut, FOOT_POINTS, HAND_POINTS, liftOut, SHIN_POINTS } from './offFloor';
+import { createTip, deepIn, solidsBy, tipUp } from './offWalls';
 import { groundY } from './terrain';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
 import {
@@ -580,6 +581,53 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     return propPoints;
   };
 
+  /** The ends of whatever is in the fist, gun or bag, in `held`'s space: they stay out of walls and the ground. */
+  let endsKey = '';
+  let ends: THREE.Vector3[] = [];
+  const endsOf = (): THREE.Vector3[] => {
+    const { tool, rise } = tools.look();
+    const key = `${gun.visible ? tool : ''} ${tools.long() ?? ''} ${knife.visible} ${carry.kind() ?? ''}`;
+    if (key === endsKey) return ends;
+    // Still on its way into the hand: its size isn't its own yet.
+    if (carry.settled() && (!gun.visible || rise === 1)) endsKey = key;
+    const box = new THREE.Box3();
+    held.updateWorldMatrix(true, true);
+    const back = held.matrixWorld.clone().invert();
+    held.traverseVisible((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry.computeBoundingBox();
+      box.union(mesh.geometry.boundingBox!.clone().applyMatrix4(back.clone().multiply(mesh.matrixWorld)));
+    });
+    ends = [];
+    const { min, max } = box;
+    if (!box.isEmpty() && min.distanceTo(max) > 0.12)
+      for (let i = 0; i < 8; i++) ends.push(new THREE.Vector3(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z)); // prettier-ignore
+    return ends;
+  };
+  const shoulderAt = new THREE.Vector3();
+  const chestTurn = new THREE.Quaternion();
+  /** What is solid round here, for the arms: worked out once a picture. */
+  let nearby: ReturnType<typeof solidsBy> = [];
+  const wallsHere = () => {
+    spine.updateWorldMatrix(true, false);
+    const near = (nearby = solidsBy(shoulderAt.setFromMatrixPosition(spine.matrixWorld)));
+    if (!near.length) return undefined;
+    spine.getWorldQuaternion(chestTurn).invert();
+    return (p: THREE.Vector3, sh: THREE.Object3D, r: number, out: THREE.Vector3) => {
+      shoulderAt.copy(sh.position).applyMatrix4(spine.matrixWorld);
+      const d = deepIn(near, p.applyMatrix4(spine.matrixWorld), shoulderAt, r * BODY_SCALE, out);
+      if (d) out.applyQuaternion(chestTurn);
+      return d / BODY_SCALE;
+    };
+  };
+  const tip = createTip();
+  const tipHeld = (t: number) => {
+    R.sh.updateWorldMatrix(true, false);
+    shoulderAt.setFromMatrixPosition(R.sh.matrixWorld);
+    tipUp(held, endsOf(), nearby, shoulderAt, groundY, tip, t);
+  };
+
   // Rest offsets: applySkeleton moves pivots freely, applyPose puts them back.
   const restPos = new Map<PivotName, THREE.Vector3>();
   for (const [name] of PARENTS) restPos.set(name, pivots[name].position.clone());
@@ -1071,8 +1119,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       };
       const clear = () => {
         fold.apply([L, R], folded, [!!f.fingers?.[0], !!f.fingers?.[1]], f.t);
-        clearArms(pivots, variant, apart(f.t) ? [] : propCorners(), around, f.t);
+        clearArms(pivots, variant, apart(f.t) ? [] : propCorners(), around, f.t, wallsHere());
         offFloor(false);
+        tipHeld(f.t);
       };
       steps.pose(hips, legs);
       if (!f.acting) {

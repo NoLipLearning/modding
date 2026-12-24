@@ -653,7 +653,7 @@
                 "label": "Your neighbor can't sleep, man",
                 "say": "Your neighbor can't sleep, man",
                 "acting": "driver:innocent",
-                "next": "noise_1"
+                "next": "noise_0a"
               },
               {
                 "label": "Guess why I'm here",
@@ -663,6 +663,22 @@
               }
             ]
           }
+        },
+        {
+          "id": "noise_0a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Why?",
+              "acting": "mockShock"
+            },
+            {
+              "who": "officer",
+              "say": "We got a noise complaint. We got a bunch of them, actually.",
+              "acting": "driver:caught, neighbor:smug"
+            }
+          ],
+          "next": "noise_1"
         },
         {
           "id": "noise_0b",
@@ -827,6 +843,11 @@
               "who": "driver",
               "say": "Off? Or down? Because down, we can talk about.",
               "acting": "bargaining, cock, pinch@down"
+            },
+            {
+              "who": "mom",
+              "say": "Nobody touch the volume! We voted on the volume!",
+              "acting": "stubborn, stop"
             }
           ],
           "next": "off_1"
@@ -840,7 +861,7 @@
                 "label": "Off",
                 "say": "Off",
                 "acting": "driver:bargaining",
-                "next": "off_1z"
+                "next": "cake"
               },
               {
                 "label": "Who voted?",
@@ -863,17 +884,6 @@
               "who": "neighbor",
               "say": "I live in the next room!",
               "acting": "furious"
-            }
-          ],
-          "next": "cake"
-        },
-        {
-          "id": "off_1z",
-          "steps": [
-            {
-              "who": "mom",
-              "say": "Nobody touch the volume! We voted on the volume!",
-              "acting": "stubborn, stop"
             }
           ],
           "next": "cake"
@@ -911,6 +921,9 @@
               "who": "neighbor",
               "say": "I'll tell you what's been going on! They've got one song! It's one song, and they all yell at the end of it, and then there's somebody jumping! Somebody's been jumping up and down since nine o'clock!",
               "acting": "exhausted, count@one song, fling@yell, bounce@jumping up, driver:evasive"
+            },
+            {
+              "flag": "toldJump"
             }
           ],
           "next": "neighbor_1"
@@ -1090,6 +1103,12 @@
               "who": "neighbor",
               "say": "I can hear you! I'm right here!",
               "acting": "disbelief, point"
+            },
+            {
+              "who": "neighbor",
+              "say": "I'll tell you what's been going on! They've got one song! It's one song, and they all yell at the end of it, and then there's somebody jumping! Somebody's been jumping up and down since nine o'clock!",
+              "acting": "exhausted, count@one song, fling@yell, bounce@jumping up, driver:evasive",
+              "if": "!toldJump"
             }
           ],
           "fork": {
@@ -1104,7 +1123,7 @@
                 "label": "Is that Dutch?",
                 "say": "Is that Dutch up there?",
                 "if": "sawBrace",
-                "next": "dutch",
+                "next": "dutch_2",
                 "acting": "driver:caught"
               },
               {
@@ -1155,12 +1174,6 @@
                 "say": "I think I know that neck",
                 "acting": "driver:caught",
                 "next": "jump_3a"
-              },
-              {
-                "label": "Your kitchen?",
-                "say": "Your kitchen?",
-                "acting": "neighbor:furious",
-                "next": "jump_3b"
               }
             ]
           }
@@ -1196,7 +1209,27 @@
               "acting": "disbelief, roll, point@kitchen"
             }
           ],
-          "next": "dutch"
+          "next": "jump_5"
+        },
+        {
+          "id": "jump_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Your kitchen?",
+                "say": "Your kitchen?",
+                "acting": "neighbor:furious",
+                "next": "jump_3b"
+              },
+              {
+                "label": "I think I know that neck",
+                "say": "I think I know that neck",
+                "acting": "driver:caught",
+                "next": "jump_3a"
+              }
+            ]
+          }
         },
         {
           "id": "inside",
@@ -1529,6 +1562,11 @@
               "who": "officer",
               "say": "I wasn't here Thursday.",
               "acting": "neighbor:confused"
+            },
+            {
+              "who": "neighbor",
+              "say": "Well, somebody said it.",
+              "acting": "sulking"
             }
           ],
           "next": "deal_9"
@@ -1556,11 +1594,6 @@
         {
           "id": "deal_9z",
           "steps": [
-            {
-              "who": "neighbor",
-              "say": "Well, somebody said it.",
-              "acting": "sulking"
-            },
             {
               "wait": 2
             },
@@ -1721,6 +1754,11 @@
               "who": "mom",
               "say": "I'm filing it right now. Who's got a pen?",
               "acting": "fuming, scan"
+            },
+            {
+              "who": "kara",
+              "say": "He had us come here so nobody would see.",
+              "acting": "deadpan, thumb, driver:caught"
             }
           ],
           "next": "over_4"
@@ -1759,14 +1797,6 @@
         {
           "id": "over_4z",
           "steps": [
-            {
-              "who": "kara",
-              "say": "He had us come here so nobody would see.",
-              "acting": "deadpan, thumb, driver:caught"
-            },
-            {
-              "wait": 2
-            },
             {
               "act": {
                 "who": "neighbor",

@@ -798,8 +798,8 @@
                 "next": "guest_3"
               },
               {
-                "label": "Whose party is this, ma'am?",
-                "say": "Whose party is this, ma'am?",
+                "label": "Whose party is this, sir?",
+                "say": "Whose party is this, sir?",
                 "acting": "kara:confused",
                 "next": "guest_2a"
               }
@@ -820,7 +820,7 @@
               "acting": "caught"
             }
           ],
-          "next": "guest_8"
+          "next": "guest_9"
         },
         {
           "id": "guest_3",
@@ -879,8 +879,8 @@
                 "next": "guest_9a"
               },
               {
-                "label": "Ma'am, are you driving?",
-                "say": "Ma'am, are you driving?",
+                "label": "Sir, are you driving?",
+                "say": "Sir, are you driving?",
                 "acting": "kara:sheepish",
                 "next": "guest_9b"
               }
@@ -1131,6 +1131,11 @@
               "say": "I'm a friend of Marcus's.",
               "gap": 3,
               "acting": "forcedSmile, thumb"
+            },
+            {
+              "who": "mom",
+              "say": "I've got a couple in here. Three B's a couple.",
+              "acting": "confused, count"
             }
           ],
           "next": "rent_5"
@@ -1141,14 +1146,14 @@
           "fork": {
             "choices": [
               {
-                "label": "It's more than a couple, ma'am",
-                "say": "It's more than a couple, ma'am",
+                "label": "It's more than a couple, sir",
+                "say": "It's more than a couple, sir",
                 "acting": "mom:disbelief",
-                "next": "rent_5z"
+                "next": "again"
               },
               {
-                "label": "Do you own this place, ma'am?",
-                "say": "Do you own this place, ma'am?",
+                "label": "Do you own this place, sir?",
+                "say": "Do you own this place, sir?",
                 "acting": "mom:furious, driver:dreading",
                 "next": "rent_5b"
               }
@@ -1162,17 +1167,6 @@
               "who": "mom",
               "say": "The whole building.",
               "acting": "furious"
-            }
-          ],
-          "next": "rent_5z"
-        },
-        {
-          "id": "rent_5z",
-          "steps": [
-            {
-              "who": "mom",
-              "say": "I've got a couple in here. Three B's a couple.",
-              "acting": "confused, count"
             }
           ],
           "next": "again"

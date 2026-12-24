@@ -457,6 +457,11 @@
               "who": "clerk",
               "say": "It says four twelve.",
               "acting": "exhausted"
+            },
+            {
+              "who": "driver",
+              "say": "I know what it says. The pump's wrong.",
+              "acting": "irritated, thumb"
             }
           ],
           "next": "openA_2"
@@ -490,7 +495,7 @@
               "acting": "exhausted"
             }
           ],
-          "next": "openA_2z"
+          "next": "openA_3"
         },
         {
           "id": "openA_2b",
@@ -499,17 +504,6 @@
               "who": "driver",
               "say": "It doesn't stop!",
               "acting": "furious"
-            }
-          ],
-          "next": "openA_3"
-        },
-        {
-          "id": "openA_2z",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "I know what it says. The pump's wrong.",
-              "acting": "irritated, thumb"
             }
           ],
           "next": "openA_3"
@@ -1208,6 +1202,9 @@
               "who": "driver",
               "say": "You stay out of it!",
               "acting": "furious, stop, pizza:caught"
+            },
+            {
+              "flag": "offered"
             }
           ],
           "next": "last"
@@ -1699,6 +1696,7 @@
             {
               "who": "pizza",
               "say": "I said I'd pay it!",
+              "if": "offered",
               "acting": "disbelief, fling"
             }
           ],

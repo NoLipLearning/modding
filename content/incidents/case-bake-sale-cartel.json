@@ -486,7 +486,27 @@
               "acting": "furious, driver:proud@cutting cake"
             }
           ],
-          "next": "ask"
+          "next": "raisins_4"
+        },
+        {
+          "id": "raisins_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "One of you, tell me what happened",
+                "say": "Okay. One of you, just one, tell me what happened from the start.",
+                "acting": "clerk:irritated, driver:innocent",
+                "next": "ask_1"
+              },
+              {
+                "label": "Slow down. Start over",
+                "say": "Slow down. Start over",
+                "acting": "clerk:irritated, driver:innocent",
+                "next": "ask_1"
+              }
+            ]
+          }
         },
         {
           "id": "lemon",

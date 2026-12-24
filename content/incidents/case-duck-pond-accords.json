@@ -1062,9 +1062,14 @@
               "who": "driver",
               "say": "An apology!",
               "acting": "embarrassed, chop"
+            },
+            {
+              "who": "officer",
+              "say": "What duck are we talking about?",
+              "acting": "driver:lovestruck"
             }
           ],
-          "next": "mayor"
+          "next": "duck"
         },
         {
           "id": "drunk",
@@ -1120,9 +1125,14 @@
               "who": "driver",
               "say": "I had a box of wine! It's not about the wine! The wine was after!",
               "acting": "offended, chop@not about, ashamed@after"
+            },
+            {
+              "who": "officer",
+              "say": "What duck are we talking about?",
+              "acting": "driver:lovestruck"
             }
           ],
-          "next": "mayor"
+          "next": "duck"
         },
         {
           "id": "mayor",
@@ -1745,9 +1755,14 @@
               "who": "jogger",
               "say": "From where?",
               "acting": "exhausted"
+            },
+            {
+              "who": "officer",
+              "say": "Take him home, sir.",
+              "acting": "jogger:stunned"
             }
           ],
-          "next": "aide_4"
+          "next": "aide_3"
         },
         {
           "id": "aide_3",
