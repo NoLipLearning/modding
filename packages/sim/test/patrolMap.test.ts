@@ -52,6 +52,7 @@ describe('the patrol map', () => {
       'birch-flats:frontDoor',
       'park-lane:frontDoor',
       'donut-shop:frontDoor',
+      'petty-cash:frontDoor',
     ]);
     const orig = apt.doors!.find((d) => d.id === 'frontDoor')!;
     expect(front[0]!.hinge).toEqual({ ...orig.hinge, x: orig.hinge.x + 13, z: orig.hinge.z + 12 });
