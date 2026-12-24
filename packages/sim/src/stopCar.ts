@@ -23,7 +23,7 @@ const BOXED_S = 1.5;
 /** A window goes all the way up or down in this many seconds. */
 const WINDOW_S = 2.4;
 
-export const stopCar = (w: World): Vehicle | undefined => w.cars.find((c) => c.id === STOP_CAR);
+export const stopCar = (w: Pick<World, 'cars'>): Vehicle | undefined => w.cars.find((c) => c.id === STOP_CAR);
 /** Which way whoever sits in the stopped car faces when looking ahead (it is only scenery on most calls). */
 export const stopCarYaw = (w: World): number => stopCar(w)?.yaw ?? parkedCar(w)?.rotY ?? 0;
 /** Which way the car they sit in points: the stopped one, or the patrol car once they are in the back of it. */
@@ -227,7 +227,7 @@ const moved = new WeakMap<Geometry, { x: number; z: number; out: Geometry }>();
  * The level's collision boxes as they stand now: the same list in the same order, with the stopped
  * car's own boxes wherever it has got to.
  */
-export function geometryNow(world: World): Geometry {
+export function geometryNow(world: Pick<World, 'level' | 'site' | 'cars'>): Geometry {
   const g = levelGeometry(world.level);
   const car = stopCar(world);
   const from: Vec3 | undefined = car && parkedCar(world)?.pos;

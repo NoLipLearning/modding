@@ -12,7 +12,11 @@ import {
   useHint,
   sceneHasCall,
   sceneChoices,
+  commandTarget,
   someoneInView,
+  seesSuspect,
+  allSuspects,
+  targetSuspect,
   visibleCues,
   type Shift,
   type World,
@@ -49,6 +53,13 @@ import { fs, textScale } from './scale';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
 import type { MicHud } from '../mic/mic';
 import { GEAR_UNLOCKS, longGunUnlocked, rankLabel } from '../cosmetics';
+
+/** Whether what the person you face is doing can be seen: never "KNIFE" through a wall. (A bystander you face always is.) */
+function facingInSight(w: World): boolean {
+  if (commandTarget(w).kind === 'civilian') return true;
+  const d = allSuspects(w)[targetSuspect(w)];
+  return !!d && seesSuspect(w, d);
+}
 
 /** At a patrol car's trunk: what the long-gun key would do now (take, swap or put back), if anything. */
 function longGunHint(w: World): string | null {
@@ -207,7 +218,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (canBandage(o) && !o.wound?.bandage) add(`${keyLabel(k.bandage)}  Hold: bandage yourself (bleeding)`);
   if (canClear(w)) add(`${keyLabel(k.codeFour)}  Code 4, scene clear`);
   const wheelOpen = !!s.wheel?.open || !!s.wheel?.gear.open;
-  const cues = s.cueHints && near && o.alive && !wheelOpen ? visibleCues(w) : [];
+  const cues = s.cueHints && near && o.alive && !wheelOpen && facingInSight(w) ? visibleCues(w) : [];
   if (cues.length)
     extra('cues', 7, (ctx) =>
       txt(ctx, cues.join('  ·  '), W / 2, barY() - 28, 15, '#ffd34d', 'center', DISPLAY, '600'),
