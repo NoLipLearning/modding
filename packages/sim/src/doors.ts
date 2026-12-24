@@ -34,6 +34,21 @@ function closestOnSegment(p: Vec3, a: Vec3, b: Vec3): Vec3 {
   return { x: a.x + abx * t, y: 0, z: a.z + abz * t };
 }
 
+/** The middle of the nearest shut door within `reach` metres, if there is one. */
+export function shutDoorAt(world: World, p: Vec3, reach: number): Vec3 | null {
+  let best: Vec3 | null = null;
+  (world.level.doors ?? []).forEach((def, i) => {
+    if (world.doors[i]!.open) return;
+    const [a, b] = doorSegment(def, 0);
+    const mid = { x: (a.x + b.x) / 2, y: 0, z: (a.z + b.z) / 2 };
+    const far = Math.hypot(mid.x - p.x, mid.z - p.z);
+    if (far >= reach) return;
+    reach = far;
+    best = mid;
+  });
+  return best;
+}
+
 /** Distance (XZ) from a point to a door panel as it stands now. */
 export function doorDistance(world: World, i: number, p: Vec3): number {
   const def = world.level.doors![i]!;
