@@ -88,6 +88,28 @@ export function photoTools(renderer: GameRenderer, views: WorldViews) {
       renderer.exposure = exposure;
       back();
     },
+    /** The film tool (tools/film): on, the game runs as ever but paints nothing, to get to a late moment fast. */
+    blind(on: boolean): void {
+      renderer.blind = on;
+    },
+    /** Paints the world from `view` with the brightness going on from the last picture, as the game does. */
+    shoot(view: View, dt: number): void {
+      const back = handsAway();
+      const look = { damage: 0, angVel: 0, rollShutter: 0, flash: 0, recon: false, fade: 0 };
+      renderer.render(views.scene, camera(view), look, dt);
+      back();
+    },
+    /** The brightness as it would be after a long look from `view` (the bodycam's own if none is given). */
+    async settle(view?: View): Promise<void> {
+      const cam = view ? camera(view) : views.camera;
+      const look = { damage: 0, angVel: 0, rollShutter: 0, flash: 0, recon: false, fade: 0 };
+      renderer.resetExposure();
+      for (let i = 0; i < 6; i++) {
+        // It measures every fourth picture; the reading comes back a moment later.
+        renderer.render(views.scene, cam, look, 2);
+        if (i % 4 === 0) await new Promise((r) => setTimeout(r, 60));
+      }
+    },
     /** Draws one frozen moment twice, the camera a millimetre to the side, and lists the patches that change. */
     flicker(view: View, shift = 0.001): Flicker {
       const cam = camera(view);

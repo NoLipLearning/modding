@@ -35,6 +35,7 @@
     "noise:split": "node tools/sound-session.mjs split",
     "voices:status": "tsx tools/voices.ts --status",
     "chaos": "tsx tools/chaos.ts",
+    "film": "node tools/film/film.mjs",
     "proof": "node tools/proof.mjs",
     "match": "node tools/match-video.mjs",
     "video": "node tools/video-prep.mjs",

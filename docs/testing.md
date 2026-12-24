@@ -70,6 +70,39 @@ seconds. The big run (`--runs 200`) is for Eric's Mac.
 
 To add a rule, add a case to `sanity()` in `packages/sim/src/chaos.ts` and a line to its unit test.
 
+## Film (`npm run film`)
+
+Footage of any moment of any call, with no graphics chip and nothing else to start. It is the first thing to reach for when
+a change moves: do not write a new filming script.
+
+```bash
+npm run film -- traffic-stop --from 5 --for 5                       # those five seconds, as the player sees them
+npm run film -- bank-heist --from 30 --for 5 --time day --view side # a camera beside the suspect
+npm run film -- traffic-stop --until 'w.driver.tasedCount > 0' --for 6   # from one second before it happens
+```
+
+It writes `film-out/NAME.mp4`, `NAME.jpg` (up to twenty stills on one sheet, the second on each: look at this one) and
+`NAME.json` (every event and line with its time). All the options are at the top of `tools/film/film.mjs`.
+
+- **It jumps.** Everything before the first wanted picture is played without painting, about a hundred times faster than live.
+- **It paints with Mesa**, twice as fast as the software drawing inside Chrome and sharper (`drawnBy` in
+  `tools/motion/browser.mjs`; the contact sheets use it too). `DRAW=swiftshader` goes back.
+- **The same command gives the same film**: the clock is held and chance is seeded, so before and after differ only by the change.
+- Measured Dec 24 on a 4-core cloud machine: 5 seconds of a call (10 pictures a second) in about 30 seconds, 15 to 20 of them
+  start-up, then 0.25 to 0.4 s a picture. `--fps 30` for a clip somebody will watch.
+
+**Many films at once:** write them in the pull request's description, one a line, and GitHub's machines make them side by side:
+
+```
+Film: bank-heist --from 40 --for 10
+Film: every --from 5 --for 5
+```
+
+`every` is every call there is. Fetch them with
+`gh api repos/NoLipLearning/modding/actions/runs/RUN/artifacts` and then `gh api .../artifacts/ID/zip > film.zip`.
+A new push films again, so take the lines out when you are done. `Browser tests: yes` in the description runs the browser
+tests for that pull request, on ten machines.
+
 ## Proof pictures
 
 `npm run proof -- <scene> [<scene>...]` sets a named moment up in the real game on a fixed seed,

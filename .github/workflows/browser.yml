@@ -1,23 +1,35 @@
 name: Browser
-# The browser tests take three to four hours on GitHub's machines. They used to run for every push of
-# every pull request and filled all of the machines, so the quick checks had to queue. Now one run at a
-# time follows the game branch: when it ends, the next one covers everything merged meanwhile.
-# To run it for one branch: gh workflow run browser.yml --ref <branch>
+# The browser tests, shared out over ten machines: one machine took three hours, so a run was nearly always
+# out of date before it ended. One run at a time follows the game branch: when it ends, the next one covers
+# everything merged meanwhile. A pull request gets them too when its description says "Browser tests: yes".
 on:
   push:
     branches: ['claude/practical-edison-bwcrqu']
-  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
 concurrency:
-  group: browser
+  group: browser-${{ github.event.pull_request.number || 'game' }}
   cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
   e2e:
+    if: >-
+      github.event_name == 'push' ||
+      (contains(github.event.pull_request.body, 'Browser tests: yes') &&
+      (github.event.action != 'edited' ||
+      (github.event.changes.body && !contains(github.event.changes.body.from, 'Browser tests: yes'))))
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - run: npm run test:e2e
+      # The tests build the game themselves.
+      - run: npm run test:e2e -w @ci/client -- --shard=${{ matrix.part }}/10

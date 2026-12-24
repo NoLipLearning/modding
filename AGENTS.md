@@ -102,7 +102,7 @@ Browser tests: there are 77 files and they crawl in the cloud. Run the short set
 chaos bot and the first-hour run are for Eric's Mac before a friends wave: `bash tools/mac-playtest.sh`.
 
 Add `?test=1` to the page address to expose the `window.__ci` test hook. Add tests for what you change.
-The browser tests run by themselves on the game branch, one run at a time (3 to 4 hours). Say in the PR what
+The browser tests run by themselves on the game branch, on ten machines, one run at a time. Say in the PR what
 you looked at in a browser, if anything.
 
 ## How to contribute
@@ -128,6 +128,7 @@ can read it. Tools and how to read them: `docs/testing.md`.
   first, show it failing, then fix it and show it passing. Paste both results.
 - **A change to sound** attaches the voice summary for one call (`__ci.sound.summary()`): how many
   lines had a real recording and which fell back to the murmur.
+- **A change that moves** is filmed: `npm run film -- CALL --from 5 --for 5` ("Film" in `docs/testing.md`), about half a minute.
 - **A change to how something looks** attaches before and after pictures taken the same way on the
   same machine.
 - **A quick picture check goes with every change a player could see (Eric, Dec 24).** Photograph the calls it

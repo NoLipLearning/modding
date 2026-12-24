@@ -18,6 +18,8 @@ export type GameRenderer = {
   gl: THREE.WebGLRenderer;
   ctx: CanvasRenderingContext2D;
   exposure: number;
+  /** Test only (`photo.ts`): the game goes on, but nothing is painted. */
+  blind: boolean;
   setQuality(preset: QualityPreset): void;
   resetExposure(): void;
   render(scene: THREE.Scene, camera: THREE.Camera, post: PostParams, dt: number): void;
@@ -61,6 +63,7 @@ export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset
     gl,
     ctx,
     exposure: 1.6,
+    blind: false,
     setQuality(next) {
       preset = next;
       const s = drawScales(preset.renderScale, OUT);
@@ -77,6 +80,11 @@ export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset
       pass.resetExposure();
     },
     render(scene, camera, post, dt) {
+      if (self.blind) {
+        // What painting would have left behind for the next frame's hands and held things.
+        scene.updateMatrixWorld();
+        return;
+      }
       setBodyExposure(self.exposure);
       gl.setRenderTarget(rt);
       gl.render(scene, camera);
