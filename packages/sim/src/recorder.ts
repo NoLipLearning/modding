@@ -6,6 +6,7 @@ import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
 import { crewFrame, fireFrame } from './fireCrew';
 import { lineFrame } from './fireLines';
+import { waysFrame } from './fireWays';
 import { faceOf } from './faces';
 import { defOf } from './driver/personality';
 import { hugsBag, type StageBody } from './stage';
@@ -387,6 +388,7 @@ export function recordFrame(world: World): void {
         }
       : {}),
     ...(world.fires?.length ? { fires: fireFrame(world) } : {}),
+    ...(world.fireWays ? { fireWays: waysFrame(world) } : {}),
     ...(world.fireLines?.length ? { fireLines: lineFrame(world) } : {}),
     // (Whoever was shot is still lying there after the engine has left without them.)
     ...(world.fireCrew &&

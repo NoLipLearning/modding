@@ -68,6 +68,8 @@ export { HANDLER };
 type Person = {
   pos: Vec3;
   yaw: number;
+  /** Standing on something: this far off the ground (m). */
+  up?: number;
 };
 type Found = {
   who: Person;
@@ -141,7 +143,11 @@ export function dropPerson(world: World, id: string, kind: RagdollKind, opts: Dr
     const at = (dt: number) => {
       const x = who.pos.x - (g?.vx ?? 0) * dt;
       const z = who.pos.z - (g?.vz ?? 0) * dt;
-      return forwardKinematics(pose, { x, y: heightAt(world.level, x, z), z }, yaw);
+      return forwardKinematics(
+        pose,
+        { x, y: heightAt(world.level, x, z) + (p.officer ? 0 : (who.up ?? 0)), z },
+        yaw,
+      );
     };
     b = { rd: createRagdoll(at(0), at(TICK), styleOf(world)) };
     (world.bodies ??= {})[id] = b;

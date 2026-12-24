@@ -8,9 +8,9 @@ import { wetAt, type Cut } from './waterCuts';
  * A line of fire running along the ground (`fireLines.ts` in the rules says where and how high): the same
  * fat balls of flame as every other fire, low and close together, and the black line they leave behind.
  */
-const MAX_BITS = 130;
+const MAX_BITS = 220;
 const EACH = 5;
-const MAX_BURNT = 260;
+const MAX_BURNT = 520;
 
 const rnd = (i: number, k: number) => {
   const v = Math.sin(i * 91.7 + k * 233.1) * 43758.5453;

@@ -2,6 +2,7 @@ import type { Vec3 } from '@ci/shared';
 import { ahead, standable } from './emsCrew';
 import { BIT, douseLines, lay, updateLines } from './fireLines';
 import { FUEL_SIZE, fuelOf, groundBurns, seatOn, solids, walled, type Fuel } from './fuel';
+import { douseWays, updateWays } from './fireWays';
 import { findPath } from './nav';
 import { pointInBox } from './raycastTags';
 import { DT, type World } from './types';
@@ -131,6 +132,7 @@ export function lightFire(
 /** Water (or foam) landing at `x, z`: `much` is how much of a fire's heat it takes, dead on. */
 export function douse(world: World, x: number, z: number, much: number): void {
   douseLines(world, x, z, much);
+  douseWays(world, x, z);
   for (const f of world.fires ?? []) {
     const off = Math.hypot(f.x - x, f.z - z) - f.size;
     if (off > 0.7 || !burning(f)) continue;
@@ -160,6 +162,25 @@ export const family = (world: World, f: Fire): Fire[] => {
   const root = f.root ?? f.id;
   return (world.fires ?? []).filter((o) => (o.root ?? o.id) === root);
 };
+
+/** Something `f` threw catches where it landed. Null when there is enough alight from the one start already. */
+export function sprout(
+  world: World,
+  f: Fire,
+  at: Pick<Fire, 'x' | 'y' | 'z' | 'size' | 'cause'>,
+): Fire | null {
+  const root = f.root ?? f.id;
+  const kin = family(world, f);
+  const born = (watchOf(world).born ??= {});
+  const running = (world.fireLines ?? []).filter((l) => l.root === root && !l.end && l.to !== 'engine');
+  if (kin.filter(burning).length + running.length >= AT_ONCE || (born[root] ?? 0) >= EVER) return null;
+  const lit = lightFire(world, at);
+  if (!lit) return null;
+  lit.root = root;
+  if (kin.find((o) => o.id === root)?.called) lit.called = true;
+  born[root] = (born[root] ?? 0) + 1;
+  return lit;
+}
 
 /** It leaks petrol, which burns on anything. */
 const leaks = (f: Fire) => f.cause === 'pump' || f.cause === 'car' || f.cause === 'piece';
@@ -324,6 +345,7 @@ export function updateFires(world: World): void {
     }
   }
   scripted(world);
+  updateWays(world);
   updateLines(world, (l) => {
     if (l.to === 'engine') return;
     const want = w.wants?.[l.to];
@@ -339,7 +361,11 @@ export function updateFires(world: World): void {
     // It burns up to its full height, and a flare-up settles back down to it.
     if (f.heat > 1) f.heat -= DT * 0.25;
     else if (world.t - f.litAt < CATCH_S) f.heat += Math.min(DT / CATCH_S, 1 - f.heat);
-    else if (f.steam < 0.05) f.heat = Math.min(1, f.heat + DT * REGROW);
+    // On bare ground it has nothing left to live on once they have the better of the rest.
+    else if (f.cause === 'ground' && tamed(world, f) && !groundBurns(world, f)) {
+      f.heat -= DT * 0.06;
+      if (f.heat <= 0.02) putOut(world, f);
+    } else if (f.steam < 0.05) f.heat = Math.min(1, f.heat + DT * REGROW);
     if (f.on) {
       // It goes where its car goes.
       const car = world.cars.find((c) => c.id === f.on);
@@ -359,7 +385,7 @@ export function updateFires(world: World): void {
 }
 
 /** They have been at it long enough: it has nothing left to spread with. */
-const tamed = (world: World, f: Fire): boolean => {
+export const tamed = (world: World, f: Fire): boolean => {
   const c = world.fireCrew;
   return !!c?.beaten && !!world.fires?.some((o) => o.id === c.fire && (o.root ?? o.id) === (f.root ?? f.id));
 };

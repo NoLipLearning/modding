@@ -207,7 +207,15 @@ export { spawnAmbient, pulledOver, pickViolator } from './traffic';
 export { allSuspects, asSuspect, targetSuspect, nearestSuspect, suspectAt } from './suspects';
 export type { ExtraReview } from './review';
 export { lightFire, douse, burning, smokeReach, smokeAt, type Fire } from './fires';
-export { ENGINE, ENGINE_HALF, CREW as FIRE_CREW, doomCrew, type FireCrew } from './fireCrew';
+export {
+  ENGINE,
+  ENGINE_HALF,
+  CREW as FIRE_CREW,
+  doomCrew,
+  setFight,
+  type Fight,
+  type FireCrew,
+} from './fireCrew';
 export { crewPose, CHOP_S, THROW_AT, type CrewAct } from './fireCrewPose';
 export { FIRE_RADIO, FIRE_YELLS, FIRE_SEX, SMOKE_LINES } from './fireCrewLines';
 export { GRAVITY, aimJet, jetAt, jetFrom, jetNear, jetTime, type Jet } from './water';
@@ -380,3 +388,4 @@ export {
   THERE_LINES,
 } from './k9Track';
 export { CAR_ROOF } from './ragdoll/carSolid';
+export * from './fireWays';

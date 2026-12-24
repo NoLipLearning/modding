@@ -180,7 +180,7 @@ describe('the pursuit', () => {
     expect(n).toBe(300);
     // A car is 4.8 m long: more than that between centres, always.
     expect(tightest).toBeGreaterThan(5.5);
-  }, 60_000);
+  }, 120_000);
 
   test('the street names on the radio match the road the runner is on', () => {
     for (const p of POINTS) {

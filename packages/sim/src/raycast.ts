@@ -283,7 +283,13 @@ export function raycast(
     (world.fireCrew?.men ?? []).forEach((m, i) => {
       const limp = bodyOf(world, `fire:${i}`);
       if (m.gone || (m.act === 'down' && !limp)) return;
-      const skel = limp ?? forwardKinematics(crewPose(m.act, world.t - m.since, i), m.pos, m.yaw);
+      const skel =
+        limp ??
+        forwardKinematics(
+          crewPose(m.act, world.t - m.since, i),
+          { ...m.pos, y: m.pos.y + (m.up ?? 0) },
+          m.yaw,
+        );
       for (const v of hitVolumes(skel, big)) {
         const t = rayCapsule(origin, rd, v.a, v.b, v.r);
         if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;

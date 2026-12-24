@@ -5,6 +5,7 @@ import {
   ENGINE,
   FIRE_CREW,
   lightFire,
+  setFight,
   smokeAt,
   SMOKE_LINES,
   smokeReach,
@@ -74,6 +75,8 @@ describe('the fire department', () => {
       for (let i = 0; i < 30 * 150 && w.fireCrew?.phase !== 'gone'; i++) {
         const c = w.fireCrew;
         if (c?.phase === 'work') {
+          // The hoses are what whirls.
+          if (c.fight !== 'hoses') setFight(w, 'hoses');
           if (lost) c.doomed = true;
           else delete c.doomed;
         }

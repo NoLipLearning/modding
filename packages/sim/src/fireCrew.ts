@@ -1,5 +1,5 @@
 import { getsUp } from './bleed';
-import { reeling } from './carHit';
+import { bowlOver, onFoot, reeling } from './carHit';
 import { WINDED_S, bodyFrame, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { TASED } from './tased';
 import { estimateLineSeconds, wrapAngle, type Vec3, type Zone } from '@ci/shared';
@@ -9,6 +9,7 @@ import { ahead, standable, towards, wayTo } from './emsCrew';
 import { burning, douse, family, flareUp, lightFire, putOut, runLine, type Fire } from './fires';
 import { FIRE_RADIO, FIRE_YELLS, type YellWhen } from './fireCrewLines';
 import { GET_UP_S, THROW_AT, THROW_S, type CrewAct } from './fireCrewPose';
+import { BLANKET_MEN, cornerOf, dice, edgeOf, foamAt, sheetWay, updateSheet, waysOf } from './fireWays';
 import { atEngine, bitAt, bits, headOf } from './fireLines';
 import { solids, walled } from './fuel';
 import { radio } from './mission';
@@ -66,6 +67,9 @@ const HOSE_COOL = 0.085;
 const BUCKET_COOL = 0.07;
 const CAN_COOL = 0.02;
 const NOZZLE_Y = 0.85;
+/** The gun on the roof: how fast it throws, and the number its three jets start at. */
+const GUN_SPEED = 15;
+export const GUN = 20;
 const TALL = 1.5;
 const HIT_R = 0.42;
 /** They go on hosing this long after it is out, and are this long packing up at most. */
@@ -92,12 +96,16 @@ export type FireMan = {
   path: Vec3[];
   /** In the engine: not out yet, or back in. */
   gone: boolean;
+  /** Off the ground: on the roof, or jumping. */
+  up?: number;
   /** When he gets out. */
   outAt: number;
   /** Where he works, when he has one place. */
   spot?: Vec3;
   /** Can't be knocked over again before this. */
   dryUntil: number;
+  /** The last clear floor his body was on: where he gets up when it came to rest against a wall. */
+  clear?: { x: number; z: number };
   /** On the ground this long, when it was a car. */
   lieFor?: number;
   /** Buckets: full. */
@@ -109,6 +117,8 @@ export type FireMan = {
   spin?: { from: number; yaw: number; dir: 1 | -1 };
 };
 
+/** How they go about it (`pickFight`). */
+export type Fight = 'hoses' | 'cannon' | 'foam' | 'blanket';
 export type FireCrew = {
   phase: 'enRoute' | 'driving' | 'work' | 'soak' | 'pack' | 'leaving' | 'gone';
   since: number;
@@ -140,6 +150,9 @@ export type FireCrew = {
   savedAt?: number;
   /** How many were alight, to notice one more. */
   alight?: number;
+  /** Hoses and buckets when missing. And where the gun on the roof is pointed. */
+  fight?: Fight;
+  gun?: { x: number; z: number };
 };
 
 export function updateFireCrew(world: World): void {
@@ -358,11 +371,26 @@ function onScene(world: World, c: FireCrew, car: Vehicle | null): void {
   c.runAt = world.t + world.rng.range(8, 13);
   // Only a fire of their own making can beat them, and only one with an engine there to lose.
   if (car && c.alight && !fireOf(world, c)?.piece && world.rng.next() < LOSE) c.doomed = true;
+  c.fight = pickFight(world, c, car);
 }
 
 /** This is one of the times it beats them (for looking at it in the preview, and for the tests). */
 export const doomCrew = (world: World): void => {
-  if (world.fireCrew?.phase === 'work') world.fireCrew.doomed = true;
+  const c = world.fireCrew;
+  if (c?.phase !== 'work') return;
+  c.doomed = true;
+  if (c.fight !== 'hoses') setFight(world, 'hoses');
+};
+/** Has them do it this way (the preview and the tests again). */
+export const setFight = (world: World, how: Fight): void => {
+  const c = world.fireCrew;
+  if (!c?.men.length) return;
+  toHoses(
+    world,
+    c,
+    world.cars.find((x) => x.id === ENGINE),
+  );
+  c.fight = how;
 };
 
 /** Everybody round to the other side: a big step round the ring, all the same way, whatever they are holding. */
@@ -475,6 +503,8 @@ function toChop(world: World, at: Vec3, from: Vec3): Vec3 | null {
 
 const doing = (world: World, m: FireMan, act: CrewAct): void => {
   if (m.act === act) return;
+  // Off the roof with him: the body falls from up there.
+  if (act === 'fallen' || act === 'tased' || act === 'down') delete m.up;
   m.act = act;
   m.since = world.t;
 };
@@ -544,14 +574,39 @@ function work(world: World, c: FireCrew, car: Vehicle | undefined): void {
     }
     if (m.gone || m.act === 'down') return;
     if (flat(m)) {
-      if (world.t - m.since > flatFor(m)) doing(world, m, 'getUp');
-      return;
+      const was = m.clear;
+      const ok = standable(world, m.pos) && !(was && walled(world, was, m.pos, 0.9));
+      if (ok) m.clear = { x: m.pos.x, z: m.pos.z };
+      if (world.t - m.since <= flatFor(m)) return;
+      if (!ok && was) Object.assign(m.pos, was);
+      return doing(world, m, 'getUp');
     }
+    delete m.clear;
     if (m.act === 'getUp' && world.t - m.since < GET_UP_S) return;
+    if (c.phase === 'pack') climbDown(world, c, car, m, i);
+    delete m.up;
     if (c.phase === 'pack') pack(world, c, car, m, i);
+    else if (otherWay(world, c, car, m, i)) return;
     else role(world, c, f, m, i);
   });
-  water(world, c, f);
+  const at = c.phase === 'work' || c.phase === 'soak';
+  if (c.fight === 'blanket' && at) {
+    // Four of them will do.
+    const s = world.fireWays?.sheet;
+    const held = BLANKET_MEN.filter(
+      (i, n) => up(c.men[i]!) && (!s || far(c.men[i]!.pos, cornerOf(s, n)) < 1.5),
+    );
+    const fine = updateSheet(world, c.base, blaze(world, c), held.length >= 4, (from) => {
+      for (const p of onFoot(world))
+        if (far(p.pos, from) < 3.1) {
+          const l = far(p.pos, from) || 1;
+          bowlOver(world, p, { x: (p.pos.x - from.x) / l, z: (p.pos.z - from.z) / l }, 5, 'blanket');
+        }
+    });
+    if (!fine) toHoses(world, c, car);
+  } else if (c.fight === 'cannon' && at) cannon(world, c, car);
+  else water(world, c, f);
+  if (!at) delete world.fireWays?.sheet;
   // (Counted afresh: `on` is from before this very tick may have started the packing up.)
   const packing = world.t - c.since;
   if (c.phase === 'pack' && (!c.lost || packing > 2)) {
@@ -604,6 +659,153 @@ function circle(world: World, c: FireCrew, m: FireMan, r: number): void {
   if (go(world, m, 'panic', 4.8)) return;
   // Up against something: turn round and try the other way.
   if (world.t - m.since > 2.5 && world.rng.next() < 0.01) m.path = [];
+}
+
+/** Something only this way of fighting it has him do. False when he has his usual job. */
+function otherWay(world: World, c: FireCrew, car: Vehicle | undefined, m: FireMan, i: number): boolean {
+  if (world.fireWays?.hats.some((h) => h.id === `fire:${i}`)) {
+    circle(world, c, m, 5.4);
+    return true;
+  }
+  if (c.fight === 'cannon' && car) {
+    if (i === CAPTAIN) {
+      const p = carPoint(car, { x: 0, z: -0.6 });
+      m.path = [];
+      m.pos.x = p.x;
+      m.pos.z = p.z;
+      m.up = ROOF;
+      m.yaw = c.gun ? towards(p, { x: c.gun.x, y: 0, z: c.gun.z }) : towards(p, c.at);
+      doing(world, m, 'hose');
+      return true;
+    }
+    // Nothing for the rest of the hose crew to do but tell him where to point it.
+    if (i === HOSE_A || i === HOSE_B || i === BACK_A || i === BACK_B || i === LOOSE) {
+      if (go(world, m, 'run')) {
+        face(m, towards(m.pos, c.at));
+        doing(world, m, i === LOOSE ? 'panic' : 'wave');
+      }
+      return true;
+    }
+  }
+  if (c.fight !== 'blanket') return false;
+  if (i === LOOSE) {
+    circle(world, c, m, 6);
+    return true;
+  }
+  const n = BLANKET_MEN.indexOf(i);
+  const s = world.fireWays?.sheet;
+  if (n < 0) return false;
+  if (!s) return true;
+  const stomping = s.phase === 'stomp';
+  const to = cornerOf(s, n, stomping ? 0.5 : 0.98);
+  const d = far(m.pos, to);
+  // Left behind (somebody bowled him over): he runs after it.
+  if (d > 3) {
+    if (!m.path.length) m.path = route(world, m.pos, to);
+    go(world, m, 'run', 5);
+    return true;
+  }
+  m.path = [];
+  const step = Math.min(d, 5.6 * DT);
+  if (d > 0.02) shove(world, m, ((to.x - m.pos.x) / d) * step, ((to.z - m.pos.z) / d) * step);
+  if (stomping) {
+    face(m, towards(m.pos, { x: s.x, y: 0, z: s.z }));
+    if (d < 0.4) m.up = 0.12 + Math.abs(Math.sin(world.t * 6.5 + n * 1.3)) * 0.5;
+    doing(world, m, 'panic');
+  } else {
+    face(m, s.phase === 'go' ? s.yaw : towards(m.pos, { x: s.x, y: 0, z: s.z }), 12);
+    doing(world, m, d > 1.5 ? 'run' : s.y > 1.3 ? 'panic' : 'bucketRun');
+  }
+  return true;
+}
+
+/** How high the roof of the engine is, for the man on it. */
+const ROOF = 2.35;
+/** Where the gun on the roof is. */
+const gunAt = (car: Vehicle): Vec3 => ({ ...carPoint(car, { x: 0, z: 0.1 }), y: ROOF + 1 });
+/** Nothing between it and a fire: buildings are taller than the engine. */
+const inShot = (world: World, car: Vehicle, f: { x: number; z: number }): boolean =>
+  !walled(world, gunAt(car), f, 1.7) && far(gunAt(car), { x: f.x, y: 0, z: f.z }) < 19;
+
+/**
+ * The way they go about this one: foam on petrol and indoors, the roof gun where it has a clear shot, the
+ * blanket over something small out in the open, and now and then just the hoses, like always.
+ */
+function pickFight(world: World, c: FireCrew, car: Vehicle | null): Fight {
+  const f = fireOf(world, c);
+  if (!f || c.doomed) return 'hoses';
+  const ways: [Fight, number][] = [['hoses', 1]];
+  if (f.cause === 'pump' || f.cause === 'stove' || f.cause === 'soft') ways.push(['foam', 3]);
+  else {
+    if (car && inShot(world, car, f)) ways.push(['cannon', 2]);
+    if (sheetWay(world, c.base, f)) ways.push(['blanket', 2.5]);
+  }
+  let roll = dice(world, (rng) => rng.next()) * ways.reduce((n, [, k]) => n + k, 0);
+  return ways.find(([, k]) => (roll -= k) < 0)?.[0] ?? 'hoses';
+}
+
+/** That is not going to work here. Back to the hoses. */
+function toHoses(world: World, c: FireCrew, car: Vehicle | undefined): void {
+  c.fight = 'hoses';
+  delete world.fireWays?.sheet;
+  c.men.forEach((m, i) => {
+    climbDown(world, c, car, m, i);
+    if (!m.gone && !flat(m) && m.act !== 'down' && m.spot) m.path = route(world, m.pos, m.spot);
+  });
+}
+
+/** Off the roof, by the door. */
+function climbDown(world: World, c: FireCrew, car: Vehicle | undefined, m: FireMan, i: number): void {
+  if ((m.up ?? 0) > 1.5) Object.assign(m.pos, door(world, c, car ?? null, i), { y: 0 });
+  delete m.up;
+}
+
+/** One great gun on the roof of the engine. Whoever is in the way goes with it. */
+function cannon(world: World, c: FireCrew, car: Vehicle | undefined): void {
+  if (!car || world.t - c.since < (c.phase === 'work' ? 3 : 0)) return;
+  const captain = c.men[CAPTAIN]!;
+  if (captain.gone || flat(captain) || captain.act === 'down') return;
+  const all = blaze(world, c);
+  const live = all.filter((x) => inShot(world, car, x));
+  // What is left of it is round a corner.
+  if (all.length && !live.length) return toHoses(world, c, car);
+  const from = gunAt(car);
+  const t = world.t;
+  const line = atEngine(world);
+  const on = line ? headOf(line) : (nearest(live, from) ?? c.at);
+  const k = 1 - Math.exp(-(line ? 3 : 1.6) * DT);
+  const a = (c.gun ??= { x: c.at.x, z: c.at.z });
+  // It kicks. He gets his eye in, slowly.
+  const wild = (line ? 0.35 : 1) * (0.45 + Math.exp(-(t - c.since) / 14));
+  a.x += (on.x + Math.sin(t * 0.9) * 3.9 * wild - a.x) * k;
+  a.z += (on.z + Math.cos(t * 0.7) * 3.3 * wild - a.z) * k;
+  const main = aimJet(from, { x: a.x, y: 0, z: a.z }, GUN_SPEED);
+  const yaw = Math.atan2(main.vx, main.vz);
+  const dir = { x: Math.sin(yaw), z: Math.cos(yaw) };
+  const people = onFoot(world);
+  const w = waysOf(world);
+  for (let n = 0; n < 3; n++) {
+    const j = { ...main, vx: main.vx + (n - 1) * 0.35 * dir.z, vz: main.vz - (n - 1) * 0.35 * dir.x };
+    let { end, hit } = untilWall(world, c, j);
+    for (const p of people) {
+      if (p.id === `fire:${CAPTAIN}` || (w.spare[p.id] ?? 0) > t) continue;
+      const near = jetNear(j, p.pos, TALL, end);
+      if (near.d > 0.7) continue;
+      end = near.t;
+      hit = true;
+      w.spare[p.id] = t + 12;
+      const l = { t, type: 'soaked' as const, at: { ...p.pos }, dir: { ...dir, y: 0 } };
+      if (p.kind === 'officer') world.events.push({ ...l, ...(p.i ? { oi: p.i } : {}) });
+      else if (p.kind === 'fire') world.events.push({ ...l, man: p.i });
+      bowlOver(world, p, dir, 7, 'cannon');
+    }
+    const p = jetAt(j, end);
+    douse(world, p.x, p.z, HOSE_COOL * DT * punch(world, c) * 0.5);
+    c.jets.push({ ...j, man: GUN + n, t: end, ...(hit ? { hit } : {}) });
+  }
+  if (c.said.includes(-1)) return;
+  c.said.push(-1);
+  world.events.push({ t, type: 'fireCrew', phase: 'water' });
 }
 
 function role(world: World, c: FireCrew, f: Fire | undefined, m: FireMan, i: number): void {
@@ -758,11 +960,23 @@ function walls(world: World, c: FireCrew): World['level']['colliders'] {
   return w;
 }
 
+/** How long a jet flies before a wall or the ground stops it. */
+function untilWall(world: World, c: FireCrew, jet: Jet): { end: number; hit?: true } {
+  const end = jetTime(jet);
+  const solids = walls(world, c);
+  const steps = Math.ceil(end / 0.06);
+  for (let k = 1; k < steps; k++) {
+    const p = jetAt(jet, (k * end) / steps);
+    if (solids.some((b) => pointInBox(p, b, 0))) return { end: (k * end) / steps, hit: true };
+  }
+  return { end };
+}
+
 /** What a drop of their water is worth: the longer they are at it the more, unless this one has their number. */
 function punch(world: World, c: FireCrew): number {
   if (c.doomed) return 0.5;
   const over = world.t - c.since - BEATEN_S;
-  return over < 0 ? 2.4 : Math.min(6, 2.8 + over * 0.15);
+  return over < 0 ? 2.4 : Math.min(9, 3 + over * 0.25);
 }
 
 /** Where this hose is pointed: a fire of its own for a few seconds, then another, the water dragged across between. */
@@ -786,7 +1000,9 @@ function target(world: World, c: FireCrew, m: FireMan, i: number, f: Fire | unde
   // One of them drops everything for a line on its way to the truck, and once it is halfway they both do.
   const line = atEngine(world);
   const chase = line && (i === HOSE_A || line.lit.length > bits(line) * 0.5);
-  const to = chase ? headOf(line) : (on ?? f ?? c.at);
+  // The other one keeps the ground round it from getting away.
+  const edge = i === HOSE_B ? edgeOf(world, m.pos) : undefined;
+  const to = chase ? headOf(line) : (edge ?? on ?? f ?? c.at);
   const k = 1 - Math.exp(-(chase ? 4 : 2.6) * DT);
   a.x += (to.x - a.x) * k;
   a.y += (to.y - a.y) * k;
@@ -808,6 +1024,7 @@ function whirl(world: World, m: FireMan): boolean {
 }
 
 /** Knocked over by the water, or tased: on the ground, and how long they stay there. */
+const up = (m: FireMan): boolean => !m.gone && !flat(m) && m.act !== 'down' && m.act !== 'getUp';
 const flat = (m: FireMan): boolean => m.act === 'fallen' || m.act === 'tased';
 const flatFor = (m: FireMan): number => (m.act === 'tased' ? TASED.cycle + 0.5 : (m.lieFor ?? 1.9));
 
@@ -863,18 +1080,7 @@ function water(world: World, c: FireCrew, f: Fire | undefined): void {
         low ? 9 : 10,
       );
     }
-    let end = jetTime(jet);
-    let hit: true | undefined;
-    // The first wall in the way.
-    const solids = walls(world, c);
-    const steps = Math.ceil(end / 0.06);
-    for (let k = 1; k < steps; k++) {
-      const p = jetAt(jet, (k * end) / steps);
-      if (!solids.some((b) => pointInBox(p, b, 0))) continue;
-      end = (k * end) / steps;
-      hit = true;
-      break;
-    }
+    let { end, hit } = untilWall(world, c, jet);
     // Anyone in the way. The one behind the nozzle is the only one who is safe.
     c.men.forEach((o, n) => {
       if (n === i || (i !== LOOSE && n === i + 1) || o.gone || o.act === 'down' || flat(o)) return;
@@ -903,6 +1109,7 @@ function water(world: World, c: FireCrew, f: Fire | undefined): void {
       world.events.push({ t: world.t, type: 'soaked', at: { ...o.pos }, dir, ...(oi ? { oi } : {}) });
     });
     const p = jetAt(jet, end);
+    if (c.fight === 'foam' && i !== LOOSE) foamAt(world, p.x, p.z);
     // The longer they are at it the more of it there is.
     douse(world, p.x, p.z, HOSE_COOL * DT * punch(world, c));
     c.jets.push({ ...jet, man: i, t: end, ...(hit ? { hit } : {}) });
@@ -989,16 +1196,16 @@ function yelling(world: World, c: FireCrew): void {
                     : world.t - c.since < 2.5
                       ? 'arrive'
                       : 'work';
-  const up = c.men.map((m, i) => ({ m, i })).filter(({ m }) => !m.gone && !flat(m) && m.act !== 'down');
-  if (up.length) {
+  const fit = c.men.map((m, i) => ({ m, i })).filter(({ m }) => !m.gone && !flat(m) && m.act !== 'down');
+  if (fit.length) {
     // Somebody who still has something to say about it, or else a scream (they never run out of those).
     const some =
       when === 'spread' || when === 'swap' || when === 'lost' || when === 'truck' || when === 'saved'
-        ? up.filter(({ i }) =>
+        ? fit.filter(({ i }) =>
             FIRE_YELLS.some((l, n) => l.man === i && l.when === when && !c.said.includes(n)),
           )
-        : up;
-    const { i } = world.rng.pick(some.length ? some : up);
+        : fit;
+    const { i } = world.rng.pick(some.length ? some : fit);
     const captain = when === 'out' && world.rng.next() < 0.5 && !c.men[CAPTAIN]!.gone ? CAPTAIN : i;
     if (!yell(world, c, captain, when) && when !== 'arrive' && when !== 'pack' && when !== 'out')
       yell(world, c, i, null);
@@ -1149,6 +1356,7 @@ export const crewFrame = (world: World, c: FireCrew, now = world.t): NonNullable
             yaw: cm(m.yaw),
             act: m.act,
             for: cm(now - m.since),
+            ...(m.up ? { y: cm(m.up) } : {}),
             ...(m.ride !== undefined ? { ride: cm(m.ride) } : {}),
             ...bodyFrame(world, `fire:${i}`),
           },
