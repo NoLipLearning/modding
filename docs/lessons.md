@@ -284,6 +284,9 @@ costs you time, in the form "do this, because that happened".
   found it in a minute and a half: do that after drawing any floor. The sea is `SEA` in `terrain.ts`, and `heightAt` knows it.
 - Hands, arms and what they hold belong together (Dec 24): `HAND_SIZE` (sim `skeleton.ts`) is the one place for how big people's hands are, and
   `AT_WHEEL` with `WHEEL_WRISTS` puts them on the steering wheel, 31 cm ahead of the seat in every vehicle. `handsOnWheel.test` and `holding.test` notice.
+- Hair, beards, cap rims and necklines met the skin in a chewed edge (Dec 24), because each corner of a body was one or the other. `edges.ts`
+  gives every corner its distance to the edge and the shader draws it sharp. A new edge between two colours needs `out.over` and `out.skin`
+  set in `anatomy.ts` and a line in `edges.test`. A jump in the shape's formula (`z < -0.03 ? a : b`) is jagged however it is drawn: use `frontBack`.
 - `everyPartShot.test` shoots at everything that shows, from four sides. A hit zone smaller than the drawn body lets rounds through without a trace.
 - The grocery bag and the medics' bag were free pendulums that nothing kept out of the body (Dec 24): the arm swung them like an empty hand, so they
   flew over the shoulder and sat up to 13 cm in the hip. Preview pictures of somebody standing still looked fine; it only showed on the move.

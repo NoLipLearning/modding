@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { bodyLit } from '../bodyLight';
 import { clothed, dress } from './fabric';
 import { createDots, type Dots } from './dots';
+import { edgeAttribute, edgeOf, setEdge, sharpEdges } from './edges';
 import { bakeTile, paintPicture, PARTS } from './paint';
 import { setFlat, toonGradient } from '../style';
 import { BODY_SCALE, HAND_SIZE, type JointName } from '@ci/sim';
@@ -40,7 +41,7 @@ type Picture = { value: THREE.DataTexture | null };
 function bodyMaterial(picture: Picture): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
   setFlat(m, false); // smooth skin and cloth: facets read as lumps on bodies this small
-  return clothed(bodyLit(m), picture);
+  return sharpEdges(clothed(bodyLit(m), picture));
 }
 
 /**
@@ -72,6 +73,17 @@ function bareMaterial(): THREE.MeshToonMaterial {
     setFlat(bare, false);
   }
   return bare;
+}
+/** Heads: the same with a sharp hairline. */
+let headMat: THREE.MeshToonMaterial | null = null;
+function headMaterial(): THREE.MeshToonMaterial {
+  if (!headMat) {
+    headMat = sharpEdges(
+      bodyLit(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() })),
+    );
+    setFlat(headMat, false);
+  }
+  return headMat;
 }
 let legShadow: THREE.MeshDepthMaterial | null = null;
 
@@ -198,8 +210,9 @@ export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
   return g;
 }
 
-function toBuilt(grid: Grid, name?: SegmentName): Built {
+function toBuilt(grid: Grid, name?: SegmentName, finish?: (m: MeshData) => void): Built {
   const mesh = meshGrid(grid);
+  finish?.(mesh);
   const position = new THREE.BufferAttribute(mesh.position, 3);
   const sphere = new THREE.Sphere();
   sphere.setFromPoints(
@@ -236,7 +249,11 @@ export function prebuild(c: SculptColors): boolean {
 export function getBuilt(seg: SegmentDef, v: Variant, q: SculptQuality = quality): Built {
   const key = `${seg.name}|${seg.variantKey(v)}|${q}`;
   let b = cache.get(key);
-  if (!b) cache.set(key, (b = toBuilt(buildGrid(seg, v, q), seg.name)));
+  if (!b) {
+    const grid = buildGrid(seg, v, q);
+    b = toBuilt(grid, seg.name, (m) => setEdge(m, seg, v, grid.cell));
+    cache.set(key, b);
+  }
   return b;
 }
 const tiles = new Map<string, Uint8Array | null>();
@@ -648,8 +665,10 @@ export function createSculptBody(
     base.setAttribute('color', baseColor);
     const clothes = PARTS.includes(seg.name);
     if (clothes) dress(base, c, seg.name, built.mesh.position, built.mesh.slots, built, false);
+    const edge = edgeOf(seg, variant);
+    if (edge) edgeAttribute(base, edge, built.mesh.slots, palette);
     base.boundingSphere = built.sphere.clone();
-    let mesh = new THREE.Mesh(base, clothes ? material : bareMaterial());
+    let mesh = new THREE.Mesh(base, clothes ? material : seg.head ? headMaterial() : bareMaterial());
     if (built.skin) {
       base.setAttribute('skinIndex', built.skin[0]);
       base.setAttribute('skinWeight', built.skin[1]);
@@ -702,6 +721,7 @@ export function createSculptBody(
   const remesh = (p: Part) => {
     p.stale = false;
     const data = meshGrid(p.grid!);
+    setEdge(data, p.seg, variant, p.grid!.cell);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(data.position, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(data.normal, 3));
@@ -709,6 +729,8 @@ export function createSculptBody(
     const color = new THREE.BufferAttribute(new Float32Array(data.vertexCount * 3), 3);
     paint(color.array as Float32Array, data.slots, colorsOf(p.seg.name));
     geo.setAttribute('color', color);
+    const edge = edgeOf(p.seg, variant);
+    if (edge) edgeAttribute(geo, edge, data.slots, palette);
     if (PARTS.includes(p.seg.name))
       dress(geo, c, p.seg.name, data.position, data.slots, p.built, true, !!down);
     const side = ankleSide(p.seg.name);
@@ -721,7 +743,7 @@ export function createSculptBody(
     p.wound?.geo.dispose();
     p.wound = { geo, slots: new THREE.BufferAttribute(data.slots, 3), color };
     if (supportsDetail(p.soaks.length) && p.seg.name === 'spine') {
-      p.detail ??= createDetail(material, (m) => clothed(m, picture));
+      p.detail ??= createDetail(material, (m) => sharpEdges(clothed(m, picture)));
       geo.setAttribute('pdMask', new THREE.BufferAttribute(fabricMask(data.slots), 1));
       p.mesh.material = p.detail.material;
     } else if (p.detail) {
@@ -747,6 +769,8 @@ export function createSculptBody(
     }
     const pos = p.wound.geo.getAttribute('position').array as Float32Array;
     const wet = p.wound.geo.getAttribute('pdPaint') as THREE.BufferAttribute | undefined;
+    const edge = edgeOf(p.seg, variant);
+    const bloody = (wet?.array as Uint8Array | undefined) ?? new Uint8Array(p.wound.slots.count * 4);
     soakColors(
       p.wound.color.array as Float32Array,
       pos,
@@ -756,8 +780,9 @@ export function createSculptBody(
       clock,
       downOf(p),
       p.mesh.scale.y / p.mesh.scale.x,
-      wet?.array as Uint8Array | undefined,
+      bloody,
     );
+    if (edge) edgeAttribute(p.wound.geo, edge, p.wound.slots.array, colorsOf(p.seg.name), bloody);
     if (wet) wet.needsUpdate = true;
     p.wound.color.needsUpdate = true;
     p.soakedAt = clock;
@@ -771,6 +796,8 @@ export function createSculptBody(
         dress(p.base, c, p.seg.name, p.built.mesh.position, p.built.mesh.slots, p.built, false, !!down);
       paint(p.baseColor.array as Float32Array, p.built.mesh.slots, colorsOf(p.seg.name));
       p.baseColor.needsUpdate = true;
+      const edge = edgeOf(p.seg, variant);
+      if (edge) edgeAttribute(p.base, edge, p.built.mesh.slots, palette);
       if (p.wound) {
         paint(
           p.wound.color.array as Float32Array,
@@ -778,6 +805,7 @@ export function createSculptBody(
           colorsOf(p.seg.name),
         );
         p.wound.color.needsUpdate = true;
+        if (edge) edgeAttribute(p.wound.geo, edge, p.wound.slots.array, palette);
         const at = p.wound.geo.getAttribute('position').array as Float32Array;
         if (clothes)
           dress(p.wound.geo, c, p.seg.name, at, p.wound.slots.array as Float32Array, p.built, true, !!down);

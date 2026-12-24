@@ -66,6 +66,7 @@ export function fabricOf(c: SculptColors, slot: number): Fabric {
 /** Knitted bands that stretch: the cuffs, neck and hem of these. */
 const RIBBED = new Set(['hoodie', 'sweatshirt', 'cardigan']);
 
+const SHOE = new Set<number>([Slot.shoe, Slot.sole, Slot.lace]);
 const PAINTED = new Set<number>([
   Slot.top,
   Slot.topDark,
@@ -125,6 +126,8 @@ export function dress(
     }
     paint[i * 4] = part;
     let on = shown[a]! & shown[b]!;
+    // The picture has the edge where a trouser leg meets the shoe as well: without it that edge is a smear.
+    if (shin && (shown[a] || shown[b]) && (SHOE.has(a) || SHOE.has(b))) on = 255;
     if (on && wounded) {
       const deep = sampleGrid(g, position[i * 3]!, position[i * 3 + 1]!, position[i * 3 + 2]!);
       if (Math.abs(deep) > g.cell * 0.3) on = 0;
