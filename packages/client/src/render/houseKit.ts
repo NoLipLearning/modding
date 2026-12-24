@@ -3,6 +3,9 @@ import { Batch, metreBox, quadGeo, triGeo, type Frame } from './batch';
 import { toon } from './style';
 import { shingleTex, sidingTex, slabTex } from './worldTex';
 
+/** The top of anything laid outside a front door: where feet are. */
+const FLOOR = 0.012;
+
 /** Everything a house needs from the pass that owns the shared lights, glass and batches. */
 export type HouseCtx = {
   solid: Batch;
@@ -327,22 +330,22 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
     });
   }
 
-  // --- Porch: deck, steps, posts, rails and a shed roof over the door -----------------------------
+  // --- Porch: deck, posts, rails and a shed roof over the door -----------------------------
   if (r(11) < 0.85) {
     const pw = 2.9;
     const pd = 1.3;
-    const deckH = 0.2;
-    mb(wood, pd, deckH, pw, pd / 2, deckH / 2, doorZ, front);
-    mb(wood, 0.45, deckH / 2, 1.5, pd + 0.22, deckH / 4, doorZ, front);
-    const post = (pz: number) => mb(trim, 0.13, 2.45, 0.13, pd - 0.12, deckH + 1.225, doorZ + pz, front);
+    // (Level with the ground: people walk across it, and at 20 cm up they waded through the boards.)
+    const deckH = FLOOR;
+    mb(wood, pd, 0.1, pw, pd / 2, deckH - 0.05, doorZ, front);
+    const post = (pz: number) => mb(trim, 0.13, 2.65, 0.13, pd - 0.12, deckH + 1.325, doorZ + pz, front);
     post(-(pw / 2 - 0.1));
     post(pw / 2 - 0.1);
     // Shed roof, sloping down away from the wall.
-    B.add(roof, new THREE.BoxGeometry(pd + 0.5, 0.1, pw + 0.4), (pd + 0.5) / 2 - 0.2, deckH + 2.58, doorZ, {
+    B.add(roof, new THREE.BoxGeometry(pd + 0.5, 0.1, pw + 0.4), (pd + 0.5) / 2 - 0.2, deckH + 2.768, doorZ, {
       frame: front,
       rz: -0.1,
     });
-    // Rails: both sides and either side of the steps.
+    // Rails: both sides and either side of the way in.
     const rails: [number, number, number, number][] = [
       // x centre, z centre, length, along-x?
       [pd / 2, doorZ - (pw / 2 - 0.05), pd, 1],
@@ -367,8 +370,8 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
     }
   } else {
     // No porch: a stoop.
-    mb(stone, 0.8, 0.14, 1.5, 0.4, 0.07, doorZ, front);
+    mb(stone, 0.8, 0.14, 1.5, 0.4, FLOOR - 0.07, doorZ, front);
   }
   // Flagstone path out to the yard.
-  B.add(toon(0xcfcac0, { map: slabTex() }), metreBox(2.6, 0.04, 1.1), 3.0, 0.02, doorZ, { frame: front });
+  B.add(toon(0xcfcac0, { map: slabTex() }), metreBox(2.6, 0.04, 1.1), 3.0, FLOOR - 0.02, doorZ, { frame: front });
 }
