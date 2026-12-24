@@ -167,7 +167,10 @@ export function booLine(world: World, id: string, lines: readonly string[]): boo
   if (c && civActive(c) && (f.now.talk || world.t < f.freeAt.talk)) return false;
   if (!c || !civActive(c)) return true;
   const text = createRng((world.seed ^ 0xb00b00) >>> 0).pick(lines);
-  say(world, { type: 'speak', who: 'civilian', civ: c.id, text });
+  // A conversation that started in the meantime would swallow it: it goes in before their next word, which waits.
+  const scene = scenePlaying(world) ? world.scene! : null;
+  say(world, { type: 'speak', who: 'civilian', civ: c.id, text }, scene ? { how: 'cut' } : {});
+  if (scene) scene.at = Math.max(scene.at, (f.now.talk?.until ?? world.t) + 0.35);
   c.speakAt = Math.max(c.speakAt, world.t + 6);
   return true;
 }
