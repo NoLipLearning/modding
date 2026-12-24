@@ -659,6 +659,8 @@ export type Frame = {
   litter?: World['litter'];
   /** Extra suspects, same order as `world.extras` (missing when the call has none). */
   extras?: Frame['driver'][];
+  /** Faces and gestures of the medics, firefighters, handler and passers-by, by name (see `others.ts`). */
+  acting?: Record<string, import('./othersActing').OtherFrame>;
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
   k9?: { dog: { pos: Vec3; yaw: number; mode: K9Mode; item?: string }; handler: { pos: Vec3; yaw: number } };
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
@@ -680,6 +682,8 @@ export type Frame = {
     out?: number;
     own?: true;
   }[];
+  /** Fire running along the ground (`fireLines.ts`): x, z and how high it burns, over and over. */
+  fireLines?: number[];
   /**
    * The fire department (see `fireCrew.ts`). `crew` while they are only on their way: how many bodies to
    * have ready. What somebody is doing is a name and how long they have been at it (`crewPose`).
@@ -861,6 +865,8 @@ export type Walker = {
 };
 
 export type World = {
+  /** Faces and gestures of everyone who is neither a suspect nor a bystander, by name (see `others.ts`). */
+  acting?: Record<string, import('./others').OtherBody>;
   /** Pieces of the call's scene that acts have changed, by id. Replaced, never edited: frames share it. */
   pieces?: Readonly<Record<string, PieceState>>;
   /** Things people put down or dropped. Replaced, never edited. */
@@ -967,6 +973,7 @@ export type World = {
   ems?: EmsCall;
   /** Things alight or smoking, what has been shot at, and the fire department once it is called. */
   fires?: Fire[];
+  fireLines?: import('./fireLines').FireLine[];
   fireWatch?: FireWatch;
   fireCrew?: FireCrew;
   smoke?: import('./smoke').Smoke;

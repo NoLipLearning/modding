@@ -75,7 +75,8 @@ import { updateSilence } from './dialogue/silence';
 import { updateUnasked } from './dialogue/unasked';
 import { updateBleed } from './bleed';
 import { noteTone, twoAtOnce } from './dialogue/delivery';
-import { doLineActs } from './dialogue/gestures';
+import { doLineActs, sayActs } from './dialogue/gestures';
+import { actOthers } from './othersActing';
 import { updateAttention } from './dialogue/attention';
 import { settleFaces } from './stage';
 import { newScene, sceneHeld, sceneKeys, scenePlaying, updateScene } from './scene';
@@ -663,6 +664,9 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   if (world.opts.patrol) {
     // Nothing to record between calls; keep the last few frames so the view can draw them.
     updateFloor(world);
+    sayActs(world);
+    actOthers(world);
+    settleFaces(world);
     // Walkers on patrol remember what they saw the officer do (they keep their distance later).
     feedBrains(world);
     recordFrame(world);
@@ -716,6 +720,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateScene(world);
   doLineActs(world);
+  actOthers(world);
   settleFaces(world);
   if (!world.incident.real) updateAttention(world);
   updateMission(world);
@@ -831,6 +836,7 @@ export function stateHash(world: World): string {
       ? [world.k9.phase, world.k9.dog.mode, world.k9.dog.pos.x, world.k9.dog.pos.z, world.k9.petBy ?? -1]
       : []),
     ...(world.fires ?? []).flatMap((f) => [f.x, f.z, f.heat, f.outAt ?? -1]),
+    ...(world.fireLines ?? []).flatMap((l) => [l.id, ...l.lit]),
     ...(world.fireCrew
       ? [world.fireCrew.phase, ...world.fireCrew.men.flatMap((m) => [m.act, m.pos.x, m.pos.z, m.yaw])]
       : []),

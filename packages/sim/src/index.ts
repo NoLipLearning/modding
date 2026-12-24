@@ -26,7 +26,9 @@ export { CRITTER_POSE, CRITTER_STRIDE, crittersLeft, crittersUp, startFlood } fr
 export { findPath, navGrid, walkable } from './nav';
 export { pointAt } from './points';
 export { pulledOut } from './acting';
-export { autoBeats, beatInfo, layBeat, lostBeats, strokeAt } from './beats';
+export { autoBeats, beatInfo, layBeat, layGestures, lostBeats, strokeAt } from './beats';
+export { fireWho, HANDLER, medicWho, walkerWho } from './others';
+export type { OtherFrame } from './othersActing';
 export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
 export {
   darkAt,
@@ -205,7 +207,7 @@ export { spawnAmbient, pulledOver, pickViolator } from './traffic';
 export { allSuspects, asSuspect, targetSuspect, nearestSuspect, suspectAt } from './suspects';
 export type { ExtraReview } from './review';
 export { lightFire, douse, burning, smokeReach, smokeAt, type Fire } from './fires';
-export { ENGINE, ENGINE_HALF, CREW as FIRE_CREW, type FireCrew } from './fireCrew';
+export { ENGINE, ENGINE_HALF, CREW as FIRE_CREW, doomCrew, type FireCrew } from './fireCrew';
 export { crewPose, CHOP_S, THROW_AT, type CrewAct } from './fireCrewPose';
 export { FIRE_RADIO, FIRE_YELLS, FIRE_SEX, SMOKE_LINES } from './fireCrewLines';
 export { GRAVITY, aimJet, jetAt, jetFrom, jetNear, jetTime, type Jet } from './water';
