@@ -800,25 +800,31 @@ export function shootMedic(
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'car',
   blow?: Blow,
 ): void {
   const e = world.ems;
   const m = e?.medics[i];
   if (!e || !m || m.gone || m.seat) return;
-  if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, { blow, by, dead: dmg >= 60 });
+  const dead = blow?.dead ?? dmg >= 60;
+  if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, { blow, by, dead });
   const first = !e.medics.some((x) => x.down);
-  dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead: dmg >= 60 });
+  // Knocked down by a car and still alive: up again, and back to work.
+  const up = weapon === 'car' && !dead;
+  dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead, up });
   m.down = true;
   m.path = [];
-  m.todo = [];
+  // (Up again, they start over on whatever they had in hand.)
+  if (!up) m.todo = [];
   m.busy = false;
   delete m.up;
+  delete m.goal;
+  if (i === 1) e.grip = false;
   m.pose = POSES.down.slice();
   m.blend = POSES.down.slice();
-  world.events.push({ t: world.t, type: 'civilianHit', id: `medic:${i}`, zone, dead: dmg >= 60, by, weapon });
+  world.events.push({ t: world.t, type: 'civilianHit', id: `medic:${i}`, zone, dead, by, weapon });
   dropPatient(world, e);
-  if (!first) return;
+  if (!first || weapon === 'car') return;
   const other = e.medics.find((x) => !x.down && !x.gone);
   if (other) {
     other.path = [];
@@ -837,4 +843,7 @@ function dropPatient(world: World, e: EmsCall): void {
   layOn(world, e.patient, { x: p.x, y: 0, z: p.z }, 0, wrapAngle(e.gurney.yaw + Math.PI), ON_COT);
   e.lift = null;
   e.held = false;
+  // From the top, if they both get up again.
+  e.plannedAt = { ...p };
+  e.part = 0;
 }

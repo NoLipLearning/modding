@@ -58,7 +58,7 @@ export function pickPatient(world: World, seen: readonly string[] = []): string 
   const hit = world.events.filter((x) => x.type === 'brawlHit').at(-1);
   const beaten = hit?.type === 'brawlHit' ? civOf(world, hit.id) : undefined;
   const order = [
-    ...world.officers.flatMap((o, i) => (o.down && !o.down.tased ? [`officer:${i}`] : [])),
+    ...world.officers.flatMap((o, i) => (o.down && !o.down.tased && !o.down.winded ? [`officer:${i}`] : [])),
     ...suspects.flatMap(({ d, id }) => (d.hp > 0 && badly(world, d) ? [id] : [])),
     ...world.civilians.flatMap((c) => (c.state === 'down' && c.hp > 0 ? [c.id] : [])),
     ...world.walkers.flatMap((w, i) => (w.down && !getsUp(world, `walker:${i}`) ? [`walker:${i}`] : [])),

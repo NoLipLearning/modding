@@ -122,8 +122,11 @@ export function twirl(rd: Ragdoll, w: number): void {
   }
 }
 
-/** Turns the whole body over in the air, about its own middle: `w` radians a second, head first toward (dx, dz). */
-export function cartwheel(rd: Ragdoll, dx: number, dz: number, w: number): void {
+/**
+ * Turns the whole body over in the air, about its own middle: `w` radians a second, head first toward (dx, dz),
+ * and `twist` radians a second about the upright.
+ */
+export function cartwheel(rd: Ragdoll, dx: number, dz: number, w: number, twist = 0): void {
   const n = rd.pos.length / 3;
   const mid = [0, 1, 2].map((x) => rd.pos.reduce((sum, v, o) => (o % 3 === x ? sum + v : sum), 0) / n);
   rd.sleeping = false;
@@ -131,8 +134,8 @@ export function cartwheel(rd: Ragdoll, dx: number, dz: number, w: number): void 
   for (let o = 0; o < rd.pos.length; o += 3) {
     const y = rd.pos[o + 1]! - mid[1]!;
     const along = (rd.pos[o]! - mid[0]!) * dx + (rd.pos[o + 2]! - mid[2]!) * dz;
-    rd.prev[o]! -= dx * w * y * H;
+    rd.prev[o]! -= (dx * w * y + twist * (rd.pos[o + 2]! - mid[2]!)) * H;
     rd.prev[o + 1]! += w * along * H;
-    rd.prev[o + 2]! -= dz * w * y * H;
+    rd.prev[o + 2]! -= (dz * w * y - twist * (rd.pos[o]! - mid[0]!)) * H;
   }
 }

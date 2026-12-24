@@ -35,6 +35,7 @@ export type { OtherFrame } from './othersActing';
 export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
 export {
   darkAt,
+  laterAt,
   flagAt,
   propAt,
   sceneAhead,
@@ -49,6 +50,8 @@ export {
   sceneProps,
   type SceneState,
 } from './scene';
+export { reelPose } from './unsteady';
+export { CAR_HIT, onFoot, reel, reeling } from './carHit';
 export { collide, OFFICER_RADIUS } from './player';
 export { tripping, updateTrip, TRIP_FLY, TRIP_WIND, type TripState } from './trip';
 export * from './gait';
@@ -189,6 +192,7 @@ export {
 export {
   DOORS as CAR_DOORS,
   doorsOf,
+  carBlocked,
   newCar,
   carPoint,
   carBounds,

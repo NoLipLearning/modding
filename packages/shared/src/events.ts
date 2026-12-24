@@ -162,7 +162,7 @@ export type SimEvent =
         zone: Zone;
         dead: boolean;
         by: 'officer' | 'driver';
-        weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'fist';
+        weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'fist' | 'car';
         /** Plan 13: a bystander who had joined the fight (armed or not). */
         intervener?: 'armed' | 'unarmed';
       }
@@ -220,6 +220,8 @@ export type SimEvent =
         at?: { x: number; y: number; z: number };
         /** `place`: the officers were put somewhere else, looking this way. */
         yaw?: number;
+        /** `camOff`: the call skips ahead, to this time and place. */
+        later?: string;
         /** `place`: and the bodycam's clock says this from here on. */
         clock?: string;
       }
@@ -230,7 +232,7 @@ export type SimEvent =
       'officerHit',
       {
         hp: number;
-        by?: 'gun' | 'knife' | 'fist' | 'taser';
+        by?: 'gun' | 'knife' | 'fist' | 'taser' | 'car';
         at?: { x: number; z: number };
         zone?: 'arm' | 'leg' | 'torso';
         /** Friendly fire: the partner (officer index) who fired the round (plan O9). */
@@ -246,6 +248,21 @@ export type SimEvent =
   | E<'carLights', { lights: boolean; siren: boolean }>
   | E<'carRadio', { on: boolean }>
   | E<'carCrash', { speed: number }>
+  /** A car met somebody on foot (see sim `carHit.ts`): a tap makes them stumble, a hit throws them. `who` is a person's id. */
+  | E<
+      'carHit',
+      {
+        who: string;
+        car: string;
+        kind: 'tap' | 'hit';
+        speed: number;
+        at: { x: number; y: number; z: number };
+        dir: { x: number; z: number };
+        dead?: boolean;
+      }
+    >
+  /** Somebody who was thrown lands on a car: the hood, the windshield, the roof. `speed` is how hard. */
+  | E<'carThump', { who: string; speed: number; at: { x: number; y: number; z: number }; dead?: boolean }>
   | E<'violation', { id: string }>
   | E<'pullingOver', { id: string }>
   /** Plan 16 N7: an ambient driver leans on the horn (blocked), and a rare, minor road-rage outburst. */
@@ -551,6 +568,8 @@ export const SIM_EVENT_TYPES = [
   'carLights',
   'carRadio',
   'carCrash',
+  'carHit',
+  'carThump',
   'violation',
   'pullingOver',
   'carHonk',

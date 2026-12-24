@@ -301,6 +301,11 @@ const HANDLER_SHOT = [
   'Officer down! By officer! The dog saw everything!',
 ];
 
+const HANDLER_RUN_OVER = [
+  'You hit me with the CAR? The dog is not even allowed to drive and he is better at it.',
+  'I got run over. By us. The dog is laughing.',
+];
+
 /** Friendly fire on the handler: they go down as a limp body, like anybody else. */
 export function shootHandler(
   world: World,
@@ -312,7 +317,7 @@ export function shootHandler(
 ): void {
   const h = world.k9?.handler;
   if (!h) return;
-  const dead = dmg >= 60;
+  const dead = weapon === 'car' ? !!blow?.dead : dmg >= 60;
   if (h.down) return hitAgain(world, HANDLER, zone, weapon, { blow, by, dead });
   dropPerson(world, HANDLER, FALLS[weapon], {
     zone,
@@ -322,7 +327,8 @@ export function shootHandler(
   });
   h.down = true;
   world.events.push({ t: world.t, type: 'civilianHit', id: HANDLER, zone, dead, by, weapon });
-  if (!dead) radio(world, `${K9_NAME}: ${HANDLER_SHOT[world.seed % HANDLER_SHOT.length]!}`);
+  const lines = weapon === 'car' ? HANDLER_RUN_OVER : HANDLER_SHOT;
+  if (!dead) radio(world, `${K9_NAME}: ${lines[world.seed % lines.length]!}`);
 }
 
 function setPhase(world: World, phase: K9Phase): void {

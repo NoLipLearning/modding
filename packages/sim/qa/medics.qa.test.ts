@@ -327,4 +327,20 @@ describe('when it goes wrong', () => {
     expect(a.act).toBe('press');
     expect(w.ems!.gurney.up).toBeLessThan(0.05);
   });
+
+  test.each(['approach', 'treat', 'load', 'wheel', 'board'] as const)(
+    'either of them knocked down by a car (%s) gets up and they finish the job',
+    (phase) => {
+      for (const i of [0, 1])
+        for (const wait of [0.7, 3]) {
+          const w = until((x) => x.ems!.phase === phase);
+          run(w, wait);
+          shootMedic(w, i, 'torso', 10, 'officer', 'car');
+          for (let n = 0; n < 30 * 120 && w.ems!.phase !== 'gone'; n++) step(w, emptyInput(w));
+          expect(`${i} at ${wait}: ${w.ems!.phase}`).toBe(`${i} at ${wait}: gone`);
+          expect(has(w, 'emsTransport')).toBe(true);
+          expect(van(w)).toBeUndefined();
+        }
+    },
+  );
 });

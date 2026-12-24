@@ -337,7 +337,7 @@ export function sanity(w: World): [ChaosProblemKind, string][] {
       p.z < b.minZ - OUT_MARGIN ||
       p.z > b.maxZ + OUT_MARGIN);
   const people: { what: string; pos: Vec3; up: boolean }[] = [
-    ...w.officers.map((o, k) => ({ what: `officer ${k}`, pos: o.pos, up: !o.seated && o.hp > 0 })),
+    ...w.officers.map((o, k) => ({ what: `officer ${k}`, pos: o.pos, up: !o.seated && o.hp > 0 && !o.down })),
     ...[w.driver, ...w.extras].map((d, k) => ({
       what: k ? `suspect ${k}` : 'suspect',
       pos: d.pos,

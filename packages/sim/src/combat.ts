@@ -211,7 +211,7 @@ export function hitCivilian(
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' = 'pistol',
+  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'car' = 'pistol',
   blow?: Blow,
 ): void {
   const wi = walkerIndex(id);
@@ -219,7 +219,7 @@ export function hitCivilian(
     // A passer-by: no story role, so they simply go down where they stand (and the review counts it).
     const w = world.walkers[wi];
     if (!w) return;
-    const dead = dmg >= 60;
+    const dead = blow?.dead ?? dmg >= 60;
     if (w.down) return hitAgain(world, id, zone, weapon, { blow, by, dead });
     dropPerson(world, id, FALLS[weapon], { zone, blow, dead, up: weapon !== 'pistol' && !dead });
     w.down = true;
@@ -259,7 +259,7 @@ export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
     ...tag,
   });
   // Down, not dead: a partner (or Unit 14, once) can get them back up (see `officerDown.ts`).
-  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+  if (o.hp <= 0 && o.alive) officerFalls(world, o, world.driver.pos);
 }
 
 /**
@@ -283,7 +283,7 @@ export function partnerHit(world: World, oi: number, by: number): void {
     ff: by,
     ...(oi > 0 ? { oi } : {}),
   });
-  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+  if (o.hp <= 0 && o.alive) officerFalls(world, o, from);
 }
 
 /** Seconds a tased officer lies rigid on the ground, the same cycle a suspect gets. */

@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { buildAmbulance, buildGurney } from './ambulance';
 import { Batch, quadGeo, triGeo } from './batch';
+import { libraryLobby, libraryStreet } from './libraryPlace';
 import type { SetParams, SetView } from './setKit';
 import { toon } from './style';
 import { groundY } from './terrain';
 import { done as finish, flat, ground, patch, shingle, signMat, V } from './ticketPlace';
 
 /**
- * The places of "Third Time Today" (`content/levels/hillside.json`): a library lobby, a road through
+ * The places of "Third Time Today" (`content/levels/hillside.json`), the library apart
+ * (`libraryPlace.ts`): a road through
  * autumn woods, the front of a clinic, and a house built into a slope, with the way in at the top and
  * a basement flat that opens on the yard below. One function per piece, stood on the ground at its
  * middle and facing +z.
@@ -505,128 +507,6 @@ function windowGlass(): THREE.Group {
   return ground(done(b, 'windowGlass'));
 }
 
-/**
- * The library's lobby, 8 by 7 and closed all round: green steel doors with glass in them on +z, the
- * desk behind its hatch on -x, grey carpet, and the box for late books.
- */
-function libraryLobby(): THREE.Group {
-  const b = new Batch();
-  const [W, D, H] = [8, 7, 2.9];
-  const lit = (hex: number, k = 0.28) => toon(hex, { raw: false, emissive: hex, emissiveIntensity: k });
-  const wall = lit(0xcbc3b2);
-  const steel = toon(0x3d5f50);
-  const wood = toon(0x9a6c3c);
-  b.box(lit(0x75726c, 0.2), W, 0.03, D, 0, 0.015, 0);
-  for (let i = 0; i < 9; i++) b.box(lit(0x6b6862, 0.2), 0.03, 0.032, D, -W / 2 + 0.5 + i * 0.88, 0.016, 0);
-  b.box(lit(0xd9d6cc, 0.5), W, 0.1, D, 0, H + 0.05, 0);
-  for (const x of [-2, 2]) b.box(toon(0xffffff, { raw: true }), 1.2, 0.04, 0.6, x, H - 0.01, 0);
-  b.box(wall, W, H, 0.2, 0, H / 2, -D / 2 - 0.1);
-  b.box(wall, 0.2, H, D, W / 2 + 0.1, H / 2, 0);
-  // The desk's side, with the hatch in it.
-  const hz = -0.4;
-  b.box(wall, 0.2, 1.05, D, -W / 2 - 0.1, 0.52, 0);
-  b.box(wall, 0.2, H - 2.05, D, -W / 2 - 0.1, (H + 2.05) / 2, 0);
-  b.box(wall, 0.2, 1, D / 2 + hz - 1.1, -W / 2 - 0.1, 1.55, (-D / 2 + hz - 1.1) / 2);
-  b.box(wall, 0.2, 1, D / 2 - hz - 1.1, -W / 2 - 0.1, 1.55, (D / 2 + hz + 1.1) / 2);
-  for (const s of [-1, 1]) b.box(wood, 0.3, 1.1, 0.1, -W / 2 - 0.05, 1.55, hz + s * 1.1);
-  b.box(wood, 0.3, 0.1, 2.3, -W / 2 - 0.05, 2.08, hz);
-  b.box(wood, 0.55, 0.08, 2.3, -W / 2 + 0.05, 1.05, hz);
-  b.box(toon(0x4b4438), 0.05, 1.1, 2.2, -W / 2 - 1.2, 1.55, hz);
-  for (let i = 0; i < 12; i++)
-    b.box(
-      toon([0x8a3a30, 0x3a5a7a, 0xb08a3a, 0x4a6a48][i % 4]!),
-      0.2,
-      0.26 + jit(i, 41) * 0.1,
-      0.09,
-      -W / 2 - 1.05,
-      1.5,
-      hz - 0.7 + i * 0.12,
-    );
-  // The doors: two glass leaves in green steel, a side light each side, and daylight behind them.
-  const z = D / 2;
-  b.box(wall, 1.6, H, 0.2, -W / 2 + 0.8, H / 2, z + 0.1);
-  b.box(wall, 1.6, H, 0.2, W / 2 - 0.8, H / 2, z + 0.1);
-  b.box(wall, W, H - 2.3, 0.2, 0, (H + 2.3) / 2, z + 0.1);
-  const day = toon(0xdfe8ea, { raw: true });
-  b.box(day, 4.8, 2.3, 0.03, 0, 1.15, z + 0.14);
-  b.box(toon(0x9a7a58, { raw: true }), 4.8, 0.7, 0.035, 0, 0.35, z + 0.138);
-  for (const x of [-2.4, -1.2, 0, 1.2, 2.4]) b.box(steel, x ? 0.1 : 0.16, 2.3, 0.12, x, 1.15, z + 0.06);
-  for (const y of [0.12, 2.26]) b.box(steel, 4.8, 0.14, 0.12, 0, y, z + 0.06);
-  b.box(steel, 4.8, 0.07, 0.1, 0, 1.0, z + 0.06);
-  for (const s of [-1, 1]) b.box(toon(0xb8bcc0), 0.7, 0.05, 0.06, s * 0.6, 1.0, z - 0.03);
-  const text = (
-    t: string,
-    ink: string,
-    board: string,
-    w: number,
-    h: number,
-    x: number,
-    y: number,
-    pz: number,
-    ry: number,
-  ) => b.add(signMat(t, ink, board, w, h), new THREE.PlaneGeometry(w, h), x, y, pz, { ry });
-  text('HARLOW COUNTY\nPUBLIC LIBRARY', '#24483a', '#ece7d8', 2.2, 0.7, 1.4, 2.2, -D / 2 + 0.01, 0);
-  text(
-    'QUIET PLEASE\nPEOPLE ARE\nLOOKING THINGS UP',
-    '#1f2a3a',
-    '#e6d9a8',
-    0.9,
-    0.7,
-    -2.6,
-    1.6,
-    -D / 2 + 0.01,
-    0,
-  );
-  text(
-    'NO SHOES\nNO SHIRT\nNO SLEEPING',
-    '#5a1f1a',
-    '#efe9dc',
-    0.7,
-    0.9,
-    W / 2 - 0.01,
-    1.6,
-    -1.6,
-    -Math.PI / 2,
-  );
-  text('ASK HERE', '#ffffff', '#3d5f50', 0.9, 0.24, -W / 2 + 0.02, 2.32, hz, Math.PI / 2);
-  // A wet mat in front of the doors, the notice board, a plant that has given up.
-  b.box(toon(0x3b3a38), 2.4, 0.02, 1.1, 0, 0.042, z - 0.75);
-  b.box(wood, 0.05, 1.0, 1.5, W / 2 - 0.03, 1.6, -0.1);
-  for (let i = 0; i < 7; i++)
-    b.box(
-      toon([0xe8e2cc, 0xd8c070, 0xb8ccd4, 0xd89a8a][i % 4]!),
-      0.02,
-      0.26,
-      0.2,
-      W / 2 - 0.06,
-      1.38 + (i % 2) * 0.4,
-      -0.62 + Math.floor(i / 2) * 0.34,
-    );
-  b.add(toon(0x7a4a38), new THREE.CylinderGeometry(0.22, 0.17, 0.4, 10), -3.4, 0.22, 2.9);
-  for (let i = 0; i < 7; i++)
-    b.add(
-      toon(0x5c6b3c),
-      new THREE.ConeGeometry(0.05, 0.75, 4),
-      -3.4 + Math.cos(i) * 0.12,
-      0.72,
-      2.9 + Math.sin(i) * 0.12,
-      {
-        rz: Math.cos(i) * -0.45,
-        rx: Math.sin(i) * 0.45,
-      },
-    );
-  // The late box, a row of chairs, a rack of leaflets.
-  b.box(toon(0x4a6f8a), 0.7, 1.1, 0.6, W / 2 - 0.45, 0.55, 1.2);
-  b.box(toon(0x1f2a33), 0.05, 0.12, 0.42, W / 2 - 0.81, 0.92, 1.2);
-  for (let i = 0; i < 3; i++) {
-    b.box(toon(0x6a4a7a), 0.5, 0.08, 0.5, 1.2 + i * 0.62, 0.44, -D / 2 + 0.45);
-    b.box(toon(0x6a4a7a), 0.5, 0.45, 0.07, 1.2 + i * 0.62, 0.75, -D / 2 + 0.2);
-    b.box(toon(0x8f9498), 0.4, 0.4, 0.05, 1.2 + i * 0.62, 0.2, -D / 2 + 0.45);
-  }
-  b.box(wood, 0.8, 1.5, 0.25, -2.6, 0.55, -D / 2 + 0.15);
-  return done(b, 'libraryLobby');
-}
-
 /** The clinic from its drive: a long brick wall, a canopy over sliding doors, a red sign. */
 function clinicFront(p: SetParams): THREE.Group {
   const b = new Batch();
@@ -765,6 +645,7 @@ export const HILL_PIECES: Record<string, Make> = {
   yardJunk,
   windowGlass,
   libraryLobby,
+  libraryStreet,
   clinicFront,
   stopStand,
   ambulance,

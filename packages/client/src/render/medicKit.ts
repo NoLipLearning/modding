@@ -178,7 +178,8 @@ let back: THREE.Material | null = null;
 /** What it says on their back, in letters that shine: they like to point this out. */
 function backPatch(): THREE.Group {
   if (!back) {
-    const c = document.createElement('canvas');
+    const c = typeof document === 'undefined' ? null : document.createElement('canvas');
+    if (!c) return new THREE.Group(); // no letters without a page to draw them on
     c.width = 256;
     c.height = 128;
     const x = c.getContext('2d')!;

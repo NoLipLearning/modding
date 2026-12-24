@@ -712,6 +712,20 @@ export function createGore(
           flesh.p.z + e.dir.z * k * 1.7,
           (0.03 + Math.random() * 0.05) * amount(),
         );
+      } else if (e.type === 'carThump') {
+        // Somebody thrown onto a car: a smack, and what it leaves on the road.
+        if (amount() <= 0 || e.speed < 4) return;
+        const hard = Math.min(1, e.speed / 10);
+        if (particles) {
+          emit(e.at, { x: 0, y: 1, z: 0 }, Math.round(10 + 22 * hard), 1.6 + 1.6 * hard);
+          puff(e.at, 0.25 + 0.3 * hard);
+        }
+        for (let i = 0; i < 2 + Math.round(4 * hard); i++)
+          splat(
+            e.at.x + (Math.random() - 0.5) * 2,
+            e.at.z + (Math.random() - 0.5) * 2,
+            (0.04 + Math.random() * 0.08) * amount(),
+          );
       } else if (e.type === 'critterHit' || e.type === 'k9Hit') {
         // A raccoon, or the K9: small, but there is a surprising amount of it.
         const dog = e.type === 'k9Hit';

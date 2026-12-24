@@ -53,6 +53,10 @@ describe('current objective', () => {
     expect(currentObjective(st('active', 'active'), [false, true], [false, true])).toBe(1);
     expect(currentObjective(st('active', 'done'), [false, true], [false, true])).toBe(0);
   });
+  // Reported Dec 23: after the ticket at the gas station, "Get in his truck and drive it out of the fire".
+  test('is never one whose moment has not come', () => {
+    expect(currentObjective(st('done', 'active'), [false, true], [false, false], [false, true])).toBe(-1);
+  });
   test('is none once everything is done or failed', () => {
     expect(currentObjective(st('done', 'failed'), [false, false])).toBe(-1);
   });

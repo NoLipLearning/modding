@@ -147,7 +147,10 @@ costs you time, in the form "do this, because that happened".
 - **A suspect needs a way to run that exists on this map.** Eleven town calls named no place to run to, so he was moved on to an old road up to
   74 m away in one tick, and behind a shut door he jogged on the spot for ever (Dec 23). `sim/src/driver/runOff.ts` picks the spot, `burstDoors`
   opens the door, and `qa/runOff.qa.test.ts` runs every call: nobody moves more than 1.2 m in a tick and everybody gets away.
-- `npm run line-lengths` puts every voice at one absolute level. Evening voices out only among themselves left civilians 14 dB under the drivers.
+- `npm run line-lengths` puts every take of every voice at one absolute level. Evening voices out only among themselves left civilians 14 dB under the
+  drivers.
+- **The last limiter hides what you set before it.** Talk was already pushed into it, so a shout at 1.9 times the level came out only 2.5 dB louder than
+  talk (Dec 23). Measure loudness after the whole sound chain, not in the table. Talk now leaves room above it (`TALK` in `audio/voiceTone.ts`).
 - **Moving someone through an opening: check his limbs against the wall, not the picture from the front.** People are short (hips at 0.5 m), so Owen went
   through the wall under a 0.62 m sill and nobody saw it round the corner (Dec 23). `thirdTime.test.ts` ("out of the window") measures every limb; copy it.
 - The fire department (Dec 23): `sim/src/fires.ts` says what is alight, `fireCrew.ts` is the twelve of them, `render/fireDepartment.ts` draws it; look
@@ -160,6 +163,15 @@ costs you time, in the form "do this, because that happened".
 - See-through smoke lets the ink outlines of everything behind it show. Puffs are solid lumpy clouds that shrink away (`render/smokePuffs.ts`), and the
   haze between them is laid on in the bodycam pass after the outlines (`smoke()` in `bodycamPass.ts`). `smokeReach` in `sim/src/fires.ts` is how far it
   goes, for the picture and for who coughs (`sim/src/smoke.ts`).
+- **A paused picture must blend to one fixed moment.** The loop kept moving the blend between two ticks while no tick came, so everybody shook on the
+  pause screen (Dec 23). `loop.ts` holds the blend while the game is held.
+- A thing in a hand has an entry in `render/grips.ts`: where on it the hand goes and how thick it is there. The fingers close until they touch it.
+  Two earlier tries passed their test and still "didn't look like they are holding things": look close up from five sides,
+  `/stage.html?show=grip&only=nozzle,cup&arms=free` (`&sex=f` for a woman), and check finger and thumb, not only the distance to the fist.
+- Stills hide what goes wrong between two poses: a phone coming down from the ear went round behind the head for a second.
+  Film taking, using and putting away a thing: `/stage.html?show=handling`, then `frameAt(0 to 10)`.
+- A jump in time inside a call says when and where it goes (`later` on the `cam` step). Without it the player reads "Camera switched off by the officer".
+- Two slabs of a car that share a face flicker into a broken black line, because the outline is drawn from depth. Let one overlap the other clearly.
 - The taser follows one rule for everybody (Eric, Dec 23): lock standing and shaking, over, shake on the ground, go slack, and never a jump.
   How the fall LOOKS is dealt from a shuffled deck of seven ("dont make every taser fall the same"): `sim/src/ragdoll/tase.ts`. Everyone is a real
   ragdoll; a new kind of person who can be tased goes through `dropPerson` (`bodies.ts`), never a pose of their own. A twitch must push the body as much
@@ -177,6 +189,16 @@ costs you time, in the form "do this, because that happened".
 - Better writing took the player's part away: the rewritten calls (Dec 22) had the officer say nearly everything by himself, with the first
   choice after half a minute or more, and Eric stopped playing them ("it just plays without me"). Count the choices when you rewrite a talk,
   not only how it reads: `packages/sim/qa/choices.qa.test.ts`.
+- Cars and people (Eric, Dec 23: "ragdoll from a car hit, stumble from a car tap"): `sim/src/carHit.ts`, with the speeds in `CAR_HIT`. `onFoot` lists every
+  kind of person who can be hit: a new kind of person goes in there, and in `personAt` in `bodies.ts`. `reel()` makes anybody stumble without falling, so
+  use it for shoves too. Film it at `/carhit.html?who=medic&speed=9` (2 is a tap, `&own=1` with `who=officer` is their own bodycam).
+- Everybody who went limp from standing hopped a foot into the air first: a pose has its soles on the road, a limp body's joints are balls that
+  reach under it, and pushing them out in one substep threw the whole body up. `standOn` in `sim/src/ragdoll/solver.ts` sets a new body down first.
+  Look at the feet in the first ten frames of any fall.
+- "They're levitating" (Eric, Dec 23): a body thrown at the car's own speed floats along in front of it, and a film from the side hides that. Give the
+  body its own fall and let the car's real shape (`sim/src/ragdoll/carSolid.ts`, the outline it is drawn with) do the throwing. Measure it: count the
+  ticks when nothing touches them and they are not falling (`carHit.test.ts`). A new kind of car needs its outline there.
+- A preview server that was running during a big merge can keep serving the old rules. Restart it before you believe what a film shows.
 - A system built for the suspect only (Dec 23): suspects fell limp while bystanders, medics and firefighters dropped into one stiff pose, because each
   kind of person had its own copy of being hit. Everyone who is not a suspect now falls through `sim/src/bodies.ts`: a new kind of person needs a case
   in `personAt` there and a row in `packages/sim/qa/everyone.qa.test.ts`, which uses every tool on every kind of person.

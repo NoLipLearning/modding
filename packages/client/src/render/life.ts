@@ -10,7 +10,17 @@
  *    recovers. Worked out from the hit's time, not stepped, so seeking a replay gives the same pose.
  */
 import { listenNod } from './attention';
-import { setOff, strideRate, TASED, tasedShake, swing as unswing, type Stride } from '@ci/sim';
+import {
+  limpPose,
+  reelPose,
+  setOff,
+  strideRate,
+  TASED,
+  tasedShake,
+  swing as unswing,
+  type Stride,
+} from '@ci/sim';
+import type { Folded } from './foldArms';
 import type { Gait } from './steps';
 import { wrapAngle } from '@ci/shared';
 
@@ -52,6 +62,10 @@ export type LifeInput = {
   armsHeld?: boolean;
   /** Seconds since the taser got them: every muscle locked, and shaking (`tased.ts` in the sim). */
   tased?: number;
+  /** Knocked off balance: seconds since, and how much of it is left, 1 to 0 (`carHit.ts` in the sim). */
+  reel?: readonly [since: number, left: number];
+  /** Hurt by a car: the leg they limp on. */
+  limp?: 'L' | 'R';
   /** The stride the sim has already swung into the pose (`Frame`'s `stride`). */
   stride?: Stride;
   listener?: { since: number; personality?: string };
@@ -59,6 +73,8 @@ export type LifeInput = {
   voice?: number;
   /** The gesture each hand is making (`Frame`'s `fingers`). */
   fingers?: readonly [string | null, string | null];
+  /** Arms crossed or wrapped round themselves (`Frame`'s `folded`). */
+  folded?: Folded;
   /** In a call's conversation: the body acts too (bodyActing.ts). */
   acting?: { off?: boolean; holding?: boolean; take?: { at: number; kind: 'jump' | 'freeze' } };
 };
@@ -205,7 +221,7 @@ export function createLife(seed: number) {
           gait.phase += wrapAngle(f.stride.phase - gait.phase) * (was ? 1 - Math.exp(-9 * dt) : 1);
       }
       gait.run = Math.min(1, Math.max(0, (speed - 2) / 1.7));
-      gait.limp = f.stride?.limp;
+      gait.limp = f.stride?.limp ?? f.limp;
       gait.loose = f.stride?.loose ?? 0;
       going += ((gait.moving ? 1 : 0) - going) * (1 - Math.exp(-8 * dt));
 
@@ -304,6 +320,8 @@ export function createLife(seed: number) {
       out[5]! += look * 0.75;
       out[3]! += look * 0.25;
 
+      if (f.limp && upright) limpPose(out, f.limp, gait.moving ? gait.phase : null);
+      if (f.reel) reelPose(out, seed, f.t, f.reel);
       if (locked) tasedShake(out, seed, f.tased!);
 
       // Hits: knocked the way the blow went, the head snapping a beat behind the chest.

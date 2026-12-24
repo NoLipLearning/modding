@@ -840,7 +840,8 @@
               "say": "I hear them outside. Hang on, okay?"
             },
             {
-              "cam": "off"
+              "cam": "off",
+              "later": "9:43 AM, Town library"
             },
             {
               "place": {
@@ -1010,7 +1011,8 @@
           "id": "go",
           "steps": [
             {
-              "cam": "off"
+              "cam": "off",
+              "later": "10:02 AM, Quarry Road"
             },
             {
               "who": "dispatch",
@@ -1152,7 +1154,8 @@
               "wait": 2
             },
             {
-              "cam": "off"
+              "cam": "off",
+              "later": "10:02 AM, Quarry Road"
             },
             {
               "who": "dispatch",
@@ -1515,7 +1518,8 @@
           "id": "go",
           "steps": [
             {
-              "cam": "off"
+              "cam": "off",
+              "later": "10:31 AM, Behind the clinic"
             },
             {
               "who": "dispatch",
@@ -1643,7 +1647,8 @@
               "say": "Get in. Get in, buddy, I'll leave the straps off. Let's go."
             },
             {
-              "cam": "off"
+              "cam": "off",
+              "later": "10:31 AM, Behind the clinic"
             },
             {
               "who": "dispatch",
@@ -2011,7 +2016,8 @@
           "id": "go",
           "steps": [
             {
-              "cam": "off"
+              "cam": "off",
+              "later": "4:08 PM, Sawmill Lane"
             },
             {
               "who": "dispatch",
@@ -2195,7 +2201,8 @@
               "wait": 1
             },
             {
-              "cam": "off"
+              "cam": "off",
+              "later": "4:08 PM, Sawmill Lane"
             },
             {
               "who": "dispatch",
@@ -3432,7 +3439,8 @@
               "gap": 1.0
             },
             {
-              "cam": "off"
+              "cam": "off",
+              "later": "4:24 PM, Sawmill Lane"
             },
             {
               "place": {
@@ -4171,7 +4179,8 @@
           "id": "medic",
           "steps": [
             {
-              "cam": "off"
+              "cam": "off",
+              "later": "4:21 PM, Sawmill Lane"
             },
             {
               "place": {
@@ -4236,7 +4245,8 @@
               "wait": 1.5
             },
             {
-              "cam": "off"
+              "cam": "off",
+              "later": "4:58 PM, Sawmill Lane"
             },
             {
               "place": {

@@ -38,6 +38,7 @@ import type {
   Vec3,
 } from '@ci/shared';
 import type { Fallen, Going } from './bodies';
+import type { Reel } from './carHit';
 import type { Ragdoll } from './ragdoll/body';
 import type { EmsCall } from './ems';
 import type { Fire, FireWatch } from './fires';
@@ -282,7 +283,14 @@ export type Officer = {
   /** Carrying a spike strip (see `spikes.ts`). */
   strip?: boolean;
   /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
-  down?: { at: number; until: number; prog: number; heldAt: number; tased?: boolean };
+  down?: {
+    at: number;
+    until: number;
+    prog: number;
+    heldAt: number;
+    tased?: boolean;
+    winded?: boolean;
+  };
   /** Times got back up this call. */
   revived?: number;
   /** Their player has dropped out of a co-op game: they stand idle and cannot be hurt until the player is back. */
@@ -420,6 +428,8 @@ export type Driver = {
   tasedCount: number;
   /** Tased through the window: locked up in the seat while it lasts (see `tased.ts`). */
   zapped?: Tased;
+  /** Knocked flat by a car: when he has had enough of lying there (see `carHit.ts`). */
+  floored?: number;
   settledLogged: boolean;
   /** Last tick's animated body, so a ragdoll starts with the body's motion. */
   prevPose: number[];
@@ -576,7 +586,7 @@ export type Frame = {
     perch?: number;
     /** On the ground, able to be got back up (the officer's `down`). */
     lying?: boolean;
-    /** On the ground because of a taser: the limp body. */
+    /** On the ground: the limp body. */
     body?: LimpBody;
     /** The long gun carried (in hand when `weapon` is 4, slung otherwise). */
     lg?: LongGunId;
@@ -612,6 +622,10 @@ export type Frame = {
   fleet?: ReturnType<typeof import('./fleet').fleetFrame>;
   /** Smashed fronts: where the car went in, which way it was facing, and how long ago (s). */
   crashes?: { x: number; z: number; yaw: number; age: number }[];
+  /** Who is stumbling, by id: seconds since, and how much of it is left (1 to 0). */
+  reels?: Record<string, readonly [since: number, left: number]>;
+  /** The leg each of these is limping on since a car hit them (suspects and bystanders carry theirs in `stride`). */
+  limps?: Record<string, 'L' | 'R'>;
   /** Pedestrians (patrol map only). */
   walkers?: {
     pos: Vec3;
@@ -899,6 +913,12 @@ export type Walker = {
 export type World = {
   /** Limp bodies of everyone who is not a suspect, by the id a round finds them by (see `bodies.ts`). */
   bodies?: Record<string, Fallen>;
+  /** Knocked off balance and stumbling, by the same ids (see `carHit.ts`). */
+  reels?: Record<string, Reel>;
+  /** Which leg a car hurt, and until when they limp on it, by the same ids (see `carHit.ts`). */
+  limps?: Record<string, { leg: 'L' | 'R'; until: number }>;
+  /** When each of them last thumped against a car (see `limpCars.ts`). */
+  thumps?: Record<string, number>;
   /** How many people have gone down by taser: which fall is dealt next (`ragdoll/tase.ts`). */
   tases?: number;
   /** Where they were and how fast they were going, so a runner who is hit carries on (see `bodies.ts`). */

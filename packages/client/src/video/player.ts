@@ -12,7 +12,7 @@ import {
   type Freeze,
   type VideoPlan,
 } from '@ci/director';
-import { callLooks, darkAt, headlineFor, type Frame, type Recording, type Review } from '@ci/sim';
+import { callLooks, darkAt, headlineFor, laterAt, type Frame, type Recording, type Review } from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { smokeSeen } from '../render/smokeEye';
 import { createFleetSound } from '../audio/fleetSound';
@@ -32,6 +32,7 @@ import { incidentById, levelById } from '../content';
 import { speakerName, type Caption } from '../hud/draw';
 import type { GameRenderer } from '../render/renderer';
 import type { ChestRig } from '../render/viewmodel';
+import { createTumbleCam } from '../render/tumbleCam';
 import { camOffClockAt, camOffLook, type CamOffLook } from '../render/camOff';
 import type { Gore } from '../render/gore';
 import { woundedBody, type WorldViews } from '../views';
@@ -192,6 +193,7 @@ export function createVideoPlayer(d: VideoDeps) {
   /** The security shot worked out for each cut (null: no clear view there, stay on the bodycam). */
   let secShots = new Map<number, FixedShot | null>();
   /** Where the bodycam lies while its officer is down (the fall cam), worked out when they fall. */
+  const tumble = createTumbleCam();
   let fallen: ReturnType<typeof fallShot> | null = null;
   const secTargets = Array.from({ length: 4 }, () => new THREE.Vector3());
   /** The security shot for footage time `t`, when the director cut to one and the camera sees it all. */
@@ -315,6 +317,7 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'aid' ||
       e.type === 'drip' ||
       e.type === 'critterHit' ||
+      e.type === 'carThump' ||
       e.type === 'k9Hit' ||
       (e.type === 'taser' && !d.wires) ||
       (e.type === 'spray' && !d.mist)
@@ -389,7 +392,16 @@ export function createVideoPlayer(d: VideoDeps) {
       if (own && mode === 'real') sayMic(e.text, own.clip);
       else if (own && mode === 'game') void say(e.text, 'officer');
     } else if (e.type === 'crash') sfx.crash();
-    else if (e.type === 'door') {
+    else if (e.type === 'carHit') {
+      const at = { ...e.at, y: 0.8 };
+      sfx.thud(at);
+      if (e.kind === 'hit') sfx.kick(at);
+      if (e.kind === 'hit' && !e.dead && e.who !== `officer:${camIdx}`)
+        sfx.voice(['fear_squeal', 'hit_yelp_sharp', 'pain_high_voice'], at, 1, 0.3);
+    } else if (e.type === 'carThump') {
+      sfx.kick(e.at);
+      sfx.thud(e.at);
+    } else if (e.type === 'door') {
       const dr = level.doors?.find((x) => x.id === e.id);
       const at = dr ? { ...dr.hinge, y: 1 } : undefined;
       if (e.how === 'kick') sfx.kick(at);
@@ -998,6 +1010,7 @@ export function createVideoPlayer(d: VideoDeps) {
         cam.position.copy(fallen.pos);
         cam.quaternion.setFromEuler(fallen.rot);
       }
+      if (!orbit && !dashOn && !dog && !sec) tumble.apply(cam, down ? fo.body : undefined, t);
       const wide = orbit || dashOn || !!dog || !!sec;
       const off = d.views.officer;
       off.root.visible = wide;
@@ -1117,6 +1130,7 @@ export function createVideoPlayer(d: VideoDeps) {
       officerChest,
       ...(camOff ? { camOff } : {}),
       dark: dark && !secOn,
+      ...(dark ? { later: laterAt(rec.events, t) } : {}),
       faceBlur: d.faceBlur(),
       caption: incident.briefing.caption,
       ...(clipMode ? { clip: true } : {}),

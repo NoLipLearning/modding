@@ -552,7 +552,7 @@ function fistOnOfficer(world: World, f: DriverFists): void {
   const at = { x: Math.round(world.driver.pos.x * 100) / 100, z: Math.round(world.driver.pos.z * 100) / 100 };
   world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, by: 'fist', at, ...tagged });
   world.events.push({ t: world.t, type: 'officerStagger', ...tagged });
-  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+  if (o.hp <= 0 && o.alive) officerFalls(world, o, world.driver.pos);
 }
 
 /** One officer's punch lands on a partner: the same hook a suspect throws, reel and all. */
@@ -567,7 +567,7 @@ function punchPartner(world: World, by: Officer, oi: number): void {
   const ff = world.officers.indexOf(by);
   world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, by: 'fist', at, ff, ...tagged });
   world.events.push({ t: world.t, type: 'officerStagger', ...tagged });
-  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+  if (o.hp <= 0 && o.alive) officerFalls(world, o, by.pos);
 }
 
 /** Aim wobbles while he reels from a punch (see `officerFire`). */

@@ -1,5 +1,6 @@
 import { emsFrame } from './ems';
 import { HANDLER, bodyFrame } from './bodies';
+import { reelFrame } from './carHit';
 import { fleetFrame } from './fleet';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
@@ -7,7 +8,7 @@ import { crewFrame, fireFrame } from './fireCrew';
 import { lineFrame } from './fireLines';
 import { faceOf } from './faces';
 import { defOf } from './driver/personality';
-import type { StageBody } from './stage';
+import { hugsBag, type StageBody } from './stage';
 import type { Grading, Incident, Intent, SimEvent, Site, Temper } from '@ci/shared';
 import { stripsIn } from './spikes';
 import { callKind } from './pacing';
@@ -165,6 +166,7 @@ const KEY_EVENTS = new Set([
   'officerHit',
   'civilianHit',
   'brawlHit',
+  'carHit',
   'punch',
   'stab',
   'swing',
@@ -180,13 +182,29 @@ const KEY_EVENTS = new Set([
   'grab',
 ]);
 
+/** Arms that a pose alone can't show (foldArms.ts in the client). */
+const foldedAs = (s: StageBody): Frame['driver']['folded'] => {
+  if (hugsBag(s)) return 'hugBag';
+  if (s.once || s.move) return undefined;
+  return s.arms === 'foldArms' || s.arms === 'hugSelf' || s.arms === 'signing' || s.arms === 'call'
+    ? s.arms
+    : undefined;
+};
+/** A phone at the ear lies along the cheek, not up out of the fist, and a bag in the arm stands up. */
+const heldAs = (s: StageBody, t: number): string => {
+  const as = t === Infinity ? undefined : foldedAs(s);
+  if (as === 'call' && s.hold === 'phone') return 'phoneEar';
+  return as === 'hugBag' ? 'foodBagArm' : s.hold!;
+};
+
 /** What someone holds, wears and looks at because the call's stage says so. */
 const stageFrame = (s: StageBody | undefined, t: number) => ({
-  ...(s?.hold ? { hold: s.hold } : {}),
+  ...(s?.hold ? { hold: heldAs(s, t) } : {}),
   ...(s?.wear?.length ? { wear: s.wear } : {}),
   ...(s?.gaze !== undefined ? { gaze: s.gaze } : {}),
   ...(s?.attends ? { attends: true } : {}),
   ...(s?.fingers && s.beats && t !== Infinity ? { fingers: s.fingers } : {}),
+  ...(s && t !== Infinity && foldedAs(s) ? { folded: foldedAs(s) } : {}),
   ...(s?.face && t < (s.face.release ?? s.face.until) ? { expression: s.face } : {}),
 });
 
@@ -283,6 +301,7 @@ export function recordFrame(world: World): void {
   world.frames.push({
     ...(shot?.t === world.t ? { atShot: shot.state } : {}),
     t: world.t,
+    ...reelFrame(world),
     officer: officerFrame(world, o),
     ...(world.officers.length > 1
       ? { others: world.officers.slice(1).map((o) => officerFrame(world, o)) }
