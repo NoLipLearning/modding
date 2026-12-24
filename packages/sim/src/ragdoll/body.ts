@@ -21,9 +21,15 @@ export const P = {
   footR: 14,
 } as const;
 export const PARTICLE_COUNT = 15;
+/**
+ * As thick as the body that is drawn round each joint. They used to be thinner than that, and every body that
+ * lay down was sunk into the floor: the chest 8 cm, the head 10, the toes 12 (Eric, Dec 24).
+ */
 export const PARTICLE_RADIUS: readonly number[] = [
-  0.2, 0.09, 0.12, 0.09, 0.08, 0.08, 0.09, 0.08, 0.08, 0.1, 0.09, 0.05, 0.1, 0.09, 0.05,
+  0.27, 0.165, 0.17, 0.1, 0.09, 0.08, 0.1, 0.09, 0.08, 0.13, 0.115, 0.05, 0.13, 0.115, 0.05,
 ].map((r) => r * BODY_SCALE);
+/** A foot lying on its side or its toes needs this much more room under it than a sole that stands. */
+export const FOOT_LYING = 0.06 * BODY_SCALE;
 export const TICK = 1 / 30;
 export const SUBSTEPS = 4;
 export const ITERATIONS = 10;

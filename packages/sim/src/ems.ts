@@ -2,6 +2,7 @@ import { getsUp } from './bleed';
 import { reeling } from './carHit';
 import { FALLS, bodyFrame, clearPerson, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
+import { makeRoom } from './personalSpace';
 import { POSES } from './skeleton';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { doorDistance } from './doors';
@@ -254,10 +255,24 @@ export function updateEms(world: World): void {
       settle(m, medicPose(m.act, world.t - m.since), m.act === 'cpr' ? 18 : 10);
   if (e.medics[1]) follow(e, e.medics[1], car);
   // Their partner is in the way of it as it swings: they hold it there until they have stepped clear.
-  if (was && e.grip && e.phase === 'wheel' && !e.medics[0]!.gone && inGurney(e.medics[0]!.pos, e.gurney)) {
+  // Nor is it pushed into the partner's back: from there it is near enough (Eric, Dec 24: they stood in each other).
+  const nose = (p: Vec3) => dist2d(p, e.medics[0]!.pos);
+  const into = !!was && nose(e.medics[1]!.pos) < 0.6 && nose(e.medics[1]!.pos) < nose(was.pos);
+  if (
+    was &&
+    e.grip &&
+    !e.medics[0]!.gone &&
+    !e.medics[0]!.seat &&
+    (into || (e.phase === 'wheel' && inGurney(e.medics[0]!.pos, e.gurney)))
+  ) {
+    // prettier-ignore
     Object.assign(e.medics[1]!, was);
     follow(e, e.medics[1]!, car);
   }
+  // Both sent to the same corner of a tight room, they stood inside each other (Eric, Dec 24).
+  const [m0, m1] = e.medics;
+  if (m0 && m1 && !e.grip && !e.lift && [m0, m1].every((m) => !m.gone && !m.seat && !m.down && !m.up))
+    makeRoom(world, m0.pos, m1.pos, 0.6);
   if (e.held && e.patient && !e.lift && e.gurney.visible) onCot(world, e);
   // Nobody walks through the stretcher (Eric, Dec 23: "why is the medic in the bed").
   if (e.gurney.visible)
