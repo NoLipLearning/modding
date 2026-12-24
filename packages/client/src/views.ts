@@ -347,6 +347,7 @@ function placeSuspect(
       ...actingOf(scene, f, d, d.face === 'pain' || d.face === 'out'),
       ...shaking(d.tased),
       ...reeled(f, `suspect:${key.slice(1)}`),
+      ...hurtArms(f, `suspect:${key.slice(1)}`, d.gunOut || !!d.knifeOut || d.phoneOut || !!d.hold),
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
       ...((d.pose[6] ?? 0) > 0.58 && (d.pose[9] ?? 0) > 0.58 ? { armsHeld: true } : {}),
       ...(attentive && d.listening
@@ -551,6 +552,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const hitOf = (i: number) => wasHit.get(civDefs[i]?.id ?? '');
   /** On the ground: dead, or only hurt. */
   const lyingFace = (id: string, t: number) => (t >= (wasHit.get(id)?.dead ?? Infinity) ? 'out' : 'pain');
+  /** Shot in an arm or a leg and up again: it hurts for a good while, and after that it comes and goes. */
+  const soreFace = (id: string | undefined, f: Frame) => {
+    const hit = id === undefined ? undefined : wasHit.get(id);
+    if (!hit || f.t < hit.hurt || !(f.arms?.[id!] || f.limps?.[id!])) return undefined;
+    const s = f.t - hit.hurt;
+    return s < 16 || s % 9 < 5 ? ('pain' as const) : undefined;
+  };
   /** An officer as anybody else sees them, where `h` already stands: moves, tools, face and voice. */
   const drawOfficer = (h: HumanView, i: number, o: Frame['officer'], f: Frame, recorded: boolean) => {
     const who = officerWho(i);
@@ -893,7 +901,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const eyes = attention.look(`c:${civDefs[i]?.id}`, f.t, speechSeed + i + 51, c.gaze, !!c.attends);
         // Hit: no more faces from the script. The dead lie still, the hurt look it until they are up again.
         const blind = !!reeled(f, civDefs[i]?.id).reel?.[2];
-        const face = civFace(hitOf(i), f.t, civLies(c)) ?? (c.body || blind ? 'pain' : undefined);
+        const face =
+          civFace(hitOf(i), f.t, civLies(c)) ?? (c.body || blind ? 'pain' : soreFace(civDefs[i]?.id, f));
         if (c.body) h.applySkeleton(ragdollSkeleton(c.body), f.t);
         else
           h.applyLivePose(c.pose, {
@@ -946,7 +955,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
       crashes.apply(f.crashes);
-      fireDept.apply(f, camera.position, (id) => (wasHit.has(id) ? lyingFace(id, f.t) : undefined));
+      fireDept.apply(
+        f,
+        camera.position,
+        (id) => (wasHit.has(id) ? lyingFace(id, f.t) : undefined),
+        (id) => soreFace(id, f),
+      );
       const crew = f.ems?.medics ?? [];
       while (crew.length && medics.length < MEDIC_LOOKS.length) {
         const h = createHumanView(MEDIC_LOOKS[medics.length % MEDIC_LOOKS.length]!, scene);
@@ -979,7 +993,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           eyes,
           tall: 1.4,
           armsHeld: busy,
-          ...(m.down ? { face: lyingFace(medicWho(i), f.t) } : {}),
+          face: m.down ? lyingFace(medicWho(i), f.t) : soreFace(medicWho(i), f),
           ...(talking ? { slot: 'medic' } : {}),
         });
       });
@@ -1026,7 +1040,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             yaw: handler.yaw,
             eyes: attention.look('h', f.t, 351),
             tall: 1.4,
-            ...(handler.down || handler.body ? { face: lyingFace(HANDLER, f.t) } : {}),
+            face: handler.down || handler.body ? lyingFace(HANDLER, f.t) : soreFace(HANDLER, f),
           });
         }
       }
@@ -1082,7 +1096,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           yaw: w.yaw,
           eyes,
           holding: h.phone.visible,
-          ...(w.down || w.body ? { face: lyingFace(walkerWho(i), f.t) } : {}),
+          face: w.down || w.body ? lyingFace(walkerWho(i), f.t) : soreFace(walkerWho(i), f),
           slot: speechScene + '/' + walkerId(i),
         });
       });

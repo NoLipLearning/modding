@@ -24,6 +24,8 @@ export type K9Down = {
   until?: number;
   vx: number;
   vz: number;
+  /** Nothing went into him: he shakes himself off before he goes. */
+  shake?: true;
 };
 /** What is still to be said about it, and who among the people watching says it. */
 export type K9Outcry = { at: number; dead: boolean; told?: true; asked?: true; booer?: string; leave?: true };
@@ -61,8 +63,11 @@ const THROW: Record<HurtBy, number> = {
   beanbag: 4,
   taser: 0.2,
   punch: 1,
-  car: 10,
+  car: 13,
 };
+const ROUNDS: readonly HurtBy[] = ['gun', 'rifle', 'shotgun'];
+/** Up on his feet and shaking himself, like out of a pond. */
+const SHAKE_S = 1.5;
 /** A car this fast is the end of him. */
 const CAR_KILLS = 9;
 const CAR_HITS = 3;
@@ -136,7 +141,13 @@ export function hurtDog(
   // Nobody says he was nearly shot any more.
   k.booed = true;
   if (partKind(part) === 'leg' && !mild) k.lame = Math.min(2, (k.lame ?? 0) + 1);
-  k.down = { at: world.t, vx, vz, ...(dead ? {} : { until: world.t + DOWN_S[by] }) };
+  k.down = {
+    at: world.t,
+    vx,
+    vz,
+    ...(dead ? {} : { until: world.t + DOWN_S[by] }),
+    ...(ROUNDS.includes(by) ? {} : { shake: true as const }),
+  };
   k.dog.mode = dead ? 'dead' : 'down';
   if (dead) {
     delete k.bolt;
@@ -220,6 +231,10 @@ export function updateHurt(world: World): boolean {
     if (Math.hypot(d.vx, d.vz) < 0.05) d.vx = d.vz = 0;
   }
   if (d.until === undefined || world.t < d.until) return true;
+  if (d.shake && world.t < d.until + SHAKE_S) {
+    k.dog.mode = 'shake';
+    return true;
+  }
   delete k.down;
   k.dog.mode = 'walk';
   // Off to the car, and away from whoever did it.

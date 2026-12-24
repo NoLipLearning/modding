@@ -246,6 +246,7 @@ const frameAt = (t: number): void => {
     for (; seen < w.events.length; seen++) {
       if (['carHit', 'k9Hit'].includes(w.events[seen]!.type)) hit = true;
       views.officerAct(w.events[seen]!);
+      if (['critterHit', 'k9Hit'].includes(w.events[seen]!.type)) views.animalHit(w.events[seen]!);
     }
     const f = w.frames.at(-1)!;
     views.applyFrame(f);

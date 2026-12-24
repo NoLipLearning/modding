@@ -12,10 +12,14 @@ export const weaponOut = (f: Frame): boolean =>
   [f.driver, ...(f.extras ?? [])].some((d) => d.gunOut || d.knifeOut);
 
 /** For `applyLivePose`: the arms somebody was shot in. The right one keeps hold of whatever is in it. */
-export const hurtArms = (f: Frame, who: string | undefined, holding: boolean): { hurtArms?: Legs } => {
+export const hurtArms = (
+  f: Frame,
+  who: string | undefined,
+  holding: boolean,
+): Pick<LifeInput, 'hurtArms' | 'handsFull'> => {
   const a = who === undefined ? undefined : f.arms?.[who];
   const hangs = holding ? (a?.replace('R', '') as Legs | '' | undefined) : a;
-  return hangs ? { hurtArms: hangs } : {};
+  return hangs ? { hurtArms: hangs, ...(holding ? { handsFull: true } : {}) } : {};
 };
 
 /**

@@ -3,6 +3,8 @@ import { HANDLER, dropPerson } from './bodies';
 import { civUp } from './civilians/ai';
 import { hitCivilian } from './combat';
 import { driverSay, dropGun, setState } from './driver/actions';
+import type { Legs } from './gait';
+import { armHurt } from './driver/woundPose';
 import { SHOT_YELPS, painOf, yelp } from './driver/yelps';
 import { officerFistsOf } from './fists';
 import { officerFalls } from './officerDown';
@@ -450,6 +452,12 @@ export function reelFrame(world: World): Pick<Frame, 'reels' | 'limps' | 'arms'>
   const limps: [string, 'L' | 'R'][] = Object.entries(world.limps ?? {}).map(([id, l]) => [id, l.leg]);
   world.officers.forEach((o, i) => limping(o) && limps.push([`officer:${i}`, 'R']));
   const arms = { ...world.arms };
+  // Suspects have a wound record of their own. (`woundPose.ts` hangs the arm; this is for how it swings.)
+  [world.driver, ...world.extras].forEach((d, i) => {
+    if (d.hp <= 0 || d.bleed <= 0) return;
+    const on = (['L', 'R'] as const).filter((side) => armHurt(d, side)).join('');
+    if (on) arms[`suspect:${i}`] = on as Legs;
+  });
   // An officer's good hand is the one the gun goes in.
   world.officers.forEach((o, i) => shaky(o) && (arms[`officer:${i}`] = 'L'));
   return {

@@ -122,6 +122,23 @@ describe('Sergeant Biscuit', () => {
     expect(type(w, 'k9Hit').some((e) => e.dead)).toBe(false);
   });
 
+  test('knocked over by a car he shakes himself off before he goes; shot, he does not', () => {
+    for (const [by, shakes] of [
+      ['car', true],
+      ['gun', false],
+    ] as const) {
+      const w = withDog();
+      hurtDog(w, by, 'body', { x: 1, y: 0, z: 0 });
+      let shaking = 0;
+      for (let i = 0; i < 300; i++) {
+        go(w);
+        if (w.k9!.dog.mode === 'shake') shaking++;
+      }
+      expect(shaking > 25).toBe(shakes);
+      expect(w.k9!.down).toBeUndefined();
+    }
+  });
+
   test('his handler is not smiling about it', () => {
     const w = withDog();
     for (let i = 0; i < 30; i++) go(w);
@@ -255,6 +272,24 @@ describe('a raccoon', () => {
       });
     }
     expect(type(w, 'critterHit')[0]?.part).toBe(part);
+  });
+
+  test('fresh from the taser it wobbles off all over the place, and then runs straight again', () => {
+    const w = one();
+    const c = w.critters!.list[0]!;
+    c.hp = 9;
+    hurtCritter(w, c.id, 'taser', { x: 1, y: 0, z: 0 }, undefined, 1);
+    const turns: number[] = [];
+    let was = c.yaw;
+    for (let i = 0; i < 160; i++) {
+      go(w);
+      if (c.st !== 'down' && c.dizzy) turns.push(Math.sin(c.yaw - was));
+      was = c.yaw;
+    }
+    expect(turns.length).toBeGreaterThan(60);
+    expect(turns.filter((t) => t > 0.02).length).toBeGreaterThan(8);
+    expect(turns.filter((t) => t < -0.02).length).toBeGreaterThan(8);
+    expect(c.dizzy).toBeUndefined();
   });
 
   test.each(['taser', 'beanbag'] as const)(
