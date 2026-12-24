@@ -45,7 +45,7 @@ const LIMB_PARTICLES = [
 ] as const;
 /** A beanbag folds people in half (m/s); a shotgun lifts them (m/s) and turns them over (radians a second). */
 const FOLD = 1.6;
-const SWEEP = { up: 1.5, over: [1, 4.2] } as const;
+const SWEEP = { up: 2.3, over: [1, 4.2] } as const;
 const SPIN_PARTS = [P.handL, P.handR, P.footL, P.footR, P.head] as const;
 
 export const styleOf = (w: World) => w.opts.ragdoll ?? DEFAULT_RAGDOLL_STYLE;

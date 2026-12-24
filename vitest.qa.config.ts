@@ -58,6 +58,7 @@ export default defineConfig({
       'packages/sim/test/staysInCar.test.ts',
       // Cars and people: thirty real hits in a row, and co-op players seeing the same fall.
       'packages/sim/test/carHit.test.ts',
+      'packages/sim/test/officerDown.test.ts',
       // Horde.
       'packages/sim/test/horde.test.ts',
       'packages/sim/test/hordeFall.test.ts',

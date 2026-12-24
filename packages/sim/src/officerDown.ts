@@ -1,5 +1,7 @@
-import { moveBody } from './bodies';
+import type { Vec3 } from '@ci/shared';
+import { dropPerson, moveBody } from './bodies';
 import { endMission } from './mission';
+import { P } from './ragdoll/body';
 import { DT, type Officer, type PlayerInput, type World } from './types';
 
 /**
@@ -30,8 +32,26 @@ const oiTag = (world: World, o: Officer) => {
   return oi > 0 ? { oi } : {};
 };
 
-/** Health has run out: a player goes down (revivable); the AI backup officer is simply out. */
-export function officerFalls(world: World, o: Officer, winded?: number): void {
+/** What a round or a fist does to an officer it puts down: over backwards, away from it (m/s). No hop: nobody floats. */
+const KNOCK = 2;
+
+/** They go limp where they stand, like everybody else. Shot at the wheel, they stay in the seat. */
+function goesLimp(world: World, o: Officer, from?: Vec3): void {
+  const id = `officer:${world.officers.indexOf(o)}`;
+  if (o.seated || world.bodies?.[id]) return;
+  const dx = from ? o.pos.x - from.x : 0;
+  const dz = from ? o.pos.z - from.z : 0;
+  const far = Math.hypot(dx, dz);
+  const vel = { x: (dx / far) * KNOCK, y: 0, z: (dz / far) * KNOCK };
+  dropPerson(world, id, 'fall', far > 0.01 ? { thrown: { vel, at: P.neck } } : {});
+}
+
+/**
+ * Health has run out: a player goes down (revivable); the AI backup officer is simply out. `from` is where
+ * the blow came from (left out: they just drop, like from blood loss).
+ */
+export function officerFalls(world: World, o: Officer, from?: Vec3, winded?: number): void {
+  goesLimp(world, o, from);
   o.alive = false;
   // Knocked flat, not beaten: up again on their own in a few seconds (a car, see `carHit.ts`).
   if (winded) {

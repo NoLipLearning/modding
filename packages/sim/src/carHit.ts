@@ -338,7 +338,7 @@ function throwOfficer(world: World, i: number, vel: Vec3, at: number, dmg: numbe
     ...tag,
   });
   dropPerson(world, `officer:${i}`, 'fall', { thrown: { vel, at } });
-  officerFalls(world, o, CAR_HIT.out);
+  officerFalls(world, o, undefined, CAR_HIT.out);
 }
 
 /** A suspect who still has somewhere to be fights his way back up, limping. */

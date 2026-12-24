@@ -173,6 +173,8 @@ export type Ragdoll = {
   /** A taser cycle in him (see `tased.ts`): since when, how he stood, which way he goes over, how fast he was going. */
   tased?: { at: number; back: boolean; yaw: number; pose: number[]; vx: number; vz: number; over: boolean };
   settledOnce: boolean;
+  /** Stood on the road once, right after going limp (see `standOn` in the solver). */
+  stood?: boolean;
   /** Ticks since it was last up on a car, and how hard it has hit one this tick (m/s): see `carSolid.ts`. */
   onCar?: number;
   thump?: number;

@@ -406,6 +406,23 @@ function contactResponse(rd: Ragdoll, contact: Uint8Array): void {
   }
 }
 
+/**
+ * A pose has its soles on the road, but the joints of a limp body are balls that reach a little below it. Left
+ * to `collide`, the road shoves them out in one substep and the whole body hops a foot into the air. So a new
+ * body is set down on the road first, all of it at once, without giving it any speed.
+ */
+function standOn(rd: Ragdoll, ground?: GroundHeight): void {
+  rd.stood = true;
+  const { pos, prev, lastTick } = rd;
+  let sunk = 0;
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const o = i * 3;
+    const floor = (ground ? ground(pos[o]!, pos[o + 2]!) : 0) + PARTICLE_RADIUS[i]!;
+    sunk = Math.max(sunk, floor - pos[o + 1]!);
+  }
+  for (const a of [pos, prev, lastTick]) for (let o = 1; o < a.length; o += 3) a[o] = a[o]! + sunk;
+}
+
 /** Advances the ragdoll by one tick `dt` at sim time `t` (substeps, constraints, collisions, sleep). */
 export function stepRagdoll(
   rd: Ragdoll,
@@ -418,6 +435,7 @@ export function stepRagdoll(
   cars?: readonly CarSolid[],
 ): void {
   if (rd.sleeping) return;
+  if (!rd.stood) standOn(rd, ground);
   if (rd.onCar !== undefined) rd.onCar++;
   const { pos, prev, style } = rd;
   const h = dt / SUBSTEPS;

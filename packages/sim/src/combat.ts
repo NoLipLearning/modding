@@ -260,7 +260,7 @@ export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
     ...tag,
   });
   // Down, not dead: a partner (or Unit 14, once) can get them back up (see `officerDown.ts`).
-  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+  if (o.hp <= 0 && o.alive) officerFalls(world, o, world.driver.pos);
 }
 
 /**
@@ -284,7 +284,7 @@ export function partnerHit(world: World, oi: number, by: number): void {
     ff: by,
     ...(oi > 0 ? { oi } : {}),
   });
-  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+  if (o.hp <= 0 && o.alive) officerFalls(world, o, from);
 }
 
 /** Seconds a tased officer lies rigid on the ground, the same cycle a suspect gets. */
