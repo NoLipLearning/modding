@@ -1,12 +1,11 @@
 import type { AnimalPart, Vec3 } from '@ci/shared';
+import { offPeople, offThings, onTheirFeet, type Long } from './animalRoom';
 import { partKind } from './animalShape';
-import { solidsNearPoint } from './colliderGrid';
 import { officerFalls } from './officerDown';
 import { freshGun } from './longGuns';
-import { collide } from './player';
 import { pointAt } from './points';
 import { createRng, type Rng } from './rng';
-import { geometryNow, raise } from './stopCar';
+import { raise } from './stopCar';
 import { DT, type Frame, type Officer, type World } from './types';
 import { newCar } from './vehicle';
 
@@ -93,6 +92,14 @@ const WINDUP_S = 0.42;
 const LEAP_S = 0.38;
 /** A leap lands if the officer is still this close to where it was aimed. */
 const REACH = 0.62;
+/** It comes down this far short of the middle of them: on them, not in them. */
+const SHORT = 0.45;
+/** Its middle, its head and its behind. */
+const bodyOf = (c: Critter): Long => [
+  { far: 0, r: 0.17 * c.size },
+  { far: 0.27 * c.size, r: 0.11 * c.size },
+  { far: -0.24 * c.size, r: 0.11 * c.size },
+];
 const BITE: readonly [number, number] = [1.5, 2.8];
 /** Below this much health the bites are half as bad: a chance to get to the car. */
 const LAST_LEGS = 35;
@@ -210,11 +217,7 @@ export function placeCritters(world: World): void {
 
 /** Out of walls, trees and cars, and inside the map. */
 function settle(world: World, c: Critter): boolean {
-  const x = c.x;
-  const z = c.z;
-  const r = 0.17 * c.size;
-  collide(c, r, solidsNearPoint(geometryNow(world).solids, c.x, c.z, 1), world.level.bounds);
-  return Math.hypot(c.x - x, c.z - z) > 1e-4;
+  return offThings(world, c, c.yaw, bodyOf(c));
 }
 
 const go = (c: Critter, st: CritterState, t: number, dur = 0) => {
@@ -448,7 +451,14 @@ export function updateCritters(world: World): void {
   const attackers = world.officers.map(() => 0);
   for (const c of k.list) if (c.st === 'wind' || c.st === 'leap') attackers[nearest(world, c)]! += 1;
   for (const c of k.list) if (alive(c) && c.st !== 'down') think(world, k, rng, c, attackers);
-  shuffle(k);
+  for (let i = 0; i < 2; i++) shuffle(k);
+  // Round people's legs, and whoever was pushed about is not pushed into a wall.
+  const people = onTheirFeet(world);
+  for (const c of k.list) {
+    if (!alive(c) || c.st === 'leap' || c.st === 'down') continue;
+    offPeople(people, c, c.yaw, bodyOf(c));
+    settle(world, c);
+  }
   runOver(world, k);
   for (const c of k.list) {
     if (c.st !== 'dead' && c.st !== 'down') continue;
@@ -577,7 +587,7 @@ function think(world: World, k: Critters, rng: Rng, c: Critter, attackers: numbe
     if (
       o &&
       !o.seated &&
-      Math.hypot(o.pos.x - c.x, o.pos.z - c.z) < REACH &&
+      Math.hypot(o.pos.x - c.x - Math.sin(c.yaw) * SHORT, o.pos.z - c.z - Math.cos(c.yaw) * SHORT) < REACH &&
       t - (k.bitten[oi] ?? -9) >= BITE_GAP_S
     )
       bite(world, k, rng, c, oi);
@@ -616,8 +626,9 @@ function think(world: World, k: Critters, rng: Rng, c: Critter, attackers: numbe
     turn(c, o.pos.x, o.pos.z, 9);
     c.vx = c.vz = 0;
     if (t < c.until) return;
-    c.tx = o.pos.x;
-    c.tz = o.pos.z;
+    const short = Math.min(1, SHORT / (d || 1));
+    c.tx = o.pos.x - dx * short;
+    c.tz = o.pos.z - dz * short;
     if (d > LEAP_FROM + 0.9) return go(c, 'rush', t);
     return go(c, 'leap', t, LEAP_S);
   }
@@ -693,7 +704,7 @@ function shuffle(k: Critters): void {
       if (Math.abs(dx) > min || Math.abs(dz) > min) continue;
       const d = Math.hypot(dx, dz);
       if (d >= min) continue;
-      const s = ((min - d) / 2) * 0.35;
+      const s = ((min - d) / 2) * 0.7;
       const nx = d > 1e-5 ? dx / d : Math.sin(a.id);
       const nz = d > 1e-5 ? dz / d : Math.cos(a.id);
       a.x -= nx * s;

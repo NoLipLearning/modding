@@ -30,6 +30,35 @@ export const PARTICLE_RADIUS: readonly number[] = [
 ].map((r) => r * BODY_SCALE);
 /** A foot lying on its side or its toes needs this much more room under it than a sole that stands. */
 export const FOOT_LYING = 0.06 * BODY_SCALE;
+/**
+ * Flesh between the joints: a spot on the line through two of them (`a * wa + b * wb`) and how thick it is.
+ * With only the joints solid, a table edge went in between a hip and a neck, and the fingers (past the wrist)
+ * into the counter (Eric, Dec 24: nothing goes through bodies).
+ */
+export type Flesh = { a: number; b: number; wa: number; wb: number; r: number };
+/** From the elbow to the middle of the fingers, in forearms, and how thick a hand is (m, half). */
+export const FINGERS = 2.2;
+export const PALM = 0.06 * BODY_SCALE;
+const between = (a: number, b: number, wb: number, r: number): Flesh => ({
+  a,
+  b,
+  wa: 1 - wb,
+  wb,
+  r: r * BODY_SCALE,
+});
+export const FLESH: readonly Flesh[] = [
+  between(P.head, P.neck, 0.5, 0.18),
+  between(P.neck, P.pelvis, 0.33, 0.165),
+  between(P.neck, P.pelvis, 0.67, 0.165),
+  between(P.hipL, P.kneeL, 0.5, 0.12),
+  between(P.hipR, P.kneeR, 0.5, 0.12),
+  between(P.kneeL, P.footL, 0.5, 0.08),
+  between(P.kneeR, P.footR, 0.5, 0.08),
+  between(P.shoulderL, P.elbowL, 0.5, 0.08),
+  between(P.shoulderR, P.elbowR, 0.5, 0.08),
+  { a: P.elbowL, b: P.handL, wa: 1 - FINGERS, wb: FINGERS, r: PALM },
+  { a: P.elbowR, b: P.handR, wa: 1 - FINGERS, wb: FINGERS, r: PALM },
+];
 export const TICK = 1 / 30;
 export const SUBSTEPS = 4;
 export const ITERATIONS = 10;
@@ -180,6 +209,10 @@ export type Ragdoll = {
   /** A taser cycle running through them. */
   tased?: TaseRun;
   settledOnce: boolean;
+  /** Came to rest against others: how many limp bodies were close by then (see `limpCars.ts`). */
+  piled?: number;
+  /** Seconds they have been rolling about on somebody, or in cuffs. */
+  pileTime?: number;
   /** Stood on the road once, right after going limp (see `standOn` in the solver). */
   stood?: boolean;
   /** Ticks since it was last up on a car, and how hard it has hit one this tick (m/s): see `carSolid.ts`. */

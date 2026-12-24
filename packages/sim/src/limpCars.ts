@@ -21,9 +21,65 @@ const stands = (world: World, car: Vehicle): Vec3 => ({
   y: car.pos.y + carOnGround(world.level, car.pos, car.yaw).y,
 });
 
+/** A sofa as it is drawn (`interiorView.ts`): a seat, two arms and a back (m). */
+const SEAT_H = 0.46;
+const ARM = { sofa: 0.2, armchair: 0.16, h: 0.64 };
+const BACK = 0.3;
+const seats = new WeakMap<object, readonly Box[]>();
+
+/**
+ * Sofas and armchairs are one solid block to everybody else. A limp body lies on the seat, and whoever sat there
+ * is on it already: he was inside the block, and was thrown out of it into the table (Eric, Dec 24).
+ */
+function softSeat(world: World, b: Box): readonly Box[] {
+  const kind = b.tag === 'furniture:sofa' ? 'sofa' : b.tag === 'furniture:armchair' ? 'armchair' : null;
+  if (!kind) return [b];
+  const hit = seats.get(b);
+  if (hit) return hit;
+  // The block and the drawn piece are made from the very same middle.
+  const turns = geometryNow(world).pieces.find((p) => p.center === b.center)?.turns ?? 0;
+  const { center: c, half: h } = b;
+  const floor = c.y - h.y;
+  const [w, d] = turns % 2 ? [h.z, h.x] : [h.x, h.z];
+  const part = (x: number, z: number, hx: number, top: number, hz: number): Box => {
+    const [dx, dz] = [
+      [x, z],
+      [z, -x],
+      [-x, -z],
+      [-z, x],
+    ][turns % 4] as [number, number];
+    return {
+      center: { x: c.x + dx, y: floor + top / 2, z: c.z + dz },
+      half: turns % 2 ? { x: hz, y: top / 2, z: hx } : { x: hx, y: top / 2, z: hz },
+      tag: b.tag,
+    };
+  };
+  const arm = ARM[kind] / 2;
+  const out = [
+    part(0, 0, w, SEAT_H, d),
+    part(0, BACK / 2 - d, w, h.y * 2, BACK / 2),
+    part(w - arm, 0, arm, ARM.h, d),
+    part(arm - w, 0, arm, ARM.h, d),
+  ];
+  seats.set(b, out);
+  return out;
+}
+
+/** The boxes near enough to touch, sofas in their own shape. */
+const boxesBy = (world: World, rd: Ragdoll): Box[] =>
+  geometryNow(world)
+    .colliders.filter(
+      (b) =>
+        Math.abs(b.center.x - rd.pos[P.pelvis * 3]!) < b.half.x + REACH &&
+        Math.abs(b.center.z - rd.pos[P.pelvis * 3 + 2]!) < b.half.z + REACH,
+    )
+    .flatMap((b) => softSeat(world, b));
+/** As far as `stepRagdoll` looks, and a bit (m). */
+const REACH = 2.5;
+
 /** What a limp body can run into: the level, and the cars in their own shape instead of as boxes. */
 export function limpAmong(world: World, rd: Ragdoll): { colliders: readonly Box[]; cars: CarSolid[] } {
-  const { colliders } = geometryNow(world);
+  const colliders = boxesBy(world, rd);
   const close = world.cars.filter((c) => near(rd, c.pos.x, c.pos.z, (c.half?.z ?? 2.4) + 3));
   if (!close.length) return { colliders, cars: [] };
   const same = (b: Box) =>
@@ -32,6 +88,27 @@ export function limpAmong(world: World, rd: Ragdoll): { colliders: readonly Box[
     colliders: colliders.some(same) ? colliders.filter((b) => !same(b)) : colliders,
     cars: close.map((c) => carSolid({ ...c, pos: stands(world, c) })),
   };
+}
+
+/** Hips further apart than this (m) and two bodies can't touch. */
+const TOUCH = 1.9;
+/** The other limp bodies this one may be lying on (or under): everybody's, the suspects' too. */
+export function limpBeside(world: World, rd: Ragdoll): Ragdoll[] {
+  const out: Ragdoll[] = [];
+  const look = (o: Ragdoll | null | undefined) => {
+    if (o && o !== rd && near(rd, o.pos[P.pelvis * 3]!, o.pos[P.pelvis * 3 + 2]!, TOUCH)) out.push(o);
+  };
+  look(world.driver.ragdoll);
+  for (const x of world.extras) look(x.ragdoll);
+  for (const id in world.bodies) look(world.bodies[id]!.rd);
+  return out;
+}
+
+/** Whoever they were lying on is gone (carried off, dragged away, up again): they drop the rest of the way. */
+export function dropOff(world: World, rd: Ragdoll): void {
+  if (!rd.sleeping || !rd.piled || limpBeside(world, rd).length >= rd.piled) return;
+  rd.sleeping = false;
+  rd.calmTime = 0;
 }
 
 const H = TICK / SUBSTEPS;

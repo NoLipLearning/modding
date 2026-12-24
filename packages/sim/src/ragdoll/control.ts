@@ -1,5 +1,5 @@
 import { heightAt, hilly, type Vec3, type Zone } from '@ci/shared';
-import { limpAmong } from '../limpCars';
+import { dropOff, limpAmong, limpBeside } from '../limpCars';
 import { DT, type World } from '../types';
 import { forwardKinematics } from '../skeleton';
 import { driverSkeleton } from '../raycast';
@@ -231,6 +231,9 @@ function tantrumSpin(w: World): void {
   }
 }
 
+/** Neck this near (m) over the hips: sitting up, not lying. */
+const SITTING_UP = 0.25;
+
 /** Per tick while ragdolled: step physics, taser twitches, cuffs, follow the body, report settling. */
 export function updateRagdollFollow(w: World): void {
   const d = w.driver;
@@ -251,11 +254,16 @@ export function updateRagdollFollow(w: World): void {
   if (tantrum && d.t < DT * 1.5) driverSay(w, "I'm not resisting! I'm SPINNING!", true);
   const hill = hilly(w.level) ? (x: number, z: number) => heightAt(w.level, x, z) : undefined;
   const { colliders, cars } = limpAmong(w, rd);
-  stepRagdoll(rd, DT, w.t, colliders, w.level.bounds, w.rngFx, hill, cars, rd.handsBehind && !tantrum);
+  const held = rd.handsBehind && !tantrum;
+  dropOff(w, rd);
+  if (!rd.sleeping)
+    stepRagdoll(rd, DT, w.t, colliders, w.level.bounds, w.rngFx, hill, cars, held, limpBeside(w, rd));
   const px = rd.pos[P.pelvis * 3]!;
   const pz = rd.pos[P.pelvis * 3 + 2]!;
   d.pos = { x: px, y: heightAt(w.level, px, pz), z: pz };
-  d.yaw = Math.atan2(rd.pos[P.head * 3]! - px, rd.pos[P.head * 3 + 2]! - pz);
+  // Sitting up, his head is over his hips and points nowhere: he keeps the way he had instead of turning on the spot.
+  if (Math.hypot(rd.pos[P.neck * 3]! - px, rd.pos[P.neck * 3 + 2]! - pz) > SITTING_UP)
+    d.yaw = Math.atan2(rd.pos[P.head * 3]! - px, rd.pos[P.head * 3 + 2]! - pz);
   if (rd.settledOnce && !d.settledLogged) {
     d.settledLogged = true;
     w.events.push({ t: w.t, type: 'settled', pos: { ...d.pos }, bleed: w.driver.bleed });

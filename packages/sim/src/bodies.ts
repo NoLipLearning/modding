@@ -10,7 +10,10 @@ import { shock, shockStep } from './ragdoll/tase';
 import { ragdollSkeleton } from './ragdoll/skeleton';
 import { stepRagdoll } from './ragdoll/solver';
 import { POSES, forwardKinematics, type Skeleton } from './skeleton';
-import { OFF_CAR_S, limpAmong, onCar } from './limpCars';
+import { OFF_CAR_S, dropOff, limpAmong, limpBeside, onCar } from './limpCars';
+import { collide } from './player';
+import { ANYWHERE } from './personalSpace';
+import { geometryNow } from './stopCar';
 import { TASED } from './tased';
 import type { LimpBody, World } from './types';
 import type { Ragdoll } from './ragdoll/body';
@@ -231,8 +234,13 @@ function rise(world: World, rd: Ragdoll, s: number): boolean {
   return s > RISE_MOST || (s > RISE_S && off < 0.2);
 }
 
+/** Room (m) round somebody who is getting up: not inside the table they fell over, or halfway into a wall. */
+const UP_ROOM = 0.3;
+
 /** Back up, starting on hands and knees. */
 function standUp(world: World, id: string, rd: Ragdoll): void {
+  const who = personAt(world, id)?.who;
+  if (who) collide(who.pos, UP_ROOM, geometryNow(world).solids, ANYWHERE);
   clearPerson(world, id);
   const yaw = headWay(rd);
   const w = world.walkers[numbered(id, 'walker:')];
@@ -316,9 +324,21 @@ export function stepBodies(world: World): void {
     }
     if (p.officer) dragAlong(rd, p.who.pos);
     if (rd.tased) shockStep(world, rd);
+    dropOff(world, rd);
     if (rd.sleeping) continue;
     const { colliders, cars } = limpAmong(world, rd);
-    stepRagdoll(rd, TICK, world.t, colliders, world.level.bounds, world.rngFx, hill, cars);
+    stepRagdoll(
+      rd,
+      TICK,
+      world.t,
+      colliders,
+      world.level.bounds,
+      world.rngFx,
+      hill,
+      cars,
+      false,
+      limpBeside(world, rd),
+    );
     const x = rd.pos[P.pelvis * 3]!;
     const z = rd.pos[P.pelvis * 3 + 2]!;
     p.who.pos.x = x;

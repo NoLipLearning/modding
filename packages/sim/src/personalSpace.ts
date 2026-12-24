@@ -83,7 +83,7 @@ function wayOut(solids: readonly Aabb2[], p: Vec3, yaw: number): { x: number; z:
 }
 
 /** People stand outside the edges a player is kept in: on a neighbour's side of a wall, say. */
-const ANYWHERE = { minX: -Infinity, maxX: Infinity, minZ: -Infinity, maxZ: Infinity };
+export const ANYWHERE = { minX: -Infinity, maxX: Infinity, minZ: -Infinity, maxZ: Infinity };
 type Placed = { pos: Vec3; yaw: number; stage?: { body?: string; move?: unknown } };
 
 /**

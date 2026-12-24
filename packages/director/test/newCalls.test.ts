@@ -87,7 +87,7 @@ describe('the video of the newer calls', { timeout: 120_000 }, () => {
   test('rounds at raccoons are not rounds at Mrs. Pruitt, and teeth are not gunfire', () => {
     // She stands among them, and on about half the seeds a round does go through to her: then the video
     // is right to say so. This is a seed where every round went at the raccoons.
-    const fired = play(twoOnCall('real-raccoon-flood', 1, undefined, ['flood']), vermin, 40);
+    const fired = play(twoOnCall('real-raccoon-flood', 4, undefined, ['flood']), vermin, 40);
     const rounds = fired.events.filter((e) => e.type === 'shot' && e.by === 'officer');
     expect(rounds.length).toBeGreaterThan(10);
     expect(rounds.filter((e) => e.type === 'shot' && e.hit?.kind === 'driver')).toEqual([]);

@@ -6,6 +6,7 @@ import { civSay } from './civilians/ai';
 import { endMission } from './mission';
 import { findPath } from './nav';
 import { officerFalls } from './officerDown';
+import { ELBOW_ROOM, makeRoom } from './personalSpace';
 import { lineOfSight } from './raycast';
 import { POSES } from './skeleton';
 import { walkStep } from './walk';
@@ -489,6 +490,18 @@ export function updateHorde(world: World): void {
     if (c.state === 'down') lieDown(world, c);
     else tickFighter(world, c);
   }
+  spread(world);
+}
+
+/**
+ * They all run for the same officer, and the ring sends several to the same spot: whoever is on their feet
+ * makes room for the next one, so a mob is never two people standing in one place (Eric, Dec 24).
+ */
+function spread(world: World): void {
+  const up = world.civilians.filter((c) => c.fighter && c.state !== 'down' && c.state !== 'gone');
+  up.forEach((a, i) => {
+    for (const b of up.slice(i + 1)) if (dist2d(a.pos, b.pos) < ELBOW_ROOM) makeRoom(world, a.pos, b.pos);
+  });
 }
 
 /**
