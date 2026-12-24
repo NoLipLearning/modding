@@ -132,6 +132,7 @@ import {
   withTutorial,
   writeSave,
 } from './saves';
+import { radioStrip } from './hud/draw';
 import type { HintId } from './hud/hints';
 import { bindSaveTools } from './ui/saveTools';
 import { bindCareer } from './ui/career';
@@ -1394,7 +1395,12 @@ export function createApp(screen: HTMLCanvasElement) {
   const coopHud = document.getElementById('coopHud')!;
   const showCoopHud = (lost = false) => {
     // The pause card has its own connection box (and its title sits where this line is).
-    coopHud.hidden = mode !== 'play' || !play.coop || pauseUi.visible;
+    // A line from dispatch has the same place at the top: the status waits, or goes under it when it matters.
+    const radio = radioStrip();
+    const waits = !!radio && !lost && !voice.talking;
+    coopHud.hidden = mode !== 'play' || !play.coop || pauseUi.visible || waits;
+    const r = radio && !coopHud.hidden ? screen.getBoundingClientRect() : null;
+    coopHud.style.top = r ? `${Math.round(r.top + (radio!.bottom / 720) * r.height + 8)}px` : '';
     coopHud.classList.toggle('lost', lost);
     coopHud.dataset.lag = lost ? 'bad' : coop.lag.summary().grade;
     if (lost) coopHud.textContent = 'Connection lost. Your officer is safe. Getting you back in…';

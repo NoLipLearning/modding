@@ -28,3 +28,8 @@ export function litLevel(): number {
 export function shownClock(clock: string | undefined): string | undefined {
   return current && current !== 'night' && !callsOwnClock ? clockAt(current, clock) : clock;
 }
+
+/** In full daylight a police car's white lamps keep this much: any brighter burns faces out to plain white. */
+const DAY_LAMP = 0.15;
+/** The share of their strength those lamps shine with now: all of it at night. */
+export const lampLevel = () => DAY_LAMP + (1 - DAY_LAMP) * litLevel();

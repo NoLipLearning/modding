@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lampLevel } from './timeOfDay';
 import { trafficPlate } from '@ci/shared';
 import { TRUNK_OPEN_S, type Frame } from '@ci/sim';
 import { buildAmbulance } from './ambulance';
@@ -127,7 +128,7 @@ export function createCarViews(scene: THREE.Scene) {
     // glowing bars. A new light mid-scene would rebuild every shader, which is a freeze.
     const rig = spare.pop();
     if (!rig) return { key, view };
-    rig.head.intensity = 120;
+    rig.head.intensity = 120 * lampLevel();
     view.group.add(rig.red, rig.blue, rig.head, rig.head.target, rig.cabin);
     const { red, blue, head, cabin } = rig;
     return { key, view, red, blue, head, cabin };

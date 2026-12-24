@@ -262,3 +262,6 @@ costs you time, in the form "do this, because that happened".
 - **Keeping things out of walls can get them stuck (Dec 24).** The stretcher that no longer goes through the van kept two
   medics shuffling on the pier for two minutes. Whenever a rule holds somebody back, time the whole job before and after,
   and give them a way out (`pressOn` in `emsCrew.ts`).
+- Looking at a picture of every call (Dec 24): `std` and `toon` hand out one shared material per colour, so setting `emissive` on one lit up the back of
+  every sign in town. Anything you change after making it needs `toonUnique`. Ground layers get their order from the polygon offset, not from height:
+  people stand at zero, so more than about a centimetre of drawn ground hides their feet. And a sign has a front: look at it from where the officer stands.

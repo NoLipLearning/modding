@@ -65,6 +65,8 @@ import {
   unload,
 } from './emsVan';
 import { radio } from './mission';
+import { eyeOf } from './player';
+import { lineOfSight } from './raycast';
 import { AMBULANCE_HALF, carPoint, clearOfPeople, newCar, outOf } from './vehicle';
 import { DT, type Frame, type Vehicle, type World } from './types';
 
@@ -883,11 +885,31 @@ function leave(world: World, e: EmsCall, car: Vehicle | undefined): void {
   const wait = room < 1 + (car.speed * car.speed) / (2 * BRAKE_DECEL);
   car.input = { throttle: wait ? (Math.abs(car.speed) > 0.2 ? -Math.sign(car.speed) : 0) : dir, steer: 0 };
   const far = e.part ? 44 : e.lane.length - 0.5;
-  if (gone < far && world.t - e.since < 22) return;
+  const been = world.t - e.since;
+  if (gone < far && been < 22) return;
+  // Not taken off the road in front of somebody: on it goes while there is road and they can see it, and at
+  // the end of the road it stands there until they look away.
+  if (been < 45 && !e.again && inSight(world, car.pos, 90)) {
+    const stop = 3 + (car.speed * car.speed) / (2 * BRAKE_DECEL);
+    if (wait || roadAhead(world, car, stop, dir) >= stop - 1) return;
+    car.input.throttle = Math.abs(car.speed) > 0.2 ? -Math.sign(car.speed) : 0;
+    if (inSight(world, car.pos, 90, 1)) return;
+  }
   world.cars.splice(world.cars.indexOf(car), 1);
   for (const m of e.medics) m.gone = true;
   finish(world, e);
 }
+
+/** Any officer can see something as tall as an ambulance there (`within`: this near to where they look, rad). */
+const inSight = (world: World, p: Vec3, far: number, within = Math.PI): boolean =>
+  world.officers.some(
+    (o) =>
+      o.alive &&
+      !o.away &&
+      dist2d(o.pos, p) < far &&
+      Math.abs(wrapAngle(Math.atan2(o.pos.x - p.x, o.pos.z - p.z) - o.yaw)) < within &&
+      [0.8, 2].some((y) => lineOfSight(world, eyeOf(o), { x: p.x, y: p.y + y, z: p.z })),
+  );
 
 function finish(world: World, e: EmsCall): void {
   setPhase(world, e, 'gone');

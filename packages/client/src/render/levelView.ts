@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { groundY, hillGeometry, knollGeometry, setTerrain } from './terrain';
 import { setWalls } from './offWalls';
 import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
-import { litLevel, renderTime } from './timeOfDay';
+import { lampLevel, litLevel, renderTime } from './timeOfDay';
 import { dimLit, flatShadows } from './dayLook';
 import { buildMarket } from './marketKit';
 import { buildGround } from './groundKit';
@@ -62,6 +62,13 @@ const DEFAULT_ENV: LevelEnv = {
   hemi: { sky: 0x1c2638, ground: 0x060606, intensity: 1.1 },
   moon: { color: 0x6c7fa8, intensity: 0.38, pos: { x: -30, y: 40, z: -20 } },
 };
+
+/**
+ * The grass under everything, drawn a touch further off than it is: it lies only a centimetre below the
+ * road, and on squares this big the depth is not worked out finely enough to keep that apart, so the road
+ * came out green in blocks.
+ */
+const UNDER = { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 } as const;
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -162,7 +169,7 @@ export function buildLevelView(
     grassMap.repeat.set(60, 60);
     mesh(
       new THREE.PlaneGeometry(320, 320),
-      toonUnique({ map: grassMap, roughness: 1, color: 0x9aa08f }),
+      toonUnique({ map: grassMap, roughness: 1, color: 0x9aa08f, ...UNDER }),
       V(0, -0.01, 30),
       root,
       false,
@@ -215,7 +222,7 @@ export function buildLevelView(
     const under = level.terrain ? { y: -0.05, n: 40 } : { y: -0.01, n: 1 };
     mesh(
       new THREE.PlaneGeometry(size, size, under.n, under.n),
-      toonUnique({ map: lot, roughness: 1, color: 0x6f9a68 }),
+      toonUnique({ map: lot, roughness: 1, color: 0x6f9a68, ...UNDER }),
       V((level.bounds.minX + level.bounds.maxX) / 2, under.y, (level.bounds.minZ + level.bounds.maxZ) / 2),
       root,
       false,
@@ -361,11 +368,12 @@ export function buildLevelView(
       case 'block': {
         // A greybox box standing on pos (canopies, pumps, signs); `glow` makes it a lit panel.
         const [w, h, d] = [prm.w, prm.h, prm.d].map((v) => Number(v) || 1) as [number, number, number];
-        const m = std(Number(prm.color ?? 0x777777), 0.8);
-        if (prm.glow) {
-          m.emissive.set(Number(prm.glow));
-          m.emissiveIntensity = 1.6;
-        }
+        // A lit panel has its own material: `std` shares one per colour, so lighting that up lit the back
+        // and edges of every other sign in town (the storage yard's was a blank white board).
+        const color = Number(prm.color ?? 0x777777);
+        const m = prm.glow
+          ? toonUnique({ color, emissive: Number(prm.glow), emissiveIntensity: 1.6 })
+          : std(color, 0.8);
         let mats: THREE.Material | THREE.Material[] = m;
         if (typeof prm.text === 'string') {
           // A lit sign: the lettering on its two big faces, unlit so it reads at night.
@@ -438,6 +446,8 @@ export function buildLevelView(
       shadowLights.push(light);
     }
     if (l.nightOnly) light.intensity *= litNow;
+    // The patrol car's own lamp: at full strength in sunlight it burns a face out to plain white.
+    if (l.id.endsWith('takedown')) light.intensity *= lampLevel();
     if (l.strobe) strobes.push({ light, color: l.strobe, peak: l.peak ?? 80 });
     if (l.blink) blinkers.push({ light, peak: light.intensity });
   }

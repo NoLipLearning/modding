@@ -129,10 +129,104 @@ describe('HUD words never print over each other', () => {
     expect(hits(panel, rest)).toEqual([]);
   });
 
+  // Real moments of real calls, in every state of the HUD, with a long radio line on top and people talking below.
+  test.each([1.25, 1.5])('big text (x%s): nothing prints over anything, whatever is up', (k) => {
+    setTextScale(k);
+    const bad = new Set<string>();
+    for (const id of ['traffic-stop', 'barricaded-man', 'bar-fight', 'grill-incident', 'ride-along'])
+      for (const t of [2.8, 12.4, 17.2]) {
+        const w = world(id, t);
+        for (const mode of ['plain', 'help', 'notes', 'wheel', 'gear']) {
+          const wheel = createWheel();
+          wheel.quick.update(w, 0.4);
+          if (mode === 'wheel') wheel.show();
+          if (mode === 'gear') wheel.gear.show();
+          for (const talk of [
+            [],
+            [{ who: 'DISPATCH', text: RADIO.slice(0, 110), until: 99 }],
+            [
+              { who: 'DISPATCH', text: RADIO.slice(0, 60), until: 99 },
+              { who: 'YOU', text: 'Put your hands behind your back!', until: 99 },
+              { who: 'MAN AT THE GRILL', text: "Oh, no. That wasn't the rub.", until: 99 },
+            ],
+          ]) {
+            const all = words(w, {
+              wheel,
+              captions: talk,
+              captionPx: Math.round(22 * k),
+              cueHints: true,
+              showHelp: mode === 'help',
+              showNotes: mode === 'notes',
+            });
+            all.forEach((a, i) => {
+              for (const h of hits([a], all.slice(i + 1))) bad.add(`${id} ${t} ${mode}: ${h}`);
+            });
+          }
+        }
+      }
+    expect([...bad]).toEqual([]);
+  });
+
+  test('big text: what has room keeps its size', () => {
+    setTextScale(1.5);
+    const all = words(world('traffic-stop', 1), {});
+    const [tool] = pick(all, /HOLSTERED/);
+    expect(tool!.y1 - tool!.y0).toBeGreaterThan(16);
+  });
+
+  // Found in review (Dec 24): the growing tick ran into the next row, and every part shrank with it.
+  test.each([1.25, 1.5])('big text (x%s): ticking off an objective does not shrink the rest', (k) => {
+    setTextScale(k);
+    const w = world('bar-fight', 14);
+    const stamp = () => {
+      const [x] = pick(words(w, {}), /UNIT 12/);
+      return x!.y1 - x!.y0;
+    };
+    const before = stamp();
+    const sizes = new Set<number>();
+    for (const i of (w.incident.objectives ?? []).keys()) {
+      if (w.mission.objectives[i] === 'done') continue;
+      w.mission.objectives[i] = 'done';
+      for (let n = 0; n < 90; n++) {
+        w.t += 1 / 30;
+        sizes.add(stamp());
+      }
+    }
+    expect([...sizes]).toEqual([before]);
+  });
+
+  test("the gear wheel's small print fits its slice", () => {
+    const wheel = createWheel();
+    wheel.gear.show();
+    const all = words(world('traffic-stop', 1), { wheel });
+    for (const x of pick(all, /locked|trunk|spare|mags/)) {
+      expect(x.x1 - x.x0, x.s).toBeLessThan(118);
+      expect(x.y1 - x.y0, x.s).toBeGreaterThan(8);
+    }
+  });
+
+  test('out for the call: the partner line stays under a radio line', () => {
+    const w = world('traffic-stop', 1);
+    const all = words(w, {
+      watching: 'Sam',
+      captionPx: 22,
+      captions: [{ who: 'DISPATCH', text: RADIO, until: 99 }],
+    });
+    const mine = pick(all, /WATCHING|next partner/);
+    expect(
+      hits(
+        mine,
+        all.filter((x) => !mine.includes(x)),
+      ),
+    ).toEqual([]);
+  });
+
   test('big text: the controls list stays out of the middle', () => {
     setTextScale(1.5);
     const all = words(world('traffic-stop', 1), { showHelp: true });
-    expect(Math.max(...pick(all, /notebook:|lean|jump/).map((x) => x.x1))).toBeLessThan(640);
+    expect(Math.max(...pick(all, /flashlight|draw and raise|show or hide/).map((x) => x.x1))).toBeLessThan(
+      640,
+    );
   });
 });
 

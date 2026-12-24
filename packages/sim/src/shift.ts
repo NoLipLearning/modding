@@ -41,7 +41,7 @@ import { updateSights, type SightNow } from './sights';
 import { streetSlot, streetTalk, type StreetState } from './streetTalk';
 import { AFTERMATH_KIND, aftermathCall } from './aftermath';
 import { PERSONALITIES } from './driver/personality';
-import { backOnDuty } from './officerDown';
+import { backOnDuty, upSoon } from './officerDown';
 import { chaseEnding, chaseFacts, type ChaseEnding, type ChaseFacts } from './chase';
 import { PURSUIT_S, runnerFor, spikePoints, startPursuit } from './pursuit';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
@@ -378,7 +378,9 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   }
   stepAll(shift.patrol, inputs);
   const alive = shift.patrol.officers.filter((o) => o.alive);
-  if (!alive.length) return endShift(shift, 'Officer down.');
+  // Knocked over by a car is a few seconds on the ground, not the end of the shift.
+  if (!alive.length && !shift.patrol.officers.some((o) => !o.away && upSoon(o)))
+    return endShift(shift, 'Officer down.');
   // A call that is ringing or being answered is the job: a car that pulls over for the lights is not
   // a second one (playtest Dec 13: a stop took over a call that was never accepted).
   const busy = !!pendingCall(shift);
@@ -844,7 +846,8 @@ function carry(from: Officer, to: Officer): void {
   to.pitch = from.pitch;
   to.crouch = from.crouch;
   to.hp = from.hp;
-  to.alive = from.alive;
+  // Only winded, they get their feet back on the way in: the new world has no clock for it.
+  to.alive = from.alive || upSoon(from);
   // A long gun goes back in the trunk at the end of every call (plan 08, L2).
   to.weapon = from.weapon === 4 ? 0 : from.weapon;
   to.ammo = from.ammo;

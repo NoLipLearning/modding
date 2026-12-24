@@ -18,9 +18,9 @@ import {
   type World,
 } from '@ci/sim';
 import { shownClock } from '../render/timeOfDay';
-import { drawWheel, type Wheel } from './wheel';
+import { drawWheel, drawWheelTip, type Wheel } from './wheel';
 import { drawQuick } from './quick';
-import { drawGear } from './gear';
+import { drawGear, drawGearTip } from './gear';
 import { drawNotebook } from './notebook';
 import { W, H } from '../render/renderer';
 import {
@@ -44,7 +44,8 @@ import { drawCrosshair } from './crosshair';
 import { drawHitDir, type HitMark } from './hitDir';
 import { drawWaypoint, type Waypoint } from './waypoint';
 import { drawPrompt, parsePrompt } from './prompt';
-import { fs } from './scale';
+import { layOut, type Part } from './fit';
+import { fs, textScale } from './scale';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
 import type { MicHud } from '../mic/mic';
 import { GEAR_UNLOCKS, longGunUnlocked, rankLabel } from '../cosmetics';
@@ -73,9 +74,9 @@ function longGunHint(w: World): string | null {
  * The in-game help list, with the player's own keys, in two groups: the eight things a new player
  * needs, then everything else (plan W4).
  */
-export function helpLines(k: KeyMap): string[] {
+export function helpLines(k: KeyMap, short = false): string[] {
   const L = (a: Action) => keyLabel(k[a]);
-  return [
+  const all = [
     'YOU NEED THESE',
     `  ${L('forward')} ${L('left')} ${L('back')} ${L('right')}  move · mouse to look`,
     `  ${L('use')}  doors, get in and out of the car · hold ${L('use')} to cuff`,
@@ -90,6 +91,13 @@ export function helpLines(k: KeyMap): string[] {
     `  ${L('reload')} reload · 1 pistol · 2 taser · 3 holster · 4 pepper · hold ${L('gear')} gear wheel`,
     `  ${L('notes')} notebook: what they said vs what you found · scroll to pick another line`,
     '  Space jump / climb (standing still: skip a radio line)',
+  ];
+  if (!short) return all;
+  // Big text: only what a new player needs, and where the rest is.
+  return [
+    ...all.slice(0, all.indexOf('LATER') - 1),
+    '  Esc  pause, and all the keys',
+    '  Tab  show or hide this list',
   ];
 }
 
@@ -150,19 +158,36 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx, true);
     return;
   }
-  drawBodycamOverlay(
-    ctx,
-    w.t,
-    w.scene?.clock ?? shownClock(w.incident.clock),
-    w.officer.name?.toUpperCase(),
-    s.camOff?.rec ?? true,
+  // Every part of the HUD, in the order it is painted. `rank`: who keeps their size when big text runs
+  // out of room (see fit.ts); at 100 percent each is simply drawn.
+  const parts: Part[] = [];
+  type Draw = (c: CanvasRenderingContext2D) => void;
+  const part = (name: string, rank: number, ...ways: Draw[]) => parts.push({ name, rank, ways, must: true });
+  /** May stay away when there is no room at any size. */
+  const extra = (name: string, rank: number, ...ways: Draw[]) => parts.push({ name, rank, ways });
+  const art = (draw: Draw) => parts.push({ name: 'art', rank: 99, ways: [draw], art: true });
+  const big = textScale();
+  part('stamp', 0, (ctx) =>
+    drawBodycamOverlay(
+      ctx,
+      w.t,
+      w.scene?.clock ?? shownClock(w.incident.clock),
+      w.officer.name?.toUpperCase(),
+      s.camOff?.rec ?? true,
+    ),
   );
   const k = s.keys ?? DEFAULT_KEYS;
-  if (s.outline && o.alive && !s.paused) drawOutline(ctx, s.outline, w.t);
-  if (s.waypoint && o.alive && !s.paused)
-    drawWaypoint(ctx, s.waypoint.wp, s.waypoint.spot, s.waypoint.side, s.waypoint.dist);
-  const capTop = drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx, true, 'Space');
-  const barY = Math.min(H - 150, capTop - 34);
+  const { outline, waypoint: way, hint, voice, mic, shift, wheel } = s;
+  if (outline && o.alive && !s.paused) art((ctx) => drawOutline(ctx, outline, w.t));
+  if (way && o.alive && !s.paused)
+    part('waypoint', 9, (ctx) => drawWaypoint(ctx, way.wp, way.spot, way.side, way.dist));
+  // The captions have a size setting of their own, which grew with the text size: it shrinks with it too.
+  let capTop = H - 40;
+  part('captions', 1, (ctx) => {
+    const px = Math.round((s.captionPx ?? 22) * (textScale() / big));
+    capTop = drawCaptions(ctx, s.captions, w.t, undefined, px, true, 'Space');
+  });
+  const barY = () => Math.min(H - 150, capTop - 34);
   let pr = '';
   // Lines and cues show only while someone is actually in front of you (never on patrol between calls).
   // In a real call the buttons are away while people are talking, and back when there is a choice.
@@ -183,47 +208,61 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (canClear(w)) add(`${keyLabel(k.codeFour)}  Code 4, scene clear`);
   const wheelOpen = !!s.wheel?.open || !!s.wheel?.gear.open;
   const cues = s.cueHints && near && o.alive && !wheelOpen ? visibleCues(w) : [];
-  if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
-  // Not under the controls list, which used to print over it. A scene's choice stays to its right.
-  if (s.wheel && near && o.alive && !wheelOpen && !s.paused && (!s.showHelp || choosing))
-    drawQuick(ctx, w, s.wheel.quick, barY - 50, keyLabel(k.talk));
-  if (pr && !wheelOpen) drawPrompt(ctx, parsePrompt(pr), W / 2, barY - 6, { size: 19 });
-  if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint, pr ? barY - 6 : H);
-  if (s.voice && !s.paused) drawVoice(ctx, s.voice);
-  if (s.mic && !s.paused) drawMic(ctx, s.mic, s.keys?.mic ?? 'KeyN');
-  if (!s.paused) drawTutorial(ctx, w, k, { wheel: wheelOpen, help: s.showHelp });
-  if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0) drawCrosshair(ctx, w);
-  if (s.hits?.length && !s.paused) drawHitDir(ctx, o, s.hits);
-  if (s.watching && !s.paused) {
-    txt(ctx, `WATCHING ${s.watching.toUpperCase()}`, W / 2, 86, 20, '#ffffff', 'center', DISPLAY, '700');
-    txt(
-      ctx,
-      'You are out for this call  ·  Click: next partner',
-      W / 2,
-      112,
-      15,
-      '#d0d0d0',
-      'center',
-      DISPLAY,
-      '500',
+  if (cues.length)
+    extra('cues', 7, (ctx) =>
+      txt(ctx, cues.join('  ·  '), W / 2, barY() - 28, 15, '#ffd34d', 'center', DISPLAY, '600'),
     );
-  }
-  if (o.wound?.bleed && o.alive && !s.paused) drawBleedEdge(ctx, o.wound.bleed, w.t);
-  if (o.wound?.bandage) {
-    ctx.strokeStyle = 'rgba(255,90,90,.9)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(W / 2, H / 2, 26, -Math.PI / 2, -Math.PI / 2 + (o.wound.bandage / BANDAGE_S) * Math.PI * 2);
-    ctx.stroke();
-    txt(ctx, 'BANDAGING', W / 2, H / 2 + 48, 14, '#ffb0b0', 'center', DISPLAY, '600');
-  }
-  if (o.cuffProg > 0) {
-    ctx.strokeStyle = 'rgba(255,255,255,.9)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(W / 2, H / 2, 26, -Math.PI / 2, -Math.PI / 2 + o.cuffProg * Math.PI * 2);
-    ctx.stroke();
-  }
+  // Not under the controls list, which used to print over it. A scene's choice stays to its right.
+  if (wheel && near && o.alive && !wheelOpen && !s.paused && (!s.showHelp || choosing))
+    part('quick', 5, (ctx) => drawQuick(ctx, w, wheel.quick, barY() - 50, keyLabel(k.talk)));
+  if (pr && !wheelOpen)
+    part('prompt', 3, (ctx) => drawPrompt(ctx, parsePrompt(pr), W / 2, barY() - 6, { size: 19 }));
+  if (hint && !wheelOpen && !s.paused) extra('hint', 7, (ctx) => drawHint(ctx, hint, pr ? barY() - 6 : H));
+  if (voice && !s.paused) extra('voice', 8, (ctx) => drawVoice(ctx, voice));
+  if (mic && !s.paused) part('mic', 6, (ctx) => drawMic(ctx, mic, s.keys?.mic ?? 'KeyN'));
+  if (!s.paused)
+    part('tutorial', 3, (ctx) => drawTutorial(ctx, w, k, { wheel: wheelOpen, help: s.showHelp }));
+  if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0) art((ctx) => drawCrosshair(ctx, w));
+  const hits = s.hits;
+  if (hits?.length && !s.paused) art((ctx) => drawHitDir(ctx, o, hits));
+  const partner = s.watching;
+  if (partner && !s.paused)
+    part('watching', 4, (ctx) => {
+      // Under a radio line, which has the top of the screen.
+      const y = Math.max(86, (radioStrip()?.bottom ?? 0) + fs(20) + 8);
+      txt(ctx, `WATCHING ${partner.toUpperCase()}`, W / 2, y, 20, '#ffffff', 'center', DISPLAY, '700');
+      txt(
+        ctx,
+        'You are out for this call  ·  Click: next partner',
+        W / 2,
+        y + fs(26),
+        15,
+        '#d0d0d0',
+        'center',
+        DISPLAY,
+        '500',
+      );
+    });
+  const bleed = o.wound?.bleed;
+  if (bleed && o.alive && !s.paused) art((ctx) => drawBleedEdge(ctx, bleed, w.t));
+  const bandage = o.wound?.bandage;
+  if (bandage)
+    part('bandaging', 2, (ctx) => {
+      ctx.strokeStyle = 'rgba(255,90,90,.9)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, 26, -Math.PI / 2, -Math.PI / 2 + (bandage / BANDAGE_S) * Math.PI * 2);
+      ctx.stroke();
+      txt(ctx, 'BANDAGING', W / 2, H / 2 + 48, 14, '#ffb0b0', 'center', DISPLAY, '600');
+    });
+  if (o.cuffProg > 0)
+    art((ctx) => {
+      ctx.strokeStyle = 'rgba(255,255,255,.9)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, 26, -Math.PI / 2, -Math.PI / 2 + o.cuffProg * Math.PI * 2);
+      ctx.stroke();
+    });
   const reloading = w.t < o.reloadUntil;
   const label =
     o.weapon === 1
@@ -235,11 +274,12 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
           : o.weapon === 4 && o.longGun
             ? `${LONG_GUN_NAME[o.longGun.id].toUpperCase()}  ${o.longGun.loadAt ? 'LOADING' : `${o.longGun.mag} IN`}  ·  ${o.longGun.spare} SPARE`
             : 'HOLSTERED';
-  txt(ctx, label, 34, H - 34, 17, 'rgba(255,255,255,.9)', 'left', DISPLAY, '600');
-  if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 34 - fs(24), 17, '#ff8a84', 'left', DISPLAY, '700');
-  if (s.showHelp && !wheelOpen) {
-    const base = helpLines(k);
-    const help = base;
+  part('tool', 2, (ctx) => {
+    txt(ctx, label, 34, H - 34, 17, 'rgba(255,255,255,.9)', 'left', DISPLAY, '600');
+    if (o.hp < 100 && o.alive)
+      txt(ctx, 'INJURED', 34, H - 34 - fs(24), 17, '#ff8a84', 'left', DISPLAY, '700');
+  });
+  const drawHelp = (ctx: CanvasRenderingContext2D, help: string[]) => {
     // Below the dispatch strip while a radio line is up, so neither covers the other.
     const radio = radioStrip();
     const top = radio ? Math.max(150, radio.bottom + 12) : 24;
@@ -270,63 +310,81 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
       txt(ctx, r.text, 48 + (r.key ? keyW : 0), y, 17, '#e6e6e6', 'left', DISPLAY, '500');
     });
     ctx.restore();
-  } else if (!wheelOpen && !s.paused) {
-    drawPrompt(ctx, [{ key: 'Tab', text: 'Controls' }], 24, 44, { size: 16, align: 'left' });
-  }
-  if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w, s.showHelp);
+  };
+  if (s.showHelp && !wheelOpen) part('help', 10, (ctx) => drawHelp(ctx, helpLines(k, big > 1)));
+  else if (!wheelOpen && !s.paused)
+    extra('tab', 10, (ctx) => {
+      drawPrompt(ctx, [{ key: 'Tab', text: 'Controls' }], 24, 44, { size: 16, align: 'left' });
+    });
+  if (!wheelOpen && !w.opts.patrol) part('objectives', 4, (ctx) => drawObjectives(ctx, w, s.showHelp));
   // Code 4 refused: say exactly why (plan W5).
   const ref = w.mission.refused;
   if (ref && !wheelOpen && w.t - ref.t < 3 && !w.mission.ended && o.alive)
-    drawPrompt(ctx, [{ key: keyLabel(k.codeFour), text: ref.why }], W / 2, H / 2 + 120, { size: 18 });
+    part('refused', 3, (ctx) =>
+      drawPrompt(ctx, [{ key: keyLabel(k.codeFour), text: ref.why }], W / 2, H / 2 + 120, { size: 18 }),
+    );
   // A two-handed job refused with a long gun in hand: say why, and which keys sling it.
   const nope = o.refused;
   if (nope && !wheelOpen && w.t - nope.t < 3 && o.alive)
-    drawPrompt(ctx, [{ key: '1 2 3', text: nope.why.replace(/ \(1, 2 or 3\)$/, '') }], W / 2, H / 2 + 150, {
-      size: 18,
-    });
-  if (!wheelOpen && !s.showHelp && !w.opts.patrol && o.alive)
-    drawNotebook(ctx, w, !!s.showNotes, keyLabel(k.notes));
-  if (s.shift && !s.paused) drawShiftHud(ctx, s.shift, keyLabel(k.answer));
-  if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel, keyLabel(k.talk), capTop);
-  if (s.wheel && o.alive) drawGear(ctx, w, s.wheel.gear, keyLabel(k.gear), capTop);
-  if (o.down) {
-    // On the ground, still in it: the clock, what you can do, and a partner's progress.
-    const left = Math.max(0, Math.ceil(o.down.until - w.t));
-    // Tased or winded: up again by themselves in a moment, so nobody has to come and there is nothing to give up.
-    const soon = o.down.tased || o.down.winded;
-    txt(ctx, "YOU'RE DOWN", W / 2, H / 2 - 30, 42, '#ff6a60', 'center', DISPLAY, '700');
-    if (o.down.prog > 0) {
-      txt(ctx, 'Someone is getting you up…', W / 2, H / 2 + 14, 20, '#e8f1ea', 'center');
-      ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.fillRect(W / 2 - 120, H / 2 + 30, 240, 8);
-      ctx.fillStyle = '#7fd08a';
-      ctx.fillRect(W / 2 - 120, H / 2 + 30, 240 * Math.min(1, o.down.prog), 8);
-    } else
-      txt(
-        ctx,
-        soon ? `Back on your feet in ${left}` : `Help has ${left} seconds to reach you`,
-        W / 2,
-        H / 2 + 14,
-        20,
-        '#e8f1ea',
-        'center',
-      );
-    if (soon) return;
-    drawPrompt(
-      ctx,
-      [
-        { key: keyLabel(k.talk), text: 'Call for backup' },
-        { key: keyLabel(k.codeFour), text: 'Give up' },
-      ],
-      W / 2,
-      H / 2 + 78,
-      { size: 16 },
+    part('nope', 3, (ctx) =>
+      drawPrompt(ctx, [{ key: '1 2 3', text: nope.why.replace(/ \(1, 2 or 3\)$/, '') }], W / 2, H / 2 + 150, {
+        size: 18,
+      }),
     );
-  } else if (!o.alive) {
-    ctx.fillStyle = `rgba(0,0,0,${Math.min(0.8, o.deathT / 4)})`;
-    ctx.fillRect(0, 0, W, H);
-    if (o.deathT > 1.5) txt(ctx, 'OFFICER DOWN', W / 2, H / 2, 46, '#ff6a60', 'center', DISPLAY, '700');
+  if (!wheelOpen && !s.showHelp && !w.opts.patrol && o.alive)
+    extra('notebook', s.showNotes ? 6 : 9, (ctx) => drawNotebook(ctx, w, !!s.showNotes, keyLabel(k.notes)));
+  if (shift && !s.paused) part('shift', 3, (ctx) => drawShiftHud(ctx, shift, keyLabel(k.answer)));
+  if (wheel?.open && o.alive) {
+    part('wheel', 0, (ctx) => drawWheel(ctx, w, wheel));
+    extra('wheelTip', 2, (ctx) => drawWheelTip(ctx, w, wheel, keyLabel(k.talk), capTop));
   }
+  if (wheel?.gear.open && o.alive) {
+    part('gear', 0, (ctx) => drawGear(ctx, w, wheel.gear, keyLabel(k.longGun)));
+    extra('gearTip', 2, (ctx) => drawGearTip(ctx, keyLabel(k.gear), capTop));
+  }
+  const down = o.down;
+  if (down)
+    part('down', 2, (ctx) => {
+      // On the ground, still in it: the clock, what you can do, and a partner's progress.
+      const left = Math.max(0, Math.ceil(down.until - w.t));
+      // Tased or winded: up again by themselves in a moment, so nobody has to come and there is nothing to give up.
+      const soon = down.tased || down.winded;
+      txt(ctx, "YOU'RE DOWN", W / 2, H / 2 - 30, 42, '#ff6a60', 'center', DISPLAY, '700');
+      if (down.prog > 0) {
+        txt(ctx, 'Someone is getting you up…', W / 2, H / 2 + 14, 20, '#e8f1ea', 'center');
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.fillRect(W / 2 - 120, H / 2 + 30, 240, 8);
+        ctx.fillStyle = '#7fd08a';
+        ctx.fillRect(W / 2 - 120, H / 2 + 30, 240 * Math.min(1, down.prog), 8);
+      } else
+        txt(
+          ctx,
+          soon ? `Back on your feet in ${left}` : `Help has ${left} seconds to reach you`,
+          W / 2,
+          H / 2 + 14,
+          20,
+          '#e8f1ea',
+          'center',
+        );
+      if (soon) return;
+      drawPrompt(
+        ctx,
+        [
+          { key: keyLabel(k.talk), text: 'Call for backup' },
+          { key: keyLabel(k.codeFour), text: 'Give up' },
+        ],
+        W / 2,
+        H / 2 + 78,
+        { size: 16 },
+      );
+    });
+  else if (!o.alive)
+    part('dead', 2, (ctx) => {
+      ctx.fillStyle = `rgba(0,0,0,${Math.min(0.8, o.deathT / 4)})`;
+      ctx.fillRect(0, 0, W, H);
+      if (o.deathT > 1.5) txt(ctx, 'OFFICER DOWN', W / 2, H / 2, 46, '#ff6a60', 'center', DISPLAY, '700');
+    });
+  layOut(ctx, parts, w.t);
 }
 
 /** Mic mode: a level meter while you hold the key, what it heard, "...what?", and the pick-a-line menu. */
