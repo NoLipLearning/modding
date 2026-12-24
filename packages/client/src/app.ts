@@ -679,12 +679,15 @@ export function createApp(screen: HTMLCanvasElement) {
       skip: () => {
         markRideAlong();
         pauseUi.hide();
+        pendingClip = null;
         play.stop();
         stopSpeech();
         toMenu();
       },
       quit: () => {
         pauseUi.hide();
+        // A clip taken but not sent belongs to the call being left, not to the next bug report.
+        pendingClip = null;
         const inCall = !!play.coop && coop.status === 'playing';
         play.stop();
         stopSpeech();
@@ -1644,7 +1647,10 @@ export function createApp(screen: HTMLCanvasElement) {
       return;
     }
     coopHud.hidden = true;
-    if (pauseUi.visible && !pauseUi.alone) pauseUi.hide();
+    if (pauseUi.visible && !pauseUi.alone) {
+      pauseUi.hide();
+      pendingClip = null;
+    }
     if (mode === 'clip') return;
     // A clip is being made behind the review: the canvas is its to draw on until it is done.
     if (prep && mode === 'review') return;
