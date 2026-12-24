@@ -9,25 +9,25 @@ here is only reachable with `?test=1` in the page address or from the developer 
 Claude can't hear, so every sound the game starts is written down as one line in the **sound
 ledger**. Each line says:
 
-| Field | Meaning |
-|---|---|
-| `game`, `wall` | game time (seconds into the call) and real time when it started |
-| `kind` | `clip` (a recorded voice line), `mumble` (no clip: the murmur, or radio static), `browserVoice` (the browser read it out), `sting` (music sting), `event` (any other sound effect, by name) |
-| `speaker` | who said it (`officer`, `driver`, `dispatch`...) or the sound's name (`shot`, `door:open`) |
-| `text`, `key` | the words and the clip key, for speech |
-| `bus` | where it went: `dry` (your own voice), `sfx` (the scene), `radio`, `music` |
-| `gain` | how loud it was started (before the master volume) |
-| `at`, `bearing`, `side`, `distance` | where it was placed, and where that is for your ears: `bearing` in degrees clockwise from straight ahead, `side` is ahead, left, right or behind |
-| `muffled` | heard through a wall or door |
-| `seconds` | how long it lasts, when known |
+| Field                               | Meaning                                                                                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game`, `wall`                      | game time (seconds into the call) and real time when it started                                                                                                                             |
+| `kind`                              | `clip` (a recorded voice line), `mumble` (no clip: the murmur, or radio static), `browserVoice` (the browser read it out), `sting` (music sting), `event` (any other sound effect, by name) |
+| `speaker`                           | who said it (`officer`, `driver`, `dispatch`...) or the sound's name (`shot`, `door:open`)                                                                                                  |
+| `text`, `key`                       | the words and the clip key, for speech                                                                                                                                                      |
+| `bus`                               | where it went: `dry` (your own voice), `sfx` (the scene), `radio`, `music`                                                                                                                  |
+| `gain`                              | how loud it was started (before the master volume)                                                                                                                                          |
+| `at`, `bearing`, `side`, `distance` | where it was placed, and where that is for your ears: `bearing` in degrees clockwise from straight ahead, `side` is ahead, left, right or behind                                            |
+| `muffled`                           | heard through a wall or door                                                                                                                                                                |
+| `seconds`                           | how long it lasts, when known                                                                                                                                                               |
 
 The last 2,000 lines are kept. From the test hook:
 
 ```js
-__ci.sound.ledger()    // every line
-__ci.sound.summary()   // this call: per speaker, real clips against fallbacks, and the fallback lines
-__ci.sound.clear()
-__ci.audio()           // the old short strings (clip:officer/key, mumble:driver, shot), still kept
+__ci.sound.ledger(); // every line
+__ci.sound.summary(); // this call: per speaker, real clips against fallbacks, and the fallback lines
+__ci.sound.clear();
+__ci.audio(); // the old short strings (clip:officer/key, mumble:driver, shot), still kept
 ```
 
 A **fallback** (`mumble` or `browserVoice`) means a caption had no recorded voice. There are two
@@ -55,9 +55,9 @@ Known limit: the ledger does not yet tell a recorded sound effect from a synthes
 `npm run chaos` plays every call with random inputs and no screen. Besides crashes and broken
 numbers it now checks, five times a second of game time:
 
-| Problem | Meaning | Fails the run? |
-|---|---|---|
-| `outOfMap` | a person or a car is more than 3 m past the map's edge | yes |
+| Problem            | Meaning                                                                       | Fails the run?          |
+| ------------------ | ----------------------------------------------------------------------------- | ----------------------- |
+| `outOfMap`         | a person or a car is more than 3 m past the map's edge                        | yes                     |
 | `carThroughPerson` | a car moving faster than 2 m/s has someone on their feet well inside its body | no, listed as a warning |
 
 `carThroughPerson` is a warning because cars don't stop for people yet (ambient traffic drives
@@ -109,7 +109,6 @@ Known leak found by it on Dec 8, 2026: each new call leaves about 16 shapes behi
 nothing done (373 after call 1, 488 after call 8). Shots and tases add nothing on top. The tests
 are marked as expected to fail (`KNOWN_LEAK`) until that is fixed; take the flag out with the fix.
 
-
 ## The quick QA check (`npm run qa`)
 
 Every pull request runs this before it merges. It is simulation only (no browser), runs on all cores
@@ -125,3 +124,22 @@ and takes about a minute. It has three parts:
    ragdoll, the dead staying silent, voice lines not overlapping, and co-op sync.
 
 To add a check, write the test, add it under `packages/sim/qa/` and keep the whole run under about 2 minutes.
+
+## Screen checks (`tools/screens/`)
+
+Five small bots for everything flat on the screen. They need a dev server
+(`npx vite --port 5183 --strictPort` in `packages/client`) and Playwright's Chromium; pictures and
+lists go to `SCREENS_OUT`. By default the 3D is switched off, which makes them about ten times faster.
+
+| Command                                                                     | What it does                                                                                                                                        |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node tools/screens/menus.mjs [--size a,b] [--shots all]`                   | opens every menu screen by its buttons at 11 window sizes and lists cut, covered, overlapping or unreadable text                                    |
+| `node tools/screens/views.mjs [--calls a,b] [--again 5]`                    | plays calls to their end and checks the pause card, review, video player and shift report the same way; also counts what each call leaves in memory |
+| `node tools/screens/hudlab.mjs [--scales 1,1.5] [--snaps call:second:mode]` | draws the HUD of every call in every state and lists words that run over each other; `--snaps` saves one picture for before and after               |
+| `node tools/screens/masher.mjs [--only name] [--random 3]`                  | presses the wrong key at the wrong moment, loads broken saves, and checks the player is never stuck                                                 |
+| `node tools/screens/hud.mjs --calls a,b`                                    | plays in the real client and compares the HUD (tool, ammo, injury, speaker) with the sim; slow                                                      |
+
+Do not edit `packages/client/src` while one runs: the dev server reloads the page under it. Restart
+the server before `hudlab` after swapping files, or it can load two copies of a module.
+The quick guards are `hudOverlap`, `callToasts`, `keys`, `inputHeld` and `menuScreens` in
+`packages/client/test/`.
