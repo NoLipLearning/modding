@@ -544,7 +544,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const tasedAt: number[] = [];
   const attention = createAttention();
   /** When each bystander was first hit, and when they died of it. */
-  const civHit: { hurt: number; dead: number }[] = [];
+  /** When anybody who is not a suspect was first hit, and when it killed them, by id. */
+  const wasHit = new Map<string, { hurt: number; dead: number }>();
+  const hitOf = (i: number) => wasHit.get(civDefs[i]?.id ?? '');
+  /** On the ground: dead, or only hurt. */
+  const lyingFace = (id: string, t: number) => (t >= (wasHit.get(id)?.dead ?? Infinity) ? 'out' : 'pain');
   /** An officer as anybody else sees them, where `h` already stands: moves, tools, face and voice. */
   const drawOfficer = (h: HumanView, i: number, o: Frame['officer'], f: Frame, recorded: boolean) => {
     const who = officerWho(i);
@@ -684,7 +688,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       speechSeed = seed;
       speechScene = id;
       tasedAt.length = 0;
-      civHit.length = 0;
+      wasHit.clear();
       attention.clear();
       mouths.clear();
     },
@@ -791,11 +795,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         talker = e.oi ?? 0;
       else if (e.type === 'tased') tasedAt[e.si ?? 0] = e.t;
       else if (e.type === 'civilianHit') {
-        const i = civDefs.findIndex((c) => c.id === e.id);
-        const was = civHit[i] ?? { hurt: Infinity, dead: Infinity };
-        if (i >= 0)
-          civHit[i] = { hurt: Math.min(was.hurt, e.t), dead: e.dead ? Math.min(was.dead, e.t) : was.dead };
-      } else if (e.type === 'hordeSpawn') delete civHit[civDefs.findIndex((c) => c.id === e.id)]; // somebody new
+        const was = wasHit.get(e.id) ?? { hurt: Infinity, dead: Infinity };
+        wasHit.set(e.id, {
+          hurt: Math.min(was.hurt, e.t),
+          dead: e.dead ? Math.min(was.dead, e.t) : was.dead,
+        });
+      } else if (e.type === 'hordeSpawn') wasHit.delete(e.id); // somebody new
       const a = actOf(e);
       if (a) acts[a.oi] = a.act;
     },
@@ -847,7 +852,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           extras,
           civilians,
           (i) => `c:${civDefs[i]?.id}`,
-          (i) => !!f.civilians?.[i]?.body || civFace(civHit[i], f.t, true) === 'out',
+          (i) => !!f.civilians?.[i]?.body || civFace(hitOf(i), f.t, true) === 'out',
           walkers,
         ),
       );
@@ -885,7 +890,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const slot = speechScene + '/' + civDefs[i]?.id;
         const eyes = attention.look(`c:${civDefs[i]?.id}`, f.t, speechSeed + i + 51, c.gaze, !!c.attends);
         // Hit: no more faces from the script. The dead lie still, the hurt look it until they are up again.
-        const face = civFace(civHit[i], f.t, civLies(c)) ?? (c.body ? 'pain' : undefined);
+        const blind = !!reeled(f, civDefs[i]?.id).reel?.[2];
+        const face = civFace(hitOf(i), f.t, civLies(c)) ?? (c.body || blind ? 'pain' : undefined);
         if (c.body) h.applySkeleton(ragdollSkeleton(c.body), f.t);
         else
           h.applyLivePose(c.pose, {
@@ -913,6 +919,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           {
             speaking: mouths.speaking(slot),
             gaze: c.phone ? null : eyes,
+            blind,
           },
         );
         h.phone.visible = c.phone && !c.body;
@@ -936,7 +943,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
       crashes.apply(f.crashes);
-      fireDept.apply(f, camera.position);
+      fireDept.apply(f, camera.position, (id) => (wasHit.has(id) ? lyingFace(id, f.t) : undefined));
       const crew = f.ems?.medics ?? [];
       while (crew.length && medics.length < MEDIC_LOOKS.length) {
         const h = createHumanView(MEDIC_LOOKS[medics.length % MEDIC_LOOKS.length]!, scene);
@@ -969,7 +976,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           eyes,
           tall: 1.4,
           armsHeld: busy,
-          ...(m.down ? { face: 'out' as const } : {}),
+          ...(m.down ? { face: lyingFace(medicWho(i), f.t) } : {}),
           ...(talking ? { slot: 'medic' } : {}),
         });
       });
@@ -1016,7 +1023,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             yaw: handler.yaw,
             eyes: attention.look('h', f.t, 351),
             tall: 1.4,
-            ...(handler.down || handler.body ? { face: 'pain' as const } : {}),
+            ...(handler.down || handler.body ? { face: lyingFace(HANDLER, f.t) } : {}),
           });
         }
       }
@@ -1072,7 +1079,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           yaw: w.yaw,
           eyes,
           holding: h.phone.visible,
-          ...(w.down || w.body ? { face: 'pain' as const } : {}),
+          ...(w.down || w.body ? { face: lyingFace(walkerWho(i), f.t) } : {}),
           slot: speechScene + '/' + walkerId(i),
         });
       });

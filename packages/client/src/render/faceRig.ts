@@ -83,6 +83,8 @@ export type FaceInput = {
   /** Off while the body is a falling ragdoll: its neck belongs to the fall. */
   neck?: boolean;
   shock?: boolean;
+  /** A face full of pepper spray. */
+  blind?: boolean;
   /** Who they are watching (world), for eyes that stay on them while the head catches up. */
   gaze?: { x: number; z: number; y?: number } | null;
 };
@@ -300,6 +302,7 @@ export function createFaceRig(o: {
         at: i.speaking?.at ?? 0,
         rough: i.speaking ? i.speaking.rough : (i.opening ?? 0),
         shock: !!i.shock,
+        blind: !!i.blind,
         hurtL,
         hurtR,
       };

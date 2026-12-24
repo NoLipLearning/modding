@@ -151,6 +151,8 @@ export type HumanView = {
     more?: {
       speaking?: import('../audio/mouthTrack').Speaking;
       shock?: boolean;
+      /** Pepper spray in their eyes. */
+      blind?: boolean;
       gaze?: { x: number; z: number; y?: number } | null;
     },
   ): void;

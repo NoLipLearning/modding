@@ -42,7 +42,8 @@ export function drawOther(
   },
 ): void {
   // A face full of pepper spray hurts, whoever's it is.
-  const face = p.face ?? (f.reels?.[who]?.[2] ? 'pain' : undefined);
+  const blind = !!f.reels?.[who]?.[2];
+  const face = p.face ?? (blind ? 'pain' : undefined);
   const a = face ? undefined : f.acting?.[who];
   const pose = p.pose.slice();
   const fingers = a?.beats && layGestures(pose, a.beats, f.t, { arms: a.hands ?? 'both', seed });
@@ -71,6 +72,6 @@ export function drawOther(
     mouth,
     a ? eyeState(f.t, seed, { x: p.x, z: p.z }, p.yaw, f.officer.pos) : 0,
     performanceAt(a?.expression, f.t, face),
-    { speaking: p.slot ? mouths.speaking(p.slot) : undefined, gaze: eyes },
+    { speaking: p.slot ? mouths.speaking(p.slot) : undefined, gaze: eyes, blind },
   );
 }
