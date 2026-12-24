@@ -972,9 +972,19 @@
               "who": "driver",
               "say": "Just nights.",
               "acting": "caught"
+            },
+            {
+              "who": "officer",
+              "say": "How long are you planning on staying?",
+              "acting": "driver:embarrassed"
+            },
+            {
+              "who": "driver",
+              "say": "It's just till tonight. My wife said Friday. I don't know what happens Friday, she just said Friday.",
+              "acting": "embarrassed, chokingUp@My wife, confused@I don't know"
             }
           ],
-          "next": "three_whatswiththepi_6"
+          "next": "dale"
         },
         {
           "id": "three_whatswiththepi_4",

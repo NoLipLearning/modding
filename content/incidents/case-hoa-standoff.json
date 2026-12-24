@@ -1292,7 +1292,7 @@
               "acting": "chokingUp, count@first person that"
             }
           ],
-          "next": "job"
+          "next": "month"
         },
         {
           "id": "month",
@@ -1383,7 +1383,7 @@
         {
           "id": "only_4",
           "steps": [],
-          "next": "job"
+          "next": "only_3b"
         },
         {
           "id": "job",

@@ -17,7 +17,6 @@ export const NUDGE_AT = [40, 80, 150] as const;
 const PROGRESS = new Set(['objective', 'cmd', 'ask', 'cuffed', 'search', 'secured', 'note']);
 
 const OPENERS = [
-  (x: string) => `Unit 12, dispatch. Your body cam shows a lot of standing. Suggest you ${x}.`,
   (x: string) => `Unit 12, the Sergeant is watching your feed live. He says ${x}.`,
   (x: string) => `Unit 12, friendly reminder from dispatch: ${x}.`,
 ];

@@ -285,6 +285,9 @@
       },
       "do": [
         {
+          "flag": "medics"
+        },
+        {
           "radio": "Unit 12, E.M.S. is responding to {address}. Stay with him."
         }
       ]
@@ -973,7 +976,7 @@
               "acting": "caught"
             }
           ],
-          "next": "hour_9"
+          "next": "hour_10"
         },
         {
           "id": "hour_8",
@@ -1000,6 +1003,11 @@
               "acting": "evasive, stop"
             }
           ],
+          "next": "hour_10"
+        },
+        {
+          "id": "hour_10",
+          "steps": [],
           "fork": {
             "choices": [
               {
@@ -1321,6 +1329,7 @@
                 "label": "Go flag down the medics",
                 "say": "You. Go outside and wave the medics in. Go.",
                 "next": "flag",
+                "if": "medics",
                 "acting": "grandson:proud"
               },
               {
@@ -1409,7 +1418,7 @@
               "acting": "proud"
             }
           ],
-          "next": "flag_10"
+          "next": "flag_8"
         },
         {
           "id": "flag_8",

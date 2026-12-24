@@ -858,26 +858,9 @@
                 "say": "All this over math?",
                 "acting": "driver:sheepish",
                 "next": "short_2"
-              },
-              {
-                "label": "Forty what?",
-                "say": "Forty what?",
-                "acting": "driver:dreading, extra3:sheepish",
-                "next": "short_1b"
               }
             ]
           }
-        },
-        {
-          "id": "short_1b",
-          "steps": [
-            {
-              "who": "driver",
-              "say": "Forty. It got emotional.",
-              "acting": "sheepish"
-            }
-          ],
-          "next": "short_3"
         },
         {
           "id": "short_2",

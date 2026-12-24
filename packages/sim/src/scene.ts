@@ -25,6 +25,7 @@ import { nearestPlayer } from './player';
 import { COMMANDS, radioCall } from './commands';
 import { say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropPhone, pullOut, setState, startExit } from './driver/actions';
+import { GENTLE, isPaced, paceGap, type PaceLine } from './dialogue/pace';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff, raiseFlag } from './mission';
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, POSES, type PoseKey } from './skeleton';
@@ -116,10 +117,28 @@ export type SceneState = {
   after?: { who: string; text: string; until: number };
   /** The tick of an order that broke the scene: the scene's own answer replaces the stock one. */
   mute?: number;
+  /** The next line starts before the last one has ended, and both are heard (dialogue/pace.ts). */
+  lap?: true;
 };
 
 /** The usual silence between two lines. */
 const GAP = 0.35;
+/** Somebody answers at their own speed (dialogue/pace.ts) where the script gives the line no `gap` or `over`. */
+function paced(
+  world: World,
+  last: PaceLine,
+  secs: number,
+  next: Extract<SceneStep, { say: unknown }> | undefined,
+): void {
+  const s = world.scene!;
+  delete s.lap;
+  if (!next || secs <= 0 || next.gap !== undefined || next.over !== undefined) return;
+  if (!isPaced(world.incident) || typeof next.say !== 'string') return;
+  const pace = paceGap(last, { who: next.who, text: next.say, acting: next.acting }, secs);
+  const gap = GENTLE.includes(world.incident.id) ? Math.max(0.2, pace) : pace;
+  s.at = Math.max(world.t + 0.2, world.t + secs + gap);
+  if (gap < 0) s.lap = true;
+}
 /** Within arm's reach of somebody in a car or on the ground. */
 const HANDS_M = 2.3;
 const DOOR_M = 1.6;
@@ -577,6 +596,8 @@ function choose(world: World, c: SceneChoice): void {
     said = speak(world, 'officer', c.say, false, c.beats, c.acting ? { acting: c.acting } : {}) + GAP;
   go(world, c.next);
   s.at = world.t + said;
+  if (c.say && COMMANDS[id!]?.group !== 'radio')
+    paced(world, { who: 'officer', text: c.say }, said - GAP, lineNext(world, nodeNow(world), 0));
 }
 
 /** What the use key would do in the scene: a choice made with the hands, close enough to do it. */
@@ -907,7 +928,11 @@ function placePeople(world: World, where: Record<string, string>, look?: string,
 /** Runs one step. Returns how long until the next one may happen. */
 function run(world: World, st: SceneStep): number {
   const s = world.scene!;
-  if ('say' in st) return speak(world, st.who, st.say, st.over !== undefined, st.beats, st);
+  if ('say' in st) {
+    const over = st.over !== undefined || !!s.lap;
+    delete s.lap;
+    return speak(world, st.who, st.say, over, st.beats, st);
+  }
   if ('wait' in st) return st.wait;
   if ('do' in st) return st.who ? extraActs(world, st.who, st.do) : act(world, st.do);
   if ('until' in st) return 0;
@@ -1217,6 +1242,8 @@ export function updateScene(world: World): void {
     s.at = world.t + wait - (next?.gap !== undefined && next.gap < GAP ? GAP - next.gap : 0);
     // Talked over: the next line starts while this one is still being said.
     if (next?.over !== undefined) s.at = Math.max(world.t + 0.2, world.t + wait - GAP - next.over);
+    if ('say' in st && typeof st.say === 'string')
+      paced(world, { who: st.who, text: st.say }, wait - GAP, next);
   }
 }
 

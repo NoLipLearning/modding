@@ -814,8 +814,8 @@
           "fork": {
             "choices": [
               {
-                "label": "Who's bleeding?",
-                "say": "Who's bleeding?",
+                "label": "What happened to you?",
+                "say": "What happened to you?",
                 "acting": "otherMan:furious",
                 "next": "done_2z"
               },
@@ -1332,7 +1332,7 @@
               {
                 "label": "Who was in that booth?",
                 "say": "Who was in that booth?",
-                "next": "booth",
+                "next": "booth_1a",
                 "acting": "driver:hurt"
               },
               {
@@ -1525,6 +1525,13 @@
         {
           "id": "booth_1a",
           "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "beers"
+              }
+            },
             {
               "who": "driver",
               "say": "The guys. Those are their beers.",
