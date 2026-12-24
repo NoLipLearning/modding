@@ -15,7 +15,6 @@ const H = Math.PI / 2;
 const STEEL = 0x8b939c;
 const DARK = 0x3a4048;
 const BRASS = 0xc9a24a;
-const RED = 0xc4202a;
 const WOOL = 0xf4f1e8;
 const DYE = LIQUID.dye.air;
 
