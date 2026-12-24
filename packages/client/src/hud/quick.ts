@@ -77,6 +77,8 @@ export function drawQuick(
   bottom: number,
   /** The player's own talk key, as it is shown ("T" unless rebound). */
   talkKey = 'T',
+  /** Something is printed below the crosshair just now ("Not yet: ..."): the list stays above it. */
+  up = false,
 ): void {
   const lines = q.lines;
   if (!lines.length) return;
@@ -85,7 +87,7 @@ export function drawQuick(
   const rowH = fs(24);
   // At chest height: beside the crosshair it lay over the face of anybody a step to the right.
   // Bigger letters need that room for the prompt below.
-  const y0 = Math.min(H / 2 + (fs(100) > 100 ? 6 : 76), bottom - (lines.length + 1) * rowH);
+  const y0 = Math.min(H / 2 + (up || fs(100) > 100 ? 6 : 76), bottom - (lines.length + 1) * rowH);
   // The key label's width (a rebound key can be longer than one letter): the other lines line up after it.
   ctx.font = `700 ${fs(18)}px ${DISPLAY}`;
   const indent = Math.max(28, ctx.measureText(`${talkKey}   `).width);
