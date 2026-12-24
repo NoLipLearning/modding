@@ -2640,6 +2640,297 @@
    "t": "There's an alarm going at the station and you're all dressed as Santa. That's why I'm here. Put the guns down."
   },
   {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/back-office-clear-09edf5",
+   "t": "Back office clear!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/bank-floor-clear-3dbe75",
+   "t": "Bank floor clear!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/ill-wait-65b0e0",
+   "t": "I'll wait"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/it-says-glenn-on-your-account-d47bd1",
+   "t": "It says Glenn on your account card."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/she-saw-it-in-your-belt-72dd3b",
+   "t": "She saw it in your belt."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/she-says-you-know-your-way-e9f12d",
+   "t": "She says you know your way around in there."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/whyd-you-pick-this-bank-373cda",
+   "t": "Why'd you pick this bank?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/you-have-any-id-on-you-c8a9a7",
+   "t": "You have any ID on you?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-another-unit-is-8c9964",
+   "t": "Copy, Unit 12. Another unit is already starting."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/clear-5c6e12",
+   "t": "Clear!",
+   "how": "shouted"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/hey-thats-our-ambulance-1fec32",
+   "t": "Hey! That's our ambulance!",
+   "how": "shouted, outraged"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/not-breathing-starting-compressions-5e3773",
+   "t": "Not breathing. Starting compressions.",
+   "how": "quick, focused"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/officer-down-ive-got-you-stay-b9c3d6",
+   "t": "Officer down! I've got you. Stay with me. You're not dying on my shift, I get off at six.",
+   "how": "urgent, then dry"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/okay-officer-thats-a-scratch-a-bfebfb",
+   "t": "Okay, officer, that's a scratch. A big one. Up you get.",
+   "how": "unimpressed"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/out-officer-this-is-not-a-86008a",
+   "t": "Out, officer. This is not a taxi. A taxi is cheaper.",
+   "how": "flat, tired"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/walking-it-off-okay-less-paperwork-10f574",
+   "t": "Walking it off. Okay. Less paperwork.",
+   "how": "relieved, to the partner"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/whoa-whoa-whoa-the-doors-are-76a8a7",
+   "t": "Whoa, whoa, whoa! The doors are open!",
+   "how": "shouted, panicked"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/youre-driving-fine-mercy-general-the-0a054c",
+   "t": "You're driving? Fine. Mercy General. The brakes are more of a suggestion.",
+   "how": "resigned"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/are-you-leaving-is-he-leaving-31cfeb",
+   "t": "Are you leaving? Is he leaving?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/back-pocket-im-not-reaching-for-9565fd",
+   "t": "Back pocket. I'm not reaching for it."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/can-somebody-get-this-beard-ddbba6",
+   "t": "Can somebody get this beard?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-used-to-work-here-they-4de550",
+   "t": "I used to work here. They let me go in March."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-in-my-wallet-a04627",
+   "t": "It's in my wallet."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/nick-just-nick-a66c28",
+   "t": "Nick. Just Nick."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/no-that-was-the-whole-plan-0dc5a1",
+   "t": "No. That was the whole plan."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/okay-ive-been-in-there-before-19ed67",
+   "t": "Okay. I've been in there before."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/okay-yeah-its-right-here-c627d9",
+   "t": "Okay. Yeah. It's right here."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/ow-okay-im-cuffed-already-15b53e",
+   "t": "Ow! Okay! I'm cuffed already!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/somebody-told-me-thered-be-money-dd2b3a",
+   "t": "Somebody told me there'd be money in it."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/we-left-our-wallets-at-home-75fa27",
+   "t": "We left our wallets at home. On purpose."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/we-were-almost-done-01bd3c",
+   "t": "We were almost done!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/whoa-we-were-just-waiting-019606",
+   "t": "Whoa! We were just waiting!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/yeah-i-didnt-take-it-out-6ded4d",
+   "t": "Yeah. I didn't take it out, though."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/yeah-its-in-my-belt-bf6d61",
+   "t": "Yeah. It's in my belt."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/oh-shit-oh-shit-ce15d2",
+   "t": "Oh, shit. Oh, shit!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/he-knew-which-drawer-sticks-nobody-b9b85c",
+   "t": "He knew which drawer sticks. Nobody knows that. Me and Tina know that."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/hey-hey-im-just-the-driver-93d65d",
+   "t": "Hey, hey! I'm just the driver!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/i-know-him-thats-glenn-he-f00a36",
+   "t": "I know him. That's Glenn. He used to have my office."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/so-do-i-stay-or-5e3b11",
+   "t": "So do I stay, or?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/glenn-hollis-08a655",
+   "t": "Glenn Hollis."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-used-to-work-here-they-204d58",
+   "t": "I used to work here. They let me go in March. That's all it is."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-glenn-hollis-9427c6",
+   "t": "It's Glenn Hollis."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-nick-just-nick-5ddb1e",
+   "t": "It's, Nick. Just Nick."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/somebody-told-me-thered-be-money-8c5819",
+   "t": "Somebody told me there'd be money in it. That's all it is."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/thats-me-its-glenn-hollis-5ae3b3",
+   "t": "That's me. It's Glenn Hollis."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/yeah-i-didnt-take-it-out-937954",
+   "t": "Yeah. I didn't take it out, though. I'm not touching it."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/yeah-its-in-my-belt-im-0d6397",
+   "t": "Yeah. It's in my belt. I'm not touching it."
+  },
+  {
    "call": "real-third-time-today",
    "who": "b-real-third-time-today-desk",
    "k": "civilian/he-came-in-he-asked-me-ae5db9",
@@ -102623,6 +102914,54 @@
    "who": "medic",
    "k": "medic/pinpoint-pupils-narcan-going-in-there-a547ac",
    "t": "Pinpoint pupils. Narcan going in. There he is. He's all yours, officer."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/breathings-shallow-second-dose-of-narcan-89d0e7",
+   "t": "Breathing's shallow. Second dose of Narcan. Okay, she's coming round. Good luck with her."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/fire-rescue-ambulance-where-is-she-1aadc8",
+   "t": "Fire rescue, ambulance. Where is she?"
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/maam-can-you-hear-me-okay-db700c",
+   "t": "Ma'am, can you hear me? Okay. Pressure here. Good work, officer."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/no-pulse-shes-gone-well-leave-fd4370",
+   "t": "No pulse. She's gone. We'll leave her for the coroner."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/officer-theres-nothing-wrong-with-this-6f817d",
+   "t": "Officer, there's nothing wrong with this lady. Next time call her a cab."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/okay-shes-breathing-pulse-is-weak-0c3c02",
+   "t": "Okay, she's breathing. Pulse is weak. Let's get her on the cot."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/pinpoint-pupils-narcan-going-in-there-f0dd02",
+   "t": "Pinpoint pupils. Narcan going in. There she is. She's all yours, officer."
+  },
+  {
+   "call": "shared",
+   "who": "medic",
+   "k": "medic/shes-fine-vitals-are-good-were-fad370",
+   "t": "She's fine. Vitals are good. We're clearing."
   },
   {
    "call": "shared",

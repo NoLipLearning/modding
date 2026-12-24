@@ -379,3 +379,4 @@ export {
   SCENT_LINES,
   THERE_LINES,
 } from './k9Track';
+export { CAR_ROOF } from './ragdoll/carSolid';

@@ -22,9 +22,11 @@ export type CarSolid = {
 };
 
 type Line = CarSolid['line'];
+/** How high the roof of an ordinary car is, drawn and touched: people sit up under it (`HEADROOM`). */
+export const CAR_ROOF = 1.62;
 const SEDAN: Line = [
   [2.33, 0.2], [2.36, 0.62], [2.3, 0.84], [2.05, 0.91], [1.6, 0.95], [0.95, 0.97],
-  [0.7, 1.52], [-1.28, 1.52], [-1.62, 0.97], [-2.05, 0.98], [-2.3, 0.93], [-2.36, 0.7], [-2.33, 0.2],
+  [0.7, CAR_ROOF], [-1.28, CAR_ROOF], [-1.62, 0.97], [-2.05, 0.98], [-2.3, 0.93], [-2.36, 0.7], [-2.33, 0.2],
 ]; // prettier-ignore
 const SUV: Line = [
   [2.36, 0.2], [2.4, 0.56], [2.37, 0.82], [2.14, 1.01], [1.6, 1.05], [0.95, 1.05],

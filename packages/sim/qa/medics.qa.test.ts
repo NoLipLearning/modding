@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { createWorld, emptyInput, issueCommand, lightFire, step, type World } from '../src/index';
 import { shootMedic } from '../src/ems';
 import { shootFireman } from '../src/fireCrew';
+import { onFoot } from '../src/carHit';
+import { punched, shoveAway, sprayPerson } from '../src/handsOn';
 import { officerFalls } from '../src/officerDown';
 import { carPoint, doorsOf } from '../src/vehicle';
 import { CATALOG } from '../test/content';
@@ -336,6 +338,42 @@ describe('when it goes wrong', () => {
           const w = until((x) => x.ems!.phase === phase);
           run(w, wait);
           shootMedic(w, i, 'torso', 10, 'officer', 'car');
+          for (let n = 0; n < 30 * 120 && w.ems!.phase !== 'gone'; n++) step(w, emptyInput(w));
+          expect(`${i} at ${wait}: ${w.ems!.phase}`).toBe(`${i} at ${wait}: gone`);
+          expect(has(w, 'emsTransport')).toBe(true);
+          expect(van(w)).toBeUndefined();
+        }
+    },
+  );
+
+  /** Everything else that can happen to them at the wrong moment (PR 442). */
+  const DONE_TO = {
+    'shoved over': (w: World, i: number) => {
+      for (let n = 0; n < 2; n++) {
+        const p = onFoot(w).find((q) => q.id === `medic:${i}`);
+        if (p) shoveAway(w, w.officer, p);
+        run(w, 0.8);
+      }
+    },
+    'punched twice': (w: World, i: number) => {
+      for (let n = 0; n < 2; n++) {
+        const p = onFoot(w).find((q) => q.id === `medic:${i}`);
+        if (p) punched(w, w.officer, p);
+        run(w, 0.5);
+      }
+    },
+    'pepper-sprayed': (w: World, i: number) => void sprayPerson(w, `medic:${i}`, 'officer', w.officer.pos),
+    'shot in the leg': (w: World, i: number) => shootMedic(w, i, 'leg', 20, 'officer', 'pistol'),
+  };
+  const PHASES = ['approach', 'treat', 'load', 'wheel', 'board'] as const;
+  test.each(Object.keys(DONE_TO).flatMap((how) => PHASES.map((phase) => [how, phase] as const)))(
+    'either of them %s (%s): they finish the job',
+    (how, phase) => {
+      for (const i of [0, 1])
+        for (const wait of [0.7, 3]) {
+          const w = until((x) => x.ems!.phase === phase);
+          run(w, wait);
+          DONE_TO[how as keyof typeof DONE_TO](w, i);
           for (let n = 0; n < 30 * 120 && w.ems!.phase !== 'gone'; n++) step(w, emptyInput(w));
           expect(`${i} at ${wait}: ${w.ems!.phase}`).toBe(`${i} at ${wait}: gone`);
           expect(has(w, 'emsTransport')).toBe(true);

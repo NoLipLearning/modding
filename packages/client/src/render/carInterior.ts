@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { toonUnique } from './style';
+import { CAR_ROOF } from '@ci/sim';
 import { mesh, std } from './materials';
 
 /**
@@ -216,13 +217,20 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
   mesh(new THREE.BoxGeometry(0.21, 0.05, 0.005), m.chrome, V(0, 1.43, 0.684), g, false);
   // Sun visors.
   for (const sx of [0.4, -0.4])
-    mesh(new THREE.BoxGeometry(0.4, 0.015, 0.16), m.seat, V(sx, 1.49, 0.62), g, false);
+    mesh(
+      new THREE.BoxGeometry(0.4, 0.015, 0.16),
+      m.seat,
+      V(sx, p.suv ? 1.49 : CAR_ROOF - 0.08, 0.62),
+      g,
+      false,
+    );
 
   // The cage between the front and back seats: a frame and a scuffed plexiglass window.
   const frame = std(0x0e0f11, 0.6, 0.4);
+  const up = p.suv ? 0 : CAR_ROOF - 1.52;
   for (const sx of [-0.74, 0.74])
-    mesh(new THREE.BoxGeometry(0.04, 0.52, 0.04), frame, V(sx, 1.22, -0.66), g, false);
-  mesh(new THREE.BoxGeometry(1.5, 0.04, 0.04), frame, V(0, 1.47, -0.66), g, false);
+    mesh(new THREE.BoxGeometry(0.04, 0.52 + up, 0.04), frame, V(sx, 1.22 + up / 2, -0.66), g, false);
+  mesh(new THREE.BoxGeometry(1.5, 0.04, 0.04), frame, V(0, 1.47 + up, -0.66), g, false);
   mesh(new THREE.BoxGeometry(1.5, 0.04, 0.04), frame, V(0, BELT + 0.04, -0.66), g, false);
   const plex = toonUnique({
     color: 0x9aa4ae,
@@ -231,7 +239,7 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
     transparent: true,
     opacity: 0.18,
   });
-  mesh(new THREE.BoxGeometry(1.44, 0.46, 0.01), plex, V(0, 1.22, -0.66), g, false);
+  mesh(new THREE.BoxGeometry(1.44, 0.46 + up, 0.01), plex, V(0, 1.22 + up / 2, -0.66), g, false);
   // Laptop on its mount, turned to the driver, and the radio head on the dash.
   const mount = new THREE.Group();
   mount.position.set(0.02, 1.16, 0.32);
