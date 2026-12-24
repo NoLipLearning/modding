@@ -40,21 +40,27 @@ function gridAt(t: NonNullable<Level['terrain']>, x: number, z: number): number 
   return (near[i]! * (1 - a) + near[i + 1]! * a) * (1 - b) + (far[i]! * (1 - a) + far[i + 1]! * a) * b;
 }
 
-/** How a car sits on the ground: the height of its middle, how far its nose is up and its left side is up (radians). */
+/** The most a hilltop may come up between a car's wheels before it lifts the car (the body starts at 0.36). */
+const CLEARANCE = 0.33;
+/**
+ * How a car sits on the ground: the height of its middle, how far its nose is up and its left side is
+ * up (radians). It rests on its four wheels, so going over the top the hill passes under its belly.
+ */
 export function carOnGround(
   level: Level,
   p: { x: number; z: number },
   yaw: number,
-  half = { x: 0.8, z: 1.5 },
+  half = { x: 0.8, z: 1.45 },
 ): { y: number; nose: number; left: number } {
   if (!hilly(level)) return { y: 0, nose: 0, left: 0 };
   const s = Math.sin(yaw);
   const c = Math.cos(yaw);
   const h = (lx: number, lz: number) => heightAt(level, p.x + lx * c + lz * s, p.z - lx * s + lz * c);
-  const [f, b, l, r] = [h(0, half.z), h(0, -half.z), h(half.x, 0), h(-half.x, 0)];
+  const [fl, fr] = [h(half.x, half.z), h(-half.x, half.z)];
+  const [bl, br] = [h(half.x, -half.z), h(-half.x, -half.z)];
   return {
-    y: Math.max(h(0, 0), (f + b) / 2, (l + r) / 2),
-    nose: Math.atan2(f - b, 2 * half.z),
-    left: Math.atan2(l - r, 2 * half.x),
+    y: Math.max((fl + fr + bl + br) / 4, h(0, 0) - CLEARANCE),
+    nose: Math.atan2(fl + fr - bl - br, 4 * half.z),
+    left: Math.atan2(fl + bl - fr - br, 4 * half.x),
   };
 }

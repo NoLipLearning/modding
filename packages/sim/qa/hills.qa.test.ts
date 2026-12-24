@@ -178,4 +178,29 @@ describe('the little hills in town', () => {
     expect(Math.abs(up.left)).toBeLessThan(0.05);
     expect(carOnGround(town, { x: 0, z: 0 }, 0)).toEqual({ y: 0, nose: 0, left: 0 });
   });
+
+  it('keep a car on its wheels all the way over: none hang in the air at the top, no belly in the grass', () => {
+    let [hang, belly] = [0, 9];
+    for (const h of town.hills!)
+      for (let a = 0; a < 8; a++) {
+        const yaw = (a * Math.PI) / 8;
+        const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
+        for (let d = -9; d <= 9; d += 0.25) {
+          const p = { x: h.x + s * d, z: h.z + c * d };
+          const on = carOnGround(town, p, yaw);
+          // How far the car's flat underside is above the grass, at a spot on it.
+          const gap = (x: number, z: number) =>
+            on.y +
+            z * Math.tan(on.nose) +
+            x * Math.tan(on.left) -
+            heightAt(town, p.x + x * c + z * s, p.z - x * s + z * c);
+          const wheels = [gap(0.8, 1.45), gap(-0.8, 1.45), gap(0.8, -1.45), gap(-0.8, -1.45)];
+          hang = Math.max(hang, wheels.reduce((n, g) => n + g, 0) / 4);
+          belly = Math.min(belly, gap(0, 0));
+        }
+      }
+    expect(hang).toBeLessThan(0.08);
+    // The body starts 0.36 m above the bottom of the wheels.
+    expect(belly).toBeGreaterThan(-0.36);
+  });
 });
