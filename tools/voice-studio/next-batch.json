@@ -1,5 +1,6 @@
 {
  "calls": [
+  "bank-heist",
   "real-third-time-today",
   "fire-department",
   "real-ten-dollars-of-regular",
@@ -62,6 +63,132 @@
   "ride-along"
  ],
  "people": [
+  {
+   "id": "s-bank-heist",
+   "group": "suspect",
+   "name": "Glenn",
+   "call": "Three Santas at the credit union",
+   "bio": "He planned it for a year. The safe is on a timer.",
+   "quote": "It's a beard.",
+   "where": "Three Santas at the credit union",
+   "slot": "bank-heist/driver",
+   "sex": "m",
+   "look": {
+    "incident": "bank-heist",
+    "who": "driver",
+    "seed": 7
+   },
+   "hint": "A tired man in his forties with a hoarse, reasonable voice, a planner whose plan is not going well",
+   "lines": []
+  },
+  {
+   "id": "s-bank-heist-extra1",
+   "group": "suspect",
+   "name": "Boyd",
+   "call": "Three Santas at the credit union",
+   "bio": "The big one with the gun. He picked the hats.",
+   "quote": "I could point it.",
+   "where": "Three Santas at the credit union",
+   "slot": "bank-heist/extra1",
+   "sex": "m",
+   "look": {
+    "incident": "bank-heist",
+    "who": "extra1",
+    "seed": 7
+   },
+   "hint": "A huge man in his thirties with a very deep, slow, flat voice, says as little as he can",
+   "lines": []
+  },
+  {
+   "id": "s-bank-heist-extra2",
+   "group": "suspect",
+   "name": "Kyle",
+   "call": "Three Santas at the credit union",
+   "bio": "The one with the bag. He thinks his ride is here.",
+   "quote": "Hey. Is this for Kyle?",
+   "where": "Three Santas at the credit union",
+   "slot": "bank-heist/extra2",
+   "sex": "m",
+   "look": {
+    "incident": "bank-heist",
+    "who": "extra2",
+    "seed": 7
+   },
+   "hint": "A nineteen-year-old man with a light, polite, slightly lost voice",
+   "lines": []
+  },
+  {
+   "id": "b-bank-heist-ride",
+   "group": "bystander",
+   "name": "Dennis",
+   "call": "Three Santas at the credit union",
+   "bio": "He drives rideshare. Nobody told him what for.",
+   "quote": "I'm not parked. I'm waiting.",
+   "where": "Three Santas at the credit union",
+   "slot": "bank-heist/ride",
+   "sex": "m",
+   "look": {
+    "incident": "bank-heist",
+    "who": "civ:ride",
+    "seed": 7
+   },
+   "hint": "A worn-out man in his thirties with a soft, worried, always-apologizing voice, a rideshare driver",
+   "lines": []
+  },
+  {
+   "id": "b-bank-heist-teller",
+   "group": "bystander",
+   "name": "Teller",
+   "call": "Three Santas at the credit union",
+   "bio": "She's off at five either way.",
+   "quote": "I'm good, actually.",
+   "where": "Three Santas at the credit union",
+   "slot": "bank-heist/teller",
+   "sex": "f",
+   "look": {
+    "incident": "bank-heist",
+    "who": "civ:teller",
+    "seed": 7
+   },
+   "hint": "A bored woman in her twenties with a flat, dry, end-of-shift voice",
+   "lines": []
+  },
+  {
+   "id": "b-bank-heist-manager",
+   "group": "bystander",
+   "name": "Manager",
+   "call": "Three Santas at the credit union",
+   "bio": "She has explained the timer several times.",
+   "quote": "It's on a timer. I can't open it either.",
+   "where": "Three Santas at the credit union",
+   "slot": "bank-heist/manager",
+   "sex": "f",
+   "look": {
+    "incident": "bank-heist",
+    "who": "civ:manager",
+    "seed": 7
+   },
+   "hint": "A composed woman in her fifties with a crisp, weary, customer-service voice",
+   "lines": []
+  },
+  {
+   "id": "b-bank-heist-customer",
+   "group": "bystander",
+   "name": "Next in Line",
+   "call": "Three Santas at the credit union",
+   "bio": "She's been here since ten after four.",
+   "quote": "Are you gonna hold my spot?",
+   "where": "Three Santas at the credit union",
+   "slot": "bank-heist/customer",
+   "sex": "f",
+   "look": {
+    "incident": "bank-heist",
+    "who": "civ:customer",
+    "seed": 7
+   },
+   "hint": "An impatient woman in her seventies with a sharp, creaky, no-nonsense voice",
+   "lines": []
+  },
   {
    "id": "s-real-third-time-today",
    "group": "suspect",
@@ -652,6 +779,1866 @@
   }
  ],
  "lines": [
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/can-you-get-this-beard-off-3a8385",
+   "t": "Can you get this beard off me? It's in my mouth."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/hold-still-482839",
+   "t": "Hold still."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/no-leave-it-on-4e8c85",
+   "t": "No. Leave it on."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/thanks-they-came-in-a-three-24135a",
+   "t": "Thanks. They came in a three pack."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-really-itchy-00ee90",
+   "t": "It's really itchy."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/howd-you-know-this-place-7ac1b9",
+   "t": "How'd you know this place?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/whose-idea-was-this-4f5212",
+   "t": "Whose idea was this?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-worked-here-eleven-years-35e0aa",
+   "t": "I worked here. Eleven years."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/he-trained-me-228542",
+   "t": "He trained me."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/hi-marcy-314022",
+   "t": "Hi, Marcy."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/mine-that-was-my-desk-the-5f0c64",
+   "t": "Mine. That was my desk. The one with the plant."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/glenn-4a2571",
+   "t": "Glenn?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/so-you-knew-there-was-a-dfdb4b",
+   "t": "So you knew there was a timer."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/why-didnt-you-just-go-work-bfede5",
+   "t": "Why didn't you just go work someplace else?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-put-the-timer-in-it-9d0372",
+   "t": "I put the timer in. It was five minutes when I was here."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/we-changed-it-a7d64d",
+   "t": "We changed it."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/nobody-told-me-that-241755",
+   "t": "Nobody told me that."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-did-i-drove-for-the-c6e572",
+   "t": "I did. I drove for the app for a while."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/how-was-that-278acc",
+   "t": "How was that?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/it-was-mostly-waiting-6eef9c",
+   "t": "It was mostly waiting."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/who-told-you-there-was-money-9a2bce",
+   "t": "Who told you there was money in there?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/whyd-you-look-at-her-bf7e29",
+   "t": "Why'd you look at her?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/nobody-fb7f6c",
+   "t": "Nobody."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/dont-look-at-me-when-you-0ef5eb",
+   "t": "Don't look at me when you say it."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/at-who-77e56d",
+   "t": "At who?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/nobody-he-didnt-look-at-anybody-198aab",
+   "t": "Nobody. He didn't look at anybody."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/maam-dont-go-anywhere-f4a519",
+   "t": "Ma'am, don't go anywhere."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/well-whoever-it-was-they-told-c9db04",
+   "t": "Well, whoever it was, they told you wrong."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/i-told-him-tuesday-i-said-bdfa52",
+   "t": "I told him Tuesday. I said it like four times."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/you-said-the-twenty-third-cd7e80",
+   "t": "You said the twenty-third!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/i-said-it-was-a-tuesday-991363",
+   "t": "I said it was a Tuesday!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/she-said-the-twenty-third-9e4f46",
+   "t": "She said the twenty-third."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/yeah-were-gonna-have-a-talk-2d876e",
+   "t": "Yeah. We're gonna have a talk about that."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/whos-we-532c3f",
+   "t": "Who's we?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/me-and-nobody-71ad4b",
+   "t": "Me and nobody."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/im-not-gonna-say-it-was-eb5833",
+   "t": "I'm not gonna say it was Tina."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/shit-a856eb",
+   "t": "Shit."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/so-is-that-a-cancel-dcb141",
+   "t": "So is that a cancel?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/yeah-thats-a-cancel-edec05",
+   "t": "Yeah. That's a cancel."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/did-you-know-what-this-was-a6981f",
+   "t": "Did you know what this was?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/here-heres-your-keys-4d2774",
+   "t": "Here. Here's your keys."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/he-had-four-point-nine-stars-0f5af6",
+   "t": "He had four point nine stars."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/i-dont-talk-to-them-it-289c8e",
+   "t": "I don't talk to them. It says quiet ride, I'm quiet."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/they-did-have-a-bag-408cb3",
+   "t": "They did have a bag."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/you-didnt-move-the-seat-did-f5d809",
+   "t": "You didn't move the seat, did you?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/are-they-opening-back-up-or-3546fe",
+   "t": "Are they opening back up, or?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/not-today-maam-a93b65",
+   "t": "Not today, ma'am."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/let-me-see-what-i-can-8e010b",
+   "t": "Let me see what I can do."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/this-is-my-light-bill-49ea8b",
+   "t": "This is my light bill."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/i-understand-34b7d4",
+   "t": "I understand."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/the-lights-dont-8f9f9c",
+   "t": "The lights don't."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/thats-what-the-last-one-said-c396de",
+   "t": "That's what the last one said. With the beard."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/hey-is-this-for-kyle-1b8872",
+   "t": "Hey. Is this for Kyle?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/hands-let-me-see-your-hands-195f9d",
+   "t": "Hands! Let me see your hands!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/yeah-hop-in-761685",
+   "t": "Yeah. Hop in."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/oh-shit-okay-okay-e691e1",
+   "t": "Oh, shit. Okay. Okay."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/how-many-inside-90ff6f",
+   "t": "How many inside?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/two-boyds-got-a-gun-and-32b098",
+   "t": "Two. Boyd's got a gun, and Glenn's got one too, but he's, he's nice."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/get-on-the-ground-8a3deb",
+   "t": "Get on the ground."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/i-told-them-one-of-us-78e2fa",
+   "t": "I told them one of us should stay in the car."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/cool-the-other-two-are-gonna-723a70",
+   "t": "Cool. The other two are gonna be a few minutes."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/whats-the-holdup-0669fb",
+   "t": "What's the holdup?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/theres-a-timer-on-the-safe-018c9c",
+   "t": "There's a timer on the safe."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/is-that-a-uniform-1975b0",
+   "t": "Is that a uniform?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/yeah-a87f43",
+   "t": "Yeah."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/like-for-the-app-16932d",
+   "t": "Like, for the app?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/no-62366f",
+   "t": "No."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/can-i-go-back-in-c8214f",
+   "t": "Can I go back in?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/get-on-the-ground-kyle-33aca4",
+   "t": "Get on the ground, Kyle."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/for-kyle-three-people-76d396",
+   "t": "For Kyle? Three people?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/youre-not-dennis-27793b",
+   "t": "You're not Dennis."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/guys-guys-thats-not-dennis-d45e4f",
+   "t": "Guys! Guys, that's not Dennis!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/thats-not-dennis-2826ee",
+   "t": "That's not Dennis."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/i-said-that-i-said-its-bd6d6b",
+   "t": "I said that. I said it's not Dennis!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/thats-not-kyle-5dcae2",
+   "t": "That's not Kyle."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/wheres-kyle-b11629",
+   "t": "Where's Kyle?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/kyles-outside-5abeb7",
+   "t": "Kyle's outside."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/is-he-in-trouble-5c6b6a",
+   "t": "Is he in trouble?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/cop-fe8de7",
+   "t": "Cop."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-see-him-91963b",
+   "t": "I see him."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/police-nobody-move-a7cfe8",
+   "t": "Police! Nobody move!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/were-not-were-waiting-on-the-08a227",
+   "t": "We're not. We're waiting on the safe."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/its-on-a-timer-i-cant-cf1b96",
+   "t": "It's on a timer. I can't open it either."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/you-big-guy-put-that-gun-17dcef",
+   "t": "You. Big guy. Put that gun on the floor."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/whats-on-your-face-f36b10",
+   "t": "What's on your face?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/let-these-people-go-7a98c9",
+   "t": "Let these people go."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/how-long-is-left-on-it-5802c4",
+   "t": "How long is left on it?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/no-62366f",
+   "t": "No."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/hes-not-pointing-it-at-anybody-bd3e36",
+   "t": "He's not pointing it at anybody."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/i-could-point-it-7b2e3d",
+   "t": "I could point it."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/boyd-dont-point-it-39d943",
+   "t": "Boyd. Don't point it."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-a-beard-fdfcdc",
+   "t": "It's a beard."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/i-can-see-your-whole-chin-a3bad7",
+   "t": "I can see your whole chin."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/is-it-down-you-said-it-085d75",
+   "t": "Is it down? You said it was fine."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/it-was-fine-from-over-here-56b759",
+   "t": "It was fine from over here."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/okay-you-can-have-one-561acd",
+   "t": "Okay. You can have one."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/one-ba2719",
+   "t": "One?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/yeah-pick-one-b68c7a",
+   "t": "Yeah. Pick one."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/maam-come-on-youre-coming-with-c51788",
+   "t": "Ma'am. Come on, you're coming with me."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/all-of-them-right-now-1f19d3",
+   "t": "All of them. Right now."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/im-next-49b509",
+   "t": "I'm next."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/youre-what-077a41",
+   "t": "You're what?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/ive-been-here-since-ten-after-6da7f2",
+   "t": "I've been here since ten after four. I'm next."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/maam-just-go-with-him-a6b839",
+   "t": "Ma'am, just go with him."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/are-you-gonna-hold-my-spot-a585a0",
+   "t": "Are you gonna hold my spot?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/yeah-ill-hold-it-42fdc3",
+   "t": "Yeah. I'll hold it."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/then-what-do-i-have-cc5006",
+   "t": "Then what do I have?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/im-good-actually-201fd4",
+   "t": "I'm good, actually."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/youre-good-b1bbe1",
+   "t": "You're good?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/im-off-at-five-anyway-207246",
+   "t": "I'm off at five anyway."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/id-like-to-go-988d0d",
+   "t": "I'd like to go."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/you-gotta-do-the-safe-c4f1d9",
+   "t": "You gotta do the safe!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/it-does-itself-b3fe8c",
+   "t": "It does itself!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/it-says-it-right-there-its-66211a",
+   "t": "It says it right there. It's the big red numbers."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-not-long-you-can-wait-795418",
+   "t": "It's not long. You can wait with us, if you want."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/fine-ill-wait-3651c3",
+   "t": "Fine. I'll wait."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/walk-out-of-here-with-me-648766",
+   "t": "Walk out of here with me. Right now, before this gets worse."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/theres-nothing-in-that-safe-951fda",
+   "t": "There's nothing in that safe."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/so-you-been-busy-0cbc11",
+   "t": "So. You been busy?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/not-really-88241e",
+   "t": "Not really."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/is-somebody-gonna-open-another-window-28617b",
+   "t": "Is somebody gonna open another window?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/that-windows-closed-maam-68385d",
+   "t": "That window's closed, ma'am."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-cant-ive-been-thinking-about-5c89d7",
+   "t": "I can't. I've been thinking about that safe for like a year."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/its-not-gonna-go-how-you-2cb3ee",
+   "t": "It's not gonna go how you think."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/just-let-me-see-it-let-25b644",
+   "t": "Just let me see it. Let me see it, and then we can talk about the rest."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/thank-you-3c6945",
+   "t": "Thank you."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/she-told-you-to-say-that-f4720e",
+   "t": "She told you to say that."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/ive-been-standing-right-here-68918b",
+   "t": "I've been standing right here!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-got-a-wheel-on-it-d067bf",
+   "t": "It's got a wheel on it! You don't put a wheel on nothing!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/so-whats-everybody-doing-for-christmas-926050",
+   "t": "So what's everybody doing for Christmas?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/working-c7f8ce",
+   "t": "Working."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/oh-man-thats-rough-d609d8",
+   "t": "Oh, man. That's rough."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/im-working-it-too-d9ba46",
+   "t": "I'm working it too."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/dont-talk-to-them-afa4c4",
+   "t": "Don't talk to them."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/they-make-you-work-it-e97e2e",
+   "t": "They make you work it?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/every-year-e6db53",
+   "t": "Every year."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/thats-messed-up-49507f",
+   "t": "That's messed up."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/im-just-making-conversation-b0838b",
+   "t": "I'm just making conversation."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/you-could-make-it-quieter-7a187a",
+   "t": "You could make it quieter."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/im-going-to-my-sons-b6a671",
+   "t": "I'm going to my son's."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/thats-nice-c304e7",
+   "t": "That's nice."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/its-open-fbcbc1",
+   "t": "It's open."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/okay-okay-whats-in-it-28ec5c",
+   "t": "Okay. Okay! What's in it?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/pennies-465f3e",
+   "t": "Pennies."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/what-else-189045",
+   "t": "What else?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/thats-my-lunch-0d55de",
+   "t": "That's my lunch."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/wheres-the-money-59cf8c",
+   "t": "Where's the money?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/the-truck-came-at-three-811712",
+   "t": "The truck came at three."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/you-didnt-tell-him-that-3e0470",
+   "t": "You didn't tell him that?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/what-did-you-think-was-in-4c8020",
+   "t": "What did you think was in it?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/he-said-nobody-talk-da804e",
+   "t": "He said nobody talk."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/you-did-say-that-fca49e",
+   "t": "You did say that."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-meant-them-i-meant-the-5dee4e",
+   "t": "I meant them! I meant the customers!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/money-its-a-bank-b141bf",
+   "t": "Money! It's a bank!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/its-a-credit-union-969d31",
+   "t": "It's a credit union."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/whats-the-difference-f10ac6",
+   "t": "What's the difference?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/we-have-less-d41288",
+   "t": "We have less."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/we-still-got-the-bag-though-771675",
+   "t": "We still got the bag, though. From the drawers."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/i-wouldnt-hold-that-one-dc3c28",
+   "t": "I wouldn't hold that one."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/why-18f40e",
+   "t": "Why?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/kyle-b93d50",
+   "t": "Kyle!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/theyre-not-supposed-to-do-that-07f6a8",
+   "t": "They're not supposed to do that inside."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/why-am-i-red-glenn-why-281262",
+   "t": "Why am I red? Glenn, why am I red?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/we-still-got-the-bag-from-54c9ff",
+   "t": "We still got the bag. From the drawers."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/im-not-scared-of-a-bag-69b517",
+   "t": "I'm not scared of a bag."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/boyd-bc7aea",
+   "t": "Boyd!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/it-got-in-my-mouth-6e400a",
+   "t": "It got in my mouth!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/its-over-whatever-youve-got-on-c2fc93",
+   "t": "It's over. Whatever you've got on you, put it down."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/how-much-was-in-the-bag-d1ded6",
+   "t": "How much was in the bag?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/thats-the-worst-robbery-ive-ever-ac1ba1",
+   "t": "That's the worst robbery I've ever seen."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/two-hundred-and-eleven-dollars-2794d7",
+   "t": "Two hundred and eleven dollars."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/thats-it-702cc3",
+   "t": "That's it?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/its-wednesday-da1a24",
+   "t": "It's Wednesday."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-not-over-yet-42accd",
+   "t": "It's not over yet!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/you-dont-have-to-say-it-7a76ea",
+   "t": "You don't have to say it like that."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/are-you-gonna-say-something-34c5ca",
+   "t": "Are you gonna say something?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/this-is-on-you-glenn-b5986f",
+   "t": "This is on you, Glenn."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/you-picked-the-day-67dede",
+   "t": "You picked the day!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/im-not-going-back-485cee",
+   "t": "I'm not going back."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/everybody-get-down-46943d",
+   "t": "Everybody get down!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/dennis-start-the-car-914534",
+   "t": "Dennis! Start the car!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/he-took-my-keys-f20386",
+   "t": "He took my keys!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/who-did-6a486e",
+   "t": "Who did?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/the-cop-did-604168",
+   "t": "The cop did!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/theres-no-dennis-e54d2b",
+   "t": "There's no Dennis."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/what-do-you-mean-theres-no-1d1499",
+   "t": "What do you mean there's no Dennis?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/go-go-out-the-back-acee41",
+   "t": "Go! Go out the back!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/yeah-okay-61515a",
+   "t": "Yeah. Okay."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/are-we-stopping-68477f",
+   "t": "Are we stopping?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/were-stopping-boyd-put-it-down-869303",
+   "t": "We're stopping, Boyd. Put it down."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/so-is-this-window-open-now-a60635",
+   "t": "So is this window open now?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/is-this-your-car-1d69cd",
+   "t": "Is this your car?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/im-not-parked-im-waiting-00d6fa",
+   "t": "I'm not parked. I'm waiting."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/on-who-06b5de",
+   "t": "On who?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/three-guys-they-went-in-the-1b578e",
+   "t": "Three guys. They went in the bank, they said keep it running."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/what-did-they-look-like-595630",
+   "t": "What did they look like?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/do-me-a-favor-text-him-f82936",
+   "t": "Do me a favor. Text him and say you're outside."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/im-gonna-need-your-keys-50639a",
+   "t": "I'm gonna need your keys."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/youre-done-for-the-day-go-0be359",
+   "t": "You're done for the day. Go home."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/santa-5c2039",
+   "t": "Santa."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/which-one-2d0f52",
+   "t": "Which one?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/all-of-them-eb6ee0",
+   "t": "All of them."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/its-december-man-i-had-an-db080f",
+   "t": "It's December, man. I had an elf this morning."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/he-knows-im-outside-fc7cda",
+   "t": "He knows I'm outside."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/text-him-anyway-514d87",
+   "t": "Text him anyway."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/okay-he-says-one-sec-221f2f",
+   "t": "Okay. He says one sec."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/now-hes-coming-out-i-think-c6695b",
+   "t": "Now he's coming out. I think it's just the one guy."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/its-my-sisters-car-c39fc9",
+   "t": "It's my sister's car."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/is-she-here-5b0e54",
+   "t": "Is she here?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/no-she-doesnt-know-i-do-ec78a5",
+   "t": "No. She doesn't know I do this."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/is-this-gonna-mess-up-my-2bbc0c",
+   "t": "Is this gonna mess up my rating?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/if-i-cancel-it-comes-out-6d201d",
+   "t": "If I cancel, it comes out of my end."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/theyre-robbing-the-bank-833f2c",
+   "t": "They're robbing the bank."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/they-put-it-in-as-one-7eba59",
+   "t": "They put it in as one stop."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/go-422077",
+   "t": "Go."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/okay-okay-im-going-im-walking-68b9a4",
+   "t": "Okay. Okay, I'm going. I'm walking, though, my foot's asleep."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/aah-im-shot-im-shot-boyd-8258b7",
+   "t": "Aah! I'm shot! I'm shot, Boyd!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/aah-oh-god-get-the-hat-fde4b4",
+   "t": "Aah! Oh God, get the hat off me!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/ow-i-was-talking-ae9a31",
+   "t": "Ow! I was talking!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/ow-not-the-beard-baede3",
+   "t": "Ow! Not the beard!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/aah-aah-okay-im-done-fa1d14",
+   "t": "Aah! Aah, okay, I'm done!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/aah-turn-it-off-turn-it-63e3d6",
+   "t": "Aah! Turn it off, turn it off!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/aah-its-in-the-beard-its-724129",
+   "t": "Aah! It's in the beard! It's in the beard!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/im-not-fighting-im-stuck-in-795b83",
+   "t": "I'm not fighting! I'm stuck in the beard!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/okay-okay-my-arm-doesnt-do-cd89d1",
+   "t": "Okay! Okay, my arm doesn't do that!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/dennis-dennis-go-f842a4",
+   "t": "Dennis! Dennis, go!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/alright-im-done-it-was-pennies-7c40e2",
+   "t": "Alright. I'm done. It was pennies anyway."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/aah-you-shot-me-in-a-1d7264",
+   "t": "Aah! You shot me? In a bank?",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/aah-thats-my-good-side-d3c7fa",
+   "t": "Aah! That's my good side!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/ow-you-hit-like-my-sister-13aedb",
+   "t": "Ow! You hit like my sister!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/aah-aah-thats-all-of-them-6991c7",
+   "t": "Aah! Aah, that's all of them, that's all my teeth!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/aah-i-cant-see-glenn-i-c3aab7",
+   "t": "Aah! I can't see! Glenn, I can't see!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/get-off-youre-wrinkling-it-0527fd",
+   "t": "Get off! You're wrinkling it!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/im-not-even-pushing-yet-62d09b",
+   "t": "I'm not even pushing yet!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/move-move-move-938157",
+   "t": "Move! Move, move!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra1",
+   "k": "driver/fine-i-didnt-even-wanna-come-044507",
+   "t": "Fine. I didn't even wanna come."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/aah-mom-oh-my-god-mom-2baf09",
+   "t": "Aah! Mom! Oh my God, Mom!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/ow-why-im-just-the-bag-4af687",
+   "t": "Ow! Why? I'm just the bag!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/aah-im-sorry-im-sorry-4f1b8c",
+   "t": "Aah! I'm sorry! I'm sorry!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/aah-its-spicy-why-is-it-8f1218",
+   "t": "Aah! It's spicy! Why is it spicy?",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/im-not-doing-anything-im-just-252ae2",
+   "t": "I'm not doing anything! I'm just laying here!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/i-dont-know-these-guys-i-4b5979",
+   "t": "I don't know these guys! I don't know them!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/okay-okay-im-down-i-wanna-b2fd85",
+   "t": "Okay. Okay, I'm down. I wanna go home."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/aah-i-dont-have-insurance-for-9d91eb",
+   "t": "Aah! I don't have insurance for this!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/ow-im-on-a-trip-f4c625",
+   "t": "Ow! I'm on a trip!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/im-under-the-car-im-staying-dd7a62",
+   "t": "I'm under the car. I'm staying under the car."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/aah-im-off-in-ten-minutes-c85211",
+   "t": "Aah! I'm off in ten minutes!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/ow-what-did-i-do-bdc82e",
+   "t": "Ow! What did I do?",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/im-down-here-with-the-pens-81b4dd",
+   "t": "I'm down here with the pens."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/aah-somebody-call-the-region-a4995c",
+   "t": "Aah! Somebody call the region!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/ow-theres-a-camera-right-there-a7f81a",
+   "t": "Ow! There's a camera right there!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/im-on-the-floor-everybody-get-228966",
+   "t": "I'm on the floor. Everybody get on the floor."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/aah-im-seventy-one-years-old-819e3b",
+   "t": "Aah! I'm seventy-one years old!",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/ow-where-are-your-manners-e554b0",
+   "t": "Ow! Where are your manners?",
+   "how": "shouting, in pain"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/im-still-next-im-just-next-5f8fb7",
+   "t": "I'm still next. I'm just next down here."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/everybody-just-stay-where-you-are-2cc261",
+   "t": "Everybody just stay where you are!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-almost-done-its-on-a-c4ce3e",
+   "t": "It's almost done! It's on a timer!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/how-long-now-somebody-read-me-79e1b3",
+   "t": "How long now? Somebody read me the clock!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/nobody-touch-anything-were-good-769f0c",
+   "t": "Nobody touch anything! We're good!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/whoa-nobodys-shot-anybody-66b083",
+   "t": "Whoa! Nobody's shot anybody!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/hey-put-that-away-theres-people-311721",
+   "t": "Hey! Put that away, there's people in here!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/okay-hes-got-one-too-everybody-dcfabe",
+   "t": "Okay, he's got one too. Everybody relax."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/im-not-reaching-its-falling-out-3575f4",
+   "t": "I'm not reaching! It's falling out!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-my-phone-im-getting-my-b302e1",
+   "t": "It's my phone! I'm getting my phone!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/hold-on-its-caught-on-my-7a7355",
+   "t": "Hold on, it's caught on my belt!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/is-that-on-does-it-get-c4eb84",
+   "t": "Is that on? Does it get the beard?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/you-cant-film-in-a-bank-0af744",
+   "t": "You can't film in a bank! There's a sign!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/turn-that-off-my-mother-watches-90b30e",
+   "t": "Turn that off! My mother watches those!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/just-give-us-two-more-minutes-71d4a0",
+   "t": "Just give us two more minutes!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/hold-on-its-counting-down-72d043",
+   "t": "Hold on, it's counting down!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/can-we-do-this-after-fb4c3d",
+   "t": "Can we do this after?"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/im-not-getting-on-that-floor-77df37",
+   "t": "I'm not getting on that floor."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/no-ive-come-this-far-570ddf",
+   "t": "No. I've come this far."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/you-first-d7b80f",
+   "t": "You first."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/dont-yell-shell-lose-her-place-a7218f",
+   "t": "Don't yell! She'll lose her place!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-can-hear-you-its-a-22b78f",
+   "t": "I can hear you! It's a small bank!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/everybody-was-calm-before-you-got-6b6619",
+   "t": "Everybody was calm before you got here!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/okay-yeah-im-calm-cdaec6",
+   "t": "Okay. Yeah. I'm calm."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/alright-im-listening-524b8e",
+   "t": "Alright. I'm listening."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/okay-nobodys-getting-hurt-i-said-4270bf",
+   "t": "Okay. Nobody's getting hurt. I said that at the start."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/i-was-calm-ive-been-calm-80fa9c",
+   "t": "I was calm! I've been calm for ten minutes!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/you-try-standing-here-in-this-887e5f",
+   "t": "You try standing here in this beard!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/im-fine-im-just-hot-feb4e5",
+   "t": "I'm fine. I'm just hot."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/yeah-no-thats-what-it-is-9315ce",
+   "t": "Yeah. No, that's what it is."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/okay-i-figured-somebody-hit-the-088fd2",
+   "t": "Okay. I figured somebody hit the button."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/alright-im-putting-it-down-156864",
+   "t": "Alright. I'm putting it down."
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/who-hit-the-button-nobody-was-02c3cb",
+   "t": "Who hit the button? Nobody was supposed to hit the button!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/its-not-illegal-to-be-santa-a7b155",
+   "t": "It's not illegal to be Santa!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "s-bank-heist",
+   "k": "driver/were-almost-done-come-back-in-3f3890",
+   "t": "We're almost done! Come back in five!"
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/it-still-says-waiting-d88710",
+   "t": "It still says waiting."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/i-had-a-pickup-at-five-66ae4a",
+   "t": "I had a pickup at five."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-ride",
+   "k": "civilian/theyre-usually-pretty-quick-f70468",
+   "t": "They're usually pretty quick."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/my-drawers-already-closed-out-8cf3c9",
+   "t": "My drawer's already closed out."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/im-just-standing-here-6528fa",
+   "t": "I'm just standing here."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-teller",
+   "k": "civilian/im-supposed-to-be-off-at-412039",
+   "t": "I'm supposed to be off at five."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/its-on-the-sign-its-a-80bfdb",
+   "t": "It's on the sign. It's a big sign."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/i-have-to-call-the-region-283395",
+   "t": "I have to call the region after this."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-manager",
+   "k": "civilian/nobody-touch-the-pens-628274",
+   "t": "Nobody touch the pens."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/i-just-have-the-one-thing-0a3621",
+   "t": "I just have the one thing."
+  },
+  {
+   "call": "bank-heist",
+   "who": "b-bank-heist-customer",
+   "k": "civilian/i-was-here-before-them-6d7830",
+   "t": "I was here before them."
+  },
+  {
+   "call": "bank-heist",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-silent-alarm-petty-cash-e0b9ef",
+   "t": "Unit 12, silent alarm, Petty Cash Credit Union on Market. Three guys dressed as Santa. At least one gun."
+  },
+  {
+   "call": "bank-heist",
+   "who": "dispatch",
+   "k": "dispatch/twelve-managers-still-on-with-us-8ccb38",
+   "t": "Twelve, manager's still on with us. She says take your time, they're all waiting on the safe."
+  },
+  {
+   "call": "bank-heist",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-one-santa-on-1c6ce6",
+   "t": "Copy, Unit 12. One Santa on foot behind the credit union. Units are looking. There's a lot of them out today."
+  },
+  {
+   "call": "bank-heist",
+   "who": "dispatch",
+   "k": "dispatch/backups-two-minutes-out-they-pulled-2ba017",
+   "t": "Backup's two minutes out. They pulled over the wrong Santa."
+  },
+  {
+   "call": "bank-heist",
+   "who": "narrator",
+   "k": "narrator/paid-leave-police-department-critical-in-6ae719",
+   "t": "Paid Leave Police Department. Critical incident briefing. On December 23rd, at approximately 4:47 p.m., an officer responded to a robbery in progress at the Petty Cash Credit Union on Market Street. The robbery had been in progress for some time. The following video was captured by the officer's body-worn camera. It may contain graphic content."
+  },
+  {
+   "call": "bank-heist",
+   "who": "officer",
+   "k": "officer/theres-an-alarm-going-at-the-cd55b9",
+   "t": "There's an alarm going at the station and you're all dressed as Santa. That's why I'm here. Put the guns down."
+  },
   {
    "call": "real-third-time-today",
    "who": "b-real-third-time-today-desk",

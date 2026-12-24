@@ -40,6 +40,14 @@ export function createPieceSounds(): {
         if (s.set === 'buzz') sfx.trimmer(p.pos);
         else if (s.set === 'knock') sfx.breadKnock(p.pos);
         else if (s.set === 'bell') sfx.shopBell(p.pos);
+        // A safe on a timer: it beeps, then the bolts and the heavy door. A dye pack: a bang and a long hiss.
+        if (p.params?.model === 'bankSafe' && s.set === 'open') {
+          sfx.fob(p.pos);
+          sfx.door(p.pos, 'gate', true);
+        } else if (p.params?.model === 'dyeBag' && s.set === 'burst') {
+          sfx.boom(p.pos);
+          sfx.fireOut(p.pos);
+        }
         if (p.params?.model !== 'parkedCar') continue;
         if (s.set === 'flash') sfx.fob(p.pos);
         else if (s.set === 'shut') sfx.door(p.pos, 'door', false);
