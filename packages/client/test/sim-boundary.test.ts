@@ -253,8 +253,10 @@ const ALLOWED = new Set([
 
 /** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films, others.ts sends for an ambulance. */
 const PREVIEW_ONLY: Record<string, string[]> = {
-  '../src/preview/fire.ts': ['lightFire'],
+  '../src/preview/fire.ts': ['lightFire', 'doomCrew'],
   '../src/preview/others.ts': ['stepAll', 'lightFire', 'issueCommand'],
+  // The staged menu films: poses it makes itself, no world.
+  '../src/preview/menuFilm.ts': ['POSE_KEYS', 'pose'],
 };
 /** Preview pages that stand their own practice officer somewhere before filming. Never the game's own files. */
 const PREVIEW_STAGES = ['../src/preview/fleet.ts'];

@@ -265,7 +265,8 @@ export type Screen =
   | 'locker'
   | 'shift'
   | 'cases'
-  | 'real';
+  | 'real'
+  | 'training';
 const SCREENS: readonly Screen[] = [
   'home',
   'calls',
@@ -278,6 +279,15 @@ const SCREENS: readonly Screen[] = [
   'shift',
   'cases',
   'real',
+  'training',
+];
+
+/** The tabs across the top of Pick a call, each one its own screen. */
+const PICK_TABS: readonly (readonly [Screen, string])[] = [
+  ['real', 'Real Calls'],
+  ['cases', 'Case Board'],
+  ['calls', 'Everyday'],
+  ['training', 'Training & chase'],
 ];
 
 const PLAYER_DRIVERS: readonly DriverMode[] = ['asHappened', 'random'];
@@ -341,13 +351,13 @@ export type Menu = {
   readonly visible: boolean;
   /** Tells the title screen whether the ride-along has been done: new players see it first, with a NEW tag. */
   setRideAlongDone(done: boolean): void;
-  /** Tells the Play screen whether the next Patrol Shift is the player's first (a shorter one). */
+  /** Tells the title screen and the shift's options whether the next Patrol Shift is the player's first (a shorter one). */
   setFirstShift(first: boolean): void;
 };
 
 /**
  * Wires the static menu markup in index.html to the settings object. The title screen leads to
- * Play (pick a call), Patrol Shift, Co-op, Settings and Controls. The developer menu (editor, quick
+ * Start shift (one click, with its Options beside it), Pick a call (four tabs), Co-op, Career and Settings. The developer menu (editor, quick
  * starts, test settings) is hidden from players: the ` key or Ctrl+Shift+D opens it, `?dev` in
  * the address or its own toggle puts a Developer button on the title screen.
  */
@@ -358,6 +368,7 @@ export function bindMenu(
   onStart: () => void,
   onQuickStart: (missionId: string) => void,
   onRideAlong: () => void,
+  onShift: () => void,
   graphics: GraphicsInfo,
   coopCases?: CoopCases,
 ): Menu {
@@ -365,11 +376,23 @@ export function bindMenu(
   const pickMission = bindMissions(incidents, settings, onChange);
   const sections = SCREENS.map((name) => menu.querySelector<HTMLElement>(`section[data-screen=${name}]`)!);
   bindSettingsTabs(menu.querySelector<HTMLElement>('section[data-screen=settings]')!);
+  menu.querySelectorAll('.pickTabs').forEach((nav) => {
+    const here = nav.closest<HTMLElement>('section')!.dataset.screen;
+    for (const [to, name] of PICK_TABS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.go = to;
+      b.textContent = name;
+      if (to === here) b.setAttribute('aria-current', 'page');
+      nav.append(b);
+    }
+  });
   const devFromUrl = new URLSearchParams(location.search).has('dev');
   const devNav = $('devNavBtn');
   const showDevNav = () => (devNav.hidden = !(settings.devButton || devFromUrl));
   showDevNav();
   let screen: Screen = 'home';
+  const tabbed = (s: Screen) => PICK_TABS.some(([t]) => t === s);
   function go(next: Screen): void {
     const from = screen;
     screen = next;
@@ -385,8 +408,11 @@ export function bindMenu(
     const sec = sections[SCREENS.indexOf(next)]!;
     const target =
       next === 'home'
-        ? (sec.querySelector<HTMLElement>(`[data-go=${from}]`) ?? sec.querySelector<HTMLElement>('.navBtn'))
-        : sec.querySelector<HTMLElement>('.back');
+        ? (sec.querySelector<HTMLElement>(`[data-go=${tabbed(from) ? 'real' : from}]`) ??
+          sec.querySelector<HTMLElement>('.navBtn'))
+        : tabbed(next) && tabbed(from)
+          ? sec.querySelector<HTMLElement>('.pickTabs [aria-current]')
+          : sec.querySelector<HTMLElement>('.back');
     if (!menu.hidden) target?.focus({ preventScroll: true });
   }
   // Polish: a quiet tick on hover and a click on press, for every menu button.
@@ -409,7 +435,7 @@ export function bindMenu(
       go(screen === 'dev' ? 'home' : 'dev');
     } else if (e.key === 'Escape' && screen !== 'home') {
       e.preventDefault();
-      // Back one level (Controls to Settings, Locker to Career, a single call to Play).
+      // Back one level (Controls to Settings, Locker to Career).
       const back = sections[SCREENS.indexOf(screen)]!.querySelector<HTMLElement>('.back');
       go((back?.dataset.go as Screen | undefined) ?? 'home');
     }
@@ -567,27 +593,22 @@ export function bindMenu(
   $('startBtn').addEventListener('click', onStart);
   const ride = $('rideBtn');
   ride.addEventListener('click', onRideAlong);
-  // New players: Play starts the ride-along first; after that it opens the Play screen.
+  // New players: Start shift goes on the ride-along first; after that it starts a Patrol Shift.
   const playBtn = $('playBtn');
   let rideDone = false;
-  playBtn.addEventListener(
-    'click',
-    (e) => {
-      if (rideDone) return;
-      e.stopPropagation();
-      onRideAlong();
-    },
-    true,
-  );
+  playBtn.addEventListener('click', () => (rideDone ? onShift() : onRideAlong()));
+  let shiftLine = 'Thirty minutes on patrol';
   const setRideAlongDone = (done: boolean) => {
     rideDone = done;
     playBtn.querySelector<HTMLElement>('.newTag')!.hidden = done;
     playBtn.querySelector('#playNote')!.lastChild!.textContent = done
-      ? 'Patrol Shift, single calls, ride-along'
+      ? shiftLine
       : ' Starts with a ride-along';
   };
   setRideAlongDone(false);
   const setFirstShift = (first: boolean) => {
+    shiftLine = first ? 'Fifteen minutes, to start' : 'Thirty minutes on patrol';
+    setRideAlongDone(rideDone);
     $('shiftNote').textContent = first
       ? 'Your first shift is a short one: fifteen minutes on the open map, and dispatch has an easy call for you almost at once. After that, calls come when they come and you decide how bad the night gets.'
       : 'Thirty minutes on the open map. Dispatch sends calls, you decide how bad the night gets.';
