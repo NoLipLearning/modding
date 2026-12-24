@@ -45,6 +45,8 @@ const CAST_EDGE = 0.25;
 /** This far under the voice a take is dead air (or its hiss), and a sound shorter than this many hundredths is a click. */
 const CAST_SILENCE_DB = -36;
 const CLICK = 3;
+/** Unless it is this strong: the t or k that ends a word can be a burst that short. */
+const BURST_DB = -28;
 /** Kept on each side of a person's own take, for the breath and the ring of the voice. */
 const CAST_PAD = 0.08;
 /** Sound cards write clips in blocks: ffmpeg's length can be this much past the last sample it hands over. */
@@ -304,7 +306,7 @@ async function voicedLevel(file: string): Promise<Heard | null> {
     for (let j = i; j < i + step; j++) e += w[j]! * w[j]!;
     on = e / step > floor ? on + 1 : 0;
     if (on === CLICK) for (let k = CLICK - 1; k > 0; k--) loud.push(i - k * step);
-    if (on >= CLICK) loud.push(i);
+    if (on >= CLICK || e / step > mean * 10 ** (BURST_DB / 10)) loud.push(i);
   }
   return {
     level: 10 * Math.log10(mean),
