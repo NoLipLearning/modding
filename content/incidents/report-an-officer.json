@@ -439,6 +439,53 @@
               "acting": "mockShock, fling"
             }
           ],
+          "next": "finally_3"
+        },
+        {
+          "id": "finally_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You've been here since nine?",
+                "say": "You've been here since nine?",
+                "acting": "driver:furious",
+                "next": "finally_3a"
+              },
+              {
+                "label": "Three, Sarge?",
+                "say": "Three, Sarge?",
+                "acting": "neighbor:proud",
+                "next": "finally_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "finally_3a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I brought a chair!",
+              "acting": "furious"
+            }
+          ],
+          "next": "finally_3z"
+        },
+        {
+          "id": "finally_3b",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "It's been a long complaint.",
+              "acting": "proud"
+            }
+          ],
+          "next": "finally_3z"
+        },
+        {
+          "id": "finally_3z",
+          "steps": [],
           "next": "hi"
         },
         {
@@ -469,22 +516,84 @@
         },
         {
           "id": "hi",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's going on, sir?",
+                "say": "What's going on, sir?",
+                "acting": "driver:proud",
+                "next": "hi_1"
+              },
+              {
+                "label": "How many pages is that?",
+                "say": "How many pages is that?",
+                "acting": "driver:proud",
+                "next": "hi_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hi_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "What's going on, sir?",
-              "acting": "driver:proud"
+              "who": "driver",
+              "say": "Nine! Both sides!",
+              "acting": "proud"
             },
+            {
+              "who": "officer",
+              "say": "What's it about?"
+            }
+          ],
+          "next": "hi_1"
+        },
+        {
+          "id": "hi_1",
+          "steps": [
             {
               "who": "driver",
               "say": "I want to report an officer!",
               "acting": "proud, chinUp"
-            },
+            }
+          ],
+          "next": "hi_2"
+        },
+        {
+          "id": "hi_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. Slow down for me, and tell me what happened",
+                "say": "Okay. Slow down for me, and tell me what happened.",
+                "acting": "driver:deadpan, neighbor:amused",
+                "next": "hi_3"
+              },
+              {
+                "label": "Which officer?",
+                "say": "Which officer?",
+                "acting": "driver:furious",
+                "next": "hi_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hi_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Okay. Slow down for me, and tell me what happened.",
-              "acting": "driver:deadpan, neighbor:amused"
-            },
+              "who": "driver",
+              "say": "I'm getting to that!",
+              "acting": "furious"
+            }
+          ],
+          "next": "hi_4"
+        },
+        {
+          "id": "hi_3",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -492,7 +601,13 @@
                 "to": "officer",
                 "secs": 5
               }
-            },
+            }
+          ],
+          "next": "hi_4"
+        },
+        {
+          "id": "hi_4",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -506,12 +621,33 @@
             },
             {
               "wait": 2
-            },
-            {
-              "who": "officer",
-              "say": "Does what?",
-              "acting": "driver:lightbulb"
-            },
+            }
+          ],
+          "next": "hi_7"
+        },
+        {
+          "id": "hi_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Does what?",
+                "say": "Does what?",
+                "acting": "driver:lightbulb",
+                "next": "hi_8"
+              },
+              {
+                "label": "What'd he do?",
+                "say": "What'd he do?",
+                "acting": "driver:furious",
+                "next": "hi_8"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hi_8",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -529,7 +665,60 @@
               "who": "driver",
               "say": "That! That face! He had that same face!",
               "acting": "alarmed, point, headBack"
+            }
+          ],
+          "next": "hi_11"
+        },
+        {
+          "id": "hi_11",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I might need to see it again",
+                "say": "I might need to see it again",
+                "acting": "driver:furious",
+                "next": "hi_11a"
+              },
+              {
+                "label": "What's wrong with it?",
+                "say": "What's wrong with it?",
+                "acting": "driver:furious, neighbor:amused",
+                "next": "hi_11b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hi_11a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Just keep doing what you're doing!",
+              "acting": "furious"
+            }
+          ],
+          "next": "hi_11z"
+        },
+        {
+          "id": "hi_11b",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "Can I say?",
+              "acting": "amused"
             },
+            {
+              "who": "driver",
+              "say": "It's smug!",
+              "acting": "furious"
+            }
+          ],
+          "next": "hi_11z"
+        },
+        {
+          "id": "hi_11z",
+          "steps": [
             {
               "who": "neighbor",
               "say": "Wow.",
@@ -566,7 +755,33 @@
               "who": "driver",
               "say": "I don't need his name! I'd know him anywhere!",
               "acting": "defiant, chop"
-            },
+            }
+          ],
+          "next": "who_1"
+        },
+        {
+          "id": "who_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Tall guy?",
+                "say": "Tall guy?",
+                "acting": "driver:furious, neighbor:amused",
+                "next": "who_1z"
+              },
+              {
+                "label": "Would you know him if you saw him?",
+                "say": "Would you know him if you saw him?",
+                "acting": "driver:furious",
+                "next": "who_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "who_1z",
+          "steps": [
             {
               "who": "neighbor",
               "say": "Would you?",
@@ -608,12 +823,50 @@
               "who": "driver",
               "say": "A little bit! The back of it! One tire was on there!",
               "acting": "embarrassed, pinch, count@One tire"
-            },
+            }
+          ],
+          "next": "sidewalk_1"
+        },
+        {
+          "id": "sidewalk_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "So you were on the sidewalk",
+                "say": "So you were on the sidewalk.",
+                "acting": "driver:caught",
+                "next": "sidewalk_2"
+              },
+              {
+                "label": "Which tire?",
+                "say": "Which tire?",
+                "acting": "driver:defiant",
+                "next": "sidewalk_1a"
+              },
+              {
+                "label": "So you got a warning",
+                "say": "So you got a warning",
+                "acting": "driver:furious",
+                "next": "sidewalk_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sidewalk_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "So you were on the sidewalk.",
-              "acting": "driver:caught"
-            },
+              "who": "driver",
+              "say": "The back one! The nice one!",
+              "acting": "defiant"
+            }
+          ],
+          "next": "sidewalk_2"
+        },
+        {
+          "id": "sidewalk_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Whose side are you on?",
@@ -636,11 +889,43 @@
               "who": "driver",
               "say": "And then, this is page six, this is the part that got me. I'm sitting there, I'm upset, and I think, you know what, he's just a guy doing his job. So I wave.",
               "acting": "remembering, count@page six, chokingUp@upset, resigned@doing his job, wave@So I wave, neighbor:amused"
-            },
+            }
+          ],
+          "next": "page_2"
+        },
+        {
+          "id": "page_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You waved",
+                "say": "You waved.",
+                "next": "page_3"
+              },
+              {
+                "label": "What kind of wave?",
+                "say": "What kind of wave?",
+                "acting": "driver:hurt",
+                "next": "page_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "page_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You waved."
-            },
+              "who": "driver",
+              "say": "A friendly one! Like this!",
+              "acting": "hurt"
+            }
+          ],
+          "next": "page_3"
+        },
+        {
+          "id": "page_3",
+          "steps": [
             {
               "who": "driver",
               "say": "And he looked right at me! And he drove away!",
@@ -653,12 +938,61 @@
               "who": "neighbor",
               "say": "That's cold.",
               "acting": "deadpan, shake"
-            },
+            }
+          ],
+          "next": "page_6"
+        },
+        {
+          "id": "page_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Maybe he didn't see you",
+                "say": "Maybe he didn't see you.",
+                "acting": "driver:offended",
+                "next": "page_7"
+              },
+              {
+                "label": "And you waited this long to come in?",
+                "say": "And you waited this long to come in?",
+                "acting": "driver:hurt",
+                "next": "page_6a"
+              },
+              {
+                "label": "What was the cake for?",
+                "say": "What was the cake for?",
+                "acting": "driver:hurt",
+                "next": "page_6b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "page_6a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Maybe he didn't see you.",
-              "acting": "driver:offended"
-            },
+              "who": "driver",
+              "say": "It takes a while to write nine pages!",
+              "acting": "hurt"
+            }
+          ],
+          "next": "page_7"
+        },
+        {
+          "id": "page_6b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It was mine! It was for me!",
+              "acting": "hurt"
+            }
+          ],
+          "next": "page_7"
+        },
+        {
+          "id": "page_7",
+          "steps": [
             {
               "who": "driver",
               "say": "He was this far away! I had the window down!",
@@ -708,7 +1042,33 @@
             },
             {
               "wait": 3
-            },
+            }
+          ],
+          "next": "hand_4"
+        },
+        {
+          "id": "hand_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "That's",
+                "say": "That's",
+                "acting": "neighbor:amused",
+                "next": "hand_4z"
+              },
+              {
+                "label": "It could be anybody",
+                "say": "It could be anybody",
+                "acting": "neighbor:amused",
+                "next": "hand_4z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hand_4z",
+          "steps": [
             {
               "act": {
                 "who": "neighbor",
@@ -798,11 +1158,49 @@
               "who": "driver",
               "say": "It's you!",
               "acting": "mockShock, headBack"
-            },
+            }
+          ],
+          "next": "youre_3"
+        },
+        {
+          "id": "youre_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah",
+                "say": "Yeah.",
+                "next": "youre_4"
+              },
+              {
+                "label": "Hi",
+                "say": "Hi",
+                "acting": "driver:furious",
+                "next": "youre_4"
+              },
+              {
+                "label": "How was the cake?",
+                "say": "How was the cake?",
+                "acting": "driver:furious, neighbor:amused",
+                "next": "youre_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "youre_3b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Yeah."
-            },
+              "who": "driver",
+              "say": "It was dry!",
+              "acting": "furious"
+            }
+          ],
+          "next": "youre_6"
+        },
+        {
+          "id": "youre_4",
+          "steps": [
             {
               "who": "driver",
               "say": "You've been standing there! You let me do the whole goddamn face!",
@@ -812,7 +1210,13 @@
               "who": "officer",
               "say": "I didn't know it was me till the cake.",
               "acting": "driver:offended, neighbor:amused"
-            },
+            }
+          ],
+          "next": "youre_6"
+        },
+        {
+          "id": "youre_6",
+          "steps": [
             {
               "who": "driver",
               "say": "You can't take a complaint about you! That's a, is he allowed to do that?",
@@ -884,12 +1288,44 @@
               "who": "driver",
               "say": "I'd have to redo page six.",
               "acting": "dreading, exhausted"
-            },
+            }
+          ],
+          "next": "sorry_6"
+        },
+        {
+          "id": "sorry_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You want a pen?",
+                "say": "You want a pen?",
+                "acting": "driver:chokingUp",
+                "next": "sorry_7"
+              },
+              {
+                "label": "You could just write that part on the back",
+                "say": "You could just write that part on the back",
+                "acting": "driver:hopeful",
+                "next": "sorry_6a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sorry_6a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You want a pen?",
-              "acting": "driver:chokingUp"
-            },
+              "who": "driver",
+              "say": "The back's full.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "sorry_9"
+        },
+        {
+          "id": "sorry_7",
+          "steps": [
             {
               "who": "driver",
               "say": "No. You know what, no. Just, next time.",
@@ -899,7 +1335,13 @@
               "who": "officer",
               "say": "Yeah. Next time.",
               "acting": "driver:relieved"
-            },
+            }
+          ],
+          "next": "sorry_9"
+        },
+        {
+          "id": "sorry_9",
+          "steps": [
             {
               "who": "driver",
               "say": "What do I do with the rest of it? It's nine pages.",
@@ -950,12 +1392,47 @@
             },
             {
               "wait": 2
+            }
+          ],
+          "next": "still_6"
+        },
+        {
+          "id": "still_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. I didn't see it. I would've waved",
+                "say": "Okay. I didn't see it. I would've waved.",
+                "acting": "driver:suspicious",
+                "next": "still_7"
+              },
+              {
+                "label": "I'll wave right now, if you want",
+                "say": "I'll wave right now, if you want",
+                "acting": "driver:embarrassed",
+                "next": "still_6a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "still_6a",
+          "steps": [
+            {
+              "wait": 1
             },
             {
-              "who": "officer",
-              "say": "Okay. I didn't see it. I would've waved.",
-              "acting": "driver:suspicious"
-            },
+              "who": "driver",
+              "say": "Well, now it's weird.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "still_9"
+        },
+        {
+          "id": "still_7",
+          "steps": [
             {
               "who": "driver",
               "say": "Would you?",
@@ -965,7 +1442,13 @@
               "who": "officer",
               "say": "Probably. Yeah.",
               "acting": "driver:relieved"
-            },
+            }
+          ],
+          "next": "still_9"
+        },
+        {
+          "id": "still_9",
+          "steps": [
             {
               "who": "driver",
               "say": "Okay. Well. That's all you had to say.",
@@ -992,12 +1475,33 @@
               "who": "driver",
               "say": "This is page ten! You're making a page ten!",
               "acting": "furious, count, bragging@page ten!"
-            },
-            {
-              "who": "officer",
-              "say": "You can sit down and be quiet, or you can go home.",
-              "acting": "driver:sulking"
-            },
+            }
+          ],
+          "next": "leave_3"
+        },
+        {
+          "id": "leave_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You can sit down and be quiet, or you can go home",
+                "say": "You can sit down and be quiet, or you can go home.",
+                "acting": "driver:sulking",
+                "next": "leave_4"
+              },
+              {
+                "label": "There's a chair. Sit. Breathe",
+                "say": "There's a chair. Sit. Breathe",
+                "acting": "driver:sulking",
+                "next": "leave_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "leave_4",
+          "steps": [
             {
               "wait": 2
             },

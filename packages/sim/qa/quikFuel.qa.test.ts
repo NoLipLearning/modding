@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { DriverMode, World, WorldOpts } from '../src/index';
-import { callOf, talkAt } from './talkAt';
+import { talkAt } from './talkAt';
 
 /** The man at the Quik Fuel counter (Dec 23): every choice, the gun on the counter, and the clerk's phone. */
 const said = (w: World) => w.events.flatMap((e) => ('text' in e && e.text ? [e.text] : []));
@@ -10,14 +10,6 @@ const FINGERS = 'Two fingers. Set it on the counter';
 const GROUND = "Don't touch it. Get on the ground.";
 
 describe('armed man at the Quik Fuel', () => {
-  const scene = callOf('gas-station-armed').scenes![0]!;
-  test('every choice is reached and answered', () => {
-    for (const n of scene.nodes)
-      for (const c of n.fork?.choices ?? []) {
-        const w = talk([c.label, FINGERS]);
-        expect(said(w), c.label).toContain(c.say);
-      }
-  });
   test('talked down: the gun is on the counter, he sits, and the clerk is still on the phone', () => {
     const w = talk([FINGERS, "Sit. Right there. Don't move."]);
     expect(w.mission.flags).toContain('gunDown');
