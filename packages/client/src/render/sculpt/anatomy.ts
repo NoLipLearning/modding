@@ -66,7 +66,12 @@ export type SegmentName =
   | 'kneeR';
 
 /** Slot of the last sample (set as a side effect so sampling never allocates). */
-export const out = { slot: 0 };
+export const out = {
+  slot: 0,
+  /** How far this spot is from the hair, beard or neckline here, and from the skin: their edge is where they meet. */
+  over: 1,
+  skin: 1,
+};
 /** On while the clothes' picture is made (paint.ts): threads and edges too thin for the sculpt show then. */
 export const fine = { on: false };
 /** Is `d` (from the middle of a seam) on one of its two rows of stitches? `along` breaks them into threads. */
@@ -148,13 +153,16 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
     head = smin(head, ell(mx, my, mz, 0, 1.588, 0.02, 0.05, 0.03, 0.055), 0.03); // a soft second chin
     head = smin(head, sph(mx, my, mz, 0, 1.66, 0.118, 0.022), 0.012); // noses keep growing
   }
-  head = smin(head, ell(ax, my, mz, 0.1, 1.682, -0.006, 0.016, 0.033, 0.024), 0.008); // ears
+  // Ears; long hair hides them, or their tips stick out of it.
+  if (!(f && v.hair === 'long'))
+    head = smin(head, ell(ax, my, mz, 0.1, 1.682, -0.006, 0.016, 0.033, 0.024), 0.008);
 
   // Hair, hat and beard share the head's frame.
   let hair = 1e9;
   // A clear hairline: low at the temples and the back, high over the forehead.
   const line = 1.758 - ax * ax * 7;
-  const cut = -(my - line) - (mz < 0.045 ? 0.06 : 0) - (mz < -0.02 ? 0.06 : 0);
+  const over = line - my;
+  const cut = Math.min(over, Math.max(over - 0.06, mz - 0.045), Math.max(over - 0.12, mz + 0.02));
   if (v.hair === 'short' || v.hair === 'long' || v.hair === 'bun')
     hair = Math.max(ell(mx, my, mz, 0, 1.732, -0.016, 0.111, 0.116, 0.123), cut);
   else if (v.hair === 'buzz') hair = Math.max(ell(mx, my, mz, 0, 1.708, -0.006, 0.103, 0.118, 0.113), cut);
@@ -235,6 +243,8 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   const dHat = hat * HK;
   const dBeard = beard * HK;
   const d = Math.min(skin, dHair, dHat, dBeard);
+  out.over = Math.min(dHair, dHat, dBeard);
+  out.skin = skin;
   if (d > 0.05) {
     out.slot = Slot.skin;
     return d;
@@ -373,6 +383,10 @@ function trunk(x: number, y: number, z: number, v: Variant): number {
   return t;
 }
 
+/** One shape in front of `at`, another behind it, with a clean edge where the two meet. */
+const frontBack = (z: number, at: number, front: number, back: number) =>
+  Math.min(Math.max(front, at - z), Math.max(back, z - at));
+
 /**
  * The neck opening of a woman's top: negative inside it (bare skin), else the distance to its edge
  * (Eric, Dec 23: "women's shirts being more women like").
@@ -380,17 +394,17 @@ function trunk(x: number, y: number, z: number, v: Variant): number {
 function opening(ax: number, y: number, z: number, cut: Neckline): number {
   switch (cut) {
     case 'v':
-      return z < -0.03 ? 1.565 - y : Math.max((ax - 0.012 - (y - 1.425) * 0.72) * 0.81, 1.42 - y);
+      return frontBack(z, -0.03, Math.max((ax - 0.012 - (y - 1.425) * 0.72) * 0.81, 1.42 - y), 1.565 - y);
     case 'blouse':
-      return z < -0.03 ? 1.58 - y : Math.max((ax - 0.008 - (y - 1.45) * 0.62) * 0.85, 1.445 - y);
+      return frontBack(z, -0.03, Math.max((ax - 0.008 - (y - 1.45) * 0.62) * 0.85, 1.445 - y), 1.58 - y);
     case 'scoop':
-      return z < -0.03 ? 1.56 - y : (Math.hypot(ax / 0.125, (y - 1.6) / 0.165) - 1) * 0.125;
+      return frontBack(z, -0.03, (Math.hypot(ax / 0.125, (y - 1.6) / 0.165) - 1) * 0.125, 1.56 - y);
     case 'square':
-      return z < -0.03 ? 1.55 - y : Math.max(ax - 0.118, 1.462 - y);
+      return frontBack(z, -0.03, Math.max(ax - 0.118, 1.462 - y), 1.55 - y);
     case 'tank':
       // Straps: the neck and the arm holes are both cut away.
       return Math.min(
-        z < -0.02 ? 1.53 - y : (Math.hypot(ax / 0.105, (y - 1.6) / 0.15) - 1) * 0.105,
+        frontBack(z, -0.02, (Math.hypot(ax / 0.105, (y - 1.6) / 0.15) - 1) * 0.105, 1.53 - y),
         Math.max(0.158 + Math.max(0, 1.5 - y) * 0.9 - ax, 1.4 - y),
       );
     case 'off':
@@ -413,6 +427,8 @@ function shirtSdf(x: number, y: number, z: number, v: Variant, t: number): numbe
   const cut = v.neckline;
   if (cut) {
     const o = opening(ax, y, z, cut);
+    out.over = -o;
+    out.skin = 0;
     if (o < 0) {
       out.slot = Slot.skin;
       return t + Math.min(0.008, -o); // skin lies a little under the cloth

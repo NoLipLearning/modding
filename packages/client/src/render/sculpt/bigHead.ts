@@ -154,7 +154,7 @@ export function bigHead(
   kind: BigKind,
   hairy: boolean,
   head: (x: number, y: number, z: number) => number,
-  out: { slot: number },
+  out: { slot: number; over: number; skin: number },
 ): number {
   const s = SHAPES[kind];
   const w = widthAt(s, y);
@@ -163,12 +163,16 @@ export function bigHead(
   const k = Math.min(1, w, s.tall, dz);
   let d = head(x / w, up, z / dz) * k;
   let slot = out.slot;
+  out.over *= k;
+  out.skin *= k;
   const ax = Math.abs(x);
   if (d > 0.14) return d;
   // Hair and beards in thick locks, combed down from the crown.
   if (hairy && (slot === Slot.hair || slot === Slot.hairDim)) {
     const turn = Math.atan2(x, y < 0.12 ? z + 0.12 : z);
-    d += 0.0042 * Math.sin(turn * 21 + Math.sin(y * 34) * 1.3) * Math.min(1, Math.hypot(x, z) / 0.06);
+    const lock = 0.0042 * Math.sin(turn * 21 + Math.sin(y * 34) * 1.3) * Math.min(1, Math.hypot(x, z) / 0.06);
+    d += lock;
+    out.over += lock;
   }
 
   // Skin that grows out of the head: jowls, chin, brow ridge, eyeballs behind the lids, ears.
@@ -206,6 +210,7 @@ export function bigHead(
     -ell(ax, y, z, ex + 0.02, 0.168, 0.026 * e, 0.018 * e, 0.032 * e, 0.024 * e),
   );
   skin = smin(skin, ear, 0.01);
+  out.skin = Math.min(out.skin, skin);
   // A mouth cannot open through a wall of cheek: the drawn one sits in a slight hollow.
   if (slot === Slot.hair || slot === Slot.hairDim || slot === Slot.hat) {
     if (skin < d) {

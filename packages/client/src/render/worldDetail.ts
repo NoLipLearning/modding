@@ -10,7 +10,7 @@ import { BUSH, Scatter, addBin, addChainLink, addHydrant, addMailbox, addPlanter
 import { slabTex } from './worldTex';
 import { itemParts, type ItemKind } from './itemModels';
 import { metreBox } from './batch';
-import { seededRng, type Level } from '@ci/shared';
+import { levelGeometry, seededRng, type Level } from '@ci/shared';
 import { std } from './materials';
 
 /**
@@ -23,6 +23,16 @@ export type WorldDetail = {
   /** Flickers porch lights and TV windows. `t` is mission time in seconds. */
   update(t: number): void;
 };
+
+/** The windows in the front wall of a walk-in house, from its middle: where, and how big. */
+export function frontWindows(level: Level, at: { x: number; z: number }, w: number, d: number) {
+  return levelGeometry(level)
+    .glass.filter(
+      (g) =>
+        g.half.x < 0.02 && Math.abs(g.center.x - at.x - w / 2) < 0.4 && Math.abs(g.center.z - at.z) < d / 2,
+    )
+    .map((g) => ({ wz: g.center.z - at.z, wy: g.center.y, wide: g.half.z * 2, high: g.half.y * 2 }));
+}
 
 const canvasTex = (w: number, h: number, paint: (x: CanvasRenderingContext2D) => void) => {
   const c = document.createElement('canvas');
@@ -387,34 +397,27 @@ export function buildWorldDetail(
     }
     const f: Frame = { x: p.pos.x, y: p.pos.y, z: p.pos.z, ry: 0 };
     const fx = prm.w / 2;
-    const wins = prm.windows.map(([wz, wy]) => ({ wz, wy, own: true }));
-    // Extra windows so the face isn't a single lit square.
-    for (const wz of [-2.9, 3.0])
-      if (!wins.some((w) => Math.abs(w.wz - wz) < 1.4)) wins.push({ wz, wy: 1.8, own: false });
-    for (const [idx, w] of wins.entries()) {
-      const h = hash(p.pos.x, p.pos.z, idx + 1);
+    // Round the holes that are really in the front wall: frames at fixed spots hung beside them.
+    for (const [idx, w] of frontWindows(level, p.pos, prm.w, prm.d).entries()) {
       const frameDepth = fx + 0.035;
-      for (const sz of [-0.55, 0.55]) solid.box(trim, 0.05, 1.08, 0.07, frameDepth, w.wy, w.wz + sz, f);
-      for (const sy of [-0.5, 0.5]) solid.box(trim, 0.05, 0.07, 1.18, frameDepth, w.wy + sy, w.wz, f);
-      if (!w.own) {
-        // Lit warm, TV-blue (flickers), or dark.
-        const glass = h < 0.2 ? tvWin : h < 0.4 ? warmWin : darkGlass;
-        solid.add(glass, new THREE.PlaneGeometry(1.1, 1.0), fx + 0.012, w.wy, w.wz, {
-          frame: f,
-          ry: Math.PI / 2,
-        });
-      }
+      const { wz, wy, wide, high } = w;
+      for (const sz of [-1, 1])
+        solid.box(trim, 0.05, high + 0.08, 0.07, frameDepth, wy, wz + (sz * wide) / 2, f);
+      for (const sy of [-1, 1])
+        solid.box(trim, 0.05, 0.07, wide + 0.07, frameDepth, wy + (sy * high) / 2, wz, f);
       const dressing = hash(p.pos.x, p.pos.z, idx + 9);
       if (dressing < 0.4) {
         // Blind pulled part-way down.
-        const drop = 0.35 + hash(p.pos.z, p.pos.x, idx) * 0.5;
-        solid.add(blindMat, new THREE.PlaneGeometry(1.08, drop), fx + 0.03, w.wy + 0.5 - drop / 2, w.wz, {
+        const drop = high * (0.35 + hash(p.pos.z, p.pos.x, idx) * 0.5);
+        solid.add(blindMat, new THREE.PlaneGeometry(wide, drop), fx + 0.03, wy + high / 2 - drop / 2, wz, {
           frame: f,
           ry: Math.PI / 2,
         });
       } else if (dressing < 0.75) {
         const cm = curtainMats[Math.floor(hash(idx, p.pos.x) * curtainMats.length)]!;
-        for (const sz of [-0.38, 0.38]) solid.box(cm, 0.03, 1.0, 0.3, fx + 0.03, w.wy, w.wz + sz, f);
+        const cloth = wide * 0.27;
+        for (const sz of [-1, 1])
+          solid.box(cm, 0.03, high, cloth, fx + 0.03, wy, wz + (sz * (wide - cloth)) / 2, f);
       }
     }
     // Door step and porch light over the door (z = -1): on, flickering, or dead.
@@ -630,6 +633,9 @@ export function buildWorldDetail(
   void maxAniso;
 
   const lit = litLevel();
+  // Porch lamps that don't flicker are off by day too (they glared at two in the afternoon).
+  bulbOn.emissiveIntensity *= lit;
+  glowOn.opacity *= lit;
   return {
     update(t) {
       const on = (Math.sin(t * 31) * Math.sin(t * 7.3) > -0.25 ? 1 : 0.08) * lit;

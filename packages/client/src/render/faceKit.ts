@@ -491,7 +491,7 @@ const CENTRE = new THREE.Vector3(0, CY, 0.13);
 const SIZE = new THREE.Vector3(SX, SY, 0.17);
 const NO_TURN = new THREE.Euler();
 
-/** The patch of the head's skin the picture lands on (hair, hats and open wounds are left out). */
+/** The patch of the head's skin the picture lands on (hats and open wounds are left out). */
 function wrap(head: FaceHead): THREE.BufferGeometry {
   const src = head.mesh.geometry;
   const position = src.getAttribute('position');
@@ -499,7 +499,13 @@ function wrap(head: FaceHead): THREE.BufferGeometry {
   if (cached) return cached;
   const index = src.getIndex()!;
   const kept: number[] = [];
-  const skinAt = (v: number) => FACE_SLOTS.has(head.slots[v * 3]!);
+  // Over a beard and the low edge of a fringe too, or the hair cuts pieces out of the mouth, brows and eyes.
+  // Not higher: forehead lines don't belong on hair.
+  const hair = (s: number) => s === Slot.hair || s === Slot.hairDim;
+  const skinAt = (v: number) => {
+    const s = head.slots[v * 3]!;
+    return FACE_SLOTS.has(s) || (hair(s) && position.getY(v) < 0.25);
+  };
   for (let i = 0; i < index.count; i += 3) {
     const a = index.getX(i);
     const b = index.getX(i + 1);

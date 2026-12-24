@@ -287,6 +287,9 @@ costs you time, in the form "do this, because that happened".
   Inside `asSuspect` the main suspect and the extra are swapped, so "the other one" has to come from `allSuspects(world)`. Real Calls are not in `voices.ts`: their lines go on the recording list by hand.
 - Hands, arms and what they hold belong together (Dec 24): `HAND_SIZE` (sim `skeleton.ts`) is the one place for how big people's hands are, and
   `AT_WHEEL` with `WHEEL_WRISTS` puts them on the steering wheel, 31 cm ahead of the seat in every vehicle. `handsOnWheel.test` and `holding.test` notice.
+- Hair, beards, cap rims and necklines met the skin in a chewed edge (Dec 24), because each corner of a body was one or the other. `edges.ts`
+  gives every corner its distance to the edge and the shader draws it sharp. A new edge between two colours needs `out.over` and `out.skin`
+  set in `anatomy.ts` and a line in `edges.test`. A jump in the shape's formula (`z < -0.03 ? a : b`) is jagged however it is drawn: use `frontBack`.
 - `everyPartShot.test` shoots at everything that shows, from four sides. A hit zone smaller than the drawn body lets rounds through without a trace.
 - The grocery bag and the medics' bag were free pendulums that nothing kept out of the body (Dec 24): the arm swung them like an empty hand, so they
   flew over the shoulder and sat up to 13 cm in the hip. Preview pictures of somebody standing still looked fine; it only showed on the move.
@@ -296,3 +299,5 @@ costs you time, in the form "do this, because that happened".
   the roof and out of the trunk. Compare the same hit on both, and next to something solid. Anything thrown meets cars with `toss` (sim) and `flopMeets` (client).
 - No x-ray (Eric, Dec 24): anything that points at a person (outline, ring in the video, the word KNIFE) asks `packages/sim/src/sight.ts` first. A
   check on one point of a hand flickers, because the own hip covers it: look at the whole hand and what it holds. `noXray.test.ts` keeps it so.
+- Things drawn on a wall ask where the wall's holes are (`levelGeometry(level).glass`), never fixed spots, and a lamp outside a door is
+  `nightOnly` (Dec 24, `houseFront.test.ts`): a call by day had window frames beside its windows and a porch lamp glaring at 2 PM.

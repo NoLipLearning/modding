@@ -207,7 +207,8 @@
     "x": 10.4,
     "y": 2.6,
     "z": 7.45
-   }
+   },
+   "nightOnly": true
   }
  ],
  "ground": "plain",

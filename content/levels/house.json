@@ -161,7 +161,8 @@
     "x": 9.5,
     "y": 2.5,
     "z": 2.2
-   }
+   },
+   "nightOnly": true
   },
   {
    "id": "kitchenLight",
