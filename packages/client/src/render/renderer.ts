@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { drawScales, outputScale, type QualityPreset } from '../quality';
+import { setBodyExposure } from './bodyLight';
 import { createBodycamPass, type PostParams } from './bodycamPass';
 
 /**
@@ -76,6 +77,7 @@ export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset
       pass.resetExposure();
     },
     render(scene, camera, post, dt) {
+      setBodyExposure(self.exposure);
       gl.setRenderTarget(rt);
       gl.render(scene, camera);
       self.exposure = pass.measureExposure(gl, self.exposure, dt);

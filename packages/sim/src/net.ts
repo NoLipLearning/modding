@@ -42,6 +42,8 @@ export type ClientMsg =
   | { t: 'start'; mission?: MissionPick }
   /** Host only: end the call under way for everyone; all go back to the lobby. */
   | { t: 'stop' }
+  /** Out of the call and into the lobby (`on` false), or back in to the same officer. */
+  | { t: 'seat'; on: boolean }
   /** Host only: where the incident video is, so the room watches it together. */
   | { t: 'watch'; state: WatchState }
   | { t: 'input'; input: WireInput }
@@ -293,6 +295,7 @@ export const ClientMsgSchema = z.discriminatedUnion('t', [
   z.object({ t: z.literal('input'), input: WireInputSchema }),
   z.object({ t: z.literal('resync') }),
   z.object({ t: z.literal('stop') }),
+  z.object({ t: z.literal('seat'), on: z.boolean() }),
   z.object({
     t: z.literal('watch'),
     state: z

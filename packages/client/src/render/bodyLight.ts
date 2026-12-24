@@ -19,6 +19,21 @@ export function setBodyLight(on = true): void {
   fill.value = on ? DAY + (NIGHT - DAY) * litLevel() : 0;
 }
 
+/**
+ * How far the bodycam has turned itself up. In a dark street that is a lot, and a face in a lamp or the
+ * flashlight then went past white and lost its eyes and mouth. What people wear and are is rolled off
+ * softly below white instead (from KNEE, never over TOP), with its colour kept.
+ */
+const camera = { value: 0 };
+export function setBodyExposure(exposure: number): void {
+  camera.value = exposure;
+}
+export const KNEE = 0.4;
+export const TOP = 0.75;
+/** The same sum as the shader's: how bright `x` (already times the exposure) may come out. */
+export const rollOff = (x: number): number =>
+  x <= KNEE ? x : KNEE + (TOP - KNEE) * (1 - Math.exp(-(x - KNEE) / (TOP - KNEE)));
+
 /** Puts the bodycam's light on a material only people wear. Call it once, before the first picture. */
 export function bodyLit<T extends THREE.Material>(mat: T): T {
   const before = mat.onBeforeCompile;
@@ -26,14 +41,17 @@ export function bodyLit<T extends THREE.Material>(mat: T): T {
   mat.onBeforeCompile = (s, r) => {
     before.call(mat, s, r);
     s.uniforms.uBodyLight = fill;
+    s.uniforms.uBodyCam = camera;
     s.fragmentShader =
-      'uniform float uBodyLight;\n' +
+      'uniform float uBodyLight, uBodyCam;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `{ float far = length(vViewPosition);
   float d = dot(normalize(normal), normalize(vec3(-.55, .5, .15) + vViewPosition));
   float step3 = .35 + .4 * smoothstep(.05, .09, d) + .25 * smoothstep(.55, .59, d);
-  outgoingLight += diffuseColor.rgb * vec3(1., .93, .84) * uBodyLight * step3 * (1. - smoothstep(2.5, 9., far)); }
+  outgoingLight += diffuseColor.rgb * vec3(1., .93, .84) * uBodyLight * step3 * (1. - smoothstep(2.5, 9., far));
+  float top = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)) * uBodyCam;
+  if (top > ${KNEE.toFixed(3)}) outgoingLight *= (${TOP.toFixed(3)} - ${(TOP - KNEE).toFixed(3)} * exp((${KNEE.toFixed(3)} - top) / ${(TOP - KNEE).toFixed(3)})) / top; }
 #include <opaque_fragment>`,
       );
   };
