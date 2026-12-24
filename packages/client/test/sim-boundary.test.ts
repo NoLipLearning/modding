@@ -63,6 +63,9 @@ const ALLOWED = new Set([
   'rookieBot',
   // Pure: the pose of someone sitting, pointing and so on, for the picture sheet (preview/stage.ts).
   'posed',
+  // Pure: how a medic holds themselves, for the same sheet; and the names of a pose's angles (a constant list).
+  'medicPose',
+  'POSE_KEYS',
   // Pure: lays a talking gesture on a pose the sheet made itself, and how long that gesture takes.
   'layBeat',
   // Pure: gestures over a pose, and the names of medics, firefighters, the handler, passers-by and officers in a frame.

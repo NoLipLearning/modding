@@ -483,7 +483,7 @@ if (show === 'bags') {
   });
   const list = who.filter((_, i) => !q.get('only') || q.get('only')!.split(',').includes(String(i)));
   const cam = new THREE.PerspectiveCamera(24, 1, 0.05, 40);
-  for (const w of who) w.v.root.visible = list.includes(w);
+  for (const one of who) one.v.root.visible = list.includes(one);
   const hug = !!q.get('hug');
   const SIDES = ([[-1, 0], [0, 1], [0, -1], [1, 0]]).slice(0, Number(q.get('sides') ?? 4)); // prettier-ignore
   Object.assign(window, {
