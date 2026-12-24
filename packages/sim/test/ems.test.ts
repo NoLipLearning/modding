@@ -48,8 +48,10 @@ describe('E.M.S.', () => {
     expect(runUntil(w, () => has(w, 'emsArrived'), 30)).toBe(true);
     expect(amb.siren).toBe(false);
     expect(w.frames.at(-1)!.ems!.medics).toHaveLength(2);
-    expect(w.frames.at(-1)!.ems!.gurney).not.toBeNull();
+    // The stretcher is still inside: it comes out of the back once the doors are open.
+    expect(w.frames.at(-1)!.ems!.gurney).toBeNull();
     expect(runUntil(w, () => w.ems!.held, 60)).toBe(true);
+    expect(w.frames.at(-1)!.ems!.gurney).not.toBeNull();
     const treat = w.events.find((e) => e.type === 'emsTreat');
     expect(treat).toMatchObject({ patient: 'driver', outcome: 'transport' });
     run(w, 2);

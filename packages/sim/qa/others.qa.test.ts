@@ -226,7 +226,10 @@ describe('the medics and their stretcher', () => {
       // How far a body 15 cm deep reaches into a stretcher 2.08 m long and 66 cm wide.
       const lead = at(e.medics[0]!);
       if (!e.medics[0]!.gone && Math.min(1.19 - lead.along, 0.48 - lead.side) > 0.05) inside++;
-      if (e.phase !== 'board') expect(at(e.medics[1]!).along).toBeGreaterThan(1.3);
+      // The other one is at its handles, or has let go of it to help; either way never in it.
+      const other = at(e.medics[1]!);
+      if (e.phase !== 'board' && Math.min(1.19 - other.along, 0.48 - other.side) > 0.05) inside++;
+      if (e.grip && e.phase !== 'board') expect(other.along).toBeGreaterThan(1.3);
     }
     expect(loaded).toBe(true);
     // Brushing past as it swings round is all right; walking along inside it is not.

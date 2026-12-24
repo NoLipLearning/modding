@@ -1,4 +1,4 @@
-import { heightAt, levelGeometry, type Aabb2, type Level } from '@ci/shared';
+import { heightAt, hilly, levelGeometry, type Aabb2, type Level } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { bandaging, limping } from './officerWounds';
 import { DT, type Officer, type PlayerInput, type World } from './types';
@@ -118,7 +118,7 @@ export function updateJump(world: World, input: PlayerInput, big = false): boole
   }
   const floor = groundAt(world, o.pos.x, o.pos.z, o.pos.y);
   // Walking downhill the feet stay on the slope instead of hopping down it.
-  if (world.level.terrain && j.vy <= 0 && o.pos.y > floor && o.pos.y - floor < DOWNHILL) o.pos.y = floor;
+  if (hilly(world.level) && j.vy <= 0 && o.pos.y > floor && o.pos.y - floor < DOWNHILL) o.pos.y = floor;
   const onGround = o.pos.y <= floor + 1e-3 && j.vy <= 0;
   j.air = onGround ? 0 : j.air + DT;
   const wants = j.buf <= JUMP.buffer;

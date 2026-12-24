@@ -1,4 +1,4 @@
-import type { Vec3 } from '@ci/shared';
+import { heightAt, type Vec3 } from '@ci/shared';
 import { HANDLER, dropPerson } from './bodies';
 import { hitCivilian } from './combat';
 import { driverSay, dropGun, setState } from './driver/actions';
@@ -62,7 +62,8 @@ const onFeet = (d: Driver): boolean =>
 /** Everybody standing out in the open, by the id a round finds them by (`suspect:0` and `officer:0` too). */
 export function onFoot(world: World): OnFoot[] {
   const out: OnFoot[] = [];
-  const add = (kind: Kind, i: number, id: string, pos: Vec3) => pos.y < 0.9 && out.push({ kind, i, id, pos });
+  const add = (kind: Kind, i: number, id: string, pos: Vec3) =>
+    pos.y - heightAt(world.level, pos.x, pos.z) < 0.9 && out.push({ kind, i, id, pos });
   if (!world.opts.patrol)
     [world.driver, ...world.extras].forEach((d, i) => onFeet(d) && add('suspect', i, `suspect:${i}`, d.pos));
   world.civilians.forEach((c, i) => c.state !== 'gone' && c.state !== 'down' && add('civ', i, c.id, c.pos));

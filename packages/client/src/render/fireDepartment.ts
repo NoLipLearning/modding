@@ -7,6 +7,7 @@ import {
   fireWho,
   jetAt,
   layBeat,
+  ON_COT,
   smokeReach,
   THROW_AT,
   type Frame,
@@ -24,6 +25,7 @@ import { createPuffs } from './smokePuffs';
 import { cutsOf, type Cut } from './waterCuts';
 import { paint } from './partKit';
 import { toon } from './style';
+import { groundY } from './terrain';
 import { createDrops } from './water/waterDrops';
 import { WaterGrid } from './water/waterGrid';
 import { createWaterSurface } from './water/waterSurface';
@@ -231,6 +233,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
   };
 
   const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  /** The same, `y` metres above the ground there. */
+  const over = (x: number, y: number, z: number) => v(x, y + groundY(x, z), z);
 
   function drawFires(f: Frame, dt: number, eye: { x: number; z: number }): void {
     const fires = f.fires ?? [];
@@ -250,9 +254,9 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       if (x.own) draw.group.visible = false;
       else {
         const size = x.size * 0.8;
-        scorch.position.set(x.x, 0.014, x.z);
+        scorch.position.set(x.x, 0.014 + groundY(x.x, x.z), x.z);
         scorch.scale.setScalar(size * 1.25 * Math.min(1, x.age / 3));
-        draw.group.position.set(x.x, x.y, x.z);
+        draw.group.position.set(x.x, x.y + groundY(x.x, x.z), x.z);
         draw.group.scale.set(size, Math.max(0.7, size), size);
         const whoomp = Math.max(0, 1 - Math.abs(x.age - 0.35) / 0.4);
         draw.draw(
@@ -263,10 +267,11 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
         );
       }
       if (!near || dt <= 0) return;
+      const base = x.y + groundY(x.x, x.z);
       const r = x.size * 0.7;
       if (alight > 0.2)
         for (let n = due(`s${i}`, x.own ? 1 : 2.4 + x.heat * 2, dt); n > 0; n--)
-          puffs.add(x.x + spread(r), x.y + 1.1 + x.heat, x.z + spread(r), {
+          puffs.add(x.x + spread(r), base + 1.1 + x.heat, x.z + spread(r), {
             up: 2.3,
             vx: spread(0.7),
             vz: spread(0.7),
@@ -278,7 +283,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       // Water on it: great rolls of steam that go sideways, at everybody.
       for (let n = due(`w${i}`, x.steam * 9 * Math.sqrt(share), dt); n > 0; n--) {
         const a = rnd() * Math.PI * 2;
-        puffs.add(x.x + spread(r), x.y + 0.4, x.z + spread(r), {
+        puffs.add(x.x + spread(r), base + 0.4, x.z + spread(r), {
           up: 0.9,
           vx: Math.cos(a) * 3.2,
           vz: Math.sin(a) * 3.2,
@@ -300,7 +305,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
           const a = rnd() * Math.PI * 2;
           const d = Math.sqrt(rnd()) * reach;
           const shade = rnd();
-          puffs.add(x.x + Math.cos(a) * d, 0.05 + rnd() * rnd() * 1.9, x.z + Math.sin(a) * d, {
+          const [px, pz] = [x.x + Math.cos(a) * d, x.z + Math.sin(a) * d];
+          puffs.add(px, groundY(px, pz) + 0.05 + rnd() * rnd() * 1.9, pz, {
             up: 0.16,
             vx: Math.cos(a) * 0.7,
             vz: Math.sin(a) * 0.7,
@@ -348,11 +354,11 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const m = c?.men.find((x) => x.i === i);
       h.root.visible = !!m;
       if (!m) return;
-      h.root.position.set(m.x, 0, m.z);
+      h.root.position.set(m.x, groundY(m.x, m.z) + (m.ride ?? 0), m.z);
       h.root.rotation.set(0, m.yaw, 0);
       h.carry.hold(toolOf(i, m.act));
       const legs = m.act === 'walk' || m.act === 'run' || m.act === 'panic' || m.act === 'bucketRun';
-      const pose = crewPose(m.act, m.for, i).slice();
+      const pose = (m.ride ? ON_COT : crewPose(m.act, m.for, i)).slice();
       const hack = f.t - (coughs.get(i) ?? -9);
       const choking = hack >= 0 && hack < COUGH_S;
       // A Real Call: the sim leaves faces and gestures to the video, so only the cough and the yell show.
@@ -431,24 +437,24 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       // The nozzle points where the water goes, and the hands are on it.
       const j = f.fireCrew?.jets.find((x) => x.man === m.i);
       const flat = j ? Math.hypot(j.vx, j.vz) : 1;
-      hose.nozzle.position.set(m.x + s * 0.42, low ? 0.35 : high, m.z + c * 0.42);
+      hose.nozzle.position.set(m.x + s * 0.42, (low ? 0.35 : high) + groundY(m.x, m.z), m.z + c * 0.42);
       hose.nozzle.rotation.set(j ? -Math.atan2(j.vy, flat) : 0.2, j ? Math.atan2(j.vx, j.vz) : m.yaw, 0);
       const back = hose.nozzle.localToWorld(v(0, -0.05, -0.3));
       const pts = [
         back,
-        v(m.x - s * 0.05 - c * 0.26, low ? 0.2 : high * 0.85, m.z - c * 0.05 + s * 0.26),
-        v(m.x - s * 0.75 - c * 0.2, low ? 0.05 : 0.34, m.z - c * 0.75 + s * 0.2),
-        v(m.x - s * 1.35, 0.05, m.z - c * 1.35),
+        over(m.x - s * 0.05 - c * 0.26, low ? 0.2 : high * 0.85, m.z - c * 0.05 + s * 0.26),
+        over(m.x - s * 0.75 - c * 0.2, low ? 0.05 : 0.34, m.z - c * 0.75 + s * 0.2),
+        over(m.x - s * 1.35, 0.05, m.z - c * 1.35),
       ];
       const from = pts[3]!;
       // The pump panel is in the middle of whichever side of the engine faces them.
-      let to = v(m.x - s * 7, 0.05, m.z - c * 7);
+      let to = over(m.x - s * 7, 0.05, m.z - c * 7);
       if (car) {
         const [cs, cc] = [Math.sin(car.yaw), Math.cos(car.yaw)];
         const sd = (m.x - car.pos.x) * cc - (m.z - car.pos.z) * cs > 0 ? 1 : -1;
         const along = 0.55 - n * 0.35;
         const spot = (out: number, y: number) =>
-          v(car.pos.x + cc * sd * out + cs * along, y, car.pos.z - cs * sd * out + cc * along);
+          over(car.pos.x + cc * sd * out + cs * along, y, car.pos.z - cs * sd * out + cc * along);
         to = spot(ENGINE_HALF.x + 0.75, 0.05);
         const wall = spot(ENGINE_HALF.x - 0.02, 0.92);
         wind(pts, from, to, n);
@@ -471,7 +477,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       [0.5, -0.8],
       [0.75, 0.7],
     ] as const)
-      pts.push(v(a.x + (b.x - a.x) * k + uz * w * off, 0.05, a.z + (b.z - a.z) * k - ux * w * off));
+      pts.push(over(a.x + (b.x - a.x) * k + uz * w * off, 0.05, a.z + (b.z - a.z) * k - ux * w * off));
   }
 
   function drawWater(f: Frame, dt: number, eye: { x: number; y: number; z: number }): void {

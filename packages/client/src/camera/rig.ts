@@ -63,7 +63,7 @@ export function createCameraRig() {
       camPitch = o.pitch;
       stepPhase = 0;
       roll = 0;
-      eyeH = o.seated ? 1.22 : o.crouch ? 0.92 : 1.35;
+      eyeH = o.seated ? 1.22 + (o.perch ?? 0) : o.crouch ? 0.92 : 1.35;
       angVel = 0;
       time = 0;
       kick = 0;
@@ -91,7 +91,7 @@ export function createCameraRig() {
         const lateral = (vx * Math.cos(o.yaw) - vz * Math.sin(o.yaw)) / 2.5;
         roll = damp(roll, (Math.sin(stepPhase) * 0.012 * m - lateral * 0.025) * comfort, 8, dt);
         // Ducking is quicker than standing back up.
-        const eyeTo = o.seated ? 1.22 : o.crouch ? 0.92 : 1.35;
+        const eyeTo = o.seated ? 1.22 + (o.perch ?? 0) : o.crouch ? 0.92 : 1.35;
         eyeH = damp(eyeH, eyeTo, eyeTo < eyeH ? 12 : 8, dt);
         kick = damp(kick, o.seated ? 0 : clamp((sp - KICK_FROM) / (KICK_FULL - KICK_FROM), 0, 1), 4, dt);
         // Stopping hard tips the chest (and the camera on it) forward, then it rocks back level.
@@ -135,7 +135,7 @@ export function createCameraRig() {
       return {
         pos: {
           x: o.pos.x + fx * 0.18 + rx * bobX + lx,
-          y: (o.seated ? 0 : o.pos.y) + eyeH + bobY + breathe - Math.abs(lean) * 0.06,
+          y: o.pos.y + eyeH + bobY + breathe - Math.abs(lean) * 0.06,
           z: o.pos.z + fz * 0.18 + rz * bobX + lz,
         },
         yaw: camYaw,

@@ -1043,7 +1043,7 @@ export function createVideoPlayer(d: VideoDeps) {
         d.chest.set(0, 0, 0, 0, 0, fo.fl);
       }
       if (wide) {
-        off.root.position.set(fo.pos.x, fo.pos.y, fo.pos.z);
+        off.root.position.set(fo.pos.x, fo.pos.y + (fo.perch ?? 0), fo.pos.z);
         off.root.rotation.y = fo.yaw + Math.PI;
         d.views.drawOfficer(off, fo === f.officer ? 0 : 1 + (f.others?.indexOf(fo) ?? -1), fo, f, true);
       }

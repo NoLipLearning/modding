@@ -9,6 +9,7 @@ import { updateSecrets } from './secrets';
 import {
   dressSite,
   heightAt,
+  hilly,
   levelGeometry,
   siteLevel,
   type Equipment,
@@ -67,6 +68,7 @@ import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
 import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
+import { civOf, HIDDEN_Y, suspectOf } from './emsPatient';
 import { updateFires } from './fires';
 import { updateSmoke } from './smoke';
 import { updateFireCrew } from './fireCrew';
@@ -744,14 +746,27 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
 
 /** On a level with hills, whoever was moved this tick stands on the slope rather than at 0. */
 function standOnHills(world: World): void {
-  if (!world.level.terrain) return;
+  if (!hilly(world.level)) return;
   const lift = (pos: Vec3) => {
     // Parked out of sight below the map: left there.
     if (pos.y > -50) pos.y = heightAt(world.level, pos.x, pos.z);
   };
   for (const d of [world.driver, ...world.extras])
     if (!d.ragdoll && d.state !== 'in_car' && d.state !== 'exiting') lift(d.pos);
-  for (const p of [...world.civilians, ...world.walkers, ...(world.ems?.medics ?? [])]) lift(p.pos);
+  for (const p of [
+    ...world.civilians,
+    ...world.walkers,
+    ...(world.ems?.medics ?? []),
+    ...(world.fireCrew?.men ?? []),
+    ...(world.k9 ? [world.k9.handler] : []),
+  ])
+    lift(p.pos);
+  // On the medics' stretcher: that much above the slope. In the ambulance: out of sight.
+  const e = world.ems;
+  for (const id of e ? [...e.taken, ...(e.held && e.patient ? [e.patient] : [])] : []) {
+    const p = suspectOf(world, id) ?? civOf(world, id);
+    if (p) p.pos.y = e!.held && id === e!.patient ? p.pos.y + e!.lifted : HIDDEN_Y;
+  }
 }
 
 function idleInput(o: Officer): PlayerInput {
@@ -846,6 +861,16 @@ export function stateHash(world: World): string {
           world.k9.dog.pos.z,
           world.k9.petBy ?? -1,
           world.k9.hp ?? 100,
+        ]
+      : []),
+    ...(world.ems
+      ? [
+          world.ems.phase,
+          world.ems.part,
+          world.ems.patient,
+          world.ems.gurney.pos.x,
+          world.ems.gurney.pos.z,
+          ...world.ems.medics.flatMap((m) => [m.act, m.pos.x, m.pos.z, m.yaw]),
         ]
       : []),
     ...(world.fires ?? []).flatMap((f) => [f.x, f.z, f.heat, f.outAt ?? -1]),
