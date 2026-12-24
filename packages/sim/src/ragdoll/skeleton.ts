@@ -43,12 +43,14 @@ function child(p: V, yDir: V, parentX: V): Joint {
 
 /**
  * Nobody lies with his nose through the floor: the further the face points at the ground, the further the head
- * is turned to the side, until he lies on his cheek.
+ * is turned to the side, until he lies on his cheek. By the time it points halfway down it has turned most of the
+ * way: the chin and the nose reach further out than the back of the head does.
  */
-const CHEEK = 1.35;
+const CHEEK = 1.5;
 function cheekDown(j: Joint): Joint {
   const down = Math.max(0, -colZ(j.R).y);
-  const a = CHEEK * down * down;
+  const u = Math.min(1, down / 0.8);
+  const a = CHEEK * u * u * (3 - 2 * u);
   const [x, z] = [colX(j.R), colZ(j.R)];
   const side = add(mul(x, Math.cos(a)), mul(z, -Math.sin(a)));
   return { p: j.p, R: frame(side, colY(j.R)) };

@@ -239,3 +239,7 @@ costs you time, in the form "do this, because that happened".
 - Voice lines and blacks (Dec 24): `VOICES_NO_BOT=1 npm run voices` writes only the lines it finds without the bots, so it drops thousands of recorded
   ones from `content/voices/lines.json`. Merge its new lines in by hand and check the diff. And the toon look adds colour to anything that isn't an
   exact grey, so a "black" or steel with a hint of blue comes out blue: use equal red, green and blue (0x1b1b1b).
+- Bodies in the ground and in each other (Dec 24): a pose or a fall knows where the joints are, not how thick the flesh is. `PARTICLE_RADIUS` in
+  `ragdoll/body.ts` must match the drawn body, and every drawn person goes through `offFloor` in `humanView.ts` last, which lifts and bends them out of
+  the floor. Anybody new on a call is placed with `freeSpot`, and two people who work side by side call `makeRoom` (`personalSpace.ts`).
+  `offFloor.test.ts` and `apart.qa.test.ts` measure it, on the drawn skin.
