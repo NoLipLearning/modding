@@ -1,4 +1,5 @@
 import type { GestureId } from './render/gestures';
+import { photoTools } from './photo';
 import { showSearchToast } from './ui/searchToast';
 import { clearCallToasts, showCode4Toast } from './ui/code4Toast';
 import { createHordeHud, hordeFound } from './hordeHud';
@@ -1740,6 +1741,7 @@ export function createApp(screen: HTMLCanvasElement) {
     }),
     extra: {
       paused: () => play.input.paused,
+      ...photoTools(renderer, views),
       /** Proof pictures: stop the sim running on its own between pictures. */
       freeze: (on: boolean) => {
         play.frozen = on;

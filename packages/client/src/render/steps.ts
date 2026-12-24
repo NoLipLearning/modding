@@ -414,7 +414,10 @@ export function createSteps() {
           _x.crossVectors(_pole, _y).divideScalar(_pole.length());
           _side.addScaledVector(_y, -_side.dot(_y)).normalize();
           const sure = smooth((_x.dot(_side) - 0.2) / 0.4);
-          _x.normalize().multiplyScalar(sure).addScaledVector(_side, 1 - sure).normalize();
+          _x.normalize()
+            .multiplyScalar(sure)
+            .addScaledVector(_side, 1 - sure)
+            .normalize();
           const cosHip = (len * len + THIGH * THIGH - SHIN * SHIN) / (2 * len * THIGH);
           const cosKnee = (len * len - THIGH * THIGH - SHIN * SHIN) / (2 * THIGH * SHIN);
           const hipTurn = Math.acos(Math.max(-1, Math.min(1, cosHip)));

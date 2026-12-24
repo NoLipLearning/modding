@@ -1,6 +1,5 @@
 import { wrapAngle, type SimEvent } from '@ci/shared';
 import { createWorld, emptyInput, POSES, seatHeading, step, type Frame, type World } from '@ci/sim';
-import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CATALOG } from '../../sim/test/content';
 import { createWorldViews, type WorldViews } from '../src/views';

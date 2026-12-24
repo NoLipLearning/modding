@@ -138,6 +138,20 @@ node --import tsx tools/personas.ts shoots bake out.jsonl fight # one kind of pl
 
 A new line in the review needs a rule in `lies.ts` for when it would be untrue.
 
+## How everybody moves and looks (`tools/motion`)
+
+- **The motion watchdog** plays whole calls in Node with the real drawing code, 60 pictures a second, and
+  lists joints that snap, people and cars that jump, spin, vanish in view or look the wrong way:
+  `BOT=chaos OUT=/tmp/motion npx vitest run --config tools/motion/vitest.config.ts watch` (`BOT`, `SEED`,
+  `CALLS`, `SECONDS`, `SHARD` in `watch.run.ts`). `trace` with `CALL WHO FROM TO` prints one person picture
+  by picture. It is a list to look through, not a pass or fail: people walk off for good and turn round fast.
+- **Contact sheets** need the still server (`npx vite --config tools/motion/vite.still.mjs --port 5182`):
+  `node tools/motion/sheets.mjs --out DIR` takes every call's opening from the eye and the side and one
+  moment later on, then `python3 tools/motion/tile.py DIR OUTDIR` lays them out in labelled sheets.
+  `still.mjs` takes one moment of one call.
+- **The flicker test**: `sheets.mjs --flicker` draws a frozen moment again with the camera a millimetre away
+  and lists the patches that change (`flicker.jsonl`). `still` must be 0, or the test itself is at fault.
+
 ## The quick QA check (`npm run qa`)
 
 Every pull request runs this before it merges. It is simulation only (no browser), runs on all cores
