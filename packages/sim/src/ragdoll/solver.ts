@@ -22,6 +22,11 @@ const MAX_PUSH = 0.03;
 const LANDED = 1.8;
 const SLEEP_MOVE = 0.002;
 const SLEEP_TIME = 0.5;
+/**
+ * Slower than this (m a tick) is not a fall or a roll any more. The joints can keep pushing a body along the
+ * ground at a crawl for good (a cuffed man on his side slid 12 cm a second), so that counts as rest, only slower.
+ */
+const CREEP = 0.006;
 const NEARBY = 4;
 /** Muscle drive: how quickly a particle heads for its target (s), its top speed (m/s), and pull per substep. */
 const DRIVE_TAU = 0.18;
@@ -522,7 +527,7 @@ export function stepRagdoll(
       ),
     );
   rd.lastTick.set(pos);
-  rd.calmTime = moved < SLEEP_MOVE && !stiff && !drive ? rd.calmTime + dt : 0;
+  rd.calmTime = moved < CREEP && !stiff && !drive ? rd.calmTime + (moved < SLEEP_MOVE ? dt : dt / 3) : 0;
   if (rd.calmTime >= SLEEP_TIME) {
     rd.sleeping = true;
     rd.settledOnce = true;
