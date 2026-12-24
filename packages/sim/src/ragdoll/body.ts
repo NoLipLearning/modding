@@ -1,3 +1,4 @@
+import type { TaseRun } from './tase';
 import type { RagdollStyle } from '@ci/shared';
 import { apply, BODY_SCALE, RIG, type Skeleton } from '../skeleton';
 
@@ -170,8 +171,8 @@ export type Ragdoll = {
   drive: { target: Float64Array; strength: number } | null;
   /** 1 for the joints of a wounded arm or leg: they hang fully loose and no muscle moves them. */
   limp: Uint8Array;
-  /** A taser cycle in him (see `tased.ts`): since when, how he stood, which way he goes over, how fast he was going. */
-  tased?: { at: number; back: boolean; yaw: number; pose: number[]; vx: number; vz: number; over: boolean };
+  /** A taser cycle running through them. */
+  tased?: TaseRun;
   settledOnce: boolean;
   /** Positions at the end of the previous tick (sleep detection). */
   lastTick: Float64Array;

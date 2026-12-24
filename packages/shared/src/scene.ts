@@ -169,7 +169,7 @@ export type SceneStep = z.infer<typeof SceneStepSchema>;
 export const SceneChoiceSchema = z
   .object({
     /** What the player reads (short). */
-    label: z.string().min(1).max(44),
+    label: z.string().min(1).max(52),
     /** What the officer then says; left out, he says nothing and just does it. */
     say: z.string().optional(),
     beats: z.array(LineBeatSchema).optional(),

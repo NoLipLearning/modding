@@ -76,7 +76,6 @@ const ALLOWED = new Set([
   'swing',
   // Pure: the taser's stiff fall as a pose, and the shaking laid over it (tased.ts).
   'TASED',
-  'tasedPose',
   'tasedShake',
   // Plan 13: punch and shove timing constants, read by the chest camera to draw the fists.
   'PUNCH',
@@ -201,6 +200,11 @@ const ALLOWED = new Set([
   'PARTNER',
   'toRecording',
   'driverSkeletonFromFrame',
+  // Pure: the joints of a limp body, from the numbers in a frame.
+  'ragdollSkeleton',
+  // Pure: how somebody who is tased goes over and shakes, from the seconds in a frame.
+  'TASED',
+  'tasedShake',
   // Read-only: which suspect an event is about, for its caption, sound and wounds.
   'suspectAt',
   // Read-only: is a wall or closed door between the ears and a sound.

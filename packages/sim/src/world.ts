@@ -1,3 +1,4 @@
+import { stepBodies } from './bodies';
 import { bandaging, updateWounds } from './officerWounds';
 import { placeCritters, updateCritters } from './critters';
 import { planK9, updateK9 } from './k9';
@@ -669,6 +670,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     settleFaces(world);
     // Walkers on patrol remember what they saw the officer do (they keep their distance later).
     feedBrains(world);
+    stepBodies(world);
     recordFrame(world);
     if (world.frames.length > 8) world.frames.splice(0, world.frames.length - 8);
     return;
@@ -733,6 +735,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateUnasked(world);
   updateBleed(world);
   feedBrains(world);
+  stepBodies(world);
   standOnHills(world);
   recordFrame(world);
 }

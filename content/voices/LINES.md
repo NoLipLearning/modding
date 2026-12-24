@@ -4,7 +4,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 `packages/client/public/voice/mine/<who>/<file>.mp3` (or .wav), using the file name below. Then run
 `npm run voices -- --index`. Your recording replaces the AI voice for that line only.
 
-## dispatch (1056)
+## dispatch (1058)
 
 | File | Line |
 |---|---|
@@ -246,6 +246,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | now-get-him-out-of-the-7bfc64 | Now get him out of the car. Be nice about it. |
 | now-that-is-policing-nobody-chased-b35477 | Now THAT is policing. Nobody chased anybody. Write that down. Actually don't. |
 | off-the-road-behind-the-car-69503c | Off the road! Behind the car! Let the strip do the work, that's what we pay it for. |
+| officer-down-by-officer-the-dog-9e1d49 | Officer down! By officer! The dog saw everything! |
 | oh-hes-running-hes-running-press-d07e8f | Oh, he's running. He's running! Press 2, get your taser out. Don't shoot him. Just wait. He's not gonna get far. |
 | oh-no-no-thats-a-pursuit-0b7b88 | Oh, no. No, that's a pursuit. They want the spikes. Hit Y, and get to the marker. Go, go. |
 | okay-side-of-the-road-face-5b8949 | Okay, side of the road. Face across it and hit F. Then get out of the road. I'm serious, get out of the road. |
@@ -1060,6 +1061,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | you-can-just-talk-to-people-bde24c | You can just talk to people, you know. T. Words. You have them. |
 | you-done-okay-hit-z-when-99764b | You done? Okay, hit Z when you're done. That's Code Four. Then we gotta watch the tape. |
 | you-gotta-say-something-to-him-bbc941 | You gotta say something to him. T. Just say anything. |
+| you-shot-me-the-dog-has-4d5b9a | You shot me? The DOG has a better record than you. |
 | you-want-the-color-30693d | You want the color? |
 | your-cars-fine-unit-12-theyre-6d93c5 | Your car's fine, Unit 12. They're sending the drone anyway, it's already up. |
 | youre-driving-f-on-the-drivers-3e916e | You're driving. F on the driver's door. I'll be on this side. |

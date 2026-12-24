@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { personOf } from '../src/stage';
+import type { World } from '../src/index';
 import { calls, lines, people, play } from './actingPlay';
 
 /** One is barely holding on, one is barely awake. */
@@ -16,7 +17,7 @@ describe('how it plays', () => {
       const flicker: string[] = [];
       const bare = new Set<string>();
       const last = new Map<string, { name: string; since: number }>();
-      play(id, 2, (w) => {
+      const look = (w: World): void => {
         const now = w.floor.now.talk;
         const [kind, civ, si] = (now?.who ?? '').split(':');
         const who =
@@ -44,7 +45,9 @@ describe('how it plays', () => {
             flicker.push(`${q} ${old.name} to ${f.name} at ${w.t.toFixed(1)}`);
           last.set(q, { name: f.name, since: w.t });
         }
-      });
+      };
+      // The officer does a good part of the talking now: a minute shows what the others do.
+      play(id, 2, look, 60);
       if (process.env.ACTING)
         console.log(
           id,

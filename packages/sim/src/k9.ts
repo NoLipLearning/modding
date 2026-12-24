@@ -1,4 +1,5 @@
-import { dist2d, type Vec3 } from '@ci/shared';
+import { dist2d, type Vec3, type Zone } from '@ci/shared';
+import { FALLS, HANDLER, dropPerson, hitAgain, type Blow } from './bodies';
 import { K9_HINT, makeBrain, type Brain } from './brain';
 import { officerSay, radio } from './mission';
 import { isCrisis, updateCalm, type K9Calm } from './k9Calm';
@@ -45,7 +46,7 @@ export type K9Unit = {
   at: number;
   since: number;
   dog: { pos: Vec3; yaw: number; mode: K9Mode };
-  handler: { pos: Vec3; yaw: number };
+  handler: { pos: Vec3; yaw: number; down?: boolean };
   /** The way the dog is walking, corner by corner. */
   path: Vec3[];
   /** Where it came from (and goes back to). */
@@ -202,6 +203,7 @@ function step(world: World, speed: number): boolean {
 function heel(world: World): void {
   const k = world.k9!;
   const h = k.handler;
+  if (h.down) return;
   const d = dist2d(h.pos, k.dog.pos);
   if (d > 1.6) {
     // Left behind by a chase or a hug, he walks to catch up.
@@ -279,6 +281,50 @@ function beingPetted(world: World): boolean {
   return false;
 }
 
+/** His handler is on the ground: he comes to them and sits there, whatever he was doing. */
+function stayWith(world: World): void {
+  const { dog, handler } = world.k9!;
+  const d = dist2d(dog.pos, handler.pos);
+  dog.yaw = Math.atan2(handler.pos.x - dog.pos.x, handler.pos.z - dog.pos.z);
+  if (d <= 0.9) {
+    dog.mode = 'sit';
+    return;
+  }
+  dog.mode = 'walk';
+  const s = Math.min(d - 0.8, TROT * DT);
+  dog.pos.x += Math.sin(dog.yaw) * s;
+  dog.pos.z += Math.cos(dog.yaw) * s;
+}
+
+const HANDLER_SHOT = [
+  'You shot me? The DOG has a better record than you.',
+  'Officer down! By officer! The dog saw everything!',
+];
+
+/** Friendly fire on the handler: they go down as a limp body, like anybody else. */
+export function shootHandler(
+  world: World,
+  zone: Zone,
+  dmg: number,
+  by: 'officer' | 'driver',
+  weapon: keyof typeof FALLS | 'taser',
+  blow?: Blow,
+): void {
+  const h = world.k9?.handler;
+  if (!h) return;
+  const dead = dmg >= 60;
+  if (h.down) return hitAgain(world, HANDLER, zone, weapon, { blow, by, dead });
+  dropPerson(world, HANDLER, FALLS[weapon], {
+    zone,
+    blow,
+    dead,
+    up: weapon !== 'pistol' && !dead,
+  });
+  h.down = true;
+  world.events.push({ t: world.t, type: 'civilianHit', id: HANDLER, zone, dead, by, weapon });
+  if (!dead) radio(world, `${K9_NAME}: ${HANDLER_SHOT[world.seed % HANDLER_SHOT.length]!}`);
+}
+
 function setPhase(world: World, phase: K9Phase): void {
   world.k9!.phase = phase;
   world.k9!.since = world.t;
@@ -295,6 +341,7 @@ export function updateK9(world: World): void {
     dropFind(world);
     return;
   }
+  if (k.handler.down) return stayWith(world);
   if (beingPetted(world)) return heel(world);
   if (updateTrack(world)) return heel(world);
   if (!k.find && updateCalm(world)) return;

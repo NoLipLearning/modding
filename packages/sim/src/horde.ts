@@ -1,3 +1,4 @@
+import { clearPerson } from './bodies';
 import { setOff, strideAmount, strideRate, swing } from './gait';
 import { castFor } from './cast';
 import { damp, dist2d, wrapAngle, type Vec3 } from '@ci/shared';
@@ -7,7 +8,6 @@ import { findPath } from './nav';
 import { officerFalls } from './officerDown';
 import { lineOfSight } from './raycast';
 import { POSES } from './skeleton';
-import { tasedPose } from './tased';
 import { walkStep } from './walk';
 import { DT, type Civilian, type Officer, type World } from './types';
 import { HOOK, officerFistsOf } from './fists';
@@ -497,12 +497,6 @@ export function updateHorde(world: World): void {
  * on his feet, as if nothing had happened (playtest Dec 13).
  */
 function lieDown(world: World, c: Civilian): void {
-  if (c.tased) {
-    c.blend = tasedPose(c.tased.from ?? POSES.idle, world.t - c.tased.at, c.tased.back);
-    c.pose = c.blend.slice();
-    delete c.stride;
-    return;
-  }
   for (let i = 0; i < POSES.down.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, POSES.down[i] ?? 0, 9, DT);
   c.pose = c.blend.slice();
   delete c.stride;
@@ -531,10 +525,10 @@ export function offFacing(o: Officer, at: Vec3): number {
 }
 
 function clearBody(world: World, c: Civilian): void {
+  clearPerson(world, c.id);
   c.state = 'gone';
   c.pos = { x: c.pos.x, y: -200, z: c.pos.z };
   delete c.fighter;
-  delete c.tased;
   world.events.push({ t: world.t, type: 'hordeCleared', id: c.id });
 }
 

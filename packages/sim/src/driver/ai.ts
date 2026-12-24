@@ -71,6 +71,9 @@ import {
   walkedThisTick,
 } from './fight';
 
+/** Calls where the man with the knife is in his own home, and says so. */
+const AT_HOME = new Set(['domestic-3b', 'barricaded-man', 'welfare-check', 'gamer-welfare']);
+
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
 
 /** What a man says when pepper spray makes him quit (one of the lines it always had). */
@@ -504,7 +507,12 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       if (d.knifeOut) {
         // Closes in and swings; slower with a leg wound.
         target = POSES.agitated;
-        if (prevT < 0.2 && d.t >= 0.2) driverSay(world, 'Get out! Get out of my house!', true);
+        if (prevT < 0.2 && d.t >= 0.2)
+          driverSay(
+            world,
+            AT_HOME.has(world.incident.id) ? 'Get out! Get out of my house!' : 'Get away from me!',
+            true,
+          );
         if (dist > STAB_REACH * 0.85 && o.alive && d.flinch <= 0) {
           // Plan 16 N3: shoulders drop and he fixes on the officer before he comes at him.
           if (!windupOnce(world, d, 'charge')) break;

@@ -257,8 +257,12 @@ describe('passers-by can be shot (playtest round 2)', () => {
     expect(w.events.some((e) => e.type === 'civilianHit' && e.id === 'walker:0' && e.by === 'officer')).toBe(
       true,
     );
-    const at = { ...walker.pos };
+    // They fall limp, so they slide a little; then they lie still and never walk on.
+    const stood = { ...walker.pos };
     walker.speed = 1.4;
+    run(s, 6);
+    const at = { ...walker.pos };
+    expect(Math.hypot(at.x - stood.x, at.z - stood.z)).toBeLessThan(2.5);
     run(s, 2);
     expect(walker.pos).toEqual(at);
   });

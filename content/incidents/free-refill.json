@@ -4,7 +4,10 @@
   "base": "bar-fight",
   "mission": 17,
   "title": "Free refill dispute, Probable Cause Donuts",
-  "when": ["day", "dusk"],
+  "when": [
+    "day",
+    "dusk"
+  ],
   "clock": "15:20:30",
   "site": {
     "kind": "diner"
@@ -57,17 +60,26 @@
     {
       "id": "stall",
       "odds": 0.35,
-      "intents": ["comply", "flee", "fight"]
+      "intents": [
+        "comply",
+        "flee",
+        "fight"
+      ]
     },
     {
       "id": "pullAway",
       "odds": 0.3,
-      "intents": ["comply", "flee"]
+      "intents": [
+        "comply",
+        "flee"
+      ]
     },
     {
       "id": "fakeSurrender",
       "odds": 0.2,
-      "intents": ["fight"]
+      "intents": [
+        "fight"
+      ]
     }
   ],
   "maxTwists": 1,
@@ -96,9 +108,21 @@
       "Is she gonna pour it or not?",
       "Where does it say a number? Show me the number!"
     ],
-    "gunOut": ["Whoa! Whoa! It's a mug!", "Not in here, man!", "Okay! I'll switch to water!"],
-    "refuse": ["No. I'm a customer.", "You're not going in my bag.", "I'm not done with this one."],
-    "stall": ["One more. Just one more.", "Let me finish this.", "It's hot. I can't go till it cools off."],
+    "gunOut": [
+      "Whoa! Whoa! It's a mug!",
+      "Not in here, man!",
+      "Okay! I'll switch to water!"
+    ],
+    "refuse": [
+      "No. I'm a customer.",
+      "You're not going in my bag.",
+      "I'm not done with this one."
+    ],
+    "stall": [
+      "One more. Just one more.",
+      "Let me finish this.",
+      "It's hot. I can't go till it cools off."
+    ],
     "yelled": [
       "I'm not deaf, I'm caffeinated!",
       "You're yelling at a customer!",
@@ -109,13 +133,21 @@
       "Alright. Can I get a lid?",
       "Yeah. Okay. I'm sorry, ma'am."
     ],
-    "calmMeh": ["I'm calm! This is calm!", "It's the coffee, I can't help it.", "I'll be calm at five."],
+    "calmMeh": [
+      "I'm calm! This is calm!",
+      "It's the coffee, I can't help it.",
+      "I'll be calm at five."
+    ],
     "explainOk": [
       "Oh. So I'd be trespassing. Okay.",
       "That's fair. I'd be sick of me too.",
       "Alright. I'll get my bag."
     ],
-    "explainNo": ["But I paid!", "Then take the sign down!", "I'm sitting! How is sitting a crime?"]
+    "explainNo": [
+      "But I paid!",
+      "Then take the sign down!",
+      "I'm sitting! How is sitting a crime?"
+    ]
   },
   "civilians": {
     "otherMan": {
@@ -196,27 +228,60 @@
       "explained": "Explained why he had to leave",
       "notExplained": "Never explained why he had to leave"
     },
-    "goodEndings": ["cuffed", "talked"],
+    "goodEndings": [
+      "cuffed",
+      "talked"
+    ],
     "extras": []
   },
   "story": {
     "vars": {
-      "first": ["Gary", "Dennis", "Keith", "Randall", "Lyle", "Marty", "Phil", "Curtis", "Doug", "Leon"],
-      "last": ["Pruitt", "Hollis", "Strand", "Bixby", "Mott", "Daugherty", "Kemp", "Ferro", "Osgood", "Tull"],
-      "alias": ["I'm a customer. That's my name today", "Steve", "Mister Customer"],
+      "first": [
+        "Gary",
+        "Dennis",
+        "Keith",
+        "Randall",
+        "Lyle",
+        "Marty",
+        "Phil",
+        "Curtis",
+        "Doug",
+        "Leon"
+      ],
+      "last": [
+        "Pruitt",
+        "Hollis",
+        "Strand",
+        "Bixby",
+        "Mott",
+        "Daugherty",
+        "Kemp",
+        "Ferro",
+        "Osgood",
+        "Tull"
+      ],
+      "alias": [
+        "I'm a customer. That's my name today",
+        "Steve",
+        "Mister Customer"
+      ],
       "cups": [
         "forty. She's right, it's forty",
         "thirty-eight. She counted two I spilled",
         "I quit counting at twenty-something"
       ],
-      "jitter": ["Vibrating slightly, gripping a mug the size of a soup bowl"]
+      "jitter": [
+        "Vibrating slightly, gripping a mug the size of a soup bowl"
+      ]
     },
     "facts": [
       {
         "id": "cups",
         "label": "Refills",
         "truth": "{cups}",
-        "lie": ["Two. Maybe three"],
+        "lie": [
+          "Two. Maybe three"
+        ],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.4,
@@ -227,13 +292,18 @@
           "witness": "the clerk says forty refills since nine this morning"
         },
         "callout": "She's got forty marks on a paper bag.",
-        "confess": ["Okay, {truth}.", "Fine, {truth}. They're free!"]
+        "confess": [
+          "Okay, {truth}.",
+          "Fine, {truth}. They're free!"
+        ]
       },
       {
         "id": "paid",
         "label": "Paid",
         "truth": "a dollar ten",
-        "lie": ["Plenty. I tipped"],
+        "lie": [
+          "Plenty. I tipped"
+        ],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.5,
@@ -244,13 +314,18 @@
           "search": "a receipt from this morning: one small coffee, $1.10"
         },
         "callout": "She says you paid a dollar ten at nine this morning.",
-        "confess": ["Yeah. {truth}.", "It was {truth}. That's what it costs!"]
+        "confess": [
+          "Yeah. {truth}.",
+          "It was {truth}. That's what it costs!"
+        ]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": ["{alias}"],
+        "lie": [
+          "{alias}"
+        ],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.2,
@@ -261,7 +336,10 @@
           "search": "ID in his wallet says {first} {last}"
         },
         "callout": "That's not what your license says.",
-        "confess": ["It's {truth}.", "{truth}. Okay? Please don't call my house."]
+        "confess": [
+          "It's {truth}.",
+          "{truth}. Okay? Please don't call my house."
+        ]
       }
     ],
     "common": [],
@@ -271,17 +349,27 @@
         "label": "How many?",
         "text": "How many refills have you had today?",
         "fact": "cups",
-        "truth": ["{claim}."],
-        "lie": ["{claim}."],
-        "opens": ["paid"]
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ],
+        "opens": [
+          "paid"
+        ]
       },
       {
         "id": "paid",
         "label": "What did you pay?",
         "text": "How much did you actually pay today?",
         "fact": "paid",
-        "truth": ["{claim}."],
-        "lie": ["{claim}."]
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ]
       },
       {
         "id": "license",
@@ -291,7 +379,10 @@
           "Here. That's a good picture, that's before all this.",
           "Yeah. Hang on. My hands are kinda shaking."
         ],
-        "lie": ["It's at the office.", "I left it on my desk."],
+        "lie": [
+          "It's at the office.",
+          "I left it on my desk."
+        ],
         "gives": "license"
       },
       {
@@ -299,19 +390,32 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}."]
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ]
       },
       {
         "id": "why",
         "label": "Why are you still here?",
         "text": "Why are you still here, man? It's been all day.",
-        "truth": ["It says free refills!", "I'm allowed to sit here!", "Because I can't go home yet."]
+        "truth": [
+          "It says free refills!",
+          "I'm allowed to sit here!",
+          "Because I can't go home yet."
+        ]
       }
     ],
     "witnesses": {
-      "bartender": ["One small coffee, nine o'clock, a dollar ten. In change."],
-      "otherMan": ["He's been talking to the sign since lunch."]
+      "bartender": [
+        "One small coffee, nine o'clock, a dollar ten. In change."
+      ],
+      "otherMan": [
+        "He's been talking to the sign since lunch."
+      ]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 3:20 p.m., an officer responded to Probable Cause Donuts, where a customer was requesting a forty-first refill. The following video was captured by the officer's body-worn camera.",
@@ -392,7 +496,9 @@
         "h": 0.45,
         "to": "bartender",
         "hold": "hugeMug",
-        "wear": ["lanyard"]
+        "wear": [
+          "lanyard"
+        ]
       },
       "otherMan": {
         "at": "boothSeat",
@@ -420,17 +526,39 @@
         "Aah! Oh God! Don't tell my wife! Don't tell her where I was!",
         "Aah! My stomach! I'm full of coffee! I'm full of coffee!"
       ],
-      "hit": ["Ow! That's hot! That's hot!", "Ow! I'm going! I'm going!"],
-      "tased": ["Aah! Aah, my heart! My heart!", "Aah! Stop! Oh, stop!"],
-      "sprayed": ["Aah! My eyes! It's in the mug! You got it in the mug!"],
-      "held": ["Ow! My tie! You're on my tie!", "I'm not resisting! I'm shaking! I've had forty coffees!"],
-      "running": ["I'll come back at nine!", "I left a tip! I left a tip!"],
-      "givesUp": ["Okay. Okay. You can have the booth."]
+      "hit": [
+        "Ow! That's hot! That's hot!",
+        "Ow! I'm going! I'm going!"
+      ],
+      "tased": [
+        "Aah! Aah, my heart! My heart!",
+        "Aah! Stop! Oh, stop!"
+      ],
+      "sprayed": [
+        "Aah! My eyes! It's in the mug! You got it in the mug!"
+      ],
+      "held": [
+        "Ow! My tie! You're on my tie!",
+        "I'm not resisting! I'm shaking! I've had forty coffees!"
+      ],
+      "running": [
+        "I'll come back at nine!",
+        "I left a tip! I left a tip!"
+      ],
+      "givesUp": [
+        "Okay. Okay. You can have the booth."
+      ]
     },
     "otherMan": {
-      "shot": ["Aah! I just wanted a donut!"],
-      "hit": ["Ow! What'd I do? I'm just sitting here!"],
-      "scared": ["I'm getting it to go. I'm getting it to go."]
+      "shot": [
+        "Aah! I just wanted a donut!"
+      ],
+      "hit": [
+        "Ow! What'd I do? I'm just sitting here!"
+      ],
+      "scared": [
+        "I'm getting it to go. I'm getting it to go."
+      ]
     }
   },
   "scenes": [
@@ -441,22 +569,38 @@
       "start": "start",
       "away": {
         "dist": 8,
-        "lines": ["So that's a yes on the refill?", "Ma'am? Ma'am, he's leaving, so can I-"]
+        "lines": [
+          "So that's a yes on the refill?",
+          "Ma'am? Ma'am, he's leaving, so can I-"
+        ]
       },
       "broken": {
-        "gun": ["Whoa! It's coffee! It's coffee!", "Okay! I'm putting the mug down! I'm putting it down!"],
-        "tased": ["Aah! Aah, my heart! It's already going!", "Okay! No more! No more!"],
+        "gun": [
+          "Whoa! It's coffee! It's coffee!",
+          "Okay! I'm putting the mug down! I'm putting it down!"
+        ],
+        "tased": [
+          "Aah! Aah, my heart! It's already going!",
+          "Okay! No more! No more!"
+        ],
         "cuffed": [
           "What time is it? What time does this get done?",
           "Can you not call my house? Please don't call my house."
         ],
-        "order": ["Can I finish this first?", "Okay. Okay, I'm getting up. My foot's asleep."]
+        "order": [
+          "Can I finish this first?",
+          "Okay. Okay, I'm getting up. My foot's asleep."
+        ]
       },
       "nodes": [
         {
           "id": "start",
           "steps": [],
-          "random": ["reading", "count", "pour"]
+          "random": [
+            "reading",
+            "count",
+            "pour"
+          ]
         },
         {
           "id": "reading",
@@ -489,13 +633,61 @@
               "who": "driver",
               "say": "Then read it! Read the first one!",
               "acting": "manic, chop"
-            },
-            {
-              "who": "officer",
-              "say": "Okay. Sir. Hey.",
-              "acting": "driver:irritated, bartender:relieved"
             }
           ],
+          "next": "reading_5"
+        },
+        {
+          "id": "reading_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. Sir. Hey",
+                "say": "Okay. Sir. Hey.",
+                "acting": "driver:irritated, bartender:relieved",
+                "next": "reading_6"
+              },
+              {
+                "label": "It does say that, ma'am",
+                "say": "It does say that, ma'am",
+                "acting": "bartender:fuming, driver:proud",
+                "next": "reading_5a"
+              },
+              {
+                "label": "How many have you had?",
+                "say": "How many have you had?",
+                "acting": "driver:proud",
+                "next": "reading_5b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "reading_5a",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Don't you help him!",
+              "acting": "fuming"
+            }
+          ],
+          "next": "reading_6"
+        },
+        {
+          "id": "reading_5b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's between me and the sign!",
+              "acting": "proud"
+            }
+          ],
+          "next": "reading_6"
+        },
+        {
+          "id": "reading_6",
+          "steps": [],
           "next": "ask"
         },
         {
@@ -505,7 +697,44 @@
               "who": "bartender",
               "say": "Him. In the tie. He's been here since nine.",
               "acting": "deadpan, point"
-            },
+            }
+          ],
+          "next": "count_1"
+        },
+        {
+          "id": "count_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How many's he had?",
+                "say": "How many's he had?",
+                "acting": "bartender:exhausted",
+                "next": "count_1z"
+              },
+              {
+                "label": "The one that's vibrating?",
+                "say": "The one that's vibrating?",
+                "acting": "bartender:exhausted",
+                "next": "count_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "count_1b",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "That's him.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "count_1z"
+        },
+        {
+          "id": "count_1z",
+          "steps": [
             {
               "who": "driver",
               "say": "It says free refills!",
@@ -531,7 +760,44 @@
               "who": "driver",
               "say": "Officer, perfect. Can you tell her to pour it?",
               "acting": "forcedSmile, point, hopeful@pour it"
-            },
+            }
+          ],
+          "next": "pour_1"
+        },
+        {
+          "id": "pour_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I don't pour coffee, sir",
+                "say": "I don't pour coffee, sir",
+                "acting": "bartender:stubborn, driver:furious",
+                "next": "pour_1z"
+              },
+              {
+                "label": "How many's he had, ma'am?",
+                "say": "How many's he had, ma'am?",
+                "acting": "bartender:furious",
+                "next": "pour_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pour_1b",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Forty.",
+              "acting": "furious"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "pour_1z",
+          "steps": [
             {
               "who": "bartender",
               "say": "I'm not pouring it.",
@@ -552,12 +818,48 @@
         },
         {
           "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Everybody stop saying refill",
+                "say": "Okay, hang on. Everybody stop saying refill. What'd he order?",
+                "acting": "driver:manic",
+                "next": "ask_1"
+              },
+              {
+                "label": "When did he get here?",
+                "say": "When did he get here?",
+                "acting": "bartender:exhausted",
+                "next": "ask_1"
+              },
+              {
+                "label": "Sir, take a breath",
+                "say": "Sir, take a breath",
+                "acting": "driver:manic",
+                "next": "ask_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_0b",
           "steps": [
             {
-              "who": "officer",
-              "say": "Okay, hang on. Everybody stop saying refill. What'd he order?",
-              "acting": "driver:manic"
+              "who": "driver",
+              "say": "I can't!",
+              "acting": "manic"
             },
+            {
+              "who": "officer",
+              "say": "What'd he order, ma'am?"
+            }
+          ],
+          "next": "ask_1"
+        },
+        {
+          "id": "ask_1",
+          "steps": [
             {
               "who": "bartender",
               "say": "A small coffee. At nine o'clock this morning.",
@@ -579,7 +881,55 @@
               "who": "bartender",
               "say": "He brought his own cup. Look at that. That's a bowl.",
               "acting": "disgusted, point"
-            },
+            }
+          ],
+          "next": "ask_5"
+        },
+        {
+          "id": "ask_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "That's your cup?",
+                "say": "That's your cup?",
+                "acting": "driver:proud",
+                "next": "ask_5a"
+              },
+              {
+                "label": "Can you hold your leg still, sir?",
+                "say": "Can you hold your leg still, sir?",
+                "acting": "driver:embarrassed",
+                "next": "ask_5b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_5a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's my travel cup.",
+              "acting": "proud"
+            }
+          ],
+          "next": "ask_5z"
+        },
+        {
+          "id": "ask_5b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Which one?",
+              "acting": "confused"
+            }
+          ],
+          "next": "ask_5z"
+        },
+        {
+          "id": "ask_5z",
+          "steps": [
             {
               "who": "otherMan",
               "say": "He does this thing with his leg. It shakes the whole booth.",
@@ -635,17 +985,61 @@
               "who": "driver",
               "say": "On what grounds?",
               "acting": "offended, chinUp"
-            },
+            }
+          ],
+          "next": "leave_1"
+        },
+        {
+          "id": "leave_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's her store",
+                "say": "It's her store.",
+                "acting": "bartender:proud",
+                "next": "leave_2"
+              },
+              {
+                "label": "On the grounds of forty coffees",
+                "say": "On the grounds of forty coffees",
+                "acting": "driver:defiant",
+                "next": "leave_2"
+              },
+              {
+                "label": "I don't think I need any",
+                "say": "I don't think I need any",
+                "acting": "driver:defiant",
+                "next": "leave_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "leave_1b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "It's her store.",
-              "acting": "bartender:proud"
-            },
+              "who": "driver",
+              "say": "Then I'm staying!",
+              "acting": "defiant"
+            }
+          ],
+          "next": "leave_3"
+        },
+        {
+          "id": "leave_2",
+          "steps": [
             {
               "who": "driver",
               "say": "And it's her sign! I'm doing what the sign says! I'm the only one in here doing what the sign says!",
               "acting": "lightbulb, manic@I'm the only, count@only one, bragging@in here"
-            },
+            }
+          ],
+          "next": "leave_3"
+        },
+        {
+          "id": "leave_3",
+          "steps": [
             {
               "who": "otherMan",
               "say": "Oh my God, just give him the damn coffee.",
@@ -661,7 +1055,55 @@
               "who": "driver",
               "say": "I'm fine! I feel great! My heart's going a little bit, but I feel great!",
               "acting": "manic, forcedSmile@great, self@heart"
-            },
+            }
+          ],
+          "next": "enough_1"
+        },
+        {
+          "id": "enough_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "When did you last blink?",
+                "say": "When did you last blink?",
+                "acting": "driver:manic",
+                "next": "enough_1a"
+              },
+              {
+                "label": "What's your heart doing?",
+                "say": "What's your heart doing?",
+                "acting": "driver:manic",
+                "next": "enough_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "enough_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "This morning!",
+              "acting": "manic"
+            }
+          ],
+          "next": "enough_1z"
+        },
+        {
+          "id": "enough_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's kind of a jazz thing!",
+              "acting": "manic"
+            }
+          ],
+          "next": "enough_1z"
+        },
+        {
+          "id": "enough_1z",
+          "steps": [
             {
               "who": "bartender",
               "say": "He asked me if the lights were humming.",
@@ -685,7 +1127,44 @@
           "steps": [
             {
               "wait": 2
-            },
+            }
+          ],
+          "next": "work_1"
+        },
+        {
+          "id": "work_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What do you do?",
+                "say": "What do you do?",
+                "acting": "driver:evasive",
+                "next": "work_1z"
+              },
+              {
+                "label": "They let you wear the badge at home?",
+                "say": "They let you wear the badge at home?",
+                "acting": "driver:evasive",
+                "next": "work_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "work_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's more of a feeling.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "until"
+        },
+        {
+          "id": "work_1z",
+          "steps": [
             {
               "who": "driver",
               "say": "This is work. I work remote.",
@@ -706,17 +1185,49 @@
         },
         {
           "id": "until",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How long are you planning on staying?",
+                "say": "How long are you planning on staying?",
+                "acting": "driver:evasive",
+                "next": "until_1"
+              },
+              {
+                "label": "Are you waiting on somebody?",
+                "say": "Are you waiting on somebody?",
+                "acting": "driver:evasive",
+                "next": "until_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "until_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "How long are you planning on staying?",
-              "acting": "driver:evasive"
-            },
+              "who": "driver",
+              "say": "I'm waiting on five.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "until_2"
+        },
+        {
+          "id": "until_1",
+          "steps": [
             {
               "who": "driver",
               "say": "Five.",
               "acting": "deadpan, watch"
-            },
+            }
+          ],
+          "next": "until_2"
+        },
+        {
+          "id": "until_2",
+          "steps": [
             {
               "who": "officer",
               "say": "Five what?",
@@ -731,17 +1242,55 @@
               "who": "bartender",
               "say": "He does. I thought he was meeting somebody.",
               "acting": "confused, slowNod"
-            },
+            }
+          ],
+          "next": "until_5"
+        },
+        {
+          "id": "until_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Every day?",
+                "say": "Every day?",
+                "acting": "bartender:remembering",
+                "next": "until_6"
+              },
+              {
+                "label": "Does he ever buy anything else?",
+                "say": "Does he ever buy anything else?",
+                "acting": "bartender:exhausted",
+                "next": "until_5a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "until_5a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Every day?",
-              "acting": "bartender:remembering"
-            },
+              "who": "bartender",
+              "say": "One time he bought a banana.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "until_7"
+        },
+        {
+          "id": "until_6",
+          "steps": [
             {
               "who": "bartender",
               "say": "Three weeks.",
               "acting": "suspicious, count"
-            },
+            }
+          ],
+          "next": "until_7"
+        },
+        {
+          "id": "until_7",
+          "steps": [
             {
               "wait": 2
             },
@@ -761,7 +1310,10 @@
               "acting": "panicked, stop, begging@Please"
             }
           ],
-          "random": ["dinner", "boss"]
+          "random": [
+            "dinner",
+            "boss"
+          ]
         },
         {
           "id": "dinner",
@@ -820,12 +1372,55 @@
           "steps": [
             {
               "wait": 3
-            },
+            }
+          ],
+          "next": "after_1"
+        },
+        {
+          "id": "after_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Was that your wife?",
+                "say": "Was that your wife?",
+                "acting": "driver:ashamed",
+                "next": "after_1z"
+              },
+              {
+                "label": "You don't work here, man",
+                "say": "You don't work here, man",
+                "acting": "driver:ashamed",
+                "next": "after_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "after_1b",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Dude.",
+              "acting": "hurt"
+            }
+          ],
+          "next": "after_2"
+        },
+        {
+          "id": "after_1z",
+          "steps": [
             {
               "who": "otherMan",
               "say": "Dude.",
               "acting": "embarrassed"
-            },
+            }
+          ],
+          "next": "after_2"
+        },
+        {
+          "id": "after_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Don't.",
@@ -845,7 +1440,44 @@
               "who": "bartender",
               "say": "Why didn't you just say something?",
               "acting": "guilty, openUp"
-            },
+            }
+          ],
+          "next": "after_6"
+        },
+        {
+          "id": "after_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What'd you do there?",
+                "say": "What'd you do there?",
+                "acting": "driver:exhausted",
+                "next": "after_6a"
+              },
+              {
+                "label": "That's rough, man",
+                "say": "That's rough, man",
+                "acting": "driver:exhausted",
+                "next": "after_6z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "after_6a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Accounts. I was the guy who said no to refunds.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "after_6z"
+        },
+        {
+          "id": "after_6z",
+          "steps": [
             {
               "who": "driver",
               "say": "To who? You? You hate me!",
@@ -894,7 +1526,44 @@
               "who": "driver",
               "say": "I know I've gotta tell her! I was gonna tell her on the first! And then I was gonna do it that weekend, and then her mom came!",
               "acting": "ashamed, roll@that weekend, wailing@mom came"
-            },
+            }
+          ],
+          "next": "tell_1"
+        },
+        {
+          "id": "tell_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "She's gonna find out about the forty coffees",
+                "say": "She's gonna find out about the forty coffees",
+                "acting": "driver:alarmed",
+                "next": "tell_1z"
+              },
+              {
+                "label": "What's for dinner tonight?",
+                "say": "What's for dinner tonight?",
+                "acting": "driver:tearful",
+                "next": "tell_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tell_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Chicken.",
+              "acting": "tearful"
+            }
+          ],
+          "next": "tell_1z"
+        },
+        {
+          "id": "tell_1z",
+          "steps": [
             {
               "who": "otherMan",
               "say": "Just tell her tonight.",
@@ -939,7 +1608,44 @@
               "who": "bartender",
               "say": "He can't have any more coffee.",
               "acting": "stubborn, noNo"
-            },
+            }
+          ],
+          "next": "five_1"
+        },
+        {
+          "id": "five_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Nobody's given a man a cup to hold for less",
+                "say": "Nobody's given a man a cup to hold for less",
+                "acting": "driver:hopeful",
+                "next": "five_1z"
+              },
+              {
+                "label": "What about water?",
+                "say": "What about water?",
+                "acting": "driver:disgusted",
+                "next": "five_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "five_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Water's not free here, it's a dollar.",
+              "acting": "disgusted"
+            }
+          ],
+          "next": "five_1z"
+        },
+        {
+          "id": "five_1z",
+          "steps": [
             {
               "who": "driver",
               "say": "What if I just hold it?",
@@ -982,17 +1688,58 @@
               "who": "driver",
               "say": "Where? Where am I gonna go? It's not even four!",
               "acting": "devastated, openUp, watch@four"
+            }
+          ],
+          "next": "go_1"
+        },
+        {
+          "id": "go_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "There's a library",
+                "say": "There's a library.",
+                "acting": "driver:sulking",
+                "next": "go_2"
+              },
+              {
+                "label": "You could go home",
+                "say": "You could go home",
+                "acting": "driver:dreading",
+                "next": "go_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "go_1a",
+          "steps": [
+            {
+              "wait": 2
             },
             {
-              "who": "officer",
-              "say": "There's a library.",
-              "acting": "driver:sulking"
-            },
+              "who": "driver",
+              "say": "Not till five thirty.",
+              "acting": "dreading"
+            }
+          ],
+          "next": "go_3"
+        },
+        {
+          "id": "go_2",
+          "steps": [
             {
               "who": "driver",
               "say": "I did the library. You can't have a cup in there.",
               "acting": "deadpan, shake"
-            },
+            }
+          ],
+          "next": "go_3"
+        },
+        {
+          "id": "go_3",
+          "steps": [
             {
               "wait": 2
             },
@@ -1049,7 +1796,10 @@
             },
             {
               "do": "handsUp",
-              "if": ["!fight", "!flee"]
+              "if": [
+                "!fight",
+                "!flee"
+              ]
             }
           ],
           "done": true

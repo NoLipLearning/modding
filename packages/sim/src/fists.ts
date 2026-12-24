@@ -1,3 +1,4 @@
+import { dropPerson } from './bodies';
 import { crittersInFront, hurtCritter, scareCritters } from './critters';
 import { carried, carryHit, PROP_KINDS } from './horde';
 import { castFor } from './cast';
@@ -323,6 +324,7 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
         world.rng.next() < (kind?.down ?? 0) ||
         (wasStaggered && world.rng.next() < PUNCH.knockDown * 2)
       ) {
+        dropPerson(world, c.id, 'takedown', { up: !world.horde && c.hp > 0 });
         c.state = 'down';
         c.t = 0;
         world.events.push({

@@ -1,5 +1,5 @@
 import { pose } from './skeleton';
-import { tasedPose } from './tased';
+import { lockedPose } from './tased';
 
 /** What a firefighter is doing. Their pose is worked out from this and the time (`crewPose`), never recorded. */
 export type CrewAct =
@@ -253,7 +253,7 @@ export function crewPose(act: CrewAct, t: number, i = 0): number[] {
     case 'wave':
       return shake(PANIC, u, [7, 0.5, 9], [10, 0.5, 9], [3, 0.2, 3]);
     case 'tased':
-      return tasedPose(STAND, t, true);
+      return lockedPose(STAND);
     case 'fallen':
       return shake(
         mix(STAND, ON_BACK, ease(t / 0.32)),

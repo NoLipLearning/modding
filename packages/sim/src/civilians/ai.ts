@@ -1,3 +1,4 @@
+import { FALLS, dropPerson, type Blow } from '../bodies';
 import {
   LIMP_PACE,
   limpPose,
@@ -23,7 +24,6 @@ import {
 import { civilianHint, makeBrain } from '../brain';
 import { hashSeed } from '../modifiers';
 import { POSES } from '../skeleton';
-import { tasedNow, tasedPose } from '../tased';
 import { above, lineOfSight } from '../raycast';
 import { findPath } from '../nav';
 import { walkStep } from '../walk';
@@ -148,6 +148,13 @@ function frightened(world: World, c: Civilian): boolean {
   );
 }
 
+/** On hands and knees again after being knocked flat: whatever they were up to, now they are scared. */
+export function civUp(world: World, c: Civilian): void {
+  delete c.fighter;
+  setState(world, c, 'idle');
+  onScared(world, c);
+}
+
 function onScared(world: World, c: Civilian): void {
   c.scared = true;
   civSay(world, c, world.rng.pick(painOf(world, 'scared', CIV_LINES.scared[c.behavior], c.id)), true);
@@ -233,9 +240,7 @@ export function updateCivilians(world: World): void {
           yawT = toOfficer;
           break;
         case 'down':
-          target = c.tased
-            ? tasedPose(c.tased.from ?? POSES.idle, world.t - c.tased.at, c.tased.back)
-            : POSES.down;
+          target = POSES.down;
           break;
         case 'walk':
           target = c.goal === 'flee' ? POSES.run : POSES.idle;
@@ -250,7 +255,6 @@ export function updateCivilians(world: World): void {
     }
     c.stagger = Math.max(0, c.stagger - DT);
     c.yaw = wrapAngle(c.yaw + wrapAngle(yawT - c.yaw) * (1 - Math.exp(-6 * DT)));
-    if (c.state === 'down' && c.tased) c.blend = target.slice();
     for (let i = 0; i < target.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, target[i] ?? 0, 7, DT);
     const out = c.blend.slice();
     // Whatever moves them (fleeing, leaving, walked about by the call), the legs step with it.
@@ -389,15 +393,21 @@ export function damageCivilian(
   dmg: number,
   by: 'officer' | 'driver',
   weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+  blow?: Blow,
 ): void {
   c.hp -= dmg;
   const dead = c.hp <= 0;
   c.path = [];
   c.goal = null;
   c.phoneOut = false;
+  // Winded or stung, not wounded: they get up again. A rioter is out of it either way.
+  dropPerson(world, c.id, FALLS[weapon], {
+    zone,
+    blow,
+    dead,
+    up: weapon !== 'pistol' && !dead && !world.horde,
+  });
   setState(world, c, 'down');
-  if (weapon === 'taser') c.tased = tasedNow(world, c.pos, c.yaw, c.pose);
-  else delete c.tased;
   // Plan 13: a bystander who joined the fight is no longer a bystander (armed: fair game).
   const iv =
     c.fighter && !world.horde

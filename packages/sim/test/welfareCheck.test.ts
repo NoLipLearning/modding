@@ -11,7 +11,7 @@ import hoodJson from '../../../content/levels/neighborhood.json';
 import route9Json from '../../../content/levels/route9.json';
 import welfareJson from '../../../content/incidents/welfare-check.json';
 import { createWorld, type World, type WorldOpts } from '../src/index';
-import { heard, run, runUntil } from './helpers';
+import { answering, heard, run, runUntil } from './helpers';
 
 const cat = buildCatalog(
   [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, bankJson, cartelJson, hoodJson],
@@ -71,9 +71,9 @@ describe('welfare check', () => {
     expect(w.civilians.map((c) => [c.id, c.behavior])).toEqual([['grandson', 'calm']]);
     w.officer.pos = { x: w.driver.pos.x - 1.2, y: 0, z: w.driver.pos.z };
     expect(runUntil(w, (x) => x.twistsFired.includes('grandson'), 3)).toBe(true);
-    expect(runUntil(w, (x) => x.events.some((e) => e.type === 'speak' && e.who === 'civilian'), 200)).toBe(
-      true,
-    );
+    expect(
+      runUntil(w, (x) => x.events.some((e) => e.type === 'speak' && e.who === 'civilian'), 200, answering),
+    ).toBe(true);
   });
 
   test('left alone he slowly gets worse', () => {

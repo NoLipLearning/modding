@@ -1,3 +1,4 @@
+import { HANDLER, bodyFrame } from './bodies';
 import { fleetFrame } from './fleet';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
@@ -72,7 +73,7 @@ export type Recording = {
 
 type Look = { skin: number; top: number; bottom: number; hair: number };
 
-function officerFrame(o: Officer, t: number): Frame['officer'] {
+function officerFrame(world: World, o: Officer): Frame['officer'] {
   return {
     pos: { ...o.pos },
     vel: { ...o.vel },
@@ -88,7 +89,7 @@ function officerFrame(o: Officer, t: number): Frame['officer'] {
     lean: o.lean,
     ...(o.seated ? { seated: true } : {}),
     ...(o.down ? { lying: true } : {}),
-    ...(o.down?.tased ? tasedFrame({ at: o.down.at, back: !!o.down.back }, t) : {}),
+    ...bodyFrame(world, `officer:${world.officers.indexOf(o)}`),
     ...(o.longGun ? { lg: o.longGun.id } : {}),
   };
 }
@@ -280,9 +281,9 @@ export function recordFrame(world: World): void {
   world.frames.push({
     ...(shot?.t === world.t ? { atShot: shot.state } : {}),
     t: world.t,
-    officer: officerFrame(o, world.t),
+    officer: officerFrame(world, o),
     ...(world.officers.length > 1
-      ? { others: world.officers.slice(1).map((o) => officerFrame(o, world.t)) }
+      ? { others: world.officers.slice(1).map((o) => officerFrame(world, o)) }
       : {}),
     driver,
     ...(extras.length ? { extras } : {}),
@@ -317,14 +318,15 @@ export function recordFrame(world: World): void {
       : {}),
     ...(world.walkers.length
       ? {
-          walkers: world.walkers.map((w) => {
+          walkers: world.walkers.map((w, i) => {
             const pose = crowdPose(w) ?? lifePose(w);
             return {
               pos: { ...w.pos },
               yaw: w.yaw,
               phase: w.phase,
-              ...(w.down ? { down: true, ...tasedFrame(w.tased, world.t) } : {}),
+              ...(w.down ? { down: true } : {}),
               ...(pose ? { pose } : {}),
+              ...bodyFrame(world, `walker:${i}`),
             };
           }),
         }
@@ -336,7 +338,7 @@ export function recordFrame(world: World): void {
       ...(c.stride ? { stride: { ...c.stride } } : {}),
       phone: c.phoneOut,
       gone: c.state === 'gone',
-      ...(c.state === 'down' ? tasedFrame(c.tased, world.t) : {}),
+      ...bodyFrame(world, c.id),
       ...stageFrame(c.stage, world.t),
     })),
     ...(world.pieces ? { pieces: world.pieces } : {}),
@@ -351,26 +353,33 @@ export function recordFrame(world: World): void {
               mode: world.k9.dog.mode,
               ...(world.k9.find?.item && !world.k9.chase ? { item: world.k9.find.item } : {}),
             },
-            handler: { pos: { ...world.k9.handler.pos }, yaw: world.k9.handler.yaw },
+            handler: {
+              pos: { ...world.k9.handler.pos },
+              yaw: world.k9.handler.yaw,
+              ...(world.k9.handler.down ? { down: true } : {}),
+              ...bodyFrame(world, HANDLER),
+            },
           },
         }
       : {}),
     ...(world.fires?.length ? { fires: fireFrame(world) } : {}),
     ...(world.fireLines?.length ? { fireLines: lineFrame(world) } : {}),
     ...(world.fireCrew && world.fireCrew.phase !== 'gone'
-      ? { fireCrew: crewFrame(world.fireCrew, world.t) }
+      ? { fireCrew: crewFrame(world, world.fireCrew) }
       : {}),
     ...(others ? { acting: others } : {}),
     ...(world.ems && world.ems.medics.length
       ? {
           ems: {
             medics: world.ems.medics
-              .filter((m) => !m.gone)
-              .map((m) => ({
+              .map((m, i) => ({ m, i }))
+              .filter(({ m }) => !m.gone)
+              .map(({ m, i }) => ({
                 pos: { ...m.pos },
                 yaw: m.yaw,
                 pose: m.pose.slice(),
-                ...(m.down ? { down: true, ...tasedFrame(m.tased, world.t) } : {}),
+                ...(m.down ? { down: true } : {}),
+                ...bodyFrame(world, `medic:${i}`),
               })),
             gurney: world.ems.gurney.visible
               ? { pos: { ...world.ems.gurney.pos }, yaw: world.ems.gurney.yaw }
