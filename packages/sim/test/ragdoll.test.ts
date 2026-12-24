@@ -142,11 +142,17 @@ describe('ragdoll physics', () => {
   });
 
   test('travel grows with style: realistic < floppy < ridiculous', () => {
+    // Pushed every way round: how one fall lands is luck.
     const travel = (s: RagdollStyle) => {
-      const rd = standing(s);
-      applyImpulse(rd, P.neck, { x: 1, y: 0, z: 0 }, 4 * s.impulse);
-      run(rd, 3);
-      return at(rd, P.pelvis).x;
+      let far = 0;
+      for (let i = 0; i < 12; i++) {
+        const [x, z] = [Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6)];
+        const rd = standing(s);
+        applyImpulse(rd, P.neck, { x, y: 0, z }, 4 * s.impulse);
+        run(rd, 3);
+        far += at(rd, P.pelvis).x * x + at(rd, P.pelvis).z * z;
+      }
+      return far;
     };
     const r = travel(STYLES.realistic);
     const f = travel(STYLES.floppy);

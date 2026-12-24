@@ -26,7 +26,7 @@ function drawn(m: THREE.SkinnedMesh, q: THREE.Quaternion): THREE.Vector3[] {
   const pos = m.geometry.getAttribute('position');
   return Array.from({ length: pos.count }, (_, i) => {
     const v = V(pos.getX(i) * WIDE, pos.getY(i) * HIGH, pos.getZ(i) * WIDE);
-    const k = THREE.MathUtils.smoothstep(-v.y, 0.15, 0.222);
+    const k = THREE.MathUtils.smoothstep(-v.y + 0.7 * Math.max(0, v.z - 0.13), 0.15, 0.222);
     return v.clone().lerp(v.clone().sub(ANKLE).applyQuaternion(q).add(ANKLE), k);
   });
 }
