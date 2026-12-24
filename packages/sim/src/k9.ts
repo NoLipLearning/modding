@@ -5,6 +5,7 @@ import { K9_HINT, makeBrain, type Brain } from './brain';
 import { officerSay, radio } from './mission';
 import { isCrisis, updateCalm, type K9Calm } from './k9Calm';
 import { updateBolt, type K9Bolt } from './k9Bolt';
+import { roundPeople, type K9Round } from './k9Round';
 import { updateHurt, type K9Down, type K9Outcry } from './k9Hurt';
 import { updateChase } from './k9Chase';
 import { dropFind, updateFind, type K9Find } from './k9Find';
@@ -95,6 +96,8 @@ export type K9Unit = {
   tracked?: number[];
   /** Drugs on the driver: the dog will alert. */
   hit: boolean;
+  /** Going round somebody who stands in his way (k9Round.ts). */
+  round?: K9Round;
   /** Plan 16 N1: traits and a short memory. */
   brain?: Brain;
 };
@@ -407,6 +410,13 @@ function setPhase(world: World, phase: K9Phase): void {
 export function updateK9(world: World): void {
   const k = world.k9;
   if (!k || k.phase === 'gone') return;
+  const was = { ...k.dog.pos };
+  visit(world, k);
+  roundPeople(world, was, (p) => clearOfThings(world, p, DOG_R));
+}
+
+/** Whichever of his jobs is the one that counts just now. */
+function visit(world: World, k: K9Unit): void {
   if (updateHurt(world)) return heel(world);
   if (updateBolt(world)) return heel(world);
   if (updateChase(world)) {
