@@ -97,7 +97,7 @@ export function fireShotgun(world: World, eye: Vec3, fwd: Vec3): void {
   const main =
     [...onSuspect].sort((x, y) => y.dmg - x.dmg)[0] ??
     pellets.find((p) => p.hit?.kind === 'civilian') ??
-    pellets.find((p) => p.hit?.kind === 'world' && p.hit.tag.startsWith('critter:')) ??
+    pellets.find((p) => p.hit?.kind === 'world' && !!p.hit.part) ??
     pellets[0]!;
   const si = main.hit?.kind === 'driver' ? (main.hit.si ?? 0) : targetSuspect(world);
   const pest = atCritters(

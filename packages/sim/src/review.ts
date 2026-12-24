@@ -337,6 +337,14 @@ export function computeReview(rec: Recording): Review {
     add(`${plural(missed.length, 'round')} missed and unaccounted for`, -Math.min(15, missed.length * 3));
   const pests = ev.filter((e) => e.type === 'critterHit' && e.dead).length;
   if (pests) add(`${plural(pests, 'raccoon')} neutralized. Nobody has a form for this`, 0);
+  const dog = ev.filter((e) => e.type === 'k9Hit' && e.from === 'officer' && !e.body);
+  if (dog.length)
+    add(
+      dog.some((e) => e.type === 'k9Hit' && e.dead)
+        ? 'Shot the K9. Sergeant Biscuit is on paid leave, like everybody else who gets shot at here'
+        : 'Hurt the K9. Sergeant Biscuit has been given a week off and a steak',
+      0,
+    );
   const nips = ev.filter((e) => e.type === 'critterBite').length;
   if (nips) add(`Bitten ${plural(nips, 'time')}. See a doctor about the rabies`, 0);
   const ff = ev.filter((e) => e.type === 'officerHit' && e.ff !== undefined).length;

@@ -315,12 +315,14 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'aid' ||
       e.type === 'drip' ||
       e.type === 'critterHit' ||
+      e.type === 'k9Hit' ||
       (e.type === 'taser' && !d.wires) ||
       (e.type === 'spray' && !d.mist)
     )
       wound(e);
     for (const p of pelletShots(e)) wound(p);
     if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
+    d.views.animalHit(e);
   }
   function applyEvent(e: SimEvent, live: boolean): void {
     if (e.type === 'cmd' || e.type === 'ask')
@@ -375,7 +377,7 @@ export function createVideoPlayer(d: VideoDeps) {
       d.views.flashes.flash(d.chest.muzzleWorld(), 0);
       sfx.shot();
       flash = 0.6;
-    } else if (e.type.startsWith('critter')) raccoonEvent(e);
+    } else if (e.type.startsWith('critter') || e.type === 'k9Hit') raccoonEvent(e);
     else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();

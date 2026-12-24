@@ -59,13 +59,14 @@ const KNOWN: { who: string; tools: readonly Tool[]; why: string }[] = [
     tools: ['beanbag', 'spray', 'shove', 'car'],
     why: 'partners take rounds, probes and fists',
   },
-  { who: 'K9 dog', tools: TOOLS, why: 'rounds pass through him (being built, Dec 23)' },
+  { who: 'K9 dog', tools: ['spray', 'punch', 'shove'], why: 'only bullets, probes and cars find him' },
+  { who: 'K9 dog', tools: ['car'], why: 'here it stops for his handler first; animalHits.qa runs him over' },
   { who: 'K9 handler', tools: ['spray', 'punch', 'shove', 'car'], why: 'only bullets and probes find them' },
 ];
 
 type Someone = { pos: Vec3; hp?: number };
-/** `state` is what they are doing in one word; `aimed` is how a ray that finds them reads. */
-type Case = { w: World; who: Someone; state: () => string; aimed?: string };
+/** `state` is what they are doing in one word; `aimed` is how a ray that finds them reads; `high` is where to aim (m). */
+type Case = { w: World; who: Someone; state: () => string; aimed?: string; high?: number };
 
 const run = (w: World, s: number, input: object = {}) => {
   for (let n = 0; n < s * 30; n++) step(w, { ...emptyInput(w), ...input });
@@ -178,7 +179,13 @@ const PEOPLE: Record<string, () => Case> = {
   'K9 dog'() {
     const w = k9();
     const d = w.k9!.dog;
-    return { w, who: d as Someone, state: () => 'up' };
+    return {
+      w,
+      who: d as Someone,
+      state: () => (['down', 'dead'].includes(d.mode) ? 'down' : 'up'),
+      aimed: 'k9',
+      high: 0.27,
+    };
   },
   'K9 handler'() {
     const w = k9();
@@ -193,7 +200,7 @@ function use(tool: Tool, c: Case): { did: boolean; text: string } {
   const o = w.officers[0]!;
   const hands = tool === 'punch' || tool === 'shove';
   const reach = hands ? 0.8 : 2.2;
-  const chest = 0.75;
+  const chest = c.high ?? 0.75;
   const stand = (): boolean => {
     for (let a = 0; a < 24; a++) {
       const t = (a / 24) * Math.PI * 2;
