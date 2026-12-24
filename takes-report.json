@@ -1,0 +1,42 @@
+[
+ {
+  "clip": "vox/officer/whose-party-is-this-sir-c4bb30",
+  "text": "Whose party is this, sir?",
+  "force": -0.84,
+  "hz": 214,
+  "tilt": -0.1,
+  "seconds": 1.6,
+  "seed": 3618671146,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/sir-are-you-driving-1d2d5d",
+  "text": "Sir, are you driving?",
+  "force": -0.89,
+  "hz": 235,
+  "tilt": -1.4,
+  "seconds": 1.28,
+  "seed": 4018136030,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/its-more-than-a-couple-sir-75ce1a",
+  "text": "It's more than a couple, sir",
+  "force": -0.85,
+  "hz": 250,
+  "tilt": -2.1,
+  "seconds": 1.76,
+  "seed": 2927779687,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/do-you-own-this-place-sir-2f96b3",
+  "text": "Do you own this place, sir?",
+  "force": -0.94,
+  "hz": 300,
+  "tilt": -5.1,
+  "seconds": 1.28,
+  "seed": 410406688,
+  "how": ""
+ }
+]
