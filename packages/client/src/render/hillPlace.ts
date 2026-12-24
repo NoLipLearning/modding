@@ -562,24 +562,13 @@ function stopStand(): THREE.Group {
 function ambulance(): SetView {
   const group = new THREE.Group();
   group.name = 'set:ambulance';
-  const { lightMats } = buildAmbulance(group);
-  // Open at the back: what is inside, the two doors swung round, and the step he sits on.
+  const { lightMats, openBack } = buildAmbulance(group, true);
+  // Its back where the scene has always had it, doors open, a step let down for him to sit on.
+  const off = 0.46;
+  for (const o of group.children) o.position.z += off;
+  openBack?.(2.1);
   const b = new Batch();
   const back = -2.44;
-  b.box(toon(0xd9dcd6, { raw: true }), 1.5, 1.45, 0.02, 0, 1.38, back);
-  b.box(toon(0xb4b9b4), 0.42, 1.2, 0.03, -0.52, 1.4, back - 0.005);
-  b.box(toon(0xc77a3a), 0.36, 0.3, 0.04, -0.52, 1.25, back - 0.01);
-  b.box(toon(0x3a5a8a), 0.36, 0.22, 0.04, -0.52, 1.65, back - 0.01);
-  b.box(toon(0x4a5560), 0.6, 0.35, 0.04, 0.35, 0.95, back - 0.005);
-  b.box(toon(0xefe9d2, { raw: true }), 0.9, 0.06, 0.03, 0, 2.02, back - 0.01);
-  for (const s of [-1, 1]) {
-    b.add(toon(0xe8e8e2), new THREE.BoxGeometry(0.06, 1.5, 0.78), s * 0.93, 1.38, back - 0.36, {
-      ry: s * -0.35,
-    });
-    b.add(toon(GLASS), new THREE.BoxGeometry(0.075, 0.4, 0.42), s * 0.93, 1.75, back - 0.36, {
-      ry: s * -0.35,
-    });
-  }
   b.box(toon(0x8f959a), 1.5, 0.08, 0.36, 0, 0.42, back - 0.16);
   group.add(done(b, 'ambulanceBack'));
   return {

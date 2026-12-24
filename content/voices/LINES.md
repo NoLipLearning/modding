@@ -4,7 +4,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 `packages/client/public/voice/mine/<who>/<file>.mp3` (or .wav), using the file name below. Then run
 `npm run voices -- --index`. Your recording replaces the AI voice for that line only.
 
-## dispatch (1066)
+## dispatch (1067)
 
 | File | Line |
 |---|---|
@@ -139,6 +139,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | copy-twelve-stay-off-the-road-c36fb3 | Copy, twelve. Stay off the road, please. |
 | copy-twelve-that-was-quick-750efd | Copy, twelve. That was quick. |
 | copy-twelve-you-can-ask-for-60b7d7 | Copy, Twelve. You can ask for the K9. He finds people. Mostly people with food. |
+| copy-unit-12-another-unit-is-8c9964 | Copy, Unit 12. Another unit is already starting. |
 | copy-unit-12-drones-on-its-31f416 | Copy, Unit 12. Drone's on its way with more. |
 | copy-unit-12-he-ran-off-a069cf | Copy, Unit 12. He ran off without paying. Four twelve. |
 | copy-unit-12-he-went-out-b9dade | Copy, Unit 12. He went out the back. He's not fast. |
@@ -22887,17 +22888,19 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | this-is-the-k9s-camera-the-9b560c | This is the K9's camera. The hiding place did not work on the K9. |
 | two-for-one-wings-until-close-6b02d7 | Two-for-one wings until close, and our bartender saw nothing. The Alibi Inn. |
 
-## medic (28)
+## medic (37)
 
 | File | Line |
 |---|---|
 | are-you-kidding-me-were-the-61a87c | Are you kidding me? We're the AMBULANCE! |
 | breathings-shallow-second-dose-of-narcan-17221a | Breathing's shallow. Second dose of Narcan. Okay, he's coming round. Good luck with him. |
 | breathings-shallow-second-dose-of-narcan-89d0e7 | Breathing's shallow. Second dose of Narcan. Okay, she's coming round. Good luck with her. |
+| clear-5c6e12 | Clear! |
 | doors-locked-officer-can-you-get-785c7c | Door's locked, officer. Can you get it open? |
 | fire-rescue-ambulance-where-is-he-8351f8 | Fire rescue, ambulance. Where is he? |
 | fire-rescue-ambulance-where-is-she-1aadc8 | Fire rescue, ambulance. Where is she? |
 | hes-fine-vitals-are-good-were-dc509a | He's fine. Vitals are good. We're clearing. |
+| hey-thats-our-ambulance-1fec32 | Hey! That's our ambulance! |
 | im-sorry-officer-theres-nothing-we-d03713 | I'm sorry, officer. There's nothing we can do. Calling it. |
 | maam-can-you-hear-me-okay-db700c | Ma'am, can you hear me? Okay. Pressure here. Good work, officer. |
 | medic-7-coming-through-who-are-824aaa | Medic 7, coming through. Who are we here for? |
@@ -22905,17 +22908,24 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | no-pulse-hes-gone-well-leave-848c2f | No pulse. He's gone. We'll leave him for the coroner. |
 | no-pulse-shes-gone-well-leave-fd4370 | No pulse. She's gone. We'll leave her for the coroner. |
 | nose-is-broken-but-youll-live-07fc0b | Nose is broken, but you'll live. Ice and a lawyer, my friend. |
+| not-breathing-starting-compressions-5e3773 | Not breathing. Starting compressions. |
 | nothing-a-few-stitches-wont-fix-9b0c84 | Nothing a few stitches won't fix. You can make your own way to the E.R. |
+| officer-down-ive-got-you-stay-b9c3d6 | Officer down! I've got you. Stay with me. You're not dying on my shift, I get off at six. |
 | officer-i-am-filing-a-complaint-66fd31 | Officer, I am filing a complaint, right after I stop the bleeding. Which is mine. |
 | officer-theres-nothing-wrong-with-this-6f817d | Officer, there's nothing wrong with this lady. Next time call her a cab. |
 | officer-theres-nothing-wrong-with-this-f1a657 | Officer, there's nothing wrong with this guy. Next time call him a cab. |
 | okay-hes-breathing-pulse-is-weak-264cac | Okay, he's breathing. Pulse is weak. Let's get him on the cot. |
+| okay-officer-thats-a-scratch-a-bfebfb | Okay, officer, that's a scratch. A big one. Up you get. |
 | okay-shes-breathing-pulse-is-weak-0c3c02 | Okay, she's breathing. Pulse is weak. Let's get her on the cot. |
 | okay-we-are-coming-in-8c8d31 | Okay, we are coming in. |
 | on-the-cot-on-three-one-6d2119 | On the cot. On three. One, two, three. |
+| out-officer-this-is-not-a-86008a | Out, officer. This is not a taxi. A taxi is cheaper. |
 | pinpoint-pupils-narcan-going-in-there-a547ac | Pinpoint pupils. Narcan going in. There he is. He's all yours, officer. |
 | pinpoint-pupils-narcan-going-in-there-f0dd02 | Pinpoint pupils. Narcan going in. There she is. She's all yours, officer. |
 | shes-fine-vitals-are-good-were-fad370 | She's fine. Vitals are good. We're clearing. |
 | sir-can-you-hear-me-okay-8d6cbf | Sir, can you hear me? Okay. Pressure here. Good work, officer. |
 | talk-to-me-buddy-youre-going-aa7950 | Talk to me, buddy. You're going for a ride. Nice and easy. |
+| walking-it-off-okay-less-paperwork-10f574 | Walking it off. Okay. Less paperwork. |
+| whoa-whoa-whoa-the-doors-are-76a8a7 | Whoa, whoa, whoa! The doors are open! |
 | you-shot-my-partner-im-a-442242 | You shot my partner! I'm a paramedic! It says it on my back! |
+| youre-driving-fine-mercy-general-the-0a054c | You're driving? Fine. Mercy General. The brakes are more of a suggestion. |

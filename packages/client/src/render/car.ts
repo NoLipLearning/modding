@@ -34,6 +34,8 @@ export type CarView = {
   door: THREE.Group | null;
   /** The patrol SUV's right rear door: `rotation.y` from 0 (shut) to about 1.15 (open). */
   rearDoor?: THREE.Group;
+  /** Swings both back doors out (the ambulance), radians from shut. */
+  openBack?(r: number): void;
   /** Winds the driver's window: 0 open to 1 shut (only the work truck's moves; it starts open). */
   setWindow?(shut: number): void;
   /** Patrol cars: the trunk lid (turns up about its hinge) and what's inside (spike strips first). */

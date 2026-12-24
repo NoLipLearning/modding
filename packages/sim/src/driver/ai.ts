@@ -276,7 +276,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   d.prevPos = { ...d.pos };
   d.prevYaw = d.yaw;
   // On the gurney (or in the ambulance): the medics move him now.
-  if (world.si === 0 && onGurney(world, 'driver')) {
+  if (onGurney(world, world.si ? `extra${world.si}` : 'driver')) {
     delete d.stride;
     return;
   }
