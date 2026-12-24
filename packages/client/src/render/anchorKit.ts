@@ -1,6 +1,8 @@
 import * as THREE from 'three';
+import { RIG } from '@ci/sim';
+import { strap, type BodyFit } from './bodyFit';
 import type { SetParams, SetView } from './setKit';
-import { PartKit, shine } from './partKit';
+import { paint, PartKit, shine } from './partKit';
 
 /**
  * The wedding at The Anchor: a coat rack he has already married to somebody, two coasters and a basket
@@ -106,9 +108,11 @@ export const ANCHOR_PIECES: Record<string, (p: SetParams) => THREE.Group | SetVi
   },
 };
 
-/** A bar napkin tucked into his collar, front and centre, so it reads as a minister's. */
-export const napkinCollar = (): THREE.Group =>
-  new PartKit()
-    .box(NAPKIN, [0.17, 0.2, 0.014], [0.01, -0.12, 0.235], [-0.1, 0, 0.07])
-    .box(0xd8d2c2, [0.012, 0.2, 0.016], [0.01, -0.12, 0.236], [-0.1, 0, 0.07])
+/** A bar napkin tucked into his collar, front and centre, so it reads as a minister's. In the chest's space. */
+export const napkinCollar = (fit: BodyFit): THREE.Group => {
+  const at = [0.01, RIG.neckY - 0.12, 0.19] as const;
+  return new PartKit()
+    .add(paint(NAPKIN), strap(fit, [0.17, 0.2, 0.014], at, [-0.1, 0, 0.07]), [0, 0, 0])
+    .add(paint(0xd8d2c2), strap(fit, [0.02, 0.2, 0.018], at, [-0.1, 0, 0.07]), [0, 0, 0])
     .build('wear:napkinCollar');
+};
