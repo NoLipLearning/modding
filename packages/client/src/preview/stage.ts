@@ -2,7 +2,16 @@
 // /stage.html?show=people|moves|beats|faces|holds|wears|pieces, and &turn=<radians> to walk round them.
 import * as THREE from 'three';
 import { ARMS, BEATS, BODIES, FACES, GESTURES, MOVES, type BigGun } from '@ci/shared';
-import { beatInfo, layBeat, posed, POSES, rollLook, type Expression, type StageBody } from '@ci/sim';
+import {
+  beatInfo,
+  layBeat,
+  medicPose,
+  posed,
+  POSES,
+  rollLook,
+  type Expression,
+  type StageBody,
+} from '@ci/sim';
 import { HOLD_KINDS, WEAR_KINDS } from '../render/carryKit';
 import { performanceAt } from '../render/expression';
 import { createHumanView, type HumanColors } from '../render/humanView';
@@ -451,6 +460,73 @@ if (show === 'handling') {
       renderer.setScissorTest(false);
       renderer.setViewport(0, 0, innerWidth, innerHeight);
       renderer.render(scene, view);
+    },
+  });
+  document.title = 'ready';
+}
+
+/** &show=bags: people walking off, stopping and turning with a bag, from the right, ahead, behind and the left: `frameAt(0 to 6)`. &hug=1: groceries in the arm, standing still. */
+if (show === 'bags') {
+  scene.clear();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(1, 3, 2);
+  scene.add(sun);
+  const who = (['driver', 'bystander2', 'medic', 'medic', 'helper'] as const).map((look, i) => {
+    const as = look === 'medic' ? { ...AS.driver!, top: 0x1f2f4a, bottom: 0x16202f, sex: i === 3 ? ('f' as const) : ('m' as const) } : AS[look]!; // prettier-ignore
+    const v = createHumanView(as, scene);
+    if (look === 'medic') v.carry.wear(['emsBack']);
+    return {
+      v,
+      hold: q.get('hug') ? 'foodBagArm' : look === 'medic' ? 'jumpBag' : i === 4 ? 'laundryBag' : 'foodBag',
+    };
+  });
+  const list = who.filter((_, i) => !q.get('only') || q.get('only')!.split(',').includes(String(i)));
+  const cam = new THREE.PerspectiveCamera(24, 1, 0.05, 40);
+  for (const w of who) w.v.root.visible = list.includes(w);
+  const hug = !!q.get('hug');
+  const SIDES = ([[-1, 0], [0, 1], [0, -1], [1, 0]]).slice(0, Number(q.get('sides') ?? 4)); // prettier-ignore
+  Object.assign(window, {
+    frameAt(t: number) {
+      renderer.setScissorTest(true);
+      // Off at a walk (or a hurry, for the medics), a stop, a turn on the spot.
+      const go = (k: number) => (hug ? 0 : Math.min(4, Math.max(0, k - 0.5)));
+      const yaw = Math.PI * 0.9 * Math.min(1, Math.max(0, t - 5) / 0.7);
+      list.forEach(({ v, hold }, i) => {
+        const z = go(t) * (hold === 'jumpBag' ? 2.6 : 1.3);
+        v.root.position.set(i * 100, 0, z);
+        v.root.rotation.y = yaw;
+        v.carry.hold(hold);
+        v.applyLivePose(
+          hold === 'jumpBag'
+            ? medicPose('walk', t)
+            : posed(
+                hug
+                  ? { hold: 'foodBag', arms: 'free', busy: true, body: i % 2 ? 'sit' : 'stand' }
+                  : { hold, busy: false },
+                t,
+              ),
+          {
+            t,
+            x: i * 100,
+            z,
+            yaw,
+            lookAt: null,
+            ...(hug ? { folded: 'hugBag' as const } : {}),
+          },
+        );
+        v.update(t);
+        SIDES.forEach(([x, dz], k) => {
+          const [w, h] = [innerWidth / list.length, innerHeight / SIDES.length];
+          renderer.setViewport(i * w, innerHeight - (k + 1) * h, w, h);
+          renderer.setScissor(i * w, innerHeight - (k + 1) * h, w, h);
+          cam.aspect = w / h;
+          cam.updateProjectionMatrix();
+          cam.position.set(i * 100 + x! * 4.8, 1, z + dz! * 4.8);
+          cam.lookAt(i * 100, 0.7, z);
+          renderer.render(scene, cam);
+        });
+      });
     },
   });
   document.title = 'ready';

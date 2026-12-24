@@ -18,7 +18,8 @@ import { BAND_MID, EDGE_DROP, EDGE_Y, EDGE_Z } from './sculpt/hatLine';
 import { HAT } from './outfitKit';
 import { PAPERWORK } from './paperwork';
 import { GRIPS, HAND_AT, HELD_AT, HELD_SIZE, putInHand, spotOf } from './grips';
-import { createSwing, LEAVE_S, TAKE_S, taken, TURN_S, turned } from './heldMotion';
+import { shellOf } from './bagClear';
+import { createSwing, type Carrier, LEAVE_S, TAKE_S, taken, TURN_S, turned } from './heldMotion';
 import { lyingLongGun } from './worldLongGuns';
 import { dropModel, paint, PartKit, shine } from './partKit';
 
@@ -473,12 +474,19 @@ export type Carry = {
   wear(kinds: readonly string[] | undefined): void;
   /** The body has another shape: what lies on it is made again to fit. */
   refit(): void;
-  update(t: number): void;
+  /** What hangs from the fist now: where it hangs, how it sits in the hand, and points all over it (its space). */
+  hanging():
+    | { spot: THREE.Object3D; rest: THREE.Quaternion; shell: readonly THREE.Vector3[]; hugged: boolean }
+    | undefined;
+  /** `by`: who carries it, once `bagClear.ts` has made room for it. */
+  update(t: number, by?: Carrier): void;
 };
 
 /** The phone is one phone, however it is held, and the bag is one bag. */
 const SAME: Record<string, string> = { phoneEar: 'phone', phoneUp: 'phone', foodBagArm: 'foodBag' };
 const modelOf = (kind: string) => SAME[kind] ?? kind;
+/** The grocery bag in the crook of the arm, against the chest. */
+const HUGGED = 'foodBagArm';
 const POCKET_S = 0.25;
 const sizeOf = (kind: string) => GRIPS[kind]?.size ?? 1;
 
@@ -503,7 +511,9 @@ export function createCarry(
     spot: THREE.Object3D;
     from: number;
     leaving: boolean;
-    swing?: (t: number) => void;
+    swing?: (t: number, by?: Carrier) => void;
+    rest: THREE.Quaternion;
+    shell?: THREE.Vector3[];
   };
   /** What is in the hand, and what is just leaving it. */
   let things: Held[] = [];
@@ -530,7 +540,15 @@ export function createCarry(
     // Seen for the first time: they had it all along.
     const from = clock ?? -Infinity;
     const swing = GRIPS[kind!]?.hangs ? createSwing(spot) : undefined;
-    const now: Held = { kind: kind!, g, spot, from, leaving: false, ...(swing ? { swing } : {}) };
+    const now: Held = {
+      kind: kind!,
+      g,
+      spot,
+      from,
+      leaving: false,
+      rest: spot.quaternion.clone(),
+      ...(swing ? { swing } : {}),
+    };
     if (same) {
       // The same phone, held another way: it turns over in the hand.
       now.to = { p: spot.position.clone(), q: spot.quaternion.clone(), s: 1 };
@@ -564,6 +582,17 @@ export function createCarry(
       change();
     },
     kind: () => heldKind,
+    hanging() {
+      const h = things.find((x) => !x.leaving && (x.swing || x.kind === HUGGED));
+      return (
+        h && {
+          spot: h.spot,
+          rest: h.rest,
+          hugged: !h.swing,
+          shell: (h.shell ??= shellOf(h.spot, h.swing ? -0.05 : undefined)),
+        }
+      );
+    },
     settled: () => things.every((h) => h.leaving || (clock ?? 0) - h.from >= Math.max(TAKE_S, TURN_S)),
     wear(kinds) {
       const key = kinds?.join() ?? '';
@@ -581,7 +610,7 @@ export function createCarry(
     refit() {
       if (worn.length) dress();
     },
-    update(t) {
+    update(t, by) {
       // A cut or a rewind shows things where they end up.
       const cut = clock !== undefined && (t < clock || t - clock > 0.5);
       clock = t;
@@ -598,7 +627,7 @@ export function createCarry(
           h.spot.quaternion.slerpQuaternions(h.start.q, h.to.q, k);
           h.spot.scale.setScalar(h.start.s + (1 - h.start.s) * k);
         } else h.spot.scale.setScalar(taken(s, h.leaving));
-        h.swing?.(t);
+        h.swing?.(t, by);
         return true;
       });
       for (const w of worn) w.update?.(w.g, t);

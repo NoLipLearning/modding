@@ -27,7 +27,7 @@ export { findPath, navGrid, walkable } from './nav';
 export { pointAt, STOP_CAR } from './points';
 export { pulledOut } from './acting';
 export { autoBeats, beatInfo, layBeat, layGestures, lostBeats, strokeAt } from './beats';
-export { ON_COT } from './emsPose';
+export { medicPose, ON_COT } from './emsPose';
 export { stagePatient } from './emsPatient';
 export { fireWho, HANDLER, medicWho, officerWho, walkerWho } from './others';
 export { ORDER_HANDS } from './officerActing';

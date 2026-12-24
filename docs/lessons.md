@@ -282,3 +282,6 @@ costs you time, in the form "do this, because that happened".
 - The boardwalk and the pier were drawn with their planks 14 cm up while everybody stands at zero, and the pictures that were meant to prove "nothing
   clips" showed it (Dec 24). Checking only the thing you changed misses the rest of the frame. A ray straight down at everybody's feet, in every call,
   found it in a minute and a half: do that after drawing any floor. The sea is `SEA` in `terrain.ts`, and `heightAt` knows it.
+- The grocery bag and the medics' bag were free pendulums that nothing kept out of the body (Dec 24): the arm swung them like an empty hand, so they
+  flew over the shoulder and sat up to 13 cm in the hip. Preview pictures of somebody standing still looked fine; it only showed on the move.
+  A new bag needs `hangs: true` in `grips.ts` and a line in `bagsClear.test.ts`; `bagClear.ts` does the rest, on every body and beside walls.
