@@ -115,6 +115,7 @@ const ALLOWED = new Set([
   // and which things it has put out and where.
   'sceneDark',
   'darkAt',
+  'laterAt',
   'sceneProps',
   'propAt',
   // Read-only: where a suspect's body is and whose taser wires are in it, to draw the wires.

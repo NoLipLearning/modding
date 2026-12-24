@@ -95,7 +95,7 @@ export const SceneStepSchema = z.union([
       over: z.number().min(0.2).max(4).optional(),
       /** Said again: the second recording of it, the third... (the first plays if there is none). */
       take: z.number().int().min(2).max(9).optional(),
-      /** How loud: 1 as recorded, 3 a real shout. Left out, `talk` below or the words decide. */
+      /** How loud, for a line that is yelled or muttered: 3 a real shout. Left out, the words decide. */
       loud: z.number().min(0.2).max(4).optional(),
       /** What they (and whoever is listening) do on the words: docs/staging.md. */
       beats: z.array(LineBeatSchema).optional(),
@@ -126,8 +126,11 @@ export const SceneStepSchema = z.union([
   /** The main suspect does something. */
   z.object({ do: z.enum(SCENE_ACTS), ...Only }).strict(),
   z.object({ pose: z.enum(SCENE_POSES), ...Only }).strict(),
-  /** The bodycam goes dark, or comes back. */
-  z.object({ cam: z.enum(['off', 'on']), ...Only }).strict(),
+  /**
+   * The bodycam goes dark, or comes back. `later` (with `off`): the call skips ahead, and the dark says
+   * when and where it picks up, as "10:02 AM, Quarry Road". Without it the officer has switched it off.
+   */
+  z.object({ cam: z.enum(['off', 'on']), later: z.string().optional(), ...Only }).strict(),
   /**
    * While the bodycam is dark: puts people somewhere else (`officer` is every officer, side by side), for
    * a call that carries on at another place or later in the day. `look`: what the officers then face. `clock`:
@@ -228,7 +231,7 @@ export const sceneSchema = <C extends z.ZodType>(condition: C) =>
       first: z.literal(true).optional(),
       /** People act out what they say: a line with no `beats` gets some from its words. */
       acted: z.literal(true).optional(),
-      /** How loud ordinary talk is in this scene (1 = as recorded): lower leaves room above it for the shouting. */
+      /** Does nothing any more: plain talk is equally loud in every scene and outside them (`voiceTone.ts`). */
       talk: z.number().min(0.2).max(1).optional(),
       start: z.string(),
       nodes: z.array(SceneNodeSchema).min(1),

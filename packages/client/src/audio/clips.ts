@@ -12,7 +12,7 @@ import {
   type VoiceId,
 } from '@ci/shared';
 import { record } from './ledger';
-import { castTone, effort, toneFor } from './voiceTone';
+import { castTone, loudness, micGain, TALK, toneFor } from './voiceTone';
 import { audioGraph, audioLog, getVolumes, PLACED_MAKE_UP, whenAudioReady } from './sfx';
 
 /**
@@ -208,6 +208,12 @@ let radioDuck = 1;
 
 /** How far the officer's own voice drops while someone at the scene is also heard. */
 export const OFFICER_UNDER = 0.8;
+/**
+ * The shoulder radio is louder by itself. The dispatcher's recordings are measured lower for it (LEVEL_DB in
+ * tools/line-lengths.ts), but a person's own takes are all measured for the open air, so the sergeant's come
+ * down by the same 12.3 dB here.
+ */
+export const CAST_ON_RADIO = 0.24;
 const officerGains = new Map<GainNode, number>();
 /** Clips of people at the scene (not the officer, not the radio) playing right now. */
 let sceneVoices = 0;
@@ -310,11 +316,15 @@ export function playClip(
   src.buffer = buf;
   const gain = g.ctx.createGain();
   // Only the part of the file with the voice in it, at the loudness that matches the speaker's other lines.
-  const [from, length, level] = trims[id] ?? [0, buf.duration, castLevels[id.slice(5)] ?? 1];
   const radio = voice === 'dispatch';
+  const [from, length, level] = trims[id] ?? [
+    0,
+    buf.duration,
+    (castLevels[id.slice(5)] ?? 1) * (radio && id.startsWith('cast/') ? CAST_ON_RADIO : 1),
+  ];
   const person = !radio && voice !== 'officer' && voice !== 'narrator';
-  // People at the scene (and the officer) shout as loud as the words are; a radio and a narrator don't.
-  const loud = how?.loud ?? (radio || voice === 'narrator' || reaction ? 1 : effort(text));
+  // A yelp or a scream with no words stands out like the recorded ones in sfx/; a gasp is no louder than talk.
+  const loud = how?.loud ?? (reaction ? (reaction === 'gasp' ? TALK : 1) : loudness(text, voice));
   // The ceiling is for the volume asked for: a soft take still gets all the gain it was measured to need.
   const base = Math.max(
     0,
@@ -487,11 +497,12 @@ export function playMumble(
   band.frequency.value = voice === 'civilian' ? 420 : voice === 'officer' ? 260 : 310;
   band.Q.value = 2.2;
   const gain = ctx.createGain();
-  gain.gain.value = Math.max(0, Math.min(1, volume * getVolumes().voice)) * 0.5;
+  // It stays under a real voice, and a shout is still a shout.
+  gain.gain.value = Math.max(0, Math.min(1, volume * getVolumes().voice)) * 0.9 * loudness(text, voice);
   src
     .connect(band)
     .connect(gain)
-    .connect(placed(ctx, at, voice === 'officer' && !at ? g.dry : g.sfx));
+    .connect(placed(ctx, at, voice === 'officer' && !at ? g.dry : g.sfx, PLACED_MAKE_UP));
   playing.add(src);
   src.onended = () => playing.delete(src);
   src.start();
@@ -538,12 +549,14 @@ whenAudioReady(preloadClips);
 
 /**
  * Plays the player's own recorded voice (mic mode) as the officer's line: through the bodycam
- * mic's thin, slightly squashed sound (no studio voice), dry like the officer's other lines.
+ * mic's thin, slightly squashed sound (no studio voice), dry like the officer's other lines, and as
+ * loud as the game's officer would say `text`.
  */
 export function playPcm(
   samples: Float32Array,
   rate: number,
   volume: number,
+  text: string,
 ): { seconds: number; stop: () => void } | null {
   const g = audioGraph();
   if (!g || !samples.length) return null;
@@ -558,7 +571,7 @@ export function playPcm(
   lp.type = 'lowpass';
   lp.frequency.value = 3600;
   const gain = g.ctx.createGain();
-  gain.gain.value = Math.min(1.5, volume * getVolumes().voice * 1.6);
+  gain.gain.value = volume * getVolumes().voice * micGain(samples, rate) * loudness(text, 'officer');
   src.connect(hp).connect(lp).connect(gain).connect(g.dry);
   playing.add(src);
   src.onended = () => playing.delete(src);

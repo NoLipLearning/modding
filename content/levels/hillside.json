@@ -722,6 +722,152 @@
     {
       "kind": "set",
       "pos": {
+        "x": -100,
+        "y": 0,
+        "z": 0
+      },
+      "rotY": 0,
+      "params": {
+        "model": "libraryStreet"
+      }
+    },
+    {
+      "kind": "car",
+      "pos": {
+        "x": -107.5,
+        "y": 0,
+        "z": 8.6
+      },
+      "rotY": 1.5707963267948966,
+      "params": {
+        "type": "sedan",
+        "color": 8010548,
+        "plate": "KX-7714"
+      }
+    },
+    {
+      "kind": "car",
+      "pos": {
+        "x": -93.4,
+        "y": 0,
+        "z": 8.6
+      },
+      "rotY": 1.5707963267948966,
+      "params": {
+        "type": "sedan",
+        "color": 5596783,
+        "plate": "KX-3051"
+      }
+    },
+    {
+      "kind": "car",
+      "pos": {
+        "x": -90,
+        "y": 0,
+        "z": 16.2
+      },
+      "rotY": -1.5707963267948966,
+      "params": {
+        "type": "sedan",
+        "color": 12103836,
+        "plate": "KX-9126"
+      }
+    },
+    {
+      "kind": "car",
+      "pos": {
+        "x": -99.2,
+        "y": 0,
+        "z": 8.7
+      },
+      "rotY": 1.5707963267948966,
+      "params": {
+        "police": true,
+        "plate": "HC-0012",
+        "color": 1053206
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -91,
+        "y": 0,
+        "z": 2.5
+      },
+      "rotY": 0,
+      "params": {
+        "model": "fallTree",
+        "h": 6,
+        "seed": 12
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -111.5,
+        "y": 0,
+        "z": 6
+      },
+      "rotY": 0,
+      "params": {
+        "model": "fallTree",
+        "h": 5.5,
+        "seed": 13
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -87,
+        "y": 0,
+        "z": -3
+      },
+      "rotY": 0,
+      "params": {
+        "model": "fallTree",
+        "h": 7,
+        "seed": 14
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -81,
+        "y": 0,
+        "z": -6
+      },
+      "rotY": 0,
+      "params": {
+        "model": "fallWood",
+        "x": -81,
+        "z": -6,
+        "w": 14,
+        "d": 22,
+        "seed": 31,
+        "every": 8
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
+        "x": -100,
+        "y": 0,
+        "z": 29
+      },
+      "rotY": 0,
+      "params": {
+        "model": "fallWood",
+        "x": -100,
+        "z": 29,
+        "w": 56,
+        "d": 7,
+        "seed": 32,
+        "every": 9
+      }
+    },
+    {
+      "kind": "set",
+      "pos": {
         "x": -197.5,
         "y": 0,
         "z": 0

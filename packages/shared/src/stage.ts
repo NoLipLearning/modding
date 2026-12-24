@@ -51,6 +51,7 @@ export const ARMS = [
   'shadeEyes',
   'thumbsBelt',
   'wring',
+  'signing',
 ] as const;
 /** Things done once (about a second), after which the person goes back to what they were doing. */
 export const GESTURES = [
