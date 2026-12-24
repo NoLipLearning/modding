@@ -89,14 +89,15 @@ function labelAreas(free: Uint8Array, w: number, h: number): Int32Array {
       const k = stack.pop()!;
       const ci = k % w;
       const cj = (k - ci) / w;
-      for (let dj = -1; dj <= 1; dj++)
-        for (let di = -1; di <= 1; di++) {
-          const ni = ci + di;
-          const nj = cj + dj;
-          if ((!di && !dj) || ni < 0 || nj < 0 || ni >= w || nj >= h) continue;
+      const n0 = ci ? ci - 1 : 0;
+      const n1 = ci < w - 1 ? ci + 1 : ci;
+      const m1 = cj < h - 1 ? cj + 1 : cj;
+      for (let nj = cj ? cj - 1 : 0; nj <= m1; nj++)
+        for (let ni = n0; ni <= n1; ni++) {
           const nk = nj * w + ni;
-          if (!free[nk] || area[nk]) continue;
-          if (di && dj && (!free[cj * w + ni] || !free[nj * w + ci])) continue;
+          // (The cell itself has its number already.)
+          if (area[nk] || !free[nk]) continue;
+          if (ni !== ci && nj !== cj && (!free[cj * w + ni] || !free[nj * w + ci])) continue;
           area[nk] = id;
           stack.push(nk);
         }

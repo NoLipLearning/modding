@@ -259,6 +259,8 @@ const ALLOWED = new Set([
   'BODY_SCALE',
   // Read-only: how high an ordinary car's roof is.
   'CAR_ROOF',
+  // Read-only: the name of the call's stopped car.
+  'STOP_CAR',
   'LEAN_OFFSET',
   'POSES',
   'RADIO',

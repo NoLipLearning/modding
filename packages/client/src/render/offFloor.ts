@@ -15,6 +15,9 @@ type Pivots = Record<string, THREE.Object3D>;
 const FLESH: readonly (readonly [joint: string, up: number, r: number])[] = [
   ['kneeL', -0.02, 0.115],
   ['kneeR', -0.02, 0.115],
+  // The ankles: getting up or sitting down, a foot was under the floor and its toes couldn't bend out of it.
+  ['kneeL', -0.205, 0.07],
+  ['kneeR', -0.205, 0.07],
   ['hips', 0, 0.165],
   ['spine', 0.25, 0.165],
   ['neck', 0.3, 0.26],
@@ -25,6 +28,8 @@ const FLESH: readonly (readonly [joint: string, up: number, r: number])[] = [
 const PRESS = 0.02;
 /** A joint further up than this (m) has nothing near the floor. */
 const NEAR = 0.42;
+/** Hips further up than this (m) are on two straight legs. */
+const UPRIGHT = 0.56;
 
 /** The outside of a hand (its own space, rig units): open and curled fingers, thumb, edges and back. */
 const hand = (side: 1 | -1): readonly THREE.Vector3[] =>
@@ -72,7 +77,7 @@ export function liftOut(piv: Pivots): boolean {
   hips.updateWorldMatrix(true, false);
   // Somebody on their feet: nothing but shoes is near the floor, and the steps have those.
   _p.setFromMatrixPosition(hips.matrixWorld);
-  if (_p.y - groundY(_p.x, _p.z) > NEAR) return false;
+  if (_p.y - groundY(_p.x, _p.z) > UPRIGHT) return false;
   hips.updateWorldMatrix(false, true);
   let deep = 0;
   for (const [joint, up, r] of FLESH) {

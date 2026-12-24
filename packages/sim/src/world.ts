@@ -1,4 +1,5 @@
 import { stepBodies } from './bodies';
+import { standClear } from './personalSpace';
 import { updateCarHits } from './carHit';
 import { bandaging, updateWounds } from './officerWounds';
 import { placeCritters, updateCritters } from './critters';
@@ -746,6 +747,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateBleed(world);
   feedBrains(world);
   stepBodies(world);
+  standClear(world);
   standOnHills(world);
   recordFrame(world);
 }

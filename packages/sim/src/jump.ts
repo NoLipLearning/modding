@@ -1,3 +1,4 @@
+import { eachBoxOver } from './colliderGrid';
 import { heightAt, hilly, levelGeometry, type Aabb2, type Level } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { bandaging, limping } from './officerWounds';
@@ -43,23 +44,31 @@ export function solidTops(level: Level): number[] {
   const g = levelGeometry(level);
   const out = g.solids.map((s) => {
     let top = -1;
-    for (const c of g.colliders) {
+    eachBoxOver(g.colliders, s, (c) => {
       const ox = Math.min(s.maxX, c.center.x + c.half.x) - Math.max(s.minX, c.center.x - c.half.x);
       const oz = Math.min(s.maxZ, c.center.z + c.half.z) - Math.max(s.minZ, c.center.z - c.half.z);
       if (ox > 0.05 && oz > 0.05 && c.center.y - c.half.y < 0.2) top = Math.max(top, c.center.y + c.half.y);
-    }
+    });
     return top < 0 ? 99 : top;
   });
   tops.set(level, out);
   return out;
 }
 
+/** What blocks somebody on the ground, worked out once for each list of solids. */
+const onGround = new WeakMap<readonly Aabb2[], readonly Aabb2[]>();
+
 /** The solids that block someone whose feet are at `y` (low ones they stand on or step over). */
 export function blockingSolids(world: World, y: number): readonly Aabb2[] {
   const g = geometryNow(world);
   if (y < 0.01) {
-    const t = solidTops(world.level);
-    return t.every((h) => h > JUMP.step) ? g.solids : g.solids.filter((_, i) => t[i]! > JUMP.step);
+    let out = onGround.get(g.solids);
+    if (!out) {
+      const t = solidTops(world.level);
+      out = t.every((h) => h > JUMP.step) ? g.solids : g.solids.filter((_, i) => t[i]! > JUMP.step);
+      onGround.set(g.solids, out);
+    }
+    return out;
   }
   const t = solidTops(world.level);
   return g.solids.filter((_, i) => t[i]! > y + JUMP.step);
@@ -73,11 +82,12 @@ export function groundAt(world: World, x: number, z: number, y: number, r = 0.2)
   const g = geometryNow(world);
   const t = solidTops(world.level);
   let best = heightAt(world.level, x, z);
-  g.solids.forEach((s, i) => {
+  for (let i = 0; i < t.length; i++) {
     const h = t[i]!;
-    if (h > y + JUMP.step || h <= best) return;
+    if (h > y + JUMP.step || h <= best) continue;
+    const s = g.solids[i]!;
     if (x > s.minX - r && x < s.maxX + r && z > s.minZ - r && z < s.maxZ + r) best = h;
-  });
+  }
   return best;
 }
 

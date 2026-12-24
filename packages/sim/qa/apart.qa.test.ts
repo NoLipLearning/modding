@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { chaosBot } from '../src/chaos';
 import { createWorld, step, type World } from '../src/index';
+import { geometryNow } from '../src/stopCar';
 import { CATALOG } from '../test/content';
 
 const start = (id: string, seed: number): World => {
@@ -39,5 +40,36 @@ describe('standing apart', () => {
     }
     expect(there).toBeGreaterThan(300);
     expect(together / 30, 'seconds in the same spot').toBeLessThan(0.5);
+  });
+});
+
+describe('nobody stands in the furniture', () => {
+  it('they step out of the sofa they were sitting on, and a walk-on never starts in the sink', () => {
+    for (const [id, who] of [
+      ['free-refill', 'otherMan'],
+      ['gamer-welfare', 'roommate'],
+      ['case-union-party', null],
+    ] as const) {
+      const w = start(id, 77);
+      const bot = chaosBot(77);
+      for (let i = 0; i < 40 * 30; i++) step(w, bot(w, 0));
+      for (const c of w.civilians) {
+        if (who && c.id !== who) continue;
+        if (c.path.length || w.bodies?.[c.id] || c.state === 'gone' || c.pos.y < -1) continue;
+        if (c.state === 'idle' && c.stage?.body && c.stage.body !== 'stand') continue;
+        const { x, z } = c.pos;
+        const s = geometryNow(w).solids.find((b) => x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ);
+        expect(s, `${c.id} at ${id}`).toBeUndefined();
+      }
+    }
+  });
+
+  it('and somebody outside the edges of the level stays where the call has them', () => {
+    const w = start('noise-complaint', 77);
+    const mom = w.civilians.find((c) => c.id === 'mom')!;
+    const { x, z } = mom.pos;
+    const bot = chaosBot(77);
+    for (let i = 0; i < 3; i++) step(w, bot(w, 0));
+    expect(Math.hypot(mom.pos.x - x, mom.pos.z - z)).toBeLessThan(0.4);
   });
 });

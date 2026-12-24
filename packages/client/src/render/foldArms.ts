@@ -19,18 +19,18 @@ const WAYS: Record<Folded, readonly [left: readonly [V3, V3] | null, right: read
   call: [
     null,
     [
-      [0.5, -0.66, 0.42],
-      [-0.12, 0.95, 0.12],
+      [0.53, -0.65, 0.4],
+      [-0.03, 0.96, 0.13],
     ],
   ],
   foldArms: [
     [
-      [0.12, -0.62, 0.78],
-      [-0.96, 0.26, 0.05],
+      [0.26, -0.6, 0.97],
+      [-0.93, 0.21, 0.29],
     ],
     [
-      [0.12, -0.8, 0.6],
-      [-0.95, 0.3, 0.1],
+      [0.25, -0.64, 0.68],
+      [-0.89, 0.24, 0.37],
     ],
   ],
   // The book across the front in the right hand, the left one writing on it.
@@ -48,8 +48,8 @@ const WAYS: Record<Folded, readonly [left: readonly [V3, V3] | null, right: read
   hugBag: [
     null,
     [
-      [0.3, -0.92, 0.12],
-      [-0.74, 0.12, 0.66],
+      [0.29, -0.89, 0.27],
+      [-0.57, -0.03, 0.74],
     ],
   ],
   // The good hand on the arm that was shot.
@@ -57,12 +57,12 @@ const WAYS: Record<Folded, readonly [left: readonly [V3, V3] | null, right: read
   holdR: [HOLD, null],
   hugSelf: [
     [
-      [0, -0.62, 0.78],
-      [-0.96, 0.18, 0.1],
+      [-0.09, -0.45, 0.72],
+      [-0.84, 0.14, 0.19],
     ],
     [
-      [0.05, -0.85, 0.5],
-      [-0.97, 0.12, 0.2],
+      [0.16, -0.7, 0.7],
+      [-1, 0.2, 0.41],
     ],
   ],
 };
