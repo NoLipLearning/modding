@@ -93,14 +93,16 @@ import { beamClearance, toolClearance } from './render/handClearance';
 import { createSprayMist, mistFromEvent } from './render/sprayMist';
 import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
-import { setListener, sfx, sting } from './audio/sfx';
+import { createBodyFalls } from './audio/bodyFalls';
+import { crashFelt, lastBreath, smallSound } from './audio/smallSounds';
+import { holdAlarms, setListener, sfx, sting } from './audio/sfx';
 import { createCarRadio } from './audio/carRadio';
 import { createPieceMusic, musicPiece } from './audio/pieceMusic';
 import { smokeSeen } from './render/smokeEye';
 import { createFleetSound } from './audio/fleetSound';
 import { createFireSound, WET_S, yellerName } from './audio/fireSound';
 import { createPieceSounds } from './audio/pieceSounds';
-import { tickAcoustics } from './audio/acoustics';
+import { occlusionAt, tickAcoustics } from './audio/acoustics';
 import {
   cutSpeech,
   say,
@@ -277,6 +279,7 @@ export function createPlay(d: PlayDeps) {
   const pieceSounds = createPieceSounds();
   const fireSound = createFireSound();
   const fleetSound = createFleetSound();
+  const bodyFalls = createBodyFalls(sfx.thud);
   /** When the fire department last hosed our own lens. */
   let wetAt = -99;
   const carRadio = createCarRadio((text) => caption('KPLD 88.1', text, say(text, 'narrator', false)));
@@ -570,11 +573,9 @@ export function createPlay(d: PlayDeps) {
         tasers.fired(w, e);
         break;
       case 'beanbag':
+        d.views.flashes.flash(new THREE.Vector3(at.x, at.y, at.z), 0);
         sfx.shot(at);
         if (e.hit) sfx.thud(e.b);
-        break;
-      case 'limbOff':
-        sfx.thud(e.pos);
         break;
       case 'spray':
         sfx.spray(at);
@@ -582,6 +583,7 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'officerHit':
         sfx.thud(at);
+        sfx.voice(['officer_hurt'], at, 0.9, 0.1);
         break;
       case 'reload':
       case 'dryFire':
@@ -593,11 +595,13 @@ export function createPlay(d: PlayDeps) {
         onEvent(w, e);
     }
   }
+  // Everything `onMateEvent` has its own case for (smallSounds.test.ts holds the two together).
   const OWN = new Set([
     'cmd',
     'ask',
     'shot',
     'taser',
+    'beanbag',
     'spray',
     'officerHit',
     'reload',
@@ -820,7 +824,12 @@ export function createPlay(d: PlayDeps) {
     // Pain cuts their own words off: a line and a scream from one mouth never play together.
     const s = saying.voice;
     if (!quiet && s?.slot === slot && s.c.until > w.t) cutOff(w, 'voice');
-    if (!actorReaction(slot, cue, { ...hurt(w, e).pos, y: 0.9 })) legacy(voicePick(bodySlot(slot)));
+    // Heard from where they are: softer far off (a scream carries further than talk), dull through a wall.
+    const at = { ...hurt(w, e).pos, y: 0.9 };
+    const far = Math.hypot(at.x - w.officer.pos.x, at.z - w.officer.pos.z);
+    const occ = occlusionAt(`reaction:${slot}`, at.x, at.y, at.z);
+    const vol = 0.9 * Math.min(1, 10 / Math.max(10, far)) * occ.gain;
+    if (!actorReaction(slot, cue, at, vol, occ.cutoff)) legacy(voicePick(bodySlot(slot)));
   }
   const camJolt = new THREE.Quaternion();
   /** How far the camera has gone over onto the ground (0 standing, 1 lying), where it rests and how far it rolls. */
@@ -850,6 +859,7 @@ export function createPlay(d: PlayDeps) {
       startGesture('revive', e.t);
     fireSound.event(e, w.officer.pos, w.incident.id);
     fleetSound.event(e, mine(e));
+    smallSound(e, mine(e) ? undefined : matePos(w, e));
     switch (e.type) {
       case 'soaked':
         if (e.man === undefined && mine(e)) wetAt = e.t;
@@ -972,7 +982,7 @@ export function createPlay(d: PlayDeps) {
         if (!e.si && !(w.scene && w.scene.on >= 0)) caption('YOU', e.text, { seconds: 3.2, ended: null });
         if (e.why === 'gun')
           reaction(w, e, 'gasp', (p) =>
-            quietVoice(['fear_gasp', 'fear_nervous_laugh'], undefined, 0.8, 0.3, p),
+            quietVoice(['fear_gasp', 'fear_nervous_laugh'], driverAt(w, e), 0.8, 0.3, p),
           );
         break;
       case 'stab':
@@ -987,7 +997,6 @@ export function createPlay(d: PlayDeps) {
       }
       case 'civilianHit': {
         const c = w.civilians.find((x) => x.id === e.id) ?? w.walkers[walkerIndex(e.id)];
-        if (c) sfx.thud({ ...c.pos, y: 1 });
         // Bystanders have words for it. Everybody else screams.
         const p =
           c && 'state' in c
@@ -996,7 +1005,12 @@ export function createPlay(d: PlayDeps) {
               w.ems?.medics[numbered(e.id, 'medic:')] ??
               (e.weapon === 'pistol' ? w.fireCrew?.men[numbered(e.id, 'fire:')] : undefined) ??
               (e.id === 'k9:handler' ? w.k9?.handler : undefined));
-        if (p && !e.dead) sfx.voice(SHOT_VOICES, { ...p.pos, y: 1 }, 0.95, 0.1, voicePick(e.id));
+        const who = c ?? p;
+        if (!who) break;
+        const at = { ...who.pos, y: 1 };
+        if (e.weapon !== 'spray' && e.weapon !== 'taser') sfx.thud(at);
+        if (e.dead) lastBreath(at, voicePick(e.id));
+        else if (p) sfx.voice(SHOT_VOICES, at, 0.95, 0.1, voicePick(e.id));
         break;
       }
       case 'shot':
@@ -1098,18 +1112,22 @@ export function createPlay(d: PlayDeps) {
           (Math.random() - 0.5) * 0.2 * d.settings.camFx,
         );
         break;
-      case 'k9':
-        if (e.result === 'alert' || e.result === 'bark') quietVoice(['dog_bark'], undefined, 0.9, 0.2);
-        else if (e.result === 'grab') quietVoice(['dog_growl'], undefined, 1, 0.1);
-        else if (e.result === 'arrived' || e.result === 'sent') quietVoice(['dog_bark'], undefined, 0.9, 0.3);
+      case 'k9': {
+        const dog = w.k9 ? { ...w.k9.dog.pos, y: 0.5 } : undefined;
+        if (e.result === 'alert' || e.result === 'bark') quietVoice(['dog_bark'], dog, 0.9, 0.2);
+        else if (e.result === 'grab') quietVoice(['dog_growl'], dog, 1, 0.1);
+        else if (e.result === 'arrived' || e.result === 'sent') quietVoice(['dog_bark'], dog, 0.9, 0.3);
         break;
+      }
       case 'shooter':
         if (e.phase === 'surrender')
           reaction(w, e, 'gasp', (p) =>
-            quietVoice(['surrender_wail', 'surrender_sob'], undefined, 0.9, 0.1, p),
+            quietVoice(['surrender_wail', 'surrender_sob'], driverAt(w, e), 0.9, 0.1, p),
           );
         else if (e.phase === 'flee')
-          reaction(w, e, 'gasp', (p) => quietVoice(['fear_squeal', 'fear_gasp'], undefined, 0.9, 0.1, p));
+          reaction(w, e, 'gasp', (p) =>
+            quietVoice(['fear_squeal', 'fear_gasp'], driverAt(w, e), 0.9, 0.1, p),
+          );
         break;
       // Raccoons: each event is heard and seen the same for everybody; only the one bitten feels it.
       case 'critterHit':
@@ -1143,7 +1161,7 @@ export function createPlay(d: PlayDeps) {
         // Plan 13: our own hook is drawn from the chest camera; a fist that lands thuds.
         if (e.by === 'officer' && mine(e) && e.phase === 'windup') fistAt = { t: e.t, hand: e.hand };
         if (e.by !== 'officer' && e.phase === 'windup')
-          reaction(w, e, 'gasp', (p) => quietVoice(['punch_effort'], undefined, 0.9, 0, p));
+          reaction(w, e, 'gasp', (p) => quietVoice(['punch_effort'], driverAt(w, e), 0.9, 0, p));
         if (e.phase === 'land' && e.hit) {
           sfx.thud(e.by === 'officer' ? driverAt(w, e) : undefined);
           if (e.by === 'officer' && suspectOf(w, e).hp > 0)
@@ -1266,7 +1284,7 @@ export function createPlay(d: PlayDeps) {
       }
       case 'carEnter':
       case 'carExit':
-        sfx.door({ ...w.officer.pos, y: 1 }, 'door', e.type === 'carExit', false);
+        sfx.door(mine(e) ? { ...w.officer.pos, y: 1 } : matePos(w, e), 'door', e.type === 'carExit', false);
         break;
       case 'carLights':
         sfx.click();
@@ -1283,12 +1301,17 @@ export function createPlay(d: PlayDeps) {
           );
         break;
       }
-      case 'carCrash':
-        sfx.kick({ ...w.officer.pos, y: 0.8 });
+      case 'carCrash': {
+        const at = { ...(e.at ?? w.officer.pos), y: 0.8 };
+        sfx.kick(at);
         // Polish: a car crash shoves the camera (a comfort setting scales it) and flashes the lens.
-        input.kick(0.06 * d.settings.camFx, (Math.random() - 0.5) * 0.12 * d.settings.camFx);
-        chest.rattle(1);
+        const inside = !e.car || !!w.cars.find((c) => c.id === e.car)?.seats.includes(net ? net.me : 0);
+        const felt = crashFelt(at, w.officer.pos, inside);
+        if (!felt) break;
+        input.kick(0.06 * felt * d.settings.camFx, (Math.random() - 0.5) * 0.12 * felt * d.settings.camFx);
+        chest.rattle(felt);
         break;
+      }
       case 'carHit': {
         const at = { ...e.at, y: 0.8 };
         if (e.kind === 'tap') {
@@ -1564,7 +1587,11 @@ export function createPlay(d: PlayDeps) {
         if (taken > acceptedSeen) sting('callAccepted');
         acceptedSeen = taken;
         const me = net ? net.me : 0;
-        carRadio.update(shift, !!shiftWorld(shift).cars.find((c) => c.seats.includes(me))?.radio);
+        carRadio.update(
+          shift,
+          !!shiftWorld(shift).cars.find((c) => c.seats.includes(me))?.radio,
+          !net && input.paused,
+        );
         // Polish: the horn, only while sitting in a car.
         if (input.takeHorn() && shiftWorld(shift).cars.some((c) => c.seats.includes(me))) sfx.carHorn();
       } else carRadio.stop();
@@ -1635,10 +1662,14 @@ export function createPlay(d: PlayDeps) {
         up.set(0, 1, 0).applyQuaternion(cam.quaternion);
         tickAcoustics(w, cam.position);
         setListener(cam.position, fwd, up);
-        partyMusic.update(musicPiece(w.site?.adds?.props), w.pieces, cam.position);
+        const held = !net && input.paused;
+        partyMusic.update(musicPiece(w.site?.adds?.props), w.pieces, cam.position, held);
+        holdAlarms(held);
         pieceSounds.update(w.site?.adds?.props, w.pieces, w.t);
         fireSound.update(f);
         fleetSound.update(f);
+        const now = w.frames[n - 1];
+        if (now) bodyFalls.update(now);
         const rd = w.officer.reloadUntil - w.t;
         const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
         chest.pistolState(w.officer.ammo === 0);
@@ -1718,7 +1749,7 @@ export function createPlay(d: PlayDeps) {
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
         if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI))
           sfx.step(surfaceAt(w.level, w.officer.pos.x, w.officer.pos.z));
-        carSounds(w);
+        carSounds(w, held);
         // Driving turns the bodycam with the car.
         const mine = seatOf(w, w.officers.indexOf(w.officer));
         if (mine && !Number.isNaN(lastCarYaw)) input.kick(0, wrapAngle(mine.car.yaw - lastCarYaw));

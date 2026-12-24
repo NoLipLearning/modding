@@ -247,7 +247,8 @@ export type SimEvent =
   | E<'carExit'>
   | E<'carLights', { lights: boolean; siren: boolean }>
   | E<'carRadio', { on: boolean }>
-  | E<'carCrash', { speed: number }>
+  /** A car ran into something solid. `car`, `at`: which one and where (missing in older recordings). */
+  | E<'carCrash', { speed: number; car?: string; at?: Vec3 }>
   /** A car met somebody on foot (see sim `carHit.ts`): a tap makes them stumble, a hit throws them. `who` is a person's id. */
   | E<
       'carHit',

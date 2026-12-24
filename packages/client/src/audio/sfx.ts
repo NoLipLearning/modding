@@ -114,6 +114,9 @@ export function setScene(next: Scene): void {
   if (world && was !== 'world') restartAmbience();
   ambBus?.gain.cancelScheduledValues(t);
   ambBus?.gain.setTargetAtTime(world ? 1 : 0, t, world ? 0.3 : 0.15);
+  // Its beeps are booked a quarter of a minute ahead: cut the wire, or they carry on over the report.
+  alarms?.disconnect();
+  alarms = null;
   if (!world) {
     sfx.setSiren(0);
     sfx.setEngine(0);
@@ -123,6 +126,13 @@ export function setScene(next: Scene): void {
   if (next === 'menu') startMusic();
   musicFade?.gain.cancelScheduledValues(t);
   musicFade?.gain.setTargetAtTime(next === 'menu' ? 1 : 0, t, next === 'menu' ? 0.8 : 0.25);
+}
+
+/** What a building's alarm goes through (see `sfx.alarm`): made with the first one. */
+let alarms: GainNode | null = null;
+/** The game is paused, or going again: an alarm set off on the call waits with it. */
+export function holdAlarms(held: boolean): void {
+  if (alarms && ctx) alarms.gain.setTargetAtTime(held ? 0 : 1, ctx.currentTime, 0.03);
 }
 
 function restartAmbience(): void {
@@ -520,6 +530,26 @@ function tone(
   o.connect(g).connect(dest);
   o.start(t);
   o.stop(t + dur + 0.05);
+}
+
+/** Glass coming down after a crack: `n` pieces, each a little softer, `gap` seconds apart. */
+function glassFalls(d: AudioNode | null, n: number, vol: number, from: number, gap: number): void {
+  for (let i = 0; i < n; i++)
+    noiseHit(
+      d,
+      0.09,
+      6200 - i * 250,
+      3600,
+      vol - i * 0.03,
+      'highpass',
+      2,
+      from + i * gap + Math.random() * 0.05,
+    );
+}
+/** Steel on a hard floor. */
+function rattle(at?: Vec3): void {
+  const d = out(at);
+  for (let i = 0; i < 5; i++) noiseHit(d, 0.05, 4200, 2200, 0.3 - i * 0.04, 'bandpass', 5, i * 0.06);
 }
 
 /** How loud a fire's roar is at its edge: well over the crickets, well under somebody talking. */
@@ -1022,24 +1052,25 @@ export const sfx = {
     tone(d, 70, 0.35, 1, 'sine', 32);
     noiseHit(d, 0.5, 900, 120, 1, 'lowpass', 0.8);
     noiseHit(d, 0.9, 2600, 500, 0.5, 'bandpass', 0.9, 0.04);
-    for (let i = 0; i < 9; i++)
-      noiseHit(
-        d,
-        0.09,
-        6200 - i * 250,
-        3600,
-        0.34 - i * 0.03,
-        'highpass',
-        2,
-        0.15 + i * 0.11 + Math.random() * 0.05,
-      );
+    glassFalls(d, 9, 0.34, 0.15, 0.11);
     // The hubcap ringing off down the road.
     tone(d, 1320, 1.4, 0.07, 'triangle', 1180, 0.5);
+  },
+  /** A bottle broken over somebody: one crack, and the pieces coming down. */
+  glass(at?: Vec3) {
+    log('glass');
+    const d = out(at);
+    noiseHit(d, 0.07, 5200, 2400, 0.7, 'bandpass', 1.2);
+    glassFalls(d, 6, 0.4, 0.04, 0.05);
   },
   /** The building's alarm afterwards: two notes, over and over, for a quarter of a minute. */
   alarm(at?: Vec3) {
     log('alarm');
-    const d = out(at);
+    if (!ctx || !sfxBus) return;
+    // On a tap of its own, so leaving the call or pausing it can shut it up.
+    alarms ??= ctx.createGain();
+    alarms.connect(sfxBus);
+    const d = out(at, alarms);
     for (let i = 0; i < 30; i++) tone(d, i % 2 ? 760 : 960, 0.42, 0.11, 'square', undefined, 0.9 + i * 0.5);
   },
   /** A crate of ammo set down hard: the thump, and everything in it jumping. */
@@ -1069,8 +1100,12 @@ export const sfx = {
   /** A spike strip thrown out across the road: steel clattering on tarmac. */
   strip(at?: Vec3) {
     log('strip');
-    const d = out(at);
-    for (let i = 0; i < 5; i++) noiseHit(d, 0.05, 4200, 2200, 0.3 - i * 0.04, 'bandpass', 5, i * 0.06);
+    rattle(at);
+  },
+  /** Something of steel let go of, or picked up in a heap: the same clatter. */
+  clatter(at?: Vec3) {
+    log('clatter');
+    rattle(at);
   },
   /** A train horn, very close: a loud two-note chord with no train behind it. */
   horn(at?: Vec3) {

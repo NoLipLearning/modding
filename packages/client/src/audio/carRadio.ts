@@ -14,7 +14,8 @@ const RADIO_UNDER = 0.25;
  * Songs go through a small, boxy speaker; ads are read by the narrator, captioned as the station.
  */
 export function createCarRadio(readAd: (text: string) => void): {
-  update(shift: Shift | null, on: boolean): void;
+  /** `held`: the game is paused, and the radio with it. */
+  update(shift: Shift | null, on: boolean, held?: boolean): void;
   stop(): void;
   /** What is playing, for tests: the song and block, "ad:<n>", or "" when off. */
   now(): string;
@@ -37,7 +38,7 @@ export function createCarRadio(readAd: (text: string) => void): {
   };
 
   return {
-    update(shift, on) {
+    update(shift, on, held = false) {
       if (!loaded) {
         loaded = true;
         for (const s of RADIO_SONGS) whenSample(`radio_${s}`, (b) => (bufs[s] = b));
@@ -81,7 +82,7 @@ export function createCarRadio(readAd: (text: string) => void): {
         song = { key, src, gain };
         audioLog.push(`radio:${key}`);
       }
-      const level = RADIO_LEVEL * getVolumes().music * (clipsPlaying() > 0 ? RADIO_UNDER : 1);
+      const level = (held ? 0 : RADIO_LEVEL) * getVolumes().music * (clipsPlaying() > 0 ? RADIO_UNDER : 1);
       song.gain.gain.setTargetAtTime(level, g.ctx.currentTime, 0.15);
     },
     stop() {
