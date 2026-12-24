@@ -107,7 +107,7 @@ function labelAreas(free: Uint8Array, w: number, h: number): Int32Array {
 }
 
 /** A binary min-heap of cells keyed by f score; ties go to the cell pushed first, so paths are the same everywhere. */
-class Heap {
+export class Heap {
   private k: number[] = [];
   private f: number[] = [];
   private order: number[] = [];

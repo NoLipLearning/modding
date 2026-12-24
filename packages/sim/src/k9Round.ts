@@ -73,8 +73,7 @@ export function roundPeople(world: World, was: Vec3, clear: (p: Vec3) => void): 
     return;
   }
   const [dx, dz] = [near.pos.x - was.x, near.pos.z - was.z];
-  if (k.round?.who !== near.who)
-    k.round = { who: near.who, side: dx * mz - dz * mx >= 0 ? 1 : -1, stuck: 0 };
+  if (k.round?.who !== near.who) k.round = { who: near.who, side: dx * mz - dz * mx >= 0 ? 1 : -1, stuck: 0 };
   const r = k.round!;
   // Along the edge of the room they need, or a little out of it when he is in it already.
   const off = dNear > past ? Math.asin(past / dNear) : Math.PI / 2 + 0.4;

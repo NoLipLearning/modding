@@ -2,12 +2,13 @@ import { damp, wrapAngle, type Vec3 } from '@ci/shared';
 import { findPath, walkable } from './nav';
 import { POSES } from './skeleton';
 import { CAR_HALF, carPoint, collideCars } from './vehicle';
-import { walkStep } from './walk';
+import { openDoors, walkStep } from './walk';
 import { solidsNearPoint } from './colliderGrid';
 import { geometryNow } from './stopCar';
 import { collide } from './player';
 import { DT, type Vehicle, type World } from './types';
 import type { EmsOutcome } from './ems';
+import { cotWay, pushAlong, type CotSpot } from './cotPath';
 import { medicPose, type MedicAct } from './emsPose';
 import type { Step } from './emsCare';
 
@@ -52,6 +53,8 @@ export type Medic = {
   out?: { pos: Vec3; yaw: number };
   /** On the way into or out of that seat: where from, and since when. */
   hop?: { pos: Vec3; yaw: number; up: number; at: number };
+  /** The way with the stretcher in front of them (cotPath.ts), for which `goal` and which look at it; null: none found. */
+  cot?: { goal: Medic['goal']; look: number; until: number; way: CotSpot[] | null; part: boolean };
   /** Pushing the stretcher up against something: for how long by now (s), and until when they lift it through. */
   jam?: { s: number; free: number; n: number };
   /** Where the one pushing was last getting anywhere, since when, and until when they just go. */
@@ -111,7 +114,8 @@ export function goTo(world: World, m: Medic, to: Vec3, face: number | null, limi
   const was = m.goal.moved;
   if (Math.hypot(m.pos.x - was.x, m.pos.z - was.z) > 0.4)
     m.goal.moved = { x: m.pos.x, z: m.pos.z, t: world.t };
-  else if (world.t - was.t > 1.2) {
+  // (Turning the stretcher right round takes a while.)
+  else if (world.t - was.t > (m.cot?.way && m.cot.goal === m.goal ? 2.6 : 1.2)) {
     // Getting nowhere: another look at the way from here, and that is near enough if it is only a step off.
     // Three looks and still no way through: they make do from here.
     was.stuck = (was.stuck ?? 0) + 1;
@@ -475,9 +479,40 @@ const TURN = 6;
 const TURN_PUSHING = 3;
 const SWING = 1.4;
 
+/** Along the way that all of the stretcher fits through, if there is one. */
+function withCot(world: World, m: Medic): boolean {
+  const look = m.goal?.moved.stuck ?? 0;
+  if (!m.goal) return false;
+  // (None found: another look in a while, it is a lot of looking.)
+  if (m.cot && !m.cot.way && world.t < m.cot.until) return false;
+  if (m.cot?.goal !== m.goal || m.cot.look !== look || !m.cot.way) {
+    const found = cotWay(world, { x: m.pos.x, z: m.pos.z, yaw: m.yaw }, m.path, m.goal.to, m.face);
+    m.cot = { goal: m.goal, look, until: world.t + 4, way: found?.way ?? null, part: !!found?.part };
+  }
+  const { way } = m.cot;
+  if (!way) return false;
+  const at = { ...m.pos };
+  // (The doors, and a car that has moved since.)
+  const done = pushAlong(m, way);
+  openDoors(world, m.pos);
+  if (world.cars.some((c) => clearance(c, m.pos) < 0)) Object.assign(m.pos, at);
+  m.pos.y = 0;
+  if (done && m.cot.part) {
+    delete m.cot;
+    m.path = wayTo(world, m.pos, m.goal.to);
+  } else if (done) m.path = [];
+  return true;
+}
+
 /** `pushing`: with the gurney in front of them. */
 export function animate(world: World, m: Medic, pushing: boolean): void {
   let yawT = m.yaw;
+  if (pushing && m.path.length && withCot(world, m)) {
+    m.runPhase += DT * 7;
+    doing(world, m, 'push');
+    settle(m, medicPose(m.act, world.t - m.since), 8);
+    return;
+  }
   if (m.path.length) {
     const to = m.path[0]!;
     // Swung round first, then pushed: nobody walks a stretcher along sideways.

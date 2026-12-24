@@ -9,6 +9,7 @@ import { makeRoom } from './personalSpace';
 import { POSES } from './skeleton';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { doorDistance } from './doors';
+import { findPath } from './nav';
 import { assess, carePlan, DECK_HIGH, DECK_LOW, medicSay, takeGurney, work } from './emsCare';
 import {
   ahead,
@@ -46,6 +47,7 @@ import {
   suspectOf,
   upAgain,
   type Stations,
+  cotFits,
 } from './emsPatient';
 import { CARRIED, ease, liftPose, medicHolds, medicPose, mix, ON_COT } from './emsPose';
 import {
@@ -282,7 +284,8 @@ export function updateEms(world: World): void {
     !pusher.busy &&
     !pusher.seat &&
     !pusher.gone &&
-    e.phase !== 'board'
+    e.phase !== 'board' &&
+    !(pusher.cot?.way && pusher.cot.goal === pusher.goal)
   )
     steerCot(world, pusher, was);
   if (pusher) follow(e, pusher, car);
@@ -438,7 +441,11 @@ function arrive(world: World, e: EmsCall): void {
   // No road to the door: the crew walks in from the way into the building, pushing the stretcher.
   const at = walkInPoint(world, target);
   e.base = { ...at };
-  const yaw = towards(at, target);
+  // Facing the way they are going, with room in front for the stretcher.
+  const first = findPath(world.level, at, target)?.find((p) => dist2d(at, p) > 0.8) ?? target;
+  const go = towards(at, first);
+  const turns = Array.from({ length: 17 }, (_, i) => (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 8));
+  const yaw = go + (turns.find((r) => cotFits(world, ahead(at, go + r, GURNEY_REACH), go + r)) ?? 0);
   e.medics = [newMedic(sideStep(at, yaw, 0.8), yaw), newMedic(at, yaw)];
   e.gurney = { pos: ahead(at, yaw, GURNEY_REACH), yaw, visible: true, up: 0, deck: DECK_HIGH };
   e.grip = true;
@@ -813,9 +820,13 @@ function walkOff(world: World, e: EmsCall): void {
   };
   if (!a.gone && !a.seat && there(a)) a.gone = true;
   if (!b.gone && !b.seat && !there(b)) return;
+  // Out with the stretcher and whoever is on it first: in a narrow hall the other one can't get past it.
+  if (e.gurney.visible) {
+    tookThem(world, e);
+    e.gurney.visible = false;
+    b.gone = true;
+  }
   if (!a.gone && !a.seat && !late) return;
-  tookThem(world, e);
-  e.gurney.visible = false;
   for (const m of e.medics) m.gone = true;
   finish(world, e);
 }

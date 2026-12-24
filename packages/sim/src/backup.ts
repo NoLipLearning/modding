@@ -212,7 +212,10 @@ export function planLane(
           Math.abs(back - (big ? 9 + nose : near ? 6 : 10)) * 0.3 -
           Math.abs(side) * 0.4 +
           (ay !== null && yaw === ay ? 3 : 0);
-        if (!best || score > best.score) best = { start, stop, yaw, length, score };
+        if (best && score <= best.score) continue;
+        const walk = near ? wayRound(world, { ...stop, x: stop.x - fx * (2.4 + nose + 1), z: stop.z - fz * (2.4 + nose + 1) }, anchor) : 0; // prettier-ignore
+        const all = score - walk * 0.3;
+        if (!best || all > best.score) best = { start, stop, yaw, length, score: all };
       }
   }
   if (!best) return null;
@@ -262,6 +265,21 @@ export function walkInPoint(world: World, toward?: Vec3): Vec3 {
     left -= d;
   }
   return door;
+}
+
+/** How much further it is on foot than straight across: a rail or a wall in between, up to all the way round. */
+function wayRound(world: World, from: Vec3, to: Vec3): number {
+  const way = findPath(world.level, from, to);
+  if (!way?.length) return 100;
+  let far = 0;
+  let at = from;
+  for (const p of way) {
+    far += dist2d(at, p);
+    at = p;
+  }
+  // The way ends as near as it can get.
+  far += dist2d(at, to) > 1.5 ? 100 : 0;
+  return Math.max(0, far - dist2d(from, to) - 3);
 }
 
 /** Where (0-1 along a to b) the walk a to b runs into a door that is shut, or null. */

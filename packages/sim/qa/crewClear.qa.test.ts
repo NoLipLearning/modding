@@ -139,16 +139,18 @@ it('a firefighter who goes over backwards by the engine does not lie with his he
   expect(head(), 'metres of him in the engine').toBeLessThan(0.05);
 });
 
-it('caught on the rail of the pier with the stretcher, they lift it over and are off', () => {
+it('nobody spends an age at the rail of the pier: the ambulance stops on their side of it, and they are off', () => {
   const inc = CATALOG.incidents.find((i) => i.id === 'end-of-the-pier')!;
   const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed: 2, driverMode: 'random', twists: 'random' });
   const bot = chaosBot(2);
   let pushing = 0;
+  let off = false;
   for (let i = 0; i < 100 * 30; i++) {
     step(w, bot(w, 0));
     if (w.ems?.phase === 'wheel') pushing++;
+    if (w.ems?.phase === 'gone') off = true;
   }
-  // 112 s before they could; about 19 now.
-  expect(pushing / 30, 'seconds on the way to the ambulance').toBeGreaterThan(3);
+  // 112 s with the rail in between, then about 19 lifting it over; it parks on the pier itself now.
+  expect(off, 'away with them').toBe(true);
   expect(pushing / 30, 'seconds on the way to the ambulance').toBeLessThan(30);
 });

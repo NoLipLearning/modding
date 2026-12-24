@@ -262,3 +262,7 @@ costs you time, in the form "do this, because that happened".
 - **Keeping things out of walls can get them stuck (Dec 24).** The stretcher that no longer goes through the van kept two
   medics shuffling on the pier for two minutes. Whenever a rule holds somebody back, time the whole job before and after,
   and give them a way out (`pressOn` in `emsCrew.ts`).
+- **A thin wall hides from a check that tests points (Dec 24).** The stretcher looked clean while it stood right across a
+  12 cm wall, because no test point was deep in it. Test the line from the medic's hands to the far end (`cotAcross`).
+- The stretcher has its own route planner (`cotPath.ts`), because the way on foot fits a person and not 2.4 metres of
+  medic and stretcher. A failed search costs the most, so it stops at `MOST` places. Time a tick after any change to it.
