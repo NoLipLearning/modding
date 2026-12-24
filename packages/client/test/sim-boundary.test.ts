@@ -41,6 +41,10 @@ const ALLOWED = new Set([
   'tripping',
   // Read-only: is a real call's scene playing, and which choices are open (to hide key hints while people talk).
   'sceneHasCall',
+  // Read-only: a car's metal, a push out of it for a point the client owns, and the fastest an animal is thrown up.
+  'ballOnCar',
+  'carSolid',
+  'UP_MOST',
   // Read-only: how many raccoons are left, and how their numbers are packed in a frame.
   'crittersLeft',
   'CRITTER_POSE',
