@@ -1,5 +1,5 @@
 // PREVIEW ONLY: the ambulance crew at work, with the real rules, from any side.
-// /medics.html?do=hurt|dead|fine|cop&on=scene|van|a|b|gurney&from=3,1.7,4&look=0,0.6,0 (from the thing `on` names, turned with it)
+// /medics.html?do=hurt|dead|fine|od (od: with &call=slumped-driver)&on=scene|van|a|b|gurney&from=3,1.7,4&look=0,0.6,0 (from the thing `on` names, turned with it)
 // window.frameAt(seconds after they pull up) plays on and draws one picture, and says who is doing what.
 // window.shoot({on, from, look, fov}) points the camera somewhere else first.
 import { buildCatalog } from '@ci/shared';
@@ -45,11 +45,13 @@ const one = () => {
 };
 for (let i = 0; i < 45; i++) one();
 const what = q.get('do') ?? 'hurt';
-// Out of his car first.
-w.driver.exitAt = 0;
-for (let i = 0; i < 300 && w.driver.state !== 'standing'; i++) one();
-// Out in the road, where the camera can see him.
-w.driver.pos = { x: w.driver.pos.x + 2.4, y: 0, z: w.driver.pos.z - 1 };
+if (what !== 'od') {
+  // Out of his car first.
+  w.driver.exitAt = 0;
+  for (let i = 0; i < 300 && w.driver.state !== 'standing'; i++) one();
+  // Out in the road, where the camera can see him.
+  w.driver.pos = { x: w.driver.pos.x + 2.4, y: 0, z: w.driver.pos.z - 1 };
+}
 w.officer.pos = { x: w.driver.pos.x + 3, y: 0, z: w.driver.pos.z - 2 };
 if (what === 'hurt') Object.assign(w.driver, { state: 'down', wounded: true, hp: 70 });
 if (what === 'dead') Object.assign(w.driver, { state: 'down', wounded: true, hp: 0 });

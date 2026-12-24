@@ -3,7 +3,7 @@ import { POSES } from './skeleton';
 import { tasedNow, tasedPose } from './tased';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { doorDistance } from './doors';
-import { assess, carePlan, DECK_HIGH, DECK_LOW, medicSay, takeGurney, work, type Step } from './emsCare';
+import { assess, carePlan, DECK_HIGH, DECK_LOW, medicSay, takeGurney, work } from './emsCare';
 import {
   ahead,
   animate,
@@ -20,12 +20,8 @@ import {
   type Medic,
 } from './emsCrew';
 import {
-  civOf,
   clearOfBodies,
-  deadNow,
-  firemanOf,
   layOn,
-  lying,
   officerOf,
   patientPos,
   pickPatient,
@@ -34,10 +30,9 @@ import {
   stations,
   suspectOf,
   takeAway,
-  walkerOf,
   type Stations,
 } from './emsPatient';
-import { CARRIED, ease, freeHands, liftPose, medicHolds, medicPose, mix, ON_COT } from './emsPose';
+import { CARRIED, ease, liftPose, medicHolds, medicPose, mix, ON_COT } from './emsPose';
 import {
   alongside,
   ASIDE,
@@ -53,7 +48,7 @@ import {
 } from './emsVan';
 import { radio } from './mission';
 import { AMBULANCE_HALF, carPoint, clearOfPeople, newCar } from './vehicle';
-import { DT, type Frame, type Vehicle, type World } from './types';
+import { type Frame, type Vehicle, type World } from './types';
 
 /**
  * E.M.S.: calling for it on the radio (or starting first aid, which asks for it) sends an ambulance. It

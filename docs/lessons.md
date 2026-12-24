@@ -190,3 +190,4 @@ costs you time, in the form "do this, because that happened".
   (Eric, Dec 23). Make new person features work through `actorOf` (`sim/src/stage.ts`), which finds anybody, and test one of each kind.
 - Two things that move together need a check that they do not share the same space. The ambulance crew walked inside their own stretcher for
   seconds and nobody saw it until Eric asked "why is the medic in the bed" (Dec 23). Look at a picture from the side, not only the front.
+- **Something on wheels swings before it goes.** The medic pushing the stretcher walked sideways while it turned, and swept it through his partner. `animate` in `sim/src/emsCrew.ts` now turns first, and whoever pushes waits for anyone in the way. And `clearOfPeople` only sees people on their feet: use `clearOfBodies` too, or a car drives off over whoever is lying there.

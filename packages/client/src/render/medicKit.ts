@@ -13,7 +13,6 @@ import { toon, toonUnique } from './style';
 const H = Math.PI / 2;
 const RED = 0xc4231a;
 const STEEL = 0xb8bec6;
-const NAVY = 0x24375e;
 const clear = (hex: number, opacity: number) =>
   toon(hex, { transparent: true, opacity, side: THREE.DoubleSide, emissive: hex, emissiveIntensity: 0.12 });
 

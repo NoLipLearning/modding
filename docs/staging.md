@@ -321,6 +321,14 @@ incident video: `sim/src/officerActing.ts` has their moods, which body gesture g
 each order (`ORDER_HANDS`). `officer:smug` in a line's `acting` shows on that officer. The head never turns on its own to look at
 somebody: a partner's head shows where the player looks. Look at one: `/others.html?show=officer&act=order` (`talk`, `aim`, `hurt`, `down`, `cuffed`).
 
+### The ambulance crew
+
+Two medics, two jobs. Medic 0 has the patient and starts at once; medic 1 drives, opens the back, brings the stretcher and helps.
+Who does what for whom is a list of steps per outcome in `sim/src/emsCare.ts` (`carePlan`); add an animation as a `MedicAct` in
+`emsPose.ts`, and what is in their hands in `medicHolds` and `client/src/render/medicKit.ts`. The van, its doors and the stretcher through
+them: `emsVan.ts` and `client/src/render/ambulance.ts`. Look at them: `/medics.html?do=hurt` (`dead`, `fine`, or `od` with
+`&call=slumped-driver`). Checked by `sim/qa/medics.qa.test.ts`.
+
 ### Bodies and big reactions
 
 In the ordinary calls bodies act by themselves, drawn only (`packages/client/src/render/bodyActing.ts`): weight goes
