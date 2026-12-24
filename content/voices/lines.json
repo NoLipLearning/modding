@@ -1122,6 +1122,14 @@
  },
  {
   "voice": "civilian",
+  "key": "can-we-call-somebody-who-do-93c4b6",
+  "text": "Can we call somebody? Who do we call?",
+  "slots": [
+   "fire/6"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "can-we-do-this-somewhere-else-306279",
   "text": "Can we do this somewhere else?"
  },
@@ -1361,6 +1369,14 @@
  },
  {
   "voice": "civilian",
+  "key": "cut-it-off-cut-it-off-83d3df",
+  "text": "Cut it off! Cut it off!",
+  "slots": [
+   "fire/0"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "dennis-dennis-honey-dont-talk-hes-40902f",
   "text": "Dennis! Dennis, honey, don't talk! He's trying to talk!",
   "slots": [
@@ -1371,6 +1387,14 @@
   "voice": "civilian",
   "key": "diamond-hands-officer-dont-cuff-the-79012c",
   "text": "Diamond hands, officer. Don't cuff the diamond hands."
+ },
+ {
+  "voice": "civilian",
+  "key": "did-anybody-see-that-432c17",
+  "text": "Did anybody see that?",
+  "slots": [
+   "fire/9"
+  ]
  },
  {
   "voice": "civilian",
@@ -1842,6 +1866,14 @@
  },
  {
   "voice": "civilian",
+  "key": "drive-drive-drive-76687d",
+  "text": "Drive! Drive! Drive!",
+  "slots": [
+   "fire/3"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "drop-it-you-maniac-0b54a1",
   "text": "Drop it, you maniac!"
  },
@@ -2272,6 +2304,14 @@
  },
  {
   "voice": "civilian",
+  "key": "get-in-just-get-in-95230d",
+  "text": "Get in! Just get in!",
+  "slots": [
+   "fire/1"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "get-in-the-car-ricky-6e3ef0",
   "text": "Get in the car, Ricky.",
   "slots": [
@@ -2348,6 +2388,14 @@
  },
  {
   "voice": "civilian",
+  "key": "go-around-go-around-0baa69",
+  "text": "Go around! Go around!",
+  "slots": [
+   "fire/0"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "go-go-go-go-9b6a7a",
   "text": "Go, go, go, go!",
   "slots": [
@@ -2389,6 +2437,14 @@
   "text": "Gordy, no! Put it down! Put it down!",
   "slots": [
    "case-hoa-standoff/sister"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "got-it-i-got-it-76d798",
+  "text": "Got it! I got it!",
+  "slots": [
+   "fire/8"
   ]
  },
  {
@@ -5509,6 +5565,14 @@
  },
  {
   "voice": "civilian",
+  "key": "i-cant-hit-it-its-too-6d670d",
+  "text": "I can't hit it! It's too fast!",
+  "slots": [
+   "fire/3"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "i-cant-let-go-2bfc04",
   "text": "I can't let go!",
   "slots": [
@@ -5600,6 +5664,14 @@
   "text": "I did! I won this at the auction! Unit thirteen, contents unknown! I roll up the door, and there's a goddamn guy in there eating soup!",
   "slots": [
    "unit-13/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "i-did-it-i-did-it-d44fb4",
+  "text": "I did it! I did it!",
+  "slots": [
+   "fire/9"
   ]
  },
  {
@@ -7562,6 +7634,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-coming-im-coming-13a8f7",
+  "text": "I'm coming! I'm coming!",
+  "slots": [
+   "fire/8"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-documenting-it-i-took-it-18a5b7",
   "text": "I'm documenting it. I took it as a, it's a sample.",
   "slots": [
@@ -8379,6 +8459,14 @@
  },
  {
   "voice": "civilian",
+  "key": "im-so-dizzy-e30831",
+  "text": "I'm so dizzy!",
+  "slots": [
+   "fire/5"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "im-sorry-ron-honestly-i-shouldve-02493d",
   "text": "I'm sorry, Ron. Honestly. I should've just had somebody look at it.",
   "slots": [
@@ -8411,6 +8499,14 @@
   "text": "I'm still seeing orange!",
   "slots": [
    "fire/1"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "im-stuck-in-the-hose-8db44b",
+  "text": "I'm stuck in the hose!",
+  "slots": [
+   "fire/8"
   ]
  },
  {
@@ -8740,6 +8836,14 @@
   "text": "Is it a right?",
   "slots": [
    "end-of-the-pier/jogger"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "is-it-dead-is-it-dead-950ae9",
+  "text": "Is it dead? Is it dead?",
+  "slots": [
+   "fire/9"
   ]
  },
  {
@@ -9137,6 +9241,14 @@
  },
  {
   "voice": "civilian",
+  "key": "it-moved-its-over-here-now-ad1780",
+  "text": "It moved! It's over here now!",
+  "slots": [
+   "fire/1"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "it-said-contents-unknown-it-didnt-ee8b96",
   "text": "It said contents unknown! It didn't say anything about a guy!"
  },
@@ -9410,6 +9522,14 @@
  },
  {
   "voice": "civilian",
+  "key": "its-back-it-came-back-ef75a9",
+  "text": "It's back! It came back!",
+  "slots": [
+   "fire/8"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "its-been-paid-for-its-a-fcdfb1",
   "text": "It's been paid for. It's a pad thai. I can't take it back."
  },
@@ -9500,6 +9620,14 @@
   "text": "It's flour. Hang on. It's really heavy.",
   "slots": [
    "case-last-cruller/clerk"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "its-following-me-its-following-me-9d89f1",
+  "text": "It's following me! It's following me!",
+  "slots": [
+   "fire/9"
   ]
  },
  {
@@ -10190,6 +10318,14 @@
  },
  {
   "voice": "civilian",
+  "key": "ive-only-got-the-one-bucket-85e6fe",
+  "text": "I've only got the one bucket!",
+  "slots": [
+   "fire/6"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "ive-reported-this-street-eleven-times-e77444",
   "text": "I've reported this street eleven times. Mostly for vibes."
  },
@@ -10321,6 +10457,14 @@
   "voice": "civilian",
   "key": "last-year-it-was-the-scones-faee74",
   "text": "Last year it was the scones."
+ },
+ {
+  "voice": "civilian",
+  "key": "leave-it-its-theirs-now-f990d6",
+  "text": "Leave it! It's theirs now!",
+  "slots": [
+   "fire/10"
+  ]
  },
  {
   "voice": "civilian",
@@ -10561,6 +10705,14 @@
   "text": "My jacket's in your truck.",
   "slots": [
    "bar-fight/otherMan"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "my-lunch-is-in-there-2e7eeb",
+  "text": "My lunch is in there!",
+  "slots": [
+   "fire/6"
   ]
  },
  {
@@ -11053,6 +11205,14 @@
  },
  {
   "voice": "civilian",
+  "key": "nope-nope-everybody-in-92e441",
+  "text": "Nope! Nope! Everybody in!",
+  "slots": [
+   "fire/0"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "not-again-hey-knock-it-off-979979",
   "text": "Not again! Hey! Knock it off!",
   "slots": [
@@ -11137,6 +11297,14 @@
   "voice": "civilian",
   "key": "not-the-hands-i-need-my-5ef23d",
   "text": "Not the hands! I need my hands!"
+ },
+ {
+  "voice": "civilian",
+  "key": "not-the-truck-not-the-truck-242703",
+  "text": "Not the truck! Not the truck!",
+  "slots": [
+   "fire/1"
+  ]
  },
  {
   "voice": "civilian",
@@ -11879,6 +12047,14 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-okay-trucks-fine-87c107",
+  "text": "Okay! Okay! Truck's fine!",
+  "slots": [
+   "fire/0"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "okay-okay-were-going-81e597",
   "text": "Okay, okay, we're going.",
   "slots": [
@@ -11987,6 +12163,14 @@
   "voice": "civilian",
   "key": "open-wide-i-mean-speak-freely-15a972",
   "text": "Open wide. I mean, speak freely."
+ },
+ {
+  "voice": "civilian",
+  "key": "other-side-other-side-dd07f0",
+  "text": "Other side! Other side!",
+  "slots": [
+   "fire/0"
+  ]
  },
  {
   "voice": "civilian",
@@ -12934,6 +13118,14 @@
  },
  {
   "voice": "civilian",
+  "key": "slow-down-slow-down-e21360",
+  "text": "Slow down! Slow down!",
+  "slots": [
+   "fire/2"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "smash-that-like-button-not-near-147ba6",
   "text": "Smash that like button. Not near the officer."
  },
@@ -13148,6 +13340,14 @@
  },
  {
   "voice": "civilian",
+  "key": "somebody-move-the-truck-aebe90",
+  "text": "Somebody move the truck!",
+  "slots": [
+   "fire/5"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "somebody-still-owes-me-for-the-ad080e",
   "text": "Somebody still owes me for the glass.",
   "slots": [
@@ -13260,6 +13460,14 @@
  },
  {
   "voice": "civilian",
+  "key": "stomp-on-it-stomp-on-it-a336fa",
+  "text": "Stomp on it! Stomp on it!",
+  "slots": [
+   "fire/10"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "stop-it-stop-he-was-just-0793f1",
   "text": "Stop it! Stop! He was just standing there!",
   "slots": [
@@ -13296,6 +13504,14 @@
   "text": "Sure. Do I pay you, or?",
   "slots": [
    "bake-sale/pizza"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "switch-everybody-switch-6e3c6c",
+  "text": "Switch! Everybody switch!",
+  "slots": [
+   "fire/0"
   ]
  },
  {
@@ -13431,6 +13647,14 @@
  },
  {
   "voice": "civilian",
+  "key": "that-is-a-second-fire-who-d711bc",
+  "text": "That is a second fire! Who made a second fire?",
+  "slots": [
+   "fire/0"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "that-is-the-mailbox-bandit-i-1c84cc",
   "text": "That is the Mailbox Bandit. I have a laminated picture of him."
  },
@@ -13453,6 +13677,14 @@
   "text": "That one, and that one. I already told the lady on the phone, I told her the whole thing, so I don't know what else you want from me.",
   "slots": [
    "bar-fight/bartender"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "that-one-was-out-i-put-f65d0e",
+  "text": "That one was out! I put that one out!",
+  "slots": [
+   "fire/3"
   ]
  },
  {
@@ -14307,6 +14539,22 @@
  },
  {
   "voice": "civilian",
+  "key": "the-truck-its-going-for-the-0698a2",
+  "text": "The truck! It's going for the truck!",
+  "slots": [
+   "fire/0"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "the-trucks-on-fire-the-truck-abfbf9",
+  "text": "The truck's on fire! The truck is on fire!",
+  "slots": [
+   "fire/0"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "the-truth-they-are-drones-officer-d4578f",
   "text": "The truth. They are drones, officer. Write that down. Why are you not writing that down?"
  },
@@ -14526,6 +14774,14 @@
   "voice": "civilian",
   "key": "theres-a-whole-bottle-on-that-3f2816",
   "text": "There's a whole bottle on that bench. It was full the first time I went by."
+ },
+ {
+  "voice": "civilian",
+  "key": "theres-another-one-behind-you-e8dd5a",
+  "text": "There's another one! Behind you!",
+  "slots": [
+   "fire/11"
+  ]
  },
  {
   "voice": "civilian",
@@ -15388,6 +15644,14 @@
  },
  {
   "voice": "civilian",
+  "key": "we-just-did-this-c90f51",
+  "text": "We just did this!",
+  "slots": [
+   "fire/1"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "we-know-what-part-694f5a",
   "text": "We know what part.",
   "slots": [
@@ -16026,6 +16290,14 @@
  },
  {
   "voice": "civilian",
+  "key": "which-way-which-way-743e95",
+  "text": "Which way? Which way?",
+  "slots": [
+   "fire/3"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "who-are-you-4aa9c9",
   "text": "Who are you?",
   "slots": [
@@ -16123,6 +16395,14 @@
  },
  {
   "voice": "civilian",
+  "key": "whoa-whoa-im-still-holding-it-ea227e",
+  "text": "Whoa! Whoa! I'm still holding it!",
+  "slots": [
+   "fire/4"
+  ]
+ },
+ {
+  "voice": "civilian",
   "key": "whos-braking-quit-braking-61d490",
   "text": "Who's braking? Quit braking."
  },
@@ -16215,6 +16495,14 @@
   "voice": "civilian",
   "key": "why-is-he-on-the-ground-d907e8",
   "text": "Why is he on the ground?",
+  "slots": [
+   "fire/0"
+  ]
+ },
+ {
+  "voice": "civilian",
+  "key": "why-is-there-more-of-it-917784",
+  "text": "Why is there more of it?",
   "slots": [
    "fire/0"
   ]
@@ -17246,6 +17534,11 @@
   "voice": "dispatch",
   "key": "all-units-that-training-at-seven-e7450a",
   "text": "All units, that training at seven is mandatory. They're taking names this time."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-thats-engine-1-going-623cf7",
+  "text": "All units, that's Engine 1 going past you. Yes, it's on fire. They know."
  },
  {
   "voice": "dispatch",
