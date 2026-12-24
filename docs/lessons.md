@@ -267,5 +267,9 @@ costs you time, in the form "do this, because that happened".
 - The stretcher has its own route planner (`cotPath.ts`), because the way on foot fits a person and not 2.4 metres of
   medic and stretcher. A failed search costs the most, so it stops at `MOST` places. Time a tick after any change to it.
 - Looking at a picture of every call (Dec 24): `std` and `toon` hand out one shared material per colour, so setting `emissive` on one lit up the back of
-  every sign in town. Anything you change after making it needs `toonUnique`. Ground layers get their order from the polygon offset, not from height:
-  people stand at zero, so more than about a centimetre of drawn ground hides their feet. And a sign has a front: look at it from where the officer stands.
+  every sign in town. Anything you change after making it needs `toonUnique`. Ground layers get their order from being painted first,
+  one after the other (`flat` in `ticketPlace.ts`), not from height and never from a polygon offset, which drew them over
+  everybody's feet: people and raccoons seemed to float. People stand at zero, so more than a centimetre of ground hides feet too. And a sign has a front: look at it from where the officer stands.
+- **Look at the whole picture before sending it (Eric, Dec 24).** Check the parts that did not change as well: words over
+  faces, stamps behind buttons, signs in the air, feet that are missing, plain boxes. `tools/motion/sheets.mjs` photographs every call.
+  The picture server does not notice edits: start it again after a change, or you judge the old game.

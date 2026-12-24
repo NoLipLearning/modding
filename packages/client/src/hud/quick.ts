@@ -90,9 +90,10 @@ export function drawQuick(
   const widest = indent + Math.max(...lines.map((id) => ctx.measureText(lineLabel(w, id)).width));
   // Clear of someone standing at talking distance, and a long line still ends on the screen.
   const x = Math.min(W / 2 + 104, W - widest - 40);
-  // A choice in a scene is waiting for the player: a dark panel keeps it readable over anything.
-  if (sceneChoices(w).length) {
-    ctx.fillStyle = 'rgba(0,0,0,.62)';
+  // A dark panel keeps the list readable over a shirt or a bright wall; darker for a choice that waits.
+  const choice = sceneChoices(w).length > 0;
+  if (choice || lines.length > 1) {
+    ctx.fillStyle = choice ? 'rgba(0,0,0,.62)' : 'rgba(0,0,0,.45)';
     ctx.beginPath();
     ctx.roundRect(x - 16, y0 - fs(26), widest + 32, (lines.length + 1) * rowH + fs(14), 8);
     ctx.fill();

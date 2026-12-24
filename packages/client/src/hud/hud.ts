@@ -217,7 +217,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     part('quick', 5, (ctx) => drawQuick(ctx, w, wheel.quick, barY() - 50, keyLabel(k.talk)));
   if (pr && !wheelOpen)
     part('prompt', 3, (ctx) => drawPrompt(ctx, parsePrompt(pr), W / 2, barY() - 6, { size: 19 }));
-  if (hint && !wheelOpen && !s.paused) extra('hint', 7, (ctx) => drawHint(ctx, hint, pr ? barY() - 6 : H));
+  if (hint && !wheelOpen && !s.paused)
+    extra('hint', 7, (ctx) => drawHint(ctx, hint, barY() - 6 - (pr ? fs(46) : 0)));
   if (voice && !s.paused) extra('voice', 8, (ctx) => drawVoice(ctx, voice));
   if (mic && !s.paused) part('mic', 6, (ctx) => drawMic(ctx, mic, s.keys?.mic ?? 'KeyN'));
   if (!s.paused)
