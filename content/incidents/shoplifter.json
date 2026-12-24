@@ -1158,9 +1158,9 @@
               "acting": "evasive"
             },
             {
-              "who": "officer",
-              "say": "Around where?",
-              "acting": "driver:caught"
+              "who": "extra1",
+              "say": "Man, it's cold out today!",
+              "acting": "panicked"
             },
             {
               "who": "driver",

@@ -126256,12 +126256,6 @@
    "t": "Tonight. Okay. What time is it now?"
   },
   {
-   "call": "shoplifter",
-   "who": "officer",
-   "k": "officer/around-where-df18d3",
-   "t": "Around where?"
-  },
-  {
    "call": "grill-incident",
    "who": "officer",
    "k": "officer/did-you-mark-it-or-anything-3e2497",
