@@ -24,6 +24,22 @@ export type Want = {
   speed?: number;
 };
 const TAU = Math.PI * 2;
+/** The lowest of his skin, from the joint that carries it (measured off the model): chin and nose, sole and toes. */
+const MUZZLE = [
+  [0, -0.076, 0.086],
+  [0, -0.04, 0.245],
+  [-0.032, -0.038, 0.233],
+  [0.032, -0.038, 0.233],
+  [0, 0.007, 0.256],
+].map((p) => new THREE.Vector3(...(p as [number, number, number])));
+const SOLE = [
+  [-0.033, -0.032],
+  [-0.045, 0.02],
+  [-0.031, 0.079],
+  [-0.022, 0.084],
+] as const;
+/** How high a paw's joint is when it is turned over its toes by `roll` and only touches the ground. */
+const onToes = (roll: number) => Math.max(...SOLE.map(([y, z]) => z * Math.sin(roll) - y * Math.cos(roll)));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const wrap1 = (x: number) => x - Math.floor(x);
 /** A smooth follower with no overshoot (d = 1) or a little bounce (d < 1). */
@@ -273,7 +289,7 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
         look * 0.4 + turn * 0.3 + nose + tilt * 0.05,
         tilt * 0.12 - lean * 0.26,
       ),
-      H = from('neck', N, nq, 'head');
+      H = new THREE.Vector3();
     const hq = quat(
       -0.02 +
         sit * 0.02 +
@@ -285,6 +301,17 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
       look + turn * 0.6 + nose * 2.2,
       tilt * 0.42 + sway * 0.2 - lean * 0.34,
     );
+    // Nose to the ground, never through it: he holds his neck and head up by whatever is missing.
+    const lift = new THREE.Vector3();
+    for (let k = 0; k < 5; k++) {
+      H.copy(from('neck', N, nq, 'head'));
+      const deep = Math.max(...MUZZLE.map((m) => 0.003 - H.y - lift.copy(m).applyQuaternion(hq).y));
+      if (deep <= 0) break;
+      const up = quat(-deep / 0.32);
+      nq.multiply(up);
+      hq.multiply(up);
+    }
+    H.copy(from('neck', N, nq, 'head'));
     put('neck', N, nq);
     put('head', H, hq);
     const flop = earS.to(-acc * 0.012 - hs * 0.2 + G.flex * go * 0.55 + (W.sniff ? 0.15 : 0), dt),
@@ -387,6 +414,7 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
       T.y += bad * (0.075 + 0.008 * Math.sin(t * 9)) * (1 - sit * 0.6);
       T.z = mix(T.z, home + (front ? -0.02 : 0.05), bad * 0.75);
       roll = mix(roll, 0.7, bad);
+      T.y = Math.max(T.y, onToes(front ? roll : roll * (1 - sit)));
       if (front) {
         const A = from('chest', C, cq, 'fa' + n);
         A.z += (T.z - A.z) * 0.3 * (1 - sit) * (1 - bow * 0.7);

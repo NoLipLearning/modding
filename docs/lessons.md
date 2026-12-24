@@ -248,3 +248,6 @@ costs you time, in the form "do this, because that happened".
 - Walls, furniture and gestures (Dec 24): `offWalls.ts` keeps drawn arms and guns out of walls, counters and cars (`setWalls` on every new level,
   `setCarsAt` every picture), and `standClear` in `personalSpace.ts` steps people out of furniture they were left standing in. A pose that starts with
   the hand inside the head gets thrown by `armClear`, so fix the pose's own angles: `posesClear.test.ts` measures them with that switched off.
+- Bodies, animals and crowds (Dec 24): limp bodies meet a sofa in its drawn shape and roll off each other (`limpCars.ts`, `ragdoll/solver.ts`), animals
+  keep their skin out of the ground and lie on slopes (`animalFloor.ts`), and `spread` in `horde.ts` and `strollStep` in `traffic.ts` keep fighters and
+  walkers apart. Turning every fallen head sideways fixed the hair buns but hid every face: only fix the ones that need it, and look at a picture.

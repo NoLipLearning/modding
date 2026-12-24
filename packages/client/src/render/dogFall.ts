@@ -1,5 +1,6 @@
 import type { SimEvent } from '@ci/shared';
 import * as THREE from 'three';
+import { CARRIED, floorFrom, layOut, onSlope, skinEnds, type Floor } from './animalFloor';
 import { CARRIER, Flop, flopReader, flopSpec, type FlopPart, type FlopRest } from './flop';
 import type { dogMotion } from './k9Motion';
 
@@ -26,6 +27,8 @@ const SPREAD_S = 1.6;
 /** From the pose he was in to the loose body, and back up again. */
 const LET_GO_S = 0.16;
 const RISE_S = 0.55;
+/** From the middle of him to his paws: how much of a hill he feels when he stands on it. */
+export const REACH_M = 0.3;
 
 /** The two sides of a leg pair in the falling body's order: 0 and 2 are on -x, which is his right. */
 const side = (l: number) => (l % 2 ? 'L' : 'R');
@@ -63,6 +66,17 @@ export function dogFall(
   );
   const reader = flopReader(spec, rest.spine!);
   const names = Object.keys(joints);
+  const ends = skinEnds(skin, 'skinIndex', 'skinWeight', names.length);
+  /** Which points of the loose body carry each bone. */
+  const moves = names.map((n) => {
+    const l = (n[0] === 'f' ? 0 : 2) + (n.endsWith('R') ? 0 : 1);
+    if (/^t\d/.test(n)) return CARRIED.tail(Math.min(2, Number(n[1])));
+    if (/^[fh][a-d][LR]$/.test(n)) return n[1] === 'a' ? CARRIED.upper(l) : CARRIED.lower(l);
+    if (n === 'pelvis') return CARRIED.hips;
+    return n === 'spine' || n === 'chest' || n === 'neck' ? CARRIED[n] : CARRIED.head;
+  });
+  const laid = new Float64Array(spec.rest.length * 3);
+  let floor: Floor = () => 0;
   /** The bone that holds each point while he is on his feet. */
   const holds = CARRIER.map((c) => {
     const n = Number(c.at(-1));
@@ -72,6 +86,7 @@ export function dogFall(
     if (c.startsWith('tail')) return n === 1 ? 't1' : 't2';
     return c;
   });
+  const turn = new THREE.Quaternion();
   const v = new THREE.Vector3();
   const u = new THREE.Vector3();
   const q = new THREE.Quaternion();
@@ -91,8 +106,12 @@ export function dogFall(
   type At = { x: number; z: number; vx: number; vz: number; yaw: number };
   function readStanding(p: At): void {
     place.compose(
-      u.set((p.x - from.x) / size, 0, (p.z - from.z) / size),
-      q.setFromAxisAngle(v.set(0, 1, 0), p.yaw),
+      u.set(
+        (p.x - from.x) / size,
+        floor((p.x - from.x) / size, (p.z - from.z) / size),
+        (p.z - from.z) / size,
+      ),
+      onSlope(q, p.x, p.z, REACH_M).multiply(turn.setFromAxisAngle(v.set(0, 1, 0), p.yaw)),
       ONE,
     );
     for (const n of names) standing.get(n)!.compose(own.get(n)!.p, own.get(n)!.q, ONE).premultiply(place);
@@ -118,14 +137,27 @@ export function dogFall(
         .applyMatrix4(standing.get(holds[i]!)!)
         .toArray(out, i * 3),
     );
+    // The loose body falls on flat ground; the hill is put back under it when it is drawn.
+    for (let i = 0; i < out.length; i += 3) out[i + 1]! -= floor(out[i]!, out[i + 2]!);
     return out;
   };
 
   const bones = new Map(names.map((n) => [n, new THREE.Matrix4()]));
   const [d0, d1] = [new THREE.Vector3(), new THREE.Vector3()];
-  const turn = new THREE.Quaternion();
+  /** How each bone has moved from where it is at rest: what the skin goes by. */
+  const moved = names.map(() => new THREE.Matrix4());
   function readFallen(): void {
-    const pose = reader.read(flop!.p);
+    layOut(flop!.p, laid, floor, ends, moves, (p) => {
+      readPoints(p);
+      names.forEach((n, i) =>
+        moved[i]!.makeTranslation(v.copy(rest[n]!).negate()).premultiply(bones.get(n)!),
+      );
+      return moved;
+    });
+    readPoints(laid);
+  }
+  function readPoints(p: Float64Array): void {
+    const pose = reader.read(p);
     const on = (n: string, by: THREE.Matrix4) => bones.get(n)!.copy(by).multiply(m.makeTranslation(rest[n]!));
     on('pelvis', pose.hips);
     on('spine', pose.spine);
@@ -143,8 +175,8 @@ export function dogFall(
         .sub(rest['t' + i]!)
         .normalize()
         .applyQuaternion(turn);
-      d1.fromArray(flop!.p, (i ? a + 1 : 21) * 3)
-        .sub(v.fromArray(flop!.p, a * 3))
+      d1.fromArray(p, (i ? a + 1 : 21) * 3)
+        .sub(v.fromArray(p, a * 3))
         .normalize();
       turn.premultiply(q.setFromUnitVectors(d0, d1));
       bones.get('t' + i)!.compose(v, turn, ONE);
@@ -270,6 +302,7 @@ export function dogFall(
         if (jump) dog.step(0.05, { move: 'stand' });
         keep();
         from.set(p.x, 0, p.z);
+        floor = floorFrom({ x: p.x, z: p.z }, size);
         readStanding(p);
         flop = new Flop(spec, size, 4021);
         flop.start(points(), [p.vx, 0, p.vz]);

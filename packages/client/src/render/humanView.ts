@@ -5,7 +5,7 @@ import { NO_BODY, type BodyFit } from './bodyFit';
 import { createCarry, inFist, penInLeft, type Carry, type WornOn } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import * as THREE from 'three';
-import { bendOut, FOOT_POINTS, HAND_POINTS, liftOut, SHIN_POINTS } from './offFloor';
+import { bendOut, FOOT_POINTS, HAND_POINTS, liftOut, lollOver, SHIN_POINTS } from './offFloor';
 import { createTip, deepIn, solidsBy, tipUp } from './offWalls';
 import { groundY } from './terrain';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
@@ -1088,6 +1088,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         steps.loose(i as 0 | 1, ankleY, Math.atan2(-e[9]!, e[5]!), 0.25);
       }
       settle(t);
+      if (colors.hat === 'fireHelmet' || (colors.hairdo === 'bun' && colors.sex === 'f')) lollOver(neck);
       offFloor(true);
     },
     jolt(t, k, dx, dz) {
