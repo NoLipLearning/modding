@@ -82,7 +82,16 @@ for (const { id, time } of jobs) {
         const [dx, dz] = [(d.x - o.x) / gap, (d.z - o.z) / gap];
         const at = { x: d.x - dx * far * 0.25, y: (d.y || 0) + 1, z: d.z - dz * far * 0.25 };
         const r = 3.2 + far * 0.3;
-        const from = { x: at.x - dz * r - dx * 1.5, y: at.y + 1, z: at.z + dx * r - dz * 1.5 };
+        // Either side of the line, then closer in, then from over the officer's shoulder: whichever has no wall in it.
+        const spot = (way, r) => ({
+          from: { x: at.x - way * dz * r - dx * 1.5, y: at.y + 1, z: at.z + way * dx * r - dz * 1.5 },
+          at,
+        });
+        const { from } = window.__ci.clearView([
+          ...[r, r * 0.6, 2.2].flatMap((r) => [spot(1, r), spot(-1, r)]),
+          { from: { x: at.x - dx * 3, y: at.y + 1, z: at.z - dz * 3 }, at },
+          { from: { x: at.x + dx * 3, y: at.y + 1, z: at.z + dz * 3 }, at },
+        ]);
         if (flicker) {
           const eyes = { x: o.x, y: (o.y || 0) + 1.38, z: o.z };
           return { flicker: [window.__ci.flicker({ from: eyes, at }), window.__ci.flicker({ from, at })] };

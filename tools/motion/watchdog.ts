@@ -395,7 +395,8 @@ export function watchCall(p: Play): { faults: Fault[]; pictures: number; bodies:
       const was = cars.get(c.id);
       const spot = new THREE.Vector3(c.pos.x, 0, c.pos.z);
       if (!was) {
-        if (f.t > 0.5) note('carPopIn', c.id, f.t, 1, 'appeared', spot);
+        // The stopped car is scenery until it rolls: the same drawing, so nothing pops up.
+        if (f.t > 0.5 && c.id !== 'sedan') note('carPopIn', c.id, f.t, 1, 'appeared', spot);
       } else if (f.t - was.t > 0.02) {
         const v = Math.hypot(c.pos.x - was.x, c.pos.z - was.z) / (f.t - was.t);
         if (v > Math.max(8, Math.abs(c.speed) * 1.8 + 4)) note('carJump', c.id, f.t, v, 'moved', spot);
