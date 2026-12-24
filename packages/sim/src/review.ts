@@ -520,13 +520,15 @@ export function computeReview(rec: Recording): Review {
       !(e.intervener === 'unarmed' && e.weapon !== 'pistol'),
   );
   for (const e of byOfficer)
-    if (e.id.startsWith('medic:')) add(`Shot the ambulance crew (${civName(e.id)})`, -60);
+    if (e.id.startsWith('medic:') && e.weapon !== 'car')
+      add(`Shot the ambulance crew (${civName(e.id)})`, -60);
     else if (e.id === 'k9:handler' && e.weapon === 'pistol') add('Shot the K9 handler', -45);
     else if (e.id.startsWith('fire:') && e.weapon === 'pistol') add('Shot a firefighter', -45);
     else if (e.weapon === 'pistol') add(`Shot a bystander (${civName(e.id)})`, -45);
+    else if (e.weapon === 'car') add(`Parked on a bystander (${civName(e.id)})`, -5);
     else if (e.weapon === 'spray') add(`Pepper-sprayed a bystander (${civName(e.id)})`, -15);
     else add(`Tased a bystander (${civName(e.id)})`, -20);
-  for (const e of civHits.filter((x) => x.by === 'driver'))
+  for (const e of civHits.filter((x) => x.by === 'driver' && x.weapon !== 'car'))
     add(`The suspect hurt a bystander (${civName(e.id)})`, -10);
   const left = ev.filter((e) => e.type === 'civilianLeft').length;
   if (left) add(`Got ${plural(left, 'bystander')} out of harm's way`, Math.min(6, left * 3));
