@@ -40,11 +40,11 @@ export function limbFrom(hits: readonly BodyHit[], maxDist: number): { limb: Lim
 }
 
 /** Is this hit area gone (so a round passes through where it was)? */
-export function partLost(d: Driver, part: number): boolean {
+export function partLost(d: Driver, part: number, hand = false): boolean {
   const side = SIDE[part];
   if (!side || !d.lost) return false;
   const want = part >= 8 ? `leg${side}` : `arm${side}`;
-  return d.lost.some((l) => l.limb === want);
+  return d.lost.some((l) => l.limb === want || (hand && l.limb === `hand${side}`));
 }
 
 export const hasLost = (d: Driver, limb: Limb): boolean => !!d.lost?.some((l) => l.limb === limb);

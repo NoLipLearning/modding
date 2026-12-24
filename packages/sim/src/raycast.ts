@@ -313,7 +313,7 @@ export function raycast(
     if (si && d.escaped) return;
     const skel = suspectSkeleton(d);
     for (const v of hitVolumes(skel, big)) {
-      if (d.lost && partLost(d, v.part)) continue;
+      if (d.lost && partLost(d, v.part, v.hand)) continue;
       const t = rayCapsule(origin, rd, v.a, v.b, v.r);
       if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
       const p = at(origin, rd, t);

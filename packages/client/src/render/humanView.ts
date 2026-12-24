@@ -132,6 +132,8 @@ export type HumanView = {
   sculptShown(): boolean;
   /** Limbs a close shotgun blast took off (the sim's `Driver.lost`): the part goes and a stump shows. */
   setLost(lost: readonly { limb: string }[] | undefined): void;
+  /** A round through a hand, in that hand's joint space: true when it took a finger off. */
+  shotHand(side: 'L' | 'R', at: THREE.Vector3Like, dir: THREE.Vector3Like): boolean;
   /** A shot through loose cloth (an apron, a robe's skirt), in world space: it leaves holes of these radii (metres). */
   pierce(at: THREE.Vector3Like, dir: THREE.Vector3Like, rin: number, rout: number): void;
   /**
@@ -357,7 +359,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     const flat = sculpt.straight(pivot, at);
     digs.push({ pivot, x: flat.x / w, y: flat.y / h, z: flat.z / w, r: radius, seed });
     sculpt.carve(pivot, at, radius, seed, later);
-    if (pivot === 'handL' || pivot === 'handR') fingers.wound(pivot === 'handL' ? 'L' : 'R');
+    if (pivot === 'handL' || pivot === 'handR')
+      fingers.wound(pivot === 'handL' ? 'L' : 'R', at, (radius * 0.5) / BODY_SCALE);
   };
   /** How far they are let down into a car's seat, and when that was last looked at. */
   let sunk = 0;
@@ -852,6 +855,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (pivot === 'neck' || pivot === 'spine') rig?.cough(clock);
       tear(pivot, local, radius);
     },
+    shotHand: (side, at, dir) => fingers.shot(side, at, dir),
     pierce(at, dir, rin, rout) {
       const d = _near.copy(dir as THREE.Vector3).normalize();
       for (const m of wear.meshes) if (isCloth(m)) pierce(m, at, d, rin, rout);

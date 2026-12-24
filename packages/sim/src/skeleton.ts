@@ -481,7 +481,16 @@ export function forwardKinematics(pose: readonly number[], rootPos: Vec3, rootYa
   };
 }
 
-export type HitVolume = { zone: Zone; part: number; pivot: JointName; a: Vec3; b: Vec3; r: number };
+export type HitVolume = {
+  zone: Zone;
+  part: number;
+  pivot: JointName;
+  a: Vec3;
+  b: Vec3;
+  r: number;
+  /** It is the hand on the end of that forearm. */
+  hand?: true;
+};
 
 /**
  * Capsules in each pivot joint's local frame. `part` index = position in this list (stable;
@@ -504,7 +513,7 @@ export const HIT_PARTS: readonly Omit<HitVolume, 'part'>[] = [
   { zone: 'leg', pivot: 'kneeR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.2, z: 0.03 }, r: 0.14 },
 ];
 /**
- * The front of each shoe, which stands well out of the shin's own zone: a round at somebody's toes used
+ * The length of each shoe, which stands well out of the shin's own zone: a round at somebody's toes used
  * to hit the ground under them. It counts as the lower leg (`as`), so wounds and lost limbs work the same.
  */
 const FEET = (
@@ -512,22 +521,40 @@ const FEET = (
     [8, 'kneeL'],
     [10, 'kneeR'],
   ] as const
-).map(([as, pivot]) => ({
-  as,
-  h: {
-    zone: 'leg' as const,
-    pivot,
-    a: { x: 0, y: -0.236, z: 0.08 },
-    b: { x: 0, y: -0.246, z: 0.215 },
-    r: 0.066,
-  },
-}));
+).flatMap(([as, pivot]) =>
+  // Two side by side: a shoe is wider than it is high.
+  [-0.042, 0.042].map((x) => ({
+    as,
+    h: {
+      zone: 'leg' as const,
+      pivot,
+      a: { x, y: -0.236, z: -0.085 },
+      b: { x, y: -0.246, z: 0.235 },
+      r: 0.066,
+    },
+  })),
+);
+/**
+ * The hands stand well out of the forearms' zones too: rounds went through the fingers. The palm with the
+ * four fingers, and the thumb, counted as the forearm (`as`) and in its space.
+ */
+const HANDS = (
+  [
+    [4, 'elbowL', -1],
+    [6, 'elbowR', 1],
+  ] as const
+).flatMap(([as, pivot, s]) =>
+  [
+    { a: { x: s * 0.035, y: -0.33, z: 0.015 }, b: { x: s * 0.055, y: -0.545, z: 0.015 }, r: 0.085 },
+    { a: { x: s * 0.03, y: -0.32, z: 0.08 }, b: { x: s * 0.045, y: -0.42, z: 0.165 }, r: 0.045 },
+  ].map((h) => ({ as, h: { zone: 'arm' as const, pivot, hand: true as const, ...h } })),
+);
 /** The same with a big head (see trip.ts): the head's zone grows with the drawn one. */
 const BIG_HIT_PARTS: typeof HIT_PARTS = HIT_PARTS.map((h) =>
   h.zone === 'head' ? { ...h, a: { x: 0, y: 0.32, z: 0.05 }, b: { x: 0, y: 0.6, z: 0.03 }, r: 0.36 } : h,
 );
 
-/** World-space capsules for a posed skeleton: the `HIT_PARTS` in order, then the two shoes. */
+/** World-space capsules for a posed skeleton: the `HIT_PARTS` in order, then the shoes and the hands. */
 export function hitVolumes(s: Skeleton, big = false): HitVolume[] {
   const place = (h: Omit<HitVolume, 'part'>, part: number): HitVolume => {
     const j = s[h.pivot];
@@ -542,5 +569,8 @@ export function hitVolumes(s: Skeleton, big = false): HitVolume[] {
       b: { x: j.p.x + wb.x, y: j.p.y + wb.y, z: j.p.z + wb.z },
     };
   };
-  return [...(big ? BIG_HIT_PARTS : HIT_PARTS).map(place), ...FEET.map((f) => place(f.h, f.as))];
+  return [
+    ...(big ? BIG_HIT_PARTS : HIT_PARTS).map(place),
+    ...[...FEET, ...HANDS].map((f) => place(f.h, f.as)),
+  ];
 }
