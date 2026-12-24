@@ -13,7 +13,7 @@ import {
   type World,
 } from '@ci/sim';
 import { W, H } from '../render/renderer';
-import { DISPLAY, txt } from './draw';
+import { DISPLAY, txt, wheelTip } from './draw';
 import { fs } from './scale';
 import { createQuick } from './quick';
 import { createGear } from './gear';
@@ -190,7 +190,13 @@ export function createWheel() {
 export type Wheel = ReturnType<typeof createWheel>;
 
 /** Draws the wheel in the centre of the screen. */
-export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel, talkKey = 'T'): void {
+export function drawWheel(
+  ctx: CanvasRenderingContext2D,
+  w: World,
+  wheel: Wheel,
+  talkKey = 'T',
+  capTop = H,
+): void {
   if (!wheel.open) return;
   const list = slices(w, wheel.page);
   const n = list.length;
@@ -247,9 +253,8 @@ export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel,
     h?.kind === 'cmd'
       ? `"${lineText(w, h.id)}"`
       : w.opts.patrol
-        ? 'Radio dispatch · move to pick · 1-2'
-        : `Let go of ${talkKey} to say it firmly · move to pick · 1-8`;
-  // Under the wheel: the dispatch strip owns the top of the screen.
-  txt(ctx, hint, cx, cy + WHEEL_RADIUS + 30, 16, '#e8e8e8', 'center');
+        ? `Radio dispatch · move to pick · 1-${n}`
+        : `Let go of ${talkKey} to say it firmly · move to pick · 1-${n}`;
+  wheelTip(ctx, hint, WHEEL_RADIUS, capTop);
   ctx.restore();
 }

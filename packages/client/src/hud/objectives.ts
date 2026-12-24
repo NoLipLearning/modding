@@ -1,6 +1,6 @@
 import type { World } from '@ci/sim';
 import { W } from '../render/renderer';
-import { DISPLAY, txt } from './draw';
+import { DISPLAY, radioStrip, txt } from './draw';
 import { fs } from './scale';
 
 /** Seconds the whole list stays up after an objective is done or failed. */
@@ -97,10 +97,19 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
       ? [cur]
       : [];
   const right = W - 34;
+  // Under the camera stamp, whose last line grows with the text size; and under a long radio line
+  // that would run into the list (it used to print over it).
+  let top0 = Math.max(TOP, 118 + fs(16));
+  const radio = radioStrip();
+  if (radio) {
+    ctx.font = `700 ${fs(18)}px ${DISPLAY}`;
+    const widest = Math.max(0, ...rows.map((i) => ctx.measureText(`${obs[i]!.text} (optional)`).width));
+    if (radio.right > right - widest - fs(24) - 20) top0 = Math.max(top0, radio.bottom + fs(19) + 8);
+  }
   rows.forEach((i, n) => {
     const ob = obs[i]!;
     const st = states[i]!;
-    const y = TOP + n * fs(ROW);
+    const y = top0 + n * fs(ROW);
     const isCur = i === cur;
     const age = st === 'active' ? 99 : w.t - (watch!.changedAt[i] ?? -99);
     const pop = age >= 0 && age < TICK_S ? 1 - age / TICK_S : 0;
@@ -112,7 +121,7 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.font = `${isCur ? 700 : 600} ${fs(size)}px ${DISPLAY}`;
-    const tw = ctx.measureText(`${label}  ${mark}`).width;
+    const tw = ctx.measureText(label).width + fs(17);
     if (isCur) {
       // The one to do now: a dark plate with an amber edge.
       ctx.fillStyle = 'rgba(0,0,0,.5)';
@@ -136,7 +145,7 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
       ctx.roundRect(right - tw - 14, y - fs(19), tw + 22, fs(27), 4);
       ctx.fill();
     }
-    txt(ctx, label, right - 24, y, size, base, 'right', DISPLAY, isCur ? '700' : '600');
+    txt(ctx, label, right - fs(24), y, size, base, 'right', DISPLAY, isCur ? '700' : '600');
     // The mark pops up bigger and settles.
     txt(ctx, mark, right, y, Math.round(size * (1 + 0.9 * pop)), base, 'right', DISPLAY, '700');
     ctx.restore();
@@ -146,7 +155,7 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
     const age = w.t - t.at;
     const a = Math.min(1, age / 0.25, (TOAST_S - age) / 0.5);
     const text = `${t.kind === 'done' ? 'Objective complete' : 'Objective failed'}: ${t.text}`;
-    const y = TOP + Math.max(1, rows.length) * fs(ROW) + 14;
+    const y = top0 + Math.max(1, rows.length) * fs(ROW) + 14;
     const col = t.kind === 'done' ? GREEN : '255,138,132';
     ctx.save();
     ctx.globalAlpha = Math.max(0, a);
