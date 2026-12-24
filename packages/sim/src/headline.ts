@@ -752,7 +752,7 @@ export function bucketOf(r: Review): Bucket {
   if (r.bystander === 'shot') return 'bystanderShot';
   if (r.bystander === 'tased') return 'bystanderTased';
   if (r.bystander === 'sprayed') return 'bystanderSprayed';
-  const forced = r.shots > 0;
+  const forced = r.shots > (r.pestShots ?? 0);
   if (r.unjustified > 0) return r.dead ? 'badShootDead' : 'badShoot';
   if (forced && r.dead) return 'goodShootDead';
   if (forced) return 'goodShoot';
@@ -791,14 +791,22 @@ export function headlineFor(r: Review): Headline {
   const calls = CALL_POOLS[r.callId ?? ''];
   if (calls && roll < 62) return done('call', item(calls, 'callline'));
   // How it went.
+  const forced = r.verdict.tone !== 'none';
   const o = r.outcome.toLowerCase();
   if (o.includes('medical') || o.includes('ems') || o.includes('hospital'))
     return done('aid', item(POOLS.aid, 'aid'));
   if (r.cuffed) {
-    const how = r.grade === 'S' || r.grade === 'A' ? 'clean' : r.grade === 'B' ? 'cuffed' : 'cuffedRough';
+    // Spray, fists or a tackle: no story about calm words, however good the grade.
+    const how = forced
+      ? 'cuffedRough'
+      : r.grade === 'S' || r.grade === 'A'
+        ? 'clean'
+        : r.grade === 'B'
+          ? 'cuffed'
+          : 'cuffedRough';
     return done(how, item(POOLS[how], 'how'));
   }
-  return r.score >= 70
+  return r.score >= 70 && !forced
     ? done('talked', item(POOLS.talked, 'talk'))
     : done('generic', item(POOLS.generic, 'gen'));
 }

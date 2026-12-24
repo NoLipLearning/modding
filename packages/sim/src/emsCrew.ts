@@ -42,9 +42,13 @@ export type Medic = {
   /** Metres off the ground: climbing into the ambulance, or sat in it. */
   up?: number;
   /** Where they were as they began to climb in. */
-  climbFrom?: Vec3;
+  climbFrom?: Vec3 & { yaw: number };
   /** Sat in the ambulance: where, in its own frame. Out of reach, and nothing hits them. */
   seat?: { x: number; z: number; turn: number };
+  /** Where they step down to, getting out. */
+  out?: { pos: Vec3; yaw: number };
+  /** On the way into or out of that seat: where from, and since when. */
+  hop?: { pos: Vec3; yaw: number; up: number; at: number };
   /** Gone for good (off with the ambulance, or out the way they came). */
   gone: boolean;
   /** Shot (friendly fire): lies where he fell, and the crew stops work. */
@@ -294,7 +298,10 @@ export function animate(world: World, m: Medic, pushing: boolean): void {
     const to = m.path[0]!;
     // Swung round first, then pushed: nobody walks a stretcher along sideways.
     const off = pushing ? Math.cos(wrapAngle(Math.atan2(to.x - m.pos.x, to.z - m.pos.z) - m.yaw)) : 1;
-    yawT = walkStep(world, m.pos, m.path, pushing ? PUSH * Math.max(0.12, off) ** 2 : WALK, RADIUS).yaw;
+    // Caught behind the leaf of an open door, he shoves it aside: the way round it is not always there.
+    const barge = pushing || !!m.goal?.moved.stuck;
+    const speed = pushing ? PUSH * Math.max(0.12, off) ** 2 : WALK;
+    yawT = walkStep(world, m.pos, m.path, speed, RADIUS, barge).yaw;
     collideCars(world, m.pos, RADIUS);
     m.runPhase += DT * 7;
     if (m.act !== 'drip') doing(world, m, pushing ? 'push' : 'walk');

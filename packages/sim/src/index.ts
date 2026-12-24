@@ -356,7 +356,7 @@ export { PUNCH, SHOVE, HOOK } from './fists';
 export { HORDE, HORDE_INCIDENT, hordeCivilians, hordeIncident } from './horde';
 export { CAST, CAST_LINES, castFor, dressAs, type CastId, type CastType } from './cast';
 export * from './chase';
-export { stopCar, stopCarMoving, stopCarWindow, stopCarYaw } from './stopCar';
+export { seatHeading, stopCar, stopCarMoving, stopCarWindow, stopCarYaw } from './stopCar';
 export { FOOD_LINES } from './k9';
 export { BOO_LINES } from './k9Bolt';
 export {

@@ -163,6 +163,24 @@ export function speakerName(who: string, civName?: string, suspect = 'Driver'): 
   return 'YOU';
 }
 
+/** The widest the controls list gets: big text stops growing just short of the crosshair. */
+export const HELP_W = 600;
+
+/** Where the radio strip was drawn last (null: no strip up), so what shares the top of the screen can move clear. */
+let strip: { left: number; right: number; bottom: number } | null = null;
+export const radioStrip = () => strip;
+
+/**
+ * The line that says how to use an open wheel: under it, or above it when tall captions reach that
+ * far up and the radio leaves room there. With neither free it stays away, rather than print over words.
+ */
+export function wheelTip(ctx: CanvasRenderingContext2D, text: string, radius: number, capTop: number): void {
+  const under = H / 2 + radius + 14 + fs(16);
+  const over = H / 2 - radius - 16;
+  if (under + 6 < capTop) txt(ctx, text, W / 2, under, 16, '#e8e8e8', 'center');
+  else if (!strip || strip.bottom + fs(16) < over) txt(ctx, text, W / 2, over, 16, '#e8e8e8', 'center');
+}
+
 /** At most this many people's lines show at once (the newest); older ones have been read. */
 const MAX_CAPTIONS = 3;
 
@@ -184,6 +202,7 @@ export function drawCaptions(
 ): number {
   const live = list.filter((c) => c.until > now);
   // The radio has its own strip at the top, so the bottom stays for the people in front of you.
+  strip = null;
   if (radioTop) drawRadio(ctx, live.filter((c) => c.who === 'DISPATCH').slice(-1), px, skipKey);
   const active = (radioTop ? live.filter((c) => c.who !== 'DISPATCH') : live).slice(-MAX_CAPTIONS);
   if (!active.length) return bottom;
@@ -265,6 +284,7 @@ export function drawRadio(
   const w = Math.max(size * 17, wide, headW + 2 * skipW);
   const top = 26;
   const h = lines.length * lineH + size * 1.9;
+  strip = { left: W / 2 - w / 2, right: W / 2 + w / 2, bottom: top + h };
   ctx.fillStyle = 'rgba(6,14,24,.6)';
   ctx.beginPath();
   ctx.roundRect(W / 2 - w / 2, top, w, h, 6);

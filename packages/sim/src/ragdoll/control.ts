@@ -245,10 +245,10 @@ export function updateRagdollFollow(w: World): void {
     if (d.state === 'tased') shockStep(w, rd);
     else release(rd, w.t);
   }
-  rd.handsBehind = d.state === 'cuffed';
+  rd.handsBehind = d.state === 'cuffed' || !!d.inCuffs;
   // Eric (Dec 18): cuffed suspects spun without end every time. The cuffs now only chain the wrists
   // together (see handsBehind in solver.ts), so the body comes to rest by itself.
-  const tantrum = rd.handsBehind && cuffTantrum(w) && d.t < CUFF_TANTRUM_S;
+  const tantrum = d.state === 'cuffed' && cuffTantrum(w) && d.t < CUFF_TANTRUM_S;
   if (rd.handsBehind && (d.t < CUFF_SETTLE_S || tantrum)) rd.sleeping = false;
   if (tantrum) tantrumSpin(w);
   if (tantrum && d.t < DT * 1.5) driverSay(w, "I'm not resisting! I'm SPINNING!", true);

@@ -95,6 +95,7 @@ export function revive(world: World, o: Officer, by?: Officer): void {
     ...(by ? {} : { self: true }),
     by: byIdx,
     ...(by?.ai ? { backup: true } : {}),
+    ...(tased ? { winded: true as const } : {}),
     ...oiTag(world, o),
   });
   if (by?.ai) {
@@ -148,7 +149,9 @@ export function downInfo(world: World, oi = 0): { left: number; prog: number } |
 export function updateOfficerDown(world: World, input: PlayerInput): boolean {
   const o = world.officer;
   if (o.down) {
-    if (input.clear) officerOut(world, o);
+    // Only somebody who is really down can give up. Tased or winded, they are up again in a moment: the
+    // key used to end the whole call as "officer down" there.
+    if (input.clear && !o.down.tased && !o.down.winded) officerOut(world, o);
     return false;
   }
   if (!input.interact) return false;
@@ -184,7 +187,14 @@ export function updateDowned(world: World): void {
       // The cycle is over, or they have their breath back: up on their own feet, health as it was.
       delete o.down;
       o.alive = true;
-      world.events.push({ t: world.t, type: 'officerUp', by: world.officers.indexOf(o), self: true });
+      world.events.push({
+        t: world.t,
+        type: 'officerUp',
+        by: world.officers.indexOf(o),
+        self: true,
+        winded: true,
+        ...oiTag(world, o),
+      });
     } else if (world.t >= d.until && !world.mission.ended) officerOut(world, o);
   }
 }

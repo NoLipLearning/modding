@@ -41,7 +41,7 @@ export type PauseUi = {
   readonly visible: boolean;
 };
 
-const FOCUSABLE = 'button, select, input:not([type=hidden])';
+const FOCUSABLE = 'button, select, textarea, input:not([type=hidden])';
 
 /**
  * Wires the pause overlay in index.html: Resume, Restart, a small settings view, the controls list
@@ -144,11 +144,14 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
     }
     bugSend.disabled = true;
     bugStatus.textContent = 'Sending…';
-    void hooks.report(text).then((r) => {
-      bugSend.disabled = false;
-      bugStatus.textContent = r.message;
-      if (r.ok) bugText.value = '';
-    });
+    void hooks
+      .report(text)
+      .catch(() => ({ ok: false, message: 'It could not be sent. Try again in a moment.' }))
+      .then((r) => {
+        bugSend.disabled = false;
+        bugStatus.textContent = r.message;
+        if (r.ok) bugText.value = '';
+      });
   });
 
   // Capture phase, so it runs before the game's own Esc handling.
@@ -166,11 +169,14 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
         const items = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent);
         const at = items.indexOf(document.activeElement as HTMLElement);
         const next = items[(at + (e.shiftKey ? -1 : 1) + items.length) % items.length];
-        if (next) {
-          e.preventDefault();
-          next.focus();
-        }
+        e.preventDefault();
+        // Not the game's Tab as well, which shows and hides the controls list.
+        e.stopImmediatePropagation();
+        next?.focus();
       }
+      // The bug report over the video, the review or the menu: what is typed is for the report only
+      // (C clipped the video, R restarted the call, Space paused it instead of typing a space).
+      else if (alone) e.stopImmediatePropagation();
     },
     true,
   );

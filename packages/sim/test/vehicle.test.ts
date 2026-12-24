@@ -1,3 +1,4 @@
+import type { SimEvent } from '@ci/shared';
 import { describe, expect, test } from 'vitest';
 import { buildCatalog } from '@ci/shared';
 import route9Json from '../../../content/levels/route9.json';
@@ -137,6 +138,10 @@ describe('patrol car', () => {
     tick(w, { move: { x: 0, z: 1 } }, 150);
     expect(car.pos.x).toBeLessThan(13 - 2.3);
     expect(w.events.some((e) => e.type === 'carCrash')).toBe(true);
+    // Which car and where, or a crash across town booms (and shakes the camera) as if it were yours.
+    const crash = w.events.find((e): e is Extract<SimEvent, { type: 'carCrash' }> => e.type === 'carCrash')!;
+    expect(crash).toMatchObject({ car: car.id });
+    expect(Math.hypot(crash.at!.x - car.pos.x, crash.at!.z - car.pos.z)).toBeLessThan(3);
   });
 
   test('getting in turns you to face the windshield, not the passenger door', () => {

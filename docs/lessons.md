@@ -129,7 +129,8 @@ costs you time, in the form "do this, because that happened".
   station fire stopped in the flames and the tailgate opened in empty air. `packages/sim/qa/coopNew.ts` plays two players against copies rebuilt from
   snapshots and compares every field; add a new call to its list.
 - Loudness is judged at the end of the whole chain, not on the file (Dec 23): each voice was evened out only against itself, so civilians came out 14 to
-  20 dB under the officer, and placing a voice in the world costs it another 7 to 9 dB in Chrome. `npm run line-lengths` now brings every voice to
+  20 dB under the officer, and placing a voice in the world costs it about 4 dB more in Chrome (both ears
+  together; it was first taken for 7 to 9 dB, which left people 2 to 3 dB over the officer). `npm run line-lengths` now brings every voice to
   one absolute level and `PLACED_MAKE_UP` gives back what the placing takes. A new recording run needs that command.
 - A queue that lets people talk over the radio has to say the radio line again (Dec 23): the sim times both lanes apart, the speaker has one voice, and
   most dispatch lines on ordinary calls were cut off before 60% was heard. A sound made of short puffs on a beat chuffs: overlap them (`noiseSwell`).
@@ -247,6 +248,8 @@ costs you time, in the form "do this, because that happened".
   `ragdoll/body.ts` must match the drawn body, and every drawn person goes through `offFloor` in `humanView.ts` last, which lifts and bends them out of
   the floor. Anybody new on a call is placed with `freeSpot`, and two people who work side by side call `makeRoom` (`personalSpace.ts`).
   `offFloor.test.ts` and `apart.qa.test.ts` measure it, on the drawn skin.
+- A review line is a claim (Dec 24): "No force used" looked only at guns and tasers, so pepper spray and fists didn't count, and a man on foot had a
+  gun "under the driver's seat" because the text was written for the traffic stop. When you add a tool or a kind of call, run `tools/personas.ts`.
 - Walls, furniture and gestures (Dec 24): `offWalls.ts` keeps drawn arms and guns out of walls, counters and cars (`setWalls` on every new level,
   `setCarsAt` every picture), and `standClear` in `personalSpace.ts` steps people out of furniture they were left standing in. A pose that starts with
   the hand inside the head gets thrown by `armClear`, so fix the pose's own angles: `posesClear.test.ts` measures them with that switched off.

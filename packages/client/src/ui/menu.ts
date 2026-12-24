@@ -266,8 +266,9 @@ export type Screen =
   | 'shift'
   | 'cases'
   | 'real'
-  | 'training';
-const SCREENS: readonly Screen[] = [
+  | 'training'
+  | 'credits';
+export const SCREENS: readonly Screen[] = [
   'home',
   'calls',
   'coop',
@@ -280,6 +281,7 @@ const SCREENS: readonly Screen[] = [
   'cases',
   'real',
   'training',
+  'credits',
 ];
 
 /** The tabs across the top of Pick a call, each one its own screen. */

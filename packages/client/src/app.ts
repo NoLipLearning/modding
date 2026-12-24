@@ -1,6 +1,7 @@
 import type { GestureId } from './render/gestures';
+import { photoTools } from './photo';
 import { showSearchToast } from './ui/searchToast';
-import { showCode4Toast } from './ui/code4Toast';
+import { clearCallToasts, showCode4Toast } from './ui/code4Toast';
 import { createHordeHud, hordeFound } from './hordeHud';
 import { createRaccoonHud } from './raccoonHud';
 import { buildItemSet } from './render/itemModels';
@@ -679,12 +680,15 @@ export function createApp(screen: HTMLCanvasElement) {
       skip: () => {
         markRideAlong();
         pauseUi.hide();
+        pendingClip = null;
         play.stop();
         stopSpeech();
         toMenu();
       },
       quit: () => {
         pauseUi.hide();
+        // A clip taken but not sent belongs to the call being left, not to the next bug report.
+        pendingClip = null;
         const inCall = !!play.coop && coop.status === 'playing';
         play.stop();
         stopSpeech();
@@ -1575,6 +1579,7 @@ export function createApp(screen: HTMLCanvasElement) {
       if (s) markSecret(s);
     }
   }
+  let toastMode: Mode = mode;
   function frame(dt: number, now: number): void {
     if ((prep || prepTimer) && mode !== 'review' && mode !== 'clip') stopPrep();
     const ms = lastNow ? now - lastNow : FRAME_BUDGET_MS;
@@ -1585,6 +1590,10 @@ export function createApp(screen: HTMLCanvasElement) {
       if (q) applyPreset(QUALITY[q]);
     }
     if (bugClips.recording) updateClipMics();
+    if (mode !== toastMode) {
+      if (toastMode === 'play') clearCallToasts();
+      toastMode = mode;
+    }
     // The bug button stays in the corner everywhere, except over the bug report it opens.
     const bugOpen = pauseUi.visible && !!bugView && !bugView.hidden;
     if (bugHint && bugHint.hidden !== bugOpen) bugHint.hidden = bugOpen;
@@ -1644,7 +1653,10 @@ export function createApp(screen: HTMLCanvasElement) {
       return;
     }
     coopHud.hidden = true;
-    if (pauseUi.visible && !pauseUi.alone) pauseUi.hide();
+    if (pauseUi.visible && !pauseUi.alone) {
+      pauseUi.hide();
+      pendingClip = null;
+    }
     if (mode === 'clip') return;
     // A clip is being made behind the review: the canvas is its to draw on until it is done.
     if (prep && mode === 'review') return;
@@ -1729,6 +1741,7 @@ export function createApp(screen: HTMLCanvasElement) {
     }),
     extra: {
       paused: () => play.input.paused,
+      ...photoTools(renderer, views),
       /** Proof pictures: stop the sim running on its own between pictures. */
       freeze: (on: boolean) => {
         play.frozen = on;
