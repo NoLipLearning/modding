@@ -26,3 +26,8 @@ export function showCode4Toast(c: Code4): void {
   setTimeout(() => t.classList.add('out'), 8200);
   setTimeout(() => t.remove(), 9000);
 }
+
+/** The call is over and a card is coming up: its toasts must not cover the report, the menu or the next call. */
+export function clearCallToasts(): void {
+  for (const id of ['code4Toast', 'searchToast', 'secretToast']) document.getElementById(id)?.remove();
+}

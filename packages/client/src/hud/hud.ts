@@ -29,6 +29,8 @@ import {
   drawCameraOff,
   drawCaptions,
   drawStatic,
+  HELP_W,
+  radioStrip,
   txt,
   type Caption,
 } from './draw';
@@ -186,10 +188,10 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (s.wheel && near && o.alive && !wheelOpen && !s.paused && (!s.showHelp || choosing))
     drawQuick(ctx, w, s.wheel.quick, barY - 50, keyLabel(k.talk));
   if (pr && !wheelOpen) drawPrompt(ctx, parsePrompt(pr), W / 2, barY - 6, { size: 19 });
-  if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint);
+  if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint, pr ? barY - 6 : H);
   if (s.voice && !s.paused) drawVoice(ctx, s.voice);
   if (s.mic && !s.paused) drawMic(ctx, s.mic, s.keys?.mic ?? 'KeyN');
-  if (!s.paused) drawTutorial(ctx, w, k);
+  if (!s.paused) drawTutorial(ctx, w, k, { wheel: wheelOpen, help: s.showHelp });
   if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0) drawCrosshair(ctx, w);
   if (s.hits?.length && !s.paused) drawHitDir(ctx, o, s.hits);
   if (s.watching && !s.paused) {
@@ -239,8 +241,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     const base = helpLines(k);
     const help = base;
     // Below the dispatch strip while a radio line is up, so neither covers the other.
-    const radioUp = s.captions.some((c) => c.who === 'DISPATCH' && c.until > w.t);
-    const top = radioUp ? 150 : 24;
+    const radio = radioStrip();
+    const top = radio ? Math.max(150, radio.bottom + 12) : 24;
     // Same type as the rest of the HUD. A line that is "key  what it does" is set in two columns.
     const rows = help.map((l) => {
       const m = /^ {2}(.+?) {2}(.+)$/.exec(l);
@@ -251,6 +253,12 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     ctx.font = `500 ${fs(17)}px ${DISPLAY}`;
     const boxW = Math.max(...rows.map((r) => (r.key ? keyW : 0) + ctx.measureText(r.text).width)) + 44;
     const lh = fs(24);
+    // Big text sizes: never so wide that it covers the prompts in the middle, nor taller than the room it has.
+    const fit = Math.min(1, HELP_W / boxW, (H - 60 - top) / (help.length * lh + 18));
+    ctx.save();
+    ctx.translate(24, top);
+    ctx.scale(fit, fit);
+    ctx.translate(-24, -top);
     ctx.fillStyle = 'rgba(0,0,0,.72)';
     ctx.beginPath();
     ctx.roundRect(24, top, boxW, help.length * lh + 18, 6);
@@ -261,25 +269,26 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
       if (r.key) txt(ctx, r.key, 48, y, 17, '#ffffff', 'left', DISPLAY, '700');
       txt(ctx, r.text, 48 + (r.key ? keyW : 0), y, 17, '#e6e6e6', 'left', DISPLAY, '500');
     });
+    ctx.restore();
   } else if (!wheelOpen && !s.paused) {
     drawPrompt(ctx, [{ key: 'Tab', text: 'Controls' }], 24, 44, { size: 16, align: 'left' });
   }
   if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w, s.showHelp);
   // Code 4 refused: say exactly why (plan W5).
   const ref = w.mission.refused;
-  if (ref && w.t - ref.t < 3 && !w.mission.ended && o.alive)
+  if (ref && !wheelOpen && w.t - ref.t < 3 && !w.mission.ended && o.alive)
     drawPrompt(ctx, [{ key: keyLabel(k.codeFour), text: ref.why }], W / 2, H / 2 + 120, { size: 18 });
   // A two-handed job refused with a long gun in hand: say why, and which keys sling it.
   const nope = o.refused;
-  if (nope && w.t - nope.t < 3 && o.alive)
+  if (nope && !wheelOpen && w.t - nope.t < 3 && o.alive)
     drawPrompt(ctx, [{ key: '1 2 3', text: nope.why.replace(/ \(1, 2 or 3\)$/, '') }], W / 2, H / 2 + 150, {
       size: 18,
     });
   if (!wheelOpen && !s.showHelp && !w.opts.patrol && o.alive)
     drawNotebook(ctx, w, !!s.showNotes, keyLabel(k.notes));
   if (s.shift && !s.paused) drawShiftHud(ctx, s.shift, keyLabel(k.answer));
-  if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel, keyLabel(k.talk));
-  if (s.wheel && o.alive) drawGear(ctx, w, s.wheel.gear);
+  if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel, keyLabel(k.talk), capTop);
+  if (s.wheel && o.alive) drawGear(ctx, w, s.wheel.gear, keyLabel(k.gear), capTop);
   if (o.down) {
     // On the ground, still in it: the clock, what you can do, and a partner's progress.
     const left = Math.max(0, Math.ceil(o.down.until - w.t));

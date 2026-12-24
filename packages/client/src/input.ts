@@ -326,6 +326,7 @@ export function createInput(
   });
   window.addEventListener('blur', () => {
     keys.clear();
+    jumpHeld = false;
     qHeld = false;
     lHeld = false;
     wh.wheel.close();
@@ -361,6 +362,10 @@ export function createInput(
       trunkGun = undefined;
       spoken = undefined;
       command = undefined;
+      // Keys still down when the last call ended: their release was not heard here.
+      jumpHeld = false;
+      lHeld = false;
+      hornPressed = false;
       qHeld = false;
       wh.wheel.close();
       wh.wheel.gear.close();

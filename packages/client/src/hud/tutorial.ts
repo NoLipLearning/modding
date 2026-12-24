@@ -1,7 +1,7 @@
 import type { World } from '@ci/sim';
 import { W } from '../render/renderer';
-import { DISPLAY, txt, wrapLines } from './draw';
-import { fs } from './scale';
+import { DISPLAY, HELP_W, radioStrip, txt, wrapLines } from './draw';
+import { fs, textScale } from './scale';
 import { keyLabel, type KeyMap } from '../keys';
 
 /** The Sergeant's name on captions. */
@@ -30,16 +30,31 @@ export function tutorialState(w: World, k: KeyMap): TutorialState | null {
   return { n: tut.step, total: steps.length, id: s.id, caption: fillKeys(s.caption, k) };
 }
 
-/** The step panel, upper middle: who is talking, what to do, and how far through you are. */
-export function drawTutorial(ctx: CanvasRenderingContext2D, w: World, k: KeyMap): void {
+/** Room left of an open wheel. */
+const BESIDE_WHEEL = 360;
+/** Room between the controls list and the objectives. */
+const BESIDE_HELP = 400;
+
+/**
+ * The step panel, upper middle: who is talking, what to do, and how far through you are. It steps
+ * aside for whatever else is up: under a tall radio line, left of an open wheel, right of the help list.
+ */
+export function drawTutorial(
+  ctx: CanvasRenderingContext2D,
+  w: World,
+  k: KeyMap,
+  up: { wheel?: boolean; help?: boolean } = {},
+): void {
   const s = tutorialState(w, k);
   if (!s) return;
-  const maxW = Math.min(W - 80, fs(560));
+  const helpEdge = 24 + Math.min(HELP_W, fs(475)) + 16;
+  const maxW = Math.min(up.wheel ? BESIDE_WHEEL : up.help ? BESIDE_HELP : W - 80, fs(560));
   ctx.font = `700 ${fs(24)}px ${DISPLAY}`;
   const lines = wrapLines(ctx, s.caption, maxW - 40, fs(24));
   const h = fs(54) + lines.length * fs(28) + fs(26);
-  const x = W / 2 - maxW / 2;
-  const y = 150;
+  const x = up.wheel ? 24 : Math.max(W / 2 - maxW / 2, up.help ? helpEdge : 0);
+  // With big text the objectives need that room too, so the step goes under them.
+  const y = Math.max(150, (radioStrip()?.bottom ?? 0) + 12) + (up.help && textScale() > 1 ? fs(100) : 0);
   ctx.fillStyle = 'rgba(0,0,0,.62)';
   ctx.beginPath();
   ctx.roundRect(x, y, maxW, h, 8);

@@ -59,6 +59,14 @@ export function waypointScreen(
   return { x, y, edge: true };
 }
 
+/** A place name short enough for a marker: the street goes first, then whole words, never half of one. */
+export function shortPlace(label: string, max = 30): string {
+  if (label.length <= 24) return label;
+  const name = label.split(',')[0]!;
+  if (name.length <= max) return name;
+  return `${name.slice(0, max).replace(/\s+\S*$/, '')}…`;
+}
+
 export function drawWaypoint(
   ctx: CanvasRenderingContext2D,
   wp: Waypoint,
@@ -94,7 +102,7 @@ export function drawWaypoint(
   const align = spot.edge ? (side < 0 ? 'left' : 'right') : 'center';
   const tx = spot.edge ? (side < 0 ? x - 12 : x + 12) : x;
   const m = dist >= 1000 ? `${(dist / 1000).toFixed(1)} km` : `${Math.round(dist)} m`;
-  txt(ctx, wp.label.slice(0, 24), tx, y + fs(30), 16, 'rgba(255,211,77,.95)', align, DISPLAY, '700');
+  txt(ctx, shortPlace(wp.label), tx, y + fs(30), 16, 'rgba(255,211,77,.95)', align, DISPLAY, '700');
   txt(ctx, m, tx, y + fs(50), 16, 'rgba(255,255,255,.92)', align, DISPLAY, '600');
 }
 

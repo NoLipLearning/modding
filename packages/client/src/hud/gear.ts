@@ -1,6 +1,6 @@
 import { LONG_GUN_NAME, type Weapon, type World } from '@ci/sim';
 import { W, H } from '../render/renderer';
-import { DISPLAY, txt } from './draw';
+import { DISPLAY, txt, wheelTip } from './draw';
 import { GEAR_UNLOCKS, longGunUnlocked, pepperUnlocked, rankLabel, PEPPER_RANK } from '../cosmetics';
 
 /** What a gear-wheel slice does: draw a weapon (0 = holster, hands free) or switch the flashlight. */
@@ -116,7 +116,7 @@ export function createGear() {
 export type Gear = ReturnType<typeof createGear>;
 
 /** Draws the gear wheel in the centre of the screen, with ammo and taser state on each slice. */
-export function drawGear(ctx: CanvasRenderingContext2D, w: World, g: Gear): void {
+export function drawGear(ctx: CanvasRenderingContext2D, w: World, g: Gear, key = 'B', capTop = H): void {
   if (!g.open) return;
   const n = GEAR.length;
   const cx = W / 2;
@@ -158,6 +158,6 @@ export function drawGear(ctx: CanvasRenderingContext2D, w: World, g: Gear): void
     );
   });
   txt(ctx, 'GEAR', cx, cy + 6, 16, '#ffffff', 'center', DISPLAY, '700');
-  txt(ctx, 'Move the mouse and let go of B · 1-5 pick', cx, cy - RADIUS - 20, 16, '#f2f2f2', 'center');
+  wheelTip(ctx, `Move the mouse and let go of ${key} · 1-${n} pick`, RADIUS, capTop);
   ctx.restore();
 }

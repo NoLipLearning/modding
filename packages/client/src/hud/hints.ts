@@ -14,6 +14,7 @@ import { shownClock } from '../render/timeOfDay';
 import { keyLabel, type Action, type KeyMap } from '../keys';
 import { W, H } from '../render/renderer';
 import { drawPrompt } from './prompt';
+import { fs } from './scale';
 
 export type HintId =
   | 'ammo'
@@ -196,7 +197,8 @@ export function createHints(store: HintStore) {
 }
 export type Hints = ReturnType<typeof createHints>;
 
-/** A key cap and a word, under the crosshair, on the prompt plate every key prompt uses. */
-export function drawHint(ctx: CanvasRenderingContext2D, h: Hint): void {
-  drawPrompt(ctx, [{ key: h.key, text: h.text }], W / 2, H / 2 + 74, { size: 17 });
+/** A key cap and a word, under the crosshair (`above`: clear of a prompt there), on the prompt plate every key prompt uses. */
+export function drawHint(ctx: CanvasRenderingContext2D, h: Hint, above = H): void {
+  const y = Math.min(H / 2 + 74, above - fs(46));
+  drawPrompt(ctx, [{ key: h.key, text: h.text }], W / 2, y, { size: 17 });
 }
