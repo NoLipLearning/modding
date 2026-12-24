@@ -368,11 +368,12 @@ export function buildLevelView(
       case 'block': {
         // A greybox box standing on pos (canopies, pumps, signs); `glow` makes it a lit panel.
         const [w, h, d] = [prm.w, prm.h, prm.d].map((v) => Number(v) || 1) as [number, number, number];
-        const m = std(Number(prm.color ?? 0x777777), 0.8);
-        if (prm.glow) {
-          m.emissive.set(Number(prm.glow));
-          m.emissiveIntensity = 1.6;
-        }
+        // A lit panel has its own material: `std` shares one per colour, so lighting that up lit the back
+        // and edges of every other sign in town (the storage yard's was a blank white board).
+        const color = Number(prm.color ?? 0x777777);
+        const m = prm.glow
+          ? toonUnique({ color, emissive: Number(prm.glow), emissiveIntensity: 1.6 })
+          : std(color, 0.8);
         let mats: THREE.Material | THREE.Material[] = m;
         if (typeof prm.text === 'string') {
           // A lit sign: the lettering on its two big faces, unlit so it reads at night.

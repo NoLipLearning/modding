@@ -1,11 +1,14 @@
 import { FURNITURE } from '@ci/shared';
 import * as THREE from 'three';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { CATALOG } from '../src/content';
+import { buildLevelView } from '../src/render/levelView';
 import { buildSet } from '../src/render/setKit';
+import { toon } from '../src/render/style';
 
 /** Faults found by looking at a picture of every call (Dec 24), each kept out by a number. */
 const levels = Object.values(CATALOG.levels);
+afterEach(() => vi.unstubAllGlobals());
 
 describe('places as they are drawn', () => {
   test('the woods floor never covers the feet of whoever stands on it', () => {
@@ -36,5 +39,24 @@ describe('places as they are drawn', () => {
         }
       });
     }
+  });
+
+  test('a lit sign lights itself, not everything painted the same colour', () => {
+    const g: object = new Proxy(
+      { measureText: () => ({ width: 1 }) },
+      { get: (t, k) => (k in t ? t[k as never] : k === 'then' ? undefined : () => g), set: () => true },
+    );
+    vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => g }) });
+    const color = 0x1a1b22;
+    const sign = {
+      kind: 'block' as const,
+      pos: { x: 0, y: 1, z: 0 },
+      params: { w: 2, h: 1, d: 0.1, color, glow: 0xffffff, text: 'OPEN' },
+    };
+    const scene = new THREE.Scene();
+    const parent = new THREE.Group();
+    scene.add(parent);
+    buildLevelView(CATALOG.levels['half-acre']!, 1, scene, null, { props: [sign], lights: [], parent });
+    expect(toon(color).emissive.getHex()).toBe(0);
   });
 });
