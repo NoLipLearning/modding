@@ -45,6 +45,7 @@ export default defineConfig({
       'packages/sim/test/wardrobe.test.ts',
       // Hats fit over every hairdo and head, and straps, cords and bags lie on every body.
       'packages/client/test/hatFit.test.ts',
+      'packages/client/test/roofFit.test.ts',
       // Feet stay where they are put, knees bend the right way, and nobody glides along on stiff legs.
       'packages/sim/test/gait.test.ts',
       // Hurt and panicking people lurch and twitch, and still get where they are going.

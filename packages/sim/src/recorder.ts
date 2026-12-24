@@ -108,6 +108,7 @@ function suspectFrame(d: Driver, t: number, startedDown = false): Frame['driver'
     knifeOut: d.knifeOut,
     phoneOut: d.phoneOut,
     doorAngle: d.doorAngle,
+    ...(d.state === 'in_car' || d.loaded ? { inCar: true as const } : {}),
     ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     ...(d.pantsDown ? { pantsDown: true as const } : {}),
     ...(d.zapped && d.state === 'in_car' ? tasedFrame(d.zapped, t) : {}),

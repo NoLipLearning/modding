@@ -7,7 +7,16 @@ import { createMateTools, type MateTools } from './worldTools';
 import * as THREE from 'three';
 import { groundY } from './terrain';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
-import { BODY_SCALE, hipHeight, RIG, type Joint, type JointName, type Skeleton, type Face } from '@ci/sim';
+import {
+  BODY_SCALE,
+  CAR_ROOF,
+  hipHeight,
+  RIG,
+  type Joint,
+  type JointName,
+  type Skeleton,
+  type Face,
+} from '@ci/sim';
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
@@ -154,6 +163,8 @@ export type HumanView = {
   carry: Carry;
   /** Call once per rendered frame after posing, with the sim (or replay) time. */
   update(t: number): void;
+  /** Sits them low enough in a car that nothing on their head meets the roof, and lets them up once out of it. */
+  fitRoof(t: number, inCar: boolean): void;
 };
 
 /** Joints with a pivot group (feet are part of the knee group). */
@@ -208,6 +219,8 @@ export function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
  * Faces +z at yaw 0; left side is +x.
  */
 let made = 0;
+/** From where a car stands to the underside of its roof, less a finger's width. */
+export const HEADROOM = CAR_ROOF - 0.07 - 0.015;
 
 export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanView {
   const life = createLife(++made * 7919);
@@ -326,6 +339,30 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     digs.push({ pivot, x: flat.x / w, y: flat.y / h, z: flat.z / w, r: radius, seed });
     sculpt.carve(pivot, at, radius, seed, later);
     if (pivot === 'handL' || pivot === 'handR') fingers.wound(pivot === 'handL' ? 'L' : 'R');
+  };
+  /** How far they are let down into a car's seat, and when that was last looked at. */
+  let sunk = 0;
+  let sunkAt = 0;
+  let crowned: { of: THREE.BufferGeometry; hat: boolean; r: number } | null = null;
+  /** The farthest anything on the head reaches from the neck joint: however they nod, it goes no higher. */
+  const crown = (): number => {
+    const of = sculpt.head.geometry;
+    const hats = wear.loose.filter((l) => l.what === 'hat' && l.obj.parent === l.home).map((l) => l.obj);
+    if (crowned?.of === of && crowned.hat === !!hats.length) return crowned.r;
+    root.updateMatrixWorld(true);
+    const back = neck.matrixWorld.clone().invert();
+    const p = new THREE.Vector3();
+    let r = 0;
+    for (const o of [sculpt.head, ...hats])
+      o.traverse((x) => {
+        const at = (x as THREE.Mesh).isMesh ? (x as THREE.Mesh).geometry.attributes.position : undefined;
+        if (!at) return;
+        const to = back.clone().multiply(x.matrixWorld);
+        for (let i = 0; i < at.count; i++)
+          r = Math.max(r, p.fromBufferAttribute(at, i).applyMatrix4(to).length());
+      });
+    crowned = { of, hat: !!hats.length, r };
+    return r;
   };
   const digs: { pivot: JointName; x: number; y: number; z: number; r: number; seed: number }[] = [];
 
@@ -887,6 +924,15 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     useCharacter(on) {
       wantCharacter = on;
       showCharacter();
+    },
+    fitRoof(t, inCar) {
+      const dt = t - sunkAt;
+      sunkAt = t;
+      if (inCar) {
+        const top = neck.getWorldPosition(new THREE.Vector3()).y + crown() * BODY_SCALE;
+        sunk = Math.max(0, top - root.position.y - HEADROOM);
+      } else if (sunk) sunk = dt < 0 || dt > 0.5 ? 0 : Math.max(0, sunk - dt * 0.4);
+      root.position.y -= sunk;
     },
     update(t) {
       clock = t;
