@@ -36,6 +36,8 @@ export default defineConfig({
       'packages/client/test/loop.test.ts',
       'packages/client/test/calmHead.test.ts',
       'packages/client/test/holding.test.ts',
+      // Water from a hose cuts holes in flames and smoke.
+      'packages/client/test/waterCuts.test.ts',
       // Hands stay out of faces and never snap; nobody in a call wears anybody else's top.
       'packages/client/test/peopleHands.test.ts',
       'packages/sim/test/wardrobe.test.ts',

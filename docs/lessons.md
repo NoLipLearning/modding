@@ -172,6 +172,13 @@ costs you time, in the form "do this, because that happened".
   Film taking, using and putting away a thing: `/stage.html?show=handling`, then `frameAt(0 to 10)`.
 - A jump in time inside a call says when and where it goes (`later` on the `cam` step). Without it the player reads "Camera switched off by the officer".
 - Two slabs of a car that share a face flicker into a broken black line, because the outline is drawn from depth. Let one overlap the other clearly.
+- The fire fights back (Eric, Dec 23: "they usually win but sometimes comically loose very rarely"). `creep` in `sim/src/fires.ts` lights things nearby and
+  what was put out; `BEATEN_S`, `LOSE` and `punch` in `sim/src/fireCrew.ts` decide who wins (about 1 in 25 lost). See a loss: `/fire.html?lose=1&t=48`.
+  Several fires share one cloud of smoke (`share`), or it hides the whole fight. Every flame in the game is `render/flames.ts`.
+- Fire has to make sense (Eric, Dec 23). What burns is one list, `sim/src/fuel.ts`; add a new kind of thing there or no fire will ever go to it. A
+  gap is crossed by a line of flame (`sim/src/fireLines.ts`), and one of those makes a run at the engine each visit. Water cuts flames, smoke and
+  haze along the jets (`client/src/render/waterCuts.ts`). The crew's `wayTo` falls back to a straight line through walls when there is no way: use
+  `route` in `fireCrew.ts`. They bunched up for ever at a locked door until `burstDoors`. `qa/fireAnywhere.qa.test.ts` walks them round every map.
 - The taser does the same to everybody (Eric, Dec 23): `sim/src/tased.ts` has the timing and the poses (lock standing, over like a plank, shake, go slack).
   A new kind of person who can be tased gets a `tased` field and `tasedPose`, never a reaction of their own. The shaking is laid on after the springs in
   `render/life.ts` (`tasedShake`), because the springs smooth away anything that fast. A twitch in a ragdoll must push the body as much one way as the
