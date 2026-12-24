@@ -325,7 +325,7 @@ export function updateSeated(world: World, fromWindow: number, atWindow: boolean
 export const seatTellKind = (d: Driver): SeatTell | null => d.personality?.seatTell?.kind ?? null;
 
 const SEAT_ADJUST: Record<SeatTell, Partial<Record<PoseKey, number>>> = {
-  grip: { shLx: -0.78, shRx: -0.78, elL: -0.6, elR: -0.6, spineX: 0.05 },
+  grip: { spineX: 0.02 },
   glance: {},
   drift: { shRx: 0.05, elR: -0.15, spineX: 0.08 },
   film: { shRx: -1.45, shRz: 0.15, elR: -1.0 },

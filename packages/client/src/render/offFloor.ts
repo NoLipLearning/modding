@@ -6,7 +6,7 @@
  * everybody, because everybody is drawn by the same `humanView`.
  */
 import * as THREE from 'three';
-import { BODY_SCALE } from '@ci/sim';
+import { BODY_SCALE, HAND_SIZE } from '@ci/sim';
 import { groundY } from './terrain';
 
 type Pivots = Record<string, THREE.Object3D>;
@@ -40,7 +40,7 @@ const hand = (side: 1 | -1): readonly THREE.Vector3[] =>
     [-0.09, -0.14, 0.04],
     [0.05, -0.16, 0],
     [0, -0.2, -0.06],
-  ].map(([x, y, z]) => new THREE.Vector3(x! * side, y, z));
+  ].map(([x, y, z]) => new THREE.Vector3(x! * side, y, z).multiplyScalar(HAND_SIZE));
 export const HAND_POINTS = { L: hand(1), R: hand(-1) };
 /** A shoe, from the ankle: toe, ball and heel, both edges, and the instep. */
 export const FOOT_POINTS: readonly THREE.Vector3[] = [

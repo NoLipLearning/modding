@@ -98,7 +98,7 @@ const walk = (s: number, id: string, t: number, weapon: number, aim: number): vo
   label.textContent = '';
   out.render(scene, eye, post, 1 / 30);
 };
-Object.assign(window, { show, fight, tool, walk, ids: GESTURE_IDS, dur: gestureDur });
+Object.assign(window, { chest, show, fight, tool, walk, ids: GESTURE_IDS, dur: gestureDur });
 show('point', 0.4);
 if (ask.has('play')) {
   let i = 0;

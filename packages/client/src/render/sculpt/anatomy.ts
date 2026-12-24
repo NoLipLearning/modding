@@ -227,10 +227,10 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   // Neck (native rig space): long enough to show above the collar.
   // It ends just under its joint: a longer root swung out of the collar when the head tipped far over,
   // and showed through chest wounds.
-  const neck = cone(x, y, z, 0, 1.622, -0.01, 0, 1.78, -0.005, 0.072, 0.068);
+  const neck = cone(x, y, z, 0, 1.622, 0.008, 0, 1.78, 0, 0.052, 0.062);
 
   const dHead = head * HK;
-  const skin = smin(dHead, neck, 0.035);
+  const skin = smin(dHead, neck, 0.02);
   const dHair = hair * HK;
   const dHat = hat * HK;
   const dBeard = beard * HK;

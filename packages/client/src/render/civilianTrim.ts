@@ -135,7 +135,7 @@ export function wheelFace(k: Kit, type: CarType, s: number, z: number) {
   face(k, new THREE.CircleGeometry(0.22, 16), s * 0.982, 0.34, z, (s * Math.PI) / 2, u + 3, 4, 162, 162);
 }
 /** The middle of an ordinary car's steering wheel: well under the chin and within reach of the hands. */
-export const WHEEL = { y: 0.89, z: 0.46 };
+export const WHEEL = { x: 0.42, y: 0.89, z: 0.46 };
 
 export function civilianTrim(k: Kit, type: CarType) {
   const truck = type === 'pickup';
@@ -206,13 +206,13 @@ export function civilianTrim(k: Kit, type: CarType) {
   k.cyl('lining', 0.046, 0.009, 10, 0, 0.868, 0.051, 0, 0, 0);
   k.put(
     'lining',
-    new THREE.TorusGeometry(0.164, 0.017, 5, 16),
-    new THREE.Matrix4().makeRotationX(0.39).setPosition(0.4, WHEEL.y, WHEEL.z),
+    new THREE.TorusGeometry(0.17, 0.018, 8, 28),
+    new THREE.Matrix4().makeRotationX(0.42).setPosition(WHEEL.x, WHEEL.y, WHEEL.z),
   );
-  k.box('lining', 0.32, 0.03, 0.028, 0.4, WHEEL.y, WHEEL.z);
-  k.box('lining', 0.128, 0.086, 0.088, 0.4, WHEEL.y, WHEEL.z, 0.39);
-  k.box('chrome', 0.035, 0.035, 0.014, 0.4, WHEEL.y + 0.017, WHEEL.z - 0.045, 0.39, 0, 0.785);
-  k.box('lining', 0.064, 0.064, 0.24, 0.4, WHEEL.y - 0.047, WHEEL.z + 0.11, 0.39);
+  k.box('lining', 0.32, 0.03, 0.028, WHEEL.x, WHEEL.y, WHEEL.z);
+  k.box('lining', 0.128, 0.086, 0.088, WHEEL.x, WHEEL.y, WHEEL.z, 0.39);
+  k.box('chrome', 0.035, 0.035, 0.014, WHEEL.x, WHEEL.y + 0.017, WHEEL.z - 0.045, 0.39, 0, 0.785);
+  k.box('lining', 0.064, 0.064, 0.24, WHEEL.x, WHEEL.y - 0.047, WHEEL.z + 0.11, 0.39);
   k.box('lining', 0.244, 0.074, 0.035, 0, CAR_ROOF - 0.19, 0.69);
   k.box('chrome', 0.21, 0.052, 0.007, 0, CAR_ROOF - 0.19, 0.67);
 }

@@ -1,7 +1,7 @@
 // PREVIEW ONLY: people shot through the game's own gore code, one body part at a time, to look for odd wounds.
 // ?part=foot|shin|hand|arm|waist|belly|chest|head|thigh  &shots=2 &gun=pistol|shotgun|rifle &big=1 &back=1 &set=people|women|works
 import * as THREE from 'three';
-import { BODY_SCALE, HIT_PARTS, POSES, rollLook } from '@ci/sim';
+import { BODY_SCALE, HAND_SIZE, HIT_PARTS, POSES, rollLook } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import { createGore } from '../render/gore';
 import { createGroundLimbs } from '../render/groundLimbs';
@@ -57,11 +57,13 @@ const SETS: Record<string, HumanColors[]> = {
 };
 // ?hands=0.8: everybody's hands at that share of their size.
 const handSize = Number(q.get('hands') ?? 1);
-for (const h of ['handL', 'handR'] as const) CHUNK[h] = [2.2 * handSize, 2.2 * handSize];
+for (const h of ['handL', 'handR'] as const)
+  CHUNK[h] = [2.2 * HAND_SIZE * handSize, 2.2 * HAND_SIZE * handSize];
 const looks = SETS[q.get('set') ?? 'people']!;
 const gore = createGore(scene, () => 1);
 const AIM: Record<string, { part: number; y: number; x?: number; z?: number; r?: number; look: number }> = {
   head: { part: 0, y: 0.3, x: 0.07, look: 1.3 },
+  neck: { part: 1, y: 0.56, x: 0, look: 1.12 },
   chest: { part: 1, y: 0.36, x: 0.08, look: 0.95 },
   belly: { part: 1, y: 0.12, look: 0.85 },
   waist: { part: 2, y: 0.02, x: 0.05, look: 0.6 },

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, test } from 'vitest';
 import { HAND_SHAPES, sculptHand, type HandShape } from '../src/render/handSculpt';
-import { HAND_PLACES } from '../src/render/handGrips';
+import { buildHands, HAND_PLACES } from '../src/render/handGrips';
+import { FORE_END } from '../src/render/longGunModel';
 import { stillHand } from '../src/render/handRig';
 import { GRIP } from '../src/render/weaponModels';
 
@@ -69,6 +70,10 @@ describe('sculpted hands', () => {
       grip,
     ];
     const taser: Box[] = [{ c: [0, 0.02, -0.03], h: [0.021, 0.025, 0.075] }, grip];
+    const fore: Box[] = [
+      { c: [...FORE_END.at], h: [FORE_END.r * 0.7, FORE_END.r * 0.7, 0.075] },
+      { c: [0, FORE_END.at[1] + 0.036, FORE_END.at[2]], h: [0.012, 0.012, 0.19] },
+    ];
     const can: Box[] = [{ c: [0, GRIP.y, GRIP.z], h: [0.018, 0.05, 0.018], tilt: true }];
     const untilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(-GRIP.tilt, 0, 0));
     const inside = (p: THREE.Vector3, b: Box, shrink: number): boolean => {
@@ -82,6 +87,8 @@ describe('sculpted hands', () => {
       ['pistol, right hand', HAND_SHAPES.gripRight, false, HAND_PLACES.rightGrip, pistol],
       ['pistol, left hand', HAND_SHAPES.supportLeft, true, HAND_PLACES.leftJoined, pistol],
       ['taser', HAND_SHAPES.gripRight, false, HAND_PLACES.rightGrip, taser],
+      ['long gun, right hand', HAND_SHAPES.gripRight, false, HAND_PLACES.rightGrip, [grip]],
+      ['long gun, left hand', HAND_SHAPES.foreLeft, true, HAND_PLACES.leftFore, fore],
       ['pepper spray', HAND_SHAPES.can, false, HAND_PLACES.rightCan, can],
     ] as const;
     for (const [name, shape, left, place, boxes] of cases) {
@@ -100,5 +107,28 @@ describe('sculpted hands', () => {
         }
       expect(worst, name).toBe(0);
     }
+  });
+
+  // Eric, Dec 24: "make sure the hands, especially the officer's hands are of good quality". The long guns were
+  // a black block on one hand.
+  test('a long gun is held in both hands, the left one round the front of it', () => {
+    const hands = buildHands();
+    const left = hands.group.children[hands.group.children.length - 1]!;
+    hands.pose(4, 1);
+    expect(left.visible).toBe(true);
+    const p = stillHand(HAND_SHAPES.foreLeft, true)[1]!.getAttribute('position');
+    const at = new THREE.Vector3();
+    const place = HAND_PLACES.leftFore;
+    const near = [0, 1, 2, 3, 4].map((f) => {
+      let best = Infinity;
+      for (let i = 0; i < 264; i++) {
+        at.fromBufferAttribute(p, (f * p.count) / 5 + i)
+          .applyQuaternion(place.quat)
+          .add(place.pos);
+        best = Math.min(best, Math.hypot(at.x, at.y - FORE_END.at[1]) - FORE_END.r);
+      }
+      return best;
+    });
+    for (const gap of near) expect(gap).toBeLessThan(0.012);
   });
 });

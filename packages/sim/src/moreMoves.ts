@@ -1,5 +1,5 @@
 import { add, CUFFED_SIT, CUFFS, now, over, seat, SAT_ON_CUFFS, type MoveDef } from './moveKit';
-import { pose, POSES } from './skeleton';
+import { AT_WHEEL, pose, POSES } from './skeleton';
 
 /**
  * Whole-body moves for ordinary calls (Dec 23): on foot, going to the ground and back up, two more in
@@ -484,14 +484,8 @@ export const MORE_MOVES: Record<More, MoveDef> = {
       [
         0,
         seat({
-          spineX: -0.03,
+          ...AT_WHEEL,
           headX: -0.05,
-          shLx: -0.75,
-          shLz: -0.3,
-          elL: -0.55,
-          shRx: -0.75,
-          shRz: 0.3,
-          elR: -0.55,
         }),
       ],
     ],
@@ -504,18 +498,19 @@ export const MORE_MOVES: Record<More, MoveDef> = {
   },
   headOnWheel: {
     keys: [
-      [0, seat({ spineX: 0.05, shLx: -0.75, shLz: -0.4, elL: -0.55, shRx: -0.75, shRz: 0.4, elR: -0.55 })],
+      [0, seat(AT_WHEEL)],
       [
         0.7,
         seat({
           spineX: 0.18,
           headX: 0.82,
-          shLx: -0.8,
-          shLz: -0.4,
-          elL: -0.55,
-          shRx: -0.8,
-          shRz: 0.4,
-          elR: -0.55,
+          // Leaning on it, the hands still where they were.
+          shLx: -0.2,
+          shLz: 0.149,
+          elL: -1.746,
+          shRx: -0.2,
+          shRz: -0.149,
+          elR: -1.746,
         }),
       ],
     ],
@@ -533,19 +528,16 @@ export const MORE_MOVES: Record<More, MoveDef> = {
       [
         0,
         seat({
-          spineX: -0.04,
+          ...AT_WHEEL,
           headX: -0.08,
           shLx: -0.1,
           shLz: 1.5,
           elL: -1.3,
-          shRx: -0.95,
-          shRz: 0.3,
-          elR: -0.2,
         }),
       ],
     ],
     live: (o, t) => {
-      add(o, 'elR', 0.09 * abs(sin(t * 9)) * (0.3 + now(t, 2.8, 1.7)));
+      add(o, 'elR', -0.09 * abs(sin(t * 9)) * (0.3 + now(t, 2.8, 1.7)));
       add(o, 'headX', 0.06 * sin(t * 4.5) * now(t, 6, 3));
       add(o, 'headY', 0.35 * now(t, 7.1, 1.4, 3));
     },

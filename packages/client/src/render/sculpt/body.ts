@@ -6,7 +6,7 @@ import { clothed, dress } from './fabric';
 import { createDots, type Dots } from './dots';
 import { bakeTile, paintPicture, PARTS } from './paint';
 import { setFlat, toonGradient } from '../style';
-import { BODY_SCALE, type JointName } from '@ci/sim';
+import { BODY_SCALE, HAND_SIZE, type JointName } from '@ci/sim';
 import {
   SEGMENTS,
   SEGMENT_BY_NAME,
@@ -378,8 +378,8 @@ export const CHUNK: Partial<Record<SegmentName, readonly [number, number]>> = {
   shoulderR: [1.5, 0.72],
   elbowL: [1.6, 0.72],
   elbowR: [1.6, 0.72],
-  handL: [2.2, 2.2],
-  handR: [2.2, 2.2],
+  handL: [2.2 * HAND_SIZE, 2.2 * HAND_SIZE],
+  handR: [2.2 * HAND_SIZE, 2.2 * HAND_SIZE],
   hipL: [1.5, 0.52],
   hipR: [1.5, 0.52],
   kneeL: [1.85, 0.58],

@@ -150,7 +150,7 @@ export {
   type WeaponKind,
   cuffTantrum,
 } from './ragdoll/control';
-export { driverSkeletonFromFrame } from './raycast';
+export { meetBody, driverSkeletonFromFrame } from './raycast';
 export { snapshot, restore, type Snapshot } from './snapshot';
 export * from './net';
 export {

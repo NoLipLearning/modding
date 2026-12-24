@@ -10,6 +10,7 @@ import { createTip, deepIn, solidsBy, tipUp } from './offWalls';
 import { groundY } from './terrain';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
 import {
+  AT_WHEEL,
   BODY_SCALE,
   CAR_ROOF,
   hipHeight,
@@ -40,7 +41,7 @@ const _tornB = new THREE.Vector3();
 import { createLife, type LifeInput } from './life';
 import { armClear, clearArms } from './armClear';
 import { createFold } from './foldArms';
-import { HELD_AT, HELD_SIZE } from './grips';
+import { HELD_AT, HELD_SIZE, WHEEL_WRISTS } from './grips';
 import { createPersonHands, FEM, type HandUse } from './personHands';
 import { createBodyActing } from './bodyActing';
 import { createSteps, SHIN } from './steps';
@@ -182,7 +183,8 @@ export const NECK = 1.3;
 type PivotName = Exclude<JointName, 'footL' | 'footR'>;
 /** Which parts run into each other. The head is left out: its hair, face and ears have rules of their own. */
 const JOINED: Partial<Record<PivotName, readonly PivotName[]>> = {
-  spine: ['hips', 'shoulderL', 'shoulderR', 'hipL', 'hipR'],
+  neck: ['spine'],
+  spine: ['neck', 'hips', 'shoulderL', 'shoulderR', 'hipL', 'hipR'],
   hips: ['spine', 'hipL', 'hipR'],
   shoulderL: ['spine', 'elbowL'],
   shoulderR: ['spine', 'elbowR'],
@@ -195,6 +197,8 @@ const JOINED: Partial<Record<PivotName, readonly PivotName[]>> = {
   kneeL: ['hipL'],
   kneeR: ['hipR'],
 };
+/** Every part with a skin of its own: a round lands on whichever of them it meets first. */
+const SHOWN = Object.keys(JOINED) as PivotName[];
 /** Pivots with their parent pivot, parents first. */
 const PARENTS: readonly (readonly [PivotName, PivotName | null])[] = [
   ['root', null],
@@ -301,8 +305,16 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   meshes.push(...sculpt.meshes);
   /** In a car. An arm held out in front there has the wheel in its hand. */
   let driving = false;
-  const onWheel = (a: { sh: THREE.Object3D; el: THREE.Object3D }) =>
-    a.sh.rotation.x < -0.72 && a.sh.rotation.x > -1.35 && a.el.rotation.x > -0.95;
+  const onWheel = (a: { sh: THREE.Object3D; el: THREE.Object3D }) => {
+    // Further along on the elbow when they lean on it (`headOnWheel`).
+    const lean = Math.max(0, Math.min(1, (AT_WHEEL.elL - a.el.rotation.x) / 0.526));
+    const near = (x: number, to: number) => Math.abs(x - to) < 0.13;
+    return (
+      near(a.sh.rotation.x, AT_WHEEL.shLx + lean * 0.221) &&
+      near(Math.abs(a.sh.rotation.z), AT_WHEEL.shLz + lean * 0.056) &&
+      near(a.el.rotation.x, AT_WHEEL.elL - lean * 0.526)
+    );
+  };
   const fingers = createPersonHands(
     { L: L.hand, R: R.hand },
     (side) => sculpt.meshes.find((m) => m.parent === (side === 'L' ? L.hand : R.hand)),
@@ -836,7 +848,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     partHit(pivot, at, dir) {
       const own = pivots[pivot as PivotName];
-      if (!own || pivot === 'neck') return pivot;
+      if (!own) return pivot;
       own.updateWorldMatrix(true, false);
       const d = new THREE.Vector3().copy(dir as THREE.Vector3).normalize();
       const a = new THREE.Vector3().copy(at as THREE.Vector3).addScaledVector(d, -0.08);
@@ -844,7 +856,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       const wa = own.localToWorld(a.clone());
       let best: JointName = pivot;
       let first = sculpt.probe(pivot, a, d, 0.6).enter?.distanceTo(a) ?? 1e9;
-      for (const near of JOINED[pivot as PivotName] ?? []) {
+      for (const near of SHOWN) {
+        if (near === pivot) continue;
         const other = pivots[near];
         if (other.scale.x < 0.5) continue;
         other.updateWorldMatrix(true, false);
@@ -1036,6 +1049,10 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           stump.quaternion.copy(pv.quaternion);
         }
       sculpt.update(t);
+      const wheel = [driving && onWheel(L), driving && onWheel(R)] as const;
+      [L, R].forEach((a, i) => {
+        if (wheel[i]) a.hand.quaternion.copy(WHEEL_WRISTS[i]!);
+      });
       const mine = !(character && wantCharacter);
       carry.phone(phone.visible);
       const hold = gun.visible ? 'gun' : knife.visible ? 'knife' : carry.kind();
@@ -1045,7 +1062,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         {
           ...(hold ? { hold } : {}),
           ...(doing ? { doing } : {}),
-          ...(driving ? { wheel: [onWheel(L), onWheel(R)] as const } : {}),
+          wheel,
           bent: [Math.abs(L.el.rotation.x), Math.abs(R.el.rotation.x)],
         },
         mine,

@@ -223,14 +223,15 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
   mesh(new THREE.SphereGeometry(0.03, 8, 6), m.trim, V(0, 1.1, 0.25), g, false);
   // Steering wheel on its column, tilted toward the driver.
   const col = new THREE.Group();
-  col.position.set(0.4, 0.89, 0.31);
-  col.rotation.x = 0.45;
+  // As far ahead of the seat as in an ordinary car: it stood 15 cm out of reach.
+  col.position.set(0.42, 0.89, 0.16);
+  col.rotation.x = 0.42;
   g.add(col);
-  mesh(new THREE.TorusGeometry(0.17, 0.018, 6, 20), m.trim, V(0, 0, 0), col, false);
+  mesh(new THREE.TorusGeometry(0.17, 0.018, 8, 28), m.trim, V(0, 0, 0), col, false);
   mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 10), m.trim, V(0, 0, 0), col, false).rotation.x =
     Math.PI / 2;
   mesh(new THREE.BoxGeometry(0.32, 0.025, 0.015), m.trim, V(0, 0, 0), col, false);
-  mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 8), m.trim, V(0, 0, 0.12), col, false).rotation.x =
+  mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.44, 8), m.trim, V(0, 0, 0.23), col, false).rotation.x =
     Math.PI / 2;
   // Rear-view mirror on the windscreen.
   mesh(new THREE.BoxGeometry(0.24, 0.07, 0.03), m.trim, V(0, CAR_ROOF - 0.19, 0.69), g, false);

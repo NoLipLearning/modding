@@ -450,9 +450,9 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
         vm.rotation.y += b[4] * away;
         vm.rotation.z += b[5] * away;
       }
-      // The left hand comes up to support the pistol as it is aimed, and lets go to reload.
+      // The left hand comes up to support the pistol as it is aimed, and lets go to reload. A long gun always has both.
       if (weapon === 2) hands.pose(weapon, 0, taserParts.carry, tz.carryW);
-      else hands.pose(weapon, a * (1 - rl) * (1 - leftAway), carry, carryW);
+      else hands.pose(weapon, (weapon === 4 ? 1 : a) * (1 - rl) * (1 - leftAway), carry, carryW);
       const off = jointed.L.group.visible ? 1 : 0;
       leftAway = dt === undefined ? off : leftAway + (off - leftAway) * Math.min(1, dt * 16);
       for (const k of ['L', 'R'] as const) taken[k] = jointed[k].group.visible = false;

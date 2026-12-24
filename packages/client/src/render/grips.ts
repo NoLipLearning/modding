@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BODY_SCALE, HAND_SIZE } from '@ci/sim';
 import { POSES } from './handPoses';
 import { fingerBones, packPose, thumbBones } from './handRig';
 import type { Vec } from './handSculpt';
@@ -40,12 +41,12 @@ export type Grip = Held &
   );
 
 /** Held things hang from this point below the wrist, drawn this much bigger than on a table (hands are big in this game). */
-export const HELD_AT = [0, -0.1, 0.02] as const;
-export const HELD_SIZE = 1.4;
+export const HELD_AT = [0, -0.1 * HAND_SIZE, 0.02 * HAND_SIZE] as const;
+export const HELD_SIZE = 1.4 * HAND_SIZE;
 /** Units of the held thing for one unit of the hand. */
-export const HAND = 2.15;
+export const HAND = 2.15 * HAND_SIZE;
 /** Where the jointed hand sits on the wrist. */
-export const HAND_AT = [0, -0.02, 0.01] as const;
+export const HAND_AT = [0, -0.02 * HAND_SIZE, 0.01 * HAND_SIZE] as const;
 const PALM = 0.0155;
 const THUMB_R = 0.0155;
 
@@ -196,6 +197,13 @@ export function putInHand(model: THREE.Object3D, g: Grip): void {
       .applyQuaternion(model.quaternion),
   );
 }
+
+/** The rim of a car's steering wheel: 18 mm, whatever the size of the hand round it. */
+export const RIM: Grip = { as: 'bar', r: 0.018 / BODY_SCALE / HELD_SIZE };
+/** How the wrists turn to it, left and right, with the arms `AT_WHEEL` (sim skeleton.ts). */
+export const WHEEL_WRISTS = [1, -1].map((s) =>
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(0.437, 0.043 * s, -0.971 * s)),
+) as [THREE.Quaternion, THREE.Quaternion];
 
 /** What has a grip of its own: everything anybody holds. */
 export const GRIPS: Partial<Record<string, Grip>> = {
