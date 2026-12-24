@@ -113,7 +113,7 @@ describe('the little hills in town', () => {
       expect(p.y).toBeCloseTo(heightAt(town, p.x, p.z), 3);
   });
 
-  it('hold up the limp body of a bystander and of a passer-by', () => {
+  it.each(['shot', 'tase'] as const)('hold up a bystander and a passer-by who fall (%s)', (how) => {
     const w = make();
     const at = () => ({ x: big.x + 0.5, y: big.h, z: big.z + 0.5 });
     w.walkers = [{ pos: at(), yaw: 0 } as World['walkers'][number]];
@@ -121,7 +121,7 @@ describe('the little hills in town', () => {
     step(w, emptyInput(w));
     w.walkers[0]!.down = true;
     w.civilians[0]!.state = 'down';
-    for (const id of ['walker:0', w.civilians[0]!.id]) dropPerson(w, id, 'shot');
+    for (const id of ['walker:0', w.civilians[0]!.id]) dropPerson(w, id, how);
     for (let i = 0; i < 120; i++) step(w, emptyInput(w));
     expect(Object.keys(w.bodies ?? {}).length).toBe(2);
     for (const { rd } of Object.values(w.bodies!))

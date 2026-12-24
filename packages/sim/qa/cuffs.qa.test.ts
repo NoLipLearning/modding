@@ -52,6 +52,11 @@ describe('cuffs', () => {
       [5, 'fight'],
       [1, 'comply'],
       [2, 'comply'],
+      // Face down with his hands under him: he crept along the ground forever (Dec 23).
+      [27, 'fight'],
+      [49, 'fight'],
+      [53, 'comply'],
+      [142, 'comply'],
     ] as const) {
       const w = cuffedOnGround(seed, intent)!;
       expect(w, `seed ${seed} ${intent}`).not.toBeNull();
