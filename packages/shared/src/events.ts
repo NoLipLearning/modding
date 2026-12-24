@@ -165,6 +165,8 @@ export type SimEvent =
         weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'fist' | 'car';
         /** Plan 13: a bystander who had joined the fight (armed or not). */
         intervener?: 'armed' | 'unarmed';
+        /** Finished off where they already lay: their first hit is an event of its own. */
+        again?: true;
       }
     >
   | E<'civilianLeft', { id: string }>
@@ -303,7 +305,10 @@ export type SimEvent =
       {
         by: number;
         backup?: boolean;
-        /** Got up alone after a taser cycle (`by` is themself). */ self?: boolean;
+        /** Nobody on the team did it: up on their own, or the ambulance crew (`by` is themself). */
+        self?: boolean;
+        /** Only tased or winded: they were never hurt. */
+        winded?: true;
       }
     >
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */

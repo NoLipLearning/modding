@@ -18,7 +18,12 @@ function troubles(w: World, id: string, b: Body): string[] {
   const nan = notANumber(w);
   if (nan) out.push(`not a number: ${nan}`);
   for (const [k, text] of sanity(w)) out.push(`${k}: ${text.replace(/[-\d.]+/g, '#')}`);
-  const lying = b.down || b.state === 'down' || b.act === 'down' || ['fallen', 'tased'].includes(b.act ?? '') || b.alive === false;
+  const lying =
+    b.down ||
+    b.state === 'down' ||
+    b.act === 'down' ||
+    ['fallen', 'tased'].includes(b.act ?? '') ||
+    b.alive === false;
   if (w.bodies?.[id] && !lying && b.state !== 'gone') out.push('a limp body, but up');
   if ((b.hp ?? 1) <= 0 && !lying && b.state !== 'gone' && !b.gone) out.push('dead but up');
   if (lying && (w.reels?.[id]?.until ?? 0) > w.t + 0.1) out.push('stumbling about while on the ground');
@@ -52,7 +57,8 @@ export function onPerson(
     if (t === 'wait') go(90);
     else if (t === 'medics') issueCommand(c.w, 'ems');
     else if (t === 'leave') {
-      if (c.w.officers.length > 1 && who !== 'partner' && who !== 'Unit 14') removeOfficer(c.w, c.w.officers.length - 1);
+      if (c.w.officers.length > 1 && who !== 'partner' && who !== 'Unit 14')
+        removeOfficer(c.w, c.w.officers.length - 1);
     } else if (t === 'saved and loaded') {
       // The same call goes on for the players who were in it: the state must survive being written down.
       restore(c.w.level, c.w.incident, JSON.parse(JSON.stringify(snapshot(c.w))));

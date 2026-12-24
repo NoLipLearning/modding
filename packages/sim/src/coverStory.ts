@@ -20,6 +20,7 @@ function pick(seed: number, salt: string, list: readonly string[]): string {
 
 const fill = (s: string, who: string, n = 0) =>
   s
+    .replace(/^\{who\}/, who.charAt(0).toUpperCase() + who.slice(1))
     .replaceAll('The {who}', who.replace(/^the /, 'The '))
     .replaceAll('the {who}', who)
     .replaceAll('{who}', who)
@@ -143,5 +144,8 @@ export function coverStory(rec: Recording, r: Omit<Review, 'ia'>): string {
   if (r.fled) return say('fled');
   if (r.sprayed > 0) return say('sprayed');
   if (tases > 0) return say('tased');
+  // Beanbags, fists and tackles: "no force was used" is a lie even this department can't print.
+  if (ev.some((e) => e.type === 'beanbag' && e.hit && !e.critter)) return say('bystanderBeanbag');
+  if (r.verdict.tone !== 'none') return say('bystanderFist');
   return say('clean');
 }

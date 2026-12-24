@@ -95,6 +95,7 @@ export function revive(world: World, o: Officer, by?: Officer): void {
     ...(by ? {} : { self: true }),
     by: byIdx,
     ...(by?.ai ? { backup: true } : {}),
+    ...(tased ? { winded: true as const } : {}),
     ...oiTag(world, o),
   });
   if (by?.ai) {
@@ -186,7 +187,14 @@ export function updateDowned(world: World): void {
       // The cycle is over, or they have their breath back: up on their own feet, health as it was.
       delete o.down;
       o.alive = true;
-      world.events.push({ t: world.t, type: 'officerUp', by: world.officers.indexOf(o), self: true });
+      world.events.push({
+        t: world.t,
+        type: 'officerUp',
+        by: world.officers.indexOf(o),
+        self: true,
+        winded: true,
+        ...oiTag(world, o),
+      });
     } else if (world.t >= d.until && !world.mission.ended) officerOut(world, o);
   }
 }

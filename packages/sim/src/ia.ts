@@ -130,9 +130,12 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
     found.some((f) => f.kind !== 'junk') ||
     ev.some((e) => e.type === 'search' && e.found === 'gun') ||
     ev.some((e) => e.type === 'k9' && e.result === 'alert') ||
+    // Pulled a weapon on camera: nobody walks out of that one "innocent".
+    ev.some((e) => !e.si && ((e.type === 'reveal' && e.item !== 'phone') || e.type === 'stab')) ||
     /warrant|stolen|DUI|arrest/i.test(r.outcome);
   const tainted = r.unjustified > 0;
-  const toHospital = ev.some((e) => e.type === 'emsTransport');
+  // Him, not a bystander: they take whoever is worst.
+  const toHospital = ev.some((e) => e.type === 'emsTransport' && e.patient === 'driver');
 
   const fates: IaCard['fates'] = [];
   let fate: string;
@@ -197,7 +200,12 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
             : 'Recovered. Settled with the city out of court.',
       });
   if (shotMedic)
-    fates.push({ who: 'Medic 7', fate: 'Survived. Now wears a vest that says "NOT A SUSPECT".' });
+    fates.push({
+      who: 'Medic 7',
+      fate: ev.some((e) => e.type === 'civilianHit' && e.id.startsWith('medic:') && e.dead)
+        ? 'Killed in the crossfire. The city settled quietly.'
+        : 'Survived. Now wears a vest that says "NOT A SUSPECT".',
+    });
 
   if (shotCop) violations.push({ code: code('partner shot'), text: 'Shot your own partner' });
   else if (roughedCop?.type === 'officerHit')
