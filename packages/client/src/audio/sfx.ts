@@ -403,6 +403,17 @@ export function setListener(pos: Vec3, fwd: Vec3, up: Vec3): void {
  * off, so people two steps away were half as loud as the officer and the radio, whatever their recording was set to.
  */
 export const PLACED_MAKE_UP = 2.2;
+/**
+ * Sounds people make without raising their voice, where the recording is louder than talk: how far each comes
+ * down to be level with it (measured, Dec 23: a man out of breath was as loud as somebody shouting).
+ */
+const CALM: Record<string, number> = {
+  winded_gasp: 0.52,
+  fear_gasp: 0.72,
+  w_gasp: 0.8,
+  cuffed_sigh: 0.71,
+  dying_groan: 0.67,
+};
 /** Where a sound goes: placed in the world when `at` is given, else straight into the bus. */
 let hum: GainNode | null = null;
 /** Four soft voices a hair out of tune with each other, through a filter that opens and closes slowly. */
@@ -797,7 +808,7 @@ export const sfx = {
     return playSample(
       name,
       out(at),
-      at ? vol * PLACED_MAKE_UP : vol,
+      vol * (CALM[name] ?? 1) * (at ? PLACED_MAKE_UP : 1),
       delay,
       voiceRate(pick) * (woman && !hers.length ? WOMAN_PITCH : 1),
       pick === undefined ? undefined : Math.floor(pick / 7),

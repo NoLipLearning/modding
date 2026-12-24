@@ -94,17 +94,51 @@ export function tellSexes(
 }
 
 /**
- * How much louder a line is than plain talk, from its words. Every recording is evened out to the same
- * loudness, so without this a scream is no louder than "Yeah, we're good". A scream is one that starts
- * with "Aah", or is nothing but short shouts; anything else that shouts is somewhere between.
+ * How loud a line plays, from its words. Every recording is evened out to the same loudness, whoever says
+ * it, so plain talk is equally loud for everybody and only a shout or a scream stands out. Talk is played at
+ * about half of what the recordings hold: the game's last volume limiter squeezes whatever is loud, and with
+ * talk already in its grip a shout came out 2 dB over it. From here a shout ends up about 5 dB over talk and
+ * a scream about 7 (`voiceTone.test.ts` works it out).
+ * A scream starts with "Aah", is all in capitals, or is short shouts from somebody hurt or terrified.
+ * Being friendly with an exclamation mark ("Okay! Have a good one!") is talk.
  */
-export const SCREAM = 1.7;
-export const SHOUT = 1.3;
+export const TALK = 0.55;
+export const SHOUT = 1.4;
+export const SCREAM = 2.2;
+const HURT = /\b(ow+|a+h+|argh|help|oh,? (my )?god|jesus|don't shoot|get (it )?off|please)\b/i;
+const FRIENDLY =
+  /(^|[.!?] )(thanks|thank you|hello|have a (good|nice|great)|good (morning|evening|night|luck)|nice to|happy (birthday|new)|merry|congrat\w*|welcome|(man|boy), it's|you're welcome)\b/i;
 export function effort(text: string): number {
-  if (/^aa+h\b/i.test(text)) return SCREAM;
+  const letters = text.replace(/[^A-Za-z]/g, '');
+  if (/^aa+h\b/i.test(text) || (letters.length >= 6 && letters === letters.toUpperCase())) return SCREAM;
   const parts = text.match(/[^.!?]+[.!?-]*/g) ?? [];
   const shouted = parts.filter((p) => p.includes('!')).length;
-  if (!shouted) return 1;
-  if (shouted === parts.length && shouted > 1 && text.length < 14 * shouted) return SCREAM;
-  return shouted * 2 >= parts.length ? SHOUT : 1;
+  if (!shouted) return TALK;
+  const hurt = HURT.test(text);
+  if (FRIENDLY.test(text) && !hurt) return TALK;
+  if (hurt && shouted === parts.length && shouted > 1 && text.length < 14 * shouted) return SCREAM;
+  return shouted * 2 >= parts.length ? SHOUT : TALK;
+}
+/** The same for whoever says it: a radio and a narrator never shout. */
+export const loudness = (text: string, voice: string): number =>
+  voice === 'dispatch' || voice === 'narrator' ? TALK : effort(text);
+
+/** The level every recording is brought to (TALK_DB in tools/line-lengths.ts), as a share of full. */
+const EVEN = 10 ** (-15.7 / 20);
+/**
+ * The gain that brings the player's own recorded voice to the level of the game's recordings: microphones
+ * differ far more than people do. Only the moments with a voice in them count; hiss is not blown up.
+ */
+export function micGain(samples: Float32Array, rate: number): number {
+  const n = Math.max(1, Math.round(rate / 20));
+  const power: number[] = [];
+  for (let i = 0; i + n <= samples.length; i += n) {
+    let e = 0;
+    for (let j = i; j < i + n; j++) e += samples[j]! * samples[j]!;
+    power.push(e / n);
+  }
+  const top = power.reduce((a, b) => Math.max(a, b), 0);
+  if (!top) return 1;
+  const voiced = power.filter((p) => p > top / 100);
+  return Math.min(12, EVEN / Math.sqrt(voiced.reduce((a, b) => a + b, 0) / voiced.length));
 }

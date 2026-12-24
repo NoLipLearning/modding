@@ -34,6 +34,10 @@ export default defineConfig({
       'packages/sim/test/streetReactions.test.ts',
       'packages/sim/test/replayGrip.test.ts',
       'packages/client/test/heldGun.test.ts',
+      // Paused means still; calm heads stay put; things are in the fist; folded arms are folded.
+      'packages/client/test/loop.test.ts',
+      'packages/client/test/calmHead.test.ts',
+      'packages/client/test/holding.test.ts',
       // Water from a hose cuts holes in flames and smoke.
       'packages/client/test/waterCuts.test.ts',
       // Hands stay out of faces and never snap; nobody in a call wears anybody else's top.

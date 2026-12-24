@@ -16,6 +16,8 @@ import { NO_BODY, patch, shove, swell, swellBy, type BodyFit } from './bodyFit';
 import { BAND_MID, EDGE_DROP, EDGE_Y, EDGE_Z } from './sculpt/hatLine';
 import { HAT } from './outfitKit';
 import { PAPERWORK } from './paperwork';
+import { GRIPS, HAND_AT, HELD_AT, HELD_SIZE, putInHand, spotOf } from './grips';
+import { createSwing, LEAVE_S, TAKE_S, taken, TURN_S, turned } from './heldMotion';
 import { dropModel, paint, PartKit, shine } from './partKit';
 
 /**
@@ -52,13 +54,23 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .tube(0x5a3a22, [0.041, 0.041, 0.012], [0, 0.115, 0])
       .tube(0xa87848, [0.0375, 0.033, 0.05], [0, 0.06, 0])
       .build('hold:cup'),
-  // A petrol nozzle, spout forward, its hose hanging.
+  // A petrol nozzle: the fist round its grip, the trigger behind a guard, the spout ahead and down, the
+  // hose hanging from the end of the grip.
   nozzle: () =>
     new PartKit()
-      .box(0x1f7a3a, [0.05, 0.08, 0.16], [0, 0.05, 0.02])
-      .box(0x14161a, [0.03, 0.1, 0.03], [0, -0.01, 0])
-      .tube(0x9aa0a8, [0.014, 0.014, 0.2], [0, 0.03, 0.18], [1.25, 0, 0], 8)
-      .tube(0x14161a, [0.018, 0.018, 0.34], [0, -0.12, -0.08], [0.3, 0, 0], 8)
+      .tube(0x14161a, [0.026, 0.03, 0.13], [0, 0.02, 0], [-0.15, 0, 0], 10)
+      .box(0x1f7a3a, [0.066, 0.06, 0.17], [0, 0.105, 0.055], [0.12, 0, 0])
+      .box(0x2f9a4c, [0.05, 0.02, 0.12], [0, 0.142, 0.05], [0.12, 0, 0])
+      .box(0xf0ece0, [0.068, 0.024, 0.05], [0, 0.108, 0.05], [0.12, 0, 0])
+      .box(0xc8ccd2, [0.014, 0.075, 0.012], [0, 0.045, 0.062], [0.25, 0, 0])
+      .box(0x14161a, [0.022, 0.014, 0.1], [0, -0.035, 0.05])
+      .box(0x14161a, [0.022, 0.12, 0.014], [0, 0.025, 0.1])
+      .tube(0x3a3e46, [0.026, 0.026, 0.05], [0, 0.09, 0.155], [H + 0.12, 0, 0], 10)
+      .tube(0xb4bac2, [0.017, 0.017, 0.13], [0, 0.075, 0.225], [H + 0.2, 0, 0], 10)
+      .tube(0xb4bac2, [0.015, 0.017, 0.12], [0, 0.028, 0.325], [H + 0.75, 0, 0], 10)
+      .tube(0x14161a, [0.02, 0.02, 0.12], [0, -0.09, -0.02], [0.3, 0, 0], 10)
+      .tube(0x14161a, [0.02, 0.02, 0.2], [0, -0.22, -0.095], [0.65, 0, 0], 10)
+      .tube(0x14161a, [0.02, 0.02, 0.22], [0, -0.39, -0.13], [-0.2, 0, 0], 10)
       .build('hold:nozzle'),
   extinguisher: () =>
     new PartKit()
@@ -112,6 +124,8 @@ const HOLDS: Record<string, () => THREE.Group> = {
   boxCutter,
   /** The phone held up on its side to take a picture (with `photo` arms). */
   phoneUp: () => buildItem('phone'),
+  phoneEar: () => buildItem('phone'),
+  foodBagArm: () => CRASH_HOLDS.foodBag!(),
   // Lying along +x, like the phone: they stick out of the fist toward the reader.
   papers: () =>
     new PartKit()
@@ -139,22 +153,6 @@ export const HOLD_KINDS: readonly string[] = [
   ...ITEM_KINDS.filter((k) => k !== 'cuffs'),
 ];
 
-/** Items modelled lying along +x that point out of the fist instead of standing in it. */
-const LYING: readonly string[] = [
-  'knife',
-  'flashlight',
-  'phone',
-  'licence',
-  'wallet',
-  'baggie',
-  'tongs',
-  'pinchedPistol',
-  'boxCutter',
-  'envelope',
-  'folder',
-  ...Object.keys(PAPERWORK),
-];
-
 /** One held or put-down thing, resting on its base at the origin. */
 export function buildHold(kind: string): THREE.Group | null {
   const make = HOLDS[kind];
@@ -162,40 +160,45 @@ export function buildHold(kind: string): THREE.Group | null {
   return HOLD_KINDS.includes(kind) ? buildItem(kind as ItemKind) : null;
 }
 
-/** Turned to sit in the right fist: with the forearm level, a glass stands upright. */
-function inFist(kind: string): THREE.Group | null {
+/** A thing in the right hand, for a hand of `size` (hangs where held things do, HELD_AT). grips.ts says how. */
+export function inFist(kind: string, size: number): THREE.Group | null {
   const model = buildHold(kind);
   if (!model) return null;
   const g = new THREE.Group();
   g.add(model);
-  if (kind === 'phoneUp') {
-    // Above the fists and between them, the screen toward the holder.
-    model.position.set(0.1, -0.06, 0.12);
-  } else if (kind === 'pistol') {
-    // The barrel out of the front of the fist and the grip in the mitt, the size a drawn gun is.
-    model.quaternion.setFromRotationMatrix(
-      new THREE.Matrix4().makeBasis(
-        new THREE.Vector3(0, -1, 0),
-        new THREE.Vector3(-1, 0, 0),
-        new THREE.Vector3(0, 0, -1),
-      ),
-    );
-    model.scale.setScalar(1.5);
-    model.position.set(0.024, -0.09, 0.08);
-  } else if (LYING.includes(kind)) {
-    // Long side along the arm, face turned up toward the holder.
-    model.quaternion.setFromRotationMatrix(
-      new THREE.Matrix4().makeBasis(
-        new THREE.Vector3(0, -1, 0),
-        new THREE.Vector3(0, 0, 1),
-        new THREE.Vector3(-1, 0, 0),
-      ),
-    );
-    model.position.set(0, -0.06, 0.03);
+  const grip = GRIPS[kind];
+  if (grip) {
+    putInHand(model, grip);
+    // Everything turns and grows about the middle of the fist.
+    const spot = new THREE.Group();
+    spot.name = 'spot';
+    spotOf(grip, spot.position);
+    spot.quaternion.copy(model.quaternion);
+    g.add(spot);
+    g.updateMatrixWorld(true);
+    spot.attach(model);
+    // The hand's own place, undoing what the held things hang from.
+    g.position
+      .set(...HAND_AT)
+      .sub(new THREE.Vector3(...HELD_AT))
+      .divideScalar(HELD_SIZE);
+    g.scale.setScalar(size / HELD_SIZE);
   } else {
+    // A bucket, between both hands.
     model.rotation.x = H;
-    model.position.set(0, -0.045, -0.03);
+    model.position.set(0.045, -0.088, -0.03);
   }
+  return g;
+}
+
+/** The pen in the left hand of somebody signing something: the right hand's, in a mirror. */
+export function penInLeft(size: number): THREE.Group {
+  const g = new THREE.Group();
+  const pen = buildHold('pen')!;
+  putInHand(pen, GRIPS.pen!);
+  g.add(pen);
+  g.position.set(...HAND_AT);
+  g.scale.set(-size, size, size);
   return g;
 }
 
@@ -456,12 +459,22 @@ export const WEAR_KINDS: readonly string[] = [...Object.keys(WEARS), ...Object.k
 export type Carry = {
   /** What is in the right hand (undefined: nothing). */
   hold(kind: string | undefined): void;
+  /** Their phone is out: it takes the place of whatever they hold. */
+  phone(out: boolean): void;
   kind(): string | undefined;
+  /** False while something is on its way into the hand. */
+  settled(): boolean;
   wear(kinds: readonly string[] | undefined): void;
   /** The body has another shape: what lies on it is made again to fit. */
   refit(): void;
   update(t: number): void;
 };
+
+/** The phone is one phone, however it is held, and the bag is one bag. */
+const SAME: Record<string, string> = { phoneEar: 'phone', phoneUp: 'phone', foodBagArm: 'foodBag' };
+const modelOf = (kind: string) => SAME[kind] ?? kind;
+const POCKET_S = 0.25;
+const sizeOf = (kind: string) => GRIPS[kind]?.size ?? 1;
 
 /** The things one body carries. Models are built when they first change, never per frame. */
 export function createCarry(
@@ -471,9 +484,55 @@ export function createCarry(
   onBody: (feet: Feet | undefined, strapped: boolean) => void = () => {},
   /** The body as it is now, in a joint's space. */
   fitOf: (on: WornOn) => BodyFit = () => NO_BODY,
+  /** How big this body's hands are (1: a man's). */
+  handSize: () => number = () => 1,
 ): Carry {
-  let held: THREE.Group | null = null;
+  type Lie = { p: THREE.Vector3; q: THREE.Quaternion; s: number };
+  type Held = {
+    kind: string;
+    /** Turning from one way of being held to another. */
+    start?: Lie;
+    to?: Lie;
+    g: THREE.Group;
+    spot: THREE.Object3D;
+    from: number;
+    leaving: boolean;
+    swing?: (t: number) => void;
+  };
+  /** What is in the hand, and what is just leaving it. */
+  let things: Held[] = [];
+  let asked: string | undefined;
+  let phoneOut = false;
   let heldKind: string | undefined;
+  let clock: number | undefined;
+  const change = () => {
+    const kind = phoneOut ? 'phone' : asked;
+    if (kind === heldKind) return;
+    heldKind = kind;
+    const before = things.find((h) => !h.leaving);
+    const same = !!before && !!kind && modelOf(before.kind) === modelOf(kind);
+    for (const h of things)
+      if (!h.leaving) {
+        h.leaving = true;
+        // A phone goes down to the pocket in the hand.
+        h.from = (clock ?? -Infinity) + (modelOf(h.kind) === 'phone' ? POCKET_S : 0);
+      }
+    const g = kind ? inFist(kind, handSize()) : null;
+    if (!g) return;
+    hand.add(g);
+    const spot = g.getObjectByName('spot') ?? g.children[0]!;
+    // Seen for the first time: they had it all along.
+    const from = clock ?? -Infinity;
+    const swing = GRIPS[kind!]?.hangs ? createSwing(spot) : undefined;
+    const now: Held = { kind: kind!, g, spot, from, leaving: false, ...(swing ? { swing } : {}) };
+    if (same) {
+      // The same phone, held another way: it turns over in the hand.
+      now.to = { p: spot.position.clone(), q: spot.quaternion.clone(), s: 1 };
+      now.start = { p: before.spot.position.clone(), q: before.spot.quaternion.clone(), s: sizeOf(before.kind) / sizeOf(kind!) }; // prettier-ignore
+      before.from = -Infinity;
+    }
+    things.push(now);
+  };
   let worn: { g: THREE.Group; update?: Worn['update'] }[] = [];
   let wornKey = '';
   let shod: Feet | undefined;
@@ -491,13 +550,15 @@ export function createCarry(
   };
   return {
     hold(kind) {
-      if (kind === heldKind) return;
-      heldKind = kind;
-      if (held) dropModel(held);
-      held = kind ? inFist(kind) : null;
-      if (held) hand.add(held);
+      asked = kind;
+      change();
+    },
+    phone(out) {
+      phoneOut = out;
+      change();
     },
     kind: () => heldKind,
+    settled: () => things.every((h) => h.leaving || (clock ?? 0) - h.from >= Math.max(TAKE_S, TURN_S)),
     wear(kinds) {
       const key = kinds?.join() ?? '';
       if (key === wornKey) return;
@@ -515,6 +576,25 @@ export function createCarry(
       if (worn.length) dress();
     },
     update(t) {
+      // A cut or a rewind shows things where they end up.
+      const cut = clock !== undefined && (t < clock || t - clock > 0.5);
+      clock = t;
+      things = things.filter((h) => {
+        if (cut) h.from = -Infinity;
+        const s = t - h.from;
+        if (h.leaving && s >= LEAVE_S) {
+          dropModel(h.g);
+          return false;
+        }
+        if (h.start && h.to && !h.leaving) {
+          const k = turned(s);
+          h.spot.position.lerpVectors(h.start.p, h.to.p, k);
+          h.spot.quaternion.slerpQuaternions(h.start.q, h.to.q, k);
+          h.spot.scale.setScalar(h.start.s + (1 - h.start.s) * k);
+        } else h.spot.scale.setScalar(taken(s, h.leaving));
+        h.swing?.(t);
+        return true;
+      });
       for (const w of worn) w.update?.(w.g, t);
     },
   };
