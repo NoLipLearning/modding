@@ -477,7 +477,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
    */
   let atEar = -Infinity;
   const apart = (t: number) => {
-    if (carry.kind() === 'phoneEar') atEar = t;
+    if (carry.kind() === 'phoneEar' || carry.kind() === 'foodBagArm') atEar = t;
     return gun.visible || knife.visible || Math.abs(t - atEar) < 0.8;
   };
   const propCorners = (): THREE.Vector3[] => {

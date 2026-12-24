@@ -122,6 +122,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
   /** The phone held up on its side to take a picture (with `photo` arms). */
   phoneUp: () => buildItem('phone'),
   phoneEar: () => buildItem('phone'),
+  foodBagArm: () => CRASH_HOLDS.foodBag!(),
   // Lying along +x, like the phone: they stick out of the fist toward the reader.
   papers: () =>
     new PartKit()
@@ -444,8 +445,9 @@ export type Carry = {
   update(t: number): void;
 };
 
-/** The phone is one phone, however it is held. */
-const modelOf = (kind: string) => (kind === 'phoneEar' || kind === 'phoneUp' ? 'phone' : kind);
+/** The phone is one phone, however it is held, and the bag is one bag. */
+const SAME: Record<string, string> = { phoneEar: 'phone', phoneUp: 'phone', foodBagArm: 'foodBag' };
+const modelOf = (kind: string) => SAME[kind] ?? kind;
 const POCKET_S = 0.25;
 const sizeOf = (kind: string) => GRIPS[kind]?.size ?? 1;
 

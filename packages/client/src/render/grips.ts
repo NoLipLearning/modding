@@ -10,6 +10,7 @@ import type { Vec } from './handSculpt';
  *
  *   bar    a cup, a can, a handle: it stands in the fist, pointing out of it on the thumb's side
  *   card   a slip, a card, a pad: flat on the side of the first finger, the thumb pressed down on it
+ *   palm   something big, held to the body with the open hand
  *   pen    between the tips of the thumb and the first finger, its end resting in the crook of the thumb
  */
 type Held = {
@@ -33,6 +34,8 @@ export type Grip = Held &
         r: number;
       }
     | { as: 'card'; thick: number }
+    /** Something big, held against the body with the open hand. */
+    | { as: 'palm' }
     | { as: 'pen' }
   );
 
@@ -110,6 +113,8 @@ function roundBar(r: number): number[] {
   });
 }
 
+/** The middle of the open hand. */
+const PALM_AT: Vec = [0, 0.085, PALM + 0.001];
 /** The side of the first finger, where a card lies, and the spot under the thumb. */
 const CARD_AT = [0.0445, 0.103, 0.044] as const;
 function onFinger(thick: number): number[] {
@@ -142,6 +147,7 @@ export function fingersFor(g: Grip): number[] {
   if (!p) {
     if (g.as === 'bar') p = roundBar(radius(g));
     else if (g.as === 'card') p = onFinger(drawn(g) * g.thick);
+    else if (g.as === 'palm') p = POSES.flat;
     else p = POSES.pen;
     made.set(g, p);
   }
@@ -167,6 +173,7 @@ const toWrist = ([x, y, z]: Vec, out: THREE.Vector3) => out.set(z * HAND, -y * H
 export function spotOf(g: Grip, out: THREE.Vector3): THREE.Vector3 {
   if (g.as === 'pen') return toWrist(PEN_AT, out);
   if (g.as === 'card') return toWrist(CARD_AT, out);
+  if (g.as === 'palm') return toWrist(PALM_AT, out);
   const [y, z] = barAt(radius(g));
   return toWrist([0, y, z], out);
 }
@@ -207,6 +214,7 @@ export const GRIPS: Partial<Record<string, Grip>> = {
   laundryBag: { as: 'bar', r: 0.045, mid: [0, 0.545, 0], size: 0.8 },
   // By its handles.
   foodBag: { as: 'bar', r: 0.014, mid: [0, 0.345, 0], thumb: [1, 0, 0], fingers: [0, -1, 0], hangs: true },
+  foodBagArm: { as: 'palm', mid: [0.02, 0.07, -0.072], thumb: [0, 1, 0], fingers: [-1, 0, 0] },
   chips: { as: 'bar', r: 0.028, mid: [0, 0.15, 0] },
   extinguisher: { as: 'bar', r: 0.034, mid: [0, 0.05, 0] },
   fireNozzle: { as: 'bar', r: 0.024, mid: [0, -0.09, 0.04], thumb: [0, 1, 0.25], both: true },

@@ -313,11 +313,20 @@ if (show === 'grip') {
     const folded =
       arms === 'foldArms' || arms === 'hugSelf' || arms === 'signing' || arms === 'call'
         ? { folded: arms }
-        : {};
+        : kind === 'foodBagArm'
+          ? { folded: 'hugBag' as const }
+          : {};
     v.carry.hold(kind);
     for (let n = 0; n < 40; n++) {
       const t = 100 + n / 30;
-      v.applyLivePose(posed({ arms, hold: kind }, t), { t, x: 0, z: 0, yaw: 0, lookAt: null, ...folded });
+      v.applyLivePose(posed({ arms, hold: kind, busy: false }, t), {
+        t,
+        x: 0,
+        z: 0,
+        yaw: 0,
+        lookAt: null,
+        ...folded,
+      });
       v.update(t);
     }
     v.root.updateMatrixWorld(true);
@@ -378,17 +387,19 @@ if (show === 'handling') {
     ['helper', -0.45, [[0, {}], [1.5, { hold: 'phone' }], [3.5, { hold: 'phoneUp', arms: 'photo' }], [7, { hold: 'phone' }], [8.5, {}]]],
     ['bystander1', 0.45, [[0, {}], [1.2, { hold: 'hotDog' }], [5, { hold: 'hotDog', once: { do: 'offer', until: 6.2 } }], [6.2, { hold: 'hotDog' }], [8.6, {}]]],
     ['bystander2', 1.4, [[0, { hold: 'foodBag' }]]],
+    // On the kerb, like the man in the drive-through call.
+    ['driver', 2.35, [[0, { hold: 'foodBag', body: 'sitFloor' }]]],
   ]; // prettier-ignore
   const crew = parts.map(([look, x, acts]) => ({ v: createHumanView(AS[look]!, scene), x, acts }));
   const view = new THREE.PerspectiveCamera(20, innerWidth / innerHeight, 0.05, 30);
-  view.position.set(0.1, 1.35, 5.4);
-  view.lookAt(0.05, 0.78, 0);
+  view.position.set(0.5, 1.35, 6.6);
+  view.lookAt(0.5, 0.78, 0);
   Object.assign(window, {
     frameAt(t: number) {
       for (const { v, x, acts } of crew) {
         const pose = acts.filter(([from]) => from <= t).at(-1)![1];
         // The one with the bag comes forward, stops, turns and goes back.
-        const walks = pose.hold === 'foodBag';
+        const walks = pose.hold === 'foodBag' && !pose.body;
         const u = Math.min(1, Math.max(0, (t - 0.8) / 2.6));
         const w = Math.min(1, Math.max(0, (t - 5.6) / 2.6));
         const go = (k: number) => k * k * (3 - 2 * k);
@@ -397,14 +408,17 @@ if (show === 'handling') {
         const { arms } = pose;
         v.root.position.set(x, 0, z);
         v.root.rotation.y = yaw;
-        v.carry.hold(pose.hold);
-        v.applyLivePose(posed(pose, t), {
+        // In the arm while they stand, by its handles on the way.
+        const hugs = !!pose.body || (walks && !((t > 0.8 && t < 3.2) || (t > 5.6 && t < 8)));
+        v.carry.hold(hugs ? 'foodBagArm' : pose.hold);
+        const folded = hugs ? ('hugBag' as const) : arms === 'call' ? arms : undefined;
+        v.applyLivePose(posed({ ...pose, busy: hugs }, t), {
           t,
           x,
           z,
           yaw,
           lookAt: null,
-          ...(arms === 'call' ? { folded: arms } : {}),
+          ...(folded ? { folded } : {}),
         });
         v.update(t);
       }

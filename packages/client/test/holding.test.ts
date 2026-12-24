@@ -19,7 +19,7 @@ const THUMB = 4;
 function holding(kind: string, sex: 'm' | 'f' = 'm') {
   const h = person(sex);
   // The way the game holds it: a bag on its handles hangs beside the leg.
-  h.applyPose(posed({ arms: GRIPS[kind]?.hangs ? 'free' : 'carry', hold: kind }, 0.5));
+  h.applyPose(posed({ arms: GRIPS[kind]?.hangs ? 'free' : 'carry', hold: kind, busy: false }, 0.5));
   const hand = h.pivots.handR!;
   const body = new Set<THREE.Object3D>();
   hand.traverse((o) => void body.add(o));

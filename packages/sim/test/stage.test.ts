@@ -53,6 +53,26 @@ describe('a call dresses its own scene', () => {
     expect(f.civilians![0]!.pose[12]).toBeLessThan(-1);
   });
 
+  // Eric, Dec 23: "make the grocery bag be held in the hand/arm as well".
+  test('a grocery bag is held in the arm, and by its handles on a walk; a phone on a call is at the ear', () => {
+    const w = make(
+      call('shoplifter', {
+        people: {
+          driver: { hold: 'foodBag', to: 'clerk' },
+          clerk: { arms: 'call', hold: 'phone' },
+        },
+      }),
+    );
+    run(w, 1);
+    let f = w.frames.at(-1)!;
+    expect([f.driver.hold, f.driver.folded]).toEqual(['foodBagArm', 'hugBag']);
+    expect([f.civilians![0]!.hold, f.civilians![0]!.folded]).toEqual(['phoneEar', 'call']);
+    runAct(w, { who: 'driver', do: 'walk', to: 'clerk', stop: 1 });
+    run(w, 0.2);
+    f = w.frames.at(-1)!;
+    expect([f.driver.hold, f.driver.folded]).toEqual(['foodBag', undefined]);
+  });
+
   test('a call without a stage plays exactly as it did', () => {
     const a = make(call('shoplifter', undefined));
     const b = make(call('shoplifter', { people: { driver: { wear: ['backpack'] } } }));

@@ -6,7 +6,7 @@ import * as THREE from 'three';
  * they came out as two straight arms held out in front with the wrists crossed. Here the shoulder also
  * turns, so the upper arms hang down and the forearms go over each other in front.
  */
-export type Folded = 'foldArms' | 'hugSelf' | 'signing' | 'call';
+export type Folded = 'foldArms' | 'hugSelf' | 'signing' | 'call' | 'hugBag';
 type Arm = { sh: THREE.Object3D; el: THREE.Object3D };
 type V3 = readonly [number, number, number];
 /** Which way the upper arm and the forearm point, for the left arm (+x out, +z ahead); the right one is mirrored. */
@@ -38,6 +38,14 @@ const WAYS: Record<Folded, readonly [left: readonly [V3, V3] | null, right: read
     [
       [0.12, -0.95, 0.15],
       [-0.5, 0.1, 0.85],
+    ],
+  ],
+  // The shopping held to the chest in the right arm.
+  hugBag: [
+    null,
+    [
+      [0.3, -0.92, 0.12],
+      [-0.74, 0.12, 0.66],
     ],
   ],
   hugSelf: [

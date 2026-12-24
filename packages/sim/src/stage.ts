@@ -88,7 +88,7 @@ export type StageFrame = {
   expression?: ExpressionCue;
   fingers?: readonly [string | null, string | null];
   /** Arms crossed, wrapped round themselves, signing something or a phone at the ear: drawn with a turn of the shoulder that a pose can't hold. */
-  folded?: 'foldArms' | 'hugSelf' | 'signing' | 'call';
+  folded?: 'foldArms' | 'hugSelf' | 'signing' | 'call' | 'hugBag';
 };
 export type PieceState = { set: string; t: number };
 /** Something put down or dropped: which, where, and which way it lies. */
@@ -814,6 +814,11 @@ const setArms = (out: number[], a: ArmAngles): void => ARM_KEYS.forEach((k, i) =
 /** A person's own offset in time, so two people with a drink don't lift it together. */
 const phase = (p: Person) => ('id' in p ? [...p.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 7 : 0);
 
+/** The grocery bag, held to the chest in one arm: how they carry it standing or sitting. On a walk it hangs by its handles. */
+export const hugsBag = (s: StageBody): boolean =>
+  s.hold === 'foodBag' && s.arms === 'free' && s.busy && !s.walk && !s.once && !s.move;
+const HUG_BAG: ArmAngles = [0.05, 0.15, -0.35, -0.55, 0.35, -1.35];
+
 function bodyPose(world: World, p: Person, s: StageBody): number[] {
   if (s.move) return movePose(s.move.name, world.t - s.move.from);
   const out =
@@ -837,6 +842,7 @@ function bodyPose(world: World, p: Person, s: StageBody): number[] {
     setArms(out, sip ? SIP : LOWERED);
     if (sip) out[ix('headX')]! -= 0.2;
   } else if (arms !== 'free') setArms(out, ARM_POSES[arms]);
+  else if (hugsBag(s)) setArms(out, HUG_BAG);
   else if (s.hold && !AT_SIDE.includes(s.hold)) setArms(out, LOWERED);
   if (arms === 'holdNose') out[ix('headX')]! += 0.18;
   heldAlive(out, arms, world.t + phase(p));
