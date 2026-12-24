@@ -26,7 +26,8 @@ export const musicPiece = (
  * take the top off it, the same way they do for voices.
  */
 export function createPieceMusic(): {
-  update(piece: MusicPiece | undefined, state: Frame['pieces'], ear: Vec3): void;
+  /** `held`: the game is paused, and the song with it. */
+  update(piece: MusicPiece | undefined, state: Frame['pieces'], ear: Vec3, held?: boolean): void;
   stop(): void;
 } {
   let buf: AudioBuffer | null = null;
@@ -44,7 +45,7 @@ export function createPieceMusic(): {
     audioLog.push('music:off');
   };
   return {
-    update(piece, state, ear) {
+    update(piece, state, ear, held = false) {
       const set = piece && state?.[piece.id]?.set;
       const g = audioGraph();
       if (!piece || set === 'off' || set === 'gone' || !g) return stop();
@@ -69,7 +70,11 @@ export function createPieceMusic(): {
       const occ = occlusionAt('music', piece.pos.x, 1, piece.pos.z);
       const dist = Math.hypot(piece.pos.x - ear.x, piece.pos.z - ear.z);
       const level =
-        LEVEL * getVolumes().music * occ.gain * (REF / (REF + dist)) * (clipsPlaying() > 0 ? UNDER : 1);
+        (held ? 0 : LEVEL) *
+        getVolumes().music *
+        occ.gain *
+        (REF / (REF + dist)) *
+        (clipsPlaying() > 0 ? UNDER : 1);
       const t = g.ctx.currentTime;
       on.gain.gain.setTargetAtTime(level, t, 0.08);
       on.lp.frequency.setTargetAtTime(occ.cutoff || 16000, t, 0.08);

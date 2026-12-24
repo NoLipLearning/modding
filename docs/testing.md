@@ -172,3 +172,17 @@ Do not edit `packages/client/src` while one runs: the dev server reloads the pag
 the server before `hudlab` after swapping files, or it can load two copies of a module.
 The quick guards are `hudOverlap`, `callToasts`, `keys`, `inputHeld` and `menuScreens` in
 `packages/client/test/`.
+
+## Listening without ears: `tools/audio-scan/`
+
+- **Every recording:** `python3 tools/audio-scan/scan.py --out DIR` measures all 31,700 clips (dead air, cut words, holes, hiss,
+  hum, clipping, level; `--sample 500` for a quick look), then `report.py DIR` lists the faults and `DIR/redo.json`, the lines
+  that only a new recording can fix. `texts.ts DIR` finds the words of lines written in scripts. Numpy and ffmpeg only.
+- **What reaches the speakers:** start Vite, then `node tools/audio-scan/tape.mjs --port 5173 --out DIR [scenario ...]`. It plays
+  the real game on a clock of its own and renders the real sound graph frame by frame, so a slow computer records exactly what
+  a player hears. `python3 tools/audio-scan/mix.py DIR/<scenario>` gives, per spoken line, how loud it is and how far it stands
+  over everything else, and says if anything clips. The scenarios (`scenarios.mjs`) are whole calls with a bot, `everyEvent`
+  (one of every event the rules send, from you and from a partner: which are silent?), `leaks` (what still sounds when paused,
+  left or restarted) and `placement` (one sound at a time all round the listener).
+- Do not edit the client while a tape runs: Vite then serves a second copy of the sound module and the taps go quiet. Record at
+  48 kHz (the default): at half that the left-right panner takes 5 dB more off a voice.

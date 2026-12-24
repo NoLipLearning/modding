@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 const read = <T>(path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as T;
@@ -47,6 +47,12 @@ test('the shared voices that were recorded softly are lifted as a whole, not onl
 });
 
 describe('voice clips are played without their dead air', () => {
+  test("the silence at the end of dispatch's takes is cut too", () => {
+    // ffmpeg's length runs a little past the last sound it hands over, so 151 windows kept up to 0.9 s of it (Dec 24).
+    const [from, seconds] = trim.clips['dispatch/update-on-pine-court-elm-heights-b110ff']!;
+    expect(from + seconds).toBeLessThan(7.1);
+  });
+
   test('every clip has its window and level in the table (run "npm run line-lengths" after a voice run)', () => {
     const ids = Object.keys(index);
     expect(ids.length).toBeGreaterThan(900);
@@ -61,6 +67,29 @@ describe('voice clips are played without their dead air', () => {
       expect(gain, id).toBeGreaterThanOrEqual(0.4);
       expect(gain, id).toBeLessThanOrEqual(16);
       expect(Math.abs((lengths[id] ?? -1) - seconds), id).toBeLessThan(0.011);
+    }
+  });
+});
+
+/**
+ * A take with dead air at its end keeps the mouth and the caption up, and everybody else waiting, after the
+ * voice has stopped: 425 takes had over 0.6 s of it, one 5.7 s (Dec 24).
+ */
+describe("people's own takes are played without their dead air", () => {
+  const windows = existsSync(new URL('../public/voice/castTrim.json', import.meta.url))
+    ? read<Record<string, [number, number]>>('../public/voice/castTrim.json')
+    : {};
+
+  test('the takes with the most of it have a window', () => {
+    expect(windows['s-case-bake-sale-cartel/driver/somebody-has-to-care-about-it-06ebea']).toBeDefined();
+    expect(Object.keys(windows).length).toBeGreaterThan(1000);
+  });
+
+  test('the game waits for exactly the part that is played', () => {
+    for (const [id, [from, seconds]] of Object.entries(windows)) {
+      expect(from, id).toBeGreaterThanOrEqual(0);
+      expect(seconds, id).toBeGreaterThan(0.09);
+      expect(cast[id], id).toBe(seconds);
     }
   });
 });
