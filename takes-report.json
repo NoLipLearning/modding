@@ -1,0 +1,302 @@
+[
+ {
+  "clip": "cast/b-drunk-disorderly-bartender/civilian/fourteen-years-ive-been-here-fb6429",
+  "text": "Fourteen years I've been here.",
+  "force": -8.68,
+  "hz": 148,
+  "tilt": -20.0,
+  "seconds": 2.08,
+  "seed": 1046335757,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-hedge-feud-sister/civilian/glenn-cut-it-in-half-glenn-b87d40",
+  "text": "Glenn cut it in half! Glenn, next door! I come out to get the paper, and he's, he's just standing there with that thing, and then he ran in the house!",
+  "force": 4.63,
+  "hz": 400,
+  "tilt": 6.2,
+  "seconds": 7.68,
+  "seed": 2798359512,
+  "how": "angry, loud"
+ },
+ {
+  "clip": "cast/b-drunk-disorderly-patron2/civilian/i-dont-even-know-his-last-aa5735",
+  "text": "I don't even know his last name.",
+  "force": -4.33,
+  "hz": 211,
+  "tilt": -10.4,
+  "seconds": 1.76,
+  "seed": 1108575778,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-hedge-feud-sister/civilian/up-where-is-that-my-ladder-8347b2",
+  "text": "Up where? Is that my ladder?",
+  "force": 0.09,
+  "hz": 293,
+  "tilt": -1.6,
+  "seconds": 2.08,
+  "seed": 1869330482,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-grill-incident-otherMan/civilian/you-didnt-write-anything-down-ebaa22",
+  "text": "You didn't write anything down.",
+  "force": 1.42,
+  "hz": 207,
+  "tilt": 7.1,
+  "seconds": 1.6,
+  "seed": 2406554608,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-grill-incident-otherMan/civilian/you-just-you-know-which-ones-896cac",
+  "text": "You just, you know which one's yours.",
+  "force": -0.17,
+  "hz": 231,
+  "tilt": 1.0,
+  "seconds": 2.08,
+  "seed": 2562061,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-grill-incident/driver/he-took-my-food-thats-what-f7c96b",
+  "text": "He took my food. That's what happened.",
+  "force": 3.47,
+  "hz": 364,
+  "tilt": 4.6,
+  "seconds": 2.56,
+  "seed": 2110807389,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-drunk-disorderly/driver/hes-nervous-hes-fine-theyre-always-c4bd0c",
+  "text": "He's nervous. He's fine. They're always, I had one guy throw up. He's fine.",
+  "force": 3.17,
+  "hz": 324,
+  "tilt": 5.9,
+  "seconds": 6.24,
+  "seed": 4095110262,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/i-dont-know-i-wasnt-i-bf54fe",
+  "text": "I don't know. I wasn't, I was driving.",
+  "force": -0.13,
+  "hz": 176,
+  "tilt": 4.1,
+  "seconds": 1.76,
+  "seed": 737781059,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/im-getting-it-its-in-the-6f5576",
+  "text": "I'm getting it. It's in the, hang on. It's in the other one.",
+  "force": 1.17,
+  "hz": 160,
+  "tilt": 8.9,
+  "seconds": 2.72,
+  "seed": 2178528751,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-shoplifter/driver/im-just-looking-man-okay-e1823c",
+  "text": "I'm just looking, man, okay?",
+  "force": 2.51,
+  "hz": 283,
+  "tilt": 6.2,
+  "seconds": 1.44,
+  "seed": 2717515090,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-shoplifter/driver/im-still-shopping-b6bf64",
+  "text": "I'm still shopping.",
+  "force": 2.94,
+  "hz": 324,
+  "tilt": 5.2,
+  "seconds": 1.28,
+  "seed": 3339818477,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-hedge-feud/driver/is-it-getting-the-yard-get-806bcf",
+  "text": "Is it getting the yard? Get the yard.",
+  "force": 3.18,
+  "hz": 353,
+  "tilt": 4.4,
+  "seconds": 2.24,
+  "seed": 1230500766,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-hedge-feud/driver/it-looked-even-from-up-there-8a5162",
+  "text": "It looked even. From up there, it looked even.",
+  "force": 1.85,
+  "hz": 286,
+  "tilt": 4.0,
+  "seconds": 2.88,
+  "seed": 609350818,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-grill-incident/driver/mark-it-no-who-marks-it-7274e1",
+  "text": "Mark it? No. Who marks it?",
+  "force": 1.35,
+  "hz": 353,
+  "tilt": -1.1,
+  "seconds": 2.08,
+  "seed": 3716630873,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-shoplifter/driver/no-i-mean-i-know-him-7cec78",
+  "text": "No. I mean, I know him from, like, around.",
+  "force": 2.61,
+  "hz": 267,
+  "tilt": 7.4,
+  "seconds": 2.08,
+  "seed": 75418723,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-drunk-disorderly/driver/no-no-those-two-are-together-eb3783",
+  "text": "No, no. Those two are together. I did them at eight.",
+  "force": 1.7,
+  "hz": 300,
+  "tilt": 2.8,
+  "seconds": 2.56,
+  "seed": 811187799,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-drunk-disorderly/driver/thats-not-my-coat-i-had-31f0a9",
+  "text": "That's not my coat. I had a, did I come in with a coat?",
+  "force": 2.97,
+  "hz": 293,
+  "tilt": 7.0,
+  "seconds": 4.0,
+  "seed": 741235595,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-drunk-disorderly/driver/tonight-okay-what-time-is-it-61a4be",
+  "text": "Tonight. Okay. What time is it now?",
+  "force": 4.02,
+  "hz": 343,
+  "tilt": 7.4,
+  "seconds": 3.2,
+  "seed": 2514940779,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/around-where-df18d3",
+  "text": "Around where?",
+  "force": -0.48,
+  "hz": 235,
+  "tilt": -0.2,
+  "seconds": 1.12,
+  "seed": 1307653205,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/did-you-mark-it-or-anything-3e2497",
+  "text": "Did you mark it or anything?",
+  "force": -0.35,
+  "hz": 240,
+  "tilt": -0.1,
+  "seconds": 1.6,
+  "seed": 2284094206,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/how-is-he-not-sick-f4d89f",
+  "text": "How is he not sick?",
+  "force": -0.52,
+  "hz": 240,
+  "tilt": -0.6,
+  "seconds": 1.28,
+  "seed": 2385061025,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/i-dont-know-sir-is-it-cbded3",
+  "text": "I don't know, sir. Is it one of those?",
+  "force": -0.95,
+  "hz": 235,
+  "tilt": -1.6,
+  "seconds": 2.24,
+  "seed": 1515112334,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/just-sit-tight-for-me-sir-650194",
+  "text": "Just sit tight for me, sir",
+  "force": -0.39,
+  "hz": 218,
+  "tilt": 1.0,
+  "seconds": 1.92,
+  "seed": 477645736,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/leave-the-drink-bud-c3f8f0",
+  "text": "Leave the drink, bud",
+  "force": -0.61,
+  "hz": 197,
+  "tilt": 1.5,
+  "seconds": 1.12,
+  "seed": 2954605679,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/maam-can-you-just-put-another-94018d",
+  "text": "Ma'am, can you just put another one in?",
+  "force": -0.12,
+  "hz": 235,
+  "tilt": 0.9,
+  "seconds": 1.92,
+  "seed": 1073543569,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/okay-but-did-anybody-get-hit-09929d",
+  "text": "Okay. But did anybody get hit?",
+  "force": -0.09,
+  "hz": 226,
+  "tilt": 1.5,
+  "seconds": 2.24,
+  "seed": 2453360432,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/sir-how-many-3de3d1",
+  "text": "Sir. How many?",
+  "force": -0.31,
+  "hz": 218,
+  "tilt": 1.3,
+  "seconds": 1.12,
+  "seed": 3707067418,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/there-wasnt-any-traffic-sir-f9d45b",
+  "text": "There wasn't any traffic, sir.",
+  "force": 0.17,
+  "hz": 250,
+  "tilt": 0.9,
+  "seconds": 1.6,
+  "seed": 1025482704,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/k9-unit-9-on-scene-sergeant-fcbfbf",
+  "text": "K9 Unit 9 on scene. Sergeant Biscuit is gonna take a walk around the car.",
+  "force": -0.87,
+  "hz": 255,
+  "tilt": -2.5,
+  "seconds": 4.96,
+  "seed": 3942612153,
+  "how": ""
+ }
+]
