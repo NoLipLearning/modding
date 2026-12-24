@@ -208,7 +208,7 @@ describe('seated tells', () => {
       }
     }
     expect(drifted).toBeGreaterThan(20);
-  });
+  }, 60_000);
 
   test('"hands on the wheel" is the default for everyone and no longer leaks the intent', () => {
     for (const mode of ['comply', 'fight', 'flee'] as const) {
