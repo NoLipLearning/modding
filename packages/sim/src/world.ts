@@ -843,6 +843,7 @@ export function stateHash(world: World): string {
         ]
       : []),
     ...(world.fires ?? []).flatMap((f) => [f.x, f.z, f.heat, f.outAt ?? -1]),
+    ...(world.fireLines ?? []).flatMap((l) => [l.id, ...l.lit]),
     ...(world.fireCrew
       ? [world.fireCrew.phase, ...world.fireCrew.men.flatMap((m) => [m.act, m.pos.x, m.pos.z, m.yaw])]
       : []),
