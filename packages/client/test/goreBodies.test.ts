@@ -68,18 +68,19 @@ describe('gore on every body', () => {
     expect(shape(partMesh(v, 'handL'))).not.toBe(before);
   });
 
-  it('a round in the shoe digs the shoe, whatever shoe it is', () => {
+  it('a round in the shoe marks the shoe, whatever shoe it is, and a second one there digs it', () => {
     for (const more of [{}, { outfit: 'suit' }, { outfit: 'robe', sex: 'f' }, { barefoot: true }] as const) {
       const { v, scene } = person(more);
-      const low = () => {
-        const pos = partMesh(v, 'kneeL').geometry.getAttribute('position');
-        let n = 0;
-        for (let i = 0; i < pos.count; i++) if (pos.getY(i) < -0.38 && pos.getZ(i) > 0.05) n++;
-        return n;
-      };
-      const before = low();
+      const shoe = partMesh(v, 'kneeL');
+      const [paint, before] = [shoe.material, shape(shoe)];
       shoot(v, scene, 8, [0, -0.25, 0.24]);
-      expect(low(), JSON.stringify(more)).not.toBe(before);
+      // One handgun hole is too small to dig: it is drawn on (dots.ts).
+      expect(shoe.material, JSON.stringify(more)).not.toBe(paint);
+      for (let i = 0; i < 3; i++) shoot(v, scene, 8, [0, -0.25, 0.24], 6 + i);
+      expect(shape(shoe), JSON.stringify(more)).not.toBe(before);
+      v.heal();
+      expect(shoe.material).toBe(paint);
+      expect(shape(shoe)).toBe(before);
     }
   });
 

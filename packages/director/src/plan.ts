@@ -1,7 +1,7 @@
 import { partnerCuts, type CamCut } from './partnerCams';
 import { dogCut, DOG_CHASE_LINES, DOG_FIND_LINES, DOG_PET_LINES, HIDE_LINES } from './dogCam';
-import { aboutPerson, calledFirst, calledInText, type SimEvent } from '@ci/shared';
-import { headlineFor, type Recording, type Review } from '@ci/sim';
+import { aboutPerson, calledFirst, calledInText, type Level, type SimEvent } from '@ci/shared';
+import { bodycamSees, headlineFor, type Frame, type Recording, type Review } from '@ci/sim';
 import { buildTimeline, type Chapter, type Marker } from './timeline';
 import { pressStatement } from './spin';
 import { callClock, clockJumps } from '@ci/shared';
@@ -11,6 +11,8 @@ export type Freeze = {
   t: number;
   hold: number;
   target: 'hand' | 'chest' | null;
+  /** Whose (missing: the main suspect; 1 is the first of the others). */
+  si?: number;
   color: string;
   label: string;
   text: string;
@@ -21,6 +23,7 @@ export type Highlight = {
   t: number;
   dur: number;
   target: 'hand' | 'chest';
+  si?: number;
   color: string;
   label: string;
 };
@@ -271,12 +274,13 @@ export type Picker = (key: string, options: readonly string[]) => string;
 /**
  * `opts.avoid`: narration lines this player heard in recent videos of the same call; the plan picks
  * others where it can, so watching the call again sounds new (plan V4).
+ * `opts.level`: the place it happened, so nothing is pointed out before a bodycam really has it in the picture.
  */
 export function buildPlan(
   rec: Recording,
   review: Review,
   introText: string,
-  opts: { avoid?: Iterable<string> } = {},
+  opts: { avoid?: Iterable<string>; level?: Level } = {},
 ): VideoPlan {
   const said = new Set(opts.avoid ?? []);
   const P: Picker = (key, options) => {
@@ -370,10 +374,15 @@ export function buildPlan(
                 'The officer begins to communicate.',
               ]),
     });
-  const reach = first('reach');
+  // A weapon or a reach is only pointed out once a bodycam has it on screen; one no camera ever saw is left out
+  // (Eric, Dec 24: the red circle came up the moment a knife was pulled, walls or not).
+  const reached = first('reach');
+  const reachAt = reached && firstSeen(rec, opts.level, reached, () => true, reached.t + 1);
+  const reach = reached && reachAt !== null ? { ...reached, t: reachAt! } : undefined;
   if (reach)
     fz.push({
       t: reach.t + 0.6,
+      ...whose(reach),
       target: 'hand',
       color: YELLOW,
       ...(exit
@@ -421,17 +430,22 @@ export function buildPlan(
   if (reach)
     hl.push({
       t: reach.t,
+      ...whose(reach),
       dur: 2.2,
       target: 'hand',
       color: YELLOW,
       label: exit ? `${Who} reaches into vehicle` : `${Who} reaches`,
     });
-  const rev = first('reveal');
+  const shown = first('reveal');
+  const revAt =
+    shown && firstSeen(rec, opts.level, shown, (d) => d.gunOut || !!d.knifeOut || d.phoneOut, Infinity);
+  const rev = shown && revAt !== null ? { ...shown, t: revAt! } : undefined;
   if (rev)
     fz.push(
       rev.item === 'knife'
         ? {
             t: rev.t + 0.35,
+            ...whose(rev),
             target: 'hand',
             color: RED,
             label: 'KNIFE',
@@ -440,6 +454,7 @@ export function buildPlan(
         : rev.item === 'gun'
           ? {
               t: rev.t + 0.35,
+              ...whose(rev),
               target: 'hand',
               color: RED,
               label: 'HANDGUN',
@@ -447,6 +462,7 @@ export function buildPlan(
             }
           : {
               t: rev.t + 0.35,
+              ...whose(rev),
               target: 'hand',
               color: YELLOW,
               label: 'UNKNOWN OBJECT',
@@ -465,6 +481,7 @@ export function buildPlan(
   if (rev)
     hl.push({
       t: rev.t,
+      ...whose(rev),
       dur: 2.6,
       target: 'hand',
       color: rev.item === 'phone' ? YELLOW : RED,
@@ -798,15 +815,26 @@ export function buildPlan(
       else out.push(w);
       return out;
     }, []);
+  const seen = new Map<SimEvent, SimEvent | null>();
+  if (reached) seen.set(reached, reach ?? null);
+  if (shown) seen.set(shown, rev ?? null);
   return {
     duration: rec.duration,
-    ...buildTimeline(rec),
+    ...buildTimeline(rec, seen),
     highlights: hl.filter((h) => h.t <= rec.duration).sort((a, b) => a.t - b.t),
     slow,
     dashCuts: clearOf(dashCuts(rec), dog?.cut),
     secCuts: clearOf(secCuts(rec), dog?.cut),
     ...(dog ? { dogCut: dog.cut } : {}),
-    ...(rec.officers && rec.officers.length > 1 ? { camCuts: partnerCuts(rec) } : {}),
+    ...(rec.officers && rec.officers.length > 1
+      ? {
+          // The cut to a partner goes with the moment the weapon is seen, not when it came out.
+          camCuts: partnerCuts({
+            ...rec,
+            events: ev.map((e) => (e === shown && rev ? rev : e)).sort((a, b) => a.t - b.t),
+          }),
+        }
+      : {}),
     intro: { text: introText, hold: Math.min(INTRO_CARD_S, Math.max(4, speechSecondsLong(introText))) },
     freezes,
     voiceovers: vo.filter((v) => v.t <= rec.duration).sort((a, b) => a.t - b.t),
@@ -819,6 +847,48 @@ export function buildPlan(
     ...(jumps.length ? { clockJumps: jumps } : {}),
     shots: ev.flatMap((e) => (e.type === 'shot' ? [{ t: e.t, by: e.by }] : [])),
   };
+}
+
+/** Which suspect an event is about, for the ring drawn round them. */
+const whose = (e: { si?: number }): { si?: number } => (e.si ? { si: e.si } : {});
+
+/** It has to stay in the picture this long to count as seen, not flash by in a gap. */
+const SEEN_S = 0.3;
+/** A swinging arm hides it for a moment now and then: that does not start the count again. */
+const GAP_S = 0.15;
+
+/**
+ * When a bodycam first has the suspect's hand in the picture, from the event on, while `held` is true of them.
+ * Null when none ever does. Without a level there is nothing to look through: the event's own time.
+ * Any officer's camera counts on a co-op call, so everybody watching together gets the same video.
+ */
+function firstSeen(
+  rec: Recording,
+  level: Level | undefined,
+  e: { t: number; si?: number },
+  held: (d: Frame['driver']) => boolean,
+  until: number,
+): number | null {
+  if (!level) return e.t;
+  let since: number | null = null;
+  let last = 0;
+  let out = false;
+  for (const f of rec.frames) {
+    if (f.t < e.t) continue;
+    const d = e.si ? f.extras?.[e.si - 1] : f.driver;
+    const has = !!d && held(d);
+    // Dropped or taken off them: there is nothing left to see.
+    if (out && !has) return null;
+    out ||= has;
+    const sees = has && [f.officer, ...(f.others ?? [])].some((o) => bodycamSees(level, f, o, d, 'hand'));
+    if (sees) {
+      since ??= f.t;
+      last = f.t;
+    } else if (since !== null && f.t - last > GAP_S) since = null;
+    if (sees && since !== null && f.t - since >= SEEN_S - 1e-6) return since;
+    if (f.t > until && since === null) return null;
+  }
+  return null;
 }
 
 /** Merges overlapping [a, b] stretches (sorted by start). */

@@ -10,6 +10,8 @@ import {
 } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
+import { clearSpot } from './offFaces';
+import type { Box } from './outline';
 import { fs } from './scale';
 
 /** A scrolled-to line snaps back to the best one after this long without scrolling. */
@@ -29,6 +31,8 @@ export function createQuick() {
     chosen = lines[0] ?? null;
   };
   return {
+    /** Which of its places the list had last (see `clearSpot`). */
+    spot: 0,
     get lines() {
       return lines;
     },
@@ -66,8 +70,7 @@ export function createQuick() {
 export type Quick = ReturnType<typeof createQuick>;
 
 /**
- * Draws the list beside the crosshair, to its right, so it never covers the person you are
- * talking to: the chosen line bright with the talk key, the rest dim. `bottom` is where the cue line
+ * Draws the list beside the crosshair, to its right, or wherever near there it covers nobody's face: the chosen line bright with the talk key, the rest dim. `bottom` is where the cue line
  * and captions begin; the list moves up to stay clear of them.
  */
 export function drawQuick(
@@ -79,6 +82,10 @@ export function drawQuick(
   talkKey = 'T',
   /** Something is printed below the crosshair just now ("Not yet: ..."): the list stays above it. */
   up = false,
+  /** The faces on the screen: the list goes where it covers none. */
+  faces: readonly Box[] = [],
+  /** The controls list or the notebook has the left of the screen. */
+  leftTaken = false,
 ): void {
   const lines = q.lines;
   if (!lines.length) return;
@@ -87,13 +94,25 @@ export function drawQuick(
   const rowH = fs(24);
   // At chest height: beside the crosshair it lay over the face of anybody a step to the right.
   // Bigger letters need that room for the prompt below.
-  const y0 = Math.min(H / 2 + (up || fs(100) > 100 ? 6 : 76), bottom - (lines.length + 1) * rowH);
+  let y0 = Math.min(H / 2 + (up || fs(100) > 100 ? 6 : 76), bottom - (lines.length + 1) * rowH);
   // The key label's width (a rebound key can be longer than one letter): the other lines line up after it.
   ctx.font = `700 ${fs(18)}px ${DISPLAY}`;
   const indent = Math.max(28, ctx.measureText(`${talkKey}   `).width);
   const widest = indent + Math.max(...lines.map((id) => ctx.measureText(lineLabel(w, id)).width));
   // Clear of someone standing at talking distance, and a long line still ends on the screen.
-  const x = Math.min(W / 2 + 104, W - widest - 40);
+  let x = Math.min(W / 2 + 104, W - widest - 40);
+  if (faces.length) {
+    const h = (lines.length + 1) * rowH + fs(14);
+    const low = bottom - (lines.length + 1) * rowH;
+    const right = W - widest - 40;
+    const left = Math.max(40, W / 2 - 104 - widest);
+    const xs = [x, (x + right) / 2, right, ...(leftTaken ? [] : [left, (left + 40) / 2, 40])];
+    const ys = up ? [y0] : [y0, (y0 + low) / 2, low];
+    const spots = xs.flatMap((sx) => ys.map((sy) => ({ x: sx - 16, y: sy - fs(26) })));
+    q.spot = clearSpot(spots, widest + 32, h, faces, q.spot);
+    x = spots[q.spot]!.x + 16;
+    y0 = spots[q.spot]!.y + fs(26);
+  }
   // A dark panel keeps the list readable over a shirt or a bright wall; darker for a choice that waits.
   const choice = sceneChoices(w).length > 0;
   if (choice || lines.length > 1) {

@@ -121,7 +121,8 @@ export function carveGrid(
         } else if (holeStyle() === 'pro') {
           // A bright wet ring round the hole, then a darker soaked band: without blood on the cloth
           // round its edge a hole looks stuck on (the Left 4 Dead 2 wounds talk makes the same point).
-          const k = proTune().ring;
+          // A small hole has a thin ring.
+          const k = proTune().ring * Math.min(1, Math.max(0.45, radius / 0.03));
           if (layers && CLOTH_SLOTS.has(layers.slot0[n]!) && !proTune().flat && !proTune().comic && d < 0) {
             const edge = carve / (k * (0.8 + 0.4 * rnd(n + sd)));
             if (edge < 0.013) g.slot[n] = Slot.fleshDark;
@@ -142,7 +143,14 @@ export function carveGrid(
 }
 
 /** A wound's place on its part (pivot space, rig units) and when it was made (seconds). */
-export type Soak = { x: number; y: number; z: number; t0: number };
+export type Soak = {
+  x: number;
+  y: number;
+  z: number;
+  t0: number;
+  /** How big the stain gets: 1 for a torn-out crater, about half for a handgun's hole. */
+  size?: number;
+};
 /** How long a stain takes to spread, and how far it reaches at the start and at the end. */
 export const SOAK_SECONDS = 10;
 export const SOAK_FROM = 0.04;
@@ -178,9 +186,9 @@ export function soakColors(
       return {
         ...s,
         age,
-        reach: (SOAK_FROM + (SOAK_TO - SOAK_FROM) * age) * width,
-        radius: (0.072 + 0.077 * Math.sqrt(age)) * proTune().stain,
-        length: 0.04 + 0.34 * Math.sqrt(age),
+        reach: (SOAK_FROM + (SOAK_TO - SOAK_FROM) * age) * width * (s.size ?? 1),
+        radius: (0.072 + 0.077 * Math.sqrt(age)) * proTune().stain * (s.size ?? 1),
+        length: (0.04 + 0.34 * Math.sqrt(age)) * (s.size ?? 1),
         seed: s.x * 33 + s.y * 7 + s.z * 21,
       };
     });

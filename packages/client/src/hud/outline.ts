@@ -5,9 +5,11 @@ import {
   carPoint,
   doorSegment,
   eyeOf,
-  lineOfSight,
+  clearView,
+  seesSuspect,
   nearestDoor,
   reachableSeat,
+  HEAD_Y,
   type World,
 } from '@ci/sim';
 import { heightAt, type Vec3 } from '@ci/shared';
@@ -48,6 +50,12 @@ function angleTo(w: World, p: Vec3): number {
   return Math.acos(Math.max(-1, Math.min(1, (dx * f.x + dy * f.y + dz * f.z) / l)));
 }
 
+/** A point a hand's width nearer the eye, so the thing itself does not count as being in its own way. */
+function toward(p: Vec3, eye: Vec3): Vec3 {
+  const k = Math.min(0.5, 0.15 / (Math.hypot(eye.x - p.x, eye.y - p.y, eye.z - p.z) || 1));
+  return { x: p.x + (eye.x - p.x) * k, y: p.y + (eye.y - p.y) * k, z: p.z + (eye.z - p.z) * k };
+}
+
 /**
  * The thing under the crosshair that you can use or talk to: a person, a door in reach, the car
  * door you could get into, or a weapon on the ground you could secure. Pure; the same world and
@@ -75,8 +83,8 @@ export function useTarget(w: World): UseTarget | null {
     const mid: Vec3 = { x: d.pos.x, y: (y0 + y1) / 2, z: d.pos.z };
     const a = angleTo(w, mid);
     if (a > Math.max(AIM_RAD, Math.atan(0.5 / Math.max(dist, 0.5)))) return;
-    const seen = [mid.y, hill + 1.55, hill + 1.75].some((y) => lineOfSight(w, eye, { ...mid, y }));
-    if (!inCar && !seen) return;
+    // Never through a wall, sitting in a car or not (car windows are for looking through).
+    if (!seesSuspect(w, d)) return;
     offer(
       { kind: 'person', id: i === 0 ? 'driver' : `extra${i}`, box: corners(d.pos.x, d.pos.z, r, r, y0, y1) },
       a,
@@ -90,7 +98,7 @@ export function useTarget(w: World): UseTarget | null {
     const mid: Vec3 = { x: c.pos.x, y: down ? 0.3 : 0.95, z: c.pos.z };
     const a = angleTo(w, mid);
     if (a > Math.max(AIM_RAD, Math.atan(0.5 / Math.max(dist, 0.5)))) continue;
-    if (!lineOfSight(w, eye, mid) && !lineOfSight(w, eye, { ...mid, y: 1.5 })) continue;
+    if (!clearView(w, eye, mid) && !(!down && clearView(w, eye, { ...mid, y: HEAD_Y }))) continue;
     offer(
       {
         kind: 'person',
@@ -107,7 +115,14 @@ export function useTarget(w: World): UseTarget | null {
     const def = w.level.doors![di]!;
     const [a, b] = doorSegment(def, w.doors[di]!.angle);
     const mid = { x: (a.x + b.x) / 2, y: 1, z: (a.z + b.z) / 2 };
-    if (angleTo(w, mid) < DOOR_LOOK_RAD)
+    // One in the next wall along is in reach too: it has to be in sight, looking at it a little this side of it.
+    // Its top half too: a counter can stand in front of the rest.
+    const seen = [1, 1.8].some((y) =>
+      [0.15, 0.5, 0.85].some((k) =>
+        clearView(w, eye, toward({ x: a.x + (b.x - a.x) * k, y, z: a.z + (b.z - a.z) * k }, eye)),
+      ),
+    );
+    if (seen && angleTo(w, mid) < DOOR_LOOK_RAD)
       return {
         kind: 'door',
         id: def.id,
@@ -126,11 +141,13 @@ export function useTarget(w: World): UseTarget | null {
     const pts = [-0.9, 0.6].flatMap((z) =>
       [0.35, 1.25].map((y) => carPoint(seat.car, { x: side * 0.95, z: d.z + z }, y)),
     );
-    if (angleTo(w, carPoint(seat.car, { x: side * 0.95, z: d.z }, 0.8)) < DOOR_LOOK_RAD)
+    const door = carPoint(seat.car, { x: side * 0.95, z: d.z }, 0.8);
+    if (clearView(w, eye, toward(door, eye)) && angleTo(w, door) < DOOR_LOOK_RAD)
       return { kind: 'carDoor', id: seat.car.id, box: pts };
   }
   if (canSecure(w)) {
     const g = w.groundGun.pos;
+    if (!clearView(w, eye, toward({ x: g.x, y: g.y + 0.1, z: g.z }, eye))) return null;
     return { kind: 'gun', id: 'groundGun', box: corners(g.x, g.z, 0.3, 0.3, 0, 0.2) };
   }
   return null;
