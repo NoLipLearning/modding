@@ -179,9 +179,9 @@
           {
             "event": "speak",
             "where": {
-              "who": "officer"
-            },
-            "count": 3
+              "who": "officer",
+              "to": "driver"
+            }
           }
         ]
       }

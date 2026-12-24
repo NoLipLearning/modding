@@ -427,7 +427,10 @@ function lineFor(who: string, text: string, by = 0): Line {
 function utter(world: World, who: string, text: string, over: boolean, how: Said): number {
   const here = ['dispatch', 'unit14', 'officer', 'driver'].includes(who) || isPhoneVoice(who);
   if (!here && !person(world, who)) return 0;
-  return sceneLine(world, { ...lineFor(who, text, world.scene!.by), ...saidHow(how) }, over);
+  const line = { ...lineFor(who, text, world.scene!.by), ...saidHow(how) };
+  if (line.type === 'speak' && who === 'officer' && (sceneNow(world)?.with ?? 'driver') === 'driver')
+    line.to = 'driver';
+  return sceneLine(world, line, over);
 }
 
 /** How many lines `sceneAhead` looks ahead at most. */
