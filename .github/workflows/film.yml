@@ -1,0 +1,54 @@
+name: Film
+# Footage of the game for a pull request, made on GitHub's machines. Write lines like
+#   Film: bank-heist --from 40 --for 10
+# in its description (tools/film/order.mjs, docs/testing.md). No such line: nothing runs.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  contents: read
+concurrency:
+  group: film-${{ github.event.pull_request.number }}-${{ github.event.action == 'edited' && !github.event.changes.body && github.run_id || 'films' }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    # Only for branches of this repository: a film order can hold code to run.
+    if: github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.body, 'Film:')
+    runs-on: ubuntu-latest
+    outputs:
+      machines: ${{ steps.plan.outputs.machines }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: node tools/film/order.mjs plan
+  film:
+    needs: plan
+    if: needs.plan.outputs.machines != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: ${{ fromJSON(needs.plan.outputs.machines) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libegl1 ffmpeg
+      - run: npx playwright install chromium
+      # Finished shaders from last time: the first picture comes ten seconds sooner.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/paid-leave-film
+          key: shaders-${{ matrix.machine }}-${{ github.sha }}
+          restore-keys: |
+            shaders-${{ matrix.machine }}-
+            shaders-
+      - run: node tools/film/order.mjs run ${{ matrix.machine }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: film-${{ matrix.machine }}
+          path: film-out/*.*
+          retention-days: 7
