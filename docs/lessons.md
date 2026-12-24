@@ -190,3 +190,8 @@ costs you time, in the form "do this, because that happened".
   (Eric, Dec 23). Make new person features work through `actorOf` (`sim/src/stage.ts`), which finds anybody, and test one of each kind.
 - Two things that move together need a check that they do not share the same space. The ambulance crew walked inside their own stretcher for
   seconds and nobody saw it until Eric asked "why is the medic in the bed" (Dec 23). Look at a picture from the side, not only the front.
+- The bank heist (Dec 23): `packages/client/bank.html?route=fight|text|keys|flee` plays it by itself for filming. Hats sunk into heads, hair through
+  hats, painted-over windows and boxes in front of the door passed every test and only showed on film: film a new place early. A place that always
+  stands in town (`content/levels/bank.json`) also moves the lists in `patrolMap` and `stage` tests, so run the whole set once before the pull request.
+- `npm run voices` with all its bots takes over half an hour on four cores. For one new call, `VOICES_NO_BOT=1` lists its lines in 90 seconds;
+  add only the new ones to the committed list, because that mode leaves out what only the bots hear.
