@@ -32,6 +32,8 @@ export default defineConfig({
       'packages/sim/test/streetReactions.test.ts',
       'packages/sim/test/replayGrip.test.ts',
       'packages/client/test/heldGun.test.ts',
+      // Water from a hose cuts holes in flames and smoke.
+      'packages/client/test/waterCuts.test.ts',
       // Hands stay out of faces and never snap; nobody in a call wears anybody else's top.
       'packages/client/test/peopleHands.test.ts',
       'packages/sim/test/wardrobe.test.ts',
@@ -39,6 +41,8 @@ export default defineConfig({
       'packages/sim/test/gait.test.ts',
       // Hurt and panicking people lurch and twitch, and still get where they are going.
       'packages/sim/test/unsteady.test.ts',
+      // The taser, as drawn: it shakes hard, nobody hops, and heads stay above the floor.
+      'packages/client/test/tased.test.ts',
       'packages/client/test/steps.test.ts',
       'packages/client/test/ankle.test.ts',
       'packages/director/test/plan.test.ts',

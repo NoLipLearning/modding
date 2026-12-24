@@ -1,5 +1,8 @@
+import { fleetFrame } from './fleet';
+import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
 import { crewFrame, fireFrame } from './fireCrew';
+import { lineFrame } from './fireLines';
 import { faceOf } from './faces';
 import { defOf } from './driver/personality';
 import type { StageBody } from './stage';
@@ -8,6 +11,7 @@ import { stripsIn } from './spikes';
 import { callKind } from './pacing';
 import type { Driver, Frame, Officer, World } from './types';
 import { crowdPose } from './crowd';
+import { othersFrame } from './othersActing';
 import { lifePose } from './brain/life';
 
 export type Recording = {
@@ -68,7 +72,7 @@ export type Recording = {
 
 type Look = { skin: number; top: number; bottom: number; hair: number };
 
-function officerFrame(o: Officer): Frame['officer'] {
+function officerFrame(o: Officer, t: number): Frame['officer'] {
   return {
     pos: { ...o.pos },
     vel: { ...o.vel },
@@ -84,6 +88,7 @@ function officerFrame(o: Officer): Frame['officer'] {
     lean: o.lean,
     ...(o.seated ? { seated: true } : {}),
     ...(o.down ? { lying: true } : {}),
+    ...(o.down?.tased ? tasedFrame({ at: o.down.at, back: !!o.down.back }, t) : {}),
     ...(o.longGun ? { lg: o.longGun.id } : {}),
   };
 }
@@ -103,6 +108,7 @@ function suspectFrame(d: Driver, t: number, startedDown = false): Frame['driver'
     doorAngle: d.doorAngle,
     ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     ...(d.pantsDown ? { pantsDown: true as const } : {}),
+    ...(d.zapped && d.state === 'in_car' ? tasedFrame(d.zapped, t) : {}),
     ...(d.lost?.length ? { lost: d.lost.map((l) => ({ ...l, at: { ...l.at } })) } : {}),
     face: faceOf(d, startedDown),
     ...(d.reaction && !d.slump && d.hp > 0 && t < (d.reaction.release ?? d.reaction.until)
@@ -270,11 +276,14 @@ export function recordFrame(world: World): void {
     if (frame && person && !person.slump && person.hp > 0)
       frame.listening = { since: line.from, officer: Number(line.who.slice(8)) || 0 };
   }
+  const others = othersFrame(world);
   world.frames.push({
     ...(shot?.t === world.t ? { atShot: shot.state } : {}),
     t: world.t,
-    officer: officerFrame(o),
-    ...(world.officers.length > 1 ? { others: world.officers.slice(1).map(officerFrame) } : {}),
+    officer: officerFrame(o, world.t),
+    ...(world.officers.length > 1
+      ? { others: world.officers.slice(1).map((o) => officerFrame(o, world.t)) }
+      : {}),
     driver,
     ...(extras.length ? { extras } : {}),
     groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
@@ -292,6 +301,7 @@ export function recordFrame(world: World): void {
             ...(c.ambulance ? { ambulance: true } : {}),
             ...(c.engine ? { engine: true as const } : {}),
             ...(c.flats ? { flats: c.flats } : {}),
+            ...(c.wear ? { wear: c.wear } : {}),
             ...(c.window !== undefined ? { stopped: true, window: c.window } : {}),
             ...(c.hirail ? { hirail: true } : {}),
             ...(c.suv ? { suv: true, rear: c.rear ?? 0 } : {}),
@@ -300,6 +310,7 @@ export function recordFrame(world: World): void {
           })),
         }
       : {}),
+    ...(world.fleet ? { fleet: fleetFrame(world) } : {}),
     ...(world.strips?.length ? { strips: world.strips.map((s) => ({ a: { ...s.a }, b: { ...s.b } })) } : {}),
     ...(world.crashes?.length
       ? { crashes: world.crashes.map((c) => ({ x: c.at.x, z: c.at.z, yaw: c.yaw, age: world.t - c.t })) }
@@ -312,7 +323,7 @@ export function recordFrame(world: World): void {
               pos: { ...w.pos },
               yaw: w.yaw,
               phase: w.phase,
-              ...(w.down ? { down: true } : {}),
+              ...(w.down ? { down: true, ...tasedFrame(w.tased, world.t) } : {}),
               ...(pose ? { pose } : {}),
             };
           }),
@@ -325,6 +336,7 @@ export function recordFrame(world: World): void {
       ...(c.stride ? { stride: { ...c.stride } } : {}),
       phone: c.phoneOut,
       gone: c.state === 'gone',
+      ...(c.state === 'down' ? tasedFrame(c.tased, world.t) : {}),
       ...stageFrame(c.stage, world.t),
     })),
     ...(world.pieces ? { pieces: world.pieces } : {}),
@@ -344,9 +356,11 @@ export function recordFrame(world: World): void {
         }
       : {}),
     ...(world.fires?.length ? { fires: fireFrame(world) } : {}),
+    ...(world.fireLines?.length ? { fireLines: lineFrame(world) } : {}),
     ...(world.fireCrew && world.fireCrew.phase !== 'gone'
       ? { fireCrew: crewFrame(world.fireCrew, world.t) }
       : {}),
+    ...(others ? { acting: others } : {}),
     ...(world.ems && world.ems.medics.length
       ? {
           ems: {
@@ -356,7 +370,7 @@ export function recordFrame(world: World): void {
                 pos: { ...m.pos },
                 yaw: m.yaw,
                 pose: m.pose.slice(),
-                ...(m.down ? { down: true } : {}),
+                ...(m.down ? { down: true, ...tasedFrame(m.tased, world.t) } : {}),
               })),
             gurney: world.ems.gurney.visible
               ? { pos: { ...world.ems.gurney.pos }, yaw: world.ems.gurney.yaw }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { toonUnique } from './style';
+import { wetAt, type Cut } from './waterCuts';
 
 /**
  * Smoke and steam as fat cartoon puffs that rise, swell, drift and hang about. Solid ones:
@@ -14,8 +15,8 @@ export type Puffs = {
     z: number,
     o: { up?: number; vx?: number; vz?: number; r?: number; grow?: number; life?: number; color?: number },
   ): void;
-  /** `eye`: where it is seen from. A puff that would swallow the camera shrinks out of its way. */
-  update(dt: number, eye?: { x: number; y: number; z: number }): void;
+  /** `cuts`: water that blows them apart. `eye`: where it is seen from. A puff that would swallow the camera shrinks out of its way. */
+  update(dt: number, eye?: { x: number; y: number; z: number }, cuts?: readonly Cut[]): void;
   clear(): void;
   count(): number;
 };
@@ -75,10 +76,19 @@ export function createPuffs(max: number): Puffs {
       c.set(color).toArray(tint, n * 3);
       n++;
     },
-    update(dt, eye) {
+    update(dt, eye, cuts = []) {
       for (let i = 0; i < n; i++) {
         const o = i * W;
         a[o + 8]! += dt;
+        if (cuts.length && dt > 0) {
+          const wet = wetAt(cuts, a[o]!, a[o + 1]!, a[o + 2]!, 2.1);
+          if (wet.k > 0) {
+            // Shouldered out of the way, and gone sooner for it.
+            a[o + 3]! += wet.x * wet.k * 26 * dt;
+            a[o + 5]! += wet.z * wet.k * 26 * dt;
+            a[o + 8]! = Math.max(a[o + 8]!, Math.min(a[o + 9]! * 0.8, a[o + 8]! + wet.k * 14 * dt));
+          }
+        }
         if (a[o + 8]! >= a[o + 9]!) {
           n--;
           a.copyWithin(o, n * W, n * W + W);

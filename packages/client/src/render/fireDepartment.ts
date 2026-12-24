@@ -1,13 +1,27 @@
 import * as THREE from 'three';
 import type { SimEvent, Level } from '@ci/shared';
-import { crewPose, ENGINE_HALF, FIRE_CREW, jetAt, layBeat, smokeReach, THROW_AT, type Frame } from '@ci/sim';
+import {
+  crewPose,
+  ENGINE_HALF,
+  FIRE_CREW,
+  fireWho,
+  jetAt,
+  layBeat,
+  smokeReach,
+  THROW_AT,
+  type Frame,
+} from '@ci/sim';
+import { fireSlot } from '../audio/voiceTone';
 import { buildHold } from './carryKit';
+import { drawOther } from './otherPeople';
 import { CREW_LOOKS, hasTank, HOSE_MEN, toolOf } from './fireCrewKit';
 import { DIE_S, fire, type FireDraw, type Seat } from './fireKit';
 import { createHumanView, type HumanView } from './humanView';
 import { createBloodSplats } from './bloodSplats';
 import { LIQUID, liquidMaterial, splashBlobs, splashStreak } from './liquid';
+import { createFireTrail } from './fireTrail';
 import { createPuffs } from './smokePuffs';
+import { cutsOf, type Cut } from './waterCuts';
 import { paint } from './partKit';
 import { toon } from './style';
 import { createDrops } from './water/waterDrops';
@@ -29,7 +43,7 @@ const RATE = 75;
 const LITRES = 0.3;
 /** How long a cough's pose and face last. */
 const COUGH_S = 1.7;
-const MAX_FIRES = 4;
+const MAX_FIRES = 8;
 const MAX_PUFFS = 300;
 const MAX_DROPS = 520;
 
@@ -165,6 +179,9 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
     return { draw, scorch };
   });
 
+  const trail = createFireTrail(scene);
+  let cuts: Cut[] = [];
+
   const owed: Record<string, number> = {};
   /** How many of something to make now, at `rate` a second. */
   const due = (key: string, rate: number, dt: number): number => {
@@ -185,6 +202,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
     puffs.clear();
     drops.clear();
     splashes.reset();
+    trail.clear();
     laid = '';
     threw.clear();
     yelling.clear();
@@ -217,6 +235,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
   function drawFires(f: Frame, dt: number, eye: { x: number; z: number }): void {
     const fires = f.fires ?? [];
     hot = null;
+    // Several fires share the smoke of about one and a half, or it hides the whole fight.
+    const share = 1.4 / Math.max(1.4, fires.filter((x) => smokeReach(x.size, x.age, x.out) > 1).length);
     flames.forEach(({ draw, scorch }, i) => {
       const x = fires[i];
       scorch.visible = !!x && !x.own;
@@ -235,7 +255,12 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
         draw.group.position.set(x.x, x.y, x.z);
         draw.group.scale.set(size, Math.max(0.7, size), size);
         const whoomp = Math.max(0, 1 - Math.abs(x.age - 0.35) / 0.4);
-        draw.draw(f.t + i * 3, alight * (0.35 + 0.75 * x.heat) * Math.min(1, x.age / 0.3) + whoomp * 0.8, 0);
+        draw.draw(
+          f.t + i * 3,
+          alight * (0.35 + 0.75 * x.heat) * Math.min(1, x.age / 0.3) + whoomp * 0.8,
+          0,
+          cuts,
+        );
       }
       if (!near || dt <= 0) return;
       const r = x.size * 0.7;
@@ -251,7 +276,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
             color: SMOKE,
           });
       // Water on it: great rolls of steam that go sideways, at everybody.
-      for (let n = due(`w${i}`, x.steam * 9, dt); n > 0; n--) {
+      for (let n = due(`w${i}`, x.steam * 9 * Math.sqrt(share), dt); n > 0; n--) {
         const a = rnd() * Math.PI * 2;
         puffs.add(x.x + spread(r), x.y + 0.4, x.z + spread(r), {
           up: 0.9,
@@ -267,7 +292,11 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const reach = smokeReach(x.size, x.age, x.out);
       if (reach > 1) {
         const wet = x.out !== undefined || x.steam > 0.1;
-        for (let n = due(`h${i}`, (x.own ? 0.5 : 1) * Math.min(20, reach * reach * 0.11), dt); n > 0; n--) {
+        for (
+          let n = due(`h${i}`, (x.own ? 0.5 : share) * Math.min(20, reach * reach * 0.11), dt);
+          n > 0;
+          n--
+        ) {
           const a = rnd() * Math.PI * 2;
           const d = Math.sqrt(rnd()) * reach;
           const shade = rnd();
@@ -284,6 +313,24 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
         }
       }
     });
+  }
+
+  /** The fire that runs: flames all along it, and smoke coming off it. */
+  function drawTrail(f: Frame, dt: number): void {
+    trail.draw(f.fireLines, f.t, cuts);
+    const bits = (f.fireLines?.length ?? 0) / 3;
+    for (let n = bits ? due('trail', Math.min(7, bits * 0.5), dt) : 0; n > 0; n--) {
+      const k = Math.floor(rnd() * bits) * 3;
+      puffs.add(f.fireLines![k]! + spread(0.2), 0.7, f.fireLines![k + 1]! + spread(0.2), {
+        up: 1.6,
+        vx: spread(0.4),
+        vz: spread(0.4),
+        r: 0.16,
+        grow: 0.5,
+        life: 2.6,
+        color: SMOKE,
+      });
+    }
   }
 
   function drawCrew(f: Frame, dt: number): void {
@@ -308,21 +355,27 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const pose = crewPose(m.act, m.for, i).slice();
       const hack = f.t - (coughs.get(i) ?? -9);
       const choking = hack >= 0 && hack < COUGH_S;
-      // Hands full of hose: they only fold over it.
-      if (choking) layBeat(pose, 'cough', hack, { arms: m.act === 'stand' ? 'both' : 'none', size: 1.25 });
-      h.applyLivePose(pose, {
-        t: f.t,
+      // A Real Call: the sim leaves faces and gestures to the video, so only the cough and the yell show.
+      const plain = !f.acting?.[fireWho(i)];
+      if (choking && plain)
+        layBeat(pose, 'cough', hack, { arms: m.act === 'stand' ? 'both' : 'none', size: 1.25 });
+      const y = yelling.get(i);
+      const loud = y && f.t >= y.from && f.t < y.until;
+      // Lips on the recording where there is one; a scream or a line without one flaps.
+      const open = loud ? 2 + (Math.sin((f.t - y.from) * 19) > -0.3 ? 1 : 0) : choking ? 2 : 0;
+      drawOther(h, fireWho(i), f, 501 + i, {
+        pose,
+        ...(m.act === 'tased' ? { tased: m.for } : {}),
         x: m.x,
         z: m.z,
         yaw: m.yaw,
-        lookAt: null,
-        armsHeld: !legs || m.act !== 'run',
+        eyes: null,
+        tall: 1.4,
+        armsHeld: m.act !== 'stand' && m.act !== 'run',
+        face: m.act === 'down' ? 'out' : plain && (m.act === 'panic' || loud || choking) ? 'pain' : undefined,
+        slot: fireSlot(i),
+        open,
       });
-      h.update(f.t);
-      const y = yelling.get(i);
-      const loud = y && f.t >= y.from && f.t < y.until;
-      const open = loud ? 2 + (Math.sin((f.t - y.from) * 19) > -0.3 ? 1 : 0) : choking ? 2 : 0;
-      h.setFace(m.act === 'down' ? 'out' : m.act === 'panic' || loud || choking ? 'pain' : undefined, open);
       if (dt <= 0) return;
       if (legs && grid && !grid.dry && grid.depthAt(m.x, m.z) > 0.006)
         for (let n = due(`f${i}`, 5, dt); n > 0; n--) {
@@ -368,7 +421,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       hose.mesh.visible = hose.nozzle.visible = !!m && m.act !== 'down';
       if (!m || !hose.mesh.visible) return;
       const [s, c] = [Math.sin(m.yaw), Math.cos(m.yaw)];
-      const low = m.act === 'fallen' || m.act === 'getUp';
+      const low = m.act === 'fallen' || m.act === 'tased' || m.act === 'getUp';
       const high = m.act === 'whip' ? 1.2 : 0.8;
       // The nozzle points where the water goes, and the hands are on it.
       const j = f.fireCrew?.jets.find((x) => x.man === m.i);
@@ -462,15 +515,18 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       last = f.t;
       if (gap < 0 || gap > 0.6) restart();
       const dt = gap > 0 && gap <= 0.6 ? Math.min(gap, 0.1) : 0;
-      const busy = f.fires || f.fireCrew || drops.count() || puffs.count() || (grid && !grid.dry);
+      const busy =
+        f.fires || f.fireLines || f.fireCrew || drops.count() || puffs.count() || (grid && !grid.dry);
       if (!busy && !crew.some((h) => h.root.visible)) {
         for (const x of flames) x.draw.group.visible = x.scorch.visible = false;
         return;
       }
+      cuts = cutsOf(f);
       drawFires(f, dt, eye);
+      drawTrail(f, dt);
       drawCrew(f, dt);
       drawWater(f, dt, eye);
-      puffs.update(dt, eye);
+      puffs.update(dt, eye, cuts);
     },
   };
 }

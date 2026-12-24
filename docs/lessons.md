@@ -65,7 +65,7 @@ costs you time, in the form "do this, because that happened".
 - NPC life part 2: friends who walk together are formed when a chat ends (not by a separate roll), because a pairing check that
   runs before the chat check steals every chat. The part-1 chat tests switch pairing off (`pairCool = 1e9`) so they stay about lone walkers.
 - Suspect dynamics (Dec 19): angry suspects climb a ladder (square up, pace, step, circle, feint, then charge) and pepper spray, a
-  taser (one probe can miss, wires can be torn out) and a non-lethal shot all make him struggle first (`driver/fight.ts`). A test that
+  taser (wires can be torn out) and a non-lethal shot all make him struggle first (`driver/fight.ts`). A test that
   needs him on the ground NOW (tased, shot down, sprayed to his knees) must allow for that: use `taseHim` from `test/helpers.ts`, run
   until `down`/`kneeling`, or clear `w.driver.fight`. A check on the "drops at once" kind is a bug in the check, not the sim.
 - One person, one sex (Dec 21): everyone has their own recorded voice, so a new bystander or walk-on needs a `sex` in the content. A rolled one
@@ -160,6 +160,24 @@ costs you time, in the form "do this, because that happened".
 - See-through smoke lets the ink outlines of everything behind it show. Puffs are solid lumpy clouds that shrink away (`render/smokePuffs.ts`), and the
   haze between them is laid on in the bodycam pass after the outlines (`smoke()` in `bodycamPass.ts`). `smokeReach` in `sim/src/fires.ts` is how far it
   goes, for the picture and for who coughs (`sim/src/smoke.ts`).
+- The fire fights back (Eric, Dec 23: "they usually win but sometimes comically loose very rarely"). `creep` in `sim/src/fires.ts` lights things nearby and
+  what was put out; `BEATEN_S`, `LOSE` and `punch` in `sim/src/fireCrew.ts` decide who wins (about 1 in 25 lost). See a loss: `/fire.html?lose=1&t=48`.
+  Several fires share one cloud of smoke (`share`), or it hides the whole fight. Every flame in the game is `render/flames.ts`.
+- Fire has to make sense (Eric, Dec 23). What burns is one list, `sim/src/fuel.ts`; add a new kind of thing there or no fire will ever go to it. A
+  gap is crossed by a line of flame (`sim/src/fireLines.ts`), and one of those makes a run at the engine each visit. Water cuts flames, smoke and
+  haze along the jets (`client/src/render/waterCuts.ts`). The crew's `wayTo` falls back to a straight line through walls when there is no way: use
+  `route` in `fireCrew.ts`. They bunched up for ever at a locked door until `burstDoors`. `qa/fireAnywhere.qa.test.ts` walks them round every map.
+- The taser does the same to everybody (Eric, Dec 23): `sim/src/tased.ts` has the timing and the poses (lock standing, over like a plank, shake, go slack).
+  A new kind of person who can be tased gets a `tased` field and `tasedPose`, never a reaction of their own. The shaking is laid on after the springs in
+  `render/life.ts` (`tasedShake`), because the springs smooth away anything that fast. A twitch in a ragdoll must push the body as much one way as the
+  other (`convulse`): the old one kicked the limbs upwards 30 times a second and threw every tased man half a metre to a metre into the air.
 - Better writing took the player's part away: the rewritten calls (Dec 22) had the officer say nearly everything by himself, with the first
   choice after half a minute or more, and Eric stopped playing them ("it just plays without me"). Count the choices when you rewrite a talk,
   not only how it reads: `packages/sim/qa/choices.qa.test.ts`.
+- Fleet services' drone (Dec 23): `sim/src/fleet.ts` brings ammo and fixes the cruiser, on patrol and on a call; `/fleet.html?do=repair&wear=0.9&eye=1`
+  films it. A path check says yes to the empty nothing outside a building's walls (the apartment has no outdoors), so its first crate landed behind
+  a wall. Put things down in a named room or by a level's own exit point, and test it on every place.
+- A feature built on `Driver` reaches only suspects. Faces and gestures skipped medics, firefighters, the K9 handler and passers-by for that reason
+  (Eric, Dec 23). Make new person features work through `actorOf` (`sim/src/stage.ts`), which finds anybody, and test one of each kind.
+- Two things that move together need a check that they do not share the same space. The ambulance crew walked inside their own stretcher for
+  seconds and nobody saw it until Eric asked "why is the medic in the bed" (Dec 23). Look at a picture from the side, not only the front.

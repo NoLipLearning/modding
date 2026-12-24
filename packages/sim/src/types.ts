@@ -41,6 +41,7 @@ import type { Ragdoll } from './ragdoll/body';
 import type { EmsCall } from './ems';
 import type { Fire, FireWatch } from './fires';
 import type { FireCrew, CrewAct } from './fireCrew';
+import type { Tased, TasedFrame } from './tased';
 import type { Jet } from './water';
 import type { Rng } from './rng';
 import type { RoomState } from './rooms';
@@ -278,7 +279,7 @@ export type Officer = {
   /** Carrying a spike strip (see `spikes.ts`). */
   strip?: boolean;
   /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
-  down?: { at: number; until: number; prog: number; heldAt: number; tased?: boolean };
+  down?: { at: number; until: number; prog: number; heldAt: number; tased?: boolean; back?: boolean };
   /** Times got back up this call. */
   revived?: number;
   /** Their player has dropped out of a co-op game: they stand idle and cannot be hurt until the player is back. */
@@ -414,6 +415,8 @@ export type Driver = {
   grab?: boolean;
   /** How many taser cycles have hit him this call (each one makes fighting on less likely). */
   tasedCount: number;
+  /** Tased through the window: locked up in the seat while it lasts (see `tased.ts`). */
+  zapped?: Tased;
   settledLogged: boolean;
   /** Last tick's animated body, so a ragdoll starts with the body's motion. */
   prevPose: number[];
@@ -504,6 +507,8 @@ export type Civilian = {
   sore?: import('./gait').Legs;
   /** Seconds left of reeling from a punch. */
   stagger: number;
+  /** Down because of a taser (see `tased.ts`). */
+  tased?: Tased;
   /** Plan 13: a horde fighter's brain (see `horde.ts`). */
   fighter?: Fighter;
   /** Plan 16 N1: traits and a short memory. */
@@ -565,6 +570,8 @@ export type Frame = {
     seated?: boolean;
     /** On the ground, able to be got back up (the officer's `down`). */
     lying?: boolean;
+    /** Lying there because of a taser: how long since, and which way over (see `tased.ts`). */
+    tased?: TasedFrame;
     /** The long gun carried (in hand when `weapon` is 4, slung otherwise). */
     lg?: LongGunId;
   };
@@ -580,6 +587,7 @@ export type Frame = {
     ambulance?: boolean;
     engine?: true;
     flats?: number;
+    wear?: number;
     /** The call's stopped car (drawn by its place, not as traffic), and how far up its window is. */
     stopped?: true;
     window?: number;
@@ -594,10 +602,19 @@ export type Frame = {
   }[];
   /** Spike strips on the road (missing when there are none). */
   strips?: { a: { x: number; z: number }; b: { x: number; z: number } }[];
+  /** Fleet services' drones and the ammo crate (see `fleet.ts`; missing when there are none). */
+  fleet?: ReturnType<typeof import('./fleet').fleetFrame>;
   /** Smashed fronts: where the car went in, which way it was facing, and how long ago (s). */
   crashes?: { x: number; z: number; yaw: number; age: number }[];
   /** Pedestrians (patrol map only). */
-  walkers?: { pos: Vec3; yaw: number; phase: number; down?: boolean; pose?: string }[];
+  walkers?: {
+    pos: Vec3;
+    yaw: number;
+    phase: number;
+    down?: boolean;
+    tased?: TasedFrame;
+    pose?: string;
+  }[];
   driver: {
     pos: Vec3;
     yaw: number;
@@ -614,6 +631,8 @@ export type Frame = {
     /** Limbs taken off, and where each lies. */
     lost?: LostLimb[];
     pantsDown?: true;
+    /** Tased where they sit (on the ground the ragdoll shows it). */
+    tased?: TasedFrame;
     /** The face they wear (plan C9; missing in older recordings). */
     face?: Face;
     personality?: string;
@@ -632,6 +651,7 @@ export type Frame = {
     pose: number[];
     phone: boolean;
     gone: boolean;
+    tased?: TasedFrame;
     stride?: import('./gait').Stride;
   } & StageFrame)[];
   /** Pieces of the call's scene that have changed, and things people put down or dropped (see `stage.ts`). */
@@ -639,12 +659,14 @@ export type Frame = {
   litter?: World['litter'];
   /** Extra suspects, same order as `world.extras` (missing when the call has none). */
   extras?: Frame['driver'][];
+  /** Faces and gestures of the medics, firefighters, handler and passers-by, by name (see `others.ts`). */
+  acting?: Record<string, import('./othersActing').OtherFrame>;
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
   k9?: { dog: { pos: Vec3; yaw: number; mode: K9Mode; item?: string }; handler: { pos: Vec3; yaw: number } };
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
   critters?: { up: number[]; dead: number[] };
   ems?: {
-    medics: { pos: Vec3; yaw: number; pose: number[]; down?: boolean }[];
+    medics: { pos: Vec3; yaw: number; pose: number[]; down?: boolean; tased?: TasedFrame }[];
     gurney: { pos: Vec3; yaw: number } | null;
   };
   /** What is on fire, or still smoking (missing when nothing has been). `own`: the scene draws its flames. */
@@ -660,6 +682,8 @@ export type Frame = {
     out?: number;
     own?: true;
   }[];
+  /** Fire running along the ground (`fireLines.ts`): x, z and how high it burns, over and over. */
+  fireLines?: number[];
   /**
    * The fire department (see `fireCrew.ts`). `crew` while they are only on their way: how many bodies to
    * have ready. What somebody is doing is a name and how long they have been at it (`crewPose`).
@@ -707,6 +731,8 @@ export type Vehicle = {
   flats?: number;
   /** Seconds on flats for fleet repair or temporary civilian limp during a pursuit. */
   flatT?: number;
+  /** How beaten up a cruiser is from crashing, 0 to 1 (missing: not at all; see `fleet.ts`). */
+  wear?: number;
   /** Spike strips still in the car (a patrol car starts with two; missing means untouched). */
   strips?: number;
   /** World time an officer last opened the trunk (the lid stays up for TRUNK_OPEN_S). */
@@ -823,6 +849,8 @@ export type Walker = {
   phase: number;
   /** Hit by a round or a dart: lying where they fell, walking no more. */
   down?: boolean;
+  /** It was a dart (see `tased.ts`). */
+  tased?: Tased;
   /** Stopped at a wait point (a bus stop, a shop window): seconds left, and the look named there. */
   waitT?: number;
   pose?: string;
@@ -837,6 +865,8 @@ export type Walker = {
 };
 
 export type World = {
+  /** Faces and gestures of everyone who is neither a suspect nor a bystander, by name (see `others.ts`). */
+  acting?: Record<string, import('./others').OtherBody>;
   /** Pieces of the call's scene that acts have changed, by id. Replaced, never edited: frames share it. */
   pieces?: Readonly<Record<string, PieceState>>;
   /** Things people put down or dropped. Replaced, never edited. */
@@ -875,6 +905,8 @@ export type World = {
   brainAt?: number;
   /** Spike strips lying on the road (missing until one is laid). */
   strips?: Strip[];
+  /** Fleet services' drone and the crate it leaves, once asked for (see `fleet.ts`). */
+  fleet?: import('./fleet').Fleet;
   /** The pursuit this patrol has been asked to help stop, once there is one. */
   pursuit?: Pursuit;
   /** Fronts a car has gone into this shift (they stay smashed until the shift ends). */
@@ -941,6 +973,7 @@ export type World = {
   ems?: EmsCall;
   /** Things alight or smoking, what has been shot at, and the fire department once it is called. */
   fires?: Fire[];
+  fireLines?: import('./fireLines').FireLine[];
   fireWatch?: FireWatch;
   fireCrew?: FireCrew;
   smoke?: import('./smoke').Smoke;

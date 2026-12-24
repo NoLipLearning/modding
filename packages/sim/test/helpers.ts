@@ -89,9 +89,8 @@ export function aimAndFire(w: World, weapon: 1 | 2 = 1): void {
 }
 
 /**
- * Like `aimAndFire(w, 2)`, but a taser that only half lands (one probe misses, Dec 19) is reloaded and
- * fired again, so a test that needs him on the ground gets him there whatever the dice say. True when the first shot
- * was clean (a test about the body on the ground can skip the seeds where it was not).
+ * Like `aimAndFire(w, 2)`, reloading and firing again if the shot went wide, so a test that needs him on the
+ * ground gets him there. True when the first shot did it.
  */
 export function taseHim(w: World): boolean {
   for (let i = 0; i < 6; i++) {

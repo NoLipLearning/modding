@@ -23,6 +23,7 @@ import {
 import { civilianHint, makeBrain } from '../brain';
 import { hashSeed } from '../modifiers';
 import { POSES } from '../skeleton';
+import { tasedNow, tasedPose } from '../tased';
 import { above, lineOfSight } from '../raycast';
 import { findPath } from '../nav';
 import { walkStep } from '../walk';
@@ -232,7 +233,9 @@ export function updateCivilians(world: World): void {
           yawT = toOfficer;
           break;
         case 'down':
-          target = POSES.down;
+          target = c.tased
+            ? tasedPose(c.tased.from ?? POSES.idle, world.t - c.tased.at, c.tased.back)
+            : POSES.down;
           break;
         case 'walk':
           target = c.goal === 'flee' ? POSES.run : POSES.idle;
@@ -247,6 +250,7 @@ export function updateCivilians(world: World): void {
     }
     c.stagger = Math.max(0, c.stagger - DT);
     c.yaw = wrapAngle(c.yaw + wrapAngle(yawT - c.yaw) * (1 - Math.exp(-6 * DT)));
+    if (c.state === 'down' && c.tased) c.blend = target.slice();
     for (let i = 0; i < target.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, target[i] ?? 0, 7, DT);
     const out = c.blend.slice();
     // Whatever moves them (fleeing, leaving, walked about by the call), the legs step with it.
@@ -392,6 +396,8 @@ export function damageCivilian(
   c.goal = null;
   c.phoneOut = false;
   setState(world, c, 'down');
+  if (weapon === 'taser') c.tased = tasedNow(world, c.pos, c.yaw, c.pose);
+  else delete c.tased;
   // Plan 13: a bystander who joined the fight is no longer a bystander (armed: fair game).
   const iv =
     c.fighter && !world.horde

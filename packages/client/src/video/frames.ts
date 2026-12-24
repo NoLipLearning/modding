@@ -1,5 +1,5 @@
 import { lerp, wrapAngle } from '@ci/shared';
-import { swing, type Frame } from '@ci/sim';
+import { swing, type Frame, type TasedFrame } from '@ci/sim';
 
 /** Index of the last frame at or before t (binary search). */
 export function frameIndex(frames: readonly Frame[], t: number): number {
@@ -19,6 +19,10 @@ const lv = (a: { x: number; y: number; z: number }, b: typeof a, k: number) => (
   z: lerp(a.z, b.z, k),
 });
 
+/** The taser's clock runs on between two frames. */
+const later = (z: TasedFrame | undefined, dt: number): { tased?: TasedFrame } =>
+  z ? { tased: { ...z, for: z.for + dt } } : {};
+
 function lerpOfficer(a: Frame['officer'], b: Frame['officer'], k: number): Frame['officer'] {
   return {
     ...a,
@@ -28,6 +32,7 @@ function lerpOfficer(a: Frame['officer'], b: Frame['officer'], k: number): Frame
     aimBlend: lerp(a.aimBlend, b.aimBlend, k),
     recoil: lerp(a.recoil, b.recoil, k),
     lean: lerp(a.lean ?? 0, b.lean ?? 0, k),
+    ...later(a.tased, b.tased ? (b.tased.for - (a.tased?.for ?? 0)) * k : 0),
   };
 }
 
@@ -86,6 +91,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, k)),
     // Things that lie where they are: passed through as they stand.
     ...(a.strips ? { strips: a.strips } : {}),
+    ...(a.fleet ? { fleet: lerpFleet(a.fleet, b.fleet, k) } : {}),
     ...(a.crashes ? { crashes: a.crashes.map((c) => ({ ...c, age: c.age + (t - a.t) })) } : {}),
     ...(a.cars
       ? {
@@ -103,7 +109,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               pos: lv(w.pos, n.pos, k),
               yaw: w.yaw + wrapAngle(n.yaw - w.yaw) * k,
               phase: lerp(w.phase, n.phase, k),
-              ...(w.down ? { down: true } : {}),
+              ...(w.down ? { down: true, ...later(w.tased, t - a.t) } : {}),
               ...(w.pose ? { pose: w.pose } : {}),
             };
           }),
@@ -119,17 +125,34 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               pos: lv(c.pos, n.pos, k),
               yaw: c.yaw + wrapAngle(n.yaw - c.yaw) * k,
               ...between(c, n, k),
+              ...later(c.tased, t - a.t),
             };
           }),
         }
       : {}),
     ...(a.pieces ? { pieces: a.pieces } : {}),
     ...(a.litter ? { litter: a.litter } : {}),
+    ...(a.acting ? { acting: a.acting } : {}),
     ...(a.ems ? { ems: lerpEms(a.ems, b.ems, k) } : {}),
     ...(a.k9 ? { k9: a.k9 } : {}),
     ...(a.critters ? { critters: a.critters } : {}),
     ...(a.fires ? { fires: a.fires } : {}),
+    ...(a.fireLines ? { fireLines: a.fireLines } : {}),
     ...(a.fireCrew ? { fireCrew: lerpCrew(a.fireCrew, b.fireCrew, k) } : {}),
+  };
+}
+
+function lerpFleet(
+  a: NonNullable<Frame['fleet']>,
+  b: Frame['fleet'],
+  k: number,
+): NonNullable<Frame['fleet']> {
+  return {
+    ...a,
+    drones: a.drones.map((d) => {
+      const n = b?.drones.find((x) => x.kind === d.kind);
+      return n ? { ...d, pos: lv(d.pos, n.pos, k), yaw: d.yaw + wrapAngle(n.yaw - d.yaw) * k } : d;
+    }),
   };
 }
 
@@ -163,6 +186,8 @@ function lerpEms(a: NonNullable<Frame['ems']>, b: Frame['ems'], k: number): NonN
         pos: lv(m.pos, n.pos, k),
         yaw: m.yaw + wrapAngle(n.yaw - m.yaw) * k,
         pose: m.pose.map((v, q) => lerp(v, n.pose[q] ?? v, k)),
+        ...(m.down ? { down: true } : {}),
+        ...later(m.tased, n.tased ? (n.tased.for - (m.tased?.for ?? 0)) * k : 0),
       };
     }),
     gurney:
