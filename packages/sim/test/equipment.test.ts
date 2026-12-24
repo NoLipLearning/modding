@@ -33,14 +33,15 @@ describe('equipment data', () => {
       step(w, { ...emptyInput(w), weapon: 2, reload: true });
       run(w, 2.2, { weapon: 2 });
     };
-    expect(w.officer.taserSpares).toBe(2);
-    for (let i = 0; i < 3; i++) {
+    const spares = DEFAULT_EQUIPMENT.taser.spareCartridges;
+    expect(w.officer.taserSpares).toBe(spares);
+    for (let i = 0; i <= spares; i++) {
       w.officer.taser = 0;
       reloadTaser();
     }
     expect(w.officer.taserSpares).toBe(0);
     expect(w.officer.taser).toBe(0);
-    expect(w.events.filter((e) => e.type === 'reload').length).toBe(2);
+    expect(w.events.filter((e) => e.type === 'reload').length).toBe(spares);
   });
 
   test('damage per zone comes from the data', () => {

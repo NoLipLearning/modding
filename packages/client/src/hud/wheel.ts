@@ -46,6 +46,8 @@ const PAGE_SLICES = 9;
 
 /** The slices of one wheel page, in clockwise order from the top. */
 export function slices(w: World, page: WheelPage): Slice[] {
+  // Between calls there is nobody to order about: the whole wheel is what the radio can still get you.
+  if (w.opts.patrol) return radioFor(w).map((id) => cmdSlice(w, id));
   const back: Slice = { kind: 'page', page: 'top', label: '‹ Back', enabled: true };
   if (page === 'talk') {
     // The suspect's own questions first (the open ones, newest leads first), then the fixed lines.
@@ -238,13 +240,15 @@ export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel,
     ctx.fillStyle = on ? 'rgba(0,0,0,.65)' : 'rgba(255,255,255,.7)';
     ctx.fillText(String(i + 1), tx, ty - 14);
   });
-  const title = wheel.page === 'top' ? 'ORDERS' : wheel.page.toUpperCase();
+  const title = w.opts.patrol ? 'RADIO' : wheel.page === 'top' ? 'ORDERS' : wheel.page.toUpperCase();
   txt(ctx, title, cx, cy + 6, 17, '#ffffff', 'center', DISPLAY, '700');
   const h = wheel.hover === null ? undefined : list[wheel.hover];
   const hint =
     h?.kind === 'cmd'
       ? `"${lineText(w, h.id)}"`
-      : `Let go of ${talkKey} to say it firmly · move to pick · 1-8`;
+      : w.opts.patrol
+        ? 'Radio dispatch · move to pick · 1-2'
+        : `Let go of ${talkKey} to say it firmly · move to pick · 1-8`;
   // Under the wheel: the dispatch strip owns the top of the screen.
   txt(ctx, hint, cx, cy + WHEEL_RADIUS + 30, 16, '#e8e8e8', 'center');
   ctx.restore();

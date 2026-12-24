@@ -587,6 +587,7 @@ export type Frame = {
     ambulance?: boolean;
     engine?: true;
     flats?: number;
+    wear?: number;
     /** The call's stopped car (drawn by its place, not as traffic), and how far up its window is. */
     stopped?: true;
     window?: number;
@@ -601,6 +602,8 @@ export type Frame = {
   }[];
   /** Spike strips on the road (missing when there are none). */
   strips?: { a: { x: number; z: number }; b: { x: number; z: number } }[];
+  /** Fleet services' drones and the ammo crate (see `fleet.ts`; missing when there are none). */
+  fleet?: ReturnType<typeof import('./fleet').fleetFrame>;
   /** Smashed fronts: where the car went in, which way it was facing, and how long ago (s). */
   crashes?: { x: number; z: number; yaw: number; age: number }[];
   /** Pedestrians (patrol map only). */
@@ -656,6 +659,8 @@ export type Frame = {
   litter?: World['litter'];
   /** Extra suspects, same order as `world.extras` (missing when the call has none). */
   extras?: Frame['driver'][];
+  /** Faces and gestures of the medics, firefighters, handler and passers-by, by name (see `others.ts`). */
+  acting?: Record<string, import('./othersActing').OtherFrame>;
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
   k9?: { dog: { pos: Vec3; yaw: number; mode: K9Mode; item?: string }; handler: { pos: Vec3; yaw: number } };
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
@@ -677,6 +682,8 @@ export type Frame = {
     out?: number;
     own?: true;
   }[];
+  /** Fire running along the ground (`fireLines.ts`): x, z and how high it burns, over and over. */
+  fireLines?: number[];
   /**
    * The fire department (see `fireCrew.ts`). `crew` while they are only on their way: how many bodies to
    * have ready. What somebody is doing is a name and how long they have been at it (`crewPose`).
@@ -724,6 +731,8 @@ export type Vehicle = {
   flats?: number;
   /** Seconds on flats for fleet repair or temporary civilian limp during a pursuit. */
   flatT?: number;
+  /** How beaten up a cruiser is from crashing, 0 to 1 (missing: not at all; see `fleet.ts`). */
+  wear?: number;
   /** Spike strips still in the car (a patrol car starts with two; missing means untouched). */
   strips?: number;
   /** World time an officer last opened the trunk (the lid stays up for TRUNK_OPEN_S). */
@@ -856,6 +865,8 @@ export type Walker = {
 };
 
 export type World = {
+  /** Faces and gestures of everyone who is neither a suspect nor a bystander, by name (see `others.ts`). */
+  acting?: Record<string, import('./others').OtherBody>;
   /** Pieces of the call's scene that acts have changed, by id. Replaced, never edited: frames share it. */
   pieces?: Readonly<Record<string, PieceState>>;
   /** Things people put down or dropped. Replaced, never edited. */
@@ -894,6 +905,8 @@ export type World = {
   brainAt?: number;
   /** Spike strips lying on the road (missing until one is laid). */
   strips?: Strip[];
+  /** Fleet services' drone and the crate it leaves, once asked for (see `fleet.ts`). */
+  fleet?: import('./fleet').Fleet;
   /** The pursuit this patrol has been asked to help stop, once there is one. */
   pursuit?: Pursuit;
   /** Fronts a car has gone into this shift (they stay smashed until the shift ends). */
@@ -960,6 +973,7 @@ export type World = {
   ems?: EmsCall;
   /** Things alight or smoking, what has been shot at, and the fire department once it is called. */
   fires?: Fire[];
+  fireLines?: import('./fireLines').FireLine[];
   fireWatch?: FireWatch;
   fireCrew?: FireCrew;
   smoke?: import('./smoke').Smoke;

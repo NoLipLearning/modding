@@ -91,6 +91,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, k)),
     // Things that lie where they are: passed through as they stand.
     ...(a.strips ? { strips: a.strips } : {}),
+    ...(a.fleet ? { fleet: lerpFleet(a.fleet, b.fleet, k) } : {}),
     ...(a.crashes ? { crashes: a.crashes.map((c) => ({ ...c, age: c.age + (t - a.t) })) } : {}),
     ...(a.cars
       ? {
@@ -131,11 +132,27 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
       : {}),
     ...(a.pieces ? { pieces: a.pieces } : {}),
     ...(a.litter ? { litter: a.litter } : {}),
+    ...(a.acting ? { acting: a.acting } : {}),
     ...(a.ems ? { ems: lerpEms(a.ems, b.ems, k) } : {}),
     ...(a.k9 ? { k9: a.k9 } : {}),
     ...(a.critters ? { critters: a.critters } : {}),
     ...(a.fires ? { fires: a.fires } : {}),
+    ...(a.fireLines ? { fireLines: a.fireLines } : {}),
     ...(a.fireCrew ? { fireCrew: lerpCrew(a.fireCrew, b.fireCrew, k) } : {}),
+  };
+}
+
+function lerpFleet(
+  a: NonNullable<Frame['fleet']>,
+  b: Frame['fleet'],
+  k: number,
+): NonNullable<Frame['fleet']> {
+  return {
+    ...a,
+    drones: a.drones.map((d) => {
+      const n = b?.drones.find((x) => x.kind === d.kind);
+      return n ? { ...d, pos: lv(d.pos, n.pos, k), yaw: d.yaw + wrapAngle(n.yaw - d.yaw) * k } : d;
+    }),
   };
 }
 
