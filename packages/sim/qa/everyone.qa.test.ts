@@ -12,6 +12,7 @@ import {
   type World,
 } from '../src/index';
 import type { Vec3 } from '@ci/shared';
+import { hitCivilian } from '../src/combat';
 import { eyeOf } from '../src/player';
 import { raycast } from '../src/raycast';
 import { P } from '../src/ragdoll/body';
@@ -40,23 +41,7 @@ const SLOT: Record<Tool, number> = {
 };
 
 /** Gaps nobody has closed yet. Closing one makes its check fail: delete the line. */
-const KNOWN: { who: string; tools: readonly Tool[]; why: string }[] = [
-  { who: 'passer-by', tools: ['spray', 'punch', 'shove'], why: 'only bullets and probes find them' },
-  { who: 'medic', tools: ['spray', 'punch', 'shove'], why: 'only bullets and probes find them' },
-  { who: 'firefighter', tools: ['spray', 'punch', 'shove'], why: 'only bullets and probes find them' },
-  {
-    who: 'partner',
-    tools: ['beanbag', 'spray', 'shove'],
-    why: 'partners take rounds, probes and fists',
-  },
-  {
-    who: 'Unit 14',
-    tools: ['beanbag', 'spray', 'shove'],
-    why: 'partners take rounds, probes and fists',
-  },
-  { who: 'K9 dog', tools: ['spray', 'punch', 'shove'], why: 'only bullets, probes and cars find him' },
-  { who: 'K9 handler', tools: ['spray', 'punch', 'shove'], why: 'only bullets and probes find them' },
-];
+const KNOWN: { who: string; tools: readonly Tool[]; why: string }[] = [];
 
 type Someone = { pos: Vec3; hp?: number };
 /** `state` is what they are doing in one word; `aimed` is how a ray that finds them reads; `high` is where to aim (m). */
@@ -243,7 +228,11 @@ function use(tool: Tool, c: Case): { did: boolean; text: string } {
   if (tool === 'car') run(w, 1.2, { move: { x: 0, z: 1 } });
   else {
     step(w, { ...emptyInput(w), ...aim(), fire: tool !== 'shove', shove: tool === 'shove' });
-    run(w, 0.8, aim());
+    // Somebody on their way somewhere is still in reach when the fist gets there.
+    for (let n = 0; n < 24; n++) {
+      if (tool === 'punch' && n < 10) stand();
+      step(w, { ...emptyInput(w), ...aim() });
+    }
   }
   const hurt = was.hp !== undefined && who.hp !== undefined && who.hp < was.hp - 0.5;
   const fell = c.state() !== was.state && ['down', 'tased', 'prone', 'kneeling', 'out'].includes(c.state());
@@ -396,4 +385,100 @@ describe.each(FALLERS)('goes down as a limp body: %s', (who) => {
     // Lying on the floor, or draped over whatever they landed on.
     expect(b, `${who} is still upright`).toBeLessThan(0.5);
   });
+});
+
+/** What hands and spray do to everybody who is not a suspect. A rioter keeps his own rules (`horde.qa`). */
+const HANDLED = LIMP.filter((p) => p !== 'rioter' && !p.includes('suspect'));
+describe.each(HANDLED)('hands on: %s', (who) => {
+  const isDown = (c: Case) => ['down', 'out'].includes(c.state());
+
+  test('a shove sends them stumbling, a second one puts them on their back, and they get up', () => {
+    const c = PEOPLE[who]!();
+    const id = c.aimed!;
+    const from = { ...c.who.pos };
+    hitWith(c, 'shove');
+    expect(c.w.frames.at(-1)!.reels?.[id], 'not stumbling').toBeDefined();
+    expect(isDown(c)).toBe(false);
+    run(c.w, 1);
+    expect(Math.hypot(c.who.pos.x - from.x, c.who.pos.z - from.z)).toBeGreaterThan(0.4);
+    hitWith(c, 'shove');
+    expect(isDown(c), 'still up after the second').toBe(true);
+    expect(limp(c), 'posed, not limp').not.toBeNull();
+    run(c.w, 9);
+    expect(isDown(c), 'never got up').toBe(false);
+  });
+
+  test('pepper spray: hands over their eyes, blundering about, and then they are fine', () => {
+    const c = PEOPLE[who]!();
+    const id = c.aimed!;
+    use('spray', c);
+    let blind = 0;
+    let far = 0;
+    let last = { ...c.who.pos };
+    for (let n = 0; n < 30 * 12; n++) {
+      step(c.w, emptyInput(c.w));
+      if (c.w.frames.at(-1)!.reels?.[id]?.[2]) blind++;
+      const moved = Math.hypot(c.who.pos.x - last.x, c.who.pos.z - last.z);
+      expect(moved, 'jumped').toBeLessThan(0.6);
+      far += moved;
+      last = { ...c.who.pos };
+    }
+    expect(blind).toBeGreaterThan(15);
+    expect(far).toBeGreaterThan(0.3);
+    expect(c.w.frames.at(-1)!.reels?.[id]).toBeUndefined();
+    expect(isDown(c)).toBe(false);
+  });
+});
+
+/** One use of a hand, with no wait after it. */
+function hitWith(c: Case, tool: 'shove'): void {
+  const o = c.w.officers[0]!;
+  o.weapon = 0;
+  o.pos = { x: c.who.pos.x, y: c.who.pos.y, z: c.who.pos.z + 0.8 };
+  step(c.w, { ...emptyInput(c.w), yaw: 0, [tool]: true });
+}
+
+describe.each(HANDLED.filter((p) => p !== 'partner' && p !== 'Unit 14'))('shot in the leg: %s', (who) => {
+  test('down, then up again, limping, with a trail of blood behind them', () => {
+    const c = PEOPLE[who]!();
+    const { w } = c;
+    const id = c.aimed!;
+    const seen = w.events.length;
+    hitCivilian(w, id, 'leg', 30, 'officer', 'pistol', { part: 9, dir: { x: 0, y: 0, z: 1 } });
+    expect(c.state()).toBe('down');
+    run(w, 12);
+    expect(c.state(), 'never got up').not.toBe('down');
+    const civ = w.civilians.find((x) => x.id === id);
+    expect(civ ? civ.sore : w.frames.at(-1)!.limps?.[id]).toBe('R');
+    for (let n = 0; n < 60; n++) {
+      c.who.pos.x += 0.05;
+      step(w, emptyInput(w));
+    }
+    expect(w.events.slice(seen).some((e) => e.type === 'drip')).toBe(true);
+  });
+
+  test('once is luck: a second round and they stay there', () => {
+    const c = PEOPLE[who]!();
+    const round = () =>
+      hitCivilian(c.w, c.aimed!, 'leg', 30, 'officer', 'pistol', { part: 9, dir: { x: 0, y: 0, z: 1 } });
+    round();
+    run(c.w, 1);
+    round();
+    run(c.w, 12);
+    expect(c.state()).toBe('down');
+  });
+});
+
+test('the K9 runs from a shove and from spray, and a punch only knocks him over', () => {
+  for (const tool of ['shove', 'spray'] as const) {
+    const c = PEOPLE['K9 dog']!();
+    use(tool, c);
+    expect(c.w.k9!.bolt, tool).toBeDefined();
+    expect(c.w.k9!.down, tool).toBeUndefined();
+  }
+  const c = PEOPLE['K9 dog']!();
+  use('punch', c);
+  expect(c.w.events.some((e) => e.type === 'k9Hit' && e.by === 'punch')).toBe(true);
+  run(c.w, 8);
+  expect(c.w.k9!.down).toBeUndefined();
 });

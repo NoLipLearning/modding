@@ -1,10 +1,11 @@
-import type { Vec3 } from '@ci/shared';
+import { heightAt, type Vec3 } from '@ci/shared';
 import { HANDLER, dropPerson } from './bodies';
 import { hitCivilian } from './combat';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { SHOT_YELPS, painOf, yelp } from './driver/yelps';
 import { officerFistsOf } from './fists';
 import { officerFalls } from './officerDown';
+import { limping } from './officerWounds';
 import { collide } from './player';
 import { OFF_CAR_S, limpNearCars, onCar } from './limpCars';
 import { P, SUBSTEPS, TICK, type Ragdoll } from './ragdoll/body';
@@ -49,12 +50,21 @@ export const CAR_HIT = {
 } as const;
 
 /** Somebody knocked off balance: carried along at (vx, vz) and dying down until `until`. */
-export type Reel = { at: number; until: number; vx: number; vz: number };
+export type Reel = {
+  at: number;
+  until: number;
+  vx: number;
+  vz: number;
+  /** How long the whole stumble is (s). */
+  secs: number;
+  /** Pepper spray: blundering about with their hands over their eyes (see `handsOn.ts`). */
+  blind?: { way: number; x: number; z: number; trips?: true };
+};
 
 const H = TICK / SUBSTEPS;
 
 type Kind = 'suspect' | 'civ' | 'walker' | 'medic' | 'fire' | 'officer' | 'handler';
-type OnFoot = { id: string; kind: Kind; i: number; pos: Vec3 };
+export type OnFoot = { id: string; kind: Kind; i: number; pos: Vec3 };
 
 const onFeet = (d: Driver): boolean =>
   !d.ragdoll && !['in_car', 'exiting', 'prone', 'down'].includes(d.state);
@@ -62,7 +72,8 @@ const onFeet = (d: Driver): boolean =>
 /** Everybody standing out in the open, by the id a round finds them by (`suspect:0` and `officer:0` too). */
 export function onFoot(world: World): OnFoot[] {
   const out: OnFoot[] = [];
-  const add = (kind: Kind, i: number, id: string, pos: Vec3) => pos.y < 0.9 && out.push({ kind, i, id, pos });
+  const add = (kind: Kind, i: number, id: string, pos: Vec3) =>
+    pos.y - heightAt(world.level, pos.x, pos.z) < 0.9 && out.push({ kind, i, id, pos });
   if (!world.opts.patrol)
     [world.driver, ...world.extras].forEach((d, i) => onFeet(d) && add('suspect', i, `suspect:${i}`, d.pos));
   world.civilians.forEach((c, i) => c.state !== 'gone' && c.state !== 'down' && add('civ', i, c.id, c.pos));
@@ -167,12 +178,21 @@ function note(
 }
 
 /** Knocks somebody off balance. For a car's tap, and for anything else that shoves people. */
-export function reel(world: World, id: string, dir: { x: number; z: number }, speed: number): void {
+export function reel(
+  world: World,
+  id: string,
+  dir: { x: number; z: number },
+  speed: number,
+  secs: number = CAR_HIT.reel,
+): void {
   const old = world.reels?.[id];
+  // Blind already: a push makes no odds to somebody who is all over the place.
+  if (old?.blind && old.until > world.t) return;
   const at = old && old.until > world.t ? old.at : world.t;
   (world.reels ??= {})[id] = {
     at,
-    until: world.t + CAR_HIT.reel,
+    until: world.t + secs,
+    secs,
     vx: dir.x * speed,
     vz: dir.z * speed,
   };
@@ -201,6 +221,7 @@ function stepReels(world: World): void {
   if (!world.reels) return;
   const up = new Map(onFoot(world).map((p) => [p.id, p]));
   for (const [id, r] of Object.entries(world.reels)) {
+    if (r.blind) continue;
     const p = up.get(id);
     if (!p || world.t >= r.until) {
       delete world.reels[id];
@@ -374,7 +395,8 @@ export function updateCarHits(world: World): void {
 
 /** For the picture: how long each has been reeling, and how much of it is left (1 to 0). */
 export function reelFrame(world: World): Pick<Frame, 'reels' | 'limps'> {
-  const limps = Object.entries(world.limps ?? {}).map(([id, l]) => [id, l.leg] as const);
+  const limps: [string, 'L' | 'R'][] = Object.entries(world.limps ?? {}).map(([id, l]) => [id, l.leg]);
+  world.officers.forEach((o, i) => limping(o) && limps.push([`officer:${i}`, 'R']));
   return { ...(limps.length ? { limps: Object.fromEntries(limps) } : {}), ...reelsNow(world) };
 }
 function reelsNow(world: World): Pick<Frame, 'reels'> {
@@ -384,7 +406,11 @@ function reelsNow(world: World): Pick<Frame, 'reels'> {
     reels: Object.fromEntries(
       Object.entries(world.reels).map(([id, r]) => [
         id,
-        [cm(world.t - r.at), cm(Math.max(0, (r.until - world.t) / CAR_HIT.reel))],
+        [
+          cm(world.t - r.at),
+          cm(Math.min(1, Math.max(0, (r.until - world.t) / r.secs))),
+          ...(r.blind ? [1 as const] : []),
+        ] as [number, number, 1?],
       ]),
     ),
   };

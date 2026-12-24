@@ -141,6 +141,8 @@ export function hurtDog(
     delete k.bolt;
     k.phase = 'result';
   }
+  // A punch: he picks himself up. Nobody has to be told to stop shooting.
+  if (by === 'punch') return;
   if (!k.outcry || (dead && !k.outcry.dead)) k.outcry = { at: world.t, dead };
   if (by === 'car') k.outcry.asked = true;
 }

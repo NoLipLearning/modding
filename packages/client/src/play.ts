@@ -142,6 +142,9 @@ import { CAPTION_PX, GORE_AMOUNT, type Settings } from './settings';
 import { frameOf, isOut, partnerEye, watchTarget } from './watch';
 
 /** Recorded suspect voices (sfx/index.json): which ones play when a suspect is shot, or hit. */
+/** The number after `kind` in an id like `medic:1`, or -1. */
+const numbered = (id: string, kind: string): number =>
+  id.startsWith(kind) ? Number(id.slice(kind.length)) : -1;
 const SHOT_VOICES = ['shot_gasp', 'shot_cry', 'pain_deep_man', 'pain_high_voice'];
 const HIT_VOICES = ['hit_grunt_light', 'hit_grunt_heavy', 'hit_yelp_sharp', 'punch_taken'];
 
@@ -989,6 +992,15 @@ export function createPlay(d: PlayDeps) {
       case 'civilianHit': {
         const c = w.civilians.find((x) => x.id === e.id) ?? w.walkers[walkerIndex(e.id)];
         if (c) sfx.thud({ ...c.pos, y: 1 });
+        // Bystanders have words for it. Everybody else screams.
+        const p =
+          c && 'state' in c
+            ? undefined
+            : (c ??
+              w.ems?.medics[numbered(e.id, 'medic:')] ??
+              (e.weapon === 'pistol' ? w.fireCrew?.men[numbered(e.id, 'fire:')] : undefined) ??
+              (e.id === 'k9:handler' ? w.k9?.handler : undefined));
+        if (p && !e.dead) sfx.voice(SHOT_VOICES, { ...p.pos, y: 1 }, 0.95, 0.1, voicePick(e.id));
         break;
       }
       case 'shot':

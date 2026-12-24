@@ -121,13 +121,24 @@ export function reelPose(
   out: number[],
   seed: number,
   t: number,
-  reel: readonly [since: number, left: number],
+  reel: readonly [since: number, left: number, blind?: 1],
 ): void {
-  const [since, left] = reel;
+  const [since, left, blind] = reel;
   const amt = Math.min(1, since / 0.08) * Math.sqrt(clamp(left, 0, 1));
   if (amt <= 0) return;
   // Faster than somebody who is only unsteady: they have a moment to save it.
   staggerPose(out, seed, t * 1.9, amt);
+  if (blind) {
+    // Bent over with the heels of both hands in their eyes, rubbing, coughing.
+    const k = Math.min(1, since / 0.25) * Math.min(1, left * 1.5);
+    const rub = 0.16 * Math.sin(t * 11 + seed);
+    const to = [-2.3, 0.4 + rub, -2.05, -2.3, -0.4 + rub, -2.05];
+    for (let i = 0; i < 6; i++) out[6 + i]! += (to[i]! - out[6 + i]!) * k;
+    const cough = Math.max(0, Math.sin(t * 2.3 + seed)) * Math.sin(t * 17);
+    out[2]! += k * (0.3 + 0.1 * cough);
+    out[4]! += k * (0.22 + 0.08 * cough);
+    return;
+  }
   const whip = Math.exp(-since / 0.16) * amt;
   out[2]! -= 0.65 * whip;
   out[4]! += 0.55 * whip;

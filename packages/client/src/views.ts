@@ -382,7 +382,7 @@ const shaking = (z?: TasedFrame): { tased?: number } => (z ? { tased: z.for } : 
 export const reeled = (
   f: Frame,
   id: string | undefined,
-): { reel?: readonly [number, number]; limp?: 'L' | 'R' } => {
+): { reel?: readonly [number, number, 1?]; limp?: 'L' | 'R' } => {
   const r = id === undefined ? undefined : f.reels?.[id];
   const l = id === undefined ? undefined : f.limps?.[id];
   return { ...(r ? { reel: r } : {}), ...(l ? { limp: l } : {}) };

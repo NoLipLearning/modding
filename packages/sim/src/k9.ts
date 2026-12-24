@@ -1,5 +1,6 @@
 import { dist2d, type Vec3, type Zone } from '@ci/shared';
-import { FALLS, HANDLER, dropPerson, hitAgain, type Blow } from './bodies';
+import { getsUp } from './bleed';
+import { FALLS, HANDLER, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { K9_HINT, makeBrain, type Brain } from './brain';
 import { officerSay, radio } from './mission';
 import { isCrisis, updateCalm, type K9Calm } from './k9Calm';
@@ -312,7 +313,7 @@ export function shootHandler(
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: keyof typeof FALLS | 'taser',
+  weapon: Weapon,
   blow?: Blow,
 ): void {
   const h = world.k9?.handler;
@@ -323,7 +324,7 @@ export function shootHandler(
     zone,
     blow,
     dead,
-    up: weapon !== 'pistol' && !dead,
+    up: getsUp(world, HANDLER, zone, weapon, dead, blow),
   });
   h.down = true;
   world.events.push({ t: world.t, type: 'civilianHit', id: HANDLER, zone, dead, by, weapon });

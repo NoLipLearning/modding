@@ -1,4 +1,5 @@
-import { FALLS, clearPerson, dropPerson, hitAgain, type Blow } from './bodies';
+import { getsUp } from './bleed';
+import { FALLS, clearPerson, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { POSES } from './skeleton';
 import { planLane, walkInPoint, type Lane } from './backup';
@@ -472,7 +473,7 @@ export function shootMedic(
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'car',
+  weapon: Weapon,
   blow?: Blow,
 ): void {
   const e = world.ems;
@@ -481,19 +482,21 @@ export function shootMedic(
   const dead = blow?.dead ?? dmg >= 60;
   if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, { blow, by, dead });
   const first = !e.medics.some((x) => x.down);
-  // Knocked down by a car and still alive: up again, and back to work.
-  const up = weapon === 'car' && !dead;
+  // Knocked down and still in one piece: up again, and back to work.
+  const up = getsUp(world, `medic:${i}`, zone, weapon, dead, blow);
   dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead, up });
   m.down = true;
   if (!up) m.path = [];
   m.pose = POSES.down.slice();
   m.blend = POSES.down.slice();
   world.events.push({ t: world.t, type: 'civilianHit', id: `medic:${i}`, zone, dead, by, weapon });
-  if (!first || weapon === 'car') return;
+  if (!first || (up && weapon !== 'pistol')) return;
   const other = e.medics.find((x) => !x.down && !x.gone);
   if (other) {
-    other.path = [];
-    other.act = 'stand';
+    if (!up) {
+      other.path = [];
+      other.act = 'stand';
+    }
     medicSay(world, world.rng.pick(MEDIC_SHOT));
   }
   if (by === 'officer')
