@@ -20,7 +20,7 @@ import { loadCityModel, loadStreetProp } from './assets';
 import { buildCar, type CarParams, type CarView } from './car';
 import { buildInterior } from './interiorView';
 import { buildWorldDetail } from './worldDetail';
-import { mesh, noiseTex, std } from './materials';
+import { GROUND_ORDER, mesh, noiseTex, std } from './materials';
 import { Batch } from './batch';
 import { buildItem } from './itemModels';
 import { lyingLongGun } from './worldLongGuns';
@@ -69,6 +69,12 @@ const DEFAULT_ENV: LevelEnv = {
  * came out green in blocks.
  */
 const UNDER = { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 } as const;
+
+/** Lays a sheet of the level's own ground flat; it is drawn before the layers on it and everything else. */
+const lay = (sheet: THREE.Mesh): void => {
+  sheet.rotation.x = -Math.PI / 2;
+  sheet.renderOrder = GROUND_ORDER;
+};
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -150,6 +156,7 @@ export function buildLevelView(
     cam.near = 1;
     cam.far = 260;
     moon.shadow.mapSize.set(2048, 2048);
+    // Less than this brings the shadow a little nearer to the feet, and dotted stripes on every sunlit wall.
     moon.shadow.bias = -0.0006;
     root.add(moon.target);
   }
@@ -167,28 +174,31 @@ export function buildLevelView(
   } else if ((level.ground ?? 'route') === 'route') {
     const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
     grassMap.repeat.set(60, 60);
-    mesh(
-      new THREE.PlaneGeometry(320, 320),
-      toonUnique({ map: grassMap, roughness: 1, color: 0x9aa08f, ...UNDER }),
-      V(0, -0.01, 30),
-      root,
-      false,
-    ).rotation.x = -Math.PI / 2;
+    lay(
+      mesh(
+        new THREE.PlaneGeometry(320, 320),
+        toonUnique({ map: grassMap, roughness: 1, color: 0x9aa08f, ...UNDER }),
+        V(0, -0.01, 30),
+        root,
+        false,
+      ),
+    );
     const roadMap = noiseTex(44, 44, 46, 34, 512, 40, maxAniso);
     roadMap.repeat.set(2, 50);
-    mesh(
-      new THREE.PlaneGeometry(8.4, 260),
-      toonUnique({ map: roadMap, roughness: 0.92, color: 0xb8b8b8 }),
-      V(0, 0, 30),
-      root,
-      false,
-    ).rotation.x = -Math.PI / 2;
+    lay(
+      mesh(
+        new THREE.PlaneGeometry(8.4, 260),
+        toonUnique({ map: roadMap, roughness: 0.92, color: 0xb8b8b8 }),
+        V(0, 0, 30),
+        root,
+        false,
+      ),
+    );
     const gravelMap = noiseTex(58, 54, 48, 60, 256, 0, maxAniso);
     gravelMap.repeat.set(2, 80);
     const gravel = toonUnique({ map: gravelMap, roughness: 1, color: 0x9a958c });
     for (const sx of [-1, 1])
-      mesh(new THREE.PlaneGeometry(2.6, 260), gravel, V(sx * 5.5, 0.002, 30), root, false).rotation.x =
-        -Math.PI / 2;
+      lay(mesh(new THREE.PlaneGeometry(2.6, 260), gravel, V(sx * 5.5, 0.002, 30), root, false));
     // Painted lines are textured strips: mip-mapping fades them with distance instead of aliasing.
     const line = (dash: boolean, hex: number, x: number, z0: number, z1: number) => {
       const len = z1 - z0;
@@ -220,13 +230,15 @@ export function buildLevelView(
     // Hill country is all leaf litter lying on this: lower and in smaller squares there, or it shows
     // through the leaves in big dark patches.
     const under = level.terrain ? { y: -0.05, n: 40 } : { y: -0.01, n: 1 };
-    mesh(
-      new THREE.PlaneGeometry(size, size, under.n, under.n),
-      toonUnique({ map: lot, roughness: 1, color: 0x6f9a68, ...UNDER }),
-      V((level.bounds.minX + level.bounds.maxX) / 2, under.y, (level.bounds.minZ + level.bounds.maxZ) / 2),
-      root,
-      false,
-    ).rotation.x = -Math.PI / 2;
+    lay(
+      mesh(
+        new THREE.PlaneGeometry(size, size, under.n, under.n),
+        toonUnique({ map: lot, roughness: 1, color: 0x6f9a68, ...UNDER }),
+        V((level.bounds.minX + level.bounds.maxX) / 2, under.y, (level.bounds.minZ + level.bounds.maxZ) / 2),
+        root,
+        false,
+      ),
+    );
     const hill = hillGeometry(level);
     if (hill) {
       const land = mesh(
@@ -646,20 +658,24 @@ function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
     map.needsUpdate = true;
     const cx = (a.minX + a.maxX) / 2;
     const cz = (a.minZ + a.maxZ) / 2;
-    mesh(
-      new THREE.PlaneGeometry(w, d),
-      toonUnique({
-        map,
-        roughness: 0.95,
-        // Asphalt is built for lamplight; in sunlight the same dark mix reads as black, so it greys up by day.
-        color: slabs
-          ? 0x96948e
-          : new THREE.Color(L.color).multiplyScalar(s.kind === 'road' ? 1 + (1 - litLevel()) * DAY_ROAD : 1),
-      }),
-      V(cx, L.y, cz),
-      root,
-      false,
-    ).rotation.x = -Math.PI / 2;
+    lay(
+      mesh(
+        new THREE.PlaneGeometry(w, d),
+        toonUnique({
+          map,
+          roughness: 0.95,
+          // Asphalt is built for lamplight; in sunlight the same dark mix reads as black, so it greys up by day.
+          color: slabs
+            ? 0x96948e
+            : new THREE.Color(L.color).multiplyScalar(
+                s.kind === 'road' ? 1 + (1 - litLevel()) * DAY_ROAD : 1,
+              ),
+        }),
+        V(cx, L.y, cz),
+        root,
+        false,
+      ),
+    );
     if (s.kind !== 'road') continue;
     // Back lanes (under 7 m) and unnamed joining pieces get no centre line.
     if (!s.name || Math.min(w, d) < 7) continue;

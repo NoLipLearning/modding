@@ -7,6 +7,7 @@ import {
   sceneChoices,
   sceneHasCall,
   seatOf,
+  commandTarget,
   someoneInView,
   type World,
 } from '@ci/sim';
@@ -14,7 +15,6 @@ import { shownClock } from '../render/timeOfDay';
 import { keyLabel, type Action, type KeyMap } from '../keys';
 import { W, H } from '../render/renderer';
 import { drawPrompt } from './prompt';
-import { fs } from './scale';
 
 export type HintId =
   | 'ammo'
@@ -93,7 +93,9 @@ export function hintsNow(w: World, notesOpen: boolean): HintId[] {
   if (d.state === 'cuffed' && !searched && near < 3 && !watching) out.push('search');
   if (canClear(w) && (d.state === 'cuffed' ? searched : w.t > 20) && w.t > 8) out.push('codeFour');
   if (!o.fl && isDark(w) && w.t > 3) out.push('light');
-  if (someoneInView(w) && near < 12 && !watching) out.push('talk');
+  // Nobody chats with the dead, unless somebody else is standing there.
+  const answers = d.hp > 0 || commandTarget(w).kind === 'civilian';
+  if (answers && someoneInView(w) && near < 12 && !watching) out.push('talk');
   if (!notesOpen && w.events.some((e) => e.type === 'note')) out.push('notes');
   return out;
 }
@@ -197,8 +199,10 @@ export function createHints(store: HintStore) {
 }
 export type Hints = ReturnType<typeof createHints>;
 
-/** A key cap and a word, under the crosshair (`above`: clear of a prompt there), on the prompt plate every key prompt uses. */
-export function drawHint(ctx: CanvasRenderingContext2D, h: Hint, above = H): void {
-  const y = Math.min(H / 2 + 74, above - fs(46));
+/**
+ * A key cap and a word on the prompt plate every key prompt uses, low on the screen at `y`: under the
+ * crosshair it lay across the mouth of whoever you were talking to.
+ */
+export function drawHint(ctx: CanvasRenderingContext2D, h: Hint, y = H - 156): void {
   drawPrompt(ctx, [{ key: h.key, text: h.text }], W / 2, y, { size: 17 });
 }

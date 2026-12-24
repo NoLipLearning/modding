@@ -171,9 +171,9 @@ function cab(k: Kit): void {
     // Its two seats, high ones.
     const sx = s * 0.46;
     k.box('dark', 0.46, 0.34, 0.44, sx, 0.68, 1.12);
-    k.box('seat', 0.5, 0.12, 0.5, sx, 0.88, 1.16);
-    k.box('seat', 0.48, 0.66, 0.11, sx, 1.24, 0.9, -0.1);
-    k.box('seat', 0.28, 0.18, 0.09, sx, 1.68, 0.86, -0.1);
+    k.box('seat', 0.5, 0.12, 0.5, sx, 0.85, 1.2);
+    k.box('seat', 0.48, 0.66, 0.11, sx, 1.22, 0.95, -0.1);
+    k.box('seat', 0.28, 0.18, 0.09, sx, 1.66, 0.9, -0.1);
   }
   // Roof, floor, and the wall behind with the way through to the back.
   k.box('white', CW * 2 - 0.04, 0.06, 1.12, 0, 2.125, 1.08);
@@ -185,10 +185,10 @@ function cab(k: Kit): void {
   k.put(
     'dark',
     new THREE.TorusGeometry(0.19, 0.02, 7, 20),
-    new THREE.Matrix4().makeRotationX(-0.45).setPosition(0.46, 1.3, 1.6),
+    new THREE.Matrix4().makeRotationX(0.42).setPosition(0.46, 1.42, 1.55),
   );
-  k.strut('dark', V(0.46, 1.3, 1.6), V(0.46, 1.16, 1.8), 0.05, 0.05);
-  k.box('dark', 0.36, 0.03, 0.03, 0.46, 1.3, 1.6, -0.45);
+  k.strut('dark', V(0.46, 1.42, 1.55), V(0.46, 1.3, 1.8), 0.05, 0.05);
+  k.box('dark', 0.36, 0.03, 0.03, 0.46, 1.42, 1.55, 0.42);
   k.box('clear', 0.26, 0.07, 0.01, 0.46, 1.27, 1.705);
   k.box('dark', 0.26, 0.4, 0.4, 0, 1.0, 1.62);
   k.box('screen', 0.2, 0.13, 0.012, 0, 1.33, 1.7, -0.3);

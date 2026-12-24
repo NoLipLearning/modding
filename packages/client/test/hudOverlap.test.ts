@@ -167,6 +167,31 @@ describe('HUD words never print over each other', () => {
     expect([...bad]).toEqual([]);
   });
 
+  // Seen in the call photos (Dec 24): "Not yet: the suspect isn't cuffed" printed over the list of things to say.
+  test.each(['code four', 'two hands'])('a refusal (%s) keeps off the talk list', (what) => {
+    let lists = 0;
+    for (const id of ['traffic-stop', 'slumped-driver', 'test-drive', 'stuck-at-crossing', 'noise-complaint'])
+      for (const t of [2.8, 12.4, 17.2]) {
+        const w = world(id, t);
+        const why = "Not yet: the suspect isn't cuffed, helped or gone";
+        if (what === 'code four') w.mission.refused = { t: w.t, why };
+        else w.officer.refused = { t: w.t, why };
+        const wheel = createWheel();
+        wheel.quick.update(w, 0.4);
+        const all = words(w, { wheel });
+        const no = pick(all, /Not yet/);
+        if (all.some((x) => x.s === 'Scroll to pick')) lists++;
+        expect(
+          hits(
+            no,
+            all.filter((x) => !no.includes(x)),
+          ),
+          `${id} ${t}`,
+        ).toEqual([]);
+      }
+    expect(lists).toBeGreaterThan(2);
+  });
+
   test('big text: what has room keeps its size', () => {
     setTextScale(1.5);
     const all = words(world('traffic-stop', 1), {});

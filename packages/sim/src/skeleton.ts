@@ -69,6 +69,11 @@ export function hipHeight(posed: number): number {
 export const seatHips = (metres: number): number =>
   POSED_LYING + ((metres / BODY_SCALE + 0.07 - LYING) * (POSED_STAND - POSED_LYING)) / (STAND - LYING);
 
+/** The top of a car's seat above where the car stands (m): what is drawn, and what people sit on. */
+export const CAR_SEAT = 0.49;
+/** The `hipsY` of anyone in a car. The short-legged body (Dec 9) had been left sunk through the seat to its chin. */
+export const CAR_HIPS = seatHips(CAR_SEAT);
+
 const BASE: Record<PoseKey, number> = {
   hipsY: 0.97,
   hipsRX: 0,
@@ -108,14 +113,29 @@ export const POSES = {
   }),
   agitated: pose({ shLx: -0.35, shLz: 0.35, elL: -1.1, shRx: -0.4, shRz: -0.35, elR: -1.0, spineX: 0.05 }),
   // Short legs stick out in front of the seat and the arms tuck in, so nothing pokes through a car door.
+  /** In a car, both hands on the wheel (`WHEEL` in the client's civilianTrim.ts). */
   sit: pose({
-    hipsY: 0.68,
+    hipsY: CAR_HIPS,
     shLx: -0.95,
-    shLz: -0.8,
-    elL: -0.55,
+    shLz: -0.45,
+    elL: -0.75,
     shRx: -0.95,
-    shRz: 0.8,
-    elR: -0.55,
+    shRz: 0.45,
+    elR: -0.75,
+    hipLx: -1.45,
+    kneeL: 0.1,
+    hipRx: -1.45,
+    kneeR: 0.1,
+  }),
+  /** In a car's other seat, hands in the lap. */
+  ride: pose({
+    hipsY: CAR_HIPS,
+    shLx: -0.55,
+    shLz: -0.4,
+    elL: -0.15,
+    shRx: -0.55,
+    shRz: 0.4,
+    elR: -0.15,
     hipLx: -1.45,
     kneeL: 0.1,
     hipRx: -1.45,
@@ -123,22 +143,22 @@ export const POSES = {
   }),
   /** At the wheel with the window-side hand up: the man in the rail truck. */
   sitHand: pose({
-    hipsY: 0.68,
+    hipsY: CAR_HIPS,
     shLx: -0.8,
     shLz: 1.9,
     elL: -0.8,
     shRx: -0.95,
-    shRz: 0.8,
-    elR: -0.55,
+    shRz: 0.45,
+    elR: -0.75,
     hipLx: -1.45,
     kneeL: 0.1,
     hipRx: -1.45,
     kneeR: 0.1,
   }),
   slump: pose({
-    hipsY: 0.68,
-    spineX: 0.42,
-    headX: 0.7,
+    hipsY: CAR_HIPS,
+    spineX: 0.16,
+    headX: 0.85,
     shLx: -0.5,
     shLz: 0.1,
     elL: -0.9,

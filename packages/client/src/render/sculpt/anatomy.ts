@@ -243,7 +243,9 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   else if (dHair < skin && dHair <= dBeard) out.slot = mz > 0.06 && my < 1.74 ? Slot.hairDim : Slot.hair;
   else if (dBeard < skin) out.slot = Slot.hair;
   else if (neck < dHead)
-    out.slot = y > 1.6 ? Slot.skin : Slot.flesh; // the root of the neck is inside the chest: only a wound shows it
+    // The underside of its root is inside the chest: only a wound shows it. Its back is skin, for that
+    // comes out of the collar when somebody bows their head right down.
+    out.slot = y > 1.6 || (z < -0.01 && Math.hypot(x, z + 0.01) > 0.04) ? Slot.skin : Slot.flesh;
   else {
     out.slot = Slot.skin;
     if (mz > 0.06) {

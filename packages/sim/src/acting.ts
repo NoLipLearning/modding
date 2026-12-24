@@ -13,7 +13,7 @@ import {
   type Angles,
   type MoveDef,
 } from './moveKit';
-import { forwardKinematics, pose, POSES } from './skeleton';
+import { CAR_HIPS, forwardKinematics, pose, POSES } from './skeleton';
 
 /**
  * Acted moves (Real Calls): whole-body acting for people in a car seat, on the ground, in cuffs or on
@@ -25,7 +25,7 @@ import { forwardKinematics, pose, POSES } from './skeleton';
 const ON_SILL: Angles = { shLx: 0, shLz: 1.75, elL: -1.3 };
 
 const SEAT_OUT = pose({
-  hipsY: 0.68,
+  hipsY: CAR_HIPS,
   spineX: 0.12,
   shLx: -0.7,
   shLz: 0.75,
@@ -138,7 +138,7 @@ const DEFS: Record<Move, MoveDef> = {
     keys: [
       [
         0,
-        seat({ spineX: 0.38, spineY: -0.95, headX: 0.42, headY: -0.45, shRx: -0.8, shRz: -0.55, elR: -0.6 }),
+        seat({ spineX: 0.28, spineY: -0.95, headX: 0.42, headY: -0.45, shRx: -0.8, shRz: -0.55, elR: -0.6 }),
       ],
     ],
     // Things get moved aside, with a look up for wherever it could be.
@@ -159,7 +159,7 @@ const DEFS: Record<Move, MoveDef> = {
         0,
         seat({
           spineX: 0.14,
-          headX: 0.5,
+          headX: 0.38,
           shLx: -0.78,
           shLz: -0.12,
           elL: -1.21,
@@ -243,8 +243,8 @@ const DEFS: Record<Move, MoveDef> = {
       [
         0,
         seat({
-          spineX: 0.2,
-          headX: 0.5,
+          spineX: 0.14,
+          headX: 0.38,
           headY: -0.08,
           shLx: -0.73,
           shLz: -0.12,

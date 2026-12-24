@@ -74,7 +74,8 @@ function watch(w: World, secs: number, before?: (i: number) => void): Record<str
 it('the stretcher keeps out of the ambulance, and the dog and his handler out of the cars', () => {
   const w = start('traffic-stop');
   const bad = watch(w, 85, (i) => i === 90 && issueCommand(w, 'ems'));
-  expect(w.ems?.phase).toBe('gone');
+  // The bot may have asked for a second ambulance by now, so not `phase`: the first one did its whole job.
+  expect(w.events.some((e) => e.type === 'emsLeft')).toBe(true);
   expect(bad.stretcher, 'seconds with the stretcher in something').toBeLessThan(3);
   expect(bad.k9, 'seconds with the K9 pair in a car').toBeLessThan(0.3);
 });

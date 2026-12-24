@@ -585,7 +585,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     const up = o.alive && !o.lying;
     h.gun.visible = o.alive && !o.seated && o.weapon !== 0;
     if (o.seated) {
-      h.applyPose(POSES.sit);
+      // Only whoever is on the left has a wheel to hold.
+      const yaw = h.root.rotation.y;
+      const car = (f.cars ?? []).find((c) => Math.hypot(c.pos.x - o.pos.x, c.pos.z - o.pos.z) < 1.7);
+      const across = car && (o.pos.x - car.pos.x) * Math.cos(yaw) - (o.pos.z - car.pos.z) * Math.sin(yaw);
+      h.applyPose(across !== undefined && across < 0 ? POSES.ride : POSES.sit);
       h.fitRoof(f.t, true);
       h.update(f.t);
       h.setFace(

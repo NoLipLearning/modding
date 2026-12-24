@@ -460,59 +460,67 @@
    }
   },
   {
-   "kind": "block",
+   "kind": "set",
    "pos": {
     "x": 12,
     "y": 0,
     "z": 5
    },
    "params": {
+    "model": "container",
     "w": 2.4,
     "h": 2.6,
     "d": 6,
-    "color": 9058858
+    "color": 9058858,
+    "text": "RIDGEVIEW"
    }
   },
   {
-   "kind": "block",
+   "kind": "set",
    "pos": {
     "x": 20,
     "y": 0,
     "z": 13
    },
    "params": {
+    "model": "container",
     "w": 6,
     "h": 2.6,
     "d": 2.4,
-    "color": 2771578
+    "color": 2771578,
+    "text": "RIDGEVIEW"
    }
   },
   {
-   "kind": "block",
+   "kind": "set",
    "pos": {
     "x": 30,
     "y": 0,
     "z": 4.5
    },
    "params": {
+    "model": "container",
     "w": 6,
     "h": 2.6,
     "d": 2.4,
-    "color": 3828282
+    "color": 3828282,
+    "text": "IMPORTS"
    }
   },
   {
-   "kind": "block",
+   "kind": "set",
    "pos": {
     "x": 30,
     "y": 2.6,
     "z": 4.5
    },
    "params": {
+    "model": "container",
     "w": 6,
     "h": 2.6,
     "d": 2.4,
-    "color": 9071146
+    "color": 9071146,
+    "text": "EXPORTS"
    }
   },
   {
@@ -520,7 +528,7 @@
    "pos": {
     "x": 30,
     "y": 1.4,
-    "z": 6
+    "z": 5.77
    },
    "params": {
     "w": 2.2,
@@ -532,13 +540,14 @@
    }
   },
   {
-   "kind": "block",
+   "kind": "set",
    "pos": {
     "x": 7,
     "y": 0,
     "z": 13
    },
    "params": {
+    "model": "woodCrate",
     "w": 1.4,
     "h": 1.3,
     "d": 1.4,
@@ -546,13 +555,14 @@
    }
   },
   {
-   "kind": "block",
+   "kind": "set",
    "pos": {
     "x": 25.5,
     "y": 0,
     "z": 8.5
    },
    "params": {
+    "model": "woodCrate",
     "w": 1.4,
     "h": 1.3,
     "d": 1.4,
@@ -560,13 +570,14 @@
    }
   },
   {
-   "kind": "block",
+   "kind": "set",
    "pos": {
     "x": 36,
     "y": 0,
     "z": 12.5
    },
    "params": {
+    "model": "woodCrate",
     "w": 2,
     "h": 2.4,
     "d": 1.4,
@@ -578,7 +589,7 @@
    "pos": {
     "x": 36,
     "y": 1.6,
-    "z": 12.5
+    "z": 11.74
    },
    "params": {
     "w": 1.8,

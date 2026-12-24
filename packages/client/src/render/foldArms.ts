@@ -25,12 +25,12 @@ const WAYS: Record<Folded, readonly [left: readonly [V3, V3] | null, right: read
   ],
   foldArms: [
     [
-      [0.26, -0.6, 0.97],
-      [-0.93, 0.21, 0.29],
+      [0.26, -0.95, 0.8],
+      [-0.93, 0.04, 0.3],
     ],
     [
-      [0.25, -0.64, 0.68],
-      [-0.89, 0.24, 0.37],
+      [0.25, -1, 0.52],
+      [-0.89, 0.08, 0.4],
     ],
   ],
   // The book across the front in the right hand, the left one writing on it.

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Batch, quadGeo, triGeo } from './batch';
-import { toon } from './style';
+import { GROUND_ORDER } from './materials';
+import { toon, type ToonOpts } from './style';
 import { chainTex, shingleTex } from './worldTex';
 import type { SetParams, SetView } from './setKit';
 
@@ -412,8 +413,17 @@ export function patch(w: number, d: number, seed: number, edge: number, n = 26):
   }
   return new THREE.ShapeGeometry(new THREE.Shape(pts)).rotateX(-Math.PI / 2);
 }
-export const flat = (hex: number, lift: number) =>
-  toon(hex, { polygonOffset: true, polygonOffsetFactor: -lift, polygonOffsetUnits: -lift });
+/**
+ * A layer of the ground, the higher `lift` on top of the lower. The layers are painted one after the other
+ * before anything else is drawn (`GROUND_ORDER` first), because millimetres apart is too close for the depth to
+ * tell. They used to be pulled towards the camera instead, up to 13 pixels of it, and that covered people's
+ * feet: everybody seemed to float, with the shadow lying apart from them.
+ */
+export const flat = (hex: number, lift: number, more: ToonOpts = {}): THREE.Material => {
+  const m = toon(hex, { depthFunc: THREE.AlwaysDepth, name: `ground ${lift}`, ...more });
+  m.userData.order = GROUND_ORDER + 1 + lift;
+  return m;
+};
 /** Things painted or spread on the ground throw no shadow. */
 export const ground = (g: THREE.Group) => {
   for (const o of g.children) {
@@ -463,14 +473,8 @@ const baldTex = () =>
     }
   });
 const bald = (hex: number, lift: number) =>
-  toon(hex, {
-    map: baldTex(),
-    transparent: true,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -lift,
-    polygonOffsetUnits: -lift,
-  });
+  // Mixed with what is under it, yet drawn with the ground and not after the people standing on it.
+  flat(hex, lift, { map: baldTex(), blending: THREE.CustomBlending, depthWrite: false });
 
 function dirtLot(p: SetParams): THREE.Group {
   // Grey gravel, rust-red clay showing where tyres have worn it off, dusty pale sweeps, loose stones.
@@ -482,18 +486,7 @@ function dirtLot(p: SetParams): THREE.Group {
   const uv = base.attributes.uv as THREE.BufferAttribute;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * d);
   const map = gravelTex();
-  b.add(
-    toon(map ? 0xffffff : 0x77736b, {
-      map,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-    }),
-    base,
-    0,
-    0.01,
-    0,
-  );
+  b.add(flat(map ? 0xffffff : 0x77736b, 2, { map }), base, 0, 0.01, 0);
   const dust = bald(0xa39d92, 3);
   const clay = bald(0x8c7566, 4);
   const spots = Math.round((w * d) / 15);

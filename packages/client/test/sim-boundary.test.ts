@@ -244,6 +244,7 @@ const ALLOWED = new Set([
   'smartDefault',
   'useHint',
   'visibleCues',
+  'commandTarget',
   'someoneInView',
   // Read-only: what you are looking at that you can use (the glow outline).
   'allSuspects',
@@ -267,6 +268,7 @@ const ALLOWED = new Set([
   'BODY_SCALE',
   // Read-only: how high an ordinary car's roof is.
   'CAR_ROOF',
+  'CAR_SEAT',
   // Read-only: the name of the call's stopped car.
   'STOP_CAR',
   'LEAN_OFFSET',

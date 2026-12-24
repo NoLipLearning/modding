@@ -46,6 +46,7 @@ export function xpBlock(g: XpShown): HTMLElement {
     box.append(parts);
   }
   if (g.to > g.from) {
+    box.classList.add('promoted');
     const stamp = el('div', 'rankStamp');
     stamp.id = 'rankStamp';
     stamp.append(
