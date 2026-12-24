@@ -1,4 +1,4 @@
-import { ACTIONS, RESERVED, keyLabel, rebind, resolveKeys, type Action } from '../keys';
+import { ACTIONS, canBind, keyLabel, rebind, resolveKeys, type Action } from '../keys';
 import type { Settings } from '../settings';
 
 /** Writes the player's keys into every `<kbd data-act>` on the page (controls lists, pause screen). */
@@ -49,9 +49,14 @@ export function bindRebind(settings: Settings, onChange: () => void): () => void
     'keydown',
     (e) => {
       if (!waiting) return;
+      // Left the Controls screen without pressing one: the wait is over, and this key is for the game.
+      if (list.closest('[hidden]')) {
+        waiting = null;
+        return render();
+      }
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (e.code !== 'Escape' && !RESERVED.has(e.code)) {
+      if (e.code !== 'Escape' && canBind(waiting, e.code)) {
         settings.keys = rebind(settings.keys, waiting, e.code);
         onChange();
       }
