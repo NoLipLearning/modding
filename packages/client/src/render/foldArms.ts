@@ -6,11 +6,15 @@ import * as THREE from 'three';
  * they came out as two straight arms held out in front with the wrists crossed. Here the shoulder also
  * turns, so the upper arms hang down and the forearms go over each other in front.
  */
-export type Folded = 'foldArms' | 'hugSelf' | 'signing' | 'call' | 'hugBag';
+export type Folded = 'foldArms' | 'hugSelf' | 'signing' | 'call' | 'hugBag' | 'holdL' | 'holdR';
 type Arm = { sh: THREE.Object3D; el: THREE.Object3D };
 type V3 = readonly [number, number, number];
+const HOLD: readonly [V3, V3] = [
+  [0.05, -0.85, 0.5],
+  [-0.95, 0.4, 0.24],
+];
 /** Which way the upper arm and the forearm point, for the left arm (+x out, +z ahead); the right one is mirrored. */
-const WAYS: Record<Folded, readonly [left: readonly [V3, V3] | null, right: readonly [V3, V3]]> = {
+const WAYS: Record<Folded, readonly [left: readonly [V3, V3] | null, right: readonly [V3, V3] | null]> = {
   // The phone at the right ear, the elbow out in front; the left arm does as it likes.
   call: [
     null,
@@ -48,6 +52,9 @@ const WAYS: Record<Folded, readonly [left: readonly [V3, V3] | null, right: read
       [-0.74, 0.12, 0.66],
     ],
   ],
+  // The good hand on the arm that was shot.
+  holdL: [null, HOLD],
+  holdR: [HOLD, null],
   hugSelf: [
     [
       [0, -0.62, 0.78],
@@ -78,7 +85,7 @@ function solve(up: V3, fore: V3, side: 1 | -1): { q: THREE.Quaternion; bend: num
 const SOLVED = Object.fromEntries(
   (Object.keys(WAYS) as Folded[]).map((k) => {
     const [l, r] = WAYS[k];
-    return [k, [l && solve(l[0], l[1], 1), solve(r[0], r[1], -1)]];
+    return [k, [l && solve(l[0], l[1], 1), r && solve(r[0], r[1], -1)]];
   }),
 ) as Record<Folded, (ReturnType<typeof solve> | null)[]>;
 

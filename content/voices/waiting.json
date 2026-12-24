@@ -2089,8 +2089,6 @@
   "civilian/youve-got-to-put-that-in-7ea5bd",
   "dispatch/alright-this-is-it-go-talk-f5b069",
   "dispatch/ask-him-for-his-license-whatever-ccc21a",
-  "dispatch/backups-two-minutes-out-they-pulled-3dcdf5",
-  "dispatch/copy-unit-12-one-ski-mask-c2ca8a",
   "dispatch/did-you-check-him-you-gotta-56ef51",
   "dispatch/follow-the-arrow-l-is-your-5f9175",
   "dispatch/follow-the-marker-forward-back-left-1bb6e7",
@@ -2115,7 +2113,6 @@
   "dispatch/thats-him-in-the-sedan-walk-a3868e",
   "dispatch/thats-us-hit-y-and-answer-464788",
   "dispatch/the-strips-in-the-trunk-back-24b0fe",
-  "dispatch/unit-12-silent-alarm-petty-cash-7ef21d",
   "dispatch/unit-12-your-plate-lincoln-adam-6f0679",
   "dispatch/where-are-you-going-the-cars-67c9a8",
   "dispatch/you-done-okay-hit-z-when-99764b",
@@ -8156,7 +8153,7 @@
   "driver/whose-side-are-you-on-630cd4",
   "driver/whose-tolerance-5af9dc",
   "driver/why-18f40e",
-  "driver/why-am-i-red-glenn-why-281262",
+  "driver/why-am-i-pink-glenn-why-f3d67e",
   "driver/why-am-i-running-i-dont-680b91",
   "driver/why-am-i-the-one-standing-84d35d",
   "driver/why-are-you-asking-me-that-04e96a",
@@ -8794,7 +8791,5 @@
   "narrator/the-suspect-is-now-hiding-this-1f368a",
   "narrator/the-suspect-was-located-by-the-f187a7",
   "narrator/this-footage-is-from-sergeant-biscuit-2c95ff",
-  "narrator/this-is-the-k9s-camera-the-9b560c",
-  "officer/theres-an-alarm-going-at-the-5ee59d",
-  "officer/you-ski-5fbe25"
+  "narrator/this-is-the-k9s-camera-the-9b560c"
 ]

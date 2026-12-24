@@ -36,6 +36,7 @@ export type K9Mode =
   | 'tug'
   | 'lean'
   | 'drool'
+  | 'shake'
   | 'low'
   | 'down'
   | 'dead';

@@ -11,6 +11,7 @@
  */
 import { listenNod } from './attention';
 import {
+  hangArm,
   limpPose,
   reelPose,
   setOff,
@@ -18,6 +19,7 @@ import {
   TASED,
   tasedShake,
   swing as unswing,
+  type Legs,
   type Stride,
 } from '@ci/sim';
 import type { Folded } from './foldArms';
@@ -47,6 +49,36 @@ const N = OMEGA.length;
 /** A body that has locked up snaps to the pose: no easing about. */
 const LOCKED = 38;
 
+/** An arm with nobody in charge of it: a loose weight on a hinge, driven by how the body moves and turns. */
+function flailing() {
+  let [ang, vel, wide, wideV, yaw, turn, vf] = [0, 0, 0, 0, 0, 0, 0];
+  return {
+    /** How far forward (minus) or back it has swung, and how far out from the body. */
+    step(dt: number, f: LifeInput, g: Gait, off: number, held: number): [number, number] {
+      if (dt <= 0) return [ang, wide];
+      const fwd = g.vx * Math.sin(f.yaw) + g.vz * Math.cos(f.yaw);
+      const push = Math.max(-14, Math.min(14, (fwd - vf) / dt));
+      const spin = Math.max(-9, Math.min(9, wrapAngle(f.yaw - yaw) / dt));
+      vf = fwd;
+      yaw = f.yaw;
+      turn += (spin - turn) * (1 - Math.exp(-12 * dt));
+      const free = 1 - 0.8 * held;
+      const stride = g.moving ? Math.sin(g.phase + off - 0.6) * (4 + 9 * g.run) : 0;
+      const reel = f.reel ? Math.sin(f.t * 8 + off) * 26 * f.reel[1] : 0;
+      const n = Math.max(1, Math.ceil(dt * 120));
+      const h = dt / n;
+      for (let i = 0; i < n; i++) {
+        vel += ((push * 1.7 + stride + reel) * free - 34 * ang - (1.9 + 7 * held) * vel) * h;
+        wideV += ((Math.abs(turn) * 5 + Math.abs(reel) * 0.5) * free - 30 * wide - 2.4 * wideV) * h;
+        ang = Math.max(-1.3, Math.min(0.9, ang + vel * h));
+        wide += wideV * h;
+        if (wide < -0.03) [wide, wideV] = [-0.03, -wideV * 0.3];
+      }
+      return [ang, wide];
+    },
+  };
+}
+
 export type LifeInput = {
   /** Sim or replay time (seconds). */
   t: number;
@@ -66,6 +98,10 @@ export type LifeInput = {
   reel?: readonly [since: number, left: number, blind?: 1];
   /** Hurt by a car: the leg they limp on. */
   limp?: 'L' | 'R';
+  /** Shot in these arms: they hang, unless the hand has a job. */
+  hurtArms?: Legs | undefined;
+  /** The good hand is holding something: it can't grab the hurt arm. */
+  handsFull?: boolean;
   /** The stride the sim has already swung into the pose (`Frame`'s `stride`). */
   stride?: Stride;
   listener?: { since: number; personality?: string };
@@ -124,11 +160,21 @@ export function createLife(seed: number) {
   };
   const still = new Array<number>(N).fill(0);
   let look = 0;
+  /** How far each arm has gone limp, left and right. */
+  const slack = [0, 0];
+  const flail = [flailing(), flailing()] as const;
+  /** How far the good hand has got hold of the hurt arm. */
+  let grab = 0;
+  let clutch: 'holdL' | 'holdR' | undefined;
   let tilt = 0;
   const ph = (seed % 997) * 0.37;
 
   return {
     gait,
+    /** The good hand has hold of the hurt arm (`foldArms.ts` lays it there). */
+    get clutch() {
+      return clutch;
+    },
     /** Forget the motion so far (next call snaps to the pose): after a ragdoll or a jump in time. */
     reset() {
       ready = false;
@@ -145,6 +191,7 @@ export function createLife(seed: number) {
     },
     /** The pose to draw this frame, built from the sim's `pose`. */
     apply(posed: readonly number[], f: LifeInput): readonly number[] {
+      clutch = undefined;
       let pose = posed;
       if (f.stride) {
         // The sim's own leg and arm swing comes out again: `steps.ts` plants the feet in the same step.
@@ -226,6 +273,7 @@ export function createLife(seed: number) {
       going += ((gait.moving ? 1 : 0) - going) * (1 - Math.exp(-8 * dt));
 
       const upright = !locked && (pose[0] ?? 0) > 0.8 && Math.abs(pose[1] ?? 0) < 0.3;
+      const kneels = !locked && (pose[0] ?? 0) > 0.45 && Math.abs(pose[1] ?? 0) < 0.3;
       if (!locked && (pose[0] ?? 0) > 0.3 && Math.abs(pose[1] ?? 0) < 0.6 && going > 0.02) {
         const { run } = gait;
         const k = going * Math.min(1, 0.35 + speed / 1.6);
@@ -321,6 +369,30 @@ export function createLife(seed: number) {
       out[3]! += look * 0.25;
 
       if (f.limp && upright) limpPose(out, f.limp, gait.moving ? gait.phase : null);
+      (['L', 'R'] as const).forEach((side, i) => {
+        const hangs = !!f.hurtArms?.includes(side) && (upright || kneels) && !f.armsHeld;
+        slack[i]! += ((hangs ? 1 : 0) - slack[i]!) * (1 - Math.exp(-7 * dt));
+        if (slack[i]! < 0.01) return;
+        hangArm(out, side, slack[i]);
+        // Dead weight: it is thrown about by whatever the body does.
+        const [swung, wide] = flail[i]!.step(dt, f, gait, Math.PI * (i ? 0 : 1), grab);
+        const at = i ? 9 : 6;
+        out[at]! += swung * slack[i]!;
+        out[at + 1]! += (i ? -wide : wide) * slack[i]!;
+        out[at + 2]! -= Math.max(0, -swung) * 0.9 * slack[i]!;
+      });
+      // One arm hurt and the other with nothing to do: it holds the hurt one, bent over it.
+      const good = f.hurtArms === 'L' ? 9 : 6;
+      // Swinging along at a walk is nothing to do; pointing, or up over their head, is.
+      const idle = (pose[good] ?? 0) > -1.15;
+      const holds = f.hurtArms && f.hurtArms !== 'LR' && upright && idle && !f.armsHeld;
+      clutch = holds && !f.handsFull && !f.reel ? (good === 9 ? 'holdL' : 'holdR') : undefined;
+      grab += ((clutch ? 1 : 0) - grab) * (1 - Math.exp(-6 * dt));
+      if (grab > 0.01) {
+        out[2]! += 0.16 * grab;
+        out[4]! += 0.14 * grab;
+        out[5]! += (good === 9 ? 0.3 : -0.3) * grab;
+      }
       if (f.reel) reelPose(out, seed, f.t, f.reel);
       if (locked) tasedShake(out, seed, f.tased!);
 

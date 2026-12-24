@@ -21,6 +21,7 @@ export type DogMode =
   | 'tug'
   | 'lean'
   | 'drool'
+  | 'shake'
   | 'low'
   | 'down'
   | 'dead';
@@ -159,6 +160,9 @@ export function wantFor(mode: DogMode, speed: number, turn: number, t: number, l
     case 'drool':
       // Food: on his feet, eyes on the car and nothing else, tail going like mad.
       return { ...base, lookUp: 0.35 + Math.sin(t * 2.2) * 0.1, happy: 1.35 };
+    case 'shake':
+      // Getting it all out of his coat (the roll of his whole body is in `update`).
+      return { ...base, lookUp: -0.5, tilt: Math.sin(t * 34) * 1.1, happy: 0.1 };
     case 'low':
       // Hiding from gunfire: down on his haunches, head low, tail still.
       return { ...base, sit: move === 'stand', lookUp: -1.6, happy: 0 };
@@ -218,6 +222,8 @@ export function createDogView(scene?: THREE.Object3D): DogView {
     warm = true;
   });
   let last = NaN;
+  /** How long he has been shaking himself. */
+  let shaken = 0;
   const p = { x: 0, z: 0, vx: 0, vz: 0, yaw: 0, vyaw: 0 };
   return {
     root,
@@ -242,6 +248,9 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       }
       root.position.set(p.x, 0, p.z);
       root.rotation.set(0, p.yaw, 0);
+      // From his nose to his tail and back: slow to start, a blur in the middle, and done.
+      shaken = mode === 'shake' ? shaken + (jump ? 0 : dt) : 0;
+      const shake = Math.sin(Math.PI * Math.min(1, Math.max(0, (shaken - 0.45) / 1.0)));
       if (!dog || !fall) return;
       const down = mode === 'down' || mode === 'dead';
       const still = fall.before(t, down, p, jump);
@@ -257,6 +266,7 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       else if (dt > 0) dog.step(dt, want);
       warm = false;
       fall.after(t, jump ? 0 : dt, p, down);
+      if (!fall.lying) root.rotation.z = Math.sin(t * 34) * 0.62 * shake;
       if (fall.lying) {
         root.position.set(fall.from.x, 0, fall.from.z);
         root.rotation.set(0, 0, 0);

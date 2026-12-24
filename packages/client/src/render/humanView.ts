@@ -5,6 +5,7 @@ import { NO_BODY, type BodyFit } from './bodyFit';
 import { createCarry, inFist, penInLeft, type Carry, type WornOn } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import * as THREE from 'three';
+import { bendOut, FOOT_POINTS, HAND_POINTS, liftOut, SHIN_POINTS } from './offFloor';
 import { groundY } from './terrain';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
 import {
@@ -226,6 +227,8 @@ export function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
  * Faces +z at yaw 0; left side is +x.
  */
 let made = 0;
+/** The ankle, on the shin. */
+const ANKLE = new THREE.Vector3(0, -SHIN, 0);
 /** How far anyone in a car seat tips their head and back, forward or back (radians). */
 const NOD = 0.4;
 /** From where a car stands to the underside of its roof, less a finger's width. */
@@ -586,7 +589,6 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const worlds = new Map<PivotName, THREE.Matrix4>(PARENTS.map(([n]) => [n, new THREE.Matrix4()]));
   let free = false;
   let ragdoll = false;
-  let floorY = 0;
   const setAnkles = () => {
     sculpt.setAnkle('L', steps.ankles[0]);
     sculpt.setAnkle('R', steps.ankles[1]);
@@ -629,6 +631,24 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     }
     rootWas.p.copy(root.position);
     rootWas.q.copy(root.quaternion);
+  };
+  /** The last thing that is done to a pose or a fall: the hands (and limp feet) lie on the ground, not in it. */
+  const offFloor = (limp: boolean) => {
+    const low = limp || liftOut(pivots);
+    for (const a of [L, R]) {
+      a.el.updateWorldMatrix(true, false);
+      bendOut(a.el, a.hand.position, a.hand.quaternion, HAND_POINTS[a === L ? 'L' : 'R']);
+    }
+    if (!low) return;
+    [LL, RL].forEach((l, i) => {
+      if (!limp) {
+        l.hip.updateWorldMatrix(true, false);
+        bendOut(l.hip, l.knee.position, l.knee.quaternion, SHIN_POINTS);
+      }
+      l.knee.updateWorldMatrix(true, false);
+      bendOut(l.knee, ANKLE, steps.ankles[i as 0 | 1], FOOT_POINTS);
+    });
+    setAnkles();
   };
   /** The time of the live pose being set, or null for a pose on its own. */
   let live: number | null = null;
@@ -998,7 +1018,6 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     applySkeleton(skel, t = clock) {
       if (!ragdoll) {
-        floorY = root.position.y;
         crossover(t, FALL_S, skel.root.p);
       }
       life.reset();
@@ -1019,11 +1038,12 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       for (const i of [0, 1]) {
         // Loose feet, clear of the floor. The shin's own axes say how it lies.
         const e = worlds.get(i ? 'kneeR' : 'kneeL')!.elements;
-        const ankleY = (e[13]! - e[5]! * SHIN * BODY_SCALE - floorY) / BODY_SCALE;
+        const floor = groundY(e[12]! - e[4]! * SHIN * BODY_SCALE, e[14]! - e[6]! * SHIN * BODY_SCALE);
+        const ankleY = (e[13]! - e[5]! * SHIN * BODY_SCALE - floor) / BODY_SCALE;
         steps.loose(i as 0 | 1, ankleY, Math.atan2(-e[9]!, e[5]!), 0.25);
       }
-      setAnkles();
       settle(t);
+      offFloor(true);
     },
     jolt(t, k, dx, dz) {
       if (Math.abs(t - clock) < 0.3) rig?.flinch(k, dx, dz);
@@ -1034,9 +1054,11 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       this.applyPose(life.apply(a, f));
       live = null;
       // A taser undoes crossed arms.
-      const folded = f.tased === undefined ? f.folded : undefined;
+      const folded = f.tased !== undefined ? undefined : f.hurtArms ? life.clutch : f.folded;
       const signing = folded === 'signing';
-      doing = signing ? ['write', null] : f.fingers;
+      const limpHand = (side: 'L' | 'R') => !!f.hurtArms?.includes(side);
+      const fingers = f.fingers && ([limpHand('L') ? null : f.fingers[0], limpHand('R') ? null : f.fingers[1]] as const); // prettier-ignore
+      doing = signing ? ['write', null] : fingers;
       if (signing && !pen) L.hand.add((pen = penInLeft(handSize())));
       if (pen) pen.visible = signing;
       const stand = () => {
@@ -1055,6 +1077,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       const clear = () => {
         fold.apply([L, R], folded, [!!f.fingers?.[0], !!f.fingers?.[1]], f.t);
         clearArms(pivots, variant, apart(f.t) ? [] : propCorners(), around, f.t);
+        offFloor(false);
       };
       steps.pose(hips, legs);
       if (!f.acting) {
@@ -1119,10 +1142,12 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       L.el.rotation.x = v(8);
       R.sh.rotation.set(v(9), 0, v(10));
       R.el.rotation.x = v(11);
+      L.hand.quaternion.identity();
+      R.hand.quaternion.identity();
       LL.hip.rotation.set(v(12), 0, 0);
-      LL.knee.rotation.x = v(13);
+      LL.knee.rotation.set(v(13), 0, 0);
       RL.hip.rotation.set(v(14), 0, 0);
-      RL.knee.rotation.x = v(15);
+      RL.knee.rotation.set(v(15), 0, 0);
     },
   };
 }

@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { patch, shove, strap, type BodyFit } from './bodyFit';
+import { createDyeSmoke } from './dyeSmoke';
 import { LIQUID, liquidMaterial, splashBlobs } from './liquid';
 import { paint, PartKit } from './partKit';
 import type { SetParams, SetView } from './setKit';
-import { cloud } from './smokePuffs';
-import { toonUnique } from './style';
 
 /**
  * The bank heist at the Petty Cash Credit Union: the crew's duffel bags, the one whose dye pack goes
@@ -20,13 +19,11 @@ const rnd = (i: number, k: number) => {
   return v - Math.floor(v);
 };
 
-/** Dye smoke, shared by every bag: solid lumpy puffs like all the smoke in the game, in the dye's colour. */
-let smoke: THREE.Material | null = null;
-const smokeMat = () =>
-  (smoke ??= toonUnique({ color: 0xe8415c, raw: true, smooth: true, emissive: 0x4a0a16 }));
 let wetMat: THREE.Material | null = null;
 const dyeWet = () => (wetMat ??= liquidMaterial(LIQUID.dye.pool));
-const BURST = 11;
+/** The bag, once it is dyed, and its straps. */
+const DYED_BAG = 0xb01a6c;
+const DYED_WEB = 0xd9428f;
 /** The splash it leaves: one big blob and what flew off it. x, z, size. */
 const STAIN = [
   [0, 0, 0.8],
@@ -46,7 +43,7 @@ const bundle = (
   hex = 0x7fa36a,
 ) => {
   k.box(hex, [0.15, 0.035, 0.07], at, rot);
-  k.box(hex === DYE ? 0xb8203c : 0xf0e8cc, [0.03, 0.037, 0.072], at, rot);
+  k.box(hex === DYE ? DYED_WEB : 0xf0e8cc, [0.03, 0.037, 0.072], at, rot);
 };
 /** A duffel bag lying along x, its middle at the origin: `fat` is how full it is (0 to 1). */
 function duffel(k: PartKit, fat: number, open: boolean, hex = NYLON, web = WEB): PartKit {
@@ -112,7 +109,7 @@ export const DUFFEL_WEARS = {
   /** After the dye pack. */
   duffelRed: {
     on: 'spine' as const,
-    make: (fit: BodyFit) => onBack(fit, 'wear:duffelRed', 1, 0x8c1a30, 0xb8203c),
+    make: (fit: BodyFit) => onBack(fit, 'wear:duffelRed', 1, DYED_BAG, DYED_WEB),
   },
 };
 
@@ -138,7 +135,7 @@ export const BANK_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView
   /** A duffel bag on the floor with its mouth open, full of cash. Set to `burst` the dye pack in it goes off; `red` is how it stays. */
   dyeBag: () => {
     const make = (red: boolean, name: string) => {
-      const k = duffel(new PartKit(), 1, true, red ? 0x8c1a30 : NYLON, red ? 0xb8203c : WEB);
+      const k = duffel(new PartKit(), 1, true, red ? DYED_BAG : NYLON, red ? DYED_WEB : WEB);
       // The open mouth, and what is in it.
       k.add(paint(0x101114), new THREE.SphereGeometry(0.5, 16, 8).scale(0.4, 0.05, 0.2), [0, 0.142, 0]);
       for (let i = 0; i < 9; i++)
@@ -161,49 +158,23 @@ export const BANK_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView
       wet.add(dyeWet(), blobs[i % blobs.length]!.clone().scale(r, r, 1), [x, 0.012, z], [-H, i, 0]),
     );
     const stain = wet.build('set:dyeBag:stain', false);
-    const cloudMesh = new THREE.InstancedMesh(cloud(), smokeMat(), BURST);
-    cloudMesh.castShadow = cloudMesh.receiveShadow = false;
-    cloudMesh.frustumCulled = false;
-    cloudMesh.count = 0;
-    const [p, turn, size, up] = [
-      new THREE.Vector3(),
-      new THREE.Quaternion(),
-      new THREE.Vector3(),
-      new THREE.Vector3(0, 1, 0),
-    ];
-    const m4 = new THREE.Matrix4();
+    const smoke = createDyeSmoke();
     red.visible = stain.visible = false;
     const group = new THREE.Group();
-    group.add(clean, red, stain, cloudMesh);
+    group.add(clean, red, stain, smoke.points);
     return {
       group,
       update: (set, since) => {
         const gone = set === 'burst' || set === 'red';
         clean.visible = !gone;
         red.visible = stain.visible = gone;
-        const life = 7;
-        cloudMesh.count = set === 'burst' && since < life ? BURST : 0;
-        for (let i = 0; i < cloudMesh.count; i++) {
-          const a = i * 2.4;
-          const out = 1 - Math.exp(-since * (3.2 + rnd(i, 1) * 2));
-          const r = (0.35 + 0.85 * rnd(i, 2)) * out + since * 0.05;
-          // It fills fast and thins from the edges in.
-          const thin = Math.max(0, 1 - Math.max(0, since - 1.6 - rnd(i, 4)) / 4);
-          const s = Math.max(0.001, (0.32 + 0.4 * rnd(i, 5)) * Math.min(1, since * 7) * thin);
-          const y = 0.35 + (0.3 + 1.2 * rnd(i, 3)) * out + since * 0.1;
-          turn.setFromAxisAngle(up, i * 2.1 + since * 0.25);
-          cloudMesh.setMatrixAt(
-            i,
-            m4.compose(p.set(Math.cos(a) * r, y, Math.sin(a) * r), turn, size.setScalar(s)),
-          );
-        }
-        cloudMesh.instanceMatrix.needsUpdate = true;
+        smoke.update(set === 'burst' ? since : null);
       },
     };
   },
 };
 
-/** What a dye pack does to a man who was holding it: red down his front, lying on whatever front he has. In the spine's space. */
+/** What a dye pack does to a man who was holding it: pink down his front, lying on whatever front he has. In the spine's space. */
 export const dyed = (fit: BodyFit): THREE.Group => {
   const k = new PartKit();
   const wet = paint(DYE, 0.35);

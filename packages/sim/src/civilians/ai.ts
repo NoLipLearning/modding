@@ -30,6 +30,7 @@ import { POSES } from '../skeleton';
 import { above, lineOfSight } from '../raycast';
 import { findPath } from '../nav';
 import { walkStep } from '../walk';
+import { freeSpot } from '../personalSpace';
 import { pointAt } from '../points';
 import { fireTwist } from '../driver/twists';
 import { DT, type Civilian, type CivState, type World } from '../types';
@@ -71,6 +72,7 @@ function walksOn(world: World, def: { id: string; chance?: number }): boolean {
 
 /** Builds the call's civilians and logs how each one was rolled. */
 export function createCivilians(world: World): Civilian[] {
+  const taken: Vec3[] = [];
   return (world.incident.civilians ?? [])
     .filter((def) => (!def.twist || world.twists.includes(def.twist)) && walksOn(world, def))
     .map((def) => {
@@ -78,6 +80,9 @@ export function createCivilians(world: World): Civilian[] {
       if (!p) throw new Error(`level ${world.level.id} has no point "${def.start}" for civilian ${def.id}`);
       if (!pointAt(world, def.exit))
         throw new Error(`level ${world.level.id} has no point "${def.exit}" for civilian ${def.id}`);
+      // Only somebody who walks in on the call gives way: the others stand where the call has them.
+      const pos = def.chance === undefined ? { ...p } : freeSpot(world, p, taken);
+      taken.push(pos);
       const behavior = rollBehavior(world, def);
       world.events.push({ t: 0, type: 'civilian', id: def.id, behavior });
       const pose = POSES.idle;
@@ -87,7 +92,7 @@ export function createCivilians(world: World): Civilian[] {
         behavior,
         state: 'idle' as CivState,
         t: 0,
-        pos: { ...p },
+        pos,
         yaw: 0,
         hp: 100,
         pose: pose.slice(),
