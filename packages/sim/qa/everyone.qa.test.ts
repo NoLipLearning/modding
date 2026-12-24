@@ -55,7 +55,6 @@ const KNOWN: { who: string; tools: readonly Tool[]; why: string }[] = [
     why: 'partners take rounds, probes and fists',
   },
   { who: 'K9 dog', tools: ['spray', 'punch', 'shove'], why: 'only bullets, probes and cars find him' },
-  { who: 'K9 dog', tools: ['car'], why: 'here it stops for his handler first; animalHits.qa runs him over' },
   { who: 'K9 handler', tools: ['spray', 'punch', 'shove'], why: 'only bullets and probes find them' },
 ];
 
