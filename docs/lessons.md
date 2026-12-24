@@ -160,6 +160,13 @@ costs you time, in the form "do this, because that happened".
 - See-through smoke lets the ink outlines of everything behind it show. Puffs are solid lumpy clouds that shrink away (`render/smokePuffs.ts`), and the
   haze between them is laid on in the bodycam pass after the outlines (`smoke()` in `bodycamPass.ts`). `smokeReach` in `sim/src/fires.ts` is how far it
   goes, for the picture and for who coughs (`sim/src/smoke.ts`).
+- The fire fights back (Eric, Dec 23: "they usually win but sometimes comically loose very rarely"). `creep` in `sim/src/fires.ts` lights things nearby and
+  what was put out; `BEATEN_S`, `LOSE` and `punch` in `sim/src/fireCrew.ts` decide who wins (about 1 in 25 lost). See a loss: `/fire.html?lose=1&t=48`.
+  Several fires share one cloud of smoke (`share`), or it hides the whole fight. Every flame in the game is `render/flames.ts`.
+- Fire has to make sense (Eric, Dec 23). What burns is one list, `sim/src/fuel.ts`; add a new kind of thing there or no fire will ever go to it. A
+  gap is crossed by a line of flame (`sim/src/fireLines.ts`), and one of those makes a run at the engine each visit. Water cuts flames, smoke and
+  haze along the jets (`client/src/render/waterCuts.ts`). The crew's `wayTo` falls back to a straight line through walls when there is no way: use
+  `route` in `fireCrew.ts`. They bunched up for ever at a locked door until `burstDoors`. `qa/fireAnywhere.qa.test.ts` walks them round every map.
 - The taser does the same to everybody (Eric, Dec 23): `sim/src/tased.ts` has the timing and the poses (lock standing, over like a plank, shake, go slack).
   A new kind of person who can be tased gets a `tased` field and `tasedPose`, never a reaction of their own. The shaking is laid on after the springs in
   `render/life.ts` (`tasedShake`), because the springs smooth away anything that fast. A twitch in a ragdoll must push the body as much one way as the
@@ -171,6 +178,10 @@ costs you time, in the form "do this, because that happened".
   streets, so the town only has smooth humps on spare grass (`hills` in `neighborhood.json`) and drawn-only hills past
   the edge (`edges` of kind `hills`). `packages/sim/qa/hills.qa.test.ts` fails if one grows under a road, building or any
   call's things. Anything new drawn on the ground adds `groundY(x, z)`; anything new in the sim uses `heightAt`.
+- The scenes behind the main menu are films (`client/public/menu/*.webm`), not live worlds: staged in `client/src/preview/menuFilm.ts`, filmed
+  with `tools/film-menu.mjs`, listed in `ui/backdrop.ts`. If a character shown there changes looks, film it again. The films stay off under
+  `?test=1` (add `&film=1`), because software drawing in the cloud is slow enough already. They are loony moments made up for the menu: don't
+  show the game's best surprises there (Eric, Dec 23).
 - Fleet services' drone (Dec 23): `sim/src/fleet.ts` brings ammo and fixes the cruiser, on patrol and on a call; `/fleet.html?do=repair&wear=0.9&eye=1`
   films it. A path check says yes to the empty nothing outside a building's walls (the apartment has no outdoors), so its first crate landed behind
   a wall. Put things down in a named room or by a level's own exit point, and test it on every place.

@@ -82,9 +82,9 @@ test("a new player's first shift is short, starts with Dozer, and offers the eas
   await openGame(page);
   await page.evaluate(() => window.__ci.skipRideAlong());
   await page.locator('#menu .home [data-go=shift]').click();
-  // The Start button sits right under the description, and the mutators fold away below it.
+  // The Start button sits right under the description, with the mutators open below it.
   await expect(page.locator('#shiftNote')).toContainText('fifteen minutes');
-  await expect(page.locator('#mutatorList')).toBeHidden();
+  await expect(page.locator('#mutatorList')).toBeVisible();
   const note = await page.locator('#shiftNote').boundingBox();
   const btn = await page.locator('#shiftBtn').boundingBox();
   const mut = await page.locator('#mutDetails').boundingBox();

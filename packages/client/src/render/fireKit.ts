@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import type { SetParams, SetView } from './setKit';
+import { flames } from './flames';
 import { paint, PartKit } from './partKit';
+import type { Cut } from './waterCuts';
 
 /**
  * Fire, for anyone and anything in a call. `flames` and `smoulder` are worn (somebody is alight, or
- * has just been put out); `groundFire` is a piece: burning petrol on the ground. Drawn flames: flat
- * bright tongues, dark orange outside and pale yellow inside, that always point up whichever way the
- * body lies. All of it is a function of the time, so co-op players and the incident video see the
+ * has just been put out); `groundFire` is a piece: burning petrol on the ground. The flames always
+ * point up whichever way the body lies. All of it is a function of the time, so co-op players and the incident video see the
  * same fire. No lights are added.
  */
 const rnd = (i: number, k: number) => {
@@ -15,90 +16,37 @@ const rnd = (i: number, k: number) => {
 };
 const cycle = (v: number) => ((v % 1) + 1) % 1;
 
-let mats: { layers: THREE.Material[]; smoke: THREE.Material } | null = null;
-function materials() {
-  if (!mats) {
-    const flame = (color: number) => new THREE.MeshBasicMaterial({ color, toneMapped: false });
-    mats = {
-      layers: [flame(0xff5a0a), flame(0xffa51c), flame(0xfff0a0)],
-      smoke: new THREE.MeshBasicMaterial({
-        color: 0x2c2a2a,
-        transparent: true,
-        opacity: 0.3,
-        depthWrite: false,
-      }),
-    };
-  }
-  return mats;
-}
-
-/** A tongue of flame one metre tall, standing on the origin: fat low down, drawn to a bent point. */
-function tongue(): THREE.BufferGeometry {
-  const g = new THREE.LatheGeometry(
-    [
-      [0, 0],
-      [0.17, 0.06],
-      [0.24, 0.2],
-      [0.2, 0.42],
-      [0.11, 0.68],
-      [0.0, 1],
-    ].map(([x, y]) => new THREE.Vector2(x, y)),
-    7,
-  );
-  const p = g.attributes.position!;
-  for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + 0.13 * p.getY(i) ** 2);
-  return g;
-}
+let smokeMat: THREE.Material | null = null;
 
 export type Seat = { x: number; y: number; z: number; h: number };
-export type FireDraw = { group: THREE.Group; draw(t: number, size: number, smoke: number): void };
+export type FireDraw = {
+  group: THREE.Group;
+  draw(t: number, size: number, smoke: number, cuts?: readonly Cut[]): void;
+};
 
-/** Tongues burning on these seats, with smoke going up from the middle to `top`. */
+/** Flames burning on these seats, with smoke going up from the middle to `top`. */
 export function fire(name: string, seats: Seat[], top: number, puffs: number): FireDraw {
-  const { layers, smoke } = materials();
   const group = new THREE.Group();
   group.name = name;
-  const shape = tongue();
-  const tongues = layers.map((mat) => {
-    const m = new THREE.InstancedMesh(shape, mat, seats.length);
-    m.frustumCulled = false;
-    group.add(m);
-    return m;
+  const body = flames(`${name}:flames`, seats);
+  group.add(body.group);
+  smokeMat ??= new THREE.MeshBasicMaterial({
+    color: 0x2c2a2a,
+    transparent: true,
+    opacity: 0.3,
+    depthWrite: false,
   });
-  const clouds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), smoke, puffs);
+  const clouds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), smokeMat, puffs);
   clouds.frustumCulled = false;
   clouds.renderOrder = 3;
   group.add(clouds);
   const at = new THREE.Vector3();
   const q = new THREE.Quaternion();
-  const e = new THREE.Euler();
   const s = new THREE.Vector3();
   const mat4 = new THREE.Matrix4();
-  // Each layer inside the last: narrower, lower, and pushed out a little so it shows from every side.
-  const IN = [1, 0.7, 0.4];
-  const draw = (t: number, size: number, thick: number) => {
+  const draw = (t: number, size: number, thick: number, cuts?: readonly Cut[]) => {
     group.visible = size > 0.01 || thick > 0.01;
-    seats.forEach((p, i) => {
-      // It licks up and snaps back, each at its own pace.
-      const k = cycle(t * (1.5 + rnd(i, 1) * 1.3) + rnd(i, 2));
-      const h =
-        p.h * size * (0.55 + 0.75 * Math.sin(Math.min(1, k * 1.25) * Math.PI) + 0.12 * Math.sin(t * 23 + i));
-      const w = p.h * size * (1.05 - 0.4 * k) * 0.95;
-      e.set(0.2 * Math.sin(t * 5.1 + i * 2), t * 1.1 + i * 2.4, 0.2 * Math.sin(t * 4.3 + i));
-      q.setFromEuler(e);
-      tongues.forEach((m, n) => {
-        const f = IN[n]!;
-        const out = 0.06 * n * p.h;
-        const r = Math.hypot(p.x, p.z) || 1;
-        at.set(p.x + (p.x / r) * out, p.y + 0.02 * n + k * 0.1 * p.h, p.z + (p.z / r) * out);
-        s.set(Math.max(1e-4, w * f), Math.max(1e-4, h * (f * 0.9 + 0.1)), Math.max(1e-4, w * f));
-        m.setMatrixAt(i, mat4.compose(at, q, s));
-      });
-    });
-    for (const m of tongues) {
-      m.visible = size > 0.01;
-      m.instanceMatrix.needsUpdate = true;
-    }
+    body.draw(t, size, cuts, group);
     clouds.visible = thick > 0.01;
     for (let i = 0; i < puffs; i++) {
       // Each puff swells as it goes up, then thins out to nothing.

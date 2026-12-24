@@ -19,14 +19,14 @@ import { CATALOG } from '../test/content';
  * Dec 23: the fire department comes to any fire. It has to turn up, hose it out, get in its own way,
  * pack up and go, every time, wherever the fire is, with every co-op copy of the game agreeing.
  */
-const start = (level: string, seed: number): World => {
+const start = (level: string, seed: number, cause: 'bin' | 'car' = 'bin'): World => {
   const incident =
     CATALOG.incidents.find((i) => i.level === level && !i.stage) ??
     CATALOG.incidents.find((i) => i.id === 'traffic-stop')!;
   const w = createWorld(CATALOG.levels[level]!, incident, { seed, driverMode: 'comply', twists: 'none' });
   for (let i = 0; i < 20; i++) step(w, emptyInput(w));
   const o = w.officer.pos;
-  lightFire(w, { x: o.x + 5, y: 0, z: o.z + 5, size: 1.2, cause: 'bin' });
+  lightFire(w, { x: o.x + 5, y: 0, z: o.z + 5, size: 1.2, cause });
   return w;
 };
 
@@ -49,7 +49,7 @@ describe('the fire department', () => {
     }
     const falls = w.events.filter((e) => e.type === 'soaked' && e.man !== undefined).length;
     expect(w.fireCrew?.phase).toBe('gone');
-    expect(w.fires![0]!.outAt).toBeDefined();
+    expect(w.fires!.every((f) => f.outAt !== undefined)).toBe(true);
     expect(
       w.events
         .filter((e) => e.type === 'fireCrew')
@@ -62,6 +62,52 @@ describe('the fire department', () => {
     expect(w.cars.some((c) => c.id === ENGINE)).toBe(false);
   });
 
+  test('it creeps and comes back, everybody goes round, and they win; when it beats them the engine burns and they run', () => {
+    const spread: number[] = [];
+    let back = 0;
+    let whirls = 0;
+    for (const seed of [2, 3, 4, 5, 6, 7]) {
+      const lost = seed > 5;
+      // Petrol, which gets everywhere.
+      const w = start(seed % 2 ? 'route9' : 'neighborhood', seed, 'car');
+      let most = 0;
+      for (let i = 0; i < 30 * 150 && w.fireCrew?.phase !== 'gone'; i++) {
+        const c = w.fireCrew;
+        if (c?.phase === 'work') {
+          if (lost) c.doomed = true;
+          else delete c.doomed;
+        }
+        step(w, emptyInput(w));
+        for (const m of w.fireCrew?.men ?? []) if (m.spin?.from === w.t) whirls++;
+        most = Math.max(most, w.fires!.filter((f) => f.outAt === undefined).length);
+      }
+      const did = w.events.flatMap((e) => (e.type === 'fireCrew' ? [e.phase] : []));
+      spread.push(most);
+      back += w.events.filter((e) => e.type === 'fire' && e.phase === 'flare').length;
+      // Won or lost, nothing is still burning and nobody is still there at the end.
+      expect(w.fireCrew?.phase).toBe('gone');
+      expect(w.fires!.filter((f) => f.outAt === undefined)).toEqual([]);
+      expect(w.cars.some((c) => c.id === ENGINE)).toBe(false);
+      expect(did.includes('off')).toBe(!lost);
+      expect(w.fireCrew!.lost !== undefined).toBe(lost);
+    }
+    expect(Math.min(...spread)).toBeGreaterThan(1);
+    expect(back).toBeGreaterThan(1);
+    expect(whirls).toBeGreaterThan(5);
+  });
+
+  test('they nearly always have it beaten: it is decided for the worst about one time in twenty-five', () => {
+    let lost = 0;
+    for (let seed = 1; seed <= 75; seed++) {
+      const w = start('route9', seed);
+      for (let i = 0; i < 30 * 40 && w.fireCrew?.phase !== 'work'; i++) step(w, emptyInput(w));
+      expect(w.fireCrew?.phase).toBe('work');
+      if (w.fireCrew!.doomed) lost++;
+    }
+    expect(lost).toBeGreaterThan(0);
+    expect(lost).toBeLessThan(9);
+  });
+
   test('fire after fire in one call: each gets its visit and nothing piles up', () => {
     const w = start('route9', 7);
     for (let n = 0; n < 4; n++) {
@@ -72,7 +118,7 @@ describe('the fire department', () => {
       for (let i = 0; i < 10; i++) step(w, emptyInput(w));
       expect(w.fireCrew?.phase).not.toBe('gone');
     }
-    expect(w.fires!.length).toBeLessThanOrEqual(4);
+    expect(w.fires!.length).toBeLessThanOrEqual(8);
     expect(w.cars.filter((c) => c.id === ENGINE).length).toBeLessThanOrEqual(1);
   });
 
@@ -112,13 +158,16 @@ describe('the fire department', () => {
     });
     for (let i = 0; i < 60; i++) step(w, emptyInput(w));
     const p = w.civilians[0]!.pos;
-    const f = lightFire(w, { x: p.x + 2, y: 0, z: p.z + 2, size: 1.2, cause: 'bin' })!;
+    lightFire(w, { x: p.x + 2, y: 0, z: p.z + 2, size: 1.2, cause: 'bin' });
     let widest = 0;
     let clear = 0;
-    for (let i = 0; i < 30 * 160 && clear < 30 * 10; i++) {
+    for (let i = 0; i < 30 * 220 && clear < 30 * 10; i++) {
       step(w, emptyInput(w));
-      const out = f.outAt === undefined ? undefined : w.t - f.outAt;
-      const reach = smokeReach(f.size, w.t - f.litAt, out);
+      const reach = Math.max(
+        ...w.fires!.map((x) =>
+          smokeReach(x.size, w.t - x.litAt, x.outAt === undefined ? undefined : w.t - x.outAt),
+        ),
+      );
       widest = Math.max(widest, reach);
       if (reach === 0) clear++;
       // Nobody coughs in clean air.

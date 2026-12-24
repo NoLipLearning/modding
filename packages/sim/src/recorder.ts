@@ -2,6 +2,7 @@ import { fleetFrame } from './fleet';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
 import { crewFrame, fireFrame } from './fireCrew';
+import { lineFrame } from './fireLines';
 import { faceOf } from './faces';
 import { defOf } from './driver/personality';
 import type { StageBody } from './stage';
@@ -355,6 +356,7 @@ export function recordFrame(world: World): void {
         }
       : {}),
     ...(world.fires?.length ? { fires: fireFrame(world) } : {}),
+    ...(world.fireLines?.length ? { fireLines: lineFrame(world) } : {}),
     ...(world.fireCrew && world.fireCrew.phase !== 'gone'
       ? { fireCrew: crewFrame(world.fireCrew, world.t) }
       : {}),
