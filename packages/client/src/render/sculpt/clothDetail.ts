@@ -34,7 +34,10 @@ export function fabricMask(slots: Float32Array) {
   }
   return mask;
 }
-export function createDetail(base: THREE.MeshToonMaterial) {
+export function createDetail(
+  base: THREE.MeshToonMaterial,
+  dress: (m: THREE.MeshToonMaterial) => void = () => {},
+) {
   const material = base.clone();
   const centers = Array.from({ length: MAX_DETAIL }, () => new THREE.Vector4(0, 0, 0, -1));
   const count = { value: 0 },
@@ -56,6 +59,7 @@ export function createDetail(base: THREE.MeshToonMaterial) {
       shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + effect);
   };
   bodyLit(material);
+  dress(material); // the cloth under the blood
   return {
     material,
     update(soaks: readonly Soak[], t: number, down: THREE.Vector3) {
