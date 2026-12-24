@@ -73,7 +73,7 @@ const LEAD = 3;
 
 const at = all('at').map((s) => [Math.round(parseFloat(s) * 30), s.slice(s.indexOf(':') + 1)]);
 
-async function open() {
+async function open(bot) {
   const got = await openStill(base, undefined, {
     steady: true,
     scale: size,
@@ -89,7 +89,7 @@ async function open() {
     time: opt('time', 'night'),
     mode: opt('mode', ''),
     site: opt('site', ''),
-    bot: opt('bot', '2') === 'none' ? null : Number(opt('bot', 2)),
+    bot: bot === 'none' ? null : Number(bot),
     style: opt('style', 'impatient'),
     js: opt('js', ''),
   });
@@ -97,11 +97,11 @@ async function open() {
 }
 
 /** One browser's share of the pictures: the call from its first second, painted only from its own part on. */
-async function share(k, start) {
+async function share(k, start, bot = opt('bot', '2')) {
   const mine = (k) => lo + Math.floor(((hi - lo) * k) / pages);
   const first = start + mine(k) * steps;
   const last = start + (mine(k + 1) - 1) * steps;
-  const { browser, page, errors, draw } = await open();
+  const { browser, page, errors, draw } = await open(bot);
   try {
     const log = (m) => process.env.FILM_LOG && console.log(`  ${k} ${m} ${since()}`);
     log('open');
@@ -110,6 +110,7 @@ async function share(k, start) {
       const got = await page.evaluate(play, {
         n,
         steps,
+        start,
         first,
         last,
         at,
@@ -119,6 +120,14 @@ async function share(k, start) {
         dist: Number(opt('dist', 4)),
         up: Number(opt('up', 0.5)),
       });
+      if (got.over !== undefined) {
+        // The test player can close a call in three seconds (somebody is down: ambulance, Code 4).
+        const said = `the call was over at ${got.over.toFixed(1)} s, before the first picture`;
+        if (opt('bot')) throw new Error(`${said}: try --bot none`);
+        if (k === 0) console.log(`${said}: filming it without the test player`);
+        await browser.close();
+        return share(k, start, 'none');
+      }
       n = got.n + steps;
       if (process.env.FILM_LOG === '2') log(`step ${got.n}`);
       if (!got.jpg) continue;
@@ -135,7 +144,7 @@ async function share(k, start) {
 
 let start = Math.round(from * 30);
 if (opt('until')) {
-  const { browser, page } = await open();
+  const { browser, page } = await open(opt('bot', '2'));
   const n = await page.evaluate(find, { code: opt('until'), at });
   await browser.close();
   if (n < 0) throw new Error('--until never came true in ten minutes of the call');

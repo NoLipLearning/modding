@@ -36,7 +36,7 @@ export async function find({ code, at }) {
  * for sixty steps, so the page is never away for long). Everything runs as if it were drawn; painting is
  * left out up to a little before `first`.
  */
-export async function play({ n, steps, first, last, lead, at, view, who, dist, up }) {
+export async function play({ n, steps, start, first, last, lead, at, view, who, dist, up }) {
   const ci = window.__ci;
   const film = window.__film;
   const mix = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k });
@@ -51,6 +51,11 @@ export async function play({ n, steps, first, last, lead, at, view, who, dist, u
   for (let left = 60; n <= last && left > 0; left--, n += steps) {
     for (const [t, js] of at) if (t > n - steps && t <= n) await film.run(js);
     if (n > 0) ci.advance(Math.min(n, steps) / 30);
+    if (n >= start && !film.asked) {
+      film.asked = true;
+      const end = ci.world().events.find((e) => e.type === 'end');
+      if (end && end.t * 30 < start) return { n, over: end.t };
+    }
     const paint = n >= first - lead * steps;
     const keep = n >= first;
     ci.blind(!paint || view !== 'eye');
