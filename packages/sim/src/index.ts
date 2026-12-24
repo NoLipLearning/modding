@@ -207,7 +207,7 @@ export { spawnAmbient, pulledOver, pickViolator } from './traffic';
 export { allSuspects, asSuspect, targetSuspect, nearestSuspect, suspectAt } from './suspects';
 export type { ExtraReview } from './review';
 export { lightFire, douse, burning, smokeReach, smokeAt, type Fire } from './fires';
-export { ENGINE, ENGINE_HALF, CREW as FIRE_CREW, type FireCrew } from './fireCrew';
+export { ENGINE, ENGINE_HALF, CREW as FIRE_CREW, doomCrew, type FireCrew } from './fireCrew';
 export { crewPose, CHOP_S, THROW_AT, type CrewAct } from './fireCrewPose';
 export { FIRE_RADIO, FIRE_YELLS, FIRE_SEX, SMOKE_LINES } from './fireCrewLines';
 export { GRAVITY, aimJet, jetAt, jetFrom, jetNear, jetTime, type Jet } from './water';
@@ -349,6 +349,16 @@ export * from './chase';
 export { stopCar, stopCarMoving, stopCarWindow, stopCarYaw } from './stopCar';
 export { FOOD_LINES } from './k9';
 export { BOO_LINES } from './k9Bolt';
+export {
+  DOG_DOWN_RADIO,
+  DOG_HURT_RADIO,
+  DOG_LEAVE_RADIO,
+  DOG_RUN_OVER_RADIO,
+  DOG_SHOT_BOOS,
+  DOG_SIZE,
+  dogStance,
+} from './k9Hurt';
+export { DOG, RACCOON, type Stance } from './animalShape';
 export {
   callDog,
   canCallDog,
