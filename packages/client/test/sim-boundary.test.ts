@@ -245,7 +245,7 @@ const ALLOWED = new Set([
 /** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films. */
 const PREVIEW_ONLY: Record<string, string[]> = { '../src/preview/fire.ts': ['lightFire'] };
 /** Preview pages that stand their own practice officer somewhere before filming. Never the game's own files. */
-const PREVIEW_STAGES = ['../src/preview/fleet.ts'];
+const PREVIEW_STAGES = ['../src/preview/fleet.ts', '../src/preview/bank.ts'];
 
 function simImports(src: string): string[] {
   const out: string[] = [];
