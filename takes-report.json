@@ -1,0 +1,22 @@
+[
+ {
+  "clip": "cast/s-shoplifter-extra1/driver/im-still-shopping-b6bf64",
+  "text": "I'm still shopping.",
+  "force": 2.05,
+  "hz": 0,
+  "tilt": 7.4,
+  "seconds": 1.6,
+  "seed": 2102797504,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-shoplifter-extra1/driver/im-just-looking-man-okay-e1823c",
+  "text": "I'm just looking, man, okay?",
+  "force": 0.42,
+  "hz": 113,
+  "tilt": 9.2,
+  "seconds": 2.4,
+  "seed": 2671336917,
+  "how": ""
+ }
+]
