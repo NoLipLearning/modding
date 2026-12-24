@@ -266,7 +266,8 @@
           {
             "event": "speak",
             "where": {
-              "who": "officer"
+              "who": "officer",
+              "to": "driver"
             }
           }
         ]

@@ -2,6 +2,8 @@
   "id": "case-union-party",
   "longGun": "unwarranted",
   "base": "noise-complaint",
+  "when": ["night"],
+  "clock": "01:05:30",
   "mission": 210,
   "title": "The Union Party, Alder Court 3B",
   "case": {
@@ -51,7 +53,7 @@
     "rows": [
       {
         "k": "Time",
-        "v": "14:05 · Tuesday afternoon"
+        "v": "01:05 · Night shift"
       },
       {
         "k": "Location",
@@ -70,7 +72,7 @@
         "v": "You, Unit 12. Every other unit is at the party."
       }
     ],
-    "caption": "Case file 10: The Union Party · Alder Court 3B · December 9, 2026, 14:05"
+    "caption": "Case file 10: The Union Party · Alder Court 3B · December 9, 2026, 01:05"
   },
   "roles": {
     "driver": {
@@ -296,7 +298,7 @@
       "kara": ["Everybody's here. The whole department. Except you."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 9th, at approximately 2:05 p.m., an officer responded to a noise complaint at the Alder Court apartments. The event in progress was organized by the Paid Leave PD Officers' Union. The following video was captured by the officer's body-worn camera and has been the subject of a grievance.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 9th, at approximately 1:05 a.m., an officer responded to a noise complaint at the Alder Court apartments. The event in progress was organized by the Paid Leave PD Officers' Union. The following video was captured by the officer's body-worn camera and has been the subject of a grievance.",
   "triggers": {
     "arrive": {
       "do": [

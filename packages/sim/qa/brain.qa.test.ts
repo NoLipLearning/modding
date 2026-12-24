@@ -144,19 +144,21 @@ describe('NPC brain (plan 16, N1)', () => {
     // (Seed 5 re-recorded Dec 24 when Town Hall moved to Main and Cedar: with the old map it is as before. Calls and rng unchanged.)
     // (Car hashes re-recorded Dec 24: walkers step round cars and each other, and cars give them room. Calls and rng
     // unchanged.)
+    // (Call ids re-recorded Dec 24: the union party moved to the night, so the night pool has one call more. Cars and
+    // rng unchanged.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
-          'room-four|327514339|handedOff',
-          'drunk-disorderly|312604012|handedOff',
-          'welfare-check|1589330206|handedOff',
+          'motel-noise|327514339|handedOff',
+          'traffic-stop|312604012|handedOff',
+          'slumped-driver|1589330206|handedOff',
         ],
         carsHash: 2476381506,
         rng: 3151602051,
       },
       {
         calls: [
-          'case-influencer-hostage|528101305|handedOff',
+          'case-karaoke-night|528101305|handedOff',
           'unit-13|1645681693|handedOff',
           'ride-along|1448819478|handedOff',
         ],
@@ -165,7 +167,7 @@ describe('NPC brain (plan 16, N1)', () => {
       },
       {
         calls: [
-          'case-influencer-hostage|750861087|handedOff',
+          'case-karaoke-night|750861087|handedOff',
           'domestic-3b|464025670|handedOff',
           'slumped-driver|493406326|handedOff',
         ],
@@ -174,7 +176,7 @@ describe('NPC brain (plan 16, N1)', () => {
       },
       {
         calls: [
-          'case-the-will|468976386|handedOff',
+          'case-influencer-hostage|468976386|handedOff',
           'traffic-stop|84389518|handedOff',
           'alley-prowler|761358385|handedOff',
         ],

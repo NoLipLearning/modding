@@ -90,6 +90,8 @@ export type SimEvent =
         civ?: string;
         tag?: string;
         checkin?: boolean;
+        /** The officer, talking in a scene with the main suspect (not to a bystander, or to the room). */
+        to?: 'driver';
         continuation?: number;
         /** Said while somebody else at the scene is still talking: both are heard. */
         over?: boolean;
