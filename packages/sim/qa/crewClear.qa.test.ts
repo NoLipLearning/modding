@@ -150,7 +150,7 @@ it('nobody spends an age at the rail of the pier: the ambulance stops on their s
     if (w.ems?.phase === 'wheel') pushing++;
     if (w.ems?.phase === 'gone') off = true;
   }
-  // 112 s with the rail in between, then about 19 lifting it over; it parks on the pier itself now.
+  // 112 s with the rail in between, then about 19 lifting it over; it parks at the foot of the pier now.
   expect(off, 'away with them').toBe(true);
   expect(pushing / 30, 'seconds on the way to the ambulance').toBeLessThan(30);
 });

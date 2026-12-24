@@ -186,7 +186,8 @@ export function planLane(
       ? big
         ? [7, 9, 11, 14].map((b) => b + nose)
         : half
-          ? [5.5, 7, 9, 12]
+          ? // (The last two: off the foot of a pier, say, too narrow to get past it.)
+            [5.5, 7, 9, 12, 20, 28]
           : [5, 7, 9, 12]
       : [8, 11, 14, 18])
       for (const side of [0, 2.5, -2.5, 4.5, -4.5]) {
@@ -214,7 +215,8 @@ export function planLane(
           (ay !== null && yaw === ay ? 3 : 0);
         if (best && score <= best.score) continue;
         const walk = near ? wayRound(world, { ...stop, x: stop.x - fx * (2.4 + nose + 1), z: stop.z - fz * (2.4 + nose + 1) }, anchor) : 0; // prettier-ignore
-        const all = score - walk * 0.3;
+        const shut = walk >= 100 || (near && half && !roomPast(world, stop, yaw, half));
+        const all = score - (shut ? 30 : walk * 0.15);
         if (!best || all > best.score) best = { start, stop, yaw, length, score: all };
       }
   }
@@ -265,6 +267,20 @@ export function walkInPoint(world: World, toward?: Vec3): Vec3 {
     left -= d;
   }
   return door;
+}
+
+/** Room beside it, on one side or the other, for a stretcher from its back doors to the front. */
+function roomPast(world: World, stop: Vec3, yaw: number, half: { x: number; z: number }): boolean {
+  const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
+  return [1, -1].some((side) => {
+    for (let z = -half.z; z <= half.z; z += 0.5)
+      for (const out of [0.3, 0.8]) {
+        const x = side * (half.x + out);
+        const p = { x: stop.x + x * c + z * s, z: stop.z - x * s + z * c };
+        if (!walkable(world.level, p, p)) return false;
+      }
+    return true;
+  });
 }
 
 /** How much further it is on foot than straight across: a rail or a wall in between, up to all the way round. */
