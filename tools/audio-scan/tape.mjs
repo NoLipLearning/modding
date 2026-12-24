@@ -351,7 +351,7 @@ for (const name of want) {
       sim: await import('/@id/@ci/sim'),
       speech: await import('/src/audio/speech.ts'),
     };
-     
+
     const play = (0, eval)(`(${src})`);
     const notes = await play({ ci: window.__ci, tape: window.__tape, lib });
     return {
