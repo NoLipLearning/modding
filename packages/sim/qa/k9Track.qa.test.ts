@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { createWorld, emptyInput, rookieBot, stateHash, step, useHint, type World } from '../src';
+import { emptyInput, rookieBot, stateHash, step, useHint, type World } from '../src';
 import { dropTrack, HIDE_S, isHiding, OFFER_LINE } from '../src/k9Track';
 import { canClear } from '../src/interactions';
-import { findPath, walkable } from '../src/nav';
+import { findPath } from '../src/nav';
 import { lineOfSight } from '../src/raycast';
 import { targetSuspect } from '../src/suspects';
 import { CALLS, fled, gap, run } from './k9TrackKit';
-import { CATALOG } from '../test/content';
-import { callOf } from './talkAt';
 
 /** Runners who hide, and Sergeant Biscuit nosing them out (Eric's K9 plan). */
 const did = (w: World, r: string) => w.events.filter((e) => e.type === 'k9' && e.result === r).length;
