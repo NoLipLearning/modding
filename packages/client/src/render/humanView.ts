@@ -219,6 +219,8 @@ export function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
  * Faces +z at yaw 0; left side is +x.
  */
 let made = 0;
+/** How far anyone in a car seat tips their head and back, forward or back (radians). */
+const NOD = 0.4;
 /** From where a car stands to the underside of its roof, less a finger's width. */
 export const HEADROOM = CAR_ROOF - 0.07 - 0.015;
 
@@ -344,7 +346,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   let sunk = 0;
   let sunkAt = 0;
   let crowned: { of: THREE.BufferGeometry; hat: boolean; r: number } | null = null;
-  /** The farthest anything on the head reaches from the neck joint: however they nod, it goes no higher. */
+  /** The highest anything on the head gets above the neck joint, however far they nod (`NOD`) either way. */
   const crown = (): number => {
     const of = sculpt.head.geometry;
     const hats = wear.loose.filter((l) => l.what === 'hat' && l.obj.parent === l.home).map((l) => l.obj);
@@ -358,8 +360,11 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         const at = (x as THREE.Mesh).isMesh ? (x as THREE.Mesh).geometry.attributes.position : undefined;
         if (!at) return;
         const to = back.clone().multiply(x.matrixWorld);
-        for (let i = 0; i < at.count; i++)
-          r = Math.max(r, p.fromBufferAttribute(at, i).applyMatrix4(to).length());
+        for (let i = 0; i < at.count; i++) {
+          p.fromBufferAttribute(at, i).applyMatrix4(to);
+          const lean = Math.atan2(Math.abs(p.z), p.y);
+          r = Math.max(r, Math.hypot(p.y, p.z) * Math.cos(Math.max(0, lean - NOD)));
+        }
       });
     crowned = { of, hat: !!hats.length, r };
     return r;

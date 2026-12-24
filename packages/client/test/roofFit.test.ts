@@ -58,8 +58,9 @@ describe('heads in cars', () => {
         v.fitRoof(1, true);
         const y = top(v.root);
         if (y > UNDER) bad.push(`${JSON.stringify(look)}: ${(y - UNDER).toFixed(3)} m through`);
-        // Still looking out of the window, not over the bottom of it (a big head may).
-        if (!('big' in look)) expect(v.root.position.y).toBeGreaterThan(-0.13);
+        // Still looking out of the window, not over the bottom of it (a big head may; a Santa hat is a tall one).
+        const least = 'big' in look ? -1 : look.hat === 'santa' ? -0.18 : -0.13;
+        expect(v.root.position.y).toBeGreaterThan(least);
       }
     }
     expect(bad).toEqual([]);
