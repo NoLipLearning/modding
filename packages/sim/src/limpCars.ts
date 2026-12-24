@@ -35,6 +35,8 @@ export function limpAmong(world: World, rd: Ragdoll): { colliders: readonly Box[
 }
 
 const H = TICK / SUBSTEPS;
+/** A car's nose this far up (radians) is pointing up a hill. */
+const UPHILL = 0.1;
 /** A thump this hard (m/s) against the metal is heard, and not more often than this (s). */
 const LOUD = 3;
 const AGAIN = 0.35;
@@ -87,9 +89,10 @@ export function limpNearCars(world: World, id: string, rd: Ragdoll, dead: boolea
     const edge = y > 0.6 && onCar(rd) ? 0.9 : 0.3;
     if (Math.abs(lx) > half.x + edge || Math.abs(lz) > half.z + edge) continue;
     if (y > 0.6) {
-      // Lying on a car that has stopped: they slither off it, over the nose if they are on the hood.
+      // Lying on a car that has stopped: they slither off it, over the nose if they are on the hood
+      // (off its side when it points up a hill: that way they were pushed into the slope and stuck there).
       if (fast > 2.5 || !onCar(rd) || rd.sleeping) continue;
-      const nose = lz > 1;
+      const nose = lz > 1 && carOnGround(world.level, car.pos, car.yaw).nose < UPHILL;
       const way = nose ? 1 : Math.sign(lx) || 1;
       const go = 5 * TICK * H;
       for (let o = 0; o < rd.pos.length; o += 3) {
