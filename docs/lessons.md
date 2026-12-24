@@ -15,8 +15,10 @@ costs you time, in the form "do this, because that happened".
   now start their own. Only set `PW_REUSE=1` when you started the server yourself a moment ago.
 - The cloud browser draws by software, runs about 8 times slower than a real computer and can run
   out of memory on long sessions. Long runs belong on Eric's Mac (`bash tools/mac-playtest.sh`).
-- The full unit test set takes about 8 minutes in the cloud. Run matching files while you work and
-  the full set once.
+- The full set takes 8 minutes or more on one cloud machine and longer when agents share it. GitHub runs it in
+  eight parts in about 4 minutes, so run matching files while you work and leave the full set to GitHub.
+- `npm run test:changed` picks nearly every test, because the rules code is all connected. It saves nothing
+  for a change in `packages/sim/src`; name the test files you want instead.
 - Browser tests can be flaky in the cloud: retry a failed one once before you believe a failure.
 - The chaos bot (`npm run chaos`) lists calls that never end as warnings. Random input cannot
   always finish a call, so a warning is not a bug by itself. The same call twice is worth a look.

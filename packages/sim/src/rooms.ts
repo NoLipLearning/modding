@@ -50,7 +50,9 @@ export function initRooms(level: Level): RoomState[] {
 
 /** Share of a room's floor the officer has seen so far (0-1). */
 export function roomSeen(st: RoomState): number {
-  return st.seen.length ? st.seen.filter(Boolean).length / st.seen.length : 1;
+  let n = 0;
+  for (const x of st.seen) if (x) n++;
+  return st.seen.length ? n / st.seen.length : 1;
 }
 
 /**

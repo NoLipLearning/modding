@@ -1,0 +1,23 @@
+name: Browser
+# The browser tests take three to four hours on GitHub's machines. They used to run for every push of
+# every pull request and filled all of the machines, so the quick checks had to queue. Now one run at a
+# time follows the game branch: when it ends, the next one covers everything merged meanwhile.
+# To run it for one branch: gh workflow run browser.yml --ref <branch>
+on:
+  push:
+    branches: ['claude/practical-edison-bwcrqu']
+  workflow_dispatch:
+concurrency:
+  group: browser
+  cancel-in-progress: false
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e

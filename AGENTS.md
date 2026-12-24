@@ -68,24 +68,33 @@ Keep testing quick. While you work, run only what your change touches:
 ```bash
 npm run typecheck                          # about 15 seconds
 npx vitest run packages/sim/test/taser     # only the test files whose path matches
-npm run test:changed                       # only tests touched by your branch
+npm run lint                               # about 20 seconds
 ```
 
-Once, before you open a pull request:
+Then open the pull request and let GitHub do the rest. **It runs every test there is, the QA check included,
+in eight parts side by side, together with the newest game branch, in about four minutes.** Merge when the
+check called `qa` is green:
 
 ```bash
-npm run lint
-npm run typecheck
-npm run qa           # the quick QA check: about 1 minute, EVERY pull request must pass it before merging
-npm test             # every unit test: about 8 minutes in the cloud, so run it once, not per edit
+gh api "repos/NoLipLearning/modding/commits/$(git rev-parse HEAD)/check-runs?per_page=50" \
+  --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
 ```
 
-**`npm run qa` is mandatory (Eric, Dec 14).** It plays the first minutes of every call type with the chaos
+- **Do not run `npm run qa` or `npm test` on your own machine as well.** They take 8 minutes or more there and slow down
+  whatever else it is doing. Do run them there if GitHub's checks do not start.
+- If a part is red, open its log, then run only the failing file here: `npx vitest run -c vitest.all.config.ts <name>`.
+- **Another change merged first?** Do not check again unless there was a conflict or it touched the same system.
+  Every merge is checked once more on the game branch itself, everything together. If that goes red, whoever
+  merged last fixes it or takes their change back out at once.
+- Several small finished changes? Put them on one branch and check them once.
+- No run at all on your pull request usually means it has a merge conflict: merge the game branch in and push.
+
+**The `qa` check is mandatory (Eric, Dec 14).** It plays the first minutes of every call type with the chaos
 bot, a patrol shift (calls only start when answered, traffic keeps right), a horde round (people who are
 shot fall), traffic stops, tasers, cuffs, K9, the dead staying silent, voice lines not overlapping, state
-between calls and a co-op sync check. It is sim-only (no browser) and takes about a minute on four cores.
-Paste its result in the PR. When you fix a bug or add a feature that a friend would notice, add a check
-to `packages/sim/qa/` (or to `vitest.qa.config.ts` if a test already exists) so it can never come back.
+between calls and a co-op sync check, plus every unit test. When you fix a bug or add a feature that a friend
+would notice, add a check to `packages/sim/qa/` so it can never come back. **Keep each test file under about 40
+seconds:** one long file holds everybody up, so split it (see `sweep.ts` and `sweep0.qa.test.ts`).
 Known faults it skips are listed, with a reason, in `packages/sim/qa/sweep.ts`; fix and delete them.
 
 Browser tests: there are 77 files and they crawl in the cloud. Run the short set (`npm run test:smoke`,
@@ -93,8 +102,8 @@ Browser tests: there are 77 files and they crawl in the cloud. Run the short set
 chaos bot and the first-hour run are for Eric's Mac before a friends wave: `bash tools/mac-playtest.sh`.
 
 Add `?test=1` to the page address to expose the `window.__ci` test hook. Add tests for what you change.
-GitHub Actions minutes have run out, so these checks are run locally; say in the PR which ones you ran
-and the result. If you cannot run e2e, say so plainly.
+The browser tests run by themselves on the game branch, one run at a time (3 to 4 hours). Say in the PR what
+you looked at in a browser, if anything.
 
 ## How to contribute
 

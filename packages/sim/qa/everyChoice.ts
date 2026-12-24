@@ -66,15 +66,18 @@ const calls = Object.values(CATALOG.incidents)
     (i.scenes ?? []).filter((s) => s.nodes.some((n) => n.fork)).map((s) => [i.id, s.id] as const),
   );
 
-test.each(calls)(
-  '%s, %s: every choice is reached and answered',
-  (id, scene) => {
-    const who = id === 'traffic-stop' && PERSONALITIES.find((p) => p.id === scene)?.id;
-    const type = who ? { personality: who, ...(RECORD[who] ? { record: RECORD[who] } : {}) } : {};
-    const way: Way = who
-      ? { site: '', more: [type, { ...type, storyVars: { reason: 'doing 58 in a 35', stop: 'patrol' } }] }
-      : (WAYS[id] ?? { site: '', doorsOpen: true });
-    expect(neverReached(id, scene, way)).toEqual([]);
-  },
-  300_000,
-);
+/** Part `part` of eight, so the parts play side by side. */
+export function everyChoice(part: number): void {
+  test.each(calls.filter((_, n) => n % 8 === part))(
+    '%s, %s: every choice is reached and answered',
+    (id, scene) => {
+      const who = id === 'traffic-stop' && PERSONALITIES.find((p) => p.id === scene)?.id;
+      const type = who ? { personality: who, ...(RECORD[who] ? { record: RECORD[who] } : {}) } : {};
+      const way: Way = who
+        ? { site: '', more: [type, { ...type, storyVars: { reason: 'doing 58 in a 35', stop: 'patrol' } }] }
+        : (WAYS[id] ?? { site: '', doorsOpen: true });
+      expect(neverReached(id, scene, way)).toEqual([]);
+    },
+    300_000,
+  );
+}
