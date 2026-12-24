@@ -24,6 +24,9 @@ const ALLOWED = new Set([
   'WEAR_SMOKE',
   'WEAR_BAD',
   'lowOnAmmo',
+  // Read-only: how big hands are, and the arms of somebody at a steering wheel.
+  'HAND_SIZE',
+  'AT_WHEEL',
   // Read-only: how many firefighters there are, their sexes and poses, the engine's size, and where a jet of water is.
   'FIRE_CREW',
   'FIRE_SEX',

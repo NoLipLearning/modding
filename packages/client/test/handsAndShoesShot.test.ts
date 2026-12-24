@@ -17,7 +17,7 @@ vi.mock('../src/render/impacts', () => ({
  */
 const LOOK = { skin: 0xd1a07e, top: 0x2f5d7a, bottom: 0x2b3552, hair: 0x3b2618 };
 const live = (t: number) => ({ t, x: 0, z: 0, yaw: 0, face: 'calm', voice: 0, lookAt: null }) as never;
-function person(pose: readonly number[]): { v: HumanView; scene: THREE.Scene } {
+function person(pose: readonly number[], inCar = false): { v: HumanView; scene: THREE.Scene } {
   const cam = new THREE.PerspectiveCamera();
   cam.position.set(0, 1.4, 4);
   cam.updateMatrixWorld();
@@ -26,6 +26,8 @@ function person(pose: readonly number[]): { v: HumanView; scene: THREE.Scene } {
   const v = createHumanView(LOOK, scene);
   for (let i = 0; i < 20; i++) {
     v.applyLivePose([...pose], live(i / 30));
+    v.root.position.y = 0;
+    if (inCar) v.fitRoof(i / 30, true);
     v.update(i / 30);
   }
   v.root.updateMatrixWorld(true);
@@ -87,10 +89,12 @@ const shot = (
 describe('hands and shoes can be shot', () => {
   it('a round at the fingers or the shoe meets the body', () => {
     for (const pose of [POSES.idle, POSES.handsUp, POSES.sit]) {
-      const { v } = person(pose);
+      const { v } = person(pose, pose === POSES.sit);
       for (const s of ['L', 'R'] as const)
         for (const d of [FRONT, SIDE]) {
-          expect(covered(fingersOf(v, s), pose, d), `fingers ${s}`).toBeGreaterThan(0.84);
+          expect(covered(fingersOf(v, s), pose, d), `fingers ${s}, arm ${pose.slice(6, 9)}`).toBeGreaterThan(
+            0.84,
+          );
           expect(covered(shoeOf(v, s), pose, d, -0.36), `shoe ${s}`).toBeGreaterThan(0.84);
         }
     }

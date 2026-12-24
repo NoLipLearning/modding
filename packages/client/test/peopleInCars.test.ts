@@ -46,7 +46,7 @@ describe.each(CARS)('somebody at the wheel of a %s (police: %s)', (type, police)
       const [y, z] = j === 'heel' ? [-0.301 * BODY_SCALE, -0.03 * BODY_SCALE] : [0, 0];
       return V(p.x + R[1]! * y + R[2]! * z, p.y + R[4]! * y + R[5]! * z, p.z + R[7]! * y + R[8]! * z);
     };
-    return { hits, p };
+    return { hits, p, at };
   };
 
   it('sits on the seat, not in it', () => {
@@ -76,6 +76,16 @@ describe.each(CARS)('somebody at the wheel of a %s (police: %s)', (type, police)
     expect(floor, 'a floor').toBeDefined();
     expect(Math.abs(heel.y - floor!.point.y), 'heel to floor').toBeLessThan(0.035);
     expect(p('neck').y - p('handL').y, 'hands under the neck').toBeGreaterThan(0.12);
+  });
+
+  it('has the wheel where the hands are (`AT_WHEEL`)', () => {
+    const { hits, at } = sitting();
+    for (const s of [1, -1]) {
+      const rim = V(at.x + s * 0.17, at.y + 0.89, at.z + 0.31);
+      const met = hits(V(rim.x, rim.y, rim.z - 0.1), V(rim.x, rim.y, rim.z + 0.1))[0];
+      expect(met, `rim ${s}`).toBeDefined();
+      expect(Math.abs(met!.point.z - (rim.z - 0.019)), `rim ${s}`).toBeLessThan(0.012);
+    }
   });
 
   it('leaves room for the fingers between the wheel and the dashboard', () => {

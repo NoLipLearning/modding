@@ -300,13 +300,13 @@ function inside(k: Kit): void {
   // Steering wheel and column.
   k.put(
     'lining',
-    new THREE.TorusGeometry(0.19, 0.018, 6, 18),
-    new THREE.Matrix4().makeRotationX(0.42).setPosition(0.42, 1.13, 0.59),
+    new THREE.TorusGeometry(0.17, 0.018, 6, 18),
+    new THREE.Matrix4().makeRotationX(0.42).setPosition(0.42, 1.09, 0.46),
   );
-  k.box('lining', 0.36, 0.03, 0.028, 0.42, 1.13, 0.59, 0.42);
-  k.box('lining', 0.13, 0.11, 0.07, 0.42, 1.12, 0.59, 0.42);
-  k.box('lining', 0.07, 0.07, 0.3, 0.42, 1.06, 0.75, 0.42);
-  k.box('chrome', 0.16, 0.014, 0.014, 0.56, 1.11, 0.7, 0, 0.3);
+  k.box('lining', 0.32, 0.03, 0.028, 0.42, 1.09, 0.46, 0.42);
+  k.box('lining', 0.13, 0.11, 0.07, 0.42, 1.08, 0.46, 0.42);
+  k.box('lining', 0.07, 0.07, 0.4, 0.42, 1.0, 0.67, 0.42);
+  k.box('chrome', 0.16, 0.014, 0.014, 0.53, 1.06, 0.56, 0, 0.3);
   // Two seats, with the seat's top at the height the driver sits.
   for (const s of [-1, 1]) {
     const x = s * 0.42;

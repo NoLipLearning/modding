@@ -285,6 +285,9 @@ costs you time, in the form "do this, because that happened".
 - The drone call (Dec 24, `real-drone-shoplifters`): the flying is `fpv.ts` in the sim, the nets `fpvNets.ts`, the moves `fpvPoses.ts`, the first flight `fpvTour.ts`; look at
   `/fpv.html?do=tour|buzz|net&seed=3&cam=drone|side|walk`. Bots that only drive straight at people hid that the chase was over in ten seconds: time a call with a bot that plays well.
   Inside `asSuspect` the main suspect and the extra are swapped, so "the other one" has to come from `allSuspects(world)`. Real Calls are not in `voices.ts`: their lines go on the recording list by hand.
+- Hands, arms and what they hold belong together (Dec 24): `HAND_SIZE` (sim `skeleton.ts`) is the one place for how big people's hands are, and
+  `AT_WHEEL` with `WHEEL_WRISTS` puts them on the steering wheel, 31 cm ahead of the seat in every vehicle. `handsOnWheel.test` and `holding.test` notice.
+- `everyPartShot.test` shoots at everything that shows, from four sides. A hit zone smaller than the drawn body lets rounds through without a trace.
 - The grocery bag and the medics' bag were free pendulums that nothing kept out of the body (Dec 24): the arm swung them like an empty hand, so they
   flew over the shoulder and sat up to 13 cm in the hip. Preview pictures of somebody standing still looked fine; it only showed on the move.
   A new bag needs `hangs: true` in `grips.ts` and a line in `bagsClear.test.ts`; `bagClear.ts` does the rest, on every body and beside walls.

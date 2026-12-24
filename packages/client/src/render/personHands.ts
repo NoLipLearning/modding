@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { HAND_SIZE } from '@ci/sim';
 import {
   cutDigit,
   digitHit,
@@ -10,7 +11,7 @@ import {
   type Stump,
 } from './handRig';
 import { POSES, type PoseName } from './handPoses';
-import { fingersFor, GRIPS, HAND, HAND_AT } from './grips';
+import { fingersFor, GRIPS, RIM, HAND, HAND_AT } from './grips';
 
 /**
  * Real fingers for everybody. The sculpted hand is one closed mitten; up close it is swapped for the
@@ -71,7 +72,7 @@ const DOING: Partial<Record<string, PoseName>> = {
   plead: 'flat',
 };
 /** Size and place of the jointed hand on the arm, matched to the mitten it stands in for. */
-const SIZE = HAND / 2.2; // for each unit of the mitten's own scale
+const SIZE = HAND / (2.2 * HAND_SIZE); // for each unit of the mitten's own scale
 export const FEM = 0.86;
 /** Fingers get there about this fast (per second). */
 const RATE = 14;
@@ -219,7 +220,7 @@ export function createPersonHands(
         let goal: ArrayLike<number>;
         if (use.hold && i) goal = grip ? fingersFor(grip) : POSES.hook;
         else if (act) goal = POSES[DOING[act] ?? 'open'];
-        else if (use.wheel?.[i]) goal = POSES.hook;
+        else if (use.wheel?.[i]) goal = fingersFor(RIM);
         else if (grip?.both && bent) goal = fingersFor(grip);
         else goal = bent ? POSES.open : POSES.loose;
         let moved = false;
