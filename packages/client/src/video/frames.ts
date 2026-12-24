@@ -83,20 +83,27 @@ function lerpSuspect(a: Frame['driver'], b: Frame['driver'], at: number): Frame[
 }
 
 type Car = NonNullable<Frame['cars']>[number];
-/** No car goes further than this between two frames (metres, about 90 m/s live). */
-const CAR_STEP = 3;
+/** No car goes faster than this (m/s). Old parts of a long recording keep only one frame a second. */
+const CAR_FASTEST = 90;
 /**
- * The same car in the next frame. Usually the one in the same place in the list; when one ahead of it
- * has driven off for good (an ambulance, a passing truck) everybody behind it moves up.
+ * The same car in the next frame, `dt` seconds on. Usually the one in the same place in the list; when one
+ * ahead of it has driven off for good (an ambulance, a passing truck) everybody behind it moves up, and it
+ * is the one nearest to where it was heading.
  */
-function sameCar(c: Car, next: Frame['cars'], j: number): Car {
-  const near = (n: Car | undefined) =>
+function sameCar(c: Car, was: readonly Car[], next: Frame['cars'], j: number, dt: number): Car {
+  const alike = (n: Car | undefined, x: number, z: number, far: number) =>
     !!n &&
     n.ambulance === c.ambulance &&
     n.engine === c.engine &&
     n.police === c.police &&
-    Math.hypot(n.pos.x - c.pos.x, n.pos.z - c.pos.z) < CAR_STEP;
-  return near(next?.[j]) ? next![j]! : (next?.find(near) ?? c);
+    Math.hypot(n.pos.x - x, n.pos.z - z) < far;
+  const far = CAR_FASTEST * dt;
+  if (next?.length === was.length && alike(next[j], c.pos.x, c.pos.z, far)) return next[j]!;
+  const run = (c.speed ?? 0) * dt;
+  const [x, z] = [c.pos.x + Math.sin(c.yaw) * run, c.pos.z + Math.cos(c.yaw) * run];
+  const off = (n: Car) => Math.hypot(n.pos.x - x, n.pos.z - z);
+  const near = next?.filter((n) => alike(n, x, z, Math.min(far, 10)));
+  return near?.sort((p, q) => off(p) - off(q))[0] ?? c;
 }
 
 /** Interpolated frame at time t; discrete fields come from the earlier frame. */
@@ -124,7 +131,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     ...(a.cars
       ? {
           cars: a.cars.map((c, j) => {
-            const n = sameCar(c, b.cars, j);
+            const n = sameCar(c, a.cars!, b.cars, j, b.t - a.t);
             return { ...c, pos: lv(c.pos, n.pos, at), yaw: c.yaw + wrapAngle(n.yaw - c.yaw) * at };
           }),
         }
