@@ -11,6 +11,8 @@ export type Want = {
   sit?: boolean;
   sniff?: boolean;
   bow?: boolean;
+  /** Legs he can't put down: 1 left front, 2 right front, 4 left hind, 8 right hind. */
+  hurt?: number;
   /** 0-1: his weight against something on his left. */
   lean?: number;
   tilt?: number;
@@ -165,6 +167,7 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
     oldY = 0,
     vy = 0;
   const paws = [0, 1, 2, 3].map(() => ({ z: NaN, x: 0, up: new Spring(0, 14) }));
+  const lame = [0, 1, 2, 3].map(() => new Spring(0, 9));
   const E = new THREE.Euler(0, 0, 0, 'YXZ'),
     quat = (p: number, y = 0, r = 0) => new THREE.Quaternion().setFromEuler(E.set(p, y, r));
   const put = (n: string, p: THREE.Vector3, q: THREE.Quaternion) => {
@@ -379,6 +382,11 @@ export function dogMotion(joints: Record<string, readonly number[]>, size: numbe
         r0.y + y + hop + Math.sin(Math.min(1.4, Math.max(0, roll) * 0.8)) * 0.018,
         z + home,
       );
+      // A bad leg is held up and tucked in.
+      const bad = lame[i]!.to((W.hurt ?? 0) & (1 << i) ? 1 : 0, dt);
+      T.y += bad * (0.075 + 0.008 * Math.sin(t * 9)) * (1 - sit * 0.6);
+      T.z = mix(T.z, home + (front ? -0.02 : 0.05), bad * 0.75);
+      roll = mix(roll, 0.7, bad);
       if (front) {
         const A = from('chest', C, cq, 'fa' + n);
         A.z += (T.z - A.z) * 0.3 * (1 - sit) * (1 - bow * 0.7);

@@ -53,6 +53,8 @@ export type WorldViews = {
   /** Loose things a call's scenes move about. */
   /** The spot between the K9's ears, in the world, or null when he isn't here. */
   dogCrown(out: THREE.Vector3): THREE.Vector3 | null;
+  /** A raccoon or the K9 was hit. */
+  animalHit(e: SimEvent): void;
   /** Leaves the K9 out of this picture (after `applyFrame`): it is taken by his own camera. */
   hideDog(): void;
   sceneProps: ReturnType<typeof createSceneProps>;
@@ -530,6 +532,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     crashes,
     sceneProps,
     dogCrown: (out) => k9Dog?.crown(out) ?? null,
+    animalHit(e) {
+      if (e.type === 'critterHit') (raccoons ??= createRaccoonView(scene)).hit(e);
+      else if (e.type === 'k9Hit') {
+        bringDog();
+        k9Dog?.hit(e);
+      }
+    },
     hideDog() {
       if (k9Dog) k9Dog.root.visible = false;
       pull.visible = false; // the cloth ends at his teeth, in mid-air without him
@@ -934,6 +943,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       if (f.k9) bringDog();
       if (k9Dog && k9Handler) {
         k9Dog.root.visible = k9Handler.root.visible = !!f.k9;
+        if (!f.k9) k9Dog.clear();
         if (!f.k9) dogCarry.show(undefined, k9Dog);
         if (!f.k9) pull.visible = false;
         if (f.k9) {

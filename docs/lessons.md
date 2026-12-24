@@ -181,6 +181,15 @@ costs you time, in the form "do this, because that happened".
   kind of person had its own copy of being hit. Everyone who is not a suspect now falls through `sim/src/bodies.ts`: a new kind of person needs a case
   in `personAt` there and a row in `packages/sim/qa/everyone.qa.test.ts`, which uses every tool on every kind of person.
 - Film from a second copy of the code (`git worktree`): the dev server reloads the page when a file changes, and the film is lost.
+- Animals are shot part by part like people (Dec 23): shapes in `sim/src/animalShape.ts`, falls in `client/src/render/flop.ts` (a loose body, for looking
+  at only: never let a rule read it), the dog's rules in `sim/src/k9Hurt.ts`. A new animal is a new shape plus a new `flop` skeleton. The legs are real
+  gaps now, so a test bot must aim at the body (about 0.24 of its size up), not at the ankles.
+- Never run `npm ci` while a check is running: the check reads half a `node_modules` and prints a thousand errors that are not there. And give a raccoon
+  skin in a test a coarse grid (3.2, not 0.05), or it eats a core for minutes.
+- The scenes behind the main menu are films (`client/public/menu/*.webm`), not live worlds: staged in `client/src/preview/menuFilm.ts`, filmed
+  with `tools/film-menu.mjs`, listed in `ui/backdrop.ts`. If a character shown there changes looks, film it again. The films stay off under
+  `?test=1` (add `&film=1`), because software drawing in the cloud is slow enough already. They are loony moments made up for the menu: don't
+  show the game's best surprises there (Eric, Dec 23).
 - Fleet services' drone (Dec 23): `sim/src/fleet.ts` brings ammo and fixes the cruiser, on patrol and on a call; `/fleet.html?do=repair&wear=0.9&eye=1`
   films it. A path check says yes to the empty nothing outside a building's walls (the apartment has no outdoors), so its first crate landed behind
   a wall. Put things down in a named room or by a level's own exit point, and test it on every place.

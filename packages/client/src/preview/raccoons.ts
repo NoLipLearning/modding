@@ -15,8 +15,9 @@ const q = new URLSearchParams(location.search);
 const show = q.get('show') ?? 'poses';
 const crowd = show === 'crowd';
 const place = show === 'place';
-/** ?show=dead&at=0.2: three of each end, this long after they were shot. */
-const ends = show === 'dead';
+/** ?show=dead&at=0.2: three of each end, this long after they were shot; show=hits: six shot in six places. */
+const six = show === 'hits';
+const ends = show === 'dead' || six;
 const nums = (k: string, d: string) => (q.get(k) ?? d).split(',').map(Number) as [number, number, number];
 const screen = document.createElement('canvas');
 screen.style.cssText = 'width:100vw;height:100vh;display:block';
@@ -72,6 +73,10 @@ cam.lookAt(0, 0.25, 0);
 if (ends) {
   cam.position.set(0, 1.5, 2.6);
   cam.lookAt(0, 0.05, -0.1);
+  if (six) {
+    cam.position.set(0, 1.6, 3.6);
+    cam.lookAt(0, 0.35, -0.4);
+  }
 }
 const people: ReturnType<typeof createHumanView>[] = [];
 /** The old lady of the raccoon call, as the call's file has her. */
@@ -129,15 +134,38 @@ if (place) {
   cam.position.set(0, 1.35, 4.6);
   cam.lookAt(0, 0.8, 0);
 }
+const SHOTS = [
+  ['head', 'gun', -0.05, 0.36, 0.3],
+  ['body', 'gun', -0.1, 0.24, 0],
+  ['leg0', 'gun', -0.09, 0.12, 0.1],
+  ['body', 'rifle', -0.1, 0.25, -0.1],
+  ['tail', 'rifle', -0.04, 0.2, -0.4],
+  ['body', 'car', -0.1, 0.24, 0],
+] as const;
+const AIM = [
+  { x: -0.35, y: -0.1, z: -0.93 },
+  { x: -0.9, y: -0.1, z: -0.4 },
+];
 const post = { damage: 0, angVel: 0, rollShutter: 0, fx: 0.3, flash: 0, recon: false, fade: 0 };
+const film = q.get('film') === '1';
 let n = 0;
 const frame = (): void => {
   for (const h of people) h.update(100 + n / 30);
   const at = 10 + n / 30;
-  if (ends && n === 6) for (let i = 0; i < 6; i++) up[i * 7 + 5] = i < 3 ? P.dead : P.burst;
+  if (ends && n === 6)
+    for (let i = 0; i < 6; i++) {
+      up[i * 7 + 5] = i < 3 || six ? P.dead : P.burst;
+      if (!six) continue;
+      const [part, by, x, y, z] = SHOTS[i]!;
+      const [s, c] = [Math.sin(0.6), Math.cos(0.6)];
+      const p = { x: up[i * 7 + 1]! + x * c + z * s, y, z: up[i * 7 + 3]! - x * s + z * c };
+      view.hit({ t: at, type: 'critterHit', n: i, by, dead: true, p, dir: AIM[i % 2]!, size: 1, part });
+    }
   view.apply({ up, dead: [] }, ends && n > 5 ? Math.min(at, 10.2 + Number(q.get('at') ?? 9)) : at);
   out.render(scene, cam, post, 0.2);
-  if (++n < (ends ? 60 : 25)) setTimeout(frame, 30);
+  // ?film=1: whoever is filming asks for the frames one by one.
+  if (++n < (film ? 5 : ends ? 60 : 25)) setTimeout(frame, 30);
   else document.title = 'ready';
 };
+Object.assign(window, { __next: frame });
 frame();

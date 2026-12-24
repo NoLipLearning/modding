@@ -1098,9 +1098,11 @@ export function createPlay(d: PlayDeps) {
         break;
       // Raccoons: each event is heard and seen the same for everybody; only the one bitten feels it.
       case 'critterHit':
+      case 'k9Hit':
         raccoonEvent(e);
+        d.views.animalHit(e);
         gore.applyEvent(e, d.views.driver);
-        if (mine(e) && e.by !== 'car') sfx.hitConfirm();
+        if (mine(e) && e.by !== 'car' && !(e.type === 'k9Hit' && e.from === 'driver')) sfx.hitConfirm();
         break;
       case 'critterFood':
       case 'critterWave':

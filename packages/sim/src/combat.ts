@@ -1,5 +1,6 @@
 import { shootHandler } from './k9';
 import { FALLS, HANDLER, dropPerson, hitAgain, type Blow } from './bodies';
+import { K9_TAG, hurtDog } from './k9Hurt';
 import { critterIndex, crittersInFront, hurtCritter, scareCritters, type HurtBy } from './critters';
 import { stopCar, stopCarWindow } from './stopCar';
 import { rememberShot } from './recorder';
@@ -316,6 +317,12 @@ export const VERMIN = { threat: true, reason: 'raccoons' };
 
 /** Rounds fired at raccoons, or that went wide of them once they are all over the place: nobody grades those. */
 export function atCritters(world: World, hits: readonly (RayHit | null)[]): boolean {
+  // Nor a round the K9 stopped: everybody there has already said what they think of it.
+  if (
+    hits.some((h) => h?.kind === 'world' && h.tag === K9_TAG) &&
+    hits.every((h) => !h || h.kind === 'world')
+  )
+    return true;
   if (!world.critters || hits.some((h) => h && h.kind !== 'world')) return false;
   if (hits.some((h) => h?.kind === 'world' && critterIndex(h.tag) >= 0)) return true;
   if (world.critters.flood && !world.critters.cleared) return true;
@@ -323,11 +330,16 @@ export function atCritters(world: World, hits: readonly (RayHit | null)[]): bool
   return crittersInFront(world, world.officer, 25, 0.12).length > 0;
 }
 
-/** A round (or the taser's probes) that found a raccoon. */
+/** A round (or the taser's probes) that found a raccoon, or the K9. */
 export function critterShot(world: World, hit: RayHit, by: HurtBy, dir: Vec3, dmg = 1): boolean {
-  const id = hit.kind === 'world' ? critterIndex(hit.tag) : -1;
+  if (hit.kind !== 'world') return false;
+  if (hit.tag === K9_TAG) {
+    hurtDog(world, by, hit.part ?? 'body', dir, hit.p);
+    return true;
+  }
+  const id = critterIndex(hit.tag);
   if (id < 0) return false;
-  hurtCritter(world, id, by, dir, hit.p, dmg);
+  hurtCritter(world, id, by, dir, hit.p, dmg, undefined, hit.part, hit.dist);
   return true;
 }
 
@@ -633,18 +645,20 @@ export function driverFire(world: World): void {
     sp.hitRange[0],
     sp.hitRange[1],
   );
-  const block = raycast(world, muzzle, dir, dist, { driver: false });
+  const block = raycast(world, muzzle, dir, dist, { driver: false, critters: true });
   let hit: Hit;
+  let stray: RayHit | null = null;
   // Fair play (plan W13): a suspect's first shot never hits an officer who does not have them on
   // screen. It cracks past instead, and from then on the officer knows.
   const first = world.driver.firedAt === undefined;
   world.driver.firedAt ??= world.t;
   const offScreen = first && -Math.sin(o.yaw) * -dir.x + -Math.cos(o.yaw) * -dir.z < OFF_SCREEN_COS;
-  if (block && block.dist < dist - 0.4) hit = toHit(block);
+  if (block && block.dist < dist - 0.4) hit = toHit((stray = block));
   else if (world.rng.next() < p && !offScreen) hit = { kind: 'officer' };
   else if (offScreen) {
     const md = normalize({ x: dir.x + 0.07, y: dir.y + 0.02, z: dir.z - 0.07 });
-    const far = raycast(world, muzzle, md, 80, { driver: false });
+    const far = raycast(world, muzzle, md, 80, { driver: false, critters: true });
+    stray = far;
     // A warning shot must not drop a bystander either.
     hit = far?.kind === 'civilian' ? null : toHit(far);
   } else {
@@ -653,7 +667,8 @@ export function driverFire(world: World): void {
       y: dir.y + world.rng.range(-0.06, 0.03),
       z: dir.z + world.rng.range(-0.08, 0.08),
     });
-    hit = toHit(raycast(world, muzzle, md, 80, { driver: false }));
+    stray = raycast(world, muzzle, md, 80, { driver: false, critters: true });
+    hit = toHit(stray);
   }
   world.events.push({
     t: world.t,
@@ -667,6 +682,8 @@ export function driverFire(world: World): void {
     state: world.driver.state,
     hit,
   });
+  if (stray?.kind === 'world' && stray.tag === K9_TAG)
+    hurtDog(world, 'gun', stray.part ?? 'body', dir, stray.p, 'driver');
   if (hit?.kind === 'officer') officerHit(world);
   else if (hit?.kind === 'civilian') {
     const [d0, d1] = sp.damage;

@@ -17,7 +17,7 @@ const flooded = (seed: number): World => {
   w.mission.flags.push('flood');
   return w;
 };
-/** Turns to the nearest one and holds the trigger. */
+/** Turns to the nearest one, aims at the middle of it (lower down are its legs) and holds the trigger. */
 const shoot = (w: World, i: number): void => {
   const o = w.officer;
   o.hp = 100;
@@ -30,7 +30,7 @@ const shoot = (w: World, i: number): void => {
   step(w, {
     ...emptyInput(w),
     yaw: Math.atan2(o.pos.x - c.x, o.pos.z - c.z),
-    pitch: Math.atan2(c.y + 0.18 * c.size - 1.35, d),
+    pitch: Math.atan2(c.y + 0.24 * c.size - 1.35, d),
     weapon: 1,
     aim: d > 4,
     fire: i % 9 < 2,
@@ -90,7 +90,7 @@ describe('the raccoons in the picture', () => {
 
   it('has room for the thirtieth call in a row', () => {
     const gone = undefined;
-    const P = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    const P = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
     for (let call = 0; call < 40; call++) {
       const up = Array.from({ length: 96 }, (_, i) => [
         call * 100 + i,
@@ -98,7 +98,7 @@ describe('the raccoons in the picture', () => {
         0,
         i / 9,
         0,
-        P[i % 9]!,
+        P[i % 10]!,
         1,
       ]).flat();
       view.apply({ up, dead: [] }, call * 10);
