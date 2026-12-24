@@ -27,6 +27,8 @@ const MAX_PUSH = 0.03;
 const SLEEP_MOVE = 0.002;
 /** In cuffs: the arms keep pulling a little, so he counts as still sooner. */
 const SLEEP_MOVE_CUFFED = 0.006;
+/** And after a few seconds sooner still: one sat folded up and turned on the spot, once round in 12 s, for good. */
+const SLEEP_MOVE_CUFFED_LONG = 0.01;
 /**
  * Lying on somebody: the two keep giving a little under each other, so they count as still sooner, and sooner
  * again for every second it goes on (`PILE_TIRED`): a heap in the horde may not keep the solver busy for good.
@@ -922,11 +924,11 @@ export function stepRagdoll(
       ),
     );
   rd.lastTick.set(pos);
-  rd.pileTime = piled ? (rd.pileTime ?? 0) + dt : 0;
+  rd.pileTime = piled || rd.handsBehind ? (rd.pileTime ?? 0) + dt : 0;
   const still = piled
     ? SLEEP_MOVE_PILED + PILE_TIRED * rd.pileTime
     : rd.handsBehind
-      ? SLEEP_MOVE_CUFFED
+      ? Math.min(SLEEP_MOVE_CUFFED + PILE_TIRED * rd.pileTime, SLEEP_MOVE_CUFFED_LONG)
       : SLEEP_MOVE;
   rd.calmTime =
     moved < Math.max(still, CREEP) && !stiff && !drive ? rd.calmTime + (moved < still ? dt : dt / 3) : 0;

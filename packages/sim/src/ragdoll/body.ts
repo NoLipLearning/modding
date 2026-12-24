@@ -211,7 +211,7 @@ export type Ragdoll = {
   settledOnce: boolean;
   /** Came to rest against others: how many limp bodies were close by then (see `limpCars.ts`). */
   piled?: number;
-  /** Seconds they have been rolling about on somebody. */
+  /** Seconds they have been rolling about on somebody, or in cuffs. */
   pileTime?: number;
   /** Stood on the road once, right after going limp (see `standOn` in the solver). */
   stood?: boolean;

@@ -141,6 +141,8 @@ describe('NPC brain (plan 16, N1)', () => {
     // (Car hashes re-recorded Dec 19 once every building got an interior and Cedar St houses turned to face the road:
     // walkers head for the moved shop doors. Calls and rng unchanged.)
     // (Car hashes re-recorded Dec 22 for the civic buildings: walkers spawn on moved sidewalks. Calls and rng unchanged.)
+    // (Car hashes re-recorded Dec 24: walkers step round cars and each other, and cars give them room. Calls and rng
+    // unchanged.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
@@ -148,7 +150,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'drunk-disorderly|312604012|handedOff',
           'welfare-check|1589330206|handedOff',
         ],
-        carsHash: 702032671,
+        carsHash: 2476381506,
         rng: 3151602051,
       },
       {
@@ -157,7 +159,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'unit-13|1645681693|handedOff',
           'ride-along|1448819478|handedOff',
         ],
-        carsHash: 3774827793,
+        carsHash: 102308286,
         rng: 688200569,
       },
       {
@@ -166,7 +168,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'domestic-3b|464025670|handedOff',
           'slumped-driver|493406326|handedOff',
         ],
-        carsHash: 2622366048,
+        carsHash: 3720645976,
         rng: 688200570,
       },
       {
@@ -175,7 +177,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'traffic-stop|84389518|handedOff',
           'alley-prowler|761358385|handedOff',
         ],
-        carsHash: 1247871428,
+        carsHash: 1338421260,
         rng: 3151602054,
       },
       {
@@ -184,7 +186,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'case-influencer-hostage|1620049277|handedOff',
           'case-hoa-standoff|135235241|handedOff',
         ],
-        carsHash: 1783226492,
+        carsHash: 2365928531,
         rng: 688200572,
       },
     ];

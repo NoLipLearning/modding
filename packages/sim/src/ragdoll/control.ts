@@ -231,6 +231,9 @@ function tantrumSpin(w: World): void {
   }
 }
 
+/** Neck this near (m) over the hips: sitting up, not lying. */
+const SITTING_UP = 0.25;
+
 /** Per tick while ragdolled: step physics, taser twitches, cuffs, follow the body, report settling. */
 export function updateRagdollFollow(w: World): void {
   const d = w.driver;
@@ -258,7 +261,9 @@ export function updateRagdollFollow(w: World): void {
   const px = rd.pos[P.pelvis * 3]!;
   const pz = rd.pos[P.pelvis * 3 + 2]!;
   d.pos = { x: px, y: heightAt(w.level, px, pz), z: pz };
-  d.yaw = Math.atan2(rd.pos[P.head * 3]! - px, rd.pos[P.head * 3 + 2]! - pz);
+  // Sitting up, his head is over his hips and points nowhere: he keeps the way he had instead of turning on the spot.
+  if (Math.hypot(rd.pos[P.neck * 3]! - px, rd.pos[P.neck * 3 + 2]! - pz) > SITTING_UP)
+    d.yaw = Math.atan2(rd.pos[P.head * 3]! - px, rd.pos[P.head * 3 + 2]! - pz);
   if (rd.settledOnce && !d.settledLogged) {
     d.settledLogged = true;
     w.events.push({ t: w.t, type: 'settled', pos: { ...d.pos }, bleed: w.driver.bleed });
