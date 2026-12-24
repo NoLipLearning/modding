@@ -234,9 +234,23 @@ const all = {
       Math.hypot(p0.x - p1.x, p0.z - p1.z) < 0.05,
       'the officer walks on by himself after his player quit',
     );
+    // Back in to the same officer, and out once more.
+    await b.click('#coopBack');
+    await until(b, 'back in from the lobby', (s) => playing(s) && s.me === 1);
+    await moves(b, 'after stepping back in');
+    must(theRoom(code).world.officers.length === 2, 'a second officer after stepping back in');
+    await b.keyboard.press('Escape');
+    await b.click('#pauseQuit');
+    await b.click('#pauseYes');
+    await until(b, 'in the lobby again', (s) => s.mode === 'menu' && s.lobby);
     await endCall(code);
     await until(a, 'host review', (s) => s.mode === 'review');
-    const s = await until(b, 'guest lobby after the end', (s) => s.status === 'ended' && s.lobby);
+    const s = await until(
+      b,
+      'guest lobby after the end',
+      (s) => s.lobby && !/under way/.test(s.lobbyNote ?? ''),
+    );
+    must(await b.locator('#coopBack').isHidden(), 'still offers a call that is over');
     must(!/under way/.test(s.lobbyNote ?? ''), 'still says a call is under way');
     await a.locator('#menuBtn').click();
     await until(a, 'host lobby', (s) => s.lobby);
@@ -302,12 +316,25 @@ const all = {
     must(s.mode === 'menu' && /gone/i.test(s.note ?? ''), `left on ${s.mode} with: ${s.hud ?? s.note}`);
   },
   async lobbydrop() {
-    const { b } = await room();
+    const { b, code } = await room();
     await cut(b);
-    const s = await until(b, 'told in the lobby', (s) => s.form && s.note);
-    must(/disconnect/i.test(s.note), `note: ${s.note}`);
-    await b.click('#joinBtn');
-    await until(b, 'joins again', (s) => s.lobby);
+    await until(b, 'told in the lobby', (s) => /lost/i.test(s.note ?? ''));
+    await until(
+      b,
+      'back in the room by itself',
+      (s) => s.lobby && /back in the room/i.test(s.note ?? ''),
+      20000,
+    );
+    must(theRoom(code).players.length === 2, 'not in the same room');
+  },
+  async bothdrop() {
+    // Everybody loses the line at once: the room and the call are still there.
+    const { a, b, code } = await room();
+    await call(a, [b]);
+    await Promise.all([cut(a), cut(b)]);
+    for (const p of [a, b]) await until(p, 'back in the call after both dropped', playing, 20000);
+    for (const p of [a, b]) await moves(p, 'after both dropped');
+    must(theRoom(code).world.officers.length === 2, 'officers doubled');
   },
   async review() {
     const { a, b, code } = await room();

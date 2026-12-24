@@ -698,11 +698,12 @@ export function createApp(screen: HTMLCanvasElement) {
         // the call for everyone; a guest steps out and joins the next one.
         if (inCall) {
           if (coop.isHost) coop.stop();
+          else coop.stepOut();
           toMenu();
           panel.status(
             coop.isHost
               ? 'Call ended. Start the next one when everyone is ready.'
-              : 'You stepped out. You join the next call.',
+              : 'You stepped out. Your officer waits for you, out of harm.',
           );
           return;
         }
@@ -1497,7 +1498,9 @@ export function createApp(screen: HTMLCanvasElement) {
       voice.stop();
       panel.status(
         coop.rejoining
-          ? 'Connection lost. Your officer is safe; trying to get you back in...'
+          ? coop.inLobbyDrop
+            ? 'Connection lost. Trying to get you back in the room...'
+            : 'Connection lost. Your officer is safe; trying to get you back in...'
           : 'Disconnected from the co-op server.',
       );
       if (mode === 'play' && play.coop) showCoopHud(true);
@@ -1506,6 +1509,7 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     // The call on screen can't go on: never leave the player looking at a frozen one.
     onStranded: (why) => {
+      if (why === 'back') return panel.status('You are back in the room.');
       const text =
         why === 'over'
           ? 'The call ended while you were away. Back in the lobby.'
@@ -1571,6 +1575,7 @@ export function createApp(screen: HTMLCanvasElement) {
       coop.start({ ...coopPick(), shift: settings.mutators.length ? { mods: settings.mutators } : {} }),
     startHorde: () => coop.start({ ...coopPick(), horde: true, driverMode: 'comply' }),
     hordeFound,
+    stepIn: () => coop.stepIn(),
     leave: leaveRoom,
     save: () => saveSettings(settings),
   });

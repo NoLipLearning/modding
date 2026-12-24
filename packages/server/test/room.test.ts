@@ -16,7 +16,7 @@ import {
   type World,
 } from '@ci/sim';
 import { officerHit } from '../../sim/src/combat';
-import { Lobby, loadContent, TickMeter, type Session } from '../src/index';
+import { EMPTY_TICKS, Lobby, loadContent, TickMeter, type Session } from '../src/index';
 
 const content = loadContent();
 
@@ -221,7 +221,7 @@ describe('co-op server: rooms', () => {
     expect(stateHash(p.world)).toBe(stateHash(lobby.rooms.get(players[0]!.code)!.world!));
   });
 
-  test('a player who leaves mid-call leaves their officer standing; an empty room closes', () => {
+  test('a player who leaves mid-call leaves their officer standing; an empty room closes after a minute', () => {
     const { lobby, players } = room(2);
     players[0]!.send({ t: 'start' });
     players[1]!.send({
@@ -237,6 +237,9 @@ describe('co-op server: rooms', () => {
     expect(Math.hypot(world.officers[1]!.pos.x - at.x, world.officers[1]!.pos.z - at.z)).toBeLessThan(0.2);
     expect(players[0]!.last('room')!.players).toHaveLength(1);
     players[0]!.session.close();
+    for (let k = 0; k < EMPTY_TICKS; k++) lobby.tickAll();
+    expect(lobby.rooms.size).toBe(1);
+    lobby.tickAll();
     expect(lobby.rooms.size).toBe(0);
   });
 
@@ -276,6 +279,97 @@ describe('co-op server: rooms', () => {
       expect(stateHash(p.world!)).toBe(stateHash(r.world!));
       expect(p.mismatches).toBe(0);
     }
+  });
+
+  test('when everybody drops, the room and the call wait for them', () => {
+    const { lobby, players } = room(2);
+    players[0]!.send({ t: 'start' });
+    for (let k = 0; k < 20; k++) lobby.tickAll();
+    const { code } = players[0]!;
+    const r = lobby.rooms.get(code)!;
+    for (const p of players) p.session.close();
+    const at = r.world!.tick;
+    for (let k = 0; k < 30 * 40; k++) lobby.tickAll();
+    // Nobody misses anything: the call stands still.
+    expect(r.world!.tick).toBe(at);
+    expect(lobby.load().rooms).toBe(0);
+    const back = ['P2', 'Eric'].map((name) => {
+      const p = new Player(lobby);
+      p.send({ t: 'join', v: NET_VERSION, code, name });
+      for (let k = 0; k < 30; k++) lobby.tickAll();
+      return p;
+    });
+    expect(back.map((p) => p.you)).toEqual([1, 0]);
+    expect(r.world!.officers).toHaveLength(2);
+    expect(r.world!.officers.some((o) => o.away)).toBe(false);
+    for (const p of back) {
+      expect(stateHash(p.world!)).toBe(stateHash(r.world!));
+      expect(p.mismatches).toBe(0);
+    }
+    // The minute starts over each time.
+    for (const p of back) p.session.close();
+    for (let k = 0; k < 30 * 40; k++) lobby.tickAll();
+    expect(lobby.rooms.size).toBe(1);
+  });
+
+  test.each([false, true])(
+    'a guest steps out to the lobby and back in to the same officer (shift %s)',
+    (onShift) => {
+      const { lobby, players } = room(3);
+      const [host, guest] = players as [Player, Player];
+      host.send({ t: 'start', mission: onShift ? { ...mission, shift: {} } : mission });
+      for (let k = 0; k < 20; k++) lobby.tickAll();
+      const r = lobby.rooms.get(host.code)!;
+      guest.send({ t: 'seat', on: false });
+      lobby.tickAll();
+      const o = r.world!.officers[1]!;
+      expect(o.away).toBe(true);
+      const hp = o.hp;
+      const me = r.world!.officer;
+      r.world!.officer = o;
+      officerHit(r.world!);
+      r.world!.officer = me;
+      expect(o.hp).toBe(hp);
+      const seen = guest.inbox.filter((m) => m.t === 'tick').length;
+      for (let k = 0; k < 30; k++) lobby.tickAll();
+      expect(guest.inbox.filter((m) => m.t === 'tick').length).toBe(seen);
+      expect(guest.last('room')!.playing).toBe(true);
+      // Twice, as from a double click: still one officer.
+      guest.send({ t: 'seat', on: true });
+      guest.send({ t: 'seat', on: true });
+      for (let k = 0; k < 60; k++) lobby.tickAll();
+      expect(guest.you).toBe(1);
+      expect(r.world!.officers).toHaveLength(3);
+      expect(r.world!.officers[1]!.away).toBeUndefined();
+      for (const p of players) expect(p.mismatches).toBe(0);
+      // Out again as the call is stopped, then along on the next one.
+      guest.send({ t: 'seat', on: false });
+      host.send({ t: 'stop' });
+      guest.send({ t: 'seat', on: true });
+      host.send({ t: 'start', mission });
+      for (let k = 0; k < 30; k++) lobby.tickAll();
+      expect(guest.you).toBe(1);
+      expect(r.world!.officers).toHaveLength(3);
+      for (const p of players) expect(p.mismatches).toBe(0);
+    },
+  );
+
+  test('the host drops while the guest is in the lobby: the call waits, and the guest can go on with it', () => {
+    const { lobby, players } = room(2);
+    players[0]!.send({ t: 'start' });
+    for (let k = 0; k < 20; k++) lobby.tickAll();
+    const r = lobby.rooms.get(players[0]!.code)!;
+    players[1]!.send({ t: 'seat', on: false });
+    lobby.tickAll();
+    players[0]!.session.close();
+    const at = r.world!.tick;
+    for (let k = 0; k < 90; k++) lobby.tickAll();
+    expect(r.world!.tick).toBe(at);
+    players[1]!.send({ t: 'seat', on: true });
+    for (let k = 0; k < 30; k++) lobby.tickAll();
+    expect(r.world!.tick).toBeGreaterThan(at);
+    expect(r.world!.officers.map((x) => !!x.away)).toEqual([true, false]);
+    expect(players[1]!.mismatches).toBe(0);
   });
 
   test('two players with the same name get their own seats, and two drops keep their own officers', () => {

@@ -57,8 +57,9 @@ export type CoopHooks = {
   /**
    * The line dropped mid-call and this copy of the call can't go on: it was over before you got back
    * in ('over', you are in the room's lobby), or the room is gone or full, or never answered ('gone').
+   * 'back': it dropped while you were in the lobby, and you are in the room again.
    */
-  onStranded?(why: 'over' | 'gone'): void;
+  onStranded?(why: 'over' | 'gone' | 'back'): void;
   /** Voice set-up data from another player. */
   onSignal?(from: string, data: unknown): void;
 };
@@ -137,6 +138,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
   /** Each player's own ping average, as the server last passed it on (by id). */
   const mates = new Map<string, number>();
   let mission: MissionPick | null = null;
+  /** A call is under way in the room, whether or not you are on it. */
+  let roomPlaying = false;
   let world: World | null = null;
   /** On a co-op Patrol Shift: the shift (and `world` is whichever world it is in). */
   let shift: Shift | null = null;
@@ -161,6 +164,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
   let rejoinTimer: ReturnType<typeof setTimeout> | null = null;
   /** Trying to get back into a call, up to and including the last try. */
   let gettingBack = false;
+  /** It dropped in the lobby: there is a room to get back to, but no call of yours. */
+  let fromLobby = false;
 
   /** The connection dropped mid-call: join the same room again under the same name. */
   function tryRejoin(): void {
@@ -204,7 +209,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       outbox.length = 0;
       // Mid-call the server keeps your officer for you: try to get back to them.
       const watching = (was === 'ended' || was === 'lobby') && hooks.watching?.();
-      if ((was === 'playing' || watching) && code && myName) {
+      if ((was === 'playing' || was === 'lobby' || watching) && code && myName) {
+        fromLobby = was === 'lobby' && !watching;
         rejoinLeft = REJOIN_TRIES;
         gettingBack = true;
       }
@@ -218,7 +224,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     if (!gettingBack) return;
     gettingBack = false;
     rejoinLeft = 0;
-    hooks.onStranded?.(why);
+    hooks.onStranded?.(why === 'over' && fromLobby ? 'back' : why);
   }
 
   /** Applies one tick from the server to the local copy of the call. */
@@ -252,6 +258,9 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         you = m.you;
         players = m.players;
         mission = m.mission;
+        roomPlaying = m.playing;
+        // The name the room gave you ("Officer 2"): your officer is kept under it.
+        myName = players.find((p) => p.id === you)?.name ?? myName;
         if (!m.playing && status !== 'ended') status = 'lobby';
         if (!m.playing) rejoinLeft = 0;
         hooks.onRoom();
@@ -275,11 +284,14 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         hooks.onRoom();
         return;
       case 'tick':
+        // Still on its way when you stepped out to the lobby.
+        if (status !== 'playing') return;
         // Into the jitter buffer: `pump` plays them out one per tick (see there).
         ticks.push(m);
         if (ticks.length > MAX_BUFFER) flush();
         return;
       case 'snap': {
+        if (status !== 'playing') return;
         if (m.shift) {
           // Keep the videos of calls this player was on; the snapshot leaves them out.
           const fresh = shiftFrom(m.shift);
@@ -305,6 +317,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         return;
       }
       case 'end':
+        // Seen from the lobby there is nothing to review.
+        if (status !== 'playing') return;
         status = 'ended';
         hooks.onRoom();
         hooks.onEnd?.();
@@ -392,11 +406,15 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     },
     host(name: string, pick: MissionPick): void {
       myName = name;
+      gettingBack = false;
+      rejoinLeft = 0;
       open();
       send({ t: 'host', v: NET_VERSION, name, mission: pick });
     },
     join(roomCode: string, name: string): void {
       myName = name;
+      gettingBack = false;
+      rejoinLeft = 0;
       open();
       send({ t: 'join', v: NET_VERSION, code: roomCode.trim().toUpperCase(), name });
     },
@@ -437,6 +455,30 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     /** Host only: end the call for everyone and go back to the lobby. */
     stop(): void {
       send({ t: 'stop' });
+    },
+    /** The line dropped while you were in the lobby, and it is trying to get you back in the room. */
+    get inLobbyDrop(): boolean {
+      return gettingBack && fromLobby;
+    },
+    /** You are in the lobby while the others are on a call you can get into. */
+    get canStepIn(): boolean {
+      return status === 'lobby' && roomPlaying;
+    },
+    /** Out of the call and into the lobby: your officer waits for you, safe. */
+    stepOut(): void {
+      if (status !== 'playing') return;
+      send({ t: 'seat', on: false });
+      status = 'lobby';
+      ticks.length = 0;
+      pending = [];
+      world = null;
+      shift = null;
+      me = -1;
+      hooks.onRoom();
+    },
+    /** Back into the call from the lobby. */
+    stepIn(): void {
+      send({ t: 'seat', on: true });
     },
     leave(): void {
       status = 'idle';

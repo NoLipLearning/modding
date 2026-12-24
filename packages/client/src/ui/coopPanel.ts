@@ -30,6 +30,8 @@ export function bindCoopPanel(
     /** Host only, once this computer has found the secret horde: Mandatory Overtime for the whole room. */
     startHorde(): void;
     hordeFound(): boolean;
+    /** Back into the call the others are on. */
+    stepIn(): void;
     leave(): void;
     save(): void;
   } & VoiceControls,
@@ -123,6 +125,10 @@ export function bindCoopPanel(
   $('coopStart').addEventListener('click', () => on.start());
   $('coopShift').addEventListener('click', () => on.startShift());
   $('coopHorde').addEventListener('click', () => on.startHorde());
+  $('coopBack').addEventListener('click', () => {
+    wait('Getting you back in…');
+    on.stepIn();
+  });
   $('leaveBtn').addEventListener('click', () => {
     on.leave();
     endLan();
@@ -151,7 +157,8 @@ export function bindCoopPanel(
     $('lobby').hidden = !inRoom;
     $('coopNavNote').textContent = inRoom ? `In room ${coop.code}` : 'Play with up to 5 officers';
     if (!inRoom) return micTest.stop();
-    if (waiting) status('');
+    if (waiting && !coop.canStepIn) status('');
+    $('coopBack').hidden = !coop.canStepIn;
     $('lobbyCode').textContent = (lan && lanCode(lan, coop.code)) || coop.code;
     $('lobbyPlayers').replaceChildren(...teammateRows(coop.players, coop.id, coop.players[0]?.id, on));
     updatePings($('lobbyPlayers'), (id) => coop.pingOf(id));
@@ -166,7 +173,7 @@ export function bindCoopPanel(
       ? hostingLan
         ? 'This computer is running the game for your network. Friends on the same Wi-Fi type the code above into Join in their app, or open the copied link in a browser.'
         : `Up to 5 officers. Send your friends the invite link or the room code.`
-      : coop.status === 'playing'
+      : coop.status === 'playing' || coop.canStepIn
         ? 'A call is under way.'
         : 'Waiting for the host to start the call.';
   }

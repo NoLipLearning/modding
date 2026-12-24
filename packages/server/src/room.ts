@@ -43,6 +43,9 @@ type Peer = { id: string; name: string; send: Send; room: Room | null; oi: numbe
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const CODE_LENGTH = 4;
 
+/** An empty room is kept this long (server ticks: a minute), so friends who all drop out can get back in. */
+export const EMPTY_TICKS = 60 / DT;
+
 /**
  * A co-op room: a short join code, up to five players, and the call they play. The host picks
  * the mission and starts it. Players who join while a call is under way get an officer of their
@@ -64,6 +67,8 @@ export class Room {
   /** Officers that became empty since the last tick. */
   private left: number[] = [];
   private playing = false;
+  /** Ticks since the last player left; the call waits meanwhile. */
+  emptyFor = 0;
 
   constructor(
     private readonly lobby: Lobby,
@@ -96,14 +101,41 @@ export class Room {
     const old = this.playing ? this.vacant.get(p.name) : undefined;
     if (old === undefined && this.playing && this.seats >= MAX_OFFICERS) return false;
     this.players.push(p);
+    this.emptyFor = 0;
     p.room = this;
     p.oi = -1;
-    if (old !== undefined) {
-      this.vacant.delete(p.name);
-      this.returning.push({ p, oi: old });
-    } else if (this.playing) this.joining.push(p);
+    this.seat(p);
     this.sendRoom();
     return true;
+  }
+
+  /** Puts them in the call next tick: back in their own officer, or in a new one. */
+  private seat(p: Peer): void {
+    if (!this.playing) return;
+    const old = this.vacant.get(p.name);
+    if (old === undefined) {
+      this.joining.push(p);
+      return;
+    }
+    this.vacant.delete(p.name);
+    this.returning.push({ p, oi: old });
+  }
+
+  /** Stepped back in from the lobby. False when every seat is taken. */
+  stepIn(p: Peer): boolean {
+    if (!this.playing || p.oi >= 0 || this.joining.includes(p) || this.returning.some((r) => r.p === p))
+      return true;
+    const officers = (this.world?.officers.length ?? 0) + this.joining.length;
+    if (!this.vacant.has(p.name) && officers >= MAX_OFFICERS) return false;
+    this.seat(p);
+    return true;
+  }
+
+  /** Stepped out to the lobby, still in the room: their officer waits, safe, like a dropped player's. */
+  stepOut(p: Peer): void {
+    if (!this.playing) return;
+    this.unseat(p);
+    this.sendRoom();
   }
 
   /** Holds a dropped player's officer under their name (a second drop with the same name keeps its own seat). */
@@ -115,6 +147,12 @@ export class Room {
     const i = this.players.indexOf(p);
     if (i < 0) return;
     this.players.splice(i, 1);
+    this.unseat(p);
+    p.room = null;
+    this.sendRoom();
+  }
+
+  private unseat(p: Peer): void {
     this.joining = this.joining.filter((x) => x !== p);
     // Their officer stops where they are, stands still and cannot be hurt until they come back.
     if (this.world && this.playing && p.oi >= 0) {
@@ -128,10 +166,7 @@ export class Room {
       this.park(p.name, back.oi);
       this.returning = this.returning.filter((r) => r !== back);
     }
-    p.room = null;
     p.oi = -1;
-    if (!this.players.length) this.lobby.close(this);
-    else this.sendRoom();
   }
 
   /** The host ended the call early: everyone goes back to the lobby (the room stays open). */
@@ -232,6 +267,8 @@ export class Room {
   tick(): void {
     const world = this.world;
     if (!world || !this.playing) return;
+    // Nobody at the controls (all dropped, or in the lobby): the call waits for them.
+    if (!this.joining.length && !this.returning.length && !this.players.some((p) => p.oi >= 0)) return;
     const joined = this.joining.splice(0);
     const shift = this.shift;
     for (const p of joined) {
@@ -275,7 +312,7 @@ export class Room {
       ...(back.length ? { back: back.map((r) => r.oi) } : {}),
       ...(tick % HASH_EVERY === 0 ? { hash: shift ? shiftHash(shift) : stateHash(world) } : {}),
     };
-    for (const p of this.players) if (!fresh.includes(p)) p.send(msg);
+    for (const p of this.players) if (p.oi >= 0 && !fresh.includes(p)) p.send(msg);
     if (fresh.length) {
       const now = this.world!;
       const names = now.officers.map((o) => o.name!);
@@ -355,12 +392,15 @@ export class Lobby {
   /** Steps every room with a call under way. The transport calls this 30 times a second. */
   tickAll(): void {
     const t0 = performance.now();
-    for (const room of this.rooms.values()) room.tick();
+    for (const room of this.rooms.values()) {
+      if (!room.players.length && ++room.emptyFor > EMPTY_TICKS) this.close(room);
+      else room.tick();
+    }
     this.meter.tick(performance.now() - t0, t0);
   }
 
   load(): ServerLoad {
-    const rooms = [...this.rooms.values()].filter((r) => r.isPlaying).length;
+    const rooms = [...this.rooms.values()].filter((r) => r.isPlaying && r.players.length).length;
     return { ...this.meter.read(), rooms };
   }
 
@@ -418,6 +458,10 @@ export class Lobby {
       }
       case 'stop':
         if (room && room.host === peer) room.stop();
+        return;
+      case 'seat':
+        if (!msg.on) room?.stepOut(peer);
+        else if (room && !room.stepIn(peer)) error('full', 'Every seat on that call is taken.');
         return;
       case 'watch':
         // The host's video place goes to everyone else in the room.

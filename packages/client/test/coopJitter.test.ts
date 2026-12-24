@@ -140,12 +140,56 @@ describe('a call that cannot go on never leaves you on a frozen screen', () => {
   test('the room is gone (the server restarted)', async () => {
     const s = await inCall();
     s.coop.start();
-    // Alone in the room: it closes with the line.
+    // Alone in the room, and away for more than the minute it is kept.
     s.socks[0]!.cut();
+    for (let k = 0; k < 30 * 61; k++) s.lobby.tickAll();
     expect(s.coop.rejoining).toBe(true);
     await wait(30);
     expect(s.stranded).toEqual(['gone']);
     expect(s.coop.rejoining).toBe(false);
+  });
+  test('alone on the call, the line drops for a moment: back on the same call', async () => {
+    const s = await inCall();
+    s.coop.start();
+    for (let k = 0; k < 30; k++) s.lobby.tickAll();
+    s.socks[0]!.cut();
+    for (let k = 0; k < 30; k++) s.lobby.tickAll();
+    await wait(30);
+    s.lobby.tickAll();
+    expect(s.stranded).toEqual([]);
+    expect(s.coop.status).toBe('playing');
+    expect(s.coop.me).toBe(0);
+  });
+  test('it drops in the lobby: back in the same room', async () => {
+    const s = await inCall();
+    const { code } = s.coop;
+    s.socks[0]!.cut();
+    expect(s.coop.inLobbyDrop).toBe(true);
+    await wait(30);
+    expect(s.stranded).toEqual(['back']);
+    expect([s.coop.status, s.coop.code, s.coop.isHost]).toEqual(['lobby', code, true]);
+  });
+  test('stepping out to the lobby and back in', async () => {
+    const s = setup();
+    let code = '';
+    const host = s.lobby.connect((m) => m.t === 'room' && (code = m.code));
+    const mission = { incidentId: 'traffic-stop', seed: 3, driverMode: 'comply' };
+    host.receive(JSON.stringify({ t: 'host', v: V, name: 'Eric', mission }));
+    s.coop.join(code, 'P2');
+    await wait();
+    host.receive(JSON.stringify({ t: 'start' }));
+    for (let k = 0; k < 10; k++) s.lobby.tickAll();
+    expect(s.coop.canStepIn).toBe(false);
+    s.coop.stepOut();
+    for (let k = 0; k < 40; k++) s.lobby.tickAll();
+    expect([s.coop.status, s.coop.canStepIn, s.coop.buffered]).toEqual(['lobby', true, 0]);
+    s.coop.stepIn();
+    for (let k = 0; k < 5; k++) s.lobby.tickAll();
+    expect([s.coop.status, s.coop.canStepIn, s.coop.me]).toEqual(['playing', false, 1]);
+    // Stepped out again, and the call ends: nothing left to get back into.
+    s.coop.stepOut();
+    host.receive(JSON.stringify({ t: 'stop' }));
+    expect([s.coop.status, s.coop.canStepIn]).toEqual(['lobby', false]);
   });
   test('the server never answers', async () => {
     const s = await inCall();

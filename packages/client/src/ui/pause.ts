@@ -117,7 +117,7 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
       kind.coop
         ? kind.host
           ? `This ends the ${noun()} for everyone. You all go back to the lobby, still in the room.`
-          : `You go back to the lobby, still in the room. The ${noun()} goes on for your team, and you join the next one.`
+          : `You go back to the lobby, still in the room. The ${noun()} goes on for your team, and your officer waits where they are. You can get back in from the lobby.`
         : `Progress on this ${noun()} is lost.`,
       kind.coop ? 'Back to lobby' : 'Quit to menu',
       hooks.quit,
