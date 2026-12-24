@@ -1,8 +1,8 @@
 // PREVIEW ONLY: the fire department at work, on a real level with the real rules.
 // /fire.html?t=20&from=8,3,9&look=0,1,0 (seconds after it is lit; the camera, from the fire)
-// &call=bar-fight&who=patron (someone in that call as they cough) &lineup=1 (the twelve side by side) &level=route9 &cause=car|bin|pump &fx=1 (the bodycam look) &seed=1 &day=1; window.frameAt(seconds) plays on.
+// &call=bar-fight&who=patron (someone in that call as they cough) &lineup=1 (the twelve side by side) &level=route9 &cause=car|bin|pump &fx=1 (the bodycam look) &seed=1 &xz=11,-1.7 (exactly there; a third number is how high) &day=1 &lose=1 (it beats them); window.frameAt(seconds) plays on.
 import { buildCatalog } from '@ci/shared';
-import { createWorld, emptyInput, lightFire, step } from '@ci/sim';
+import { createWorld, doomCrew, emptyInput, lightFire, step } from '@ci/sim';
 import { QUALITY } from '../quality';
 import { createBloodSplats } from '../render/bloodSplats';
 import { poolOutline, startPool } from '../render/bloodTrail';
@@ -16,7 +16,9 @@ const q = new URLSearchParams(location.search);
 const files = <T>(m: Record<string, T>) => Object.values(m);
 const catalog = buildCatalog(
   files(import.meta.glob('../../../../content/levels/*.json', { eager: true, import: 'default' })),
-  files(import.meta.glob('../../../../content/incidents/*.json', { eager: true, import: 'default' })),
+  q.get('call')?.startsWith('real-')
+    ? files(import.meta.glob('../../../../content/real/*.json', { eager: true, import: 'default' }))
+    : files(import.meta.glob('../../../../content/incidents/*.json', { eager: true, import: 'default' })),
 );
 const level = q.get('level') ?? catalog.incidents.find((i) => i.id === q.get('call'))?.level ?? 'route9';
 const call =
@@ -39,7 +41,10 @@ const near = (q.get('at') ?? '5,5').split(',').map(Number) as [number, number];
 const by =
   (q.get('who') === 'driver' ? w.driver : w.civilians.find((c) => c.id === q.get('who')))?.pos ??
   w.officer.pos;
-const at = { x: by.x + near[0], y: 0, z: by.z + near[1] };
+const spot = q.get('xz')?.split(',').map(Number);
+const at = spot
+  ? { x: spot[0]!, y: spot[2] ?? 0, z: spot[1]! }
+  : { x: by.x + near[0], y: 0, z: by.z + near[1] };
 lightFire(w, { ...at, size: Number(q.get('size') ?? 1.2), cause: (q.get('cause') ?? 'bin') as 'bin' });
 const t0 = w.t;
 let seen = w.events.length;
@@ -103,6 +108,7 @@ if (q.has('blood')) {
 }
 const frameAt = (t: number): void => {
   while (w.t < t0 + t) {
+    if (q.has('lose')) doomCrew(w);
     step(w, emptyInput(w));
     for (; seen < w.events.length; seen++) views.officerAct(w.events[seen]!);
     const a = performance.now();

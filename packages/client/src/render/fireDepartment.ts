@@ -19,7 +19,9 @@ import { DIE_S, fire, type FireDraw, type Seat } from './fireKit';
 import { createHumanView, type HumanView } from './humanView';
 import { createBloodSplats } from './bloodSplats';
 import { LIQUID, liquidMaterial, splashBlobs, splashStreak } from './liquid';
+import { createFireTrail } from './fireTrail';
 import { createPuffs } from './smokePuffs';
+import { cutsOf, type Cut } from './waterCuts';
 import { paint } from './partKit';
 import { toon } from './style';
 import { createDrops } from './water/waterDrops';
@@ -41,7 +43,7 @@ const RATE = 75;
 const LITRES = 0.3;
 /** How long a cough's pose and face last. */
 const COUGH_S = 1.7;
-const MAX_FIRES = 4;
+const MAX_FIRES = 8;
 const MAX_PUFFS = 300;
 const MAX_DROPS = 520;
 
@@ -177,6 +179,9 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
     return { draw, scorch };
   });
 
+  const trail = createFireTrail(scene);
+  let cuts: Cut[] = [];
+
   const owed: Record<string, number> = {};
   /** How many of something to make now, at `rate` a second. */
   const due = (key: string, rate: number, dt: number): number => {
@@ -197,6 +202,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
     puffs.clear();
     drops.clear();
     splashes.reset();
+    trail.clear();
     laid = '';
     threw.clear();
     yelling.clear();
@@ -229,6 +235,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
   function drawFires(f: Frame, dt: number, eye: { x: number; z: number }): void {
     const fires = f.fires ?? [];
     hot = null;
+    // Several fires share the smoke of about one and a half, or it hides the whole fight.
+    const share = 1.4 / Math.max(1.4, fires.filter((x) => smokeReach(x.size, x.age, x.out) > 1).length);
     flames.forEach(({ draw, scorch }, i) => {
       const x = fires[i];
       scorch.visible = !!x && !x.own;
@@ -247,7 +255,12 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
         draw.group.position.set(x.x, x.y, x.z);
         draw.group.scale.set(size, Math.max(0.7, size), size);
         const whoomp = Math.max(0, 1 - Math.abs(x.age - 0.35) / 0.4);
-        draw.draw(f.t + i * 3, alight * (0.35 + 0.75 * x.heat) * Math.min(1, x.age / 0.3) + whoomp * 0.8, 0);
+        draw.draw(
+          f.t + i * 3,
+          alight * (0.35 + 0.75 * x.heat) * Math.min(1, x.age / 0.3) + whoomp * 0.8,
+          0,
+          cuts,
+        );
       }
       if (!near || dt <= 0) return;
       const r = x.size * 0.7;
@@ -263,7 +276,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
             color: SMOKE,
           });
       // Water on it: great rolls of steam that go sideways, at everybody.
-      for (let n = due(`w${i}`, x.steam * 9, dt); n > 0; n--) {
+      for (let n = due(`w${i}`, x.steam * 9 * Math.sqrt(share), dt); n > 0; n--) {
         const a = rnd() * Math.PI * 2;
         puffs.add(x.x + spread(r), x.y + 0.4, x.z + spread(r), {
           up: 0.9,
@@ -279,7 +292,11 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const reach = smokeReach(x.size, x.age, x.out);
       if (reach > 1) {
         const wet = x.out !== undefined || x.steam > 0.1;
-        for (let n = due(`h${i}`, (x.own ? 0.5 : 1) * Math.min(20, reach * reach * 0.11), dt); n > 0; n--) {
+        for (
+          let n = due(`h${i}`, (x.own ? 0.5 : share) * Math.min(20, reach * reach * 0.11), dt);
+          n > 0;
+          n--
+        ) {
           const a = rnd() * Math.PI * 2;
           const d = Math.sqrt(rnd()) * reach;
           const shade = rnd();
@@ -296,6 +313,24 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
         }
       }
     });
+  }
+
+  /** The fire that runs: flames all along it, and smoke coming off it. */
+  function drawTrail(f: Frame, dt: number): void {
+    trail.draw(f.fireLines, f.t, cuts);
+    const bits = (f.fireLines?.length ?? 0) / 3;
+    for (let n = bits ? due('trail', Math.min(7, bits * 0.5), dt) : 0; n > 0; n--) {
+      const k = Math.floor(rnd() * bits) * 3;
+      puffs.add(f.fireLines![k]! + spread(0.2), 0.7, f.fireLines![k + 1]! + spread(0.2), {
+        up: 1.6,
+        vx: spread(0.4),
+        vz: spread(0.4),
+        r: 0.16,
+        grow: 0.5,
+        life: 2.6,
+        color: SMOKE,
+      });
+    }
   }
 
   function drawCrew(f: Frame, dt: number): void {
@@ -487,15 +522,18 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       last = f.t;
       if (gap < 0 || gap > 0.6) restart();
       const dt = gap > 0 && gap <= 0.6 ? Math.min(gap, 0.1) : 0;
-      const busy = f.fires || f.fireCrew || drops.count() || puffs.count() || (grid && !grid.dry);
+      const busy =
+        f.fires || f.fireLines || f.fireCrew || drops.count() || puffs.count() || (grid && !grid.dry);
       if (!busy && !crew.some((h) => h.root.visible)) {
         for (const x of flames) x.draw.group.visible = x.scorch.visible = false;
         return;
       }
+      cuts = cutsOf(f);
       drawFires(f, dt, eye);
+      drawTrail(f, dt);
       drawCrew(f, dt);
       drawWater(f, dt, eye);
-      puffs.update(dt, eye);
+      puffs.update(dt, eye, cuts);
     },
   };
 }
