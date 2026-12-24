@@ -42,7 +42,7 @@ export function othersIn(world: World): Other[] {
       m.gone ? [] : [{ who: fireWho(i), pos: m.pos, up: m.act !== 'down' && m.act !== 'tased' }],
     ),
     ...(k && k.phase !== 'waiting' && k.phase !== 'gone'
-      ? [{ who: HANDLER, pos: k.handler.pos, up: true }]
+      ? [{ who: HANDLER, pos: k.handler.pos, up: !k.handler.down }]
       : []),
     ...world.walkers.map((w, i) => ({ who: walkerWho(i), pos: w.pos, up: !w.down })),
     ...world.officers.map((o, i) => ({ who: officerWho(i), pos: o.pos, up: o.alive && !o.down })),

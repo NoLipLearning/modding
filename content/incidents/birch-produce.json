@@ -462,12 +462,55 @@
                 "do": "wave",
                 "to": "officer"
               }
-            },
+            }
+          ],
+          "next": "price_1"
+        },
+        {
+          "id": "price_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm more of an apple guy",
+                "say": "I'm more of an apple guy",
+                "acting": "clerk:judgmental, driver:offended",
+                "next": "price_1a"
+              },
+              {
+                "label": "Is that you I'm here about?",
+                "say": "Is that you I'm here about?",
+                "acting": "clerk:exhausted, driver:innocent",
+                "next": "price_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "price_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Apples!",
+              "acting": "disgusted"
+            }
+          ],
+          "next": "price_2"
+        },
+        {
+          "id": "price_1z",
+          "steps": [
             {
               "who": "driver",
               "say": "Peaches! Four dollars a bag! Local! Picked this morning! You, officer, you look like a peach man!",
               "acting": "bragging, count@Four, openUp@Local, bragging@peach man, point@You"
-            },
+            }
+          ],
+          "next": "price_2"
+        },
+        {
+          "id": "price_2",
+          "steps": [
             {
               "who": "clerk",
               "say": "Len.",
@@ -488,7 +531,43 @@
               "who": "clerk",
               "say": "He won't pack up. I've asked him since eight. I've got the honey guy threatening to leave over it.",
               "acting": "exhausted, count@since eight, resentful@honey guy"
-            },
+            }
+          ],
+          "next": "rosa_1"
+        },
+        {
+          "id": "rosa_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who won't pack up?",
+                "say": "Who won't pack up?",
+                "acting": "clerk:exhausted, driver:defiant",
+                "next": "rosa_1a"
+              },
+              {
+                "label": "The honey guy?",
+                "say": "The honey guy?",
+                "acting": "clerk:exhausted, driver:scoffing",
+                "next": "rosa_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rosa_1a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Him. Len. With the peaches."
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rosa_1z",
+          "steps": [
             {
               "who": "driver",
               "say": "Let him leave! His honey's from goddamn Canada!",
@@ -509,7 +588,54 @@
               "who": "pizza",
               "say": "They're pretty good.",
               "acting": "innocent, slowNod"
-            },
+            }
+          ],
+          "next": "cal_1"
+        },
+        {
+          "id": "cal_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You got an extra one?",
+                "say": "You got an extra one?",
+                "acting": "clerk:offended, driver:hopeful",
+                "next": "cal_1a"
+              },
+              {
+                "label": "What are?",
+                "say": "What are?",
+                "acting": "clerk:judgmental, driver:proud",
+                "next": "cal_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cal_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For you? Four dollars.",
+              "acting": "hopeful"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "cal_1b",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "The peaches."
+            }
+          ],
+          "next": "cal_1z"
+        },
+        {
+          "id": "cal_1z",
+          "steps": [
             {
               "who": "clerk",
               "say": "That's not the point, Cal.",
@@ -537,12 +663,27 @@
         },
         {
           "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's the problem with the peaches?",
+                "say": "What's the problem with the peaches?",
+                "acting": "driver:defiant, clerk:resentful",
+                "next": "ask_1"
+              },
+              {
+                "label": "Somebody called about fruit",
+                "say": "Somebody called about fruit",
+                "acting": "clerk:exhausted, driver:defiant",
+                "next": "ask_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "What's the problem with the peaches?",
-              "acting": "driver:defiant, clerk:resentful"
-            },
             {
               "who": "clerk",
               "say": "They're not local. It's a local market. That's the one rule. That's the only rule we've got.",
@@ -559,12 +700,68 @@
               "who": "driver",
               "say": "They're local! Can you read? It's on the sign!",
               "acting": "yelling"
+            }
+          ],
+          "next": "ask_4"
+        },
+        {
+          "id": "ask_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I read it. Where are they from?",
+                "say": "I read the sign. I'm asking you where they're from.",
+                "acting": "driver:evasive",
+                "next": "ask_5"
+              },
+              {
+                "label": "Who made the sign?",
+                "say": "Who made the sign?",
+                "acting": "driver:defiant",
+                "next": "ask_4a"
+              },
+              {
+                "label": "What's local mean?",
+                "say": "What's local mean?",
+                "acting": "clerk:judgmental, driver:defiant",
+                "next": "ask_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's a good sign!",
+              "acting": "defiant"
             },
             {
               "who": "officer",
-              "say": "I read the sign. I'm asking you where they're from.",
-              "acting": "driver:evasive"
+              "say": "Where are they from, sir?"
+            }
+          ],
+          "next": "ask_5"
+        },
+        {
+          "id": "ask_4b",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Fifty miles. It's on the form."
             },
+            {
+              "who": "officer",
+              "say": "So where are they from?"
+            }
+          ],
+          "next": "ask_5"
+        },
+        {
+          "id": "ask_5",
+          "steps": [
             {
               "who": "driver",
               "say": "Up the road!",
@@ -602,17 +799,75 @@
               "who": "driver",
               "say": "Up the, you take Birch all the way up, and you go left. You know where the storage place is?",
               "acting": "evasive, outThere@all the way up, roll@left, forcedSmile@storage"
+            }
+          ],
+          "next": "road_1"
+        },
+        {
+          "id": "road_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "The U-Hide-It?",
+                "say": "The U-Hide-It?",
+                "acting": "driver:relieved, clerk:suspicious",
+                "next": "road_2"
+              },
+              {
+                "label": "I live up there",
+                "say": "I live up there",
+                "acting": "driver:caught",
+                "next": "road_1a"
+              },
+              {
+                "label": "What's the name of the farm?",
+                "say": "What's the name of the farm?",
+                "acting": "driver:caught",
+                "next": "road_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "road_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Then you know!",
+              "acting": "caught"
+            }
+          ],
+          "next": "road_3"
+        },
+        {
+          "id": "road_1b",
+          "steps": [
+            {
+              "wait": 1
             },
             {
-              "who": "officer",
-              "say": "The U-Hide-It?",
-              "acting": "driver:relieved, clerk:suspicious"
-            },
+              "who": "driver",
+              "say": "Up The Road Farm.",
+              "acting": "caught"
+            }
+          ],
+          "next": "road_3"
+        },
+        {
+          "id": "road_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Right there.",
               "acting": "proud, nod"
-            },
+            }
+          ],
+          "next": "road_3"
+        },
+        {
+          "id": "road_3",
+          "steps": [
             {
               "who": "clerk",
               "say": "There's no trees there, Len.",
@@ -692,12 +947,33 @@
               "who": "driver",
               "say": "That's the crate! I buy the crates!",
               "acting": "panicked, fling, defiant@I buy"
-            },
-            {
-              "who": "officer",
-              "say": "You buy the crates from Georgia.",
-              "acting": "driver:caught"
-            },
+            }
+          ],
+          "next": "sign_7"
+        },
+        {
+          "id": "sign_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You buy the crates from Georgia",
+                "say": "You buy the crates from Georgia.",
+                "acting": "driver:caught",
+                "next": "sign_8"
+              },
+              {
+                "label": "It says Georgia, Len",
+                "say": "It says Georgia, Len",
+                "acting": "driver:defiant",
+                "next": "sign_8"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sign_8",
+          "steps": [
             {
               "who": "driver",
               "say": "They make a good crate!",
@@ -771,12 +1047,50 @@
               "who": "driver",
               "say": "My dad painted that.",
               "acting": "remembering, lookDown"
-            },
+            }
+          ],
+          "next": "whose_1"
+        },
+        {
+          "id": "whose_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's nice",
+                "say": "It's nice.",
+                "acting": "driver:grateful",
+                "next": "whose_2"
+              },
+              {
+                "label": "He did a good job",
+                "say": "He did a good job",
+                "acting": "driver:proud",
+                "next": "whose_2"
+              },
+              {
+                "label": "So the sign's local",
+                "say": "So the sign's local",
+                "acting": "driver:proud",
+                "next": "whose_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "whose_1b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "It's nice.",
-              "acting": "driver:grateful"
-            },
+              "who": "driver",
+              "say": "The sign's more local than any of these people!",
+              "acting": "proud"
+            }
+          ],
+          "next": "whose_2"
+        },
+        {
+          "id": "whose_2",
+          "steps": [
             {
               "who": "driver",
               "say": "It's sixty years old. He did the letters with a house brush. You can't get that off, I've tried to clean it, you can't get it off.",
@@ -787,12 +1101,27 @@
         },
         {
           "id": "trees",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "So why not just say Georgia?",
+                "say": "So why not just say Georgia?",
+                "acting": "driver:caught, clerk:guilty",
+                "next": "trees_1"
+              },
+              {
+                "label": "What happened to your own trees?",
+                "say": "What happened to your own trees?",
+                "acting": "driver:stubborn, clerk:sheepish",
+                "next": "trees_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "trees_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "So why not just say Georgia?",
-              "acting": "driver:caught, clerk:guilty"
-            },
             {
               "wait": 3
             }
@@ -806,7 +1135,33 @@
               "who": "clerk",
               "say": "They sold it. The orchard. His brother sold it.",
               "acting": "guilty, slowNod, driver:hurt"
-            },
+            }
+          ],
+          "next": "rosaKnows_1"
+        },
+        {
+          "id": "rosaKnows_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What orchard?",
+                "say": "What orchard?",
+                "acting": "clerk:sheepish, driver:fuming",
+                "next": "rosaKnows_1z"
+              },
+              {
+                "label": "I'm sorry, Len",
+                "say": "I'm sorry, Len",
+                "acting": "driver:fuming, clerk:sheepish",
+                "next": "rosaKnows_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rosaKnows_1z",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -855,7 +1210,44 @@
               "who": "clerk",
               "say": "You had that whole hill. I used to go up there with my mother.",
               "acting": "remembering, outThere@hill"
-            },
+            }
+          ],
+          "next": "rosaAsks_4"
+        },
+        {
+          "id": "rosaAsks_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What was it like up there?",
+                "say": "What was it like up there?",
+                "acting": "driver:ashamed",
+                "next": "rosaAsks_4a"
+              },
+              {
+                "label": "Where's the hill now?",
+                "say": "Where's the hill now?",
+                "acting": "driver:ashamed",
+                "next": "rosaAsks_4z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rosaAsks_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It was a lot of ladders.",
+              "acting": "ashamed"
+            }
+          ],
+          "next": "rosaAsks_4z"
+        },
+        {
+          "id": "rosaAsks_4z",
+          "steps": [
             {
               "wait": 2
             },
@@ -932,7 +1324,33 @@
               "who": "driver",
               "say": "I'm local!",
               "acting": "hurt, self, clerk:guilty"
-            },
+            }
+          ],
+          "next": "lose_4"
+        },
+        {
+          "id": "lose_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's half true",
+                "say": "It's half true",
+                "acting": "driver:hopeful, clerk:exhausted",
+                "next": "lose_4z"
+              },
+              {
+                "label": "What if he just finishes the day?",
+                "say": "What if he just finishes the day?",
+                "acting": "driver:hopeful, clerk:exhausted",
+                "next": "lose_4z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lose_4z",
+          "steps": [
             {
               "wait": 2
             },
@@ -972,17 +1390,79 @@
               "who": "driver",
               "say": "I don't want half back! I want the, no. Fine. Fine. Give me half back.",
               "acting": "fuming, chokingUp@I want the, resigned@Fine"
+            }
+          ],
+          "next": "pack_3"
+        },
+        {
+          "id": "pack_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You need a hand with those?",
+                "say": "You need a hand with those?",
+                "acting": "driver:resigned",
+                "next": "pack_4"
+              },
+              {
+                "label": "How many have you got left?",
+                "say": "How many have you got left?",
+                "acting": "driver:resigned",
+                "next": "pack_3a"
+              },
+              {
+                "label": "I'll take a bag",
+                "say": "I'll take a bag",
+                "acting": "driver:grateful",
+                "next": "pack_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pack_3a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Thirty-one boxes.",
+              "acting": "resigned"
+            },
+            {
+              "wait": 1
             },
             {
               "who": "officer",
-              "say": "You need a hand with those?",
-              "acting": "driver:resigned"
-            },
+              "say": "You want a hand with those?"
+            }
+          ],
+          "next": "pack_4"
+        },
+        {
+          "id": "pack_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Four dollars.",
+              "acting": "grateful"
+            }
+          ],
+          "next": "pack_5"
+        },
+        {
+          "id": "pack_4",
+          "steps": [
             {
               "who": "driver",
               "say": "Don't stack them. They bruise.",
               "acting": "stubborn, noNo, tearful@bruise"
-            },
+            }
+          ],
+          "next": "pack_5"
+        },
+        {
+          "id": "pack_5",
+          "steps": [
             {
               "wait": 2
             },

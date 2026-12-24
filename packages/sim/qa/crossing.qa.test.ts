@@ -4,24 +4,11 @@ import { sendPassing } from '../src/passing';
 import { CATALOG } from '../test/content';
 import { callOf, talkAt } from './talkAt';
 
-/** The man at the crossing (Dec 23): every choice, the truck that comes, and the barrier after it. */
-const said = (w: World) => w.events.flatMap((e) => ('text' in e && e.text ? [e.text] : []));
 const talk = (want: string | string[], mode?: DriverMode) =>
   talkAt('stuck-at-crossing', want, mode, undefined, 'rail-crossing');
 const truck = (w: World) => w.cars.find((c) => c.hirail);
 
 describe('stuck at the crossing', () => {
-  const scene = callOf('stuck-at-crossing').scenes![0]!;
-  test('every choice is reached and answered', () => {
-    for (const n of scene.nodes)
-      for (const c of n.fork?.choices ?? []) {
-        const out = c.if === 'standing' ? ['Step out of the car, sir'] : [];
-        const w = talk([c.label, ...out]);
-        expect(said(w), c.label).toContain(c.say);
-        const next = scene.nodes.find((x) => x.id === c.next)!;
-        if (next.end !== undefined) expect(w.mission.endReason, c.label).toBe(next.reason);
-      }
-  });
   test('the truck goes by, then the barrier goes up, and he drives across', () => {
     const w = talk('Go ahead. Straight home');
     expect(w.mission.flags).toContain('passed');

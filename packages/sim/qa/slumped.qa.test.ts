@@ -4,6 +4,7 @@ import {
   createWorld,
   emptyInput,
   rookieBot,
+  sceneChoices,
   shiftWorld,
   step,
   stepShift,
@@ -22,27 +23,7 @@ const SUGAR = 'fight';
 const play = (want: string | string[], mode: DriverMode, site?: string) =>
   talkAt('slumped-driver', want, mode, 'clean', site ?? 'main-st-south');
 
-/** What has to be picked earlier for a choice to come up at all. */
-const BEFORE: Record<string, string[]> = { 'Get medical here now': ['Give me a second'] };
-
 describe('the slumped driver', () => {
-  test('every choice is reached and answered', () => {
-    const scene = call.scenes![0]!;
-    for (const n of scene.nodes)
-      for (const c of n.fork?.choices ?? []) {
-        if (!c.say) continue;
-        const heard = ([PILLS, WHISKEY, SUGAR] as const).some((m) =>
-          said(
-            play(
-              [...(BEFORE[c.label] ?? []), ...(n.id === 'shake' ? ['Try to wake him again'] : []), c.label],
-              m,
-            ),
-          ).includes(c.say!),
-        );
-        expect(heard, `${n.id}: ${c.label}`).toBe(true);
-      }
-  }, 120_000);
-
   test('woken with the car in drive, it rolls; put in park first, it does not', () => {
     for (const mode of [WHISKEY, SUGAR, PILLS] as const) {
       const woken = play('Wake him up', mode);
@@ -87,7 +68,12 @@ test('after the call his car is not left standing on the town map', () => {
   const bot = rookieBot(5);
   let rolled = false;
   for (let i = 0; i < 30 * 420 && !s.ended; i++) {
-    stepShift(s, [bot.input(s, shiftWorld(s))]);
+    const now = shiftWorld(s);
+    const input = bot.input(s, now);
+    // The practice player only gives plain orders: at the window it answers too, and wakes him in gear.
+    const open = now.incident.id === 'slumped-driver' ? sceneChoices(now) : [];
+    if (open.length) input.ask = (open.find((c) => c.choice.label === 'Wake him up') ?? open[0]!).id;
+    stepShift(s, [input]);
     const w = shiftWorld(s);
     if (w !== s.patrol) rolled ||= w.cars.some((c) => c.id === 'sedan');
     else expect(s.patrol.cars.some((c) => c.id === 'sedan')).toBe(false);

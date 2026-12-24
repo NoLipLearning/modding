@@ -457,12 +457,66 @@
               "who": "clerk",
               "say": "It says four twelve.",
               "acting": "exhausted"
-            },
+            }
+          ],
+          "next": "openA_2"
+        },
+        {
+          "id": "openA_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How much are we talking about?",
+                "say": "How much are we talking about?",
+                "acting": "clerk:exhausted, driver:furious",
+                "next": "openA_2a"
+              },
+              {
+                "label": "What's wrong with the pump?",
+                "say": "What's wrong with the pump?",
+                "acting": "driver:furious",
+                "next": "openA_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "openA_2a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Twelve cents.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "openA_2z"
+        },
+        {
+          "id": "openA_2b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It doesn't stop!",
+              "acting": "furious"
+            }
+          ],
+          "next": "openA_3"
+        },
+        {
+          "id": "openA_2z",
+          "steps": [
             {
               "who": "driver",
               "say": "I know what it says. The pump's wrong.",
               "acting": "irritated, thumb"
-            },
+            }
+          ],
+          "next": "openA_3"
+        },
+        {
+          "id": "openA_3",
+          "steps": [
             {
               "who": "pizza",
               "say": "Can I just pay for this?",
@@ -493,7 +547,44 @@
               "who": "clerk",
               "say": "I called my manager. My manager called the cops.",
               "acting": "sheepish, count"
-            },
+            }
+          ],
+          "next": "openB_3"
+        },
+        {
+          "id": "openB_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Over what?",
+                "say": "Over what?",
+                "acting": "driver:furious, clerk:embarrassed",
+                "next": "openB_3z"
+              },
+              {
+                "label": "I was in the area",
+                "say": "I was in the area",
+                "acting": "driver:furious",
+                "next": "openB_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "openB_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For twelve cents?",
+              "acting": "furious"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "openB_3z",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -515,12 +606,38 @@
         },
         {
           "id": "openC",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hey. What's going on in here?",
+                "say": "Hey. What's going on in here?",
+                "acting": "driver:lightbulb, clerk:exhausted",
+                "next": "openC_1"
+              },
+              {
+                "label": "Who called?",
+                "say": "Who called?",
+                "acting": "clerk:embarrassed, driver:furious",
+                "next": "openC_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "openC_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Hey. What's going on in here?",
-              "acting": "driver:lightbulb, clerk:exhausted"
-            },
+              "who": "clerk",
+              "say": "My manager. He's at home.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "openC_1"
+        },
+        {
+          "id": "openC_1",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -553,12 +670,43 @@
         },
         {
           "id": "main",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Everybody hold on. What do you owe?",
+                "say": "Okay, hold on. Everybody just hold on for a second. What do you owe?",
+                "acting": "driver:sulking",
+                "next": "main_1"
+              },
+              {
+                "label": "Is this about a pump or about money?",
+                "say": "Is this about a pump or about money?",
+                "acting": "driver:furious, clerk:exhausted",
+                "next": "main_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Okay, hold on. Everybody just hold on for a second. What do you owe?",
-              "acting": "driver:sulking"
+              "who": "driver",
+              "say": "The pump!",
+              "acting": "furious"
             },
+            {
+              "who": "clerk",
+              "say": "Money.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "main_1"
+        },
+        {
+          "id": "main_1",
+          "steps": [
             {
               "who": "driver",
               "say": "Four dollars.",
@@ -573,17 +721,55 @@
               "who": "driver",
               "say": "I stopped it at four. I let go of the thing, and it kept going.",
               "acting": "innocent, openUp, disbelief@kept going"
-            },
+            }
+          ],
+          "next": "main_4"
+        },
+        {
+          "id": "main_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It kept going by itself?",
+                "say": "It kept going by itself?",
+                "acting": "driver:nods",
+                "next": "main_5"
+              },
+              {
+                "label": "Where'd you want it to stop?",
+                "say": "Where'd you want it to stop?",
+                "acting": "driver:furious",
+                "next": "main_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_4a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "It kept going by itself?",
-              "acting": "driver:nods"
-            },
+              "who": "driver",
+              "say": "At four! Right on four!",
+              "acting": "furious"
+            }
+          ],
+          "next": "main_6"
+        },
+        {
+          "id": "main_5",
+          "steps": [
             {
               "who": "driver",
               "say": "Yeah!",
               "acting": "defiant"
-            },
+            }
+          ],
+          "next": "main_6"
+        },
+        {
+          "id": "main_6",
+          "steps": [
             {
               "who": "pizza",
               "say": "Mine did that.",
@@ -614,11 +800,7 @@
                 "say": "Come talk to me over here.",
                 "acting": "driver:suspicious, clerk:hopeful"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "line_ask"
-            }
+            ]
           }
         },
         {
@@ -628,12 +810,48 @@
               "who": "driver",
               "say": "It's not about the twelve cents.",
               "acting": "stubborn, shake"
+            }
+          ],
+          "next": "pay_1"
+        },
+        {
+          "id": "pay_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. So what's it about?",
+                "say": "Okay. So what's it about?",
+                "acting": "driver:evasive",
+                "next": "pay_2"
+              },
+              {
+                "label": "It's a little bit about the twelve cents",
+                "say": "It's a little bit about the twelve cents",
+                "acting": "driver:furious",
+                "next": "pay_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pay_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's not!",
+              "acting": "furious"
             },
             {
               "who": "officer",
-              "say": "Okay. So what's it about?",
-              "acting": "driver:evasive"
-            },
+              "say": "So what's it about?"
+            }
+          ],
+          "next": "pay_2"
+        },
+        {
+          "id": "pay_2",
+          "steps": [
             {
               "who": "driver",
               "say": "It's about the pump!",
@@ -653,12 +871,43 @@
               "who": "clerk",
               "say": "They check for everything. Debbie got written up for a nickel.",
               "acting": "dreading, whispering@nickel, pinch@nickel"
-            },
+            }
+          ],
+          "next": "pay_6"
+        },
+        {
+          "id": "pay_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Put it on a card and call the company",
+                "say": "Alright. So put it on a card, you're out of here, and tomorrow you call the company and tell them about the pump. How's that?",
+                "acting": "driver:dreading, clerk:hopeful",
+                "next": "pay_7"
+              },
+              {
+                "label": "I've paid more than that for a bag, man",
+                "say": "I've paid more than that for a bag, man",
+                "acting": "driver:furious",
+                "next": "pay_6a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pay_6a",
+          "steps": [
             {
               "who": "officer",
-              "say": "Alright. So put it on a card, you're out of here, and tomorrow you call the company and tell them about the pump. How's that?",
-              "acting": "driver:dreading, clerk:hopeful"
-            },
+              "say": "Put it on a card and you're out of here."
+            }
+          ],
+          "next": "pay_7"
+        },
+        {
+          "id": "pay_7",
+          "steps": [
             {
               "wait": 2.5
             },
@@ -674,17 +923,64 @@
               "who": "driver",
               "say": "No.",
               "acting": "dreading"
+            }
+          ],
+          "next": "pay_10"
+        },
+        {
+          "id": "pay_10",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "No to which part?",
+                "say": "No to which part?",
+                "acting": "driver:evasive",
+                "next": "pay_11"
+              },
+              {
+                "label": "Who do you keep looking at?",
+                "say": "Who do you keep looking at?",
+                "acting": "driver:caught",
+                "next": "pay_10a"
+              },
+              {
+                "label": "What's wrong with the card?",
+                "say": "What's wrong with the card?",
+                "acting": "driver:caught",
+                "next": "pay_11"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pay_10a",
+          "steps": [
+            {
+              "wait": 1
             },
             {
-              "who": "officer",
-              "say": "No to which part?",
-              "acting": "driver:evasive"
-            },
+              "who": "driver",
+              "say": "Nobody.",
+              "acting": "caught"
+            }
+          ],
+          "next": "pay_12"
+        },
+        {
+          "id": "pay_11",
+          "steps": [
             {
               "who": "driver",
               "say": "Just, no.",
               "acting": "embarrassed, lookDown"
-            },
+            }
+          ],
+          "next": "pay_12"
+        },
+        {
+          "id": "pay_12",
+          "steps": [
             {
               "flag": "sawSlip"
             }
@@ -810,11 +1106,7 @@
                 "say": "Pay it or you're under arrest.",
                 "acting": "driver:mockShock, clerk:dreading"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "cooler2_ask"
-            }
+            ]
           }
         },
         {
@@ -838,12 +1130,33 @@
               "who": "driver",
               "say": "Why would you say that?",
               "acting": "stunned, whispering"
-            },
-            {
-              "who": "officer",
-              "say": "I'm just asking.",
-              "acting": "driver:hurt"
-            },
+            }
+          ],
+          "next": "card_2"
+        },
+        {
+          "id": "card_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm just asking",
+                "say": "I'm just asking.",
+                "acting": "driver:hurt",
+                "next": "card_3"
+              },
+              {
+                "label": "I can keep my voice down",
+                "say": "I can keep my voice down",
+                "acting": "driver:furious",
+                "next": "card_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "card_3",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -901,12 +1214,41 @@
         },
         {
           "id": "cooler",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. It's just us. So what's really going on?",
+                "say": "Okay. It's just us. So what's really going on?",
+                "acting": "driver:evasive",
+                "next": "cooler_1"
+              },
+              {
+                "label": "You're not mad about the pump",
+                "say": "You're not mad about the pump",
+                "acting": "driver:ashamed",
+                "next": "cooler_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cooler_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Okay. It's just us. So what's really going on?",
-              "acting": "driver:evasive"
+              "wait": 2
             },
+            {
+              "who": "driver",
+              "say": "No.",
+              "acting": "ashamed"
+            }
+          ],
+          "next": "cooler_3"
+        },
+        {
+          "id": "cooler_1",
+          "steps": [
             {
               "who": "driver",
               "say": "Nothing. The pump's off.",
@@ -914,22 +1256,69 @@
             },
             {
               "wait": 3
-            },
+            }
+          ],
+          "next": "cooler_3"
+        },
+        {
+          "id": "cooler_3",
+          "steps": [
             {
               "who": "driver",
               "say": "I had four dollars. Okay? I had four, so I pumped four, and I looked away for, like, a second.",
               "acting": "ashamed, count@four dollars, lookDown@pumped four"
+            }
+          ],
+          "next": "cooler_4"
+        },
+        {
+          "id": "cooler_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You got a card or anything?",
+                "say": "You got a card or anything?",
+                "acting": "driver:embarrassed",
+                "next": "cooler_5"
+              },
+              {
+                "label": "That happens",
+                "say": "That happens",
+                "acting": "driver:embarrassed",
+                "next": "cooler_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cooler_4a",
+          "steps": [
+            {
+              "wait": 1
             },
             {
-              "who": "officer",
-              "say": "You got a card or anything?",
-              "acting": "driver:embarrassed"
-            },
+              "who": "driver",
+              "say": "My card didn't go through, either. I get paid tomorrow.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "cooler_6"
+        },
+        {
+          "id": "cooler_5",
+          "steps": [
             {
               "who": "driver",
               "say": "I tried it. I get paid tomorrow.",
               "acting": "ashamed, lookAway@tomorrow"
-            },
+            }
+          ],
+          "next": "cooler_6"
+        },
+        {
+          "id": "cooler_6",
+          "steps": [
             {
               "who": "officer",
               "say": "So why didn't you just tell her that? She's, what, nineteen? She doesn't care.",
@@ -947,12 +1336,33 @@
               "who": "driver",
               "say": "There's a guy from my work in line.",
               "acting": "whispering, thumb"
-            },
-            {
-              "who": "officer",
-              "say": "Which one?",
-              "acting": "driver:panicked"
-            },
+            }
+          ],
+          "next": "cooler_9"
+        },
+        {
+          "id": "cooler_9",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Which one?",
+                "say": "Which one?",
+                "acting": "driver:panicked",
+                "next": "cooler_10"
+              },
+              {
+                "label": "The one in the hat?",
+                "say": "The one in the hat?",
+                "acting": "driver:panicked",
+                "next": "cooler_10"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cooler_10",
+          "steps": [
             {
               "who": "driver",
               "say": "Don't look at him! Don't, just, look at me.",
@@ -979,11 +1389,7 @@
                 "say": "You still have to pay it.",
                 "acting": "driver:hurt"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "hang_ask"
-            }
+            ]
           }
         },
         {
@@ -1030,12 +1436,47 @@
               "who": "driver",
               "say": "Does she?",
               "acting": "stunned"
+            }
+          ],
+          "next": "hang_4"
+        },
+        {
+          "id": "hang_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You gave her a card, and then you gave her four ones",
+                "say": "You gave her a card, and then you gave her four ones.",
+                "acting": "driver:ashamed",
+                "next": "hang_5"
+              },
+              {
+                "label": "I'd bet you twelve cents",
+                "say": "I'd bet you twelve cents",
+                "acting": "driver:embarrassed",
+                "next": "hang_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hang_4a",
+          "steps": [
+            {
+              "wait": 1
             },
             {
-              "who": "officer",
-              "say": "You gave her a card, and then you gave her four ones.",
-              "acting": "driver:ashamed"
-            },
+              "who": "driver",
+              "say": "That's not funny.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "hang_5"
+        },
+        {
+          "id": "hang_5",
+          "steps": [
             {
               "who": "driver",
               "say": "Oh, God. She was being nice about it.",
@@ -1292,39 +1733,6 @@
           ],
           "end": 3,
           "reason": "warned"
-        },
-        {
-          "id": "line_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "Come talk to me over here.",
-              "acting": "driver:suspicious, clerk:hopeful"
-            }
-          ],
-          "next": "line"
-        },
-        {
-          "id": "cooler2_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "Come over here a second.",
-              "acting": "driver:dreading"
-            }
-          ],
-          "next": "cooler2"
-        },
-        {
-          "id": "hang_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "Go tell her that.",
-              "acting": "driver:dreading"
-            }
-          ],
-          "next": "hang"
         }
       ],
       "broken": {

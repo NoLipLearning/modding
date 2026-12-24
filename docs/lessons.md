@@ -172,6 +172,13 @@ costs you time, in the form "do this, because that happened".
   Film taking, using and putting away a thing: `/stage.html?show=handling`, then `frameAt(0 to 10)`.
 - A jump in time inside a call says when and where it goes (`later` on the `cam` step). Without it the player reads "Camera switched off by the officer".
 - Two slabs of a car that share a face flicker into a broken black line, because the outline is drawn from depth. Let one overlap the other clearly.
+- The taser follows one rule for everybody (Eric, Dec 23): lock standing and shaking, over, shake on the ground, go slack, and never a jump.
+  How the fall LOOKS is dealt from a shuffled deck of seven ("dont make every taser fall the same"): `sim/src/ragdoll/tase.ts`. Everyone is a real
+  ragdoll; a new kind of person who can be tased goes through `dropPerson` (`bodies.ts`), never a pose of their own. A twitch must push the body as much
+  one way as the other (`convulse`): the old one kicked the limbs upwards 30 times a second and threw every tased man up to a metre into the air.
+- A stiff ragdoll held only by distances folds at the knees when it tips sideways. Hold its whole shape instead (`holdShape` in `ragdoll/solver.ts`).
+- Any steady one-way hold inside a lying ragdoll makes it creep along the floor for good. A new way of falling found it: 7% of cuffed men slid away
+  forever, face down with their hands under them. Test cuffs over a hundred seeds, not six, whenever a fall changes.
 - The fire fights back (Eric, Dec 23: "they usually win but sometimes comically loose very rarely"). `creep` in `sim/src/fires.ts` lights things nearby and
   what was put out; `BEATEN_S`, `LOSE` and `punch` in `sim/src/fireCrew.ts` decide who wins (about 1 in 25 lost). See a loss: `/fire.html?lose=1&t=48`.
   Several fires share one cloud of smoke (`share`), or it hides the whole fight. Every flame in the game is `render/flames.ts`.
@@ -179,13 +186,13 @@ costs you time, in the form "do this, because that happened".
   gap is crossed by a line of flame (`sim/src/fireLines.ts`), and one of those makes a run at the engine each visit. Water cuts flames, smoke and
   haze along the jets (`client/src/render/waterCuts.ts`). The crew's `wayTo` falls back to a straight line through walls when there is no way: use
   `route` in `fireCrew.ts`. They bunched up for ever at a locked door until `burstDoors`. `qa/fireAnywhere.qa.test.ts` walks them round every map.
-- The taser does the same to everybody (Eric, Dec 23): `sim/src/tased.ts` has the timing and the poses (lock standing, over like a plank, shake, go slack).
-  A new kind of person who can be tased gets a `tased` field and `tasedPose`, never a reaction of their own. The shaking is laid on after the springs in
-  `render/life.ts` (`tasedShake`), because the springs smooth away anything that fast. A twitch in a ragdoll must push the body as much one way as the
-  other (`convulse`): the old one kicked the limbs upwards 30 times a second and threw every tased man half a metre to a metre into the air.
 - Better writing took the player's part away: the rewritten calls (Dec 22) had the officer say nearly everything by himself, with the first
   choice after half a minute or more, and Eric stopped playing them ("it just plays without me"). Count the choices when you rewrite a talk,
   not only how it reads: `packages/sim/qa/choices.qa.test.ts`.
+- A system built for the suspect only (Dec 23): suspects fell limp while bystanders, medics and firefighters dropped into one stiff pose, because each
+  kind of person had its own copy of being hit. Everyone who is not a suspect now falls through `sim/src/bodies.ts`: a new kind of person needs a case
+  in `personAt` there and a row in `packages/sim/qa/everyone.qa.test.ts`, which uses every tool on every kind of person.
+- Film from a second copy of the code (`git worktree`): the dev server reloads the page when a file changes, and the film is lost.
 - Animals are shot part by part like people (Dec 23): shapes in `sim/src/animalShape.ts`, falls in `client/src/render/flop.ts` (a loose body, for looking
   at only: never let a rule read it), the dog's rules in `sim/src/k9Hurt.ts`. A new animal is a new shape plus a new `flop` skeleton. The legs are real
   gaps now, so a test bot must aim at the body (about 0.24 of its size up), not at the ankles.
@@ -202,3 +209,6 @@ costs you time, in the form "do this, because that happened".
   (Eric, Dec 23). Make new person features work through `actorOf` (`sim/src/stage.ts`), which finds anybody, and test one of each kind.
 - Two things that move together need a check that they do not share the same space. The ambulance crew walked inside their own stretcher for
   seconds and nobody saw it until Eric asked "why is the medic in the bed" (Dec 23). Look at a picture from the side, not only the front.
+- When several choices lead back to the same next line, read that line after each of them: about 70 answers fitted only the question the officer
+  used to ask by himself (Dec 23). Give a choice its own answer, or skip the line that no longer fits. After rewriting a talk, run
+  `EVERY_CHOICE=all npx vitest run -c vitest.qa.config.ts everyChoice` (about 20 minutes): it walks to every choice of every call.

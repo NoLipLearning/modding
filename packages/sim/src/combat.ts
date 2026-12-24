@@ -1,3 +1,5 @@
+import { shootHandler } from './k9';
+import { FALLS, HANDLER, dropPerson, hitAgain, type Blow } from './bodies';
 import { K9_TAG, hurtDog } from './k9Hurt';
 import { critterIndex, crittersInFront, hurtCritter, scareCritters, type HurtBy } from './critters';
 import { stopCar, stopCarWindow } from './stopCar';
@@ -9,7 +11,6 @@ import { fireLongGun } from './beanbag';
 import { STAGGER_S } from './driver/woundPose';
 import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { apply, CHEST_Y, HEAD_Y } from './skeleton';
-import { tasedNow } from './tased';
 import { eyeOf } from './player';
 import { driverSkeleton, lineOfSight, raycast, walkerIndex, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
@@ -211,21 +212,28 @@ export function hitCivilian(
   dmg: number,
   by: 'officer' | 'driver',
   weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' = 'pistol',
+  blow?: Blow,
 ): void {
   const wi = walkerIndex(id);
   if (wi >= 0) {
     // A passer-by: no story role, so they simply go down where they stand (and the review counts it).
     const w = world.walkers[wi];
-    if (!w || w.down) return;
+    if (!w) return;
+    const dead = dmg >= 60;
+    if (w.down) return hitAgain(world, id, zone, weapon, { blow, by, dead });
+    dropPerson(world, id, FALLS[weapon], { zone, blow, dead, up: weapon !== 'pistol' && !dead });
     w.down = true;
-    if (weapon === 'taser') w.tased = tasedNow(world, w.pos, w.yaw);
-    world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead: dmg >= 60, by, weapon });
+    world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead, by, weapon });
     return;
   }
-  if (id.startsWith('fire:')) return shootFireman(world, Number(id.slice(5)), zone, dmg, by, weapon);
-  if (id.startsWith('medic:')) return shootMedic(world, Number(id.slice(6)), zone, dmg, by, weapon);
+  if (id === HANDLER) return shootHandler(world, zone, dmg, by, weapon, blow);
+  if (id.startsWith('fire:')) return shootFireman(world, Number(id.slice(5)), zone, dmg, by, weapon, blow);
+  if (id.startsWith('medic:')) return shootMedic(world, Number(id.slice(6)), zone, dmg, by, weapon, blow);
   const c = world.civilians.find((x) => x.id === id);
-  if (c && c.state !== 'down') damageCivilian(world, c, zone, dmg, by, weapon);
+  if (!c) return;
+  if (c.state !== 'down') return damageCivilian(world, c, zone, dmg, by, weapon, blow);
+  c.hp -= dmg;
+  hitAgain(world, id, zone, weapon, { blow, by, dead: c.hp <= 0 });
 }
 
 export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
@@ -299,9 +307,8 @@ export function tasePartner(world: World, oi: number, by: number): void {
     ...(oi > 0 ? { oi } : {}),
   });
   o.alive = false;
-  // An officer's yaw points the other way from everybody else's.
-  const { back } = tasedNow(world, o.pos, o.yaw + Math.PI);
-  o.down = { at: world.t, until: world.t + OFFICER_TASED_S, prog: 0, heldAt: -1, tased: true, back };
+  dropPerson(world, `officer:${oi}`, 'tase');
+  o.down = { at: world.t, until: world.t + OFFICER_TASED_S, prog: 0, heldAt: -1, tased: true };
   world.events.push({ t: world.t, type: 'officerFell', ...(oi > 0 ? { oi } : {}) });
 }
 
@@ -382,7 +389,11 @@ export function officerFire(world: World): void {
       });
       if (hit?.kind === 'driver') damageDriver(world, hit.zone, { part: hit.part, dir });
     });
-    if (hit?.kind === 'civilian') hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer');
+    if (hit?.kind === 'civilian')
+      hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer', 'pistol', {
+        part: hit.part,
+        dir,
+      });
     if (hit?.kind === 'world' && hit.tag.startsWith('officer:'))
       partnerHit(world, Number(hit.tag.slice(8)), shooter);
     if (hit) critterShot(world, hit, 'gun', dir);
@@ -509,7 +520,7 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
 /** Tased where they sit: they jolt and yell, and are still behind the wheel afterwards. */
 function taseInSeat(world: World): void {
   world.driver.tasedCount += 1;
-  world.driver.zapped = tasedNow(world, world.driver.pos, world.driver.yaw);
+  world.driver.zapped = { at: world.t };
   world.driver.phoneOut = false;
   world.events.push({ t: world.t, type: 'tased' });
   driverSay(world, 'Aaagh!', true);
@@ -676,7 +687,10 @@ export function driverFire(world: World): void {
   if (hit?.kind === 'officer') officerHit(world);
   else if (hit?.kind === 'civilian') {
     const [d0, d1] = sp.damage;
-    hitCivilian(world, hit.id, hit.zone, world.rng.range(d0, d1), 'driver');
+    hitCivilian(world, hit.id, hit.zone, world.rng.range(d0, d1), 'driver', 'pistol', {
+      part: hit.part ?? 1,
+      dir,
+    });
   }
 }
 

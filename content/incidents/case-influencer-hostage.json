@@ -584,7 +584,33 @@
               "who": "clerk",
               "say": "Please. Please, he's got a gun.",
               "acting": "terrified, plead"
-            },
+            }
+          ],
+          "next": "cops_3"
+        },
+        {
+          "id": "cops_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who's Marcus?",
+                "say": "Who's Marcus?",
+                "acting": "driver:goofy, clerk:furious",
+                "next": "cops_3z"
+              },
+              {
+                "label": "What's going on?",
+                "say": "What's going on?",
+                "acting": "driver:goofy, clerk:furious",
+                "next": "cops_3z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cops_3z",
+          "steps": [
             {
               "who": "driver",
               "say": "He's in on it! Marcus, tell him you're in on it!",
@@ -612,7 +638,33 @@
               "who": "driver",
               "say": "Do it again! Marcus, do the register again, he missed it!",
               "acting": "bragging, roll, point"
-            },
+            }
+          ],
+          "next": "register_2"
+        },
+        {
+          "id": "register_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Missed what?",
+                "say": "Missed what?",
+                "acting": "pizza:alarmed, clerk:terrified",
+                "next": "register_2z"
+              },
+              {
+                "label": "Hey! What are you doing?",
+                "say": "Hey! What are you doing?",
+                "acting": "pizza:alarmed, clerk:terrified",
+                "next": "register_2z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "register_2z",
+          "steps": [
             {
               "who": "clerk",
               "say": "I don't, sir, I don't know what you want me to do!",
@@ -681,12 +733,39 @@
               "who": "driver",
               "say": "It's fake! It's a fake gun!",
               "acting": "nervousLaugh, forcedSmile@fake gun"
-            },
-            {
-              "who": "officer",
-              "say": "Then put it down!",
-              "acting": "driver:offended"
-            },
+            }
+          ],
+          "next": "drop_1"
+        },
+        {
+          "id": "drop_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Then put it down!",
+                "say": "Then put it down!",
+                "acting": "driver:offended",
+                "next": "drop_2"
+              },
+              {
+                "label": "It doesn't look fake",
+                "say": "It doesn't look fake",
+                "acting": "driver:panicked",
+                "next": "drop_2"
+              },
+              {
+                "label": "I can't tell that from here",
+                "say": "I can't tell that from here",
+                "acting": "driver:panicked",
+                "next": "drop_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "drop_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Okay, but you're making it weird! We've got four thousand people watching!",
@@ -712,13 +791,39 @@
               "who": "driver",
               "say": "It's a prop. It's for the video. It's fine.",
               "acting": "innocent, pinch@prop, forcedSmile"
-            },
-            {
-              "who": "officer",
-              "say": "Okay. I want you to put it on the floor.",
-              "acting": "driver:evasive"
             }
           ],
+          "next": "look_3"
+        },
+        {
+          "id": "look_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. I want you to put it on the floor",
+                "say": "Okay. I want you to put it on the floor.",
+                "acting": "driver:evasive",
+                "next": "look_4"
+              },
+              {
+                "label": "Then you don't need it. Put it down",
+                "say": "Then you don't need it. Put it down",
+                "acting": "driver:caught",
+                "next": "look_4"
+              },
+              {
+                "label": "Is anybody laughing, Chad?",
+                "say": "Is anybody laughing, Chad?",
+                "acting": "driver:caught",
+                "next": "look_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "look_4",
+          "steps": [],
           "next": "real"
         },
         {
@@ -733,7 +838,33 @@
               "who": "driver",
               "say": "He's fine! He's doing great!",
               "acting": "forcedSmile, thumb"
-            },
+            }
+          ],
+          "next": "marcus_2"
+        },
+        {
+          "id": "marcus_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Do you know this guy, Marcus?",
+                "say": "Do you know this guy, Marcus?",
+                "acting": "clerk:furious, driver:forcedSmile",
+                "next": "marcus_2z"
+              },
+              {
+                "label": "You're doing good. Stay there",
+                "say": "You're doing good. Stay there",
+                "acting": "clerk:terrified",
+                "next": "marcus_2z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "marcus_2z",
+          "steps": [
             {
               "who": "clerk",
               "say": "I don't know this guy!",
@@ -790,7 +921,51 @@
               "who": "pizza",
               "say": "The orange one's in the car. I'm looking at it. It's on the dash.",
               "acting": "terrified, point, driver:frozen@dash"
-            },
+            }
+          ],
+          "next": "realGun_2"
+        },
+        {
+          "id": "realGun_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Chad. That's a real gun",
+                "say": "Chad. That's a real gun",
+                "acting": "driver:panicked, clerk:terrified",
+                "next": "realGun_2a"
+              },
+              {
+                "label": "Nobody move. Chad, don't move",
+                "say": "Nobody move. Chad, don't move",
+                "acting": "driver:panicked, clerk:terrified",
+                "next": "realGun_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "realGun_2a",
+          "steps": [
+            {
+              "wait": 2
+            }
+          ],
+          "next": "realGun_2z"
+        },
+        {
+          "id": "realGun_2b",
+          "steps": [
+            {
+              "wait": 1
+            }
+          ],
+          "next": "realGun_2z"
+        },
+        {
+          "id": "realGun_2z",
+          "steps": [
             {
               "wait": 3
             },
@@ -804,7 +979,44 @@
                 "who": "pizza",
                 "arms": "free"
               }
-            },
+            }
+          ],
+          "next": "realGun_5"
+        },
+        {
+          "id": "realGun_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Chad, take your finger off of it",
+                "say": "Chad, take your finger off of it",
+                "acting": "driver:panicked, clerk:terrified",
+                "next": "realGun_5a"
+              },
+              {
+                "label": "Hey. Hey. Look at me, not at him",
+                "say": "Hey. Hey. Look at me, not at him",
+                "acting": "driver:panicked, clerk:terrified",
+                "next": "realGun_5z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "realGun_5a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's off. It's off. It's been off.",
+              "acting": "terrified"
+            }
+          ],
+          "next": "realGun_5z"
+        },
+        {
+          "id": "realGun_5z",
+          "steps": [
             {
               "who": "pizza",
               "say": "No, dude. I don't think so.",
@@ -841,7 +1053,44 @@
             },
             {
               "wait": 2
-            },
+            }
+          ],
+          "next": "fakeGun_4"
+        },
+        {
+          "id": "fakeGun_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Paint doesn't help me, Chad",
+                "say": "Paint doesn't help me, Chad",
+                "acting": "clerk:furious, driver:embarrassed",
+                "next": "fakeGun_4z"
+              },
+              {
+                "label": "You don't know which one it is?",
+                "say": "You don't know which one it is?",
+                "acting": "clerk:furious, driver:caught",
+                "next": "fakeGun_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "fakeGun_4b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I know which one it is! I'm pretty sure!",
+              "acting": "caught"
+            }
+          ],
+          "next": "fakeGun_4z"
+        },
+        {
+          "id": "fakeGun_4z",
+          "steps": [
             {
               "who": "clerk",
               "say": "He pointed it right at my face! He didn't say anything about paint!",
@@ -862,12 +1111,39 @@
               "who": "driver",
               "say": "You can't put a gun on me, I've got people watching this!",
               "acting": "offended, bragging@watching"
-            },
-            {
-              "who": "officer",
-              "say": "I don't care who's watching. Put it down.",
-              "acting": "driver:stunned"
-            },
+            }
+          ],
+          "next": "talk_2"
+        },
+        {
+          "id": "talk_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I don't care who's watching. Put it down",
+                "say": "I don't care who's watching. Put it down.",
+                "acting": "driver:stunned",
+                "next": "talk_3"
+              },
+              {
+                "label": "Then they can watch you put it down",
+                "say": "Then they can watch you put it down",
+                "acting": "driver:panicked",
+                "next": "talk_3"
+              },
+              {
+                "label": "Tell them good night",
+                "say": "Tell them good night",
+                "acting": "driver:panicked",
+                "next": "talk_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "talk_3",
+          "steps": [
             {
               "wait": 2
             },
@@ -928,7 +1204,33 @@
             },
             {
               "wait": 3
-            },
+            }
+          ],
+          "next": "off_5"
+        },
+        {
+          "id": "off_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Now it's just us",
+                "say": "Now it's just us",
+                "acting": "driver:exhausted",
+                "next": "off_7"
+              },
+              {
+                "label": "Four thousand people just went to bed",
+                "say": "Four thousand people just went to bed",
+                "acting": "driver:exhausted",
+                "next": "off_5z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "off_5z",
+          "steps": [
             {
               "who": "driver",
               "say": "Is it really off?",
@@ -938,7 +1240,13 @@
               "who": "pizza",
               "say": "Yeah.",
               "acting": "slowNod"
-            },
+            }
+          ],
+          "next": "off_7"
+        },
+        {
+          "id": "off_7",
+          "steps": [
             {
               "who": "driver",
               "say": "Okay. Okay. What do I do?",
@@ -991,12 +1299,33 @@
         },
         {
           "id": "down",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Slow. On the floor. Now step away",
+                "say": "Slow. On the floor. Now step away from it.",
+                "acting": "driver:trembling",
+                "next": "down_1"
+              },
+              {
+                "label": "Two fingers. On the floor, and step back",
+                "say": "Two fingers. On the floor, and step back",
+                "acting": "driver:trembling",
+                "next": "down_1"
+              },
+              {
+                "label": "Good. Set it down and back up",
+                "say": "Good. Set it down and back up",
+                "acting": "driver:relieved",
+                "next": "down_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "down_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "Slow. On the floor. Now step away from it.",
-              "acting": "driver:trembling"
-            },
             {
               "act": {
                 "who": "driver",
@@ -1077,12 +1406,50 @@
               "who": "pizza",
               "say": "Do you want me to stay, or can I go? I've got his car.",
               "acting": "bored, thumb"
-            },
+            }
+          ],
+          "next": "cuff_4"
+        },
+        {
+          "id": "cuff_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Nobody's going anywhere",
+                "say": "Nobody's going anywhere.",
+                "acting": "pizza:disappointed",
+                "next": "cuff_5"
+              },
+              {
+                "label": "Whose car is it?",
+                "say": "Whose car is it?",
+                "acting": "pizza:caught",
+                "next": "cuff_4a"
+              },
+              {
+                "label": "You're staying, camera guy",
+                "say": "You're staying, camera guy",
+                "acting": "pizza:caught",
+                "next": "cuff_5"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cuff_4a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Nobody's going anywhere.",
-              "acting": "pizza:disappointed"
-            },
+              "who": "pizza",
+              "say": "It's his mom's.",
+              "acting": "caught"
+            }
+          ],
+          "next": "cuff_5"
+        },
+        {
+          "id": "cuff_5",
+          "steps": [
             {
               "who": "clerk",
               "say": "Somebody's gotta watch the register. It's just me tonight.",
