@@ -40,11 +40,13 @@ export function createDetail(
 ) {
   const material = base.clone();
   const centers = Array.from({ length: MAX_DETAIL }, () => new THREE.Vector4(0, 0, 0, -1));
+  const sizes = new Float32Array(MAX_DETAIL).fill(1);
   const count = { value: 0 },
     gravity = new THREE.Vector3(0, -1, 0);
-  material.customProgramCacheKey = () => 'pd-cloth-flow-2';
+  material.customProgramCacheKey = () => 'pd-cloth-flow-3';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.pdCenters = { value: centers };
+    shader.uniforms.pdSize = { value: sizes };
     shader.uniforms.pdCount = count;
     shader.uniforms.pdDown = { value: gravity };
     shader.uniforms.pdWidth = { value: proTune().stain };
@@ -67,6 +69,7 @@ export function createDetail(
       count.value = Math.min(soaks.length, MAX_DETAIL);
       for (let i = 0; i < count.value; i++) {
         const s = soaks[i]!;
+        sizes[i] = s.size ?? 1;
         centers[i]!.set(s.x, s.y, s.z, t < s.t0 ? -1 : Math.min(1, (t - s.t0) / SOAK_SECONDS));
       }
     },
@@ -76,6 +79,7 @@ const header = `
 varying vec3 pdHere;
 varying float pdCloth;
 uniform vec4 pdCenters[${MAX_DETAIL}];
+uniform float pdSize[${MAX_DETAIL}];
 uniform int pdCount;
 uniform vec3 pdDown;
 uniform float pdWidth;
@@ -101,7 +105,7 @@ const effect = `
  for(int j=0;j<${MAX_DETAIL};j++){
   if(j>=pdCount)break;
   vec4 mark=pdCenters[j]; if(mark.w<0.)continue;
-  vec3 delta=pdHere-mark.xyz;
+  vec3 delta=(pdHere-mark.xyz)/pdSize[j];
   float along=dot(delta,pdDown);
   float x=dot(delta,across);
   float depth=abs(dot(delta,cross(pdDown,across)));

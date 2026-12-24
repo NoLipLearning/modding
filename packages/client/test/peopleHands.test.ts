@@ -74,7 +74,7 @@ describe("people's arms and hands", () => {
     expect(most).toBeLessThan(0.16);
   });
 
-  it('close up they have fingers; far off, or shot in the hand, the mitten is back', () => {
+  it('close up they have fingers, also on a hand that was shot; far off it is the mitten', () => {
     const h = createHumanView(LOOK, new THREE.Group());
     const fingers = (s: 'L' | 'R') =>
       h.pivots[`hand${s}`]!.children.some((o) => o.name === `fingers${s}` && o.visible);
@@ -93,7 +93,7 @@ describe("people's arms and hands", () => {
     expect(fingers('R')).toBe(true);
     h.carve('handR', new THREE.Vector3(0, -0.1, 0), 0.03, 1);
     show(1.3);
-    expect([fingers('L'), fingers('R')]).toEqual([true, false]);
+    expect([fingers('L'), fingers('R')]).toEqual([true, true]);
   });
 });
 
