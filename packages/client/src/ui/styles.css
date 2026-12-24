@@ -2544,6 +2544,10 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
   text-transform: uppercase;
   opacity: 0.7;
 }
+.caseCard.locked .caseNo {
+  color: #4a4436;
+  opacity: 1;
+}
 .caseTitle {
   margin: 0;
   color: #1d1810;
