@@ -259,8 +259,8 @@ describe('rules', () => {
   });
 
   test('a fatal hit while he climbs out: down without a ragdoll', () => {
-    // Shots at a seated driver hit the car body (no window openings yet), so this drives
-    // the damage path directly for both seated and climbing-out states.
+    // The damage path alone, for both seated and climbing-out states. (Rounds through the
+    // windows, and falling out of the seat after one: `qa/carGlass.qa.test.ts`.)
     for (const state of ['in_car', 'exiting'] as const) {
       const w = makeWorld({ driverMode: 'fight' });
       w.driver.state = state;

@@ -391,3 +391,13 @@ export {
 } from './k9Track';
 export { CAR_ROOF } from './ragdoll/carSolid';
 export * from './fireWays';
+export {
+  bodyTypeOf,
+  type BodyType,
+  carTypeFor,
+  GLAZING,
+  hash,
+  PANES,
+  type PaneName,
+  parkedKey,
+} from './carGlass';

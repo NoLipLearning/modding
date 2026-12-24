@@ -1066,6 +1066,14 @@ export const sfx = {
     noiseHit(d, 0.07, 5200, 2400, 0.7, 'bandpass', 1.2);
     glassFalls(d, 6, 0.4, 0.04, 0.05);
   },
+  /** A car window going: the crack, then its bits falling on the road and the seat. */
+  carGlass(at?: Vec3) {
+    log('carGlass');
+    const d = out(at);
+    noiseHit(d, 0.05, 5200, 2400, 0.7, 'highpass', 0.8);
+    for (let i = 0; i < 6; i++)
+      noiseHit(d, 0.05, 6400 - i * 300, 4200, 0.26 - i * 0.03, 'highpass', 2.2, 0.05 + i * 0.055);
+  },
   /** The building's alarm afterwards: two notes, over and over, for a quarter of a minute. */
   alarm(at?: Vec3) {
     log('alarm');

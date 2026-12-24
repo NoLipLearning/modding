@@ -43,6 +43,7 @@ import { bystanderBeat } from '../dialogue/beats';
 import { promptDue } from '../dialogue/silence';
 import { say } from '../dialogue/floor';
 import { endDoing, layBeats, stageTick, walkedFor } from '../stage';
+import { shotAtWheel } from '../stopCar';
 import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
 
 const RADIUS = 0.28;
@@ -427,6 +428,7 @@ export function damageCivilian(
   c.path = [];
   c.goal = null;
   c.phoneOut = false;
+  shotAtWheel(world, c);
   // Winded or stung, not wounded: they get up again. A rioter is out of it either way.
   dropPerson(world, c.id, FALLS[weapon], {
     zone,

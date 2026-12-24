@@ -10,6 +10,7 @@ import {
   threatNow,
   VERMIN,
 } from './combat';
+import { breakPanes, type PaneHit } from './carGlass';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { K9_TAG } from './k9Hurt';
 import { raycast, type RayHit } from './raycast';
@@ -75,7 +76,12 @@ const personOf = (h: RayHit): string | null =>
         : null;
 
 /** Everything one round strikes, in order, with the share of its damage left at each. */
-export function rifleTrace(world: World, eye: Vec3, dir: Vec3): { hit: RayHit; scale: number }[] {
+export function rifleTrace(
+  world: World,
+  eye: Vec3,
+  dir: Vec3,
+  glass: PaneHit[] = [],
+): { hit: RayHit; scale: number }[] {
   const rf = rifleStats(world);
   const out: { hit: RayHit; scale: number }[] = [];
   const seen = new Set<string>();
@@ -85,7 +91,7 @@ export function rifleTrace(world: World, eye: Vec3, dir: Vec3): { hit: RayHit; s
   let pierced = 0;
   // A body is several shapes: stepping out of one can land on the next of the same person.
   for (let guard = 0; guard < 24 && left > 0; guard++) {
-    const hit = raycast(world, origin, dir, left, { shooter: world.officers.indexOf(world.officer) });
+    const hit = raycast(world, origin, dir, left, { shooter: world.officers.indexOf(world.officer), glass });
     if (!hit) break;
     const step = hit.dist + 0.02;
     const next = { x: origin.x + dir.x * step, y: origin.y + dir.y * step, z: origin.z + dir.z * step };
@@ -122,7 +128,9 @@ export function fireRifle(world: World, eye: Vec3, fwd: Vec3): void {
   const spread = (o.aimBlend > 0.8 ? rf.spreadAim : rf.spreadHip) + moving * rf.spreadMove;
   const r = () => world.rng.range(-1, 1) * spread;
   const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
-  const trace = rifleTrace(world, eye, dir);
+  const glass: PaneHit[] = [];
+  const trace = rifleTrace(world, eye, dir, glass);
+  breakPanes(world, glass);
   const first = trace[0]?.hit ?? null;
   // Judged on the first suspect it reached, or the one it was aimed at.
   const onSuspect = trace.find((s) => s.hit.kind === 'driver')?.hit as

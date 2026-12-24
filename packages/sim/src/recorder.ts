@@ -340,6 +340,7 @@ export function recordFrame(world: World): void {
             ...(c.engine ? { engine: true as const } : {}),
             ...(c.flats ? { flats: c.flats } : {}),
             ...(c.wear ? { wear: c.wear } : {}),
+            ...(c.glass ? { glass: c.glass } : {}),
             ...(c.window !== undefined ? { stopped: true, window: c.window } : {}),
             ...(c.hirail ? { hirail: true } : {}),
             ...(c.suv ? { suv: true, rear: c.rear ?? 0 } : {}),
@@ -349,6 +350,7 @@ export function recordFrame(world: World): void {
           })),
         }
       : {}),
+    ...(world.glass ? { glass: { ...world.glass } } : {}),
     ...(world.fleet ? { fleet: fleetFrame(world) } : {}),
     ...(world.strips?.length ? { strips: world.strips.map((s) => ({ a: { ...s.a }, b: { ...s.b } })) } : {}),
     ...(world.crashes?.length

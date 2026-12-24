@@ -770,6 +770,8 @@ export function createGore(
         // The animal takes it (see `critterHit`), not the scenery.
       } else if (e.type === 'shot' && e.hit?.kind === 'world') {
         impacts.hit(e, particles);
+      } else if (e.type === 'carGlass') {
+        impacts.glass(e, particles);
       } else if (e.type === 'spray') {
         if (particles) impacts.spray(e);
       } else if (e.type === 'down' || e.type === 'fall') {

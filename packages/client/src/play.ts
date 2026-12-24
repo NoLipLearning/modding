@@ -1083,6 +1083,10 @@ export function createPlay(d: PlayDeps) {
         flash = 0.6;
         input.kick(0.05 + Math.random() * 0.02, (Math.random() - 0.5) * 0.03);
         break;
+      case 'carGlass':
+        sfx.carGlass(e.p);
+        gore.applyEvent(e, d.views.driver);
+        break;
       case 'limbOff':
         sfx.thud(e.pos);
         break;

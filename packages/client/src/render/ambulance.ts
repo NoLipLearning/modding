@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { AMBULANCE_SIGNS, ambulanceParts, backDoor, DOOR } from './ambulanceShape';
 import type { CarView } from './car';
 import { Kit } from './carKit';
+import { paneSetter } from './carPanes';
 import { std } from './materials';
 import { toon, toonUnique } from './style';
 
@@ -197,6 +198,7 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
     for (const [key, geo] of Object.entries(kit.build())) {
       const o = new THREE.Mesh(geo, m[key] ?? m.trim!);
       o.name = key === 'white' && into === group ? 'ambulanceBox' : `ambulance:${key}`;
+      if (key === 'glass' || key === 'tint2') o.userData.part = key;
       o.castShadow = !GLOWS.includes(key);
       o.receiveShadow = !m[key]?.transparent;
       into.add(o);
@@ -247,6 +249,7 @@ export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
     group,
     door: null,
     lightMats: { red, blue },
+    setGlass: paneSetter(group, 'ambulance'),
     openBack: (r) => doors.forEach((d, i) => (d.rotation.y = i ? r : -r)),
   };
 }

@@ -202,6 +202,7 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
       $('pauseQuit').querySelector('.nd')!.textContent = k.coop
         ? 'Back to the lobby'
         : `Leave this ${noun()}`;
+      $('pauseQuit').querySelector('.nt')!.textContent = k.coop ? 'Back to lobby' : 'Quit to menu';
       root.hidden = false;
       setView('main');
     },

@@ -152,6 +152,12 @@ A new line in the review needs a rule in `lies.ts` for when it would be untrue.
 - **The flicker test**: `sheets.mjs --flicker` draws a frozen moment again with the camera a millimetre away
   and lists the patches that change (`flicker.jsonl`). `still` must be 0, or the test itself is at fault.
 
+## People in cars
+
+`packages/sim/qa/carGlass.qa.test.ts` shoots at everybody who can sit in a car: each car shape, each front seat, through the side window, the
+windshield and the back window, and at the door, which must stop it. `packages/client/test/carGlass.test.ts` checks that the windows in the rules
+(`GLAZING` in `packages/sim/src/carGlass.ts`) are the ones that are drawn. A new or reshaped car needs its windows in `GLAZING`; those two tell you.
+
 ## The quick QA check (`npm run qa`)
 
 Every pull request runs this before it merges. It is simulation only (no browser), runs on all cores

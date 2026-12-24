@@ -34,6 +34,8 @@ const face = (w: World, at: Vec3, y = 1): Partial<PlayerInput> => {
   const d = Math.max(0.3, Math.hypot(at.x - o.x, at.z - o.z));
   return { yaw: Math.atan2(-(at.x - o.x), -(at.z - o.z)), pitch: Math.atan2(at.y + y - 1.6, d) };
 };
+/** Up to her face, over the door: the door itself stops darts and rounds (`src/carGlass.ts`). */
+const OVER_DOOR = 1.4;
 const go = (w: World, extra: Partial<PlayerInput> = {}) => step(w, { ...emptyInput(w), ...extra });
 /** Walks to a point (straight, or put there when something is in the way for long). */
 function walkTo(w: World, name: string, near = 0.5, seconds = 25): void {
@@ -256,8 +258,8 @@ describe('the eighty dollar ticket', { timeout: 90_000 }, () => {
     const w = make(4);
     walkTo(w, 'driverDoor', 0.6);
     go(w, { weapon: 2 });
-    for (let i = 0; i < 40; i++) go(w, { ...face(w, w.driver.pos, 0.9), aim: true });
-    go(w, { ...face(w, w.driver.pos, 0.9), aim: true, fire: true });
+    for (let i = 0; i < 40; i++) go(w, { ...face(w, w.driver.pos, OVER_DOOR), aim: true });
+    go(w, { ...face(w, w.driver.pos, OVER_DOOR), aim: true, fire: true });
     expect(until(w, 1, () => flag(w, 'tasedHer'))).toBe(true);
     expect(until(w, 40, () => flag(w, 'left:leave'))).toBe(true);
   });
@@ -453,7 +455,7 @@ describe('the eighty dollar ticket', { timeout: 90_000 }, () => {
     go(w, { weapon: 1 });
     let hit = false;
     for (let i = 0; i < 60 && !hit; i++) {
-      const aim = { ...face(w, w.driver.pos, 0.9), aim: true };
+      const aim = { ...face(w, w.driver.pos, OVER_DOOR), aim: true };
       go(w, { ...aim, fire: i > 6 && i % 8 === 0 });
       hit = w.driver.state !== 'in_car';
     }

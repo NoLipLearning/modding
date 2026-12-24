@@ -1,17 +1,11 @@
 import { trimSheet, upholstery } from './civilianTrim';
 import * as THREE from 'three';
 import { toon, toonUnique } from './style';
-import { buildInterior, hash } from './carInterior';
+import { carTypeFor, hash } from '@ci/sim';
+import { buildInterior } from './carInterior';
+import { isGlass, paneSetter } from './carPanes';
 import { mesh, plateTex, std } from './materials';
-import {
-  CAR_TYPES,
-  DOOR_PIVOT,
-  SPEC_OF,
-  SUV_REAR_DOOR,
-  carGeometry,
-  doorPivot,
-  type CarType,
-} from './carShapes';
+import { DOOR_PIVOT, SPEC_OF, SUV_REAR_DOOR, carGeometry, doorPivot, type CarType } from './carShapes';
 import { TRUCK_GLASS_DROP, TRUCK_PLATE } from './truckShape';
 import { doorFrontTex, doorRearTex, unitTex } from './carLivery';
 import { LIVERIES, liveryOf, type Livery } from '../cosmetics';
@@ -38,19 +32,14 @@ export type CarView = {
   openBack?(r: number): void;
   /** Winds the driver's window: 0 open to 1 shut (only the work truck's moves; it starts open). */
   setWindow?(shut: number): void;
+  /** Takes out the windows that are broken (one bit each, see `PANES` in the sim's `carGlass.ts`). */
+  setGlass?(broken: number): void;
   /** Patrol cars: the trunk lid (turns up about its hinge) and what's inside (spike strips first). */
   trunk?: { lid: THREE.Group; inside: THREE.Group; strips: THREE.Object3D[] };
   lightMats: { red: THREE.MeshToonMaterial; blue: THREE.MeshToonMaterial } | null;
   /** Its own headlight and tail light materials, for a car that flashes when it is unlocked. */
   lamps?: { head: THREE.MeshToonMaterial; tail: THREE.MeshToonMaterial };
 };
-
-/** The body type of a civilian car: mostly sedans, then hatchbacks and the odd pickup. */
-export function carTypeFor(plate: string, color: number): CarType {
-  // A fair mix: sedans (the patrol car's shape) are only a third of civilian cars.
-  const r = hash(`${plate}/${color}`) % 3;
-  return CAR_TYPES[r]!;
-}
 
 /** Materials every car shares, built once (so no new shader appears mid-play). */
 let shared: {
@@ -208,7 +197,7 @@ function addParts(
     if (!m) continue;
     const part = k.replace(/^[LR]:/, '');
     // Glass panes get their own copy of the shared geometry, so a shot-out pane can be collapsed.
-    const glass = part === 'glass' || part === 'glassDoor';
+    const glass = isGlass(part);
     const me = new THREE.Mesh(glass ? geo.clone() : geo, m);
     me.userData.part = part;
     me.castShadow = CASTS.has(k.replace(/^[LR]:/, ''));
@@ -460,6 +449,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
       view.setWindow(0);
     }
   }
+  view.setGlass = paneSetter(g, type);
   if (type === 'pickup') {
     // Something in the bed, the same every time for this truck.
     const h = hash(plate);

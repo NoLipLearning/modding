@@ -882,10 +882,33 @@ export function shootMedic(
 ): void {
   const e = world.ems;
   const m = e?.medics[i];
-  if (!e || !m || m.gone || m.seat) return;
+  if (!e || !m || m.gone) return;
   const dead = blow?.dead ?? dmg >= 60;
   if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, { blow, by, dead });
   const first = !e.medics.some((x) => x.down);
+  const van = m.seat && world.cars.find((c) => c.id === AMBULANCE);
+  if (van) {
+    // Hit in the cab: it stops, the door opens and they fall out of it.
+    const side = m.seat!.x > 0 ? 1 : -1;
+    getOut(world, van, m, side);
+    // No stepping down for them: they come out limp.
+    Object.assign(m, m.out && { pos: { ...m.out.pos }, yaw: m.out.yaw });
+    delete m.hop;
+    delete m.out;
+    delete m.up;
+    van.speed = 0;
+    van.input = { throttle: 0, steer: 0 };
+    if (e.phase === 'driving') {
+      // This is as far as the ambulance gets: the other one gets out here too.
+      const mate = e.medics.find((x) => x !== m);
+      if (mate?.seat) getOut(world, van, mate, side === 1 ? -1 : 1);
+      delete van.crewed;
+      van.siren = false;
+      e.base = carPoint(van, { x: 0, z: AT_BACK });
+      world.events.push({ t: world.t, type: 'emsArrived' });
+      setPhase(world, e, 'approach');
+    }
+  }
   // Knocked down and still in one piece: up again, and back to work.
   const up = getsUp(world, `medic:${i}`, zone, weapon, dead, blow);
   dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead, up });
