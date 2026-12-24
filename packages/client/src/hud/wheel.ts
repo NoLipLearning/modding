@@ -190,14 +190,7 @@ export function createWheel() {
 export type Wheel = ReturnType<typeof createWheel>;
 
 /** Draws the wheel in the centre of the screen. */
-export function drawWheel(
-  ctx: CanvasRenderingContext2D,
-  w: World,
-  wheel: Wheel,
-  talkKey = 'T',
-  capTop = H,
-): void {
-  if (!wheel.open) return;
+export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel): void {
   const list = slices(w, wheel.page);
   const n = list.length;
   const cx = W / 2;
@@ -225,6 +218,11 @@ export function drawWheel(
     ctx.strokeStyle = 'rgba(255,255,255,.18)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
+  });
+  // The words after all the slices, so that a long label is never cut by the slice next to it.
+  list.forEach((s, i) => {
+    const a0 = -Math.PI / 2 + i * step - step / 2;
+    const on = wheel.hover === i;
     const mid = a0 + step / 2;
     const r = (WHEEL_RADIUS + INNER) / 2 + 6;
     const tx = cx + Math.cos(mid) * r;
@@ -244,10 +242,23 @@ export function drawWheel(
     ctx.fillText(s.label, tx, ty + 6);
     ctx.font = `600 ${fs(14)}px "IBM Plex Mono",monospace`;
     ctx.fillStyle = on ? 'rgba(0,0,0,.65)' : 'rgba(255,255,255,.7)';
-    ctx.fillText(String(i + 1), tx, ty - 14);
+    ctx.fillText(String(i + 1), tx, ty + 6 - fs(20));
   });
   const title = w.opts.patrol ? 'RADIO' : wheel.page === 'top' ? 'ORDERS' : wheel.page.toUpperCase();
   txt(ctx, title, cx, cy + 6, 17, '#ffffff', 'center', DISPLAY, '700');
+  ctx.restore();
+}
+
+/** The line that goes with the wheel: what the chosen slice says, or how to use it. */
+export function drawWheelTip(
+  ctx: CanvasRenderingContext2D,
+  w: World,
+  wheel: Wheel,
+  talkKey: string,
+  capTop: number,
+): void {
+  const list = slices(w, wheel.page);
+  const n = list.length;
   const h = wheel.hover === null ? undefined : list[wheel.hover];
   const hint =
     h?.kind === 'cmd'
@@ -256,5 +267,4 @@ export function drawWheel(
         ? `Radio dispatch · move to pick · 1-${n}`
         : `Let go of ${talkKey} to say it firmly · move to pick · 1-${n}`;
   wheelTip(ctx, hint, WHEEL_RADIUS, capTop);
-  ctx.restore();
 }

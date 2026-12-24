@@ -276,7 +276,8 @@ function parkingSign(p: SetParams): THREE.Group {
   b.add(toon(0x9aa0a6), new THREE.CylinderGeometry(0.03, 0.03, 2.1, 6), 0, 1.05, 0);
   b.box(white(), 0.46, 0.64, 0.025, 0, 1.85, 0.035);
   const text = String(p.text ?? 'CHURCH\nPARKING\nSINNERS\n2 HR MAX');
-  b.add(signMat(text, '#1d5a34', '#f2f0e8', 0.44, 0.62), new THREE.PlaneGeometry(0.44, 0.62), 0, 1.85, 0.05);
+  // Pale letters on a dark board: headlights blow a white one out and its writing goes with it.
+  b.add(signMat(text, '#f2f0e8', '#0e2c1c', 0.44, 0.62), new THREE.PlaneGeometry(0.44, 0.62), 0, 1.85, 0.05);
   return done(b, 'parkingSign');
 }
 

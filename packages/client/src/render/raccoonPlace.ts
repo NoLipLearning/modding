@@ -272,6 +272,11 @@ function mossLog(p: SetParams): THREE.Group {
 }
 
 /** Forest floor: fallen needles, or moss when `moss` is set, with worn sweeps in it. */
+/**
+ * How high a layer of the woods' floor is drawn. The polygon offset puts them in order; the height only has
+ * to clear the gravel (6 mm), because everybody stands at zero and what is above that hides their feet.
+ */
+const floorY = (lift: number) => 0.004 + 0.0007 * lift;
 function woodsFloor(p: SetParams): THREE.Group {
   const b = new Batch();
   const w = num(p.w, 40);
@@ -287,7 +292,7 @@ function woodsFloor(p: SetParams): THREE.Group {
     flat(base, lift),
     p.rag ? patch(w, d, seed, 0.16, 40) : new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2),
     0,
-    0.004 * lift,
+    floorY(lift),
     0,
   );
   const n = Math.min(70, Math.round((w * d) / 26));
@@ -298,7 +303,7 @@ function woodsFloor(p: SetParams): THREE.Group {
       tones[i % 3]!,
       patch(s, s * 1.4, i + seed * 20, 0.45, 12),
       (jit(i + seed * 17, 64) - 0.5) * w * k,
-      0.004 * lift + 0.002,
+      floorY(lift) + 0.001,
       (jit(i + seed * 17, 65) - 0.5) * d * k,
     );
   }

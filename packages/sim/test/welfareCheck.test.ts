@@ -83,3 +83,16 @@ describe('welfare check', () => {
     expect(w.driver.hp).toBeGreaterThan(90);
   });
 });
+
+describe('the first look', () => {
+  test('starts on the door, not on the wall beside it', () => {
+    const w = world();
+    const o = w.officer;
+    const def = w.level.doors!.find((d) => d.id === 'alder-court:frontDoor')!;
+    const dx = def.hinge.x + def.width / 2 - o.pos.x;
+    const dz = def.hinge.z - o.pos.z;
+    // Forward is -z at a yaw of 0. The panel fills the middle of the picture.
+    const off = Math.abs(Math.atan2(-dx, -dz) - o.yaw);
+    expect(Math.min(off, Math.PI * 2 - off)).toBeLessThan(0.05);
+  });
+});

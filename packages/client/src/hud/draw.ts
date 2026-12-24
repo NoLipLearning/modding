@@ -32,6 +32,10 @@ export function txt(
   ctx.fillText(s, x, y);
 }
 
+/** How big the camera stamp was drawn last: what sits under it keeps clear of its last line (REC). */
+let stampAt = 1;
+export const stampScale = () => stampAt;
+
 /** Burned-in camera overlay: timestamp, fictional device ID, unit (on a co-op call, the officer's name). */
 export function drawBodycamOverlay(
   ctx: CanvasRenderingContext2D,
@@ -40,6 +44,7 @@ export function drawBodycamOverlay(
   unit = 'UNIT 12',
   rec = true,
 ): void {
+  stampAt = textScale();
   txt(ctx, clockStr(t, true, clock), W - 34, 46, 22, '#f4f4f4', 'right', DISPLAY, '700');
   txt(ctx, 'CI-CAM X1  ·  SN 0412-HC', W - 34, 72, 15, '#e8e8e8', 'right', DISPLAY);
   txt(ctx, unit, W - 34, 94, 15, '#e8e8e8', 'right', DISPLAY);

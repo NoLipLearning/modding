@@ -135,8 +135,29 @@ function letBy(world: World): void {
     if (ON_IT.includes(c.stage?.body ?? '')) continue;
     for (const o of here)
       if (o.path.length && (o.goal === 'leave' || o.goal === 'flee') && Math.abs(o.pos.y - c.pos.y) < 1)
-        makeRoom(world, c.pos, { ...o.pos }, BY);
+        stepAside(world, c.pos, o.pos, o.path[0]!);
   }
+}
+
+/**
+ * Out of the line somebody walks, to the side they are already on: pushed straight away from them they only
+ * went ahead of them through the door, slower, and were walked through. No room either side: straight away.
+ */
+function stepAside(world: World, p: Vec3, from: Vec3, to: Vec3): void {
+  const [dx, dz] = [to.x - from.x, to.z - from.z];
+  const l = Math.hypot(dx, dz);
+  const [px, pz] = [p.x - from.x, p.z - from.z];
+  if (Math.hypot(px, pz) >= BY) return;
+  const off = l > 0.01 ? (px * dz - pz * dx) / l : BY;
+  if (l > 0.01 && Math.abs(off) < ELBOW_ROOM && px * dx + pz * dz > 0)
+    for (const side of off < 0 ? [-1, 1] : [1, -1]) {
+      const k = (side * ASIDE * DT) / l;
+      const q = { x: p.x + dz * k, y: p.y, z: p.z - dx * k };
+      if (!walkable(world.level, p, q)) continue;
+      Object.assign(p, { x: q.x, z: q.z });
+      return;
+    }
+  makeRoom(world, p, { ...from }, BY);
 }
 
 const FLOORED: readonly string[] = ['prone', 'cuffed'];

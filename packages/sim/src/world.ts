@@ -65,7 +65,7 @@ import { shoveFromChase } from './pursuitTraffic';
 import { updateTries } from './pursuitTries';
 import { updateDowned } from './officerDown';
 import { createCivilians, updateCivilians } from './civilians/ai';
-import { updateDoors } from './doors';
+import { shutDoorAt, updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
 import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
@@ -349,7 +349,9 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   // At a patrol-map site, arrive facing the call (the suspect) instead of a fixed direction.
   if (site && !opts.patrol) {
     const o = world.officer;
-    o.yaw = Math.atan2(o.pos.x - d.pos.x, o.pos.z - d.pos.z);
+    // On a doorstep that would be the wall beside the door, so there it is the door.
+    const look = shutDoorAt(world, o.pos, 2) ?? d.pos;
+    o.yaw = Math.atan2(o.pos.x - look.x, o.pos.z - look.z);
   }
   // A real call that happened in daylight: nobody walks up with the flashlight on.
   if (incident.real && incident.when && !incident.when.includes('night')) world.officer.fl = false;
