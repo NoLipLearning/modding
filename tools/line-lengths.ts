@@ -15,6 +15,8 @@
  *
  * People's own voices (voice/cast/, content/voices/cast.json) get only a loudness table:
  *   packages/client/public/voice/castLevels.json   the gain that brings a take to talking level
+ *   packages/client/public/voice/castTrim.json     [start, seconds] of the takes with dead air at an end
+ *   content/voices/cast.json                       those takes' seconds, so the game waits for the voice only
  *   npm run line-lengths -- --cast     writes just that one
  *
  *   npm run line-lengths -- --levels   checks a few takes of every voice: is anybody louder or softer than the rest?
@@ -29,6 +31,8 @@ const VOICE_DIR = 'packages/client/public/voice';
 const OUT = 'content/dialogue/lineLengths.json';
 const TRIM = `${VOICE_DIR}/trim.json`;
 const CAST_LEVELS = `${VOICE_DIR}/castLevels.json`;
+const CAST_TRIM = `${VOICE_DIR}/castTrim.json`;
+const CAST = 'content/voices/cast.json';
 /** Quieter than this for this long counts as silence. */
 const SILENCE_DB = -42;
 const SILENCE_S = 0.03;
@@ -36,6 +40,12 @@ const SILENCE_S = 0.03;
 const PAD = 0.04;
 /** The most silence a clip may be heard with at either end. */
 const MAX_EDGE = 0.05;
+/** A person's own take is only cut where this much dead air or more stands at an end. */
+const CAST_EDGE = 0.25;
+/** This far under the voice, a take is dead air. */
+const CAST_SILENCE_DB = -45;
+/** Sound cards write clips in blocks: ffmpeg's length can be this much past the last sample it hands over. */
+const BLOCKS_S = 0.1;
 /**
  * How loud every voice talks (weighted dB below full, the part with voice in it only): the same for everybody
  * (Eric, Dec 23). Dispatch goes through the shoulder radio, which is louder by itself, so it goes in lower and
@@ -110,7 +120,7 @@ async function measure(id: string, file: string): Promise<Measured | null> {
   const start = starts.length && starts[0]! <= 0.01 && ends.length ? ends[0]! : 0;
   const lastStart = starts.at(-1);
   const lastEnd = ends.length === starts.length ? ends.at(-1)! : dur;
-  const end = lastStart !== undefined && lastStart > start && lastEnd >= dur - 0.03 ? lastStart : dur;
+  const end = lastStart !== undefined && lastStart > start && lastEnd >= dur - BLOCKS_S ? lastStart : dur;
   return { id, dur, start: Math.min(start, dur), end: Math.max(end, start) };
 }
 
@@ -218,7 +228,8 @@ async function checkLevels(trim: Record<string, [number, number, number]>): Prom
   return uneven;
 }
 
-type Heard = { level: number; peak: number };
+/** `from`, `to`: where the voice starts and ends in the take; `dur`: how long the take is (seconds). */
+type Heard = { level: number; peak: number; from: number; to: number; dur: number };
 
 const RATE = 16000;
 /** The two filters of BS.1770 at this sample rate: a lift of 4 dB from about 1.7 kHz up, and a cut below 38 Hz. */
@@ -280,7 +291,22 @@ async function voicedLevel(file: string): Promise<Heard | null> {
   const top = Math.max(0, ...power);
   const voiced = power.filter((p) => p > top * 0.01);
   if (!voiced.length || top <= 0) return null;
-  return { level: 10 * Math.log10(voiced.reduce((a, b) => a + b, 0) / voiced.length), peak };
+  const mean = voiced.reduce((a, b) => a + b, 0) / voiced.length;
+  const floor = mean * 10 ** (CAST_SILENCE_DB / 10);
+  const step = RATE / 100;
+  const loud: number[] = [];
+  for (let i = 0; i + step <= w.length; i += step) {
+    let e = 0;
+    for (let j = i; j < i + step; j++) e += w[j]! * w[j]!;
+    if (e / step > floor) loud.push(i);
+  }
+  return {
+    level: 10 * Math.log10(mean),
+    peak,
+    from: loud[0]! / RATE,
+    to: (loud.at(-1)! + step) / RATE,
+    dur: x.length / RATE,
+  };
 }
 
 /** The gain that brings a clip to this level, as far as it goes without crackling. */
@@ -289,9 +315,7 @@ const gainTo = (db: number, { level, peak }: Heard): number =>
 
 /** Every take goes to talking level, up or down. Screams with no words in them only ever go up. */
 async function castLevels(): Promise<void> {
-  const cast = JSON.parse(readFileSync('content/voices/cast.json', 'utf8')) as {
-    seconds: Record<string, number>;
-  };
+  const cast = JSON.parse(readFileSync(CAST, 'utf8')) as { seconds: Record<string, number> };
   const levels: Record<string, Heard> = {};
   let unreadable = 0;
   const ids = Object.keys(cast.seconds).sort();
@@ -310,12 +334,22 @@ async function castLevels(): Promise<void> {
     levels[id] = heard;
   }
   const out: Record<string, number> = {};
+  const windows: Record<string, [from: number, seconds: number]> = {};
   for (const [id, heard] of Object.entries(levels)) {
+    const lead = heard.from >= CAST_EDGE ? heard.from - PAD : 0;
+    const end = heard.dur - heard.to >= CAST_EDGE ? heard.to + PAD : heard.dur;
+    if (lead || end < heard.dur) {
+      windows[id] = [round(lead, 1000), round(end - lead, 1000)];
+      cast.seconds[id] = windows[id][1];
+    }
     const want = id.includes('/reaction/') ? Math.max(TALK_DB, heard.level) : TALK_DB;
     const gain = Math.max(GAIN_MIN, gainTo(want, heard));
     // Every take is in the table, so a test can tell when a new group of voices was never measured.
     out[id] = round(gain);
   }
+  writeFileSync(CAST_TRIM, `${JSON.stringify(windows).replaceAll('],', '],\n')}\n`);
+  writeFileSync(CAST, `${JSON.stringify(cast, null, 2)}\n`);
+  console.log(`${Object.keys(windows).length} of them had dead air at an end: ${CAST_TRIM}.`);
   writeFileSync(CAST_LEVELS, `${JSON.stringify(out, null, 0).replaceAll(',', ',\n')}\n`);
   console.log(
     `${Object.keys(cast.seconds).length} of people's own takes: ${Object.keys(out).length} brought to talking level${unreadable ? `, ${unreadable} unreadable` : ''}. Written: ${CAST_LEVELS}.`,
