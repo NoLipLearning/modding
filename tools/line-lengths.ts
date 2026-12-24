@@ -378,7 +378,11 @@ async function castLevels(): Promise<void> {
     if (lead || end < heard.dur) {
       windows[id] = [round(lead, 1000), round(end - lead, 1000)];
       cast.seconds[id] = windows[id][1];
-    } else if (Math.abs(cast.seconds[id]! - heard.dur) > 0.1) cast.seconds[id] = round(heard.dur);
+    } else {
+      // A new take in place of an old one that had dead air: the old window doesn't fit it.
+      delete windows[id];
+      if (Math.abs(cast.seconds[id]! - heard.dur) > 0.1) cast.seconds[id] = round(heard.dur);
+    }
     const want = id.includes('/reaction/') ? Math.max(TALK_DB, heard.level) : TALK_DB;
     const gain = Math.max(GAIN_MIN, gainTo(want, heard));
     // Every take is in the table, so a test can tell when a new group of voices was never measured.
