@@ -11,6 +11,7 @@ import { faceOf } from './faces';
 import { defOf } from './driver/personality';
 import { hugsBag, type StageBody } from './stage';
 import type { Grading, Incident, Intent, SimEvent, Site, Temper } from '@ci/shared';
+import { seatHeading } from './stopCar';
 import { stripsIn } from './spikes';
 import { callKind } from './pacing';
 import type { Driver, Frame, Officer, World } from './types';
@@ -101,7 +102,9 @@ function officerFrame(world: World, o: Officer): Frame['officer'] {
 /** The main suspect fell before the call began (a welfare check). */
 const startedDown = (w: World): boolean => !w.si && !!w.incident.roles.driver.startsDown;
 
-function suspectFrame(d: Driver, t: number, startedDown = false): Frame['driver'] {
+function suspectFrame(w: World, d: Driver, startedDown = false): Frame['driver'] {
+  const t = w.t;
+  const seat = d.state === 'in_car' || d.state === 'exiting' || d.loaded ? seatHeading(w, d) : undefined;
   return {
     pos: { ...d.pos },
     yaw: d.yaw,
@@ -113,6 +116,7 @@ function suspectFrame(d: Driver, t: number, startedDown = false): Frame['driver'
     phoneOut: d.phoneOut,
     doorAngle: d.doorAngle,
     ...(d.state === 'in_car' || d.loaded ? { inCar: true as const } : {}),
+    ...(seat !== undefined ? { seatYaw: seat } : {}),
     ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     ...(d.pantsDown ? { pantsDown: true as const } : {}),
     ...(d.zapped && d.state === 'in_car' ? tasedFrame(d.zapped, t) : {}),
@@ -279,7 +283,7 @@ export function rememberShot(world: World, si: number): void {
     t: world.t,
     state: {
       si,
-      driver: suspectFrame(world.driver, world.t, startedDown(world)),
+      driver: suspectFrame(world, world.driver, startedDown(world)),
       groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
     },
   });
@@ -291,9 +295,9 @@ export function recordFrame(world: World): void {
     if (world.horde) trimHordeFrames(world);
     else thinFrames(world);
   const o = world.officers[0] ?? world.officer;
-  const driver = suspectFrame(world.driver, world.t, startedDown(world));
+  const driver = suspectFrame(world, world.driver, startedDown(world));
   const line = world.floor.now.talk;
-  const extras = world.extras.map((d) => suspectFrame(d, world.t));
+  const extras = world.extras.map((d) => suspectFrame(world, d));
   if (line?.conv && line.until > world.t && line.who.startsWith('officer:')) {
     const i = line.listenerIndex ?? 0;
     const person = i ? world.extras[i - 1] : world.driver;

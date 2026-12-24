@@ -50,7 +50,16 @@ import { createRain } from './render/rain';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
 import { createAttention, type Attention, type Person } from './render/gaze';
 import { mouths, OFFICER_MOUTH } from './audio/mouthTrack';
-import { BIG_GUNS, suspectSlot, siteExtrasOf, type CivilianDef, type Level, type SimEvent } from '@ci/shared';
+import {
+  BIG_GUNS,
+  clamp,
+  suspectSlot,
+  siteExtrasOf,
+  wrapAngle,
+  type CivilianDef,
+  type Level,
+  type SimEvent,
+} from '@ci/shared';
 
 export type WorldViews = {
   /** Loose things a call's scenes move about. */
@@ -330,8 +339,13 @@ function placeSuspect(
     h.root.position.set(d.pos.x, d.pos.y, d.pos.z);
     // Seated with the legs out in front: only the head turns to the window, or the turn
     // would swing the legs and arms out through the car door.
-    const seated = (d.pose[12] ?? 0) < -1.2 && (d.pose[14] ?? 0) < -1.2;
-    const rootYaw = seated ? d.yaw * 0.2 : d.yaw;
+    // Getting out, the body comes round with the head as the legs unfold.
+    const inSeat = d.inCar || d.seatYaw !== undefined;
+    const folded = clamp((Math.min(-(d.pose[12] ?? 0), -(d.pose[14] ?? 0)) - 0.35) / 0.85, 0, 1);
+    const turned = inSeat
+      ? wrapAngle(d.yaw - (d.seatYaw ?? 0)) * 0.8 * folded * folded * (3 - 2 * folded)
+      : 0;
+    const rootYaw = d.yaw - turned;
     h.root.rotation.set(0, rootYaw, 0);
     h.applyLivePose(d.pose, {
       t: f.t,
@@ -354,7 +368,7 @@ function placeSuspect(
         : {}),
     });
     if (!h.rig) act(h.pivots.neck, performance);
-    if (seated && h.pivots.neck) h.pivots.neck.rotation.y += d.yaw - rootYaw;
+    if (turned && h.pivots.neck) h.pivots.neck.rotation.y += turned;
   }
   h.fitRoof(f.t, !!d.inCar && !d.ragdoll);
   h.setLost(d.lost);
@@ -379,7 +393,13 @@ function placeSuspect(
       gaze: d.ragdoll || d.phoneOut || d.face === 'pain' ? null : eyes,
     },
   );
+  // All of that together can ask for more than a neck has.
+  const neck = h.pivots.neck;
+  if (neck && !d.ragdoll) neck.rotation.y = clamp(neck.rotation.y, -NECK, NECK);
 }
+
+/** As far round as a head goes on its shoulders (radians). */
+const NECK = 1.3;
 
 /** For `applyLivePose`: the shaking that goes with it. */
 const shaking = (z?: TasedFrame): { tased?: number } => (z ? { tased: z.for } : {});
