@@ -18,6 +18,8 @@
     "dialogue:bench": "node --import tsx tools/dialogue-bench.ts",
     "dialogue:catalog": "node --import tsx tools/dialogue-catalog.ts",
     "qa": "vitest run --config vitest.qa.config.ts",
+    "test:all": "vitest run --config vitest.all.config.ts",
+    "test:times": "node tools/test-times.mjs",
     "test:changed": "vitest run --changed origin/claude/practical-edison-bwcrqu",
     "test:smoke": "npm run test:e2e -w @ci/client -- e2e/boot.spec.ts e2e/missions.spec.ts e2e/shift.spec.ts e2e/saves.spec.ts e2e/beta.spec.ts",
     "test:e2e": "npm run test:e2e -w @ci/client",
