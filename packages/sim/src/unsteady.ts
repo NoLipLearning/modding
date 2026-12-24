@@ -112,3 +112,27 @@ export function twitchPose(out: number[], seed: number, t: number, amt: number):
   out[11]! += shake * Math.sin(t * 28 + seed * 2);
   out[4]! += shake * 0.5 * Math.sin(t * 24 + seed);
 }
+
+/**
+ * Knocked off balance (a car's tap, a shove): the top half is left behind for a moment, then they catch
+ * themselves, arms going round. `reel` is how long since, and how much of it is left (1 to 0).
+ */
+export function reelPose(
+  out: number[],
+  seed: number,
+  t: number,
+  reel: readonly [since: number, left: number],
+): void {
+  const [since, left] = reel;
+  const amt = Math.min(1, since / 0.08) * Math.sqrt(clamp(left, 0, 1));
+  if (amt <= 0) return;
+  // Faster than somebody who is only unsteady: they have a moment to save it.
+  staggerPose(out, seed, t * 1.9, amt);
+  const whip = Math.exp(-since / 0.16) * amt;
+  out[2]! -= 0.65 * whip;
+  out[4]! += 0.55 * whip;
+  // Big windmills, one arm behind the other.
+  const w = since * 13 + seed;
+  out[6]! += amt * 1.3 * Math.sin(w);
+  out[9]! += amt * 1.3 * Math.sin(w + 2.4);
+}

@@ -74,6 +74,10 @@ const ALLOWED = new Set([
   'strideRate',
   'setOff',
   'swing',
+  // Pure: the stumble of somebody knocked off balance, laid on a pose (unsteady.ts).
+  'reelPose',
+  // Pure: a limp laid on a pose (gait.ts).
+  'limpPose',
   // Pure: the taser's stiff fall as a pose, and the shaking laid over it (tased.ts).
   'TASED',
   'tasedShake',
@@ -258,12 +262,13 @@ const ALLOWED = new Set([
 /** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films, others.ts sends for an ambulance. */
 const PREVIEW_ONLY: Record<string, string[]> = {
   '../src/preview/fire.ts': ['lightFire', 'doomCrew'],
+  '../src/preview/carHit.ts': ['lightFire', 'issueCommand', 'carBlocked'],
   '../src/preview/others.ts': ['stepAll', 'lightFire', 'issueCommand'],
   // The staged menu films: poses it makes itself, no world.
   '../src/preview/menuFilm.ts': ['POSE_KEYS', 'pose'],
 };
-/** Preview pages that stand their own practice officer somewhere before filming. Never the game's own files. */
-const PREVIEW_STAGES = ['../src/preview/fleet.ts'];
+/** Preview pages that stand people and cars somewhere before filming. Never the game's own files. */
+const PREVIEW_STAGES = ['../src/preview/fleet.ts', '../src/preview/carHit.ts'];
 
 function simImports(src: string): string[] {
   const out: string[] = [];

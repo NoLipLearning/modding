@@ -1,4 +1,5 @@
 import { carOnGround, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
+import { strikePeople } from './carHit';
 import { solidsNearPoint } from './colliderGrid';
 import { WEAR_BAD, wearCar } from './fleet';
 import { DT, type PlayerInput, type Vehicle, type World } from './types';
@@ -130,22 +131,6 @@ function peopleOnFoot(world: World): Vec3[] {
   for (const k of world.walkers) if (!k.down) out.push(k.pos);
   for (const o of world.officers) if (o.alive && !o.seated) out.push(o.pos);
   return out;
-}
-
-/**
- * True when this move drives the car into someone standing. Only a move that brings the car closer
- * counts, so a person who walks up against a parked car never pins it.
- */
-function intoPerson(world: World, car: Vehicle, wasPos: Vec3, wasYaw: number): boolean {
-  const now = circles(car);
-  const before = circles({ ...car, pos: wasPos, yaw: wasYaw });
-  const reach = R + PERSON_R;
-  for (const p of peopleOnFoot(world)) {
-    const near = (cs: Vec3[]) => Math.min(...cs.map((q) => Math.hypot(p.x - q.x, p.z - q.z)));
-    const d = near(now);
-    if (d < reach && d < near(before) - 1e-9) return true;
-  }
-  return false;
 }
 
 /** Metres of clear road before someone on foot, the way the car is heading (`dir` 1 forward, -1 back). */
@@ -314,8 +299,8 @@ export function updateCars(world: World): void {
       // A player pressing on against a wall for a few seconds is wedged: back on the road (plan W5).
       if (!car.ai && !car.ambulance && Math.abs(throttle) > 0.3) car.stuck = (car.stuck ?? 0) + DT;
       if ((car.stuck ?? 0) >= UNSTICK_AFTER) unstick(world, car);
-    } else if ((drv >= 0 || car.ambulance) && intoPerson(world, car, was.pos, was.yaw)) {
-      // People are solid to a car you drive: it stops dead against them rather than passing through.
+    } else if (strikePeople(world, car)) {
+      // Only creeping, or they have a wall behind them: people are solid (see `carHit.ts` for the rest).
       car.pos = was.pos;
       car.yaw = was.yaw;
       car.speed = 0;

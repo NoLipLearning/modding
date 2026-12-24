@@ -102,7 +102,7 @@ export function createCivilians(world: World): Civilian[] {
     });
 }
 
-const HURT_BY = { pistol: 'shot', taser: 'tased', spray: 'sprayed', beanbag: 'hit' } as const;
+const HURT_BY = { pistol: 'shot', taser: 'tased', spray: 'sprayed', beanbag: 'hit', car: 'hit' } as const;
 
 export const civActive = (c: Civilian) => c.state !== 'gone' && c.state !== 'down';
 
@@ -392,7 +392,7 @@ export function damageCivilian(
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'car',
   blow?: Blow,
 ): void {
   c.hp -= dmg;

@@ -2,6 +2,7 @@ import { landed } from './tase';
 import type { Aabb2, Box } from '@ci/shared';
 import { BODY_SCALE } from '../skeleton';
 import type { Rng } from '../rng';
+import { meetCars, type CarSolid } from './carSolid';
 import {
   CONSTRAINTS,
   ITERATIONS,
@@ -22,6 +23,11 @@ const SLEEP_MOVE = 0.002;
 /** In cuffs: the arms keep pulling a little, so he counts as still sooner. */
 const SLEEP_MOVE_CUFFED = 0.006;
 const SLEEP_TIME = 0.5;
+/**
+ * Slower than this (m a tick) is not a fall or a roll any more. The joints can keep pushing a body along the
+ * ground at a crawl for good (a cuffed man on his side slid 12 cm a second), so that counts as rest, only slower.
+ */
+const CREEP = 0.006;
 const NEARBY = 4;
 /** Muscle drive: how quickly a particle heads for its target (s), its top speed (m/s), and pull per substep. */
 const DRIVE_TAU = 0.18;
@@ -516,6 +522,23 @@ function contactResponse(rd: Ragdoll, contact: Uint8Array): void {
   }
 }
 
+/**
+ * A pose has its soles on the road, but the joints of a limp body are balls that reach a little below it. Left
+ * to `collide`, the road shoves them out in one substep and the whole body hops a foot into the air. So a new
+ * body is set down on the road first, all of it at once, without giving it any speed.
+ */
+function standOn(rd: Ragdoll, ground?: GroundHeight): void {
+  rd.stood = true;
+  const { pos, prev, lastTick } = rd;
+  let sunk = 0;
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const o = i * 3;
+    const floor = (ground ? ground(pos[o]!, pos[o + 2]!) : 0) + PARTICLE_RADIUS[i]!;
+    sunk = Math.max(sunk, floor - pos[o + 1]!);
+  }
+  for (const a of [pos, prev, lastTick]) for (let o = 1; o < a.length; o += 3) a[o] = a[o]! + sunk;
+}
+
 /** The middle of the body, seen from above. */
 function middle(rd: Ragdoll): [number, number] {
   let [x, z] = [0, 0];
@@ -527,9 +550,13 @@ function middle(rd: Ragdoll): [number, number] {
   return [x, z];
 }
 
+/** Faster than this (m a tick) is no creeping: a car or a boot has him, and he goes where it sends him. */
+const SHOVED = 0.03;
+
 /** Nobody can creep along the ground on the pull of his own cuffed arms: his middle stays where it was. */
 function holdPlace(rd: Ragdoll, from: [number, number]): void {
   const now = middle(rd);
+  if (Math.hypot(now[0] - from[0], now[1] - from[1]) > SHOVED) return;
   for (let o = 0; o < rd.pos.length; o += 3)
     for (const [k, i] of [
       [0, 0],
@@ -550,9 +577,12 @@ export function stepRagdoll(
   bounds: Aabb2,
   _rng: Rng,
   ground?: GroundHeight,
+  cars?: readonly CarSolid[],
   inPlace = false,
 ): void {
   if (rd.sleeping) return;
+  if (!rd.stood) standOn(rd, ground);
+  if (rd.onCar !== undefined) rd.onCar++;
   const from = inPlace ? middle(rd) : null;
   const { pos, prev, style } = rd;
   const h = dt / SUBSTEPS;
@@ -614,6 +644,7 @@ export function stepRagdoll(
       collide(rd, boxes, bounds, budget, contact, ground);
     }
     contactResponse(rd, contact);
+    if (cars?.length) meetCars(rd, cars, s);
     // Constraints and collisions can also add speed; keep every particle under the style's cap.
     for (let o = 0; o < pos.length; o += 3) {
       const vx = pos[o]! - prev[o]!,
@@ -640,8 +671,9 @@ export function stepRagdoll(
       ),
     );
   rd.lastTick.set(pos);
+  const still = rd.handsBehind ? SLEEP_MOVE_CUFFED : SLEEP_MOVE;
   rd.calmTime =
-    moved < (rd.handsBehind ? SLEEP_MOVE_CUFFED : SLEEP_MOVE) && !stiff && !drive ? rd.calmTime + dt : 0;
+    moved < Math.max(still, CREEP) && !stiff && !drive ? rd.calmTime + (moved < still ? dt : dt / 3) : 0;
   if (rd.calmTime >= SLEEP_TIME) {
     rd.sleeping = true;
     rd.settledOnce = true;

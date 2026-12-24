@@ -56,6 +56,9 @@ export function drawOther(
       yaw: p.yaw,
       lookAt: eyes,
       ...(a ? { voice: mouth & 3 } : {}),
+      // Knocked off balance by a car, and limping after one.
+      ...(f.reels?.[who] ? { reel: f.reels[who]! } : {}),
+      ...(f.limps?.[who] ? { limp: f.limps[who]! } : {}),
       ...(p.tall ? { eyes: p.tall } : {}),
       ...(p.armsHeld ? { armsHeld: true } : {}),
       ...(fingers ? { fingers } : {}),

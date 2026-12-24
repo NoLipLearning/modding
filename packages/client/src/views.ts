@@ -343,6 +343,7 @@ function placeSuspect(
       ...(d.stride ? { stride: d.stride } : {}),
       ...actingOf(scene, f, d, d.face === 'pain' || d.face === 'out'),
       ...shaking(d.tased),
+      ...reeled(f, `suspect:${key.slice(1)}`),
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
       ...((d.pose[6] ?? 0) > 0.58 && (d.pose[9] ?? 0) > 0.58 ? { armsHeld: true } : {}),
       ...(attentive && d.listening
@@ -376,6 +377,16 @@ function placeSuspect(
 
 /** For `applyLivePose`: the shaking that goes with it. */
 const shaking = (z?: TasedFrame): { tased?: number } => (z ? { tased: z.for } : {});
+
+/** For `applyLivePose`: stumbling, for anybody a car (or anything else) knocked off balance, and limping after. */
+export const reeled = (
+  f: Frame,
+  id: string | undefined,
+): { reel?: readonly [number, number]; limp?: 'L' | 'R' } => {
+  const r = id === undefined ? undefined : f.reels?.[id];
+  const l = id === undefined ? undefined : f.limps?.[id];
+  return { ...(r ? { reel: r } : {}), ...(l ? { limp: l } : {}) };
+};
 
 /** How long a tased face shakes. */
 const TASED_FACE = 5;
@@ -871,6 +882,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             ...(c.fingers ? { fingers: c.fingers } : {}),
             ...(c.stride ? { stride: c.stride } : {}),
             ...actingOf(speechScene, f, c, !!face),
+            ...reeled(f, civDefs[i]?.id),
           });
         h.update(f.t);
         const performance = performanceAt(c.expression, f.t, face);

@@ -1,5 +1,5 @@
 import { heightAt, hilly, type Vec3, type Zone } from '@ci/shared';
-import { geometryNow } from '../stopCar';
+import { limpAmong } from '../limpCars';
 import { DT, type World } from '../types';
 import { forwardKinematics } from '../skeleton';
 import { driverSkeleton } from '../raycast';
@@ -46,7 +46,7 @@ const LIMB_PARTICLES = [
 ] as const;
 /** A beanbag folds people in half (m/s); a shotgun lifts them (m/s) and turns them over (radians a second). */
 const FOLD = 1.6;
-const SWEEP = { up: 1.5, over: [1, 4.2] } as const;
+const SWEEP = { up: 2.3, over: [1, 4.2] } as const;
 const SPIN_PARTS = [P.handL, P.handR, P.footL, P.footR, P.head] as const;
 
 export const styleOf = (w: World) => w.opts.ragdoll ?? DEFAULT_RAGDOLL_STYLE;
@@ -250,16 +250,8 @@ export function updateRagdollFollow(w: World): void {
   if (tantrum) tantrumSpin(w);
   if (tantrum && d.t < DT * 1.5) driverSay(w, "I'm not resisting! I'm SPINNING!", true);
   const hill = hilly(w.level) ? (x: number, z: number) => heightAt(w.level, x, z) : undefined;
-  stepRagdoll(
-    rd,
-    DT,
-    w.t,
-    geometryNow(w).colliders,
-    w.level.bounds,
-    w.rngFx,
-    hill,
-    rd.handsBehind && !tantrum,
-  );
+  const { colliders, cars } = limpAmong(w, rd);
+  stepRagdoll(rd, DT, w.t, colliders, w.level.bounds, w.rngFx, hill, cars, rd.handsBehind && !tantrum);
   const px = rd.pos[P.pelvis * 3]!;
   const pz = rd.pos[P.pelvis * 3 + 2]!;
   d.pos = { x: px, y: heightAt(w.level, px, pz), z: pz };

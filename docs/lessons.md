@@ -181,6 +181,16 @@ costs you time, in the form "do this, because that happened".
   streets, so the town only has smooth humps on spare grass (`hills` in `neighborhood.json`) and drawn-only hills past
   the edge (`edges` of kind `hills`). `packages/sim/qa/hills.qa.test.ts` fails if one grows under a road, building or any
   call's things. Anything new drawn on the ground adds `groundY(x, z)`; anything new in the sim uses `heightAt`.
+- Cars and people (Eric, Dec 23: "ragdoll from a car hit, stumble from a car tap"): `sim/src/carHit.ts`, with the speeds in `CAR_HIT`. `onFoot` lists every
+  kind of person who can be hit: a new kind of person goes in there, and in `personAt` in `bodies.ts`. `reel()` makes anybody stumble without falling, so
+  use it for shoves too. Film it at `/carhit.html?who=medic&speed=9` (2 is a tap, `&own=1` with `who=officer` is their own bodycam).
+- Everybody who went limp from standing hopped a foot into the air first: a pose has its soles on the road, a limp body's joints are balls that
+  reach under it, and pushing them out in one substep threw the whole body up. `standOn` in `sim/src/ragdoll/solver.ts` sets a new body down first.
+  Look at the feet in the first ten frames of any fall.
+- "They're levitating" (Eric, Dec 23): a body thrown at the car's own speed floats along in front of it, and a film from the side hides that. Give the
+  body its own fall and let the car's real shape (`sim/src/ragdoll/carSolid.ts`, the outline it is drawn with) do the throwing. Measure it: count the
+  ticks when nothing touches them and they are not falling (`carHit.test.ts`). A new kind of car needs its outline there.
+- A preview server that was running during a big merge can keep serving the old rules. Restart it before you believe what a film shows.
 - A system built for the suspect only (Dec 23): suspects fell limp while bystanders, medics and firefighters dropped into one stiff pose, because each
   kind of person had its own copy of being hit. Everyone who is not a suspect now falls through `sim/src/bodies.ts`: a new kind of person needs a case
   in `personAt` there and a row in `packages/sim/qa/everyone.qa.test.ts`, which uses every tool on every kind of person.

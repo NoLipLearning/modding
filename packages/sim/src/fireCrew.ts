@@ -96,6 +96,8 @@ export type FireMan = {
   spot?: Vec3;
   /** Can't be knocked over again before this. */
   dryUntil: number;
+  /** On the ground this long, when it was a car. */
+  lieFor?: number;
   /** Buckets: full. */
   full?: true;
   /** Hoses: which fire he is on, until when, where the water is coming down, and a whirl he can't stop. */
@@ -801,7 +803,7 @@ function whirl(world: World, m: FireMan): boolean {
 
 /** Knocked over by the water, or tased: on the ground, and how long they stay there. */
 const flat = (m: FireMan): boolean => m.act === 'fallen' || m.act === 'tased';
-const flatFor = (m: FireMan): number => (m.act === 'tased' ? TASED.cycle + 0.5 : 1.9);
+const flatFor = (m: FireMan): number => (m.act === 'tased' ? TASED.cycle + 0.5 : (m.lieFor ?? 1.9));
 
 function water(world: World, c: FireCrew, f: Fire | undefined): void {
   if (c.phase !== 'work' && c.phase !== 'soak') return;
@@ -908,6 +910,7 @@ function water(world: World, c: FireCrew, f: Fire | undefined): void {
 function knock(world: World, c: FireCrew, m: FireMan, from: Vec3): void {
   if (m.act === 'down' || flat(m)) return;
   doing(world, m, 'fallen');
+  delete m.lieFor;
   m.path = [];
   m.yaw = towards(m.pos, from);
   m.dryUntil = world.t + 7;
@@ -1057,30 +1060,38 @@ export function shootFireman(
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'car',
   blow?: Blow,
 ): void {
   const c = world.fireCrew;
   const m = c?.men[i];
   if (!c || !m || m.gone) return;
-  if (m.act === 'down') return hitAgain(world, `fire:${i}`, zone, weapon, { blow, by, dead: dmg >= 60 });
-  // The helmet takes the rest: only a round kills one.
-  const dead = weapon === 'pistol' && dmg >= 60;
+  // The helmet takes the rest: only a round or a fast car kills one.
+  const dead = blow?.dead ?? (weapon === 'pistol' && dmg >= 60);
+  if (m.act === 'down') return hitAgain(world, `fire:${i}`, zone, weapon, { blow, by, dead });
   world.events.push({ t: world.t, type: 'civilianHit', id: `fire:${i}`, zone, dead, by, weapon });
   m.path = [];
+  if (weapon === 'car' && !dead) {
+    m.dryUntil = world.t + 9;
+    dropPerson(world, `fire:${i}`, 'fall', { blow });
+    doing(world, m, 'fallen');
+    m.lieFor = 3.2;
+    yell(world, c, i, null);
+    return;
+  }
   if (weapon === 'taser') {
     // Back up when the cycle is over.
     if (flat(m)) return;
     dropPerson(world, `fire:${i}`, 'tase');
     return doing(world, m, 'tased');
   }
-  if (weapon !== 'pistol') {
+  if (weapon !== 'pistol' && weapon !== 'car') {
     m.dryUntil = 0;
     dropPerson(world, `fire:${i}`, 'beanbag', { zone, blow });
     knock(world, c, m, ahead(m.pos, m.yaw, 1));
     return;
   }
-  dropPerson(world, `fire:${i}`, 'shot', { zone, blow, dead });
+  dropPerson(world, `fire:${i}`, weapon === 'car' ? 'fall' : 'shot', { zone, blow, dead });
   doing(world, m, 'down');
   const near = c.men.findIndex((x) => x !== m && !x.gone && x.act !== 'down');
   if (near >= 0) yell(world, c, near, null);

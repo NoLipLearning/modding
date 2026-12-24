@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createShift, createWorld, emptyInput, step, stepShift, type World } from '../src/index';
 import { dropPerson } from '../src/bodies';
 import { raycast } from '../src/raycast';
+import { newCar } from '../src/vehicle';
 import { contentFolder } from '../test/content';
 
 /**
@@ -127,6 +128,33 @@ describe('the little hills in town', () => {
     for (const { rd } of Object.values(w.bodies!))
       for (let i = 0; i < rd.pos.length; i += 3)
         expect(rd.pos[i + 1]!).toBeGreaterThan(heightAt(town, rd.pos[i]!, rd.pos[i + 2]!) - 0.12);
+  });
+
+  it('a car hits somebody on a hilltop like anywhere else, and they never go through the ground', () => {
+    const w = make();
+    const top = { x: big.x, y: big.h, z: big.z };
+    expect(big.h).toBeGreaterThan(0.9);
+    w.walkers = [{ pos: { ...top }, yaw: 0 } as World['walkers'][number]];
+    const car = newCar('unit', { x: big.x, y: 0, z: big.z - 3 }, 0);
+    car.speed = 9;
+    car.seats[0] = 0;
+    w.officer.seated = true;
+    w.cars = [car];
+    let thrown = false;
+    let over = 0;
+    for (let i = 0; i < 150; i++) {
+      step(w, emptyInput(w));
+      const p = w.bodies?.['walker:0']?.rd.pos;
+      if (!p) continue;
+      thrown = true;
+      for (let o = 0; o < p.length; o += 3) {
+        const up = p[o + 1]! - heightAt(town, p[o]!, p[o + 2]!);
+        expect(up).toBeGreaterThan(-0.12);
+        over = Math.max(over, up);
+      }
+    }
+    expect(thrown).toBe(true);
+    expect(over).toBeLessThan(5);
   });
 
   it('the drone sets its ammo crate down on the slope, not inside the hill', () => {
