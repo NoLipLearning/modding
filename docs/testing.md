@@ -9,25 +9,25 @@ here is only reachable with `?test=1` in the page address or from the developer 
 Claude can't hear, so every sound the game starts is written down as one line in the **sound
 ledger**. Each line says:
 
-| Field | Meaning |
-|---|---|
-| `game`, `wall` | game time (seconds into the call) and real time when it started |
-| `kind` | `clip` (a recorded voice line), `mumble` (no clip: the murmur, or radio static), `browserVoice` (the browser read it out), `sting` (music sting), `event` (any other sound effect, by name) |
-| `speaker` | who said it (`officer`, `driver`, `dispatch`...) or the sound's name (`shot`, `door:open`) |
-| `text`, `key` | the words and the clip key, for speech |
-| `bus` | where it went: `dry` (your own voice), `sfx` (the scene), `radio`, `music` |
-| `gain` | how loud it was started (before the master volume) |
-| `at`, `bearing`, `side`, `distance` | where it was placed, and where that is for your ears: `bearing` in degrees clockwise from straight ahead, `side` is ahead, left, right or behind |
-| `muffled` | heard through a wall or door |
-| `seconds` | how long it lasts, when known |
+| Field                               | Meaning                                                                                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game`, `wall`                      | game time (seconds into the call) and real time when it started                                                                                                                             |
+| `kind`                              | `clip` (a recorded voice line), `mumble` (no clip: the murmur, or radio static), `browserVoice` (the browser read it out), `sting` (music sting), `event` (any other sound effect, by name) |
+| `speaker`                           | who said it (`officer`, `driver`, `dispatch`...) or the sound's name (`shot`, `door:open`)                                                                                                  |
+| `text`, `key`                       | the words and the clip key, for speech                                                                                                                                                      |
+| `bus`                               | where it went: `dry` (your own voice), `sfx` (the scene), `radio`, `music`                                                                                                                  |
+| `gain`                              | how loud it was started (before the master volume)                                                                                                                                          |
+| `at`, `bearing`, `side`, `distance` | where it was placed, and where that is for your ears: `bearing` in degrees clockwise from straight ahead, `side` is ahead, left, right or behind                                            |
+| `muffled`                           | heard through a wall or door                                                                                                                                                                |
+| `seconds`                           | how long it lasts, when known                                                                                                                                                               |
 
 The last 2,000 lines are kept. From the test hook:
 
 ```js
-__ci.sound.ledger()    // every line
-__ci.sound.summary()   // this call: per speaker, real clips against fallbacks, and the fallback lines
-__ci.sound.clear()
-__ci.audio()           // the old short strings (clip:officer/key, mumble:driver, shot), still kept
+__ci.sound.ledger(); // every line
+__ci.sound.summary(); // this call: per speaker, real clips against fallbacks, and the fallback lines
+__ci.sound.clear();
+__ci.audio(); // the old short strings (clip:officer/key, mumble:driver, shot), still kept
 ```
 
 A **fallback** (`mumble` or `browserVoice`) means a caption had no recorded voice. There are two
@@ -55,9 +55,9 @@ Known limit: the ledger does not yet tell a recorded sound effect from a synthes
 `npm run chaos` plays every call with random inputs and no screen. Besides crashes and broken
 numbers it now checks, five times a second of game time:
 
-| Problem | Meaning | Fails the run? |
-|---|---|---|
-| `outOfMap` | a person or a car is more than 3 m past the map's edge | yes |
+| Problem            | Meaning                                                                       | Fails the run?          |
+| ------------------ | ----------------------------------------------------------------------------- | ----------------------- |
+| `outOfMap`         | a person or a car is more than 3 m past the map's edge                        | yes                     |
 | `carThroughPerson` | a car moving faster than 2 m/s has someone on their feet well inside its body | no, listed as a warning |
 
 `carThroughPerson` is a warning because cars don't stop for people yet (ambient traffic drives
@@ -109,6 +109,48 @@ Known leak found by it on Dec 8, 2026: each new call leaves about 16 shapes behi
 nothing done (373 after call 1, 488 after call 8). Shots and tases add nothing on top. The tests
 are marked as expected to fail (`KNOWN_LEAK`) until that is fixed; take the flag out with the fix.
 
+## One thing on top of another
+
+Most faults left are where two features meet. `tools/pairs.ts` puts a suspect in the middle of one of 27 things (getting
+out of the car, being cuffed, kneeling, tased...), makes one of 39 others happen to him, and then looks for 20 seconds
+for anything that can't be: two states at once, a dead man holding a gun, somebody stuck for good, a call that won't end.
+
+```bash
+node --import tsx tools/pairs.ts                 # every pair (1,053, about 10 minutes)
+node --import tsx tools/pairs.ts cuffed taser    # the pairs whose names contain these words, with what happened
+node --import tsx tools/pairs.ts chain 300 7     # 300 random chains of three, from seed 7
+node --import tsx tools/pairs.ts people 300 7    # the same on bystanders, medics, firefighters, partners, the K9 handler
+node --import tsx tools/pairs.ts twins 200 7     # a partner joins in the middle: both games must stay the same
+```
+
+A new thing a person can do goes in `DOING`, and a new thing that can happen in `HAPPENS` (`packages/sim/qa/pairs.ts`).
+
+## Awkward players
+
+`tools/personas.ts` plays every call as ten people who don't play it straight (does nothing, walks off mid-sentence,
+shoots everybody, sprays and punches, uses every tool on the dead, Code 4 at once...). It checks that the call can still
+end, and that the review, the paper and Internal Affairs say only what happened (`packages/sim/qa/lies.ts`).
+
+```bash
+node --import tsx tools/personas.ts                            # everybody on every call, about 10 minutes
+node --import tsx tools/personas.ts shoots bake out.jsonl fight # one kind of player, one call, against a fighter
+```
+
+A new line in the review needs a rule in `lies.ts` for when it would be untrue.
+
+## How everybody moves and looks (`tools/motion`)
+
+- **The motion watchdog** plays whole calls in Node with the real drawing code, 60 pictures a second, and
+  lists joints that snap, people and cars that jump, spin, vanish in view or look the wrong way:
+  `BOT=chaos OUT=/tmp/motion npx vitest run --config tools/motion/vitest.config.ts watch` (`BOT`, `SEED`,
+  `CALLS`, `SECONDS`, `SHARD` in `watch.run.ts`). `trace` with `CALL WHO FROM TO` prints one person picture
+  by picture. It is a list to look through, not a pass or fail: people walk off for good and turn round fast.
+- **Contact sheets** need the still server (`npx vite --config tools/motion/vite.still.mjs --port 5182`):
+  `node tools/motion/sheets.mjs --out DIR` takes every call's opening from the eye and the side and one
+  moment later on, then `python3 tools/motion/tile.py DIR OUTDIR` lays them out in labelled sheets.
+  `still.mjs` takes one moment of one call.
+- **The flicker test**: `sheets.mjs --flicker` draws a frozen moment again with the camera a millimetre away
+  and lists the patches that change (`flicker.jsonl`). `still` must be 0, or the test itself is at fault.
 
 ## The quick QA check (`npm run qa`)
 
@@ -125,3 +167,36 @@ and takes about a minute. It has three parts:
    ragdoll, the dead staying silent, voice lines not overlapping, and co-op sync.
 
 To add a check, write the test, add it under `packages/sim/qa/` and keep the whole run under about 2 minutes.
+
+## Screen checks (`tools/screens/`)
+
+Five small bots for everything flat on the screen. They need a dev server
+(`npx vite --port 5183 --strictPort` in `packages/client`) and Playwright's Chromium; pictures and
+lists go to `SCREENS_OUT`. By default the 3D is switched off, which makes them about ten times faster.
+
+| Command                                                                     | What it does                                                                                                                                        |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node tools/screens/menus.mjs [--size a,b] [--shots all]`                   | opens every menu screen by its buttons at 11 window sizes and lists cut, covered, overlapping or unreadable text                                    |
+| `node tools/screens/views.mjs [--calls a,b] [--again 5]`                    | plays calls to their end and checks the pause card, review, video player and shift report the same way; also counts what each call leaves in memory |
+| `node tools/screens/hudlab.mjs [--scales 1,1.5] [--snaps call:second:mode]` | draws the HUD of every call in every state and lists words that run over each other; `--snaps` saves one picture for before and after               |
+| `node tools/screens/masher.mjs [--only name] [--random 3]`                  | presses the wrong key at the wrong moment, loads broken saves, and checks the player is never stuck                                                 |
+| `node tools/screens/hud.mjs --calls a,b`                                    | plays in the real client and compares the HUD (tool, ammo, injury, speaker) with the sim; slow                                                      |
+
+Do not edit `packages/client/src` while one runs: the dev server reloads the page under it. Restart
+the server before `hudlab` after swapping files, or it can load two copies of a module.
+The quick guards are `hudOverlap`, `callToasts`, `keys`, `inputHeld` and `menuScreens` in
+`packages/client/test/`.
+
+## Listening without ears: `tools/audio-scan/`
+
+- **Every recording:** `python3 tools/audio-scan/scan.py --out DIR` measures all 31,700 clips (dead air, cut words, holes, hiss,
+  hum, clipping, level; `--sample 500` for a quick look), then `report.py DIR` lists the faults and `DIR/redo.json`, the lines
+  that only a new recording can fix. `texts.ts DIR` finds the words of lines written in scripts. Numpy and ffmpeg only.
+- **What reaches the speakers:** start Vite, then `node tools/audio-scan/tape.mjs --port 5173 --out DIR [scenario ...]`. It plays
+  the real game on a clock of its own and renders the real sound graph frame by frame, so a slow computer records exactly what
+  a player hears. `python3 tools/audio-scan/mix.py DIR/<scenario>` gives, per spoken line, how loud it is and how far it stands
+  over everything else, and says if anything clips. The scenarios (`scenarios.mjs`) are whole calls with a bot, `everyEvent`
+  (one of every event the rules send, from you and from a partner: which are silent?), `leaks` (what still sounds when paused,
+  left or restarted) and `placement` (one sound at a time all round the listener).
+- Do not edit the client while a tape runs: Vite then serves a second copy of the sound module and the taps go quiet. Record at
+  48 kHz (the default): at half that the left-right panner takes 5 dB more off a voice.

@@ -5,7 +5,7 @@ import { NO_BODY, type BodyFit } from './bodyFit';
 import { createCarry, inFist, penInLeft, type Carry, type WornOn } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import * as THREE from 'three';
-import { bendOut, FOOT_POINTS, HAND_POINTS, liftOut, SHIN_POINTS } from './offFloor';
+import { bendOut, FOOT_POINTS, HAND_POINTS, liftOut, lollOver, SHIN_POINTS } from './offFloor';
 import { createTip, deepIn, solidsBy, tipUp } from './offWalls';
 import { groundY } from './terrain';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
@@ -172,6 +172,9 @@ export type HumanView = {
   /** Sits them low enough in a car that nothing on their head meets the roof, and lets them up once out of it. */
   fitRoof(t: number, inCar: boolean): void;
 };
+
+/** As far round as a head goes on its shoulders (radians). */
+export const NECK = 1.3;
 
 /** Joints with a pivot group (feet are part of the knee group). */
 type PivotName = Exclude<JointName, 'footL' | 'footR'>;
@@ -1088,6 +1091,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         steps.loose(i as 0 | 1, ankleY, Math.atan2(-e[9]!, e[5]!), 0.25);
       }
       settle(t);
+      if (colors.hat === 'fireHelmet' || (colors.hairdo === 'bun' && colors.sex === 'f')) lollOver(neck);
       offFloor(true);
     },
     jolt(t, k, dx, dz) {
@@ -1114,6 +1118,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         const rock = (hips.rotation.z - roll) * (1 - 0.6 * (life.gait.loose ?? 0));
         spine.rotation.z -= rock * 0.75;
         neck.rotation.z -= rock * 0.25;
+        // The pose, where they look and how they act can together ask for more than a neck has.
+        neck.rotation.y = Math.max(-NECK, Math.min(NECK, neck.rotation.y));
         setAnkles();
         settle(f.t);
       };

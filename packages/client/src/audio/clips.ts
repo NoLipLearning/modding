@@ -32,6 +32,8 @@ let index: Record<string, string> | null = null;
 let trims: Trims['clips'] = {};
 /** `voice/castLevels.json` (same tool): the gain that brings a person's own recording up to talking level. */
 let castLevels: Record<string, number> = {};
+/** `voice/castTrim.json` (same tool): where the voice is, in the takes with dead air at an end. */
+let castTrim: Record<string, [start: number, seconds: number]> = {};
 const buffers = new VoiceCache<AudioBuffer>();
 const playing = new Set<AudioBufferSourceNode>();
 let started = false;
@@ -77,6 +79,12 @@ export function preloadClips(): void {
     .then((r) => (r.ok ? (r.json() as Promise<Record<string, number>>) : null))
     .then((data) => {
       castLevels = data ?? {};
+    })
+    .catch(() => undefined);
+  fetch(`${base()}castTrim.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<typeof castTrim>) : null))
+    .then((data) => {
+      castTrim = data ?? {};
     })
     .catch(() => undefined);
   void loadIndex(0);
@@ -318,8 +326,7 @@ export function playClip(
   // Only the part of the file with the voice in it, at the loudness that matches the speaker's other lines.
   const radio = voice === 'dispatch';
   const [from, length, level] = trims[id] ?? [
-    0,
-    buf.duration,
+    ...(castTrim[id.slice(5)] ?? [0, buf.duration]),
     (castLevels[id.slice(5)] ?? 1) * (radio && id.startsWith('cast/') ? CAST_ON_RADIO : 1),
   ];
   const person = !radio && voice !== 'officer' && voice !== 'narrator';
@@ -428,7 +435,14 @@ export function resetReactions() {
   mouths.clear();
 }
 /** Return true for a bound actor, even if the take is absent. A generic sound could switch identity. */
-export function actorReaction(slot: string, cue: VocalReaction, at?: Vec3, volume = 0.9): boolean {
+export function actorReaction(
+  slot: string,
+  cue: VocalReaction,
+  at?: Vec3,
+  volume = 0.9,
+  /** Through a wall or a shut door: what is left of the top (Hz). */
+  muffle?: number,
+): boolean {
   if (!actorFor(slot)) return false;
   if (speaking.has(slot)) return true;
   const id = clipId('', 'driver', slot, cue);
@@ -441,7 +455,7 @@ export function actorReaction(slot: string, cue: VocalReaction, at?: Vec3, volum
   reactions.set(slot, entry);
   const start = () => {
     if (epoch !== sceneEpoch || reactions.get(slot) !== entry || performance.now() - began > 250) return;
-    const take = playClip(cue, 'driver', volume, undefined, 1, at, 0, slot, cue);
+    const take = playClip(cue, 'driver', volume, muffle, 1, at, 0, slot, cue);
     entry.stop = take?.stop;
     if (take)
       setTimeout(

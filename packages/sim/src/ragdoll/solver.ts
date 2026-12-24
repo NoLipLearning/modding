@@ -5,12 +5,16 @@ import type { Rng } from '../rng';
 import { meetCars, type CarSolid } from './carSolid';
 import {
   CONSTRAINTS,
+  FINGERS,
+  FLESH,
   FOOT_LYING,
   ITERATIONS,
   P,
+  PALM,
   PARTICLE_COUNT,
   PARTICLE_RADIUS,
   SUBSTEPS,
+  type Flesh,
   type Ragdoll,
   TUCK_PULL,
 } from './body';
@@ -23,13 +27,20 @@ const MAX_PUSH = 0.03;
 const SLEEP_MOVE = 0.002;
 /** In cuffs: the arms keep pulling a little, so he counts as still sooner. */
 const SLEEP_MOVE_CUFFED = 0.006;
+/** And after a few seconds sooner still: one sat folded up and turned on the spot, once round in 12 s, for good. */
+const SLEEP_MOVE_CUFFED_LONG = 0.01;
+/**
+ * Lying on somebody: the two keep giving a little under each other, so they count as still sooner, and sooner
+ * again for every second it goes on (`PILE_TIRED`): a heap in the horde may not keep the solver busy for good.
+ */
+const SLEEP_MOVE_PILED = 0.006;
+const PILE_TIRED = 0.002;
 const SLEEP_TIME = 0.5;
 /**
  * Slower than this (m a tick) is not a fall or a roll any more. The joints can keep pushing a body along the
  * ground at a crawl for good (a cuffed man on his side slid 12 cm a second), so that counts as rest, only slower.
  */
 const CREEP = 0.006;
-const NEARBY = 4;
 /** Muscle drive: how quickly a particle heads for its target (s), its top speed (m/s), and pull per substep. */
 const DRIVE_TAU = 0.18;
 const DRIVE_MAX = 2.4;
@@ -470,10 +481,6 @@ function thick(pos: Float64Array, i: number): number {
 const HEAD_GAP = 0.32 * BODY_SCALE;
 const TRUNK_WIDE = 0.3 * BODY_SCALE;
 const TRUNK_DEEP = 0.22 * BODY_SCALE;
-/** From the elbow to the middle of the fingers, in forearms. */
-const FINGERS = 2.2;
-/** How thick a hand is (m, half). */
-const PALM = 0.06 * BODY_SCALE;
 const ARMS = [
   [P.elbowL, P.handL],
   [P.elbowR, P.handR],
@@ -512,6 +519,177 @@ function handsUp(pos: Float64Array, w: (i: number) => number, ground?: GroundHei
   }
 }
 
+/** How deep the spot `wayOut` was asked about last is, by the way out it gave. */
+let depth = 0;
+const out = [0, 0, 0, 0, 0, 0];
+/** Further than this (m) is no way out but right through a wall. */
+const FAR_OUT = 0.9;
+
+/**
+ * The nearest way out of box `b` for a spot `r` thick (0-5: -x +x -y +y -z +z), or -1 if it is not in it.
+ * Not into the box next to it: a man felled in his diner booth was pushed out of the sofa into the table and
+ * back into the sofa, and stayed in both. He comes out over the top or at the side now.
+ */
+function wayOut(boxes: readonly Box[], b: Box, r: number, x: number, y: number, z: number): number {
+  const { center: c, half: h } = b;
+  out[0] = x - (c.x - h.x - r);
+  out[1] = c.x + h.x + r - x;
+  if (out[0] <= 0 || out[1] <= 0) return -1;
+  out[4] = z - (c.z - h.z - r);
+  out[5] = c.z + h.z + r - z;
+  if (out[4] <= 0 || out[5] <= 0) return -1;
+  const under = c.y - h.y - r;
+  out[2] = y - under;
+  out[3] = c.y + h.y + r - y;
+  if (out[2] <= 0 || out[3] <= 0) return -1;
+  // Never the downward face of a box resting on the ground.
+  if (under <= r + 1e-6) out[2] = Infinity;
+  let first = -1;
+  let m = -1;
+  for (let k = 0; k < 6; k++) if (first < 0 || out[k]! < out[first]!) first = k;
+  if (boxes.length > 1 && blocked(boxes, b, first, x, y, z))
+    for (let k = 0; k < 6; k++)
+      if (out[k]! < (m < 0 ? FAR_OUT : out[m]!) && !blocked(boxes, b, k, x, y, z)) m = k;
+  if (m < 0) m = first;
+  depth = out[m]!;
+  return m;
+}
+
+/** Whether way `m` out of `b` ends in the middle of another box. */
+function blocked(boxes: readonly Box[], b: Box, m: number, x: number, y: number, z: number): boolean {
+  const by = m % 2 ? out[m]! : -out[m]!;
+  if (m < 2) x += by;
+  else if (m < 4) y += by;
+  else z += by;
+  for (const o of boxes)
+    if (
+      o !== b &&
+      Math.abs(x - o.center.x) < o.half.x &&
+      Math.abs(y - o.center.y) < o.half.y &&
+      Math.abs(z - o.center.z) < o.half.z
+    )
+      return true;
+  return false;
+}
+
+/** Moves a spot of flesh by `d` along axis `x`, by way of the two joints it hangs between. No speed. */
+function shiftFlesh(rd: Ragdoll, f: Flesh, x: number, d: number): void {
+  const k = d / (f.wa * f.wa + f.wb * f.wb);
+  for (const a of [rd.pos, rd.prev]) {
+    a[f.a * 3 + x]! += k * f.wa;
+    a[f.b * 3 + x]! += k * f.wb;
+  }
+}
+
+/**
+ * The flesh between the joints is kept out of the boxes just as the joints are. It is paid out of the joints' own
+ * budgets, so together they never move faster than a joint alone.
+ */
+function fleshOut(rd: Ragdoll, boxes: readonly Box[], budget: Float64Array, contact: Uint8Array): void {
+  const { pos } = rd;
+  for (const f of FLESH) {
+    const [a, b] = [f.a * 3, f.b * 3];
+    for (const box of boxes) {
+      const left = Math.min(budget[f.a]!, budget[f.b]!);
+      if (left <= 0) break;
+      const m = wayOut(
+        boxes,
+        box,
+        f.r,
+        pos[a]! * f.wa + pos[b]! * f.wb,
+        pos[a + 1]! * f.wa + pos[b + 1]! * f.wb,
+        pos[a + 2]! * f.wa + pos[b + 2]! * f.wb,
+      );
+      if (m < 0) continue;
+      const amount = Math.min(depth, left);
+      budget[f.a]! -= amount;
+      budget[f.b]! -= amount;
+      shiftFlesh(rd, f, m >> 1, m % 2 === 0 ? -amount : amount);
+      contact[f.a]! |= 2;
+      contact[f.b]! |= 2;
+    }
+  }
+}
+
+/** Where a body is solid to another one: x, y, z and how thick, for every joint and the flesh between them. */
+function lumps(rd: Ragdoll, out: Float64Array): Float64Array {
+  const { pos } = rd;
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    for (let x = 0; x < 3; x++) out[i * 4 + x] = pos[i * 3 + x]!;
+    out[i * 4 + 3] = PARTICLE_RADIUS[i]! * SQUASH;
+  }
+  FLESH.forEach((f, n) => {
+    const o = (PARTICLE_COUNT + n) * 4;
+    for (let x = 0; x < 3; x++) out[o + x] = pos[f.a * 3 + x]! * f.wa + pos[f.b * 3 + x]! * f.wb;
+    out[o + 3] = f.r * SQUASH;
+  });
+  return out;
+}
+const LUMPS = PARTICLE_COUNT + FLESH.length;
+/** Two people press into each other a little. */
+const SQUASH = 0.9;
+/** The most one lump is moved off somebody in a substep (m): they roll off each other, nobody is shot out. */
+const ROLL_OFF = 0.02;
+/** This deep in each other (m) they lie still: without it a pile never came to rest. */
+const SETTLED = 0.015;
+/** Two on the very same spot: the push leans up, so the one who is still falling comes to lie on top. */
+const LEAN_UP = 0.03;
+const mine = new Float64Array(LUMPS * 4);
+
+/** People lying on somebody lie on them, not in them. `others` stay put here: each moves on its own turn. */
+function offOthers(rd: Ragdoll, others: readonly Float64Array[], contact: Uint8Array): boolean {
+  const { pos, prev } = rd;
+  let touching = false;
+  for (const o of others) {
+    lumps(rd, mine);
+    for (let i = 0; i < LUMPS; i++) {
+      const x = mine[i * 4]!,
+        y = mine[i * 4 + 1]!,
+        z = mine[i * 4 + 2]!,
+        r = mine[i * 4 + 3]!;
+      let deep = 0;
+      let nx = 0,
+        ny = 0,
+        nz = 0;
+      for (let k = 0; k < o.length; k += 4) {
+        const dx = x - o[k]!;
+        const dz = z - o[k + 2]!;
+        const least = r + o[k + 3]!;
+        if (dx > least || dx < -least || dz > least || dz < -least) continue;
+        const dy = y - o[k + 1]!;
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (least - d <= deep) continue;
+        deep = least - d;
+        const up = dy + LEAN_UP;
+        const l = Math.sqrt(dx * dx + up * up + dz * dz) || 1;
+        nx = dx / l;
+        ny = up / l;
+        nz = dz / l;
+      }
+      if (deep <= 0) continue;
+      touching = true;
+      if (deep <= SETTLED) continue;
+      const by = Math.min(deep - SETTLED, ROLL_OFF);
+      if (i < PARTICLE_COUNT) {
+        for (const a of [pos, prev]) {
+          a[i * 3]! += nx * by;
+          a[i * 3 + 1]! += ny * by;
+          a[i * 3 + 2]! += nz * by;
+        }
+        contact[i] = contact[i]! | 2;
+      } else {
+        const f = FLESH[i - PARTICLE_COUNT]!;
+        shiftFlesh(rd, f, 0, nx * by);
+        shiftFlesh(rd, f, 1, ny * by);
+        shiftFlesh(rd, f, 2, nz * by);
+        contact[f.a] = contact[f.a]! | 2;
+        contact[f.b] = contact[f.b]! | 2;
+      }
+    }
+  }
+  return touching;
+}
+
 /**
  * Pushes particles out of the ground, nearby boxes and the level bounds. Runs inside the
  * constraint loop so bones and collisions settle together. Box push-out is budgeted per
@@ -532,26 +710,9 @@ function collide(
     const o = i * 3;
     for (const b of boxes) {
       if (budget[i]! <= 0) break;
-      const lx = b.center.x - b.half.x - r,
-        hx = b.center.x + b.half.x + r;
-      const ly = b.center.y - b.half.y - r,
-        hy = b.center.y + b.half.y + r;
-      const lz = b.center.z - b.half.z - r,
-        hz = b.center.z + b.half.z + r;
-      const x = pos[o]!,
-        y = pos[o + 1]!,
-        z = pos[o + 2]!;
-      if (x <= lx || x >= hx || y <= ly || y >= hy || z <= lz || z >= hz) continue;
-      // Least-penetration face, never the downward face of a box resting on the ground.
-      let m = 0;
-      let best = x - lx;
-      const faces = [hx - x, ly <= r + 1e-6 ? Infinity : y - ly, hy - y, z - lz, hz - z];
-      for (let k = 0; k < 5; k++)
-        if (faces[k]! < best) {
-          best = faces[k]!;
-          m = k + 1;
-        }
-      const amount = Math.min(best, budget[i]!);
+      const m = wayOut(boxes, b, r, pos[o]!, pos[o + 1]!, pos[o + 2]!);
+      if (m < 0) continue;
+      const amount = Math.min(depth, budget[i]!);
       budget[i]! -= amount;
       const shift = m % 2 === 0 ? -amount : amount;
       // Move prev too: a push-out relocates the particle without giving it speed.
@@ -634,6 +795,28 @@ function holdPlace(rd: Ragdoll, from: [number, number]): void {
     }
 }
 
+/** The boxes some part of the body could touch this tick: nothing goes further than `REACH` in one. */
+const REACH = 1;
+function boxesNear(pos: Float64Array, boxes: readonly Box[]): readonly Box[] {
+  if (!boxes.length) return boxes;
+  let [x0, x1, y0, z0, z1] = [Infinity, -Infinity, Infinity, Infinity, -Infinity];
+  for (let o = 0; o < pos.length; o += 3) {
+    x0 = Math.min(x0, pos[o]!);
+    x1 = Math.max(x1, pos[o]!);
+    y0 = Math.min(y0, pos[o + 1]!);
+    z0 = Math.min(z0, pos[o + 2]!);
+    z1 = Math.max(z1, pos[o + 2]!);
+  }
+  return boxes.filter(
+    ({ center: c, half: h }) =>
+      c.x - h.x < x1 + REACH &&
+      c.x + h.x > x0 - REACH &&
+      c.z - h.z < z1 + REACH &&
+      c.z + h.z > z0 - REACH &&
+      c.y + h.y > y0 - REACH,
+  );
+}
+
 /** Advances the ragdoll by one tick `dt` at sim time `t` (substeps, constraints, collisions, sleep). */
 export function stepRagdoll(
   rd: Ragdoll,
@@ -645,6 +828,8 @@ export function stepRagdoll(
   ground?: GroundHeight,
   cars?: readonly CarSolid[],
   inPlace = false,
+  /** Other limp bodies close by. */
+  others: readonly Ragdoll[] = [],
 ): void {
   if (rd.sleeping) return;
   if (!rd.stood) standOn(rd, ground);
@@ -652,17 +837,16 @@ export function stepRagdoll(
   const from = inPlace ? middle(rd) : null;
   const { pos, prev, style } = rd;
   const h = dt / SUBSTEPS;
-  const px = pos[P.pelvis * 3]!,
-    pz = pos[P.pelvis * 3 + 2]!;
-  const boxes = colliders.filter(
-    (b) => Math.abs(b.center.x - px) - b.half.x < NEARBY && Math.abs(b.center.z - pz) - b.half.z < NEARBY,
-  );
+  const boxes = boxesNear(pos, colliders);
   const stiff = t < rd.stiffUntil;
   const maxStep = style.maxSpeed * h;
   const drive = rd.drive && rd.drive.strength > 0 ? rd.drive : null;
   const pull = drive ? Math.min(1, drive.strength) * DRIVE_GAIN : 0;
   const budget = new Float64Array(PARTICLE_COUNT);
+  // Somebody pushing himself up isn't held down by who lies on him, and in cuffs he stays where he is.
+  const beside = drive || inPlace ? [] : others.map((o) => lumps(o, new Float64Array(LUMPS * 4)));
   const contact = new Uint8Array(PARTICLE_COUNT);
+  let piled = false;
   for (let s = 0; s < SUBSTEPS; s++) {
     for (let o = 0; o < pos.length; o += 3) {
       let vx = (pos[o]! - prev[o]!) * style.damping;
@@ -707,7 +891,9 @@ export function stepRagdoll(
       solveConstraints(rd, stiff, contact, it % 2 > 0);
       if (stiff && rd.tased?.shape && it % 2 === 0) holdShape(pos, rd.tased.shape, rd.tased.turn);
       if (rd.handsBehind) handsBehind(rd);
+      if (beside.length && it === 0 && s % 2 === 0) piled = offOthers(rd, beside, contact) || piled;
       collide(rd, boxes, bounds, budget, contact, ground);
+      if (boxes.length) fleshOut(rd, boxes, budget, contact);
       if (!stiff) handsUp(pos, (i) => (contact[i]! & 1 ? GROUNDED_WEIGHT : 1), ground);
     }
     contactResponse(rd, contact);
@@ -738,12 +924,19 @@ export function stepRagdoll(
       ),
     );
   rd.lastTick.set(pos);
-  const still = rd.handsBehind ? SLEEP_MOVE_CUFFED : SLEEP_MOVE;
+  rd.pileTime = piled || rd.handsBehind ? (rd.pileTime ?? 0) + dt : 0;
+  const still = piled
+    ? SLEEP_MOVE_PILED + PILE_TIRED * rd.pileTime
+    : rd.handsBehind
+      ? Math.min(SLEEP_MOVE_CUFFED + PILE_TIRED * rd.pileTime, SLEEP_MOVE_CUFFED_LONG)
+      : SLEEP_MOVE;
   rd.calmTime =
     moved < Math.max(still, CREEP) && !stiff && !drive ? rd.calmTime + (moved < still ? dt : dt / 3) : 0;
   if (rd.calmTime >= SLEEP_TIME) {
     rd.sleeping = true;
     rd.settledOnce = true;
+    if (piled) rd.piled = others.length;
+    else delete rd.piled;
     prev.set(pos);
   }
 }

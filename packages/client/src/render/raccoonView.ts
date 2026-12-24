@@ -3,6 +3,7 @@ import type { Frame } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { floorFrom, onSlope } from './animalFloor';
 import { Flop, type FlopPart } from './flop';
 import { LOOKS } from './raccoonMesh';
 import { FINE, Mover, WOUNDS, createRaccoonFlock, type Drawn, type MoveName, type Wound } from './raccoonRig';
@@ -184,6 +185,7 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
   const free = KINDS.map(() => Array.from({ length: ROOM }, (_, i) => ROOM - 1 - i));
   const lists: Drawn[][] = KINDS.map(() => []);
   const q = new THREE.Quaternion();
+  const turn = new THREE.Quaternion();
   const e = new THREE.Euler();
   const v = new THREE.Vector3();
   const s = new THREE.Vector3();
@@ -293,7 +295,7 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
   const stand = (c: Seen, size: number) =>
     c.root.compose(
       v.set(c.at[0], c.at[1] + groundY(c.at[0], c.at[2]), c.at[2]),
-      q.setFromEuler(e.set(0, c.at[3], 0)),
+      onSlope(q, c.at[0], c.at[2], 0.16 * size).multiply(turn.setFromEuler(e.set(0, c.at[3], 0))),
       s.setScalar(size),
     );
   /** The points its body would have on its feet, counted from `c.from`. */
@@ -301,6 +303,8 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
     const p = flocks[c.kind]!.pointsOf({ root: c.root, who: c.who });
     for (let i = 0; i < p.length; i += 3)
       v.fromArray(p, i).applyMatrix4(c.root).sub(c.from).divideScalar(size).toArray(p, i);
+    // It falls on flat ground; the hill is put back under it when it is drawn.
+    for (let i = 0; i < p.length; i += 3) p[i + 1]! -= c.drawn.floor!(p[i]!, p[i + 2]!);
     return p;
   };
   const blow = (c: Seen, b: Hit, share = 1) => {
@@ -325,6 +329,7 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
       c.rising = undefined;
       if (!old) {
         c.from.set(c.at[0], groundY(c.at[0], c.at[2]), c.at[2]);
+        it.floor = floorFrom({ x: c.at[0], z: c.at[2] }, size);
         c.flop = new Flop(flocks[c.kind]!.spec, size, id * 7919 + 13);
         c.flop.start(upright(c, size), [c.v[0], c.v[1], c.v[2]]);
       }

@@ -1,7 +1,9 @@
 import { levelGeometry, wrapAngle, type Aabb2, type Level } from '@ci/shared';
 import { createRng, type Rng } from '../rng';
+import { findPath } from '../nav';
 import { collide } from '../player';
 import { DT, type Walker, type World } from '../types';
+import { collideCars } from '../vehicle';
 import { noticed } from './memory';
 import { hashId, trait } from './traits';
 
@@ -211,6 +213,38 @@ function clearLine(a: XZ, b: XZ, solids: readonly Aabb2[], stop = 0): boolean {
   return true;
 }
 
+type Walk = NonNullable<Level['walks']>[number];
+const clearWalks = new WeakMap<Level, readonly Walk[]>();
+/**
+ * The level's walks, with any stretch that goes through a building or a fence led round it instead (the park
+ * loop ran straight through the restroom's walls: Eric, Dec 24). Worked out once per level.
+ */
+export function walksOf(level: Level): readonly Walk[] {
+  const known = clearWalks.get(level);
+  if (known) return known;
+  const { solids } = levelGeometry(level);
+  const clear = (a: XZ, b: XZ): boolean => {
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.1);
+    for (let k = 0; k <= n; k++) {
+      const x = a.x + ((b.x - a.x) * k) / (n || 1);
+      const z = a.z + ((b.z - a.z) * k) / (n || 1);
+      if (solids.some((s) => x > s.minX && x < s.maxX && z > s.minZ && z < s.maxZ)) return false;
+    }
+    return true;
+  };
+  const out = (level.walks ?? []).map((w) => {
+    const points = w.points.flatMap((a, i) => {
+      const b = w.points[(i + 1) % w.points.length]!;
+      if (clear(a, b)) return [a];
+      const way = findPath(level, { ...a, y: 0 }, { ...b, y: 0 });
+      return way ? [a, ...way.slice(0, -1).map((p) => ({ x: p.x, z: p.z }))] : [a];
+    });
+    return points.length === w.points.length ? w : { ...w, points };
+  });
+  clearWalks.set(level, out);
+  return out;
+}
+
 /** Every place on the level a walker might go, and which walks pass close enough to use each. */
 export function placesOf(level: Level): Places {
   const hit = cache.get(level);
@@ -250,7 +284,7 @@ export function placesOf(level: Level): Places {
     });
   }
 
-  const walkPts = (level.walks ?? []).flatMap((w) => w.points);
+  const walkPts = walksOf(level).flatMap((w) => w.points);
   for (const p of level.props) {
     const at = { x: p.pos.x, z: p.pos.z };
     if (p.kind === 'house') {
@@ -358,7 +392,7 @@ export function placesOf(level: Level): Places {
   // fixture to stand on (a prop) is stepped up to; a bench or a stop is reached up to its edge.
   const { solids } = levelGeometry(level);
   const byWalk = new Map<string, Cand[]>();
-  for (const w of level.walks ?? []) {
+  for (const w of walksOf(level)) {
     const list: Cand[] = [];
     for (const p of all) {
       const { at: anchor, d } = nearestOn(w.points, p.spot);
@@ -526,6 +560,13 @@ function stepTo(world: World, w: Walker, x: number, z: number, speed: number, th
   faceToward(w, x, z, 8);
   w.phase += DT * 6;
   return Math.hypot(x - w.pos.x, z - w.pos.z);
+}
+
+/** Is there a car right in their way? (They are put back outside it.) */
+function carInWay(world: World, w: Walker): boolean {
+  const { x, z } = w.pos;
+  collideCars(world, w.pos, 0.25);
+  return w.pos.x !== x || w.pos.z !== z;
 }
 
 // --- thinking (about once a second per walker) ------------------------------------------------
@@ -890,7 +931,10 @@ export function lifeStep(world: World, w: Walker, wi: number): boolean {
     case 'spur': {
       const p = placesOf(world.level).all[l.goal?.dest ?? -1];
       if (!p) return abandon(l);
-      if (stepTo(world, w, p.spot.x, p.spot.z, w.speed * 0.8, p.through) < 0.25) {
+      const left = stepTo(world, w, p.spot.x, p.spot.z, w.speed * 0.8, p.through);
+      // Somebody parked in front of it: some other time.
+      if (carInWay(world, w)) return abandon(l);
+      if (left < 0.25) {
         l.phase = 'idle';
         const rng = createRng(l.rng);
         l.act = p.acts[Math.floor(rng.next() * p.acts.length)]!;
@@ -924,7 +968,8 @@ export function lifeStep(world: World, w: Walker, wi: number): boolean {
     }
     case 'back': {
       const h = l.home;
-      if (!h || stepTo(world, w, h.x, h.z, w.speed * 0.8, true) < 0.3) {
+      // (A car in the way: the walk goes round it.)
+      if (!h || stepTo(world, w, h.x, h.z, w.speed * 0.8, true) < 0.3 || carInWay(world, w)) {
         l.phase = 'walk';
         delete l.home;
         return false;
@@ -963,6 +1008,12 @@ export function lifeStep(world: World, w: Walker, wi: number): boolean {
         return false;
       }
       if (Math.hypot(c.anchor.x - w.pos.x, c.anchor.z - w.pos.z) <= ARRIVE) {
+        // Somebody got there first: not into their lap.
+        if (world.walkers.some((o) => o.life?.goal?.dest === g.dest && o.life.phase !== 'walk')) {
+          delete l.goal;
+          l.goalCool = 10;
+          return false;
+        }
         l.home = { x: c.anchor.x, z: c.anchor.z };
         l.phase = 'spur';
         return true;

@@ -1,13 +1,15 @@
-import { runsAt, surfaceAt, wrapAngle, type TimeOfDay } from '@ci/shared';
+import { levelGeometry, runsAt, surfaceAt, wrapAngle, type TimeOfDay } from '@ci/shared';
+import { solidsNearPoint } from './colliderGrid';
+import { collide } from './player';
 import { makeBrain } from './brain';
 import { createRng, type Rng } from './rng';
-import { CAR_HALF, newCar } from './vehicle';
+import { CAR_HALF, collideCars, newCar } from './vehicle';
 import { pursuitYield } from './pursuit';
 import { CAR_SCARE_SPEED, noteNoise, reactStep } from './crowd';
 import { reeling } from './carHit';
 import { walkerId } from './raycast';
-import { lifeDisturbed, lifeStep } from './brain/life';
-import { DT, type Vehicle, type World } from './types';
+import { lifeDisturbed, lifeStep, walksOf } from './brain/life';
+import { DT, type Vehicle, type Walker, type World } from './types';
 
 /**
  * Ambient life on the patrol map: cars that drive the level's `routes` in their lanes, slow for
@@ -85,7 +87,7 @@ export function spawnAmbient(world: World, cars: number, people: number): void {
     if (world.cars.some((c) => Math.hypot(c.pos.x - pos.x, c.pos.z - pos.z) < 9)) continue;
     world.cars.push(car);
   }
-  const walks = (world.level.walks ?? []).filter((w) => runsNow(world, w.when));
+  const walks = walksOf(world.level).filter((w) => runsNow(world, w.when));
   for (let n = 0; n < people && walks.length; n++) {
     // Spread over every loop rather than filling the first few.
     const w = walks[Math.floor((n * walks.length) / people) % walks.length]!;
@@ -203,6 +205,61 @@ function roadAhead(world: World, car: Vehicle, off: number, d: number): boolean 
   return k === 'road' || k === 'concrete';
 }
 
+/** How far down the road two drivers look for where their ways cross (m), and how near counts as crossing. */
+const CROSS_LOOK = 14;
+const CROSS_NEAR = 2.6;
+/** The tail of a car is still in the crossing this far behind its middle (m). */
+const TAIL = 3;
+/** Whoever gives way stops this far short of the crossing (m, middle of the car)... */
+const CROSS_STOP = 2.5;
+/** ...and stops waiting after this long, so three cars can never wait for each other for good (s). */
+const CROSS_PATIENCE = 12;
+
+/** Where the car will be, metre by metre, from its tail to `CROSS_LOOK` metres down its route. */
+function wayAhead(car: Vehicle, pts: readonly XZ[], ai: NonNullable<Vehicle['ai']>): XZ[] {
+  const f = fwdOf(car);
+  const out: XZ[] = [];
+  for (let d = -TAIL; d < 0; d++) out.push({ x: car.pos.x + f.x * d, z: car.pos.z + f.z * d });
+  // Steered as it will be, corners and all.
+  const ghost = { ...car, pos: { ...car.pos } };
+  const mind = { ...ai };
+  for (let d = 0; d <= CROSS_LOOK; d++) {
+    out.push({ x: ghost.pos.x, z: ghost.pos.z });
+    Object.assign(ghost.pos, stepToward(ghost.pos, followLane(ghost, pts, mind).target, 1));
+  }
+  return out;
+}
+
+/**
+ * Who gives way at a junction. Two cars whose ways cross used to stop nose to nose, one inside the other,
+ * each waiting for the other for the rest of the shift (Eric, Dec 24). Now the one nearer the crossing goes
+ * and the other stops short of it. Returns, for each car, whom it waits for and how far it has left.
+ */
+function crossings(world: World): Map<Vehicle, Map<Vehicle, number>> {
+  const out = new Map<Vehicle, Map<Vehicle, number>>();
+  const going: { car: Vehicle; way: XZ[] }[] = [];
+  for (const car of world.cars) {
+    if (car.ai?.mode !== 'drive' || car.rail !== undefined) continue;
+    const pts = world.level.routes?.find((r) => r.id === car.ai!.route)?.points;
+    if (pts) going.push({ car, way: wayAhead(car, pts, car.ai) });
+  }
+  going.forEach((a, i) => {
+    for (const b of going.slice(i + 1)) {
+      if (Math.hypot(a.car.pos.x - b.car.pos.x, a.car.pos.z - b.car.pos.z) > 2 * CROSS_LOOK) continue;
+      // One behind the other: keeping the distance does it.
+      if (Math.abs(wrapAngle(a.car.yaw - b.car.yaw)) < 0.5) continue;
+      const near = (p: XZ, q: XZ) => Math.hypot(p.x - q.x, p.z - q.z) < CROSS_NEAR;
+      const da = a.way.findIndex((p) => b.way.some((q) => near(p, q))) - TAIL;
+      if (da < -TAIL) continue;
+      const db = b.way.findIndex((q) => a.way.some((p) => near(p, q))) - TAIL;
+      const [waits, goes, left] = db < da ? [a.car, b.car, da] : [b.car, a.car, db];
+      if (!out.has(waits)) out.set(waits, new Map());
+      out.get(waits)!.set(goes, left);
+    }
+  });
+  return out;
+}
+
 type Avoid = {
   /** The lane shift that clears what is in the way (undefined: nothing, or nowhere to go). */
   off?: number;
@@ -214,13 +271,21 @@ type Avoid = {
  * Plan 16 N7: something stands in the car's lane (a person, or a stopped car): swing out round it
  * toward the kerb if there is tarmac and nobody there, else the far side, else give up (it stops).
  */
-function planAvoid(world: World, car: Vehicle, ai: NonNullable<Vehicle['ai']>): Avoid {
+function planAvoid(
+  world: World,
+  car: Vehicle,
+  ai: NonNullable<Vehicle['ai']>,
+  crossing: (other: Vehicle) => boolean,
+): Avoid {
   const cur = ai.off ?? 0;
   const things: { o: { pos: XZ }; clear: number }[] = [];
   for (const o of world.officers) if (o.alive && !o.seated) things.push({ o, clear: CLEAR_SIDE + 0.1 });
   for (const w of world.walkers) things.push({ o: w, clear: CLEAR_SIDE + 0.1 });
+  // Traffic that is only waiting its turn is queued behind, not overtaken into the corner.
+  const queueing = (c: Vehicle) =>
+    c.ai?.mode === 'drive' && !c.ai.rageT && (c.ai.blockedT ?? 0) < CROSS_PATIENCE;
   for (const c of world.cars)
-    if (c !== car && c.rail === undefined && Math.abs(c.speed) < 1.5)
+    if (c !== car && c.rail === undefined && Math.abs(c.speed) < 1.5 && !crossing(c) && !queueing(c))
       things.push({ o: c, clear: CAR_HALF.x * 2 + 0.25 });
   let best: { o: { pos: XZ }; clear: number; ahead: number; lat: number } | null = null;
   for (const t of things) {
@@ -292,9 +357,12 @@ export function updateTraffic(world: World): void {
   const routes = world.level.routes ?? [];
   // Police cars with lights on, found once a tick (not once per car).
   const lit = world.cars.filter((c) => c.police && c.lights && c.rail === undefined);
+  const cross = crossings(world);
   for (const car of world.cars) {
     const ai = car.ai;
     if (!ai) continue;
+    // Waiting for them at a junction, or they for this one.
+    const crossing = (o: Vehicle) => !!(cross.get(car)?.has(o) || cross.get(o)?.has(car));
     let cruise = ai.violator ? SPEEDING : CRUISE;
     // Plan 16 N5: a shot nearby: foot down for a few seconds (corners and traffic still slow it).
     if (ai.scareT) {
@@ -347,7 +415,7 @@ export function updateTraffic(world: World): void {
         rel.ahead < -3 &&
         rel.ahead > -YIELD_BEHIND &&
         Math.abs(rel.side) < YIELD_SIDE;
-      avoid = planAvoid(world, car, ai);
+      avoid = planAvoid(world, car, ai, crossing);
       let want = avoid.off ?? 0;
       if (yielding) {
         cruise *= YIELD_SPEED;
@@ -417,13 +485,18 @@ export function updateTraffic(world: World): void {
     // Slow for cars and people in the lane ahead (unless it is swinging out round them).
     let held = false;
     for (const other of world.cars) {
-      if (other === car || other === avoid.around) continue;
+      if (other === car || other === avoid.around || crossing(other)) continue;
       const rel = relative(car, other.pos);
       if (rel.ahead > 0 && rel.ahead < 14 && Math.abs(rel.side) < 2.2) {
         cruise = Math.min(cruise, Math.max(0, (rel.ahead - 6.5) * 1.2));
         if (rel.ahead < 9) held = true;
       }
     }
+    if ((ai.blockedT ?? 0) < CROSS_PATIENCE)
+      for (const left of cross.get(car)?.values() ?? []) {
+        cruise = Math.min(cruise, Math.max(0, (left - CROSS_STOP) * 1.2));
+        if (left < CROSS_STOP + 1) held = true;
+      }
     for (const o of [...world.officers.filter((x) => x.alive && !x.seated), ...world.walkers]) {
       if (o === avoid.around) continue;
       const rel = relative(car, o.pos);
@@ -519,16 +592,65 @@ function insideCar(world: World, p: XZ, skip: Vehicle): boolean {
   return false;
 }
 
+/** Shoulders of somebody walking by. */
+const WALKER_R = 0.25;
+
+/**
+ * A step along the walk. Cars that stand there (the officer's, or one waiting in the road), posts and walls
+ * are solid: they go round the nearer end, not through (Eric, Dec 24).
+ */
+function strollStep(world: World, w: Walker, dir: XZ): void {
+  const step = w.speed * DT;
+  const was = { x: w.pos.x, z: w.pos.z };
+  const solids = solidsNearPoint(levelGeometry(world.level).solids, was.x, was.z, 1);
+  const move = (x: number, z: number) => {
+    w.pos.x = was.x + x * step;
+    w.pos.z = was.z + z * step;
+    const [ax, az] = [w.pos.x, w.pos.z];
+    collideCars(world, w.pos, WALKER_R);
+    collide(w.pos, WALKER_R, solids, world.level.bounds);
+    return Math.hypot(w.pos.x - ax, w.pos.z - az) > 1e-6;
+  };
+  if (!move(dir.x, dir.z)) return;
+  if ((w.pos.x - was.x) * dir.x + (w.pos.z - was.z) * dir.z > step * 0.3) return;
+  // Square on to it: along it instead, away from the middle of whatever it is.
+  const side = { x: dir.z, z: -dir.x };
+  let at: XZ | undefined;
+  let least = Infinity;
+  const consider = (x: number, z: number, gap: number) => {
+    if (gap < least) [least, at] = [gap, { x, z }];
+  };
+  for (const c of world.cars) {
+    const rel = relative(c, was);
+    const half = c.half ?? CAR_HALF;
+    consider(
+      c.pos.x,
+      c.pos.z,
+      Math.hypot(Math.max(0, Math.abs(rel.side) - half.x), Math.max(0, Math.abs(rel.ahead) - half.z)),
+    );
+  }
+  for (const s of solids)
+    consider(
+      (s.minX + s.maxX) / 2,
+      (s.minZ + s.maxZ) / 2,
+      Math.hypot(Math.max(0, s.minX - was.x, was.x - s.maxX), Math.max(0, s.minZ - was.z, was.z - s.maxZ)),
+    );
+  const k = at && (was.x - at.x) * side.x + (was.z - at.z) * side.z < 0 ? -1 : 1;
+  move(side.x * k, side.z * k);
+}
+
 /** Walks every pedestrian along their loop. */
 export function updateWalkers(world: World): void {
   noteNoise(world);
-  const walks = world.level.walks ?? [];
+  const walks = walksOf(world.level);
   const waits = world.level.waits ?? [];
   for (const [wi, w] of world.walkers.entries()) {
     if (w.down) {
       delete w.react;
       continue;
     }
+    // Wherever last tick's step, scare or dodge put them: not in a car.
+    if (!reeling(world, walkerId(wi))) collideCars(world, w.pos, WALKER_R);
     if (reeling(world, walkerId(wi))) continue;
     // Plan 16 N5: ducking, running, frozen or filming after a shot: not on the walk for now.
     if (w.react) lifeDisturbed(w);
@@ -572,8 +694,7 @@ export function updateWalkers(world: World): void {
     const dx = p.x - w.pos.x;
     const dz = p.z - w.pos.z;
     const d = Math.hypot(dx, dz) || 1;
-    w.pos.x += (dx / d) * w.speed * DT;
-    w.pos.z += (dz / d) * w.speed * DT;
+    strollStep(world, w, { x: dx / d, z: dz / d });
     w.yaw = wrapAngle(w.yaw + wrapAngle(Math.atan2(dx, dz) - w.yaw) * Math.min(1, 6 * DT));
     w.phase += DT * 7;
   }

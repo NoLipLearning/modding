@@ -182,6 +182,13 @@ function felledByRaccoons(ev: Recording['events']): boolean {
   );
   return hurt.at(-1)?.type === 'critterBite';
 }
+/** What put the officer down for good: the last thing that hit them. */
+const downedBy = (ev: SimEvent[]) => {
+  const e = ev.filter((x) => x.type === 'officerHit').at(-1);
+  return e?.type === 'officerHit' ? (e.by ?? 'gun') : 'gun';
+};
+/** Only a flat has a kitchen counter to take a knife from (older recordings: always the flat). */
+const inKitchen = (rec: Recording) => !rec.levelId || rec.levelId === 'apartment';
 /** The taser set him alight (the gas station fire). */
 const burned = (rec: Recording) => rec.events.some((e) => e.type === 'flag' && e.name === 'onFire');
 
@@ -197,7 +204,11 @@ function summaryLines(rec: Recording, r: Review): string[] {
         ? 'The officer was overrun by raccoons and later died of his injuries.'
         : ev.some((e) => e.type === 'officerHit' && e.by === 'knife')
           ? 'The officer was stabbed and later died of his injuries.'
-          : 'The officer was struck by gunfire and later died of his injuries.',
+          : downedBy(ev) === 'car'
+            ? 'The officer was struck by a car and later died of his injuries.'
+            : downedBy(ev) === 'fist'
+              ? 'The officer was beaten and later died of his injuries.'
+              : 'The officer was struck by gunfire and later died of his injuries.',
     );
   if (r.dead) sum.push(`${The} was pronounced dead at the scene.`);
   else if (r.injured)
@@ -220,14 +231,17 @@ function summaryLines(rec: Recording, r: Review): string[] {
         : `${The} needed medical aid. None was requested by the officer.`,
     );
   if (r.cuffed && !r.injured) sum.push(`${The} was taken into custody without injury.`);
-  if (knife && rec.intent === 'fight') sum.push('A kitchen knife was recovered.');
-  else if (!knife && (rec.intent === 'fight' || rec.twists?.includes('waistband')))
+  if (knife && rec.intent === 'fight') sum.push(`A ${inKitchen(rec) ? 'kitchen ' : ''}knife was recovered.`);
+  else if (
+    !knife &&
+    ((rec.intent === 'fight' && rec.weapon !== 'phone') || rec.twists?.includes('waistband'))
+  )
     sum.push('A loaded handgun was recovered.');
   else if (ev.some((e) => e.type === 'reveal' && e.item === 'phone'))
     sum.push(`No weapon was recovered. The object in ${the}'s hand was a cell phone.`);
   else sum.push('No weapon was recovered.');
-  const force =
-    r.shots > 0 || ev.some((e) => e.type === 'taser' || e.type === 'beanbag' || e.type === 'takedown');
+  // The review's own answer, so the video and the review never disagree (spray and fists count).
+  const force = r.verdict.tone !== 'none';
   sum.push(
     r.unjustified
       ? 'Preliminary review: the use of force was found to be outside department policy.'
@@ -376,7 +390,7 @@ export function buildPlan(
               ]),
             ),
           }
-        : rec.weapon === 'knife'
+        : rec.weapon === 'knife' && inKitchen(rec)
           ? {
               label: `${WHO} REACHES`,
               text: S(

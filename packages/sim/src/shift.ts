@@ -38,6 +38,7 @@ import { EN_ROUTE_UPDATES, enRouteLine } from './drives';
 import { FILL_AFTER, fillLine, toneOf, toneOptions } from './laughs';
 import { callKind, districtOf, paceOptions } from './pacing';
 import { updateSights, type SightNow } from './sights';
+import { streetSlot, streetTalk, type StreetState } from './streetTalk';
 import { AFTERMATH_KIND, aftermathCall } from './aftermath';
 import { PERSONALITIES } from './driver/personality';
 import { backOnDuty } from './officerDown';
@@ -129,6 +130,9 @@ export type ShiftLine = {
   text: string;
   /** For a passer-by's line (`local`): what the captions call them. */
   name?: string;
+  /** Where a passer-by stood as they said it, and the slot whose voice and mouth it is (streetTalk.ts). */
+  at?: Vec3;
+  slot?: string;
 };
 
 export type ShiftOpts = {
@@ -195,6 +199,8 @@ export type Shift = {
   nextSightAt?: number;
   sightsSeen?: string[];
   sightsDone?: number;
+  /** What people on the street have said (see streetTalk.ts). */
+  street?: StreetState;
   radio: ShiftLine[];
   ended: boolean;
   endReason: string;
@@ -387,7 +393,20 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   if (!run) updateSpeeder(shift);
   if (run && shift.wrapAt !== undefined && shift.t >= shift.wrapAt) return endShift(shift, 'Chase over.');
   updateSights(shift, (who, text, name) => say(shift, who, text, name));
-  if (!tutorial && !shift.opts.firstShift && !run) radioFollowup(shift);
+  if (!tutorial && !shift.opts.firstShift && !run) {
+    radioFollowup(shift);
+    const ringing = pendingCall(shift)?.state === 'offered';
+    const st = (shift.street ??= { last: -99, said: [], met: [], heard: {} });
+    const l = streetTalk(shift.patrol, st, DT, shift.seed, radioQuiet(shift), ringing || !!shift.sight);
+    if (l)
+      shift.radio.push({
+        t: shift.t,
+        who: 'local',
+        text: l.text,
+        at: { ...shift.patrol.walkers[l.wi]!.pos },
+        slot: streetSlot(l.wi),
+      });
+  }
   const quip = tutorial ? null : partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
   if (quip) say(shift, 'partner', quip);
   const c = pendingCall(shift);

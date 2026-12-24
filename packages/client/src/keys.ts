@@ -47,6 +47,13 @@ export const RESERVED = new Set([
   'Backquote',
   'KeyN',
   'KeyM',
+  // The bug report, and the browser's own keys (reload, full screen, developer tools).
+  'F5',
+  'F8',
+  'F11',
+  'F12',
+  'MetaLeft',
+  'MetaRight',
   'ArrowUp',
   'ArrowDown',
   'ArrowLeft',
@@ -55,6 +62,10 @@ export const RESERVED = new Set([
 ]);
 
 export const DEFAULT_KEYS = Object.fromEntries(ACTIONS.map(([a, , k]) => [a, k])) as KeyMap;
+
+/** May the player bind `action` to `code`? Fixed keys are out, except an action's own default (the mic's N). */
+export const canBind = (action: Action, code: string): boolean =>
+  !RESERVED.has(code) || DEFAULT_KEYS[action] === code;
 
 /** The full map: defaults with the player's choices on top (unknown actions ignored). */
 export function resolveKeys(own: Partial<Record<string, string>>): KeyMap {
@@ -87,7 +98,21 @@ export function rebind(
 ): Partial<Record<string, string>> {
   const map = resolveKeys(own);
   const other = ACTIONS.find(([a]) => a !== action && map[a] === code)?.[0];
-  if (other) map[other] = map[action];
+  if (other) {
+    // The key given up may be one only this action can have (the mic's N): the other one then gets
+    // its own default if that is free, else the first letter nobody uses.
+    const spare = [
+      map[action],
+      DEFAULT_KEYS[other],
+      ...'PIOUQWERTYASDFGHJKLZXCVB'.split('').map((l) => `Key${l}`),
+    ];
+    map[other] = spare.find(
+      (c) =>
+        c !== code &&
+        canBind(other, c) &&
+        !ACTIONS.some(([a]) => a !== other && a !== action && map[a] === c),
+    )!;
+  }
   map[action] = code;
   const out: Partial<Record<string, string>> = {};
   for (const [a] of ACTIONS) if (map[a] !== DEFAULT_KEYS[a]) out[a] = map[a];

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { toonGradient } from './style';
+import { CARRIED, layOut, skinEnds, under, type Floor } from './animalFloor';
 import { CARRIER, FP, flopReader, flopSpec, type FlopPart, type FlopPose, type FlopRest } from './flop';
 import { B, KIND, TAIL_L, TAIL_N, joints, raccoonGeometry, type Joints, type Look } from './raccoonMesh';
 
@@ -149,7 +150,7 @@ export const MOVES = {
   crouch: (c) => {
     const o = stand(c.j);
     const w = sin(c.t * 13);
-    Object.assign(o, { y: -0.05, z: -0.04, pitch: 0.06, arch: 0.35, neck: 0.05, headX: -0.14, yaw: w * 0.04, bendY: -w * 0.05, tailX: -0.15, tailY: w * 0.2 }); // prettier-ignore
+    Object.assign(o, { y: -0.028, z: -0.04, pitch: 0.06, arch: 0.35, neck: 0.05, headX: -0.14, yaw: w * 0.04, bendY: -w * 0.05, tailX: -0.15, tailY: w * 0.2 }); // prettier-ignore
     return cross(o);
   },
   leap: (c) => {
@@ -389,6 +390,8 @@ export type Drawn = {
   now?: number;
   /** Nobody is moving it: the points of its falling body (`flop.ts`), in its own lengths. */
   flop?: Float64Array;
+  /** The ground round it, in its own lengths (it lies on a hill the way the hill goes). */
+  floor?: Floor;
   /** Only knocked over. */
   awake?: boolean;
   noTail?: boolean;
@@ -471,6 +474,7 @@ vec3 paint(out float glow){
 
 /** How fine the skin is, close by, across the yard and far off. */
 export const FINE = [1.3, 2, 3.2] as const;
+const FLAT: Floor = () => 0;
 type Skins = readonly THREE.BufferGeometry[];
 
 /** What its falling body is made of. */
@@ -540,6 +544,7 @@ export function createRaccoonFlock(
   });
 
   const out = Array.from({ length: B.count }, () => new THREE.Matrix4());
+  const ends = skinEnds(skins.at(-1)!, 'bone', 'boneW', B.count);
   const m = new THREE.Matrix4(), r = new THREE.Matrix4(), w = new THREE.Matrix4(), b1 = new THREE.Matrix4(); // prettier-ignore
   const e = new THREE.Euler();
   const sc = new THREE.Vector3();
@@ -617,6 +622,15 @@ export function createRaccoonFlock(
       const p = o.p[l]!;
       a2.copy(A).applyMatrix4(front ? chest : hips);
       t2.set(p[0]!, p[1]!, p[2]!);
+      // Rolled over its toes, the whole foot is that much higher, or they would be in the ground.
+      const paw = joint(null, i + 2, p[3]!, 0, 0);
+      paw.premultiply(w.makeTranslation(t2.x - W.x, t2.y - W.y, t2.z - W.z));
+      joint(paw, i + 3, p[4]!, 0, 0);
+      const deep = max(under(ends[i + 2]!, paw, FLAT), under(ends[i + 3]!, out[i + 3]!, FLAT));
+      if (deep) {
+        t2.y += deep;
+        for (const k of [i + 2, i + 3]) out[k]!.premultiply(w.makeTranslation(0, deep, 0));
+      }
       d.subVectors(t2, a2);
       const far = max(0.03, d.length());
       // A leg near its full length gives a little instead of locking straight, which is where knees pop.
@@ -635,10 +649,6 @@ export function createRaccoonFlock(
         .addScaledVector(pole, Math.sqrt(max(0, ga * ga - x * x)));
       limb(i, up, la, a2, e2, pole);
       limb(i + 1, low, lb, e2, t2, pole);
-      // A foot stands flat on the ground.
-      const paw = joint(null, i + 2, p[3]!, 0, 0);
-      paw.premultiply(w.makeTranslation(t2.x - W.x, t2.y - W.y, t2.z - W.z));
-      joint(paw, i + 3, p[4]!, 0, 0);
     }
   }
   const face = (head: THREE.Matrix4, o: Pose, ears: number[]) => {
@@ -651,6 +661,16 @@ export function createRaccoonFlock(
 
   const spec = flopSpec(restOf(j));
   const reader = flopReader(spec, at[B.spine]!);
+  const moves = Array.from({ length: B.count }, (_, b): readonly number[] => {
+    if (b >= B.leg) {
+      const l = (b - B.leg) >> 2;
+      return (b - B.leg) % 4 ? CARRIED.lower(l) : CARRIED.upper(l);
+    }
+    if (b >= B.tail) return CARRIED.tail((b - B.tail) >> 1);
+    return b === B.hips ? CARRIED.hips : b === B.spine ? CARRIED.spine
+      : b === B.chest ? CARRIED.chest : b === B.neck ? CARRIED.neck : CARRIED.head; // prettier-ignore
+  });
+  const laid = new Float64Array(CARRIER.length * 3);
   /** The face of one that is dead, and of one that is only knocked over. */
   const FACES = [
     Object.assign(stand(j), { jaw: 0.26, lid: 1, ear: 0.25 }),
@@ -699,8 +719,12 @@ export function createRaccoonFlock(
   const carried = CARRIER.map(boneOf);
   /** Every bone as `it` is drawn now, in its own space. */
   const pose = (it: Drawn): THREE.Matrix4[] => {
-    if (it.flop) flopped(it.flop, faceOf(it), [0, 0]);
-    else skeleton(it.who);
+    if (it.flop) {
+      const face = faceOf(it);
+      const read = (p: Float64Array) => (flopped(p, face, [0, 0]), out);
+      layOut(it.flop, laid, it.floor ?? FLAT, ends, moves, read);
+      read(laid);
+    } else skeleton(it.who);
     return out;
   };
   /** The points of a falling body, taken from the pose it is in. */
@@ -754,6 +778,7 @@ export function createRaccoonFlock(
     return best;
   }
 
+  const headEnds = [B.head, B.jaw, B.earL, B.earR].flatMap((b) => ends[b]!);
   /** Blown apart: the head, the tail and four paws fly out in an arc and lie where they land. */
   const HC = new THREE.Vector3(...j.headC);
   function scatter(o: Pose, seed: number, t: number) {
@@ -764,7 +789,11 @@ export function createRaccoonFlock(
     const fly = (i: number, from: THREE.Vector3, x: number, y: number, z: number, high: number, rx: number, ry: number, rz: number) => {
       m.makeRotationFromEuler(e.set(rx + spin * 5 * (rnd(seed + i) - 0.5), ry + spin * 4, rz + spin * 7 * (rnd(seed + i * 3) - 0.5), 'YXZ'));
       m.setPosition(from.x + (x - from.x) * go, from.y + (y - from.y) * k + high * hop, from.z + (z - from.z) * go);
-      return out[i]!.copy(m.multiply(r.makeTranslation(-from.x, -from.y, -from.z)));
+      out[i]!.copy(m.multiply(r.makeTranslation(-from.x, -from.y, -from.z)));
+      // The toes and the ears go with it, and none of it lands in the ground.
+      const all = i >= B.leg ? [...ends[i]!, ...ends[i + 1]!] : i === B.head ? headEnds : ends[i]!;
+      const deep = under(all, out[i]!, FLAT);
+      return deep ? out[i]!.premultiply(w.makeTranslation(0, deep, 0)) : out[i]!;
     }; // prettier-ignore
     const turn = rnd(seed) * 2 - 1;
     Object.assign(o, { jaw: 0.35, lid: 1, ear: 0.2, earOut: 0, mood: 0 });

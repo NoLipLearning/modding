@@ -134,3 +134,27 @@ export function bendOut(
     }
   }
 }
+
+const LOLL = 1.2;
+const TIPS = -0.55;
+const TIPPING = 0.12;
+const _up = new THREE.Vector3();
+/**
+ * Flat on their back, the head of somebody with a bun or a fire helmet rolls over to one side: it lies on its
+ * round side there, and not on the bun, which went 13 to 20 cm into the ground. Everybody else keeps their face
+ * up. `LOLL`: how far it is turned (radians). `TIPS` is where it goes from the one side to the other, away from
+ * where bodies come to rest, so that none of them lies in between.
+ */
+export function lollOver(neck: THREE.Object3D): void {
+  neck.updateWorldMatrix(true, false);
+  // Which way is up, for the head.
+  _up.set(0, 1, 0).applyQuaternion(neck.getWorldQuaternion(_q).invert());
+  const flat = Math.hypot(_up.x, _up.z);
+  const u = Math.min(1, Math.max(0, (flat - 0.5) / 0.35));
+  const round = Math.atan2(_up.x, _up.z);
+  if (u === 0 || Math.abs(round) >= LOLL) return;
+  const k = Math.min(1, Math.max(-1, (round - TIPS) / TIPPING));
+  neck.quaternion.multiply(
+    _q.setFromAxisAngle(_axis.set(0, 1, 0), -(LOLL * k - round) * u * u * (3 - 2 * u)),
+  );
+}

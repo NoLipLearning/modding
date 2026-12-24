@@ -19,10 +19,24 @@ export const WALKBACK_STOP = 2.4;
 /** How wide he is, walking around walls. */
 const BODY_RADIUS = 0.3;
 
+/** Getting out, he has left the seat after this long (s); hit before that, he slumps this long and falls out. */
+export const OUT_OF_SEAT_S = 0.6;
+const SLUMP_S = 0.45;
+
 export function setState(world: World, s: DriverState): void {
   const d = world.driver;
   if (tied(d) && (s === 'flee' || s === 'kneeling' || s === 'prone')) s = 'hands_up';
   if (d.state === s) return;
+  if (d.state === 'cuffed' && s === 'down') d.inCuffs = true;
+  else if (s !== 'down') delete d.inCuffs;
+  // Knocked flat while still reeling from a shot: that is the fall it was going to end in. (Left on, it
+  // dropped him a second time, out of nowhere, once he had fought his way back up.)
+  if (s === 'down' || s === 'prone' || s === 'tased') delete d.fight?.hurt;
+  // Hit at the wheel he slumps for a moment first; halfway out of the door he drops right there.
+  delete d.fallOut;
+  if (s === 'down' || s === 'prone' || s === 'tased')
+    if (d.state === 'in_car' || (d.state === 'exiting' && d.t < OUT_OF_SEAT_S)) d.fallOut = world.t + SLUMP_S;
+    else if (d.state === 'exiting') d.fallOut = world.t;
   if (s !== 'standing') endDoing(world, d, s !== 'flee');
   d.state = s;
   d.t = 0;

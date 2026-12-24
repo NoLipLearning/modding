@@ -99,7 +99,9 @@ costs you time, in the form "do this, because that happened".
 - Measure a threshold on the real voices before it may refuse anything (Dec 23): the studio would not choose a man's voice above 195 Hz, but
   two thirds of the men in the game sit above that, the officer included. Dale got nine tries and no voice. Pitch now ranks the tries only.
 - Style words do not make a cloned voice shout (Dec 23): VoxCPM copies how the reference clip sounds. For a shout, use a clip of the same person
-  already shouting as the reference (`tools/voice-studio/takes.py`, which also makes several takes of a line: `<key>-t2`, `-t3`).
+  already shouting as the reference (`tools/voice-studio/takes.py`, which also makes several takes of a line: `<key>-t2`, `-t3`). A hum in the voice clip is copied too, and the
+  model then hangs on it for seconds and adds a stray syllable: 103 of one driver's 282 clips had that. Take the hum out of the clip first
+  (`clean` in the list); `shape` in `engine.py` now refuses takes with holes or that start or stop mid-sound, which the word check can't hear.
 - A passing sound check can be luck (Dec 23): the dialogue score passed on two hand-picked seeds while a typical stop had dispatch talking over
   people three times. New line lengths moved the timing and it failed. When a seeded check fails after a change of length, look at 20 seeds first.
 - Anything stuck on a head has to bend with it (Dec 23): faces are rubber now (`faceRig.ts`), so hats, glasses, beards and wounds hang from the
@@ -127,7 +129,8 @@ costs you time, in the form "do this, because that happened".
   station fire stopped in the flames and the tailgate opened in empty air. `packages/sim/qa/coopNew.ts` plays two players against copies rebuilt from
   snapshots and compares every field; add a new call to its list.
 - Loudness is judged at the end of the whole chain, not on the file (Dec 23): each voice was evened out only against itself, so civilians came out 14 to
-  20 dB under the officer, and placing a voice in the world costs it another 7 to 9 dB in Chrome. `npm run line-lengths` now brings every voice to
+  20 dB under the officer, and placing a voice in the world costs it about 4 dB more in Chrome (both ears
+  together; it was first taken for 7 to 9 dB, which left people 2 to 3 dB over the officer). `npm run line-lengths` now brings every voice to
   one absolute level and `PLACED_MAKE_UP` gives back what the placing takes. A new recording run needs that command.
 - A queue that lets people talk over the radio has to say the radio line again (Dec 23): the sim times both lanes apart, the speaker has one voice, and
   most dispatch lines on ordinary calls were cut off before 60% was heard. A sound made of short puffs on a beat chuffs: overlap them (`noiseSwell`).
@@ -245,6 +248,11 @@ costs you time, in the form "do this, because that happened".
   `ragdoll/body.ts` must match the drawn body, and every drawn person goes through `offFloor` in `humanView.ts` last, which lifts and bends them out of
   the floor. Anybody new on a call is placed with `freeSpot`, and two people who work side by side call `makeRoom` (`personalSpace.ts`).
   `offFloor.test.ts` and `apart.qa.test.ts` measure it, on the drawn skin.
+- A review line is a claim (Dec 24): "No force used" looked only at guns and tasers, so pepper spray and fists didn't count, and a man on foot had a
+  gun "under the driver's seat" because the text was written for the traffic stop. When you add a tool or a kind of call, run `tools/personas.ts`.
 - Walls, furniture and gestures (Dec 24): `offWalls.ts` keeps drawn arms and guns out of walls, counters and cars (`setWalls` on every new level,
   `setCarsAt` every picture), and `standClear` in `personalSpace.ts` steps people out of furniture they were left standing in. A pose that starts with
   the hand inside the head gets thrown by `armClear`, so fix the pose's own angles: `posesClear.test.ts` measures them with that switched off.
+- Bodies, animals and crowds (Dec 24): limp bodies meet a sofa in its drawn shape and roll off each other (`limpCars.ts`, `ragdoll/solver.ts`), animals
+  keep their skin out of the ground and lie on slopes (`animalFloor.ts`), and `spread` in `horde.ts` and `strollStep` in `traffic.ts` keep fighters and
+  walkers apart. Turning every fallen head sideways fixed the hair buns but hid every face: only fix the ones that need it, and look at a picture.

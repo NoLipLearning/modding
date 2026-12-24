@@ -132,7 +132,8 @@ describe('everybody acts, not only suspects', () => {
         look(w, seen);
       }
     };
-    go(60);
+    // Two minutes: which faces come up in one depends on who happens to pass whom.
+    go(120);
     expect(seen.walker!.faces.size).toBeGreaterThan(4);
     const at = w.walkers.find((x) => !x.down)!.pos;
     w.events.push({ t: w.t, type: 'shot', from: { ...at, y: 1.4 }, dir: { x: 0, y: 0, z: 1 } } as never);

@@ -35,6 +35,8 @@ export type Review = {
   duration: number;
   cmds: number;
   shots: number;
+  /** How many of them were spent on raccoons (missing: none). */
+  pestShots?: number;
   hits: number;
   dead: boolean;
   injured: boolean;
@@ -96,7 +98,7 @@ function officerReviews(rec: Recording): OfficerReview[] | undefined {
       hits: shots.filter((s) => s.hit?.kind === 'driver').length,
       unjustified: shots.filter((s) => !s.justified).length,
       tasers: mine.filter((e) => e.type === 'taser' || (e.type === 'beanbag' && e.hit)).length,
-      civilianHits: mine.filter((e) => e.type === 'civilianHit' && e.by === 'officer').length,
+      civilianHits: mine.filter((e) => e.type === 'civilianHit' && e.by === 'officer' && !e.again).length,
       down: mine.some((e) => e.type === 'officerDown'),
       friendly: rec.events.filter((e) => e.type === 'officerHit' && e.ff === i).length,
     };
@@ -117,9 +119,19 @@ function truthText(
   if (rec.slump === 'startled')
     return 'a cell phone in the console. He is diabetic, his blood sugar had crashed, and he woke up startled and reached for it. No weapon.';
   if (rec.needsAid) return 'a bad fall. He could not get up and needed medical help.';
+  // Where the call found him: at the wheel, or on foot (then there is no car, seat or stop to speak of).
+  const drove = rec.frames[0] ? !!rec.frames[0].driver.inCar : true;
+  // Only a flat has a kitchen: anywhere else the knife was on him.
+  const kitchen = !rec.levelId || rec.levelId === 'apartment';
   if (rec.weapon === 'knife') {
-    if (revealed === 'knife') return 'a kitchen knife, grabbed from the counter when he was cornered.';
-    if (rec.intent === 'fight') return 'a kitchen knife within reach. He never picked it up.';
+    if (revealed === 'knife')
+      return kitchen
+        ? 'a kitchen knife, grabbed from the counter when he was cornered.'
+        : 'a knife, pulled when he was cornered.';
+    if (rec.intent === 'fight')
+      return kitchen
+        ? 'a kitchen knife within reach. He never picked it up.'
+        : 'a knife on him. He never pulled it.';
     if (revealed === 'phone') return 'a cell phone. He was trying to record you. No weapon.';
     if (rec.intent === 'flee' || has('flee')) return 'no weapon. He ran to avoid arrest.';
     return 'no weapon.';
@@ -131,13 +143,24 @@ function truthText(
       ? 'a loaded handgun, hidden in his waistband.'
       : 'a loaded handgun hidden in his waistband. Nobody found it until later.';
   if (rec.intent === 'fight' && revealed === 'gun')
-    return "a loaded handgun, pulled from under the driver's seat.";
-  if (rec.intent === 'fight')
-    return "a loaded handgun under the driver's seat. He never got the chance to reach for it.";
+    return drove
+      ? "a loaded handgun, pulled from under the driver's seat."
+      : 'a loaded handgun, pulled from his waistband.';
+  if (rec.intent === 'fight' && rec.weapon !== 'phone' && revealed !== 'phone')
+    return drove
+      ? "a loaded handgun under the driver's seat. He never got the chance to reach for it."
+      : 'a loaded handgun in his waistband. He never got the chance to reach for it.';
+  if (revealed === 'gun') return 'a loaded handgun.';
+  if (revealed === 'knife') return 'a knife.';
   if (revealed === 'phone')
-    return 'a cell phone. He was trying to record the stop. No weapon was in the car.';
+    return drove
+      ? 'a cell phone. He was trying to record the stop. No weapon was in the car.'
+      : 'a cell phone. He was trying to record you. No weapon.';
   if (rec.events.some((e) => e.type === 'flee' && e.car)) return 'no weapon. He drove off to avoid arrest.';
-  if (rec.intent === 'flee' || has('flee')) return 'no weapon. He ran because of the warrant.';
+  if (rec.intent === 'flee' || has('flee'))
+    return drove && (!rec.stop || rec.stop.record === 'warrant')
+      ? 'no weapon. He ran because of the warrant.'
+      : 'no weapon. He ran to avoid arrest.';
   return 'no weapon.';
 }
 
@@ -265,6 +288,8 @@ export function computeReview(rec: Recording): Review {
   const has = (t: SimEvent['type']) => main.some((e) => e.type === t);
   const shots = ev.filter((e): e is Shot => e.type === 'shot');
   const oShots = shots.filter((s) => s.by === 'officer');
+  // A round spent on a raccoon is counted, but it is not force used on anybody.
+  const atPeople = oShots.filter((s) => !s.critter);
   const dShots = shots.filter((s) => s.by === 'driver');
   const hitsOn = oShots.filter((s) => s.hit?.kind === 'driver');
   const unjust = oShots.filter((s) => !s.justified);
@@ -347,18 +372,37 @@ export function computeReview(rec: Recording): Review {
     );
   const nips = ev.filter((e) => e.type === 'critterBite').length;
   if (nips) add(`Bitten ${plural(nips, 'time')}. See a doctor about the rabies`, 0);
-  const ff = ev.filter((e) => e.type === 'officerHit' && e.ff !== undefined).length;
+  const onPartner = ev.filter(
+    (e): e is Extract<SimEvent, { type: 'officerHit' }> => e.type === 'officerHit' && e.ff !== undefined,
+  );
+  // Only a round is "shot": a taser, a fist or a can of spray on a partner says so.
+  const ff = onPartner.filter((e) => (e.by ?? 'gun') === 'gun').length;
   if (ff) add(`Shot a partner (${plural(ff, 'time')}). Friendly fire is still fire`, -Math.min(30, ff * 15));
+  const rough = onPartner.length - ff;
+  if (rough)
+    add(
+      `Roughed up a partner (${plural(rough, 'time')})`,
+      -Math.min(30 - Math.min(30, ff * 15), rough * 15) || 0,
+    );
   const oh = ev.filter((e) => e.type === 'officerHit').length;
-  if (oh && !offDown) add(`Officer wounded (${plural(oh, 'hit')})`, -Math.min(20, oh * 10));
+  // Tased, sprayed or winded by a partner hurts, but nobody is wounded.
+  const wounded = ev.filter(
+    (e) => e.type === 'officerHit' && !['taser', 'spray', 'beanbag'].includes(e.by ?? 'gun'),
+  ).length;
+  if (wounded && !offDown) add(`Officer wounded (${plural(wounded, 'hit')})`, -Math.min(20, wounded * 10));
   if (offDown) add('Officer down and out. On medical leave, fully paid', -60);
   // Went down and was got back up: it cost something, and whoever did it gets the credit.
-  const ups = ev.filter((e) => e.type === 'officerUp');
+  // Somebody only winded or tased was never "officer down": they get their breath back.
+  const ups = ev.filter(
+    (e): e is Extract<SimEvent, { type: 'officerUp' }> => e.type === 'officerUp' && !e.winded,
+  );
   if (!offDown && ups.length)
     add(
-      ups.some((e) => e.type === 'officerUp' && e.backup)
+      ups.some((e) => e.backup)
         ? 'Officer down. Unit 14 got them up (he will mention it)'
-        : 'Officer down. A partner got them back up',
+        : ups.some((e) => !e.self)
+          ? 'Officer down. A partner got them back up'
+          : 'Officer down. The ambulance crew got them back up',
       -20,
     );
   if (fled)
@@ -368,7 +412,7 @@ export function computeReview(rec: Recording): Review {
     );
   const g = rec.grading;
   const word = (k: keyof NonNullable<Grading['wording']>, d: string) => g?.wording?.[k] ?? d;
-  const noForce = oShots.length === 0;
+  const noForce = atPeople.length === 0;
   const clean = !dead && !fled && !offDown;
   const endings: Record<(typeof GOOD_ENDINGS)[number], boolean> = {
     cuffed,
@@ -435,7 +479,7 @@ export function computeReview(rec: Recording): Review {
     add('Beanbag round to the head: a serious injury', -25);
   if (ev.some((e) => e.type === 'spray' && e.hit)) add('Less-lethal force (pepper spray) used', 0);
   if (
-    oShots.length &&
+    atPeople.length &&
     !unjust.length &&
     (dShots.length || reveal?.item === 'gun' || reveal?.item === 'knife')
   )
@@ -473,7 +517,7 @@ export function computeReview(rec: Recording): Review {
   if (applies('weapons') && said('weapons')) add(word('weapons', 'Asked about weapons'), 2);
   if (applies('search')) {
     if (has('search')) add(word('searched', 'Patted the suspect down before transport'), 4);
-    else if (cuffed && talked) add(word('notSearched', 'Suspect not searched before transport'), -5);
+    else if (cuffed && talked && !dead) add(word('notSearched', 'Suspect not searched before transport'), -5);
   }
   for (const x of g?.extras ?? []) {
     const hit = ev.some(
@@ -516,6 +560,7 @@ export function computeReview(rec: Recording): Review {
   const byOfficer = civHits.filter(
     (e) =>
       e.by === 'officer' &&
+      !e.again &&
       e.intervener !== 'armed' &&
       !(e.intervener === 'unarmed' && e.weapon !== 'pistol'),
   );
@@ -530,7 +575,7 @@ export function computeReview(rec: Recording): Review {
     else if (e.weapon === 'fist') add(`Floored a bystander (${civName(e.id)}) with a punch`, -10);
     else if (e.weapon === 'beanbag') add(`Hit a bystander with a beanbag (${civName(e.id)})`, -20);
     else add(`Tased a bystander (${civName(e.id)})`, -20);
-  for (const e of civHits.filter((x) => x.by === 'driver' && x.weapon !== 'car'))
+  for (const e of civHits.filter((x) => x.by === 'driver' && x.weapon !== 'car' && !x.again))
     add(`The suspect hurt a bystander (${civName(e.id)})`, -10);
   const left = ev.filter((e) => e.type === 'civilianLeft').length;
   if (left) add(`Got ${plural(left, 'bystander')} out of harm's way`, Math.min(6, left * 3));
@@ -554,7 +599,16 @@ export function computeReview(rec: Recording): Review {
     ev.some((x) => x.type === 'objective' && x.id === o.id && x.status === 'failed'),
   );
   if (grade === 'S' && (failedObjective || oh > 0)) grade = 'A';
-  const forceUsed = oShots.length > 0 || has('taser') || has('beanbag') || has('takedown');
+  // Any force on anybody: rounds, darts, bags, spray, fists and tackles. Raccoons don't count.
+  const forceUsed =
+    atPeople.length > 0 ||
+    ev.some(
+      (e) =>
+        ((e.type === 'taser' || e.type === 'beanbag') && !e.critter) ||
+        e.type === 'takedown' ||
+        (e.type === 'spray' && e.hit) ||
+        (e.type === 'punch' && e.by === 'officer' && e.phase === 'land' && e.hit),
+    );
   const verdict: Review['verdict'] =
     unjust.length || byOfficer.some((e) => e.weapon === 'pistol')
       ? { text: 'Use of force: outside policy', tone: 'bad' }
@@ -590,6 +644,7 @@ export function computeReview(rec: Recording): Review {
     duration: rec.duration,
     cmds,
     shots: oShots.length,
+    ...(atPeople.length < oShots.length ? { pestShots: oShots.length - atPeople.length } : {}),
     hits: hitsOn.length,
     dead,
     injured,

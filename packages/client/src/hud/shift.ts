@@ -22,6 +22,20 @@ function bearing(from: { x: number; z: number }, to: { x: number; z: number }): 
   return `${(d / 1000).toFixed(1)} km ${dir}`;
 }
 
+/** How many letters fit on one line of the car's terminal. */
+const MDT_CHARS = 28;
+/** A long name or address on as many terminal lines as it needs (it used to be cut mid-word). */
+export function mdtLines(s: string): string[] {
+  const out: string[] = [];
+  for (const word of s.split(' ')) {
+    const last = out[out.length - 1];
+    if (last !== undefined && last.length + 1 + word.length <= MDT_CHARS)
+      out[out.length - 1] = `${last} ${word}`;
+    else out.push(word);
+  }
+  return out;
+}
+
 /**
  * The Patrol Shift's part of the HUD: while dispatch waits, the loudest thing on screen is the
  * answer prompt (a slow pulse, and a ring that runs down the time left to answer); and, only while
@@ -48,7 +62,8 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift, answer
   if (call) {
     // Fog of Paperwork: until you are on scene, the terminal shows what dispatch said.
     const heard = onScene ? call : (call.told ?? call);
-    lines.push([heard.kind.toUpperCase(), '#d8ffe2'], [heard.address, '#d8ffe2']);
+    for (const l of [...mdtLines(heard.kind.toUpperCase()), ...mdtLines(heard.address)])
+      lines.push([l, '#d8ffe2']);
     if (!onScene) lines.push([bearing(w.officer.pos, call.at), '#d8ffe2']);
   } else lines.push(['NO ACTIVE CALL', 'rgba(216,255,226,.6)']);
   lines.push([`SHIFT ${hm(shift.length - shift.t)} LEFT`, 'rgba(216,255,226,.6)']);
@@ -64,6 +79,6 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift, answer
   ctx.lineWidth = 3;
   ctx.strokeRect(x, y, bw, bh);
   lines.forEach(([l, col], i) =>
-    txt(ctx, l.slice(0, 28), x + 12, y + fs(26) + i * lh, 16, col, 'left', MONO, '500'),
+    txt(ctx, l.slice(0, MDT_CHARS), x + 12, y + fs(26) + i * lh, 16, col, 'left', MONO, '500'),
   );
 }

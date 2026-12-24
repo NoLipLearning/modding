@@ -442,6 +442,10 @@ export type Driver = {
   zapped?: Tased;
   /** Knocked flat by a car: when he has had enough of lying there (see `carHit.ts`). */
   floored?: number;
+  /** Shot while handcuffed: he goes down, and the cuffs stay on. */
+  inCuffs?: true;
+  /** Hit in the seat or on the way out of the car: when he tumbles out of the door, limp (see `outOfTheSeat`). */
+  fallOut?: number;
   settledLogged: boolean;
   /** Last tick's animated body, so a ragdoll starts with the body's motion. */
   prevPose: number[];
@@ -665,6 +669,8 @@ export type Frame = {
     doorAngle: number;
     /** Sitting in a car: their own, or the back of the patrol car. */
     inCar?: true;
+    /** Which way that car points, sitting in it or on the way out (missing in older recordings). */
+    seatYaw?: number;
     /** Their stride, already swung into `pose` (missing while they stand, and in older recordings). */
     stride?: import('./gait').Stride;
     /** 45 particle floats while ragdolled, else null. */

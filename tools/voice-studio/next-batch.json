@@ -126332,6 +126332,918 @@
    "who": "dispatch",
    "k": "dispatch/k9-unit-9-on-scene-sergeant-fcbfbf",
    "t": "K9 Unit 9 on scene. Sergeant Biscuit is gonna take a walk around the car."
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/am-i-parked-bad-i-can-bfb2e4",
+   "t": "Am I parked bad? I can move it."
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/ask-your-chief-what-the-water-66d0fa",
+   "t": "Ask your chief what the water tower is for. Watch his eyes."
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/bro-i-just-did-shoulders-3632f9",
+   "t": "Bro. I just did shoulders."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/call-the-union-then-call-the-9bb810",
+   "t": "Call the union. Then call the ambulance. No, ambulance. Ambulance first."
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/can-i-help-you-no-really-998d62",
+   "t": "Can I help you? No, really, can I?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/can-you-do-that-to-a-7d747c",
+   "t": "Can you do that to a renter?"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/come-on-man-i-just-ate-10ba36",
+   "t": "Come on, man! I just ate!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/could-you-take-our-picture-you-d2182f",
+   "t": "Could you take our picture? You can put the gun down first."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/cuffs-are-on-whose-are-those-4ad3eb",
+   "t": "Cuffs are on. Whose are those? Are those mine? I want them back."
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/did-you-guys-find-that-cat-8dc084",
+   "t": "Did you guys find that cat? It turned out to be my cat."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/do-not-make-it-go-twice-6d73d6",
+   "t": "Do not make it go twice. I had it go twice."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/do-you-have-gum-no-after-ea4bb5",
+   "t": "Do you have gum? No, after. After."
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/do-you-know-if-theres-a-1e136f",
+   "t": "Do you know if there's a second Oak Street?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/do-you-know-who-i-am-9a841b",
+   "t": "Do you know who I am? I am the president."
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/do-you-want-to-see-my-4c669f",
+   "t": "Do you want to see my passport? Is that it?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/dont-film-it-thats-what-they-23254c",
+   "t": "Don't film it, that's what they want!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/dude-he-went-so-stiff-70995e",
+   "t": "Dude, he went so stiff."
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/dude-that-is-somebodys-dinner-45503b",
+   "t": "Dude! That is somebody's dinner!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/excuse-me-2483ee",
+   "t": "Excuse me!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/finally-hes-in-number-nine-bring-74fa11",
+   "t": "Finally. He's in number nine. Bring the big one."
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/gentlemen-there-is-a-form-01edbd",
+   "t": "Gentlemen! There is a form!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/get-down-get-down-the-soup-3f487b",
+   "t": "Get down! Get down! The soup!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/get-down-that-was-not-a-3fb25a",
+   "t": "Get down! That was not a normal gun!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/get-in-the-car-whose-kid-26c827",
+   "t": "Get in the car! Whose kid is this? Get in the car!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/go-ahead-scan-it-scan-my-8c866d",
+   "t": "Go ahead. Scan it. Scan my face."
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/go-go-go-knees-up-bd4a52",
+   "t": "Go, go, go! Knees up!"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/got-him-did-your-camera-get-e05959",
+   "t": "Got him! Did your camera get that?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/guys-guys-im-just-trying-to-36b420",
+   "t": "Guys. Guys, I'm just trying to get by."
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/harold-get-the-camera-not-that-a1695f",
+   "t": "Harold, get the camera. Not that one."
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/harold-harold-that-was-a-real-5fe093",
+   "t": "Harold! Harold, that was a real one!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/he-had-it-coming-you-should-e5359b",
+   "t": "He had it coming. You should see his gutters."
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/hello-are-we-not-supposed-to-ab47f8",
+   "t": "Hello. Are we not supposed to be here?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/hey-hands-hands-84622a",
+   "t": "Hey! Hands! Hands!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/hey-hey-i-am-typing-this-3b9e31",
+   "t": "Hey! Hey! I am typing this!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/hey-hey-somebody-hug-somebody-55bac5",
+   "t": "Hey, hey. Somebody hug somebody."
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/hey-you-wanna-go-no-okay-db31eb",
+   "t": "Hey! You wanna go? No? Okay."
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/hi-nobody-wants-to-say-it-9daaa8",
+   "t": "Hi. Nobody wants to say it, but the siren is a lot."
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/hit-him-in-the-liver-where-e337d8",
+   "t": "Hit him in the liver! Where is the liver?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/hold-on-linda-hold-on-they-3bfdb5",
+   "t": "Hold on, Linda, hold on. They are fighting."
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/how-much-is-that-vest-like-993b69",
+   "t": "How much is that vest? Like, how heavy? I don't mean money."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/i-am-right-behind-you-i-a9d474",
+   "t": "I am right behind you! I am sort of behind you!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/i-called-you-nine-times-about-feea97",
+   "t": "I called you nine times about a wind chime. Nine."
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/i-called-you-people-in-march-04a973",
+   "t": "I called you people in March. I'm still home."
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/i-could-smell-that-could-you-9e0890",
+   "t": "I could smell that. Could you smell that?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/i-dont-know-who-im-rooting-dc1c90",
+   "t": "I don't know who I'm rooting for."
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/i-dont-own-a-microwave-anymore-0648c4",
+   "t": "I don't own a microwave anymore. Sleep like a baby."
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/i-felt-that-did-you-feel-7797e0",
+   "t": "I felt that. Did you feel that? In the teeth?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/i-forgot-where-i-live-no-9bc000",
+   "t": "I forgot where I live. No, no, I got it. I got it."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/i-got-him-i-got-him-324085",
+   "t": "I got him! I got him! Ow! I got him!"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/i-had-a-dentist-appointment-i-de38e1",
+   "t": "I had a dentist appointment! I almost went!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/i-had-one-of-his-fries-10159c",
+   "t": "I had one of his fries. Is that a crime?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/i-have-a-hip-that-is-6bb589",
+   "t": "I have a hip! That is a hip!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/i-knew-it-i-said-it-98c13e",
+   "t": "I knew it. I said it to Linda. I said today."
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/i-know-what-that-light-on-b8b8e7",
+   "t": "I know what that light on your chest is. It's on."
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/i-pay-for-this-you-know-c5f82e",
+   "t": "I pay for this, you know. You standing there."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/i-swear-to-god-if-i-a2ecf6",
+   "t": "I swear to God, if I throw up again!"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/i-thought-you-said-this-was-3098a1",
+   "t": "I thought you said this was the other guy."
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/i-took-the-test-for-your-a6f735",
+   "t": "I took the test for your job. They said it was my answers."
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/if-its-about-the-trash-cans-256bc8",
+   "t": "If it's about the trash cans, that's him, not me."
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/im-good-im-so-normal-right-c3c07d",
+   "t": "I'm good. I'm so normal right now."
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/im-not-running-this-is-my-358323",
+   "t": "I'm not running. This is my rest day. Oh, my God, I'm running."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/im-not-supposed-to-stand-on-6320da",
+   "t": "I'm not supposed to stand on this leg. Take your time, though."
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/im-on-a-walk-people-walk-9b2e72",
+   "t": "I'm on a walk. People walk."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/im-on-him-thats-my-elbow-5647a3",
+   "t": "I'm on him! That's my elbow! That's my own elbow!"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/is-he-okay-is-your-camera-c5b5a5",
+   "t": "Is he... Okay. Is your camera on? Is mine?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/is-it-a-cop-oh-it-e507b2",
+   "t": "Is it a cop? Oh, it is a cop. Hi."
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/is-it-safe-here-the-website-7b1f77",
+   "t": "Is it safe here? The website had two stars."
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/is-that-legal-is-he-allowed-b2a207",
+   "t": "Is that legal? Is he allowed to do that?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/is-that-what-that-sounds-like-960985",
+   "t": "Is that what that sounds like?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/is-this-about-the-house-with-873e82",
+   "t": "Is this about the house with the blue door?"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/is-this-gonna-be-long-ive-525b6c",
+   "t": "Is this gonna be long? I've got a sandwich in the car."
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/is-this-part-of-it-is-3c7e93",
+   "t": "Is this part of it? Is this the tour?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/it-is-after-nine-oh-god-6ff5c5",
+   "t": "It is after nine! Oh, God. Oh, God."
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/it-says-theyre-outside-nobodys-outside-ca7e41",
+   "t": "It says they're outside. Nobody's outside."
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/its-legal-now-right-everywhere-or-a499b5",
+   "t": "It's legal now, right? Everywhere, or just in the house?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/its-not-mine-i-mean-the-d1188f",
+   "t": "It's not mine. I mean, the food. It's not my food."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/ive-got-a-knee-stop-ive-0b5851",
+   "t": "I've got a knee! Stop! I've got a knee!"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/jeez-is-mine-that-loud-f46fbc",
+   "t": "Jeez. Is mine that loud?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/jesus-50c52b",
+   "t": "Jesus!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/look-at-their-shoes-same-shoes-7b24e5",
+   "t": "Look at their shoes! Same shoes! Those are actors!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/my-bad-wait-no-that-was-886107",
+   "t": "My bad. Wait. No, that was you."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/my-wifes-lawyer-called-during-lunch-c46125",
+   "t": "My wife's lawyer called. During lunch. Who calls during lunch?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/no-dont-stop-them-yet-3dd349",
+   "t": "No, don't stop them yet."
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/nope-they-dont-tip-enough-nope-bdbd46",
+   "t": "Nope. They don't tip enough. Nope."
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/not-on-the-grass-get-off-656336",
+   "t": "Not on the grass! Get off the grass!"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/oh-god-okay-okay-which-one-15f391",
+   "t": "Oh, God. Okay. Okay. Which one of us was that?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/oh-goodness-6f78fd",
+   "t": "Oh! Goodness."
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/oh-his-whole-back-lit-up-f3e530",
+   "t": "Oh! His whole back lit up!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/oh-man-i-gotta-go-which-1498f1",
+   "t": "Oh, man. I gotta go. Which way is go?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/oh-my-god-is-he-okay-1c97fc",
+   "t": "Oh my God. Is he okay? Is he Kyle?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/oh-my-god-we-are-on-c8439a",
+   "t": "Oh my God! We are on vacation!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/oh-no-oh-he-wet-himself-6a7c0e",
+   "t": "Oh, no. Oh, he wet himself."
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/oh-oh-i-did-not-need-cf803f",
+   "t": "Oh! Oh, I did not need to see that."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/oh-right-in-the-wallet-e52e5d",
+   "t": "Oh! Right in the wallet!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/oh-they-got-him-they-got-205e80",
+   "t": "Oh, they got him. They got him good."
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/okay-i-am-leaving-it-on-ab7761",
+   "t": "Okay, I am leaving it on the porch."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/okay-nobody-write-anything-down-yet-cb8c51",
+   "t": "Okay. Nobody write anything down yet."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/okay-okay-he-felt-that-one-6f669d",
+   "t": "Okay! Okay, he felt that one."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/okay-so-i-drove-here-so-f95692",
+   "t": "Okay. So I drove here, so you do the report."
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/okay-wow-badge-number-818178",
+   "t": "Okay, wow. Badge number?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/ow-did-you-just-push-me-5b5b00",
+   "t": "Ow! Did you just push me?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/see-that-goes-in-your-blood-a00eeb",
+   "t": "See, that goes in your blood. It stays in there."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/shots-fired-who-fired-did-i-840462",
+   "t": "Shots fired! Who fired? Did I fire?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/should-we-do-something-i-dont-cc8537",
+   "t": "Should we do something? I don't want to do something."
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/somebody-painted-a-mailbox-ive-got-5605b3",
+   "t": "Somebody painted a mailbox. I've got a list. It's a short list."
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/somebodys-leaf-blower-was-going-at-2cc037",
+   "t": "Somebody's leaf blower was going at seven. Seven."
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/sorry-sorry-wait-you-hit-me-37adce",
+   "t": "Sorry! Sorry. Wait, you hit me."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/stay-down-sir-trust-me-they-9d4855",
+   "t": "Stay down, sir. Trust me. They did me at the academy."
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/take-it-across-the-street-that-310fca",
+   "t": "Take it across the street! That side is the county!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/that-car-cant-be-there-i-e1cf9e",
+   "t": "That car can't be there. I don't care that it's a police car."
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/thatd-do-nothing-to-me-id-e9d7d1",
+   "t": "That'd do nothing to me. I'd just stand there."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/thats-two-weeks-off-get-behind-cc8e51",
+   "t": "That's two weeks off! Get behind something!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/there-are-children-here-there-could-4377a2",
+   "t": "There are children here! There could be children here!"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/there-has-got-to-be-a-728e85",
+   "t": "There has got to be a bathroom around here."
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/there-it-is-two-oclock-right-0e7289",
+   "t": "There it is! Two o'clock! Right when I said!"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/there-you-go-that-wasnt-so-8cc168",
+   "t": "There you go. That wasn't so bad. Was that bad?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/they-moved-that-stop-sign-it-9b7f58",
+   "t": "They moved that stop sign. It was over there. Nobody'll say it."
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/unbelievable-unbelievable-2e69b6",
+   "t": "Unbelievable. Unbelievable!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/use-your-legs-why-is-nobody-40bd74",
+   "t": "Use your legs! Why is nobody using their legs?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-appMom",
+   "k": "civilian/was-that-a-firework-somebody-say-469c2c",
+   "t": "Was that a firework? Somebody say it was a firework."
+  },
+  {
+   "call": "walkon",
+   "who": "w-delivery",
+   "k": "civilian/watch-it-4a58d7",
+   "t": "Watch it!"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/watch-your-head-when-you-get-6c8227",
+   "t": "Watch your head when you get in. I have to say that. Last guy sued."
+  },
+  {
+   "call": "walkon",
+   "who": "w-tourist",
+   "k": "civilian/weve-been-looking-for-the-beach-8fc641",
+   "t": "We've been looking for the beach for an hour."
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/what-its-a-pre-workout-its-78970f",
+   "t": "What? It's a pre-workout. It's powder. It's fine."
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/who-was-it-did-you-see-90bf15",
+   "t": "Who was it? Did you see who it was?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/whoa-hey-man-33a949",
+   "t": "Whoa. Hey, man."
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/whoa-whoa-whoa-was-that-me-89d579",
+   "t": "Whoa! Whoa, whoa. Was that me?"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/why-do-they-always-run-why-95dfe3",
+   "t": "Why do they always run? Why is it always when I have the good shoes on?"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/you-go-left-no-my-left-d2c1b6",
+   "t": "You go left! No, my left!"
+  },
+  {
+   "call": "walkon",
+   "who": "w-stoner",
+   "k": "civilian/you-guys-ever-just-turn-it-fc455d",
+   "t": "You guys ever just turn it off? The lights? Just drive?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/you-guys-get-a-gym-at-85fafa",
+   "t": "You guys get a gym at the station? Is it any good?"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/you-have-the-right-to-remain-42b55c",
+   "t": "You have the right to remain silent. Nobody ever does it."
+  },
+  {
+   "call": "walkon",
+   "who": "w-conspiracyUncle",
+   "k": "civilian/you-just-put-something-on-me-7c6422",
+   "t": "You just put something on me. What did you put on me?"
+  },
+  {
+   "call": "walkon",
+   "who": "w-gymGuy",
+   "k": "civilian/you-looking-at-the-calves-go-3500b2",
+   "t": "You looking at the calves? Go ahead."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/you-need-me-to-do-anything-2ced85",
+   "t": "You need me to do anything? I'm okay just standing here."
+  },
+  {
+   "call": "walkon",
+   "who": "w-nosyNeighbor",
+   "k": "civilian/your-cars-been-here-twice-today-e38818",
+   "t": "Your car's been here twice today. I'm not complaining."
+  },
+  {
+   "call": "walkon",
+   "who": "w-hoaPresident",
+   "k": "civilian/youre-standing-on-a-common-area-412b69",
+   "t": "You're standing on a common area."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/youre-under-arrest-are-you-listening-659c1f",
+   "t": "You're under arrest! Are you listening? Slow down!"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-a-man-no-shirt-2ed799",
+   "t": "All units, a man, no shirt, on a horse. That's all they gave me."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-on-the-horse-guy-b37a60",
+   "t": "All units, on the horse guy. It is not his horse."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-theres-a-man-in-f91329",
+   "t": "All units, there's a man in a lobster suit on Main. Do not chase him. We're not doing that again."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/all-units-whoever-put-in-for-429e21",
+   "t": "All units, whoever put in for hazard pay for the stairs, it's denied."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-four-you-rammed-the-wrong-be1ed9",
+   "t": "Unit four, you rammed the wrong van. The right van stopped to help you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-nine-the-noodle-place-called-b54b1e",
+   "t": "Unit nine, the noodle place called. You left your gun belt in the bathroom."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-nine-they-want-to-know-335d14",
+   "t": "Unit nine, they want to know if they can keep the belt."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-seven-a-stomach-ache-is-a3eef8",
+   "t": "Unit seven, a stomach ache is not officer down. Please don't say officer down."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-six-i-cant-send-somebody-ec3465",
+   "t": "Unit six, I can't send somebody closer. You're the closest. I can see you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-ten-thats-your-ex-on-86fe96",
+   "t": "Unit ten, that's your ex on line two. She says you'll know which one."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-three-she-says-you-never-ccab44",
+   "t": "Unit three, she says you never touched him. I didn't ask yet. Why is she saying that?"
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-two-are-you-out-of-8ef1bc",
+   "t": "Unit two, are you out of breath or are you crying?"
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/unit-14-on-scene-9f7a78",
+   "t": "Unit 14, on scene."
+  },
+  {
+   "call": "shared",
+   "who": "unit14",
+   "k": "civilian/unit-14-on-scene-ive-got-20fe1e",
+   "t": "Unit 14, on scene. I've got cover, go ahead."
   }
  ]
 }

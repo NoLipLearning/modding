@@ -30,6 +30,8 @@ const TURNED = 0.42;
 const TOE_OUT = 0.13;
 /** How a foot hangs when nothing holds it. */
 const HANG = 0.2;
+/** A foot in the air is never nearer than this under the hip, and gently kept from getting there (rig units). */
+const TUCK = 0.11;
 
 /** How they are moving, worked out by `life.ts`. */
 export type Gait = {
@@ -87,6 +89,7 @@ const _a = new THREE.Vector3();
 const _k = new THREE.Vector3();
 const _d = new THREE.Vector3();
 const _pole = new THREE.Vector3();
+const _side = new THREE.Vector3();
 const _x = new THREE.Vector3();
 const _y = new THREE.Vector3();
 const _z = new THREE.Vector3();
@@ -389,8 +392,14 @@ export function createSteps() {
           _a.set(0, -SHIN, 0).applyQuaternion(_q2.premultiply(_q)).add(_k);
           _pole.set(0, 0, 1).applyQuaternion(_q);
           _d.set(Math.sin(to.fy * 0.6), 0.15, Math.cos(to.fy * 0.6));
+          _side.set(1, 0, 0).applyQuaternion(_q);
           _pole.lerp(_d, w);
+          _side.lerp(_d.set(Math.cos(to.fy * 0.6), 0, -Math.sin(to.fy * 0.6)), w);
           _a.lerp(_d.set(to.x, to.y, to.z), w);
+          // A foot swinging through stays below the hip it hangs from: level with it (a runner bent low) the
+          // leg had no way to point, and spun round.
+          const room = _h.y - TUCK - _a.y;
+          if (f.s >= 0 && room < TUCK) _a.y = _h.y - TUCK - TUCK * Math.exp(room / TUCK - 1);
           _d.subVectors(_a, _h);
           let len = _d.length();
           if (len > REACH) {
@@ -399,8 +408,16 @@ export function createSteps() {
           }
           len = Math.max(0.08, len);
           _y.copy(_d).normalize();
-          // Bend plane: across it is the axis the knee turns on.
-          _x.crossVectors(_pole, _y).normalize();
+          // Bend plane: across it is the axis the knee turns on. With the heel up behind them the foot is right
+          // opposite where the knee points, which says nothing about sideways: there the hip's own axis has it
+          // (without that a runner's thigh went out sideways and over the top).
+          _x.crossVectors(_pole, _y).divideScalar(_pole.length());
+          _side.addScaledVector(_y, -_side.dot(_y)).normalize();
+          const sure = smooth((_x.dot(_side) - 0.2) / 0.4);
+          _x.normalize()
+            .multiplyScalar(sure)
+            .addScaledVector(_side, 1 - sure)
+            .normalize();
           const cosHip = (len * len + THIGH * THIGH - SHIN * SHIN) / (2 * len * THIGH);
           const cosKnee = (len * len - THIGH * THIGH - SHIN * SHIN) / (2 * THIGH * SHIN);
           const hipTurn = Math.acos(Math.max(-1, Math.min(1, cosHip)));

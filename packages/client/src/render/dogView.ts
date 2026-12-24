@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { dogMotion, type Want } from './k9Motion';
-import { dogFall, type DogHit } from './dogFall';
+import { onSlope } from './animalFloor';
+import { REACH_M, dogFall, type DogHit } from './dogFall';
 import { createDrool } from './dogDrool';
 import { toonUnique } from './style';
+import { groundY } from './terrain';
 
 /**
  * Sergeant Biscuit, the K9: a young shepherd with one floppy ear (Eric's pick, Dec 23). One smooth skin in
@@ -178,6 +180,10 @@ const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export function createDogView(scene?: THREE.Object3D): DogView {
   const root = new THREE.Group();
   root.name = 'k9';
+  // Turned first, then tipped with the hill: `rotation.y` stays the way he faces.
+  root.rotation.order = 'YXZ';
+  const tip = new THREE.Quaternion();
+  const UP = new THREE.Vector3(0, 1, 0);
   scene?.add(root);
   // The flashlight blows out pale coats, so the whole dog is dimmed in the game (measured Dec 23).
   const coat = toonUnique({
@@ -246,8 +252,10 @@ export function createDogView(scene?: THREE.Object3D): DogView {
         p.z += p.vz * h;
         p.yaw += p.vyaw * h;
       }
-      root.position.set(p.x, 0, p.z);
-      root.rotation.set(0, p.yaw, 0);
+      // The caller lifts him by the ground at `at`; he is drawn a step behind it, on the ground that is there.
+      const lifted = groundY(at.x, at.z);
+      root.position.set(p.x, groundY(p.x, p.z) - lifted, p.z);
+      root.quaternion.setFromAxisAngle(UP, p.yaw).premultiply(onSlope(tip, p.x, p.z, REACH_M));
       // From his nose to his tail and back: slow to start, a blur in the middle, and done.
       shaken = mode === 'shake' ? shaken + (jump ? 0 : dt) : 0;
       const shake = Math.sin(Math.PI * Math.min(1, Math.max(0, (shaken - 0.45) / 1.0)));
@@ -266,9 +274,9 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       else if (dt > 0) dog.step(dt, want);
       warm = false;
       fall.after(t, jump ? 0 : dt, p, down);
-      if (!fall.lying) root.rotation.z = Math.sin(t * 34) * 0.62 * shake;
+      if (!fall.lying) root.rotateZ(Math.sin(t * 34) * 0.62 * shake);
       if (fall.lying) {
-        root.position.set(fall.from.x, 0, fall.from.z);
+        root.position.set(fall.from.x, groundY(fall.from.x, fall.from.z) - lifted, fall.from.z);
         root.rotation.set(0, 0, 0);
       }
     },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_KEYS, isKey, keyLabel, rebind, resolveKeys } from '../src/keys';
+import { ACTIONS, canBind, DEFAULT_KEYS, isKey, keyLabel, rebind, resolveKeys } from '../src/keys';
 import { withKeys } from '../src/hud/hud';
 
 describe('keys', () => {
@@ -36,5 +36,23 @@ describe('keys', () => {
     const map = resolveKeys({ use: 'KeyX', kick: 'KeyK' });
     expect(withKeys('F  Open door   G  Peek   V  Kick', map)).toBe('X  Open door   G  Peek   K  Kick');
     expect(withKeys('Hold F to handcuff', map)).toBe('Hold X to handcuff');
+  });
+  it('never leaves one key with two jobs, whatever is bound to what', () => {
+    const codes = ['KeyW', 'KeyR', 'KeyC', 'KeyP', 'KeyN', 'ShiftLeft'];
+    for (const [first] of ACTIONS)
+      for (const [second] of ACTIONS)
+        for (const code of codes) {
+          let own = rebind({}, first, code === 'KeyN' && first !== 'mic' ? 'KeyP' : code);
+          own = rebind(own, second, 'KeyC');
+          const used = Object.values(resolveKeys(own));
+          expect(new Set(used).size, `${first} -> ${code}, then ${second} -> C`).toBe(used.length);
+        }
+  });
+  it('the mic key can go back to N, and F8 stays the bug report', () => {
+    const own = rebind({}, 'mic', 'KeyP');
+    expect(canBind('mic', 'KeyN')).toBe(true);
+    expect(canBind('reload', 'KeyN')).toBe(false);
+    expect(rebind(own, 'mic', 'KeyN')).toEqual({});
+    expect(resolveKeys({ use: 'F8' }).use).toBe('KeyF');
   });
 });

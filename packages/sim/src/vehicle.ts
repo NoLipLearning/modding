@@ -324,7 +324,13 @@ export function updateCars(world: World): void {
     }
     if (hits(world, car)) {
       if (Math.abs(car.speed) > 6) {
-        world.events.push({ t: world.t, type: 'carCrash', speed: Math.abs(car.speed) });
+        world.events.push({
+          t: world.t,
+          type: 'carCrash',
+          speed: Math.abs(car.speed),
+          car: car.id,
+          at: { ...car.pos },
+        });
         wearCar(car, Math.abs(car.speed));
       }
       const hitAt = car.speed;
