@@ -2,6 +2,7 @@ import { wrapAngle } from '@ci/shared';
 import { describe, expect, test } from 'vitest';
 import { createWorld, emptyInput, issueCommand, POSES, step } from '../src/index';
 import { animate, goTo, newMedic } from '../src/emsCrew';
+import { reel } from '../src/carHit';
 import { CATALOG } from '../test/content';
 
 /**
@@ -50,6 +51,37 @@ describe('a whole ambulance visit', () => {
       expect(w.events.some((e) => e.type === 'emsArrived')).toBe(true);
       expect(worst.walk, worst.at).toBeLessThan(7);
       expect(worst.turn).toBeLessThan(19);
+    });
+
+  for (const who of [0, 1])
+    test(`medic ${who} bumped while stepping out of the ambulance lands beside it, and the other one steps down`, () => {
+      const inc = CATALOG.incidents.find((x) => x.id === 'traffic-stop')!;
+      const w = createWorld(CATALOG.levels[inc.level]!, inc, {
+        seed: 3,
+        driverMode: 'comply',
+        twists: 'none',
+      });
+      for (let i = 0; i < 60; i++) step(w, emptyInput(w));
+      const d = w.driver;
+      d.pos = { ...w.officer.pos, z: w.officer.pos.z + 3 };
+      Object.assign(d, { state: 'down', wounded: true, hp: 70, pose: POSES.down.slice() });
+      issueCommand(w, 'ems');
+      const both = () => w.ems?.medics.filter((m) => m.hop && m.out).length === 2;
+      for (let i = 0; i < 30 * 60 && !both(); i++) step(w, emptyInput(w));
+      expect(both()).toBe(true);
+      for (let i = 0; i < 4; i++) step(w, emptyInput(w));
+      reel(w, `medic:${who}`, { x: 1, z: 0 }, 1);
+      let most = 0;
+      let was = w.ems!.medics.map((m) => ({ ...m.pos }));
+      for (let i = 0; i < 30 * 4; i++) {
+        step(w, emptyInput(w));
+        w.ems!.medics.forEach((m, n) => {
+          most = Math.max(most, Math.hypot(m.pos.x - was[n]!.x, m.pos.z - was[n]!.z));
+          if (i > 15) expect(m.up ?? 0, `medic ${n} in the air`).toBe(0);
+        });
+        was = w.ems!.medics.map((m) => ({ ...m.pos }));
+      }
+      expect(most).toBeLessThan(1.5);
     });
 
   test('a stretcher behind an open door gets out of the flat again', () => {

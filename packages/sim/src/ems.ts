@@ -215,7 +215,7 @@ export function updateEms(world: World): void {
     if (e.held && e.patient && e.gurney.visible) onCot(world, e);
     for (const m of e.medics)
       if (m.seat) ride(world, theirs, m);
-      else if (!m.gone) animate(world, m, false);
+      else if (!m.gone && !hopping(world, m)) animate(world, m, false);
     return;
   }
   if (!e.onFoot && theirs) stolen(world, e, theirs);
@@ -821,6 +821,8 @@ function helpPartner(world: World, e: EmsCall, car: Vehicle | undefined): void {
   const hurt = e.medics.find((m) => m.down && !m.gone);
   const m = e.medics.find((x) => !x.down && !x.gone);
   if (!hurt || !m) return;
+  // Halfway out of it already: that first.
+  if (hopping(world, m)) return;
   // Straight back out of the ambulance.
   if (car && (m.seat || m.up)) {
     delete m.seat;
@@ -894,7 +896,8 @@ export function shootMedic(
 export function letGoOfAll(world: World, m: Medic): void {
   const e = world.ems!;
   const car = world.cars.find((c) => c.id === AMBULANCE);
-  if (m.up && car && !m.down) m.pos = carPoint(car, ASIDE);
+  // Stepping out of it: they land beside their own door. Up in the back: behind it.
+  if (m.up && car && !m.down) m.pos = m.out ? { ...m.out.pos } : carPoint(car, ASIDE);
   delete m.up;
   delete m.hop;
   delete m.out;
