@@ -103,7 +103,7 @@ Its `id` is letters, digits, `-` and `_`, without spaces.
 | `done`   | The scene is over and the call goes on by the ordinary rules.                                                                                              |
 | `end`    | The scene is over and so is the call, after this many seconds. Add `"reason": "warned"`, `"ticketed"` or `"cleared"` if that is how it goes on the record. |
 
-A choice is `label` (what the player reads, 44 letters at most), `say` (what the officer says; leave it
+A choice is `label` (what the player reads, 52 letters at most), `say` (what the officer says; leave it
 out for something done without a word), `next`, and if wanted `if` and `cmd`. `cmd` is an order from the
 wheel that means the same: `out`, `hands`, `stop`, `turn`, `walkback`, `knees`, `ground`, `drop`,
 `behind`, `comeHere`, `leave`, `getBack`; or a talk key: `warn`, `ticket`, `sobriety`, `arrest`,

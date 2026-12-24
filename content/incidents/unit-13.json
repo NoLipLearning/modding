@@ -473,6 +473,53 @@
               "acting": "furious, count, driver:amused"
             }
           ],
+          "next": "mine_4"
+        },
+        {
+          "id": "mine_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, get up out of the chair",
+                "say": "Sir, get up out of the chair",
+                "acting": "driver:stubborn",
+                "next": "mine_4a"
+              },
+              {
+                "label": "You paid forty dollars for that?",
+                "say": "You paid forty dollars for that?",
+                "acting": "clerk:furious",
+                "next": "mine_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "mine_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It just got warm.",
+              "acting": "stubborn"
+            }
+          ],
+          "next": "mine_4z"
+        },
+        {
+          "id": "mine_4b",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "For everything! He wasn't in the picture!",
+              "acting": "furious"
+            }
+          ],
+          "next": "mine_4z"
+        },
+        {
+          "id": "mine_4z",
+          "steps": [],
           "next": "ask"
         },
         {
@@ -482,17 +529,55 @@
               "who": "driver",
               "say": "Would you mind wiping your feet?",
               "acting": "judgmental, pointDown, clerk:disbelief"
-            },
+            }
+          ],
+          "next": "shoes_1"
+        },
+        {
+          "id": "shoes_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What?",
+                "say": "What?",
+                "acting": "driver:judgmental",
+                "next": "shoes_2"
+              },
+              {
+                "label": "Sorry",
+                "say": "Sorry",
+                "acting": "driver:grateful",
+                "next": "shoes_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "shoes_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "What?",
-              "acting": "driver:judgmental"
-            },
+              "who": "driver",
+              "say": "Thank you.",
+              "acting": "grateful"
+            }
+          ],
+          "next": "shoes_3"
+        },
+        {
+          "id": "shoes_2",
+          "steps": [
             {
               "who": "driver",
               "say": "It's a light rug.",
               "acting": "judgmental, pointDown"
-            },
+            }
+          ],
+          "next": "shoes_3"
+        },
+        {
+          "id": "shoes_3",
+          "steps": [
             {
               "who": "clerk",
               "say": "It's my rug! I bought that rug this morning!",
@@ -527,6 +612,61 @@
               "acting": "alarmed, whoa, chop@Put it down"
             }
           ],
+          "next": "lamp_4"
+        },
+        {
+          "id": "lamp_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, do what he says",
+                "say": "Sir, do what he says",
+                "acting": "clerk:mockShock, driver:sheepish",
+                "next": "lamp_4a"
+              },
+              {
+                "label": "Nobody's taking a lamp right now",
+                "say": "Nobody's taking a lamp right now",
+                "acting": "clerk:stubborn",
+                "next": "lamp_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lamp_4a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "What he says? He doesn't live here!",
+              "acting": "mockShock"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "Well.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "lamp_4z"
+        },
+        {
+          "id": "lamp_4b",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "I'm already holding it!",
+              "acting": "stubborn"
+            }
+          ],
+          "next": "lamp_4z"
+        },
+        {
+          "id": "lamp_4z",
+          "steps": [],
           "next": "ask"
         },
         {
@@ -596,6 +736,58 @@
               "acting": "caught, sheepish"
             }
           ],
+          "next": "live_3"
+        },
+        {
+          "id": "live_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What kind of soup is that?",
+                "say": "What kind of soup is that?",
+                "acting": "driver:proud, clerk:furious",
+                "next": "live_3a"
+              },
+              {
+                "label": "Where do you go to the bathroom?",
+                "say": "Where do you go to the bathroom?",
+                "acting": "driver:embarrassed",
+                "next": "live_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "live_3a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Split pea.",
+              "acting": "proud"
+            },
+            {
+              "who": "clerk",
+              "say": "Who cares?",
+              "acting": "furious"
+            }
+          ],
+          "next": "live_3z"
+        },
+        {
+          "id": "live_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'd rather not say in front of company.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "live_3z"
+        },
+        {
+          "id": "live_3z",
+          "steps": [],
           "next": "since"
         },
         {
@@ -617,6 +809,53 @@
               "acting": "suspicious, drawBack"
             }
           ],
+          "next": "bought_3"
+        },
+        {
+          "id": "bought_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, what's in the bucket?",
+                "say": "Sir, what's in the bucket?",
+                "acting": "driver:embarrassed",
+                "next": "bought_3a"
+              },
+              {
+                "label": "Nobody open the bucket",
+                "say": "Nobody open the bucket",
+                "acting": "clerk:stubborn",
+                "next": "bought_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bought_3a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's personal.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "bought_3z"
+        },
+        {
+          "id": "bought_3b",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "I own the bucket!",
+              "acting": "stubborn"
+            }
+          ],
+          "next": "bought_3z"
+        },
+        {
+          "id": "bought_3z",
+          "steps": [],
           "next": "since"
         },
         {
@@ -636,12 +875,44 @@
               "who": "driver",
               "say": "Oh, that goes next door.",
               "acting": "sheepish, thumb"
-            },
+            }
+          ],
+          "next": "cord_3"
+        },
+        {
+          "id": "cord_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Does next door know?",
+                "say": "Does next door know?",
+                "acting": "driver:evasive",
+                "next": "cord_4"
+              },
+              {
+                "label": "That's stealing power, sir",
+                "say": "That's stealing power, sir",
+                "acting": "driver:sheepish",
+                "next": "cord_3a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cord_3a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Does next door know?",
-              "acting": "driver:evasive"
-            },
+              "who": "driver",
+              "say": "It's one lamp. And a radio. And the phone.",
+              "acting": "sheepish"
+            }
+          ],
+          "next": "since"
+        },
+        {
+          "id": "cord_4",
+          "steps": [
             {
               "who": "driver",
               "say": "I left a note.",
@@ -652,12 +923,42 @@
         },
         {
           "id": "since",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How long have you been here?",
+                "say": "How long have you been here?",
+                "acting": "driver:remembering, pizza:dreading",
+                "next": "since_1"
+              },
+              {
+                "label": "Ma'am, did you know he was in here?",
+                "say": "Ma'am, did you know he was in here?",
+                "acting": "pizza:caught",
+                "next": "since_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "since_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "How long have you been here?",
-              "acting": "driver:remembering, pizza:dreading"
+              "who": "pizza",
+              "say": "No! No.",
+              "acting": "caught"
             },
+            {
+              "who": "officer",
+              "say": "How long have you been here, sir?"
+            }
+          ],
+          "next": "since_1"
+        },
+        {
+          "id": "since_1",
+          "steps": [
             {
               "who": "pizza",
               "say": "I can't have people living in them. It's in the lease. I tell everybody that.",
@@ -693,12 +994,38 @@
         },
         {
           "id": "tenantSays",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "She brought you the chair?",
+                "say": "She brought you the chair?",
+                "acting": "pizza:caught, clerk:stunned",
+                "next": "tenantSays_1"
+              },
+              {
+                "label": "You gave him furniture?",
+                "say": "You gave him furniture?",
+                "acting": "pizza:caught",
+                "next": "tenantSays_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tenantSays_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "She brought you the chair?",
-              "acting": "pizza:caught, clerk:stunned"
-            },
+              "who": "pizza",
+              "say": "It's a chair! It's one chair!",
+              "acting": "caught"
+            }
+          ],
+          "next": "tenantSays_1"
+        },
+        {
+          "id": "tenantSays_1",
+          "steps": [
             {
               "who": "pizza",
               "say": "He's confused.",
@@ -731,16 +1058,83 @@
               "acting": "furious, point"
             }
           ],
+          "next": "buyerSays_3"
+        },
+        {
+          "id": "buyerSays_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Let me see that paper",
+                "say": "Let me see that paper",
+                "acting": "clerk:furious",
+                "next": "buyerSays_3a"
+              },
+              {
+                "label": "You got any receipts, sir?",
+                "say": "You got any receipts, sir?",
+                "acting": "driver:innocent, pizza:evasive",
+                "next": "buyerSays_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "buyerSays_3a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Nine months! It's right there!",
+              "acting": "furious"
+            }
+          ],
+          "next": "buyerSays_3z"
+        },
+        {
+          "id": "buyerSays_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "She said she'd get to it.",
+              "acting": "innocent"
+            },
+            {
+              "who": "pizza",
+              "say": "I say a lot of things.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "buyerSays_3z"
+        },
+        {
+          "id": "buyerSays_3z",
+          "steps": [],
           "next": "rent"
         },
         {
           "id": "rent",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You pay rent?",
+                "say": "You pay rent?",
+                "acting": "driver:proud, pizza:dreading",
+                "next": "rent_1"
+              },
+              {
+                "label": "What's the rent on a garage?",
+                "say": "What's the rent on a garage?",
+                "acting": "driver:innocent",
+                "next": "rent_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rent_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "You pay rent?",
-              "acting": "driver:proud, pizza:dreading"
-            },
             {
               "act": {
                 "who": "driver",
@@ -777,13 +1171,52 @@
               "who": "pizza",
               "say": "I didn't sell you anything! The computer sells it! If there's no money in the computer, it goes to the auction!",
               "acting": "defiant, fling, evasive@no money"
-            },
-            {
-              "who": "officer",
-              "say": "So where's the money?",
-              "acting": "pizza:caught, clerk:suspicious"
             }
           ],
+          "next": "rent_8"
+        },
+        {
+          "id": "rent_8",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "So the money's not in the computer",
+                "say": "So the money's not in the computer.",
+                "acting": "pizza:caught, clerk:suspicious",
+                "next": "rent_9"
+              },
+              {
+                "label": "Who puts it in the computer?",
+                "say": "Who puts it in the computer?",
+                "acting": "pizza:evasive",
+                "next": "rent_8a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rent_8a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "pizza",
+              "say": "There's a few of us.",
+              "acting": "evasive"
+            },
+            {
+              "who": "driver",
+              "say": "It's just her.",
+              "acting": "innocent"
+            }
+          ],
+          "next": "rent_9"
+        },
+        {
+          "id": "rent_9",
+          "steps": [],
           "fork": {
             "choices": [
               {
@@ -814,12 +1247,48 @@
               "who": "pizza",
               "say": "I was gonna put it in.",
               "acting": "guilty, lookDown"
+            }
+          ],
+          "next": "gate_1"
+        },
+        {
+          "id": "gate_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "For nine months?",
+                "say": "For nine months?",
+                "acting": "pizza:caught, clerk:mockShock",
+                "next": "gate_2"
+              },
+              {
+                "label": "Put it in where?",
+                "say": "Put it in where?",
+                "acting": "pizza:caught",
+                "next": "gate_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "gate_1a",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "The computer! Later!",
+              "acting": "caught"
             },
             {
               "who": "officer",
-              "say": "For nine months?",
-              "acting": "pizza:caught, clerk:mockShock"
-            },
+              "say": "It's been nine months."
+            }
+          ],
+          "next": "gate_2"
+        },
+        {
+          "id": "gate_2",
+          "steps": [
             {
               "who": "pizza",
               "say": "I kept meaning to do it all at once! And then it was a lot, and I didn't know how to put in a lot!",
@@ -845,17 +1314,59 @@
               "who": "driver",
               "say": "The place on Alder went to nineteen hundred.",
               "acting": "resigned, shake"
+            }
+          ],
+          "next": "why_1"
+        },
+        {
+          "id": "why_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "For a one-bedroom?",
+                "say": "For a one-bedroom?",
+                "acting": "driver:resigned",
+                "next": "why_2"
+              },
+              {
+                "label": "I pay twenty-one hundred",
+                "say": "I pay twenty-one hundred",
+                "acting": "driver:jealous",
+                "next": "why_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "why_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For what?",
+              "acting": "jealous"
             },
             {
               "who": "officer",
-              "say": "For a one-bedroom?",
-              "acting": "driver:resigned"
-            },
+              "say": "It's got a window."
+            }
+          ],
+          "next": "why_3"
+        },
+        {
+          "id": "why_2",
+          "steps": [
             {
               "who": "driver",
               "say": "For a studio. This is bigger. And it's quiet. It was quiet.",
               "acting": "deadpan, sweep, irritated@It was quiet., clerk:sheepish"
-            },
+            }
+          ],
+          "next": "why_3"
+        },
+        {
+          "id": "why_3",
+          "steps": [
             {
               "who": "clerk",
               "say": "It's not even heated!",
@@ -908,8 +1419,8 @@
                 "acting": "pizza:dreading, clerk:smug"
               },
               {
-                "label": "He's gone Monday. Deal?",
-                "say": "He's out Monday. Can you come back Monday?",
+                "label": "Give him till Monday",
+                "say": "Give him till Monday. Can you come back then?",
                 "next": "monday",
                 "acting": "driver:hopeful, clerk:sulking"
               },
@@ -971,12 +1482,48 @@
               "who": "clerk",
               "say": "I don't want it from you!",
               "acting": "embarrassed, whoa"
+            }
+          ],
+          "next": "refund_8"
+        },
+        {
+          "id": "refund_8",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Ma'am. Tomorrow. And we'll talk about the envelopes",
+                "say": "Ma'am. Tomorrow. And you and me are gonna talk about the envelopes.",
+                "acting": "pizza:dreading, clerk:relieved",
+                "next": "refund_9"
+              },
+              {
+                "label": "Nobody's taking his thirty-one dollars",
+                "say": "Nobody's taking his thirty-one dollars",
+                "acting": "pizza:hopeful",
+                "next": "refund_8a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "refund_8a",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "I could hold it for him.",
+              "acting": "hopeful"
             },
             {
               "who": "officer",
-              "say": "Ma'am. Tomorrow. And you and me are gonna talk about the envelopes.",
-              "acting": "pizza:dreading, clerk:relieved"
-            },
+              "say": "No."
+            }
+          ],
+          "next": "refund_9"
+        },
+        {
+          "id": "refund_9",
+          "steps": [
             {
               "who": "clerk",
               "say": "Can I at least have the hand truck back? He's got his plant on it.",
@@ -1058,13 +1605,44 @@
               "who": "pizza",
               "say": "So is anybody gonna tell my boss?",
               "acting": "dreading, cock"
-            },
-            {
-              "who": "officer",
-              "say": "Yeah.",
-              "acting": "pizza:dreading"
             }
           ],
+          "next": "monday_13"
+        },
+        {
+          "id": "monday_13",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah",
+                "say": "Yeah.",
+                "acting": "pizza:dreading",
+                "next": "monday_14"
+              },
+              {
+                "label": "You are",
+                "say": "You are",
+                "acting": "pizza:dreading",
+                "next": "monday_13a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "monday_13a",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Can I do it Monday?",
+              "acting": "dreading"
+            }
+          ],
+          "next": "monday_14"
+        },
+        {
+          "id": "monday_14",
+          "steps": [],
           "end": 5,
           "reason": "cleared"
         },
@@ -1075,22 +1653,90 @@
               "who": "driver",
               "say": "Tonight?",
               "acting": "stunned"
+            }
+          ],
+          "next": "go_1"
+        },
+        {
+          "id": "go_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "There's a place that takes people till one",
+                "say": "I'll make a call. There's a place on Fourth that takes people till one.",
+                "acting": "driver:hopeful",
+                "next": "go_2"
+              },
+              {
+                "label": "I'm sorry, man. Tonight",
+                "say": "I'm sorry, man. Tonight",
+                "acting": "driver:resigned",
+                "next": "go_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "go_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay.",
+              "acting": "resigned"
             },
             {
               "who": "officer",
-              "say": "I'll make a call. There's a place on Fourth that takes people till one.",
-              "acting": "driver:hopeful"
-            },
+              "say": "There's a place on Fourth. They take people till one."
+            }
+          ],
+          "next": "go_2"
+        },
+        {
+          "id": "go_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Do they have a lamp?",
               "acting": "dreading"
-            },
+            }
+          ],
+          "next": "go_3"
+        },
+        {
+          "id": "go_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I don't know",
+                "say": "I don't know.",
+                "acting": "driver:resigned",
+                "next": "go_4"
+              },
+              {
+                "label": "I'll ask them",
+                "say": "I'll ask them",
+                "acting": "driver:hopeful",
+                "next": "go_3a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "go_3a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "I don't know.",
-              "acting": "driver:resigned"
-            },
+              "who": "driver",
+              "say": "It's got to be a warm one.",
+              "acting": "hopeful"
+            }
+          ],
+          "next": "go_4"
+        },
+        {
+          "id": "go_4",
+          "steps": [
             {
               "wait": 2
             },
@@ -1126,12 +1772,48 @@
               "who": "driver",
               "say": "I pay rent.",
               "acting": "hurt, shake"
+            }
+          ],
+          "next": "arrest_1"
+        },
+        {
+          "id": "arrest_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I know. Turn around for me",
+                "say": "I know. Turn around for me.",
+                "acting": "driver:resigned",
+                "next": "arrest_2"
+              },
+              {
+                "label": "The computer says you don't",
+                "say": "The computer says you don't",
+                "acting": "driver:resigned",
+                "next": "arrest_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arrest_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The computer never met me.",
+              "acting": "resigned"
             },
             {
               "who": "officer",
-              "say": "I know. Turn around for me.",
-              "acting": "driver:resigned"
-            },
+              "say": "Turn around for me."
+            }
+          ],
+          "next": "arrest_2"
+        },
+        {
+          "id": "arrest_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Let me turn the soup off first.",
