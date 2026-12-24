@@ -1,6 +1,7 @@
 import type { Feet } from './sculpt/palette';
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
+import { PLAZA_HOLDS } from './plazaKit';
 import { napkinCollar } from './anchorKit';
 import { DUFFEL_WEARS, dyed } from './bankKit';
 import { CRASH_HOLDS, headphones } from './crashKit';
@@ -43,6 +44,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .tube(0xb0834e, [0.004, 0.024, 0.08], [-0.022, 0.58, 0.014], [0.1, 0, -0.2], 5)
       .build('hold:tableLeg'),
   ...ODDBALL_HOLDS,
+  ...PLAZA_HOLDS,
   ...FIRE_HOLDS,
   ...MEDIC_HOLDS,
   glass: () =>

@@ -282,6 +282,9 @@ costs you time, in the form "do this, because that happened".
 - The boardwalk and the pier were drawn with their planks 14 cm up while everybody stands at zero, and the pictures that were meant to prove "nothing
   clips" showed it (Dec 24). Checking only the thing you changed misses the rest of the frame. A ray straight down at everybody's feet, in every call,
   found it in a minute and a half: do that after drawing any floor. The sea is `SEA` in `terrain.ts`, and `heightAt` knows it.
+- The drone call (Dec 24, `real-drone-shoplifters`): the flying is `fpv.ts` in the sim, the nets `fpvNets.ts`, the moves `fpvPoses.ts`, the first flight `fpvTour.ts`; look at
+  `/fpv.html?do=tour|buzz|net&seed=3&cam=drone|side|walk`. Bots that only drive straight at people hid that the chase was over in ten seconds: time a call with a bot that plays well.
+  Inside `asSuspect` the main suspect and the extra are swapped, so "the other one" has to come from `allSuspects(world)`. Real Calls are not in `voices.ts`: their lines go on the recording list by hand.
 - Hands, arms and what they hold belong together (Dec 24): `HAND_SIZE` (sim `skeleton.ts`) is the one place for how big people's hands are, and
   `AT_WHEEL` with `WHEEL_WRISTS` puts them on the steering wheel, 31 cm ahead of the seat in every vehicle. `handsOnWheel.test` and `holding.test` notice.
 - Hair, beards, cap rims and necklines met the skin in a chewed edge (Dec 24), because each corner of a body was one or the other. `edges.ts`

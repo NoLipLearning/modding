@@ -20,7 +20,13 @@ const num = (v: unknown, or: number) => (typeof v === 'number' ? v : or);
 
 const textures = new Map<string, THREE.Texture | null>();
 /** A picture painted once; `metres` makes it repeat at that size. (Tests have no canvas: no picture.) */
-function tex(key: string, w: number, h: number, metres: number, draw: (x: CanvasRenderingContext2D) => void) {
+export function tex(
+  key: string,
+  w: number,
+  h: number,
+  metres: number,
+  draw: (x: CanvasRenderingContext2D) => void,
+) {
   const hit = textures.get(key);
   if (hit !== undefined) return hit;
   let t: THREE.CanvasTexture | null = null;
@@ -66,26 +72,37 @@ const ribTex = () =>
   });
 /** A sign: lines of lettering on a flat board. */
 export const signMat = (text: string, ink: string, board: string, w: number, h: number) => {
-  const map = tex(`sign|${text}|${ink}|${board}`, 1024, Math.round((1024 * h) / w), 0, (x) => {
-    const { width, height } = x.canvas;
-    x.fillStyle = board;
-    x.fillRect(0, 0, width, height);
-    x.strokeStyle = ink;
-    x.lineWidth = 10;
-    x.strokeRect(14, 14, width - 28, height - 28);
-    const lines = text.split('\n');
-    const font = (s: number) => (x.font = `900 ${s}px "Arial Black", Impact, sans-serif`);
-    let size = (height * 0.76) / lines.length / 1.1;
-    font(size);
-    const wide = Math.max(...lines.map((l) => x.measureText(l).width));
-    if (wide > width * 0.88) font((size *= (width * 0.88) / wide));
-    x.fillStyle = ink;
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    lines.forEach((l, i) => x.fillText(l, width / 2, height / 2 + (i - (lines.length - 1) / 2) * size * 1.1));
-  });
+  const map = tex(`sign|${text}|${ink}|${board}`, 1024, Math.round((1024 * h) / w), 0, (x) =>
+    drawSign(x, text, ink, board),
+  );
   return map ? toon(0xffffff, { raw: true, map }) : toon(0xffffff);
 };
+/** The lettering of a sign, over the whole of a canvas or a `width` x `height` piece of one. */
+export function drawSign(
+  x: CanvasRenderingContext2D,
+  text: string,
+  ink: string,
+  board: string,
+  width = x.canvas.width,
+  height = x.canvas.height,
+): void {
+  x.fillStyle = board;
+  x.fillRect(0, 0, width, height);
+  x.strokeStyle = ink;
+  x.lineWidth = width / 102;
+  const edge = width / 73;
+  x.strokeRect(edge, edge, width - 2 * edge, height - 2 * edge);
+  const lines = text.split('\n');
+  const font = (s: number) => (x.font = `900 ${s}px "Arial Black", Impact, sans-serif`);
+  let size = (height * 0.76) / lines.length / 1.1;
+  font(size);
+  const wide = Math.max(...lines.map((l) => x.measureText(l).width));
+  if (wide > width * 0.88) font((size *= (width * 0.88) / wide));
+  x.fillStyle = ink;
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  lines.forEach((l, i) => x.fillText(l, width / 2, height / 2 + (i - (lines.length - 1) / 2) * size * 1.1));
+}
 
 const BRICK = 0x7a4630;
 const RED_BRICK = 0x6a2c24;

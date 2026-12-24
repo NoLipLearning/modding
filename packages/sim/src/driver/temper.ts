@@ -1,3 +1,4 @@
+import { fpvFlying } from '../fpv';
 import { callKey, clamp, type Intent, type Temper } from '@ci/shared';
 import { createRng } from '../rng';
 import { DT, type Driver, type World } from '../types';
@@ -160,6 +161,7 @@ export function updateTemper(
     T.seen = true;
   if (world.t - T.flipAt < FLIP_GAP) return null;
   if (d.state === 'cuffed' || d.state === 'down' || d.state === 'tased' || d.slump) return null;
+  if (fpvFlying(world)) return null; // nobody calms down with a drone over them
   const flip = wanted(d, aimed, world.t - d.lastCmd < 12);
   if (!flip || flip.to === T.kind) return null;
   const from = T.kind;
@@ -192,7 +194,8 @@ const TAGGED_LINES = 3;
 /** The tag for the main suspect's next line, while it is still among the first few in this mood. */
 export function temperTag(world: World, d: Driver): string | undefined {
   const tag = TEMPER_TAG[d.temper.kind];
-  if (!tag || d !== world.driver) return undefined;
+  // Nobody is near enough to see that from a drone.
+  if (!tag || d !== world.driver || fpvFlying(world)) return undefined;
   let n = 0;
   for (const e of world.events)
     if (e.type === 'speak' && e.tag === tag && ++n >= TAGGED_LINES) return undefined;

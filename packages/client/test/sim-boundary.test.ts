@@ -50,6 +50,12 @@ const ALLOWED = new Set([
   'UP_MOST',
   // Read-only: how many raccoons are left, and how their numbers are packed in a frame.
   'crittersLeft',
+  // Read-only: what a drone costs, when the first flight may be skipped, and the drone between two frames.
+  'FPV_PRICE',
+  'FPV_SKIP_AFTER',
+  'fpvBetween',
+  // Read-only: is the drone up.
+  'fpvFlying',
   'CRITTER_POSE',
   'CRITTER_STRIDE',
   // Read-only: which passer-by voice a walker talks with (their slot name).

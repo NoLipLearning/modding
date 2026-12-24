@@ -401,9 +401,9 @@ export function createInput(
       yaw += dYaw;
     },
     /** Turns the view to a heading the sim chose (getting into a car faces the windshield). */
-    face(newYaw: number) {
+    face(newYaw: number, newPitch = 0) {
       yaw = newYaw;
-      pitch = 0;
+      pitch = newPitch;
     },
     /** A line said out loud (voice control): goes out with the next tick, like a wheel pick. */
     say(id: LineId, spokenAlready = false): void {

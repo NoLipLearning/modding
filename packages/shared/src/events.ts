@@ -505,7 +505,17 @@ export type SimEvent =
   /** Kibble hits the ground and they all go for it. */
   | E<'critterFood', { at: Vec3 }>
   | E<'critterSupply', { heal?: true }>
-  | E<'crittersCleared', { killed: number; bites: number }>;
+  | E<'crittersCleared', { killed: number; bites: number }>
+  /** The drone (see sim `fpv.ts`): a close pass on runner `si`, `dist` metres off, the `n`th of the call. */
+  | E<'fpvSwipe', { si: number; dist: number; speed: number; n: number; fell?: true }>
+  /** It touched something hard and flew on, or (`dead`) didn't. `by`: what it hit. */
+  | E<'fpvBump', { at: Vec3; speed: number; by: string; dead?: true }>
+  /** One of them got it with the bag. */
+  | E<'fpvSwat', { si: number; at: Vec3 }>
+  /** The player has it now, a spare went up, or the goggles are off. */
+  /** The drone's net launcher: a net off (`left` still loaded; -1 a click with none), or on runner `si`. */
+  | E<'fpvNet', { at: Vec3; left: number; si?: number }>
+  | E<'fpvPhase', { to: 'fly' | 'spare' | 'fall' | 'done' }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -649,6 +659,11 @@ export const SIM_EVENT_TYPES = [
   'critterFood',
   'critterSupply',
   'crittersCleared',
+  'fpvSwipe',
+  'fpvBump',
+  'fpvSwat',
+  'fpvNet',
+  'fpvPhase',
   'tell',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */

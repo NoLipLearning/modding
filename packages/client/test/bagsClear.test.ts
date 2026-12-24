@@ -25,6 +25,7 @@ const BAGS = {
   foodBag: box(0.1, 0, 0.235, 0.06),
   jumpBag: box(0.22, -0.4, -0.14, 0.1),
   laundryBag: box(0.12, 0.05, 0.36, 0.12),
+  lootBag: box(0.12, 0.02, 0.26, 0.09),
 };
 type Bag = keyof typeof BAGS;
 const BODY = ['spine', 'hips', 'hipL', 'hipR', 'kneeL', 'kneeR'] as const;
