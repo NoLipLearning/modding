@@ -57,7 +57,7 @@ cam.position.copy(at).addScaledVector(dir, 5);
 cam.lookAt(at);
 let n = 0;
 const frame = () => {
-  for (const { g, h, i, j } of cells) {
+  for (const { h, i, j } of cells) {
     h.update(1 + n / 60);
     for (const o of cells) o.g.visible = o.h.root.visible = o.h === h;
     const y = (cars.length - 1 - j) * S;
