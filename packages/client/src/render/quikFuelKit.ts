@@ -1,3 +1,4 @@
+import { patch, shove, type BodyFit } from './bodyFit';
 import * as THREE from 'three';
 import { PartKit } from './partKit';
 import type { SetParams, SetView } from './setKit';
@@ -33,9 +34,11 @@ export const QUIK_FUEL_PIECES: Record<string, (p: SetParams) => THREE.Group | Se
 export const pinchedPistol = (): THREE.Group => lying().build('hold:pinchedPistol');
 
 /** The grip and the back of the slide, over the belt on the right of the belly. */
-export const waistGrip = (): THREE.Group =>
-  new PartKit()
-    .box(GUN, [0.055, 0.15, 0.05], [-0.1, 0.2, 0.37], [-0.1, 0, 0.35])
-    .box(0x3a3d44, [0.057, 0.1, 0.03], [-0.102, 0.205, 0.385], [-0.1, 0, 0.35])
-    .box(GUN, [0.06, 0.06, 0.05], [-0.06, 0.11, 0.37], [-0.1, 0, 0.35])
+export const waistGrip = (fit: BodyFit): THREE.Group => {
+  const z = 0.2 + shove(fit, patch(-0.1, 0.17, 0.2, 0.05, 0.16), [0, 0, 1], 0.02);
+  return new PartKit()
+    .box(GUN, [0.055, 0.15, 0.05], [-0.1, 0.2, z], [-0.1, 0, 0.35])
+    .box(0x3a3d44, [0.057, 0.1, 0.03], [-0.102, 0.205, z + 0.015], [-0.1, 0, 0.35])
+    .box(GUN, [0.06, 0.06, 0.05], [-0.06, 0.11, z], [-0.1, 0, 0.35])
     .build('wear:waistGrip');
+};

@@ -1,3 +1,4 @@
+import { coverOf } from './hatLine';
 import { createDetail, fabricMask, supportsDetail } from './clothDetail';
 import * as THREE from 'three';
 import { bodyLit } from '../bodyLight';
@@ -436,6 +437,7 @@ export function variantFor(c: SculptColors): Variant {
     longSleeves: officer || LONG_SLEEVES.has(outfit),
     // A worn hat sits on real hair, not on the sculpted cap.
     hair: c.hairdo && !officer ? c.hairdo : c.hat && hair === 'cap' ? 'short' : hair,
+    ...(c.hat ? { under: coverOf(c.hat) } : c.strapped ? { under: 'band' as const } : {}),
     beard,
     stache: !c.hairdo && !fem && !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
     belly: c.build ? BELLY[c.build] : pick([0, 1, 1, 2] as const, 9),

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { shove, type BodyFit } from './bodyFit';
 import { LIQUID, liquidMaterial, splashBlobs } from './liquid';
 import { paint, PartKit, shine } from './partKit';
 import type { SetParams, SetView } from './setKit';
@@ -242,17 +243,6 @@ export const BANK_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView
   },
 };
 
-/** A felt party hat, flopped over to one side. */
-export const santaHat = (): THREE.Group =>
-  new PartKit()
-    .add(paint(WOOL, 0.3), new THREE.TorusGeometry(0.278, 0.062, 8, 22), [0, 0.445, 0.02], [H - 0.14, 0, 0])
-    .tube(RED, [0.235, 0.288, 0.15], [0, 0.52, 0.01], [-0.14, 0, 0], 18)
-    .tube(RED, [0.13, 0.236, 0.17], [0.02, 0.665, -0.015], [-0.14, 0, -0.18], 16)
-    .tube(RED, [0.075, 0.14, 0.17], [0.085, 0.78, -0.04], [-0.14, 0, -0.75], 12)
-    .tube(RED, [0.035, 0.08, 0.2], [0.235, 0.79, -0.05], [-0.1, 0, -1.85], 10)
-    .add(paint(WOOL, 0.3), new THREE.IcosahedronGeometry(0.08, 1), [0.35, 0.735, -0.05])
-    .build('wear:santaHat');
-
 /** A cotton beard on an elastic. `down` is how far it has slipped. */
 const beard = (name: string, down: number, tilt: number): THREE.Group => {
   const k = new PartKit();
@@ -280,18 +270,22 @@ const beard = (name: string, down: number, tilt: number): THREE.Group => {
 export const fakeBeard = (): THREE.Group => beard('wear:fakeBeard', 0, 0);
 export const fakeBeardDown = (): THREE.Group => beard('wear:fakeBeardDown', 0.11, 0.16);
 
-/** What a dye pack does to a man who was holding it: red down his front. In the spine's space. */
-export const dyed = (): THREE.Group => {
+/** What a dye pack does to a man who was holding it: red down his front, lying on whatever front he has. In the spine's space. */
+export const dyed = (fit: BodyFit): THREE.Group => {
   const k = new PartKit();
   const wet = paint(DYE, 0.35);
   for (let i = 0; i < 9; i++) {
     const a = (rnd(i, 1) - 0.5) * 2.1;
     const y = 0.02 + rnd(i, 2) * 0.42;
     const r = 0.215 + 0.05 * Math.sin((y / 0.44) * Math.PI);
+    const way = [Math.sin(a), 0, Math.cos(a) * 0.86] as const;
+    const at = [way[0] * r, y, way[2] * r] as const;
+    const out = shove(fit, [at], way);
+    const n = out / Math.hypot(way[0], way[2]);
     k.add(
       wet,
-      new THREE.SphereGeometry(0.06 + 0.07 * rnd(i, 3), 9, 7).scale(1, 1, 0.45),
-      [Math.sin(a) * r, y, Math.cos(a) * r * 0.86],
+      new THREE.SphereGeometry(0.06 + 0.07 * rnd(i, 3), 9, 7).scale(1, 1, 0.3),
+      [at[0] + way[0] * n, y, at[2] + way[2] * n],
       [0, a, 0],
     );
   }

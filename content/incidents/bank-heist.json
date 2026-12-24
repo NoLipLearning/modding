@@ -145,6 +145,7 @@
     "hair": 5917242,
     "skin": 14726284,
     "hairdo": "buzz",
+    "hat": "santa",
     "sex": "m",
     "outfit": "workwear"
    }
@@ -3154,7 +3155,6 @@
     "arms": "hipHands",
     "to": "safeSpot",
     "wear": [
-     "santaHat",
      "fakeBeardDown",
      "waistGrip"
     ]
@@ -3163,7 +3163,6 @@
     "hold": "pistol",
     "to": "tellerStart",
     "wear": [
-     "santaHat",
      "fakeBeard"
     ]
    },
@@ -3171,7 +3170,6 @@
     "arms": "hugSelf",
     "to": "safeSpot",
     "wear": [
-     "santaHat",
      "fakeBeard"
     ]
    },

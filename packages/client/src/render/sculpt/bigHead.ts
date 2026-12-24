@@ -117,12 +117,6 @@ export function bigScale(kind: BigKind, part: string): number {
   // The feet stay clown sized.
   return part.startsWith('knee') ? (1 + SHAPES[kind].limbs) / 2 : SHAPES[kind].limbs;
 }
-/** How hats sit on it: how much wider and deeper the crown is, and how far the face stands out in front. */
-export const hatFit = (kind: BigKind) => ({
-  wide: Math.max(SHAPES[kind].wide[2], SHAPES[kind].wide[3]),
-  tall: SHAPES[kind].tall,
-  deep: SHAPES[kind].deep,
-});
 /** Room for the long chins, big ears and tall domes (pivot space). */
 export const BIG_BOX = [-0.27, 0.27, -0.11, 0.54, -0.26, 0.35] as const;
 
@@ -137,6 +131,16 @@ function widthAt(s: Shape, y: number): number {
   for (let i = 1; i < 4; i++)
     if (y < AT[i]!) return w[i - 1]! + (w[i]! - w[i - 1]!) * ease((y - AT[i - 1]!) / (AT[i]! - AT[i - 1]!));
   return w[3];
+}
+
+const deepAt = (s: Shape, y: number) => (y < NECK ? 1 : 1 + (s.deep - 1) * Math.min(1, (y - NECK) / 0.08));
+/** Where a spot on or round the everyday head goes on a big one: how its hat gets the same shape. */
+export function bigPoint<T extends { x: number; y: number; z: number }>(kind: BigKind, p: T): T {
+  const s = SHAPES[kind];
+  if (p.y > 0.2) p.y = 0.2 + (p.y - 0.2) * s.tall;
+  p.x *= widthAt(s, p.y);
+  p.z *= deepAt(s, p.y);
+  return p;
 }
 
 const EYE = { x: 0.061, y: 0.183 };
@@ -155,7 +159,7 @@ export function bigHead(
   const s = SHAPES[kind];
   const w = widthAt(s, y);
   const up = y > 0.2 ? 0.2 + (y - 0.2) / s.tall : y;
-  const dz = y < NECK ? 1 : 1 + (s.deep - 1) * Math.min(1, (y - NECK) / 0.08);
+  const dz = deepAt(s, y);
   const k = Math.min(1, w, s.tall, dz);
   let d = head(x / w, up, z / dz) * k;
   let slot = out.slot;
