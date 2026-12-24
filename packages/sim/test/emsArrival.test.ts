@@ -58,7 +58,7 @@ describe('E.M.S. with no road to the door', () => {
       issueCommand(w, 'ems');
       const door = pointAt(w, exit)!;
       const left: number[] = [];
-      for (let i = 0; i < 6000 && left.length < 2; i++) {
+      for (let i = 0; i < 6000 && left.filter((d) => d !== undefined).length < 2; i++) {
         step(w, emptyInput(w));
         w.ems?.medics.forEach((m, n) => {
           if (m.gone && left[n] === undefined) left[n] = dist2d(m.pos, door);

@@ -186,7 +186,8 @@ export function planLane(
       ? big
         ? [7, 9, 11, 14].map((b) => b + nose)
         : half
-          ? [5.5, 7, 9, 12]
+          ? // (The last two: off the foot of a pier, say, too narrow to get past it.)
+            [5.5, 7, 9, 12, 20, 28]
           : [5, 7, 9, 12]
       : [8, 11, 14, 18])
       for (const side of [0, 2.5, -2.5, 4.5, -4.5]) {
@@ -212,7 +213,11 @@ export function planLane(
           Math.abs(back - (big ? 9 + nose : near ? 6 : 10)) * 0.3 -
           Math.abs(side) * 0.4 +
           (ay !== null && yaw === ay ? 3 : 0);
-        if (!best || score > best.score) best = { start, stop, yaw, length, score };
+        if (best && score <= best.score) continue;
+        const walk = near ? wayRound(world, { ...stop, x: stop.x - fx * (2.4 + nose + 1), z: stop.z - fz * (2.4 + nose + 1) }, anchor) : 0; // prettier-ignore
+        const shut = walk >= 100 || (near && half && !roomPast(world, stop, yaw, half));
+        const all = score - (shut ? 30 : walk * 0.15);
+        if (!best || all > best.score) best = { start, stop, yaw, length, score: all };
       }
   }
   if (!best) return null;
@@ -262,6 +267,35 @@ export function walkInPoint(world: World, toward?: Vec3): Vec3 {
     left -= d;
   }
   return door;
+}
+
+/** Room beside it, on one side or the other, for a stretcher from its back doors to the front. */
+function roomPast(world: World, stop: Vec3, yaw: number, half: { x: number; z: number }): boolean {
+  const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
+  return [1, -1].some((side) => {
+    for (let z = -half.z; z <= half.z; z += 0.5)
+      for (const out of [0.3, 0.8]) {
+        const x = side * (half.x + out);
+        const p = { x: stop.x + x * c + z * s, z: stop.z - x * s + z * c };
+        if (!walkable(world.level, p, p)) return false;
+      }
+    return true;
+  });
+}
+
+/** How much further it is on foot than straight across: a rail or a wall in between, up to all the way round. */
+function wayRound(world: World, from: Vec3, to: Vec3): number {
+  const way = findPath(world.level, from, to);
+  if (!way?.length) return 100;
+  let far = 0;
+  let at = from;
+  for (const p of way) {
+    far += dist2d(at, p);
+    at = p;
+  }
+  // The way ends as near as it can get.
+  far += dist2d(at, to) > 1.5 ? 100 : 0;
+  return Math.max(0, far - dist2d(from, to) - 3);
 }
 
 /** Where (0-1 along a to b) the walk a to b runs into a door that is shut, or null. */
