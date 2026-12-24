@@ -296,3 +296,5 @@ costs you time, in the form "do this, because that happened".
   the roof and out of the trunk. Compare the same hit on both, and next to something solid. Anything thrown meets cars with `toss` (sim) and `flopMeets` (client).
 - No x-ray (Eric, Dec 24): anything that points at a person (outline, ring in the video, the word KNIFE) asks `packages/sim/src/sight.ts` first. A
   check on one point of a hand flickers, because the own hip covers it: look at the whole hand and what it holds. `noXray.test.ts` keeps it so.
+- Things drawn on a wall ask where the wall's holes are (`levelGeometry(level).glass`), never fixed spots, and a lamp outside a door is
+  `nightOnly` (Dec 24, `houseFront.test.ts`): a call by day had window frames beside its windows and a porch lamp glaring at 2 PM.

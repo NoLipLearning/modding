@@ -199,6 +199,7 @@
   },
   {
    "id": "backDoorLight",
+   "nightOnly": true,
    "kind": "point",
    "color": "#ffb070",
    "intensity": 30,

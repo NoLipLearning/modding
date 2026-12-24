@@ -153,6 +153,7 @@
  "lights": [
   {
    "id": "porchLight",
+   "nightOnly": true,
    "kind": "point",
    "color": "#ffc070",
    "intensity": 24,
