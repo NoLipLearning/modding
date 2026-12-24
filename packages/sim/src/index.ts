@@ -27,7 +27,8 @@ export { findPath, navGrid, walkable } from './nav';
 export { pointAt } from './points';
 export { pulledOut } from './acting';
 export { autoBeats, beatInfo, layBeat, layGestures, lostBeats, strokeAt } from './beats';
-export { fireWho, HANDLER, medicWho, walkerWho } from './others';
+export { fireWho, HANDLER, medicWho, officerWho, walkerWho } from './others';
+export { ORDER_HANDS } from './officerActing';
 export type { OtherFrame } from './othersActing';
 export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
 export {

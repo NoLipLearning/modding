@@ -2,7 +2,8 @@ import type { Driver, World } from '../types';
 import type { SpokenEvent } from './floor';
 import { guessFace, plainFace } from './guessFace';
 import { faceFresh, facePassing, faceUntil, personOf } from '../stage';
-import { talkingMedic } from '../others';
+import { officerOrders } from '../officerActing';
+import { officerWho, talkingMedic } from '../others';
 import { expressionFor, type Expression, type ExpressionCue } from './expressions';
 
 const endings: Partial<Record<Expression, Expression>> = {
@@ -138,7 +139,18 @@ export function nextReaction(
 }
 /** How long a line's face outlasts the line (seconds). */
 export const LINGER = 2.4;
+/** What an officer's face does with a line of their own, and their hands as an order starts. */
+function officerSays(world: World, e: SpokenEvent, duration: number): void {
+  const oi = e.oi ?? 0;
+  const who = officerWho(oi);
+  if (e.type === 'cmd' || e.type === 'ask') officerOrders(world, e.id, oi);
+  const loud = e.type === 'cmd' && e.text.endsWith('!');
+  const name = loud ? 'yelling' : (faceOfLine(e.text) ?? plainFace(e.text));
+  if (name && !faceFresh(world, who)) faceUntil(world, who, name, world.t + duration + (loud ? 0.4 : LINGER));
+}
 export function reactToTurn(world: World, e: SpokenEvent, duration: number) {
+  if (e.type === 'cmd' || e.type === 'ask' || (e.type === 'speak' && e.who === 'officer'))
+    officerSays(world, e, duration);
   if (e.type === 'speak' && !world.incident.real) {
     const who =
       e.who === 'civilian'
