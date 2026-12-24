@@ -920,6 +920,9 @@
               "who": "clerk",
               "say": "He took a case of beer! I got him on the camera!",
               "acting": "furious, point, driver:caught@camera"
+            },
+            {
+              "flag": "beerSaid"
             }
           ],
           "next": "week_2"
@@ -936,24 +939,13 @@
                 "next": "week_2z"
               },
               {
-                "label": "What'd he take, sir?",
-                "say": "What'd he take, sir?",
-                "acting": "clerk:furious, driver:caught",
-                "next": "week_2b"
+                "label": "You were in here last week",
+                "say": "You were in here last week.",
+                "acting": "driver:caught",
+                "next": "week_2z"
               }
             ]
           }
-        },
-        {
-          "id": "week_2b",
-          "steps": [
-            {
-              "who": "clerk",
-              "say": "Another case of beer!",
-              "acting": "furious"
-            }
-          ],
-          "next": "week_2z"
         },
         {
           "id": "week_2z",
@@ -1006,6 +998,9 @@
               "who": "extra1",
               "say": "Thank you.",
               "acting": "innocent, nod"
+            },
+            {
+              "flag": "ladyAsked"
             }
           ],
           "next": "bag"
@@ -1187,6 +1182,7 @@
             {
               "who": "officer",
               "say": "You said you didn't know her.",
+              "if": "ladyAsked",
               "acting": "driver:caught"
             },
             {
@@ -1279,7 +1275,14 @@
           "steps": [
             {
               "who": "driver",
+              "say": "Never seen her. She looks nice.",
+              "if": "!ladyAsked",
+              "acting": "innocent, shake, forcedSmile@nice"
+            },
+            {
+              "who": "driver",
               "say": "I told you, I don't know who that lady is-",
+              "if": "ladyAsked",
               "acting": "innocent, whoa, extra1:judgmental"
             },
             {
@@ -1487,10 +1490,10 @@
           "fork": {
             "choices": [
               {
-                "label": "In order of what?",
-                "say": "In order of what?",
-                "acting": "driver:proud",
-                "next": "open_4z"
+                "label": "How much mail is that?",
+                "say": "How much mail is that?",
+                "acting": "driver:ashamed",
+                "next": "open_4a"
               },
               {
                 "label": "Some of these are open",
@@ -1500,6 +1503,17 @@
               }
             ]
           }
+        },
+        {
+          "id": "open_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "About two hundred. I counted.",
+              "acting": "ashamed"
+            }
+          ],
+          "next": "open_4z"
         },
         {
           "id": "open_4b",
@@ -1566,6 +1580,11 @@
               "who": "driver",
               "say": "Ma.",
               "acting": "embarrassed, facepalm"
+            },
+            {
+              "who": "extra1",
+              "say": "Well, you do.",
+              "acting": "stubborn, chinUp"
             }
           ],
           "next": "both_3"
@@ -1604,11 +1623,6 @@
         {
           "id": "both_3z",
           "steps": [
-            {
-              "who": "extra1",
-              "say": "Well, you do.",
-              "acting": "stubborn, chinUp"
-            },
             {
               "do": "kneel"
             }
@@ -1676,7 +1690,14 @@
             {
               "who": "clerk",
               "say": "What about my beer?",
+              "if": "beerSaid",
               "acting": "resentful, cock"
+            },
+            {
+              "who": "clerk",
+              "say": "He took a case of beer! I got him on the camera!",
+              "if": "!beerSaid",
+              "acting": "furious, point, driver:caught@camera"
             }
           ],
           "next": "back_5"

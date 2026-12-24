@@ -1129,6 +1129,9 @@
               "who": "driver",
               "say": "She wants the car. She's been wanting it.",
               "acting": "resentful, chop"
+            },
+            {
+              "flag": "toldDaughter"
             }
           ],
           "next": "decide"
@@ -1482,6 +1485,7 @@
                 "label": "Is there family I can call?",
                 "next": "daughter",
                 "say": "Is there family I can call?",
+                "if": "!toldDaughter",
                 "acting": "driver:panicked"
               }
             ]

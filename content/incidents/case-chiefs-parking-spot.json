@@ -817,6 +817,9 @@
               "who": "driver",
               "say": "He's my brother-in-law! He's married to my sister! I was in the wedding!",
               "acting": "disbelief, chop@brother-in-law, proud@wedding"
+            },
+            {
+              "flag": "toldSister"
             }
           ],
           "next": "party"
@@ -1013,9 +1016,13 @@
               "who": "driver",
               "say": "Where's he gonna put it?",
               "acting": "furious"
+            },
+            {
+              "who": "officer",
+              "say": "And then you drove here."
             }
           ],
-          "next": "party_4"
+          "next": "party_3"
         },
         {
           "id": "party_3",
@@ -1244,11 +1251,13 @@
             {
               "who": "officer",
               "say": "Who's your sister?",
+              "if": "!toldSister",
               "acting": "driver:dreading"
             },
             {
               "who": "driver",
               "say": "She's married to the Chief. Don't call her.",
+              "if": "!toldSister",
               "acting": "whispering, begging@Don't call, noNo@Don't"
             }
           ],
@@ -1268,6 +1277,7 @@
               {
                 "label": "I'm pretty sure he knows, Gary",
                 "say": "I'm pretty sure he knows, Gary",
+                "if": "!toldSister",
                 "acting": "driver:dreading",
                 "next": "sister_4a"
               },

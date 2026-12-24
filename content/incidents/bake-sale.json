@@ -560,7 +560,7 @@
               "acting": "alarmed, stop, pizza:caught"
             }
           ],
-          "next": "who"
+          "next": "who_known"
         },
         {
           "id": "tenDollars",
@@ -644,7 +644,7 @@
               "acting": "irritated, beckon, forcedSmile@I'm the one"
             }
           ],
-          "next": "who"
+          "next": "who_known"
         },
         {
           "id": "offer",
@@ -725,6 +725,26 @@
             }
           ],
           "next": "who"
+        },
+        {
+          "id": "who_known",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. What's going on?",
+                "say": "Okay. What's going on?",
+                "acting": "clerk:resentful, driver:innocent",
+                "next": "who_1"
+              },
+              {
+                "label": "Is that what this is about? Cookies?",
+                "say": "Is that what this is about? Cookies?",
+                "acting": "clerk:resentful, driver:innocent",
+                "next": "who_1"
+              }
+            ]
+          }
         },
         {
           "id": "who",
@@ -1103,6 +1123,9 @@
               "who": "clerk",
               "say": "It's not your table.",
               "acting": "stubborn, pointDown"
+            },
+            {
+              "flag": "tenMinutes"
             }
           ],
           "next": "pack_2"
@@ -1464,9 +1487,14 @@
               "who": "driver",
               "say": "He said he can't wait.",
               "acting": "dreading"
+            },
+            {
+              "who": "officer",
+              "say": "Who did?",
+              "acting": "driver:resigned"
             }
           ],
-          "next": "secret"
+          "next": "tell_2"
         },
         {
           "id": "tell_2",
@@ -1858,6 +1886,7 @@
             {
               "who": "driver",
               "say": "I was going! I said ten minutes, I was gonna go!",
+              "if": "tenMinutes",
               "acting": "panicked, fling@I was going, pleading@gonna go"
             },
             {

@@ -437,6 +437,9 @@
               "who": "driver",
               "say": "No. No, mine's the Buick.",
               "acting": "confused"
+            },
+            {
+              "flag": "buickOnly"
             }
           ],
           "next": "main_2"
@@ -470,6 +473,7 @@
             "choices": [
               {
                 "label": "When was that?",
+                "if": "!buickOnly",
                 "say": "When was that?",
                 "acting": "driver:remembering",
                 "next": "main_3"

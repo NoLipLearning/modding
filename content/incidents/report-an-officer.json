@@ -755,6 +755,11 @@
               "who": "driver",
               "say": "I don't need his name! I'd know him anywhere!",
               "acting": "defiant, chop"
+            },
+            {
+              "who": "neighbor",
+              "say": "Would you?",
+              "acting": "skeptical, cock"
             }
           ],
           "next": "who_1"
@@ -771,8 +776,8 @@
                 "next": "who_1z"
               },
               {
-                "label": "Would you know him if you saw him?",
-                "say": "Would you know him if you saw him?",
+                "label": "What did they look like?",
+                "say": "What did they look like?",
                 "acting": "driver:furious",
                 "next": "who_1z"
               }
@@ -782,11 +787,6 @@
         {
           "id": "who_1z",
           "steps": [
-            {
-              "who": "neighbor",
-              "say": "Would you?",
-              "acting": "skeptical, cock"
-            },
             {
               "who": "driver",
               "say": "I'll never forget him! Big! Bigger than you! And mean!",

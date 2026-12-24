@@ -873,6 +873,10 @@
             {
               "who": "patron2",
               "say": "Is this gonna take long?"
+            },
+            {
+              "who": "officer",
+              "say": "Okay, you. Come over here and have a seat for me."
             }
           ],
           "next": "main_1"
@@ -1022,7 +1026,7 @@
               "acting": "caught, whoa@okay, roll@somebody's, sheepish@do you guys"
             }
           ],
-          "next": "saturday_3"
+          "next": "saturday_3z"
         },
         {
           "id": "saturday_3",
@@ -1053,7 +1057,7 @@
               "acting": "hurt"
             }
           ],
-          "next": "saturday_3z"
+          "next": "saturday_4"
         },
         {
           "id": "saturday_3z",
@@ -1065,7 +1069,7 @@
               "acting": "jealous, thisBig@big cooler, hurt@I bought, yelling@fucking cooler, fling@full of"
             }
           ],
-          "next": "saturday_4"
+          "next": "saturday_3"
         },
         {
           "id": "saturday_4",
@@ -1930,6 +1934,12 @@
               "who": "driver",
               "say": "Who am I gonna call? They were all on the fucking boat.",
               "acting": "hurt, openUp, sulking@boat"
+            },
+            {
+              "who": "otherMan",
+              "say": "Call Terry.",
+              "gap": 2,
+              "acting": "sheepish"
             }
           ],
           "next": "nobody_1"
@@ -1979,12 +1989,6 @@
         {
           "id": "nobody_1z",
           "steps": [
-            {
-              "who": "otherMan",
-              "say": "Call Terry.",
-              "gap": 2,
-              "acting": "sheepish"
-            },
             {
               "who": "driver",
               "say": "I'm not calling Terry.",

@@ -629,6 +629,9 @@
               "who": "driver",
               "say": "A shoe.",
               "acting": "deadpan"
+            },
+            {
+              "flag": "shoeSaid"
             }
           ],
           "next": "quiet_3"
@@ -1018,6 +1021,7 @@
               },
               {
                 "label": "Whose shoe is that?",
+                "if": "!shoeSaid",
                 "say": "Is that your shoe?",
                 "next": "shoe",
                 "acting": "driver:disappointed"
@@ -1054,6 +1058,11 @@
               "who": "jogger",
               "say": "He wouldn't let me throw it back.",
               "acting": "confused, openUp"
+            },
+            {
+              "who": "officer",
+              "say": "Is somebody waiting on you at home?",
+              "acting": "driver:evasive"
             }
           ],
           "next": "home"
@@ -1089,6 +1098,9 @@
               "who": "driver",
               "say": "She knows. It's where he'd be.",
               "acting": "remembering"
+            },
+            {
+              "flag": "daughterSaid"
             }
           ],
           "next": "home_3"
@@ -1226,6 +1238,18 @@
               "who": "driver",
               "say": "You didn't ask. You asked did I want sugar.",
               "acting": "resigned, deadpan@sugar"
+            },
+            {
+              "who": "officer",
+              "say": "Is somebody waiting on you at home?",
+              "if": "!daughterSaid",
+              "acting": "driver:evasive"
+            },
+            {
+              "who": "driver",
+              "say": "My daughter's called. I turned it off.",
+              "if": "!daughterSaid",
+              "acting": "ashamed"
             }
           ],
           "fork": {

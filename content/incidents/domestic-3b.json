@@ -723,6 +723,9 @@
               "who": "driver",
               "say": "Did Greg call you? Greg called you, right?",
               "acting": "suspicious, resentful@Greg called, cock"
+            },
+            {
+              "flag": "gregSaid"
             }
           ],
           "next": "greg_1"
@@ -2134,6 +2137,13 @@
             {
               "who": "driver",
               "say": "That it was Greg.",
+              "if": "gregSaid",
+              "acting": "embarrassed"
+            },
+            {
+              "who": "driver",
+              "say": "Nothing.",
+              "if": "!gregSaid",
               "acting": "embarrassed"
             }
           ],
