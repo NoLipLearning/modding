@@ -27,6 +27,7 @@ export const NEW_CALLS = [
   'real-ten-dollars-of-regular',
   'real-raccoon-flood',
   'real-eighty-dollar-ticket',
+  'real-drone-shoplifters',
 ] as const;
 
 export function twoOnCall(id: string, seed: number, driverMode?: DriverMode, flags: string[] = []): World {

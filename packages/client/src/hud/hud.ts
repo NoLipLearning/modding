@@ -1,3 +1,4 @@
+import { drawFpvHud, drawFpvKeys } from './fpvHud';
 import {
   BANDAGE_S,
   canBandage,
@@ -20,6 +21,7 @@ import {
   visibleCues,
   type Shift,
   type World,
+  type Frame,
 } from '@ci/sim';
 import { shownClock } from '../render/timeOfDay';
 import { drawWheel, drawWheelTip, type Wheel } from './wheel';
@@ -137,6 +139,8 @@ export type HudState = {
   camOff?: CamOffLook;
   /** The bodycam is switched off mid-call (a scene script): black, but what is said is still captioned. */
   dark?: boolean;
+  /** Flying the drone: its own readout instead of the bodycam's. `since`: seconds of the player's own flight. */
+  fpv?: { f: NonNullable<Frame['fpv']>; since: number };
   /** Out for the call and watching this partner's bodycam (plan O4). */
   watching?: string;
   /** Caption text size in pixels (settings). */
@@ -168,6 +172,19 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (s.camOff?.glitch) return drawStatic(ctx);
   if (s.dark) {
     drawCameraOff(ctx, w.scene?.later);
+    drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx, true);
+    return;
+  }
+  if (s.fpv) {
+    const k = s.keys ?? DEFAULT_KEYS;
+    drawFpvHud(ctx, s.fpv.f, w.t, true);
+    if (!s.paused)
+      drawFpvKeys(
+        ctx,
+        s.fpv.since,
+        (['forward', 'left', 'back', 'right'] as const).map((a) => keyLabel(k[a])).join(' '),
+        'SPACE',
+      );
     drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx, true);
     return;
   }

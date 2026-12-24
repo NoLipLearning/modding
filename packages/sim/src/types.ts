@@ -1,6 +1,7 @@
 import type { SceneState } from './scene';
 import type { OfficerJump } from './jump';
 import type { Critters } from './critters';
+import type { Fpv, FpvFrame } from './fpv';
 import type { K9Mode, K9Unit } from './k9';
 import type { Tossed } from './k9Find';
 import type { Wildcard } from './driver/wildcards';
@@ -724,6 +725,8 @@ export type Frame = {
   };
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */
   critters?: { up: number[]; dead: number[] };
+  /** The drone the officer is flying (see `fpv.ts`); gone once the goggles are off. */
+  fpv?: FpvFrame;
   ems?: {
     medics: {
       pos: Vec3;
@@ -1083,6 +1086,8 @@ export type World = {
   smoke?: import('./smoke').Smoke;
   /** The call's raccoons (see `critters.ts`); missing on a call without any. */
   critters?: Critters;
+  /** The drone call's flight and the two running from it (see `fpv.ts`). */
+  fpv?: Fpv;
   /** The K9 unit on a traffic stop (see `k9.ts`): undefined until decided, null when there is none. */
   k9?: K9Unit | null;
   /** An officer radioed for him, and what dispatch said; and what a runner threw (see `k9Find.ts`). */

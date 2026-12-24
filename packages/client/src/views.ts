@@ -42,6 +42,7 @@ import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
 import { createSpikeStrips, type SpikeStrips } from './render/spikeStrip';
 import { createFleetView } from './render/fleetDrone';
+import { createFpvDrone } from './render/fpvDrone';
 import { createFireDepartment } from './render/fireDepartment';
 import { CREW_LOOKS } from './render/fireCrewKit';
 import { createLitter } from './render/carryKit';
@@ -135,6 +136,8 @@ export type WorldViews = {
   /** Plan 13: an officer's punch, shove, hop or hands-on act, for their body (partners and the video). */
   officerAct(e: SimEvent): void;
   /** Draws officer `i` of the recording on body `h`, already put in place: moves, tools, face and voice. */
+  /** The drone call: after everybody is posed. `flown`: this picture is the drone's own. */
+  applyFpv(f: Frame, flown: boolean): void;
   drawOfficer(h: HumanView, i: number, o: Frame['officer'], f: Frame, recorded: boolean): void;
 };
 
@@ -480,6 +483,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   ];
   /** The K9 unit on a traffic stop: the dog and its handler, made on first sight. */
   let raccoons: RaccoonView | null = null;
+  /** The drone call's little racer and its nets. */
+  const racer = createFpvDrone(scene, (si) => (si ? extras[si - 1] : driver));
   let k9Dog: DogView | null = null;
   /** A runner's pants between his ankles and the dog's teeth: wide at the ankles, a twist at the mouth. */
   const pull = new THREE.Mesh(
@@ -825,6 +830,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         return h;
       });
     },
+    applyFpv: (f, flown) => racer.apply(f.fpv, flown),
     drawOfficer,
     officerAct(e) {
       attention.note(e);

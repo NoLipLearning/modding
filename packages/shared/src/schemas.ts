@@ -847,6 +847,39 @@ export const IncidentSchema = z
       })
       .strict()
       .optional(),
+    /**
+     * The officer starts with the drone goggles on (see sim `fpv.ts`): a set flight round two runners, then the
+     * player flies it. The runners are the main suspect and the first extra, both on foot and unarmed.
+     * `tour`: lines at set seconds of the first flight. The rest are said when their moment comes, in any
+     * order. `loot`: what each has in the bag, a piece falls out at every close pass. Flags raised:
+     * `fpvFly` (your turn), `fpvDone` (goggles off), `droneLost`, `drones3`, `allDropped`, `bothNetted`, `batteryDead`.
+     */
+    fpv: z
+      .object({
+        tour: z.array(
+          z
+            .object({
+              at: z.number(),
+              who: z.enum(['officer', 'dispatch', 'driver', 'extra1']),
+              text: z.string(),
+            })
+            .strict(),
+        ),
+        swipe: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        hide: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        swat: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        netted: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        help: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+        net: z.array(z.string()).min(1),
+        crash: z.array(z.string()).min(1),
+        spare: z.array(z.string()).min(1),
+        done: z
+          .object({ dropped: z.array(z.string()), battery: z.array(z.string()), netted: z.array(z.string()) })
+          .strict(),
+        loot: z.object({ driver: z.array(z.string()).min(1), extra1: z.array(z.string()).min(1) }).strict(),
+      })
+      .strict()
+      .optional(),
     /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
     place: z.string().optional(),
     /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */

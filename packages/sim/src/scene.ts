@@ -1,3 +1,4 @@
+import { fpvFlying, fpvLines } from './fpv';
 import { bigTake, holdStill } from './dialogue/takes';
 import {
   dist2d,
@@ -444,6 +445,9 @@ export function sceneAhead(w: World): SpokenEvent[] {
   const s = w.scene;
   const scenes = w.incident.scenes;
   if (!s || !scenes?.length) return [];
+  // In the air anything can be next, so all of the flight's short lines are made ready.
+  if (fpvFlying(w))
+    return fpvLines(w.incident.fpv!).map(([who, text]) => ({ ...lineFor(who, text), t: w.t }) as SpokenEvent);
   const out: SpokenEvent[] = [];
   const add = (who: string, say: string | string[], take?: number) => {
     for (const raw of Array.isArray(say) ? say : [say])
