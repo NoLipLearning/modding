@@ -5,7 +5,7 @@ import type { World } from './types';
 
 /**
  * Everybody who is not a suspect or a bystander: the ambulance crew, the fire department, the dog's
- * handler and people walking by. Each has its own state (`Medic`, `FireMan`, ...), so their faces and
+ * handler, people walking by, and the officers themselves as anybody else sees them. Each has its own state (`Medic`, `FireMan`, ...), so their faces and
  * gestures are kept here, by name, in the same `StageBody` a suspect has. Everything that pulls a face
  * or does a beat (`stage.ts`) finds them through this file. A new kind of person needs a line in
  * `othersIn` and what they feel in `othersActing.ts`, and has the lot.
@@ -17,6 +17,8 @@ export type OtherBody = StageBody & {
   turn?: number;
   /** The hands that are free to talk with just now. */
   hands?: FreeArms;
+  /** An officer's health when last looked at: less now, and it hurts. */
+  hp?: number;
   /** A face waiting for the one before it to be seen. */
   next?: { name: FaceName; until: number };
 };
@@ -25,6 +27,7 @@ export type Other = { who: string; pos: Vec3; up: boolean };
 export const medicWho = (i: number): string => `medic:${i}`;
 export const fireWho = (i: number): string => `fire:${i}`;
 export const walkerWho = (i: number): string => `walker:${i}`;
+export const officerWho = (i: number): string => `officer:${i}`;
 export const HANDLER = 'handler';
 
 /** All of them who are out where they can be seen. */
@@ -42,10 +45,11 @@ export function othersIn(world: World): Other[] {
       ? [{ who: HANDLER, pos: k.handler.pos, up: true }]
       : []),
     ...world.walkers.map((w, i) => ({ who: walkerWho(i), pos: w.pos, up: !w.down })),
+    ...world.officers.map((o, i) => ({ who: officerWho(i), pos: o.pos, up: o.alive && !o.down })),
   ];
 }
 
-const KNOWN = /^(medic:|fire:|walker:|handler$)/;
+const KNOWN = /^(medic:|fire:|walker:|officer:|handler$)/;
 export const otherOf = (world: World, who: string): Other | undefined =>
   KNOWN.test(who) ? othersIn(world).find((o) => o.who === who) : undefined;
 

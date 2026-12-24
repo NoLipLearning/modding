@@ -12,7 +12,7 @@ import {
   type Freeze,
   type VideoPlan,
 } from '@ci/director';
-import { callLooks, darkAt, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
+import { callLooks, darkAt, headlineFor, type Frame, type Recording, type Review } from '@ci/sim';
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { smokeSeen } from '../render/smokeEye';
 import { createFleetSound } from '../audio/fleetSound';
@@ -34,7 +34,7 @@ import type { GameRenderer } from '../render/renderer';
 import type { ChestRig } from '../render/viewmodel';
 import { camOffClockAt, camOffLook, type CamOffLook } from '../render/camOff';
 import type { Gore } from '../render/gore';
-import { downPose, officerPose, shaking, type WorldViews } from '../views';
+import type { WorldViews } from '../views';
 import { createVideoControls } from '../ui/videoControls';
 import { frameAt, frameIndex, shotFrame } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
@@ -1039,21 +1039,7 @@ export function createVideoPlayer(d: VideoDeps) {
       if (wide) {
         off.root.position.set(fo.pos.x, fo.pos.y, fo.pos.z);
         off.root.rotation.y = fo.yaw + Math.PI;
-        if (fo.seated) off.applyPose(POSES.sit);
-        else
-          off.applyLivePose(fo.alive ? officerPose(fo) : downPose(fo.tased), {
-            ...shaking(fo.tased),
-            t: f.t,
-            x: fo.pos.x,
-            z: fo.pos.z,
-            yaw: fo.yaw + Math.PI,
-            lookAt: null,
-            armsHeld: fo.weapon !== 0,
-          });
-        off.gun.visible = fo.alive && !fo.seated && fo.weapon !== 0;
-        off.tools.set(fo.weapon, fo.recoil, f.t, true, fo.lg);
-        off.update(f.t);
-        d.views.officerFace(off, fo === f.officer ? 0 : 1 + (f.others?.indexOf(fo) ?? -1), fo);
+        d.views.drawOfficer(off, fo === f.officer ? 0 : 1 + (f.others?.indexOf(fo) ?? -1), fo, f, true);
       }
     }
     d.views.level.strobe(t);

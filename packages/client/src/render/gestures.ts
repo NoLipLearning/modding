@@ -1,4 +1,5 @@
 import type { BeatName, HandName } from '@ci/shared';
+import { ORDER_HANDS } from '@ci/sim';
 import { follow, roll, slopes, spring, type Curve } from './handMath';
 import { POSES } from './handPoses';
 import { POSE_N } from './handRig';
@@ -328,31 +329,6 @@ const BEAT_HANDS: Partial<Record<BeatName, GestureId>> = {
   paper: 'ticket',
 };
 
-const ORDER_HANDS: Record<string, GestureId> = {
-  license: 'handOut',
-  ticket: 'ticket',
-  stop: 'stop',
-  hands: 'handsUp',
-  getBack: 'stop',
-  leave: 'shoo',
-  drop: 'dropIt',
-  engine: 'keyTwist',
-  wheel: 'wheel',
-  comeHere: 'beckon',
-  walkback: 'beckon',
-  out: 'pointAway',
-  turn: 'turnRound',
-  knees: 'pointDown',
-  ground: 'pointDown',
-  behind: 'crossWrists',
-  calm: 'easyNow',
-  explain: 'count',
-  warn: 'wag',
-  arrest: 'crossWrists',
-  sobriety: 'followFinger',
-  whose: 'point',
-  weapons: 'self',
-};
 /** Which gesture an officer command shows (left hand while the gun is up). */
 export const commandGesture = (id: string): GestureId | null =>
   Object.hasOwn(ORDER_HANDS, id) ? ORDER_HANDS[id]! : null;
