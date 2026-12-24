@@ -14,6 +14,7 @@ import {
   BODY_SCALE,
   CAR_ROOF,
   hipHeight,
+  POSE_KEYS,
   RIG,
   type Joint,
   type JointName,
@@ -40,6 +41,7 @@ const _torn = new THREE.Vector3();
 const _tornB = new THREE.Vector3();
 import { createLife, type LifeInput } from './life';
 import { armClear, clearArms } from './armClear';
+import { bagHold, clearBag } from './bagClear';
 import { createFold } from './foldArms';
 import { HELD_AT, HELD_SIZE, WHEEL_WRISTS } from './grips';
 import { createPersonHands, FEM, type HandUse } from './personHands';
@@ -628,6 +630,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     return ends;
   };
   const shoulderAt = new THREE.Vector3();
+  const hipsAt = new THREE.Vector3();
+  const wallOut = new THREE.Vector3();
   const chestTurn = new THREE.Quaternion();
   /** What is solid round here, for the arms: worked out once a picture. */
   let nearby: ReturnType<typeof solidsBy> = [];
@@ -642,6 +646,28 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (d) out.applyQuaternion(chestTurn);
       return d / BODY_SCALE;
     };
+  };
+  const R_ELBOW = POSE_KEYS.indexOf('elR');
+  const bag = bagHold();
+  /** A bag in the hand is carried clear of the body: never while they lie, or with a gun out instead. */
+  const clearHung = (t: number, raised: number) => {
+    const hung = gun.visible || knife.visible ? undefined : carry.hanging();
+    if (hung) {
+      R.sh.updateWorldMatrix(true, false);
+      const up = shoulderAt.setFromMatrixPosition(R.sh.matrixWorld).y - hips.getWorldPosition(hipsAt).y;
+      if (up > 0.15) {
+        const wall = nearby.length
+          ? (p: THREE.Vector3) =>
+              deepIn(nearby, p, shoulderAt.setFromMatrixPosition(R.sh.matrixWorld), 0.01, wallOut)
+          : undefined;
+        const depth = (part: JointName, p: THREE.Vector3) => sculpt.depth(part, p);
+        clearBag({ shoulder: R.sh, elbow: R.el }, hung.spot, hung.shell, pivots, root, depth, groundY, wall, hung.rest, bag, t, raised, hung.hugged); // prettier-ignore
+        return true;
+      }
+    }
+    bag.t = -1;
+    bag.carrier = null;
+    return false;
   };
   const tip = createTip();
   const tipHeld = (t: number) => {
@@ -1067,7 +1093,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         },
         mine,
       );
-      carry.update(t);
+      carry.update(t, bag.carrier ?? undefined);
       face.sync(); // a wound on the head takes the face with it
       for (const f of flying) {
         const dt = Math.min(Math.max(t - f.last, 0), 0.1);
@@ -1095,6 +1121,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (!ragdoll) {
         crossover(t, FALL_S, skel.root.p);
       }
+      bag.t = -1;
+      bag.carrier = null;
       life.reset();
       doing = undefined;
       if (pen) pen.visible = false;
@@ -1154,7 +1182,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         fold.apply([L, R], folded, [!!f.fingers?.[0], !!f.fingers?.[1]], f.t);
         clearArms(pivots, variant, apart(f.t) ? [] : propCorners(), around, f.t, wallsHere());
         offFloor(false);
-        tipHeld(f.t);
+        if (clearHung(f.t, THREE.MathUtils.smoothstep(-(a[R_ELBOW] ?? 0), 0.7, 1)))
+          held.quaternion.identity();
+        else tipHeld(f.t);
       };
       steps.pose(hips, legs);
       if (!f.acting) {
