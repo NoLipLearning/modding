@@ -35,7 +35,7 @@ const pad = (k: PartKit, [x, y, z]: readonly [number, number, number], turn: num
     .box(0xf4f2ea, [0.1, 0.135, 0.012], [x, y, z], [0, 0, turn])
     .box(0xe0671c, [0.055, 0.085, 0.016], [x, y, z], [0, 0, turn]);
 
-/** Things in the right fist: +z points out along the arm, +y is up when the forearm is level. */
+/** Things in the right hand: +z points out along the arm, +y is up when the forearm is level (grips.ts has the hold). */
 export const MEDIC_HOLDS: Record<string, () => THREE.Group> = {
   penlight: () =>
     new PartKit()
@@ -82,7 +82,7 @@ export const MEDIC_HOLDS: Record<string, () => THREE.Group> = {
   /** One of the sticky pads of the defibrillator, its wire trailing. */
   defibPad: () =>
     pad(new PartKit(), [0.02, -0.02, 0.1], 0)
-      .tube(0x2a2d34, [0.005, 0.005, 0.3], [0.02, -0.03, -0.1], [H - 0.3, 0, 0], 5)
+      .tube(0x2a2d34, [0.005, 0.005, 0.22], [0.17, -0.01, 0.105], [0.05, 0, H - 0.25], 5)
       .build('hold:defibPad'),
   /** The oxygen mask, on its way to somebody's face. */
   oxygen: () =>
@@ -93,13 +93,13 @@ export const MEDIC_HOLDS: Record<string, () => THREE.Group> = {
         [0.1, -0.02, 0.1],
       )
       .tube(0x3f9a5c, [0.018, 0.022, 0.04], [0.1, -0.02, 0.02], [H, 0, 0], 10)
-      .tube(0xd6e6ee, [0.006, 0.006, 0.4], [0.1, -0.12, -0.12], [0.8, 0, 0], 5)
+      .tube(0xd6e6ee, [0.006, 0.006, 0.36], [0.1, 0.14, -0.08], [-0.45, 0, 0], 5)
       .build('hold:oxygen'),
   /** The sheet, still folded, across both hands. */
   sheet: () =>
     new PartKit()
-      .box(0xf1efe8, [0.46, 0.05, 0.24], [0.16, 0.01, 0.1])
-      .box(0xdedbd0, [0.47, 0.006, 0.245], [0.16, 0.018, 0.1])
+      .box(0xf1efe8, [0.46, 0.036, 0.24], [0.16, 0.003, 0.1])
+      .box(0xdedbd0, [0.47, 0.006, 0.245], [0.16, 0.008, 0.1])
       .box(0xf1efe8, [0.44, 0.2, 0.02], [0.16, -0.1, 0.2], [0.12, 0, 0])
       .build('hold:sheet'),
   medicBoard: () => {
@@ -112,22 +112,30 @@ export const MEDIC_HOLDS: Record<string, () => THREE.Group> = {
     return k.build('hold:medicBoard');
   },
   /** A bag of fluid held up by its corner, its line hanging down. */
-  drip: () =>
-    new PartKit()
+  drip: () => {
+    const g = new PartKit()
       .add(clear(0xcfe6f2, 0.7), new THREE.BoxGeometry(0.14, 0.045, 0.22), [0, -0.17, 0.0])
       .box(0xf6f6f2, [0.1, 0.05, 0.07], [0, -0.17, 0.01])
       .box(0x2f5fa8, [0.08, 0.052, 0.018], [0, -0.17, 0.01])
-      .tube(0x2a2d34, [0.008, 0.008, 0.18], [0, -0.09, 0.11], [0, 0, 0], 6)
+      .tube(0x2a2d34, [0.02, 0.02, 0.2], [0, -0.09, 0.11], [0, 0, 0], 8)
+      .tube(0x2f5fa8, [0.045, 0.045, 0.03], [0, 0.005, 0.11], [0, 0, 0], 10)
       .tube(0xe8eef2, [0.012, 0.012, 0.06], [0, -0.17, -0.14], [H, 0, 0], 6)
-      .tube(0xd6e6ee, [0.006, 0.006, 0.5], [0, -0.2, -0.4], [H + 0.12, 0, 0], 5)
-      .build('hold:drip'),
+      .tube(0xd6e6ee, [0.006, 0.006, 0.44], [0, -0.196, -0.37], [H + 0.12, 0, 0], 5)
+      .build('hold:drip');
+    // Built lying along the arm: stood up, it hangs from its hook, which lies along +x.
+    g.children.forEach((c) => (c as THREE.Mesh).geometry.rotateX(-H).rotateY(-H));
+    return g;
+  },
   /** The jump bag, hanging from the fist at their side. */
   jumpBag: () => {
     const k = bag(new PartKit(), -0.27);
-    for (const s of [-1, 1]) k.add(paint(0x1c1c20), new THREE.TorusGeometry(0.11, 0.012, 5, 12, Math.PI), [s * 0.03, -0.13, 0], [0, H, 0]); // prettier-ignore
+    for (const s of [-1, 1]) k.add(paint(0x1c1c20), new THREE.TorusGeometry(0.11, 0.012, 5, 12, Math.PI), [s * 0.01, -0.13, 0], [0, H, 0]); // prettier-ignore
+    k.tube(0x1c1c20, [0.026, 0.026, 0.2], [0, -0.024, 0], [H, 0, 0], 8);
+    // The wrap's rubber ends, where the thumb rests.
+    for (const z of [-0.085, 0.085]) k.tube(0x3a3e46, [0.045, 0.045, 0.03], [0, -0.024, z], [H, 0, 0], 10);
     const g = k.build('hold:jumpBag');
-    // Built standing up; the arm hangs, so down is out along it.
-    g.children.forEach((c) => (c as THREE.Mesh).geometry.rotateX(-H));
+    // Its long way, and its handles, along +x.
+    g.children.forEach((c) => (c as THREE.Mesh).geometry.rotateY(H));
     return g;
   },
 };

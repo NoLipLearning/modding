@@ -277,4 +277,23 @@ export const GRIPS: Partial<Record<string, Grip>> = {
   // By the end of its grip, at arm's length.
   pinchedPistol: { as: 'card', thick: 0.034, mid: [-0.062, 0, 0.1], fingers: [0, 0, -1] },
   pen: { as: 'pen', mid: [0, 0.04, 0], size: 1.2 },
+  // The ambulance crew's (medicKit.ts): built with +z out along the arm.
+  penlight: { as: 'pen', mid: [0, 0.03, 0.05], thumb: [0, 0, 1], fingers: [0, 1, 0] },
+  narcan: { as: 'pen', mid: [0, 0.02, 0.06], thumb: [0, 0, 1], fingers: [0, 1, 0] },
+  oxygen: { as: 'pen', mid: [0.1, -0.02, 0.02], thumb: [0, 0, 1], fingers: [0, 1, 0] },
+  gauze: { as: 'bar', r: 0.048, mid: [0, 0, 0.06], thumb: [1, 0, 0], size: 0.95 },
+  bagMask: { as: 'bar', r: 0.088, mid: [0.14, 0.02, 0.02], size: 0.8, both: true },
+  // By its edge, the sticky side down.
+  defibPad: { as: 'card', thick: 0.016, mid: [0.02, -0.06, 0.108], thumb: [0, 0, -1], fingers: [0, 1, 0] },
+  sheet: { as: 'card', thick: 0.036, mid: [-0.03, -0.015, 0], fingers: [0, 0, 1], size: 0.75, both: true },
+  medicBoard: {
+    as: 'card',
+    thick: 0.018,
+    mid: [0.05, 0.006, 0.008],
+    thumb: [0, 0.955, -0.296],
+    fingers: [0, 0.296, 0.955],
+  },
+  // By the hook it hangs from; the bag by its handles.
+  drip: { as: 'bar', r: 0.02, mid: [-0.08, 0.11, 0], thumb: [1, 0, 0], fingers: [0, 1, 0], hangs: true },
+  jumpBag: { as: 'bar', r: 0.026, mid: [0, -0.024, 0], thumb: [1, 0, 0], fingers: [0, -1, 0], hangs: true },
 };
