@@ -16,7 +16,7 @@ const SPLASH_R = 1;
 
 export function cutsOf(f: Frame | null | undefined): Cut[] {
   return (f?.fireCrew?.jets ?? [])
-    .filter((j) => HOSE_MEN.includes(j.man))
+    .filter((j) => HOSE_MEN.includes(j.man) || j.man >= 20)
     .flatMap((j) => {
       const p = Array.from({ length: PIECES + 1 }, (_, k) => jetAt(j, (j.t * k) / PIECES));
       const end = p[PIECES]!;

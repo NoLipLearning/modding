@@ -2,6 +2,8 @@ import type { Vec3 } from '@ci/shared';
 import { ahead, standable } from './emsCrew';
 import { BIT, douseLines, lay, updateLines } from './fireLines';
 import { FUEL_SIZE, fuelOf, groundBurns, seatOn, solids, walled, type Fuel } from './fuel';
+import { knockMan } from './fireCrew';
+import { douseWays, updateSpread } from './fireWays';
 import { findPath } from './nav';
 import { pointInBox } from './raycastTags';
 import { DT, type World } from './types';
@@ -131,6 +133,7 @@ export function lightFire(
 /** Water (or foam) landing at `x, z`: `much` is how much of a fire's heat it takes, dead on. */
 export function douse(world: World, x: number, z: number, much: number): void {
   douseLines(world, x, z, much);
+  douseWays(world, x, z);
   for (const f of world.fires ?? []) {
     const off = Math.hypot(f.x - x, f.z - z) - f.size;
     if (off > 0.7 || !burning(f)) continue;
@@ -205,6 +208,7 @@ export function runLine(world: World, f: Fire, to: Vec3, then: 'engine' | number
 
 /** One fire having a go at whatever is next to it. */
 function creep(world: World, f: Fire): void {
+  if (world.fireWays && world.fireWays.spread !== 'line') return;
   const kin = family(world, f);
   const root = f.root ?? f.id;
   const from = kin.find((o) => o.id === root) ?? f;
@@ -324,6 +328,7 @@ export function updateFires(world: World): void {
     }
   }
   scripted(world);
+  updateSpread(world, (i, from) => knockMan(world, i, from));
   updateLines(world, (l) => {
     if (l.to === 'engine') return;
     const want = w.wants?.[l.to];

@@ -682,6 +682,8 @@ export type Frame = {
     out?: number;
     own?: true;
   }[];
+  /** Preview only: other ways to spread and to fight (`fireWays.ts`). */
+  fireWays?: import('./fireWays').WaysFrame;
   /** Fire running along the ground (`fireLines.ts`): x, z and how high it burns, over and over. */
   fireLines?: number[];
   /**
@@ -690,7 +692,7 @@ export type Frame = {
    */
   fireCrew?: {
     crew: number;
-    men: { i: number; x: number; z: number; yaw: number; act: CrewAct; for: number }[];
+    men: { i: number; x: number; z: number; yaw: number; act: CrewAct; for: number; y?: number }[];
     /** Water in the air: whose nozzle, how it leaves it, how long it flies and whether it ends on the ground. */
     jets: (Jet & { man: number; t: number; hit?: true })[];
   };
@@ -974,6 +976,7 @@ export type World = {
   /** Things alight or smoking, what has been shot at, and the fire department once it is called. */
   fires?: Fire[];
   fireLines?: import('./fireLines').FireLine[];
+  fireWays?: import('./fireWays').FireWays;
   fireWatch?: FireWatch;
   fireCrew?: FireCrew;
   smoke?: import('./smoke').Smoke;

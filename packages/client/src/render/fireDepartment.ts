@@ -20,6 +20,7 @@ import { createHumanView, type HumanView } from './humanView';
 import { createBloodSplats } from './bloodSplats';
 import { LIQUID, liquidMaterial, splashBlobs, splashStreak } from './liquid';
 import { createFireTrail } from './fireTrail';
+import { createWaysView } from './fireWaysView';
 import { createPuffs } from './smokePuffs';
 import { cutsOf, type Cut } from './waterCuts';
 import { paint } from './partKit';
@@ -180,12 +181,15 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
   });
 
   const trail = createFireTrail(scene);
+  const ways = createWaysView(scene);
   let cuts: Cut[] = [];
 
+  /** Preview only: less smoke, to see the idea. */
+  let thin = 1;
   const owed: Record<string, number> = {};
   /** How many of something to make now, at `rate` a second. */
   const due = (key: string, rate: number, dt: number): number => {
-    const n = (owed[key] ?? 0) + rate * dt;
+    const n = (owed[key] ?? 0) + rate * dt * (/^[swh]\d|trail/.test(key) ? thin : 1);
     const whole = Math.floor(n);
     owed[key] = n - whole;
     return whole;
@@ -247,7 +251,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const near = Math.hypot(x.x - eye.x, x.z - eye.z) < 60;
       const alight = x.out === undefined ? 1 : Math.max(0, 1 - x.out / (DIE_S * 0.5));
       if (x.out === undefined || x.out < 20) hot ??= x;
-      if (x.own) draw.group.visible = false;
+      const b = f.fireWays?.sheet;
+      if (x.own || (b && b.down > 0.6 && Math.hypot(x.x - b.x, x.z - b.z) < 1.9)) draw.group.visible = false;
       else {
         const size = x.size * 0.8;
         scorch.position.set(x.x, 0.014, x.z);
@@ -317,11 +322,13 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
 
   /** The fire that runs: flames all along it, and smoke coming off it. */
   function drawTrail(f: Frame, dt: number): void {
-    trail.draw(f.fireLines, f.t, cuts);
-    const bits = (f.fireLines?.length ?? 0) / 3;
+    const line = [...(f.fireLines ?? []), ...(f.fireWays?.bits ?? [])];
+    trail.draw(line, f.t, cuts);
+    ways.draw(f);
+    const bits = line.length / 3;
     for (let n = bits ? due('trail', Math.min(7, bits * 0.5), dt) : 0; n > 0; n--) {
       const k = Math.floor(rnd() * bits) * 3;
-      puffs.add(f.fireLines![k]! + spread(0.2), 0.7, f.fireLines![k + 1]! + spread(0.2), {
+      puffs.add(line[k]! + spread(0.2), 0.7, line[k + 1]! + spread(0.2), {
         up: 1.6,
         vx: spread(0.4),
         vz: spread(0.4),
@@ -376,6 +383,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
         slot: fireSlot(i),
         open,
       });
+      if (m.y) h.root.position.y = m.y;
       if (dt <= 0) return;
       if (legs && grid && !grid.dry && grid.depthAt(m.x, m.z) > 0.006)
         for (let n = due(`f${i}`, 5, dt); n > 0; n--) {
@@ -418,7 +426,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
     const car = f.cars?.find((x) => x.engine);
     hoses.forEach((hose, n) => {
       const m = f.fireCrew?.men.find((x) => x.i === HOSE_MEN[n]);
-      hose.mesh.visible = hose.nozzle.visible = !!m && m.act !== 'down';
+      hose.mesh.visible = hose.nozzle.visible =
+        !!m && m.act !== 'down' && !f.fireWays?.sheet && !f.fireCrew?.jets.some((x) => x.man >= 20);
       if (!m || !hose.mesh.visible) return;
       const [s, c] = [Math.sin(m.yaw), Math.cos(m.yaw)];
       const low = m.act === 'fallen' || m.act === 'tased' || m.act === 'getUp';
@@ -474,8 +483,9 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
     const spot = hot ?? f.fires?.[0];
     if (c?.jets.length && spot) layGrid(spot.x, spot.z);
     for (const j of c?.jets ?? []) {
-      if (!HOSE_MEN.includes(j.man)) continue;
-      const count = due(`j${j.man}`, RATE, dt);
+      const gun = j.man >= 20;
+      if (f.fireWays?.foamy || (!HOSE_MEN.includes(j.man) && !gun)) continue;
+      const count = due(`j${j.man}`, gun ? 60 : RATE, dt);
       for (let n = 0; n < count; n++) {
         // Spread over the frame, so the stream is even at any frame rate.
         const back = ((n + rnd()) / count) * dt;
@@ -488,7 +498,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
           j.vx * w + spread(0.25),
           j.vy * w - 9.8 * back + spread(0.25),
           j.vz * w + spread(0.25),
-          0.034 + rnd() * 0.022,
+          gun ? 0.085 + rnd() * 0.05 : 0.034 + rnd() * 0.022,
           j.hit ? j.t - back : undefined,
         );
       }
@@ -522,6 +532,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
         return;
       }
       cuts = cutsOf(f);
+      thin = f.fireWays ? 0.22 : 1;
       drawFires(f, dt, eye);
       drawTrail(f, dt);
       drawCrew(f, dt);

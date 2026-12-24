@@ -1,0 +1,178 @@
+import * as THREE from 'three';
+import { jetAt, type Frame } from '@ci/sim';
+import { HOT, lump } from './flames';
+import { buildHold } from './carryKit';
+import { toon } from './style';
+
+/** Preview only: how the other ways to spread and to fight look (`fireWays.ts` in the rules). */
+const FOAM = 700;
+const EMBER = 160;
+const N = 14;
+const rnd = (i: number, k: number) => {
+  const v = Math.sin(i * 91.7 + k * 233.1) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+export function createWaysView(scene: THREE.Object3D) {
+  const foam = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(1, 2),
+    toon(0xf6f8fb, { smooth: true, emissive: 0x3c4046 }),
+    FOAM,
+  );
+  const flame = new THREE.InstancedMesh(
+    lump(),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
+    EMBER,
+  );
+  flame.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(EMBER * 3).fill(1), 3);
+  const tyres = Array.from({ length: 5 }, () => {
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(
+      new THREE.TorusGeometry(0.27, 0.115, 10, 20).rotateY(Math.PI / 2),
+      toon(0x1d1c1e),
+    );
+    m.castShadow = true;
+    g.add(m);
+    scene.add(g);
+    return g;
+  });
+  for (const m of [foam, flame]) {
+    m.frustumCulled = false;
+    m.count = 0;
+    scene.add(m);
+  }
+  foam.castShadow = foam.receiveShadow = true;
+  // The blanket: a cloth of N by N squares, silver on top.
+  const cloth = new THREE.PlaneGeometry(1, 1, N, N);
+  const c2 = document.createElement('canvas');
+  c2.width = c2.height = 256;
+  const g2 = c2.getContext('2d')!;
+  g2.fillStyle = '#f4ece0';
+  g2.fillRect(0, 0, 256, 256);
+  g2.fillStyle = 'rgba(205,40,35,0.55)';
+  for (let k = 0; k < 256; k += 64) {
+    g2.fillRect(k, 0, 32, 256);
+    g2.fillRect(0, k, 256, 32);
+  }
+  const check = new THREE.CanvasTexture(c2);
+  check.colorSpace = THREE.SRGBColorSpace;
+  const sheet = new THREE.Mesh(cloth, toon(0xffffff, { side: THREE.DoubleSide, map: check }));
+  sheet.castShadow = true;
+  sheet.frustumCulled = false;
+  sheet.visible = false;
+  const gun = buildHold('fireNozzle')!;
+  gun.scale.setScalar(3);
+  gun.rotation.order = 'YXZ';
+  gun.visible = false;
+  scene.add(sheet, gun);
+  const mat = new THREE.Matrix4();
+  const at = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+  const s = new THREE.Vector3();
+  const e = new THREE.Euler();
+  const tint = new THREE.Color();
+
+  return {
+    draw(f: Frame) {
+      const w = f.fireWays;
+      if (!w) return;
+      const t = f.t;
+      let n = 0;
+      const ball = (x: number, y: number, z: number, r: number, flat = 1) => {
+        if (n < FOAM)
+          foam.setMatrixAt(n++, mat.compose(at.set(x, y, z), q.identity(), s.set(r, r * flat, r)));
+      };
+      for (let i = 0; i < w.foam.length; i += 3) {
+        const [x, z, r] = [w.foam[i]!, w.foam[i + 1]!, w.foam[i + 2]!];
+        const wob = 1 + 0.03 * Math.sin(t * 2 + i);
+        ball(x, r * 0.12, z, r * 0.75 * wob, 0.8);
+        for (let k = 0; k < 4; k++) {
+          const a = k * 1.57 + rnd(i, 9) * 6;
+          ball(
+            x + Math.cos(a) * r * 0.42,
+            r * (0.15 + 0.3 * rnd(i, k)),
+            z + Math.sin(a) * r * 0.42,
+            r * (0.34 + 0.2 * rnd(i, k + 5)) * wob,
+          );
+        }
+      }
+      if (w.foamy)
+        for (const j of f.fireCrew?.jets ?? [])
+          if (j.man < 6)
+            for (let k = 0; k < 26; k++) {
+              const u = (((k + t * 26) / 26) % 1) * j.t;
+              const p = jetAt(j, u);
+              const r = 0.07 + (u / j.t) * 0.2 * (0.6 + 0.6 * rnd(k, 1));
+              ball(p.x + (rnd(k, 2) - 0.5) * r, p.y + (rnd(k, 3) - 0.5) * r, p.z + (rnd(k, 4) - 0.5) * r, r);
+            }
+      foam.count = n;
+      foam.instanceMatrix.needsUpdate = true;
+
+      n = 0;
+      const lick = (x: number, y: number, z: number, big: number, i: number, tall = 1) => {
+        for (let k = 0; k < 5 && n < EMBER; k++) {
+          const u = (t * 1.9 + rnd(i * 5 + k, 1)) % 1;
+          const r = big * (0.55 + 0.4 * rnd(i * 5 + k, 2)) * (1 - u) ** 0.7;
+          at.set(
+            x + (rnd(i * 5 + k, 3) - 0.5) * big * 0.5,
+            y + u * big * tall,
+            z + (rnd(i * 5 + k, 4) - 0.5) * big * 0.5,
+          );
+          mat.compose(at, q.setFromEuler(e.set(0, k, 0)), s.set(r, r * (1 + u), r));
+          flame.setMatrixAt(n, mat);
+          const c = Math.min(HOT.length - 1.001, 0.8 + u * 4);
+          flame.setColorAt(n++, tint.copy(HOT[Math.floor(c)]!));
+        }
+      };
+      w.embers.forEach((x, i) => lick(x.x, x.y, x.z, x.big, i));
+      tyres.forEach((g, i) => {
+        const o = w.tyres[i];
+        g.visible = !!o;
+        if (!o) return;
+        g.position.set(o.x, 0.385 + Math.abs(Math.sin(o.roll * 0.7)) * 0.1 * Math.min(1, o.speed / 3), o.z);
+        g.rotation.order = 'YXZ';
+        g.rotation.set(0, o.yaw, Math.sin(t * 5) * 0.12 + Math.max(0, 1 - o.speed) * 1.3);
+        g.children[0]!.rotation.x = o.roll;
+        lick(o.x, 0.5, o.z, 0.75, 40 + i, 1.3);
+        lick(o.x - Math.sin(o.yaw) * 0.35, 0.35, o.z - Math.cos(o.yaw) * 0.35, 0.6, 50 + i);
+      });
+      flame.count = n;
+      flame.instanceMatrix.needsUpdate = flame.instanceColor!.needsUpdate = true;
+
+      const b = w.sheet;
+      sheet.visible = !!b;
+      if (b) {
+        const p = cloth.attributes.position!;
+        const [sn, cs] = [Math.sin(b.yaw), Math.cos(b.yaw)];
+        const under = f.fires?.find((x) => x.out === undefined && Math.hypot(x.x - b.x, x.z - b.z) < 1.2);
+        for (let i = 0; i < p.count; i++) {
+          const u = ((i % (N + 1)) / N) * 2 - 1;
+          const v = (Math.floor(i / (N + 1)) / N) * 2 - 1;
+          const mid = (1 - u * u) * (1 - v * v);
+          const held =
+            b.y -
+            0.5 * mid +
+            Math.sin(t * 7 + u * 4 + v * 3) * 0.06 * (1 - b.down) +
+            (b.phase === 'up' ? mid * 0.9 : 0);
+          const lump = under ? 0.55 : 0.12;
+          const lain =
+            0.04 +
+            mid * mid * lump * (1 + 0.35 * Math.sin(t * 13 + u * 5) * Math.cos(t * 9 + v * 6)) +
+            0.03 * Math.sin(u * 13 + v * 7);
+          const y = held + (Math.max(0.03, lain) - held) * b.down;
+          const [x, z] = [u * 2.1 * (1 - 0.05 * mid), v * 2.1];
+          p.setXYZ(i, b.x + x * cs + z * sn, y, b.z - x * sn + z * cs);
+        }
+        p.needsUpdate = true;
+        cloth.computeVertexNormals();
+      }
+      const j = f.fireCrew?.jets.find((x) => x.man === 21);
+      gun.visible = !!j;
+      if (j) {
+        gun.position.set(j.x, j.y, j.z);
+        gun.rotation.set(-Math.atan2(j.vy, Math.hypot(j.vx, j.vz)), Math.atan2(j.vx, j.vz), 0);
+        gun.translateZ(-0.7);
+      }
+    },
+  };
+}
