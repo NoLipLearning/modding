@@ -1,6 +1,8 @@
 import type { AnimalPart, Vec3 } from '@ci/shared';
 import { heightAt } from '@ci/shared';
+import { wallsOver } from './animalRoom';
 import { partKind, type Stance } from './animalShape';
+import { carThrow, toss } from './animalToss';
 import { solidsNearPoint } from './colliderGrid';
 import { boo, booLine, dropAll, startBolt } from './k9Bolt';
 import { isCrisis } from './k9Calm';
@@ -24,6 +26,9 @@ export type K9Down = {
   until?: number;
   vx: number;
   vz: number;
+  /** Off the ground, and how fast that is changing. */
+  y?: number;
+  vy?: number;
   /** Nothing went into him: he shakes himself off before he goes. */
   shake?: true;
 };
@@ -63,8 +68,12 @@ const THROW: Record<HurtBy, number> = {
   beanbag: 4,
   taser: 0.2,
   punch: 1,
-  car: 13,
+  car: 0,
 };
+/** And up, as a share of that. A car: see `carThrow`. */
+const LIFT = 0.4;
+/** Off a car and on the ground: this long before he gets up. */
+const OFF_CAR_S = 0.8;
 const ROUNDS: readonly HurtBy[] = ['gun', 'rifle', 'shotgun'];
 /** Up on his feet and shaking himself, like out of a pond. */
 const SHAKE_S = 1.5;
@@ -105,6 +114,8 @@ export function hurtDog(
   p?: Vec3,
   from: 'officer' | 'driver' = 'officer',
   dmg = DAMAGE[by][partKind(part)],
+  /** How fast the car was going. */
+  speed = 9,
 ): void {
   const k = world.k9;
   if (!k || k.phase === 'waiting' || k.phase === 'gone') return;
@@ -127,13 +138,15 @@ export function hurtDog(
     ...(body ? { body: true as const } : {}),
     ...(from === 'officer' && oi > 0 ? { oi } : {}),
   });
-  const push = THROW[by] * (body ? 0.5 : 1);
+  const thrown = by === 'car' ? carThrow(speed, 0.65) : { push: THROW[by], up: LIFT * THROW[by] };
+  const push = thrown.push * (body ? 0.5 : 1);
+  const vy = thrown.up * (body ? 0.5 : 1);
   // The rest of the same shotgun shell adds nothing to the throw.
   const same = k.down?.at === world.t;
   const vx = same ? k.down!.vx : dir.x * push;
   const vz = same ? k.down!.vz : dir.z * push;
   if (body) {
-    Object.assign(k.down!, { vx, vz });
+    Object.assign(k.down!, { vx, vz, ...(same ? {} : { vy }) });
     return;
   }
   dropAll(world);
@@ -145,6 +158,8 @@ export function hurtDog(
     at: world.t,
     vx,
     vz,
+    y: k.down?.y ?? 0,
+    vy: same ? k.down!.vy : vy,
     ...(dead ? {} : { until: world.t + DOWN_S[by] }),
     ...(ROUNDS.includes(by) ? {} : { shake: true as const }),
   };
@@ -176,12 +191,12 @@ function runOver(world: World): void {
     const dir = { x: s * way, y: 0.3, z: c * way };
     const at = world.officers[car.seats[0] ?? -1];
     if (at && !at.ai && !car.by)
-      return hurtDog(world, 'car', 'body', dir, undefined, 'officer', v > CAR_KILLS ? FULL : undefined);
+      return hurtDog(world, 'car', 'body', dir, undefined, 'officer', v > CAR_KILLS ? FULL : undefined, v);
     // The ambulance, the fire engine, the backup: off their bumper he goes, they hit the brakes, he gets up.
     const out = half.z + 0.3 - (dx * s + dz * c) * way;
     k.dog.pos.x += dir.x * out;
     k.dog.pos.z += dir.z * out;
-    hurtDog(world, 'car', 'body', dir, undefined, 'driver', Math.min(DAMAGE.car.body, (k.hp ?? FULL) - 1));
+    hurtDog(world, 'car', 'body', dir, undefined, 'driver', Math.min(DAMAGE.car.body, (k.hp ?? FULL) - 1), v);
     car.speed *= 0.1;
     return;
   }
@@ -221,14 +236,21 @@ export function updateHurt(world: World): boolean {
   if (k.outcry) outcry(world);
   const d = k.down;
   if (!d) return false;
-  if (d.vx || d.vz) {
+  if (d.vx || d.vz || d.vy || d.y) {
     const p = k.dog.pos;
-    p.x += d.vx * DT;
-    p.z += d.vz * DT;
-    d.vx *= 0.9;
-    d.vz *= 0.9;
-    collide(p, 0.3, solidsNearPoint(geometryNow(world).solids, p.x, p.z, 1), world.level.bounds);
-    if (Math.hypot(d.vx, d.vz) < 0.05) d.vx = d.vz = 0;
+    const b = { x: p.x, y: d.y ?? 0, z: p.z, vx: d.vx, vy: d.vy ?? 0, vz: d.vz };
+    const on = toss(world, b);
+    Object.assign(p, { x: b.x, z: b.z });
+    Object.assign(d, { vx: b.vx, vz: b.vz, y: b.y, vy: b.vy });
+    const up = b.y > 0.05 ? b.y : 0;
+    collide(
+      p,
+      0.3,
+      up ? wallsOver(world, p, up) : solidsNearPoint(geometryNow(world).solids, p.x, p.z, 1),
+      world.level.bounds,
+    );
+    // He finds his feet once he is off the car.
+    if (on && d.until !== undefined) d.until = Math.max(d.until, world.t + OFF_CAR_S);
   }
   if (d.until === undefined || world.t < d.until) return true;
   if (d.shake && world.t < d.until + SHAKE_S) {

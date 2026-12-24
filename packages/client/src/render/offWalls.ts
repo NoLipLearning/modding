@@ -6,9 +6,9 @@
  */
 import * as THREE from 'three';
 import { levelGeometry, type Level } from '@ci/shared';
-import { STOP_CAR } from '@ci/sim';
+import { STOP_CAR, carSolid, type CarSolid } from '@ci/sim';
 
-type Solid = {
+export type Solid = {
   /** The middle, and half its size. */
   x: number;
   y: number;
@@ -37,6 +37,9 @@ let walls = new Map<number, Solid[]>();
 let parked = new Set<Solid>();
 let driven = false;
 let cars: Solid[] = [];
+/** The same cars in the shape they are drawn in, for whatever lands on one. */
+let metal: CarSolid[] = [];
+export const carsNow = (): readonly CarSolid[] => metal;
 
 /** Called when a level's view is built, like `setTerrain`. */
 export function setWalls(level: Level): void {
@@ -44,6 +47,7 @@ export function setWalls(level: Level): void {
   parked = new Set();
   driven = false;
   cars = [];
+  metal = [];
   const own = level.props.find((p) => p.id === STOP_CAR)?.pos;
   for (const c of levelGeometry(level).colliders) {
     const s: Solid = { ...c.center, hx: c.half.x, hy: c.half.y, hz: c.half.z, sin: 0, cos: 1, car: c.tag === 'car' }; // prettier-ignore
@@ -67,6 +71,7 @@ type CarAt = {
   engine?: true;
   hirail?: true;
   stopped?: true;
+  speed?: number;
 };
 /** Half a car's width and length, and how high it is solid: up to the windows, which can be open. */
 const sizeOf = (c: CarAt): [number, number, number] =>
@@ -81,12 +86,19 @@ const sizeOf = (c: CarAt): [number, number, number] =>
 export function setCarsAt(list: readonly CarAt[] | undefined): void {
   // The call's stopped car is in the level too, where it was parked: one that can drive is where it is now.
   driven = !!list?.some((c) => c.stopped);
+  metal = (list ?? []).map((c) =>
+    carSolid({ ...c, speed: c.speed ?? 0, ...(c.hirail ? { half: { x: 0.92, z: 2.95 } } : {}) }),
+  );
   cars = (list ?? []).map((c) => {
     const [hx, hz, top] = sizeOf(c);
     const open = !!(c.engine || c.ambulance);
     return { x: c.pos.x, y: c.pos.y + top / 2 + 0.1, z: c.pos.z, hx, hy: top / 2 - 0.1, hz, sin: Math.sin(c.yaw), cos: Math.cos(c.yaw), open, car: true }; // prettier-ignore
   });
 }
+
+/** The level's boxes round a spot, without the cars. */
+export const wallsBy = (x: number, z: number): readonly Solid[] =>
+  (walls.get(key(x, z)) ?? []).filter((s) => !s.car);
 
 export function solidsBy(p: THREE.Vector3): Solid[] {
   const by = (s: Solid) => {

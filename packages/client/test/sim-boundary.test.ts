@@ -44,6 +44,10 @@ const ALLOWED = new Set([
   'tripping',
   // Read-only: is a real call's scene playing, and which choices are open (to hide key hints while people talk).
   'sceneHasCall',
+  // Read-only: a car's metal, a push out of it for a point the client owns, and the fastest an animal is thrown up.
+  'ballOnCar',
+  'carSolid',
+  'UP_MOST',
   // Read-only: how many raccoons are left, and how their numbers are packed in a frame.
   'crittersLeft',
   'CRITTER_POSE',
@@ -248,6 +252,7 @@ const ALLOWED = new Set([
   'useHint',
   'visibleCues',
   'commandTarget',
+  'HEAD_Y',
   'someoneInView',
   // Read-only: what you are looking at that you can use (the glow outline).
   'allSuspects',
@@ -257,6 +262,11 @@ const ALLOWED = new Set([
   'doorSegment',
   'eyeOf',
   'lineOfSight',
+  // Read-only: what the officer, or a camera in the video, can really see (nothing points through walls).
+  'clearView',
+  'seesSuspect',
+  'cameraSees',
+  'targetSuspect',
   'nearestDoor',
   'reachableSeat',
   'CAM_OFF_PRESS',

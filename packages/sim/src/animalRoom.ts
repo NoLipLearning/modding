@@ -1,4 +1,4 @@
-import type { Vec3 } from '@ci/shared';
+import type { Aabb2, Vec3 } from '@ci/shared';
 import { solidsNearPoint } from './colliderGrid';
 import { collide } from './player';
 import { carSolid } from './ragdoll/carSolid';
@@ -40,15 +40,43 @@ function offCars(world: World, p: { x: number; z: number }, r: number): void {
   }
 }
 
+/** What still stands in the way of something this far off the ground: the walls, not the cars (see `animalToss.ts`). */
+export const wallsOver = (world: World, p: { x: number; z: number }, up: number): Aabb2[] =>
+  geometryNow(world)
+    .colliders.filter(
+      (b) =>
+        !(
+          b.tag === 'car' &&
+          world.cars.some((c) => Math.hypot(c.pos.x - b.center.x, c.pos.z - b.center.z) < 0.6)
+        ) &&
+        Math.abs(b.center.x - p.x) < b.half.x + 1.2 &&
+        Math.abs(b.center.z - p.z) < b.half.z + 1.2 &&
+        b.center.y + b.half.y > up &&
+        b.center.y - b.half.y < up + 0.3,
+    )
+    .map(({ center: c, half: h }) => ({
+      minX: c.x - h.x,
+      maxX: c.x + h.x,
+      minZ: c.z - h.z,
+      maxZ: c.z + h.z,
+    }));
+
 /** Out of the walls, the furniture and the parked cars. True when it was in one. */
-export function offThings(world: World, p: { x: number; z: number }, yaw: number, body: Long): boolean {
-  const near = solidsNearPoint(geometryNow(world).solids, p.x, p.z, 1.2);
+export function offThings(
+  world: World,
+  p: { x: number; z: number },
+  yaw: number,
+  body: Long,
+  /** In the air: whatever is lower than this is under it, and so are the cars. */
+  up = 0,
+): boolean {
+  const near = up ? wallsOver(world, p, up) : solidsNearPoint(geometryNow(world).solids, p.x, p.z, 1.2);
   const was = { x: p.x, z: p.z };
   for (const { far, r } of body) {
     const at = ahead(p, yaw, far);
     const out = { x: at.x, y: 0, z: at.z };
     collide(out, r, near, world.level.bounds);
-    offCars(world, out, r);
+    if (!up) offCars(world, out, r);
     p.x += out.x - at.x;
     p.z += out.z - at.z;
   }

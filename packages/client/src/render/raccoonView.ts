@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { floorFrom, onSlope } from './animalFloor';
 import { Flop, type FlopPart } from './flop';
+import { flopMeets } from './flopMeets';
 import { LOOKS } from './raccoonMesh';
 import { FINE, Mover, WOUNDS, createRaccoonFlock, type Drawn, type MoveName, type Wound } from './raccoonRig';
 import type { SkinAnswer, SkinJob } from './raccoonWorker';
@@ -115,7 +116,7 @@ const PUSH: Record<Hit['by'], number> = {
   beanbag: 4.6,
   taser: 0.7,
   punch: 4.2,
-  car: 7,
+  car: 4.2,
 };
 /** How far the blood spreads round a hole. */
 const BLEEDS: Record<string, number> = { head: 0.055, body: 0.075, tail: 0.042, leg: 0.045 };
@@ -330,7 +331,7 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
       if (!old) {
         c.from.set(c.at[0], groundY(c.at[0], c.at[2]), c.at[2]);
         it.floor = floorFrom({ x: c.at[0], z: c.at[2] }, size);
-        c.flop = new Flop(flocks[c.kind]!.spec, size, id * 7919 + 13);
+        c.flop = new Flop(flocks[c.kind]!.spec, size, id * 7919 + 13, 0, flopMeets(c.from, size));
         c.flop.start(upright(c, size), [c.v[0], c.v[1], c.v[2]]);
       }
       const last = hurt.get(id)?.blows.at(-1);
@@ -348,7 +349,12 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
     it.flop = c.flop?.p;
     if (!c.flop) return;
     if (dt > 0 && !jump)
-      c.flop.step(Math.min(0.1, dt), (c.at[0] - c.from.x) / size, (c.at[2] - c.from.z) / size);
+      c.flop.step(
+        Math.min(0.1, dt),
+        (c.at[0] - c.from.x) / size,
+        (c.at[2] - c.from.z) / size,
+        c.at[1] / size,
+      );
     c.root.compose(c.from, q.identity(), s.setScalar(size));
   }
 

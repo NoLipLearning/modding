@@ -34,7 +34,7 @@ export type DogView = {
   update(
     t: number,
     mode: DogMode,
-    at?: { x: number; z: number; yaw: number },
+    at?: { x: number; z: number; yaw: number; up?: number },
     eyes?: { x: number; z: number },
   ): void;
   /** Something hit him. */
@@ -230,7 +230,7 @@ export function createDogView(scene?: THREE.Object3D): DogView {
   let last = NaN;
   /** How long he has been shaking himself. */
   let shaken = 0;
-  const p = { x: 0, z: 0, vx: 0, vz: 0, yaw: 0, vyaw: 0 };
+  const p = { x: 0, z: 0, vx: 0, vz: 0, yaw: 0, vyaw: 0, up: 0 };
   return {
     root,
     update(t, mode, at = { x: root.position.x, z: root.position.z, yaw: root.rotation.y }, eyes) {
@@ -240,10 +240,12 @@ export function createDogView(scene?: THREE.Object3D): DogView {
       // First sight, a rewind or a jump in time: put him there, settled into what he is doing.
       const jump = !(dt >= 0 && dt < 0.4) || far > 4 || warm;
       if (jump) Object.assign(p, { x: at.x, z: at.z, vx: 0, vz: 0, yaw: at.yaw, vyaw: 0 });
+      p.up = at.up ?? 0;
       const n = jump ? 0 : Math.max(1, Math.ceil(dt * 120)),
         h = n ? dt / n : 0;
       for (let i = 0; i < n; i++) {
-        const w = 9,
+        // Thrown about he is where the rules have him, or he would trail behind the car he lies on.
+        const w = mode === 'down' || mode === 'dead' ? 40 : 9,
           wy = 7;
         p.vx += (w * w * (at.x - p.x) - 2 * w * p.vx) * h;
         p.vz += (w * w * (at.z - p.z) - 2 * w * p.vz) * h;

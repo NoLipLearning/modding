@@ -1,6 +1,7 @@
 import { dist2d } from '@ci/shared';
 import { eyeOf } from '../player';
 import { above, lineOfSight } from '../raycast';
+import { seesSuspect } from '../sight';
 import type { Civilian, World } from '../types';
 import { civActive } from './ai';
 
@@ -62,9 +63,7 @@ export function someoneInView(world: World): boolean {
     const dot = (dx * -Math.sin(o.yaw) + dz * -Math.cos(o.yaw)) / l;
     if (Math.acos(Math.max(-1, Math.min(1, dot))) > VIEW_CONE) return false;
   }
-  // Seen through car glass counts; otherwise the head or chest has to be in clear sight.
-  if (d.state === 'in_car') return true;
-  return (
-    lineOfSight(world, eye, above(world, d.pos, 1.55)) || lineOfSight(world, eye, above(world, d.pos, 1.0))
-  );
+  // Through car glass counts. So does lying behind a counter in the same open room: a voice carries over it
+  // (nothing points at them there, the outline and the word KNIFE ask `seesSuspect` themselves).
+  return seesSuspect(world, d) || lineOfSight(world, eye, above(world, d.pos, 1.55));
 }

@@ -63,6 +63,19 @@ function rayCapsule(ro: Vec3, rd: Vec3, a: Vec3, b: Vec3, r: number): number {
   return -1;
 }
 
+/** Whether somebody's own head or trunk is between a camera and a point on them (the hand behind their back). */
+export function ownBodyHides(s: Skeleton, from: Vec3, to: Vec3): boolean {
+  const d = sub(to, from);
+  const dist = Math.hypot(d.x, d.y, d.z);
+  if (dist < 1e-6) return false;
+  const rd = normalize(d);
+  return hitVolumes(s).some((v) => {
+    if (v.rim || (v.zone !== 'head' && v.zone !== 'torso')) return false;
+    const t = rayCapsule(from, rd, v.a, v.b, v.r);
+    return t >= 0 && t < dist - 0.05;
+  });
+}
+
 function closestOnSegment(p: Vec3, a: Vec3, b: Vec3): Vec3 {
   const ab = sub(b, a);
   const t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / (dot(ab, ab) || 1)));
@@ -160,8 +173,14 @@ function rayPanel(ro: Vec3, rd: Vec3, a: Vec3, b: Vec3, h: number): { t: number;
   return { t, n: den > 0 ? { x: -n.x, y: 0, z: -n.z } : n };
 }
 
-/** True when nothing solid (walls, closed doors, furniture, cars) is between two points. People don't block. */
-export function lineOfSight(world: World, from: Vec3, to: Vec3): boolean {
+/** What can stand in the way of a look: the world as it is, or a moment of a recording (`sight.ts`). */
+export type Place = Pick<World, 'level' | 'doors' | 'cars' | 'glass' | 'site'>;
+
+/**
+ * True when nothing solid (walls, closed doors, furniture, cars) is between two points. People don't block.
+ * `glass`: cars are their own shape with windows to look through, not boxes.
+ */
+export function lineOfSight(world: Place, from: Vec3, to: Vec3, glass = false): boolean {
   const d = sub(to, from);
   const dist = Math.hypot(d.x, d.y, d.z);
   if (dist < 1e-6) return true;
@@ -171,7 +190,10 @@ export function lineOfSight(world: World, from: Vec3, to: Vec3): boolean {
   const limit = dist - 0.05;
   let best = Infinity;
   const solid = geometryNow(world).colliders;
+  const cars = glass ? throughCars(world, solid, from, rd, dist) : null;
+  if (cars?.metal && cars.metal.dist < limit) return false;
   const wall = anyBoxNearRay(solid, from, rd, dist, (i) => {
+    if (cars?.mine.has(i)) return false;
     const c = solid[i]!;
     const t = rayBoxDist(from, rd, c.center, c.half);
     if (t >= 0 && t <= dist && t < best) best = t;
@@ -449,7 +471,7 @@ export function raycast(
   const biscuit = () => {
     const { pos, yaw, mode } = dog!.dog;
     const y = heightAt(world.level, pos.x, pos.z);
-    const place = { x: pos.x, y, z: pos.z, yaw, size: DOG_SIZE };
+    const place = { x: pos.x, y: y + (dog!.down?.y ?? 0), z: pos.z, yaw, size: DOG_SIZE };
     animal(K9_TAG, hitAnimal(rayCapsule, origin, rd, DOG[dogStance(mode)], place));
   };
   if (animals)

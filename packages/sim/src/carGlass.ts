@@ -119,6 +119,7 @@ export function bodyTypeOf(p: Drawn): BodyType {
 /** The paint of a car in traffic that has none of its own. */
 const GREY = 0x6e7378;
 
+type Place = Pick<World, 'level' | 'cars' | 'glass'>;
 type Target = {
   /** What its broken windows are filed under: the car's id, or where a parked one stands. */
   key: string;
@@ -134,7 +135,7 @@ type Target = {
 export const parkedKey = (p: { x: number; z: number }): string => `at:${p.x.toFixed(1)},${p.z.toFixed(1)}`;
 
 /** The cars standing in this world, and which of the place's boxes they take the place of. */
-function carsNow(world: World, boxes: readonly Box[]): { cars: Target[]; mine: Set<number> } {
+function carsNow(world: Place, boxes: readonly Box[]): { cars: Target[]; mine: Set<number> } {
   const cars: Target[] = [];
   const mine = new Set<number>();
   const body: { i: number; b: Box }[] = [];
@@ -188,7 +189,7 @@ function carsNow(world: World, boxes: readonly Box[]): { cars: Target[]; mine: S
 }
 
 const bit = (pane: PaneName): number => 1 << PANES.indexOf(pane);
-const brokenIn = (world: World, c: Pick<Target, 'key' | 'vehicle'>): number =>
+const brokenIn = (world: Pick<World, 'glass'>, c: Pick<Target, 'key' | 'vehicle'>): number =>
   c.vehicle ? (c.vehicle.glass ?? 0) : (world.glass?.[c.key] ?? 0);
 
 /** A window a round goes through on its way: whole until now. */
@@ -310,7 +311,7 @@ const gone = (c: Target, pane: PaneName, y: number, broken: number): boolean => 
  * the place's boxes, and `mine` the ones these cars stand in for.
  */
 export function throughCars(
-  world: World,
+  world: Place,
   boxes: readonly Box[],
   origin: Vec3,
   dir: Vec3,

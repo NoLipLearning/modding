@@ -118,6 +118,42 @@ function touch(c: CarSolid, lx: number, ly: number, lz: number, r: number): Touc
   return { depth: over, nx: 0, ny: by, nz: bz };
 }
 
+/** Something small and loose: a raccoon, the K9, or one point of either. */
+export type Loose = { x: number; y: number; z: number; vx: number; vy: number; vz: number };
+/**
+ * A ball `r` thick against one car's metal, the same way a person meets it (`meetCars`). True: it touches.
+ * `c.x`, `c.z` are where the car is at that moment.
+ */
+export function ballOnCar(c: CarSolid, b: Loose, r: number): boolean {
+  const [dx, dz] = [b.x - c.x, b.z - c.z];
+  if (Math.abs(dx) + Math.abs(dz) > c.long * 2 + 1) return false;
+  const s = Math.sin(c.yaw);
+  const k = Math.cos(c.yaw);
+  const t = touch(c, dx * k - dz * s, b.y - c.y, dx * s + dz * k, r);
+  if (t.depth <= 0) return false;
+  const nx = t.nx * k + t.nz * s;
+  const nz = t.nz * k - t.nx * s;
+  const ny = t.ny;
+  let vx = b.vx - s * c.speed;
+  let vy = b.vy;
+  let vz = b.vz - k * c.speed;
+  const into = vx * nx + vy * ny + vz * nz;
+  if (into < 0) {
+    const hop = into * (1 + (into < -1.5 ? SPRING : 0));
+    vx -= nx * hop;
+    vy -= ny * hop;
+    vz -= nz * hop;
+  }
+  b.vx = vx + s * c.speed;
+  b.vy = vy;
+  b.vz = vz + k * c.speed;
+  const out = Math.min(PUSH, t.depth);
+  b.x += nx * out;
+  b.y += ny * out;
+  b.z += nz * out;
+  return true;
+}
+
 /** Clear air (metres) between a body and a car's metal: 0 or less is touching. */
 export function carGap(c: CarSolid, pos: ArrayLike<number>): number {
   const s = Math.sin(c.yaw);
