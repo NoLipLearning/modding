@@ -131,6 +131,8 @@ export type SculptColors = {
   outfit?: Outfit;
   build?: Build;
   hat?: Hat;
+  /** A headlamp the call strapped on (`wear` in its stage): it presses the hair like a hat's band. */
+  strapped?: boolean;
   glasses?: boolean;
   hairdo?: Hairdo;
   barefoot?: boolean;

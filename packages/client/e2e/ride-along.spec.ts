@@ -1,8 +1,8 @@
-import { expect, openGame, test } from './fixtures';
+import { expect, menuTo, openGame, test } from './fixtures';
 
 test('new players see the ride-along first, and it plays through to the review', async ({ page, errors }) => {
   await openGame(page);
-  // Play is the first button, and for a new hire it starts the ride-along.
+  // Start shift is the first button, and for a new hire it starts the ride-along.
   const first = page.locator('#menu .home .mainNav .navBtn').first();
   await expect(first).toHaveAttribute('id', 'playBtn');
   await expect(first.locator('.newTag')).toBeVisible();
@@ -46,10 +46,9 @@ test('Esc offers Skip tutorial; skipping goes to the menu and Play opens the Pla
   await page.locator('#pauseYes').click();
   await expect(page.locator('#menu')).toBeVisible();
   expect((await page.evaluate(() => window.__ci.save().tutorials)).rideAlong).toBe(true);
-  // Play now opens the Play screen, where the ride-along can still be replayed.
+  // The ride-along can still be replayed from Pick a call.
   await expect(page.locator('#playBtn .newTag')).toBeHidden();
-  await page.locator('#playBtn').click();
-  await expect(page.locator('#menu section[data-screen=shift]')).toBeVisible();
+  await menuTo(page, 'training');
   await expect(page.locator('#rideBtn')).toBeVisible();
   expect(errors).toEqual([]);
 });

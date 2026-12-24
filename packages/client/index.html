@@ -122,6 +122,13 @@
     </script>
     <canvas id="screen" aria-label="Bodycam view"></canvas>
 
+    <!-- Other officers' cameras behind the menu (src/ui/backdrop.ts). Hidden when it can't play. -->
+    <div id="backdrop" aria-hidden="true" hidden>
+      <video muted playsinline preload="none" disablepictureinpicture></video>
+      <video muted playsinline preload="none" disablepictureinpicture></video>
+      <canvas width="160" height="90"></canvas>
+    </div>
+
     <div id="menu" class="overlay menu" data-screen="home">
       <!-- Title screen: what a player sees first. Each button opens one of the screens below. -->
       <section class="screen home" data-screen="home" aria-label="Main menu">
@@ -129,32 +136,29 @@
           <div class="eyebrow">Now hiring (again)</div>
           <h1>Paid Leave PD</h1>
           <p class="tag">Answer the call. Follow procedure. Live with the footage.</p>
-          <div class="rankLine" id="rankLine" aria-label="Your rank">
-            <div class="rl-top">
-              <b id="rankTitle">Probationary Liability</b><span id="rankXp">0 XP</span>
-            </div>
-            <div class="xpBar"><i id="rankBar"></i></div>
-          </div>
           <nav class="mainNav" aria-label="Main menu">
-            <button class="navBtn primary" type="button" data-go="shift" id="playBtn">
-              <span class="nt">Play</span
-              ><span class="nd" id="playNote"
-                ><span class="newTag">NEW HIRE</span> Starts with a ride-along</span
-              >
-            </button>
-            <button class="navBtn" type="button" data-go="real" id="realBtn">
-              <span class="nt">Real Calls</span
-              ><span class="nd" id="realNote">Rebuilt from bodycam video</span>
-            </button>
-            <button class="navBtn" type="button" data-go="cases" id="casesBtn">
-              <span class="nt">Case Board</span
-              ><span class="nd" id="casesNote">Story calls that unlock by rank</span>
+            <div class="navRow">
+              <button class="navBtn primary" type="button" id="playBtn">
+                <span class="nt">Start shift</span
+                ><span class="nd" id="playNote"
+                  ><span class="newTag">NEW HIRE</span> Starts with a ride-along</span
+                >
+              </button>
+              <button class="optBtn" type="button" data-go="shift" id="shiftOptBtn">Options</button>
+            </div>
+            <button class="navBtn" type="button" data-go="real" id="pickBtn">
+              <span class="nt">Pick a call</span
+              ><span class="nd">Real calls, story cases, everyday trouble</span>
             </button>
             <button class="navBtn" type="button" data-go="coop">
               <span class="nt">Co-op</span><span class="nd" id="coopNavNote">Play with up to 5 officers</span>
             </button>
             <button class="navBtn" type="button" data-go="personnel" id="personnelBtn">
-              <span class="nt">Career</span><span class="nd">Rank, personnel file, locker</span>
+              <span class="nt">Career</span
+              ><span class="nd" id="rankLine"
+                ><b id="rankTitle">Probationary Liability</b> · <span id="rankXp">0 XP</span
+                ><span class="xpBar"><i id="rankBar"></i></span
+              ></span>
             </button>
             <button class="navBtn" type="button" data-go="settings">
               <span class="nt">Settings</span><span class="nd">Gore, graphics, sound, controls</span>
@@ -166,7 +170,6 @@
               <span class="nt">Developer</span><span class="nd">Editor and test tools</span>
             </button>
           </nav>
-          <p class="note" id="careerLine" hidden></p>
           <p class="betaNotice" id="bringSave" hidden>
             Played on the website before? There, use Settings &gt; Export save; then here, Settings &gt;
             Import save brings your career over. <button type="button" id="bringSaveOk">OK</button>
@@ -181,14 +184,14 @@
           </p>
           <p class="betaNotice" id="whatsNew" hidden></p>
           <p class="betaNotice" id="browserWarn" hidden></p>
-          <div class="warn">
-            <b>WARNING</b
-            ><span>Graphic violence and unblurred cartoon gore. Gore amount and blur are in Settings.</span>
-          </div>
         </div>
-        <aside class="dailyPanel" id="dailyPanel" aria-label="Daily Shift"></aside>
+        <div class="liveTag" id="liveTag" aria-hidden="true" hidden>
+          <i></i>LIVE · <span id="liveUnit"></span><br /><span id="livePlace"></span>
+        </div>
+        <aside class="dailyStrip" id="dailyStrip" aria-label="Daily Shift"></aside>
         <div class="foot homeFoot">
           <span id="betaStamp">Beta · Fictional agency</span
+          ><span class="goreNote">Graphic cartoon gore, unblurred. Change it in Settings.</span
           ><button class="footLink" type="button" data-go="credits" id="creditsBtn">
             Credits &amp; legal</button
           ><span>Turn your sound on</span>
@@ -199,13 +202,14 @@
       <section class="screen card" data-screen="calls" aria-labelledby="callsTitle" hidden>
         <div class="card-inner">
           <div class="screenHead">
-            <button class="back" type="button" data-go="shift">Back</button>
+            <button class="back" type="button" data-go="home">Back</button>
             <div>
-              <div class="eyebrow">Play · single player</div>
-              <h2 class="screenTitle" id="callsTitle">Choose a call</h2>
+              <div class="eyebrow">Paid Leave PD · Dispatch</div>
+              <h2 class="screenTitle" id="callsTitle">Pick a call</h2>
               <div class="sub" id="missionSub">Mission 01 — Traffic stop, Route 9</div>
             </div>
           </div>
+          <nav class="pickTabs" aria-label="Kinds of call"></nav>
           <div class="cols">
             <div>
               <h3>Calls</h3>
@@ -645,7 +649,7 @@
             <button class="back" type="button" data-go="home">Back</button>
             <div>
               <div class="eyebrow">Paid Leave PD · Dispatch</div>
-              <h2 class="screenTitle" id="shiftTitle">Play</h2>
+              <h2 class="screenTitle" id="shiftTitle">Patrol Shift</h2>
             </div>
           </div>
           <p class="note" id="shiftNote">
@@ -654,21 +658,33 @@
           <div class="actions">
             <button class="btn" type="button" id="shiftBtn">Start a Patrol Shift</button>
           </div>
-          <details class="advGfx mutDetails" id="mutDetails">
+          <details class="advGfx mutDetails" id="mutDetails" open>
             <summary>Shift options (mutators)</summary>
             <p class="note">
               Mutators change the rules for this shift only; they never count toward the Daily.
             </p>
             <div id="mutatorList" class="mutatorList"></div>
           </details>
-          <div class="orLine"><span>or</span></div>
-          <div class="playMore">
-            <button class="btn2" type="button" data-go="calls" id="callsBtn">Pick a single call</button>
-            <button class="btn2" type="button" id="rideBtn">
-              Ride-Along <span class="nd">(tutorial)</span>
+        </div>
+      </section>
+
+      <!-- Training and chase: the tutorial and the pursuit, last tab of Pick a call. -->
+      <section class="screen card" data-screen="training" aria-labelledby="trainTitle" hidden>
+        <div class="card-inner">
+          <div class="screenHead">
+            <button class="back" type="button" data-go="home">Back</button>
+            <div>
+              <div class="eyebrow">Paid Leave PD · Training · Mandatory</div>
+              <h2 class="screenTitle" id="trainTitle">Pick a call</h2>
+            </div>
+          </div>
+          <nav class="pickTabs" aria-label="Kinds of call"></nav>
+          <div class="trainGrid">
+            <button class="trainCard" type="button" id="rideBtn">
+              <b>Ride-Along</b><span>Learn the job from a man who is three weeks from retirement.</span>
             </button>
-            <button class="btn2" type="button" id="spikeBtn">
-              Spike Strip <span class="nd">(pursuit)</span>
+            <button class="trainCard" type="button" id="spikeBtn">
+              <b>Spike Strip</b><span>A pursuit is coming your way. You have one strip and some time.</span>
             </button>
           </div>
         </div>
@@ -681,9 +697,10 @@
             <button class="back" type="button" data-go="home">Back</button>
             <div>
               <div class="eyebrow">Paid Leave PD · Cold Cases · Mostly Cold</div>
-              <h2 class="screenTitle" id="casesTitle">Case Board</h2>
+              <h2 class="screenTitle" id="casesTitle">Pick a call</h2>
             </div>
           </div>
+          <nav class="pickTabs" aria-label="Kinds of call"></nav>
           <div id="caseBoard"></div>
         </div>
       </section>
@@ -695,10 +712,11 @@
             <button class="back" type="button" data-go="home">Back</button>
             <div>
               <div class="eyebrow">Paid Leave PD · Footage Requests</div>
-              <h2 class="screenTitle" id="realTitle">Real Calls</h2>
+              <h2 class="screenTitle" id="realTitle">Pick a call</h2>
               <div class="sub">Calls rebuilt from bodycam video. You decide how it goes this time.</div>
             </div>
           </div>
+          <nav class="pickTabs" aria-label="Kinds of call"></nav>
           <div class="realGrid" id="realGrid"></div>
           <p class="note">
             Based on the kind of thing real bodycams record. Names, faces, voices and places are changed.
@@ -717,7 +735,11 @@
             </div>
             <button class="btn2 headBtn" type="button" data-go="locker" id="lockerBtn">Locker</button>
           </div>
-          <div id="persBody"></div>
+          <p class="note" id="careerLine" hidden></p>
+          <div class="persCols">
+            <div id="persBody"></div>
+            <aside class="dailyPanel" id="dailyPanel" aria-label="Daily Shift"></aside>
+          </div>
         </div>
       </section>
 
