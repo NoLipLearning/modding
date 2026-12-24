@@ -62,7 +62,7 @@ const SECOND_LINE_S = 7;
 const WAIT_M = 8;
 
 const CRYING = ['tearful', 'chokingUp', 'sniffling', 'devastated', 'terrified', 'panicked', 'trembling'];
-const WEAPONS = ['knife', 'boxCutter', 'pinchedPistol'];
+const WEAPONS = ['knife', 'boxCutter', 'pinchedPistol', 'pistol', 'shotgun', 'rifle', 'lmg'];
 
 /** Said to the dog, then to the officer. The man by the pond has his own, and nobody makes a joke there. */
 export const CALM_DOG_LINES = [

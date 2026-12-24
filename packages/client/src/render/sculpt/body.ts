@@ -453,14 +453,16 @@ export function variantFor(c: SculptColors): Variant {
     17,
   );
   const big = c.big ? bigKind(c, fem, seed) : undefined;
+  const masked = c.hat === 'skiMask' && !officer;
   return {
     vest: officer,
     longSleeves: officer || LONG_SLEEVES.has(outfit),
     // A worn hat sits on real hair, not on the sculpted cap.
-    hair: c.hairdo && !officer ? c.hairdo : c.hat && hair === 'cap' ? 'short' : hair,
+    // A ski mask leaves no room for any: what comes out of it is a crop.
+    hair: masked ? (c.hairdo === 'bald' ? 'bald' : 'buzz') : c.hairdo && !officer ? c.hairdo : c.hat && hair === 'cap' ? 'short' : hair,
     ...(c.hat ? { under: coverOf(c.hat) } : c.strapped ? { under: 'band' as const } : {}),
-    beard,
-    stache: !c.hairdo && !fem && !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
+    beard: beard && !masked,
+    stache: !masked && !c.hairdo && !fem && !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
     belly: c.build ? BELLY[c.build] : pick([0, 1, 1, 2] as const, 9),
     shirt: officer
       ? 0

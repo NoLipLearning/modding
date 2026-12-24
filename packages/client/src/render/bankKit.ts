@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { shove, type BodyFit } from './bodyFit';
+import { patch, shove, strap, type BodyFit } from './bodyFit';
 import { LIQUID, liquidMaterial, splashBlobs } from './liquid';
 import { paint, PartKit, shine } from './partKit';
 import type { SetParams, SetView } from './setKit';
@@ -113,6 +113,81 @@ const STAIN = [
   [0.6, 0.95, 0.12],
 ] as const;
 
+const NYLON = 0x18181a;
+const WEB = 0x34353a;
+/** A strapped bundle of bills. */
+const bundle = (
+  k: PartKit,
+  at: readonly [number, number, number],
+  rot: readonly [number, number, number] = [0, 0, 0],
+  hex = 0x7fa36a,
+) => {
+  k.box(hex, [0.15, 0.035, 0.07], at, rot);
+  k.box(hex === DYE ? 0xb8203c : 0xf0e8cc, [0.03, 0.037, 0.072], at, rot);
+};
+/** A duffel bag lying along x, its middle at the origin: `fat` is how full it is (0 to 1). */
+function duffel(k: PartKit, fat: number, open: boolean, hex = NYLON, web = WEB): PartKit {
+  const r = 0.125 + 0.065 * fat;
+  const long = 0.56 + 0.08 * fat;
+  const body = new THREE.CapsuleGeometry(r, long - r, 5, 14).rotateZ(H).scale(1, 0.92, 1);
+  const p = body.attributes.position!;
+  // It sags between its straps, and more the emptier it is.
+  for (let i = 0; i < p.count; i++) {
+    const [x, y] = [p.getX(i), p.getY(i)];
+    if (y > 0) p.setY(i, y * (1 - (0.4 - 0.32 * fat) * (0.6 + 0.4 * Math.cos(x * 21))));
+  }
+  body.computeVertexNormals();
+  k.add(paint(hex), body, [0, 0, 0]);
+  for (const s of [-1, 1]) {
+    const band = new THREE.TorusGeometry(r + 0.004, 0.011, 5, 20).rotateY(H).scale(1.6, 0.92, 1);
+    k.add(paint(web), band, [s * long * 0.21, 0, 0]);
+    k.box(web, [0.03, 0.1, 0.075], [s * (long / 2 + 0.035 * fat), 0.005, 0]);
+  }
+  if (!open) k.box(0x9aa0a8, [long * 0.8, 0.008, 0.012], [0, r * 0.9 * (0.72 + 0.26 * fat), 0]);
+  return k;
+}
+/** On his back, slung across from the right shoulder. In the spine's space. */
+const onBack = (fit: BodyFit, name: string, fat: number, hex?: number, web?: number): THREE.Group => {
+  const r = 0.125 + 0.065 * fat;
+  const tilt = 0.42;
+  const spots = [0.2, 0, -0.2].flatMap((x) => patch(x, 0.24 - x * 0.45, -0.15, 0.1, 0.2));
+  const z = -0.15 - shove(fit, spots, [0, 0, -1]) - r;
+  const bag = duffel(new PartKit(), fat, fat < 0.9, hex, web);
+  if (fat >= 0.9) {
+    // It would not zip.
+    const cash = hex === undefined ? undefined : DYE;
+    bundle(bag, [-0.07, r * 0.92, -0.02], [0.3, 0.5, 0.35], cash);
+    bundle(bag, [0.08, r * 0.95, -0.01], [-0.2, -0.4, 0.2], cash);
+    bundle(bag, [0.0, r * 1.02, 0.02], [0.1, 1.2, -0.3], cash);
+  }
+  const g = bag.build(name);
+  const lie = new THREE.Group();
+  while (g.children.length) lie.add(g.children[0]!);
+  lie.position.set(0, 0.25, z);
+  lie.rotation.set(0, 0, -tilt);
+  g.add(lie);
+  const w = web ?? WEB;
+  const k = new PartKit();
+  // Up over the right shoulder and down across the chest to the left hip.
+  k.add(paint(w), strap(fit, [0.05, 0.66, 0.014], [0.01, 0.28, 0.15], [0, 0, 0.56]), [0, 0, 0]);
+  k.add(paint(w), strap(fit, [0.05, 0.3, 0.014], [-0.11, 0.46, -0.15], [0, 0, -0.5]), [0, 0, 0]);
+  k.add(paint(w), strap(fit, [0.05, 0.014, 0.24], [-0.165, 0.56, 0], [0, 0, 0.2]), [0, 0, 0]);
+  k.box(0x9aa0a8, [0.06, 0.05, 0.012], [0.02, 0.3, 0.17 + shove(fit, [[0.02, 0.3, 0.17]], [0, 0, 1], 0.02)], [0, 0, 0.56]);
+  for (const m of [...k.build('strap').children]) g.add(m);
+  return g;
+};
+export const DUFFEL_WEARS = {
+  /** A black duffel across the back, nothing in it yet. */
+  duffel: { on: 'spine' as const, make: (fit: BodyFit) => onBack(fit, 'wear:duffel', 0.45) },
+  /** So full it does not close. */
+  duffelFull: { on: 'spine' as const, make: (fit: BodyFit) => onBack(fit, 'wear:duffelFull', 1) },
+  /** After the dye pack. */
+  duffelRed: {
+    on: 'spine' as const,
+    make: (fit: BodyFit) => onBack(fit, 'wear:duffelRed', 1, 0x8c1a30, 0xb8203c),
+  },
+};
+
 export const BANK_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView> = {
   /**
    * A bank safe as tall as a man, with its time delay counting down over the door. `from` is where the clock
@@ -183,17 +258,26 @@ export const BANK_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView
     k.add(paint(0x8a1c2c, 0.25), new THREE.TubeGeometry(sag, 12, 0.026, 6), [0, 0, 0]);
     return k.build('set:queueRope');
   },
-  /** The bank's canvas bag on the floor. Set to `burst` the dye pack in it goes off; `red` is how it stays. */
+  /** A duffel bag on the floor with its mouth open, full of cash. Set to `burst` the dye pack in it goes off; `red` is how it stays. */
   dyeBag: () => {
-    const make = (cloth: number, name: string) => {
-      const k = new PartKit();
-      k.add(paint(cloth), new THREE.SphereGeometry(0.5, 14, 10).scale(0.44, 0.36, 0.36), [0, 0.17, 0]);
-      k.tube(cloth, [0.12, 0.07, 0.1], [0, 0.38, 0], [0, 0, 0.1], 10);
-      k.tube(0x5a4028, [0.074, 0.074, 0.02], [0, 0.34, 0], [0, 0, 0.1], 10);
-      return k.build(name);
+    const make = (red: boolean, name: string) => {
+      const k = duffel(new PartKit(), 1, true, red ? 0x8c1a30 : NYLON, red ? 0xb8203c : WEB);
+      // The open mouth, and what is in it.
+      k.add(paint(0x101114), new THREE.SphereGeometry(0.5, 16, 8).scale(0.4, 0.05, 0.2), [0, 0.142, 0]);
+      for (let i = 0; i < 9; i++)
+        bundle(
+          k,
+          [((i % 3) - 1) * 0.12, 0.16 + (i > 5 ? 0.034 : 0), (Math.floor(i / 3) % 2) * 0.09 - 0.045],
+          [(rnd(i, 1) - 0.5) * 0.5, (rnd(i, 2) - 0.5) * 1.2, (rnd(i, 3) - 0.5) * 0.5],
+          red ? DYE : undefined,
+        );
+      const g = k.bake(name);
+      g.scale.setScalar(1.3);
+      g.position.y = 0.2;
+      return g;
     };
-    const clean = make(0xd8ccae, 'set:dyeBag');
-    const red = make(DYE, 'set:dyeBag:red');
+    const clean = make(false, 'set:dyeBag');
+    const red = make(true, 'set:dyeBag:red');
     const blobs = splashBlobs();
     const wet = new PartKit();
     STAIN.forEach(([x, z, r], i) =>

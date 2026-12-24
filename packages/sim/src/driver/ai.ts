@@ -504,6 +504,9 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         else setState(world, 'hands_up');
         break;
       }
+      // The rest of a burst: the finger is already on it.
+      if (d.burst && (!d.gunOut || !o.alive || d.flinch > 0)) delete d.burst;
+      else if (d.burst && world.t >= d.burst.at) hooks.fire(world);
       if (d.knifeOut) {
         // Closes in and swings; slower with a leg wound.
         target = POSES.agitated;

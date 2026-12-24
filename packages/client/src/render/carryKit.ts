@@ -2,7 +2,7 @@ import type { Feet } from './sculpt/palette';
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
-import { dyed, fakeBeard, fakeBeardDown } from './bankKit';
+import { DUFFEL_WEARS, dyed, fakeBeard, fakeBeardDown } from './bankKit';
 import { CRASH_HOLDS, headphones } from './crashKit';
 import { FIRE_WEARS } from './fireKit';
 import { airTank, FIRE_HOLDS, harness } from './fireCrewKit';
@@ -19,6 +19,7 @@ import { HAT } from './outfitKit';
 import { PAPERWORK } from './paperwork';
 import { GRIPS, HAND_AT, HELD_AT, HELD_SIZE, putInHand, spotOf } from './grips';
 import { createSwing, LEAVE_S, TAKE_S, taken, TURN_S, turned } from './heldMotion';
+import { lyingLongGun } from './worldLongGuns';
 import { dropModel, paint, PartKit, shine } from './partKit';
 
 /**
@@ -122,6 +123,9 @@ const HOLDS: Record<string, () => THREE.Group> = {
   ...CRASH_HOLDS,
   ...PUMP_HOLDS,
   ...HOME_HOLDS,
+  shotgun: () => lyingLongGun('shotgun', 'hold:shotgun'),
+  rifle: () => lyingLongGun('rifle', 'hold:rifle'),
+  lmg: () => lyingLongGun('lmg', 'hold:lmg'),
   pinchedPistol,
   boxCutter,
   /** The phone held up on its side to take a picture (with `photo` arms). */
@@ -353,6 +357,7 @@ const WEARS: Record<string, Worn> = {
   fakeBeard: { on: 'neck', make: fakeBeard },
   fakeBeardDown: { on: 'neck', make: fakeBeardDown },
   dyed: { on: 'spine', make: dyed },
+  ...DUFFEL_WEARS,
   backpack: { on: 'spine', make: (fit) => backpack(0x2c4a7a, 0x1a2c4c, fit).k.build('wear:backpack') },
   whiteBackpack: {
     on: 'spine',

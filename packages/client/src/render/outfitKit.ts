@@ -9,7 +9,8 @@ import { bigPoint, type BigKind } from './sculpt/bigHead';
 import { EDGE_DROP, EDGE_Y, EDGE_Z } from './sculpt/hatLine';
 import type { HairStyle } from './sculpt/anatomy';
 import { hanging } from './sculpt/fabric';
-import { APRON_COLORS, type SculptColors } from './sculpt/palette';
+import { skiMaskGeometry, type MaskCut } from './skiMask';
+import { APRON_COLORS, shade, type SculptColors } from './sculpt/palette';
 import { capAlbedo, saturate, setFlat, toonGradient } from './style';
 
 /**
@@ -124,6 +125,7 @@ const EYE_X = 0.061;
 const GLASSES_Y = 0.185;
 const GLASSES_Z = 0.15;
 
+const masks = new Map<string, ReturnType<typeof skiMaskGeometry>>();
 const CAP_COLORS = [0xd23a3a, 0x2f5d7a, 0x1c1c20, 0x3e5a36, 0xf0f0ec, 0xe0a020];
 
 export function addWear(c: SculptColors, at: DetailMounts): Wear {
@@ -234,7 +236,16 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     out.loose.push({ what, obj: g, home: at.neck });
     return g;
   };
-  if (c.hat) {
+  if (c.hat === 'skiMask') {
+    const cut: MaskCut = (['three', 'slit', 'crooked'] as const)[seed % 3]!;
+    const g = loose('hat');
+    const key = `mask|${cut}|${v.fem}|${v.old}`;
+    let made = masks.get(key);
+    if (!made) masks.set(key, (made = skiMaskGeometry(v, cut)));
+    const wool = [0x1a1a1b, 0x202125, 0x2a2a2a][(seed >>> 7) % 3]!;
+    keep(new THREE.Mesh(made.knit, cloth(wool, 'wool')), g);
+    for (const r of made.rims) keep(new THREE.Mesh(r, cloth(shade(wool, 1.45), 'wool')), g);
+  } else if (c.hat) {
     // Tipped so the back sits lower, like the line the hair is pressed along.
     const seat = new THREE.Group();
     seat.position.set(0, EDGE_Y, EDGE_Z);
@@ -282,7 +293,7 @@ type Add = (
 ) => THREE.Object3D;
 
 /** A hat on the block. `add` takes places in the head's space, before the hat is tipped. */
-function hat(kind: Hat, g: THREE.Object3D, color: number, add: Add): void {
+function hat(kind: Exclude<Hat, 'skiMask'>, g: THREE.Object3D, color: number, add: Add): void {
   const { w, d, top, z: back } = HAT;
   const hi = top - EDGE_Y;
   const cap = (hex: number, room: number, y = EDGE_Y) =>

@@ -48,6 +48,7 @@ export const HATS = [
   'fireHelmet',
   'chiefHelmet',
   'santa',
+  'skiMask',
 ] as const;
 export type Hat = (typeof HATS)[number];
 
@@ -77,6 +78,7 @@ export const HAT_WORDS: Record<Hat, string> = {
   beanie: 'beanie',
   hardhat: 'hard hat',
   santa: 'Santa hat',
+  skiMask: 'ski mask',
   headlamp: 'headlamp',
   fireHelmet: 'fire helmet',
   chiefHelmet: 'white fire helmet',

@@ -283,6 +283,10 @@ export const GRIPS: Partial<Record<string, Grip>> = {
     fingers: [1, 0, 0],
     size: 1.07,
   },
+  // By the grip too; the other hand is up under the barrel (`LOW_READY` in sim/src/stage.ts).
+  shotgun: { as: 'bar', r: 0.02, mid: [-0.032, 0.03, 0.1], thumb: [0, 0, -1], fingers: [1, 0, 0], size: 1.3 },
+  rifle: { as: 'bar', r: 0.02, mid: [-0.032, 0.03, 0.1], thumb: [0, 0, -1], fingers: [1, 0, 0], size: 1.3 },
+  lmg: { as: 'bar', r: 0.02, mid: [-0.032, 0.03, 0.1], thumb: [0, 0, -1], fingers: [1, 0, 0], size: 1.3 },
   // By the end of its grip, at arm's length.
   pinchedPistol: { as: 'card', thick: 0.034, mid: [-0.062, 0, 0.1], fingers: [0, 0, -1] },
   pen: { as: 'pen', mid: [0, 0.04, 0], size: 1.2 },

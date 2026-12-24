@@ -14,7 +14,7 @@ import { buildPark, type ParkView } from './parkKit';
 import { startSoundZones } from '../audio/soundZones';
 import { signFaces, signTexture, stripeTexture } from './signKit';
 import { STYLE_LIGHT, toonUnique, type NightLook } from './style';
-import { TOWN_ENVS, type Level, type LevelEnv } from '@ci/shared';
+import { TOWN_ENVS, type BigGun, type Level, type LevelEnv } from '@ci/shared';
 import { loadCityModel, loadStreetProp } from './assets';
 import { buildCar, type CarParams, type CarView } from './car';
 import { buildInterior } from './interiorView';
@@ -22,6 +22,7 @@ import { buildWorldDetail } from './worldDetail';
 import { mesh, noiseTex, std } from './materials';
 import { Batch } from './batch';
 import { buildItem } from './itemModels';
+import { lyingLongGun } from './worldLongGuns';
 import { Scatter, addBin, addMailbox, addTree, dressKnolls } from './streetKit';
 import { lineRun, setWorldAniso, slabTex } from './worldTex';
 
@@ -37,6 +38,8 @@ export type LevelView = {
   placeStopCar(c: { pos: THREE.Vector3Like; yaw: number; window?: number }): void;
   /** A dropped pistol and a dropped knife (the sim drops `y = 0.02`); `views` shows whichever fell. */
   groundGun: THREE.Group;
+  /** The same for each long gun a suspect can drop. */
+  groundBig: Record<BigGun, THREE.Group>;
   groundKnife: THREE.Group;
   /** One hinge group per `level.doors` entry; rotation.y = rotY + swing angle. */
   doors: THREE.Group[];
@@ -466,9 +469,12 @@ export function buildLevelView(
     }
   };
 
-  const dropped = (kind: 'pistol' | 'knife') => {
+  const dropped = (kind: 'pistol' | 'knife' | BigGun) => {
     const g = new THREE.Group();
-    const m = buildItem(kind);
+    const long = kind !== 'pistol' && kind !== 'knife';
+    const m = long ? lyingLongGun(kind, `dropped:${kind}`) : buildItem(kind);
+    // As big as it was in his hands.
+    if (long) m.scale.setScalar(1.7);
     m.position.y = -0.02;
     g.add(m);
     g.visible = false;
@@ -477,6 +483,7 @@ export function buildLevelView(
   };
   const groundGun = dropped('pistol');
   const groundKnife = dropped('knife');
+  const groundBig = { shotgun: dropped('shotgun'), rifle: dropped('rifle'), lmg: dropped('lmg') };
   const lightMats = (patrol as CarView | null)?.lightMats ?? null;
   const lit = litLevel();
   dimLit(root, lit, new Set<THREE.Material>(lightMats ? [lightMats.red, lightMats.blue] : []));
@@ -517,6 +524,7 @@ export function buildLevelView(
       }
     },
     groundGun,
+    groundBig,
     groundKnife,
     doors,
     applyPieces(state, t) {
