@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24 00:25",
+ "updated": "2026-12-24 01:23",
  "model": "VoxCPM2 voice design (style words before the line)",
  "loved": 156,
  "people": [
@@ -108,6 +108,86 @@
      "note": "",
      "desc": "A thirty-something man with a booming voice, American, natural and a little comic. Churchgoer with a plate: At the church",
      "seed": 3885157440
+    }
+   ]
+  },
+  {
+   "id": "b-bank-heist-customer",
+   "name": "Next in Line",
+   "group": "bystander",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "verdict": null,
+   "note": null,
+   "prompt": "A woman in her forties with a warm, natural voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:45",
+     "verdict": "pick",
+     "desc": "A woman in her forties with a warm, natural voice",
+     "seed": 1889810940,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-bank-heist-manager",
+   "name": "Bank Manager",
+   "group": "bystander",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "verdict": null,
+   "note": null,
+   "prompt": "A woman in her forties with a nasal, natural voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:43",
+     "verdict": "pick",
+     "desc": "A woman in her forties with a nasal, natural voice",
+     "seed": 879057946,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-bank-heist-ride",
+   "name": "Rideshare Driver",
+   "group": "bystander",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his forties with a nasal, natural voice. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:44",
+     "verdict": "pick",
+     "desc": "A man in his forties with a nasal, natural voice. Relaxed and conversational, with small pauses and breaths",
+     "seed": 1566947080,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "b-bank-heist-teller",
+   "name": "Teller",
+   "group": "bystander",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "verdict": null,
+   "note": null,
+   "prompt": "A woman in her forties with a bright, natural voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:43",
+     "verdict": "pick",
+     "desc": "A woman in her forties with a bright, natural voice",
+     "seed": 522789708,
+     "note": "As written"
     }
    ]
   },
@@ -3350,6 +3430,66 @@
      "note": "more gay",
      "desc": "A older man with a bright voice, American, natural and a little comic. Man with the cookies: Bake sale organiser: a man is refusing to leave the table after being accused of selling store-bought cookies",
      "seed": 1447577637
+    }
+   ]
+  },
+  {
+   "id": "s-bank-heist",
+   "name": "The One in Charge",
+   "group": "suspect",
+   "bio": "Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his forties with a warm, natural voice. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:42",
+     "verdict": "pick",
+     "desc": "A man in his forties with a warm, natural voice. Relaxed and conversational, with small pauses and breaths",
+     "seed": 1697960756,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "s-bank-heist-extra1",
+   "name": "The Big One",
+   "group": "suspect",
+   "bio": "With the main suspect.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his forties with a dry, natural voice. Bigger and more expressive, full of character",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:48",
+     "verdict": "pick",
+     "desc": "A man in his forties with a dry, natural voice. Bigger and more expressive, full of character",
+     "seed": 1303490470,
+     "note": "Bigger"
+    }
+   ]
+  },
+  {
+   "id": "s-bank-heist-extra2",
+   "name": "The One With the Bag",
+   "group": "suspect",
+   "bio": "With the main suspect.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his forties with a nasal, natural voice. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:47",
+     "verdict": "pick",
+     "desc": "A man in his forties with a nasal, natural voice. Relaxed and conversational, with small pauses and breaths",
+     "seed": 2026342469,
+     "note": "More relaxed"
     }
    ]
   },
