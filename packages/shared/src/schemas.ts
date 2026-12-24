@@ -338,7 +338,8 @@ export const LevelSchema = z.object({
         /** A painted band of diagonal stripes in two colours along the top of the front. */
         band: z.tuple([z.number(), z.number()]).optional(),
         parapet: z.enum(['flat', 'stepped', 'false']).optional(),
-        windows: z.enum(['lit', 'dark', 'blinds', 'boarded']).optional(),
+        /** `own`: no ground floor glass painted on; the place built into it has real windows. */
+        windows: z.enum(['lit', 'dark', 'blinds', 'boarded', 'own']).optional(),
         /** Split the front into this many rooms, each with its own door (motel) or roll-up door. */
         rooms: z.number().int().positive().optional(),
         rollups: z.boolean().optional(),
@@ -764,8 +765,11 @@ export const IncidentSchema = z
      * gun, shots fired or a barricade. On an `unwarranted` call, bringing one costs points and spooks people.
      */
     longGun: z.enum(['warranted', 'unwarranted']).optional(),
-    /** Plan 13 step 7: armed suspects with guns fight from cover (see `driver/shootout.ts`). */
-    shootout: z.boolean().optional(),
+    /**
+     * Plan 13 step 7: armed suspects with guns fight from cover (see `driver/shootout.ts`). `later`: nobody
+     * starts it, but the first gun drawn or fired sets off everyone who came to fight.
+     */
+    shootout: z.union([z.boolean(), z.literal('later')]).optional(),
     /** The kind of place the call needs; any level site tagged with it can host the call. */
     site: z.object({ kind: z.string() }),
     /** How the scene is dressed and what people are doing in it (see stage.ts). Not inherited by calls built on this one. */

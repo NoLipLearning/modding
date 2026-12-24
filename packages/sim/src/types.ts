@@ -547,6 +547,8 @@ export type Mission = {
   triggersFired: boolean[];
   /** Flags set by triggers (scenario-local state). */
   flags: string[];
+  /** Flags a scene has set going that go up later (`in`), and when. */
+  due?: { flag: string; at: number }[];
   /** Set once required objectives left open at the end have been failed. */
   finalized: boolean;
   /** Never-stuck help (see `nudge.ts`): when the call last moved, how far the help has gone, events read. */

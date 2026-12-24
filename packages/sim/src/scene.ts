@@ -17,12 +17,15 @@ import {
   type SceneStep,
   type Vec3,
 } from '@ci/shared';
-import { mainSuspect } from './suspects';
+import { asSuspect, mainSuspect } from './suspects';
+import { startRagdoll } from './ragdoll/control';
+import { P } from './ragdoll/body';
+import { breakOut } from './driver/shootout';
 import { nearestPlayer } from './player';
 import { COMMANDS, radioCall } from './commands';
 import { say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropPhone, pullOut, setState, startExit } from './driver/actions';
-import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
+import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff, raiseFlag } from './mission';
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, POSES, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
@@ -708,7 +711,38 @@ export function sceneKeys<T extends { command?: string; ask?: string }>(world: W
 const balks = (w: World): boolean =>
   !w.incident.real && w.driver.intent !== 'comply' && !w.driver.fledOnce && pickAt(w, 3) > 0;
 
-/** The main suspect does something (`do`). Returns how long it takes. */
+/** One of the other suspects does it (`do` with a `who`). It is his part, so the scene goes on whatever it is. */
+function extraActs(world: World, who: string, what: Extract<SceneStep, { do: unknown }>['do']): number {
+  const n = Number(who.slice(5));
+  if (!world.extras[n - 1]) return 0;
+  const secs = asSuspect(world, n, () => act(world, what));
+  const s = world.scene!;
+  s.seen = world.events.length;
+  return secs;
+}
+
+/** Off his feet and through the air a little: something went off in his arms. */
+function blown(world: World): void {
+  const d = world.driver;
+  if (d.state === 'in_car') return;
+  const back = d.yaw + Math.PI;
+  startRagdoll(world, 'fall', {
+    particle: P.neck,
+    dir: { x: Math.sin(back), y: 0.55, z: Math.cos(back) },
+    speed: 4.2,
+  });
+  setState(world, 'prone');
+  d.beatDone = true;
+  if (d.intent !== 'comply') d.intent = 'comply';
+  world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll: true });
+}
+
+/** The main suspect has gone off on his own: the scene is over. One of the others doing it doesn't end it. */
+function partDone(world: World): void {
+  if (!world.si) finish(world, 'over');
+}
+
+/** The main suspect does something (`do`), or whoever's turn it is. Returns how long it takes. */
 function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): number {
   const d = world.driver;
   if (what === 'exit') {
@@ -745,6 +779,17 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     comeTo(world);
     return 0.6;
   }
+  if (what === 'blown') {
+    blown(world);
+    return 1.2;
+  }
+  if (what === 'shootout') {
+    // The script says he fights, whatever he had come to do.
+    if (!d.extra?.unarmed) d.intent = 'fight';
+    breakOut(world);
+    partDone(world);
+    return BETWEEN;
+  }
   if (what === 'getUp') {
     // Back on his feet from wherever a taser or a fall left him; he says nothing of his own about it.
     if (!['tased', 'struggling', 'prone'].includes(d.state)) return 0;
@@ -772,7 +817,7 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     const armed = !!world.incident.reachItem && d.intent === 'fight' && !d.beatDone;
     if (armed || d.intent === 'flee') return act(world, armed ? 'reach' : 'run');
     d.compliance = Math.min(d.compliance, 10);
-    finish(world, 'over');
+    partDone(world);
     return BETWEEN;
   }
   if (what === 'kneel') {
@@ -792,7 +837,7 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     d.intent = 'fight';
     d.compliance = 0;
     d.mood.anger = 100;
-    finish(world, 'over');
+    partDone(world);
     return BETWEEN;
   }
   if (what === 'layDown') {
@@ -812,7 +857,7 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     setState(world, 'reaching');
     world.events.push({ t: world.t, type: 'reach' });
   }
-  finish(world, 'over');
+  partDone(world);
   return BETWEEN;
 }
 
@@ -864,7 +909,7 @@ function run(world: World, st: SceneStep): number {
   const s = world.scene!;
   if ('say' in st) return speak(world, st.who, st.say, st.over !== undefined, st.beats, st);
   if ('wait' in st) return st.wait;
-  if ('do' in st) return act(world, st.do);
+  if ('do' in st) return st.who ? extraActs(world, st.who, st.do) : act(world, st.do);
   if ('until' in st) return 0;
   if ('pose' in st) {
     if (st.pose === 'none') delete s.pose;
@@ -899,8 +944,8 @@ function run(world: World, st: SceneStep): number {
       world.events.push({ t: world.t, type: 'carLights', lights: car.lights, siren: car.siren });
     }
   } else {
-    if (!world.mission.flags.includes(st.flag)) world.mission.flags.push(st.flag);
-    world.events.push({ t: world.t, type: 'flag', name: st.flag });
+    if (st.in) (world.mission.due ??= []).push({ flag: st.flag, at: world.t + st.in });
+    else raiseFlag(world, st.flag);
   }
   return 0;
 }

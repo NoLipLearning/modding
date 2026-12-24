@@ -181,7 +181,7 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
         // A narrow shop with one window: put it beside the door rather than losing it.
         if (ground && n === 1 && door !== 0) z = door > 0 ? door - 2.0 : door + 2.0;
         if (ground && Math.abs(z - door) < (n === 1 ? 1.9 : 2.6)) continue;
-        if (ground && inCut(z)) continue;
+        if (ground && (inCut(z) || bd.windows === 'own')) continue;
         // A walk-in shop (`openUp`) has a real window here: glass you can see through, from its walls.
         if (ground && bd.shell && !bd.cut && bd.windows !== 'boarded') {
           b.box(trim, 0.12, 0.1, ww + 0.2, 0.06, wy - wh / 2 - 0.05, z, f);

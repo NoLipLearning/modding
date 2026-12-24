@@ -30,6 +30,8 @@ export const SCENE_ACTS = [
   'disarm',
   'attack',
   'getUp',
+  'shootout',
+  'blown',
 ] as const;
 
 /** What a script can ask about without raising a flag for it. Anything else in an `if` is a flag. */
@@ -123,8 +125,17 @@ export const SceneStepSchema = z.union([
   z.object({ window: z.number().min(0).max(1), ...Only }).strict(),
   /** The patrol car's siren, on or off. The player can still work it. */
   z.object({ siren: z.boolean(), ...Only }).strict(),
-  /** The main suspect does something. */
-  z.object({ do: z.enum(SCENE_ACTS), ...Only }).strict(),
+  /** The main suspect does something, or one of the others (`who`: extra1 to extra3). */
+  z
+    .object({
+      do: z.enum(SCENE_ACTS),
+      who: z
+        .string()
+        .regex(/^extra[1-3]$/)
+        .optional(),
+      ...Only,
+    })
+    .strict(),
   z.object({ pose: z.enum(SCENE_POSES), ...Only }).strict(),
   /**
    * The bodycam goes dark, or comes back. `later` (with `off`): the call skips ahead, and the dark says
@@ -151,7 +162,8 @@ export const SceneStepSchema = z.union([
   /** Moves a prop from the scene's `props`. */
   z.object({ prop: z.string(), to: At, ...Only }).strict(),
   z.object({ sound: z.enum(SCENE_SOUNDS), ...Only }).strict(),
-  z.object({ flag: z.string(), ...Only }).strict(),
+  /** Remembers something. `in`: that many seconds from now, whatever becomes of the scene (a safe on a timer). */
+  z.object({ flag: z.string(), in: z.number().positive().optional(), ...Only }).strict(),
   /** Someone does something, or a piece of the scene changes (see stage.ts and docs/staging.md). */
   z.object({ act: ActSchema, ...Only }).strict(),
 ]);

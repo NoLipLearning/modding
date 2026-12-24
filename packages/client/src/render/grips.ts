@@ -274,6 +274,15 @@ export const GRIPS: Partial<Record<string, Grip>> = {
   tongs: { as: 'card', thick: 0.024, mid: [-0.06, 0, 0] },
   flipFlop: { as: 'card', thick: 0.028, mid: [0, 0, -0.1], fingers: [0, 0, 1] },
   pizzaBox: { as: 'card', thick: 0.092, mid: [0.01, 0, 0], size: 0.75 },
+  // By the grip, the barrel ahead: the size a drawn gun is.
+  pistol: {
+    as: 'bar',
+    r: 0.02,
+    mid: [-0.06, 0.016, 0.045],
+    thumb: [0, 0, -1],
+    fingers: [1, 0, 0],
+    size: 1.07,
+  },
   // By the end of its grip, at arm's length.
   pinchedPistol: { as: 'card', thick: 0.034, mid: [-0.062, 0, 0.1], fingers: [0, 0, -1] },
   pen: { as: 'pen', mid: [0, 0.04, 0], size: 1.2 },

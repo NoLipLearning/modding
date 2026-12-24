@@ -22,7 +22,7 @@ export type Puffs = {
 };
 
 /** One puff: a handful of balls run together, like a cloud in a comic. About a metre across the middle. */
-function cloud(): THREE.BufferGeometry {
+export function cloud(): THREE.BufferGeometry {
   const pos: number[] = [];
   const nor: number[] = [];
   const balls = [

@@ -2,6 +2,7 @@ import type { Feet } from './sculpt/palette';
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
+import { dyed, fakeBeard, fakeBeardDown } from './bankKit';
 import { CRASH_HOLDS, headphones } from './crashKit';
 import { FIRE_WEARS } from './fireKit';
 import { airTank, FIRE_HOLDS, harness } from './fireCrewKit';
@@ -151,7 +152,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
 /** Every name `hold` may use. */
 export const HOLD_KINDS: readonly string[] = [
   ...Object.keys(HOLDS),
-  ...ITEM_KINDS.filter((k) => k !== 'pistol' && k !== 'cuffs'),
+  ...ITEM_KINDS.filter((k) => k !== 'cuffs'),
 ];
 
 /** One held or put-down thing, resting on its base at the origin. */
@@ -349,6 +350,9 @@ const WEARS: Record<string, Worn> = {
   napkinCollar: { on: 'spine', make: napkinCollar },
   bikeLock: { on: 'hips', make: bikeLock },
   waistGrip: { on: 'hips', make: waistGrip },
+  fakeBeard: { on: 'neck', make: fakeBeard },
+  fakeBeardDown: { on: 'neck', make: fakeBeardDown },
+  dyed: { on: 'spine', make: dyed },
   backpack: { on: 'spine', make: (fit) => backpack(0x2c4a7a, 0x1a2c4c, fit).k.build('wear:backpack') },
   whiteBackpack: {
     on: 'spine',
