@@ -39,6 +39,8 @@ const ALLOWED = new Set([
   'crittersLeft',
   'CRITTER_POSE',
   'CRITTER_STRIDE',
+  // Read-only: which passer-by voice a walker talks with (their slot name).
+  'streetSlot',
   'sceneAhead',
   'sceneChoices',
   // Read-only: where a named point is (preview/talk.ts stands the camera by it).
