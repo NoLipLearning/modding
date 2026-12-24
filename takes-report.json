@@ -1,0 +1,232 @@
+[
+ {
+  "clip": "cast/b-bank-heist-ride/civilian/its-december-man-i-figured-they-5e02e9",
+  "text": "It's December, man. I figured they were going skiing.",
+  "force": -4.76,
+  "hz": 100,
+  "tilt": -5.7,
+  "seconds": 3.68,
+  "seed": 2541859045,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-bank-heist-ride/civilian/ski-masks-b3f21a",
+  "text": "Ski masks.",
+  "force": -4.19,
+  "hz": 109,
+  "tilt": -4.4,
+  "seconds": 1.12,
+  "seed": 4173075451,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-bank-heist-customer/civilian/thats-what-the-last-one-said-26fb21",
+  "text": "That's what the last one said. With the mask.",
+  "force": -2.6,
+  "hz": 200,
+  "tilt": -4.7,
+  "seconds": 3.68,
+  "seed": 3932846514,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/backups-two-minutes-out-they-pulled-3dcdf5",
+  "text": "Backup's two minutes out. They pulled over a guy with skis.",
+  "force": -0.59,
+  "hz": 235,
+  "tilt": -0.5,
+  "seconds": 4.32,
+  "seed": 1232254381,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/copy-unit-12-one-ski-mask-c2ca8a",
+  "text": "Copy, Unit 12. One ski mask on foot behind the credit union. Units are looking. It's cold, so that's everybody.",
+  "force": -1.12,
+  "hz": 250,
+  "tilt": -2.9,
+  "seconds": 7.36,
+  "seed": 4091931264,
+  "how": ""
+ },
+ {
+  "clip": "vox/dispatch/unit-12-silent-alarm-petty-cash-7ef21d",
+  "text": "Unit 12, silent alarm, Petty Cash Credit Union on Market. Three guys in ski masks. Big guns.",
+  "force": -0.91,
+  "hz": 245,
+  "tilt": -2.0,
+  "seconds": 8.0,
+  "seed": 2896054133,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/aah-its-in-the-wool-its-abc641",
+  "text": "Aah! It's in the wool! It's in the wool!",
+  "force": 2.15,
+  "hz": 400,
+  "tilt": -1.3,
+  "seconds": 2.72,
+  "seed": 1527167084,
+  "how": "shouting, in pain"
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/aah-oh-god-get-the-mask-991505",
+  "text": "Aah! Oh God, get the mask off me!",
+  "force": 2.18,
+  "hz": 343,
+  "tilt": 1.9,
+  "seconds": 2.72,
+  "seed": 1550997253,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/can-somebody-get-this-mask-26f442",
+  "text": "Can somebody get this mask?",
+  "force": -1.49,
+  "hz": 214,
+  "tilt": -2.1,
+  "seconds": 1.6,
+  "seed": 4259060092,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/can-you-get-this-mask-off-25f6e2",
+  "text": "Can you get this mask off me? I'm looking out the mouth.",
+  "force": -2.98,
+  "hz": 185,
+  "tilt": -4.9,
+  "seconds": 3.36,
+  "seed": 3016853079,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist-extra1/driver/i-went-once-its-expensive-712ab0",
+  "text": "I went once. It's expensive.",
+  "force": -0.68,
+  "hz": 316,
+  "tilt": -5.2,
+  "seconds": 2.4,
+  "seed": 2124494601,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/im-not-fighting-im-stuck-in-6317ac",
+  "text": "I'm not fighting! I'm stuck in the strap!",
+  "force": 2.79,
+  "hz": 364,
+  "tilt": 2.6,
+  "seconds": 2.4,
+  "seed": 3401699892,
+  "how": "shouting, in pain"
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/is-that-on-good-thing-i-cc636f",
+  "text": "Is that on? Good thing I wore the mask!",
+  "force": 2.63,
+  "hz": 414,
+  "tilt": -0.6,
+  "seconds": 2.4,
+  "seed": 3192878456,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/it-was-the-closest-one-d238cc",
+  "text": "It was the closest one.",
+  "force": -4.35,
+  "hz": 167,
+  "tilt": -8.1,
+  "seconds": 1.28,
+  "seed": 2361312584,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/it-was-the-closest-one-it-0437ad",
+  "text": "It was the closest one. It had parking.",
+  "force": -2.6,
+  "hz": 200,
+  "tilt": -4.6,
+  "seconds": 2.24,
+  "seed": 3262475932,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/its-a-ski-mask-149dbc",
+  "text": "It's a ski mask.",
+  "force": -2.15,
+  "hz": 194,
+  "tilt": -2.9,
+  "seconds": 1.12,
+  "seed": 1633814468,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/its-not-illegal-to-be-cold-17096b",
+  "text": "It's not illegal to be cold!",
+  "force": 2.57,
+  "hz": 400,
+  "tilt": -0.0,
+  "seconds": 1.44,
+  "seed": 1505777214,
+  "how": "shouting, annoyed"
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/no-thats-my-phone-33abb2",
+  "text": "No. That's my phone.",
+  "force": -2.68,
+  "hz": 203,
+  "tilt": -5.1,
+  "seconds": 2.08,
+  "seed": 2221209483,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/no-thats-my-phone-its-a-6192af",
+  "text": "No. That's my phone. It's a big phone.",
+  "force": -3.48,
+  "hz": 182,
+  "tilt": -6.3,
+  "seconds": 3.2,
+  "seed": 3092708383,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/ow-it-turned-around-i-cant-8df9bb",
+  "text": "Ow! It turned around! I can't see!",
+  "force": 3.33,
+  "hz": 375,
+  "tilt": 3.6,
+  "seconds": 2.4,
+  "seed": 114494188,
+  "how": "shouting, in pain"
+ },
+ {
+  "clip": "cast/s-bank-heist/driver/you-try-standing-here-in-all-cbba8f",
+  "text": "You try standing here in all this wool!",
+  "force": 1.81,
+  "hz": 364,
+  "tilt": -0.3,
+  "seconds": 2.24,
+  "seed": 826433349,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/theres-an-alarm-going-at-the-5ee59d",
+  "text": "There's an alarm going at the station and you're all in ski masks. That's why I'm here. Put the guns down.",
+  "force": -0.59,
+  "hz": 240,
+  "tilt": -0.8,
+  "seconds": 4.64,
+  "seed": 2482064892,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-ski-5fbe25",
+  "text": "You ski?",
+  "force": 2.28,
+  "hz": 0,
+  "tilt": 8.0,
+  "seconds": 1.76,
+  "seed": 751752890,
+  "how": ""
+ }
+]
