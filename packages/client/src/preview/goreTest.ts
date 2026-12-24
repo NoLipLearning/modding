@@ -6,6 +6,7 @@ import type { SimEvent } from '@ci/shared';
 import { createGore } from '../render/gore';
 import { createGroundLimbs } from '../render/groundLimbs';
 import { createHumanView, type HumanColors } from '../render/humanView';
+import { prebuild } from '../render/sculpt/body';
 
 const q = new URLSearchParams(location.search);
 const part = q.get('part') ?? 'chest';
@@ -71,6 +72,7 @@ const AIM: Record<string, { part: number; y: number; x?: number; z?: number; r?:
 const aim = AIM[part] ?? AIM[q.get('look') ?? 'chest']!;
 const pose = POSES.idle;
 const views = looks.map((c, i) => {
+  while (prebuild({ ...c, big: q.get('big') === '1' || undefined })) {} // as the loading screen does
   const v = createHumanView({ ...c, big: q.get('big') === '1' || undefined }, scene);
   v.root.position.x = (i - (looks.length - 1) / 2) * 0.95;
   v.root.rotation.y = back ? Math.PI : 0;
@@ -147,7 +149,7 @@ const shows = Number(q.get('wait') ?? 40) + 30 + shots * 9;
 for (let n = 0; n < shows; n++) {
   const t = 99 + n / 30;
   views.forEach((v) => {
-    v.applyLivePose(pose, { t, speed: 0, yaw: 0 } as never);
+    v.applyPose(pose);
     v.update(t);
   });
   for (let k = 0; k < shots; k++) if (part !== 'none' && n === 30 + k * 9) shoot(k);

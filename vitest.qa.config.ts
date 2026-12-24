@@ -36,6 +36,8 @@ export default defineConfig({
       'packages/client/test/waterCuts.test.ts',
       // Hands stay out of faces and never snap; nobody in a call wears anybody else's top.
       'packages/client/test/peopleHands.test.ts',
+      // Everyone's clothes have their seams and pockets, and wounds and blood still win over them.
+      'packages/client/test/clothes.test.ts',
       'packages/sim/test/wardrobe.test.ts',
       // Feet stay where they are put, knees bend the right way, and nobody glides along on stiff legs.
       'packages/sim/test/gait.test.ts',

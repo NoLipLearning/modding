@@ -1,3 +1,4 @@
+import { hanging } from './sculpt/fabric';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -104,13 +105,16 @@ export const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
 let sleeveM: THREE.MeshToonMaterial | null = null;
 /** The sleeve in first person: its own material, so the uniform colourway can recolour it. */
 function sleeveMat(): THREE.MeshToonMaterial {
-  return (sleeveM ??= toonUnique({
-    color: 0x203a96,
-    raw: true,
-    smooth: true,
-    emissive: 0x203a96,
-    emissiveIntensity: 0.32,
-  }));
+  return (sleeveM ??= hanging(
+    toonUnique({
+      color: 0x203a96,
+      raw: true,
+      smooth: true,
+      emissive: 0x203a96,
+      emissiveIntensity: 0.32,
+    }),
+    'twill', // the same cloth as everybody else's uniform
+  ));
 }
 /** Dresses the first-person sleeves in a uniform's colour. */
 export function setSleeveColor(hex: number): void {

@@ -65,8 +65,11 @@ export const Slot = {
   /** Straps (or the sock) and the slab of what the call put on their feet. */
   strap: 37,
   slab: 38,
+  /** Thread, only ever in the clothes' picture (paint.ts): on the trousers, and on the shirt. */
+  stitch: 39,
+  topStitch: 40,
 } as const;
-export const SLOT_COUNT = 39;
+export const SLOT_COUNT = 41;
 
 /** Colours of the things worn over the shirt, picked per person (`wearTint`). */
 export const APRON_COLORS = [0x3e6a3a, 0x8a6a3a, 0xe8e4da, 0x2f4a6e];
@@ -143,6 +146,14 @@ export type SculptColors = {
   big?: boolean;
 };
 
+const isBlue = (hex: number) => (hex & 255) > ((hex >> 16) & 255) * 1.15;
+/** Blue trousers are jeans, unless what goes with them says otherwise. */
+export const jeans = (c: SculptColors): boolean =>
+  !c.vest &&
+  !!c.outfit &&
+  !['suit', 'bartender', 'robe', 'jogger', 'turnout'].includes(c.outfit) &&
+  isBlue(c.bottom);
+
 /** Multiplies each colour channel by `f` (below 1 darkens). */
 export function shade(hex: number, f: number): number {
   const c = (s: number) => Math.max(0, Math.min(255, Math.round(((hex >> s) & 255) * f)));
@@ -216,6 +227,8 @@ export function buildPalette(
     [Slot.bottom]: c.bottom,
     [Slot.bottomSeam]: shade(c.bottom, 0.78),
     [Slot.bottomHem]: shade(c.bottom, 0.85),
+    [Slot.stitch]: jeans(c) ? mix(c.bottom, 0xd8913c, 0.72) : shade(c.bottom, 0.6),
+    [Slot.topStitch]: shade(c.top, 0.62),
     [Slot.hair]: c.hair,
     [Slot.hairDim]: shade(c.hair, 0.85),
     ...shoeColors(c, h),
