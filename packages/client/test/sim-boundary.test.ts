@@ -54,11 +54,14 @@ const ALLOWED = new Set([
   'posed',
   // Pure: lays a talking gesture on a pose the sheet made itself, and how long that gesture takes.
   'layBeat',
-  // Pure: gestures over a pose, and the names of medics, firefighters, the handler and passers-by in a frame.
+  // Pure: gestures over a pose, and the names of medics, firefighters, the handler, passers-by and officers in a frame.
   'layGestures',
   'medicWho',
   'fireWho',
   'walkerWho',
+  'officerWho',
+  // Read-only: which hands go with which order.
+  'ORDER_HANDS',
   'HANDLER',
   'beatInfo',
   // Body proportions (constants and a pure function), so the drawn body matches the hit zones.
@@ -255,7 +258,7 @@ const ALLOWED = new Set([
 /** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films, others.ts sends for an ambulance. */
 const PREVIEW_ONLY: Record<string, string[]> = {
   '../src/preview/fire.ts': ['lightFire', 'doomCrew'],
-  '../src/preview/others.ts': ['lightFire', 'issueCommand'],
+  '../src/preview/others.ts': ['stepAll', 'lightFire', 'issueCommand'],
   // The staged menu films: poses it makes itself, no world.
   '../src/preview/menuFilm.ts': ['POSE_KEYS', 'pose'],
 };

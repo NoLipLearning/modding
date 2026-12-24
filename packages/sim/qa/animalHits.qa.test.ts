@@ -121,6 +121,14 @@ describe('Sergeant Biscuit', () => {
     expect(type(w, 'k9Hit').some((e) => e.dead)).toBe(false);
   });
 
+  test('his handler is not smiling about it', () => {
+    const w = withDog();
+    for (let i = 0; i < 30; i++) go(w);
+    expect(w.acting!.handler!.face?.name).toMatch(/proud|smug|bragging|sheepish|innocent/);
+    hurtDog(w, 'rifle', 'body', { x: 1, y: 0, z: 0 });
+    for (let i = 0; i < 24; i++) go(w);
+    expect(w.acting!.handler!.face?.name).toMatch(/devastated|disbelief|chokingUp/);
+  });
   test('a car runs him down, once', () => {
     const w = withDog();
     const car = w.cars.find((c) => !c.ai) ?? newCar('unit', w.k9!.dog.pos, 0);
