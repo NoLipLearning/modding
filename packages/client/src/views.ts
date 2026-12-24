@@ -16,6 +16,7 @@ import {
   HANDLER,
   lightSkin,
   medicWho,
+  ON_COT,
   POSES,
   rollLook,
   tasedPose,
@@ -43,6 +44,7 @@ import { CREW_LOOKS } from './render/fireCrewKit';
 import { createLitter } from './render/carryKit';
 import { createCrashFx, type CrashFx } from './render/crashFx';
 import { buildGurney } from './render/ambulance';
+import { createMedicKit } from './render/medicKit';
 import { createRain } from './render/rain';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
 import { createAttention, type Attention, type Person } from './render/gaze';
@@ -435,7 +437,19 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   void loadDog();
   let k9Handler: HumanView | null = null;
   const gurney = buildGurney(scene);
-  gurney.visible = false;
+  gurney.group.visible = false;
+  const medicKit = createMedicKit(scene, (id) => bodyWith(id), groundY);
+  /** Whoever has this id (`emsPatient.ts` in the sim gives them out). */
+  const bodyWith = (id: string): HumanView | undefined => {
+    if (id === 'driver') return driver;
+    const extra = /^extra(\d+)$/.exec(id);
+    if (extra) return extras[Number(extra[1]) - 1];
+    const [kind, n] = id.split(':');
+    if (n !== undefined && kind === 'walker') return walkers[Number(n)];
+    if (n !== undefined && kind === 'fire') return fireDept.crew[Number(n)];
+    if (n !== undefined && kind === 'officer') return mates[Number(n)] ?? undefined;
+    return civilians[civDefs.findIndex((c) => c.id === id)];
+  };
   let mates: (HumanView | null)[] = [];
   let mateKey = '';
   let speechScene = '';
@@ -730,7 +744,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
                 : best,
             null,
           );
-          h.root.position.set(o.pos.x, groundY(o.pos.x, o.pos.z), o.pos.z);
+          h.root.position.set(o.pos.x, groundY(o.pos.x, o.pos.z) + (o.perch ?? 0), o.pos.z);
           h.root.rotation.set(0, car?.yaw ?? o.yaw + Math.PI, 0);
           h.applyPose(POSES.sit);
           h.gun.visible = false;
@@ -875,17 +889,19 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       crashes.apply(f.crashes);
       fireDept.apply(f, camera.position);
       const crew = f.ems?.medics ?? [];
-      while (medics.length < crew.length) {
+      while (crew.length && medics.length < MEDIC_LOOKS.length) {
         const h = createHumanView(MEDIC_LOOKS[medics.length % MEDIC_LOOKS.length]!, scene);
         h.gun.visible = h.phone.visible = h.knife.visible = false;
+        h.carry.wear(['emsBack']);
         medics.push(h);
       }
       medics.forEach((h, i) => {
-        const m = crew[i];
+        const m = crew.find((x, n) => (x.i ?? n) === i);
         h.root.visible = !!m;
         if (!m) return;
-        h.root.position.set(m.pos.x, groundY(m.pos.x, m.pos.z), m.pos.z);
+        h.root.position.set(m.pos.x, groundY(m.pos.x, m.pos.z) + (m.up ?? 0), m.pos.z);
         h.root.rotation.set(0, m.yaw, 0);
+        h.carry.hold(m.item);
         // Arms forward (pushing the gurney, treating): keep them there while the legs walk.
         const busy = !m.down && Math.abs((m.pose[6] ?? 0) - (POSES.idle[6] ?? 0)) > 0.3;
         const up = crew.filter((x) => !x.down).indexOf(m);
@@ -951,10 +967,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         }
       }
       const gy = f.ems?.gurney;
-      gurney.visible = !!gy;
+      gurney.group.visible = !!gy;
       if (gy) {
-        gurney.position.set(gy.pos.x, groundY(gy.pos.x, gy.pos.z), gy.pos.z);
-        gurney.rotation.set(0, gy.yaw, 0);
+        gurney.group.position.set(gy.pos.x, groundY(gy.pos.x, gy.pos.z) + (gy.up ?? 0), gy.pos.z);
+        gurney.group.rotation.set(0, gy.yaw, 0);
+        gurney.set(gy.deck, !!gy.load, !!gy.load && !crew.some((m) => m.item === 'drip'));
       }
       const ws = f.walkers ?? [];
       while (walkers.length > ws.length) {
@@ -973,10 +990,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const h = walkers[i]!;
         // Passers-by look at you as they come by, and at whatever is going on near them.
         const eyes = attention.passing(`c:${walkerId(i)}`, f.t, 401 + i);
-        h.root.position.set(w.pos.x, groundY(w.pos.x, w.pos.z), w.pos.z);
+        // Up on the stretcher, or gone with it.
+        h.root.position.set(w.pos.x, groundY(w.pos.x, w.pos.z) + (w.ride ?? 0), w.pos.z);
         h.root.rotation.set(0, w.yaw, 0);
+        h.root.visible = (w.ride ?? 0) > -5;
         // A passer-by who was hit lies where they fell; the rest walk with the live cycle (knees, arms).
-        let pose = downPose(w.tased);
+        let pose = w.ride ? ON_COT : downPose(w.tased);
         if (w.down) delete walkerBlend[i];
         else {
           // Plan 16 N5: ducking, frozen or filming after a shot (the sim names the pose).
@@ -1030,6 +1049,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.rotation.set(0, c.yaw, 0);
         h.update(f.t);
       });
+      // What the medics have put on people: once everybody is where they are going to be.
+      medicKit.apply(f.ems);
       // The dropped weapon lies where it fell: the pistol or the knife.
       const knife = f.groundGun.item === 'knife';
       for (const [g, on] of [

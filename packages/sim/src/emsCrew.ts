@@ -5,19 +5,19 @@ import { CAR_HALF, carPoint, collideCars } from './vehicle';
 import { walkStep } from './walk';
 import { DT, type Vehicle, type World } from './types';
 import type { EmsOutcome } from './ems';
+import { medicPose, type MedicAct } from './emsPose';
+import type { Step } from './emsCare';
 
 /** The ambulance crew on foot (see `ems.ts`): walking round walls and parked cars, and their poses and lines. */
 
 /** How far ahead of the medic pushing it the gurney's middle is. */
 export const GURNEY_REACH = 1.4;
 /** Half the gurney's width and length. */
-export const GURNEY_HALF = { x: 0.33, z: 1.04 };
+export const GURNEY_HALF = { x: 0.33, z: 0.95 };
 /** Brisk: playtest said the crew felt slow, and an emergency should feel urgent. */
 const WALK = 3.1;
 const PUSH = 2.6;
 const RADIUS = 0.3;
-
-export type Act = 'stand' | 'walk' | 'push' | 'kneel' | 'lift' | 'treat';
 
 export type Medic = {
   pos: Vec3;
@@ -25,11 +25,27 @@ export type Medic = {
   pose: number[];
   blend: number[];
   path: Vec3[];
-  /** Heading to turn to once there (null: keep facing the way he walked). */
+  /** Where that path was planned to, and when. */
+  goal?: { to: Vec3; at: number; moved: { x: number; z: number; t: number; stuck?: number } };
+  /** Heading to turn to once there (null: keep facing the way they walked). */
   face: number | null;
-  act: Act;
+  act: MedicAct;
+  /** When they started doing it. */
+  since: number;
+  /** What they still have to do for this patient, in order (see `emsCare.ts`). */
+  todo: Step[];
+  /** Part way through the first of them. */
+  busy?: boolean;
   runPhase: number;
-  /** In the ambulance (or out the way he came). */
+  /** Has the jump bag. */
+  bag?: boolean;
+  /** Metres off the ground: climbing into the ambulance, or sat in it. */
+  up?: number;
+  /** Where they were as they began to climb in. */
+  climbFrom?: Vec3;
+  /** Sat in the ambulance: where, in its own frame. Out of reach, and nothing hits them. */
+  seat?: { x: number; z: number; turn: number };
+  /** Gone for good (off with the ambulance, or out the way they came). */
   gone: boolean;
   /** Shot (friendly fire): lies where he fell, and the crew stops work. */
   down?: boolean;
@@ -46,9 +62,18 @@ export function newMedic(pos: Vec3, yaw: number): Medic {
     path: [],
     face: null,
     act: 'stand',
+    since: 0,
+    todo: [],
     runPhase: 0,
     gone: false,
   };
+}
+
+/** Starts doing it (unless they already are). */
+export function doing(world: World, m: Medic, act: MedicAct): void {
+  if (m.act === act) return;
+  m.act = act;
+  m.since = world.t;
 }
 
 export const towards = (from: Vec3, to: Vec3) => Math.atan2(to.x - from.x, to.z - from.z);
@@ -61,11 +86,31 @@ export const ahead = (p: Vec3, yaw: number, d: number): Vec3 => ({
 export const sideStep = (p: Vec3, yaw: number, d: number): Vec3 => ahead(p, yaw - Math.PI / 2, d);
 export const standable = (world: World, p: Vec3) => walkable(world.level, p, p);
 
-/** Sets a medic walking to `to` (around walls and parked cars), to face `face` once there. */
-export function routeTo(world: World, m: Medic, to: Vec3, face: number | null): void {
-  m.path = wayTo(world, m.pos, to);
+/**
+ * Walks a medic to `to` (round walls and parked cars), to face `face` once there. True once they are, or
+ * once it has taken longer than `limit`: something is in the way, and they work from where they are.
+ */
+export function goTo(world: World, m: Medic, to: Vec3, face: number | null, limit = 25): boolean {
   m.face = face;
-  if (m.act !== 'push') m.act = 'walk';
+  if (!m.goal || Math.hypot(m.goal.to.x - to.x, m.goal.to.z - to.z) > 0.35) {
+    m.goal = { to: { ...to }, at: world.t, moved: { x: m.pos.x, z: m.pos.z, t: world.t } };
+    m.path = wayTo(world, m.pos, to);
+  }
+  if (!m.path.length) return true;
+  const was = m.goal.moved;
+  if (Math.hypot(m.pos.x - was.x, m.pos.z - was.z) > 0.4)
+    m.goal.moved = { x: m.pos.x, z: m.pos.z, t: world.t };
+  else if (world.t - was.t > 1.2) {
+    // Getting nowhere: another look at the way from here, and that is near enough if it is only a step off.
+    // Three looks and still no way through: they make do from here.
+    was.stuck = (was.stuck ?? 0) + 1;
+    if (Math.hypot(m.pos.x - to.x, m.pos.z - to.z) < 0.7 || was.stuck > 3) m.path = [];
+    else m.path = wayTo(world, m.pos, to);
+    was.t = world.t;
+  }
+  if (world.t - m.goal.at < limit) return false;
+  m.path = [];
+  return true;
 }
 
 /** The way on foot from one spot to another, round walls and parked cars. */
@@ -81,13 +126,20 @@ function toLocal(car: Vehicle, p: Vec3): { x: number; z: number } {
   return { x: dx * c - dz * s, z: dx * s + dz * c };
 }
 
-/** The ground segment a-b passes through the car (with a little room to spare). */
+/** How far outside the car a spot is (m): negative inside it. */
+export function clearance(car: Vehicle, p: Vec3): number {
+  const l = toLocal(car, p);
+  const half = car.half ?? CAR_HALF;
+  return Math.max(Math.abs(l.x) - half.x, Math.abs(l.z) - half.z);
+}
+/** The ground segment a-b passes through the car, with a little room to spare unless it starts or ends that close. */
 function crosses(car: Vehicle, a: Vec3, b: Vec3): boolean {
   const la = toLocal(car, a);
   const lb = toLocal(car, b);
   const half = car.half ?? CAR_HALF;
-  const hx = half.x + 0.4;
-  const hz = half.z + 0.4;
+  const pad = Math.max(0, Math.min(0.4, clearance(car, a) - 0.02, clearance(car, b) - 0.02));
+  const hx = half.x + pad;
+  const hz = half.z + pad;
   let t0 = 0;
   let t1 = 1;
   for (const [p, q, h] of [
@@ -109,25 +161,57 @@ function crosses(car: Vehicle, a: Vec3, b: Vec3): boolean {
   return true;
 }
 
+/** The shortest way round one car from `a` to `b`: the corners to turn at. */
+function roundIt(world: World, car: Vehicle, a: Vec3, b: Vec3): Vec3[] {
+  const half = car.half ?? CAR_HALF;
+  const [hx, hz] = [half.x + 0.75, half.z + 0.75];
+  const corners = [
+    [hx, hz],
+    [hx, -hz],
+    [-hx, -hz],
+    [-hx, hz],
+  ].map(([x, z]) => carPoint(car, { x: x!, z: z! }));
+  let best: Vec3[] = [];
+  let bestD = Infinity;
+  for (let i = 0; i < 4; i++)
+    for (const dir of [1, 3]) {
+      const way: Vec3[] = [];
+      let d = 0;
+      let from = a;
+      if (crosses(car, a, corners[i]!)) break;
+      for (let n = 0; n < 4; n++) {
+        const k = (i + n * dir) % 4;
+        way.push(corners[k]!);
+        // One that is up against a wall will do if there is no other way.
+        d += Math.hypot(corners[k]!.x - from.x, corners[k]!.z - from.z);
+        if (!walkable(world.level, from, corners[k]!)) d += 50;
+        from = corners[k]!;
+        if (crosses(car, from, b)) continue;
+        d += Math.hypot(b.x - from.x, b.z - from.z) + (walkable(world.level, from, b) ? 0 : 20);
+        if (d < bestD) {
+          bestD = d;
+          best = way;
+        }
+        break;
+      }
+    }
+  return best;
+}
+
 /** Adds corners to a walking path so it goes round parked cars instead of through them. */
 function aroundCars(world: World, from: Vec3, path: Vec3[]): Vec3[] {
   const out: Vec3[] = [];
   const todo = path.map((p) => ({ ...p }));
   let a = from;
-  // Right up against one already (just out of its door): a step clear of it first, or every way on
-  // counts as through it and they pace up and down its side.
-  const by = world.cars.find((c) => {
-    const l = toLocal(c, a);
-    const half = c.half ?? CAR_HALF;
-    return Math.abs(l.x) <= half.x + 0.41 && Math.abs(l.z) <= half.z + 0.41;
-  });
+  // Right up against one already (just out of its door): a step clear of it first.
+  const by = world.cars.find((c) => clearance(c, a) < 0.05);
   if (by) {
     const l = toLocal(by, a);
     const half = by.half ?? CAR_HALF;
     a =
       half.x - Math.abs(l.x) < half.z - Math.abs(l.z)
-        ? carPoint(by, { x: Math.sign(l.x || 1) * (half.x + 0.75), z: l.z })
-        : carPoint(by, { x: l.x, z: Math.sign(l.z || 1) * (half.z + 0.75) });
+        ? carPoint(by, { x: Math.sign(l.x || 1) * (half.x + 0.5), z: l.z })
+        : carPoint(by, { x: l.x, z: Math.sign(l.z || 1) * (half.z + 0.5) });
     out.push(a);
   }
   for (let guard = 0; todo.length && guard < 24; guard++) {
@@ -139,35 +223,32 @@ function aroundCars(world: World, from: Vec3, path: Vec3[]): Vec3[] {
       todo.shift();
       continue;
     }
-    const la = toLocal(car, a);
-    const lb = toLocal(car, b);
-    const half = car.half ?? CAR_HALF;
-    const hx = half.x + 0.75;
-    const hz = half.z + 0.75;
-    // From one side of it to the other: round whichever end is nearer, not up and down its length.
-    if (la.x * lb.x < 0 && Math.min(Math.abs(la.x), Math.abs(lb.x)) > half.x + 0.4) {
-      const round = (end: number) =>
-        [la.x, lb.x].map((x) => carPoint(car, { x: Math.sign(x) * hx, z: end * hz }));
-      const near = la.z + lb.z >= 0 ? 1 : -1;
-      todo.unshift(
-        ...([near, -near].map(round).find((cs) => cs.every((p) => standable(world, p))) ?? round(near)),
-      );
-      // Already level with that end: the first corner is where he stands.
-      if (Math.hypot(todo[0]!.x - a.x, todo[0]!.z - a.z) < 0.05) todo.shift();
-      out.push(todo.shift()!);
-      a = out.at(-1)!;
+    const way = roundIt(world, car, a, b);
+    if (!way.length) {
+      // Nowhere to go but through: whatever they are after is inside it.
+      out.push(b);
+      a = b;
+      todo.shift();
       continue;
     }
-    const zs = la.z < lb.z ? [-hz, hz] : [hz, -hz];
-    const pref = la.x + lb.x >= 0 ? 1 : -1;
-    const corners = (side: number) => zs.map((z) => carPoint(car, { x: side * hx, z }));
-    const pick =
-      [pref, -pref].map(corners).find((cs) => cs.every((p) => standable(world, p))) ?? corners(pref);
-    // Skip a corner that's behind us (we're already beside the car).
-    const first = Math.abs(la.x) > half.x + 0.4 ? pick.slice(1) : pick;
-    todo.unshift(...first);
+    out.push(way[0]!);
+    a = way[0]!;
+    todo.unshift(...way.slice(1));
+    // From the last corner on, round whatever else is in the way.
+    const last = way.at(-1)!;
+    if (!walkable(world.level, last, b)) {
+      const on = findPath(world.level, last, b);
+      if (on && on.length > 1) todo.splice(way.length - 1, 0, ...on.slice(0, -1));
+    }
   }
   return out.concat(todo);
+}
+
+/** In the space of the stretcher itself, or about to be. */
+export function inGurney(p: Vec3, g: { pos: Vec3; yaw: number }): boolean {
+  const [s, c] = [Math.sin(g.yaw), Math.cos(g.yaw)];
+  const [dx, dz] = [p.x - g.pos.x, p.z - g.pos.z];
+  return Math.abs(dx * c - dz * s) < GURNEY_HALF.x + 0.1 && Math.abs(dx * s + dz * c) < GURNEY_HALF.z + 0.05;
 }
 
 /** How fast he gets out of its way: a quick step, not a jump. */
@@ -187,6 +268,8 @@ export function besideGurney(world: World, m: Medic, g: { pos: Vec3; yaw: number
   const ways = [
     ...(along > 0 && long > 0 && long < wide * 0.5 ? [[0, 1, long] as const] : []),
     [out, 0, wide] as const,
+    // Pinned against a counter: along it and off the end. Across it only when there is nothing else.
+    ...(long > 0 ? [[0, along < 0 ? -1 : 1, long] as const] : []),
     [-out, 0, wide + 2 * Math.abs(side)] as const,
   ];
   for (const [x, z, room] of ways) {
@@ -204,112 +287,32 @@ export function besideGurney(world: World, m: Medic, g: { pos: Vec3; yaw: number
 /** How fast they turn: with a stretcher in front it swings round, it doesn't whip. */
 const TURN = 6;
 const TURN_PUSHING = 3;
+const SWING = 1.4;
 
-export function animate(world: World, m: Medic): void {
-  let target: readonly number[] = POSES.idle;
-  let walking = false;
+/** `pushing`: with the gurney in front of them. */
+export function animate(world: World, m: Medic, pushing: boolean): void {
   let yawT = m.yaw;
   if (m.path.length) {
-    const speed = m.act === 'push' ? PUSH : WALK;
-    const { yaw } = walkStep(world, m.pos, m.path, speed, RADIUS);
+    const to = m.path[0]!;
+    // Swung round first, then pushed: nobody walks a stretcher along sideways.
+    const off = pushing ? Math.cos(wrapAngle(Math.atan2(to.x - m.pos.x, to.z - m.pos.z) - m.yaw)) : 1;
+    yawT = walkStep(world, m.pos, m.path, pushing ? PUSH * Math.max(0.12, off) ** 2 : WALK, RADIUS).yaw;
     collideCars(world, m.pos, RADIUS);
-    yawT = yaw;
-    walking = true;
     m.runPhase += DT * 7;
-    if (!m.path.length && m.act === 'walk') m.act = 'stand';
+    if (m.act !== 'drip') doing(world, m, pushing ? 'push' : 'walk');
   } else if (m.face !== null) yawT = m.face;
-  switch (m.act) {
-    case 'push':
-      target = MEDIC_POSES.push;
-      break;
-    case 'kneel':
-      target = MEDIC_POSES.kneel;
-      break;
-    case 'treat':
-      target = MEDIC_POSES.treat;
-      break;
-    case 'lift':
-      target = MEDIC_POSES.lift;
-      break;
-  }
-  m.yaw = wrapAngle(
-    m.yaw + wrapAngle(yawT - m.yaw) * (1 - Math.exp(-(m.act === 'push' ? TURN_PUSHING : TURN) * DT)),
-  );
-  for (let i = 0; i < target.length; i++) m.blend[i] = damp(m.blend[i] ?? 0, target[i] ?? 0, 6, DT);
-  const out = m.blend.slice();
-  // The walk cycle (legs with knees, arm swing) is drawn on screen by the client's life layer.
-  void walking;
-  m.pose = out;
+  if (!m.path.length && (m.act === 'walk' || (m.act === 'push' && !pushing))) doing(world, m, 'stand');
+  let turn = wrapAngle(yawT - m.yaw) * (1 - Math.exp(-(pushing ? TURN_PUSHING : TURN) * DT));
+  if (pushing) turn = Math.max(-SWING * DT, Math.min(SWING * DT, turn));
+  m.yaw = wrapAngle(m.yaw + turn);
+  settle(m, medicPose(m.act, world.t - m.since), QUICK.has(m.act) ? 16 : 8);
 }
-
-/** Poses for the crew and their patient (same keys as `POSES`). */
-const p = (o: Partial<Record<number, number>>): number[] => POSES.idle.map((v, i) => o[i] ?? v);
-export const MEDIC_POSES = {
-  /** Hands on the gurney's rail. */
-  push: p({ 6: -0.95, 7: 0.12, 8: -0.45, 9: -0.95, 10: -0.12, 11: -0.45, 2: 0.12 }),
-  /** Down on one knee beside him, hands on his chest. */
-  kneel: p({
-    0: 0.5,
-    2: 0.55,
-    4: 0.3,
-    6: -1.0,
-    7: 0.15,
-    8: -0.6,
-    9: -1.0,
-    10: -0.15,
-    11: -0.6,
-    12: -1.5,
-    13: 1.5,
-    14: 0.05,
-    15: 1.6,
-  }),
-  /** Bent over him, working (standing, or in at the car door). */
-  treat: p({
-    2: 0.6,
-    4: 0.3,
-    6: -1.2,
-    7: 0.1,
-    8: -0.6,
-    9: -1.0,
-    10: -0.1,
-    11: -0.8,
-    12: -0.2,
-    13: 0.35,
-    14: -0.2,
-    15: 0.35,
-  }),
-  /** Crouched to lift him. */
-  lift: p({
-    0: 0.8,
-    2: 0.7,
-    6: -1.3,
-    7: 0.1,
-    8: -0.3,
-    9: -1.3,
-    10: -0.1,
-    11: -0.3,
-    12: -1.0,
-    13: 1.3,
-    14: -1.0,
-    15: 1.3,
-  }),
-  /** Flat on his back on the gurney, arms at his sides. */
-  gurney: p({
-    0: 0.14,
-    1: -1.57,
-    4: 0.1,
-    6: 0,
-    7: 0.12,
-    8: -0.1,
-    9: 0,
-    10: -0.12,
-    11: -0.1,
-    12: 0,
-    13: 0.05,
-    14: 0,
-    15: 0.05,
-  }),
-};
+/** Work with a beat to it: the body has to keep up with the hands. */
+const QUICK = new Set<MedicAct>(['cpr', 'wrap', 'clear', 'dab', 'strap']);
+export function settle(m: Medic, target: readonly number[], rate = 10): void {
+  for (let i = 0; i < target.length; i++) m.blend[i] = damp(m.blend[i] ?? 0, target[i] ?? 0, rate, DT);
+  m.pose = m.blend.slice();
+}
 
 export const ARRIVE = [
   'Medic 7. Where is our patient?',

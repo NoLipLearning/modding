@@ -1,3 +1,4 @@
+import { emsFrame } from './ems';
 import { fleetFrame } from './fleet';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
@@ -86,6 +87,7 @@ function officerFrame(o: Officer, t: number): Frame['officer'] {
     hp: o.hp,
     lean: o.lean,
     ...(o.seated ? { seated: true } : {}),
+    ...(o.seated && o.perch ? { perch: o.perch } : {}),
     ...(o.down ? { lying: true } : {}),
     ...(o.down?.tased ? tasedFrame({ at: o.down.at, back: !!o.down.back }, t) : {}),
     ...(o.longGun ? { lg: o.longGun.id } : {}),
@@ -304,6 +306,7 @@ export function recordFrame(world: World): void {
             ...(c.window !== undefined ? { stopped: true, window: c.window } : {}),
             ...(c.hirail ? { hirail: true } : {}),
             ...(c.suv ? { suv: true, rear: c.rear ?? 0 } : {}),
+            ...(c.ambulance && c.rear ? { rear: c.rear } : {}),
             ...(c.trunkAt !== undefined ? { trunkAt: c.trunkAt } : {}),
             ...(c.police && !c.ambulance ? { strips: stripsIn(c) } : {}),
           })),
@@ -324,6 +327,7 @@ export function recordFrame(world: World): void {
               phase: w.phase,
               ...(w.down ? { down: true, ...tasedFrame(w.tased, world.t) } : {}),
               ...(pose ? { pose } : {}),
+              ...(w.ride !== undefined ? { ride: w.ride } : {}),
             };
           }),
         }
@@ -359,23 +363,7 @@ export function recordFrame(world: World): void {
       ? { fireCrew: crewFrame(world.fireCrew, world.t) }
       : {}),
     ...(others ? { acting: others } : {}),
-    ...(world.ems && world.ems.medics.length
-      ? {
-          ems: {
-            medics: world.ems.medics
-              .filter((m) => !m.gone)
-              .map((m) => ({
-                pos: { ...m.pos },
-                yaw: m.yaw,
-                pose: m.pose.slice(),
-                ...(m.down ? { down: true, ...tasedFrame(m.tased, world.t) } : {}),
-              })),
-            gurney: world.ems.gurney.visible
-              ? { pos: { ...world.ems.gurney.pos }, yaw: world.ems.gurney.yaw }
-              : null,
-          },
-        }
-      : {}),
+    ...(world.ems && world.ems.medics.length ? { ems: emsFrame(world, world.ems) } : {}),
   });
 }
 

@@ -47,7 +47,8 @@ function officerOut(world: World, o: Officer): void {
     endMission(world, 5, 'officerDown');
 }
 
-function revive(world: World, o: Officer, by: Officer): void {
+/** `by`: whoever got them up; the ambulance crew when missing. */
+export function revive(world: World, o: Officer, by?: Officer): void {
   const tased = o.down?.tased;
   delete o.down;
   o.alive = true;
@@ -60,15 +61,16 @@ function revive(world: World, o: Officer, by: Officer): void {
     o.wound.bleed = 0;
     o.wound.bandage = 0;
   }
-  const byIdx = world.officers.indexOf(by);
+  const byIdx = world.officers.indexOf(by ?? o);
   world.events.push({
     t: world.t,
     type: 'officerUp',
+    ...(by ? {} : { self: true }),
     by: byIdx,
-    ...(by.ai ? { backup: true } : {}),
+    ...(by?.ai ? { backup: true } : {}),
     ...oiTag(world, o),
   });
-  if (by.ai) {
+  if (by?.ai) {
     world.backupRevived = true;
     world.events.push({ t: world.t, type: 'radio', text: BACKUP_REVIVE_LINE, from: 'UNIT 14' });
   }

@@ -177,21 +177,24 @@ function lerpCrew(
 }
 
 function lerpEms(a: NonNullable<Frame['ems']>, b: Frame['ems'], k: number): NonNullable<Frame['ems']> {
-  const same = b && b.medics.length === a.medics.length;
   return {
-    medics: a.medics.map((m, j) => {
-      const n = same ? b.medics[j]! : m;
+    ...a,
+    medics: a.medics.map((m) => {
+      const n = b?.medics.find((x) => x.i === m.i) ?? m;
       return {
+        ...m,
         pos: lv(m.pos, n.pos, k),
         yaw: m.yaw + wrapAngle(n.yaw - m.yaw) * k,
         pose: m.pose.map((v, q) => lerp(v, n.pose[q] ?? v, k)),
-        ...(m.down ? { down: true } : {}),
+        ...(m.up || n.up ? { up: lerp(m.up ?? 0, n.up ?? 0, k) } : {}),
         ...later(m.tased, n.tased ? (n.tased.for - (m.tased?.for ?? 0)) * k : 0),
       };
     }),
     gurney:
       a.gurney && b?.gurney
         ? {
+            up: lerp(a.gurney.up ?? 0, b.gurney.up ?? 0, k),
+            deck: lerp(a.gurney.deck, b.gurney.deck, k),
             pos: lv(a.gurney.pos, b.gurney.pos, k),
             yaw: a.gurney.yaw + wrapAngle(b.gurney.yaw - a.gurney.yaw) * k,
           }

@@ -4,6 +4,7 @@ import { lifePose } from './brain/life';
 import { autoBeats, beatSecs, strokeAt, wordTime, type FreeArms } from './beats';
 import { guessFace } from './dialogue/guessFace';
 import { NO_JOKE } from './dialogue/takes';
+import { freeHands } from './emsPose';
 import type { CrewAct } from './fireCrewPose';
 import { fireWho, HANDLER, medicWho, otherBody, othersIn, walkerWho, type OtherBody } from './others';
 import { actBeat, faceFresh, facePassing, faceUntil } from './stage';
@@ -34,7 +35,7 @@ function medicCue(world: World, i: number): Cue | undefined {
   const m = e.medics[i]!;
   const grave = !!world.incident.serious || NO_JOKE.includes(world.incident.id);
   // Hands on the gurney, on him or under him.
-  const hands: FreeArms = m.act === 'stand' || m.act === 'walk' ? 'both' : 'none';
+  const hands: FreeArms = freeHands(m.act);
   if (e.medics.some((x) => x.down))
     return { key: 'shot', faces: ['panicked', 'furious', 'disbelief', 'chokingUp'], first: 'openUp', idle: ['lookDown', 'shake', 'fling'], hands, every: 3 }; // prettier-ignore
   switch (e.phase) {

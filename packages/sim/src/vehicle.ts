@@ -32,6 +32,24 @@ export const DOORS: readonly { x: number; z: number }[] = [
   { x: 1.45, z: -0.15 },
   { x: -1.45, z: -0.15 },
 ];
+/** The ambulance is longer and wider than a cruiser, and its cab is up front and higher off the road. */
+export const AMBULANCE_HALF = { x: 1.06, z: 2.95 };
+const VAN_SEATS: typeof SEATS = [
+  { x: 0.46, z: 1.2 },
+  { x: -0.46, z: 1.2 },
+];
+const VAN_DOORS: typeof DOORS = [
+  { x: 1.6, z: 1.3 },
+  { x: -1.6, z: 1.3 },
+];
+const isVan = (car: Vehicle) => !!car.ambulance && !car.engine;
+/** Where people sit in this car, and where they stand to get in or out. */
+export const seatsIn = (car: Vehicle): typeof SEATS => (isVan(car) ? VAN_SEATS : SEATS);
+export const doorsOf = (car: Vehicle): typeof DOORS => (isVan(car) ? VAN_DOORS : DOORS);
+/** How much higher than in a cruiser its seats are (m). */
+export const VAN_PERCH = 0.34;
+/** Driven by the people who came in it (the ambulance or fire crew), not by an officer. */
+const byCrew = (car: Vehicle) => !!car.ambulance && car.seats[0]! < 0;
 /** The driver's door, in the car's own frame. */
 export const DRIVER_DOOR = DOORS[0]!;
 /** How close to a door you must be to get in. */
@@ -82,7 +100,7 @@ export function carBounds(car: Vehicle, pad = 0): Aabb2 {
 
 /** Three circles down the car's length (more for something as long as a fire engine), for collisions. */
 function circles(car: Vehicle): Vec3[] {
-  if (car.half && car.half.z > 3) {
+  if (car.half && car.half.z > CAR_HALF.z + 0.3) {
     const end = car.half.z - R;
     return [-1, -0.5, 0, 0.5, 1].map((k) => carPoint(car, { x: 0, z: k * end }));
   }
@@ -179,8 +197,8 @@ export function reachableSeat(world: World): { car: Vehicle; seat: number } | nu
   if (!o.alive || seatOf(world, officerIndex(world))) return null;
   let best: { car: Vehicle; seat: number; d: number } | null = null;
   for (const car of world.cars)
-    if (!car.engine)
-      DOORS.forEach((door, seat) => {
+    if (!car.engine && !car.crewed)
+      doorsOf(car).forEach((door, seat) => {
         if (car.seats[seat]! >= 0 || Math.abs(car.speed) > EXIT_SPEED || car.rail !== undefined) return;
         const p = carPoint(car, door);
         const d = Math.hypot(p.x - o.pos.x, p.z - o.pos.z);
@@ -213,7 +231,8 @@ export function useCar(world: World): boolean {
     if (mine.car.by || Math.abs(mine.car.speed) > EXIT_SPEED) return true;
     mine.car.seats[mine.seat] = -1;
     o.seated = false;
-    o.pos = carPoint(mine.car, DOORS[mine.seat]!);
+    delete o.perch;
+    o.pos = carPoint(mine.car, doorsOf(mine.car)[mine.seat]!);
     o.vel = { x: 0, y: 0, z: 0 };
     world.events.push({ t: world.t, type: 'carExit', ...(oi > 0 ? { oi } : {}) });
     return true;
@@ -222,6 +241,7 @@ export function useCar(world: World): boolean {
   if (!r) return false;
   r.car.seats[r.seat] = oi;
   o.seated = true;
+  if (isVan(r.car)) o.perch = VAN_PERCH;
   // Sit facing the road, not the door you walked up to (the client turns the camera to match).
   o.yaw = seatYaw(r.car);
   o.crouch = false;
@@ -260,7 +280,7 @@ export function updateSeated(world: World, input: PlayerInput): boolean {
   o.pitch = Math.max(-1.35, Math.min(1.35, input.pitch));
   if (input.weapon !== undefined) o.weapon = input.weapon;
   o.vel = { x: 0, y: 0, z: 0 };
-  o.pos = carPoint(mine.car, SEATS[mine.seat]!);
+  o.pos = carPoint(mine.car, seatsIn(mine.car)[mine.seat]!);
   return true;
 }
 
@@ -270,11 +290,11 @@ export function updateCars(world: World): void {
     // The pursuit moves its own cars (see `pursuit.ts`).
     if (car.rail !== undefined) continue;
     const drv = car.seats[0]!;
-    const driving = !!car.ai || !!car.ambulance || (drv >= 0 && world.officers[drv]?.alive);
+    const driving = !!car.ai || byCrew(car) || (drv >= 0 && world.officers[drv]?.alive);
     const { throttle, steer } = driving && car.input ? car.input : { throttle: 0, steer: 0 };
     let v = car.speed;
     const pull =
-      car.ai || car.ambulance ? AI_ACCEL * (1 - v / MAX_SPEED) : ACCEL * (1 - (v / MAX_SPEED) ** 2);
+      car.ai || byCrew(car) ? AI_ACCEL * (1 - v / MAX_SPEED) : ACCEL * (1 - (v / MAX_SPEED) ** 2);
     if (throttle > 0) v += (v < 0 ? BRAKE : pull) * throttle * DT;
     else if (throttle < 0) v += (v > 0 ? -BRAKE : -REVERSE) * -throttle * DT;
     else v -= Math.sign(v) * Math.min(Math.abs(v), ROLL * DT);
@@ -293,7 +313,7 @@ export function updateCars(world: World): void {
     car.yaw += (car.speed / WHEELBASE) * Math.tan(car.steer) * DT;
     car.pos.x += Math.sin(car.yaw) * car.speed * DT;
     car.pos.z += Math.cos(car.yaw) * car.speed * DT;
-    if (!car.ai && !car.ambulance && hits(world, car) && slide(world, car, was)) {
+    if (!car.ai && !byCrew(car) && hits(world, car) && slide(world, car, was)) {
       // Scraped along a wall: kept going (the speed into the wall is gone).
     }
     if (hits(world, car)) {
@@ -306,9 +326,9 @@ export function updateCars(world: World): void {
       car.yaw = was.yaw;
       car.speed = -car.speed * 0.15;
       // A player's car glances off the way a hit corner pushes it, rather than freezing square on.
-      if (!car.ai && !car.ambulance) glance(world, car, hitAt);
+      if (!car.ai && !byCrew(car)) glance(world, car, hitAt);
       // A player pressing on against a wall for a few seconds is wedged: back on the road (plan W5).
-      if (!car.ai && !car.ambulance && Math.abs(throttle) > 0.3) car.stuck = (car.stuck ?? 0) + DT;
+      if (!car.ai && !byCrew(car) && Math.abs(throttle) > 0.3) car.stuck = (car.stuck ?? 0) + DT;
       if ((car.stuck ?? 0) >= UNSTICK_AFTER) unstick(world, car);
     } else if ((drv >= 0 || car.ambulance) && intoPerson(world, car, was.pos, was.yaw)) {
       // People are solid to a car you drive: it stops dead against them rather than passing through.
@@ -321,7 +341,7 @@ export function updateCars(world: World): void {
   for (const car of world.cars)
     car.seats.forEach((oi, seat) => {
       const o = oi >= 0 ? world.officers[oi] : undefined;
-      if (o) o.pos = carPoint(car, SEATS[seat]!);
+      if (o) o.pos = carPoint(car, seatsIn(car)[seat]!);
     });
 }
 
@@ -384,12 +404,13 @@ const GLANCE_MAX = 0.14;
 function glance(world: World, car: Vehicle, speed: number): void {
   // Every few centimetres on the way: a building's wall is only 12 cm thick since they can be entered,
   // and one look 25 cm ahead went straight through it.
+  const half = car.half ?? CAR_HALF;
   const blocked = (x: number) =>
     [0.05, 0.1, 0.15, 0.2, 0.25].some((ahead) =>
-      pointBlocked(world, car, carPoint(car, { x, z: Math.sign(speed) * (CAR_HALF.z + ahead) })),
+      pointBlocked(world, car, carPoint(car, { x, z: Math.sign(speed) * (half.z + ahead) })),
     );
-  const left = blocked(CAR_HALF.x);
-  const right = blocked(-CAR_HALF.x);
+  const left = blocked(half.x);
+  const right = blocked(-half.x);
   if (left === right) return;
   // Hit on the left (+x) corner going forward: swing the nose right (yaw down), and the mirror.
   const turn = (left ? -1 : 1) * Math.sign(speed) * GLANCE_MAX * Math.min(1, Math.abs(speed) / 15);
@@ -409,7 +430,8 @@ function pointBlocked(world: World, car: Vehicle, p: Vec3): boolean {
     const c = Math.cos(other.yaw);
     const dx = p.x - other.pos.x;
     const dz = p.z - other.pos.z;
-    if (Math.abs(dx * c - dz * s) < CAR_HALF.x && Math.abs(dx * s + dz * c) < CAR_HALF.z) return true;
+    const half = other.half ?? CAR_HALF;
+    if (Math.abs(dx * c - dz * s) < half.x && Math.abs(dx * s + dz * c) < half.z) return true;
   }
   return false;
 }

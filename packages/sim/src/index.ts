@@ -27,6 +27,7 @@ export { findPath, navGrid, walkable } from './nav';
 export { pointAt } from './points';
 export { pulledOut } from './acting';
 export { autoBeats, beatInfo, layBeat, layGestures, lostBeats, strokeAt } from './beats';
+export { ON_COT } from './emsPose';
 export { fireWho, HANDLER, medicWho, walkerWho } from './others';
 export type { OtherFrame } from './othersActing';
 export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
@@ -193,6 +194,7 @@ export {
 } from './shiftSnapshot';
 export {
   DOORS as CAR_DOORS,
+  doorsOf,
   newCar,
   carPoint,
   carBounds,

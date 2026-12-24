@@ -82,6 +82,8 @@ export type FireMan = {
   dryUntil: number;
   /** Buckets: full. */
   full?: true;
+  /** On the medics' stretcher: how high (m). */
+  ride?: number;
 };
 
 export type FireCrew = {
@@ -736,7 +738,19 @@ export const fireFrame = (world: World): NonNullable<Frame['fires']> =>
 export const crewFrame = (c: FireCrew, now: number): NonNullable<Frame['fireCrew']> => ({
   crew: CREW,
   men: c.men.flatMap((m, i) =>
-    m.gone ? [] : [{ i, x: cm(m.pos.x), z: cm(m.pos.z), yaw: cm(m.yaw), act: m.act, for: cm(now - m.since) }],
+    m.gone
+      ? []
+      : [
+          {
+            i,
+            x: cm(m.pos.x),
+            z: cm(m.pos.z),
+            yaw: cm(m.yaw),
+            act: m.act,
+            for: cm(now - m.since),
+            ...(m.ride !== undefined ? { ride: cm(m.ride) } : {}),
+          },
+        ],
   ),
   jets: c.jets.map((j) => ({
     ...j,

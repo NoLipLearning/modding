@@ -928,7 +928,12 @@ function closeCall(shift: Shift): void {
   // Long guns go back in the trunk at the end of every call (plan 08, L2).
   for (const car of w.cars) delete car.guns;
   // The car they had stopped goes with the call, wherever it has rolled to.
-  const ours = w.cars.filter((car) => ![BACKUP_CAR, STOP_CAR, PASSING].includes(car.id) && !car.ambulance);
+  // (An officer still sat in the ambulance keeps it until the next one: somebody has to bring it back.)
+  const ours = w.cars.filter(
+    (car) =>
+      ![BACKUP_CAR, STOP_CAR, PASSING].includes(car.id) &&
+      (!car.ambulance || (!car.crewed && car.seats.some((s) => s >= 0))),
+  );
   if (ours.length) shift.patrol.cars = [...ours, ...traffic];
   else {
     // Back from a roadside stop: the unit's car is where the scene's patrol car stood.
