@@ -4,6 +4,7 @@ import {
   createWorld,
   emptyInput,
   rookieBot,
+  sceneChoices,
   shiftWorld,
   step,
   stepShift,
@@ -67,7 +68,12 @@ test('after the call his car is not left standing on the town map', () => {
   const bot = rookieBot(5);
   let rolled = false;
   for (let i = 0; i < 30 * 420 && !s.ended; i++) {
-    stepShift(s, [bot.input(s, shiftWorld(s))]);
+    const now = shiftWorld(s);
+    const input = bot.input(s, now);
+    // The practice player only gives plain orders: at the window it answers too, and wakes him in gear.
+    const open = now.incident.id === 'slumped-driver' ? sceneChoices(now) : [];
+    if (open.length) input.ask = (open.find((c) => c.choice.label === 'Wake him up') ?? open[0]!).id;
+    stepShift(s, [input]);
     const w = shiftWorld(s);
     if (w !== s.patrol) rolled ||= w.cars.some((c) => c.id === 'sedan');
     else expect(s.patrol.cars.some((c) => c.id === 'sedan')).toBe(false);
