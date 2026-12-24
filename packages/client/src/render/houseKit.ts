@@ -235,7 +235,7 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
     const ww = 1.1;
     const wh = 1.2;
     const pane = ctx.glass[kind];
-    B.add(pane, new THREE.PlaneGeometry(ww, wh), 0, wy, wz, { frame: fr, ry: Math.PI / 2 });
+    B.add(pane, new THREE.PlaneGeometry(ww, wh), 0.02, wy, wz, { frame: fr, ry: Math.PI / 2 });
     // Moved out by a hair so the pane never z-fights the wall.
     for (const sz of [-1, 1]) {
       mb(trim, 0.07, wh + 0.16, 0.08, 0.035, wy, wz + sz * (ww / 2 + 0.04), fr);

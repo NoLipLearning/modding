@@ -158,6 +158,8 @@ export function buildLevelView(
     moon.shadow.mapSize.set(2048, 2048);
     // Less than this brings the shadow a little nearer to the feet, and dotted stripes on every sunlit wall.
     moon.shadow.bias = -0.0006;
+    // (Walls the sun only grazes, like the side of an ambulance, still got ragged light patches without this.)
+    moon.shadow.normalBias = 0.06;
     root.add(moon.target);
   }
 
