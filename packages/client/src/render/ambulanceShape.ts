@@ -184,7 +184,7 @@ function cab(k: Kit): void {
   // The wheel, dials, a radio, a screen, and yesterday's coffee.
   k.put(
     'dark',
-    new THREE.TorusGeometry(0.17, 0.018, 8, 28),
+    new THREE.TorusGeometry(0.17, 0.018, 6, 18),
     new THREE.Matrix4().makeRotationX(0.42).setPosition(0.46, 1.31, 1.51),
   );
   k.strut('dark', V(0.46, 1.31, 1.52), V(0.46, 1.19, 1.77), 0.05, 0.05);

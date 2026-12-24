@@ -206,7 +206,7 @@ export function civilianTrim(k: Kit, type: CarType) {
   k.cyl('lining', 0.046, 0.009, 10, 0, 0.868, 0.051, 0, 0, 0);
   k.put(
     'lining',
-    new THREE.TorusGeometry(0.17, 0.018, 8, 28),
+    new THREE.TorusGeometry(0.17, 0.018, 5, 16),
     new THREE.Matrix4().makeRotationX(0.42).setPosition(WHEEL.x, WHEEL.y, WHEEL.z),
   );
   k.box('lining', 0.32, 0.03, 0.028, WHEEL.x, WHEEL.y, WHEEL.z);

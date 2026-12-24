@@ -300,7 +300,7 @@ function inside(k: Kit): void {
   // Steering wheel and column.
   k.put(
     'lining',
-    new THREE.TorusGeometry(0.17, 0.018, 8, 28),
+    new THREE.TorusGeometry(0.17, 0.018, 6, 18),
     new THREE.Matrix4().makeRotationX(0.42).setPosition(0.42, 1.09, 0.46),
   );
   k.box('lining', 0.32, 0.03, 0.028, 0.42, 1.09, 0.46, 0.42);

@@ -227,7 +227,7 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
   col.position.set(0.42, 0.89, 0.16);
   col.rotation.x = 0.42;
   g.add(col);
-  mesh(new THREE.TorusGeometry(0.17, 0.018, 8, 28), m.trim, V(0, 0, 0), col, false);
+  mesh(new THREE.TorusGeometry(0.17, 0.018, 6, 18), m.trim, V(0, 0, 0), col, false);
   mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 10), m.trim, V(0, 0, 0), col, false).rotation.x =
     Math.PI / 2;
   mesh(new THREE.BoxGeometry(0.32, 0.025, 0.015), m.trim, V(0, 0, 0), col, false);
