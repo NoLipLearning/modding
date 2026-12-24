@@ -63,6 +63,13 @@ const DEFAULT_ENV: LevelEnv = {
   moon: { color: 0x6c7fa8, intensity: 0.38, pos: { x: -30, y: 40, z: -20 } },
 };
 
+/**
+ * The grass under everything, drawn a touch further off than it is: it lies only a centimetre below the
+ * road, and on squares this big the depth is not worked out finely enough to keep that apart, so the road
+ * came out green in blocks.
+ */
+const UNDER = { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 } as const;
+
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 /**
@@ -162,7 +169,7 @@ export function buildLevelView(
     grassMap.repeat.set(60, 60);
     mesh(
       new THREE.PlaneGeometry(320, 320),
-      toonUnique({ map: grassMap, roughness: 1, color: 0x9aa08f }),
+      toonUnique({ map: grassMap, roughness: 1, color: 0x9aa08f, ...UNDER }),
       V(0, -0.01, 30),
       root,
       false,
@@ -215,7 +222,7 @@ export function buildLevelView(
     const under = level.terrain ? { y: -0.05, n: 40 } : { y: -0.01, n: 1 };
     mesh(
       new THREE.PlaneGeometry(size, size, under.n, under.n),
-      toonUnique({ map: lot, roughness: 1, color: 0x6f9a68 }),
+      toonUnique({ map: lot, roughness: 1, color: 0x6f9a68, ...UNDER }),
       V((level.bounds.minX + level.bounds.maxX) / 2, under.y, (level.bounds.minZ + level.bounds.maxZ) / 2),
       root,
       false,
