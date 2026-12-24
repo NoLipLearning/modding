@@ -162,6 +162,8 @@ export function soakColors(
   down: THREE.Vector3Like = { x: 0, y: -1, z: 0 },
   /** As in `carveGrid`. */
   tall = 1,
+  /** Gets how stained each corner is, 0 to 255, in every fourth place (`dress` in fabric.ts). */
+  wet?: Uint8Array,
 ): number {
   const dr = palette[Slot.rimDark * 3]!;
   const dg = palette[Slot.rimDark * 3 + 1]!;
@@ -184,6 +186,7 @@ export function soakColors(
     });
   let stained = 0;
   for (let i = 0, n = position.length / 3; i < n; i++) {
+    if (wet) wet[i * 4 + 3] = 0;
     // Mesh vertices interpolate between two palette slots at a torn boundary.
     const base = slots[i * 3]!;
     const mixed =
@@ -253,6 +256,7 @@ export function soakColors(
     if (w <= 0) continue;
     if (cloth) {
       const k = Math.min(1, w * 1.48);
+      if (wet) wet[i * 4 + 3] = 255 * k;
       const red = dr * 1.5 + 0.085 * (1 - w * 0.56);
       color[i * 3] = color[i * 3]! * (1 - k) + red * k;
       color[i * 3 + 1] = color[i * 3 + 1]! * (1 - k) + dg * k;
@@ -261,6 +265,7 @@ export function soakColors(
       continue;
     }
     const k = Math.min(0.85, w * 1.5);
+    if (wet) wet[i * 4 + 3] = 255 * k;
     color[i * 3] = color[i * 3]! + (dr - color[i * 3]!) * k;
     color[i * 3 + 1] = color[i * 3 + 1]! + (dg - color[i * 3 + 1]!) * k;
     color[i * 3 + 2] = color[i * 3 + 2]! + (db - color[i * 3 + 2]!) * k;

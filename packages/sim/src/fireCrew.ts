@@ -801,7 +801,7 @@ function whirl(world: World, m: FireMan): boolean {
 
 /** Knocked over by the water, or tased: on the ground, and how long they stay there. */
 const flat = (m: FireMan): boolean => m.act === 'fallen' || m.act === 'tased';
-const flatFor = (m: FireMan): number => (m.act === 'tased' ? TASED.cycle + TASED.slack : 1.9);
+const flatFor = (m: FireMan): number => (m.act === 'tased' ? TASED.cycle + 0.5 : 1.9);
 
 function water(world: World, c: FireCrew, f: Fire | undefined): void {
   if (c.phase !== 'work' && c.phase !== 'soak') return;
@@ -1069,9 +1069,9 @@ export function shootFireman(
   world.events.push({ t: world.t, type: 'civilianHit', id: `fire:${i}`, zone, dead, by, weapon });
   m.path = [];
   if (weapon === 'taser') {
-    // Facing whoever did it, and back up when the cycle is over.
+    // Back up when the cycle is over.
     if (flat(m)) return;
-    m.yaw = towards(m.pos, world.officer.pos);
+    dropPerson(world, `fire:${i}`, 'tase');
     return doing(world, m, 'tased');
   }
   if (weapon !== 'pistol') {

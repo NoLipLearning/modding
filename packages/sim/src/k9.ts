@@ -314,7 +314,7 @@ export function shootHandler(
   if (!h) return;
   const dead = dmg >= 60;
   if (h.down) return hitAgain(world, HANDLER, zone, weapon, { blow, by, dead });
-  dropPerson(world, HANDLER, weapon === 'taser' ? 'beanbag' : FALLS[weapon], {
+  dropPerson(world, HANDLER, FALLS[weapon], {
     zone,
     blow,
     dead,

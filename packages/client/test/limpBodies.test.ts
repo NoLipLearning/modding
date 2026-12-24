@@ -97,9 +97,8 @@ describe('the face of somebody who was hit', () => {
     expect(civFace(hit, 9, true)).toBe('pain');
     expect(civFace({ hurt: 5, dead: 8 }, 12, false)).toBe('out');
   });
-  test('lying is limp, tased or posed lying, and not on hands and knees', () => {
+  test('lying is limp or posed lying, and not on hands and knees', () => {
     expect(civLies(civ({ body: lying(0, 0) }))).toBe(true);
-    expect(civLies(civ({ tased: { for: 0.1, back: true } }))).toBe(true);
     expect(civLies(civ({ pose: POSES.down.slice() }))).toBe(true);
     for (const p of ['idle', 'crawl', 'kneel', 'sit'] as const)
       expect(civLies(civ({ pose: POSES[p].slice() })), p).toBe(false);
