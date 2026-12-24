@@ -1,3 +1,4 @@
+import { HANDLER } from '../src/others';
 import { buildCatalog, type AnimalPart, type SimEvent, type Vec3 } from '@ci/shared';
 import { describe, expect, test } from 'vitest';
 import { createWorld, emptyInput, stateHash, step, type PlayerInput, type World } from '../src';
@@ -124,10 +125,10 @@ describe('Sergeant Biscuit', () => {
   test('his handler is not smiling about it', () => {
     const w = withDog();
     for (let i = 0; i < 30; i++) go(w);
-    expect(w.acting!.handler!.face?.name).toMatch(/proud|smug|bragging|sheepish|innocent/);
+    expect(w.acting![HANDLER]!.face?.name).toMatch(/proud|smug|bragging|sheepish|innocent/);
     hurtDog(w, 'rifle', 'body', { x: 1, y: 0, z: 0 });
     for (let i = 0; i < 24; i++) go(w);
-    expect(w.acting!.handler!.face?.name).toMatch(/devastated|disbelief|chokingUp/);
+    expect(w.acting![HANDLER]!.face?.name).toMatch(/devastated|disbelief|chokingUp/);
   });
   test('a car runs him down, once', () => {
     const w = withDog();
