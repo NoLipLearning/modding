@@ -179,7 +179,13 @@ export function planLane(
   for (const yaw of yaws) {
     const fx = Math.sin(yaw);
     const fz = Math.cos(yaw);
-    for (const back of near ? (big ? [7, 9, 11, 14].map((b) => b + nose) : half ? [5.5, 7, 9, 12] : [5, 7, 9, 12]) : [8, 11, 14, 18])
+    for (const back of near
+      ? big
+        ? [7, 9, 11, 14].map((b) => b + nose)
+        : half
+          ? [5.5, 7, 9, 12]
+          : [5, 7, 9, 12]
+      : [8, 11, 14, 18])
       for (const side of [0, 2.5, -2.5, 4.5, -4.5]) {
         const stop = {
           x: anchor.x - fx * back + fz * side,
