@@ -1,10 +1,11 @@
 import { landed } from './tase';
 import type { Aabb2, Box } from '@ci/shared';
-import { BODY_SCALE } from '../skeleton';
+import { BODY_SCALE, RIG } from '../skeleton';
 import type { Rng } from '../rng';
 import { meetCars, type CarSolid } from './carSolid';
 import {
   CONSTRAINTS,
+  FOOT_LYING,
   ITERATIONS,
   P,
   PARTICLE_COUNT,
@@ -133,7 +134,7 @@ const GROUNDED_WEIGHT = 0.2;
 const particleGap = (pos: Float64Array, a: number, b: number): number =>
   Math.hypot(pos[b * 3]! - pos[a * 3]!, pos[b * 3 + 1]! - pos[a * 3 + 1]!, pos[b * 3 + 2]! - pos[a * 3 + 2]!);
 
-function solveConstraints(rd: Ragdoll, stiff: boolean, contact: Uint8Array): void {
+function solveConstraints(rd: Ragdoll, stiff: boolean, contact: Uint8Array, arms = true): void {
   const pos = rd.pos;
   const loose = rd.style.limitLoose;
   const driven = !!rd.drive && rd.drive.strength > 0;
@@ -166,7 +167,9 @@ function solveConstraints(rd: Ragdoll, stiff: boolean, contact: Uint8Array): voi
     if (d < lo) solveDistance(pos, c.a, c.b, lo, w(c.a), w(c.b));
     else if (d > hi) solveDistance(pos, c.a, c.b, hi, w(c.a), w(c.b));
   }
-  if (!stiff) legHinges(rd, driven, w);
+  if (stiff) return;
+  legHinges(rd, driven, w);
+  if (arms) armsOut(pos, rd.handsBehind, w);
 }
 
 /**
@@ -335,8 +338,11 @@ function segmentsApart(
   a1: number,
   b0: number,
   b1: number,
-  gap: number,
+  gap: number | ((x: number, y: number, z: number) => number),
   w: (i: number) => number,
+  /** How far the first bone reaches, and where the second starts, in their own lengths. */
+  far = 1,
+  start = 0,
 ): void {
   const g = (i: number, k: number) => pos[i * 3 + k]!;
   const d1 = [g(a1, 0) - g(a0, 0), g(a1, 1) - g(a0, 1), g(a1, 2) - g(a0, 2)];
@@ -351,26 +357,28 @@ function segmentsApart(
     b = dot(d1, d2);
   const den = aa * ee - b * b;
   // Closest points on the two segments (clamped), the usual way.
-  let s = den > 1e-9 ? Math.min(1, Math.max(0, (b * f - c * ee) / den)) : 0;
+  let s = den > 1e-9 ? Math.min(far, Math.max(0, (b * f - c * ee) / den)) : 0;
   let t = (b * s + f) / ee;
-  if (t < 0) {
-    t = 0;
-    s = Math.min(1, Math.max(0, -c / aa));
+  if (t < start) {
+    t = start;
+    s = Math.min(far, Math.max(0, (b * start - c) / aa));
   } else if (t > 1) {
     t = 1;
-    s = Math.min(1, Math.max(0, (b - c) / aa));
+    s = Math.min(far, Math.max(0, (b - c) / aa));
   }
   const nx = r[0]! + d1[0]! * s - d2[0]! * t,
     ny = r[1]! + d1[1]! * s - d2[1]! * t,
     nz = r[2]! + d1[2]! * s - d2[2]! * t;
   const dist = Math.hypot(nx, ny, nz);
-  if (dist >= gap || dist < 1e-6) return;
+  if (dist < 1e-6) return;
   const ux = nx / dist,
     uy = ny / dist,
     uz = nz / dist;
+  const least = typeof gap === 'number' ? gap : gap(ux, uy, uz);
+  if (dist >= least) return;
   solvePlane(
     pos,
-    dist - gap,
+    dist - least,
     [
       [a0, ux * (1 - s), uy * (1 - s), uz * (1 - s)],
       [a1, ux * s, uy * s, uz * s],
@@ -386,9 +394,9 @@ const KNEE_TWIST_TAN = Math.tan((40 * Math.PI) / 180);
 
 /** Wrists chained together, about this far apart (m), and at most this far from the hips. */
 const CUFF_GAP = 0.08 * BODY_SCALE;
-const CUFF_REACH = 0.23 * BODY_SCALE;
+const CUFF_REACH = 0.29 * BODY_SCALE;
 /** How far behind the hips the hands are held (m). */
-const CUFF_BEHIND = 0.1 * BODY_SCALE;
+const CUFF_BEHIND = 0.19 * BODY_SCALE;
 /** Share of the slack taken up per solver pass, so the chain draws the wrists in instead of snapping. */
 const CUFF_TAKE = 0.1;
 
@@ -446,6 +454,64 @@ function keepBehind(p: Float64Array, hand: number): void {
     for (let k = 0; k < 3; k++) p[i * 3 + k]! += n[k]! * push * w;
 }
 
+/** How much room a part needs to the ground right now: a foot more when the shin above it lies down. */
+function thick(pos: Float64Array, i: number): number {
+  const r = PARTICLE_RADIUS[i]!;
+  if (i !== P.footL && i !== P.footR) return r;
+  const up = (pos[(i - 1) * 3 + 1]! - pos[i * 3 + 1]!) / (RIG.shin * BODY_SCALE);
+  return r + FOOT_LYING * (1 - Math.min(1, Math.max(0, up)));
+}
+
+/**
+ * The arms are solid to the head and the trunk, as the legs are to each other: a limp hand used to come to
+ * rest inside the skull and a forearm inside the chest. The fingers reach past the wrist, so the bone that is
+ * kept out does too. The trunk is wider than it is deep.
+ */
+const HEAD_GAP = 0.32 * BODY_SCALE;
+const TRUNK_WIDE = 0.3 * BODY_SCALE;
+const TRUNK_DEEP = 0.22 * BODY_SCALE;
+/** From the elbow to the middle of the fingers, in forearms. */
+const FINGERS = 2.2;
+/** How thick a hand is (m, half). */
+const PALM = 0.06 * BODY_SCALE;
+const ARMS = [
+  [P.elbowL, P.handL],
+  [P.elbowR, P.handR],
+] as const;
+
+function armsOut(pos: Float64Array, cuffed: boolean, w: (i: number) => number): void {
+  const g = (i: number, k: number) => pos[i * 3 + k]!;
+  let across = [0, 1, 2].map((k) => g(P.hipL, k) - g(P.hipR, k));
+  const l = Math.hypot(across[0]!, across[1]!, across[2]!) || 1;
+  across = across.map((v) => v / l);
+  const trunk = (x: number, y: number, z: number) => {
+    const side = x * across[0]! + y * across[1]! + z * across[2]!;
+    return 1 / Math.sqrt((side / TRUNK_WIDE) ** 2 + (1 - Math.min(1, side * side)) / TRUNK_DEEP ** 2);
+  };
+  for (const [elbow, hand] of ARMS) {
+    segmentsApart(pos, elbow, hand, P.neck, P.head, HEAD_GAP, w, FINGERS, 1);
+    // In cuffs the chain has the arms, and hands that were in front must get past him to be behind.
+    if (!cuffed) segmentsApart(pos, elbow, hand, P.neck, P.pelvis, trunk, w, FINGERS);
+  }
+}
+
+/** The fingers lie on the ground, they don't go into it: the whole forearm turns up with them. */
+function handsUp(pos: Float64Array, w: (i: number) => number, ground?: GroundHeight): void {
+  for (const [elbow, hand] of ARMS) {
+    const at = (k: number) => pos[elbow * 3 + k]! * (1 - FINGERS) + pos[hand * 3 + k]! * FINGERS;
+    const c = at(1) - (ground ? ground(at(0), at(2)) : 0) - PALM;
+    solvePlane(
+      pos,
+      c,
+      [
+        [elbow, 0, 1 - FINGERS, 0],
+        [hand, 0, FINGERS, 0],
+      ],
+      w,
+    );
+  }
+}
+
 /**
  * Pushes particles out of the ground, nearby boxes and the level bounds. Runs inside the
  * constraint loop so bones and collisions settle together. Box push-out is budgeted per
@@ -462,7 +528,7 @@ function collide(
 ): void {
   const pos = rd.pos;
   for (let i = 0; i < PARTICLE_COUNT; i++) {
-    const r = PARTICLE_RADIUS[i]!;
+    const r = thick(pos, i);
     const o = i * 3;
     for (const b of boxes) {
       if (budget[i]! <= 0) break;
@@ -533,7 +599,7 @@ function standOn(rd: Ragdoll, ground?: GroundHeight): void {
   let sunk = 0;
   for (let i = 0; i < PARTICLE_COUNT; i++) {
     const o = i * 3;
-    const floor = (ground ? ground(pos[o]!, pos[o + 2]!) : 0) + PARTICLE_RADIUS[i]!;
+    const floor = (ground ? ground(pos[o]!, pos[o + 2]!) : 0) + thick(pos, i);
     sunk = Math.max(sunk, floor - pos[o + 1]!);
   }
   for (const a of [pos, prev, lastTick]) for (let o = 1; o < a.length; o += 3) a[o] = a[o]! + sunk;
@@ -638,10 +704,11 @@ export function stepRagdoll(
     // A rigid (tased) body needs more solver passes to hold its shape exactly while it falls.
     const iterations = stiff ? ITERATIONS * (rd.tased && landed(rd.tased, t) ? 2 : 4) : ITERATIONS;
     for (let it = 0; it < iterations; it++) {
-      solveConstraints(rd, stiff, contact);
+      solveConstraints(rd, stiff, contact, it % 2 > 0);
       if (stiff && rd.tased?.shape && it % 2 === 0) holdShape(pos, rd.tased.shape, rd.tased.turn);
       if (rd.handsBehind) handsBehind(rd);
       collide(rd, boxes, bounds, budget, contact, ground);
+      if (!stiff) handsUp(pos, (i) => (contact[i]! & 1 ? GROUNDED_WEIGHT : 1), ground);
     }
     contactResponse(rd, contact);
     if (cars?.length) meetCars(rd, cars, s);
