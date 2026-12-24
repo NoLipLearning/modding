@@ -179,6 +179,10 @@ costs you time, in the form "do this, because that happened".
   gaps now, so a test bot must aim at the body (about 0.24 of its size up), not at the ankles.
 - Never run `npm ci` while a check is running: the check reads half a `node_modules` and prints a thousand errors that are not there. And give a raccoon
   skin in a test a coarse grid (3.2, not 0.05), or it eats a core for minutes.
+- The scenes behind the main menu are films (`client/public/menu/*.webm`), not live worlds: staged in `client/src/preview/menuFilm.ts`, filmed
+  with `tools/film-menu.mjs`, listed in `ui/backdrop.ts`. If a character shown there changes looks, film it again. The films stay off under
+  `?test=1` (add `&film=1`), because software drawing in the cloud is slow enough already. They are loony moments made up for the menu: don't
+  show the game's best surprises there (Eric, Dec 23).
 - Fleet services' drone (Dec 23): `sim/src/fleet.ts` brings ammo and fixes the cruiser, on patrol and on a call; `/fleet.html?do=repair&wear=0.9&eye=1`
   films it. A path check says yes to the empty nothing outside a building's walls (the apartment has no outdoors), so its first crate landed behind
   a wall. Put things down in a named room or by a level's own exit point, and test it on every place.

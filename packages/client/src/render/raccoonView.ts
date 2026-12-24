@@ -14,6 +14,8 @@ import { toonUnique } from './style';
  * between the rules' ten updates a second, and what its body does (`raccoonRig.ts`).
  */
 const P = CRITTER_POSE;
+/** Two more that no rule asks for: only the menu's film (`preview/menuFilm.ts`) uses them. */
+export const SHOW_POSE = { praise: 20, bow: 21 } as const;
 const KINDS = Object.values(LOOKS);
 /** Room for this many of each build. */
 const ROOM = 54;
@@ -349,6 +351,8 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
     if (pose === P.leap) return 'leap';
     if (pose === P.beg) return 'beg';
     if (pose === P.eat) return 'eat';
+    if (pose === SHOW_POSE.praise) return 'praise';
+    if (pose === SHOW_POSE.bow) return 'bow';
     const angry = t >= fight && t - fight < 6;
     const going = c.move === 'go' || c.move === 'charge';
     if (Math.hypot(c.v[0], c.v[2]) > (going ? 0.1 : 0.2)) return angry && pose === P.run ? 'charge' : 'go';
