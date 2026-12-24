@@ -26,7 +26,11 @@ export function snapshot(world: World, opts: { frames?: boolean } = {}): Snapsho
   for (const [k, v] of Object.entries(world)) if (!SKIP.has(k)) rest[k] = v;
   if (!opts.frames) rest.frames = [];
   const state = JSON.stringify(rest, (_k, v: unknown) =>
-    v instanceof Float64Array ? { __f64: Array.from(v) } : v,
+    v instanceof Float64Array
+      ? { __f64: Array.from(v) }
+      : v instanceof Uint8Array
+        ? { __u8: Array.from(v) }
+        : v,
   );
   return {
     version: 1,
@@ -45,7 +49,8 @@ export function restore(level: Level, incident: Incident, snap: Snapshot): World
   if (snap.levelId !== level.id || snap.incidentId !== incident.id)
     throw new Error(`snapshot is for ${snap.levelId}/${snap.incidentId}`);
   const rest = JSON.parse(snap.state, (_k, v: unknown) => {
-    const f = v as { __f64?: number[] } | null;
+    const f = v as { __f64?: number[]; __u8?: number[] } | null;
+    if (f && typeof f === 'object' && Array.isArray(f.__u8)) return Uint8Array.from(f.__u8);
     return f && typeof f === 'object' && Array.isArray(f.__f64) ? Float64Array.from(f.__f64) : v;
   }) as Omit<World, 'level' | 'site' | 'incident' | 'rng' | 'rngFx'>;
   const made = rest.opts.siteDef;
