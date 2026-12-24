@@ -4,7 +4,10 @@
   "base": "welfare-check",
   "mission": 16,
   "title": "Welfare check, the gamer in 3B",
-  "when": ["day", "dusk"],
+  "when": [
+    "day",
+    "dusk"
+  ],
   "clock": "16:20:00",
   "briefing": {
     "rows": [
@@ -50,12 +53,16 @@
     {
       "id": "boltPatdown",
       "odds": 0.3,
-      "intents": ["comply"]
+      "intents": [
+        "comply"
+      ]
     },
     {
       "id": "pullAway",
       "odds": 0.25,
-      "intents": ["comply"]
+      "intents": [
+        "comply"
+      ]
     }
   ],
   "dispatch": [
@@ -94,15 +101,31 @@
       "Don't get the room. Please don't get the room.",
       "My mom's gonna see that, isn't she?"
     ],
-    "stall": ["Let me just finish this one.", "Eleven minutes.", "I can't pause it. It doesn't pause."],
+    "stall": [
+      "Let me just finish this one.",
+      "Eleven minutes.",
+      "I can't pause it. It doesn't pause."
+    ],
     "yelled": [
       "Ow. I've got you in both ears.",
       "Okay! Okay.",
       "They all heard that. They're asking who you are."
     ],
-    "calmOk": ["Okay. I'll stop.", "I could eat.", "Yeah. No, you're right."],
-    "calmMeh": ["I'm calm. They're not calm.", "I'm good, I'm good.", "This is just how I talk."],
-    "explainOk": ["She called you guys? Oh, man.", "Three days? No. Really?", "Okay. Tell her I'm sorry."],
+    "calmOk": [
+      "Okay. I'll stop.",
+      "I could eat.",
+      "Yeah. No, you're right."
+    ],
+    "calmMeh": [
+      "I'm calm. They're not calm.",
+      "I'm good, I'm good.",
+      "This is just how I talk."
+    ],
+    "explainOk": [
+      "She called you guys? Oh, man.",
+      "Three days? No. Really?",
+      "Okay. Tell her I'm sorry."
+    ],
     "explainNo": [
       "I texted her. I think I texted her.",
       "I'm not missing. I'm right here.",
@@ -203,7 +226,10 @@
       "name": "Touch Grass",
       "text": "He was carried out at ten to five. He asked twice if that was the sun.",
       "when": {
-        "outcome": ["Medical aid", "Taken to hospital"],
+        "outcome": [
+          "Medical aid",
+          "Taken to hospital"
+        ],
         "shotsMax": 0,
         "dead": false
       }
@@ -254,7 +280,10 @@
         {
           "id": "start",
           "steps": [],
-          "random": ["behind", "door"]
+          "random": [
+            "behind",
+            "door"
+          ]
         },
         {
           "id": "behind",
@@ -301,17 +330,66 @@
         },
         {
           "id": "main",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Are you hurt?",
+                "say": "Are you hurt?",
+                "acting": "driver:spacedOut",
+                "next": "main_1"
+              },
+              {
+                "label": "Your mom thinks you're dead",
+                "say": "Your mom thinks you're dead",
+                "acting": "driver:manic",
+                "next": "main_0a"
+              },
+              {
+                "label": "What are you doing on the floor?",
+                "say": "What are you doing on the floor?",
+                "acting": "driver:manic",
+                "next": "main_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Are you hurt?",
-              "acting": "driver:spacedOut"
-            },
+              "who": "driver",
+              "say": "Tell her I'm good. Go left. Go left!",
+              "acting": "manic"
+            }
+          ],
+          "next": "main_2"
+        },
+        {
+          "id": "main_0b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Winning. Go left. Go left!",
+              "acting": "manic"
+            }
+          ],
+          "next": "main_2"
+        },
+        {
+          "id": "main_1",
+          "steps": [
             {
               "who": "driver",
               "say": "I'm good. Go left. Go left!",
               "acting": "spacedOut, alarmed@Go left!, wave"
-            },
+            }
+          ],
+          "next": "main_2"
+        },
+        {
+          "id": "main_2",
+          "steps": [
             {
               "who": "officer",
               "say": "Go left where?",
@@ -321,12 +399,48 @@
               "who": "driver",
               "say": "Not you. Sorry. I'm good, officer, I'm just finishing up.",
               "acting": "forcedSmile, evasive@finishing"
+            }
+          ],
+          "next": "main_4"
+        },
+        {
+          "id": "main_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Your mom hasn't heard from you in three days",
+                "say": "Your mom hasn't heard from you in three days.",
+                "acting": "driver:embarrassed",
+                "next": "main_5"
+              },
+              {
+                "label": "Who's winning?",
+                "say": "Who's winning?",
+                "acting": "driver:proud",
+                "next": "main_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Us. It's been two days.",
+              "acting": "proud"
             },
             {
               "who": "officer",
-              "say": "Your mom hasn't heard from you in three days.",
-              "acting": "driver:embarrassed"
-            },
+              "say": "Your mom hasn't heard from you in three."
+            }
+          ],
+          "next": "main_5"
+        },
+        {
+          "id": "main_5",
+          "steps": [
             {
               "who": "driver",
               "say": "She can see I'm online!",
@@ -363,11 +477,7 @@
                 "say": "When's the last time you ate something?",
                 "acting": "driver:remembering"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "ate_ask"
-            }
+            ]
           }
         },
         {
@@ -387,12 +497,61 @@
               "who": "driver",
               "say": "If I take it off they're gonna die.",
               "acting": "panicked, count"
-            },
+            }
+          ],
+          "next": "headset_3"
+        },
+        {
+          "id": "headset_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who's gonna die?",
+                "say": "Who's gonna die?",
+                "acting": "driver:dreading",
+                "next": "headset_4"
+              },
+              {
+                "label": "Let them die",
+                "say": "Let them die",
+                "acting": "driver:mockShock",
+                "next": "headset_3a"
+              },
+              {
+                "label": "They'll live",
+                "say": "They'll live",
+                "acting": "driver:dreading",
+                "next": "headset_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "headset_3a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Who's gonna die?",
-              "acting": "driver:dreading"
-            },
+              "who": "driver",
+              "say": "Tyrone, he said let you die. Yeah. The cop.",
+              "acting": "mockShock"
+            }
+          ],
+          "next": "stand"
+        },
+        {
+          "id": "headset_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "They won't, though.",
+              "acting": "dreading"
+            }
+          ],
+          "next": "headset_4"
+        },
+        {
+          "id": "headset_4",
+          "steps": [
             {
               "who": "driver",
               "say": "Like, all of them.",
@@ -420,18 +579,57 @@
               "acting": "begging, plead, wailing@Heal me, disbelief@nobody"
             }
           ],
-          "next": "stand"
+          "next": "look_3"
         },
         {
-          "id": "ate_ask",
+          "id": "look_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm gonna stand right here until you look at me",
+                "say": "I'm gonna stand right here until you look at me",
+                "acting": "driver:caught",
+                "next": "look_3a"
+              },
+              {
+                "label": "What's your name?",
+                "say": "What's your name?",
+                "acting": "driver:manic",
+                "next": "look_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "look_3a",
           "steps": [
             {
-              "who": "officer",
-              "say": "When's the last time you ate something?",
-              "acting": "driver:remembering"
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "Hi.",
+              "acting": "caught"
             }
           ],
-          "next": "ate"
+          "next": "look_3z"
+        },
+        {
+          "id": "look_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Skullmaster. No, sorry. Kevin.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "look_3z"
+        },
+        {
+          "id": "look_3z",
+          "steps": [],
+          "next": "stand"
         },
         {
           "id": "ate",
@@ -479,12 +677,48 @@
               "who": "driver",
               "say": "I will. I'm gonna. Just let me finish this one.",
               "acting": "bargaining, pinch@this one"
+            }
+          ],
+          "next": "stand_4"
+        },
+        {
+          "id": "stand_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Can you stand up?",
+                "say": "Can you stand up?",
+                "acting": "driver:dreading",
+                "next": "stand_5"
+              },
+              {
+                "label": "When did you last stand up?",
+                "say": "When did you last stand up?",
+                "acting": "driver:confused",
+                "next": "stand_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stand_4a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "To let the pizza guy in.",
+              "acting": "confused"
             },
             {
               "who": "officer",
-              "say": "Can you stand up?",
-              "acting": "driver:dreading"
-            },
+              "say": "When was that?"
+            }
+          ],
+          "next": "stand_5"
+        },
+        {
+          "id": "stand_5",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -514,23 +748,8 @@
                 "say": "What are you even playing?",
                 "acting": "driver:lightbulb"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "legs_ask"
-            }
+            ]
           }
-        },
-        {
-          "id": "legs_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "Can you feel your legs?",
-              "acting": "driver:lookDown"
-            }
-          ],
-          "next": "legs"
         },
         {
           "id": "legs",
@@ -573,13 +792,51 @@
               "who": "driver",
               "say": "It's like a, there's these three towers, and they're trying to get to ours, and we were winning, we were winning for two days-",
               "acting": "lightbulb, sweep@towers, chokingUp@two days"
+            }
+          ],
+          "next": "game_1"
+        },
+        {
+          "id": "game_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Two days?",
+                "say": "Two days?",
+                "acting": "driver:proud",
+                "next": "game_2"
+              },
+              {
+                "label": "And what do you get if you win?",
+                "say": "And what do you get if you win?",
+                "acting": "driver:embarrassed",
+                "next": "game_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "game_1a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "A hat.",
+              "acting": "embarrassed"
             },
             {
               "who": "officer",
-              "say": "Two days?",
-              "gap": 0,
-              "acting": "driver:proud"
-            },
+              "say": "Two days, for a hat?"
+            }
+          ],
+          "next": "game_2"
+        },
+        {
+          "id": "game_2",
+          "steps": [
             {
               "who": "driver",
               "say": "It's best of ninety-nine.",
@@ -645,22 +902,97 @@
               "who": "roommate",
               "say": "I thought it was the fridge.",
               "acting": "bored, shrug"
-            },
+            }
+          ],
+          "next": "josh_5"
+        },
+        {
+          "id": "josh_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You didn't check on him?",
+                "say": "You didn't check on him?",
+                "acting": "roommate:sheepish",
+                "next": "josh_6"
+              },
+              {
+                "label": "How long have you lived together?",
+                "say": "How long have you lived together?",
+                "acting": "roommate:confused",
+                "next": "josh_5a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "josh_5a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You didn't check on him?",
-              "acting": "roommate:sheepish"
-            },
+              "who": "roommate",
+              "say": "Like a year. We've met like twice.",
+              "acting": "deadpan"
+            }
+          ],
+          "next": "josh_7"
+        },
+        {
+          "id": "josh_6",
+          "steps": [
             {
               "who": "roommate",
               "say": "I put a pizza by the door. The pizza was gone, so I figured.",
               "acting": "innocent, shrug"
-            },
+            }
+          ],
+          "next": "josh_7"
+        },
+        {
+          "id": "josh_7",
+          "steps": [
             {
               "who": "driver",
               "say": "I didn't get a pizza!",
               "acting": "mockShock, openUp"
-            },
+            }
+          ],
+          "next": "josh_8"
+        },
+        {
+          "id": "josh_8",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "So who ate the pizza?",
+                "say": "So who ate the pizza?",
+                "acting": "roommate:caught, driver:confused",
+                "next": "josh_8z"
+              },
+              {
+                "label": "You thought he was a fridge?",
+                "say": "You thought he was a fridge?",
+                "acting": "roommate:deadpan",
+                "next": "josh_8b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "josh_8b",
+          "steps": [
+            {
+              "who": "roommate",
+              "say": "It was a hum.",
+              "acting": "deadpan"
+            }
+          ],
+          "next": "josh_8z"
+        },
+        {
+          "id": "josh_8z",
+          "steps": [
             {
               "wait": 3
             },
@@ -703,11 +1035,7 @@
                 "say": "Turn around. Hands behind your back.",
                 "acting": "driver:stunned"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "medics_ask"
-            }
+            ]
           }
         },
         {
@@ -717,12 +1045,39 @@
               "who": "driver",
               "say": "She's gonna cry.",
               "acting": "dreading"
-            },
-            {
-              "who": "officer",
-              "say": "Yeah, probably.",
-              "acting": "driver:resigned"
-            },
+            }
+          ],
+          "next": "mom_1"
+        },
+        {
+          "id": "mom_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah, probably",
+                "say": "Yeah, probably.",
+                "acting": "driver:resigned",
+                "next": "mom_2"
+              },
+              {
+                "label": "Then let her cry",
+                "say": "Then let her cry",
+                "acting": "driver:dreading",
+                "next": "mom_2"
+              },
+              {
+                "label": "She's gonna be happy, man",
+                "say": "She's gonna be happy, man",
+                "acting": "driver:dreading",
+                "next": "mom_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "mom_2",
+          "steps": [
             {
               "wait": 2
             },
@@ -755,12 +1110,43 @@
               "who": "driver",
               "say": "I can't really feel my legs, Mom.",
               "acting": "chokingUp, lookDown"
-            },
+            }
+          ],
+          "next": "mom_9"
+        },
+        {
+          "id": "mom_9",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Tell her I'm getting somebody",
+                "say": "Tell her I'm getting somebody.",
+                "acting": "driver:grateful",
+                "next": "mom_10"
+              },
+              {
+                "label": "Don't lead with the legs",
+                "say": "Don't lead with the legs",
+                "acting": "driver:tearful",
+                "next": "mom_9a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "mom_9a",
+          "steps": [
             {
               "who": "officer",
-              "say": "Tell her I'm getting somebody.",
-              "acting": "driver:grateful"
-            },
+              "say": "Tell her I'm getting somebody."
+            }
+          ],
+          "next": "mom_10"
+        },
+        {
+          "id": "mom_10",
+          "steps": [
             {
               "do": "aid"
             },
@@ -773,17 +1159,6 @@
           "done": true
         },
         {
-          "id": "medics_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "I'm getting you an ambulance. Don't move.",
-              "acting": "driver:panicked"
-            }
-          ],
-          "next": "medics"
-        },
-        {
           "id": "medics",
           "steps": [
             {
@@ -793,17 +1168,55 @@
               "who": "driver",
               "say": "No, no, no. That's like three grand. I'm between things right now, insurance-wise.",
               "acting": "panicked, noNo, embarrassed@insurance-wise, thisBig@three grand"
-            },
+            }
+          ],
+          "next": "medics_2"
+        },
+        {
+          "id": "medics_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You can't stand up",
+                "say": "You can't stand up.",
+                "acting": "driver:embarrassed",
+                "next": "medics_3"
+              },
+              {
+                "label": "You want your legs or the three grand?",
+                "say": "You want your legs or the three grand?",
+                "acting": "driver:dreading",
+                "next": "medics_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "medics_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You can't stand up.",
-              "acting": "driver:embarrassed"
-            },
+              "who": "driver",
+              "say": "Can I think about it?",
+              "acting": "dreading"
+            }
+          ],
+          "next": "medics_4"
+        },
+        {
+          "id": "medics_3",
+          "steps": [
             {
               "who": "driver",
               "say": "I haven't really tried, though. I haven't tried tried.",
               "acting": "stubborn, pinch"
-            },
+            }
+          ],
+          "next": "medics_4"
+        },
+        {
+          "id": "medics_4",
+          "steps": [
             {
               "wait": 1.6
             },
@@ -814,12 +1227,48 @@
             },
             {
               "wait": 2
+            }
+          ],
+          "next": "medics_7"
+        },
+        {
+          "id": "medics_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is it gonna keep you awake?",
+                "say": "Is it gonna keep you awake?",
+                "acting": "driver:hopeful",
+                "next": "medics_8"
+              },
+              {
+                "label": "How long's the round?",
+                "say": "How long's the round?",
+                "acting": "driver:hopeful",
+                "next": "medics_7a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "medics_7a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Thirty minutes.",
+              "acting": "hopeful"
             },
             {
               "who": "officer",
-              "say": "Is it gonna keep you awake?",
-              "acting": "driver:hopeful"
-            },
+              "say": "They'll be here in ten."
+            }
+          ],
+          "next": "medics_8"
+        },
+        {
+          "id": "medics_8",
+          "steps": [
             {
               "who": "driver",
               "say": "Yeah.",
@@ -889,24 +1338,44 @@
           "done": true
         }
       ],
-      "ignores": ["order"],
+      "ignores": [
+        "order"
+      ],
       "broken": {
-        "gun": ["Whoa! Whoa, whoa, that's, is that a real one?"],
-        "tased": ["I felt that! I felt that in my leg!"],
-        "cuffed": ["They're all gonna die. You know that? They're all gonna die now."],
-        "any": ["Hey! I'm in the middle of something!"]
+        "gun": [
+          "Whoa! Whoa, whoa, that's, is that a real one?"
+        ],
+        "tased": [
+          "I felt that! I felt that in my leg!"
+        ],
+        "cuffed": [
+          "They're all gonna die. You know that? They're all gonna die now."
+        ],
+        "any": [
+          "Hey! I'm in the middle of something!"
+        ]
       },
       "away": {
         "dist": 9,
-        "lines": ["Can you shut the door? There's a glare.", "Reload. Reload."]
+        "lines": [
+          "Can you shut the door? There's a glare.",
+          "Reload. Reload."
+        ]
       }
     },
     {
       "id": "gunOut",
       "with": "roommate",
       "within": 12,
-      "if": ["gunOut", "!armed"],
-      "ignores": ["gun", "order", "ran"],
+      "if": [
+        "gunOut",
+        "!armed"
+      ],
+      "ignores": [
+        "gun",
+        "order",
+        "ran"
+      ],
       "start": "a",
       "nodes": [
         {
@@ -1008,7 +1477,9 @@
         "to": "screen",
         "do": "sitFloor",
         "hold": "controller",
-        "wear": ["headphones"]
+        "wear": [
+          "headphones"
+        ]
       },
       "roommate": {
         "at": "suspectStart",
@@ -1023,18 +1494,42 @@
   },
   "pain": {
     "driver": {
-      "shot": ["Aah! I'm hit! I'm hit! No, for real, I'm hit!", "Oh God. Tell my mom. Somebody tell my mom."],
-      "hit": ["Ow! I'm in the middle of something!", "Hey! Not the hands!"],
-      "tased": ["Aah! Aah, pause! Pause!", "Aah! Okay! I'm off! I'm logging off!"],
-      "sprayed": ["Aah! My eyes! I can't see the screen! I can't see anything!"],
-      "held": ["My legs! Watch my legs!", "Get off the cord! You're on the cord!"],
-      "running": ["I can walk! I can walk!"],
-      "givesUp": ["Okay. I'm out. I'm out."]
+      "shot": [
+        "Aah! I'm hit! I'm hit! No, for real, I'm hit!",
+        "Oh God. Tell my mom. Somebody tell my mom."
+      ],
+      "hit": [
+        "Ow! I'm in the middle of something!",
+        "Hey! Not the hands!"
+      ],
+      "tased": [
+        "Aah! Aah, pause! Pause!",
+        "Aah! Okay! I'm off! I'm logging off!"
+      ],
+      "sprayed": [
+        "Aah! My eyes! I can't see the screen! I can't see anything!"
+      ],
+      "held": [
+        "My legs! Watch my legs!",
+        "Get off the cord! You're on the cord!"
+      ],
+      "running": [
+        "I can walk! I can walk!"
+      ],
+      "givesUp": [
+        "Okay. I'm out. I'm out."
+      ]
     },
     "roommate": {
-      "shot": ["Aah! I was just getting my charger!"],
-      "hit": ["Ow! I pay rent here!"],
-      "scared": ["I'm leaving. I'm leaving, I don't live here."]
+      "shot": [
+        "Aah! I was just getting my charger!"
+      ],
+      "hit": [
+        "Ow! I pay rent here!"
+      ],
+      "scared": [
+        "I'm leaving. I'm leaving, I don't live here."
+      ]
     }
   }
 }

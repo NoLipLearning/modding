@@ -317,24 +317,57 @@
               "say": "He's not stealing anything. I should've said that on the phone. He just, he does every one.",
               "if": "!apart:clerk,driver,12",
               "acting": "guilty, noNo, ashamed@phone, scratch@every one"
-            },
+            }
+          ],
+          "next": "owner_2"
+        },
+        {
+          "id": "owner_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Has he been here before?",
+                "say": "Has he been here before?",
+                "acting": "clerk:sheepish",
+                "if": "!apart:clerk,driver,12",
+                "next": "owner_3"
+              },
+              {
+                "label": "Sir? Police. Can I talk to you a second?",
+                "say": "Sir? Police. Can I talk to you a second?",
+                "acting": "driver:listening",
+                "if": "apart:clerk,driver,12",
+                "next": "owner_3"
+              },
+              {
+                "label": "How's it going over here?",
+                "say": "How's it going over here?",
+                "acting": "driver:innocent",
+                "next": "owner_2a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "owner_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Has he been here before?",
-              "if": "!apart:clerk,driver,12",
-              "acting": "clerk:sheepish"
-            },
+              "who": "driver",
+              "say": "It's going. I've done this whole row.",
+              "acting": "proud"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "owner_3",
+          "steps": [
             {
               "who": "clerk",
               "say": "All week. He says sorry to them.",
               "if": "!apart:clerk,driver,12",
               "acting": "embarrassed, slowNod"
-            },
-            {
-              "who": "officer",
-              "say": "Sir? Police. Can I talk to you a second?",
-              "if": "apart:clerk,driver,12",
-              "acting": "driver:listening"
             },
             {
               "who": "driver",
@@ -373,28 +406,125 @@
         },
         {
           "id": "main",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What are you looking for?",
+                "say": "What are you looking for?",
+                "acting": "driver:hopeful",
+                "next": "main_1"
+              },
+              {
+                "label": "Is that your car?",
+                "say": "Is that your car?",
+                "acting": "driver:confused",
+                "next": "main_0a"
+              },
+              {
+                "label": "It's late to be out, sir",
+                "say": "It's late to be out, sir",
+                "acting": "driver:confused",
+                "next": "main_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "What are you looking for?",
-              "acting": "driver:hopeful"
-            },
+              "who": "driver",
+              "say": "No. No, mine's the Buick.",
+              "acting": "confused"
+            }
+          ],
+          "next": "main_2"
+        },
+        {
+          "id": "main_0b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is it? I'm looking for the Buick. I left it right here.",
+              "acting": "confused"
+            }
+          ],
+          "next": "main_2"
+        },
+        {
+          "id": "main_1",
+          "steps": [
             {
               "who": "driver",
               "say": "The Buick. I left it right here.",
               "acting": "hopeful, pointDown@right here"
-            },
+            }
+          ],
+          "next": "main_2"
+        },
+        {
+          "id": "main_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "When was that?",
+                "say": "When was that?",
+                "acting": "driver:remembering",
+                "next": "main_3"
+              },
+              {
+                "label": "What's it look like?",
+                "say": "What's it look like?",
+                "acting": "driver:confused",
+                "next": "main_2a"
+              },
+              {
+                "label": "I'll help you look",
+                "say": "I'll help you look",
+                "acting": "driver:grateful",
+                "next": "main_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "When was that?",
-              "acting": "driver:remembering"
-            },
+              "who": "driver",
+              "say": "It's a blue one. It's not this blue.",
+              "acting": "confused"
+            }
+          ],
+          "next": "main_4"
+        },
+        {
+          "id": "main_2b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Thank you. It's a blue one.",
+              "acting": "grateful"
+            }
+          ],
+          "next": "main_4"
+        },
+        {
+          "id": "main_3",
+          "steps": [
             {
               "who": "driver",
               "say": "When I came in. It's a blue one. It's not this blue.",
               "acting": "remembering, shake@not this blue, confused@not this"
             }
           ],
+          "next": "main_4"
+        },
+        {
+          "id": "main_4",
+          "steps": [],
           "fork": {
             "choices": [
               {
@@ -415,23 +545,8 @@
                 "say": "What's that key to?",
                 "acting": "driver:proud"
               }
-            ],
-            "silence": {
-              "after": 10,
-              "next": "name_ask"
-            }
+            ]
           }
-        },
-        {
-          "id": "name_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "What's your name, sir?",
-              "acting": "driver:innocent"
-            }
-          ],
-          "next": "name"
         },
         {
           "id": "name",
@@ -440,12 +555,61 @@
               "who": "driver",
               "say": "Walter.",
               "acting": "proud"
-            },
+            }
+          ],
+          "next": "name_1"
+        },
+        {
+          "id": "name_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Walter what?",
+                "say": "Walter what?",
+                "acting": "driver:remembering",
+                "next": "name_2"
+              },
+              {
+                "label": "Good to meet you, Walter",
+                "say": "Good to meet you, Walter",
+                "acting": "driver:listening",
+                "next": "name_1a"
+              },
+              {
+                "label": "You got a coat, Walter?",
+                "say": "You got a coat, Walter?",
+                "acting": "driver:confused",
+                "next": "name_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "name_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Walter what?",
-              "acting": "driver:remembering"
-            },
+              "who": "driver",
+              "say": "You've got good manners.",
+              "acting": "impressed"
+            }
+          ],
+          "next": "name_2"
+        },
+        {
+          "id": "name_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's in the Buick.",
+              "acting": "confused"
+            }
+          ],
+          "next": "ruth"
+        },
+        {
+          "id": "name_2",
+          "steps": [
             {
               "wait": 1.6
             },
@@ -480,7 +644,7 @@
             },
             {
               "who": "driver",
-              "say": "No.",
+              "say": "No. Not this one.",
               "acting": "disappointed, shake"
             }
           ],
@@ -509,12 +673,50 @@
               "who": "driver",
               "say": "I've gotta get Ruth.",
               "acting": "lovestruck"
-            },
+            }
+          ],
+          "next": "ruth_2"
+        },
+        {
+          "id": "ruth_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who's Ruth?",
+                "say": "Who's Ruth?",
+                "acting": "driver:lovestruck",
+                "next": "ruth_3"
+              },
+              {
+                "label": "Is Ruth expecting you?",
+                "say": "Is Ruth expecting you?",
+                "acting": "driver:listening",
+                "next": "ruth_3"
+              },
+              {
+                "label": "Is that your wife?",
+                "say": "Is that your wife?",
+                "acting": "driver:grateful",
+                "next": "ruth_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ruth_2b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Who's Ruth?",
-              "acting": "driver:lovestruck"
-            },
+              "who": "driver",
+              "say": "She said yes in the car.",
+              "acting": "grateful"
+            }
+          ],
+          "next": "ruth_3"
+        },
+        {
+          "id": "ruth_3",
+          "steps": [
             {
               "who": "driver",
               "say": "She gets off at three-thirty. She'll be standing out there, and she won't take a ride from anybody. What time is it?",
@@ -560,23 +762,8 @@
                 "say": "It says here you sold that car, Walter.",
                 "acting": "driver:confused"
               }
-            ],
-            "silence": {
-              "after": 10,
-              "next": "work_ask"
-            }
+            ]
           }
-        },
-        {
-          "id": "work_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "Where does Ruth work?",
-              "acting": "driver:lovestruck"
-            }
-          ],
-          "next": "work"
         },
         {
           "id": "work",
@@ -629,12 +816,61 @@
             },
             {
               "wait": 4
-            },
+            }
+          ],
+          "next": "son_6"
+        },
+        {
+          "id": "son_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah. I know him",
+                "say": "Yeah. I know him.",
+                "acting": "driver:relieved",
+                "next": "son_7"
+              },
+              {
+                "label": "He's my boss",
+                "say": "He's my boss",
+                "acting": "driver:impressed",
+                "next": "son_6a"
+              },
+              {
+                "label": "He know you're out here?",
+                "say": "He know you're out here?",
+                "acting": "driver:ashamed",
+                "next": "son_6b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "son_6a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Yeah. I know him.",
-              "acting": "driver:relieved"
-            },
+              "who": "driver",
+              "say": "Then he's got good people.",
+              "acting": "impressed"
+            }
+          ],
+          "next": "son_7"
+        },
+        {
+          "id": "son_6b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He's asleep. He works very hard.",
+              "acting": "ashamed"
+            }
+          ],
+          "next": "son_7"
+        },
+        {
+          "id": "son_7",
+          "steps": [
             {
               "flag": "knowsSon"
             }
@@ -690,12 +926,27 @@
         },
         {
           "id": "last",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I need your last name, sir",
+                "say": "I need your last name, sir.",
+                "acting": "driver:innocent",
+                "next": "last_1"
+              },
+              {
+                "label": "Walter what?",
+                "say": "Walter what?",
+                "acting": "driver:listening",
+                "next": "last_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "last_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "I need your last name, sir.",
-              "acting": "driver:innocent"
-            },
             {
               "who": "driver",
               "say": "Hindsight. H, I, N, D.",
@@ -703,12 +954,33 @@
             },
             {
               "wait": 3
-            },
-            {
-              "who": "officer",
-              "say": "Like the captain?",
-              "acting": "driver:proud"
-            },
+            }
+          ],
+          "next": "last_3"
+        },
+        {
+          "id": "last_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Like the captain?",
+                "say": "Like the captain?",
+                "acting": "driver:proud",
+                "next": "last_4"
+              },
+              {
+                "label": "You're the Captain's dad?",
+                "say": "You're the Captain's dad?",
+                "acting": "driver:proud",
+                "next": "last_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "last_4",
+          "steps": [
             {
               "who": "driver",
               "say": "That's my son. Don't call him. He's got work in the morning.",
@@ -763,23 +1035,8 @@
                 "say": "Hands behind your back, sir.",
                 "acting": "driver:confused, clerk:alarmed"
               }
-            ],
-            "silence": {
-              "after": 11,
-              "next": "lift_ask"
-            }
+            ]
           }
-        },
-        {
-          "id": "lift_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "Come on. I'll give you a lift.",
-              "acting": "driver:hopeful"
-            }
-          ],
-          "next": "lift"
         },
         {
           "id": "lift",
@@ -817,12 +1074,44 @@
               "who": "driver",
               "say": "You know the way to the hospital?",
               "acting": "suspicious"
-            },
+            }
+          ],
+          "next": "lift_7"
+        },
+        {
+          "id": "lift_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Let's go by your house first",
+                "say": "Let's go by your house first.",
+                "acting": "driver:confused",
+                "next": "lift_8"
+              },
+              {
+                "label": "Yeah. I know the way",
+                "say": "Yeah. I know the way",
+                "acting": "driver:relieved",
+                "next": "lift_7a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lift_7a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Let's go by your house first.",
-              "acting": "driver:confused"
-            },
+              "who": "driver",
+              "say": "She won't know where I am.",
+              "acting": "listening"
+            }
+          ],
+          "next": "lift_8"
+        },
+        {
+          "id": "lift_8",
+          "steps": [
             {
               "who": "driver",
               "say": "She'll be cold.",
@@ -847,12 +1136,33 @@
               "who": "driver",
               "say": "Then tell him I'm fine.",
               "acting": "stubborn, chinUp"
-            },
-            {
-              "who": "officer",
-              "say": "Are you?",
-              "acting": "driver:spacedOut"
-            },
+            }
+          ],
+          "next": "call_1"
+        },
+        {
+          "id": "call_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Are you?",
+                "say": "Are you?",
+                "acting": "driver:spacedOut",
+                "next": "call_2"
+              },
+              {
+                "label": "It's three in the morning, Walter",
+                "say": "It's three in the morning, Walter",
+                "acting": "driver:embarrassed",
+                "next": "call_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "call_2",
+          "steps": [
             {
               "wait": 3
             },
