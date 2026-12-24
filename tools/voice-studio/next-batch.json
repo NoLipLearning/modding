@@ -781,6 +781,12 @@
  "lines": [
   {
    "call": "bank-heist",
+   "who": "s-bank-heist-extra2",
+   "k": "driver/why-am-i-pink-glenn-why-f3d67e",
+   "t": "Why am I pink? Glenn, why am I pink?"
+  },
+  {
+   "call": "bank-heist",
    "who": "b-bank-heist-ride",
    "k": "civilian/its-december-man-i-figured-they-5e02e9",
    "t": "It's December, man. I figured they were going skiing."
@@ -1855,12 +1861,6 @@
    "who": "b-bank-heist-teller",
    "k": "civilian/theyre-not-supposed-to-do-that-07f6a8",
    "t": "They're not supposed to do that inside."
-  },
-  {
-   "call": "bank-heist",
-   "who": "s-bank-heist-extra2",
-   "k": "driver/why-am-i-pink-glenn-why-f3d67e",
-   "t": "Why am I pink? Glenn, why am I pink?"
   },
   {
    "call": "bank-heist",
