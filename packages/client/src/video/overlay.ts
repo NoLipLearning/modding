@@ -25,6 +25,8 @@ export type OverlayState = {
   camOff?: CamOffLook;
   /** The bodycam is switched off mid-call (a scene script). */
   dark?: boolean;
+  /** And when and where it picks up, if the call skips ahead. */
+  later?: string;
   phase: 'intro' | 'dispatch' | 'play' | 'outro';
   /** Seconds into the current phase (drives the dispatch transcript). */
   phaseT: number;
@@ -407,7 +409,7 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
     } else if (!s.orbit) {
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
       if (s.camOff?.glitch) drawStatic(ctx);
-      else if (s.dark) drawCameraOff(ctx);
+      else if (s.dark) drawCameraOff(ctx, s.later);
       else if (!s.camOff?.black) drawBodycamOverlay(ctx, s.t, now(s), s.unit, s.camOff?.rec ?? true);
     }
     drawCaptions(ctx, s.captions, s.t, H - 90);

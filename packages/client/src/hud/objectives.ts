@@ -44,14 +44,15 @@ export function trackObjectives(
 
 /**
  * The objective to do now: one whose moment has come (`now`), else the first open required one, else
- * the first open optional one.
+ * the first open optional one. `hidden`: its moment has not come, and may never.
  */
 export function currentObjective(
   states: readonly ObjectiveState[],
   optional: readonly boolean[],
   now: readonly boolean[] = [],
+  hidden: readonly boolean[] = [],
 ): number {
-  const open = (i: number) => states[i] === 'active';
+  const open = (i: number) => states[i] === 'active' && !hidden[i];
   const due = states.findIndex((_, i) => open(i) && now[i]);
   if (due >= 0) return due;
   const req = states.findIndex((_, i) => open(i) && !optional[i]);
@@ -87,6 +88,7 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
     states,
     obs.map((o) => !!o.optional),
     now,
+    obs.map((o, i) => !!o.now && !now[i]),
   );
   const full = helpUp || w.t < watch.until;
   const rows = full

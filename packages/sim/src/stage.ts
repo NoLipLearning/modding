@@ -87,6 +87,8 @@ export type StageFrame = {
   attends?: boolean;
   expression?: ExpressionCue;
   fingers?: readonly [string | null, string | null];
+  /** Arms crossed, wrapped round themselves, signing something or a phone at the ear: drawn with a turn of the shoulder that a pose can't hold. */
+  folded?: 'foldArms' | 'hugSelf' | 'signing' | 'call' | 'hugBag';
 };
 export type PieceState = { set: string; t: number };
 /** Something put down or dropped: which, where, and which way it lies. */
@@ -124,8 +126,8 @@ const NOTICE_M = 9;
 const STARE = 0.24;
 
 const DRINKS = ['glass', 'bottle', 'can', 'cup'];
-/** Held low beside the leg, pointing down. Anything else is held up in front, forearm level. */
-const AT_SIDE = ['knife', 'flashlight'];
+/** Held low beside the leg, pointing down, or hanging from the hand. Anything else is held up in front, forearm level. */
+const AT_SIDE = ['knife', 'flashlight', 'foodBag'];
 const TWO_HANDED = ['controller', 'box', 'tray'];
 
 /** Worn by someone locked to a thing that doesn't move. */
@@ -641,7 +643,7 @@ const ARM_POSES: Record<Exclude<Arms, 'free' | 'drink'>, ArmAngles> = {
   handsBack: [0.55, -0.2, -0.7, 0.55, 0.2, -0.7],
   carry: [-0.6, -0.4, -1.0, -0.6, 0.4, -1.0],
   hover: [0.05, 0.15, -0.35, -0.12, 0.28, -0.95],
-  photo: [-0.95, -0.5, -0.85, -0.95, 0.5, -0.85],
+  photo: [-1.15, -0.42, -0.55, -1.15, 0.42, -0.55],
   clasped: [-0.35, -0.55, -0.7, -0.35, 0.55, -0.7],
   oneHip: [0.3, 0.85, -1.75, 0.02, -0.12, -0.25],
   hugSelf: [-0.7, -0.9, -1.25, -0.85, 0.9, -1.25],
@@ -654,6 +656,7 @@ const ARM_POSES: Record<Exclude<Arms, 'free' | 'drink'>, ArmAngles> = {
   shadeEyes: [0.05, 0.1, -0.2, -1.75, 0.05, -1.65],
   thumbsBelt: [0.1, 0.5, -1.05, 0.1, -0.5, -1.05],
   wring: [-0.5, -0.5, -1.0, -0.5, 0.5, -1.0],
+  signing: [-0.6, -0.55, -0.95, -0.3, 0.42, -1.05],
 };
 const LOWERED: ArmAngles = [0.05, 0.1, -0.15, -0.35, 0.05, -1.2];
 const SIP: ArmAngles = [0.05, 0.1, -0.15, -1.1, 0.95, -0.7];
@@ -811,6 +814,11 @@ const setArms = (out: number[], a: ArmAngles): void => ARM_KEYS.forEach((k, i) =
 /** A person's own offset in time, so two people with a drink don't lift it together. */
 const phase = (p: Person) => ('id' in p ? [...p.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 7 : 0);
 
+/** The grocery bag, held to the chest in one arm: how they carry it standing or sitting. On a walk it hangs by its handles. */
+export const hugsBag = (s: StageBody): boolean =>
+  s.hold === 'foodBag' && s.arms === 'free' && s.busy && !s.walk && !s.once && !s.move;
+const HUG_BAG: ArmAngles = [0.05, 0.15, -0.35, -0.55, 0.35, -1.35];
+
 function bodyPose(world: World, p: Person, s: StageBody): number[] {
   if (s.move) return movePose(s.move.name, world.t - s.move.from);
   const out =
@@ -834,6 +842,7 @@ function bodyPose(world: World, p: Person, s: StageBody): number[] {
     setArms(out, sip ? SIP : LOWERED);
     if (sip) out[ix('headX')]! -= 0.2;
   } else if (arms !== 'free') setArms(out, ARM_POSES[arms]);
+  else if (hugsBag(s)) setArms(out, HUG_BAG);
   else if (s.hold && !AT_SIDE.includes(s.hold)) setArms(out, LOWERED);
   if (arms === 'holdNose') out[ix('headX')]! += 0.18;
   heldAlive(out, arms, world.t + phase(p));
@@ -866,6 +875,11 @@ function heldAlive(out: number[], arms: Arms, t: number): void {
   if (arms === 'rubNeck') {
     more('elR', 0.12 * now * Math.sin(t * 7));
     more('headX', 0.16);
+  } else if (arms === 'signing') {
+    // The left hand works along the line; the head is down over it.
+    more('shLz', 0.05 * Math.sin(t * 2.4));
+    more('elL', 0.07 * Math.sin(t * 13));
+    more('headX', 0.26);
   } else if (arms === 'wring') {
     more('elL', 0.14 * Math.sin(t * 5.3));
     more('elR', 0.14 * Math.sin(t * 5.3 + 2));

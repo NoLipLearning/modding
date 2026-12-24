@@ -22,7 +22,6 @@ import {
 import {
   callLooks,
   navGrid,
-  inflection,
   lineLabel,
   sceneDark,
   micLineEnabled,
@@ -56,12 +55,10 @@ import { eventsPast, sameScene } from './net/sameScene';
 /** What he throws at the grill: a pale green nobody would put on a brisket. */
 const POWDER = 0xa8f0c0;
 
-/** How much louder a shouted line is played. */
 /** Grunts, gasps and whimpers wait their turn: they never play on top of a spoken line. */
 const quietVoice = (...a: Parameters<typeof sfx.voice>): void => {
   if (!sceneIsTalking()) sfx.voice(...a);
 };
-const SHOUT_GAIN = 1.35;
 import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createMic } from './mic/mic';
 import * as micStore from './mic/store';
@@ -714,14 +711,12 @@ export function createPlay(d: PlayDeps) {
     if (e.dur === undefined || voice === 'dispatch' || (e.type === 'radio' && sceneIsTalking()))
       return say(e.text, voice, urgent, volume, from, slot, again);
     if (e.type === 'speak' && e.over) talkOver();
-    // A shout is louder as well as quicker (the sim has already set how fast it is said).
-    const loud = e.loud === undefined && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
     const checkin = e.type === 'ask' ? e.id.startsWith('check:') : e.type === 'speak' && !!e.checkin;
     return sayOnCue(
       e.text,
       voice,
       e.dur,
-      volume * loud,
+      volume,
       from,
       e.rate ?? 1,
       slot,
@@ -1543,7 +1538,7 @@ export function createPlay(d: PlayDeps) {
       voice.want(d.settings.voiceCommands && !d.settings.micMode && !input.paused && world.officer.alive);
       mic.update(dt);
       if (!input.paused) warmSpeech(world);
-      const alpha = frozen ? 1 : loop.advance(dt);
+      const alpha = frozen ? 1 : loop.advance(dt, !net && input.paused);
       const w = world;
       if (shift) {
         for (; radioSeen < shift.radio.length; radioSeen++) voiceShiftLine(shift.radio[radioSeen]!, caption);

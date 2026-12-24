@@ -173,9 +173,10 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
   if (type === 'pickup') {
     // The bed: floor, side walls, tailgate; a bulge on the hood.
     k.box('dark', 1.66, 0.04, 0.84, 0, 0.865, -1.93);
-    for (const s of [-1, 1]) k.box('paint', 0.1, 0.38, 0.84, s * 0.84, 1.05, -1.93);
-    k.box('paint', 1.78, 0.38, 0.07, 0, 1.05, -2.33);
-    k.box('trim', 1.78, 0.04, 0.12, 0, 1.25, -2.33);
+    // They follow the body's taper and come down over its rounded edge: a gap there drew a broken black line.
+    for (const s of [-1, 1]) k.box('paint', 0.1, 0.41, 0.84, s * 0.82, 1.035, -1.93, 0, s * 0.087, 0);
+    k.box('paint', 1.68, 0.41, 0.07, 0, 1.035, -2.33);
+    k.box('trim', 1.7, 0.04, 0.12, 0, 1.25, -2.33);
     k.box('paint', 0.6, 0.05, 0.9, 0, 0.99, 1.6);
     k.box('trim', 1.7, 0.1, 0.04, 0, 1.0, rt - 0.07);
   }
@@ -189,12 +190,14 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
   }
   k.box('dark', 1.0, 0.17, 0.08, 0, 0.67, 2.35);
   if (!police) civilianTrim(k, type);
+  // A pickup's lamps stand out past its tailgate, which hangs over their top half.
+  const out = type === 'pickup' ? 0.025 : 0;
   for (const s of [-1, 1]) {
     k.box('dark', 0.42, 0.17, 0.05, s * 0.62, 0.745, 2.315);
     k.box('head', 0.36, 0.13, 0.06, s * 0.62, 0.745, 2.33);
     k.box('amber', 0.14, 0.07, 0.06, s * 0.68, 0.58, 2.33);
     k.box('dark', 0.42, 0.18, 0.05, s * 0.6, 0.84, -2.31);
-    k.box('tail', 0.38, 0.14, 0.06, s * 0.6, 0.84, -2.33);
+    k.box('tail', 0.38, 0.14, 0.06, s * 0.6, 0.84, -2.33 - out);
     k.box('amber', 0.14, 0.07, 0.06, s * 0.68, 0.7, -2.335);
     // Sills and wheel arch trim.
     k.box('sill', 0.06, 0.1, 1.9, s * 0.915, 0.42, 0);

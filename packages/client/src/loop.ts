@@ -4,7 +4,9 @@ import { DT } from '@ci/sim';
 export function createFixedLoop(tick: () => void, maxSteps = 5) {
   let acc = 0;
   return {
-    advance(dt: number): number {
+    /** `held`: paused. Nothing moves, not even the blend between two ticks. */
+    advance(dt: number, held = false): number {
+      if (held) return acc / DT;
       acc = Math.min(acc + dt, DT * maxSteps);
       while (acc >= DT) {
         tick();

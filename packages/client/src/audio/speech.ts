@@ -14,6 +14,7 @@ import {
 } from './clips';
 import { SpeechQueue, VOICE_GAP, type Channel, type Spoken } from './speechQueue';
 import { mouths, OFFICER_MOUTH } from './mouthTrack';
+import { loudness } from './voiceTone';
 
 export type Voice = VoiceId;
 export type { Spoken };
@@ -48,6 +49,11 @@ export function browserVoiceOn(): boolean {
     return false;
   }
 }
+/** The browser speaks past the game's own mixer, so the main volume and how loud the line is go in here. */
+function browserVolume(text: string, voice: Voice, vol: number): number {
+  const v = getVolumes();
+  return Math.max(0, Math.min(1, vol * v.voice * v.master * loudness(text, voice)));
+}
 export function setBrowserVoice(on: boolean): void {
   try {
     if (on) localStorage.setItem(BROWSER_VOICE_KEY, '1');
@@ -69,8 +75,6 @@ function staticFor(text: string): number {
 export const RADIO_QUIET = 1;
 /** How loud the radio stays while the officer talks over it. */
 const DUCK = 0.35;
-/** A reaction sits under the line it reacts to. */
-const ASIDE_VOLUME = 0.7;
 
 const queue = new SpeechQueue(
   {
@@ -170,7 +174,7 @@ export function say(
         if (pick) u.voice = pick;
         u.rate = v.rate;
         u.pitch = v.pitch;
-        u.volume = Math.max(0, Math.min(1, vol * getVolumes().voice));
+        u.volume = browserVolume(text, voice, vol);
         const ended = new Promise<void>((resolve) => {
           u.onend = () => resolve();
           u.onerror = () => resolve();
@@ -252,7 +256,7 @@ export function sayOnCue(
   if (voice === 'officer') duckRadio(DUCK);
   let stop: () => void = () => undefined;
   const c =
-    (mic && playPcm(mic.samples, mic.rate, vol)) ||
+    (mic && playPcm(mic.samples, mic.rate, vol, text)) ||
     // A man saying a line recorded by a woman is played lower and so slower: he may run into the breath after
     // the line, and no further, so his last word is never cut off.
     playClip(
@@ -330,7 +334,7 @@ export function sayOnCue(
       if (pick) u.voice = pick;
       u.rate = v.rate;
       u.pitch = v.pitch;
-      u.volume = Math.max(0, Math.min(1, vol * getVolumes().voice));
+      u.volume = browserVolume(text, voice, vol);
       stop = () => synth.cancel();
       // The browser says one thing at a time, so a line that runs long just pushes the next one back.
       record({
@@ -412,7 +416,7 @@ export function sayAside(text: string, voice: Voice, volume = 1, from?: Vec3, sl
   const c = playClip(
     text,
     voice,
-    (occ ? volume * occ.gain : volume) * ASIDE_VOLUME,
+    occ ? volume * occ.gain : volume,
     occ ? occ.cutoff : undefined,
     1,
     from,
@@ -430,16 +434,7 @@ export function sayAside(text: string, voice: Voice, volume = 1, from?: Vec3, sl
     };
     void ready.then((ok) => {
       if (!ok || cancelled || performance.now() - began > 180) return;
-      const late = playClip(
-        text,
-        voice,
-        (occ ? volume * occ.gain : volume) * ASIDE_VOLUME,
-        occ?.cutoff,
-        1,
-        from,
-        0,
-        slot,
-      );
+      const late = playClip(text, voice, occ ? volume * occ.gain : volume, occ?.cutoff, 1, from, 0, slot);
       if (late) asides[voice] = late.stop;
     });
     return true;

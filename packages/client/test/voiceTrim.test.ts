@@ -14,6 +14,10 @@ const cast = read<{ seconds: Record<string, number> }>('../../../content/voices/
 const levels = read<Record<string, number>>('../public/voice/castLevels.json');
 
 describe("people's own takes are brought to talking level", () => {
+  test('every recording is in the table (run "npm run line-lengths" after a voice run)', () => {
+    expect(Object.keys(cast).filter((id) => levels[id] === undefined)).toEqual([]);
+  });
+
   test('every take has a gain, within limits, and only for takes there are', () => {
     expect(Object.keys(levels).length).toBeGreaterThan(500);
     for (const [id, gain] of Object.entries(levels)) {
