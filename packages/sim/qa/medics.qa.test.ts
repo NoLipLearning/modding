@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { createWorld, emptyInput, issueCommand, step, type World } from '../src/index';
+import { createWorld, emptyInput, issueCommand, lightFire, step, type World } from '../src/index';
 import { shootMedic } from '../src/ems';
+import { shootFireman } from '../src/fireCrew';
 import { officerFalls } from '../src/officerDown';
 import { carPoint, doorsOf } from '../src/vehicle';
 import { CATALOG } from '../test/content';
@@ -176,6 +177,24 @@ describe('they look after everybody, not only suspects', () => {
     }
   });
 
+  test('a firefighter who is shot goes to hospital too', () => {
+    const w = scene('drunk-disorderly');
+    const o = w.officer.pos;
+    lightFire(w, { x: o.x + 5, y: 0, z: o.z + 5, size: 1.2, cause: 'bin' } as never);
+    const up = () => w.fireCrew?.men.findIndex((m) => !m.gone && (m.act as string) !== 'ride') ?? -1;
+    for (let i = 0; i < 30 * 90 && (w.t < 30 || up() < 0); i++) step(w, emptyInput(w));
+    const id = up();
+    Object.assign(w.driver, { state: 'cuffed' });
+    shootFireman(w, id, 'torso', 40, 'officer', 'pistol');
+    let shown = false;
+    play(w, (x) => {
+      if (x.ems!.held) shown ||= x.frames.at(-1)!.fireCrew!.men.some((m) => (m.ride ?? 0) > 0.3);
+    });
+    expect(treated(w).map((e) => e.type === 'emsTreat' && e.patient)).toContain(`fire:${id}`);
+    expect(shown).toBe(true);
+    expect(w.fireCrew!.men[id]!.gone).toBe(true);
+  });
+
   test('an officer who is down is patched up and back on their feet', () => {
     const w = stopScene();
     const e0 = { ...w.officer.pos };
@@ -221,5 +240,91 @@ describe('when it goes wrong', () => {
     for (let i = 0; i < 30 * 5; i++) step(w, emptyInput(w));
     for (const m of w.ems!.medics)
       for (const v of [m.pos.x, m.pos.z, ...m.pose]) expect(Number.isFinite(v)).toBe(true);
+  });
+
+  /** The hurt driver, the crew at work, until this is true. */
+  function until(when: (w: World) => boolean, w = stopScene()): World {
+    if (w.driver.state !== 'down') Object.assign(w.driver, { state: 'down', wounded: true, hp: 70 });
+    if (!w.ems) issueCommand(w, 'ems');
+    for (let i = 0; i < 30 * 120 && !when(w); i++) step(w, emptyInput(w));
+    expect(when(w)).toBe(true);
+    return w;
+  }
+  const getIn = (w: World, seat: number) => {
+    w.officer.pos = carPoint(van(w)!, doorsOf(van(w)!)[seat]!);
+    step(w, emptyInput(w));
+    step(w, { ...emptyInput(w), interact: true });
+    expect(van(w)!.seats[seat]).toBe(0);
+  };
+  const run = (w: World, s: number, z = 0) => {
+    for (let i = 0; i < 30 * s; i++) step(w, { ...emptyInput(w), move: { x: 0, z } });
+  };
+
+  test('an officer sat in the other seat is put out before it leaves, and can walk again', () => {
+    const w = until((x) => x.ems!.phase === 'treat');
+    getIn(w, 1);
+    for (let i = 0; i < 30 * 100 && w.ems!.phase !== 'gone'; i++) step(w, emptyInput(w));
+    expect(w.ems!.phase).toBe('gone');
+    expect(van(w)).toBeUndefined();
+    expect(w.officer.seated).toBeFalsy();
+    const from = { ...w.officer.pos };
+    run(w, 1, 1);
+    expect(Math.hypot(w.officer.pos.x - from.x, w.officer.pos.z - from.z)).toBeGreaterThan(1);
+  });
+
+  test('getting out with a foot on the pedal does not send the ambulance off on its own', () => {
+    const w = until((x) => !!x.ems!.out);
+    getIn(w, 0);
+    step(w, { ...emptyInput(w), move: { x: 0, z: 1 } });
+    step(w, { ...emptyInput(w), move: { x: 0, z: 1 }, interact: true });
+    expect(van(w)!.seats[0]).toBe(-1);
+    const at = { ...van(w)!.pos };
+    run(w, 3);
+    expect(Math.hypot(van(w)!.pos.x - at.x, van(w)!.pos.z - at.z)).toBeLessThan(0.5);
+  });
+
+  test('a patient who gets up and runs is not pulled back onto the stretcher', () => {
+    const w = until((x) => x.ems!.phase === 'treat' && !!x.ems!.out);
+    w.driver.ragdoll = null;
+    Object.assign(w.driver, { state: 'flee', pos: { ...w.driver.pos, x: w.driver.pos.x + 6 } });
+    for (let i = 0; i < 30 * 40; i++) {
+      step(w, emptyInput(w));
+      expect(w.ems!.held && w.driver.state === 'flee').toBe(false);
+    }
+  });
+
+  test('it does not move while they are at its back doors, and they walk home if it is stolen', () => {
+    const w = until((x) => x.ems!.phase === 'board');
+    getIn(w, 0);
+    const at = { ...van(w)!.pos };
+    for (let i = 0; i < 300 && w.ems!.held; i++) step(w, { ...emptyInput(w), move: { x: 0, z: -1 } });
+    expect(Math.hypot(van(w)!.pos.x - at.x, van(w)!.pos.z - at.z)).toBeLessThan(0.5);
+    expect(has(w, 'emsTransport')).toBe(true);
+    // Round and round: they give up on it in the end, and another one can be sent for.
+    for (let i = 0; i < 30 * 90 && w.ems!.phase !== 'gone'; i++)
+      step(w, { ...emptyInput(w), move: { x: 1, z: i % 300 < 150 ? 1 : -1 } });
+    expect(w.ems!.phase).toBe('gone');
+    expect(w.ems!.medics.every((m) => m.gone)).toBe(true);
+  });
+
+  test('another one asked for as the first pulls away: the first still leaves', () => {
+    const w = until((x) => x.ems!.phase === 'leaving');
+    issueCommand(w, 'ems');
+    for (let i = 0; i < 30 * 30 && w.ems!.phase === 'leaving'; i++) step(w, emptyInput(w));
+    expect(w.ems!.phase).toBe('enRoute');
+    expect(van(w)).toBeUndefined();
+    run(w, 24);
+    expect(w.cars.filter((c) => c.ambulance).length).toBe(1);
+  });
+
+  test('the one at the back shot while the other is climbing in: the other gets down and helps', () => {
+    const w = until((x) => x.ems!.medics[0]?.act === 'climb');
+    shootMedic(w, 1, 'torso', 40, 'officer', 'pistol');
+    run(w, 10);
+    const a = w.ems!.medics[0]!;
+    expect(a.up ?? 0).toBe(0);
+    expect(a.seat).toBeUndefined();
+    expect(a.act).toBe('press');
+    expect(w.ems!.gurney.up).toBeLessThan(0.05);
   });
 });

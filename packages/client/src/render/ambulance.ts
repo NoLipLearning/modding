@@ -134,10 +134,11 @@ const chevrons =
     words(x, text, w / 2, h * 0.52, text.length > 6 ? 56 : 70);
   };
 
-let signs: Record<'side' | 'nose' | 'over' | 'cab' | 'left' | 'right' | 'inside', THREE.Material> | null =
-  null;
-function lettering() {
-  signs ??= {
+type Signs = Record<'side' | 'nose' | 'over' | 'cab' | 'left' | 'right' | 'inside', THREE.Material>;
+const signs: { plain?: Signs; funny?: Signs } = {};
+/** `plain`: only what a real one says, for a real call that is played straight. */
+function lettering(plain: boolean): Signs {
+  return (signs[plain ? 'plain' : 'funny'] ??= {
     side: sign(1024, 400, (x, w) => {
       x.fillStyle = RED;
       x.fillRect(0, 246, w, 62);
@@ -145,12 +146,12 @@ function lettering() {
       x.fillRect(0, 316, w, 16);
       star(x, 150, 124, 104);
       x.fillStyle = RED;
-      words(x, 'PAID LEAVE EMS', 640, 76, 88);
+      words(x, plain ? 'EMERGENCY' : 'PAID LEAVE EMS', 640, 76, 88);
       x.fillStyle = BLUE;
-      words(x, 'YOU CALLED. WE WERE AT LUNCH.', 640, 146, 37);
+      words(x, plain ? 'MEDICAL SERVICES' : 'YOU CALLED. WE WERE AT LUNCH.', 640, 146, 37);
       words(x, 'MEDIC 7', 640, 204, 52);
       x.fillStyle = '#ffffff';
-      words(x, 'EMERGENCY  ·  AMBULANCE  ·  $4,800 PER MILE', w / 2, 279, 36);
+      words(x, plain ? 'AMBULANCE' : 'EMERGENCY  ·  AMBULANCE  ·  $4,800 PER MILE', w / 2, 279, 36);
     }),
     // Back to front, for whoever is looking in their mirror.
     nose: sign(512, 96, (x, w, h) => {
@@ -172,21 +173,20 @@ function lettering() {
       x.fillStyle = RED;
       words(x, 'MEDIC 7', w / 2, 220, 52);
     }),
-    left: sign(384, 344, chevrons('OUT OF', 1)),
-    right: sign(384, 344, chevrons('NETWORK', -1)),
+    left: sign(384, 344, chevrons(plain ? 'KEEP' : 'OUT OF', 1)),
+    right: sign(384, 344, chevrons(plain ? 'BACK' : 'NETWORK', -1)),
     inside: sign(512, 128, (x, w, h) => {
       x.fillStyle = '#e7c21f';
       x.fillRect(0, 0, w, h);
       x.strokeStyle = x.fillStyle = '#17181b';
       x.lineWidth = 8;
       x.strokeRect(8, 8, w - 16, h - 16);
-      words(x, 'TIPS APPRECIATED', w / 2, h / 2 + 3, 46);
+      words(x, plain ? 'SEAT BELTS ON' : 'TIPS APPRECIATED', w / 2, h / 2 + 3, 46);
     }),
-  };
-  return signs;
+  });
 }
 
-export function buildAmbulance(parent: THREE.Object3D): CarView {
+export function buildAmbulance(parent: THREE.Object3D, plain = false): CarView {
   const group = new THREE.Group();
   group.name = 'ambulance';
   parent.add(group);
@@ -223,7 +223,7 @@ export function buildAmbulance(parent: THREE.Object3D): CarView {
   shade.rotation.x = -Math.PI / 2;
   shade.position.y = 0.012;
   group.add(shade);
-  const s = lettering();
+  const s = lettering(plain);
   for (const side of [-1, 1]) {
     plane(group, s.side, [3.2, 1.25], [side * AMBULANCE_SIGNS.x, 1.6, -1.17], (side * Math.PI) / 2);
     plane(group, s.cab, [0.5, 0.5], [side * 0.99, 0.93, 1.02], (side * Math.PI) / 2);

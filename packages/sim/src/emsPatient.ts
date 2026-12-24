@@ -50,7 +50,7 @@ const badly = (world: World, d: Driver): boolean =>
 export function pickPatient(world: World, seen: readonly string[] = []): string | null {
   const suspects = [world.driver, ...world.extras].map((d, i) => ({ d, id: i ? `extra${i}` : 'driver' }));
   const left = (id: string) => !seen.includes(id);
-  const fire = world.fireCrew && world.fireCrew.phase !== 'gone' ? world.fireCrew.men : [];
+  const fire = world.fireCrew?.men ?? [];
   const hit = world.events.filter((x) => x.type === 'brawlHit').at(-1);
   const beaten = hit?.type === 'brawlHit' ? civOf(world, hit.id) : undefined;
   const order = [
@@ -107,6 +107,7 @@ export function clearOfBodies(world: World, car: Vehicle, dir: 1 | -1): number {
     ...world.civilians.flatMap((c) => (c.state === 'down' ? [c.id] : [])),
     ...world.walkers.flatMap((w, i) => (w.down ? [`walker:${i}`] : [])),
     ...world.officers.flatMap((o, i) => (o.down ? [`officer:${i}`] : [])),
+    ...(world.fireCrew?.men ?? []).flatMap((m, i) => (m.act === 'down' && !m.gone ? [`fire:${i}`] : [])),
   ];
   const [s, c] = [Math.sin(car.yaw), Math.cos(car.yaw)];
   const half = car.half ?? CAR_HALF;
@@ -123,6 +124,22 @@ export function clearOfBodies(world: World, car: Vehicle, dir: 1 | -1): number {
 }
 /** Someone lying down reaches about this far from their hips (m). */
 const BODY_R = 0.8;
+
+/**
+ * For looking at the crew at work in the preview (and never in a game): the driver out of his car, then in
+ * the road in some state or other with the officer a few steps off.
+ */
+export function stagePatient(world: World, what: 'out' | 'hurt' | 'dead' | 'fine' | 'od'): void {
+  const d = world.driver;
+  if (what === 'out') {
+    d.exitAt = 0;
+    return;
+  }
+  if (what !== 'od') d.pos = { x: d.pos.x + 2.4, y: 0, z: d.pos.z - 1 };
+  world.officer.pos = { x: d.pos.x + 3, y: 0, z: d.pos.z - 2 };
+  if (what === 'hurt') Object.assign(d, { state: 'down', wounded: true, hp: 70 });
+  if (what === 'dead') Object.assign(d, { state: 'down', wounded: true, hp: 0 });
+}
 
 /** Which way their head points from their hips, lying down. */
 export function headDir(world: World, id: string | null): number {
@@ -145,6 +162,19 @@ function threat(x: Driver): boolean {
   if (x.gunOut || x.knifeOut || x.brawl) return true;
   if (x.state === 'reaching' || x.state === 'armed' || x.state === 'flee') return true;
   return x.intent === 'fight' && !SUBDUED.includes(x.state) && !(x.state === 'in_car' && x.slump);
+}
+
+/** Whoever they have come for has got up, or means to do something else: there is nobody to treat. */
+export function upAgain(world: World, id: string | null): boolean {
+  const o = officerOf(world, id);
+  if (o) return !o.down;
+  const w = walkerOf(world, id);
+  if (w) return !w.down;
+  const m = firemanOf(world, id);
+  if (m) return m.act !== 'down';
+  const d = suspectOf(world, id);
+  if (d) return threat(d);
+  return civOf(world, id)?.state === 'gone';
 }
 
 /** The medics come in only once nobody is a danger and nobody has fired for a few seconds. */

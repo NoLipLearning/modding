@@ -561,12 +561,47 @@
               "who": "driver",
               "say": "Three. Four. There was a guy with a car.",
               "acting": "remembering, count, resentful@guy with a car"
+            }
+          ],
+          "next": "start_4"
+        },
+        {
+          "id": "start_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What guy?",
+                "say": "What guy?",
+                "acting": "driver:fuming",
+                "next": "start_5"
+              },
+              {
+                "label": "Where's the car now?",
+                "say": "Where's the car now?",
+                "acting": "driver:dreading",
+                "next": "start_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "start_4a",
+          "steps": [
+            {
+              "wait": 1
             },
             {
-              "who": "officer",
-              "say": "What guy?",
-              "acting": "driver:fuming"
-            },
+              "who": "driver",
+              "say": "He drove off. When he heard you.",
+              "acting": "hurt"
+            }
+          ],
+          "next": "start_5"
+        },
+        {
+          "id": "start_5",
+          "steps": [
             {
               "wait": 2
             },
@@ -589,12 +624,12 @@
                 "next": "hurt",
                 "say": "Is anybody hurt?",
                 "acting": "driver:dreading"
+              },
+              {
+                "label": "Say nothing",
+                "next": "clerk"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "clerk"
-            }
+            ]
           }
         },
         {

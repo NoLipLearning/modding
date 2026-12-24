@@ -3,7 +3,7 @@
 // window.frameAt(seconds after they pull up) plays on and draws one picture, and says who is doing what.
 // window.shoot({on, from, look, fov}) points the camera somewhere else first.
 import { buildCatalog } from '@ci/shared';
-import { createWorld, emptyInput, issueCommand, step } from '@ci/sim';
+import { createWorld, emptyInput, issueCommand, stagePatient, step } from '@ci/sim';
 import { mouths } from '../audio/mouthTrack';
 import { QUALITY } from '../quality';
 import { createRenderer } from '../render/renderer';
@@ -47,14 +47,11 @@ for (let i = 0; i < 45; i++) one();
 const what = q.get('do') ?? 'hurt';
 if (what !== 'od') {
   // Out of his car first.
-  w.driver.exitAt = 0;
+  stagePatient(w, 'out');
   for (let i = 0; i < 300 && w.driver.state !== 'standing'; i++) one();
-  // Out in the road, where the camera can see him.
-  w.driver.pos = { x: w.driver.pos.x + 2.4, y: 0, z: w.driver.pos.z - 1 };
 }
-w.officer.pos = { x: w.driver.pos.x + 3, y: 0, z: w.driver.pos.z - 2 };
-if (what === 'hurt') Object.assign(w.driver, { state: 'down', wounded: true, hp: 70 });
-if (what === 'dead') Object.assign(w.driver, { state: 'down', wounded: true, hp: 0 });
+// Out in the road, where the camera can see him.
+stagePatient(w, what as 'hurt' | 'dead' | 'fine' | 'od');
 issueCommand(w, 'ems');
 for (let i = 0; i < 30 * 90 && !w.ems?.medics.length; i++) one();
 const t0 = w.t;

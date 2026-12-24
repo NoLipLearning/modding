@@ -221,6 +221,19 @@ export function carHint(world: World): string | null {
   return r ? (r.seat === 0 ? 'F  Get in (drive)' : 'F  Get in') : null;
 }
 
+/** Whoever is in this seat gets out, beside their door. */
+export function outOf(world: World, car: Vehicle, seat: number): void {
+  const o = world.officers[car.seats[seat]!];
+  car.seats[seat] = -1;
+  // A foot left on the pedal would go on driving it: an ambulance with nobody at the wheel is its crew's.
+  if (seat === 0) delete car.input;
+  if (!o) return;
+  o.seated = false;
+  delete o.perch;
+  o.pos = carPoint(car, doorsOf(car)[seat]!);
+  o.vel = { x: 0, y: 0, z: 0 };
+}
+
 /** Puts the acting officer in a seat, or back out of the car. Returns true if it did either. */
 export function useCar(world: World): boolean {
   const oi = officerIndex(world);
@@ -229,11 +242,7 @@ export function useCar(world: World): boolean {
   if (mine) {
     // A script's drive (`by`) lets them out where it ends, not on a second press of the key.
     if (mine.car.by || Math.abs(mine.car.speed) > EXIT_SPEED) return true;
-    mine.car.seats[mine.seat] = -1;
-    o.seated = false;
-    delete o.perch;
-    o.pos = carPoint(mine.car, doorsOf(mine.car)[mine.seat]!);
-    o.vel = { x: 0, y: 0, z: 0 };
+    outOf(world, mine.car, mine.seat);
     world.events.push({ t: world.t, type: 'carExit', ...(oi > 0 ? { oi } : {}) });
     return true;
   }
@@ -281,6 +290,8 @@ export function updateSeated(world: World, input: PlayerInput): boolean {
   if (input.weapon !== undefined) o.weapon = input.weapon;
   o.vel = { x: 0, y: 0, z: 0 };
   o.pos = carPoint(mine.car, seatsIn(mine.car)[mine.seat]!);
+  // Also when they were sat in it as this call began.
+  if (isVan(mine.car)) o.perch = VAN_PERCH;
   return true;
 }
 
@@ -289,12 +300,15 @@ export function updateCars(world: World): void {
   for (const car of world.cars) {
     // The pursuit moves its own cars (see `pursuit.ts`).
     if (car.rail !== undefined) continue;
+    if (car.loading) {
+      car.speed = 0;
+      continue;
+    }
     const drv = car.seats[0]!;
     const driving = !!car.ai || byCrew(car) || (drv >= 0 && world.officers[drv]?.alive);
     const { throttle, steer } = driving && car.input ? car.input : { throttle: 0, steer: 0 };
     let v = car.speed;
-    const pull =
-      car.ai || byCrew(car) ? AI_ACCEL * (1 - v / MAX_SPEED) : ACCEL * (1 - (v / MAX_SPEED) ** 2);
+    const pull = car.ai || byCrew(car) ? AI_ACCEL * (1 - v / MAX_SPEED) : ACCEL * (1 - (v / MAX_SPEED) ** 2);
     if (throttle > 0) v += (v < 0 ? BRAKE : pull) * throttle * DT;
     else if (throttle < 0) v += (v > 0 ? -BRAKE : -REVERSE) * -throttle * DT;
     else v -= Math.sign(v) * Math.min(Math.abs(v), ROLL * DT);

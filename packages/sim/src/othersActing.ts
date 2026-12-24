@@ -76,6 +76,10 @@ function handlerCue(world: World): Cue | undefined {
   ): Cue =>
     // prettier-ignore
     ({ key, faces, ...(first ? { first } : {}), ...(idle ? { idle } : {}), hands: 'both', ...more });
+  if (k.outcry && (k.outcry.dead || world.t - k.outcry.at < 9))
+    return k.outcry.dead
+      ? cue('dogDead', ['devastated', 'disbelief', 'chokingUp'], 'openUp', ['lookDown', 'shake', 'headBack'], { gaze: dog, every: 4 }) // prettier-ignore
+      : cue('dogHurt', ['panicked', 'furious', 'disbelief'], 'openUp', ['fling', 'shake', 'plead'], { gaze: dog, every: 3 }); // prettier-ignore
   if (k.bolt) return cue('bolt', ['alarmed', 'pleading', 'embarrassed'], 'whoa', ['beckon', 'plead'], { gaze: dog, every: 3 }); // prettier-ignore
   if (k.chase)
     return k.chase.caught < 0

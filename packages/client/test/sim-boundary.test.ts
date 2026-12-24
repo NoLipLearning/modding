@@ -22,6 +22,9 @@ const ALLOWED = new Set([
   'FIRE_CREW',
   'FIRE_SEX',
   'crewPose',
+  // Read-only: the pose of somebody belted onto the stretcher, and where a car's doors are.
+  'ON_COT',
+  'doorsOf',
   // Read-only: how far a fire's smoke reaches.
   'smokeReach',
   'THROW_AT',
@@ -201,6 +204,12 @@ const ALLOWED = new Set([
   'PARTNER',
   'toRecording',
   'driverSkeletonFromFrame',
+  // Pure: the joints of a limp body, from the numbers in a frame.
+  'ragdollSkeleton',
+  // Pure: how somebody who is tased goes over and shakes, from the seconds in a frame.
+  'TASED',
+  'tasedPose',
+  'tasedShake',
   // Read-only: which suspect an event is about, for its caption, sound and wounds.
   'suspectAt',
   // Read-only: is a wall or closed door between the ears and a sound.
@@ -255,6 +264,7 @@ const ALLOWED = new Set([
 const PREVIEW_ONLY: Record<string, string[]> = {
   '../src/preview/fire.ts': ['lightFire', 'doomCrew'],
   '../src/preview/others.ts': ['stepAll', 'lightFire', 'issueCommand'],
+  '../src/preview/medics.ts': ['issueCommand', 'stagePatient'],
   // The staged menu films: poses it makes itself, no world.
   '../src/preview/menuFilm.ts': ['POSE_KEYS', 'pose'],
 };

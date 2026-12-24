@@ -1,3 +1,4 @@
+import { stepBodies } from './bodies';
 import { bandaging, updateWounds } from './officerWounds';
 import { placeCritters, updateCritters } from './critters';
 import { planK9, updateK9 } from './k9';
@@ -670,6 +671,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     settleFaces(world);
     // Walkers on patrol remember what they saw the officer do (they keep their distance later).
     feedBrains(world);
+    stepBodies(world);
     recordFrame(world);
     if (world.frames.length > 8) world.frames.splice(0, world.frames.length - 8);
     return;
@@ -733,6 +735,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateUnasked(world);
   updateBleed(world);
   feedBrains(world);
+  stepBodies(world);
   standOnHills(world);
   recordFrame(world);
 }
@@ -847,6 +850,16 @@ export function stateHash(world: World): string {
           world.k9.dog.pos.z,
           world.k9.petBy ?? -1,
           world.k9.hp ?? 100,
+        ]
+      : []),
+    ...(world.ems
+      ? [
+          world.ems.phase,
+          world.ems.part,
+          world.ems.patient,
+          world.ems.gurney.pos.x,
+          world.ems.gurney.pos.z,
+          ...world.ems.medics.flatMap((m) => [m.act, m.pos.x, m.pos.z, m.yaw]),
         ]
       : []),
     ...(world.fires ?? []).flatMap((f) => [f.x, f.z, f.heat, f.outAt ?? -1]),

@@ -29,6 +29,12 @@ function bag(k: PartKit, y: number): PartKit {
   return k;
 }
 
+/** A sticky pad: white, with its picture of where it goes. */
+const pad = (k: PartKit, [x, y, z]: readonly [number, number, number], turn: number): PartKit =>
+  k
+    .box(0xf4f2ea, [0.1, 0.135, 0.012], [x, y, z], [0, 0, turn])
+    .box(0xe0671c, [0.055, 0.085, 0.016], [x, y, z], [0, 0, turn]);
+
 /** Things in the right fist: +z points out along the arm, +y is up when the forearm is level. */
 export const MEDIC_HOLDS: Record<string, () => THREE.Group> = {
   penlight: () =>
@@ -73,6 +79,29 @@ export const MEDIC_HOLDS: Record<string, () => THREE.Group> = {
       .add(paint(0x5aa0c8, 0.2), new THREE.TorusGeometry(0.074, 0.013, 6, 16), [0.14, 0.02, 0.275])
       .tube(0x9adfb0, [0.007, 0.007, 0.24], [0.14, -0.08, -0.12], [0.5, 0, 0], 5)
       .build('hold:bagMask'),
+  /** One of the sticky pads of the defibrillator, its wire trailing. */
+  defibPad: () =>
+    pad(new PartKit(), [0.02, -0.02, 0.1], 0)
+      .tube(0x2a2d34, [0.005, 0.005, 0.3], [0.02, -0.03, -0.1], [H - 0.3, 0, 0], 5)
+      .build('hold:defibPad'),
+  /** The oxygen mask, on its way to somebody's face. */
+  oxygen: () =>
+    new PartKit()
+      .add(
+        clear(0xc4e8d4, 0.6),
+        new THREE.SphereGeometry(0.075, 14, 10, 0, 7, 0, H).rotateX(-H),
+        [0.1, -0.02, 0.1],
+      )
+      .tube(0x3f9a5c, [0.018, 0.022, 0.04], [0.1, -0.02, 0.02], [H, 0, 0], 10)
+      .tube(0xd6e6ee, [0.006, 0.006, 0.4], [0.1, -0.12, -0.12], [0.8, 0, 0], 5)
+      .build('hold:oxygen'),
+  /** The sheet, still folded, across both hands. */
+  sheet: () =>
+    new PartKit()
+      .box(0xf1efe8, [0.46, 0.05, 0.24], [0.16, 0.01, 0.1])
+      .box(0xdedbd0, [0.47, 0.006, 0.245], [0.16, 0.018, 0.1])
+      .box(0xf1efe8, [0.44, 0.2, 0.02], [0.16, -0.1, 0.2], [0.12, 0, 0])
+      .build('hold:sheet'),
   medicBoard: () => {
     const k = new PartKit();
     const tilt = [-0.3, 0, 0] as const;
@@ -200,6 +229,10 @@ function oxygenMask(): THREE.Group {
   g.scale.setScalar(CHUNK.neck![0]);
   return g;
 }
+
+/** Both pads on the chest: under one collarbone and on the ribs across from it. In the spine's space. */
+const chestPads = (): THREE.Group =>
+  pad(pad(new PartKit(), [-0.09, 0.34, 0.205], 0.35), [0.12, 0.13, 0.2], -0.3).build('medic:pads');
 
 /** Where a bandage goes for each part of the body (`HIT_PARTS`): the joint, how far down it, how big round. */
 type Wrap = readonly [joint: 'neck' | 'spine' | 'hips' | 'shoulderL' | 'elbowL' | 'shoulderR' | 'elbowR' | 'hipL' | 'kneeL' | 'hipR' | 'kneeR', y: number, rx: number, rz: number, h: number]; // prettier-ignore
@@ -364,7 +397,7 @@ export function createMedicKit(
       }
       const on = e?.on;
       const h = on && body(on.id);
-      const key = h ? `${on.id}/${on.mask ?? ''}/${on.bandage ?? ''}` : '';
+      const key = h ? `${on.id}/${on.mask ?? ''}/${on.pads ?? ''}/${on.bandage ?? ''}` : '';
       if (key !== (worn?.key ?? '')) {
         worn?.parts.forEach(dropModel);
         worn = null;
@@ -375,6 +408,7 @@ export function createMedicKit(
             parts.push(g);
           };
           if (on.mask) hang('neck', oxygenMask());
+          if (on.pads) hang('spine', chestPads());
           const w = on.bandage !== undefined && WRAPS[on.bandage];
           if (w) hang(w[0], bandage(w));
           worn = { key, parts };

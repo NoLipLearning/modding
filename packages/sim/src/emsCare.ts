@@ -81,6 +81,7 @@ const EFFECTS: Record<string, (world: World, e: EmsCall, m: Medic, id: string) =
   },
   gurney: (_world, e) => (e.grip = false),
   pads: (_world, e) => e.kit && (e.kit.defib = true),
+  charged: (_world, e, _m, id) => (e.on = { ...e.on, id, pads: true }),
   bandage: (world, e, _m, id) => (e.on = { ...e.on, id, bandage: worst(world, id) }),
   mask: (_world, e, _m, id) => (e.on = { ...e.on, id, mask: true }),
   cover: (_world, e, _m, id) => e.covered.push(id),

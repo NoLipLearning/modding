@@ -235,6 +235,9 @@ const HELD: Partial<Record<MedicAct, string>> = {
   wrap: 'gauze',
   narcan: 'narcan',
   bag: 'bagMask',
+  pads: 'defibPad',
+  mask: 'oxygen',
+  sheet: 'sheet',
   notes: 'medicBoard',
   drip: 'drip',
 };

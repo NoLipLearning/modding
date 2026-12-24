@@ -34,7 +34,7 @@ import type { GameRenderer } from '../render/renderer';
 import type { ChestRig } from '../render/viewmodel';
 import { camOffClockAt, camOffLook, type CamOffLook } from '../render/camOff';
 import type { Gore } from '../render/gore';
-import type { WorldViews } from '../views';
+import { woundedBody, type WorldViews } from '../views';
 import { createVideoControls } from '../ui/videoControls';
 import { frameAt, frameIndex, shotFrame } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
@@ -303,6 +303,10 @@ export function createVideoPlayer(d: VideoDeps) {
   let delayImpact: SimEvent | undefined;
   const pendingImpact: SimEvent[] = [];
   function impactEffects(e: SimEvent, live: boolean) {
+    const wound = (x: SimEvent) => {
+      const h = woundedBody(x, d.views);
+      if (h) d.gore.applyEvent(x, h, live);
+    };
     if (
       e.type === 'shot' ||
       e.type === 'down' ||
@@ -315,21 +319,8 @@ export function createVideoPlayer(d: VideoDeps) {
       (e.type === 'taser' && !d.wires) ||
       (e.type === 'spray' && !d.mist)
     )
-      d.gore.applyEvent(
-        e,
-        (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
-          (e.si ? d.views.extras[e.si - 1] : undefined) ??
-          d.views.driver,
-        live,
-      );
-    for (const p of pelletShots(e))
-      d.gore.applyEvent(
-        p,
-        (p.hit?.kind === 'civilian' ? d.views.bodyHit(p.hit) : undefined) ??
-          (p.si ? d.views.extras[p.si - 1] : undefined) ??
-          d.views.driver,
-        live,
-      );
+      wound(e);
+    for (const p of pelletShots(e)) wound(p);
     if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
     d.views.animalHit(e);
   }

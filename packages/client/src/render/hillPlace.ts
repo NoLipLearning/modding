@@ -682,7 +682,7 @@ function stopStand(): THREE.Group {
 function ambulance(): SetView {
   const group = new THREE.Group();
   group.name = 'set:ambulance';
-  const { lightMats, openBack } = buildAmbulance(group);
+  const { lightMats, openBack } = buildAmbulance(group, true);
   // Its back where the scene has always had it, doors open, a step let down for him to sit on.
   const off = 0.46;
   for (const o of group.children) o.position.z += off;

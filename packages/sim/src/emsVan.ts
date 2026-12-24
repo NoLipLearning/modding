@@ -1,8 +1,9 @@
 import { dist2d, wrapAngle, type Vec3 } from '@ci/shared';
-import { clearance, goTo, GURNEY_REACH, settle, standable, type Medic } from './emsCrew';
+import { ahead, clearance, goTo, GURNEY_REACH, settle, standable, type Medic } from './emsCrew';
 import { DECK_HIGH, DECK_LOW, medicSay } from './emsCare';
 import { ease, medicPose, type MedicAct } from './emsPose';
 import type { EmsCall } from './ems';
+import { takeAway } from './emsPatient';
 import { AMBULANCE_HALF, carBlocked, carPoint, seatsIn, VAN_PERCH } from './vehicle';
 import { DT, type Vehicle, type World } from './types';
 
@@ -92,7 +93,7 @@ export function unload(world: World, e: EmsCall, car: Vehicle, m: Medic): boolea
       next(world, e);
       return false;
     case 1:
-      m.busy = true;
+      m.busy = car.loading = true;
       put(world, car, m, across, AT_DOORS, 'doors', world.t);
       car.rear = OPEN * ease((t - 0.2) / 0.55);
       if (t > 0.85) next(world, e);
@@ -100,12 +101,14 @@ export function unload(world: World, e: EmsCall, car: Vehicle, m: Medic): boolea
     case 2: {
       // In for its handles, then back with it.
       const k = ease(t / 0.45);
+      car.loading = true;
       put(world, car, m, 0, AT_DOORS + (STOWED - AT_DOORS) * k, 'push', world.t);
       if (t > 0.55) next(world, e);
       return false;
     }
     default: {
       const k = ease(t / 1.5);
+      car.loading = true;
       put(world, car, m, 0, STOWED + (AT_BACK - STOWED) * k, 'pull', world.t);
       e.grip = true;
       if (t < 1.5) return false;
@@ -124,6 +127,7 @@ export function unload(world: World, e: EmsCall, car: Vehicle, m: Medic): boolea
 export function loadUp(world: World, e: EmsCall, car: Vehicle, a: Medic, b: Medic): boolean {
   const t = world.t - e.partAt;
   const taking = e.held;
+  if (e.part < 3) car.loading = true;
   switch (e.part) {
     case 0: {
       const k = ease(t / 1.4);
@@ -175,10 +179,13 @@ export function loadUp(world: World, e: EmsCall, car: Vehicle, a: Medic, b: Medi
       delete car.rear;
       b.busy = false;
       e.gurney.visible = false;
+      tookThem(world, e);
       next(world, e);
       return false;
     }
     default: {
+      // Off without them? They stand there until it stops.
+      if (isMoving(car)) return false;
       // An officer at the wheel of it: they don't argue, they get in the other side.
       const taken = car.seats[0]! >= 0;
       if (taken && !e.done.includes('lift')) {
@@ -198,7 +205,24 @@ export function loadUp(world: World, e: EmsCall, car: Vehicle, a: Medic, b: Medi
 }
 function climbIn(world: World, car: Vehicle, m: Medic, where: 'wheel' | 'side' | 'back'): boolean {
   const door = { wheel: { x: 1.75, z: 1.3 }, side: { x: -1.75, z: 1.3 }, back: { x: 0, z: AT_DOORS } }[where];
-  return goTo(world, m, carPoint(car, door), car.yaw, 12);
+  const at = carPoint(car, door);
+  return goTo(world, m, at, car.yaw, 12) && dist2d(m.pos, at) < 4;
+}
+
+/** The doors are shut on whoever they came for: they go where the ambulance goes, and are off this call. */
+export function tookThem(world: World, e: EmsCall): void {
+  if (!e.held || !e.patient) return;
+  world.events.push({ t: world.t, type: 'emsTransport', patient: e.patient });
+  takeAway(world, e.patient, e.base);
+  e.held = false;
+  e.done.push('took');
+}
+
+/** The other one is hurt in the middle of it: the stretcher is let down off the back of the ambulance. */
+export function rollOut(e: EmsCall, car: Vehicle | undefined): void {
+  if (!car || !e.gurney.visible || !(e.gurney.up > 0)) return;
+  e.gurney.pos = ahead(e.gurney.pos, e.gurney.yaw, -1.6 * DT);
+  threshold(e, car);
 }
 
 /** The stretcher is where its pusher is, unless they have let go of it. */

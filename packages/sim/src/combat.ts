@@ -1,3 +1,5 @@
+import { shootHandler } from './k9';
+import { FALLS, HANDLER, dropPerson, hitAgain, type Blow } from './bodies';
 import { K9_TAG, hurtDog } from './k9Hurt';
 import { critterIndex, crittersInFront, hurtCritter, scareCritters, type HurtBy } from './critters';
 import { stopCar, stopCarWindow } from './stopCar';
@@ -211,21 +213,29 @@ export function hitCivilian(
   dmg: number,
   by: 'officer' | 'driver',
   weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' = 'pistol',
+  blow?: Blow,
 ): void {
   const wi = walkerIndex(id);
   if (wi >= 0) {
     // A passer-by: no story role, so they simply go down where they stand (and the review counts it).
     const w = world.walkers[wi];
-    if (!w || w.down) return;
-    w.down = true;
+    if (!w) return;
+    const dead = dmg >= 60;
+    if (w.down) return hitAgain(world, id, zone, weapon, { blow, by, dead });
     if (weapon === 'taser') w.tased = tasedNow(world, w.pos, w.yaw);
-    world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead: dmg >= 60, by, weapon });
+    else dropPerson(world, id, FALLS[weapon], { zone, blow, dead, up: weapon !== 'pistol' && !dead });
+    w.down = true;
+    world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead, by, weapon });
     return;
   }
-  if (id.startsWith('fire:')) return shootFireman(world, Number(id.slice(5)), zone, dmg, by, weapon);
-  if (id.startsWith('medic:')) return shootMedic(world, Number(id.slice(6)), zone, dmg, by, weapon);
+  if (id === HANDLER) return shootHandler(world, zone, dmg, by, weapon, blow);
+  if (id.startsWith('fire:')) return shootFireman(world, Number(id.slice(5)), zone, dmg, by, weapon, blow);
+  if (id.startsWith('medic:')) return shootMedic(world, Number(id.slice(6)), zone, dmg, by, weapon, blow);
   const c = world.civilians.find((x) => x.id === id);
-  if (c && c.state !== 'down') damageCivilian(world, c, zone, dmg, by, weapon);
+  if (!c) return;
+  if (c.state !== 'down') return damageCivilian(world, c, zone, dmg, by, weapon, blow);
+  c.hp -= dmg;
+  hitAgain(world, id, zone, weapon, { blow, by, dead: c.hp <= 0 });
 }
 
 export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
@@ -382,7 +392,11 @@ export function officerFire(world: World): void {
       });
       if (hit?.kind === 'driver') damageDriver(world, hit.zone, { part: hit.part, dir });
     });
-    if (hit?.kind === 'civilian') hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer');
+    if (hit?.kind === 'civilian')
+      hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer', 'pistol', {
+        part: hit.part,
+        dir,
+      });
     if (hit?.kind === 'world' && hit.tag.startsWith('officer:'))
       partnerHit(world, Number(hit.tag.slice(8)), shooter);
     if (hit) critterShot(world, hit, 'gun', dir);
@@ -676,7 +690,10 @@ export function driverFire(world: World): void {
   if (hit?.kind === 'officer') officerHit(world);
   else if (hit?.kind === 'civilian') {
     const [d0, d1] = sp.damage;
-    hitCivilian(world, hit.id, hit.zone, world.rng.range(d0, d1), 'driver');
+    hitCivilian(world, hit.id, hit.zone, world.rng.range(d0, d1), 'driver', 'pistol', {
+      part: hit.part ?? 1,
+      dir,
+    });
   }
 }
 

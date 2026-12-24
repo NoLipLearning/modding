@@ -164,7 +164,11 @@ export function fireRifle(world: World, eye: Vec3, fwd: Vec3): void {
         }),
       );
     else if (hit.kind === 'civilian')
-      hitCivilian(world, hit.id, hit.zone, rf.damage[hit.zone] * scale, 'officer');
+      hitCivilian(world, hit.id, hit.zone, rf.damage[hit.zone] * scale, 'officer', 'pistol', {
+        part: hit.part,
+        dir,
+        weapon: 'rifle',
+      });
     else if (critterShot(world, hit, 'rifle', dir, 3)) continue;
     else if (hit.tag.startsWith('officer:'))
       partnerHit(world, Number(hit.tag.slice(8)), world.officers.indexOf(world.officer));

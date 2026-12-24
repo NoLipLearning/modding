@@ -10,7 +10,7 @@ import { personOf, runAct } from '../src/stage';
 import { hordeCivilians } from '../src/horde';
 import { groundShare, setOff, strideAmount, strideLength, strideRate, swing, type Stride } from '../src/gait';
 import { CATALOG } from './content';
-import { makeWorld, run, runUntil } from './helpers';
+import { answering, makeWorld, run, runUntil } from './helpers';
 
 /** One stride for everybody: whoever moves has one, and it goes round with the ground they cover. */
 
@@ -466,7 +466,7 @@ test('people the call walks about step too', () => {
   let bare = 0;
   for (let i = 0; i < 30 * 40; i++) {
     const was = w.civilians.map((c) => ({ ...c.pos }));
-    step(w, emptyInput(w));
+    step(w, { ...emptyInput(w), ...answering(w) });
     w.civilians.forEach((c, j) => {
       const v = Math.hypot(c.pos.x - was[j]!.x, c.pos.z - was[j]!.z) / DT;
       if (v < 0.5 || v > 12 || c.state === 'down') return;

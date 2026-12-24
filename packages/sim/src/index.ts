@@ -28,6 +28,7 @@ export { pointAt } from './points';
 export { pulledOut } from './acting';
 export { autoBeats, beatInfo, layBeat, layGestures, lostBeats, strokeAt } from './beats';
 export { ON_COT } from './emsPose';
+export { stagePatient } from './emsPatient';
 export { fireWho, HANDLER, medicWho, officerWho, walkerWho } from './others';
 export { ORDER_HANDS } from './officerActing';
 export type { OtherFrame } from './othersActing';

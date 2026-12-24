@@ -1,4 +1,5 @@
 import { emsFrame } from './ems';
+import { HANDLER, bodyFrame } from './bodies';
 import { fleetFrame } from './fleet';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
@@ -320,7 +321,7 @@ export function recordFrame(world: World): void {
       : {}),
     ...(world.walkers.length
       ? {
-          walkers: world.walkers.map((w) => {
+          walkers: world.walkers.map((w, i) => {
             const pose = crowdPose(w) ?? lifePose(w);
             return {
               pos: { ...w.pos },
@@ -329,6 +330,7 @@ export function recordFrame(world: World): void {
               ...(w.down ? { down: true, ...tasedFrame(w.tased, world.t) } : {}),
               ...(pose ? { pose } : {}),
               ...(w.ride !== undefined ? { ride: w.ride } : {}),
+              ...bodyFrame(world, `walker:${i}`),
             };
           }),
         }
@@ -341,6 +343,7 @@ export function recordFrame(world: World): void {
       phone: c.phoneOut,
       gone: c.state === 'gone',
       ...(c.state === 'down' ? tasedFrame(c.tased, world.t) : {}),
+      ...bodyFrame(world, c.id),
       ...stageFrame(c.stage, world.t),
     })),
     ...(world.pieces ? { pieces: world.pieces } : {}),
@@ -355,14 +358,21 @@ export function recordFrame(world: World): void {
               mode: world.k9.dog.mode,
               ...(world.k9.find?.item && !world.k9.chase ? { item: world.k9.find.item } : {}),
             },
-            handler: { pos: { ...world.k9.handler.pos }, yaw: world.k9.handler.yaw },
+            handler: {
+              pos: { ...world.k9.handler.pos },
+              yaw: world.k9.handler.yaw,
+              ...(world.k9.handler.down ? { down: true } : {}),
+              ...bodyFrame(world, HANDLER),
+            },
           },
         }
       : {}),
     ...(world.fires?.length ? { fires: fireFrame(world) } : {}),
     ...(world.fireLines?.length ? { fireLines: lineFrame(world) } : {}),
-    ...(world.fireCrew && world.fireCrew.phase !== 'gone'
-      ? { fireCrew: crewFrame(world.fireCrew, world.t) }
+    // (Whoever was shot is still lying there after the engine has left without them.)
+    ...(world.fireCrew &&
+    (world.fireCrew.phase !== 'gone' || world.fireCrew.men.some((m) => !m.gone && m.act === 'down'))
+      ? { fireCrew: crewFrame(world, world.fireCrew) }
       : {}),
     ...(others ? { acting: others } : {}),
     ...(world.ems && world.ems.medics.length ? { ems: emsFrame(world, world.ems) } : {}),

@@ -1,3 +1,4 @@
+import { FALLS, bodyFrame, clearPerson, dropPerson, hitAgain, type Blow } from './bodies';
 import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { POSES } from './skeleton';
 import { tasedNow, tasedPose } from './tased';
@@ -20,8 +21,10 @@ import {
   type Medic,
 } from './emsCrew';
 import {
+  civOf,
   clearOfBodies,
   layOn,
+  lying,
   officerOf,
   patientPos,
   pickPatient,
@@ -29,7 +32,7 @@ import {
   sexOf,
   stations,
   suspectOf,
-  takeAway,
+  upAgain,
   type Stations,
 } from './emsPatient';
 import { CARRIED, ease, liftPose, medicHolds, medicPose, mix, ON_COT } from './emsPose';
@@ -43,11 +46,13 @@ import {
   loadUp,
   ride,
   roadAhead,
+  rollOut,
   seat,
+  tookThem,
   unload,
 } from './emsVan';
 import { radio } from './mission';
-import { AMBULANCE_HALF, carPoint, clearOfPeople, newCar } from './vehicle';
+import { AMBULANCE_HALF, carPoint, clearOfPeople, newCar, outOf } from './vehicle';
 import { type Frame, type Vehicle, type World } from './types';
 
 /**
@@ -127,6 +132,11 @@ export type EmsCall = {
   out: boolean;
   /** Told the officer the door is locked. */
   knocked: boolean;
+  /** Dispatch has been asked for another one while this one was pulling away. */
+  again?: true;
+  /** Somebody else has been driving their ambulance about since then; and they have given up on it. */
+  strayAt?: number;
+  onFoot?: true;
 };
 
 /** The radio call: send an ambulance (or say it's already coming). */
@@ -136,11 +146,19 @@ export function requestEms(world: World): void {
     if (e.phase === 'enRoute' || e.phase === 'driving') {
       const left = Math.max(5, Math.round((e.dueAt - world.t) / 5) * 5);
       radio(world, `Copy, Unit 12. ${MEDIC_NAME} is still en route, about ${left} seconds out.`);
-    } else if (e.phase === 'leaving' || e.phase === 'gone')
+    } else if (e.again) radio(world, 'Copy, Unit 12. Another unit is already starting.');
+    else if (e.phase === 'leaving' || e.phase === 'gone')
       radio(world, `Copy, Unit 12. ${MEDIC_NAME} has cleared. Starting another unit.`);
     else radio(world, `Unit 12, ${MEDIC_NAME} is on scene with you.`);
-    if (e.phase !== 'leaving' && e.phase !== 'gone') return;
+    // This one drives off first: it is still in the road.
+    if (e.phase === 'leaving') e.again = true;
+    if (e.phase !== 'gone') return;
   }
+  sendOne(world);
+  if (!e) radio(world, `Copy, Unit 12. ${MEDIC_NAME} is en route to you, about forty-five seconds out.`);
+}
+function sendOne(world: World): void {
+  const e = world.ems;
   world.ems = {
     calledAt: world.t,
     dueAt: world.t + EMS_ETA,
@@ -167,7 +185,6 @@ export function requestEms(world: World): void {
     out: false,
     knocked: false,
   };
-  if (!e) radio(world, `Copy, Unit 12. ${MEDIC_NAME} is en route to you, about forty-five seconds out.`);
 }
 
 /** One tick of the ambulance and its crew. */
@@ -176,11 +193,20 @@ export function updateEms(world: World): void {
   for (const m of e?.medics ?? [])
     if (m.tased) m.pose = m.blend = tasedPose(m.tased.from ?? POSES.idle, world.t - m.tased.at, m.tased.back);
   if (!e || e.phase === 'gone') return;
-  const car = world.cars.find((c) => c.id === AMBULANCE);
+  const theirs = world.cars.find((c) => c.id === AMBULANCE);
+  if (theirs?.loading) {
+    if (theirs.seats[0]! >= 0 && theirs.input?.throttle && !e.done.includes('whoa')) {
+      e.done.push('whoa');
+      medicSay(world, 'Whoa, whoa, whoa! The doors are open!');
+    }
+    delete theirs.loading;
+  }
   if (e.medics.some((m) => m.down)) {
-    helpPartner(world, e);
+    helpPartner(world, e, theirs);
     return;
   }
+  if (!e.onFoot && theirs) stolen(world, e, theirs);
+  const car = e.onFoot ? undefined : theirs;
   const [a, b] = e.medics as [Medic, Medic];
   switch (e.phase) {
     case 'enRoute':
@@ -221,16 +247,19 @@ export function updateEms(world: World): void {
     Object.assign(e.medics[1]!, was);
     follow(e, e.medics[1]!, car);
   }
-  if (e.held && e.patient && !e.lift && e.gurney.visible) {
-    const g = e.gurney;
-    layOn(world, e.patient, g.pos, g.up + g.deck, wrapAngle(g.yaw + Math.PI), ON_COT);
-  }
+  if (e.held && e.patient && !e.lift && e.gurney.visible) onCot(world, e);
   // Nobody walks through the stretcher (Eric, Dec 23: "why is the medic in the bed").
   if (e.gurney.visible)
     e.medics.forEach((m, i) => {
       if (m.gone || m.seat || m.busy || (i === 1 && e.grip)) return;
       if (m.act === 'walk' || m.act === 'stand' || m.act === 'drip') besideGurney(world, m, e.gurney);
     });
+}
+
+/** Whoever is on the stretcher goes where it goes. */
+function onCot(world: World, e: EmsCall): void {
+  const g = e.gurney;
+  layOn(world, e.patient!, g.pos, g.up + g.deck, wrapAngle(g.yaw + Math.PI), ON_COT);
 }
 
 function setPhase(world: World, e: EmsCall, phase: EmsCall['phase'], part = 0): void {
@@ -252,10 +281,10 @@ function arrive(world: World, e: EmsCall): void {
   const lane = e.lane;
   const travel = lane ? lane.length / (DRIVE_SPEED * 0.8) + 2 : 0;
   if (world.t < e.dueAt - travel) return;
+  // One an officer drove off in keeps its place in the world, under another name.
+  const old = world.cars.find((c) => c.id === AMBULANCE);
+  if (old) old.id = `${AMBULANCE}:${Math.round(e.calledAt * 30)}`;
   if (lane) {
-    // One an officer drove off in keeps its place in the world, under another name.
-    const old = world.cars.find((c) => c.id === AMBULANCE);
-    if (old) old.id = `${AMBULANCE}:${Math.round(e.calledAt * 30)}`;
     const car = newCar(AMBULANCE, lane.start, lane.yaw, false);
     car.ambulance = true;
     car.crewed = true;
@@ -354,6 +383,12 @@ function approach(world: World, e: EmsCall, car: Vehicle | undefined): void {
     medicSay(world, 'Okay, we are coming in.');
   }
   e.patient ??= pickPatient(world, e.seen) ?? 'driver';
+  // Up again before anybody got to them, or never standing still: they are not chased round the block.
+  if ((e.out || e.part === 0) && (upAgain(world, e.patient) || world.t - e.since > 90)) {
+    if (!e.seen.length) medicSay(world, 'Walking it off. Okay. Less paperwork.');
+    onward(world, e);
+    return;
+  }
   const p = patientPos(world, e.patient);
   if (!e.plan || !e.plannedAt || dist2d(e.plannedAt, p) > 0.4) {
     e.plannedAt = { ...p };
@@ -398,17 +433,36 @@ function noticeTheft(world: World, e: EmsCall, car: Vehicle | undefined): void {
 // ---------------------------------------------------------------- treating
 
 /** They got up, or were moved: nobody treats an empty patch of ground. */
-function lostThem(world: World, e: EmsCall): boolean {
-  const o = officerOf(world, e.patient);
-  if (o) return !o.down;
-  return !!e.plannedAt && dist2d(e.plannedAt, patientPos(world, e.patient)) > 3;
+const lostThem = (world: World, e: EmsCall): boolean =>
+  upAgain(world, e.patient) ||
+  // A bystander who was only winded.
+  (e.outcome === 'transport' && civOf(world, e.patient) !== undefined && !lying(world, e.patient)) ||
+  (!!e.plannedAt && dist2d(e.plannedAt, patientPos(world, e.patient)) > 3);
+
+/** After them, if they are lying somewhere else now; else on to the next. */
+function letGo(world: World, e: EmsCall): void {
+  if (upAgain(world, e.patient) || !lying(world, e.patient)) {
+    onward(world, e);
+    return;
+  }
+  for (const m of e.medics) finishUp(m);
+  packUp(e, e.medics[0]!);
+  e.plan = null;
+  e.plannedAt = null;
+  setPhaseOnly(world, e, 'approach');
 }
 
 function treat(world: World, e: EmsCall): void {
   const [a, b] = e.medics as [Medic, Medic];
   const car = world.cars.find((c) => c.id === AMBULANCE);
   noticeTheft(world, e, car);
-  if (lostThem(world, e)) for (const m of [a, b]) if (m !== b || e.out) finishUp(m);
+  // (With the stretcher half out of the back, that is seen to first.)
+  if (lostThem(world, e)) {
+    finishUp(a);
+    if (e.out || e.part === 0) letGo(world, e);
+    else if (fetch(world, e, car)) letGo(world, e);
+    return;
+  }
   if (work(world, e, a) && !e.done.includes('treated')) e.done.push('treated');
   // Medic 1 gets the stretcher out first, unless it turns out nobody needs it.
   let idle = false;
@@ -434,7 +488,8 @@ function onward(world: World, e: EmsCall): void {
   packUp(e, a);
   finishUp(a);
   finishUp(b);
-  if (e.patient) e.seen.push(e.patient);
+  // An officer who is back on their feet can go down again.
+  if (e.patient && !(officerOf(world, e.patient) && upAgain(world, e.patient))) e.seen.push(e.patient);
   const next = e.seen.length < MOST ? pickPatient(world, e.seen) : null;
   if (next && !e.held) {
     e.patient = next;
@@ -473,6 +528,10 @@ function load(world: World, e: EmsCall, car: Vehicle | undefined): void {
   };
   switch (e.part) {
     case 0: {
+      if (lostThem(world, e)) {
+        letGo(world, e);
+        return;
+      }
       // One at the shoulders, one at the knees: side by side across from the stretcher, or, where there is
       // no room for that, at either end.
       const p = e.plannedAt!;
@@ -488,6 +547,7 @@ function load(world: World, e: EmsCall, car: Vehicle | undefined): void {
       // Off the ground and straightened out.
       const d = suspectOf(world, e.patient);
       if (d) d.ragdoll = null;
+      else clearPerson(world, e.patient!);
       e.held = true;
       e.lift = { from: { ...from, y: 0 }, a: { ...a.pos }, b: { ...b.pos } };
       medicSay(world, 'On the cot. On three. One, two, three.');
@@ -556,7 +616,13 @@ function wheel(world: World, e: EmsCall, car: Vehicle | undefined): void {
   else alongside(world, e, a, b);
   if (!has) return;
   const there = goTo(world, b, e.base, car ? car.yaw : null, 45);
-  if (car && (isMoving(car) || dist2d(b.pos, e.base) > 1.5) && world.t - e.since < 90) return;
+  if (car && isMoving(car)) return;
+  if (car && dist2d(b.pos, e.base) > 1.5) {
+    // Something in the way of the last few steps: near enough. Any further off, they give up on it.
+    if (world.t - e.since < 90) return;
+    if (dist2d(b.pos, e.base) > 6) giveUp(world, e);
+    if (e.onFoot) return;
+  }
   if (!there || Math.abs(wrapAngle(b.yaw - (b.face ?? b.yaw))) > 0.12) return;
   if (!car) {
     setPhase(world, e, 'board');
@@ -574,22 +640,45 @@ function wheel(world: World, e: EmsCall, car: Vehicle | undefined): void {
 
 /** Those who walked in walk out again, round the corner with him. */
 function walkOff(world: World, e: EmsCall): void {
+  // From an ambulance that isn't there any more, there is some way to go first.
+  const left = e.medics.filter((m) => !m.gone && !m.seat);
+  if (e.onFoot && !left.map((m) => goTo(world, m, e.base, null, 40)).every(Boolean)) return;
   if (world.t - e.since < 0.6) return;
   tookThem(world, e);
   e.gurney.visible = false;
   for (const m of e.medics) m.gone = true;
   finish(world, e);
 }
-function tookThem(world: World, e: EmsCall): void {
-  if (!e.held || !e.patient) return;
-  world.events.push({ t: world.t, type: 'emsTransport', patient: e.patient });
-  takeAway(world, e.patient, e.base);
-  e.held = false;
+
+/** How long they put up with somebody else driving it about (s). */
+const STRAY_S = 20;
+/** Keeps an eye on it while they pack up to go. */
+function stolen(world: World, e: EmsCall, car: Vehicle): void {
+  if (e.phase !== 'wheel' && e.phase !== 'board') return;
+  const on = e.medics.find((m) => !m.seat && !m.gone);
+  if (on && car.seats[0]! >= 0 && (isMoving(car) || dist2d(car.pos, on.pos) > 15)) e.strayAt ??= world.t;
+  else delete e.strayAt;
+  const stuck = e.phase === 'board' && e.part >= 3 && world.t - e.partAt > 45;
+  if (stuck || (e.strayAt !== undefined && world.t - e.strayAt > STRAY_S)) giveUp(world, e);
+}
+/** On foot from here, the way they would have come without one. */
+function giveUp(world: World, e: EmsCall): void {
+  const m = e.medics.find((x) => !x.seat && !x.gone);
+  if (!m) return;
+  e.onFoot = true;
+  // Whoever is sat in it already goes where it goes.
+  for (const x of e.medics) {
+    if (x.seat) x.gone = true;
+    x.busy = false;
+  }
+  e.base = { ...walkInPoint(world, m.pos) };
+  e.done = e.done.filter((x) => x !== 'back');
+  setPhase(world, e, e.out && e.gurney.visible ? 'wheel' : 'board');
+  radio(world, `All units, ${MEDIC_NAME} reports their ambulance stolen. By police. They are walking.`);
 }
 
 function setOff(world: World, e: EmsCall, car: Vehicle): void {
-  const took = e.held;
-  tookThem(world, e);
+  const took = e.done.includes('took');
   if (car.seats[0]! >= 0) {
     // The officer is driving: it is a car like any other from here, with two people in the back seat of it.
     for (const m of e.medics) m.gone = true;
@@ -597,6 +686,10 @@ function setOff(world: World, e: EmsCall, car: Vehicle): void {
     return;
   }
   // Nobody gets a lift to the hospital by accident.
+  if (car.seats[1]! >= 0) {
+    medicSay(world, 'Out, officer. This is not a taxi. A taxi is cheaper.');
+    outOf(world, car, 1);
+  }
   car.crewed = true;
   car.siren = took;
   // On down the road, or back the way it came in; and over nobody, whichever way that is.
@@ -629,6 +722,7 @@ function leave(world: World, e: EmsCall, car: Vehicle | undefined): void {
 function finish(world: World, e: EmsCall): void {
   setPhase(world, e, 'gone');
   world.events.push({ t: world.t, type: 'emsLeft' });
+  if (e.again) sendOne(world);
 }
 
 /** True while the crew has this patient in hand, or has taken them (whatever else moves them leaves them alone). */
@@ -657,6 +751,7 @@ export function emsFrame(world: World, e: EmsCall): NonNullable<Frame['ems']> {
           ...(m.up ? { up: cm(m.up) } : {}),
           ...(m.down ? { down: true } : {}),
           ...(m.tased ? { tased: { back: m.tased.back, for: world.t - m.tased.at } } : {}),
+          ...bodyFrame(world, `medic:${i}`),
         },
       ];
     }),
@@ -672,10 +767,19 @@ export function emsFrame(world: World, e: EmsCall): NonNullable<Frame['ems']> {
 // ---------------------------------------------------------------- friendly fire
 
 /** One of them is down: the other one sees to them, and the rest of the call waits. */
-function helpPartner(world: World, e: EmsCall): void {
+function helpPartner(world: World, e: EmsCall, car: Vehicle | undefined): void {
+  rollOut(e, car);
+  if (e.held && e.patient && e.gurney.visible) onCot(world, e);
   const hurt = e.medics.find((m) => m.down && !m.gone);
-  const m = e.medics.find((x) => !x.down && !x.gone && !x.seat);
+  const m = e.medics.find((x) => !x.down && !x.gone);
   if (!hurt || !m) return;
+  // Straight back out of the ambulance.
+  if (car && (m.seat || m.up)) {
+    delete m.seat;
+    delete m.climbFrom;
+    m.pos = carPoint(car, ASIDE);
+  }
+  delete m.up;
   m.busy = false;
   const side = ahead(hurt.pos, hurt.yaw + Math.PI / 2, 0.62);
   if (goTo(world, m, side, hurt.yaw - Math.PI / 2, 12)) doing(world, m, 'press');
@@ -701,11 +805,14 @@ export function shootMedic(
   dmg: number,
   by: 'officer' | 'driver',
   weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+  blow?: Blow,
 ): void {
   const e = world.ems;
   const m = e?.medics[i];
-  if (!e || !m || m.gone || m.down || m.seat) return;
+  if (!e || !m || m.gone || m.seat) return;
+  if (m.down) return hitAgain(world, `medic:${i}`, zone, weapon, { blow, by, dead: dmg >= 60 });
   const first = !e.medics.some((x) => x.down);
+  if (weapon !== 'taser') dropPerson(world, `medic:${i}`, FALLS[weapon], { zone, blow, dead: dmg >= 60 });
   m.down = true;
   m.path = [];
   m.todo = [];
@@ -736,4 +843,5 @@ function dropPatient(world: World, e: EmsCall): void {
   const p = patientPos(world, e.patient);
   layOn(world, e.patient, { x: p.x, y: 0, z: p.z }, 0, wrapAngle(e.gurney.yaw + Math.PI), ON_COT);
   e.lift = null;
+  e.held = false;
 }

@@ -618,23 +618,96 @@
               "who": "driver",
               "say": "Yeah?",
               "acting": "evasive"
+            }
+          ],
+          "next": "bed_1"
+        },
+        {
+          "id": "bed_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Somebody called about some yelling",
+                "say": "Hey, it's the police. Somebody called about some yelling, so I gotta make sure everybody's alright in here.",
+                "acting": "driver:caught",
+                "next": "bed_2"
+              },
+              {
+                "label": "You guys alright in here?",
+                "say": "You guys alright in here?",
+                "acting": "driver:evasive",
+                "next": "bed_2"
+              },
+              {
+                "label": "Who's yelling?",
+                "say": "Who's yelling?",
+                "acting": "driver:innocent",
+                "next": "bed_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bed_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Nobody's yelling.",
+              "acting": "innocent"
             },
             {
               "who": "officer",
-              "say": "Hey, it's the police. Somebody called about some yelling, so I gotta make sure everybody's alright in here.",
-              "acting": "driver:caught"
-            },
+              "say": "Somebody called about it."
+            }
+          ],
+          "next": "bed_2"
+        },
+        {
+          "id": "bed_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Yeah, we're good. We were just going to bed.",
               "acting": "forcedSmile, slowNod, evasive@going to bed"
-            },
+            }
+          ],
+          "next": "bed_3"
+        },
+        {
+          "id": "bed_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who's in there with you?",
+                "say": "Who's in there with you?",
+                "acting": "driver:evasive, kara:dreading",
+                "next": "bed_4"
+              },
+              {
+                "label": "Is she awake?",
+                "say": "Is she awake?",
+                "acting": "driver:evasive",
+                "next": "bed_3a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bed_3a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Who's in there with you?",
-              "gap": 2,
-              "acting": "driver:evasive, kara:dreading"
-            },
+              "who": "driver",
+              "say": "Yeah, she's right there.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "hurt"
+        },
+        {
+          "id": "bed_4",
+          "steps": [
             {
               "who": "driver",
               "say": "It's just my girlfriend.",
@@ -650,12 +723,48 @@
               "who": "driver",
               "say": "Did Greg call you? Greg called you, right?",
               "acting": "suspicious, resentful@Greg called, cock"
+            }
+          ],
+          "next": "greg_1"
+        },
+        {
+          "id": "greg_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Can I come in?",
+                "say": "Can I come in?",
+                "acting": "driver:alarmed",
+                "next": "greg_2"
+              },
+              {
+                "label": "It doesn't matter who called",
+                "say": "It doesn't matter who called",
+                "acting": "driver:irritated",
+                "next": "greg_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "greg_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It was Greg.",
+              "acting": "irritated"
             },
             {
               "who": "officer",
-              "say": "Can I come in?",
-              "acting": "driver:alarmed"
-            },
+              "say": "Can I come in?"
+            }
+          ],
+          "next": "greg_2"
+        },
+        {
+          "id": "greg_2",
+          "steps": [
             {
               "who": "driver",
               "say": "For what?",
@@ -691,12 +800,33 @@
               "who": "driver",
               "say": "For what?",
               "acting": "defiant, chinUp"
-            },
-            {
-              "who": "officer",
-              "say": "Because somebody heard something break.",
-              "acting": "driver:caught"
-            },
+            }
+          ],
+          "next": "knock_3"
+        },
+        {
+          "id": "knock_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Because somebody heard something break",
+                "say": "Because somebody heard something break.",
+                "acting": "driver:caught",
+                "next": "knock_4"
+              },
+              {
+                "label": "So nobody else has to come up here tonight",
+                "say": "So nobody else has to come up here tonight",
+                "acting": "driver:irritated",
+                "next": "knock_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "knock_4",
+          "steps": [
             {
               "who": "driver",
               "say": "That was a plate.",
@@ -727,12 +857,33 @@
               "who": "driver",
               "say": "She's fine.",
               "acting": "forcedSmile, wave"
-            },
-            {
-              "who": "officer",
-              "say": "I'm asking her. Ma'am?",
-              "acting": "driver:bitingBack, kara:evasive"
-            },
+            }
+          ],
+          "next": "hurt_4"
+        },
+        {
+          "id": "hurt_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm asking her. Ma'am?",
+                "say": "I'm asking her. Ma'am?",
+                "acting": "driver:bitingBack, kara:evasive",
+                "next": "hurt_5"
+              },
+              {
+                "label": "Troy. Let her answer",
+                "say": "Troy. Let her answer",
+                "acting": "driver:irritated, kara:evasive",
+                "next": "hurt_5"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hurt_5",
+          "steps": [
             {
               "who": "kara",
               "say": "What? No, I'm okay.",
@@ -742,13 +893,50 @@
               "who": "driver",
               "say": "See?",
               "acting": "smug, openUp"
-            },
+            }
+          ],
+          "next": "hurt_7"
+        },
+        {
+          "id": "hurt_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What happened to the plate?",
+                "say": "What happened to the plate?",
+                "acting": "driver:caught, kara:lookDown",
+                "next": "hurt_8"
+              },
+              {
+                "label": "What are you picking up, ma'am?",
+                "say": "What are you picking up, ma'am?",
+                "acting": "kara:evasive",
+                "next": "hurt_7a"
+              },
+              {
+                "label": "That's a lot of plate",
+                "say": "That's a lot of plate",
+                "acting": "driver:evasive",
+                "next": "hurt_8"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hurt_7a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "What happened to the plate?",
-              "gap": 2,
-              "acting": "driver:caught, kara:lookDown"
-            },
+              "who": "kara",
+              "say": "It's just a plate.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "hurt_8"
+        },
+        {
+          "id": "hurt_8",
+          "steps": [
             {
               "who": "driver",
               "say": "It fell.",
@@ -795,12 +983,39 @@
               "who": "driver",
               "say": "It's my place, though.",
               "acting": "stubborn"
-            },
-            {
-              "who": "officer",
-              "say": "I know it is. I'm gonna talk to you, and I'm gonna talk to her, and I can't do it with everybody standing in the same room. So, hall.",
-              "acting": "driver:sulking, kara:dreading"
-            },
+            }
+          ],
+          "next": "hall_1"
+        },
+        {
+          "id": "hall_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm gonna talk to you both, one at a time",
+                "say": "I know it is. I'm gonna talk to you, and I'm gonna talk to her, and I can't do it with everybody standing in the same room. So, hall.",
+                "acting": "driver:sulking, kara:dreading",
+                "next": "hall_2"
+              },
+              {
+                "label": "It's not a trick, man",
+                "say": "It's not a trick, man",
+                "acting": "driver:irritated",
+                "next": "hall_2"
+              },
+              {
+                "label": "I'm not asking, Troy",
+                "say": "I'm not asking, Troy",
+                "acting": "driver:resentful",
+                "next": "hall_6"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hall_2",
+          "steps": [
             {
               "who": "driver",
               "say": "You can talk to us both right here.",
@@ -821,7 +1036,13 @@
               "say": "Hall. Come on.",
               "gap": 2,
               "acting": "driver:sulking"
-            },
+            }
+          ],
+          "next": "hall_6"
+        },
+        {
+          "id": "hall_6",
+          "steps": [
             {
               "who": "driver",
               "say": "I'm in my socks, man.",
@@ -837,7 +1058,33 @@
               "who": "driver",
               "say": "Nothing. It was a dumb thing, it was about the car.",
               "acting": "evasive, wave, kara:disbelief@car"
-            },
+            }
+          ],
+          "next": "about_1"
+        },
+        {
+          "id": "about_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What was it about, Kara?",
+                "say": "What was it about, Kara?",
+                "acting": "kara:exhausted",
+                "next": "about_1z"
+              },
+              {
+                "label": "What about the car?",
+                "say": "What about the car?",
+                "acting": "driver:irritated, kara:exhausted",
+                "next": "about_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "about_1z",
+          "steps": [
             {
               "who": "kara",
               "say": "It wasn't about the car.",
@@ -911,22 +1158,95 @@
               "who": "driver",
               "say": "I'd never do that.",
               "acting": "offended, whoa"
-            },
-            {
-              "who": "officer",
-              "say": "Troy. I'm not talking to you right now. Let her talk.",
-              "acting": "driver:bitingBack, kara:dreading"
-            },
+            }
+          ],
+          "next": "together_4"
+        },
+        {
+          "id": "together_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm not talking to you. Let her talk",
+                "say": "Troy. I'm not talking to you right now. Let her talk.",
+                "acting": "driver:bitingBack, kara:dreading",
+                "next": "together_5"
+              },
+              {
+                "label": "I didn't ask you, Troy",
+                "say": "I didn't ask you, Troy",
+                "acting": "driver:resentful",
+                "next": "together_5"
+              }
+            ]
+          }
+        },
+        {
+          "id": "together_5",
+          "steps": [
             {
               "who": "kara",
               "say": "He didn't do anything. We were just loud.",
               "acting": "forcedSmile, wave, dreading@loud"
+            }
+          ],
+          "next": "together_6"
+        },
+        {
+          "id": "together_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Can you look at me for a second?",
+                "say": "Can you look at me for a second?",
+                "acting": "kara:chokingUp",
+                "next": "together_7"
+              },
+              {
+                "label": "Kara. Is it safe to talk in here?",
+                "say": "Kara. Is it safe to talk in here?",
+                "acting": "kara:evasive",
+                "next": "together_6a"
+              },
+              {
+                "label": "You're bleeding a little",
+                "say": "You're bleeding a little",
+                "acting": "kara:evasive",
+                "next": "together_6b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "together_6a",
+          "steps": [
+            {
+              "wait": 2
             },
             {
-              "who": "officer",
-              "say": "Can you look at me for a second?",
-              "acting": "kara:chokingUp"
-            },
+              "who": "kara",
+              "say": "I'm just trying to get the plate up.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "stay"
+        },
+        {
+          "id": "together_6b",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "Am I? It's just the plate. Hang on.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "stay"
+        },
+        {
+          "id": "together_7",
+          "steps": [
             {
               "who": "kara",
               "say": "I'm gonna cut myself if I don't, hang on.",
@@ -1034,12 +1354,27 @@
       "nodes": [
         {
           "id": "start",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You can put that down. You're okay",
+                "say": "You can put that down. You're okay.",
+                "acting": "kara:trembling",
+                "next": "start_1"
+              },
+              {
+                "label": "Hey. Leave the plate a second",
+                "say": "Hey. Leave the plate a second",
+                "acting": "kara:exhausted",
+                "next": "start_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "start_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "You can put that down. You're okay.",
-              "acting": "kara:trembling"
-            },
             {
               "who": "kara",
               "say": "I just don't want anybody to step on it.",
@@ -1104,13 +1439,33 @@
         },
         {
           "id": "what",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "What happened tonight?",
-              "acting": "kara:evasive"
-            }
-          ],
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What happened tonight?",
+                "say": "What happened tonight?",
+                "acting": "kara:evasive",
+                "next": "what_1"
+              },
+              {
+                "label": "It's just us now. What happened?",
+                "say": "It's just us now. What happened?",
+                "acting": "kara:exhausted",
+                "next": "what_1"
+              },
+              {
+                "label": "You don't have to be nice about him",
+                "say": "You don't have to be nice about him",
+                "acting": "kara:exhausted",
+                "next": "what_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "what_1",
+          "steps": [],
           "branch": [
             {
               "if": "version:grabbed",
@@ -1128,12 +1483,33 @@
               "who": "kara",
               "say": "He was, it was the same thing it always is. I said I'm gonna go stay at Renee's, and I had my keys and everything, and he goes, you're not going anywhere, and he got in front of the door.",
               "acting": "exhausted, remembering@Renee's, thumb@Renee's, dreading@anywhere, stop@front of the door"
-            },
-            {
-              "who": "officer",
-              "say": "Okay. Then what?",
-              "acting": "kara:lookDown"
-            },
+            }
+          ],
+          "next": "grabbed_1"
+        },
+        {
+          "id": "grabbed_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. Then what?",
+                "say": "Okay. Then what?",
+                "acting": "kara:lookDown",
+                "next": "grabbed_2"
+              },
+              {
+                "label": "Take your time",
+                "say": "Take your time",
+                "acting": "kara:hurt",
+                "next": "grabbed_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "grabbed_2",
+          "steps": [
             {
               "act": {
                 "who": "kara",
@@ -1181,12 +1557,33 @@
               "who": "kara",
               "say": "No. No, he doesn't do that. He just gets loud and then I get loud.",
               "acting": "evasive, noNo, resigned@I get loud"
-            },
-            {
-              "who": "officer",
-              "say": "You sure?",
-              "acting": "kara:exhausted"
-            },
+            }
+          ],
+          "next": "yelled_3"
+        },
+        {
+          "id": "yelled_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You sure?",
+                "say": "You sure?",
+                "acting": "kara:exhausted",
+                "next": "yelled_4"
+              },
+              {
+                "label": "You can tell me if he did",
+                "say": "You can tell me if he did",
+                "acting": "kara:exhausted",
+                "next": "yelled_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "yelled_4",
+          "steps": [
             {
               "who": "kara",
               "say": "I'd tell you. I'm so tired. I have to be up at five.",
@@ -1350,12 +1747,53 @@
               "who": "driver",
               "say": "What'd she say?",
               "acting": "suspicious, chinUp"
+            }
+          ],
+          "next": "start_1"
+        },
+        {
+          "id": "start_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Never mind her. Tell me what happened",
+                "say": "Don't worry about what she said. I'm talking to you now, and I want you to tell me what happened in there.",
+                "acting": "driver:sulking",
+                "next": "start_2"
+              },
+              {
+                "label": "I wanna hear it from you",
+                "say": "I wanna hear it from you",
+                "acting": "driver:evasive",
+                "next": "start_2"
+              },
+              {
+                "label": "What do you think she said?",
+                "say": "What do you think she said?",
+                "acting": "driver:evasive",
+                "next": "start_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "start_1b",
+          "steps": [
+            {
+              "wait": 1
             },
             {
-              "who": "officer",
-              "say": "Don't worry about what she said. I'm talking to you now, and I want you to tell me what happened in there.",
-              "acting": "driver:sulking"
-            },
+              "who": "driver",
+              "say": "I don't know. That's why I'm asking.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "start_2"
+        },
+        {
+          "id": "start_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Nothing. We were yelling. That's it.",
@@ -1375,18 +1813,55 @@
               "who": "neighbor",
               "say": "I was in bed! I was in bed at nine-thirty, and then it's this, and I've gotta lay there and listen to it, and-",
               "acting": "offended, exhausted@lay there, openUp@listen, driver:eyeRoll"
-            },
+            }
+          ],
+          "next": "start_6"
+        },
+        {
+          "id": "start_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Ma'am. Ma'am. Inside, please",
+                "say": "Ma'am. Ma'am. Inside, please.",
+                "acting": "neighbor:sulking",
+                "next": "start_7"
+              },
+              {
+                "label": "What'd you hear, ma'am?",
+                "say": "What'd you hear, ma'am?",
+                "acting": "neighbor:judgmental, driver:fuming",
+                "next": "start_6a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "start_6a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Ma'am. Ma'am. Inside, please.",
-              "gap": 0,
-              "acting": "neighbor:sulking"
-            },
+              "who": "neighbor",
+              "say": "I heard him, and I heard her, and then I heard a crash, and then I didn't hear anything, and that's when I called.",
+              "acting": "judgmental"
+            }
+          ],
+          "next": "start_8"
+        },
+        {
+          "id": "start_7",
+          "steps": [
             {
               "who": "neighbor",
               "say": "I'm just telling you what I heard.",
               "acting": "innocent, whoa"
-            },
+            }
+          ],
+          "next": "start_8"
+        },
+        {
+          "id": "start_8",
+          "steps": [
             {
               "who": "driver",
               "say": "She's got a whole notebook on us.",
@@ -1434,17 +1909,61 @@
               "who": "driver",
               "say": "Work.",
               "acting": "evasive, lookDown"
-            },
+            }
+          ],
+          "next": "knuckles_2"
+        },
+        {
+          "id": "knuckles_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What do you do?",
+                "say": "What do you do?",
+                "acting": "driver:evasive",
+                "next": "knuckles_3"
+              },
+              {
+                "label": "You hurt it at work?",
+                "say": "You hurt it at work?",
+                "acting": "driver:evasive",
+                "next": "knuckles_2a"
+              },
+              {
+                "label": "It's still bleeding, Troy",
+                "say": "It's still bleeding, Troy",
+                "acting": "driver:caught",
+                "next": "knuckles_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "knuckles_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "What do you do?",
-              "acting": "driver:evasive"
-            },
+              "who": "driver",
+              "say": "Yeah.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "knuckles_3"
+        },
+        {
+          "id": "knuckles_3",
+          "steps": [
             {
               "who": "driver",
               "say": "Insurance.",
               "acting": "deadpan"
-            },
+            }
+          ],
+          "next": "knuckles_4"
+        },
+        {
+          "id": "knuckles_4",
+          "steps": [
             {
               "who": "driver",
               "say": "I hit the wall. I didn't hit her, I hit the wall.",
@@ -1461,12 +1980,33 @@
               "who": "driver",
               "say": "For what? She said nothing happened.",
               "acting": "disbelief, thumb"
-            },
-            {
-              "who": "officer",
-              "say": "I'll explain it to you in the car. Right now I need you to turn around.",
-              "acting": "driver:alarmed"
-            },
+            }
+          ],
+          "next": "arrest_1"
+        },
+        {
+          "id": "arrest_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'll explain it in the car. Turn around",
+                "say": "I'll explain it to you in the car. Right now I need you to turn around.",
+                "acting": "driver:alarmed",
+                "next": "arrest_2"
+              },
+              {
+                "label": "She doesn't have to say it. I saw it",
+                "say": "She doesn't have to say it. I saw it",
+                "acting": "driver:alarmed",
+                "next": "arrest_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arrest_2",
+          "steps": [
             {
               "who": "driver",
               "say": "No, ask her again. Kara! Kara, tell him!",
@@ -1499,12 +2039,33 @@
               "who": "driver",
               "say": "You're kicking me out?",
               "acting": "disbelief, thumb"
-            },
-            {
-              "who": "officer",
-              "say": "I'm asking you to go cool off somewhere. You guys can talk about it tomorrow, when nobody's been drinking.",
-              "acting": "driver:sulking"
-            },
+            }
+          ],
+          "next": "leave_2"
+        },
+        {
+          "id": "leave_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Go cool off somewhere tonight",
+                "say": "I'm asking you to go cool off somewhere. You guys can talk about it tomorrow, when nobody's been drinking.",
+                "acting": "driver:sulking",
+                "next": "leave_3"
+              },
+              {
+                "label": "I'm trying to give you the easy one",
+                "say": "I'm trying to give you the easy one",
+                "acting": "driver:resentful",
+                "next": "leave_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "leave_3",
+          "steps": [
             {
               "who": "driver",
               "say": "I pay half the rent. I pay more than half.",
@@ -1534,12 +2095,53 @@
               "say": "My mom. It's like ten minutes.",
               "if": "!momTold",
               "acting": "embarrassed, thumb"
+            }
+          ],
+          "next": "leave_8"
+        },
+        {
+          "id": "leave_8",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Get your shoes",
+                "say": "Get your shoes.",
+                "acting": "driver:resigned",
+                "next": "leave_9"
+              },
+              {
+                "label": "What'll you tell her?",
+                "say": "What'll you tell her?",
+                "acting": "driver:embarrassed",
+                "next": "leave_8a"
+              },
+              {
+                "label": "Shoes, Troy",
+                "say": "Shoes, Troy",
+                "acting": "driver:embarrassed",
+                "next": "leave_9"
+              }
+            ]
+          }
+        },
+        {
+          "id": "leave_8a",
+          "steps": [
+            {
+              "wait": 1
             },
             {
-              "who": "officer",
-              "say": "Get your shoes.",
-              "acting": "driver:resigned"
-            },
+              "who": "driver",
+              "say": "That it was Greg.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "leave_9"
+        },
+        {
+          "id": "leave_9",
+          "steps": [
             {
               "who": "driver",
               "say": "My mom's gonna ask why.",
@@ -1582,12 +2184,33 @@
               "who": "mom",
               "say": "You texted me \"cops,\" you don't text me \"cops\" and then nothing! I ran a red light!",
               "acting": "disbelief, count@cops, fling@red light"
-            },
-            {
-              "who": "officer",
-              "say": "Ma'am, are you his mother?",
-              "acting": "mom:confused"
-            },
+            }
+          ],
+          "next": "momHere_4"
+        },
+        {
+          "id": "momHere_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Ma'am, are you his mother?",
+                "say": "Ma'am, are you his mother?",
+                "acting": "mom:confused",
+                "next": "momHere_5"
+              },
+              {
+                "label": "Ma'am, he needs a bed tonight",
+                "say": "Ma'am, he needs a bed tonight",
+                "acting": "mom:fuming",
+                "next": "momHere_5"
+              }
+            ]
+          }
+        },
+        {
+          "id": "momHere_5",
+          "steps": [
             {
               "who": "mom",
               "say": "Where are your shoes?",
@@ -1608,12 +2231,63 @@
               "say": "Nothing.",
               "gap": 3,
               "acting": "evasive, lookAway"
+            }
+          ],
+          "next": "momHere_9"
+        },
+        {
+          "id": "momHere_9",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "He can tell you in the car",
+                "say": "He can tell you in the car",
+                "acting": "mom:fuming",
+                "next": "momHere_9z"
+              },
+              {
+                "label": "Tell your mother, Troy",
+                "say": "Tell your mother, Troy",
+                "acting": "mom:fuming, driver:ashamed",
+                "next": "momHere_9b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "momHere_9b",
+          "steps": [
+            {
+              "wait": 2
             },
+            {
+              "who": "driver",
+              "say": "We had a fight, Ma. A plate broke.",
+              "acting": "ashamed"
+            },
+            {
+              "who": "mom",
+              "say": "I drove all the way over here for a plate?",
+              "acting": "disbelief"
+            }
+          ],
+          "next": "momHere_10"
+        },
+        {
+          "id": "momHere_9z",
+          "steps": [
             {
               "who": "mom",
               "say": "Don't tell me nothing. I drove all the way over here. What did you do?",
               "acting": "fuming, chop, dreading@did you do, driver:guilty"
-            },
+            }
+          ],
+          "next": "momHere_10"
+        },
+        {
+          "id": "momHere_10",
+          "steps": [
             {
               "who": "mom",
               "say": "You're on the couch. I'm not making up the bed.",
