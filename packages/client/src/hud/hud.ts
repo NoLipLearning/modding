@@ -213,11 +213,13 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
       txt(ctx, cues.join('  ·  '), W / 2, barY() - 28, 15, '#ffd34d', 'center', DISPLAY, '600'),
     );
   // Not under the controls list, which used to print over it. A scene's choice stays to its right.
+  const saidNo = [w.mission.refused, o.refused].some((r) => r && w.t - r.t < 3);
   if (wheel && near && o.alive && !wheelOpen && !s.paused && (!s.showHelp || choosing))
-    part('quick', 5, (ctx) => drawQuick(ctx, w, wheel.quick, barY() - 50, keyLabel(k.talk)));
+    part('quick', 5, (ctx) => drawQuick(ctx, w, wheel.quick, barY() - 50, keyLabel(k.talk), saidNo));
   if (pr && !wheelOpen)
     part('prompt', 3, (ctx) => drawPrompt(ctx, parsePrompt(pr), W / 2, barY() - 6, { size: 19 }));
-  if (hint && !wheelOpen && !s.paused) extra('hint', 7, (ctx) => drawHint(ctx, hint, pr ? barY() - 6 : H));
+  if (hint && !wheelOpen && !s.paused)
+    extra('hint', 7, (ctx) => drawHint(ctx, hint, barY() - 6 - (pr ? fs(46) : 0)));
   if (voice && !s.paused) extra('voice', 8, (ctx) => drawVoice(ctx, voice));
   if (mic && !s.paused) part('mic', 6, (ctx) => drawMic(ctx, mic, s.keys?.mic ?? 'KeyN'));
   if (!s.paused)

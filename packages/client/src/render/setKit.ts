@@ -18,6 +18,7 @@ import { RACCOON_PIECES } from './raccoonPlace';
 import { RAIL_PIECES } from './railKit';
 import { SLUMP_PIECES } from './slumpKit';
 import { TICKET_PIECES } from './ticketPlace';
+import { YARD_PIECES } from './yardKit';
 
 /**
  * The pieces a call's scene is dressed with (`stage.pieces` in an incident; the names are in
@@ -288,6 +289,7 @@ const PIECES: Record<string, Make> = {
   },
   // The $80 ticket stop's church, yard and ground.
   ...TICKET_PIECES,
+  ...YARD_PIECES,
   // The raccoon call's half acre in the woods.
   ...RACCOON_PIECES,
   // The library, the road, the clinic and the house on the hill of "Third Time Today".

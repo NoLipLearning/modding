@@ -189,9 +189,11 @@ export function showShiftReport(
   inner.append(
     outcome,
     stats,
+    // A promotion is the news of the shift: it comes before the list, where nobody has to scroll for it.
+    ...(gain && gain.to > gain.from ? [xpBlock(gain)] : []),
     list,
     ...(daily ? [shareBlock(daily.rec, daily.practice, daily.best)] : []),
-    ...(gain && gain.xp > 0 ? [xpBlock(gain)] : []),
+    ...(gain && gain.xp > 0 && gain.to <= gain.from ? [xpBlock(gain)] : []),
     ...(tomorrow?.length ? [tomorrowBlock(tomorrow)] : []),
     actions,
   );

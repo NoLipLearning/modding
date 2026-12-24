@@ -373,5 +373,7 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
     mb(stone, 0.8, 0.14, 1.5, 0.4, FLOOR - 0.07, doorZ, front);
   }
   // Flagstone path out to the yard.
-  B.add(toon(0xcfcac0, { map: slabTex() }), metreBox(2.6, 0.04, 1.1), 3.0, FLOOR - 0.02, doorZ, { frame: front });
+  B.add(toon(0xcfcac0, { map: slabTex() }), metreBox(2.6, 0.04, 1.1), 3.0, FLOOR - 0.02, doorZ, {
+    frame: front,
+  });
 }

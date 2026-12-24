@@ -92,6 +92,9 @@ export function plateTex(text: string): THREE.CanvasTexture {
   return t;
 }
 
+/** The level's own ground is drawn first of all; layers on it follow (`flat` in ticketPlace.ts), then the rest. */
+export const GROUND_ORDER = -60;
+
 /** Adds a mesh with shadow flags. */
 export function mesh(
   geo: THREE.BufferGeometry,

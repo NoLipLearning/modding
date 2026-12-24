@@ -1673,10 +1673,25 @@ input[type='text'] {
   display: flex;
   gap: 8px;
 }
-/* In the flow under the bar (not over it), so it never hides the next-rank line. */
+/*
+ * Beside the numbers, in a column of its own: it hides no words, and it makes the block no taller, which
+ * had pushed it under the buttons that stay on the screen.
+ */
+.xpBlock.promoted {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  column-gap: 26px;
+}
+.xpBlock.promoted > * {
+  grid-column: 1;
+}
+.xpBlock.promoted > .rankStamp {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+}
 .rankStamp {
-  display: table;
-  margin: 24px 10px 8px auto;
+  align-self: center;
+  margin: 8px 6px;
   transform: rotate(-7deg);
   border: 4px solid var(--red);
   color: var(--red);
@@ -1687,7 +1702,7 @@ input[type='text'] {
   text-transform: uppercase;
   background: rgba(10, 12, 16, 0.92);
   box-shadow: 0 0 0 2px rgba(10, 12, 16, 0.92);
-  max-width: 62%;
+  max-width: 340px;
   animation: stampIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.9s both;
 }
 .rankStamp small {
@@ -3230,6 +3245,13 @@ details.byBook .grade {
 }
 #bugHint kbd {
   font-size: 11px;
+}
+/* In a small window the captions reach this corner: the button shrinks to its key and leaves them the room. */
+@media (max-width: 1100px) {
+  #bugHint {
+    padding: 3px 6px;
+    font-size: 0;
+  }
 }
 .navBtn.bugNav .nt {
   color: #ffcf6b;
