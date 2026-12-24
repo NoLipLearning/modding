@@ -275,7 +275,7 @@ export function updateEms(world: World): void {
   }
   // Both sent to the same corner of a tight room, they stood inside each other (Eric, Dec 24).
   const [m0, m1] = e.medics;
-  if (m0 && m1 && !e.grip && !e.lift && [m0, m1].every((m) => !m.gone && !m.seat && !m.down && !m.up))
+  if (m0 && m1 && !e.grip && !e.lift && [m0, m1].every((m) => !m.gone && !m.seat && !m.down && !m.up && !m.busy))
     makeRoom(world, m0.pos, m1.pos, 0.6);
   if (e.held && e.patient && !e.lift && e.gurney.visible) onCot(world, e);
   // Nobody walks through the stretcher (Eric, Dec 23: "why is the medic in the bed").
