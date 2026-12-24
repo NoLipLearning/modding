@@ -8,7 +8,7 @@ import { hurtCritter } from '../src/critters';
 import { canPet } from '../src/k9';
 import { canSendDog } from '../src/k9Chase';
 import { DOG_DOWN_RADIO, DOG_LEAVE_RADIO, DOG_SHOT_BOOS, DOG_SIZE, hurtDog } from '../src/k9Hurt';
-import { newCar } from '../src/vehicle';
+import { AMBULANCE_HALF, clearOfPeople, newCar } from '../src/vehicle';
 import { CATALOG, contentFolder } from '../test/content';
 import { callOf } from './talkAt';
 
@@ -143,6 +143,44 @@ describe('Sergeant Biscuit', () => {
     expect(type(w, 'k9Hit').map((e) => [e.by, e.dead])).toEqual([['car', true]]);
   });
 
+  test('the ambulance waits for him, like for anybody on foot', () => {
+    const w = withDog('bar-fight');
+    const p = w.k9!.dog.pos;
+    w.officer.pos = { x: p.x + 30, y: 0, z: p.z };
+    w.k9!.handler.pos = { x: p.x + 30, y: 0, z: p.z };
+    const car = { ...newCar('ambulance', { x: p.x, y: 0, z: p.z - 7 }, 0, false), half: AMBULANCE_HALF };
+    expect(clearOfPeople(w, car, 1)).toBeLessThan(5);
+  });
+  /** Dec 24: the ambulance running him over used to kill him, and it went on the officer's report. */
+  test('a car nobody plays knocks him down, never kills him, and is not blamed on the officer', () => {
+    const w = withDog('bar-fight');
+    const start = { ...w.k9!.dog.pos };
+    for (let n = 0; n < 4; n++) {
+      delete w.k9!.down;
+      delete w.k9!.bolt;
+      const p = Object.assign(w.k9!.dog.pos, start);
+      w.k9!.dog.mode = 'stand';
+      const car = {
+        ...newCar('ambulance', { x: p.x, y: 0, z: p.z - 1 }, 0, false),
+        speed: 14,
+        crewed: true,
+        half: AMBULANCE_HALF,
+      };
+      w.cars.push(car);
+      for (let i = 0; i < 20; i++) go(w);
+      // Off the bumper, not underneath.
+      expect(p.z - car.pos.z).toBeGreaterThan(AMBULANCE_HALF.z);
+      expect(type(w, 'k9Hit')).toHaveLength(n + 1);
+      w.cars.splice(w.cars.indexOf(car), 1);
+    }
+    expect(type(w, 'k9Hit').map((e) => [e.by, e.from, e.dead])).toEqual(
+      Array.from({ length: 4 }, () => ['car', 'driver', false]),
+    );
+    for (let i = 0; i < 300; i++) go(w);
+    expect(w.k9!.down).toBeUndefined();
+    expect(type(w, 'speak').map((e) => e.text)).not.toContain(DOG_SHOT_BOOS[0]);
+  });
+
   test("a suspect's round that he is in the way of stops in him", () => {
     const w = withDog();
     const o = w.officer;
@@ -218,6 +256,25 @@ describe('a raccoon', () => {
     }
     expect(type(w, 'critterHit')[0]?.part).toBe(part);
   });
+
+  test.each(['taser', 'beanbag'] as const)(
+    'the %s drops a small one, over and over, and never kills it',
+    (by) => {
+      const w = one();
+      const c = w.critters!.list[0]!;
+      c.hp = 1;
+      delete c.big;
+      for (let i = 0; i < 30; i++) {
+        hurtCritter(w, c.id, by, { x: 1, y: 0, z: 0 }, undefined, by === 'beanbag' ? 2 : 1);
+        expect(c.st).toBe('down');
+        for (let n = 0; n < 75; n++) go(w);
+        expect(['down', 'dead']).not.toContain(c.st);
+      }
+      // One ordinary round still does.
+      hurtCritter(w, c.id, 'gun', { x: 1, y: 0, z: 0 });
+      expect(c.st).toBe('dead');
+    },
+  );
 
   test('knocked flat it gets up and runs on what legs it has left; dead, it is thrown and lies still', () => {
     const w = one();

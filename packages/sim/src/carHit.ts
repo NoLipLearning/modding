@@ -6,7 +6,7 @@ import { driverSay, dropGun, setState } from './driver/actions';
 import { SHOT_YELPS, painOf, yelp } from './driver/yelps';
 import { officerFistsOf } from './fists';
 import { officerFalls } from './officerDown';
-import { limping } from './officerWounds';
+import { limping, shaky } from './officerWounds';
 import { collide } from './player';
 import { OFF_CAR_S, limpNearCars, onCar } from './limpCars';
 import { P, SUBSTEPS, TICK, type Ragdoll } from './ragdoll/body';
@@ -446,10 +446,17 @@ export function updateCarHits(world: World): void {
 }
 
 /** For the picture: how long each has been reeling, and how much of it is left (1 to 0). */
-export function reelFrame(world: World): Pick<Frame, 'reels' | 'limps'> {
+export function reelFrame(world: World): Pick<Frame, 'reels' | 'limps' | 'arms'> {
   const limps: [string, 'L' | 'R'][] = Object.entries(world.limps ?? {}).map(([id, l]) => [id, l.leg]);
   world.officers.forEach((o, i) => limping(o) && limps.push([`officer:${i}`, 'R']));
-  return { ...(limps.length ? { limps: Object.fromEntries(limps) } : {}), ...reelsNow(world) };
+  const arms = { ...world.arms };
+  // An officer's good hand is the one the gun goes in.
+  world.officers.forEach((o, i) => shaky(o) && (arms[`officer:${i}`] = 'L'));
+  return {
+    ...(limps.length ? { limps: Object.fromEntries(limps) } : {}),
+    ...(Object.keys(arms).length ? { arms } : {}),
+    ...reelsNow(world),
+  };
 }
 function reelsNow(world: World): Pick<Frame, 'reels'> {
   if (!world.reels) return {};

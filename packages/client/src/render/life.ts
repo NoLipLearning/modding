@@ -11,6 +11,7 @@
  */
 import { listenNod } from './attention';
 import {
+  hangArm,
   limpPose,
   reelPose,
   setOff,
@@ -18,6 +19,7 @@ import {
   TASED,
   tasedShake,
   swing as unswing,
+  type Legs,
   type Stride,
 } from '@ci/sim';
 import type { Folded } from './foldArms';
@@ -66,6 +68,8 @@ export type LifeInput = {
   reel?: readonly [since: number, left: number, blind?: 1];
   /** Hurt by a car: the leg they limp on. */
   limp?: 'L' | 'R';
+  /** Shot in these arms: they hang, unless the hand has a job. */
+  hurtArms?: Legs | undefined;
   /** The stride the sim has already swung into the pose (`Frame`'s `stride`). */
   stride?: Stride;
   listener?: { since: number; personality?: string };
@@ -124,6 +128,8 @@ export function createLife(seed: number) {
   };
   const still = new Array<number>(N).fill(0);
   let look = 0;
+  /** How far each arm has gone limp, left and right. */
+  const slack = [0, 0];
   let tilt = 0;
   const ph = (seed % 997) * 0.37;
 
@@ -226,6 +232,7 @@ export function createLife(seed: number) {
       going += ((gait.moving ? 1 : 0) - going) * (1 - Math.exp(-8 * dt));
 
       const upright = !locked && (pose[0] ?? 0) > 0.8 && Math.abs(pose[1] ?? 0) < 0.3;
+      const kneels = !locked && (pose[0] ?? 0) > 0.45 && Math.abs(pose[1] ?? 0) < 0.3;
       if (!locked && (pose[0] ?? 0) > 0.3 && Math.abs(pose[1] ?? 0) < 0.6 && going > 0.02) {
         const { run } = gait;
         const k = going * Math.min(1, 0.35 + speed / 1.6);
@@ -321,6 +328,14 @@ export function createLife(seed: number) {
       out[3]! += look * 0.25;
 
       if (f.limp && upright) limpPose(out, f.limp, gait.moving ? gait.phase : null);
+      (['L', 'R'] as const).forEach((side, i) => {
+        const hangs = !!f.hurtArms?.includes(side) && (upright || kneels) && !f.armsHeld;
+        slack[i]! += ((hangs ? 1 : 0) - slack[i]!) * (1 - Math.exp(-7 * dt));
+        if (slack[i]! < 0.01) return;
+        hangArm(out, side, slack[i]);
+        // Dead weight: it swings after the body, a little late.
+        if (gait.moving) out[i ? 9 : 6]! += Math.sin(gait.phase + (i ? 0 : Math.PI) - 1.1) * 0.16 * slack[i]!;
+      });
       if (f.reel) reelPose(out, seed, f.t, f.reel);
       if (locked) tasedShake(out, seed, f.tased!);
 

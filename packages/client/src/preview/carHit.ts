@@ -1,7 +1,8 @@
 // PREVIEW ONLY: a patrol car and somebody in the road, on a real level with the real rules.
 // /carhit.html?who=suspect|bystander|passer|medic|fire|officer|handler&speed=9 (2 is a tap, 16 is flat out)
 // &own=1 (who=officer: through their own bodycam) &off=0.5 (off the middle of the car) &turn=1 (which way they face)
-// &do=shove|punch|spray|leg (no car: an officer does that to them, a second time after &again=0.8 seconds; also who=dog)
+// who=raccoon|dog as well. &crew=1 (the car is the ambulance, its own crew driving)
+// &do=shove|punch|spray|leg|arm|taser (no car: an officer does that to them, a second time after &again=0.8 seconds; also who=dog)
 // &from=5,1.7,3 (the camera, from them: right, up, along the road). window.frameAt(seconds) plays on.
 import { buildCatalog } from '@ci/shared';
 import {
@@ -30,12 +31,20 @@ const q = new URLSearchParams(location.search);
 const files = <T>(m: Record<string, T>) => Object.values(m);
 const catalog = buildCatalog(
   files(import.meta.glob('../../../../content/levels/*.json', { eager: true, import: 'default' })),
-  files(import.meta.glob('../../../../content/incidents/*.json', { eager: true, import: 'default' })),
+  files(
+    q.get('who') === 'raccoon'
+      ? import.meta.glob('../../../../content/real/raccoon-flood.json', { eager: true, import: 'default' })
+      : import.meta.glob('../../../../content/incidents/*.json', { eager: true, import: 'default' }),
+  ),
 );
 const who = q.get('who') ?? 'suspect';
-const call = { bystander: 'bar-fight', medic: 'traffic-stop', handler: 'traffic-stop', dog: 'traffic-stop' }[
-  who
-];
+const call = {
+  bystander: 'bar-fight',
+  medic: 'traffic-stop',
+  handler: 'traffic-stop',
+  dog: 'traffic-stop',
+  raccoon: 'real-raccoon-flood',
+}[who];
 const inc = { ...catalog.incidents.find((i) => i.id === (call ?? 'drunk-disorderly'))!, scenes: undefined };
 const w = createWorld(catalog.levels[inc.level]!, inc, {
   seed: Number(q.get('seed') ?? 3),
@@ -49,6 +58,8 @@ const play = (s: number, done: () => boolean = () => false) => {
 };
 play(1);
 type Person = { pos: { x: number; y: number; z: number }; yaw: number };
+/** A raccoon keeps its place in its own way. */
+const raccoon = () => w.critters!.list[0]!;
 const pick: Record<string, () => Person> = {
   suspect: () => w.driver,
   bystander: () => w.civilians.find((c) => c.state === 'idle')!,
@@ -81,6 +92,21 @@ const pick: Record<string, () => Person> = {
     play(20, () => !!w.k9 && (w.k9.phase as string) !== 'waiting');
     play(1);
     return w.k9!.handler;
+  },
+  raccoon: () => {
+    w.mission.flags.push('flood');
+    play(0.3);
+    w.critters!.list.length = 1;
+    Object.assign(raccoon(), { hp: 1, size: 1.1 });
+    delete raccoon().big;
+    const at = { y: 0 };
+    for (const k of ['x', 'z'] as const)
+      Object.defineProperty(at, k, {
+        enumerable: true,
+        get: () => raccoon()[k],
+        set: (v: number) => (raccoon()[k] = v),
+      });
+    return { pos: at as Person['pos'], yaw: 0 };
   },
   dog: () => {
     play(20, () => !!w.k9 && (w.k9.phase as string) !== 'waiting');
@@ -115,6 +141,7 @@ const side = { x: along.z, z: -along.x };
 const does = q.get('do');
 const place = () => {
   Object.assign(them.pos, { x: r.x, y: 0, z: r.z });
+  if (who === 'raccoon') Object.assign(raccoon(), { st: 'idle', until: 1e9, y: 0, yaw: r.yaw + Math.PI / 2 });
   if (who !== 'suspect') return;
   them.yaw = r.yaw + Number(q.get('turn') ?? 1);
 };
@@ -130,9 +157,11 @@ const car = newCar(
   r.yaw,
 );
 car.speed = speed;
-car.seats[0] = 0;
+if (q.has('crew'))
+  Object.assign(car, { police: false, ambulance: true, crewed: true, half: { x: 1.06, z: 2.95 } });
+else car.seats[0] = 0;
 if (!does) {
-  w.officers[0]!.seated = true;
+  w.officers[0]!.seated = !q.has('crew');
   w.cars.push(car);
 }
 /** One use of a hand, the spray or the pistol, by an officer standing where the car would come from. */
@@ -141,19 +170,36 @@ const use = () => {
   const far = does === 'shove' || does === 'punch' ? 0.8 : 1.9;
   o.pos = { x: them.pos.x - along.x * far, y: 0, z: them.pos.z - along.z * far };
   const e = eyeOf(o);
-  const up = who === 'dog' ? 0.27 : does === 'leg' ? 0.25 : does === 'spray' ? 1.1 : 0.75;
-  const weapon = (does === 'spray' ? 3 : does === 'leg' ? 1 : 0) as 0;
+  const up =
+    who === 'raccoon'
+      ? 0.15
+      : who === 'dog'
+        ? 0.27
+        : does === 'leg'
+          ? 0.25
+          : does === 'spray'
+            ? 1.1
+            : does === 'arm'
+              ? 0.72
+              : 0.75;
+  const weapon = (
+    does === 'spray' ? 3 : does === 'taser' ? 2 : does === 'leg' || does === 'arm' ? 1 : 0
+  ) as 0;
   o.weapon = weapon;
   o.aimBlend = 1;
-  // Whichever way they stand, a leg is wherever a ray finds one.
+  // Whichever way they stand, a leg (or an arm) is wherever a ray finds one.
   const onLeg = (side: number) => {
     const d = { x: them.pos.x + along.z * side - e.x, y: up - e.y, z: them.pos.z - along.x * side - e.z };
     const l = Math.hypot(d.x, d.y, d.z);
     const h = raycast(w, e, { x: d.x / l, y: d.y / l, z: d.z / l }, 10, { shooter: 0 });
-    return h && 'zone' in h && h.zone === 'leg';
+    return h && 'zone' in h && h.zone === does;
   };
   const side =
-    does === 'leg' ? ([0.09, -0.09, 0.05, -0.05, 0.13, -0.13, 0.17, -0.17, 0].find(onLeg) ?? 0) : 0;
+    does === 'leg' || does === 'arm'
+      ? ([0.09, -0.09, 0.05, -0.05, 0.13, -0.13, 0.17, -0.17, 0.21, -0.21, 0.25, -0.25, 0.3, -0.3, 0].find(
+          onLeg,
+        ) ?? 0)
+      : 0;
   const [dx, dz] = [them.pos.x + along.z * side - e.x, them.pos.z - along.x * side - e.z];
   const aim = { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(up - e.y, Math.hypot(dx, dz)), weapon };
   return { ...emptyInput(w), ...aim, aim: weapon > 0, fire: does !== 'shove', shove: does === 'shove' };
@@ -198,7 +244,7 @@ const frameAt = (t: number): void => {
       step(w, input);
     }
     for (; seen < w.events.length; seen++) {
-      if (w.events[seen]!.type === 'carHit') hit = true;
+      if (['carHit', 'k9Hit'].includes(w.events[seen]!.type)) hit = true;
       views.officerAct(w.events[seen]!);
     }
     const f = w.frames.at(-1)!;

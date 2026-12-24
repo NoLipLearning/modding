@@ -316,7 +316,9 @@ export function hurtCritter(
   const body = !alive(c);
   const round = by === 'gun' || by === 'shotgun' || by === 'rifle';
   const where = partKind(part);
-  if (!body) c.hp -= dmg * (round ? HURTS[where] : 1);
+  // The taser and a beanbag flatten it, however small. They never finish it off.
+  const mild = by === 'taser' || by === 'beanbag';
+  if (!body) c.hp = Math.max(mild ? Math.min(c.hp, 1) : -99, c.hp - dmg * (round ? HURTS[where] : 1));
   const dead = !body && c.hp <= 1e-6;
   const burst = dead && ((by === 'shotgun' && far < BURST_M) || (by === 'car' && far > BURST_CAR));
   world.events.push({

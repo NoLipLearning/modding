@@ -9,6 +9,7 @@ import { radio } from './mission';
 import { collide } from './player';
 import { geometryNow } from './stopCar';
 import { DT, type World } from './types';
+import { CAR_HALF } from './vehicle';
 import type { HurtBy } from './critters';
 
 /**
@@ -147,21 +148,31 @@ export function hurtDog(
   if (by === 'car') k.outcry.asked = true;
 }
 
-/** The player's own driving: a car with somebody in it, going at some speed, over the top of him. */
+/** A car going at some speed, over the top of him. Only one a player drives can kill him, or is the officer's doing. */
 function runOver(world: World): void {
   const k = world.k9!;
   if (k.down) return;
   for (const car of world.cars) {
     const v = Math.abs(car.speed);
-    if (car.ai || v < CAR_HITS) continue;
+    if (v < CAR_HITS) continue;
     const s = Math.sin(car.yaw);
     const c = Math.cos(car.yaw);
     const dx = k.dog.pos.x - car.pos.x;
     const dz = k.dog.pos.z - car.pos.z;
-    if (Math.abs(dx * c - dz * s) > 1.1 || Math.abs(dx * s + dz * c) > 2.6) continue;
+    const half = car.half ?? CAR_HALF;
+    if (Math.abs(dx * c - dz * s) > half.x + 0.1 || Math.abs(dx * s + dz * c) > half.z + 0.2) continue;
     const way = Math.sign(car.speed);
     const dir = { x: s * way, y: 0.3, z: c * way };
-    return hurtDog(world, 'car', 'body', dir, undefined, 'officer', v > CAR_KILLS ? FULL : undefined);
+    const at = world.officers[car.seats[0] ?? -1];
+    if (at && !at.ai && !car.by)
+      return hurtDog(world, 'car', 'body', dir, undefined, 'officer', v > CAR_KILLS ? FULL : undefined);
+    // The ambulance, the fire engine, the backup: off their bumper he goes, they hit the brakes, he gets up.
+    const out = half.z + 0.3 - (dx * s + dz * c) * way;
+    k.dog.pos.x += dir.x * out;
+    k.dog.pos.z += dir.z * out;
+    hurtDog(world, 'car', 'body', dir, undefined, 'driver', Math.min(DAMAGE.car.body, (k.hp ?? FULL) - 1));
+    car.speed *= 0.1;
+    return;
   }
 }
 
@@ -184,7 +195,7 @@ function outcry(world: World): void {
   }
   if (isCrisis(world)) return;
   if (age >= BOO_S && age < BOO_S + DT * 1.5) o.booer = boo(world);
-  if (o.booer && booLine(world, o.booer, DOG_SHOT_BOOS)) delete o.booer;
+  if (o.booer && booLine(world, o.booer, o.asked ? DOG_SHOT_BOOS.slice(1) : DOG_SHOT_BOOS)) delete o.booer;
   if (o.dead && !o.leave && age >= LEAVE_S) {
     o.leave = true;
     radio(world, DOG_LEAVE_RADIO);

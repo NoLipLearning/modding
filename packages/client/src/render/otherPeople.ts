@@ -1,4 +1,4 @@
-import { layGestures, ragdollSkeleton, type Face, type Frame } from '@ci/sim';
+import { layGestures, ragdollSkeleton, type Face, type Frame, type Legs } from '@ci/sim';
 import { mouths } from '../audio/mouthTrack';
 import { eyeState } from './attention';
 import { performanceAt } from './expression';
@@ -10,6 +10,13 @@ import type { LifeInput } from './life';
 export const weaponOut = (f: Frame): boolean =>
   [f.officer, ...(f.others ?? [])].some((o) => o.weapon > 0) ||
   [f.driver, ...(f.extras ?? [])].some((d) => d.gunOut || d.knifeOut);
+
+/** For `applyLivePose`: the arms somebody was shot in. The right one keeps hold of whatever is in it. */
+export const hurtArms = (f: Frame, who: string | undefined, holding: boolean): { hurtArms?: Legs } => {
+  const a = who === undefined ? undefined : f.arms?.[who];
+  const hangs = holding ? (a?.replace('R', '') as Legs | '' | undefined) : a;
+  return hangs ? { hurtArms: hangs } : {};
+};
 
 /**
  * Poses and gives a face to anybody who isn't a suspect or a bystander: a medic, a firefighter, the dog's
@@ -61,6 +68,7 @@ export function drawOther(
       // Knocked off balance by a car, and limping after one.
       ...(f.reels?.[who] ? { reel: f.reels[who]! } : {}),
       ...(f.limps?.[who] ? { limp: f.limps[who]! } : {}),
+      ...hurtArms(f, who, !!p.holding || !!h.carry.kind()),
       ...(p.tall ? { eyes: p.tall } : {}),
       ...(p.armsHeld ? { armsHeld: true } : {}),
       ...(fingers ? { fingers } : {}),

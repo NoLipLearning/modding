@@ -37,6 +37,7 @@ import type {
   TimeOfDay,
   Vec3,
 } from '@ci/shared';
+import type { Legs } from './gait';
 import type { Fallen, Going } from './bodies';
 import type { Reel } from './carHit';
 import type { Ragdoll } from './ragdoll/body';
@@ -628,6 +629,8 @@ export type Frame = {
   reels?: Record<string, readonly [since: number, left: number, blind?: 1]>;
   /** The leg each of these is limping on since a car hit them (suspects and bystanders carry theirs in `stride`). */
   limps?: Record<string, 'L' | 'R'>;
+  /** The arm each of these was shot in: it hangs (suspects have theirs in their pose). */
+  arms?: Record<string, Legs>;
   /** Pedestrians (patrol map only). */
   walkers?: {
     pos: Vec3;
@@ -923,6 +926,8 @@ export type World = {
   reels?: Record<string, Reel>;
   /** Which leg a car or a round hurt, and until when they limp on it, by the same ids (see `carHit.ts`). */
   limps?: Record<string, { leg: 'L' | 'R'; until: number }>;
+  /** Which arm a round went into, by the same ids: it hangs from then on (see `bleed.ts`). */
+  arms?: Record<string, Legs>;
   /** Who else is bleeding, by the same ids: how fast, and the drops they have left (see `bleed.ts`). */
   bleeds?: Record<string, import('./bleed').Bleeding>;
   /** When each of them last thumped against a car (see `limpCars.ts`). */

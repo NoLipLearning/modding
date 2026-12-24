@@ -34,7 +34,7 @@ import { lookFrom } from './render/faceRig';
 import { prebuild } from './render/sculpt';
 import { createHumanView, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
-import { drawOther, weaponOut } from './render/otherPeople';
+import { drawOther, hurtArms, weaponOut } from './render/otherPeople';
 import { actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
@@ -907,6 +907,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             ...(c.stride ? { stride: c.stride } : {}),
             ...actingOf(speechScene, f, c, !!face),
             ...reeled(f, civDefs[i]?.id),
+            ...hurtArms(f, civDefs[i]?.id, !!(c.hold || c.phone)),
           });
         h.update(f.t);
         const performance = performanceAt(c.expression, f.t, face);
