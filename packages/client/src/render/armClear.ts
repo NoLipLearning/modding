@@ -4,7 +4,7 @@ import { SEGMENT_BY_NAME, type Variant } from './sculpt/anatomy';
 import { chunkOf } from './sculpt/body';
 
 /**
- * Keeps people's hands out of their own heads. The arm poses were made for a smaller head, and gestures,
+ * Keeps people's hands out of their own heads, and out of walls and cars (`offWalls.ts`). The arm poses were made for a smaller head, and gestures,
  * leaning and head turns pile on top of each other, so a phone at the ear sat in the middle of the skull
  * and crossed arms ran through the chin. After the pose is set, each arm that is too deep in the head or
  * the chest is moved out along the shortest way until it rests on the surface: a face can still be
@@ -27,6 +27,8 @@ const FORE: readonly (readonly [y: number, r: number])[] = [
   [-0.14, 0.065],
 ];
 const SINK: Record<Part, number> = { neck: 0.025, spine: 0.045 };
+/** A palm may lie flat on a wall or a counter: only this much of its thickness is kept out. */
+const WALL_R = 0.5;
 /** How fast an arm goes over to its way round the head (per second): eased, or a small turn of the head flicks a hand. */
 const RATE = 13;
 /** How fast it comes back once there is nothing in the way (per second), and the most it may turn (radians a second). */
@@ -66,6 +68,7 @@ export const armClear = (): ArmClear => ({
   arms: [0, 1].map(() => ({ turn: new THREE.Quaternion(), bend: 0 })),
 });
 const _raw = new THREE.Quaternion();
+const _best = new THREE.Quaternion();
 
 /**
  * Moves the arms (their shoulder and elbow joints) out of the head and chest. `props` are points on what
@@ -77,6 +80,8 @@ export function clearArms(
   props: readonly THREE.Vector3[],
   was: ArmClear,
   t: number,
+  /** How deep a spot (in the chest's space) is in a wall, a counter or a car, and in the last one the way out. */
+  wall?: (p: THREE.Vector3, shoulder: THREE.Object3D, r: number, out: THREE.Vector3) => number,
 ): void {
   const dt = t - was.t;
   was.t = t;
@@ -97,7 +102,9 @@ export function clearArms(
     const keep = k === 1 ? 0 : Math.exp(-BACK * dt);
     sh.quaternion.premultiply(_q.identity().slerp(own.turn, keep));
     el.rotation.x = Math.min(0, rawBend + own.bend * keep);
-    for (let round = 0; round < ROUNDS; round++) {
+    let least = Infinity;
+    let bestBend = 0;
+    for (let round = 0; round <= ROUNDS; round++) {
       sh.updateMatrix();
       el.updateMatrix();
       hand.updateMatrix();
@@ -118,11 +125,25 @@ export function clearArms(
           if (part === 'neck') _n.transformDirection(piv.neck.matrix);
           _push.copy(_n);
         }
+        const d = wall ? wall(_a.copy(local), sh, r * WALL_R, _n) : 0;
+        if (d <= worst) return;
+        worst = d;
+        lever = far;
+        _hand.copy(local).sub(sh.position);
+        _push.copy(_n);
       };
       for (const [y, r] of HAND) test('hand', _p.set(0, y, 0.01), r);
+      if (wall) test('hand', _p.set(0, -0.36, 0.02), 0.03);
       for (const [y, r] of FORE) test('el', _p.set(0, y, 0), r);
       if (s === 'R') for (const p of props) test('hand', _p.copy(p), 0.01);
-      if (worst <= 0.002) break;
+      // Rounds can chase each other and throw the arm: the shallowest one counts, less a little for how far it went.
+      const cost = worst + 0.03 * sh.quaternion.angleTo(_raw);
+      if (cost < least) {
+        least = cost;
+        _best.copy(sh.quaternion);
+        bestBend = el.rotation.x;
+      }
+      if (worst <= 0.002 || round === ROUNDS) break;
       // The spot that is too deep goes out by as much: the elbow opens or closes, the shoulder turns.
       _want.copy(_hand).addScaledVector(_push, Math.min(0.12, worst));
       const reach = Math.max(Math.abs(upper - lever) + 0.02, Math.min(upper + lever - 0.002, _want.length()));
@@ -134,6 +155,8 @@ export function clearArms(
       _hand.set(0, -lever, 0).applyMatrix4(el.matrix).applyQuaternion(sh.quaternion).normalize();
       sh.quaternion.premultiply(_q.setFromUnitVectors(_hand, _want.normalize()));
     }
+    sh.quaternion.copy(_best);
+    el.rotation.x = bestBend;
     _q.copy(sh.quaternion).multiply(_raw.invert());
     const most = k === 1 ? Infinity : FASTEST * dt;
     const turn = own.turn.angleTo(_q);

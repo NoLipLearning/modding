@@ -14,6 +14,18 @@ export function doorSegment(def: DoorDef, angle: number): [Vec3, Vec3] {
   return [{ ...def.hinge }, b];
 }
 
+/** Whether a ray passes close enough to a door's hinge to touch the panel at any angle (quick, never misses one). */
+export function doorNearRay(def: DoorDef, ro: Vec3, rd: Vec3, max: number): boolean {
+  const hx = def.hinge.x - ro.x;
+  const hz = def.hinge.z - ro.z;
+  const flat = rd.x * rd.x + rd.z * rd.z;
+  const t = flat > 1e-12 ? Math.max(0, Math.min(max, (hx * rd.x + hz * rd.z) / flat)) : 0;
+  const dx = hx - rd.x * t;
+  const dz = hz - rd.z * t;
+  const reach = def.width + 0.05;
+  return dx * dx + dz * dz <= reach * reach;
+}
+
 function closestOnSegment(p: Vec3, a: Vec3, b: Vec3): Vec3 {
   const abx = b.x - a.x;
   const abz = b.z - a.z;
@@ -35,6 +47,8 @@ export function collideDoors(world: World, p: Vec3, r: number, barge = false): v
   const defs = world.level.doors ?? [];
   defs.forEach((def, i) => {
     if (barge && world.doors[i]!.open) return;
+    // Too far from the hinge for any part of the panel to reach.
+    if (Math.hypot(p.x - def.hinge.x, p.z - def.hinge.z) > def.width + r + THICK + 0.01) return;
     const [a, b] = doorSegment(def, world.doors[i]!.angle);
     const c = closestOnSegment(p, a, b);
     const dx = p.x - c.x;

@@ -24,7 +24,7 @@ export {
 } from './world';
 export { CRITTER_POSE, CRITTER_STRIDE, crittersLeft, crittersUp, startFlood } from './critters';
 export { findPath, navGrid, walkable } from './nav';
-export { pointAt } from './points';
+export { pointAt, STOP_CAR } from './points';
 export { pulledOut } from './acting';
 export { autoBeats, beatInfo, layBeat, layGestures, lostBeats, strokeAt } from './beats';
 export { ON_COT } from './emsPose';

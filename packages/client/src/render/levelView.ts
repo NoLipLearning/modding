@@ -3,6 +3,7 @@ import { fir } from './raccoonPlace';
 import { buildSet, type SetView } from './setKit';
 import * as THREE from 'three';
 import { groundY, hillGeometry, knollGeometry, setTerrain } from './terrain';
+import { setWalls } from './offWalls';
 import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
 import { litLevel, renderTime } from './timeOfDay';
 import { dimLit, flatShadows } from './dayLook';
@@ -79,6 +80,7 @@ export function buildLevelView(
 ): LevelView {
   setWorldAniso(maxAniso);
   setTerrain(level);
+  setWalls(level);
   // A shift set at day or dusk swaps in the town's daytime sky and light; otherwise the level's own
   // (night for the town, the story calls' own skies, where a strong "moon" is the sun).
   const time = renderTime();

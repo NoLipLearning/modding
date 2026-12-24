@@ -2,6 +2,7 @@ import { RAIL_TOP } from './render/railKit';
 import { act, performanceAt } from './render/expression';
 import { eyeState } from './render/attention';
 import * as THREE from 'three';
+import { setCarsAt, setWalls } from './render/offWalls';
 import { createDogCarry } from './render/dogCarry';
 import { createDogView, loadDog, type DogView } from './render/dogView';
 import { toonUnique } from './render/style';
@@ -644,6 +645,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         extra?.dispose();
         extra = null;
         levelData = next;
+        setWalls(next);
         if (extras && next !== onBase) {
           extra = buildLevelView(next, maxAniso, scene, look, { ...extras, parent: base.root });
           extra.setShadowMapSize(shadow);
@@ -868,6 +870,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     },
     applyFrame(f) {
       lookFrom(camera);
+      setCarsAt(f.cars);
       const shocked = (si: number) => {
         const s = f.t - (tasedAt[si] ?? Infinity);
         return s >= 0 && s < TASED_FACE;

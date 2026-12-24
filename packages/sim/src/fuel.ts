@@ -73,12 +73,12 @@ export function walled(
   const [z0, z1] = [Math.min(a.z, b.z), Math.max(a.z, b.z)];
   const near = solids(world).filter(
     (s) =>
-      /^(wall|house|building)$/.test(s.tag ?? '') &&
-      Math.abs(s.center.y - y) <= s.half.y &&
       s.center.x + s.half.x >= x0 &&
       s.center.x - s.half.x <= x1 &&
       s.center.z + s.half.z >= z0 &&
-      s.center.z - s.half.z <= z1,
+      s.center.z - s.half.z <= z1 &&
+      Math.abs(s.center.y - y) <= s.half.y &&
+      /^(wall|house|building)$/.test(s.tag ?? ''),
   );
   if (!near.length) return false;
   const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.08));

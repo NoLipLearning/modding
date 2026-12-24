@@ -114,7 +114,10 @@ function dropPushIntoWall(o: { pos: Vec3; vel: Vec3 }, moved: { x: number; z: nu
 
 /** Pushes a point out of every solid footprint (circle vs. axis-aligned box) and clamps to level bounds. */
 export function collide(p: Vec3, r: number, solids: readonly Aabb2[], bounds: Aabb2): void {
+  const far = r + 1e-6;
   for (const s of solids) {
+    // Most of the town is nowhere near.
+    if (p.x < s.minX - far || p.x > s.maxX + far || p.z < s.minZ - far || p.z > s.maxZ + far) continue;
     const nx = clamp(p.x, s.minX, s.maxX);
     const nz = clamp(p.z, s.minZ, s.maxZ);
     const dx = p.x - nx;

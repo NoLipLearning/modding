@@ -2,11 +2,11 @@ import { HANDLER, bodyOf } from './bodies';
 import { crewPose } from './fireCrewPose';
 import { dot, heightAt, normalize, sub, type AnimalPart, type Level, type Vec3, type Zone } from '@ci/shared';
 import { geometryNow } from './stopCar';
-import { boxesNearRay } from './colliderGrid';
+import { anyBoxNearRay, boxesNearRay } from './colliderGrid';
 import { CRITTER_TAG, type Critter } from './critters';
 import { DOG, RACCOON, hitAnimal, type Stance } from './animalShape';
 import { DOG_SIZE, K9_TAG, dogStance } from './k9Hurt';
-import { doorSegment } from './doors';
+import { doorNearRay, doorSegment } from './doors';
 import { partLost } from './limbs';
 import { tripping } from './trip';
 import { applyT, forwardKinematics, hitVolumes, POSES, type Skeleton } from './skeleton';
@@ -87,6 +87,30 @@ export function rayBox(ro: Vec3, rd: Vec3, c: Vec3, h: Vec3): { t: number; n: Ve
   return tmin >= 0 ? { t: tmin, n } : null;
 }
 
+/** `rayBox` when only the distance matters (sight lines): the same sums, nothing made. -1 is a miss. */
+function rayBoxDist(ro: Vec3, rd: Vec3, c: Vec3, h: Vec3): number {
+  let tmin = -Infinity;
+  let tmax = Infinity;
+  for (let k = 0; k < 3; k++) {
+    const o = k === 0 ? ro.x : k === 1 ? ro.y : ro.z;
+    const d = k === 0 ? rd.x : k === 1 ? rd.y : rd.z;
+    const m = k === 0 ? c.x : k === 1 ? c.y : c.z;
+    const e = k === 0 ? h.x : k === 1 ? h.y : h.z;
+    const lo = m - e;
+    const hi = m + e;
+    if (Math.abs(d) < 1e-12) {
+      if (o < lo || o > hi) return -1;
+      continue;
+    }
+    const a = (lo - o) / d;
+    const b = (hi - o) / d;
+    tmin = Math.max(tmin, Math.min(a, b));
+    tmax = Math.min(tmax, Math.max(a, b));
+    if (tmin > tmax) return -1;
+  }
+  return tmin >= 0 ? tmin : -1;
+}
+
 /** The driver's body: ragdoll frames while ragdolled, else the animated pose. */
 export function driverSkeleton(world: World): Skeleton {
   return suspectSkeleton(world.driver);
@@ -129,8 +153,41 @@ export function lineOfSight(world: World, from: Vec3, to: Vec3): boolean {
   const d = sub(to, from);
   const dist = Math.hypot(d.x, d.y, d.z);
   if (dist < 1e-6) return true;
-  const hit = raycast(world, from, d, dist, { driver: false, civilians: false });
-  return !hit || hit.dist >= dist - 0.05;
+  // What `raycast` finds without people in it, but it stops at the first thing in the way: this runs
+  // hundreds of times a tick (what the bodycam has seen of every room), and most looks end at a wall.
+  const rd = normalize(d);
+  const limit = dist - 0.05;
+  let best = Infinity;
+  const solid = geometryNow(world).colliders;
+  const wall = anyBoxNearRay(solid, from, rd, dist, (i) => {
+    const c = solid[i]!;
+    const t = rayBoxDist(from, rd, c.center, c.half);
+    if (t >= 0 && t <= dist && t < best) best = t;
+    return best < limit;
+  });
+  if (wall) return false;
+  const doors = world.level.doors ?? [];
+  for (let i = 0; i < doors.length; i++) {
+    const def = doors[i]!;
+    if (def.kind === 'gate' || !doorNearRay(def, from, rd, dist)) continue;
+    const [a, b] = doorSegment(def, world.doors[i]?.angle ?? 0);
+    const r = rayPanel(from, rd, a, b, DOOR_HEIGHT);
+    if (r && r.t <= dist && r.t < best) best = r.t;
+    if (best < limit) return false;
+  }
+  if (world.level.terrain) {
+    const t = rayHill(world.level, from, rd, Math.min(dist, best));
+    if (t >= 0) best = t;
+  } else if (rd.y < -1e-9) {
+    const t = -from.y / rd.y;
+    if (t >= 0 && t <= dist && t < best) best = t;
+  }
+  if (best < limit) return false;
+  if (world.level.hills?.length) {
+    const t = rayHumps(world.level, from, rd, Math.min(dist, best));
+    if (t >= 0) best = t;
+  }
+  return best >= limit;
 }
 
 /** Which way the ground faces at a point of a level with hills. */
@@ -171,22 +228,27 @@ function rayHill(level: Level, origin: Vec3, rd: Vec3, max: number, from = 0): n
  */
 function rayHumps(level: Level, origin: Vec3, rd: Vec3, max: number): number {
   let best = -1;
-  const top = level.hills!.reduce((n, k) => n + k.h, 0);
+  let top = 0;
+  for (const k of level.hills!) top += k.h;
+  // Over the top of all of them from end to end, like most looks from one head to another.
+  if (Math.min(origin.y, origin.y + rd.y * max) > top + 1e-6) return -1;
   for (const k of level.hills!) {
     let a = 0;
     let b = best < 0 ? max : best;
-    const slab = (o: number, d: number, lo: number, hi: number) => {
+    for (let axis = 0; axis < 3 && a < b; axis++) {
+      const o = axis === 0 ? origin.x : axis === 1 ? origin.z : origin.y;
+      const d = axis === 0 ? rd.x : axis === 1 ? rd.z : rd.y;
+      const lo = axis === 0 ? k.x - k.rx : axis === 1 ? k.z - k.rz : -0.01;
+      const hi = axis === 0 ? k.x + k.rx : axis === 1 ? k.z + k.rz : top;
       if (Math.abs(d) < 1e-9) {
         if (o < lo || o > hi) b = -1;
-        return;
+        continue;
       }
-      const [p, q] = [(lo - o) / d, (hi - o) / d];
+      const p = (lo - o) / d;
+      const q = (hi - o) / d;
       a = Math.max(a, Math.min(p, q));
       b = Math.min(b, Math.max(p, q));
-    };
-    slab(origin.x, rd.x, k.x - k.rx, k.x + k.rx);
-    slab(origin.z, rd.z, k.z - k.rz, k.z + k.rz);
-    slab(origin.y, rd.y, -0.01, top);
+    }
     if (a >= b) continue;
     const t = rayHill(level, origin, rd, b, a);
     if (t >= 0 && (best < 0 || t < best)) best = t;
@@ -367,6 +429,7 @@ export function raycast(
   }
   (world.level.doors ?? []).forEach((def, i) => {
     if (def.kind === 'gate') return; // bars: sight and bullets pass
+    if (!doorNearRay(def, origin, rd, maxDist)) return;
     const [a, b] = doorSegment(def, world.doors[i]?.angle ?? 0);
     const r = rayPanel(origin, rd, a, b, DOOR_HEIGHT);
     if (!r || r.t > maxDist || (best && r.t >= best.dist)) return;
