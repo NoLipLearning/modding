@@ -153,8 +153,8 @@ export function createCarViews(scene: THREE.Scene) {
         // The body pitches, leans and bobs with the driving (gentler around you in the seat, so
         // the cabin doesn't swing through the camera).
         const m = stepMotion((l.motion ??= newMotion()), c, t);
-        const seated = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 1.3;
-        const sway = c.engine ? 0.5 : c.ambulance ? 0.8 : seated ? 0.45 : 1;
+        const seated = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < (c.ambulance ? 1.5 : 1.3);
+        const sway = c.engine ? 0.5 : seated ? 0.45 : c.ambulance ? 0.8 : 1;
         l.tyres = skids.track(c, skidding(m, c.speed), l.tyres ?? null);
         const sits = carSits(c.pos, c.yaw);
         l.view.group.position.set(
@@ -170,6 +170,7 @@ export function createCarViews(scene: THREE.Scene) {
         );
         if (l.beacon) l.beacon.emissiveIntensity = 0.4 + 9 * Math.max(0, Math.sin(t * 7)) ** 3;
         if (l.view.rearDoor) l.view.rearDoor.rotation.y = c.rear ?? 0;
+        l.view.openBack?.(c.rear ?? 0);
         const tr = l.view.trunk;
         if (tr) {
           // Up fast, a moment's hold, then down (TRUNK_OPEN_S seconds in all, as the sim has it).
@@ -184,13 +185,12 @@ export function createCarViews(scene: THREE.Scene) {
         const b = c.lights && ph >= 0.5 && on ? 1 : 0;
         // Seen from the driver's seat the bar is on the roof above you: it tints the cabin, it
         // doesn't flood it.
-        const inside = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 1.3;
         // Stood at the SUV's open door, the bar mustn't paint the face you are talking to.
         const atDoor = !!c.rear && !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 4;
-        const k = inside ? 0.2 : atDoor ? 0.12 : 1;
+        const k = seated ? 0.2 : atDoor ? 0.12 : 1;
         if (l.red) l.red.intensity = r * 80 * k;
         if (l.blue) l.blue.intensity = b * 95 * k;
-        if (l.cabin) l.cabin.intensity = inside ? 1.3 : 0;
+        if (l.cabin) l.cabin.intensity = seated ? 1.3 : 0;
         if (l.view.lightMats && c.ambulance) {
           // Red and white, out of step with the police bars.
           const fast = Math.sin(t * 31) > 0;

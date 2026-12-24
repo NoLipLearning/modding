@@ -1,3 +1,4 @@
+import { emsFrame } from './ems';
 import { HANDLER, bodyFrame } from './bodies';
 import { reelFrame } from './carHit';
 import { fleetFrame } from './fleet';
@@ -89,6 +90,7 @@ function officerFrame(world: World, o: Officer): Frame['officer'] {
     hp: o.hp,
     lean: o.lean,
     ...(o.seated ? { seated: true } : {}),
+    ...(o.seated && o.perch ? { perch: o.perch } : {}),
     ...(o.down ? { lying: true } : {}),
     ...bodyFrame(world, `officer:${world.officers.indexOf(o)}`),
     ...(o.longGun ? { lg: o.longGun.id } : {}),
@@ -325,6 +327,7 @@ export function recordFrame(world: World): void {
             ...(c.window !== undefined ? { stopped: true, window: c.window } : {}),
             ...(c.hirail ? { hirail: true } : {}),
             ...(c.suv ? { suv: true, rear: c.rear ?? 0 } : {}),
+            ...(c.ambulance && c.rear ? { rear: c.rear } : {}),
             ...(c.trunkAt !== undefined ? { trunkAt: c.trunkAt } : {}),
             ...(c.police && !c.ambulance ? { strips: stripsIn(c) } : {}),
           })),
@@ -345,6 +348,7 @@ export function recordFrame(world: World): void {
               phase: w.phase,
               ...(w.down ? { down: true } : {}),
               ...(pose ? { pose } : {}),
+              ...(w.ride !== undefined ? { ride: w.ride } : {}),
               ...bodyFrame(world, `walker:${i}`),
             };
           }),
@@ -383,29 +387,13 @@ export function recordFrame(world: World): void {
       : {}),
     ...(world.fires?.length ? { fires: fireFrame(world) } : {}),
     ...(world.fireLines?.length ? { fireLines: lineFrame(world) } : {}),
-    ...(world.fireCrew && world.fireCrew.phase !== 'gone'
+    // (Whoever was shot is still lying there after the engine has left without them.)
+    ...(world.fireCrew &&
+    (world.fireCrew.phase !== 'gone' || world.fireCrew.men.some((m) => !m.gone && m.act === 'down'))
       ? { fireCrew: crewFrame(world, world.fireCrew) }
       : {}),
     ...(others ? { acting: others } : {}),
-    ...(world.ems && world.ems.medics.length
-      ? {
-          ems: {
-            medics: world.ems.medics
-              .map((m, i) => ({ m, i }))
-              .filter(({ m }) => !m.gone)
-              .map(({ m, i }) => ({
-                pos: { ...m.pos },
-                yaw: m.yaw,
-                pose: m.pose.slice(),
-                ...(m.down ? { down: true } : {}),
-                ...bodyFrame(world, `medic:${i}`),
-              })),
-            gurney: world.ems.gurney.visible
-              ? { pos: { ...world.ems.gurney.pos }, yaw: world.ems.gurney.yaw }
-              : null,
-          },
-        }
-      : {}),
+    ...(world.ems && world.ems.medics.length ? { ems: emsFrame(world, world.ems) } : {}),
   });
 }
 

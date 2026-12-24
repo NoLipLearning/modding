@@ -22,6 +22,9 @@ const ALLOWED = new Set([
   'FIRE_CREW',
   'FIRE_SEX',
   'crewPose',
+  // Read-only: the pose of somebody belted onto the stretcher, and where a car's doors are.
+  'ON_COT',
+  'doorsOf',
   // Read-only: how far a fire's smoke reaches.
   'smokeReach',
   'THROW_AT',
@@ -265,6 +268,7 @@ const PREVIEW_ONLY: Record<string, string[]> = {
   '../src/preview/fire.ts': ['lightFire', 'doomCrew'],
   '../src/preview/carHit.ts': ['lightFire', 'issueCommand', 'carBlocked'],
   '../src/preview/others.ts': ['stepAll', 'lightFire', 'issueCommand'],
+  '../src/preview/medics.ts': ['issueCommand', 'stagePatient'],
   // The staged menu films: poses it makes itself, no world.
   '../src/preview/menuFilm.ts': ['POSE_KEYS', 'pose'],
 };

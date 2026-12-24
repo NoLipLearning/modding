@@ -1,41 +1,74 @@
-import type { Sex, Vec3 } from '@ci/shared';
+import { wrapAngle, type Sex, type Vec3 } from '@ci/shared';
 import { pointAt } from './points';
-import { ahead, GURNEY_REACH, standable, towards } from './emsCrew';
+import { ahead, clearance, GURNEY_REACH, standable, towards } from './emsCrew';
 import type { EmsCall } from './ems';
-import type { Civilian, Driver, DriverState, World } from './types';
+import { P } from './ragdoll/body';
+import { startRagdoll } from './ragdoll/control';
+import { CAR_HALF } from './vehicle';
+import type { Civilian, Driver, DriverState, Vehicle, World } from './types';
 
-/** Who the ambulance crew (see `ems.ts`) has come for, where he is, and whether they can go to him. */
+/**
+ * Who the ambulance crew (see `ems.ts`) has come for, where they are, and whether the crew can go to them.
+ * Anybody can be a patient, by the id everything else knows them by: 'driver', 'extra1', a bystander's id,
+ * 'walker:3', 'fire:2' or 'officer:1'.
+ */
 
 const LYING: readonly DriverState[] = ['down', 'prone', 'cuffed', 'tased'];
 const SUBDUED: readonly DriverState[] = ['down', 'prone', 'cuffed', 'tased', 'kneeling'];
 
-/** The medics have seen to the main suspect (he stops getting worse; an overdose comes round). */
-export const emsCared = (world: World): boolean =>
-  world.si === 0 && !!world.ems?.outcome && world.ems.patient === 'driver';
+/** Everybody the crew has seen to, this one included. */
+const cared = (world: World, id: string): boolean =>
+  !!world.ems && (world.ems.seen.includes(id) || (world.ems.patient === id && !!world.ems.outcome));
+/** The medics have seen to the suspect whose turn it is (he stops getting worse; an overdose comes round). */
+export const emsCared = (world: World): boolean => cared(world, world.si ? `extra${world.si}` : 'driver');
 
-/** Who the crew sees to: a hurt or dead suspect, else a bystander who was shot or beaten, else the suspect. */
-export function pickPatient(world: World): string {
-  const d = world.driver;
-  if (
-    d.hp <= 0 ||
-    d.wounded ||
+/** The suspect with this id, outside anybody's turn. */
+export function suspectOf(world: World, id: string | null): Driver | undefined {
+  if (id === 'driver') return world.driver;
+  const n = /^extra(\d+)$/.exec(id ?? '');
+  return n ? world.extras[Number(n[1]) - 1] : undefined;
+}
+export const civOf = (world: World, id: string | null): Civilian | undefined =>
+  id ? world.civilians.find((c) => c.id === id) : undefined;
+/** `walker:3` and the like: the one with that number in a list. */
+const nth = <T>(id: string | null, kind: string, list: readonly T[] | undefined): T | undefined =>
+  id?.startsWith(`${kind}:`) ? list?.[Number(id.slice(kind.length + 1))] : undefined;
+export const walkerOf = (world: World, id: string | null) => nth(id, 'walker', world.walkers);
+export const firemanOf = (world: World, id: string | null) => nth(id, 'fire', world.fireCrew?.men);
+export const officerOf = (world: World, id: string | null) => nth(id, 'officer', world.officers);
+
+const badly = (world: World, d: Driver): boolean =>
+  !d.escaped &&
+  (d.wounded ||
     d.hp < 100 ||
     d.slump === 'overdose' ||
-    world.incident.roles.driver.startsDown
-  )
-    return 'driver';
-  const shot = world.civilians.find((c) => c.state === 'down');
-  if (shot) return shot.id;
-  const hit = [...world.events].reverse().find((x) => x.type === 'brawlHit');
-  if (hit && hit.type === 'brawlHit') {
-    const c = world.civilians.find((x) => x.id === hit.id);
-    if (c && c.state !== 'gone') return c.id;
-  }
-  return 'driver';
-}
+    (d === world.driver && !!world.incident.roles.driver.startsDown));
 
-export const civOf = (world: World, id: string | null): Civilian | undefined =>
-  id && id !== 'driver' ? world.civilians.find((c) => c.id === id) : undefined;
+/** Only tased or winded: they get to their feet by themselves. */
+const getsUp = (world: World, id: string): boolean => world.bodies?.[id]?.upAt !== undefined;
+
+/**
+ * Who the crew goes to next: an officer who is down, then whoever is hurt and alive, then somebody who was
+ * hit in a fight, and the dead last. Null when nobody (else) needs them.
+ */
+export function pickPatient(world: World, seen: readonly string[] = []): string | null {
+  const suspects = [world.driver, ...world.extras].map((d, i) => ({ d, id: i ? `extra${i}` : 'driver' }));
+  const left = (id: string) => !seen.includes(id);
+  const fire = world.fireCrew?.men ?? [];
+  const hit = world.events.filter((x) => x.type === 'brawlHit').at(-1);
+  const beaten = hit?.type === 'brawlHit' ? civOf(world, hit.id) : undefined;
+  const order = [
+    ...world.officers.flatMap((o, i) => (o.down && !o.down.tased && !o.down.winded ? [`officer:${i}`] : [])),
+    ...suspects.flatMap(({ d, id }) => (d.hp > 0 && badly(world, d) ? [id] : [])),
+    ...world.civilians.flatMap((c) => (c.state === 'down' && c.hp > 0 ? [c.id] : [])),
+    ...world.walkers.flatMap((w, i) => (w.down && !getsUp(world, `walker:${i}`) ? [`walker:${i}`] : [])),
+    ...fire.flatMap((m, i) => (m.act === 'down' && !m.gone ? [`fire:${i}`] : [])),
+    ...(beaten && beaten.state !== 'gone' && beaten.state !== 'down' ? [beaten.id] : []),
+    ...suspects.flatMap(({ d, id }) => (d.hp <= 0 && !d.escaped ? [id] : [])),
+    ...world.civilians.flatMap((c) => (c.state === 'down' && c.hp <= 0 ? [c.id] : [])),
+  ];
+  return order.find(left) ?? null;
+}
 
 /** Man or woman, so the crew says "he" or "she" about the right person. */
 export function sexOf(world: World, id: string): Sex | undefined {
@@ -45,24 +78,89 @@ export function sexOf(world: World, id: string): Sex | undefined {
 }
 
 export function patientPos(world: World, id: string | null): Vec3 {
-  return civOf(world, id)?.pos ?? world.driver.pos;
+  return (
+    suspectOf(world, id) ??
+    civOf(world, id) ??
+    walkerOf(world, id) ??
+    firemanOf(world, id) ??
+    officerOf(world, id) ??
+    world.driver
+  ).pos;
 }
 
 /** The patient is lying on the ground (rather than standing, kneeling or in a car). */
 export function lying(world: World, id: string | null): boolean {
+  const d = suspectOf(world, id);
+  if (d) return !!d.ragdoll || LYING.includes(d.state);
   const c = civOf(world, id);
-  if (c) return c.state === 'down';
-  const d = world.driver;
-  return !!d.ragdoll || LYING.includes(d.state);
+  return c ? c.state === 'down' : true;
 }
 
-/** Which way his head points from his hips, lying down. */
-export function headDir(world: World, id: string | null): number {
-  const c = civOf(world, id);
-  if (c) return c.yaw + Math.PI; // face up: the head is behind the hips
+export const deadNow = (world: World, id: string | null): boolean =>
+  ((suspectOf(world, id) ?? civOf(world, id))?.hp ?? 1) <= 0;
+
+/**
+ * Metres before the ambulance would be on top of somebody lying in the road (`dir` 1 forward, -1 back).
+ * `clearOfPeople` only knows about the ones on their feet, and it drove off over the man it had just covered.
+ */
+export function clearOfBodies(world: World, car: Vehicle, dir: 1 | -1): number {
+  const ids = [
+    ...[world.driver, ...world.extras].flatMap((d, i) =>
+      d.state === 'in_car' || d.escaped ? [] : [i ? `extra${i}` : 'driver'],
+    ),
+    ...world.civilians.flatMap((c) => (c.state === 'down' ? [c.id] : [])),
+    ...world.walkers.flatMap((w, i) => (w.down ? [`walker:${i}`] : [])),
+    ...world.officers.flatMap((o, i) => (o.down ? [`officer:${i}`] : [])),
+    ...(world.fireCrew?.men ?? []).flatMap((m, i) => (m.act === 'down' && !m.gone ? [`fire:${i}`] : [])),
+  ];
+  const [s, c] = [Math.sin(car.yaw), Math.cos(car.yaw)];
+  const half = car.half ?? CAR_HALF;
+  let clear = Infinity;
+  for (const id of ids) {
+    if (world.ems?.taken.includes(id) || !lying(world, id)) continue;
+    const p = patientPos(world, id);
+    const [dx, dz] = [p.x - car.pos.x, p.z - car.pos.z];
+    const along = (dx * s + dz * c) * dir;
+    if (along > 0 && Math.abs(dx * c - dz * s) < half.x + BODY_R)
+      clear = Math.min(clear, along - half.z - BODY_R);
+  }
+  return Math.max(0, clear);
+}
+/** Someone lying down reaches about this far from their hips (m). */
+const BODY_R = 0.8;
+
+/**
+ * For looking at the crew at work in the preview (and never in a game): the driver out of his car, then in
+ * the road in some state or other with the officer a few steps off.
+ */
+export function stagePatient(world: World, what: 'out' | 'hurt' | 'dead' | 'fine' | 'od'): void {
   const d = world.driver;
-  if (d.ragdoll) return d.yaw;
-  return d.state === 'down' ? d.yaw + Math.PI : d.yaw; // face down (prone, cuffed): head ahead
+  if (what === 'out') {
+    d.exitAt = 0;
+    return;
+  }
+  if (what !== 'od') d.pos = { x: d.pos.x + 2.4, y: 0, z: d.pos.z - 1 };
+  world.officer.pos = { x: d.pos.x + 3, y: 0, z: d.pos.z - 2 };
+  // Down the way anybody really goes down: limp.
+  d.prevPos = { ...d.pos };
+  if (what === 'hurt' || what === 'dead') startRagdoll(world, 'shot');
+  if (what === 'hurt') Object.assign(d, { state: 'down', wounded: true, hp: 70 });
+  if (what === 'dead') Object.assign(d, { state: 'down', wounded: true, hp: 0 });
+}
+
+/** Which way their head points from their hips, lying down. */
+export function headDir(world: World, id: string | null): number {
+  const d = suspectOf(world, id);
+  const rd = d ? d.ragdoll : id ? world.bodies?.[id]?.rd : undefined;
+  if (rd) {
+    const at = (p: number) => ({ x: rd.pos[p * 3]!, y: 0, z: rd.pos[p * 3 + 2]! });
+    return towards(at(P.pelvis), at(P.head));
+  }
+  if (d) return d.state === 'down' ? d.yaw + Math.PI : d.yaw; // face down (prone, cuffed): head ahead
+  const o = officerOf(world, id);
+  if (o) return o.yaw; // officers face the other way round from everyone else
+  const x = civOf(world, id) ?? walkerOf(world, id) ?? firemanOf(world, id);
+  return (x?.yaw ?? 0) + Math.PI; // face up: the head is behind the hips
 }
 
 /** Somebody on the call could still hurt the crew: armed, running, fighting, or meaning to. */
@@ -73,52 +171,128 @@ function threat(x: Driver): boolean {
   return x.intent === 'fight' && !SUBDUED.includes(x.state) && !(x.state === 'in_car' && x.slump);
 }
 
+/** Whoever they have come for has got up, or means to do something else: there is nobody to treat. */
+export function upAgain(world: World, id: string | null): boolean {
+  const o = officerOf(world, id);
+  if (o) return !o.down;
+  const w = walkerOf(world, id);
+  if (w) return !w.down;
+  const m = firemanOf(world, id);
+  if (m) return m.act !== 'down';
+  const d = suspectOf(world, id);
+  if (d) return threat(d);
+  return civOf(world, id)?.state === 'gone';
+}
+
 /** The medics come in only once nobody is a danger and nobody has fired for a few seconds. */
 export function sceneSafe(world: World): boolean {
   if (world.events.some((x) => x.type === 'shot' && world.t - x.t < 8)) return false;
   return ![world.driver, ...world.extras].some(threat);
 }
 
-/** Where each medic stands to see to the patient, and the way the gurney points beside him. */
-export function stations(
-  world: World,
-  e: EmsCall,
-): { treat: Vec3; push: Vec3; treatFace: number; gurneyYaw: number } {
+/** They are on the stretcher: put there, `up` metres off the ground, in this pose. */
+export function layOn(world: World, id: string, at: Vec3, up: number, yaw: number, pose: number[]): void {
+  const pos = { x: at.x, y: at.y + up, z: at.z };
+  if (world.ems) world.ems.lifted = up;
+  const d = suspectOf(world, id) ?? civOf(world, id);
+  if (d) {
+    d.pos = pos;
+    d.yaw = yaw;
+    d.pose = pose.slice();
+    d.blend = pose.slice();
+    return;
+  }
+  const w = walkerOf(world, id) ?? firemanOf(world, id);
+  if (!w) return;
+  w.pos = { ...at };
+  w.yaw = yaw;
+  w.ride = up;
+}
+/** Out of sight: where the patient is kept once the doors of the ambulance are shut. */
+export const HIDDEN_Y = -20;
+export function takeAway(world: World, id: string, at: Vec3): void {
+  const c = civOf(world, id);
+  if (c) c.state = 'gone';
+  const m = firemanOf(world, id);
+  if (m) m.gone = true;
+  const d = suspectOf(world, id);
+  if (d) d.pos = { ...at, y: HIDDEN_Y };
+  const w = walkerOf(world, id);
+  if (w) w.ride = HIDDEN_Y;
+}
+
+/** Where each medic goes to see to the patient, and the way the gurney points beside them (its head end first). */
+export type Stations = {
+  /** The one who treats: beside the chest, or in front of somebody standing. */
+  treat: Vec3;
+  treatFace: number;
+  /** The one with the gurney. */
+  push: Vec3;
+  gurneyYaw: number;
+  /** The way the patient's head points. */
+  head: number;
+};
+/** Room to stand there: no wall, and no car nearer than `room`. */
+const free = (world: World, p: Vec3, room: number): boolean =>
+  standable(world, p) && world.cars.every((c) => clearance(c, p) > room);
+export function stations(world: World, e: EmsCall): Stations {
   const p = patientPos(world, e.patient);
   const toBase = towards(p, e.base);
-  const d = world.driver;
-  if (!civOf(world, e.patient) && d.state === 'in_car') {
-    const door = pointAt(world, 'driverDoor') ?? ahead(p, toBase, 1.2);
+  const d = suspectOf(world, e.patient);
+  if (d?.state === 'in_car') {
+    const door = (d === world.driver && pointAt(world, 'driverDoor')) || ahead(p, toBase, 1.2);
     const back = towards(door, e.base);
     return {
       treat: door,
       push: ahead(door, back, 3.2),
       treatFace: towards(door, p),
       gurneyYaw: back + Math.PI,
+      head: back,
     };
   }
   if (lying(world, e.patient)) {
-    const head = headDir(world, e.patient);
-    // The gurney goes alongside him, on the side the crew came from, and the first medic kneels
-    // across him; against a wall or a car, the medic kneels on the gurney's side instead.
+    const head = wrapAngle(headDir(world, e.patient));
+    // The gurney goes alongside, on the side the crew came from, and the first medic kneels across the
+    // patient; against a wall or a car, the medic kneels on the gurney's side instead.
     let near = head + Math.PI / 2;
     if (Math.cos(near - toBase) < 0) near += Math.PI;
     const layouts = [
-      { perp: near, gap: 1.05, kneel: -0.7 },
-      { perp: near + Math.PI, gap: 1.05, kneel: -0.7 },
-      { perp: near, gap: 1.7, kneel: 0.65 },
-      { perp: near + Math.PI, gap: 1.7, kneel: 0.65 },
+      { perp: near, gap: 1.05, kneel: -0.62 },
+      { perp: near + Math.PI, gap: 1.05, kneel: -0.62 },
+      { perp: near, gap: 1.7, kneel: 0.62 },
+      { perp: near + Math.PI, gap: 1.7, kneel: 0.62 },
     ];
     for (const l of layouts) {
       const g = ahead(p, l.perp, l.gap);
-      const push = ahead(g, head, GURNEY_REACH);
-      const treat = ahead(p, l.perp, l.kneel);
-      if (standable(world, g) && standable(world, push) && standable(world, treat))
-        return { treat, push, treatFace: towards(treat, p), gurneyYaw: head + Math.PI };
+      const push = ahead(g, head, -GURNEY_REACH);
+      // Level with the chest, not the hips.
+      const treat = ahead(ahead(p, l.perp, l.kneel), head, 0.3);
+      if (free(world, g, 0.35) && free(world, push, 0.3) && free(world, treat, 0.1))
+        return { treat, push, treatFace: head + Math.PI / 2 + (Math.sin(l.perp - head) * l.kneel > 0 ? Math.PI : 0), gurneyYaw: head, head }; // prettier-ignore
     }
+    // Wedged in somewhere: from whichever side there is room, and the stretcher as near as it will go.
+    const round = [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5, Math.PI].map((r) => toBase + r);
+    const treat = ahead(p, round.find((r) => free(world, ahead(p, r, 0.62), 0.1)) ?? toBase, 0.62);
+    const spot = round
+      .flatMap((r) => [3.4, 2.7].map((far) => ({ r, far })))
+      .find(
+        ({ r, far }) =>
+          free(world, ahead(p, r, far), 0.3) && free(world, ahead(p, r, far - GURNEY_REACH), 0.35),
+      ) ?? { r: toBase, far: 3.4 };
+    return { treat, push: ahead(p, spot.r, spot.far), treatFace: towards(treat, p), gurneyYaw: spot.r + Math.PI, head }; // prettier-ignore
   }
-  // Standing (or nowhere to lay the gurney beside him): they come at him from the way in.
-  const treat = ahead(p, toBase, 0.8);
-  const push = ahead(p, toBase, 3.2);
-  return { treat, push, treatFace: toBase + Math.PI, gurneyYaw: toBase + Math.PI };
+  // Standing: round to where they can look them in the eye; or, with no room there, from the way in.
+  const yaw = (suspectOf(world, e.patient) ?? civOf(world, e.patient) ?? walkerOf(world, e.patient))?.yaw;
+  const side =
+    yaw === undefined
+      ? undefined
+      : [0, 0.5, -0.5].map((r) => yaw + r).find((r) => free(world, ahead(p, r, 0.8), 0.15));
+  const from = side ?? toBase;
+  return {
+    treat: ahead(p, from, 0.8),
+    push: ahead(p, toBase, 3.2),
+    treatFace: from + Math.PI,
+    gurneyYaw: toBase + Math.PI,
+    head: toBase,
+  };
 }
