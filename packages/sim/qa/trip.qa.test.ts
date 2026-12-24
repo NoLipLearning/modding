@@ -78,7 +78,10 @@ describe('the powder at the grill', () => {
     const plain = hitVolumes(skel);
     const big = hitVolumes(skel, true);
     expect(big[0]!.r).toBeGreaterThan(plain[0]!.r * 1.3);
-    expect(big.slice(1)).toEqual(plain.slice(1));
+    // The edge of the head (`rim`) grows with it.
+    const rest = (v: typeof plain) => v.slice(1).filter((h) => !h.rim);
+    expect(rest(big)).toEqual(rest(plain));
+    expect(rest(big)).toHaveLength(plain.length - 2);
   });
 
   test('no other call has any', () => {

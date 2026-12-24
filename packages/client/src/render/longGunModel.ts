@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import type { LongGunId } from '@ci/sim';
-import { Bag, mats } from './weaponModels';
+import { toon } from './style';
+import { GRIP } from './weaponModels';
+import { buildWorldLongGun } from './worldLongGuns';
 
 /**
- * Placeholder chest-cam long guns (L2): a simple faceted shotgun, beanbag gun and rifle, held by the
- * same right-hand grip as the pistol so the hands line up. The barrel points down -z, the stock runs
- * back toward the shoulder. Real models and firing come with L3 to L5; this only shows what is carried.
+ * The long guns in the officer's own hands: the same ones everybody else carries (worldLongGuns.ts), moved so
+ * that their grip is where the pistol's is, and lit a little from inside like the other tools in view. Until
+ * Dec 24 this was a plain black block. The left hand goes under the front (`FORE_END`, handGrips.ts).
  */
 export type LongGunParts = {
   group: THREE.Group;
@@ -13,28 +15,31 @@ export type LongGunParts = {
   look(id: LongGunId | undefined): void;
 };
 
+/** Lit from inside, light wood comes out as orange as the beanbag gun, and the two must never be mixed up. */
+const DARKER: Record<number, number> = { 0x9a5a2c: 0x4e2f1a };
+/** From the grip of the guns in other people's hands (worldLongGuns.ts) to the one in his. */
+const SHIFT = [0, GRIP.y + 0.1, GRIP.z - 0.03] as const;
+/** The middle of what the left hand holds, the pump or the rifle's fore-end, and how thick it is. */
+export const FORE_END = { at: [0, SHIFT[1] - 0.042, SHIFT[2] - 0.27] as const, r: 0.033 };
+
 export function buildLongGuns(): LongGunParts {
-  const M = mats();
   const group = new THREE.Group();
+  group.position.set(...SHIFT);
   const models = new Map<LongGunId, THREE.Group>();
-  const make = (furniture: THREE.Material, barrel: number, mag: boolean): THREE.Group => {
-    const g = new THREE.Group();
-    const b = new Bag();
-    // Receiver just above the grip, barrel forward, stock back, pistol grip under the hand.
-    b.box(0.045, 0.06, 0.2, M.black, 0, 0.0, -0.02);
-    b.box(0.022, 0.022, barrel, M.dark, 0, 0.012, -0.12 - barrel / 2, 0, 0, 0, 0.006);
-    b.box(0.05, 0.045, 0.22, furniture, 0, -0.03, -0.2);
-    b.box(0.04, 0.07, 0.26, furniture, 0, -0.02, 0.2, 0.12);
-    b.box(0.032, 0.085, 0.04, furniture, 0, -0.06, 0.05, -0.25);
-    if (mag) b.box(0.03, 0.1, 0.05, M.black, 0, -0.07, -0.05, 0.15);
-    b.build(g);
+  for (const id of ['beanbag', 'shotgun', 'rifle'] as const) {
+    const g = buildWorldLongGun(id);
+    g.traverse((o) => {
+      const m = o as THREE.Mesh<THREE.BufferGeometry, THREE.MeshToonMaterial>;
+      if (!m.isMesh) return;
+      const was = m.material.color.getHex();
+      const hex = DARKER[was] ?? was;
+      m.material = toon(hex, { raw: true, emissive: hex, emissiveIntensity: 0.32 });
+      m.frustumCulled = false;
+    });
+    models.set(id, g);
     group.add(g);
-    return g;
-  };
-  models.set('beanbag', make(M.orange, 0.42, false));
-  models.set('shotgun', make(M.black, 0.42, false));
-  models.set('rifle', make(M.frame, 0.36, true));
-  const muzzle = new THREE.Vector3(0, 0.012, -0.6);
+  }
+  const muzzle = new THREE.Vector3(0, -0.01, -0.52);
   const look = (id: LongGunId | undefined) => {
     for (const [k, g] of models) g.visible = k === (id ?? 'shotgun');
   };

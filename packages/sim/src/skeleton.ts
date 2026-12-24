@@ -47,6 +47,11 @@ export const RIG = {
   /** Head centre above the neck joint. */
   headY: 0.34,
 } as const;
+/**
+ * How big hands are, as a share of the size the chunky body first had (Eric, Dec 24: too big, "15% smaller").
+ * The drawn hand, what it holds, how it keeps off things and where it can be shot all follow this one number.
+ */
+export const HAND_SIZE = 0.85;
 /** Height in metres of the middle of a standing person's chest, and of the head: where to aim and look. */
 export const CHEST_Y = 0.82;
 export const HEAD_Y = 1.3;
@@ -75,6 +80,19 @@ export const CAR_SEAT = 0.49;
 export const CAR_HIPS = seatHips(CAR_SEAT);
 /** In a car: heels on the floor of the footwell (`FOOTWELL` in the client's carShapes.ts), soles on the pedals. */
 export const CAR_LEGS = { hipLx: -1.85, kneeL: 1.25, hipRx: -1.85, kneeR: 1.25 } as const;
+
+/**
+ * Both hands on the wheel at about nine and three, elbows clear of the ribs. Worked out so that the rim runs through
+ * the closed fingers (client: `WHEEL_WRISTS`): the wheel is 31 cm ahead of the seat and 89 cm up in every car.
+ */
+export const AT_WHEEL = {
+  shLx: -0.421,
+  shLz: 0.093,
+  elL: -1.22,
+  shRx: -0.421,
+  shRz: -0.093,
+  elR: -1.22,
+} as const;
 
 const BASE: Record<PoseKey, number> = {
   hipsY: 0.97,
@@ -118,12 +136,7 @@ export const POSES = {
   /** In a car, both hands on the wheel (`WHEEL` in the client's civilianTrim.ts). */
   sit: pose({
     hipsY: CAR_HIPS,
-    shLx: -0.75,
-    shLz: -0.3,
-    elL: -0.55,
-    shRx: -0.75,
-    shRz: 0.3,
-    elR: -0.55,
+    ...AT_WHEEL,
     ...CAR_LEGS,
   }),
   /** In a car's other seat, hands in the lap. */
@@ -140,12 +153,10 @@ export const POSES = {
   /** At the wheel with the window-side hand up: the man in the rail truck. */
   sitHand: pose({
     hipsY: CAR_HIPS,
+    ...AT_WHEEL,
     shLx: -0.8,
     shLz: 1.9,
     elL: -0.8,
-    shRx: -0.75,
-    shRz: 0.3,
-    elR: -0.55,
     ...CAR_LEGS,
   }),
   slump: pose({
@@ -490,6 +501,8 @@ export type HitVolume = {
   r: number;
   /** It is the hand on the end of that forearm. */
   hand?: true;
+  /** The outside of the head: only for a round that misses the head's own zone (see `RIM`). */
+  rim?: true;
 };
 
 /**
@@ -534,6 +547,12 @@ const FEET = (
     },
   })),
 );
+/** A spot on a full-size hand, in its forearm's space: hands shrink toward the wrist. */
+const fromWrist = (p: Vec3): Vec3 => ({
+  x: p.x * HAND_SIZE,
+  y: -RIG.foreArm + (p.y + RIG.foreArm) * HAND_SIZE,
+  z: p.z * HAND_SIZE,
+});
 /**
  * The hands stand well out of the forearms' zones too: rounds went through the fingers. The palm with the
  * four fingers, and the thumb, counted as the forearm (`as`) and in its space.
@@ -547,14 +566,38 @@ const HANDS = (
   [
     { a: { x: s * 0.035, y: -0.33, z: 0.015 }, b: { x: s * 0.055, y: -0.545, z: 0.015 }, r: 0.085 },
     { a: { x: s * 0.03, y: -0.32, z: 0.08 }, b: { x: s * 0.045, y: -0.42, z: 0.165 }, r: 0.045 },
-  ].map((h) => ({ as, h: { zone: 'arm' as const, pivot, hand: true as const, ...h } })),
+  ].map(({ a, b, r }) => ({
+    as,
+    h: {
+      zone: 'arm' as const,
+      pivot,
+      hand: true as const,
+      a: fromWrist(a),
+      b: fromWrist(b),
+      r: r * HAND_SIZE,
+    },
+  })),
 );
 /** The same with a big head (see trip.ts): the head's zone grows with the drawn one. */
 const BIG_HIT_PARTS: typeof HIT_PARTS = HIT_PARTS.map((h) =>
   h.zone === 'head' ? { ...h, a: { x: 0, y: 0.32, z: 0.05 }, b: { x: 0, y: 0.6, z: 0.03 }, r: 0.36 } : h,
 );
 
-/** World-space capsules for a posed skeleton: the `HIT_PARTS` in order, then the shoes and the hands. */
+/**
+ * The head is drawn wider than its zone, so that a head shot is earned. Rounds at its edge used to go clean
+ * through it: they graze it instead. A wound like one in the body, on the head, but not a head shot.
+ */
+const RIM: Omit<HitVolume, 'part'> = {
+  zone: 'torso',
+  pivot: 'neck',
+  rim: true,
+  a: { x: 0, y: 0.2, z: 0 },
+  b: { x: 0, y: 0.38, z: 0 },
+  r: 0.285,
+};
+const BIG_RIM: typeof RIM = { ...RIM, a: { x: 0, y: 0.32, z: 0.03 }, b: { x: 0, y: 0.6, z: 0.02 }, r: 0.42 };
+
+/** World-space capsules for a posed skeleton: the `HIT_PARTS` in order, then the shoes, the hands and the head's rim. */
 export function hitVolumes(s: Skeleton, big = false): HitVolume[] {
   const place = (h: Omit<HitVolume, 'part'>, part: number): HitVolume => {
     const j = s[h.pivot];
@@ -572,5 +615,6 @@ export function hitVolumes(s: Skeleton, big = false): HitVolume[] {
   return [
     ...(big ? BIG_HIT_PARTS : HIT_PARTS).map(place),
     ...[...FEET, ...HANDS].map((f) => place(f.h, f.as)),
+    place(big ? BIG_RIM : RIM, 0),
   ];
 }

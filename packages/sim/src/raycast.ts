@@ -21,7 +21,7 @@ import { DOG_SIZE, K9_TAG, dogStance } from './k9Hurt';
 import { doorNearRay, doorSegment } from './doors';
 import { partLost } from './limbs';
 import { tripping } from './trip';
-import { applyT, forwardKinematics, hitVolumes, POSES, type Skeleton } from './skeleton';
+import { applyT, forwardKinematics, hitVolumes, POSES, type HitVolume, type Skeleton } from './skeleton';
 import type { Driver, Frame, World } from './types';
 import { ragdollSkeleton } from './ragdoll/skeleton';
 
@@ -70,7 +70,7 @@ export function ownBodyHides(s: Skeleton, from: Vec3, to: Vec3): boolean {
   if (dist < 1e-6) return false;
   const rd = normalize(d);
   return hitVolumes(s).some((v) => {
-    if (v.zone !== 'head' && v.zone !== 'torso') return false;
+    if (v.rim || (v.zone !== 'head' && v.zone !== 'torso')) return false;
     const t = rayCapsule(from, rd, v.a, v.b, v.r);
     return t >= 0 && t < dist - 0.05;
   });
@@ -303,12 +303,51 @@ export const above = (world: World, p: { x: number; z: number }, h: number): Vec
   z: p.z,
 });
 
-/** Casts against the driver's body parts, the level's colliders and the ground plane (y = 0). */
+/** Where a ray meets one body no further off than `far`, or null. `skip` leaves out what is no longer there. */
+export function meetBody(
+  skel: Skeleton,
+  big: boolean,
+  origin: Vec3,
+  rd: Vec3,
+  far: number,
+  skip: (v: HitVolume) => boolean = () => false,
+) {
+  type Met = { v: HitVolume; t: number };
+  let near: Met | null = null;
+  let rim: Met | null = null;
+  let head = false;
+  for (const v of hitVolumes(skel, big)) {
+    if (skip(v)) continue;
+    const t = rayCapsule(origin, rd, v.a, v.b, v.r);
+    if (t < 0) continue;
+    if (v.rim) rim = { v, t };
+    else {
+      if (v.zone === 'head') head = true;
+      if (!near || t < near.t) near = { v, t };
+    }
+  }
+  // The rim counts only for a round that would miss the head itself.
+  if (rim && !head && (!near || rim.t < near.t)) near = rim;
+  if (!near || near.t >= far) return null;
+  const { v, t } = near;
+  const p = at(origin, rd, t);
+  const j = skel[v.pivot];
+  return {
+    zone: v.zone,
+    part: v.part,
+    local: applyT(j.R, sub(p, j.p)),
+    p,
+    n: normalize(sub(p, closestOnSegment(p, v.a, v.b))),
+    dist: t,
+  };
+}
+
 /** The civilian id a hit on passer-by `i` (world.walkers[i]) carries. */
 export const walkerId = (i: number): string => `walker:${i}`;
 /** The walker index a civilian id names, or -1 for a real civilian. */
 export const walkerIndex = (id: string): number => (id.startsWith('walker:') ? Number(id.slice(7)) : -1);
 
+/** Casts against the driver's body parts, the level's colliders and the ground plane (y = 0). */
 export function raycast(
   world: World,
   origin: Vec3,
@@ -334,29 +373,21 @@ export function raycast(
   suspects.forEach((d, si) => {
     if (si && d.escaped) return;
     const skel = suspectSkeleton(d);
-    for (const v of hitVolumes(skel, big)) {
-      if (d.lost && partLost(d, v.part, v.hand)) continue;
-      const t = rayCapsule(origin, rd, v.a, v.b, v.r);
-      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
-      const p = at(origin, rd, t);
-      const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
-      const j = skel[v.pivot];
-      const local = applyT(j.R, sub(p, j.p));
-      best = { kind: 'driver', zone: v.zone, part: v.part, local, p, n, dist: t, ...(si ? { si } : {}) };
-    }
+    const h = meetBody(
+      skel,
+      big,
+      origin,
+      rd,
+      best?.dist ?? maxDist,
+      (v) => !!d.lost && partLost(d, v.part, v.hand),
+    );
+    if (h) best = { kind: 'driver', ...h, ...(si ? { si } : {}) };
   });
   for (const c of opts.civilians === false ? [] : world.civilians) {
     if (c.state === 'gone') continue;
     const skel = bodyOf(world, c.id) ?? forwardKinematics(c.pose, c.pos, c.yaw);
-    for (const v of hitVolumes(skel, big)) {
-      const t = rayCapsule(origin, rd, v.a, v.b, v.r);
-      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
-      const p = at(origin, rd, t);
-      const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
-      const j = skel[v.pivot];
-      const local = applyT(j.R, sub(p, j.p));
-      best = { kind: 'civilian', id: c.id, zone: v.zone, part: v.part, local, p, n, dist: t };
-    }
+    const h = meetBody(skel, big, origin, rd, best?.dist ?? maxDist);
+    if (h) best = { kind: 'civilian', id: c.id, ...h };
   }
   // Passers-by on the pavements: shootable too (playtest), reported as civilians with a walker id.
   if (opts.civilians !== false)
@@ -364,15 +395,8 @@ export function raycast(
       const limp = bodyOf(world, walkerId(i));
       if (w.down && !limp) return;
       const skel = limp ?? forwardKinematics(POSES.idle, w.pos, w.yaw);
-      for (const v of hitVolumes(skel, big)) {
-        const t = rayCapsule(origin, rd, v.a, v.b, v.r);
-        if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
-        const p = at(origin, rd, t);
-        const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
-        const j = skel[v.pivot];
-        const local = applyT(j.R, sub(p, j.p));
-        best = { kind: 'civilian', id: walkerId(i), zone: v.zone, part: v.part, local, p, n, dist: t };
-      }
+      const h = meetBody(skel, big, origin, rd, best?.dist ?? maxDist);
+      if (h) best = { kind: 'civilian', id: walkerId(i), ...h };
     });
   // The ambulance crew: friendly fire is fire (playtest, Dec 10). Reported as civilians, id `medic:<i>`.
   if (opts.civilians !== false)
@@ -381,15 +405,8 @@ export function raycast(
       // Sat in the ambulance, only a shot that can get in through its windows finds them.
       if (m.gone || (m.seat && !opts.glass) || (m.down && !limp)) return;
       const skel = limp ?? forwardKinematics(m.pose, m.up ? { ...m.pos, y: m.pos.y + m.up } : m.pos, m.yaw);
-      for (const v of hitVolumes(skel, big)) {
-        const t = rayCapsule(origin, rd, v.a, v.b, v.r);
-        if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
-        const p = at(origin, rd, t);
-        const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
-        const j = skel[v.pivot];
-        const local = applyT(j.R, sub(p, j.p));
-        best = { kind: 'civilian', id: `medic:${i}`, zone: v.zone, part: v.part, local, p, n, dist: t };
-      }
+      const h = meetBody(skel, big, origin, rd, best?.dist ?? maxDist);
+      if (h) best = { kind: 'civilian', id: `medic:${i}`, ...h };
     });
   // The fire department, the same way (id `fire:<i>`).
   if (opts.civilians !== false)
@@ -403,30 +420,16 @@ export function raycast(
           { ...m.pos, y: m.pos.y + (m.up ?? 0) },
           m.yaw,
         );
-      for (const v of hitVolumes(skel, big)) {
-        const t = rayCapsule(origin, rd, v.a, v.b, v.r);
-        if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
-        const p = at(origin, rd, t);
-        const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
-        const j = skel[v.pivot];
-        const local = applyT(j.R, sub(p, j.p));
-        best = { kind: 'civilian', id: `fire:${i}`, zone: v.zone, part: v.part, local, p, n, dist: t };
-      }
+      const h = meetBody(skel, big, origin, rd, best?.dist ?? maxDist);
+      if (h) best = { kind: 'civilian', id: `fire:${i}`, ...h };
     });
   // The K9 handler, the same way.
   const k9 = world.k9;
   if (opts.civilians !== false && k9 && k9.phase !== 'waiting' && k9.phase !== 'gone') {
     const h = k9.handler;
     const skel = bodyOf(world, HANDLER) ?? forwardKinematics(POSES.idle, h.pos, h.yaw);
-    for (const v of hitVolumes(skel, big)) {
-      const t = rayCapsule(origin, rd, v.a, v.b, v.r);
-      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
-      const p = at(origin, rd, t);
-      const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
-      const j = skel[v.pivot];
-      const local = applyT(j.R, sub(p, j.p));
-      best = { kind: 'civilian', id: HANDLER, zone: v.zone, part: v.part, local, p, n, dist: t };
-    }
+    const met = meetBody(skel, big, origin, rd, best?.dist ?? maxDist);
+    if (met) best = { kind: 'civilian', id: HANDLER, ...met };
   }
   // Partners on a co-op call: a stray round can find one (plan O9). Only checked when the caller
   // says which officer fired; the hit is tagged `officer:<index>`.

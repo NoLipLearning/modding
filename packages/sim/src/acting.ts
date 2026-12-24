@@ -13,7 +13,7 @@ import {
   type Angles,
   type MoveDef,
 } from './moveKit';
-import { CAR_HIPS, forwardKinematics, pose, POSES } from './skeleton';
+import { AT_WHEEL, CAR_HIPS, forwardKinematics, pose, POSES } from './skeleton';
 
 /**
  * Acted moves (Real Calls): whole-body acting for people in a car seat, on the ground, in cuffs or on
@@ -222,14 +222,11 @@ const DEFS: Record<Move, MoveDef> = {
       [
         0,
         seat({
-          spineX: -0.05,
           headX: -0.1,
+          ...AT_WHEEL,
           shLx: -0.3,
           shLz: 0.05,
           elL: -0.7,
-          shRx: -1.2,
-          shRz: 0.45,
-          elR: -0.2,
         }),
       ],
     ],

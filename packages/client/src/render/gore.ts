@@ -496,9 +496,9 @@ export function createGore(
             const seed = hash32(e.t, part);
             driver.setClock(e.t);
             const kind = variantFor(driver.look()).big;
-            if (head) spareEyes(entry, dir, seed, chunkOf('neck', kind)[0]);
+            if (name === 'neck') spareEyes(entry, dir, seed, chunkOf('neck', kind)[0]);
             // A big head stands well outside its zone: start further out.
-            const back = head && kind ? 0.4 : 0.08;
+            const back = name === 'neck' && kind ? 0.4 : 0.08;
             const hit = driver.probe(name, entry.clone().addScaledVector(dir, -back), dir, 0.72 + back);
             // Chunky (playtest: the neat little holes weren't what Eric wanted): the exit tears out a
             // crater sized to the limb, ringed by a few smaller bites, and the entry is a real hole.

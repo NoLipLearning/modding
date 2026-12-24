@@ -96,7 +96,8 @@ describe('the waist (Eric, Dec 23: "the blockyness of the waist and belt")', () 
     let back = 0;
     for (let i = 0; i < m.vertexCount; i++) {
       const [x, y, z] = [m.position[i * 3]!, m.position[i * 3 + 1]!, m.position[i * 3 + 2]!];
-      if (y > -0.06 || z > -0.03 || Math.hypot(x, z) < 0.055) continue;
+      // The root is a thinner one since Dec 24 (long necks, seen from behind).
+      if (y > -0.045 || z > -0.012 || Math.hypot(x, z - 0.008) < 0.037) continue;
       back++;
       expect(m.slots[i * 3]).toBe(Slot.skin);
     }

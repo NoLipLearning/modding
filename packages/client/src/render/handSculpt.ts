@@ -277,6 +277,16 @@ export const HAND_SHAPES = {
     ],
     watch: true,
   },
+  /** Left hand under the front of a long gun, thumb up its near side. */
+  foreLeft: {
+    fingers: [curl(38, 56, 30), curl(38, 56, 30), curl(40, 56, 30), curl(44, 56, 30)],
+    thumb: [
+      [0.55, 0.35, 0.75],
+      [0.35, 0.3, 0.88],
+      [0.15, 0.3, 0.94],
+    ],
+    watch: true,
+  },
   /** Right fist round the spray can, thumb up on the button. */
   can: {
     fingers: [curl(60, 62, 25), curl(60, 62, 25), curl(61, 62, 25), curl(40, 45, 25)],

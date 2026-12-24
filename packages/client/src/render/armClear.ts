@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BODY_SCALE } from '@ci/sim';
+import { BODY_SCALE, HAND_SIZE } from '@ci/sim';
 import { SEGMENT_BY_NAME, type Variant } from './sculpt/anatomy';
 import { chunkOf } from './sculpt/body';
 
@@ -18,9 +18,9 @@ type Pivots = Record<
 
 /** Points along the hand and forearm (their own joint's space), how fat the arm is there, how far it may sink in. */
 const HAND: readonly (readonly [y: number, r: number])[] = [
-  [-0.05, 0.075],
-  [-0.13, 0.095],
-  [-0.21, 0.075],
+  [-0.05 * HAND_SIZE, 0.075 * HAND_SIZE],
+  [-0.13 * HAND_SIZE, 0.095 * HAND_SIZE],
+  [-0.21 * HAND_SIZE, 0.075 * HAND_SIZE],
 ];
 const FORE: readonly (readonly [y: number, r: number])[] = [
   [-0.07, 0.065],
@@ -133,7 +133,7 @@ export function clearArms(
         _push.copy(_n);
       };
       for (const [y, r] of HAND) test('hand', _p.set(0, y, 0.01), r);
-      if (wall) test('hand', _p.set(0, -0.36, 0.02), 0.03);
+      if (wall) test('hand', _p.set(0, -0.36 * HAND_SIZE, 0.02), 0.03);
       for (const [y, r] of FORE) test('el', _p.set(0, y, 0), r);
       if (s === 'R') for (const p of props) test('hand', _p.copy(p), 0.01);
       // Rounds can chase each other and throw the arm: the shallowest one counts, less a little for how far it went.
