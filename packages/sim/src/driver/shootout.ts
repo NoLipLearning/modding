@@ -203,7 +203,7 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
   if (down > s.friendsDown) {
     s.nerve -= SHOOT.friendDown * (down - s.friendsDown);
     s.friendsDown = down;
-    driverSay(world, world.rng.pick(['They got Ray!', "Man down! This ain't worth it!"]), true);
+    driverSay(world, "Man down! This ain't worth it!", true);
   }
   if (s.nerve <= 0) {
     driverSay(world, world.rng.pick(["I'm done! I'm done!", "Don't shoot! I give up!"]), true);

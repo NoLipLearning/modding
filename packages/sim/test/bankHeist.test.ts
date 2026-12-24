@@ -94,6 +94,28 @@ describe('three ski masks at the credit union', () => {
     expect(w.extras[1]!.state).toBe('prone');
   });
 
+  test.each([5, 6, 7])(
+    'once the shooting starts nobody calls for Ray or minds the clock (seed %i)',
+    (seed) => {
+      const own = new Set(inc.lines!.agit);
+      const w = play(start('fight', seed), ['Give me your keys'], (x) => heard(x, 'Nobody move!'));
+      const look = { yaw: 0, pitch: 0.9, weapon: 1 as const, aim: true };
+      for (let i = 0; i < 25; i++) step(w, { ...emptyInput(w), ...look });
+      step(w, { ...emptyInput(w), ...look, fire: true });
+      while (!w.events.some((e) => e.type === 'shot' && e.by === 'driver') && w.t < 200)
+        step(w, emptyInput(w));
+      const from = w.events.length;
+      for (let i = 0; i < 30 * 80; i++) {
+        // One of them goes down halfway, so the other says something about it.
+        if (i === 30 * 20) Object.assign(w.extras[0]!, { hp: 0, state: 'down' });
+        step(w, emptyInput(w));
+      }
+      const said = w.events.slice(from).flatMap((e) => (e.type === 'speak' ? [e.text] : []));
+      expect(said.length).toBeGreaterThan(0);
+      expect(said.filter((x) => x.includes('Ray') || own.has(x))).toEqual([]);
+    },
+  );
+
   test('send the ride home and there is nothing to run to', () => {
     const wants = ["You're done for the day. Go home.", 'How long is left on it?', "It's over. Put it down."];
     const w = play(start('flee'), wants, (x) => x.driver.state === 'hands_up');
