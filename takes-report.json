@@ -1,0 +1,3362 @@
+[
+ {
+  "clip": "cast/b-bank-heist-manager/civilian/ow-theres-a-camera-right-there-a7f81a",
+  "text": "Ow! There's a camera right there!",
+  "force": 5.97,
+  "hz": 500,
+  "tilt": 4.7,
+  "seconds": 2.4,
+  "seed": 2942967374,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-barricaded-man-sister/civilian/is-he-talking-to-you-0987c5",
+  "text": "Is he talking to you?",
+  "force": -2.93,
+  "hz": 261,
+  "tilt": -8.9,
+  "seconds": 1.28,
+  "seed": 50077280,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-case-bake-sale-cartel-pizza/civilian/i-didnt-see-anything-e9e0dd",
+  "text": "I didn't see anything.",
+  "force": -6.7,
+  "hz": 132,
+  "tilt": -13.2,
+  "seconds": 1.12,
+  "seed": 1188703136,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-case-mailbox-bandit-shopper/civilian/oh-god-oh-god-502e72",
+  "text": "Oh God, oh God.",
+  "force": -3.25,
+  "hz": 279,
+  "tilt": -10.9,
+  "seconds": 2.88,
+  "seed": 599097027,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-case-mailbox-bandit-shopper/civilian/oh-god-oh-god-502e72",
+  "text": "Oh God, oh God.",
+  "force": -3.25,
+  "hz": 279,
+  "tilt": -10.9,
+  "seconds": 2.88,
+  "seed": 599097027,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-case-pump-three-clerk/civilian/i-do-i-know-him-he-8b5be7",
+  "text": "I do. I know him. He comes in every week.",
+  "force": -1.83,
+  "hz": 190,
+  "tilt": -1.8,
+  "seconds": 2.4,
+  "seed": 2990771865,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-case-union-party-dutch/civilian/aah-my-back-my-actual-back-960927",
+  "text": "Aah! My back! My actual back!",
+  "force": 1.21,
+  "hz": 261,
+  "tilt": 3.5,
+  "seconds": 4.32,
+  "seed": 2381494579,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-case-union-party-dutch/civilian/ow-my-back-ow-ef6415",
+  "text": "Ow. My back. Ow.",
+  "force": -4.55,
+  "hz": 107,
+  "tilt": -5.4,
+  "seconds": 4.0,
+  "seed": 1388676429,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-domestic-3b-kara/civilian/aah-oh-my-god-oh-my-37b377",
+  "text": "Aah! Oh my God. Oh my God.",
+  "force": 7.08,
+  "hz": 522,
+  "tilt": 6.9,
+  "seconds": 3.2,
+  "seed": 2683858103,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/b-domestic-3b-kara/civilian/no-no-no-no-troy-troy-24d6a5",
+  "text": "No. No, no, no. Troy? Troy!",
+  "force": 4.7,
+  "hz": 462,
+  "tilt": 3.0,
+  "seconds": 3.52,
+  "seed": 3740993917,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-domestic-3b-kara/civilian/ow-please-dont-ef69b9",
+  "text": "Ow! Please don't!",
+  "force": 9.43,
+  "hz": 571,
+  "tilt": 11.2,
+  "seconds": 1.92,
+  "seed": 1844072122,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-domestic-3b-kara/civilian/what-no-im-okay-3030cd",
+  "text": "What? No, I'm okay.",
+  "force": 0.5,
+  "hz": 316,
+  "tilt": -1.7,
+  "seconds": 2.4,
+  "seed": 488119212,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-domestic-3b-neighbor/civilian/i-heard-him-and-i-heard-80b819",
+  "text": "I heard him, and I heard her, and then I heard a crash, and then I didn't hear anything, and that's when I called.",
+  "force": -3.94,
+  "hz": 150,
+  "tilt": -5.9,
+  "seconds": 6.88,
+  "seed": 1719420543,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-evidence-return-shopper/civilian/thats-what-im-here-for-the-cbd78e",
+  "text": "That's what I'm here for. The bike.",
+  "force": -2.4,
+  "hz": 145,
+  "tilt": -1.0,
+  "seconds": 2.56,
+  "seed": 1014316927,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-1/civilian/get-in-just-get-in-95230d",
+  "text": "Get in! Just get in!",
+  "force": 10.27,
+  "hz": 500,
+  "tilt": 17.6,
+  "seconds": 1.6,
+  "seed": 2977367071,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-1/civilian/which-one-is-the-fire-8b253a",
+  "text": "Which one is the fire?",
+  "force": 4.61,
+  "hz": 353,
+  "tilt": 8.6,
+  "seconds": 1.6,
+  "seed": 1287320251,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-6/civilian/im-gonna-throw-up-9f3185",
+  "text": "I'm gonna throw up!",
+  "force": 4.06,
+  "hz": 480,
+  "tilt": 0.1,
+  "seconds": 2.4,
+  "seed": 120053395,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-fire-6/civilian/ive-only-got-the-one-bucket-85e6fe",
+  "text": "I've only got the one bucket!",
+  "force": 5.43,
+  "hz": 522,
+  "tilt": 1.9,
+  "seconds": 3.52,
+  "seed": 2589093857,
+  "how": "shouting at the top of their voice, panicked, out of breath"
+ },
+ {
+  "clip": "cast/b-hedge-feud-sister/civilian/im-not-leaving-till-he-pays-312c69",
+  "text": "I'm not leaving till he pays for the hedge.",
+  "force": -0.39,
+  "hz": 253,
+  "tilt": -0.9,
+  "seconds": 1.92,
+  "seed": 3777409686,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-noise-complaint-mom/civilian/the-whole-building-1d3db1",
+  "text": "The whole building.",
+  "force": -2.25,
+  "hz": 222,
+  "tilt": -4.8,
+  "seconds": 1.28,
+  "seed": 3457651067,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-real-third-time-today-captain/civilian/i-know-we-came-every-time-192997",
+  "text": "I know. We came every time. That's gonna look really good.",
+  "force": 2.78,
+  "hz": 414,
+  "tilt": -0.2,
+  "seconds": 5.12,
+  "seed": 47531708,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-real-third-time-today-captain/civilian/you-get-three-days-before-anybody-ea4391",
+  "text": "You get three days before anybody can ask you what happened. Get some sleep. You'll remember it better.",
+  "force": -2.7,
+  "hz": 158,
+  "tilt": -2.7,
+  "seconds": 5.92,
+  "seed": 2637272596,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-real-third-time-today-desk/civilian/oh-my-god-oh-my-god-7c4e12",
+  "text": "Oh my God! Oh my God!",
+  "force": 4.33,
+  "hz": 429,
+  "tilt": 3.7,
+  "seconds": 3.2,
+  "seed": 1954201602,
+  "how": "frightened, yelling"
+ },
+ {
+  "clip": "cast/b-room-four-grandson/civilian/he-did-the-fall-three-times-5fca45",
+  "text": "He did the fall three times. The third one was amazing.",
+  "force": -3.98,
+  "hz": 170,
+  "tilt": -7.2,
+  "seconds": 4.0,
+  "seed": 91748577,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-room-four-grandson/civilian/i-said-i-was-gonna-call-da2057",
+  "text": "I said I was gonna call!",
+  "force": 2.73,
+  "hz": 437,
+  "tilt": -1.5,
+  "seconds": 1.92,
+  "seed": 3515235711,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/b-spin-cycle-pizza/civilian/hes-got-a-game-tomorrow-in-bc2f4b",
+  "text": "He's got a game tomorrow in that!",
+  "force": 3.83,
+  "hz": 375,
+  "tilt": 5.1,
+  "seconds": 2.08,
+  "seed": 905977725,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/b-spin-cycle-pizza/civilian/hes-got-a-game-tomorrow-in-bc2f4b",
+  "text": "He's got a game tomorrow in that!",
+  "force": 3.83,
+  "hz": 375,
+  "tilt": 5.1,
+  "seconds": 2.08,
+  "seed": 905977725,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/b-test-drive-dale/civilian/i-said-take-your-time-thats-594a9e",
+  "text": "I said take your time. That's just what you say to people. You don't think they're gonna do it.",
+  "force": -3.06,
+  "hz": 197,
+  "tilt": -5.8,
+  "seconds": 6.08,
+  "seed": 2603483728,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-bored/driver/okay-relax-god-b2e0d0",
+  "text": "Okay, relax. God.",
+  "force": -2.48,
+  "hz": 146,
+  "tilt": -1.3,
+  "seconds": 1.6,
+  "seed": 4169320011,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-chief/driver/you-wanna-say-that-again-with-6209e2",
+  "text": "You wanna say that again with your camera on?",
+  "force": 0.2,
+  "hz": 162,
+  "tilt": 5.8,
+  "seconds": 2.08,
+  "seed": 1276670176,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/i-told-you-three-61084f",
+  "text": "I told you. Three.",
+  "force": -4.19,
+  "hz": 128,
+  "tilt": -5.5,
+  "seconds": 2.88,
+  "seed": 454018853,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/im-calm-im-calm-5b3ea0",
+  "text": "I'm calm. I'm calm.",
+  "force": -4.08,
+  "hz": 125,
+  "tilt": -5.0,
+  "seconds": 2.08,
+  "seed": 669290156,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/no-why-whatd-i-do-6805f7",
+  "text": "No. Why, what'd I do?",
+  "force": -2.42,
+  "hz": 167,
+  "tilt": -2.3,
+  "seconds": 2.56,
+  "seed": 301891065,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-drunk/driver/shh-shh-shh-i-know-3a985a",
+  "text": "Shh, shh, shh. I know.",
+  "force": -1.34,
+  "hz": 156,
+  "tilt": 1.5,
+  "seconds": 2.72,
+  "seed": 3938548138,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-hurry/driver/greg-alvarez-0a0567",
+  "text": "Greg Alvarez.",
+  "force": 0.25,
+  "hz": 250,
+  "tilt": 1.2,
+  "seconds": 1.12,
+  "seed": 2496093067,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-nervous/driver/home-yeah-74a84f",
+  "text": "Home. Yeah.",
+  "force": 4.61,
+  "hz": 293,
+  "tilt": 11.9,
+  "seconds": 0.64,
+  "seed": 2300621480,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stoner/driver/aah-aah-why-why-a9c8e6",
+  "text": "Aah! Aah, why! Why!",
+  "force": 4.99,
+  "hz": 421,
+  "tilt": 6.1,
+  "seconds": 2.72,
+  "seed": 2475443274,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stoner/driver/aah-ow-ow-ow-why-f7dfec",
+  "text": "Aah! Ow, ow, ow! Why?",
+  "force": 2.28,
+  "hz": 267,
+  "tilt": 6.4,
+  "seconds": 2.56,
+  "seed": 4040918322,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stoner/driver/devon-okafor-why-9cf987",
+  "text": "Devon Okafor. Why?",
+  "force": 0.62,
+  "hz": 0,
+  "tilt": 3.1,
+  "seconds": 1.92,
+  "seed": 3351167402,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-streamer/driver/im-just-on-my-way-home-4baa2b",
+  "text": "I'm just on my way home.",
+  "force": -0.65,
+  "hz": 245,
+  "tilt": -1.2,
+  "seconds": 1.6,
+  "seed": 1119596615,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-streamer/driver/okay-im-on-my-knees-b880e1",
+  "text": "Okay, I'm on my knees!",
+  "force": 3.71,
+  "hz": 375,
+  "tilt": 4.7,
+  "seconds": 2.08,
+  "seed": 3775831289,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-streamer/driver/okay-im-on-my-knees-b880e1",
+  "text": "Okay, I'm on my knees!",
+  "force": 3.71,
+  "hz": 375,
+  "tilt": 4.7,
+  "seconds": 2.08,
+  "seed": 3775831289,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-aftermath-drive-through/driver/for-the-building-059fb3",
+  "text": "For the building?",
+  "force": -7.15,
+  "hz": 133,
+  "tilt": -14.7,
+  "seconds": 0.96,
+  "seed": 582283809,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-aftermath-drive-through/driver/no-man-nothing-i-swear-45c22c",
+  "text": "No, man. Nothing. I swear.",
+  "force": -5.87,
+  "hz": 120,
+  "tilt": -10.1,
+  "seconds": 3.2,
+  "seed": 266644503,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-aftermath-receipt/driver/let-me-just-take-one-more-1932ed",
+  "text": "Let me just take one more.",
+  "force": -2.49,
+  "hz": 126,
+  "tilt": -0.3,
+  "seconds": 1.44,
+  "seed": 1238486100,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-aftermath-receipt/driver/work-yeah-84e1e7",
+  "text": "Work. Yeah.",
+  "force": -1.4,
+  "hz": 109,
+  "tilt": 3.9,
+  "seconds": 1.76,
+  "seed": 3366343472,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-aftermath-receipt/driver/you-already-asked-me-that-b00cfa",
+  "text": "You already asked me that.",
+  "force": -1.81,
+  "hz": 106,
+  "tilt": 2.9,
+  "seconds": 1.6,
+  "seed": 3571045863,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bake-sale/driver/aah-god-okay-okay-0780c2",
+  "text": "Aah! God! Okay! Okay!",
+  "force": 3.31,
+  "hz": 444,
+  "tilt": -0.3,
+  "seconds": 2.88,
+  "seed": 1382377672,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-bank-heist-extra2/driver/aah-mom-oh-my-god-mom-2baf09",
+  "text": "Aah! Mom! Oh my God, Mom!",
+  "force": 6.9,
+  "hz": 545,
+  "tilt": 5.0,
+  "seconds": 3.04,
+  "seed": 942655466,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-bake-sale-cartel/driver/oh-oh-my-heart-02be9b",
+  "text": "Oh! Oh, my heart!",
+  "force": 0.71,
+  "hz": 364,
+  "tilt": -3.6,
+  "seconds": 3.2,
+  "seed": 1008225518,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-bake-sale-cartel/driver/oh-oh-my-heart-02be9b",
+  "text": "Oh! Oh, my heart!",
+  "force": 0.71,
+  "hz": 364,
+  "tilt": -3.6,
+  "seconds": 3.2,
+  "seed": 1008225518,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-bake-sale-cartel/driver/oh-oh-oh-my-lord-ecff1b",
+  "text": "Oh! Oh. Oh, my Lord.",
+  "force": 1.06,
+  "hz": 333,
+  "tilt": -0.9,
+  "seconds": 2.72,
+  "seed": 1578874287,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-captains-father/driver/hindsight-h-i-n-d-89dc61",
+  "text": "Hindsight. H, I, N, D.",
+  "force": -2.25,
+  "hz": 182,
+  "tilt": -2.6,
+  "seconds": 2.88,
+  "seed": 2283253083,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-captains-father/driver/she-said-yes-in-the-car-128cfc",
+  "text": "She said yes in the car.",
+  "force": -3.84,
+  "hz": 185,
+  "tilt": -7.5,
+  "seconds": 1.6,
+  "seed": 1171177868,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-chiefs-parking-spot/driver/thats-cause-it-was-raining-fbe048",
+  "text": "That's 'cause it was raining.",
+  "force": -3.87,
+  "hz": 136,
+  "tilt": -5.0,
+  "seconds": 1.6,
+  "seed": 760901016,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-do-not-disturb/driver/aah-i-rest-i-rest-9fc4d0",
+  "text": "Aah! I rest! I rest!",
+  "force": 4.16,
+  "hz": 429,
+  "tilt": 3.2,
+  "seconds": 2.24,
+  "seed": 391218058,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-duck-pond-accords/driver/itsh-mine-hic-why-56845c",
+  "text": "It'sh mine\u2026 *hic*. Why?",
+  "force": 0.3,
+  "hz": 197,
+  "tilt": 4.2,
+  "seconds": 2.24,
+  "seed": 3446184377,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-duck-pond-accords/driver/shh-shh-shh-i-know-3a985a",
+  "text": "Shh, shh, shh. I know.",
+  "force": -2.02,
+  "hz": 158,
+  "tilt": -0.6,
+  "seconds": 2.72,
+  "seed": 3698741209,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-duck-pond-accords/driver/shh-shh-shh-i-know-3a985a",
+  "text": "Shh, shh, shh. I know.",
+  "force": -2.02,
+  "hz": 158,
+  "tilt": -0.6,
+  "seconds": 2.72,
+  "seed": 3698741209,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-hoa-standoff/driver/thank-you-3c6945",
+  "text": "Thank you.",
+  "force": -4.96,
+  "hz": 176,
+  "tilt": -10.4,
+  "seconds": 0.8,
+  "seed": 3770694649,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-last-cruller/driver/aah-youre-too-close-youre-too-5ea611",
+  "text": "Aah! You're too close! You're too close with that!",
+  "force": 3.31,
+  "hz": 387,
+  "tilt": 2.9,
+  "seconds": 3.04,
+  "seed": 2391584267,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-mailbox-bandit/driver/aah-ma-ma-dont-look-d76c73",
+  "text": "Aah! Ma! Ma, don't look!",
+  "force": 3.72,
+  "hz": 421,
+  "tilt": 2.3,
+  "seconds": 2.72,
+  "seed": 1229603149,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/s-case-mailbox-bandit/driver/you-dont-gotta-yell-man-430038",
+  "text": "You don't gotta yell, man.",
+  "force": -1.19,
+  "hz": 124,
+  "tilt": 3.8,
+  "seconds": 1.6,
+  "seed": 454842209,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-domestic-3b/driver/give-me-a-second-okay-df94e6",
+  "text": "Give me a second, okay?",
+  "force": -3.69,
+  "hz": 169,
+  "tilt": -6.2,
+  "seconds": 1.28,
+  "seed": 2059829392,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-domestic-3b/driver/honestly-the-real-victim-is-the-92e9e4",
+  "text": "Honestly the real victim is the plate.",
+  "force": -1.86,
+  "hz": 267,
+  "tilt": -6.1,
+  "seconds": 2.24,
+  "seed": 268809102,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-domestic-3b/driver/how-many-of-you-guys-are-ac5a4d",
+  "text": "How many of you guys are there?",
+  "force": -2.76,
+  "hz": 174,
+  "tilt": -3.7,
+  "seconds": 1.92,
+  "seed": 3075345633,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-drunk-disorderly/driver/shh-shh-shh-i-know-3a985a",
+  "text": "Shh, shh, shh. I know.",
+  "force": 2.76,
+  "hz": 329,
+  "tilt": 4.4,
+  "seconds": 2.56,
+  "seed": 353782570,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-end-of-the-pier/driver/aah-my-side-my-side-82ef1b",
+  "text": "Aah! My side. My side.",
+  "force": 4.83,
+  "hz": 364,
+  "tilt": 8.7,
+  "seconds": 2.4,
+  "seed": 361499044,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-gas-station-armed/driver/i-cant-im-sorry-i-cant-3d4559",
+  "text": "I can't. I'm sorry. I can't.",
+  "force": -2.17,
+  "hz": 160,
+  "tilt": -1.2,
+  "seconds": 2.72,
+  "seed": 1761694370,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-gas-station-armed/driver/i-dont-want-you-to-either-e3aa21",
+  "text": "I don't want you to either!",
+  "force": -0.05,
+  "hz": 300,
+  "tilt": -2.4,
+  "seconds": 1.12,
+  "seed": 2404770974,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-gas-station-armed/driver/im-not-reaching-im-not-reaching-a9bfce",
+  "text": "I'm not reaching, I'm not reaching!",
+  "force": 1.39,
+  "hz": 343,
+  "tilt": -0.4,
+  "seconds": 3.36,
+  "seed": 325703125,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-gas-station-armed/driver/okay-okay-im-no-no-no-73b3c2",
+  "text": "Okay. Okay, I'm, no. No, no, no.",
+  "force": -2.74,
+  "hz": 188,
+  "tilt": -4.4,
+  "seconds": 3.2,
+  "seed": 3911073654,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-grill-incident/driver/shh-shh-shh-i-know-3a985a",
+  "text": "Shh, shh, shh. I know.",
+  "force": 0.15,
+  "hz": 255,
+  "tilt": 0.6,
+  "seconds": 2.24,
+  "seed": 4159714125,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-person-in-crisis/driver/no-man-nothing-i-swear-45c22c",
+  "text": "No, man. Nothing. I swear.",
+  "force": -4.01,
+  "hz": 136,
+  "tilt": -5.4,
+  "seconds": 3.2,
+  "seed": 4102326927,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-person-in-crisis/driver/she-worries-too-much-shes-right-fd4b9b",
+  "text": "She worries too much. She's right though. Don't tell her.",
+  "force": -3.9,
+  "hz": 130,
+  "tilt": -4.7,
+  "seconds": 4.64,
+  "seed": 79513214,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-person-in-crisis/driver/yeah-i-was-earlier-a44d40",
+  "text": "Yeah. I was. Earlier.",
+  "force": -4.08,
+  "hz": 148,
+  "tilt": -6.3,
+  "seconds": 2.88,
+  "seed": 282787840,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-robbery-in-progress-extra2/driver/aah-aah-okay-3acd1f",
+  "text": "Aah! Aah, okay!",
+  "force": 6.57,
+  "hz": 545,
+  "tilt": 4.0,
+  "seconds": 2.56,
+  "seed": 3479265545,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-room-four/driver/aah-aah-cut-cut-cut-586e43",
+  "text": "Aah! Aah, cut! Cut! Cut!",
+  "force": 4.88,
+  "hz": 364,
+  "tilt": 8.9,
+  "seconds": 2.56,
+  "seed": 1149004867,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-shoplifter/driver/aah-okay-okay-f8b543",
+  "text": "Aah! Okay! Okay!",
+  "force": 7.82,
+  "hz": 462,
+  "tilt": 12.3,
+  "seconds": 2.56,
+  "seed": 1479265809,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/s-shoplifter/driver/kev-kev-just-go-53c5bd",
+  "text": "Kev. Kev, just go.",
+  "force": 3.63,
+  "hz": 387,
+  "tilt": 3.8,
+  "seconds": 2.56,
+  "seed": 3724052288,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-shoplifter/driver/ow-ow-okay-take-it-7558ee",
+  "text": "Ow! Ow, okay, take it!",
+  "force": 7.16,
+  "hz": 444,
+  "tilt": 11.3,
+  "seconds": 2.56,
+  "seed": 2972055892,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/s-shoplifter/driver/ow-ow-okay-take-it-7558ee",
+  "text": "Ow! Ow, okay, take it!",
+  "force": 7.16,
+  "hz": 444,
+  "tilt": 11.3,
+  "seconds": 2.56,
+  "seed": 2972055892,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/s-slumped-driver/driver/no-i-need-the-its-the-b2dc11",
+  "text": "No. I need the, it's the. I can't.",
+  "force": -5.01,
+  "hz": 143,
+  "tilt": -8.7,
+  "seconds": 3.52,
+  "seed": 3970317699,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-slumped-driver/driver/shh-shh-shh-i-know-3a985a",
+  "text": "Shh, shh, shh. I know.",
+  "force": -2.49,
+  "hz": 145,
+  "tilt": -1.3,
+  "seconds": 2.24,
+  "seed": 3379218507,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-slumped-driver/driver/what-what-im-up-f341b6",
+  "text": "What? What? I'm up!",
+  "force": 3.07,
+  "hz": 364,
+  "tilt": 3.4,
+  "seconds": 2.72,
+  "seed": 3646668337,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-spin-cycle/driver/its-a-laundromat-9a0bc9",
+  "text": "It's a laundromat!",
+  "force": -1.19,
+  "hz": 286,
+  "tilt": -5.1,
+  "seconds": 1.12,
+  "seed": 3959049197,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-stuck-at-crossing/driver/aah-oh-god-stop-it-057faa",
+  "text": "Aah! Oh, god! Stop it!",
+  "force": -0.57,
+  "hz": 255,
+  "tilt": -1.6,
+  "seconds": 2.4,
+  "seed": 2716685631,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-stuck-at-crossing/driver/aah-oh-oh-what-did-you-5f860e",
+  "text": "Aah! Oh! Oh, what did you do?",
+  "force": 1.94,
+  "hz": 387,
+  "tilt": -1.2,
+  "seconds": 3.52,
+  "seed": 3022289,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/s-welfare-check/driver/ah-my-hip-my-hip-b4a30d",
+  "text": "Ah! My hip. My hip.",
+  "force": 1.59,
+  "hz": 267,
+  "tilt": 4.3,
+  "seconds": 2.4,
+  "seed": 859214060,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/s-welfare-check/driver/oh-oh-oh-dear-5bffae",
+  "text": "Oh! Oh. Oh, dear.",
+  "force": 1.72,
+  "hz": 316,
+  "tilt": 2.0,
+  "seconds": 2.72,
+  "seed": 1179541221,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/w-conspiracyUncle/civilian/im-not-saying-its-aliens-im-aac0a5",
+  "text": "I'm not saying it's aliens. I'm saying Paid Leave PD has a lot of paid leave.",
+  "force": -3.27,
+  "hz": 121,
+  "tilt": -2.3,
+  "seconds": 4.8,
+  "seed": 659391670,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/lying-i-just-told-you-the-e9a9ee",
+  "text": "Lying? I just told you the truth, man.",
+  "force": -2.96,
+  "hz": 122,
+  "tilt": -1.5,
+  "seconds": 2.88,
+  "seed": 1114407741,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/okay-okay-my-hands-are-up-6e9f8d",
+  "text": "Okay! Okay! My hands are up!",
+  "force": 5.55,
+  "hz": 462,
+  "tilt": 5.5,
+  "seconds": 2.56,
+  "seed": 54269448,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/a-friends-why-5a86ed",
+  "text": "A friend's. Why?",
+  "force": -2.33,
+  "hz": 156,
+  "tilt": -1.4,
+  "seconds": 1.44,
+  "seed": 1257214171,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/aah-ow-over-somebodys-car-fdccc8",
+  "text": "Aah! Ow! Over somebody's car?",
+  "force": 1.66,
+  "hz": 289,
+  "tilt": 3.3,
+  "seconds": 3.04,
+  "seed": 1607014124,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/aah-ow-over-somebodys-car-fdccc8",
+  "text": "Aah! Ow! Over somebody's car?",
+  "force": 1.66,
+  "hz": 289,
+  "tilt": 3.3,
+  "seconds": 3.04,
+  "seed": 1607014124,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/alright-its-a-friends-basically-b4219a",
+  "text": "Alright. It's a friend's. Basically.",
+  "force": -1.21,
+  "hz": 160,
+  "tilt": 1.7,
+  "seconds": 2.56,
+  "seed": 2236034602,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/back-up-back-up-3fb127",
+  "text": "Back up! Back up!",
+  "force": 3.74,
+  "hz": 350,
+  "tilt": 6.2,
+  "seconds": 1.12,
+  "seed": 3879367586,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/back-up-back-up-3fb127",
+  "text": "Back up! Back up!",
+  "force": 3.74,
+  "hz": 350,
+  "tilt": 6.2,
+  "seconds": 1.12,
+  "seed": 3879367586,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/blah-blah-blah-99698c",
+  "text": "Blah, blah, blah.",
+  "force": -3.78,
+  "hz": 179,
+  "tilt": -7.0,
+  "seconds": 1.28,
+  "seed": 3818346505,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/can-i-go-or-not-4cde13",
+  "text": "Can I go or not?",
+  "force": -1.31,
+  "hz": 158,
+  "tilt": 1.5,
+  "seconds": 1.28,
+  "seed": 3935690902,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/come-here-f35b4d",
+  "text": "Come here!",
+  "force": 6.0,
+  "hz": 462,
+  "tilt": 6.9,
+  "seconds": 1.12,
+  "seed": 1982143314,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/get-off-me-d4c69f",
+  "text": "Get off me!",
+  "force": 4.54,
+  "hz": 444,
+  "tilt": 3.5,
+  "seconds": 0.8,
+  "seed": 2513818363,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/get-off-me-d4c69f",
+  "text": "Get off me!",
+  "force": 4.54,
+  "hz": 444,
+  "tilt": 3.5,
+  "seconds": 0.8,
+  "seed": 2513818363,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/greg-alvarez-0a0567",
+  "text": "Greg Alvarez.",
+  "force": -1.82,
+  "hz": 174,
+  "tilt": -0.9,
+  "seconds": 1.6,
+  "seed": 2542854821,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/greg-alvarez-0a0567",
+  "text": "Greg Alvarez.",
+  "force": -1.82,
+  "hz": 174,
+  "tilt": -0.9,
+  "seconds": 1.6,
+  "seed": 2542854821,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/greg-alvarez-why-c9da57",
+  "text": "Greg Alvarez. Why?",
+  "force": -2.43,
+  "hz": 133,
+  "tilt": -0.5,
+  "seconds": 1.92,
+  "seed": 3595497001,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/heading-to-my-cousins-e0689c",
+  "text": "Heading To my cousin's.",
+  "force": -1.59,
+  "hz": 145,
+  "tilt": 1.4,
+  "seconds": 1.6,
+  "seed": 198297257,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/hell-call-back-b3b114",
+  "text": "He'll call back.",
+  "force": -3.5,
+  "hz": 124,
+  "tilt": -3.2,
+  "seconds": 1.12,
+  "seed": 3831986564,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/hell-call-back-b3b114",
+  "text": "He'll call back.",
+  "force": -3.5,
+  "hz": 124,
+  "tilt": -3.2,
+  "seconds": 1.12,
+  "seed": 3831986564,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/here-you-go-b27752",
+  "text": "Here you go.",
+  "force": 0.67,
+  "hz": 185,
+  "tilt": 6.0,
+  "seconds": 1.12,
+  "seed": 2656618105,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/hes-in-a-choir-c13300",
+  "text": "He's in a choir.",
+  "force": -2.77,
+  "hz": 156,
+  "tilt": -2.7,
+  "seconds": 1.12,
+  "seed": 4051212334,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/hold-on-3cca82",
+  "text": "Hold on!",
+  "force": -0.88,
+  "hz": 231,
+  "tilt": -1.2,
+  "seconds": 0.96,
+  "seed": 2245120063,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/honestly-nothing-055cfb",
+  "text": "Honestly? Nothing.",
+  "force": -2.51,
+  "hz": 144,
+  "tilt": -1.3,
+  "seconds": 1.6,
+  "seed": 1122935360,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/i-can-turn-the-car-off-b048ed",
+  "text": "I can turn the car off, if you want.",
+  "force": -3.13,
+  "hz": 145,
+  "tilt": -3.2,
+  "seconds": 1.92,
+  "seed": 440554901,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/i-dont-know-was-it-something-c6a858",
+  "text": "I don't know. Was it something back at the light?",
+  "force": -2.05,
+  "hz": 141,
+  "tilt": 0.2,
+  "seconds": 2.56,
+  "seed": 3644010128,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/i-just-told-you-a6ec21",
+  "text": "I just told you.",
+  "force": -1.91,
+  "hz": 194,
+  "tilt": -2.2,
+  "seconds": 1.28,
+  "seed": 2116498896,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/i-just-told-you-a6ec21",
+  "text": "I just told you.",
+  "force": -1.91,
+  "hz": 194,
+  "tilt": -2.2,
+  "seconds": 1.28,
+  "seed": 2116498896,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/ill-knock-you-out-d5668c",
+  "text": "I'll knock you out!",
+  "force": 4.41,
+  "hz": 462,
+  "tilt": 2.1,
+  "seconds": 1.12,
+  "seed": 3083910158,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/ill-knock-you-out-d5668c",
+  "text": "I'll knock you out!",
+  "force": 4.41,
+  "hz": 462,
+  "tilt": 2.1,
+  "seconds": 1.12,
+  "seed": 3083910158,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/ill-knock-you-out-d5668c",
+  "text": "I'll knock you out!",
+  "force": 4.41,
+  "hz": 462,
+  "tilt": 2.1,
+  "seconds": 1.12,
+  "seed": 3083910158,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/im-calm-im-calm-5b3ea0",
+  "text": "I'm calm. I'm calm.",
+  "force": -2.87,
+  "hz": 150,
+  "tilt": -2.7,
+  "seconds": 1.76,
+  "seed": 1209027427,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/im-just-tired-6d1266",
+  "text": "I'm just tired.",
+  "force": -0.85,
+  "hz": 157,
+  "tilt": 3.0,
+  "seconds": 1.28,
+  "seed": 2302964931,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/im-not-lying-this-is-just-281eb4",
+  "text": "I'm not lying! This is just my face!",
+  "force": 2.31,
+  "hz": 286,
+  "tilt": 5.4,
+  "seconds": 2.56,
+  "seed": 3075488577,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/im-not-lying-this-is-just-281eb4",
+  "text": "I'm not lying! This is just my face!",
+  "force": 2.31,
+  "hz": 286,
+  "tilt": 5.4,
+  "seconds": 2.56,
+  "seed": 3075488577,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/im-out-e47a72",
+  "text": "I'm out!",
+  "force": 5.48,
+  "hz": 462,
+  "tilt": 5.4,
+  "seconds": 1.28,
+  "seed": 2655428647,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-ahmed-kowalski-16f433",
+  "text": "It's Ahmed Kowalski.",
+  "force": -2.24,
+  "hz": 152,
+  "tilt": -0.9,
+  "seconds": 1.44,
+  "seed": 42122914,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-cool-just-can-we-do-185e5e",
+  "text": "It's cool. Just, can we do this quick?",
+  "force": -3.62,
+  "hz": 124,
+  "tilt": -3.6,
+  "seconds": 3.2,
+  "seed": 887309627,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-devon-okafor-91a34e",
+  "text": "It's Devon Okafor.",
+  "force": -1.44,
+  "hz": 133,
+  "tilt": 2.5,
+  "seconds": 1.44,
+  "seed": 4275898514,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-devon-okafor-91a34e",
+  "text": "It's Devon Okafor.",
+  "force": -1.44,
+  "hz": 133,
+  "tilt": 2.5,
+  "seconds": 1.44,
+  "seed": 4275898514,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-greg-alvarez-1d1a1f",
+  "text": "It's Greg Alvarez.",
+  "force": -1.17,
+  "hz": 160,
+  "tilt": 1.8,
+  "seconds": 2.08,
+  "seed": 2903769385,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-in-the-glovebox-81f16a",
+  "text": "It's in the glovebox!",
+  "force": 1.74,
+  "hz": 329,
+  "tilt": 1.4,
+  "seconds": 1.6,
+  "seed": 2139698768,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-juniors-he-forgets-it-87a683",
+  "text": "It's Junior's. He forgets it.",
+  "force": -0.28,
+  "hz": 197,
+  "tilt": 2.5,
+  "seconds": 1.92,
+  "seed": 3571718480,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-juniors-he-forgets-it-87a683",
+  "text": "It's Junior's. He forgets it.",
+  "force": -0.28,
+  "hz": 197,
+  "tilt": 2.5,
+  "seconds": 1.92,
+  "seed": 3571718480,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-marcus-hale-fc4888",
+  "text": "It's Marcus Hale.",
+  "force": -1.79,
+  "hz": 156,
+  "tilt": 0.2,
+  "seconds": 1.12,
+  "seed": 2539968904,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-mine-why-48f1c7",
+  "text": "It's mine. Why?",
+  "force": -3.59,
+  "hz": 117,
+  "tilt": -3.1,
+  "seconds": 1.44,
+  "seed": 3980245246,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-not-junior-0baada",
+  "text": "It's not Junior.",
+  "force": -0.52,
+  "hz": 200,
+  "tilt": 1.6,
+  "seconds": 1.12,
+  "seed": 1608492359,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-not-junior-0baada",
+  "text": "It's not Junior.",
+  "force": -0.52,
+  "hz": 200,
+  "tilt": 1.6,
+  "seconds": 1.12,
+  "seed": 1608492359,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-not-junior-0baada",
+  "text": "It's not Junior.",
+  "force": -0.52,
+  "hz": 200,
+  "tilt": 1.6,
+  "seconds": 1.12,
+  "seed": 1608492359,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-off-its-off-51450c",
+  "text": "It's off, it's off.",
+  "force": -2.72,
+  "hz": 169,
+  "tilt": -3.3,
+  "seconds": 1.6,
+  "seed": 4081396813,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-on-my-phone-my-phones-7af1d1",
+  "text": "It's on my phone. My phone's dead.",
+  "force": -2.48,
+  "hz": 176,
+  "tilt": -3.0,
+  "seconds": 2.56,
+  "seed": 3639373394,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-walt-nguyen-e3c771",
+  "text": "It's Walt Nguyen.",
+  "force": -3.59,
+  "hz": 169,
+  "tilt": -5.9,
+  "seconds": 1.44,
+  "seed": 1250998724,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/its-walt-nguyen-e3c771",
+  "text": "It's Walt Nguyen.",
+  "force": -3.59,
+  "hz": 169,
+  "tilt": -5.9,
+  "seconds": 1.44,
+  "seed": 1250998724,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/jun-banerjee-why-54cd19",
+  "text": "Jun Banerjee. Why?",
+  "force": -2.53,
+  "hz": 126,
+  "tilt": -0.4,
+  "seconds": 1.92,
+  "seed": 4115732146,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/just-hurry-up-b1455d",
+  "text": "Just hurry up.",
+  "force": -0.28,
+  "hz": 162,
+  "tilt": 4.4,
+  "seconds": 1.12,
+  "seed": 2474154279,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/kevin-duarte-7fee33",
+  "text": "Kevin Duarte.",
+  "force": -3.05,
+  "hz": 129,
+  "tilt": -2.1,
+  "seconds": 1.28,
+  "seed": 4145275463,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/luis-brennan-why-bf2136",
+  "text": "Luis Brennan. Why?",
+  "force": -2.98,
+  "hz": 138,
+  "tilt": -2.4,
+  "seconds": 1.6,
+  "seed": 1298293478,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/man-forget-you-ba1c45",
+  "text": "Man, forget you.",
+  "force": -0.26,
+  "hz": 141,
+  "tilt": 5.6,
+  "seconds": 1.44,
+  "seed": 4253669061,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/man-this-is-messed-up-91121b",
+  "text": "Man, this is messed up.",
+  "force": -1.75,
+  "hz": 143,
+  "tilt": 1.0,
+  "seconds": 1.44,
+  "seed": 1245124732,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/marcus-hale-fd35fa",
+  "text": "Marcus Hale.",
+  "force": -2.26,
+  "hz": 158,
+  "tilt": -1.3,
+  "seconds": 1.12,
+  "seed": 3875630353,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/mark-cole-thats-my-name-04f061",
+  "text": "Mark Cole. That's my name.",
+  "force": -2.78,
+  "hz": 169,
+  "tilt": -3.5,
+  "seconds": 1.92,
+  "seed": 1528000957,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/mine-whose-would-it-be-366390",
+  "text": "Mine. Whose would it be?",
+  "force": -2.64,
+  "hz": 126,
+  "tilt": -0.7,
+  "seconds": 1.92,
+  "seed": 2511888211,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/mine-whose-would-it-be-366390",
+  "text": "Mine. Whose would it be?",
+  "force": -2.64,
+  "hz": 126,
+  "tilt": -0.7,
+  "seconds": 1.92,
+  "seed": 2511888211,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/mine-whose-would-it-be-366390",
+  "text": "Mine. Whose would it be?",
+  "force": -2.64,
+  "hz": 126,
+  "tilt": -0.7,
+  "seconds": 1.92,
+  "seed": 2511888211,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/no-nothing-8796ab",
+  "text": "No. Nothing.",
+  "force": -3.12,
+  "hz": 154,
+  "tilt": -3.7,
+  "seconds": 1.92,
+  "seed": 3639313174,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/no-why-whatd-i-do-6805f7",
+  "text": "No. Why, what'd I do?",
+  "force": -2.96,
+  "hz": 141,
+  "tilt": -2.5,
+  "seconds": 2.72,
+  "seed": 718579852,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/nope-thats-the-truth-8c057c",
+  "text": "Nope. That's the truth.",
+  "force": -1.24,
+  "hz": 160,
+  "tilt": 1.6,
+  "seconds": 1.44,
+  "seed": 4120041048,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/not-till-you-tell-me-why-8cd3a7",
+  "text": "Not till you tell me why.",
+  "force": -2.78,
+  "hz": 133,
+  "tilt": -1.5,
+  "seconds": 1.76,
+  "seed": 1225248226,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/nothing-officer-258e73",
+  "text": "Nothing, officer.",
+  "force": -2.4,
+  "hz": 130,
+  "tilt": -0.2,
+  "seconds": 1.28,
+  "seed": 427161071,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/nothing-that-was-a-while-ago-b2ecaf",
+  "text": "Nothing. That was a while ago, though.",
+  "force": -3.09,
+  "hz": 145,
+  "tilt": -3.1,
+  "seconds": 2.56,
+  "seed": 1913533156,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/nothing-thats-all-9b99b2",
+  "text": "Nothing. That's all.",
+  "force": -3.07,
+  "hz": 146,
+  "tilt": -3.1,
+  "seconds": 1.92,
+  "seed": 1876395125,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/okay-im-on-my-knees-b880e1",
+  "text": "Okay, I'm on my knees!",
+  "force": 1.55,
+  "hz": 333,
+  "tilt": 0.5,
+  "seconds": 2.08,
+  "seed": 1440610742,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/okay-okay-301c36",
+  "text": "Okay... okay.",
+  "force": -0.33,
+  "hz": 0,
+  "tilt": 0.2,
+  "seconds": 1.44,
+  "seed": 2968935893,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/okay-okay-301c36",
+  "text": "Okay... okay.",
+  "force": -0.33,
+  "hz": 0,
+  "tilt": 0.2,
+  "seconds": 1.44,
+  "seed": 2968935893,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/okay-okay-im-stopping-edab18",
+  "text": "Okay! Okay! I'm stopping!",
+  "force": 4.94,
+  "hz": 444,
+  "tilt": 4.6,
+  "seconds": 2.56,
+  "seed": 514190676,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/okay-okay-you-got-me-8c49cb",
+  "text": "Okay, okay, you got me!",
+  "force": 4.72,
+  "hz": 444,
+  "tilt": 4.0,
+  "seconds": 1.6,
+  "seed": 4211358362,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/okay-theyre-behind-my-back-cde709",
+  "text": "Okay, they're behind my back.",
+  "force": -1.09,
+  "hz": 162,
+  "tilt": 2.0,
+  "seconds": 1.76,
+  "seed": 27459218,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/okay-theyre-behind-my-back-cde709",
+  "text": "Okay, they're behind my back.",
+  "force": -1.09,
+  "hz": 162,
+  "tilt": 2.0,
+  "seconds": 1.76,
+  "seed": 27459218,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/ow-okay-i-get-it-14d1f4",
+  "text": "Ow! Okay, I get it!",
+  "force": 5.08,
+  "hz": 462,
+  "tilt": 4.1,
+  "seconds": 1.76,
+  "seed": 785373586,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/sam-hale-why-dde08c",
+  "text": "Sam Hale. Why?",
+  "force": -2.28,
+  "hz": 138,
+  "tilt": -0.3,
+  "seconds": 1.92,
+  "seed": 2545381909,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/shit-shit-shit-shit-576a31",
+  "text": "Shit. Shit, shit, shit.",
+  "force": 3.71,
+  "hz": 200,
+  "tilt": 14.3,
+  "seconds": 2.56,
+  "seed": 381251302,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/should-i-just-wait-here-e20fae",
+  "text": "Should I just wait here?",
+  "force": -1.42,
+  "hz": 112,
+  "tilt": 3.7,
+  "seconds": 1.44,
+  "seed": 2053467783,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/should-i-just-wait-here-e20fae",
+  "text": "Should I just wait here?",
+  "force": -1.42,
+  "hz": 112,
+  "tilt": 3.7,
+  "seconds": 1.44,
+  "seed": 2053467783,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/sure-here-936bf0",
+  "text": "Sure. Here.",
+  "force": -0.54,
+  "hz": 168,
+  "tilt": 3.3,
+  "seconds": 1.6,
+  "seed": 1702854340,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/thank-you-its-my-cousins-5834ff",
+  "text": "Thank you. It's my cousin's.",
+  "force": -1.25,
+  "hz": 159,
+  "tilt": 1.7,
+  "seconds": 2.08,
+  "seed": 3103721217,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/the-church-long-night-15fc3f",
+  "text": "The church. Long night.",
+  "force": -1.13,
+  "hz": 160,
+  "tilt": 2.0,
+  "seconds": 1.76,
+  "seed": 1186071936,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/the-speed-thing-884ea4",
+  "text": "The speed thing.",
+  "force": 0.62,
+  "hz": 0,
+  "tilt": 3.1,
+  "seconds": 1.12,
+  "seed": 3161849134,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/there-was-some-food-in-it-ff4a59",
+  "text": "There was some food in it.",
+  "force": -1.3,
+  "hz": 140,
+  "tilt": 2.6,
+  "seconds": 1.44,
+  "seed": 863477936,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/this-car-isnt-exactly-mine-its-d0d200",
+  "text": "This car isn't exactly mine. It's complicated. That's it.",
+  "force": -2.02,
+  "hz": 143,
+  "tilt": 0.2,
+  "seconds": 4.0,
+  "seed": 1437915168,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/uh-its-jun-banerjee-da4b3c",
+  "text": "Uh, it's Jun Banerjee.",
+  "force": -2.01,
+  "hz": 126,
+  "tilt": 1.2,
+  "seconds": 1.6,
+  "seed": 3886297427,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/uh-nothing-thats-it-124d1a",
+  "text": "Uh, Nothing. That's it.",
+  "force": -1.65,
+  "hz": 160,
+  "tilt": 0.4,
+  "seconds": 1.76,
+  "seed": 3950028425,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/uh-what-was-i-saying-i-1005bb",
+  "text": "Uh, what was I saying? I left it at home, man.",
+  "force": -1.84,
+  "hz": 154,
+  "tilt": 0.1,
+  "seconds": 2.56,
+  "seed": 1580633096,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/was-that-chicken-5ffff8",
+  "text": "Was that chicken?",
+  "force": -1.12,
+  "hz": 169,
+  "tilt": 1.5,
+  "seconds": 1.28,
+  "seed": 71871401,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/why-should-i-57db53",
+  "text": "Why should I?",
+  "force": -1.2,
+  "hz": 203,
+  "tilt": -0.6,
+  "seconds": 1.28,
+  "seed": 1719526212,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/why-should-i-57db53",
+  "text": "Why should I?",
+  "force": -1.2,
+  "hz": 203,
+  "tilt": -0.6,
+  "seconds": 1.28,
+  "seed": 1719526212,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/whyd-i-say-junior-theres-no-49a319",
+  "text": "Why'd I say Junior? There's no Junior.",
+  "force": -2.4,
+  "hz": 128,
+  "tilt": -0.1,
+  "seconds": 2.72,
+  "seed": 348253366,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/work-yeah-84e1e7",
+  "text": "Work. Yeah.",
+  "force": -0.46,
+  "hz": 162,
+  "tilt": 3.9,
+  "seconds": 0.64,
+  "seed": 2526420224,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/yeah-im-calm-f844ab",
+  "text": "Yeah, I'm calm.",
+  "force": -2.71,
+  "hz": 135,
+  "tilt": -1.4,
+  "seconds": 1.12,
+  "seed": 3729724436,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/yeah-im-calm-f844ab",
+  "text": "Yeah, I'm calm.",
+  "force": -2.71,
+  "hz": 135,
+  "tilt": -1.4,
+  "seconds": 1.12,
+  "seed": 3729724436,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/you-can-just-ignore-that-f1007d",
+  "text": "You can just ignore that.",
+  "force": -2.5,
+  "hz": 150,
+  "tilt": -1.6,
+  "seconds": 1.6,
+  "seed": 4206749974,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/you-pulled-me-over-for-nothing-f5ee5f",
+  "text": "You pulled me over for nothing.",
+  "force": -1.77,
+  "hz": 164,
+  "tilt": -0.2,
+  "seconds": 1.6,
+  "seed": 1349139601,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/you-talk-a-lot-you-know-fe8f1e",
+  "text": "You talk a lot, you know that?",
+  "force": -2.5,
+  "hz": 179,
+  "tilt": -3.2,
+  "seconds": 2.24,
+  "seed": 95045211,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-stolencar/driver/youre-gonna-feel-so-stupid-31c1c8",
+  "text": "You're gonna feel so stupid!",
+  "force": 8.3,
+  "hz": 522,
+  "tilt": 10.5,
+  "seconds": 1.44,
+  "seed": 909766413,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-stolencar/driver/youre-pulling-a-gun-on-me-941134",
+  "text": "You're pulling a gun on me? For what?",
+  "force": -1.72,
+  "hz": 167,
+  "tilt": -0.2,
+  "seconds": 2.24,
+  "seed": 2676758975,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/dale-whitfield-why-37334c",
+  "text": "Dale Whitfield. Why?",
+  "force": -6.21,
+  "hz": 120,
+  "tilt": -11.1,
+  "seconds": 1.76,
+  "seed": 780199263,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/home-yeah-74a84f",
+  "text": "Home. Yeah.",
+  "force": -6.88,
+  "hz": 124,
+  "tilt": -13.3,
+  "seconds": 1.28,
+  "seed": 4233310459,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/i-just-told-you-a6ec21",
+  "text": "I just told you.",
+  "force": -6.94,
+  "hz": 122,
+  "tilt": -13.4,
+  "seconds": 1.44,
+  "seed": 3303686086,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/i-know-i-could-679de6",
+  "text": "I know I could.",
+  "force": -6.93,
+  "hz": 120,
+  "tilt": -13.3,
+  "seconds": 1.12,
+  "seed": 2773051147,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/i-left-it-at-home-man-660d6c",
+  "text": "I left it at home, man.",
+  "force": -7.29,
+  "hz": 135,
+  "tilt": -15.1,
+  "seconds": 1.44,
+  "seed": 3888673283,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/im-not-driving-603584",
+  "text": "I'm not driving.",
+  "force": -6.26,
+  "hz": 111,
+  "tilt": -10.8,
+  "seconds": 1.12,
+  "seed": 591505517,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/in-august-yeah-71b53d",
+  "text": "In August, yeah.",
+  "force": -6.48,
+  "hz": 124,
+  "tilt": -12.1,
+  "seconds": 1.6,
+  "seed": 3117884150,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/its-walt-nguyen-e3c771",
+  "text": "It's Walt Nguyen.",
+  "force": -8.73,
+  "hz": 131,
+  "tilt": -19.3,
+  "seconds": 0.96,
+  "seed": 2270856004,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/no-nothing-8796ab",
+  "text": "No. Nothing.",
+  "force": -7.94,
+  "hz": 117,
+  "tilt": -16.1,
+  "seconds": 1.92,
+  "seed": 3967457841,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/nobody-its-moving-im-in-it-2a66c0",
+  "text": "Nobody. It's moving, I'm in it, that's all we can say for sure.",
+  "force": -6.65,
+  "hz": 122,
+  "tilt": -12.6,
+  "seconds": 4.48,
+  "seed": 4066652983,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/okay-then-so-one-of-us-b51689",
+  "text": "Okay, then. So one of us is.",
+  "force": -6.37,
+  "hz": 129,
+  "tilt": -12.1,
+  "seconds": 1.92,
+  "seed": 2487332821,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/ow-thats-battery-thats-battery-289e5e",
+  "text": "Ow! That's battery! That's battery!",
+  "force": -0.9,
+  "hz": 250,
+  "tilt": -2.3,
+  "seconds": 2.4,
+  "seed": 2072698149,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-traveler/driver/section-four-no-it-was-four-1e5f22",
+  "text": "Section four. No, it was four B.",
+  "force": -7.26,
+  "hz": 111,
+  "tilt": -13.8,
+  "seconds": 2.24,
+  "seed": 596724155,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/somebody-has-to-get-the-binder-0769ed",
+  "text": "Somebody has to get the binder. You can't just leave it, there's originals in there.",
+  "force": -6.6,
+  "hz": 133,
+  "tilt": -13.0,
+  "seconds": 4.64,
+  "seed": 994677213,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/what-happens-if-i-put-under-85d6dd",
+  "text": "What happens if I put under duress on it?",
+  "force": -7.47,
+  "hz": 114,
+  "tilt": -14.6,
+  "seconds": 2.4,
+  "seed": 2472230098,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-traveler/driver/with-a-letter-213dae",
+  "text": "With a letter.",
+  "force": -7.55,
+  "hz": 129,
+  "tilt": -15.6,
+  "seconds": 0.96,
+  "seed": 1772025684,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/aah-aah-god-729359",
+  "text": "Aah! Aah, God!",
+  "force": 1.55,
+  "hz": 0,
+  "tilt": 5.9,
+  "seconds": 2.56,
+  "seed": 1057003592,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-wanted/driver/alright-i-aint-moving-ca4c14",
+  "text": "Alright, I ain't moving!",
+  "force": 2.25,
+  "hz": 276,
+  "tilt": 5.8,
+  "seconds": 2.4,
+  "seed": 1126410952,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-wanted/driver/church-yeah-4ccb1b",
+  "text": "Church. Yeah.",
+  "force": 4.48,
+  "hz": 0,
+  "tilt": 14.6,
+  "seconds": 1.92,
+  "seed": 1868231386,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/come-on-come-on-come-on-ed3de4",
+  "text": "Come on. Come on, come on.",
+  "force": -1.94,
+  "hz": 154,
+  "tilt": -0.1,
+  "seconds": 1.76,
+  "seed": 2020015862,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/home-yeah-74a84f",
+  "text": "Home. Yeah.",
+  "force": 2.52,
+  "hz": 0,
+  "tilt": 8.8,
+  "seconds": 1.76,
+  "seed": 534034382,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/how-do-you-spell-it-7425e0",
+  "text": "How do you spell it?",
+  "force": 0.17,
+  "hz": 171,
+  "tilt": 5.2,
+  "seconds": 1.28,
+  "seed": 1789514658,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/i-wasnt-speeding-if-thats-what-d17433",
+  "text": "I wasn't speeding, if that's what you're gonna say. I'm being honest with you. I am.",
+  "force": 0.95,
+  "hz": 162,
+  "tilt": 8.1,
+  "seconds": 4.48,
+  "seed": 960456263,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/im-asking-bc4bf7",
+  "text": "I'm asking.",
+  "force": 1.16,
+  "hz": 160,
+  "tilt": 8.8,
+  "seconds": 0.96,
+  "seed": 1993244323,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/its-at-my-girlfriends-529bad",
+  "text": "It's at my girlfriend's.",
+  "force": -0.44,
+  "hz": 152,
+  "tilt": 4.5,
+  "seconds": 1.28,
+  "seed": 982545858,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/like-i-said-d99ccb",
+  "text": "Like I said.",
+  "force": 0.26,
+  "hz": 128,
+  "tilt": 7.9,
+  "seconds": 0.8,
+  "seed": 1465727931,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/okay-not-so-tight-please-8b64b6",
+  "text": "Okay. Not so tight. Please.",
+  "force": 0.57,
+  "hz": 158,
+  "tilt": 7.2,
+  "seconds": 2.88,
+  "seed": 4048696608,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/okay-okay-my-hands-are-up-6e9f8d",
+  "text": "Okay! Okay! My hands are up!",
+  "force": 2.5,
+  "hz": 293,
+  "tilt": 5.6,
+  "seconds": 2.72,
+  "seed": 1612325477,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/ow-okay-okay-6ef67c",
+  "text": "Ow! Okay! Okay!",
+  "force": 3.5,
+  "hz": 316,
+  "tilt": 7.3,
+  "seconds": 3.52,
+  "seed": 3368514850,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-wanted/driver/surprise-im-alive-0a18e5",
+  "text": "Surprise, I'm alive!",
+  "force": 2.31,
+  "hz": 293,
+  "tilt": 5.0,
+  "seconds": 2.4,
+  "seed": 1789665598,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/p-wanted/driver/uh-its-mark-cole-89b5b6",
+  "text": "Uh, it's Mark Cole.",
+  "force": -2.04,
+  "hz": 109,
+  "tilt": 2.0,
+  "seconds": 1.6,
+  "seed": 1402497344,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/uh-its-mark-cole-i-coach-22e3af",
+  "text": "Uh, it's Mark Cole. I coach my kid's soccer team.",
+  "force": -1.5,
+  "hz": 122,
+  "tilt": 2.9,
+  "seconds": 2.88,
+  "seed": 1952053263,
+  "how": ""
+ },
+ {
+  "clip": "cast/p-wanted/driver/whats-this-about-i-aint-getting-bcb422",
+  "text": "What's this about? I ain't getting out.",
+  "force": 0.55,
+  "hz": 148,
+  "tilt": 7.6,
+  "seconds": 1.92,
+  "seed": 664288631,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/aah-aah-okay-the-cord-im-8c3d77",
+  "text": "Aah! Aah, okay! The cord! I'm in the cord!",
+  "force": 8.19,
+  "hz": 545,
+  "tilt": 8.9,
+  "seconds": 4.0,
+  "seed": 388023324,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/aah-aah-okay-the-cord-im-8c3d77",
+  "text": "Aah! Aah, okay! The cord! I'm in the cord!",
+  "force": 8.19,
+  "hz": 545,
+  "tilt": 8.9,
+  "seconds": 4.0,
+  "seed": 388023324,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/aah-kyle-kyle-im-shot-db0793",
+  "text": "Aah! Kyle! Kyle, I'm shot!",
+  "force": 3.86,
+  "hz": 414,
+  "tilt": 3.1,
+  "seconds": 2.4,
+  "seed": 2023177769,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/aah-kyle-kyle-im-shot-db0793",
+  "text": "Aah! Kyle! Kyle, I'm shot!",
+  "force": 3.86,
+  "hz": 414,
+  "tilt": 3.1,
+  "seconds": 2.4,
+  "seed": 2023177769,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/aah-okay-okay-okay-6716d7",
+  "text": "Aah! Okay! Okay! Okay!",
+  "force": 3.15,
+  "hz": 462,
+  "tilt": -1.6,
+  "seconds": 2.08,
+  "seed": 588927776,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/it-was-up-already-4f09ed",
+  "text": "It was up already!",
+  "force": 7.85,
+  "hz": 522,
+  "tilt": 9.2,
+  "seconds": 2.08,
+  "seed": 3298125070,
+  "how": "loud"
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/nope-thats-the-truth-8c057c",
+  "text": "Nope. That's the truth.",
+  "force": 0.63,
+  "hz": 414,
+  "tilt": -6.6,
+  "seconds": 2.08,
+  "seed": 1361822838,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/ricky-doyle-762895",
+  "text": "Ricky Doyle.",
+  "force": -0.12,
+  "hz": 387,
+  "tilt": -7.4,
+  "seconds": 1.28,
+  "seed": 1058745553,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/shh-shh-shh-i-know-3a985a",
+  "text": "Shh, shh, shh. I know.",
+  "force": 2.36,
+  "hz": 480,
+  "tilt": -5.0,
+  "seconds": 2.72,
+  "seed": 71729137,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/those-are-the-guys-c8c603",
+  "text": "Those are the guys'.",
+  "force": 1.84,
+  "hz": 421,
+  "tilt": -3.4,
+  "seconds": 1.28,
+  "seed": 1872414466,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/those-are-the-guys-c8c603",
+  "text": "Those are the guys'.",
+  "force": 1.84,
+  "hz": 421,
+  "tilt": -3.4,
+  "seconds": 1.28,
+  "seed": 1872414466,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/wait-do-i-know-you-aa661c",
+  "text": "Wait. Do I know you?",
+  "force": 0.75,
+  "hz": 375,
+  "tilt": -4.1,
+  "seconds": 1.44,
+  "seed": 4091422530,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-case-karaoke-night/driver/you-getting-this-get-my-good-665f1d",
+  "text": "You getting this? Get my good side.",
+  "force": 2.0,
+  "hz": 387,
+  "tilt": -1.1,
+  "seconds": 2.24,
+  "seed": 2628019398,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/aah-stop-stop-it-9416c5",
+  "text": "Aah! Stop! Stop it!",
+  "force": 0.06,
+  "hz": 197,
+  "tilt": 3.5,
+  "seconds": 3.52,
+  "seed": 4283429545,
+  "how": "in pain, crying out"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/can-i-take-these-off-my-85e012",
+  "text": "Can I take these off? My feet are too hot.",
+  "force": -0.77,
+  "hz": 200,
+  "tilt": 0.9,
+  "seconds": 2.08,
+  "seed": 956103939,
+  "how": "short of breath, anxious, talking fast"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/i-cant-i-cant-get-up-393d90",
+  "text": "I can't. I can't get up there.",
+  "force": 1.16,
+  "hz": 0,
+  "tilt": 4.7,
+  "seconds": 1.76,
+  "seed": 3542422272,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/i-dont-need-a-heart-guy-eaf3e0",
+  "text": "I don't need a heart guy.",
+  "force": 0.31,
+  "hz": 0,
+  "tilt": 2.1,
+  "seconds": 1.28,
+  "seed": 1918113805,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/i-said-id-get-in-i-bc25e5",
+  "text": "I said I'd get in! I was getting in!",
+  "force": 1.49,
+  "hz": 308,
+  "tilt": 1.8,
+  "seconds": 3.52,
+  "seed": 775909514,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/i-sat-in-a-chair-five-418e9e",
+  "text": "I sat in a chair. Five hours, I sat in the chair, and they gave me a pamphlet.",
+  "force": -1.05,
+  "hz": 148,
+  "tilt": 2.8,
+  "seconds": 4.8,
+  "seed": 1383245975,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/i-told-you-1f1c49",
+  "text": "I told you.",
+  "force": 0.78,
+  "hz": 308,
+  "tilt": -0.4,
+  "seconds": 6.24,
+  "seed": 4268181756,
+  "how": "upset, holding it in"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/its-going-so-fast-my-chest-bfa50f",
+  "text": "It's going so fast. My chest. It won't, it's going so fast.",
+  "force": 0.09,
+  "hz": 0,
+  "tilt": 1.5,
+  "seconds": 2.72,
+  "seed": 3487498704,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/its-the-leg-its-off-the-f90a34",
+  "text": "It's the leg. It's off the table. He was in here, he was going through my stuff.",
+  "force": 0.33,
+  "hz": 255,
+  "tilt": 1.1,
+  "seconds": 5.12,
+  "seed": 1271175308,
+  "how": "hoarse, frightened, calling out"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/just-like-that-7fb712",
+  "text": "Just like that.",
+  "force": -0.01,
+  "hz": 242,
+  "tilt": 0.8,
+  "seconds": 1.28,
+  "seed": 88160005,
+  "how": "worn out, voice shaking a little"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/no-i-cant-14bc14",
+  "text": "No. I can't.",
+  "force": 1.47,
+  "hz": 0,
+  "tilt": 5.6,
+  "seconds": 1.12,
+  "seed": 2374863347,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/no-no-thats-everything-thats-my-9b5c3d",
+  "text": "No. No, that's everything. That's my whole house in there.",
+  "force": -0.77,
+  "hz": 162,
+  "tilt": 2.9,
+  "seconds": 3.2,
+  "seed": 2800903153,
+  "how": "upset, holding it in"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/okay-i-can-do-that-one-3da61b",
+  "text": "Okay. I can do that one.",
+  "force": 0.7,
+  "hz": 0,
+  "tilt": 3.3,
+  "seconds": 1.6,
+  "seed": 2814663963,
+  "how": "upset, holding it in"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/ow-stop-d2ae6a",
+  "text": "Ow! Stop!",
+  "force": 1.69,
+  "hz": 312,
+  "tilt": 2.1,
+  "seconds": 2.24,
+  "seed": 1887090749,
+  "how": "in pain, crying out"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/please-please-man-31e5b8",
+  "text": "Please! Please, man!",
+  "force": 3.83,
+  "hz": 429,
+  "tilt": 2.2,
+  "seconds": 3.36,
+  "seed": 2431502038,
+  "how": "shouting, desperate"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/say-something-fc8203",
+  "text": "Say something.",
+  "force": 2.18,
+  "hz": 0,
+  "tilt": 7.7,
+  "seconds": 1.44,
+  "seed": 823984783,
+  "how": "hoarse, frightened, calling out"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/thats-why-i-said-it-thats-3d379a",
+  "text": "That's why I said it. That's why I said it this morning.",
+  "force": -1.74,
+  "hz": 136,
+  "tilt": 1.4,
+  "seconds": 2.24,
+  "seed": 214171965,
+  "how": "out of breath, hurt"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/wheres-my-bag-ec96e3",
+  "text": "Where's my bag?",
+  "force": 1.86,
+  "hz": 320,
+  "tilt": 2.2,
+  "seconds": 1.44,
+  "seed": 3925986689,
+  "how": "upset, holding it in"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/why-is-that-out-1da3e8",
+  "text": "Why is that out?",
+  "force": 0.47,
+  "hz": 273,
+  "tilt": 0.6,
+  "seconds": 2.88,
+  "seed": 683678430,
+  "how": "frightened"
+ },
+ {
+  "clip": "cast/s-real-third-time-today/driver/yeah-thats-what-they-do-e0092c",
+  "text": "Yeah. That's what they do.",
+  "force": 0.99,
+  "hz": 0,
+  "tilt": 4.2,
+  "seconds": 1.28,
+  "seed": 2843554648,
+  "how": ""
+ },
+ {
+  "clip": "vox/civilian/hi-puppy-hi-oh-my-god-5f4f0c",
+  "text": "Hi, puppy. Hi. Oh my God, hi.",
+  "force": 0.08,
+  "hz": 245,
+  "tilt": 0.9,
+  "seconds": 3.2,
+  "seed": 3670149333,
+  "how": ""
+ },
+ {
+  "clip": "vox/civilian/ive-been-waiting-to-report-my-02141b",
+  "text": "I've been waiting to report my bike. He's been posting a leaf blower.",
+  "force": -2.65,
+  "hz": 255,
+  "tilt": -7.8,
+  "seconds": 4.16,
+  "seed": 525228806,
+  "how": ""
+ },
+ {
+  "clip": "vox/civilian/my-nose-ow-my-nose-74d7bf",
+  "text": "My nose! Ow, my nose!",
+  "force": 6.92,
+  "hz": 534,
+  "tilt": 5.7,
+  "seconds": 2.72,
+  "seed": 3971758133,
+  "how": "loud"
+ },
+ {
+  "clip": "vox/civilian/officer-hes-a-good-boy-he-30017d",
+  "text": "Officer, he's a good boy. He just makes bad choices. Constantly.",
+  "force": -2.06,
+  "hz": 250,
+  "tilt": -5.8,
+  "seconds": 4.64,
+  "seed": 3157689984,
+  "how": ""
+ },
+ {
+  "clip": "vox/civilian/oh-god-oh-god-oh-god-27f851",
+  "text": "Oh God, oh God, oh God!",
+  "force": 6.31,
+  "hz": 522,
+  "tilt": 4.5,
+  "seconds": 2.24,
+  "seed": 924342871,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/home-yeah-home-c7034a",
+  "text": "Home. Yeah. home.",
+  "force": -3.1,
+  "hz": 197,
+  "tilt": -6.0,
+  "seconds": 2.4,
+  "seed": 323044075,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/a-tenant-huh-okay-fair-ill-edb9ee",
+  "text": "A tenant. Huh. Okay. Fair. I'll go.",
+  "force": -1.4,
+  "hz": 161,
+  "tilt": 1.1,
+  "seconds": 3.04,
+  "seed": 2102297652,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/aah-i-peed-oh-my-god-9661a4",
+  "text": "Aah! I peed! Oh my God, I peed!",
+  "force": 4.14,
+  "hz": 364,
+  "tilt": 6.7,
+  "seconds": 3.68,
+  "seed": 654325148,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/aah-mom-mom-1d4de0",
+  "text": "Aah! Mom! Mom!",
+  "force": 6.63,
+  "hz": 545,
+  "tilt": 4.2,
+  "seconds": 2.4,
+  "seed": 1974953092,
+  "how": "loud"
+ },
+ {
+  "clip": "vox/driver/ask-anybody-i-was-here-at-c3bdca",
+  "text": "Ask anybody. I was here at five this morning.",
+  "force": -0.58,
+  "hz": 148,
+  "tilt": 4.3,
+  "seconds": 2.72,
+  "seed": 852984475,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/dwayne-crowe-like-it-says-or-c34f00",
+  "text": "Dwayne Crowe. Like it says. Or would say.",
+  "force": -1.34,
+  "hz": 182,
+  "tilt": 0.1,
+  "seconds": 4.32,
+  "seed": 3167813595,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/film-the-fruit-while-youre-at-e80b81",
+  "text": "Film the fruit while you're at it.",
+  "force": -1.74,
+  "hz": 183,
+  "tilt": -1.1,
+  "seconds": 1.6,
+  "seed": 2557745874,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/fine-im-calm-the-pump-is-13cd4e",
+  "text": "Fine. I'm calm. The pump is not.",
+  "force": -2.28,
+  "hz": 179,
+  "tilt": -2.5,
+  "seconds": 3.04,
+  "seed": 913883907,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/here-that-address-used-to-be-2310c8",
+  "text": "Here. That address used to be the orchard.",
+  "force": -1.73,
+  "hz": 190,
+  "tilt": -1.5,
+  "seconds": 3.04,
+  "seed": 1402911279,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/i-used-to-be-the-guy-4b80dc",
+  "text": "I used to be the guy with the keys making sure everyone got home.",
+  "force": -2.27,
+  "hz": 160,
+  "tilt": -1.5,
+  "seconds": 3.04,
+  "seed": 2767848871,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/i-wasnt-driving-i-was-just-8c6146",
+  "text": "I wasn't driving. I was just sitting here.",
+  "force": -1.66,
+  "hz": 197,
+  "tilt": -1.6,
+  "seconds": 2.88,
+  "seed": 987164528,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/let-me-finish-weighing-these-2e314a",
+  "text": "Let me finish weighing these.",
+  "force": -3.19,
+  "hz": 138,
+  "tilt": -3.0,
+  "seconds": 1.44,
+  "seed": 2393984309,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/mind-getting-the-name-of-the-c78b36",
+  "text": "Mind getting the name of the stand in there?",
+  "force": -1.5,
+  "hz": 133,
+  "tilt": 2.3,
+  "seconds": 2.56,
+  "seed": 789863600,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/mm-hm-ced67c",
+  "text": "Mm hm.",
+  "force": -3.06,
+  "hz": 182,
+  "tilt": -5.0,
+  "seconds": 1.6,
+  "seed": 3893698239,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/my-dad-painted-that-sign-we-c99d36",
+  "text": "My dad painted that sign. We used to have our own trees.",
+  "force": -2.45,
+  "hz": 156,
+  "tilt": -1.8,
+  "seconds": 4.8,
+  "seed": 2576532284,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/no-man-hic-nothing-i-swear-7ecb76",
+  "text": "No, man\u2026 *hic*. Nothing. I swear.",
+  "force": -2.59,
+  "hz": 171,
+  "tilt": -3.1,
+  "seconds": 4.32,
+  "seed": 543268238,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/oh-god-oh-god-oh-god-27f851",
+  "text": "Oh God. Oh God. Oh God.",
+  "force": 0.4,
+  "hz": 273,
+  "tilt": 0.4,
+  "seconds": 2.88,
+  "seed": 1887746918,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/oh-hey-hi-buddy-69c362",
+  "text": "Oh. Hey. Hi, buddy.",
+  "force": -2.19,
+  "hz": 145,
+  "tilt": -0.4,
+  "seconds": 1.92,
+  "seed": 4294046469,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/oh-no-oh-no-no-no-942144",
+  "text": "Oh no. Oh no no no. Why is it so big?",
+  "force": -1.95,
+  "hz": 185,
+  "tilt": -1.8,
+  "seconds": 3.84,
+  "seed": 602173486,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/oh-okay-sorry-0d85ee",
+  "text": "Oh. Okay. Sorry.",
+  "force": -0.65,
+  "hz": 0,
+  "tilt": -0.8,
+  "seconds": 2.56,
+  "seed": 149577582,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/oh-people-can-see-me-fair-6ca926",
+  "text": "Oh. People can see me? ...Fair.",
+  "force": -2.17,
+  "hz": 167,
+  "tilt": -1.5,
+  "seconds": 4.16,
+  "seed": 929229150,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-hic-im-here-98af80",
+  "text": "Okay\u2026 *hic*. I'm here.",
+  "force": -2.19,
+  "hz": 168,
+  "tilt": -1.6,
+  "seconds": 2.72,
+  "seed": 1968248513,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-okay-i-hear-you-b240e6",
+  "text": "Okay. Okay. I hear you.",
+  "force": -2.13,
+  "hz": 157,
+  "tilt": -0.9,
+  "seconds": 2.88,
+  "seed": 3131660983,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-okay-i-love-this-bar-2f84e3",
+  "text": "Okay. Okay. I love this bar.",
+  "force": -0.71,
+  "hz": 231,
+  "tilt": -0.6,
+  "seconds": 3.04,
+  "seed": 1439592828,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-okay-my-bad-94448d",
+  "text": "Okay. Okay. My bad.",
+  "force": -1.53,
+  "hz": 182,
+  "tilt": -0.4,
+  "seconds": 2.56,
+  "seed": 2709968816,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/okay-two-of-my-sleeping-pills-00aad3",
+  "text": "Okay. two of my sleeping pills. They said don't drive. I'm not driving, I'm waiting.",
+  "force": -1.46,
+  "hz": 200,
+  "tilt": -1.2,
+  "seconds": 6.4,
+  "seed": 541000519,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/on-me-in-my-belt-a5bc96",
+  "text": "On me. In my belt.",
+  "force": -1.83,
+  "hz": 146,
+  "tilt": 0.6,
+  "seconds": 1.92,
+  "seed": 3111070465,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/ow-ow-oh-thats-bad-4d6f01",
+  "text": "Ow. Ow. Oh, that's bad.",
+  "force": -0.48,
+  "hz": 138,
+  "tilt": 5.1,
+  "seconds": 2.4,
+  "seed": 3986529899,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/shes-been-after-my-spot-for-a0f0d4",
+  "text": "She's been after my spot for months.",
+  "force": -1.49,
+  "hz": 180,
+  "tilt": -0.3,
+  "seconds": 2.24,
+  "seed": 1737368904,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/shh-shh-shh-i-know-3a985a",
+  "text": "Shh, shh, shh. I know.",
+  "force": 0.69,
+  "hz": 0,
+  "tilt": 3.3,
+  "seconds": 2.88,
+  "seed": 2060311141,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/shit-shit-shit-shit-576a31",
+  "text": "Shit. Shit, shit, shit.",
+  "force": 4.35,
+  "hz": 316,
+  "tilt": 9.9,
+  "seconds": 3.2,
+  "seed": 910881742,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/so-um-can-i-go-please-ebe773",
+  "text": "So, um... can I go? Please?",
+  "force": -1.6,
+  "hz": 161,
+  "tilt": 0.5,
+  "seconds": 2.4,
+  "seed": 1280835474,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-curtis-strand-a7458c",
+  "text": "Uh... Curtis Strand.",
+  "force": -1.25,
+  "hz": 167,
+  "tilt": 1.2,
+  "seconds": 2.24,
+  "seed": 3013434228,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-dennis-osgood-818932",
+  "text": "Uh... Dennis Osgood.",
+  "force": -1.47,
+  "hz": 190,
+  "tilt": -0.7,
+  "seconds": 3.68,
+  "seed": 3982348810,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-douglas-sugden-baker-b2fcf4",
+  "text": "Uh... Douglas Sugden. Baker.",
+  "force": -1.57,
+  "hz": 169,
+  "tilt": 0.1,
+  "seconds": 3.84,
+  "seed": 2885886956,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-duane-pruneda-e19a09",
+  "text": "Uh... Duane Pruneda.",
+  "force": -2.18,
+  "hz": 194,
+  "tilt": -3.0,
+  "seconds": 2.56,
+  "seed": 4033509949,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-gary-hollis-0ac686",
+  "text": "Uh... Gary Hollis.",
+  "force": -1.51,
+  "hz": 156,
+  "tilt": 1.0,
+  "seconds": 2.24,
+  "seed": 2310926665,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-ian-crumble-baker-b64297",
+  "text": "Uh... Ian Crumble. Baker.",
+  "force": -1.62,
+  "hz": 100,
+  "tilt": 3.8,
+  "seconds": 3.2,
+  "seed": 3630759421,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-martin-ashby-baker-0157a5",
+  "text": "Uh... Martin Ashby. Baker.",
+  "force": -0.66,
+  "hz": 168,
+  "tilt": 2.9,
+  "seconds": 3.68,
+  "seed": 3137141164,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-martin-sugden-baker-e46135",
+  "text": "Uh... Martin Sugden. Baker.",
+  "force": -1.68,
+  "hz": 152,
+  "tilt": 0.7,
+  "seconds": 3.36,
+  "seed": 1229726037,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-merle-kohl-b32d94",
+  "text": "Uh... Merle Kohl.",
+  "force": -1.23,
+  "hz": 152,
+  "tilt": 2.1,
+  "seconds": 2.24,
+  "seed": 3847160081,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-mister-room-two-92cf1c",
+  "text": "Uh... Mister Room Two.",
+  "force": -2.0,
+  "hz": 141,
+  "tilt": 0.4,
+  "seconds": 3.04,
+  "seed": 4231465067,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-nate-jory-077af7",
+  "text": "Uh... Nate Jory.",
+  "force": -2.19,
+  "hz": 135,
+  "tilt": 0.1,
+  "seconds": 2.08,
+  "seed": 1100123624,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-nate-pike-07c6b9",
+  "text": "Uh... Nate Pike.",
+  "force": -1.01,
+  "hz": 189,
+  "tilt": 0.7,
+  "seconds": 2.4,
+  "seed": 3187732887,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-norm-pettit-6a0b67",
+  "text": "Uh... Norm Pettit.",
+  "force": -2.01,
+  "hz": 207,
+  "tilt": -3.2,
+  "seconds": 2.4,
+  "seed": 548035188,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-owen-hatch-7c0dae",
+  "text": "Uh... Owen Hatch.",
+  "force": -1.19,
+  "hz": 179,
+  "tilt": 0.7,
+  "seconds": 1.92,
+  "seed": 1592239427,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-owen-kettle-7d5d33",
+  "text": "Uh... Owen Kettle.",
+  "force": -1.99,
+  "hz": 190,
+  "tilt": -2.3,
+  "seconds": 1.92,
+  "seed": 139818782,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-rick-nunez-a6af83",
+  "text": "Uh... Rick Nunez.",
+  "force": -1.47,
+  "hz": 152,
+  "tilt": 1.4,
+  "seconds": 2.4,
+  "seed": 1583150189,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-roger-royce-baker-c32ee5",
+  "text": "Uh... Roger Royce. Baker.",
+  "force": -2.13,
+  "hz": 162,
+  "tilt": -1.2,
+  "seconds": 3.2,
+  "seed": 1322035134,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-shane-coyle-73db27",
+  "text": "Uh... Shane Coyle.",
+  "force": -3.11,
+  "hz": 94,
+  "tilt": -0.4,
+  "seconds": 2.08,
+  "seed": 1865330136,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-tom-brady-b7372c",
+  "text": "Uh... Tom Brady.",
+  "force": -3.27,
+  "hz": 119,
+  "tilt": -2.2,
+  "seconds": 2.08,
+  "seed": 2845685535,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-vern-grubb-f7e534",
+  "text": "Uh... Vern Grubb.",
+  "force": -0.75,
+  "hz": 179,
+  "tilt": 2.1,
+  "seconds": 2.56,
+  "seed": 4049165894,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/uh-vern-kohl-6e353f",
+  "text": "Uh... Vern Kohl.",
+  "force": -2.66,
+  "hz": 150,
+  "tilt": -2.1,
+  "seconds": 2.56,
+  "seed": 2378274928,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/work-yeah-work-5c68ca",
+  "text": "Work. Yeah. work.",
+  "force": -1.91,
+  "hz": 130,
+  "tilt": 1.2,
+  "seconds": 2.08,
+  "seed": 3882810762,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/yeah-kyle-lund-happy-90947b",
+  "text": "...Yeah. Kyle Lund. Happy?",
+  "force": -1.64,
+  "hz": 188,
+  "tilt": -1.1,
+  "seconds": 2.88,
+  "seed": 704907513,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/yeah-kyle-pratt-happy-0dbdbe",
+  "text": "...Yeah. Kyle Pratt. Happy?",
+  "force": -1.24,
+  "hz": 136,
+  "tilt": 2.9,
+  "seconds": 2.72,
+  "seed": 1190420276,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/yeah-wade-booker-happy-cf043a",
+  "text": "...Yeah. Wade Booker. Happy?",
+  "force": -1.26,
+  "hz": 136,
+  "tilt": 2.9,
+  "seconds": 3.04,
+  "seed": 1112536921,
+  "how": ""
+ },
+ {
+  "clip": "vox/driver/you-buying-anything-268a15",
+  "text": "You buying anything?",
+  "force": -2.37,
+  "hz": 164,
+  "tilt": -2.0,
+  "seconds": 1.12,
+  "seed": 3742462247,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/im-gonna-wait-with-you-e149ca",
+  "text": "I'm gonna wait with you.",
+  "force": 0.58,
+  "hz": 293,
+  "tilt": -0.2,
+  "seconds": 1.12,
+  "seed": 2953316024,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/im-not-moving-0c81f4",
+  "text": "I'm not moving",
+  "force": 0.7,
+  "hz": 293,
+  "tilt": 0.2,
+  "seconds": 1.12,
+  "seed": 3977429099,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/im-not-touching-that-9082ed",
+  "text": "I'm not touching that",
+  "force": -0.68,
+  "hz": 226,
+  "tilt": -0.3,
+  "seconds": 1.28,
+  "seed": 597693341,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/ive-got-a-guy-says-he-3a141b",
+  "text": "I've got a guy says he put in his hot tub.",
+  "force": -1.32,
+  "hz": 197,
+  "tilt": -0.6,
+  "seconds": 2.4,
+  "seed": 1804292377,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/sir-sir-wake-up-c798da",
+  "text": "Sir. Sir! Wake up!",
+  "force": 2.21,
+  "hz": 364,
+  "tilt": 0.9,
+  "seconds": 2.24,
+  "seed": 3540723833,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/thank-you-for-bringing-it-back-f6232f",
+  "text": "Thank you for bringing it back",
+  "force": -0.12,
+  "hz": 187,
+  "tilt": 3.5,
+  "seconds": 1.6,
+  "seed": 569279733,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/what-do-you-mean-8c05ca",
+  "text": "What do you mean?",
+  "force": 0.52,
+  "hz": 231,
+  "tilt": 3.1,
+  "seconds": 0.8,
+  "seed": 1032645740,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/where-are-the-other-ones-408f0d",
+  "text": "Where are the other ones?",
+  "force": -1.31,
+  "hz": 222,
+  "tilt": -2.0,
+  "seconds": 1.92,
+  "seed": 1266567528,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/where-were-you-headed-50c397",
+  "text": "Where were you headed?",
+  "force": 0.32,
+  "hz": 316,
+  "tilt": -2.2,
+  "seconds": 1.12,
+  "seed": 1139520026,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/wheres-your-cousin-8cac30",
+  "text": "Where's your cousin?",
+  "force": -0.04,
+  "hz": 273,
+  "tilt": -0.9,
+  "seconds": 0.96,
+  "seed": 3379418891,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/whos-getting-married-b0160c",
+  "text": "Who's getting married?",
+  "force": 0.53,
+  "hz": 245,
+  "tilt": 2.3,
+  "seconds": 1.12,
+  "seed": 2079329073,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/you-want-the-lights-d4f8c5",
+  "text": "You want the lights?",
+  "force": 0.66,
+  "hz": 286,
+  "tilt": 0.5,
+  "seconds": 1.28,
+  "seed": 2014063135,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/youre-still-giving-that-one-back-3241df",
+  "text": "You're still giving that one back.",
+  "force": -0.42,
+  "hz": 226,
+  "tilt": 0.5,
+  "seconds": 1.76,
+  "seed": 2905858556,
+  "how": ""
+ }
+]
