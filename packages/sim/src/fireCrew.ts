@@ -1,4 +1,5 @@
 import { getsUp } from './bleed';
+import { reeling } from './carHit';
 import { WINDED_S, bodyFrame, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { TASED } from './tased';
 import { estimateLineSeconds, wrapAngle, type Vec3, type Zone } from '@ci/shared';
@@ -484,6 +485,8 @@ const far = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function go(world: World, m: FireMan, act: CrewAct, speed = RUN): boolean {
   if (!m.path.length) return true;
+  // Shoved, punched or clipped by a car: finding their feet first.
+  if (reeling(world, `fire:${world.fireCrew!.men.indexOf(m)}`)) return false;
   doing(world, m, act);
   // They do not knock. That is what the axe is for.
   burstDoors(world, m.pos);

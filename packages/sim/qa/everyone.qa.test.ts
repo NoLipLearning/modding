@@ -133,8 +133,10 @@ const PEOPLE: Record<string, () => Case> = {
     run(w, 1);
     const o = w.officer.pos;
     lightFire(w, { x: o.x + 5, y: 0, z: o.z + 5, size: 1.2, cause: 'bin' } as never);
-    until(w, () => w.t > 30 && !!w.fireCrew?.men.some((m) => !m.gone && (m.act as string) !== 'ride'), 80);
-    const i = w.fireCrew!.men.findIndex((m) => !m.gone);
+    const out = () => w.fireCrew?.men.findIndex((m) => !m.gone && (m.act as string) !== 'ride') ?? -1;
+    until(w, () => out() >= 0, 80);
+    run(w, 1);
+    const i = out();
     const m = w.fireCrew!.men[i]!;
     const state = () => (m.act === 'down' || m.act === 'fallen' ? 'down' : 'up');
     return { w, who: m, state, aimed: `fire:${i}` };
@@ -446,12 +448,15 @@ describe.each(HANDLED.filter((p) => p !== 'partner' && p !== 'Unit 14'))('shot i
     const seen = w.events.length;
     hitCivilian(w, id, 'leg', 30, 'officer', 'pistol', { part: 9, dir: { x: 0, y: 0, z: 1 } });
     expect(c.state()).toBe('down');
-    run(w, 12);
+    // (Not a fixed wait: the fire crew falls over plenty without any help.)
+    for (let n = 0; n < 30 * 12 && c.state() === 'down'; n++) step(w, emptyInput(w));
     expect(c.state(), 'never got up').not.toBe('down');
+    run(w, 0.2);
     const civ = w.civilians.find((x) => x.id === id);
     expect(civ ? civ.sore : w.frames.at(-1)!.limps?.[id]).toBe('R');
-    for (let n = 0; n < 60; n++) {
-      c.who.pos.x += 0.05;
+    // (A medic has a patient to see to first.)
+    for (let n = 0; n < 60 || (n < 1800 && !w.events.slice(seen).some((e) => e.type === 'drip')); n++) {
+      if (n < 60) c.who.pos.x += 0.05;
       step(w, emptyInput(w));
     }
     expect(w.events.slice(seen).some((e) => e.type === 'drip')).toBe(true);
