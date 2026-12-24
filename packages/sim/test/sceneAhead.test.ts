@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildCatalog } from '@ci/shared';
 import { createWorld, emptyInput, sceneAhead, sceneChoices, stateHash, step, type World } from '../src/index';
 import { contentFolder } from './content';
+import { fpvCall, landed } from './fpvCall';
 
 /**
  * The game has a line's recording ready only if it was told about the line beforehand. On the $80 stop
@@ -13,6 +14,7 @@ const calls = Object.values(REAL.incidents).filter((i) => i.scenes?.length);
 function play(id: string, seed: number, look: (w: World) => void, seconds = 120): World {
   const inc = calls.find((i) => i.id === id)!;
   const w = createWorld(REAL.levels[inc.level]!, inc, { seed, driverMode: 'asHappened' });
+  if (w.fpv) landed(w);
   // A second to walk up, as every player needs at least.
   for (let i = 0; i < 30; i++) {
     look(w);
@@ -53,6 +55,15 @@ describe('the lines a scene is about to say', () => {
       expect(checked).toBeGreaterThan(8);
     },
   );
+
+  it('in the air, every line of the flight is known from the start', () => {
+    const w = fpvCall(3);
+    const known = new Set(sceneAhead(w).map((e) => e.text));
+    while (w.fpv!.phase === 'tour') step(w, emptyInput(w));
+    const said = w.events.flatMap((e) => (e.type === 'speak' ? [e.text] : []));
+    expect(said.length).toBeGreaterThan(8);
+    for (const text of said) expect(known, text).toContain(text);
+  });
 
   it('looking ahead changes nothing in the game', () => {
     const id = 'real-eighty-dollar-ticket';

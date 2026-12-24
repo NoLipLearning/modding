@@ -76,7 +76,8 @@ function caught(world: World, f: Fpv, i: 0 | 1): void {
   drop(world, i);
   drop(world, i);
   world.events.push({ t: world.t, type: 'fpvNet', at: { ...who(world, i)!.pos }, left: f.ammo, si: i });
-  if (r.mode !== 'fallen') trip(world, i);
+  // Somebody halfway up again goes back down under it.
+  if (r.mode !== 'fallen' || who(world, i)!.state !== 'prone') trip(world, i);
   r.until = world.t + ALONE_S;
   yell(world, i, 'netted', true);
   const other = f.runners[1 - i]!;

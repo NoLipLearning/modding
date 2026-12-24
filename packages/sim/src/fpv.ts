@@ -8,6 +8,7 @@ import { NET_EVERY, NET_MAX, NET_START, netOpen, rescue, updateNets, type NetSho
 import { fpvPose, VARIANTS, type FpvMode } from './fpvPoses';
 import { TOUR_DUCKS, TOUR_S, TOUR_SWAT, tourDrone, tourRunner, turnTo } from './fpvTour';
 import { raiseFlag } from './mission';
+import { walkable } from './nav';
 import { startRagdoll } from './ragdoll/control';
 import { P } from './ragdoll/body';
 import { geometryNow } from './stopCar';
@@ -699,10 +700,15 @@ export function finish(world: World, f: Fpv, why: 'dropped' | 'battery' | 'nette
   const def = world.incident.fpv!;
   phase(world, 'fall');
   f.held = why !== 'battery';
-  raiseFlag(world, why === 'dropped' ? 'allDropped' : why === 'netted' ? 'bothNetted' : 'batteryDead');
+  // A net already in the air can win it while the drone lies in pieces: the picture comes back for the end.
+  f.spareAt = 0;
+  const both = f.runners.every((r) => !r.out);
+  if (why !== 'netted') raiseFlag(world, why === 'dropped' ? 'allDropped' : 'batteryDead');
+  else if (both) raiseFlag(world, 'bothNetted');
   // Whoever lies under a net gets a moment under it for the picture, then climbs out.
   for (const r of f.runners) if (r.net) r.until = Math.min(r.until, world.t + 3.2);
-  const out = def.done[why];
+  // "You got us" is for two.
+  const out = why === 'netted' && !both ? [] : def.done[why];
   if (out[0] && !f.runners[0].out) asSuspect(world, 0, () => driverSay(world, out[0]!, true));
   if (out[1] && !f.runners[1].out) asSuspect(world, 1, () => driverSay(world, out[1]!, true));
 }
@@ -969,3 +975,50 @@ export const fpvHash = (f: Fpv): number[] => [
   f.runners[0].bag.length,
   f.runners[1].bag.length,
 ];
+
+/** Every line of the flight, with who says it: the first flight's in order, then the ones that wait for their moment. */
+export function fpvLines(def: NonNullable<World['incident']['fpv']>): [who: string, text: string][] {
+  const out: [string, string][] = def.tour.map((l) => [l.who, l.text]);
+  for (const by of [def.swipe, def.swat, def.hide, def.netted, def.help])
+    for (const who of ['driver', 'extra1'] as const) for (const text of by[who]) out.push([who, text]);
+  for (const text of [...def.net, ...def.crash, ...def.spare]) out.push(['officer', text]);
+  for (const pair of Object.values(def.done))
+    pair.forEach((text, i) => out.push([i ? 'extra1' : 'driver', text]));
+  return out;
+}
+
+/** Nearer than this the one you are not talking to is only a hand in front of the camera (m). */
+const CROWDED = 1.7;
+/**
+ * Down on the ground again: you walk up to one of the two, and the other steps out of the way and stands beside
+ * them. Whoever you look at stays put, so both can be cuffed.
+ */
+export function standBeside(world: World): void {
+  const f = world.fpv;
+  if (f?.phase !== 'done' || f.runners.some((r) => r.out)) return;
+  const two = [world.driver, world.extras[0]!];
+  if (two.some((d) => d.state !== 'hands_up' || d.ragdoll)) return;
+  for (const o of world.officers) {
+    const off = (d: Driver) => Math.abs(wrapAngle(Math.atan2(o.pos.x - d.pos.x, o.pos.z - d.pos.z) - o.yaw));
+    const [on, other] = off(two[0]!) <= off(two[1]!) ? [two[0]!, two[1]!] : [two[1]!, two[0]!];
+    if (dist2d(o.pos, other.pos) >= CROWDED || dist2d(o.pos, on.pos) > 6) continue;
+    const l = dist2d(o.pos, on.pos) || 1;
+    const [dx, dz] = [(on.pos.x - o.pos.x) / l, (on.pos.z - o.pos.z) / l];
+    const side = (other.pos.x - o.pos.x) * dz - (other.pos.z - o.pos.z) * dx < 0 ? -1 : 1;
+    // Level with the one you talk to, or further along when you are right in front of them.
+    const along = Math.max(l, CROWDED);
+    for (const s of [side, -side]) {
+      const to = {
+        x: o.pos.x + dx * along + dz * s * 1.1,
+        y: other.pos.y,
+        z: o.pos.z + dz * along - dx * s * 1.1,
+      };
+      const d = dist2d(other.pos, to);
+      const k = Math.min(1, (1.8 * DT) / (d || 1));
+      const q = { ...other.pos, x: lerp(other.pos.x, to.x, k), z: lerp(other.pos.z, to.z, k) };
+      if (!walkable(world.level, other.pos, q)) continue;
+      Object.assign(other.pos, { x: q.x, z: q.z });
+      break;
+    }
+  }
+}

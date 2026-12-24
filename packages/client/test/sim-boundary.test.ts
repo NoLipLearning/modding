@@ -51,6 +51,8 @@ const ALLOWED = new Set([
   'FPV_PRICE',
   'FPV_SKIP_AFTER',
   'fpvBetween',
+  // Read-only: is the drone up.
+  'fpvFlying',
   'CRITTER_POSE',
   'CRITTER_STRIDE',
   // Read-only: which passer-by voice a walker talks with (their slot name).

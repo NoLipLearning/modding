@@ -388,13 +388,14 @@
       "name": "End of the Program",
       "text": "Recovered: $11.98 in towels. Destroyed: $12,600 in drones. The drone program has been renamed the drone memorial.",
       "when": {
-        "flag": "drones3"
+        "flag": "drones3",
+        "shotsMax": 0
       }
     },
     {
       "id": "catch",
-      "name": "Catch of the Day",
-      "text": "Lorna and Keith were cited for $11.98 in merchandise. The nets were $340 each, and the department is not allowed to call it fishing.",
+      "name": "Net Loss",
+      "text": "Lorna and Keith were cited for $11.98 in merchandise. The nets were $340 each. The department is calling it a success.",
       "when": {
         "flag": "bothNetted",
         "cuffed": true,

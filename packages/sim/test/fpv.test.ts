@@ -3,7 +3,7 @@ import { levelGeometry } from '@ci/shared';
 import { emptyInput, stateHash, step, type PlayerInput, type World } from '../src/index';
 import { TOUR_S, tourDrone, tourRunner } from '../src/fpvTour';
 import { cabins } from '../src/fpv';
-import { fpvCall } from './fpvCall';
+import { fpvCall, landed } from './fpvCall';
 
 /** Turns the drone at runner `i` and pushes the stick, the way a player does who wants to buzz them. */
 const chaser = (w: World, i: 0 | 1, sprint = false): PlayerInput => {
@@ -136,5 +136,20 @@ describe('the drone call', () => {
       return stateHash(w);
     };
     expect(play()).toBe(play());
+  });
+
+  it.each([0.5, -0.5, 0.02])('nobody stands in front of the camera while you talk to the other (%f)', (x) => {
+    const w = fpvCall(3);
+    landed(w);
+    const [lorna, keith] = [w.driver, w.extras[0]!];
+    const at = { ...lorna.pos };
+    // He is in the way, half a metre off.
+    Object.assign(w.officer.pos, { x: at.x, z: at.z + 2.4 });
+    Object.assign(keith.pos, { x: at.x + x, z: at.z + 1.9 });
+    const look = { ...emptyInput(w), yaw: 0, pitch: 0 };
+    for (let k = 0; k < 60; k++) step(w, look);
+    expect(Math.hypot(keith.pos.x - w.officer.pos.x, keith.pos.z - w.officer.pos.z)).toBeGreaterThan(1.6);
+    expect(Math.hypot(keith.pos.x - lorna.pos.x, keith.pos.z - lorna.pos.z)).toBeGreaterThan(0.7);
+    expect(Math.hypot(lorna.pos.x - at.x, lorna.pos.z - at.z)).toBeLessThan(0.05);
   });
 });

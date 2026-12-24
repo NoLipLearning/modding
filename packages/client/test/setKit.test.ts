@@ -60,8 +60,9 @@ describe('what calls dress their scenes with', () => {
       else if (!/^(fuelCanopy|tailgateDown)$/.test(kind)) expect(box.min.y).toBeLessThan(0.05);
       const c = cost(group);
       expect(c.draws).toBeLessThanOrEqual(6);
-      // A whole room of a building is one piece.
-      expect(c.tris).toBeLessThan(/^bank(Lobby|Tellers|Vault)$/.test(kind) ? 16000 : 4000);
+      // A whole room of a building is one piece, and so is a car park with the 44 trees round it.
+      const whole = /^(bank(Lobby|Tellers|Vault)|plazaGround)$/.test(kind);
+      expect(c.tris).toBeLessThan(whole ? 16000 : 4000);
     },
   );
 

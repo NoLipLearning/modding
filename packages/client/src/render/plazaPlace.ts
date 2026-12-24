@@ -3,7 +3,7 @@ import { Batch, quadGeo } from './batch';
 import type { SetParams, SetView } from './setKit';
 import { addTree } from './streetKit';
 import { toon } from './style';
-import { done, flat, ground, patch, signMat } from './ticketPlace';
+import { done, drawSign, flat, ground, patch, tex } from './ticketPlace';
 
 /**
  * The shopping plaza of the drone call (`content/levels/plaza.json`): a long row of shops with a blue awning, a
@@ -39,26 +39,42 @@ const SHOPS: readonly (readonly [name: string, ink: string, board: string])[] = 
 ];
 const POSTERS = ['CLEARANCE', 'EVERYTHING\nMUST GO', '2 FOR 1.75', 'NOW\nHIRING', 'SALE\n(AGAIN)'] as const;
 
+/** Every sign and poster of the row on one picture (pixels), so all of them are one draw. */
+const [SW, SH] = [2048, 1088];
+const PIECES = [
+  ...SHOPS.map((s, i) => ({ s, x: 0, y: i * 136, w: 1024, h: 135 })),
+  ...POSTERS.map((p, i) => ({
+    s: [p, '#ffffff', '#2f64a8'] as const,
+    x: 1030 + (i % 2) * 410,
+    y: Math.floor(i / 2) * 340,
+    w: 400,
+    h: 331,
+  })),
+];
+const SHEET = PIECES.map(({ x, y, w, h }) => ({ u: x / SW, v: y / SH, du: w / SW, dv: h / SH }));
+function signSheet(): THREE.Material {
+  const map = tex('plaza signs', SW, SH, 0, (c) => {
+    for (const { s, x, y, w, h } of PIECES) {
+      c.save();
+      c.translate(x, y);
+      drawSign(c, ...s, w, h);
+      c.restore();
+    }
+  });
+  return toon(0xffffff, map ? { raw: true, map } : {});
+}
+
 function stores(): THREE.Group {
   const b = new Batch();
-  const g = new THREE.Group();
-  const signs: THREE.Mesh[] = [];
-  const sign = (
-    text: string,
-    ink: string,
-    board: string,
-    w: number,
-    h: number,
-    x: number,
-    y: number,
-    z: number,
-  ) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), signMat(text, ink, board, w, h));
-    m.position.set(x, y, z);
-    m.rotation.y = H;
-    signs.push(m);
+  const faces = signSheet();
+  const sign = (which: number, w: number, h: number, x: number, y: number, z: number) => {
+    const { u, v, du, dv } = SHEET[which]!;
+    const geo = new THREE.PlaneGeometry(w, h);
+    const uv = geo.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, u + uv.getX(i) * du, 1 - v - (1 - uv.getY(i)) * dv);
+    b.add(faces, geo, x, y, z, { ry: H });
   };
-  SHOPS.forEach(([name, ink, board], i) => {
+  SHOPS.forEach((_, i) => {
     const z = 42 - i * 12;
     const tall = i % 3 === 1;
     const top = tall ? 7.4 : 6.2;
@@ -82,15 +98,15 @@ function stores(): THREE.Group {
         { ry: H },
       );
     }
-    sign(name, ink, board, 7.6, 1.0, 0.16, tall ? 6.35 : 4.72, z);
+    sign(i, 7.6, 1.0, 0.16, tall ? 6.35 : 4.72, z);
     // Glass fronts either side of a double door, brick below, posters in the windows.
     b.box(toon(0x6a5a4c), 0.16, 0.5, 11.2, 0.04, 0.25, z);
     for (const s of [-1, 1]) {
       b.box(toon(GLASS), 0.1, 2.2, 4.1, 0.05, 1.6, z + s * 3.4);
       for (const k of [-2.05, 0, 2.05]) b.box(toon(FRAME), 0.14, 2.3, 0.08, 0.06, 1.62, z + s * 3.4 + k);
       b.box(toon(FRAME), 0.14, 0.08, 4.2, 0.06, 2.74, z + s * 3.4);
-      const text = POSTERS[(i * 2 + (s > 0 ? 1 : 0)) % POSTERS.length]!;
-      sign(text, '#ffffff', '#2f64a8', 1.45, 1.2, 0.13, 1.7, z + s * 3.4 + s * 1.02);
+      const poster = (i * 2 + (s > 0 ? 1 : 0)) % POSTERS.length;
+      sign(SHOPS.length + poster, 1.45, 1.2, 0.13, 1.7, z + s * 3.4 + s * 1.02);
     }
     b.box(toon(GLASS), 0.1, 2.45, 2.1, 0.06, 1.24, z);
     for (const k of [-1.08, 0, 1.08]) b.box(toon(FRAME), 0.16, 2.55, 0.1, 0.07, 1.28, z + k);
@@ -120,10 +136,7 @@ function stores(): THREE.Group {
   const rib = toon(0x24508a);
   for (let z = z0 + 0.6; z < z1; z += 1.2)
     b.add(rib, new THREE.BoxGeometry(2.3, 0.05, 0.06), 1.1, 3.385, z, { rz: -0.324 });
-  const made = done(b, 'plazaStores');
-  g.name = made.name;
-  g.add(made, ...signs);
-  return g;
+  return done(b, 'plazaStores');
 }
 
 /** A painted word on the ground, reading for somebody coming from +z or, `ry` turned, another way. */
@@ -229,8 +242,10 @@ function lot(): THREE.Group {
     const [x, z] = side === 0 ? [50 + jit(i, 22) * 16, -62 + along * 100] : side === 1 ? [-6 + along * 54, 36 + jit(i, 22) * 12] : [-6 + along * 54, -66 - jit(i, 22) * 12]; // prettier-ignore
     addTree(far, x, z, 1.1 + jit(i, 23) * 0.9, jit(i, 24));
   }
-  for (let i = 0; i < 14; i++)
-    far.box(toon(HEDGE[i % 2]!), 1.3, 1 + jit(i, 25) * 0.3, 6.6, 47, 0.5, -58 + i * 6.7);
+  for (let i = 0; i < 14; i++) {
+    const h = 1 + jit(i, 25) * 0.3;
+    far.box(toon(HEDGE[i % 2]!), 1.3, h, 6.6, 47, h / 2, -58 + i * 6.7);
+  }
   const steel = toon(0xc9d2d8);
   const [tx, tz] = [66, -92];
   for (let i = 0; i < 6; i++) {
@@ -247,8 +262,10 @@ function lot(): THREE.Group {
   far.add(steel, new THREE.SphereGeometry(8, 18, 12).scale(1, 0.72, 1), tx, 30, tz);
   far.add(toon(BLUE), new THREE.CylinderGeometry(8.05, 8.05, 1.1, 18), tx, 30, tz);
   // The other shops across the road, only their shapes.
-  for (let i = 0; i < 5; i++)
-    far.box(toon(STUCCO[i % 4]!), 16, 5 + jit(i, 31) * 3, 18, 86, 2.6, -70 + i * 26);
+  for (let i = 0; i < 5; i++) {
+    const h = 4 + jit(i, 31) * 2;
+    far.box(toon(STUCCO[i % 4]!), 16, h, 18, 86, h / 2, -70 + i * 26);
+  }
   g.add(done(far, 'plazaFar'));
   return g;
 }

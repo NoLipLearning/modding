@@ -103,4 +103,43 @@ describe("the drone's nets", () => {
     }
     expect([seen.run!.size, seen.duck!.size, seen.swat!.size].every((n) => n >= 4), JSON.stringify([...seen.run!, '|', ...seen.duck!, '|', ...seen.swat!])).toBe(true); // prettier-ignore
   });
+
+  /** A net put right on runner `i`. */
+  const drape = (w: World, i: 0 | 1) => {
+    const p = (i ? w.extras[0]! : w.driver).pos;
+    w.fpv!.nets.push({ pos: { ...p, y: p.y + 0.8 }, vel: { x: 0, y: -0.1, z: 0 }, at: w.t - 0.4 });
+    for (let k = 0; k < 5 && !w.fpv!.runners[i].net; k++) step(w, emptyInput(w));
+    expect(w.fpv!.runners[i].net).toBeGreaterThan(0);
+  };
+
+  it('holds somebody who was just getting up', () => {
+    const w = ready(2);
+    const f = w.fpv!;
+    drape(w, 0);
+    f.runners[0].until = w.t;
+    run(w, 10, () => emptyInput(w), () => w.driver.state === 'rising'); // prettier-ignore
+    f.runners[0].net = 0;
+    f.runners[1].bag = [];
+    drape(w, 0);
+    expect(w.driver.state).toBe('prone');
+    expect(f.runners[0].until - w.t).toBeGreaterThan(8);
+  });
+
+  it('gives the picture back when a net wins it after a crash', () => {
+    const w = ready(3);
+    const f = w.fpv!;
+    drape(w, 0);
+    f.spareAt = w.t + 3;
+    drape(w, 1);
+    expect(f.phase).toBe('fall');
+    expect(f.spareAt).toBe(0);
+  });
+
+  it('does not say both when the other one was already caught on foot', () => {
+    const w = ready(4);
+    w.fpv!.runners[1].out = true;
+    drape(w, 0);
+    expect(w.fpv!.phase).toBe('fall');
+    expect(w.mission.flags).not.toContain('bothNetted');
+  });
 });

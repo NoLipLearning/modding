@@ -215,6 +215,12 @@ export const GRIPS: Partial<Record<string, Grip>> = {
   // By its handles.
   foodBag: { as: 'bar', r: 0.014, mid: [0, 0.345, 0], thumb: [1, 0, 0], fingers: [0, -1, 0], hangs: true },
   lootBag: { as: 'bar', r: 0.014, mid: [0, 0.345, 0], thumb: [1, 0, 0], fingers: [0, -1, 0], hangs: true },
+  // What falls out of it, should anybody pick it up.
+  towelRoll: { as: 'bar', r: 0.075, mid: [0, 0.076, 0], thumb: [0.955, 0, -0.296], size: 0.7 },
+  shampoo: { as: 'bar', r: 0.051, mid: [-0.02, 0.052, 0], thumb: [1, 0, 0], size: 0.95 },
+  candleJar: { as: 'bar', r: 0.05, mid: [0, 0.044, 0], size: 0.95 },
+  slipperPair: { as: 'card', thick: 0.024, mid: [0.09, 0.012, 0], fingers: [0, 0, 1] },
+  droneNet: { as: 'card', thick: 0.03, mid: [0, 0.03, 0.2], fingers: [0, 0, -1], size: 0.8 },
   foodBagArm: { as: 'palm', mid: [0.02, 0.07, -0.072], thumb: [0, 1, 0], fingers: [-1, 0, 0] },
   chips: { as: 'bar', r: 0.028, mid: [0, 0.15, 0] },
   extinguisher: { as: 'bar', r: 0.034, mid: [0, 0.05, 0] },

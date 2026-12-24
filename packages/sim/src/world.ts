@@ -3,7 +3,7 @@ import { standClear } from './personalSpace';
 import { updateCarHits } from './carHit';
 import { bandaging, updateWounds } from './officerWounds';
 import { placeCritters, updateCritters } from './critters';
-import { fpvFlying, fpvHash, placeFpv, updateFpv } from './fpv';
+import { fpvFlying, fpvHash, placeFpv, standBeside, updateFpv } from './fpv';
 import { planK9, updateK9 } from './k9';
 import { updateToss } from './k9Find';
 import { updateHide } from './k9Track';
@@ -756,6 +756,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateBleed(world);
   feedBrains(world);
   stepBodies(world);
+  standBeside(world);
   standClear(world);
   standOnHills(world);
   recordFrame(world);

@@ -35,6 +35,7 @@ import {
   type World,
 } from '../src/index';
 import { CATALOG as CONTENT, contentFolder } from './content';
+import { landed } from './fpvCall';
 
 const REAL = buildCatalog(contentFolder('levels'), contentFolder('real'));
 const make = (inc: Incident, seed = 1): World =>
@@ -65,14 +66,6 @@ const texts = (w: World) => said(w).map((l) => l.text);
 /** What people at the call said (the radio's news comes out when a scene is over). */
 const spoken = (w: World) => said(w).filter((l) => l.type === 'speak');
 const how = (w: World, i = 0) => w.scene!.done.find((d) => d.i === i)?.how;
-
-/** The drone call's talk starts when the flying is done (the flight has its own tests). */
-const landed = (w: World) => {
-  w.fpv!.phase = 'done';
-  w.mission.flags.push('fpvDone');
-  for (const d of [w.driver, w.extras[0]!])
-    Object.assign(d, { state: 'hands_up', intent: 'comply', compliance: 100 });
-};
 
 /** Plays a call's first scene, picking the given choice at each fork (-1: say nothing). */
 function play(inc: Incident, picks: number[], seed = 1): World {
