@@ -148,7 +148,9 @@ export function downInfo(world: World, oi = 0): { left: number; prog: number } |
 export function updateOfficerDown(world: World, input: PlayerInput): boolean {
   const o = world.officer;
   if (o.down) {
-    if (input.clear) officerOut(world, o);
+    // Only somebody who is really down can give up. Tased or winded, they are up again in a moment: the
+    // key used to end the whole call as "officer down" there.
+    if (input.clear && !o.down.tased && !o.down.winded) officerOut(world, o);
     return false;
   }
   if (!input.interact) return false;

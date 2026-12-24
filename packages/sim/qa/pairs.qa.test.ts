@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { emptyInput, freshGun, step, suspectSkeleton } from '../src/index';
 import { setState } from '../src/driver/actions';
+import { officerFalls } from '../src/officerDown';
 import { eyeOf } from '../src/player';
 import { P } from '../src/ragdoll/body';
 import { DOING, HAPPENS, him, pair, run, type Setup } from './pairs';
@@ -76,4 +77,21 @@ test('shot in handcuffs: he goes down with his hands still behind him', () => {
   const [l, r] = [at(s, P.handL), at(s, P.handR)];
   expect(Math.hypot(l.x - r.x, l.y - r.y, l.z - r.z)).toBeLessThan(0.3);
   expect(him(s).state).toBe('down');
+});
+
+describe('an officer who is only winded', () => {
+  const winded = () => {
+    const s = DOING.standing!();
+    s.w.officer.hp = 100;
+    officerFalls(s.w, s.w.officer, undefined, 3);
+    run(s.w, 1);
+    return s.w;
+  };
+  test('pressing Code 4 on the ground does not end the call as "officer down"', () => {
+    const w = winded();
+    step(w, { ...emptyInput(w), clear: true });
+    run(w, 4);
+    expect(w.officer.alive).toBe(true);
+    expect(w.mission.ended).toBe(false);
+  });
 });
