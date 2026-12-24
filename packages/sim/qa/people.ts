@@ -250,8 +250,15 @@ export function openRoad(w: World): { spot: Vec3; yaw: number } {
         if (all.some((p) => Math.hypot(p.pos.x - x, p.pos.z - z) < 6)) continue;
         let clear = true;
         for (let k = -12; k <= 12 && clear; k++) {
-          const at = { x: x + Math.sin(yaw) * k, y: 0, z: z + Math.cos(yaw) * k };
-          clear = !carBlocked({ ...w, cars: [] }, newCar('unit', at, yaw));
+          // With room to fall on either side: it used to pick a lane 20 cm from a house.
+          for (const side of [-1.5, 0, 1.5]) {
+            const at = {
+              x: x + Math.sin(yaw) * k + Math.cos(yaw) * side,
+              y: 0,
+              z: z + Math.cos(yaw) * k - Math.sin(yaw) * side,
+            };
+            clear &&= !carBlocked({ ...w, cars: [] }, newCar('unit', at, yaw));
+          }
         }
         if (clear) return { spot: { x, y: 0, z }, yaw };
       }

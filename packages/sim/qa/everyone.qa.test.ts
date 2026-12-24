@@ -44,14 +44,15 @@ describe.each(Object.keys(PEOPLE))('every tool does something to: %s', (who) => 
 });
 
 /** A patrol car with nobody braking drives into them at `speed`. What happened in the next seconds. */
-function runInto(who: string, speed: number, seconds = 1.2) {
+function runInto(who: string, speed: number, seconds = 1.2, at?: { spot: Vec3; yaw: number; turn: number }) {
   const c = PEOPLE[who]!();
   const { w } = c;
   const o = w.officers[0]!;
   const id = who === 'suspect' ? 'suspect:0' : who === 'second suspect' ? 'suspect:1' : c.aimed!;
   // Out on the open road, or inside a building the car would only meet the wall.
-  const { spot, yaw } = openRoad(w);
+  const { spot, yaw } = at ?? openRoad(w);
   Object.assign(c.who.pos, spot);
+  if (at) Object.assign(c.who, { yaw: yaw + at.turn });
   if (who === 'K9 handler') Object.assign(w.k9!.dog.pos, { x: spot.x + 1.8, z: spot.z });
   w.cars = [];
   // Bumper to shins: people with somewhere to be would have walked on.
@@ -112,6 +113,19 @@ describe.each(LIMP.filter((p) => p !== 'rioter' && !p.includes('suspect')))('aft
     expect(r.w.bodies ?? {}).toEqual({});
   });
 });
+
+/**
+ * Dec 24: thrown on the hood between the car and a house wall, they stayed hooked there for up to 19 s,
+ * and pushing up against the bumper counted as one new crash after another (eight thumps in a row).
+ */
+test.each([6, 6.5, 6.75, 7, 7.25, 8, 8.5])(
+  'wedged between a car (%s m/s) and a wall, they get loose',
+  (speed) => {
+    const r = runInto('medic', speed, 15, { spot: { x: -26, y: 0, z: -24 }, yaw: 0, turn: Math.PI });
+    expect(r.c.state()).toBe('up');
+    expect(r.w.events.filter((e) => e.type === 'carThump').length).toBeLessThan(5);
+  },
+);
 
 /** Dec 24: a burning car's tyres roll through whoever is there, and embers land on anybody's hat. */
 describe.each(Object.keys(PEOPLE))('fire and: %s', (who) => {

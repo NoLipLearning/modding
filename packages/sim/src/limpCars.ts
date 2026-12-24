@@ -49,7 +49,8 @@ const FLUNG = 0.4;
 export function limpNearCars(world: World, id: string, rd: Ragdoll, dead: boolean): void {
   const thump = rd.thump ?? 0;
   delete rd.thump;
-  if (thump > LOUD && world.t - (world.thumps?.[id] ?? -9) > AGAIN) {
+  // Pushing up onto their knees against a bumper is no crash: it used to fling them back down, over and over.
+  if (thump > LOUD && !(rd.drive && !rd.tased) && world.t - (world.thumps?.[id] ?? -9) > AGAIN) {
     (world.thumps ??= {})[id] = world.t;
     const at = (k: number) => Math.round(rd.pos[P.pelvis * 3 + k]! * 100) / 100;
     world.events.push({
@@ -94,7 +95,9 @@ export function limpNearCars(world: World, id: string, rd: Ragdoll, dead: boolea
       if (fast > 2.5 || !onCar(rd) || rd.sleeping) continue;
       const nose = lz > 1 && carOnGround(world.level, car.pos, car.yaw).nose < UPHILL;
       const way = nose ? 1 : Math.sign(lx) || 1;
-      const go = 5 * TICK * H;
+      // Hooked on something, it takes more and more to get them loose.
+      rd.draped = (rd.draped ?? 0) + TICK;
+      const go = (5 + 10 * Math.max(0, rd.draped - 1)) * TICK * H;
       for (let o = 0; o < rd.pos.length; o += 3) {
         rd.prev[o]! -= (nose ? s : c * way) * go;
         rd.prev[o + 2]! -= (nose ? c : -s * way) * go;

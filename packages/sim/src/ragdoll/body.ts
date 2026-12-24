@@ -184,6 +184,8 @@ export type Ragdoll = {
   stood?: boolean;
   /** Ticks since it was last up on a car, and how hard it has hit one this tick (m/s): see `carSolid.ts`. */
   onCar?: number;
+  /** Seconds they have lain on a car that has stopped. */
+  draped?: number;
   thump?: number;
   /** Positions at the end of the previous tick (sleep detection). */
   lastTick: Float64Array;
