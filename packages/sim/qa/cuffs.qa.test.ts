@@ -62,11 +62,18 @@ describe('cuffs', () => {
       expect(w, `seed ${seed} ${intent}`).not.toBeNull();
       expect(cuffTantrum(w)).toBe(false);
       // Before the fix he turned 8 to 19 radians every 2 seconds, forever, at the top speed allowed.
-      expect(turning(w, 2), `seed ${seed} ${intent}: first 2 s`).toBeLessThan(1);
+      // Rolling once from his side onto his front is fine: that is under a quarter turn (seed 5 does it).
+      expect(turning(w, 2), `seed ${seed} ${intent}: first 2 s`).toBeLessThan(Math.PI / 2);
       turning(w, 2);
       expect(w.driver.ragdoll!.sleeping, `seed ${seed} ${intent}: at rest`).toBe(true);
       expect(turning(w, 4), `seed ${seed} ${intent}: after`).toBeLessThan(0.01);
     }
+  });
+
+  test('cuffed on his side he does not slide along the ground for good', () => {
+    const w = cuffedOnGround(42, 'fight')!;
+    run(w, 7);
+    expect(w.driver.ragdoll!.sleeping).toBe(true);
   });
 
   test('the rare tantrum (about 1 in 20) spins for a few seconds, then stops for good', () => {

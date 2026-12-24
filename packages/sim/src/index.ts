@@ -47,6 +47,8 @@ export {
   sceneProps,
   type SceneState,
 } from './scene';
+export { reelPose } from './unsteady';
+export { CAR_HIT, onFoot, reel, reeling } from './carHit';
 export { collide, OFFICER_RADIUS } from './player';
 export { tripping, updateTrip, TRIP_FLY, TRIP_WIND, type TripState } from './trip';
 export * from './gait';
@@ -186,6 +188,7 @@ export {
 } from './shiftSnapshot';
 export {
   DOORS as CAR_DOORS,
+  carBlocked,
   newCar,
   carPoint,
   carBounds,

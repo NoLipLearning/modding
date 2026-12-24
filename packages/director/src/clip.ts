@@ -35,6 +35,8 @@ function weight(e: SimEvent): number {
       return e.ok ? 6 : 3;
     case 'stab':
       return e.hit ? 7 : 3;
+    case 'carHit':
+      return e.kind === 'hit' ? 9 : 5;
     case 'carCrash':
       return 6;
     case 'cuffed':

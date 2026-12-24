@@ -55,6 +55,10 @@ const LINES = {
     "{who} walked into the officer's fist at speed. The fist is recovering.",
     '{who} was de-escalated by hand.',
   ],
+  bystanderCar: [
+    '{who} was struck by a patrol car that the department says had the right of way. It was on the sidewalk.',
+    '{who} damaged the hood of a patrol car. The department will be sending {who} the bill.',
+  ],
   bystanderBeanbag: [
     '{who} was struck by a "less-lethal" bag of beans, which the department notes was organic.',
   ],
@@ -112,9 +116,9 @@ export function coverStory(rec: Recording, r: Omit<Review, 'ia'>): string {
     return say('partnerShot');
   if (ev.some((e) => e.type === 'officerHit' && e.ff !== undefined)) return say('partnerRoughed');
   const hits = ev.filter((e): e is Civ => e.type === 'civilianHit' && e.by === 'officer');
-  if (hits.some((e) => e.id.startsWith('medic:'))) return say('medic');
+  if (hits.some((e) => e.id.startsWith('medic:') && e.weapon !== 'car')) return say('medic');
   // The worst thing done to a bystander: a gun, then the taser, spray, fists, beanbag.
-  const order = ['pistol', 'taser', 'spray', 'fist', 'beanbag'] as const;
+  const order = ['pistol', 'car', 'taser', 'spray', 'fist', 'beanbag'] as const;
   const worst = [...hits].sort((a, b) => order.indexOf(a.weapon) - order.indexOf(b.weapon))[0];
   if (worst) {
     const name = r.civilians.find((c) => c.id === worst.id)?.name ?? 'A bystander';
@@ -124,6 +128,7 @@ export function coverStory(rec: Recording, r: Omit<Review, 'ia'>): string {
       spray: 'bystanderSpray',
       fist: 'bystanderFist',
       beanbag: 'bystanderBeanbag',
+      car: 'bystanderCar',
     } as const;
     return say(key[worst.weapon], name);
   }
