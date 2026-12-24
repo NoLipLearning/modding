@@ -1,4 +1,4 @@
-import { heightAt, type Vec3, type Zone } from '@ci/shared';
+import { heightAt, hilly, type Vec3, type Zone } from '@ci/shared';
 import { civUp } from './civilians/ai';
 import { crewPose } from './fireCrewPose';
 import { P, TICK, createRagdoll, particlesFromSkeleton } from './ragdoll/body';
@@ -292,7 +292,7 @@ export function stepBodies(world: World): void {
   }
   world.going = going;
   if (!world.bodies) return;
-  const hill = world.level.terrain ? (x: number, z: number) => heightAt(world.level, x, z) : undefined;
+  const hill = hilly(world.level) ? (x: number, z: number) => heightAt(world.level, x, z) : undefined;
   for (const [id, b] of Object.entries(world.bodies)) {
     const p = personAt(world, id);
     // Gone, driven away, or the slot is somebody new.

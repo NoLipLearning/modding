@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { heightAt, seededRng, type Level } from '@ci/shared';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Batch, quadGeo, type Frame } from './batch';
 import { STYLE_LIGHT, capAlbedo, saturate, toon, toonUnique } from './style';
@@ -84,12 +85,12 @@ const LEAF2 = [0x3f8a40, 0x4f9438, 0x33704a, 0x6a9534];
 export const BUSH = [0x1f4f2a, 0x2a5f2a, 0x1f4a3a, 0x3a5a22, 0x5a2f55, 0x2a4a60];
 
 /** A tiered pine (`kind` < 0.5) or a round deciduous tree built from faceted blobs. */
-export function addTree(b: Batch, x: number, z: number, s: number, seed: number): void {
+export function addTree(b: Batch, x: number, z: number, s: number, seed: number, y = 0): void {
   const trunk = toon(0x5a3d26);
   const pick = Math.floor(seed * 100) % LEAF.length;
   const a = toon(LEAF[pick]!);
   const c = toon(LEAF2[pick]!);
-  const f: Frame = { x, y: 0, z, ry: seed * 6 };
+  const f: Frame = { x, y, z, ry: seed * 6 };
   if (seed < 0.45) {
     b.add(trunk, new THREE.CylinderGeometry(0.13 * s, 0.2 * s, 1.8 * s, 6), 0, 0.9 * s, 0, { frame: f });
     for (let i = 0; i < 4; i++)
@@ -218,4 +219,40 @@ function mergeTwo(a: THREE.BufferGeometry, b: THREE.BufferGeometry): THREE.Buffe
     return n;
   });
   return mergeGeometries(parts, false);
+}
+
+/** A few stones and tufts of long grass on the little hills: they show the slope up close. Nothing to bump into. */
+export function dressKnolls(level: Level, b: Batch): void {
+  const stone = [toon(0x7d7c76), toon(0x6c6d68)];
+  const blade = [toon(0x6f9a3e), toon(0x86a94a)];
+  for (const [n, k] of (level.hills ?? []).entries()) {
+    const rand = seededRng(`${level.id}:hill${n}`);
+    const spot = (from: number, to: number) => {
+      const a = rand() * Math.PI * 2;
+      const r = from + rand() * (to - from);
+      const x = k.x + Math.cos(a) * r * k.rx;
+      const z = k.z + Math.sin(a) * r * k.rz;
+      return { x, y: heightAt(level, x, z), z, ry: rand() * 6 };
+    };
+    for (let i = 0; i < Math.round(k.rx * k.rz * 0.3); i++) {
+      const f = spot(0.05, 0.85);
+      for (let j = 0; j < 3; j++)
+        b.add(
+          blade[(i + j) % 2]!,
+          new THREE.ConeGeometry(0.045, 0.28 + rand() * 0.2, 3),
+          (j - 1) * 0.07,
+          0.13,
+          (j % 2) * 0.06,
+          {
+            frame: f,
+            rz: (1 - j) * 0.35,
+          },
+        );
+    }
+    for (let i = 0; i < 2; i++) {
+      const f = spot(0.35, 0.8);
+      const s = 0.14 + rand() * 0.2;
+      b.add(stone[i]!, new THREE.IcosahedronGeometry(s, 0), 0, s * 0.25, 0, { frame: f, ry: rand() * 6 });
+    }
+  }
 }
