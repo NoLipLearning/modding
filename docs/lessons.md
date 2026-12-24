@@ -178,6 +178,11 @@ costs you time, in the form "do this, because that happened".
   streets, so the town only has smooth humps on spare grass (`hills` in `neighborhood.json`) and drawn-only hills past
   the edge (`edges` of kind `hills`). `packages/sim/qa/hills.qa.test.ts` fails if one grows under a road, building or any
   call's things. Anything new drawn on the ground adds `groundY(x, z)`; anything new in the sim uses `heightAt`.
+- Animals are shot part by part like people (Dec 23): shapes in `sim/src/animalShape.ts`, falls in `client/src/render/flop.ts` (a loose body, for looking
+  at only: never let a rule read it), the dog's rules in `sim/src/k9Hurt.ts`. A new animal is a new shape plus a new `flop` skeleton. The legs are real
+  gaps now, so a test bot must aim at the body (about 0.24 of its size up), not at the ankles.
+- Never run `npm ci` while a check is running: the check reads half a `node_modules` and prints a thousand errors that are not there. And give a raccoon
+  skin in a test a coarse grid (3.2, not 0.05), or it eats a core for minutes.
 - The scenes behind the main menu are films (`client/public/menu/*.webm`), not live worlds: staged in `client/src/preview/menuFilm.ts`, filmed
   with `tools/film-menu.mjs`, listed in `ui/backdrop.ts`. If a character shown there changes looks, film it again. The films stay off under
   `?test=1` (add `&film=1`), because software drawing in the cloud is slow enough already. They are loony moments made up for the menu: don't

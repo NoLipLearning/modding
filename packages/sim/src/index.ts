@@ -27,7 +27,8 @@ export { findPath, navGrid, walkable } from './nav';
 export { pointAt } from './points';
 export { pulledOut } from './acting';
 export { autoBeats, beatInfo, layBeat, layGestures, lostBeats, strokeAt } from './beats';
-export { fireWho, HANDLER, medicWho, walkerWho } from './others';
+export { fireWho, HANDLER, medicWho, officerWho, walkerWho } from './others';
+export { ORDER_HANDS } from './officerActing';
 export type { OtherFrame } from './othersActing';
 export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
 export {
@@ -349,6 +350,16 @@ export * from './chase';
 export { stopCar, stopCarMoving, stopCarWindow, stopCarYaw } from './stopCar';
 export { FOOD_LINES } from './k9';
 export { BOO_LINES } from './k9Bolt';
+export {
+  DOG_DOWN_RADIO,
+  DOG_HURT_RADIO,
+  DOG_LEAVE_RADIO,
+  DOG_RUN_OVER_RADIO,
+  DOG_SHOT_BOOS,
+  DOG_SIZE,
+  dogStance,
+} from './k9Hurt';
+export { DOG, RACCOON, type Stance } from './animalShape';
 export {
   callDog,
   canCallDog,

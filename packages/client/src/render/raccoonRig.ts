@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { toonGradient } from './style';
-import { B, TAIL_N, joints, raccoonGeometry, type Joints, type Look } from './raccoonMesh';
+import { CARRIER, FP, flopReader, flopSpec, type FlopPart, type FlopPose, type FlopRest } from './flop';
+import { B, KIND, TAIL_L, TAIL_N, joints, raccoonGeometry, type Joints, type Look } from './raccoonMesh';
 
 /** What one raccoon is doing with its body: every number is a joint or a mood. */
 const CH = [
   'y', 'z', 'pitch', 'roll', 'yaw', 'arch', 'bendY', 'chest', 'neck', 'headX', 'headY', 'headZ',
-  'jaw', 'ear', 'earOut', 'lid', 'tailX', 'tailCurl', 'tailY', 'mood', 'limp',
+  'jaw', 'ear', 'earOut', 'lid', 'tailX', 'tailCurl', 'tailY', 'mood',
 ] as const; // prettier-ignore
 type Ch = (typeof CH)[number];
 /** Paws: where each is under the animal, how it is turned, how far the toes bend. */
@@ -172,28 +173,7 @@ export const MOVES = {
     }
     return o;
   },
-  /** Dead: over on a side, or every third one flat on its back with all four feet in the air. */
-  dead: (c) => {
-    const o = stand(c.j);
-    const k = c.j.look;
-    const lie = LIES[c.seed % 3]!;
-    const back = lie === PI;
-    const h = c.j.at[B.hips]!;
-    const own = rnd(c.seed) - 0.5;
-    Object.assign(o, { roll: lie, limp: 1, lid: 1, jaw: 0.3, ear: 0.25, y: (back ? 0.125 : max(0.118 * k.belly, 0.112 * k.head)) - h[1], arch: back ? 0.1 : 0.16 + own * 0.2, neck: back ? 0.5 : -0.1, headX: back ? 0.75 : -0.12, headZ: back ? 0 : -lie * 0.12, bendY: own * 0.3, tailX: back ? 0.45 : -0.1, tailCurl: 0.02, tailY: own * 0.8 }); // prettier-ignore
-    for (let l = 0; l < 4; l++) {
-      const f = c.j.at[L + l * 4 + 2]!;
-      const flop = rnd(c.seed + l * 3.1) - 0.5;
-      const x = (f[0] - h[0]) * (back ? 1.35 : 1) + flop * 0.03;
-      const y = (f[1] - h[1]) * (back ? 0.86 : 0.94) - flop * 0.02;
-      o.p[l] = [h[0] + x * cos(lie) - y * sin(lie), h[1] + o.y + x * sin(lie) + y * cos(lie), f[2] + (l < 2 ? 0.035 : -0.04) + flop * 0.06, 0.5 + flop * 0.5, 0.3]; // prettier-ignore
-      if (!back) o.p[l]![1] = max(0.026, o.p[l]![1]!);
-    }
-    return o;
-  },
 } satisfies Record<string, Move>;
-/** Which way a dead one lies: on its left, on its right, on its back. */
-const LIES = [1.45, -1.45, PI] as const;
 export type MoveName = keyof typeof MOVES;
 
 /** Steps a second, and the share of a step a foot is down, from a walk to a flat run. */
@@ -255,6 +235,19 @@ function gait({ ph, run, speed, seed, j }: Ctx): Pose {
   return o;
 }
 
+/** Three legs do the work of four: the bad one is held up and the body dips over the gap where it was. */
+function favour(o: Pose, hurt: number, j: Joints, ph: number): void {
+  for (let l = 0; l < 4; l++) {
+    if (!(hurt & (1 << l))) continue;
+    const f = j.at[L + l * 4 + 2]!;
+    const dip = 0.5 + 0.5 * sin(ph * PI * 2 + l);
+    o.p[l] = [f[0] * 0.8, f[1] + 0.05 + 0.012 * dip, f[2] + (l < 2 ? 0.02 : 0.05), 0.5, 0.3];
+    o.roll += (l % 2 ? -1 : 1) * 0.07 * dip;
+    o.y -= 0.01 + 0.012 * dip;
+    if (l < 2) o.pitch += 0.09 * dip;
+  }
+}
+
 /** A value on a spring. `z` under 1 swings past and settles. */
 type Sp = { x: number; v: number };
 const pull = (s: Sp, to: number, w: number, z: number, dt: number, push = 0) => {
@@ -296,6 +289,8 @@ export class Mover {
   gone = 0;
   /** How soon the legs believe a change of speed. */
   quick = 4;
+  /** Legs it can't stand on (bit 0: left front, then right front, left hind, right hind). */
+  hurt = 0;
   pose: Pose;
   loose = { tail: [] as [number, number][], ears: [0, 0], belly: 0 };
   constructor(
@@ -311,7 +306,9 @@ export class Mover {
   }
   private at(move: MoveName, t: number, ph: number): number[] {
     const run = sm(this.speed.x, 0.55, 1.7);
-    return flat(MOVES[move]({ t: t - (move === 'leap' ? this.began : 0), ph, run, speed: this.speed.x, seed: this.seed, j: this.j })); // prettier-ignore
+    const o = MOVES[move]({ t: t - (move === 'leap' ? this.began : 0), ph, run, speed: this.speed.x, seed: this.seed, j: this.j }); // prettier-ignore
+    if (this.hurt && move !== 'beg' && move !== 'eat') favour(o, this.hurt, this.j, ph);
+    return flat(o);
   }
   private air = 0;
   private tick(dt: number, move: MoveName, speed: number, air: number): void {
@@ -374,8 +371,12 @@ export class Mover {
   }
 }
 
-/** Three texels a bone, then one for its mood: angry, wound, what is missing, mouth open. */
-const COLS = B.count * 3 + 1;
+/** Three texels a bone, one for its mood (angry, how many wounds, what is missing, mouth open), then its wounds. */
+const MOOD = B.count * 3;
+export const WOUNDS = 5;
+const COLS = MOOD + 1 + WOUNDS;
+/** A hole: where on the animal at rest, how far the blood spreads, and when it was made. */
+export type Wound = { p: THREE.Vector3; r: number; at: number };
 export type Drawn = {
   root: THREE.Matrix4;
   who: Mover;
@@ -383,8 +384,13 @@ export type Drawn = {
   row?: number;
   /** 0 close by, 1 across the yard, 2 far off: how fine a skin it wears. */
   tier?: number;
-  /** Shot: which side shows (1 right, 2 left, 3 belly). */
-  wound?: number;
+  /** Where it has been hit, and what time it is now (blood takes a moment to spread). */
+  wounds?: readonly Wound[];
+  now?: number;
+  /** Nobody is moving it: the points of its falling body (`flop.ts`), in its own lengths. */
+  flop?: Float64Array;
+  /** Only knocked over. */
+  awake?: boolean;
   noTail?: boolean;
   /** Blown apart, this many seconds ago. */
   burst?: number;
@@ -396,7 +402,7 @@ export type Drawn = {
 const HEAD = /* glsl */ `
 attribute vec4 bone; attribute vec4 boneW; attribute float kind; attribute float iRow;
 uniform highp sampler2D bones;
-varying vec3 vRest; varying vec3 vRestN; varying float vKind; varying vec4 vMood;
+varying vec3 vRest; varying vec3 vRestN; varying float vKind; varying vec4 vMood; varying float vRow;
 mat4 boneAt(float b){ int x=int(b+.5)*3; int y=int(iRow+.5);
   vec4 a=texelFetch(bones,ivec2(x,y),0),c=texelFetch(bones,ivec2(x+1,y),0),d=texelFetch(bones,ivec2(x+2,y),0);
   return mat4(a.x,c.x,d.x,0., a.y,c.y,d.y,0., a.z,c.z,d.z,0., a.w,c.w,d.w,1.); }
@@ -410,13 +416,13 @@ const patchVertex = (v: string, deep = false) =>
     .replace('#include <beginnormal_vertex>', deep ? 'vec3 objectNormal=normal;' : `${SKIN} vec3 objectNormal=normalize(mat3(bm)*normal);`)
     .replace(
       '#include <begin_vertex>',
-      `${deep ? SKIN : ''} vRest=position; vRestN=normal; vKind=kind; vMood=texelFetch(bones,ivec2(${COLS - 1},int(iRow+.5)),0); vec3 transformed=(bm*vec4(position,1.)).xyz; ${GONE}`,
+      `${deep ? SKIN : ''} vRest=position; vRestN=normal; vKind=kind; vRow=iRow; vMood=texelFetch(bones,ivec2(${MOOD},int(iRow+.5)),0); vec3 transformed=(bm*vec4(position,1.)).xyz; ${GONE}`,
     ); // prettier-ignore
 
 /** Flat colours with clean edges, worked out from where a point sits on the animal at rest. */
 const PAINT = /* glsl */ `
-varying vec3 vRest; varying vec3 vRestN; varying float vKind; varying vec4 vMood;
-uniform vec3 headC; uniform vec4 headK; uniform vec3 eyeL; uniform vec3 eyeR; uniform float tail0; uniform float sock; uniform float bodyY;
+varying vec3 vRest; varying vec3 vRestN; varying float vKind; varying vec4 vMood; varying float vRow;
+uniform highp sampler2D bones; uniform vec3 headC; uniform vec4 headK; uniform vec3 eyeL; uniform vec3 eyeR; uniform float tail0; uniform float sock; uniform float bodyY;
 float el(vec2 p,vec2 c,vec2 r,float a){ p-=c; float s=sin(a),q=cos(a); p=vec2(q*p.x+s*p.y,-s*p.x+q*p.y)/r; return length(p); }
 float in1(float d){ float w=max(fwidth(d),.02); return smoothstep(1.+w,1.-w,d); }
 float over(float a){ float w=max(fwidth(a),.0006); return smoothstep(-w,w,a); }
@@ -425,9 +431,9 @@ vec3 paint(out float glow);
 /** The animal, then the blood. */
 vec3 painted(out float glow){
   vec3 c=paint(glow); int k=int(vKind+.5); vec3 red=vec3(.33,.012,.016), deep=vec3(.1,.004,.006);
-  if(vMood.y>.5&&k==0){ vec3 at=vMood.y<1.5?vec3(.115,bodyY+.02,-.03):vMood.y<2.5?vec3(-.115,bodyY+.02,-.03):vec3(.015,bodyY-.1,-.02);
-    c=mix(c,red,wet(vRest,at,.075)); c=mix(c,deep,in1(length(vRest-at)/.026)); }
-  if(k==4&&(vMood.y>.5||vMood.z>1.5)) glow=0.;
+  if(k!=4) for(int i=0;i<${WOUNDS};i++){ if(float(i)+.5>vMood.y) break; vec4 h=texelFetch(bones,ivec2(${MOOD + 1}+i,int(vRow+.5)),0);
+    float a=wet(vRest,h.xyz,h.w); c=mix(c,red,a); glow*=1.-a; c=mix(c,deep,in1(length(vRest-h.xyz)/min(.02,h.w*.42))); }
+  if(k==4&&(vMood.y>.5||vMood.z>1.5)) glow*=.4;
   if(vMood.z>1.5){ if(k==1){ vec3 p=(vRest-headC)/headK.x; float a=wet(p,vec3(0.,-.045,-.1),.085); c=mix(c,red,a); glow*=1.-a; }
     if(k==2) c=mix(c,red,wet(vRest,vec3(0.,bodyY+.05,tail0+.02),.085));
     if(k==3) c=mix(c,red,over((vRest.y-.036)*.05)); }
@@ -466,6 +472,20 @@ vec3 paint(out float glow){
 /** How fine the skin is, close by, across the yard and far off. */
 export const FINE = [1.3, 2, 3.2] as const;
 type Skins = readonly THREE.BufferGeometry[];
+
+/** What its falling body is made of. */
+const restOf = (j: Joints): FlopRest => {
+  const leg = (l: number, k: number) => j.at[L + l * 4 + k]!;
+  const four = (k: number) => [0, 1, 2, 3].map((l) => leg(l, k));
+  const s = j.look.head;
+  const tail = (d: number) => [0, j.at[B.tail]![1], j.at[B.tail]![2] - d * TAIL_N * TAIL_L] as const;
+  return {
+    top: four(0), knee: four(1), paw: four(2), neck: j.at[B.neck]!,
+    skull: j.headC, skullR: 0.082 * s, nose: [0, j.headC[1] - 0.012 * s, j.headC[2] + 0.1 * s],
+    tail: [tail(0), tail(1 / 3), tail(2 / 3), tail(1)],
+    chest: j.at[B.chest]!, hips: j.at[B.hips]!, thick: 0.1 * j.look.belly, pawR: 0.026, tailR: 0.04,
+  }; // prettier-ignore
+};
 
 export function createRaccoonFlock(
   scene: THREE.Object3D,
@@ -575,7 +595,6 @@ export function createRaccoonFlock(
       .multiply(basis(b1, ld.normalize(), pole, k))
       .multiply(rest);
   };
-  const hung = new THREE.Matrix4();
   const ld = vec(), a2 = vec(), t2 = vec(), e2 = vec(), d = vec(), pole = vec(); // prettier-ignore
 
   function skeleton(who: Mover) {
@@ -591,8 +610,6 @@ export function createRaccoonFlock(
     face(head, o, ears);
     let last = hips;
     for (let i = 0; i < TAIL_N; i++) last = joint(last, B.tail + i, tail[i]?.[0] ?? 0, tail[i]?.[1] ?? 0, 0);
-    const limp = max(0, min(1, o.limp));
-    const [cr, sr] = [cos(o.roll * limp), sin(o.roll * limp)];
     const sit = sm(-o.pitch, 0.3, 0.9);
     for (let l = 0; l < 4; l++) {
       const { i, A, W, la, lb, up, low } = legs[l]!;
@@ -611,7 +628,6 @@ export function createRaccoonFlock(
       const x0 = l % 2 ? 1 : -1;
       if (front) pole.set(x0 * mixN(0.25, 0.7, sit), mixN(-0.15, -1, sit), mixN(-1, -0.3, sit));
       else pole.set(x0 * 0.35, 0.1, 1);
-      if (limp) pole.set(pole.x * cr - pole.y * sr, pole.x * sr + pole.y * cr, pole.z);
       pole.addScaledVector(d, -pole.dot(d)).normalize();
       const x = min(ga, max(-ga, (ga * ga - gb * gb + D * D) / (2 * D)));
       e2.copy(a2)
@@ -619,14 +635,9 @@ export function createRaccoonFlock(
         .addScaledVector(pole, Math.sqrt(max(0, ga * ga - x * x)));
       limb(i, up, la, a2, e2, pole);
       limb(i + 1, low, lb, e2, t2, pole);
-      // A foot stands flat on the ground, or, once the animal is limp, just hangs on the end of its leg.
+      // A foot stands flat on the ground.
       const paw = joint(null, i + 2, p[3]!, 0, 0);
       paw.premultiply(w.makeTranslation(t2.x - W.x, t2.y - W.y, t2.z - W.z));
-      if (limp > 0.001) {
-        hung.copy(paw);
-        joint(out[i + 1]!, i + 2, p[3]!, 0, 0);
-        for (let k = 0; k < 16; k++) paw.elements[k] = mixN(hung.elements[k]!, paw.elements[k]!, limp);
-      }
       joint(paw, i + 3, p[4]!, 0, 0);
     }
   }
@@ -637,6 +648,111 @@ export function createRaccoonFlock(
     for (const i of [0, 1])
       joint(head, B.eyeL + i, 0, 0, (i ? 1 : -1) * 0.5 * o.mood, 1, max(0.08, 1 - o.lid), 1);
   };
+
+  const spec = flopSpec(restOf(j));
+  const reader = flopReader(spec, at[B.spine]!);
+  /** The face of one that is dead, and of one that is only knocked over. */
+  const FACES = [
+    Object.assign(stand(j), { jaw: 0.26, lid: 1, ear: 0.25 }),
+    Object.assign(stand(j), { jaw: 0.14, lid: 0.3, ear: -0.5, earOut: 0.3 }),
+  ] as const;
+  const faceOf = (it: Drawn) => FACES[it.awake ? 1 : 0];
+  const back = new THREE.Vector3(), way = new THREE.Vector3(), turnQ = new THREE.Quaternion(); // prettier-ignore
+  const lastQ = new THREE.Quaternion(), from3 = new THREE.Vector3(), to3 = new THREE.Vector3(); // prettier-ignore
+  const ONE = new THREE.Vector3(1, 1, 1);
+  /** The same bones, read off a body that is falling or lying there. */
+  function flopped(points: Float64Array, o: Pose, ears: number[]) {
+    const f: FlopPose = reader.read(points);
+    for (const [i, k] of [[B.hips, f.hips], [B.spine, f.spine], [B.chest, f.chest], [B.neck, f.neck], [B.head, f.head]] as const) out[i]!.copy(k); // prettier-ignore
+    face(out[B.head]!, o, ears);
+    // The tail hangs along its own four points, one bone turning a little further than the last.
+    lastQ.setFromRotationMatrix(f.hips);
+    const line = [9, FP.tail, FP.tail + 1, FP.tail + 2];
+    const long = (TAIL_N * TAIL_L) / 3;
+    for (let i = 0; i < TAIL_N; i++) {
+      const spot = (d: number, to: THREE.Vector3) => {
+        const u = min(2.999, d / long);
+        const k = Math.floor(u);
+        return to.fromArray(points, line[k]! * 3).lerp(way.fromArray(points, line[k + 1]! * 3), u - k);
+      };
+      spot(i * TAIL_L, from3);
+      spot((i + 1) * TAIL_L, to3)
+        .sub(from3)
+        .normalize();
+      back.set(0, 0, -1).applyQuaternion(lastQ);
+      lastQ.premultiply(turnQ.setFromUnitVectors(back, to3));
+      out[B.tail + i]!.compose(from3, lastQ, ONE).multiply(
+        m.makeTranslation(-at[B.tail + i]!.x, -at[B.tail + i]!.y, -at[B.tail + i]!.z),
+      );
+    }
+    for (let l = 0; l < 4; l++) {
+      const i = B.leg + l * 4;
+      out[i]!.copy(f.upper[l]!);
+      out[i + 1]!.copy(f.lower[l]!);
+      joint(out[i + 1]!, i + 2, l < 2 ? 0.7 : 0.5, 0, 0);
+      joint(out[i + 2]!, i + 3, 0.25, 0, 0);
+    }
+  }
+  const boneOf = (c: string) =>
+    c.startsWith('knee') ? B.leg + Number(c[4]) * 4 : c.startsWith('paw') ? B.leg + Number(c[3]) * 4 + 1
+      : c.startsWith('tail') ? B.tail + Number(c[4]) * 2 - 1 : B[c as 'hips' | 'chest' | 'head']; // prettier-ignore
+  const carried = CARRIER.map(boneOf);
+  /** Every bone as `it` is drawn now, in its own space. */
+  const pose = (it: Drawn): THREE.Matrix4[] => {
+    if (it.flop) flopped(it.flop, faceOf(it), [0, 0]);
+    else skeleton(it.who);
+    return out;
+  };
+  /** The points of a falling body, taken from the pose it is in. */
+  function pointsOf(it: Drawn, to = new Float64Array(CARRIER.length * 3)): Float64Array {
+    const bones = pose(it);
+    spec.rest.forEach((p, i) =>
+      way
+        .copy(p)
+        .applyMatrix4(bones[carried[i]!]!)
+        .toArray(to, i * 3),
+    );
+    return to;
+  }
+  /** Where on the animal at rest a point (in its own space) is, on its skin, on the part that was hit. */
+  function skinAt(it: Drawn, p: THREE.Vector3, part: FlopPart): THREE.Vector3 {
+    const bones = pose(it);
+    const leg = part.startsWith('leg') ? B.leg + Number(part[3]) * 4 : 0;
+    const tries = leg ? [leg, leg + 1] : part === 'head' ? [B.head]
+      : part === 'tail' ? [0, 2, 4].map((i) => B.tail + i) : [B.hips, B.spine, B.chest]; // prettier-ignore
+    const best = new THREE.Vector3();
+    let near = Infinity;
+    for (const b of tries) {
+      from3.copy(p).applyMatrix4(m.copy(bones[b]!).invert());
+      // How far that is from the middle of this bone's own piece of the animal.
+      const end = part === 'head' ? HC : leg ? at[b + 1]! : at[b]!;
+      const d = to3.copy(at[b]!).lerp(end, 0.5).distanceTo(from3);
+      if (d < near) {
+        near = d;
+        best.copy(from3);
+      }
+    }
+    const skin = skins.at(-1)!.attributes;
+    const [pos, kind, bw] = [skin.position!, skin.kind!, skin.bone!];
+    const mine = (i: number) => {
+      const k = Math.round(kind.getX(i));
+      if (part === 'head') return k === KIND.head;
+      if (part === 'tail') return k === KIND.tail;
+      if (leg) return bw.getX(i) >= leg && bw.getX(i) < leg + 4;
+      return k === KIND.body && bw.getX(i) < B.head;
+    };
+    near = Infinity;
+    from3.copy(best);
+    for (let i = 0; i < pos.count; i++) {
+      if (!mine(i)) continue;
+      const d = to3.fromBufferAttribute(pos, i).distanceToSquared(from3);
+      if (d < near) {
+        near = d;
+        best.copy(to3);
+      }
+    }
+    return best;
+  }
 
   /** Blown apart: the head, the tail and four paws fly out in an arc and lie where they land. */
   const HC = new THREE.Vector3(...j.headC);
@@ -670,6 +786,9 @@ export function createRaccoonFlock(
 
   return {
     joints: j,
+    spec,
+    pointsOf,
+    skinAt,
     tris: skins.map((s) => s.index!.count / 3),
     /** A finer skin that took its time (see `raccoonWorker`). */
     wear: (tier: number, skin: THREE.BufferGeometry) => wear(meshes[tier]!.g, skin),
@@ -684,18 +803,23 @@ export function createRaccoonFlock(
         if (it.still) continue;
         fresh = true;
         if (it.burst !== undefined) scatter(it.who.pose, it.seed ?? 1, it.burst);
-        else skeleton(it.who);
+        else pose(it);
         for (let b = 0; b < B.count; b++) {
           const q = w.multiplyMatrices(it.root, out[b]!).elements;
           let a = (row * COLS + b * 3) * 4;
           for (let c = 0; c < 3; c++) for (let v = 0; v < 4; v++) data[a++] = q[c + v * 4]!;
         }
-        const o = it.who.pose;
-        const a = (row * COLS + COLS - 1) * 4;
+        const o = it.flop ? faceOf(it) : it.who.pose;
+        let a = (row * COLS + MOOD) * 4;
         data[a] = max(0, min(1, o.mood));
-        data[a + 1] = it.wound ?? 0;
+        data[a + 1] = it.burst === undefined ? min(WOUNDS, it.wounds?.length ?? 0) : 0;
         data[a + 2] = (it.noTail ? 1 : 0) + (it.burst !== undefined ? 2 : 0);
         data[a + 3] = sm(o.jaw, 0.03, 0.12);
+        for (const h of (it.wounds ?? []).slice(0, WOUNDS)) {
+          a += 4;
+          h.p.toArray(data, a);
+          data[a + 3] = h.r * (0.4 + 0.6 * sm((it.now ?? 99) - h.at, 0, 1.6));
+        }
       }
       for (const k of meshes) {
         k.mesh.visible = k.g.instanceCount > 0;
