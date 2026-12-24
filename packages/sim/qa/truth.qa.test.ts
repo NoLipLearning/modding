@@ -126,6 +126,15 @@ describe('who got hurt', () => {
     }
   });
 
+  test('a man who put the officer down with a knife did not simply go home, innocent', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const r = computeReview(
+        rec([{ t: 5, type: 'reveal', item: 'knife' }, { t: 7, type: 'stab', hit: true }, { t: 9, type: 'officerDown' }], { seed, intent: 'fight' }), // prettier-ignore
+      );
+      expect(r.ia!.fates[0]!.fate).toMatch(/at large|Never found/);
+    }
+  });
+
   test('nobody grades the search of a dead man', () => {
     const talk: SimEvent = { t: 2, type: 'cmd', id: 'explain', text: 'Hi', group: 'talk' };
     const down: SimEvent = { t: 8, type: 'down', pos: v, dead: true, ragdoll: true };
