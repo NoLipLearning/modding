@@ -132,4 +132,41 @@ describe('three Santas at the credit union', () => {
     // Kyle never had one.
     expect(w.extras[1]!.gunOut).toBeFalsy();
   });
+
+  test('once he is cuffed there is still him, the driver and the next in line to talk to', () => {
+    const w = play(
+      start('comply'),
+      ['Give me your keys', "It's over. Put it down."],
+      (x) => x.driver.state === 'hands_up',
+    );
+    w.driver.state = 'cuffed';
+    const wants = [
+      'Leave it on',
+      "How'd you know this place?",
+      "Why didn't you just quit?",
+      "Here's your keys",
+    ];
+    const offered: string[] = [];
+    const visit = (who: () => { x: number; z: number }, secs: number) => {
+      const till = w.t + secs;
+      while (w.t < till && !w.mission.ended) {
+        const near = Math.hypot(who().x - w.officer.pos.x, who().z - w.officer.pos.z) < 1.7;
+        const now = near ? emptyInput(w) : walk(w, who());
+        const open = sceneChoices(w);
+        offered.push(...open.map((o) => o.choice.label));
+        if (open.length)
+          now.ask = (wants.map((x) => open.find((o) => o.choice.label === x)).find(Boolean) ?? open[0]!).id;
+        step(w, now);
+      }
+    };
+    const them = (id: string) => () => w.civilians.find((c) => c.id === id)!.pos;
+    visit(() => w.driver.pos, 40);
+    visit(them('customer'), 20);
+    visit(them('ride'), 25);
+    expect(offered).toEqual(expect.arrayContaining([...wants, "Not today, ma'am"]));
+    expect(heard(w, 'Leave it on')).toBe(true);
+    expect(heard(w, "Here's your keys")).toBe(true);
+    // The call waits for the talking.
+    expect(w.mission.ended).toBeFalsy();
+  });
 });
