@@ -303,6 +303,15 @@ and fails on a face that flickers or a suspect who never says a word.
 
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
 
+### Everybody else: medics, firefighters, the dog's handler, passers-by
+
+They have the same faces, gestures and fingers as a suspect, through the same code. `sim/src/others.ts` gives each a name
+(`medic:0`, `fire:3`, `handler`, `walker:7`) and keeps their acting in `world.acting`, so `faceUntil`, `actBeat` and the rest of
+`stage.ts` work on them. What they feel about what they are doing is in the tables in `sim/src/othersActing.ts`; the client draws all
+of them with `drawOther` (`client/src/render/otherPeople.ts`). A new kind of person needs a line in `othersIn`, a cue, and `drawOther`.
+Hands that hold something say so in the cue's `hands`. Real Calls are left alone. Look at them: `/others.html?show=medic`
+(`handler`, `walker`, `fire`; `&n=` picks which). Checked by `sim/qa/others.qa.test.ts`.
+
 ### Bodies and big reactions
 
 In the ordinary calls bodies act by themselves, drawn only (`packages/client/src/render/bodyActing.ts`): weight goes

@@ -80,8 +80,8 @@ test('the case board shows one open case and five locked with teasers and the ra
 }) => {
   await seed(page, 0);
   await openGame(page);
-  await expect(page.locator('#casesNote')).toContainText('1 of 14 cases open');
   await menuTo(page, 'cases');
+  await expect(page.locator('#boardNote')).toContainText('1 of 14 cases open');
   await expect(page.locator('.caseCard')).toHaveCount(14);
   await expect(page.locator('.caseCard.open')).toHaveCount(1);
   await expect(page.locator('.caseCard.locked')).toHaveCount(13);

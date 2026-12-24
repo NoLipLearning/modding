@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, menuTo, test } from './fixtures';
 
 /** Opens the game on a fixed UTC date, with an optional save written first. */
 async function openOn(page: Page, today: string, save?: object): Promise<void> {
@@ -72,6 +72,9 @@ test('the Daily panel shows the date, its two modifiers, the streak and the last
       ],
     }),
   );
+  // The title screen has one line about it; the rest is on the Career screen.
+  await expect(page.locator('#dailyStrip')).toContainText('Rookie Partner + Donut Run');
+  await menuTo(page, 'personnel');
   const panel = page.locator('#dailyPanel');
   await expect(panel).toBeVisible();
   await expect(panel).toContainText('2026-11-30');
@@ -91,10 +94,11 @@ test('the Daily panel shows the date, its two modifiers, the streak and the last
 
 test('another date rolls other modifiers, and the same date always rolls the same', async ({ page }) => {
   await openOn(page, '2026-12-01');
-  await expect(page.locator('#dailyPanel li[data-mod=fullMoon]')).toBeVisible();
-  await expect(page.locator('#dailyPanel li[data-mod=fog]')).toBeVisible();
+  const strip = page.locator('#dailyStrip');
+  await expect(strip).toContainText('Full Moon');
+  const rolled = await strip.locator('span').textContent();
   await page.reload();
-  await expect(page.locator('#dailyPanel li[data-mod=fullMoon]')).toBeVisible();
+  await expect(strip.locator('span')).toHaveText(rolled!);
 });
 
 test("starting the Daily: today's seed and modifiers, an announcement card, one official run then practice", async ({
@@ -102,7 +106,7 @@ test("starting the Daily: today's seed and modifiers, an announcement card, one 
   errors,
 }) => {
   await openOn(page, '2026-11-30', base());
-  await page.locator('#dailyStartBtn').click();
+  await page.locator('#dailyStripBtn').click();
   await page.waitForFunction(() => window.__ci.mode() === 'play');
   const shift = await page.evaluate(() => {
     const s = (window as unknown as { __ci: Dev }).__ci.shift();
@@ -181,6 +185,7 @@ test('a Daily run: the rookie talks, a call is cleared, the report has the share
   // Back at the menu the panel holds the result and a Copy button for it.
   await page.locator('#menuBtn').click();
   await expect(page.locator('#dailyResult')).toContainText('pts');
+  await menuTo(page, 'personnel');
   await expect(page.locator('#dailyCopyBtn')).toBeVisible();
   await expect(page.locator('#dailyStartBtn')).toHaveText('Practice run');
   expect(errors).toEqual([]);
@@ -193,9 +198,6 @@ test('mutators on a normal shift: pick them on the Patrol Shift screen and they 
   await openOn(page, '2026-11-30', base());
   await page.locator('#menu .home [data-go=shift]').click();
   await expect(page.locator('#menu section[data-screen=shift]')).toBeVisible();
-  // The mutators sit in a collapsed disclosure under the Start button.
-  await expect(page.locator('#mutatorList')).toBeHidden();
-  await page.locator('#mutDetails summary').click();
   await expect(page.locator('#mutatorList .mutator')).toHaveCount(12);
   await page.locator('#mutatorList input[data-mod=taser5]').check();
   await page.locator('#mutatorList input[data-mod=budget]').check();

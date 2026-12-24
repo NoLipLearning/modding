@@ -5920,6 +5920,324 @@
    "t": "Engine 1, respond to a fire. Police are on scene, so expect it to be worse."
   },
   {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/why-is-there-more-of-it-917784",
+   "t": "Why is there more of it?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/that-is-a-second-fire-who-d711bc",
+   "t": "That is a second fire! Who made a second fire?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-1",
+   "k": "civilian/it-moved-its-over-here-now-ad1780",
+   "t": "It moved! It's over here now!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-3",
+   "k": "civilian/that-one-was-out-i-put-f65d0e",
+   "t": "That one was out! I put that one out!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-6",
+   "k": "civilian/ive-only-got-the-one-bucket-85e6fe",
+   "t": "I've only got the one bucket!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-8",
+   "k": "civilian/its-back-it-came-back-ef75a9",
+   "t": "It's back! It came back!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-9",
+   "k": "civilian/its-following-me-its-following-me-9d89f1",
+   "t": "It's following me! It's following me!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-11",
+   "k": "civilian/theres-another-one-behind-you-e8dd5a",
+   "t": "There's another one! Behind you!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/switch-everybody-switch-6e3c6c",
+   "t": "Switch! Everybody switch!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/other-side-other-side-dd07f0",
+   "t": "Other side! Other side!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/go-around-go-around-0baa69",
+   "t": "Go around! Go around!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-1",
+   "k": "civilian/we-just-did-this-c90f51",
+   "t": "We just did this!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-2",
+   "k": "civilian/slow-down-slow-down-e21360",
+   "t": "Slow down! Slow down!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-3",
+   "k": "civilian/which-way-which-way-743e95",
+   "t": "Which way? Which way?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-4",
+   "k": "civilian/whoa-whoa-im-still-holding-it-ea227e",
+   "t": "Whoa! Whoa! I'm still holding it!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-5",
+   "k": "civilian/im-so-dizzy-e30831",
+   "t": "I'm so dizzy!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-8",
+   "k": "civilian/im-stuck-in-the-hose-8db44b",
+   "t": "I'm stuck in the hose!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/the-truck-its-going-for-the-0698a2",
+   "t": "The truck! It's going for the truck!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/cut-it-off-cut-it-off-83d3df",
+   "t": "Cut it off! Cut it off!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-1",
+   "k": "civilian/not-the-truck-not-the-truck-242703",
+   "t": "Not the truck! Not the truck!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-3",
+   "k": "civilian/i-cant-hit-it-its-too-6d670d",
+   "t": "I can't hit it! It's too fast!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-5",
+   "k": "civilian/somebody-move-the-truck-aebe90",
+   "t": "Somebody move the truck!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-6",
+   "k": "civilian/my-lunch-is-in-there-2e7eeb",
+   "t": "My lunch is in there!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-8",
+   "k": "civilian/im-coming-im-coming-13a8f7",
+   "t": "I'm coming! I'm coming!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-10",
+   "k": "civilian/stomp-on-it-stomp-on-it-a336fa",
+   "t": "Stomp on it! Stomp on it!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/okay-okay-trucks-fine-87c107",
+   "t": "Okay! Okay! Truck's fine!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-8",
+   "k": "civilian/got-it-i-got-it-76d798",
+   "t": "Got it! I got it!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-9",
+   "k": "civilian/is-it-dead-is-it-dead-950ae9",
+   "t": "Is it dead? Is it dead?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/the-trucks-on-fire-the-truck-abfbf9",
+   "t": "The truck's on fire! The truck is on fire!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-0",
+   "k": "civilian/nope-nope-everybody-in-92e441",
+   "t": "Nope! Nope! Everybody in!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-1",
+   "k": "civilian/get-in-just-get-in-95230d",
+   "t": "Get in! Just get in!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-3",
+   "k": "civilian/drive-drive-drive-76687d",
+   "t": "Drive! Drive! Drive!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-6",
+   "k": "civilian/can-we-call-somebody-who-do-93c4b6",
+   "t": "Can we call somebody? Who do we call?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-10",
+   "k": "civilian/leave-it-its-theirs-now-f990d6",
+   "t": "Leave it! It's theirs now!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-9",
+   "k": "civilian/i-did-it-i-did-it-d44fb4",
+   "t": "I did it! I did it!",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "b-fire-9",
+   "k": "civilian/did-anybody-see-that-432c17",
+   "t": "Did anybody see that?",
+   "how": "shouting at the top of their voice, panicked, out of breath"
+  },
+  {
+   "call": "fire-department",
+   "who": "dispatch",
+   "k": "dispatch/all-units-thats-engine-1-going-623cf7",
+   "t": "All units, that's Engine 1 going past you. Yes, it's on fire. They know."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/copy-unit-12-drones-on-its-31f416",
+   "t": "Copy, Unit 12. Drone's on its way with more."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/fleet-says-youre-good-bdcc1f",
+   "t": "Fleet says you're good."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/its-coming-unit-12-its-a-2ce370",
+   "t": "It's coming, Unit 12. It's a drone, it's doing its best."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-thats-your-ammo-its-8eaaf2",
+   "t": "Unit 12, that's your ammo. It's right next to you."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-you-gotta-stop-the-0f13be",
+   "t": "Unit 12, you gotta stop the car. It can't fix it while you're driving it."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/unit-12-your-ammos-outside-the-d97ed9",
+   "t": "Unit 12, your ammo's outside. The drone doesn't do doors."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/yeah-fleet-saw-drones-coming-stay-48b219",
+   "t": "Yeah, fleet saw. Drone's coming, stay with the car."
+  },
+  {
+   "call": "shared",
+   "who": "dispatch",
+   "k": "dispatch/your-cars-fine-unit-12-theyre-6d93c5",
+   "t": "Your car's fine, Unit 12. They're sending the drone anyway, it's already up."
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/unit-12-im-low-on-ammo-ede8cf",
+   "t": "Unit 12, I'm low on ammo. Can somebody bring me some?"
+  },
+  {
+   "call": "shared",
+   "who": "officer",
+   "k": "officer/unit-12-my-cars-pretty-beat-5470c7",
+   "t": "Unit 12, my car's pretty beat up. Can fleet take a look?"
+  },
+  {
    "call": "traffic-stop",
    "who": "p-nervous",
    "k": "driver/okay-okay-youre-okay-2ba9d5",
