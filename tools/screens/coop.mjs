@@ -21,7 +21,7 @@ const browser = await launch();
 const rows = [];
 const results = [];
 let open = [];
-let step = '';
+let step;
 
 /** Every socket of the page, so a check can pull the plug. */
 const socks = () => {
@@ -116,7 +116,7 @@ const endCall = async (code) => {
     if (!o.page.isClosed())
       await o.page.evaluate((at) => {
         const w = window.__ci.world();
-        if (w) ((w.mission.ended = true), (w.mission.endAt = at));
+        if (w) Object.assign(w.mission, { ended: true, endAt: at });
       }, at);
   end(w);
 };
@@ -383,7 +383,7 @@ for (const n of names) {
   try {
     await all[n]();
   } catch (e) {
-    fault = e.message.split('\n').slice(0, 3).join(' ');
+    fault = `${step}: ${e.message.split('\n').slice(0, 3).join(' ')}`;
     for (const o of open)
       if (!o.page.isClosed())
         await o.page.screenshot({ path: `${OUT}/coop-FAIL-${n}-${o.name}.png` }).catch(() => {});
