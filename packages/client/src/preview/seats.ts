@@ -1,6 +1,6 @@
 // PREVIEW ONLY: every hairdo and hat at the wheel of every car, to look for heads coming through the roof.
 // ?set=m|f|hats  &view=side|front|top|eye|door  &car=sedan (one car, everybody)  &who=0,3 (only these people)
-// ?moves=sill,dig,wheel,ride (one person doing each) &x=-0.42 (the other seat) &z=-1.12 (the SUV's bench) &cam=x,y,z
+// ?moves=sill,dig,wheel,ride (one person doing each) &x=-0.42 (the other seat) &z=-1.12 (the SUV's bench) &cam=x,y,z &look=x,y,z
 // `eye` is what an officer standing at the window sees; `door` is the same with the door open.
 import * as THREE from 'three';
 import { HAIRDOS, HATS, type Move } from '@ci/shared';
@@ -81,6 +81,8 @@ const eye = q.get('cam')?.split(',').map(Number);
 if (eye) cam.position.set(eye[0]!, eye[1]!, eye[2]!);
 if (q.get('x')) at.x = Number(q.get('x'));
 if (q.get('z')) at.z = Number(q.get('z'));
+const aim = q.get('look')?.split(',').map(Number);
+if (aim) at.set(aim[0]!, aim[1]!, aim[2]!);
 cam.lookAt(at);
 let n = 0;
 const frame = () => {

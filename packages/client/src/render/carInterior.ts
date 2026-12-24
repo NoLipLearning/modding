@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FOOTWELL, PEDALS } from './footwell';
 import { toonUnique } from './style';
 import { CAR_ROOF, CAR_SEAT, hash } from '@ci/sim';
 import { mesh, std } from './materials';
@@ -164,8 +165,27 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
   // Floor, seat cushions and the backs of the front seats (with headrests).
   // (The SUV's floor stops at the cage; what is behind it is in suvShape.ts.)
   const back = 1.51;
-  mesh(new THREE.BoxGeometry(1.72, 0.02, back), m.carpet, V(0, 0.415, 0.85 - back / 2), g, false);
-  mesh(new THREE.BoxGeometry(1.72, 0.55, 0.03), m.dash, V(0, 0.68, 0.86), g, false);
+  const well = FOOTWELL.back;
+  mesh(
+    new THREE.BoxGeometry(1.72, 0.02, back - 0.85 + well),
+    m.carpet,
+    V(0, 0.415, (well + 0.85 - back) / 2),
+    g,
+    false,
+  );
+  mesh(new THREE.BoxGeometry(1.72, 0.1, 0.02), m.carpet, V(0, 0.375, well + 0.01), g, false);
+  mesh(new THREE.BoxGeometry(1.72, 0.02, 0.8), m.carpet, V(0, FOOTWELL.top - 0.01, 0.46), g, false);
+  for (const s of [-1, 1])
+    mesh(new THREE.BoxGeometry(0.02, 0.2, 0.8), m.carpet, V(s * 0.86, 0.415, 0.46), g, false);
+  for (const p of PEDALS)
+    mesh(
+      new THREE.BoxGeometry(0.1, 0.13, 0.025),
+      m.trim,
+      V(0.4 + p.x, p.y, p.z - 0.15),
+      g,
+      false,
+    ).rotation.x = p.tilt;
+  mesh(new THREE.BoxGeometry(1.72, 0.65, 0.03), m.dash, V(0, 0.63, 0.86), g, false);
   if (!p.suv) {
     mesh(new THREE.BoxGeometry(1.56, 0.01, 0.7), m.carpet, V(0, BELT + 0.005, -1.0), g, false);
     mesh(new THREE.BoxGeometry(1.72, 0.55, 0.03), m.trim, V(0, 0.68, -0.68), g, false);
@@ -203,7 +223,7 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
   mesh(new THREE.SphereGeometry(0.03, 8, 6), m.trim, V(0, 1.1, 0.25), g, false);
   // Steering wheel on its column, tilted toward the driver.
   const col = new THREE.Group();
-  col.position.set(0.4, 1.0, 0.34);
+  col.position.set(0.4, 0.89, 0.31);
   col.rotation.x = 0.45;
   g.add(col);
   mesh(new THREE.TorusGeometry(0.17, 0.018, 6, 20), m.trim, V(0, 0, 0), col, false);

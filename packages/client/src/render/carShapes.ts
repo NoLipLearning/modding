@@ -2,6 +2,7 @@ import { civilianTrim, wheelFace } from './civilianTrim';
 import * as THREE from 'three';
 import { CAR_ROOF } from '@ci/sim';
 import { Kit } from './carKit';
+import { FOOTWELL, underCar } from './footwell';
 import { suvParts, suvRearDoor, SUV_REAR_DOOR, SUV_ROOF } from './suvShape';
 import { TRUCK_DOOR, truckDoor, truckParts } from './truckShape';
 
@@ -62,6 +63,10 @@ function bodyGeo(type: TrafficType): THREE.BufferGeometry {
   s.moveTo(-2.35, bot);
   s.lineTo(sp.rw - sp.archR, bot);
   s.absarc(sp.rw, bot, sp.archR, Math.PI, 0, true);
+  s.lineTo(-0.3, bot);
+  s.lineTo(0.03, FOOTWELL.under);
+  s.lineTo(0.94, FOOTWELL.under);
+  s.lineTo(0.97, bot);
   s.lineTo(1.45 - sp.archR, bot);
   s.absarc(1.45, bot, sp.archR, Math.PI, 0, true);
   s.lineTo(2.35, bot);
@@ -72,7 +77,9 @@ function bodyGeo(type: TrafficType): THREE.BufferGeometry {
   s.lineTo(1.0, BELT);
   // Hollow from the pedals to the back seat, for everybody's legs.
   s.lineTo(0.88, BELT);
-  s.lineTo(0.88, CABIN_FLOOR);
+  s.lineTo(FOOTWELL.front, FOOTWELL.metal);
+  s.lineTo(FOOTWELL.back, FOOTWELL.metal);
+  s.lineTo(FOOTWELL.back, CABIN_FLOOR);
   s.lineTo(-0.72, CABIN_FLOOR);
   s.lineTo(-0.72, 0.505);
   s.lineTo(-0.986, 0.505);
@@ -152,7 +159,7 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
   const gy = roof - 0.05;
   const top = roof - 0.03;
   // Under the body, so the arches and the gap below the doors read as dark.
-  k.box('dark', 1.4, 0.25, 4.1, 0, 0.275, 0);
+  underCar(k);
   // Greenhouse: roof, pillars (the B-pillar blacked out), glass.
   k.box('paint', 1.56, 0.07, ft - rt + 0.18, 0, roof - 0.035, (ft + rt) / 2);
   for (const s of [-1, 1]) {

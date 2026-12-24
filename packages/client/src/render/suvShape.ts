@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FOOTWELL, underCar } from './footwell';
 import type { Kit } from './carKit';
 
 /**
@@ -58,6 +59,10 @@ function frontBody(): THREE.BufferGeometry {
   const s = new THREE.Shape();
   const bot = BOTTOM;
   s.moveTo(-1.02, bot);
+  s.lineTo(-0.3, bot);
+  s.lineTo(0.03, FOOTWELL.under);
+  s.lineTo(0.94, FOOTWELL.under);
+  s.lineTo(0.97, bot);
   s.lineTo(1.45 - 0.43, bot);
   s.absarc(1.45, bot, 0.43, Math.PI, 0, true);
   s.lineTo(2.26, bot);
@@ -68,7 +73,9 @@ function frontBody(): THREE.BufferGeometry {
   s.quadraticCurveTo(1.6, 1.06, 1.0, 1.05);
   s.lineTo(0.9, BELT);
   s.lineTo(HOLLOW.front, BELT);
-  s.lineTo(HOLLOW.front, 0.4);
+  s.lineTo(HOLLOW.front, FOOTWELL.metal);
+  s.lineTo(FOOTWELL.back, FOOTWELL.metal);
+  s.lineTo(FOOTWELL.back, 0.4);
   s.lineTo(-1.02, 0.4);
   return across(s, 1.82, 0.06, 0.17);
 }
@@ -247,7 +254,7 @@ export function suvParts(k: Kit): void {
   k.put('paint', frontBody());
   k.put('paint', backBody());
   for (const s of [-1, 1]) k.put('paint', fender(s));
-  k.box('dark', 1.4, 0.25, 4.1, 0, 0.275, 0);
+  underCar(k);
   k.put('paint', roof());
   k.box('dark', 1.4, 0.03, 2.5, 0, TOP - 0.09, -0.72);
   for (const s of [-1, 1]) {

@@ -277,6 +277,8 @@ costs you time, in the form "do this, because that happened".
 - People in cars (Dec 24): the body got shorter legs, nobody moved the seats, and a later fix pushed heads lower still to clear the roof, so everyone
   sat half a metre deep in their seat. Seat height is one number now (`CAR_SEAT` in `skeleton.ts`) and the roof another (`CAR_ROOF`): move the car to
   the person, never the person into the car. A pose that looks right in a preview can still go wrong in the game, where `offWalls` moves arms: look at both.
+- Looking into a car (Dec 24): sheet metal is only drawn from outside, so lowering a floor opened a strip of sky along the sides. A hole shows as the
+  exact sky colour: read the pixel. Restart the picture server after a `git stash`, it kept serving the old pose.
 - The boardwalk and the pier were drawn with their planks 14 cm up while everybody stands at zero, and the pictures that were meant to prove "nothing
   clips" showed it (Dec 24). Checking only the thing you changed misses the rest of the frame. A ray straight down at everybody's feet, in every call,
   found it in a minute and a half: do that after drawing any floor. The sea is `SEA` in `terrain.ts`, and `heightAt` knows it.

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { forwardKinematics, POSES } from '@ci/sim';
+import { BODY_SCALE, forwardKinematics, POSES } from '@ci/sim';
 import { buildCar, type CarType } from '../src/render/car';
 
 /**
@@ -40,7 +40,12 @@ describe.each(CARS)('somebody at the wheel of a %s (police: %s)', (type, police)
         car,
       );
     const body = forwardKinematics(POSES.sit, at, 0);
-    const p = (j: 'hips' | 'neck' | 'shoulderL') => V(body[j].p.x, body[j].p.y, body[j].p.z);
+    const p = (j: 'hips' | 'neck' | 'shoulderL' | 'handL' | 'heel') => {
+      const { p, R } = body[j === 'heel' ? 'kneeL' : j];
+      // The back edge of the sole, down the shin.
+      const [y, z] = j === 'heel' ? [-0.301 * BODY_SCALE, -0.03 * BODY_SCALE] : [0, 0];
+      return V(p.x + R[1]! * y + R[2]! * z, p.y + R[4]! * y + R[5]! * z, p.z + R[7]! * y + R[8]! * z);
+    };
     return { hits, p };
   };
 
@@ -64,11 +69,34 @@ describe.each(CARS)('somebody at the wheel of a %s (police: %s)', (type, police)
     }
   });
 
+  it('has the heels on the floor and the hands well under the chin', () => {
+    const { hits, p } = sitting();
+    const heel = p('heel');
+    const floor = hits(V(heel.x, heel.y + 0.1, heel.z), V(heel.x, 0.1, heel.z))[0];
+    expect(floor, 'a floor').toBeDefined();
+    expect(Math.abs(heel.y - floor!.point.y), 'heel to floor').toBeLessThan(0.035);
+    expect(p('neck').y - p('handL').y, 'hands under the neck').toBeGreaterThan(0.12);
+  });
+
   it('leaves room for the fingers between the wheel and the dashboard', () => {
     const { hits } = sitting();
     if (type === 'workTruck' || police) return; // their wheels stand well clear of it
     for (const x of [0.26, 0.54])
-      for (const y of [1.02, 1.05]) expect(hits(V(x, y, 0.57), V(x, y, 0.65)).length, `${x}, ${y}`).toBe(0);
+      for (const y of [0.9, 0.95]) expect(hits(V(x, y, 0.55), V(x, y, 0.64)).length, `${x}, ${y}`).toBe(0);
+  });
+
+  it('has sides all the way down to the floor', () => {
+    const { hits } = sitting();
+    const up = type === 'workTruck' ? 0.2 : 0;
+    for (const s of [1, -1])
+      for (const z of [0.15, 0.45, 0.75])
+        for (const y of [0.345, 0.4, 0.46]) {
+          // Seen from inside: only a face turned this way counts (sheet metal is drawn from outside).
+          const wall = hits(V(s * 0.7, y + up, z), V(s * 1.1, y + up, z)).find(
+            (h) => h.face!.normal.x * s < -0.5,
+          );
+          expect(wall, `${s} ${y} up, ${z}`).toBeDefined();
+        }
   });
 
   it('has no gap in the side ahead of the front door', () => {

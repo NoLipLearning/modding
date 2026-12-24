@@ -185,10 +185,10 @@ function cab(k: Kit): void {
   k.put(
     'dark',
     new THREE.TorusGeometry(0.19, 0.02, 7, 20),
-    new THREE.Matrix4().makeRotationX(0.42).setPosition(0.46, 1.42, 1.55),
+    new THREE.Matrix4().makeRotationX(0.42).setPosition(0.46, 1.31, 1.52),
   );
-  k.strut('dark', V(0.46, 1.42, 1.55), V(0.46, 1.3, 1.8), 0.05, 0.05);
-  k.box('dark', 0.36, 0.03, 0.03, 0.46, 1.42, 1.55, 0.42);
+  k.strut('dark', V(0.46, 1.31, 1.52), V(0.46, 1.19, 1.77), 0.05, 0.05);
+  k.box('dark', 0.36, 0.03, 0.03, 0.46, 1.31, 1.52, 0.42);
   k.box('clear', 0.26, 0.07, 0.01, 0.46, 1.27, 1.705);
   k.box('dark', 0.26, 0.4, 0.4, 0, 1.0, 1.62);
   k.box('screen', 0.2, 0.13, 0.012, 0, 1.33, 1.7, -0.3);
