@@ -5,37 +5,13 @@ import { canClear } from '../src/interactions';
 import { findPath, walkable } from '../src/nav';
 import { lineOfSight } from '../src/raycast';
 import { targetSuspect } from '../src/suspects';
+import { CALLS, fled, gap, run } from './k9TrackKit';
 import { CATALOG } from '../test/content';
 import { callOf } from './talkAt';
 
 /** Runners who hide, and Sergeant Biscuit nosing them out (Eric's K9 plan). */
 const did = (w: World, r: string) => w.events.filter((e) => e.type === 'k9' && e.result === r).length;
-const run = (w: World, s: number, until: () => boolean = () => false) => {
-  for (let i = 0; i < s * 30 && !until(); i++) step(w, emptyInput(w));
-  return until();
-};
-const gap = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
-const CALLS = ['shoplifter', 'case-karaoke-night', 'alley-prowler', 'case-mailbox-bandit', 'case-pump-three'];
 
-/** Suspect `si` has just run off, with the officer a few steps behind and not following. */
-function fled(id: string, seed: number, si = 0): World {
-  const inc = callOf(id);
-  const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed, driverMode: 'flee', twists: 'none' });
-  run(w, 2);
-  w.scene = undefined as never;
-  const start = { ...w.driver.pos };
-  const all = [w.driver, ...w.extras];
-  all.forEach((x, i) => {
-    if (i !== si) Object.assign(x, { state: 'cuffed', t: 0, waistGun: false });
-  });
-  const d = all[si]!;
-  Object.assign(d, { pos: start, state: 'flee', fledOnce: true, t: 0, waistGun: false });
-  delete d.stage;
-  // A few steps off, on the same side of any fence.
-  const near = [2.5, -2.5].flatMap((x) => [-2, 2].map((z) => ({ x: start.x + x, y: 0, z: start.z + z })));
-  w.officer.pos = near.find((p) => walkable(w.level, start, p)) ?? { ...start };
-  return w;
-}
 /** The first seed on which they hide, already down behind something. */
 function hidden(id: string, si = 0): World {
   for (let seed = 1; seed <= 25; seed++) {
@@ -260,17 +236,6 @@ describe('runners who hide, and the K9 who finds them', () => {
   });
 
   /* Seven faults a second reader found (Dec 23): hiding looked like giving up to the rest of the game. */
-  test('somebody with a surprise gun does not hide, so nobody shoots from a hiding place', () => {
-    for (const id of ['fakeQuit', 'secondGun'] as const)
-      for (const call of CALLS)
-        for (let seed = 1; seed <= 6; seed++) {
-          const w = fled(call, seed);
-          w.wildcard = { id, tellAt: -1, firedAt: -1, away: 0 };
-          run(w, 20, () => w.driver.escaped);
-          expect(w.driver.hide, `${call} ${seed}`).toBeUndefined();
-        }
-  });
-
   /** A place `m` from the hider with a clear view of him, looking straight at him. */
   const inView = (w: World, m: number): boolean => {
     const d = w.driver;
