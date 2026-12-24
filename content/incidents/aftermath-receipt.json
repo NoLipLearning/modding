@@ -745,7 +745,7 @@
               "acting": "sheepish"
             }
           ],
-          "next": "follow_3"
+          "next": "follow_4"
         },
         {
           "id": "follow_2b",
@@ -756,7 +756,7 @@
               "acting": "innocent"
             }
           ],
-          "next": "follow_3"
+          "next": "follow_4"
         },
         {
           "id": "follow_3",
@@ -765,7 +765,13 @@
               "who": "driver",
               "say": "I understand that's how it looked.",
               "acting": "smug, slowNod"
-            },
+            }
+          ],
+          "next": "follow_4"
+        },
+        {
+          "id": "follow_4",
+          "steps": [
             {
               "who": "officer",
               "say": "You hit a building!",

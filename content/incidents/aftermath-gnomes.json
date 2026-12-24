@@ -901,12 +901,6 @@
                 "say": "From how many yards?",
                 "acting": "driver:sheepish",
                 "next": "what_youstolefortyg_1a"
-              },
-              {
-                "label": "That's a lot of borrowing",
-                "say": "That's a lot of borrowing",
-                "acting": "driver:embarrassed",
-                "next": "what_youstolefortyg_2"
               }
             ]
           }
@@ -1140,6 +1134,12 @@
               "say": "My dad's name. He scratched it on there with a nail. It says Roy.",
               "if": "!dad",
               "acting": "remembering, chokingUp@Roy"
+            },
+            {
+              "who": "driver",
+              "say": "My mom had a yard sale. She didn't know, she sold him with the hose and stuff.",
+              "if": "!dad",
+              "acting": "remembering, resentful@sold him"
             },
             {
               "who": "officer",

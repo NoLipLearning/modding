@@ -771,7 +771,7 @@
               "acting": "hopeful"
             }
           ],
-          "next": "knock_3"
+          "next": "knock_1"
         },
         {
           "id": "knock_1",
@@ -996,6 +996,9 @@
               "who": "driver",
               "say": "It lets you do it over. You press three.",
               "acting": "embarrassed, lightbulb, count@three"
+            },
+            {
+              "flag": "pressThree"
             }
           ],
           "next": "open2"
@@ -1151,7 +1154,14 @@
         },
         {
           "id": "open2_12",
-          "steps": [],
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "hold": "phoneUp"
+              }
+            }
+          ],
           "fork": {
             "choices": [
               {
@@ -1174,12 +1184,6 @@
           "steps": [
             {
               "wait": 2
-            },
-            {
-              "act": {
-                "who": "driver",
-                "hold": "phoneUp"
-              }
             },
             {
               "who": "driver",
@@ -1235,6 +1239,9 @@
               "who": "driver",
               "say": "I don't know which one's delete. I've only been pressing three.",
               "acting": "embarrassed, count"
+            },
+            {
+              "flag": "pressThree"
             }
           ],
           "next": "beep"
@@ -1475,7 +1482,7 @@
               "acting": "hurt"
             }
           ],
-          "next": "left_2"
+          "next": "left_3"
         },
         {
           "id": "left_1b",
@@ -1742,6 +1749,7 @@
             {
               "who": "driver",
               "say": "Can somebody press three?",
+              "if": "pressThree",
               "acting": "hopeful, count"
             }
           ],

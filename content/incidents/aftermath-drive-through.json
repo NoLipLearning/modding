@@ -827,7 +827,8 @@
             },
             {
               "who": "officer",
-              "say": "And who were they behind?"
+              "say": "You had two police cars behind you for four miles.",
+              "acting": "driver:confused, driver:headBack@four miles"
             }
           ],
           "next": "chase_6"
@@ -930,6 +931,14 @@
               "who": "driver",
               "say": "How'd you know it was a podcast?",
               "acting": "sheepish"
+            },
+            {
+              "who": "officer",
+              "say": "You didn't see the lights?",
+              "acting": "driver:remembering"
+            },
+            {
+              "flag": "podcast"
             }
           ],
           "next": "music_2"
@@ -1481,6 +1490,7 @@
             {
               "who": "officer",
               "say": "What is that?",
+              "if": "!podcast",
               "acting": "driver:confused"
             },
             {

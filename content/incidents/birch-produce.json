@@ -1114,7 +1114,7 @@
                 "label": "What happened to your own trees?",
                 "say": "What happened to your own trees?",
                 "acting": "driver:stubborn, clerk:sheepish",
-                "next": "trees_1"
+                "next": "rosaKnows"
               }
             ]
           }

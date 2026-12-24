@@ -619,6 +619,9 @@
               "who": "driver",
               "say": "Tuesday. Two fourteen in the afternoon. The vehicle was parked across two spaces at the hardware store. I measured it. You were in there nineteen minutes.",
               "acting": "judgmental, count@Two fourteen, thisBig@two spaces, smug@nineteen"
+            },
+            {
+              "flag": "nineteenSaid"
             }
           ],
           "next": "read_1"
@@ -747,6 +750,9 @@
               "who": "neighbor",
               "say": "He did. At the hardware store.",
               "acting": "smug, nod"
+            },
+            {
+              "flag": "nineteenSaid"
             }
           ],
           "next": "notime_2"
@@ -1409,6 +1415,12 @@
             },
             {
               "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Tuesday. Two fourteen in the afternoon. The vehicle was parked across two spaces at the hardware store. I measured it. You were in there nineteen minutes.",
+              "if": "!nineteenSaid",
+              "acting": "judgmental, count@Two fourteen, thisBig@two spaces, smug@nineteen"
             }
           ],
           "next": "done401_5"

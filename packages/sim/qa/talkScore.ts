@@ -3,6 +3,7 @@
  * notice. Sim only (no clips, no files), so it is quick enough for `npm run qa`.
  * `tools/conversations.ts` writes the long, readable version of the same thing.
  */
+import { isPaced, MOST_OVER } from '../src/dialogue/pace';
 import type { SimEvent } from '@ci/shared';
 import { createWorld, emptyInput, isAsk, quickLines, step, type DriverMode, type World } from '../src/index';
 import { LINES } from '../src/driver/lines';
@@ -12,7 +13,7 @@ export type TalkCall = { incident: string; seed: number; mode: DriverMode; tempe
 export type TalkScore = {
   /** Scene lines heard (not radio). */
   lines: number;
-  /** Two people at the scene speaking at once. Must stay 0. */
+  /** Two people at the scene speaking at once, past the little a paced call allows. Must stay 0. */
   talkOver: number;
   /** The game starting a scene line under dispatch, or dispatch starting over a person. */
   radioOver: number;
@@ -123,7 +124,9 @@ export function talkScore(call: TalkCall, seconds = 60): TalkScore {
   heard.forEach((a, i) => {
     for (const b of heard.slice(i + 1)) {
       if (b.t >= a.end - 0.05) break;
-      if (a.radio === b.radio) s.talkOver++;
+      // On the calls with human timing people may step on the end of a line, but never drown it (dialogue/pace.ts).
+      const lapped = !a.radio && isPaced(incident) && a.end - b.t <= MOST_OVER + 0.1;
+      if (a.radio === b.radio) s.talkOver += lapped ? 0 : 1;
       else if (!b.pressed && !(a.who === 'officer' && !a.radio)) s.radioOver++;
     }
   });

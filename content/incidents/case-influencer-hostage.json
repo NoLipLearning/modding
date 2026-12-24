@@ -584,6 +584,11 @@
               "who": "clerk",
               "say": "Please. Please, he's got a gun.",
               "acting": "terrified, plead"
+            },
+            {
+              "who": "driver",
+              "say": "He's in on it! Marcus, tell him you're in on it!",
+              "acting": "laughing, point, clerk:terrified"
             }
           ],
           "next": "cops_3"
@@ -612,11 +617,6 @@
           "id": "cops_3z",
           "steps": [
             {
-              "who": "driver",
-              "say": "He's in on it! Marcus, tell him you're in on it!",
-              "acting": "laughing, point, clerk:terrified"
-            },
-            {
               "who": "clerk",
               "say": "I'm not in on shit!",
               "acting": "disbelief, noNo"
@@ -638,6 +638,9 @@
               "who": "driver",
               "say": "Do it again! Marcus, do the register again, he missed it!",
               "acting": "bragging, roll, point"
+            },
+            {
+              "flag": "registerSaid"
             }
           ],
           "next": "register_2"
@@ -1266,6 +1269,13 @@
             {
               "who": "officer",
               "say": "You told him to open the register.",
+              "if": "registerSaid",
+              "acting": "driver:caught, clerk:fuming"
+            },
+            {
+              "who": "officer",
+              "say": "What do you mean?",
+              "if": "!registerSaid",
               "acting": "driver:caught, clerk:fuming"
             },
             {

@@ -146,10 +146,10 @@
   },
   "lines": {
     "agit": [
-      "I was gonna pay for it.",
+      "I'm still shopping.",
       "Can you stop looking at the bag?",
       "She's been staring at me since I came in.",
-      "I'm hungry, man, okay?"
+      "I'm just looking, man, okay?"
     ],
     "refuse": [
       "I ain't giving you my bag.",
@@ -1154,6 +1154,16 @@
             },
             {
               "who": "driver",
+              "say": "No. I mean, I know him from, like, around.",
+              "acting": "evasive"
+            },
+            {
+              "who": "extra1",
+              "say": "Man, it's cold out today!",
+              "acting": "panicked"
+            },
+            {
+              "who": "driver",
               "say": "You were supposed to say something!",
               "acting": "fuming, fling"
             },
@@ -1204,7 +1214,7 @@
               "acting": "caught"
             }
           ],
-          "next": "cold2_6z"
+          "next": "cold2_7"
         },
         {
           "id": "cold2_6z",

@@ -937,6 +937,9 @@
               "who": "officer",
               "say": "Yeah. It's from the kitchen.",
               "acting": "driver:grateful"
+            },
+            {
+              "flag": "drank"
             }
           ],
           "next": "sleeve"
@@ -1206,6 +1209,7 @@
                 "label": "Go get him some water.",
                 "next": "water2",
                 "say": "Go get him some water.",
+                "if": "!drank",
                 "acting": "grandson:panicked"
               },
               {
