@@ -133,6 +133,7 @@ import { helpWaypoint, isLost, waypointFor, waypointScreen } from './hud/waypoin
 import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
+import { createTumbleCam } from './render/tumbleCam';
 import { woundedBody, type WorldViews } from './views';
 import { CAPTION_PX, GORE_AMOUNT, type Settings } from './settings';
 import { frameOf, isOut, partnerEye, watchTarget } from './watch';
@@ -247,6 +248,8 @@ export function createPlay(d: PlayDeps) {
   /** Where recent hits on this officer came from (the red which-side arcs). */
   let hitMarks: HitMark[] = [];
   let flash = 0;
+  /** When somebody last cried out landing on a car. */
+  let lastOof = -9;
   let testInput: Partial<PlayerInput> = {};
   /** Test only (proof pictures): the sim stops moving on its own; `advance` still steps it. */
   let frozen = false;
@@ -818,6 +821,7 @@ export function createPlay(d: PlayDeps) {
   const camJolt = new THREE.Quaternion();
   /** How far the camera has gone over onto the ground (0 standing, 1 lying), where it rests and how far it rolls. */
   let fallK = 0;
+  const tumble = createTumbleCam();
   /** Out for the call: whose bodycam you watch (-1: your own), and a click asking for the next one. */
   let watching = -1;
   let watchStep = 0;
@@ -1269,6 +1273,38 @@ export function createPlay(d: PlayDeps) {
         input.kick(0.06 * d.settings.camFx, (Math.random() - 0.5) * 0.12 * d.settings.camFx);
         chest.rattle(1);
         break;
+      case 'carHit': {
+        const at = { ...e.at, y: 0.8 };
+        if (e.kind === 'tap') {
+          sfx.thud(at);
+          quietVoice(['fear_gasp'], at, 0.8, 0.3);
+        } else {
+          sfx.kick(at);
+          sfx.thud(at);
+          if (!e.dead && e.who !== `officer:${net ? net.me : 0}`)
+            sfx.voice(['fear_squeal', 'hit_yelp_sharp', 'pain_high_voice'], at, 1, 0.3);
+          else if (e.dead) sfx.crash(at);
+        }
+        // Whoever is behind the wheel feels it through the car.
+        const mineCar = w.cars.find((c) => c.id === e.car)?.seats.includes(net ? net.me : 0);
+        if (mineCar) {
+          const k = Math.min(1, e.speed / 12) * d.settings.camFx;
+          input.kick(0.07 * k, (Math.random() - 0.5) * 0.12 * k);
+          chest.rattle(Math.min(1, e.speed / 9));
+        }
+        break;
+      }
+      case 'carThump':
+        // Onto the hood, off the windshield: sheet metal, and them.
+        sfx.kick(e.at);
+        sfx.thud(e.at);
+        if (e.speed > 6) sfx.crash(e.at);
+        gore.applyEvent(e, d.views.driver);
+        if (!e.dead && Math.abs(w.t - lastOof) > 1 && e.who !== `officer:${net ? net.me : 0}`) {
+          lastOof = w.t;
+          quietVoice(['hit_yelp_sharp', 'pain_high_voice'], e.at, 0.8, 0.3);
+        }
+        break;
       case 'spiked':
         sfx.tyre({ ...e.pos, y: 0.3 });
         break;
@@ -1561,6 +1597,7 @@ export function createPlay(d: PlayDeps) {
           cam.position.y += (DOWN_CAM_Y - cam.position.y) * fallK;
           cam.quaternion.multiply(camJolt.setFromEuler(camEuler.set(0, 0, DOWN_CAM_ROLL * fallK)));
         }
+        tumble.apply(cam, lying ? own.body : undefined, f.t, d.settings.camFx);
         // Out for the call: the bodycam feed switches to a partner's (plan O4). A click moves on.
         const meIdx = net ? net.me : w.officers.indexOf(w.officer);
         watching = isOut(own) && !w.mission.ended ? watchTarget(f, meIdx, watching, watchStep) : -1;

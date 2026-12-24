@@ -797,5 +797,5 @@ function hurtOfficer(
   const at = { x: Math.round(c.pos.x * 100) / 100, z: Math.round(c.pos.z * 100) / 100 };
   world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, by, at, ...(oi > 0 ? { oi } : {}) });
   if (by === 'fist') world.events.push({ t: world.t, type: 'officerStagger', ...(oi > 0 ? { oi } : {}) });
-  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+  if (o.hp <= 0 && o.alive) officerFalls(world, o, c.pos);
 }

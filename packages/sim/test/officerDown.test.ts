@@ -20,6 +20,8 @@ import {
   type World,
 } from '../src/index';
 import { officerHit } from '../src/combat';
+import { officerFalls } from '../src/officerDown';
+import { P } from '../src/ragdoll/body';
 import { incident, level, makeWorld, run, runUntil } from './helpers';
 
 /** Puts officer `oi` on the ground the way a bullet would. */
@@ -197,4 +199,37 @@ describe('officer down, revive and drag (O3)', () => {
     setOfficerAway(w, 1, false);
     expect(w.officers[1]!.away).toBeUndefined();
   });
+});
+
+test('a shot officer goes limp and ends up flat on the ground, legs and all', () => {
+  for (const oi of [0, 1]) {
+    const w = pair();
+    delete w.officers[1]!.down;
+    w.officers[1]!.alive = true;
+    delete w.bodies;
+    drop(w, oi);
+    run(w, 4);
+    const body = toRecording(w).frames.at(-1)!;
+    const o = oi ? body.others![0]! : body.officer;
+    expect(o.body, `officer ${oi}`).toBeDefined();
+    const heights = o.body!.filter((_, k) => k % 3 === 1);
+    expect(Math.max(...heights), `officer ${oi}`).toBeLessThan(0.6);
+  }
+});
+
+test('nobody hops into the air as they go limp: the feet stay on the road', () => {
+  const w = makeWorld({ seed: 4 });
+  addOfficer(w, 'P2');
+  run(w, 1);
+  const feet = () => [P.footL, P.footR].map((k) => w.bodies!['officer:1']!.rd.pos[k * 3 + 1]!);
+  officerFalls(w, w.officers[1]!);
+  let most = 0;
+  for (let i = 0; i < 15; i++) {
+    step(w, emptyInput(w));
+    most = Math.max(most, ...feet());
+  }
+  expect(most).toBeLessThan(0.12);
+  run(w, 4);
+  const heights = w.bodies!['officer:1']!.rd.pos.filter((_, k) => k % 3 === 1);
+  expect(Math.max(...heights)).toBeLessThan(0.6);
 });
