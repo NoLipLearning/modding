@@ -128,7 +128,7 @@ const STARE = 0.24;
 
 const DRINKS = ['glass', 'bottle', 'can', 'cup'];
 /** Held low beside the leg, pointing down, or hanging from the hand. Anything else is held up in front, forearm level. */
-const AT_SIDE = ['knife', 'flashlight', 'foodBag'];
+const AT_SIDE = ['knife', 'flashlight', 'foodBag', 'laundryBag', 'jumpBag'];
 const TWO_HANDED = ['controller', 'box', 'tray'];
 /** A long gun across the body, one hand on the grip and one under the barrel. */
 const LONG_GUNS: readonly string[] = BIG_GUNS;
