@@ -34,7 +34,7 @@ import { driverBrain, feedBrains } from './brain/attach';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { dashArrive, rollWildcard, updateWildcard } from './driver/wildcards';
-import { startShootout } from './driver/shootout';
+import { startShootout, updateBreakOut } from './driver/shootout';
 import { updateHeat } from './heat';
 import { updateGrab } from './grab';
 import { COMMANDS, issueCommand } from './commands';
@@ -724,6 +724,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateCritters(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateScene(world);
+  updateBreakOut(world);
   doLineActs(world);
   actOthers(world);
   settleFaces(world);

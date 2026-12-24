@@ -1,0 +1,3317 @@
+{
+ "id": "bank-heist",
+ "longGun": "warranted",
+ "base": "gas-station-armed",
+ "mission": 231,
+ "title": "Three Santas at the credit union",
+ "shootout": "later",
+ "walkOns": false,
+ "site": {
+  "kind": "bank"
+ },
+ "clock": "16:47:20",
+ "when": [
+  "day",
+  "dusk"
+ ],
+ "place": "Petty Cash Credit Union on Market Street",
+ "briefing": {
+  "rows": [
+   {
+    "k": "Time",
+    "v": "16:47 · Day shift"
+   },
+   {
+    "k": "Location",
+    "v": "Petty Cash Credit Union, Market St"
+   },
+   {
+    "k": "Caller",
+    "v": "Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun."
+   },
+   {
+    "k": "Units",
+    "v": "You, Unit 12. Backup is on the way."
+   }
+  ],
+  "caption": "A bank robbery that is running late. The safe is on a ten minute timer."
+ },
+ "dispatch": [
+  {
+   "at": 1,
+   "text": "Unit 12, silent alarm, Petty Cash Credit Union on Market. Three guys dressed as Santa. At least one gun."
+  },
+  {
+   "at": 13,
+   "text": "Twelve, manager's still on with us. She says take your time, they're all waiting on the safe."
+  }
+ ],
+ "intro": "Paid Leave Police Department. Critical incident briefing. On December 23rd, at approximately 4:47 p.m., an officer responded to a robbery in progress at the Petty Cash Credit Union on Market Street. The robbery had been in progress for some time. The following video was captured by the officer's body-worn camera. It may contain graphic content.",
+ "intents": {
+  "fight": 0.35,
+  "comply": 0.4,
+  "flee": 0.25
+ },
+ "asHappened": {
+  "intent": "comply",
+  "twists": []
+ },
+ "twists": [
+  {
+   "id": "fakeSurrender",
+   "odds": 0.12,
+   "intents": [
+    "fight"
+   ]
+  },
+  {
+   "id": "stall",
+   "odds": 0.15,
+   "intents": [
+    "fight",
+    "comply",
+    "flee"
+   ]
+  }
+ ],
+ "maxTwists": 1,
+ "beats": [
+  {
+   "id": "reach",
+   "after": [
+    70,
+    110
+   ],
+   "requires": {
+    "states": [
+     "standing"
+    ],
+    "maxCompliance": 60
+   }
+  }
+ ],
+ "reachItem": {
+  "fight": "gun",
+  "comply": "phone",
+  "flee": "phone"
+ },
+ "endings": [
+  {
+   "id": "cuffed",
+   "name": "Withdrawal Declined",
+   "text": "They got two hundred and eleven dollars. It was all red.",
+   "when": {
+    "cuffed": true
+   }
+  },
+  {
+   "id": "fled",
+   "name": "Early Withdrawal",
+   "text": "He went out the back on foot. The ride waited another forty minutes and charged him for it.",
+   "when": {
+    "fled": true
+   }
+  },
+  {
+   "id": "dead",
+   "name": "Account Closed",
+   "text": "The credit union reopened the next morning. There is a new sign about hats.",
+   "when": {
+    "dead": true
+   }
+  },
+  {
+   "id": "standoff",
+   "name": "Please Hold",
+   "text": "The officer withdrew. The customer was helped at a quarter to six.",
+   "when": {}
+  }
+ ],
+ "roles": {
+  "driver": {
+   "exitAfter": [
+    0,
+    0
+   ],
+   "seat": "suspectStart",
+   "label": "The One in Charge",
+   "onFoot": true,
+   "fleeTo": "backYard",
+   "onSight": true,
+   "escapeRadio": "Copy, Unit 12. One Santa on foot behind the credit union. Units are looking. There's a lot of them out today.",
+   "look": {
+    "top": 8022602,
+    "bottom": 2896960,
+    "hair": 5917242,
+    "skin": 14726284,
+    "hairdo": "buzz",
+    "hat": "santa",
+    "sex": "m",
+    "outfit": "workwear"
+   }
+  },
+  "extras": [
+   {
+    "start": "shooterA",
+    "label": "The Big One",
+    "style": "rusher",
+    "temper": "hostile",
+    "intents": {
+     "fight": 0.45,
+     "comply": 0.4,
+     "flee": 0.15
+    },
+    "asHappened": "comply"
+   },
+   {
+    "start": "shooterB",
+    "label": "The One With the Bag",
+    "unarmed": true,
+    "fleeTo": "backYard",
+    "intents": {
+     "fight": 0,
+     "comply": 0.7,
+     "flee": 0.3
+    },
+    "asHappened": "comply"
+   }
+  ]
+ },
+ "civilians": {
+  "clerk": null,
+  "pizza": null,
+  "ride": {
+   "sex": "m",
+   "name": "Rideshare Driver",
+   "start": "rideStart",
+   "exit": "rideExit",
+   "odds": {
+    "calm": 0.7,
+    "film": 0.3
+   },
+   "asHappened": "calm",
+   "say": [
+    "It still says waiting.",
+    "I had a pickup at five.",
+    "They're usually pretty quick."
+   ],
+   "look": {
+    "top": 3832504,
+    "bottom": 3816004,
+    "hair": 2103830,
+    "skin": 11039822,
+    "sex": "m"
+   }
+  },
+  "teller": {
+   "sex": "f",
+   "name": "Teller",
+   "start": "tellerStart",
+   "exit": "storeExit",
+   "odds": {
+    "freeze": 0.5,
+    "calm": 0.5
+   },
+   "asHappened": "calm",
+   "say": [
+    "My drawer's already closed out.",
+    "I'm just standing here.",
+    "I'm supposed to be off at five."
+   ],
+   "look": {
+    "top": 15251656,
+    "bottom": 2829619,
+    "hair": 6961696,
+    "skin": 15780008,
+    "sex": "f"
+   }
+  },
+  "manager": {
+   "sex": "f",
+   "name": "Bank Manager",
+   "start": "managerStart",
+   "exit": "storeExit",
+   "odds": {
+    "calm": 0.8,
+    "freeze": 0.2
+   },
+   "asHappened": "calm",
+   "say": [
+    "It's on the sign. It's a big sign.",
+    "I have to call the region after this.",
+    "Nobody touch the pens."
+   ],
+   "look": {
+    "top": 3107440,
+    "bottom": 3107440,
+    "hair": 2761248,
+    "skin": 9067068,
+    "sex": "f"
+   }
+  },
+  "customer": {
+   "sex": "f",
+   "name": "Next in Line",
+   "start": "customerStart",
+   "exit": "storeExit",
+   "odds": {
+    "calm": 0.8,
+    "film": 0.2
+   },
+   "asHappened": "calm",
+   "say": [
+    "I'm next.",
+    "I just have the one thing.",
+    "I was here before them."
+   ],
+   "look": {
+    "top": 10115760,
+    "bottom": 5921384,
+    "hair": 14210252,
+    "skin": 15516836,
+    "old": true,
+    "sex": "f"
+   }
+  }
+ },
+ "objectives": [
+  {
+   "id": "contact",
+   "text": "Make contact with the robbers",
+   "done": {
+    "any": [
+     {
+      "flag": "warned"
+     },
+     {
+      "flag": "kidGone"
+     },
+     {
+      "near": "doorSpot",
+      "radius": 2.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "victim-customer",
+   "text": "Keep the customer safe",
+   "done": {
+    "event": "end"
+   },
+   "failed": {
+    "event": "civilianHit",
+    "where": {
+     "id": "customer"
+    }
+   }
+  },
+  {
+   "id": "custody",
+   "text": "Take the one in charge into custody",
+   "done": {
+    "event": "cuffed"
+   },
+   "failed": {
+    "any": [
+     {
+      "event": "escaped"
+     },
+     {
+      "event": "down",
+      "where": {
+       "dead": true
+      }
+     },
+     {
+      "event": "bledOut"
+     },
+     {
+      "event": "officerDown"
+     }
+    ]
+   }
+  },
+  {
+   "id": "search",
+   "text": "Pat him down for weapons",
+   "optional": true,
+   "done": {
+    "event": "search"
+   },
+   "failed": {
+    "any": [
+     {
+      "event": "escaped"
+     },
+     {
+      "event": "down",
+      "where": {
+       "dead": true
+      }
+     },
+     {
+      "event": "officerDown"
+     }
+    ]
+   }
+  },
+  {
+   "id": "home",
+   "text": "Go home safe",
+   "done": {
+    "event": "end"
+   },
+   "failed": {
+    "event": "officerDown"
+   }
+  },
+  {
+   "id": "getaway",
+   "text": "Do something about the getaway car",
+   "optional": true,
+   "done": {
+    "any": [
+     {
+      "flag": "keys"
+     },
+     {
+      "flag": "lured"
+     },
+     {
+      "flag": "rideGone"
+     }
+    ]
+   }
+  }
+ ],
+ "triggers": [
+  {
+   "id": "radio-90",
+   "when": {
+    "all": [
+     {
+      "after": 150
+     },
+     {
+      "not": {
+       "event": "end"
+      }
+     }
+    ]
+   },
+   "do": [
+    {
+     "radio": "Backup's two minutes out. They pulled over the wrong Santa."
+    }
+   ]
+  },
+  {
+   "id": "doors",
+   "when": {
+    "after": 0.1
+   },
+   "do": [
+    {
+     "unlock": "frontDoor"
+    },
+    {
+     "unlock": "officeDoor"
+    }
+   ]
+  },
+  {
+   "id": "faces",
+   "when": {
+    "after": 0.2
+   },
+   "do": [
+    {
+     "act": {
+      "who": "driver",
+      "face": "bored"
+     }
+    },
+    {
+     "act": {
+      "who": "manager",
+      "face": "exhausted"
+     }
+    },
+    {
+     "act": {
+      "who": "customer",
+      "face": "irritated"
+     }
+    },
+    {
+     "act": {
+      "who": "extra2",
+      "face": "dreading",
+      "twitch": 0.15
+     }
+    }
+   ]
+  },
+  {
+   "id": "safe-opens",
+   "when": {
+    "flag": "safeOpen"
+   },
+   "do": [
+    {
+     "act": {
+      "piece": "safe",
+      "set": "open"
+     }
+    }
+   ]
+  },
+  {
+   "id": "drawn",
+   "when": {
+    "event": "reveal"
+   },
+   "do": [
+    {
+     "act": {
+      "who": "driver",
+      "unwear": "waistGrip"
+     }
+    },
+    {
+     "act": {
+      "who": "extra2",
+      "twitch": 0
+     }
+    },
+    {
+     "act": {
+      "who": "teller",
+      "face": "terrified"
+     }
+    },
+    {
+     "act": {
+      "who": "customer",
+      "face": "terrified"
+     }
+    }
+   ]
+  }
+ ],
+ "commandText": {
+  "explain": "There's an alarm going at the station and you're all dressed as Santa. That's why I'm here. Put the guns down."
+ },
+ "lines": {
+  "agit": [
+   "Everybody just stay where you are!",
+   "It's almost done! It's on a timer!",
+   "How long now? Somebody read me the clock!",
+   "Nobody touch anything! We're good!"
+  ],
+  "gunOut": [
+   "Whoa! Nobody's shot anybody!",
+   "Hey! Put that away, there's people in here!",
+   "Okay, he's got one too. Everybody relax."
+  ],
+  "reach": [
+   "I'm not reaching! It's falling out!",
+   "It's my phone! I'm getting my phone!",
+   "Hold on, it's caught on my belt!"
+  ],
+  "recording": [
+   "Is that on? Does it get the beard?",
+   "You can't film in a bank! There's a sign!",
+   "Turn that off! My mother watches those!"
+  ],
+  "stall": [
+   "Just give us two more minutes!",
+   "Hold on, it's counting down!",
+   "Can we do this after?"
+  ],
+  "refuse": [
+   "I'm not getting on that floor.",
+   "No. I've come this far.",
+   "You first."
+  ],
+  "yelled": [
+   "Don't yell! She'll lose her place!",
+   "I can hear you! It's a small bank!",
+   "Everybody was calm before you got here!"
+  ],
+  "calmOk": [
+   "Okay. Yeah. I'm calm.",
+   "Alright. I'm listening.",
+   "Okay. Nobody's getting hurt. I said that at the start."
+  ],
+  "calmMeh": [
+   "I was calm! I've been calm for ten minutes!",
+   "You try standing here in this beard!",
+   "I'm fine. I'm just hot."
+  ],
+  "explainOk": [
+   "Yeah. No, that's what it is.",
+   "Okay. I figured somebody hit the button.",
+   "Alright. I'm putting it down."
+  ],
+  "explainNo": [
+   "Who hit the button? Nobody was supposed to hit the button!",
+   "It's not illegal to be Santa!",
+   "We're almost done! Come back in five!"
+  ]
+ },
+ "story": {
+  "vars": {
+   "first": [
+    "Glenn"
+   ],
+   "last": [
+    "Hollis",
+    "Mabry",
+    "Tuttle",
+    "Ostrowski",
+    "Pickett"
+   ],
+   "alias": [
+    "Nick. Just Nick"
+   ]
+  },
+  "cast": [
+   {
+    "id": "fired",
+    "weight": {
+     "fight": 0.8,
+     "comply": 1.4,
+     "flee": 1
+    },
+    "vars": {
+     "gun": [
+      "Yeah. It's in my belt"
+     ],
+     "gunFound": [
+      "A pistol in his waistband, tag still on it"
+     ],
+     "gunSeen": [
+      "the manager says there's one in his belt"
+     ],
+     "why": [
+      "I used to work here. They let me go in March"
+     ],
+     "whySeen": [
+      "the manager says he used to run the place"
+     ],
+     "mgr": [
+      "I know him. That's Glenn. He used to have my office."
+     ]
+    },
+    "lies": {
+     "gun": {
+      "fight": 0.6,
+      "comply": 0.2,
+      "flee": 0.6
+     },
+     "why": {
+      "fight": 0.8,
+      "comply": 0.5,
+      "flee": 0.8
+     }
+    }
+   },
+   {
+    "id": "inside",
+    "weight": {
+     "fight": 1.2,
+     "comply": 0.8,
+     "flee": 1
+    },
+    "vars": {
+     "gun": [
+      "Yeah. I didn't take it out, though"
+     ],
+     "gunFound": [
+      "A pistol in his waistband, and a teller's phone number"
+     ],
+     "gunSeen": [
+      "the manager says there's one in his belt"
+     ],
+     "why": [
+      "Somebody told me there'd be money in it"
+     ],
+     "whySeen": [
+      "the manager says he knew which drawer sticks"
+     ],
+     "mgr": [
+      "He knew which drawer sticks. Nobody knows that. Me and Tina know that."
+     ]
+    },
+    "lies": {
+     "gun": {
+      "fight": 0.6,
+      "comply": 0.3,
+      "flee": 0.6
+     },
+     "why": {
+      "fight": 0.9,
+      "comply": 0.6,
+      "flee": 0.9
+     }
+    }
+   }
+  ],
+  "facts": [
+   {
+    "id": "gun",
+    "label": "The gun",
+    "truth": "{gun}",
+    "lie": [
+     "No. That's my phone"
+    ],
+    "evidence": {
+     "search": "{gunFound}",
+     "witness": "{gunSeen}"
+    },
+    "callout": "She saw it in your belt.",
+    "confess": [
+     "Okay. Yeah. It's right here."
+    ]
+   },
+   {
+    "id": "why",
+    "label": "Why this bank",
+    "truth": "{why}",
+    "lie": [
+     "It was the closest one"
+    ],
+    "evidence": {
+     "witness": "{whySeen}"
+    },
+    "callout": "She says you know your way around in there.",
+    "confess": [
+     "Okay. I've been in there before."
+    ]
+   },
+   {
+    "id": "name",
+    "label": "Name",
+    "truth": "{first} {last}",
+    "lie": [
+     "{alias}"
+    ],
+    "lieOdds": {
+     "fight": 0.6,
+     "comply": 0.2,
+     "flee": 0.8
+    },
+    "evidence": {
+     "license": "{first} {last}",
+     "search": "Account card for {first} {last}, balance eleven dollars"
+    },
+    "callout": "It says {first} on your account card.",
+    "confess": [
+     "That's me. It's {truth}."
+    ]
+   }
+  ],
+  "common": [],
+  "questions": [
+   {
+    "id": "gun",
+    "label": "Any gun on you?",
+    "text": "Do you have a gun on you?",
+    "fact": "gun",
+    "truth": [
+     "{claim}.",
+     "{claim}. I'm not touching it."
+    ],
+    "lie": [
+     "{claim}.",
+     "{claim}. It's a big phone."
+    ],
+    "opens": [
+     "why"
+    ]
+   },
+   {
+    "id": "why",
+    "label": "Why this bank?",
+    "text": "Why'd you pick this bank?",
+    "fact": "why",
+    "truth": [
+     "{claim}.",
+     "{claim}. That's all it is."
+    ],
+    "lie": [
+     "{claim}.",
+     "{claim}. It had parking."
+    ]
+   },
+   {
+    "id": "license",
+    "label": "ID?",
+    "text": "You have any ID on you?",
+    "truth": [
+     "Back pocket. I'm not reaching for it.",
+     "It's in my wallet."
+    ],
+    "lie": [
+     "We left our wallets at home. On purpose.",
+     "No. That was the whole plan."
+    ],
+    "gives": "license"
+   },
+   {
+    "id": "name",
+    "label": "Name?",
+    "text": "What's your name?",
+    "fact": "name",
+    "truth": [
+     "{claim}.",
+     "It's {claim}."
+    ],
+    "lie": [
+     "{claim}.",
+     "It's, {claim}."
+    ]
+   }
+  ],
+  "witnesses": {
+   "manager": [
+    "{mgr}"
+   ]
+  }
+ },
+ "scenes": [
+  {
+   "id": "after",
+   "within": 4.5,
+   "start": "start",
+   "ignores": [
+    "gun",
+    "order",
+    "weapon",
+    "cuffed"
+   ],
+   "if": [
+    "cuffed"
+   ],
+   "nodes": [
+    {
+     "id": "start",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Can you get this beard off me? It's in my mouth.",
+       "acting": "gagging"
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "Hold still",
+        "next": "off",
+        "say": "Hold still.",
+        "acting": "driver:relieved"
+       },
+       {
+        "label": "Leave it on",
+        "next": "on",
+        "say": "No. Leave it on.",
+        "acting": "driver:hurt"
+       }
+      ]
+     }
+    },
+    {
+     "id": "off",
+     "steps": [
+      {
+       "act": {
+        "who": "driver",
+        "unwear": "fakeBeard"
+       }
+      },
+      {
+       "act": {
+        "who": "driver",
+        "unwear": "fakeBeardDown"
+       }
+      },
+      {
+       "wait": 0.8
+      },
+      {
+       "who": "driver",
+       "say": "Thanks. They came in a three pack.",
+       "acting": "relieved"
+      }
+     ],
+     "next": "who"
+    },
+    {
+     "id": "on",
+     "steps": [
+      {
+       "wait": 1.6
+      },
+      {
+       "who": "driver",
+       "say": "It's really itchy.",
+       "acting": "sulking"
+      }
+     ],
+     "next": "who"
+    },
+    {
+     "id": "who",
+     "steps": [],
+     "branch": [
+      {
+       "if": "version:inside",
+       "next": "in"
+      },
+      {
+       "next": "fired"
+      }
+     ]
+    },
+    {
+     "id": "fired",
+     "steps": [],
+     "fork": {
+      "choices": [
+       {
+        "label": "How'd you know this place?",
+        "next": "worked",
+        "say": "How'd you know this place?",
+        "acting": "driver:ashamed"
+       },
+       {
+        "label": "Whose idea was this?",
+        "next": "idea",
+        "say": "Whose idea was this?",
+        "acting": "driver:evasive"
+       }
+      ]
+     }
+    },
+    {
+     "id": "worked",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "I worked here. Eleven years.",
+       "acting": "ashamed, lookDown"
+      },
+      {
+       "who": "manager",
+       "say": "He trained me.",
+       "if": "!apart:manager,driver,14",
+       "acting": "embarrassed, thumb"
+      },
+      {
+       "who": "driver",
+       "say": "Hi, Marcy.",
+       "if": "!apart:manager,driver,14",
+       "acting": "sheepish"
+      }
+     ],
+     "next": "timer"
+    },
+    {
+     "id": "idea",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Mine. That was my desk. The one with the plant.",
+       "acting": "chokingUp, chinUp"
+      },
+      {
+       "who": "manager",
+       "say": "Glenn?",
+       "if": "!apart:manager,driver,14",
+       "acting": "stunned, leanIn"
+      },
+      {
+       "who": "driver",
+       "say": "Hi, Marcy.",
+       "if": "!apart:manager,driver,14",
+       "acting": "sheepish"
+      }
+     ],
+     "next": "timer"
+    },
+    {
+     "id": "timer",
+     "steps": [],
+     "fork": {
+      "choices": [
+       {
+        "label": "So you knew about the timer",
+        "next": "timerA",
+        "say": "So you knew there was a timer.",
+        "acting": "driver:caught"
+       },
+       {
+        "label": "Why didn't you just quit?",
+        "next": "quit",
+        "say": "Why didn't you just go work someplace else?",
+        "acting": "driver:sulking"
+       }
+      ]
+     }
+    },
+    {
+     "id": "timerA",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "I put the timer in. It was five minutes when I was here.",
+       "acting": "proud, sulking@when I was here"
+      },
+      {
+       "who": "manager",
+       "say": "We changed it.",
+       "if": "!apart:manager,driver,14",
+       "acting": "deadpan"
+      },
+      {
+       "wait": 1.2
+      },
+      {
+       "who": "driver",
+       "say": "Nobody told me that.",
+       "acting": "hurt, shake"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "quit",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "I did. I drove for the app for a while.",
+       "acting": "sulking, shrug"
+      },
+      {
+       "who": "officer",
+       "say": "How was that?",
+       "acting": "driver:remembering"
+      },
+      {
+       "who": "driver",
+       "say": "It was mostly waiting.",
+       "acting": "deadpan"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "in",
+     "steps": [
+      {
+       "act": {
+        "who": "driver",
+        "do": "look",
+        "to": "teller",
+        "secs": 2
+       }
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "Who told you there was money?",
+        "next": "told",
+        "say": "Who told you there was money in there?",
+        "acting": "driver:evasive, teller:frozen"
+       },
+       {
+        "label": "Why'd you look at her?",
+        "next": "look",
+        "say": "Why'd you look at her?",
+        "acting": "driver:caught, teller:frozen",
+        "if": "!apart:teller,driver,14"
+       }
+      ]
+     }
+    },
+    {
+     "id": "told",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Nobody.",
+       "acting": "evasive, lookAway"
+      },
+      {
+       "who": "teller",
+       "say": "Don't look at me when you say it.",
+       "if": "!apart:teller,driver,14",
+       "acting": "whispering, shushing"
+      }
+     ],
+     "next": "tina"
+    },
+    {
+     "id": "look",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "At who?",
+       "acting": "innocent, lookUp"
+      },
+      {
+       "who": "teller",
+       "say": "Nobody. He didn't look at anybody.",
+       "acting": "panicked, noNo"
+      }
+     ],
+     "next": "tina"
+    },
+    {
+     "id": "tina",
+     "steps": [],
+     "fork": {
+      "choices": [
+       {
+        "label": "Ma'am, don't go anywhere",
+        "next": "both",
+        "say": "Ma'am, don't go anywhere.",
+        "acting": "teller:caught",
+        "if": "!apart:teller,driver,14"
+       },
+       {
+        "label": "Whoever it was got it wrong",
+        "next": "wrong",
+        "say": "Well, whoever it was, they told you wrong.",
+        "acting": "driver:fuming"
+       },
+       {
+        "label": "Say nothing",
+        "next": "wrong2"
+       }
+      ]
+     }
+    },
+    {
+     "id": "both",
+     "steps": [
+      {
+       "who": "teller",
+       "say": "I told him Tuesday. I said it like four times.",
+       "acting": "furious, count@four times"
+      },
+      {
+       "who": "driver",
+       "say": "You said the twenty-third!",
+       "acting": "offended, openUp"
+      },
+      {
+       "who": "teller",
+       "say": "I said it was a Tuesday!",
+       "acting": "fuming, chop"
+      },
+      {
+       "wait": 1.2
+      },
+      {
+       "who": "driver",
+       "say": "She said the twenty-third.",
+       "acting": "sulking"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "wrong",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Yeah. We're gonna have a talk about that.",
+       "acting": "fuming, lookAway"
+      },
+      {
+       "who": "officer",
+       "say": "Who's we?",
+       "acting": "driver:caught"
+      },
+      {
+       "who": "driver",
+       "say": "Me and nobody.",
+       "acting": "evasive"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "wrong2",
+     "steps": [
+      {
+       "wait": 2
+      },
+      {
+       "who": "driver",
+       "say": "I'm not gonna say it was Tina.",
+       "acting": "evasive, shake"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "who": "driver",
+       "say": "Shit.",
+       "acting": "caught"
+      }
+     ],
+     "done": true
+    }
+   ],
+   "broken": {
+    "any": [
+     "Ow! Okay! I'm cuffed already!"
+    ]
+   },
+   "away": {
+    "dist": 9,
+    "lines": [
+     "Can somebody get this beard?"
+    ]
+   }
+  },
+  {
+   "id": "ride-after",
+   "with": "ride",
+   "within": 4.2,
+   "start": "start",
+   "ignores": [
+    "gun",
+    "order",
+    "weapon",
+    "cuffed"
+   ],
+   "if": [
+    "cuffed",
+    "!rideGone"
+   ],
+   "nodes": [
+    {
+     "id": "start",
+     "steps": [
+      {
+       "who": "ride",
+       "say": "So is that a cancel?",
+       "acting": "confused, thumb"
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "Yeah. That's a cancel.",
+        "next": "yes",
+        "say": "Yeah. That's a cancel.",
+        "acting": "ride:resigned"
+       },
+       {
+        "label": "Did you know what this was?",
+        "next": "knew",
+        "say": "Did you know what this was?",
+        "acting": "ride:offended"
+       },
+       {
+        "label": "Here's your keys",
+        "next": "back",
+        "say": "Here. Here's your keys.",
+        "acting": "ride:relieved",
+        "if": "keys"
+       }
+      ]
+     }
+    },
+    {
+     "id": "yes",
+     "steps": [
+      {
+       "who": "ride",
+       "say": "He had four point nine stars.",
+       "acting": "disbelief, count"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "knew",
+     "steps": [
+      {
+       "who": "ride",
+       "say": "I don't talk to them. It says quiet ride, I'm quiet.",
+       "acting": "innocent, openUp"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "who": "ride",
+       "say": "They did have a bag.",
+       "acting": "remembering, scratch"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "back",
+     "steps": [
+      {
+       "act": {
+        "who": "ride",
+        "hold": "keys"
+       }
+      },
+      {
+       "who": "ride",
+       "say": "You didn't move the seat, did you?",
+       "acting": "suspicious, leanIn"
+      }
+     ],
+     "done": true
+    }
+   ]
+  },
+  {
+   "id": "lady-after",
+   "with": "customer",
+   "within": 3.2,
+   "start": "start",
+   "ignores": [
+    "gun",
+    "order",
+    "weapon",
+    "cuffed"
+   ],
+   "if": [
+    "cuffed"
+   ],
+   "nodes": [
+    {
+     "id": "start",
+     "steps": [
+      {
+       "who": "customer",
+       "say": "Are they opening back up, or?",
+       "acting": "irritated, watch"
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "Not today, ma'am",
+        "next": "no",
+        "say": "Not today, ma'am.",
+        "acting": "customer:offended"
+       },
+       {
+        "label": "I'll see what I can do",
+        "next": "see",
+        "say": "Let me see what I can do.",
+        "acting": "customer:skeptical"
+       }
+      ]
+     }
+    },
+    {
+     "id": "no",
+     "steps": [
+      {
+       "who": "customer",
+       "say": "This is my light bill.",
+       "acting": "offended, give"
+      },
+      {
+       "who": "officer",
+       "say": "I understand.",
+       "acting": "customer:stubborn"
+      },
+      {
+       "who": "customer",
+       "say": "The lights don't.",
+       "acting": "deadpan"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "see",
+     "steps": [
+      {
+       "who": "customer",
+       "say": "That's what the last one said. With the beard.",
+       "acting": "skeptical, thumb"
+      }
+     ],
+     "done": true
+    }
+   ]
+  },
+  {
+   "id": "kid",
+   "with": "extra2",
+   "within": 6,
+   "if": [
+    "lured",
+    "!warned",
+    "!apart:extra2,frontStep,1.6"
+   ],
+   "start": "start",
+   "ignores": [
+    "gun"
+   ],
+   "nodes": [
+    {
+     "id": "start",
+     "steps": [
+      {
+       "act": {
+        "who": "extra2",
+        "do": "look",
+        "to": "officer"
+       }
+      },
+      {
+       "who": "extra2",
+       "say": "Hey. Is this for Kyle?",
+       "acting": "forcedSmile, wave"
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "Hands! Let me see your hands!",
+        "next": "grab",
+        "say": "Hands! Let me see your hands!",
+        "acting": "extra2:alarmed",
+        "cmd": "hands"
+       },
+       {
+        "label": "Yeah. Hop in.",
+        "next": "hop",
+        "say": "Yeah. Hop in.",
+        "acting": "extra2:relieved"
+       },
+       {
+        "label": "Say nothing",
+        "next": "quiet"
+       }
+      ]
+     }
+    },
+    {
+     "id": "grab",
+     "steps": [
+      {
+       "do": "handsUp",
+       "who": "extra2"
+      },
+      {
+       "flag": "kidGone"
+      },
+      {
+       "who": "extra2",
+       "say": "Oh, shit. Okay. Okay.",
+       "acting": "terrified"
+      },
+      {
+       "who": "officer",
+       "say": "How many inside?",
+       "acting": "extra2:panicked"
+      },
+      {
+       "who": "extra2",
+       "say": "Two. Boyd's got a gun, and Glenn's got one too, but he's, he's nice.",
+       "acting": "panicked, nods@he's nice"
+      },
+      {
+       "who": "officer",
+       "say": "Get on the ground.",
+       "acting": "extra2:dreading"
+      },
+      {
+       "do": "layDown",
+       "who": "extra2"
+      },
+      {
+       "who": "extra2",
+       "say": "I told them one of us should stay in the car.",
+       "acting": "resigned"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "hop",
+     "steps": [
+      {
+       "who": "extra2",
+       "say": "Cool. The other two are gonna be a few minutes.",
+       "acting": "relieved, thumb@other two"
+      },
+      {
+       "who": "officer",
+       "say": "What's the holdup?",
+       "acting": "extra2:bored"
+      },
+      {
+       "who": "extra2",
+       "say": "There's a timer on the safe.",
+       "acting": "bored, shrug"
+      },
+      {
+       "wait": 1.4
+      },
+      {
+       "who": "extra2",
+       "say": "Is that a uniform?",
+       "acting": "suspicious, leanIn@uniform"
+      },
+      {
+       "who": "officer",
+       "say": "Yeah.",
+       "acting": "extra2:nervousLaugh"
+      },
+      {
+       "who": "extra2",
+       "say": "Like, for the app?",
+       "acting": "hopeful, forcedSmile@the app"
+      },
+      {
+       "who": "officer",
+       "say": "No.",
+       "acting": "extra2:caught"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "do": "handsUp",
+       "who": "extra2"
+      },
+      {
+       "flag": "kidGone"
+      },
+      {
+       "who": "extra2",
+       "say": "Can I go back in?",
+       "acting": "pleading"
+      },
+      {
+       "who": "officer",
+       "say": "Get on the ground, Kyle.",
+       "acting": "extra2:resigned"
+      },
+      {
+       "do": "layDown",
+       "who": "extra2"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "quiet",
+     "steps": [
+      {
+       "wait": 1.8
+      },
+      {
+       "who": "extra2",
+       "say": "For Kyle? Three people?",
+       "acting": "confused, count@Three people"
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "who": "extra2",
+       "say": "You're not Dennis.",
+       "acting": "alarmed, drawBack"
+      },
+      {
+       "flag": "warned"
+      },
+      {
+       "act": {
+        "who": "extra2",
+        "do": "walk",
+        "to": "shooterB",
+        "stop": 0.3,
+        "pace": 3.4,
+        "then": "stand"
+       }
+      },
+      {
+       "who": "extra2",
+       "say": "Guys! Guys, that's not Dennis!",
+       "acting": "panicked, yelling"
+      }
+     ],
+     "done": true
+    }
+   ],
+   "broken": {
+    "any": [
+     "Oh, shit. Oh, shit!"
+    ]
+   }
+  },
+  {
+   "id": "counter",
+   "within": 9,
+   "when": {
+    "any": [
+     {
+      "near": "doorSpot",
+      "radius": 2.4
+     },
+     {
+      "near": "suspectStart",
+      "radius": 4
+     }
+    ]
+   },
+   "if": [
+    "!cuffed",
+    "!down"
+   ],
+   "ignores": [
+    "gun"
+   ],
+   "start": "start",
+   "nodes": [
+    {
+     "id": "start",
+     "steps": [
+      {
+       "act": {
+        "who": "driver",
+        "do": "look",
+        "to": "officer"
+       }
+      },
+      {
+       "act": {
+        "piece": "safe",
+        "set": "count"
+       }
+      },
+      {
+       "flag": "safeOpen",
+       "in": 70
+      }
+     ],
+     "branch": [
+      {
+       "if": "warned",
+       "next": "w"
+      },
+      {
+       "if": "kidGone",
+       "next": "k"
+      },
+      {
+       "next": "o"
+      }
+     ]
+    },
+    {
+     "id": "w",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "That's not Dennis.",
+       "acting": "caught, lookDown"
+      },
+      {
+       "who": "extra2",
+       "say": "I said that. I said it's not Dennis!",
+       "acting": "panicked, fling"
+      }
+     ],
+     "next": "main"
+    },
+    {
+     "id": "k",
+     "steps": [
+      {
+       "who": "extra1",
+       "say": "That's not Kyle.",
+       "acting": "deadpan, chinUp"
+      },
+      {
+       "who": "driver",
+       "say": "Where's Kyle?",
+       "acting": "alarmed, scan"
+      },
+      {
+       "who": "officer",
+       "say": "Kyle's outside.",
+       "acting": "driver:dreading"
+      },
+      {
+       "who": "driver",
+       "say": "Is he in trouble?",
+       "acting": "dreading"
+      }
+     ],
+     "next": "main"
+    },
+    {
+     "id": "o",
+     "steps": [
+      {
+       "who": "extra1",
+       "say": "Cop.",
+       "acting": "deadpan, chinUp"
+      },
+      {
+       "who": "driver",
+       "say": "I see him.",
+       "acting": "fuming"
+      }
+     ],
+     "next": "main"
+    },
+    {
+     "id": "main",
+     "steps": [
+      {
+       "who": "officer",
+       "say": "Police! Nobody move!",
+       "acting": "driver:caught, teller:alarmed"
+      },
+      {
+       "who": "driver",
+       "say": "We're not. We're waiting on the safe.",
+       "acting": "deadpan, thumb@the safe"
+      },
+      {
+       "who": "manager",
+       "say": "It's on a timer. I can't open it either.",
+       "acting": "exhausted, shake@either"
+      }
+     ],
+     "next": "ask"
+    },
+    {
+     "id": "ask",
+     "steps": [],
+     "fork": {
+      "choices": [
+       {
+        "label": "Big guy. Put that gun down.",
+        "next": "gun",
+        "say": "You. Big guy. Put that gun on the floor.",
+        "acting": "extra1:stubborn",
+        "if": "!boydOut",
+        "cmd": "drop",
+        "once": true
+       },
+       {
+        "label": "What's on your face?",
+        "next": "beard",
+        "say": "What's on your face?",
+        "acting": "driver:offended",
+        "once": true
+       },
+       {
+        "label": "Let these people go",
+        "next": "host",
+        "say": "Let these people go.",
+        "acting": "driver:skeptical"
+       },
+       {
+        "label": "How long is left on it?",
+        "next": "left",
+        "say": "How long is left on it?",
+        "acting": "manager:exhausted"
+       }
+      ]
+     }
+    },
+    {
+     "id": "gun",
+     "steps": [
+      {
+       "who": "extra1",
+       "say": "No.",
+       "acting": "stubborn, slowNod"
+      },
+      {
+       "who": "driver",
+       "say": "He's not pointing it at anybody.",
+       "acting": "bargaining, openUp"
+      },
+      {
+       "who": "extra1",
+       "say": "I could point it.",
+       "acting": "deadpan"
+      },
+      {
+       "who": "driver",
+       "say": "Boyd. Don't point it.",
+       "acting": "fuming, stop"
+      }
+     ],
+     "next": "ask"
+    },
+    {
+     "id": "beard",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "It's a beard.",
+       "acting": "defiant"
+      },
+      {
+       "who": "officer",
+       "say": "I can see your whole chin.",
+       "acting": "driver:caught"
+      },
+      {
+       "act": {
+        "who": "driver",
+        "unwear": "fakeBeardDown"
+       }
+      },
+      {
+       "act": {
+        "who": "driver",
+        "wear": "fakeBeard"
+       }
+      },
+      {
+       "who": "driver",
+       "say": "Is it down? You said it was fine.",
+       "acting": "embarrassed, scratch@down"
+      },
+      {
+       "who": "extra1",
+       "say": "It was fine from over here.",
+       "if": "!boydOut",
+       "acting": "innocent, shrug"
+      }
+     ],
+     "next": "ask"
+    },
+    {
+     "id": "host",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Okay. You can have one.",
+       "acting": "bargaining, count@one"
+      },
+      {
+       "who": "officer",
+       "say": "One?",
+       "acting": "driver:stubborn"
+      },
+      {
+       "who": "driver",
+       "say": "Yeah. Pick one.",
+       "acting": "forcedSmile, sweep"
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "Ma'am, you're coming with me",
+        "next": "lady",
+        "say": "Ma'am. Come on, you're coming with me.",
+        "acting": "customer:offended"
+       },
+       {
+        "label": "All of them. Right now.",
+        "next": "all",
+        "say": "All of them. Right now.",
+        "acting": "driver:disbelief"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lady",
+     "steps": [
+      {
+       "who": "customer",
+       "say": "I'm next.",
+       "acting": "stubborn, pointDown"
+      },
+      {
+       "who": "officer",
+       "say": "You're what?",
+       "acting": "customer:irritated"
+      },
+      {
+       "who": "customer",
+       "say": "I've been here since ten after four. I'm next.",
+       "acting": "irritated, watch@ten after four, pointDown@next"
+      },
+      {
+       "who": "driver",
+       "say": "Ma'am, just go with him.",
+       "acting": "pleading, thumb"
+      },
+      {
+       "who": "customer",
+       "say": "Are you gonna hold my spot?",
+       "acting": "suspicious, point"
+      },
+      {
+       "wait": 1.3
+      },
+      {
+       "who": "driver",
+       "say": "Yeah. I'll hold it.",
+       "acting": "resigned, slowNod"
+      },
+      {
+       "flag": "ladyOut"
+      },
+      {
+       "act": {
+        "who": "customer",
+        "do": "walk",
+        "to": "ladyWait",
+        "stop": 0.3,
+        "then": "foldArms"
+       }
+      }
+     ],
+     "next": "wait"
+    },
+    {
+     "id": "all",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Then what do I have?",
+       "acting": "disbelief, openUp"
+      },
+      {
+       "who": "teller",
+       "say": "I'm good, actually.",
+       "acting": "evasive, noNo"
+      },
+      {
+       "who": "officer",
+       "say": "You're good?",
+       "acting": "teller:evasive, manager:skeptical"
+      },
+      {
+       "who": "teller",
+       "say": "I'm off at five anyway.",
+       "acting": "innocent, shrug"
+      },
+      {
+       "who": "manager",
+       "say": "I'd like to go.",
+       "acting": "deadpan, wave"
+      },
+      {
+       "who": "driver",
+       "say": "You gotta do the safe!",
+       "acting": "panicked, thumb@the safe"
+      },
+      {
+       "who": "manager",
+       "say": "It does itself!",
+       "acting": "fuming, openUp"
+      }
+     ],
+     "next": "wait"
+    },
+    {
+     "id": "left",
+     "steps": [
+      {
+       "who": "manager",
+       "say": "It says it right there. It's the big red numbers.",
+       "acting": "exhausted, thumb@right there"
+      }
+     ],
+     "next": "wait"
+    },
+    {
+     "id": "wait",
+     "steps": [
+      {
+       "wait": 0.8
+      },
+      {
+       "who": "driver",
+       "say": "It's not long. You can wait with us, if you want.",
+       "acting": "forcedSmile, palm"
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "Fine. I'll wait.",
+        "next": "small",
+        "say": "Fine. I'll wait.",
+        "acting": "driver:relieved"
+       },
+       {
+        "label": "Walk out of here with me",
+        "next": "walk",
+        "say": "Walk out of here with me. Right now, before this gets worse.",
+        "acting": "driver:remembering"
+       },
+       {
+        "label": "There's nothing in that safe",
+        "next": "nothing",
+        "say": "There's nothing in that safe.",
+        "acting": "driver:scoffing, manager:nods"
+       }
+      ]
+     }
+    },
+    {
+     "id": "small",
+     "steps": [
+      {
+       "wait": 3.2
+      },
+      {
+       "who": "extra1",
+       "say": "So. You been busy?",
+       "if": "!boydOut",
+       "acting": "bored, chinUp"
+      },
+      {
+       "who": "officer",
+       "say": "Not really.",
+       "if": "!boydOut",
+       "acting": "extra1:listening"
+      },
+      {
+       "wait": 1.8
+      },
+      {
+       "who": "customer",
+       "say": "Is somebody gonna open another window?",
+       "if": "!ladyOut",
+       "acting": "irritated, scan"
+      },
+      {
+       "who": "teller",
+       "say": "That window's closed, ma'am.",
+       "if": "!ladyOut",
+       "acting": "bored"
+      }
+     ],
+     "next": "safe"
+    },
+    {
+     "id": "walk",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "I can't. I've been thinking about that safe for like a year.",
+       "acting": "pleading, self"
+      },
+      {
+       "who": "officer",
+       "say": "It's not gonna go how you think.",
+       "acting": "driver:stubborn"
+      },
+      {
+       "who": "driver",
+       "say": "Just let me see it. Let me see it, and then we can talk about the rest.",
+       "acting": "bargaining, stop@Let me see it"
+      }
+     ],
+     "next": "safe"
+    },
+    {
+     "id": "nothing",
+     "steps": [
+      {
+       "who": "manager",
+       "say": "Thank you.",
+       "acting": "relieved, openUp"
+      },
+      {
+       "who": "driver",
+       "say": "She told you to say that.",
+       "acting": "suspicious, point"
+      },
+      {
+       "who": "manager",
+       "say": "I've been standing right here!",
+       "acting": "offended, pointDown@right here"
+      },
+      {
+       "who": "driver",
+       "say": "It's got a wheel on it! You don't put a wheel on nothing!",
+       "acting": "disbelief, thumb"
+      }
+     ],
+     "next": "safe"
+    },
+    {
+     "id": "safe",
+     "steps": [],
+     "branch": [
+      {
+       "if": "safeOpen",
+       "next": "open"
+      },
+      {
+       "next": "chat"
+      }
+     ]
+    },
+    {
+     "id": "chat",
+     "steps": [
+      {
+       "wait": 2.2
+      },
+      {
+       "who": "driver",
+       "say": "So what's everybody doing for Christmas?",
+       "acting": "forcedSmile, scan"
+      },
+      {
+       "who": "teller",
+       "say": "Working.",
+       "acting": "deadpan"
+      },
+      {
+       "who": "driver",
+       "say": "Oh, man. That's rough.",
+       "acting": "sheepish"
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "I'm working it too",
+        "next": "chatA",
+        "say": "I'm working it too.",
+        "acting": "driver:listening"
+       },
+       {
+        "label": "Don't talk to them",
+        "next": "chatB",
+        "say": "Don't talk to them.",
+        "acting": "driver:offended"
+       },
+       {
+        "label": "Say nothing",
+        "next": "chatC"
+       }
+      ]
+     }
+    },
+    {
+     "id": "chatA",
+     "steps": [
+      {
+       "who": "extra1",
+       "say": "They make you work it?",
+       "if": "!boydOut",
+       "acting": "suspicious, cock"
+      },
+      {
+       "who": "officer",
+       "say": "Every year.",
+       "if": "!boydOut",
+       "acting": "extra1:resigned"
+      },
+      {
+       "who": "extra1",
+       "say": "That's messed up.",
+       "if": "!boydOut",
+       "acting": "resigned, shake"
+      }
+     ],
+     "next": "open"
+    },
+    {
+     "id": "chatB",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "I'm just making conversation.",
+       "acting": "hurt, openUp"
+      },
+      {
+       "who": "manager",
+       "say": "You could make it quieter.",
+       "acting": "exhausted"
+      }
+     ],
+     "next": "open"
+    },
+    {
+     "id": "chatC",
+     "steps": [
+      {
+       "wait": 2.4
+      },
+      {
+       "who": "customer",
+       "say": "I'm going to my son's.",
+       "if": "!ladyOut",
+       "acting": "bored"
+      },
+      {
+       "who": "driver",
+       "say": "That's nice.",
+       "if": "!ladyOut",
+       "acting": "sheepish, slowNod"
+      }
+     ],
+     "next": "open"
+    },
+    {
+     "id": "open",
+     "steps": [
+      {
+       "until": "safeOpen",
+       "max": 60
+      },
+      {
+       "wait": 1.7
+      },
+      {
+       "who": "extra1",
+       "say": "It's open.",
+       "if": "!boydOut",
+       "acting": "alarmed, chinUp"
+      },
+      {
+       "who": "driver",
+       "say": "Okay. Okay! What's in it?",
+       "acting": "hopeful, rubHands"
+      },
+      {
+       "act": {
+        "who": "manager",
+        "do": "walk",
+        "to": "safeSpot",
+        "stop": 1.25,
+        "then": "stand"
+       }
+      },
+      {
+       "wait": 1.2
+      },
+      {
+       "act": {
+        "who": "manager",
+        "do": "look",
+        "to": "safeSpot",
+        "secs": 4
+       }
+      },
+      {
+       "who": "manager",
+       "say": "Pennies.",
+       "acting": "deadpan"
+      },
+      {
+       "who": "driver",
+       "say": "What else?",
+       "acting": "hopeful, leanIn"
+      },
+      {
+       "who": "manager",
+       "say": "That's my lunch.",
+       "acting": "deadpan, thumb"
+      },
+      {
+       "wait": 1.6
+      },
+      {
+       "who": "driver",
+       "say": "Where's the money?",
+       "acting": "disbelief, openUp"
+      },
+      {
+       "who": "manager",
+       "say": "The truck came at three.",
+       "acting": "bored, thumb"
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "You didn't tell him that?",
+        "next": "told",
+        "say": "You didn't tell him that?",
+        "acting": "manager:defiant"
+       },
+       {
+        "label": "What did you think was in it?",
+        "next": "think",
+        "say": "What did you think was in it?",
+        "acting": "driver:embarrassed"
+       }
+      ]
+     }
+    },
+    {
+     "id": "told",
+     "steps": [
+      {
+       "who": "manager",
+       "say": "He said nobody talk.",
+       "acting": "stubborn, shrug"
+      },
+      {
+       "who": "extra1",
+       "say": "You did say that.",
+       "if": "!boydOut",
+       "acting": "deadpan, slowNod"
+      },
+      {
+       "who": "driver",
+       "say": "I meant them! I meant the customers!",
+       "acting": "fuming, fling"
+      }
+     ],
+     "next": "bag"
+    },
+    {
+     "id": "think",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Money! It's a bank!",
+       "acting": "wailing, openUp"
+      },
+      {
+       "who": "manager",
+       "say": "It's a credit union.",
+       "acting": "deadpan"
+      },
+      {
+       "who": "driver",
+       "say": "What's the difference?",
+       "acting": "disbelief, fling"
+      },
+      {
+       "who": "manager",
+       "say": "We have less.",
+       "acting": "deadpan, shrug"
+      }
+     ],
+     "next": "bag"
+    },
+    {
+     "id": "bag",
+     "steps": [],
+     "branch": [
+      {
+       "if": "kidGone",
+       "next": "bagBoyd"
+      },
+      {
+       "next": "bagKyle"
+      }
+     ]
+    },
+    {
+     "id": "bagKyle",
+     "steps": [
+      {
+       "who": "extra2",
+       "say": "We still got the bag, though. From the drawers.",
+       "acting": "hopeful, thumb"
+      },
+      {
+       "act": {
+        "who": "extra2",
+        "do": "walk",
+        "to": "bagSpot",
+        "stop": 0.55,
+        "then": "stand"
+       }
+      },
+      {
+       "wait": 1.1
+      },
+      {
+       "who": "teller",
+       "say": "I wouldn't hold that one.",
+       "acting": "evasive, noNo"
+      },
+      {
+       "who": "extra2",
+       "say": "Why?",
+       "acting": "confused"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "flag": "burst"
+      },
+      {
+       "act": {
+        "piece": "bag",
+        "set": "burst"
+       }
+      },
+      {
+       "act": {
+        "who": "extra2",
+        "wear": "dyed"
+       }
+      },
+      {
+       "do": "blown",
+       "who": "extra2"
+      },
+      {
+       "act": {
+        "who": "customer",
+        "do": "crouch",
+        "arms": "coverEars"
+       },
+       "if": "!ladyOut"
+      },
+      {
+       "act": {
+        "who": "teller",
+        "do": "crouch"
+       }
+      },
+      {
+       "act": {
+        "who": "driver",
+        "do": "throwHands"
+       }
+      },
+      {
+       "who": "driver",
+       "say": "Kyle!",
+       "acting": "panicked, recoil"
+      },
+      {
+       "wait": 1.6
+      },
+      {
+       "who": "teller",
+       "say": "They're not supposed to do that inside.",
+       "acting": "disbelief, scan"
+      },
+      {
+       "who": "extra2",
+       "say": "Why am I red? Glenn, why am I red?",
+       "acting": "terrified"
+      }
+     ],
+     "next": "end"
+    },
+    {
+     "id": "bagBoyd",
+     "steps": [
+      {
+       "who": "extra1",
+       "say": "We still got the bag. From the drawers.",
+       "acting": "stubborn, thumb"
+      },
+      {
+       "act": {
+        "who": "extra1",
+        "do": "walk",
+        "to": "bagSpot",
+        "stop": 0.55,
+        "then": "stand"
+       }
+      },
+      {
+       "wait": 2.2
+      },
+      {
+       "who": "teller",
+       "say": "I wouldn't hold that one.",
+       "acting": "evasive, noNo"
+      },
+      {
+       "who": "extra1",
+       "say": "I'm not scared of a bag.",
+       "acting": "scoffing"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "flag": "burst"
+      },
+      {
+       "flag": "boydOut"
+      },
+      {
+       "act": {
+        "piece": "bag",
+        "set": "burst"
+       }
+      },
+      {
+       "act": {
+        "who": "extra1",
+        "wear": "dyed"
+       }
+      },
+      {
+       "do": "blown",
+       "who": "extra1"
+      },
+      {
+       "act": {
+        "who": "customer",
+        "do": "crouch",
+        "arms": "coverEars"
+       },
+       "if": "!ladyOut"
+      },
+      {
+       "act": {
+        "who": "teller",
+        "do": "crouch"
+       }
+      },
+      {
+       "act": {
+        "who": "driver",
+        "do": "throwHands"
+       }
+      },
+      {
+       "who": "driver",
+       "say": "Boyd!",
+       "acting": "panicked, recoil"
+      },
+      {
+       "wait": 1.6
+      },
+      {
+       "who": "teller",
+       "say": "They're not supposed to do that inside.",
+       "acting": "disbelief, scan"
+      },
+      {
+       "who": "extra1",
+       "say": "It got in my mouth!",
+       "acting": "wailing"
+      }
+     ],
+     "next": "end"
+    },
+    {
+     "id": "end",
+     "steps": [],
+     "fork": {
+      "choices": [
+       {
+        "label": "It's over. Put it down.",
+        "next": "over",
+        "say": "It's over. Whatever you've got on you, put it down.",
+        "acting": "driver:dreading",
+        "cmd": "drop"
+       },
+       {
+        "label": "How much was in the bag?",
+        "next": "much",
+        "say": "How much was in the bag?",
+        "acting": "teller:remembering",
+        "once": true
+       },
+       {
+        "label": "Worst robbery I've ever seen",
+        "next": "insult",
+        "say": "That's the worst robbery I've ever seen.",
+        "acting": "driver:offended"
+       },
+       {
+        "label": "Say nothing",
+        "next": "quiet"
+       }
+      ]
+     }
+    },
+    {
+     "id": "much",
+     "steps": [
+      {
+       "who": "teller",
+       "say": "Two hundred and eleven dollars.",
+       "acting": "remembering, count"
+      },
+      {
+       "who": "driver",
+       "say": "That's it?",
+       "acting": "disbelief, headBack"
+      },
+      {
+       "who": "teller",
+       "say": "It's Wednesday.",
+       "acting": "bored, shrug"
+      }
+     ],
+     "next": "end"
+    },
+    {
+     "id": "over",
+     "steps": [
+      {
+       "wait": 0.8
+      }
+     ],
+     "branch": [
+      {
+       "if": "fight",
+       "next": "shoot"
+      },
+      {
+       "if": "flee",
+       "next": "run"
+      },
+      {
+       "next": "give"
+      }
+     ]
+    },
+    {
+     "id": "insult",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "It's not over yet!",
+       "acting": "snarling, point"
+      },
+      {
+       "wait": 0.9
+      }
+     ],
+     "random": [
+      "shoot",
+      "mean"
+     ]
+    },
+    {
+     "id": "mean",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "You don't have to say it like that.",
+       "acting": "hurt, sag"
+      }
+     ],
+     "next": "give"
+    },
+    {
+     "id": "quiet",
+     "steps": [
+      {
+       "wait": 1.6
+      },
+      {
+       "who": "driver",
+       "say": "Are you gonna say something?",
+       "acting": "dreading, openUp"
+      },
+      {
+       "who": "extra1",
+       "say": "This is on you, Glenn.",
+       "if": "!boydOut",
+       "acting": "fuming, point"
+      },
+      {
+       "who": "driver",
+       "say": "You picked the day!",
+       "if": "!boydOut",
+       "acting": "furious, fling"
+      }
+     ],
+     "next": "over"
+    },
+    {
+     "id": "shoot",
+     "steps": [
+      {
+       "who": "extra1",
+       "say": "I'm not going back.",
+       "if": "!boydOut",
+       "acting": "defiant, noNo"
+      },
+      {
+       "act": {
+        "who": "customer",
+        "do": "crouch",
+        "arms": "coverEars"
+       },
+       "if": "!ladyOut"
+      },
+      {
+       "act": {
+        "who": "teller",
+        "do": "crouch"
+       }
+      },
+      {
+       "act": {
+        "who": "manager",
+        "do": "crouch"
+       }
+      },
+      {
+       "who": "driver",
+       "say": "Everybody get down!",
+       "acting": "terrified, yelling"
+      },
+      {
+       "do": "shootout",
+       "who": "extra1",
+       "if": "!boydOut"
+      },
+      {
+       "do": "shootout"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "run",
+     "steps": [],
+     "branch": [
+      {
+       "if": "keys",
+       "next": "nocar"
+      },
+      {
+       "if": "rideGone",
+       "next": "nocar2"
+      },
+      {
+       "next": "runs"
+      }
+     ]
+    },
+    {
+     "id": "nocar",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Dennis! Start the car!",
+       "acting": "panicked, yelling"
+      },
+      {
+       "wait": 1.2
+      },
+      {
+       "who": "ride",
+       "say": "He took my keys!",
+       "acting": "yelling, openUp"
+      },
+      {
+       "who": "driver",
+       "say": "Who did?",
+       "acting": "disbelief"
+      },
+      {
+       "who": "ride",
+       "say": "The cop did!",
+       "acting": "yelling, point"
+      },
+      {
+       "wait": 1.4
+      }
+     ],
+     "next": "give"
+    },
+    {
+     "id": "nocar2",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Dennis! Start the car!",
+       "acting": "panicked, yelling"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "who": "extra1",
+       "say": "There's no Dennis.",
+       "if": "!boydOut",
+       "acting": "deadpan, scan"
+      },
+      {
+       "who": "driver",
+       "say": "What do you mean there's no Dennis?",
+       "if": "!boydOut",
+       "acting": "disbelief, scan"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "next": "give"
+    },
+    {
+     "id": "runs",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Go! Go out the back!",
+       "acting": "panicked, yelling, thumb"
+      },
+      {
+       "do": "run",
+       "who": "extra1",
+       "if": "!boydOut"
+      },
+      {
+       "do": "run"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "give",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Yeah. Okay.",
+       "acting": "resigned, sag"
+      },
+      {
+       "who": "extra1",
+       "say": "Are we stopping?",
+       "if": "!boydOut",
+       "acting": "confused"
+      },
+      {
+       "who": "driver",
+       "say": "We're stopping, Boyd. Put it down.",
+       "if": "!boydOut",
+       "acting": "exhausted, pointDown"
+      },
+      {
+       "act": {
+        "who": "extra1",
+        "put": true
+       },
+       "if": "!boydOut"
+      },
+      {
+       "do": "disarm",
+       "who": "extra1",
+       "if": "!boydOut"
+      },
+      {
+       "do": "handsUp",
+       "who": "extra1",
+       "if": "!boydOut"
+      },
+      {
+       "act": {
+        "who": "driver",
+        "unwear": "waistGrip"
+       }
+      },
+      {
+       "do": "disarm"
+      },
+      {
+       "do": "handsUp"
+      },
+      {
+       "who": "customer",
+       "say": "So is this window open now?",
+       "if": "!ladyOut",
+       "acting": "hopeful, leanIn"
+      }
+     ],
+     "done": true
+    }
+   ],
+   "broken": {
+    "gun": [
+     "Whoa! We were just waiting!"
+    ],
+    "any": [
+     "We were almost done!"
+    ]
+   },
+   "away": {
+    "dist": 13,
+    "lines": [
+     "Are you leaving? Is he leaving?"
+    ]
+   }
+  },
+  {
+   "id": "ride",
+   "with": "ride",
+   "within": 4.6,
+   "start": "start",
+   "ignores": [
+    "gun"
+   ],
+   "nodes": [
+    {
+     "id": "start",
+     "steps": [
+      {
+       "who": "officer",
+       "say": "Is this your car?",
+       "acting": "ride:irritated"
+      },
+      {
+       "who": "ride",
+       "say": "I'm not parked. I'm waiting.",
+       "acting": "irritated, whoa@waiting"
+      },
+      {
+       "who": "officer",
+       "say": "On who?",
+       "acting": "ride:bored"
+      },
+      {
+       "who": "ride",
+       "say": "Three guys. They went in the bank, they said keep it running.",
+       "acting": "bored, thumb@the bank, shrug"
+      }
+     ],
+     "next": "ask"
+    },
+    {
+     "id": "ask",
+     "steps": [],
+     "fork": {
+      "choices": [
+       {
+        "label": "What did they look like?",
+        "next": "looks",
+        "say": "What did they look like?",
+        "acting": "ride:remembering",
+        "once": true
+       },
+       {
+        "label": "Text him. Say you're outside.",
+        "next": "text",
+        "say": "Do me a favor. Text him and say you're outside.",
+        "acting": "ride:confused"
+       },
+       {
+        "label": "Give me your keys",
+        "next": "keys",
+        "say": "I'm gonna need your keys.",
+        "acting": "ride:offended"
+       },
+       {
+        "label": "You're done for the day. Go home.",
+        "next": "go",
+        "say": "You're done for the day. Go home.",
+        "acting": "ride:skeptical"
+       }
+      ]
+     }
+    },
+    {
+     "id": "looks",
+     "steps": [
+      {
+       "who": "ride",
+       "say": "Santa.",
+       "acting": "deadpan"
+      },
+      {
+       "who": "officer",
+       "say": "Which one?",
+       "acting": "ride:confused"
+      },
+      {
+       "who": "ride",
+       "say": "All of them.",
+       "acting": "deadpan, sweep"
+      },
+      {
+       "wait": 1.3
+      },
+      {
+       "who": "ride",
+       "say": "It's December, man. I had an elf this morning.",
+       "acting": "bored, shrug"
+      }
+     ],
+     "next": "ask"
+    },
+    {
+     "id": "text",
+     "steps": [
+      {
+       "who": "ride",
+       "say": "He knows I'm outside.",
+       "acting": "skeptical, cock"
+      },
+      {
+       "who": "officer",
+       "say": "Text him anyway.",
+       "acting": "ride:resigned"
+      },
+      {
+       "act": {
+        "who": "ride",
+        "do": "stand",
+        "arms": "hover",
+        "hold": "phone",
+        "to": "rideCar"
+       }
+      },
+      {
+       "wait": 1.6
+      },
+      {
+       "who": "ride",
+       "say": "Okay. He says one sec.",
+       "acting": "bored, lookDown"
+      },
+      {
+       "wait": 1.4
+      },
+      {
+       "flag": "lured"
+      },
+      {
+       "act": {
+        "who": "extra2",
+        "do": "walk",
+        "to": "frontStep",
+        "stop": 0.3,
+        "pace": 1.7,
+        "then": "stand"
+       }
+      },
+      {
+       "who": "ride",
+       "say": "Now he's coming out. I think it's just the one guy.",
+       "acting": "confused, lookDown, thumb@just the one"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "keys",
+     "steps": [
+      {
+       "who": "ride",
+       "say": "It's my sister's car.",
+       "acting": "offended, whoa"
+      },
+      {
+       "who": "officer",
+       "say": "Is she here?",
+       "acting": "ride:evasive"
+      },
+      {
+       "who": "ride",
+       "say": "No. She doesn't know I do this.",
+       "acting": "sheepish, noNo@doesn't know"
+      },
+      {
+       "act": {
+        "who": "ride",
+        "do": "offer",
+        "to": "officer",
+        "hold": "keys"
+       }
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "act": {
+        "who": "ride",
+        "hold": null
+       }
+      },
+      {
+       "flag": "keys"
+      },
+      {
+       "who": "ride",
+       "say": "Is this gonna mess up my rating?",
+       "acting": "dreading, scratch@my rating"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "go",
+     "steps": [
+      {
+       "who": "ride",
+       "say": "If I cancel, it comes out of my end.",
+       "acting": "irritated, self@my end"
+      },
+      {
+       "who": "officer",
+       "say": "They're robbing the bank.",
+       "acting": "ride:stunned"
+      },
+      {
+       "wait": 1.4
+      },
+      {
+       "who": "ride",
+       "say": "They put it in as one stop.",
+       "acting": "disbelief, lookDown"
+      },
+      {
+       "who": "officer",
+       "say": "Go.",
+       "acting": "ride:alarmed"
+      },
+      {
+       "who": "ride",
+       "say": "Okay. Okay, I'm going. I'm walking, though, my foot's asleep.",
+       "acting": "alarmed, whoa"
+      },
+      {
+       "flag": "rideGone"
+      },
+      {
+       "act": {
+        "who": "ride",
+        "do": "walk",
+        "to": "rideExit",
+        "pace": 1.8,
+        "limp": true
+       }
+      }
+     ],
+     "done": true
+    }
+   ],
+   "broken": {
+    "any": [
+     "Hey, hey! I'm just the driver!"
+    ]
+   },
+   "away": {
+    "dist": 9,
+    "lines": [
+     "So do I stay, or?"
+    ]
+   }
+  }
+ ],
+ "stage": {
+  "pieces": [
+   {
+    "id": "safe",
+    "kind": "bankSafe",
+    "at": "safeSpot",
+    "solid": {
+     "w": 1.6,
+     "h": 2.1,
+     "d": 1.0
+    },
+    "params": {
+     "from": 70
+    }
+   },
+   {
+    "id": "bag",
+    "kind": "dyeBag",
+    "at": "bagSpot"
+   },
+   {
+    "id": "rideCar",
+    "kind": "parkedCar",
+    "at": "rideCar",
+    "rotY": 1.570796,
+    "solid": {
+     "w": 4.7,
+     "h": 1.5,
+     "d": 1.8
+    },
+    "params": {
+     "color": 10134702,
+     "plate": "STARS49",
+     "type": "sedan"
+    }
+   }
+  ],
+  "people": {
+   "driver": {
+    "arms": "hipHands",
+    "to": "safeSpot",
+    "wear": [
+     "fakeBeardDown",
+     "waistGrip"
+    ]
+   },
+   "extra1": {
+    "hold": "pistol",
+    "to": "tellerStart",
+    "wear": [
+     "fakeBeard"
+    ]
+   },
+   "extra2": {
+    "arms": "hugSelf",
+    "to": "safeSpot",
+    "wear": [
+     "fakeBeard"
+    ]
+   },
+   "ride": {
+    "do": "lean",
+    "hold": "phone",
+    "to": "officer"
+   },
+   "teller": {
+    "do": "leanOver",
+    "to": "shooterA"
+   },
+   "manager": {
+    "arms": "foldArms",
+    "to": "suspectStart"
+   },
+   "customer": {
+    "arms": "oneHip",
+    "hold": "envelope",
+    "to": "tellerStart"
+   }
+  }
+ },
+ "pain": {
+  "driver": {
+   "shot": [
+    "Aah! I'm shot! I'm shot, Boyd!",
+    "Aah! Oh God, get the hat off me!"
+   ],
+   "hit": [
+    "Ow! I was talking!",
+    "Ow! Not the beard!"
+   ],
+   "tased": [
+    "Aah! Aah, okay, I'm done!",
+    "Aah! Turn it off, turn it off!"
+   ],
+   "sprayed": [
+    "Aah! It's in the beard! It's in the beard!"
+   ],
+   "held": [
+    "I'm not fighting! I'm stuck in the beard!",
+    "Okay! Okay, my arm doesn't do that!"
+   ],
+   "running": [
+    "Dennis! Dennis, go!"
+   ],
+   "givesUp": [
+    "Alright. I'm done. It was pennies anyway."
+   ]
+  },
+  "extra1": {
+   "shot": [
+    "Aah! You shot me? In a bank?",
+    "Aah! That's my good side!"
+   ],
+   "hit": [
+    "Ow! You hit like my sister!"
+   ],
+   "tased": [
+    "Aah! Aah, that's all of them, that's all my teeth!"
+   ],
+   "sprayed": [
+    "Aah! I can't see! Glenn, I can't see!"
+   ],
+   "held": [
+    "Get off! You're wrinkling it!",
+    "I'm not even pushing yet!"
+   ],
+   "running": [
+    "Move! Move, move!"
+   ],
+   "givesUp": [
+    "Fine. I didn't even wanna come."
+   ]
+  },
+  "extra2": {
+   "shot": [
+    "Aah! Mom! Oh my God, Mom!"
+   ],
+   "hit": [
+    "Ow! Why? I'm just the bag!"
+   ],
+   "tased": [
+    "Aah! I'm sorry! I'm sorry!"
+   ],
+   "sprayed": [
+    "Aah! It's spicy! Why is it spicy?"
+   ],
+   "held": [
+    "I'm not doing anything! I'm just laying here!"
+   ],
+   "running": [
+    "I don't know these guys! I don't know them!"
+   ],
+   "givesUp": [
+    "Okay. Okay, I'm down. I wanna go home."
+   ]
+  },
+  "ride": {
+   "shot": [
+    "Aah! I don't have insurance for this!"
+   ],
+   "hit": [
+    "Ow! I'm on a trip!"
+   ],
+   "scared": [
+    "I'm under the car. I'm staying under the car."
+   ]
+  },
+  "teller": {
+   "shot": [
+    "Aah! I'm off in ten minutes!"
+   ],
+   "hit": [
+    "Ow! What did I do?"
+   ],
+   "scared": [
+    "I'm down here with the pens."
+   ]
+  },
+  "manager": {
+   "shot": [
+    "Aah! Somebody call the region!"
+   ],
+   "hit": [
+    "Ow! There's a camera right there!"
+   ],
+   "scared": [
+    "I'm on the floor. Everybody get on the floor."
+   ]
+  },
+  "customer": {
+   "shot": [
+    "Aah! I'm seventy-one years old!"
+   ],
+   "hit": [
+    "Ow! Where are your manners?"
+   ],
+   "scared": [
+    "I'm still next. I'm just next down here."
+   ]
+  }
+ }
+}

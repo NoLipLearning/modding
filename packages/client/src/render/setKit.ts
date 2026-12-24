@@ -3,6 +3,7 @@ import { buildCar } from './car';
 import type { CarType } from './carShapes';
 import { paint, PartKit, shine } from './partKit';
 import { ANCHOR_PIECES } from './anchorKit';
+import { BANK_PIECES } from './bankKit';
 import { POND_PIECES } from './pondKit';
 import { QUIK_FUEL_PIECES } from './quikFuelKit';
 import { CRASH_PIECES } from './crashKit';
@@ -298,6 +299,7 @@ const PIECES: Record<string, Make> = {
   ...SLUMP_PIECES,
   ...RAIL_PIECES,
   ...ANCHOR_PIECES,
+  ...BANK_PIECES,
   ...QUIK_FUEL_PIECES,
   ...POND_PIECES,
   ...ODDBALL_PIECES,

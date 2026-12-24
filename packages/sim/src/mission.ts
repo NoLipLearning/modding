@@ -156,9 +156,19 @@ function setObjective(world: World, i: number, status: 'done' | 'failed'): void 
  * Runs the scenario's data: fires triggers whose condition first holds, then settles objectives.
  * When the call ends, required objectives still open count as failed.
  */
+/** Puts a flag up, once, and says so. */
+export function raiseFlag(world: World, flag: string): void {
+  if (!world.mission.flags.includes(flag)) world.mission.flags.push(flag);
+  world.events.push({ t: world.t, type: 'flag', name: flag });
+}
+
 export function updateMission(world: World): void {
   const m = world.mission;
   if (m.finalized) return;
+  if (m.due?.some((x) => world.t >= x.at)) {
+    for (const x of m.due) if (world.t >= x.at) raiseFlag(world, x.flag);
+    m.due = m.due.filter((x) => world.t < x.at);
+  }
   (world.incident.triggers ?? []).forEach((tr, i) => {
     if (m.triggersFired[i] || !checkCondition(world, tr.when)) return;
     m.triggersFired[i] = true;

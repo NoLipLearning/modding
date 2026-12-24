@@ -56,7 +56,8 @@ const QUICK = [
 ];
 const RECORD: Record<string, string> = { drunk: 'dui', wanted: 'warrant', stolencar: 'stolen' };
 /** Talks that are not reached by walking up to one man: after a fight, or with somebody in another room. */
-const ELSEWHERE = ['robbery-in-progress', 'cartel-shootout', 'domestic-3b'];
+// The bank heist's are with the driver outside, the kid at the door and after the cuffs: `bankHeist.test.ts` plays them.
+const ELSEWHERE = ['bank-heist', 'robbery-in-progress', 'cartel-shootout', 'domestic-3b'];
 const calls = Object.values(CATALOG.incidents)
   .filter(
     (i) => !i.real && !ELSEWHERE.includes(i.id) && (process.env.EVERY_CHOICE ? true : QUICK.includes(i.id)),

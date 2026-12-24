@@ -11485,6 +11485,16 @@
    "district": "downtown"
   },
   {
+   "id": "petty-cash",
+   "level": "bank",
+   "at": {
+    "x": -23.5,
+    "z": -153
+   },
+   "address": "Petty Cash Credit Union, Market St",
+   "district": "market"
+  },
+  {
    "id": "cartel-yard",
    "level": "cartel-yard",
    "at": {
@@ -13216,9 +13226,9 @@
   },
   {
    "area": {
-    "minX": -22,
-    "maxX": -10,
-    "minZ": -152,
+    "minX": -23.5,
+    "maxX": -9.5,
+    "minZ": -153,
     "maxZ": -141
    },
    "h": 4.5,
@@ -13226,15 +13236,16 @@
    "wall": 14993270,
    "trim": 1399139,
    "floors": 1,
-   "sign": "PETTY CASH",
+   "sign": "PETTY CASH CREDIT UNION",
    "signGlow": 16769962,
-   "sub": "CREDIT UNION",
    "awning": [
     1399139,
     16769962
    ],
    "parapet": "flat",
-   "windows": "lit"
+   "windows": "own",
+   "hollow": true,
+   "door": -16.5
   },
   {
    "area": {
@@ -15074,8 +15085,8 @@
   {
    "kind": "crates",
    "at": {
-    "x": -15,
-    "z": -138
+    "x": -23,
+    "z": -139.6
    }
   },
   {
