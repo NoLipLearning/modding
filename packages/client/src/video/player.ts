@@ -17,7 +17,6 @@ import {
   darkAt,
   headlineFor,
   laterAt,
-  POSES,
   type Frame,
   type Recording,
   type Review,
@@ -43,7 +42,7 @@ import type { GameRenderer } from '../render/renderer';
 import type { ChestRig } from '../render/viewmodel';
 import { camOffClockAt, camOffLook, type CamOffLook } from '../render/camOff';
 import type { Gore } from '../render/gore';
-import { downPose, officerPose, shaking, type WorldViews } from '../views';
+import type { WorldViews } from '../views';
 import { createVideoControls } from '../ui/videoControls';
 import { frameAt, frameIndex, shotFrame } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
@@ -320,6 +319,7 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'aid' ||
       e.type === 'drip' ||
       e.type === 'critterHit' ||
+      e.type === 'k9Hit' ||
       (e.type === 'taser' && !d.wires) ||
       (e.type === 'spray' && !d.mist)
     )
@@ -339,6 +339,7 @@ export function createVideoPlayer(d: VideoDeps) {
         live,
       );
     if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
+    d.views.animalHit(e);
   }
   function applyEvent(e: SimEvent, live: boolean): void {
     if (e.type === 'cmd' || e.type === 'ask')
@@ -393,7 +394,7 @@ export function createVideoPlayer(d: VideoDeps) {
       d.views.flashes.flash(d.chest.muzzleWorld(), 0);
       sfx.shot();
       flash = 0.6;
-    } else if (e.type.startsWith('critter')) raccoonEvent(e);
+    } else if (e.type.startsWith('critter') || e.type === 'k9Hit') raccoonEvent(e);
     else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();
@@ -1048,21 +1049,7 @@ export function createVideoPlayer(d: VideoDeps) {
       if (wide) {
         off.root.position.set(fo.pos.x, fo.pos.y, fo.pos.z);
         off.root.rotation.y = fo.yaw + Math.PI;
-        if (fo.seated) off.applyPose(POSES.sit);
-        else
-          off.applyLivePose(fo.alive ? officerPose(fo) : downPose(fo.tased), {
-            ...shaking(fo.tased),
-            t: f.t,
-            x: fo.pos.x,
-            z: fo.pos.z,
-            yaw: fo.yaw + Math.PI,
-            lookAt: null,
-            armsHeld: fo.weapon !== 0,
-          });
-        off.gun.visible = fo.alive && !fo.seated && fo.weapon !== 0;
-        off.tools.set(fo.weapon, fo.recoil, f.t, true, fo.lg);
-        off.update(f.t);
-        d.views.officerFace(off, fo === f.officer ? 0 : 1 + (f.others?.indexOf(fo) ?? -1), fo);
+        d.views.drawOfficer(off, fo === f.officer ? 0 : 1 + (f.others?.indexOf(fo) ?? -1), fo, f, true);
       }
     }
     d.views.level.strobe(t);

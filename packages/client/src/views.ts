@@ -16,6 +16,7 @@ import {
   HANDLER,
   lightSkin,
   medicWho,
+  officerWho,
   POSES,
   rollLook,
   tasedPose,
@@ -53,6 +54,8 @@ export type WorldViews = {
   /** Loose things a call's scenes move about. */
   /** The spot between the K9's ears, in the world, or null when he isn't here. */
   dogCrown(out: THREE.Vector3): THREE.Vector3 | null;
+  /** A raccoon or the K9 was hit. */
+  animalHit(e: SimEvent): void;
   /** Leaves the K9 out of this picture (after `applyFrame`): it is taken by his own camera. */
   hideDog(): void;
   sceneProps: ReturnType<typeof createSceneProps>;
@@ -116,8 +119,8 @@ export type WorldViews = {
   applyTeammates(f: Frame, recorded?: boolean): void;
   /** Plan 13: an officer's punch, shove, hop or hands-on act, for their body (partners and the video). */
   officerAct(e: SimEvent): void;
-  /** The face of the officer `h` stands for (`i` in the recording): lips on their own lines, out when dead. */
-  officerFace(h: HumanView, i: number, o: Frame['officer']): void;
+  /** Draws officer `i` of the recording on body `h`, already put in place: moves, tools, face and voice. */
+  drawOfficer(h: HumanView, i: number, o: Frame['officer'], f: Frame, recorded: boolean): void;
 };
 
 /** The driver's seat in a car's own frame (matches the suspect's seat in the stopped sedan). */
@@ -499,10 +502,38 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const attention = createAttention();
   /** When each bystander was first hit, and when they died of it. */
   const civHit: { hurt: number; dead: number }[] = [];
-  const officerFace = (h: HumanView, i: number, o: Frame['officer']) => {
-    const mine = i === talker;
-    h.setFace(o.alive ? undefined : 'out', mine ? mouths.read(OFFICER_MOUTH) : 0, 0, undefined, {
-      speaking: mine ? mouths.speaking(OFFICER_MOUTH) : undefined,
+  /** An officer as anybody else sees them, where `h` already stands: moves, tools, face and voice. */
+  const drawOfficer = (h: HumanView, i: number, o: Frame['officer'], f: Frame, recorded: boolean) => {
+    const who = officerWho(i);
+    const slot = i === talker ? OFFICER_MOUTH : undefined;
+    const up = o.alive && !o.lying;
+    h.gun.visible = o.alive && !o.seated && o.weapon !== 0;
+    if (o.seated) {
+      h.applyPose(POSES.sit);
+      h.update(f.t);
+      h.setFace(
+        o.alive ? undefined : 'out',
+        slot ? mouths.read(slot) : 0,
+        0,
+        performanceAt(o.alive ? f.acting?.[who]?.expression : undefined, f.t, undefined),
+        { speaking: slot ? mouths.speaking(slot) : undefined },
+      );
+      return;
+    }
+    h.tools.set(o.weapon, o.recoil, f.t, recorded, o.lg);
+    // Their own gesture says it better than the plain arm for "pointing" and "open hand".
+    const arm = acts[i];
+    const plain = arm && f.acting?.[who] && (arm.kind === 'point' || arm.kind === 'palm') ? undefined : arm;
+    drawOther(h, who, f, 501 + i, {
+      pose: up ? actPose(officerPose(o), plain, f.t) : downPose(o.tased),
+      x: o.pos.x,
+      z: o.pos.z,
+      yaw: o.yaw + Math.PI,
+      eyes: null,
+      armsHeld: up && o.weapon !== 0,
+      face: up ? undefined : o.lying ? 'pain' : 'out',
+      slot,
+      ...shaking(o.tased),
     });
   };
   return {
@@ -514,6 +545,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     crashes,
     sceneProps,
     dogCrown: (out) => k9Dog?.crown(out) ?? null,
+    animalHit(e) {
+      if (e.type === 'critterHit') (raccoons ??= createRaccoonView(scene)).hit(e);
+      else if (e.type === 'k9Hit') {
+        bringDog();
+        k9Dog?.hit(e);
+      }
+    },
     hideDog() {
       if (k9Dog) k9Dog.root.visible = false;
       pull.visible = false; // the cloth ends at his teeth, in mid-air without him
@@ -698,7 +736,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         return h;
       });
     },
-    officerFace,
+    drawOfficer,
     officerAct(e) {
       attention.note(e);
       fireDept.note(e);
@@ -733,38 +771,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           );
           h.root.position.set(o.pos.x, groundY(o.pos.x, o.pos.z), o.pos.z);
           h.root.rotation.set(0, car?.yaw ?? o.yaw + Math.PI, 0);
-          h.applyPose(POSES.sit);
-          h.gun.visible = false;
-          h.update(f.t);
-          officerFace(h, i, o);
+          drawOfficer(h, i, o, f, recorded);
           return;
         }
         h.root.position.set(o.pos.x, o.pos.y, o.pos.z);
         h.root.rotation.set(0, o.yaw + Math.PI, 0);
-        const pose = actPose(officerPose(o), acts[i], f.t) as number[];
-        // Live pose: legs walk and run when they move (backup and co-op partners used to glide).
-        if (o.alive)
-          h.applyLivePose(pose, {
-            t: f.t,
-            x: o.pos.x,
-            z: o.pos.z,
-            yaw: o.yaw + Math.PI,
-            lookAt: null,
-            armsHeld: o.weapon !== 0,
-          });
-        else
-          h.applyLivePose(downPose(o.tased), {
-            t: f.t,
-            x: o.pos.x,
-            z: o.pos.z,
-            yaw: o.yaw + Math.PI,
-            lookAt: null,
-            ...shaking(o.tased),
-          });
-        h.gun.visible = o.alive && o.weapon !== 0;
-        h.tools.set(o.weapon, o.recoil, f.t, recorded, o.lg);
-        h.update(f.t);
-        officerFace(h, i, o);
+        drawOfficer(h, i, o, f, recorded);
       });
     },
     useCharacterModels(on) {
@@ -913,6 +925,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       if (f.k9) bringDog();
       if (k9Dog && k9Handler) {
         k9Dog.root.visible = k9Handler.root.visible = !!f.k9;
+        if (!f.k9) k9Dog.clear();
         if (!f.k9) dogCarry.show(undefined, k9Dog);
         if (!f.k9) pull.visible = false;
         if (f.k9) {
