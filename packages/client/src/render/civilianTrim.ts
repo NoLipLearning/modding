@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Kit } from './carKit';
-import { CAR_ROOF } from '@ci/sim';
+import { CAR_ROOF, CAR_SEAT } from '@ci/sim';
 import type { CarType } from './carShapes';
 import { std } from './materials';
 import { toonUnique } from './style';
@@ -133,6 +133,9 @@ export function wheelFace(k: Kit, type: CarType, s: number, z: number) {
   const u = type === 'sedan' ? 0 : type === 'hatch' ? 170 : 340;
   face(k, new THREE.CircleGeometry(0.22, 16), s * 0.982, 0.34, z, (s * Math.PI) / 2, u + 3, 4, 162, 162);
 }
+/** The middle of an ordinary car's steering wheel: under the chin and within reach of the hands. */
+export const WHEEL = { y: 1.0, z: 0.49 };
+
 export function civilianTrim(k: Kit, type: CarType) {
   const truck = type === 'pickup';
   /** The face of the tail lamps (carShapes.ts). */
@@ -153,15 +156,15 @@ export function civilianTrim(k: Kit, type: CarType) {
     }
   }
   // The front footwell ends before either wheel arch. Leave the back bench on the rear shelf.
-  k.box('lining', 1.72, 0.32, 0.04, 0, 0.68, 0.825);
-  for (const px of [0.31, 0.501]) k.box('lining', 0.098, 0.122, 0.043, px, 0.622, 0.753, -0.29);
-  k.box('lining', 1.72, 0.025, 1.77, 0, 0.53, -0.09);
+  k.box('lining', 1.72, 0.42, 0.04, 0, 0.63, 0.86);
+  for (const px of [0.31, 0.501]) k.box('lining', 0.098, 0.122, 0.043, px, 0.522, 0.8, -0.29);
+  k.box('lining', 1.72, 0.025, 1.6, 0, 0.415, 0.06);
   k.box('lining', 1.47, 0.38, 0.12, 0, 1.15, -1.24, -0.15);
   k.box('fabric', 1.45, 0.07, 0.51, 0, 0.994, -0.94);
   k.box('lining', 1.54, 0.25, 0.3, 0, 0.937, 0.73);
   k.box('fabric', 1.48, 0.028, 0.022, 0, 0.954, 0.575);
-  k.box('lining', 0.42, 0.146, 0.15, 0.4, 1.098, 0.637);
-  face(k, new THREE.PlaneGeometry(0.35, 0.134), 0.4, 1.096, 0.56, Math.PI, 0, 170, 256, 132);
+  k.box('lining', 0.42, 0.13, 0.12, 0.4, 1.09, 0.72);
+  face(k, new THREE.PlaneGeometry(0.35, 0.12), 0.4, 1.088, 0.658, Math.PI, 0, 170, 256, 132);
   k.box('lining', 0.31, 0.225, 0.178, 0, 1.01, 0.57);
   face(k, new THREE.PlaneGeometry(0.274, 0.131), 0, 1.041, 0.479, Math.PI, 256, 170, 256, 132);
   face(k, new THREE.PlaneGeometry(0.234, 0.071), 0, 0.937, 0.479, Math.PI, 256, 302, 256, 95);
@@ -170,24 +173,24 @@ export function civilianTrim(k: Kit, type: CarType) {
   for (const s of [-1, 1]) {
     const x = s * 0.4;
     k.box('lining', 0.061, 0.448, 0.067, s * 0.806, 0.75, -0.3);
-    k.box('lining', 0.5, 0.303, 0.51, x, 0.6815, -0.104);
-    k.box('fabric', 0.35, 0.03, 0.445, x, 0.84, -0.09);
-    k.box('lining', 0.49, 0.55, 0.132, x, 1.062, -0.444, -0.12);
-    k.box('fabric', 0.329, 0.462, 0.048, x, 1.065, -0.362, -0.12);
+    k.box('lining', 0.5, 0.06, 0.51, x, CAR_SEAT - 0.04, 0.09);
+    k.box('fabric', 0.35, 0.03, 0.445, x, CAR_SEAT - 0.012, 0.1);
+    k.box('lining', 0.49, 0.74, 0.132, x, 0.83, -0.18, -0.12);
+    k.box('fabric', 0.329, 0.62, 0.048, x, 0.84, -0.1, -0.12);
     for (let j = 0; j < 4; j++) {
-      const y = 0.939 + 0.076 * j;
+      const y = 0.72 + 0.09 * j;
       k.put(
         'lining',
         new THREE.PlaneGeometry(0.286, 0.005),
-        new THREE.Matrix4().makeRotationY(Math.PI).setPosition(x, y, -0.334 - (y - 1.065) * 0.121),
+        new THREE.Matrix4().makeRotationY(Math.PI).setPosition(x, y, -0.072 - (y - 0.84) * 0.121),
       );
     }
-    k.box('lining', 0.264, 0.145, 0.126, x, 1.389, -0.493);
+    k.box('lining', 0.264, 0.16, 0.1, x, 1.27, -0.25);
     k.box('lining', 0.235, 0.11, 0.102, s * 0.45, 1.368, -1.283);
-    k.box('buckle', 0.044, 0.065, 0.06, s * 0.125, 0.864, -0.21);
+    k.box('buckle', 0.044, 0.065, 0.06, s * 0.125, CAR_SEAT + 0.03, -0.02);
     k.box('lining', 0.39, 0.022, 0.155, x, CAR_ROOF - 0.08, 0.58);
   }
-  k.box('lining', 0.228, 0.339, 0.807, 0, 0.694, 0.057);
+  k.box('lining', 0.228, 0.44, 0.807, 0, 0.644, 0.057);
   k.box('fabric', 0.203, 0.058, 0.249, 0, 0.89, -0.196);
   k.box('chrome', 0.14, 0.015, 0.2, 0, 0.87, 0.244);
   k.box('lining', 0.033, 0.146, 0.033, 0, 0.94, 0.244);
@@ -196,12 +199,12 @@ export function civilianTrim(k: Kit, type: CarType) {
   k.put(
     'lining',
     new THREE.TorusGeometry(0.164, 0.017, 5, 16),
-    new THREE.Matrix4().makeRotationX(0.39).setPosition(0.4, 1.049, 0.359),
+    new THREE.Matrix4().makeRotationX(0.39).setPosition(0.4, WHEEL.y, WHEEL.z),
   );
-  k.box('lining', 0.32, 0.03, 0.028, 0.4, 1.049, 0.359);
-  k.box('lining', 0.128, 0.086, 0.088, 0.4, 1.049, 0.36, 0.39);
-  k.box('chrome', 0.035, 0.035, 0.014, 0.4, 1.066, 0.314, 0.39, 0, 0.785);
-  k.box('lining', 0.064, 0.064, 0.24, 0.4, 1.002, 0.47, 0.39);
-  k.box('lining', 0.244, 0.074, 0.035, 0, 1.392, 0.682);
-  k.box('chrome', 0.21, 0.052, 0.007, 0, 1.392, 0.662);
+  k.box('lining', 0.32, 0.03, 0.028, 0.4, WHEEL.y, WHEEL.z);
+  k.box('lining', 0.128, 0.086, 0.088, 0.4, WHEEL.y, WHEEL.z, 0.39);
+  k.box('chrome', 0.035, 0.035, 0.014, 0.4, WHEEL.y + 0.017, WHEEL.z - 0.045, 0.39, 0, 0.785);
+  k.box('lining', 0.064, 0.064, 0.24, 0.4, WHEEL.y - 0.047, WHEEL.z + 0.11, 0.39);
+  k.box('lining', 0.244, 0.074, 0.035, 0, CAR_ROOF - 0.19, 0.69);
+  k.box('chrome', 0.21, 0.052, 0.007, 0, CAR_ROOF - 0.19, 0.67);
 }

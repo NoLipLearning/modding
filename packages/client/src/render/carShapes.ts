@@ -40,6 +40,8 @@ const SPECS: Record<TrafficType | 'patrolSuv', Spec> = {
 };
 
 export const BELT = 0.96;
+/** The metal floor under the front seats. */
+export const CABIN_FLOOR = 0.4;
 /** The front door's hinge, as the sim and the traffic stop expect it. */
 export const DOOR_PIVOT = new THREE.Vector3(0.93, 0.62, 0.85);
 export const doorPivot = (type: CarType): THREE.Vector3 => (type === 'workTruck' ? TRUCK_DOOR : DOOR_PIVOT);
@@ -68,9 +70,12 @@ function bodyGeo(type: TrafficType, police: boolean): THREE.BufferGeometry {
   s.lineTo(2.05, 0.9);
   s.lineTo(1.6, 0.94);
   s.lineTo(1.0, BELT);
-  if (!police) {
+  {
+    // Hollow from the pedals to the back seat, for everybody's legs.
     s.lineTo(0.88, BELT);
-    s.lineTo(0.88, 0.505);
+    s.lineTo(0.88, CABIN_FLOOR);
+    s.lineTo(-0.72, CABIN_FLOOR);
+    s.lineTo(-0.72, 0.505);
     s.lineTo(-0.986, 0.505);
     s.lineTo(-0.986, BELT);
   }
@@ -146,7 +151,7 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
   const gy = roof - 0.05;
   const top = roof - 0.03;
   // Under the body, so the arches and the gap below the doors read as dark.
-  k.box('dark', 1.4, 0.3, 4.1, 0, 0.3, 0);
+  k.box('dark', 1.4, 0.25, 4.1, 0, 0.275, 0);
   // Greenhouse: roof, pillars (the B-pillar blacked out), glass.
   k.box('paint', 1.56, 0.07, ft - rt + 0.18, 0, roof - 0.035, (ft + rt) / 2);
   for (const s of [-1, 1]) {

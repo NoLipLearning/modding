@@ -48,7 +48,7 @@ const isVan = (car: Vehicle) => !!car.ambulance && !car.engine;
 export const seatsIn = (car: Vehicle): typeof SEATS => (isVan(car) ? VAN_SEATS : SEATS);
 export const doorsOf = (car: Vehicle): typeof DOORS => (isVan(car) ? VAN_DOORS : DOORS);
 /** How much higher than in a cruiser its seats are (m). */
-export const VAN_PERCH = 0.34;
+export const VAN_PERCH = 0.42;
 /** Driven by the people who came in it (the ambulance or fire crew), not by an officer. */
 const byCrew = (car: Vehicle) => !!car.ambulance && car.seats[0]! < 0;
 /** The driver's door, in the car's own frame. */

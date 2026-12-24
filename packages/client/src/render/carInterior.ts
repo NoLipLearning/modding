@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { toonUnique } from './style';
-import { CAR_ROOF, hash } from '@ci/sim';
+import { CAR_ROOF, CAR_SEAT, hash } from '@ci/sim';
 import { mesh, std } from './materials';
 
 /**
@@ -131,8 +131,8 @@ const CLUTTER: readonly Item[][] = [
   ],
   // Fast food bag and a drink on the passenger seat.
   [
-    { size: [0.24, 0.26, 0.15], color: 0xb0803e, at: [-0.42, 0.985, -0.1], yaw: 0.3 },
-    { size: [0.1, 0.2, 0.1], color: 0xc4231c, at: [-0.25, 0.955, -0.05] },
+    { size: [0.24, 0.26, 0.15], color: 0xb0803e, at: [-0.42, 0.62, 0.05], yaw: 0.3 },
+    { size: [0.1, 0.2, 0.1], color: 0xc4231c, at: [-0.25, 0.59, 0.12] },
   ],
   // A parking ticket (or three) on the dash.
   [
@@ -140,7 +140,7 @@ const CLUTTER: readonly Item[][] = [
     { size: [0.2, 0.005, 0.12], color: 0xf7f7f0, at: [-0.3, 1.068, 0.66], yaw: -0.15 },
   ],
   // A pine air freshener under the mirror.
-  [{ size: [0.06, 0.1, 0.005], color: 0x1f8c3a, at: [0, 1.304, 0.68] }],
+  [{ size: [0.06, 0.1, 0.005], color: 0x1f8c3a, at: [0, 1.464, 0.68] }],
   // Gym bag on the back seat.
   [{ size: [0.55, 0.24, 0.26], color: 0x22303f, at: [0.25, 1.149, -0.95], yaw: 0.15 }],
   // Cardboard box and a jacket on the back seat.
@@ -150,8 +150,8 @@ const CLUTTER: readonly Item[][] = [
   ],
   // Empty cans on the passenger floor... and seat.
   [
-    { size: [0.065, 0.12, 0.065], color: 0xc8c8c8, at: [-0.5, 0.915, -0.15] },
-    { size: [0.065, 0.12, 0.065], color: 0x2a6fd1, at: [-0.33, 0.915, -0.25] },
+    { size: [0.065, 0.12, 0.065], color: 0xc8c8c8, at: [-0.5, 0.55, 0.05] },
+    { size: [0.065, 0.12, 0.065], color: 0x2a6fd1, at: [-0.33, 0.55, 0.0] },
   ],
 ];
 
@@ -163,15 +163,22 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
   const m = mats();
   // Floor, seat cushions and the backs of the front seats (with headrests).
   // (The SUV's floor stops at the cage; what is behind it is in suvShape.ts.)
-  const back = p.suv ? 1.51 : 2.2;
-  mesh(new THREE.BoxGeometry(1.56, 0.01, back), m.carpet, V(0, BELT + 0.005, 0.85 - back / 2), g, false);
+  const back = 1.51;
+  mesh(new THREE.BoxGeometry(1.72, 0.02, back), m.carpet, V(0, 0.415, 0.85 - back / 2), g, false);
+  mesh(new THREE.BoxGeometry(1.72, 0.55, 0.03), m.dash, V(0, 0.68, 0.86), g, false);
+  if (!p.suv) {
+    mesh(new THREE.BoxGeometry(1.56, 0.01, 0.7), m.carpet, V(0, BELT + 0.005, -1.0), g, false);
+    mesh(new THREE.BoxGeometry(1.72, 0.55, 0.03), m.trim, V(0, 0.68, -0.68), g, false);
+  }
+  for (const sx of [0.86, -0.86])
+    mesh(new THREE.BoxGeometry(0.03, 0.55, back), m.trim, V(sx, 0.69, 0.85 - back / 2), g, false);
   for (const sx of [0.4, -0.4]) {
-    mesh(new THREE.BoxGeometry(0.5, 0.05, 0.5), m.seat, V(sx, BELT + 0.03, -0.1), g, false);
-    const rest = mesh(new THREE.BoxGeometry(0.5, 0.44, 0.12), m.seat, V(sx, 1.17, -0.46), g, false);
+    mesh(new THREE.BoxGeometry(0.5, 0.05, 0.5), m.seat, V(sx, CAR_SEAT - 0.025, -0.15), g, false);
+    const rest = mesh(new THREE.BoxGeometry(0.5, 0.76, 0.12), m.seat, V(sx, 0.84, -0.46), g, false);
     rest.rotation.x = -0.12;
-    mesh(new THREE.BoxGeometry(0.26, 0.14, 0.1), m.seat, V(sx, 1.42, -0.52), g, false);
+    mesh(new THREE.BoxGeometry(0.26, 0.14, 0.1), m.seat, V(sx, 1.32, -0.54), g, false);
     for (const px of [-0.07, 0.07])
-      mesh(new THREE.BoxGeometry(0.015, 0.06, 0.015), m.chrome, V(sx + px, 1.36, -0.51), g, false);
+      mesh(new THREE.BoxGeometry(0.015, 0.06, 0.015), m.chrome, V(sx + px, 1.24, -0.52), g, false);
   }
   // Back bench, its headrests and the shelf under the rear window.
   if (!p.suv) {
@@ -191,12 +198,12 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
   for (const vx of [-0.55, 0.62])
     mesh(new THREE.BoxGeometry(0.1, 0.04, 0.02), m.chrome, V(vx, 1.02, 0.575), g, false);
   // Console between the seats, with the shifter.
-  mesh(new THREE.BoxGeometry(0.2, 0.1, 0.75), m.trim, V(0, BELT + 0.05, 0.05), g, false);
-  mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 6), m.chrome, V(0, 1.11, 0.25), g, false);
-  mesh(new THREE.SphereGeometry(0.03, 8, 6), m.trim, V(0, 1.18, 0.25), g, false);
+  mesh(new THREE.BoxGeometry(0.2, 0.55, 0.75), m.trim, V(0, 0.7, 0.05), g, false);
+  mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 6), m.chrome, V(0, 1.03, 0.25), g, false);
+  mesh(new THREE.SphereGeometry(0.03, 8, 6), m.trim, V(0, 1.1, 0.25), g, false);
   // Steering wheel on its column, tilted toward the driver.
   const col = new THREE.Group();
-  col.position.set(0.4, 1.0, 0.42);
+  col.position.set(0.4, 1.0, 0.34);
   col.rotation.x = 0.45;
   g.add(col);
   mesh(new THREE.TorusGeometry(0.17, 0.018, 6, 20), m.trim, V(0, 0, 0), col, false);
@@ -206,14 +213,14 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
   mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 8), m.trim, V(0, 0, 0.12), col, false).rotation.x =
     Math.PI / 2;
   // Rear-view mirror on the windscreen.
-  mesh(new THREE.BoxGeometry(0.24, 0.07, 0.03), m.trim, V(0, 1.43, 0.7), g, false);
-  mesh(new THREE.BoxGeometry(0.21, 0.05, 0.005), m.chrome, V(0, 1.43, 0.684), g, false);
+  mesh(new THREE.BoxGeometry(0.24, 0.07, 0.03), m.trim, V(0, CAR_ROOF - 0.19, 0.69), g, false);
+  mesh(new THREE.BoxGeometry(0.21, 0.05, 0.005), m.chrome, V(0, CAR_ROOF - 0.19, 0.674), g, false);
   // Sun visors.
   for (const sx of [0.4, -0.4])
     mesh(
       new THREE.BoxGeometry(0.4, 0.015, 0.16),
       m.seat,
-      V(sx, p.suv ? 1.49 : CAR_ROOF - 0.08, 0.62),
+      V(sx, CAR_ROOF - 0.08, 0.62),
       g,
       false,
     );
@@ -248,7 +255,7 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: bo
   const radio = mesh(new THREE.PlaneGeometry(0.1, 0.025), m.screen, V(-0.25, 1.085, 0.629), g, false);
   radio.rotation.y = Math.PI;
   // A coffee, because of course.
-  mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.14, 10), std(0xe9e2d3, 0.7), V(0, 1.06, -0.05), g, false);
+  mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.14, 10), std(0xe9e2d3, 0.7), V(0.02, 1.045, -0.22), g, false);
 }
 
 function addBelongings(g: THREE.Object3D, key: string) {

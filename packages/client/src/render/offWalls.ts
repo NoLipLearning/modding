@@ -21,7 +21,11 @@ type Solid = {
   cos: number;
   /** An ambulance or an engine: people work in through its back and front. */
   open?: boolean;
+  /** Any car: somebody sitting in it has their shoulders just over the top of its box. */
+  car?: boolean;
 };
+/** How far over a car's box the shoulders of the people in it are, at most (m). On its bonnet is higher. */
+const SEATED = 0.36;
 
 /** Further than an arm and a long gun reach (m). */
 const NEAR = 1.5;
@@ -42,7 +46,7 @@ export function setWalls(level: Level): void {
   cars = [];
   const own = level.props.find((p) => p.id === STOP_CAR)?.pos;
   for (const c of levelGeometry(level).colliders) {
-    const s: Solid = { ...c.center, hx: c.half.x, hy: c.half.y, hz: c.half.z, sin: 0, cos: 1 };
+    const s: Solid = { ...c.center, hx: c.half.x, hy: c.half.y, hz: c.half.z, sin: 0, cos: 1, car: c.tag === 'car' }; // prettier-ignore
     if (own && c.tag === 'car' && Math.hypot(s.x - own.x, s.z - own.z) < 0.6) parked.add(s);
     const at = (v: number) => Math.floor(v / SQUARE);
     for (let i = at(s.x - s.hx - NEAR); i <= at(s.x + s.hx + NEAR); i++)
@@ -80,7 +84,7 @@ export function setCarsAt(list: readonly CarAt[] | undefined): void {
   cars = (list ?? []).map((c) => {
     const [hx, hz, top] = sizeOf(c);
     const open = !!(c.engine || c.ambulance);
-    return { x: c.pos.x, y: c.pos.y + top / 2 + 0.1, z: c.pos.z, hx, hy: top / 2 - 0.1, hz, sin: Math.sin(c.yaw), cos: Math.cos(c.yaw), open }; // prettier-ignore
+    return { x: c.pos.x, y: c.pos.y + top / 2 + 0.1, z: c.pos.z, hx, hy: top / 2 - 0.1, hz, sin: Math.sin(c.yaw), cos: Math.cos(c.yaw), open, car: true }; // prettier-ignore
   });
 }
 
@@ -121,6 +125,7 @@ export function deepIn(
     into(s, w, _p);
     into(s, from, _s);
     const half = [s.hx, s.hy, s.hz] as const;
+    if (s.car && Math.abs(_s.x) < s.hx && Math.abs(_s.z) < s.hz && _s.y < s.hy + SEATED) continue;
     let best = 0;
     let axis = -1;
     // The side the line from the shoulder goes in by. A gun can be right through a thin wall and out of the back.

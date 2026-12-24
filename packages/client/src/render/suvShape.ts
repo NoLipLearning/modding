@@ -11,7 +11,7 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 /** The right rear door's hinge (its front edge). It swings out to +1.15 rad. */
 export const SUV_REAR_DOOR = V(-0.93, 0.62, -0.32);
 /** Top of the back bench where a prisoner sits, and how far forward of the back it is. */
-export const SUV_BENCH = { y: 0.86, z: -1.12 };
+export const SUV_BENCH = { y: 0.5, z: -1.12 };
 export const SUV_ROOF = 1.82;
 /** Back end of the rear door. */
 const DOOR_Z = -1.32;
@@ -64,11 +64,11 @@ function body(): THREE.BufferGeometry {
   s.quadraticCurveTo(1.6, 1.06, 1.0, 1.05);
   s.lineTo(0.9, BELT);
   // Hollow behind the cage: a foot well, then the step the bench stands on.
-  s.lineTo(-0.7, BELT);
-  s.lineTo(-0.7, 0.505);
-  s.lineTo(-1.02, 0.505);
-  s.lineTo(-1.02, 0.8);
-  s.lineTo(-1.58, 0.8);
+  s.lineTo(0.88, BELT);
+  s.lineTo(0.88, 0.4);
+  s.lineTo(-1.02, 0.4);
+  s.lineTo(-1.02, 0.42);
+  s.lineTo(-1.58, 0.42);
   s.lineTo(-1.58, BELT);
   s.lineTo(-2.24, BELT);
   s.quadraticCurveTo(-2.36, 0.94, -2.37, 0.8);
@@ -202,20 +202,19 @@ function lightBar(k: Kit): void {
 }
 
 function back(k: Kit): void {
-  k.box('dark', 1.7, 0.02, 0.36, 0, 0.515, -0.85);
-  for (const s of [-1, 1]) k.box('chrome', 0.1, 0.02, 0.36, s * 0.87, 0.53, -0.85);
+  k.box('dark', 1.7, 0.02, 0.36, 0, 0.415, -0.85);
+  for (const s of [-1, 1]) k.box('chrome', 0.1, 0.02, 0.36, s * 0.87, 0.43, -0.85);
   // The bench: one moulded shell, dished for two.
-  k.box('trim', 1.6, 0.03, 0.62, 0, 0.815, -1.31);
-  k.box('dark', 1.6, 0.3, 0.03, 0, 0.66, -1.01);
+  k.box('trim', 1.6, 0.03, 0.62, 0, 0.44, -1.31);
   for (const s of [-1, 1]) {
     k.box('seat', 0.7, 0.05, 0.44, s * 0.38, SUV_BENCH.y - 0.025, -1.23, 0.06);
-    k.box('seat', 0.7, 0.62, 0.09, s * 0.38, 1.17, -1.5, -0.14);
+    k.box('seat', 0.7, 0.98, 0.09, s * 0.38, 0.98, -1.5, -0.1);
     k.box('seat', 0.3, 0.14, 0.08, s * 0.38, 1.54, -1.55);
-    k.strut('dark', V(s * 0.7, 1.5, -1.46), V(s * 0.16, 0.89, -1.4), 0.045, 0.012);
-    k.box('chrome', 0.05, 0.03, 0.07, s * 0.16, 0.9, -1.38);
+    k.strut('dark', V(s * 0.7, 1.5, -1.46), V(s * 0.16, 0.54, -1.4), 0.045, 0.012);
+    k.box('chrome', 0.05, 0.03, 0.07, s * 0.16, 0.54, -1.38);
   }
   // The cage: a solid plate from floor to belt, clear above it, and a solid header up to the roof.
-  k.box('dark', 1.62, 0.5, 0.04, 0, 0.75, -0.69);
+  k.box('dark', 1.62, 0.58, 0.04, 0, 0.7, -0.69);
   k.box('dark', 1.46, 0.2, 0.04, 0, TOP - 0.13, -0.67);
   k.box('dark', 0.1, 0.72, 0.05, 0, 1.3, -0.68);
   // Behind the bench: closed from the seat back to the roof, so no daylight comes through.
@@ -225,7 +224,7 @@ function back(k: Kit): void {
 /** Everything but the two front doors and the right rear one. */
 export function suvParts(k: Kit): void {
   k.put('paint', body());
-  k.box('dark', 1.4, 0.3, 4.1, 0, 0.3, 0);
+  k.box('dark', 1.4, 0.25, 4.1, 0, 0.275, 0);
   k.put('paint', roof());
   k.box('dark', 1.4, 0.03, 2.5, 0, TOP - 0.09, -0.72);
   for (const s of [-1, 1]) {
