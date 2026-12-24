@@ -468,7 +468,7 @@ export function raycast(
   const biscuit = () => {
     const { pos, yaw, mode } = dog!.dog;
     const y = heightAt(world.level, pos.x, pos.z);
-    const place = { x: pos.x, y, z: pos.z, yaw, size: DOG_SIZE };
+    const place = { x: pos.x, y: y + (dog!.down?.y ?? 0), z: pos.z, yaw, size: DOG_SIZE };
     animal(K9_TAG, hitAnimal(rayCapsule, origin, rd, DOG[dogStance(mode)], place));
   };
   if (animals)
