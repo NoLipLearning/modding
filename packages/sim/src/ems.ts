@@ -43,6 +43,7 @@ import {
   AT_BACK,
   follow,
   getOut,
+  hopping,
   isMoving,
   loadUp,
   ride,
@@ -54,7 +55,7 @@ import {
 } from './emsVan';
 import { radio } from './mission';
 import { AMBULANCE_HALF, carPoint, clearOfPeople, newCar, outOf } from './vehicle';
-import { type Frame, type Vehicle, type World } from './types';
+import { DT, type Frame, type Vehicle, type World } from './types';
 
 /**
  * E.M.S.: calling for it on the radio (or starting first aid, which asks for it) sends an ambulance. It
@@ -128,7 +129,8 @@ export type EmsCall = {
   part: number;
   partAt: number;
   /** Where the patient and the two of them were as they took hold. */
-  lift: { from: Vec3; a: Vec3; b: Vec3 } | null;
+  /** `was`: how the patient lay until then, if that has to be straightened out. */
+  lift: { from: Vec3; a: Vec3; b: Vec3; was?: { yaw: number; pose: number[] } } | null;
   /** Medic 1 has the stretcher out. */
   out: boolean;
   /** Told the officer the door is locked. */
@@ -247,8 +249,10 @@ export function updateEms(world: World): void {
       break;
   }
   const was = e.medics[1] && { pos: { ...e.medics[1].pos }, yaw: e.medics[1].yaw };
+  const were = e.medics.map((m) => ({ ...m.pos }));
   for (const m of e.medics)
-    if (m.seat) ride(world, car, m);
+    if (hopping(world, m)) continue;
+    else if (m.seat) ride(world, car, m);
     else if (!m.gone && !m.busy) animate(world, m, e.grip && m === e.medics[1]);
     else if (!m.gone && m.todo.length)
       settle(m, medicPose(m.act, world.t - m.since), m.act === 'cpr' ? 18 : 10);
@@ -263,7 +267,13 @@ export function updateEms(world: World): void {
   if (e.gurney.visible)
     e.medics.forEach((m, i) => {
       if (m.gone || m.seat || m.busy || (i === 1 && e.grip)) return;
-      if (m.act === 'walk' || m.act === 'stand' || m.act === 'drip') besideGurney(world, m, e.gurney);
+      if (m.act === 'walk' || m.act === 'stand' || m.act === 'drip') {
+        besideGurney(world, m, e.gurney);
+        // On top of their own walking it would be a leap.
+        const [dx, dz] = [m.pos.x - were[i]!.x, m.pos.z - were[i]!.z];
+        const over = Math.hypot(dx, dz) / (QUICK_STEP * DT);
+        if (over > 1 && !m.hop) m.pos = { x: were[i]!.x + dx / over, y: 0, z: were[i]!.z + dz / over };
+      }
     });
 }
 
@@ -305,8 +315,12 @@ function arrive(world: World, e: EmsCall): void {
     car.color = 0xeeeeea;
     world.cars.push(car);
     e.medics = [newMedic(car.pos, car.yaw), newMedic(car.pos, car.yaw)];
-    seat(car, e.medics[0]!, 'side');
-    seat(car, e.medics[1]!, 'wheel');
+    seat(world, car, e.medics[0]!, 'side');
+    seat(world, car, e.medics[1]!, 'wheel');
+    for (const m of e.medics) {
+      delete m.hop;
+      ride(world, car, m);
+    }
     setPhase(world, e, 'driving');
     return;
   }
@@ -343,8 +357,8 @@ function drive(world: World, e: EmsCall, car: Vehicle | undefined): void {
   car.speed = 0;
   delete car.crewed;
   e.base = carPoint(car, { x: 0, z: AT_BACK });
-  getOut(car, e.medics[0]!, -1);
-  getOut(car, e.medics[1]!, 1);
+  getOut(world, car, e.medics[0]!, -1);
+  getOut(world, car, e.medics[1]!, 1);
   onScene(world, e);
 }
 
@@ -521,6 +535,8 @@ function packUp(e: EmsCall, a: Medic): void {
 
 // ---------------------------------------------------------------- onto the stretcher
 
+/** Nobody on the crew sidesteps faster than this (m/s). */
+const QUICK_STEP = 3.6;
 /** Seconds: take hold, up, across, down. */
 const HOLD_S = 0.8;
 const UP_S = 0.75;
@@ -557,10 +573,17 @@ function load(world: World, e: EmsCall, car: Vehicle | undefined): void {
       const from = { ...patientPos(world, e.patient) };
       // Off the ground and straightened out.
       const d = suspectOf(world, e.patient);
+      const flat = suspectOf(world, e.patient) ?? civOf(world, e.patient);
+      const limp = !!d?.ragdoll || !!world.bodies?.[e.patient!]?.rd;
       if (d) d.ragdoll = null;
       else clearPerson(world, e.patient!);
       e.held = true;
-      e.lift = { from: { ...from, y: 0 }, a: { ...a.pos }, b: { ...b.pos } };
+      e.lift = {
+        from: { ...from, y: 0 },
+        a: { ...a.pos },
+        b: { ...b.pos },
+        ...(flat && !limp && flat.pose[1]! < 0.4 ? { was: { yaw: flat.yaw, pose: flat.pose.slice() } } : {}),
+      };
       medicSay(world, 'On the cot. On three. One, two, three.');
       next();
       return;
@@ -572,8 +595,13 @@ function load(world: World, e: EmsCall, car: Vehicle | undefined): void {
       const down = ease((t - HOLD_S - UP_S - ACROSS_S) / DOWN_S);
       const [dx, dz] = [(g.pos.x - l.from.x) * over, (g.pos.z - l.from.z) * over];
       const h = HELD_AT * up + (g.deck - HELD_AT) * down;
-      const yaw = wrapAngle(g.yaw + Math.PI);
-      layOn(world, e.patient!, { x: l.from.x + dx, y: 0, z: l.from.z + dz }, h, yaw, mix(ON_COT, CARRIED, up * (1 - down))); // prettier-ignore
+      const cot = wrapAngle(g.yaw + Math.PI);
+      const held = mix(ON_COT, CARRIED, up * (1 - down));
+      // Sat up or lying crooked until now: they are straightened out while the two take hold.
+      const set = l.was ? ease(t / HOLD_S) : 1;
+      const yaw = l.was ? wrapAngle(l.was.yaw + wrapAngle(cot - l.was.yaw) * set) : cot;
+      const pose = l.was && set < 1 ? mix(l.was.pose, held, set) : held;
+      layOn(world, e.patient!, { x: l.from.x + dx, y: 0, z: l.from.z + dz }, h, yaw, pose);
       for (const [m, at] of [
         [a, l.a],
         [b, l.b],
@@ -655,9 +683,16 @@ function walkOff(world: World, e: EmsCall): void {
   // From an ambulance that isn't there any more, it is the way they would have come without one.
   const out = e.onFoot ? e.base : walkInPoint(world);
   const [a, b] = e.medics as [Medic, Medic];
-  if (!a.gone && !a.seat && goTo(world, a, out, null, 40)) a.gone = true;
-  if (!b.gone && !b.seat && !goTo(world, b, out, null, 40)) return;
-  if (!a.gone && !a.seat) return;
+  // Held up on the way (by each other, in a narrow hall), they have another go at it.
+  const late = world.t - e.since > 45;
+  const there = (m: Medic) => {
+    if (!goTo(world, m, out, null, 40)) return late;
+    if (dist2d(m.pos, out) > 1) delete m.goal;
+    return late || !!m.goal;
+  };
+  if (!a.gone && !a.seat && there(a)) a.gone = true;
+  if (!b.gone && !b.seat && !there(b)) return;
+  if (!a.gone && !a.seat && !late) return;
   tookThem(world, e);
   e.gurney.visible = false;
   for (const m of e.medics) m.gone = true;
@@ -789,6 +824,8 @@ function helpPartner(world: World, e: EmsCall, car: Vehicle | undefined): void {
   // Straight back out of the ambulance.
   if (car && (m.seat || m.up)) {
     delete m.seat;
+    delete m.hop;
+    delete m.out;
     delete m.climbFrom;
     m.pos = carPoint(car, ASIDE);
   }
@@ -859,6 +896,8 @@ export function letGoOfAll(world: World, m: Medic): void {
   const car = world.cars.find((c) => c.id === AMBULANCE);
   if (m.up && car && !m.down) m.pos = carPoint(car, ASIDE);
   delete m.up;
+  delete m.hop;
+  delete m.out;
   delete m.climbFrom;
   delete m.goal;
   m.path = [];
