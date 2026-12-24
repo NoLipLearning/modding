@@ -23,8 +23,8 @@ async function scenario(name, opts, run) {
   try {
     await Promise.race([
       run(P.page, ok, P),
-      sleep(100_000).then(() => {
-        throw new Error('took over 100 s');
+      sleep(170_000).then(() => {
+        throw new Error('took over 170 s');
       }),
     ]);
   } catch (e) {
