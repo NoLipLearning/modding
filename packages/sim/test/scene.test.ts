@@ -448,14 +448,15 @@ describe('scenes in ordinary calls', () => {
       }),
     ]);
     for (const [driverMode, acts] of [
-      ['fight', true],
-      ['flee', true],
-      ['comply', false],
+      ['fight', 'broken'],
+      ['flee', 'over'],
+      ['comply', undefined],
     ] as const) {
       const w = at(inc, 3, { driverMode });
       beside(w);
       run(w, 110, () => !!how(w));
-      expect(how(w), driverMode).toBe(acts ? 'broken' : undefined);
+      expect(how(w), driverMode).toBe(acts);
+      if (driverMode === 'flee') expect(w.driver.state).toBe('flee');
     }
   });
 

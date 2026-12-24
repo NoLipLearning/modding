@@ -1,3 +1,4 @@
+import { FALLS, dropPerson, type Blow } from '../bodies';
 import {
   LIMP_PACE,
   limpPose,
@@ -146,6 +147,13 @@ function frightened(world: World, c: Civilian): boolean {
     dist2d(c.pos, d.pos) < 10 &&
     lineOfSight(world, above(world, c.pos, 1.5), above(world, d.pos, 1.3))
   );
+}
+
+/** On hands and knees again after being knocked flat: whatever they were up to, now they are scared. */
+export function civUp(world: World, c: Civilian): void {
+  delete c.fighter;
+  setState(world, c, 'idle');
+  onScared(world, c);
 }
 
 function onScared(world: World, c: Civilian): void {
@@ -389,12 +397,21 @@ export function damageCivilian(
   dmg: number,
   by: 'officer' | 'driver',
   weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+  blow?: Blow,
 ): void {
   c.hp -= dmg;
   const dead = c.hp <= 0;
   c.path = [];
   c.goal = null;
   c.phoneOut = false;
+  // Winded or stung, not wounded: they get up again. A rioter is out of it either way.
+  if (weapon !== 'taser')
+    dropPerson(world, c.id, FALLS[weapon], {
+      zone,
+      blow,
+      dead,
+      up: weapon !== 'pistol' && !dead && !world.horde,
+    });
   setState(world, c, 'down');
   if (weapon === 'taser') c.tased = tasedNow(world, c.pos, c.yaw, c.pose);
   else delete c.tased;

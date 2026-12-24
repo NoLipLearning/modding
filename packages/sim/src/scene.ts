@@ -685,6 +685,8 @@ export function sceneKeys<T extends { command?: string; ask?: string }>(world: W
     choose(world, same);
     return rest as T;
   }
+  // Said something of his own: nobody was left standing there without an answer.
+  if (group !== 'radio' && s.forkAt >= 0) s.forkAt = world.t;
   if (group === 'radio') return s.forkAt >= 0 ? keys : (rest as T);
   // Cuffing and searching are done with the hands: they stop the scene when they happen.
   if (group === 'restrain') return keys;
@@ -1114,6 +1116,19 @@ export function updateScene(world: World): void {
     return;
   }
   if (walkedOff(world, def) || crowded(world, def)) return;
+  const d = world.driver;
+  if (
+    fedUp(world) &&
+    d.intent === 'flee' &&
+    d.state === 'standing' &&
+    !d.fledOnce &&
+    !d.slump &&
+    (def.with ?? 'driver') === 'driver'
+  ) {
+    // The officer just stands there: he takes his chance.
+    s.at = world.t + act(world, 'run');
+    return;
+  }
   if (s.jump !== undefined && (world.floor.now.talk?.until ?? 0) <= world.t) {
     go(world, s.jump);
     delete s.jump;

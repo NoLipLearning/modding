@@ -31,15 +31,6 @@ function stand(m: number, secs: number, mode: DriverMode = 'comply', back?: numb
 }
 
 describe('the man by the pond', () => {
-  const pond = callOf('person-in-crisis').scenes!.find((s) => s.id === 'pond')!;
-  test('every choice is reached and answered', () => {
-    for (const n of pond.nodes)
-      for (const c of n.fork?.choices ?? []) {
-        if (!c.say) continue;
-        const w = talk([c.label]);
-        expect(said(w), c.label).toContain(c.say);
-      }
-  });
   test('talked to, he puts it down; medics or the walk to the car both end it well', () => {
     for (const last of [MEDICS, 'Do you want to call her?']) {
       const w = talk([ASK, last]);

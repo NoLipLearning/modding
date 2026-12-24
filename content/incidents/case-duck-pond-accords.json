@@ -406,7 +406,44 @@
               "who": "jogger",
               "say": "It's a family matter. He's having a, it's a swim.",
               "acting": "forcedSmile, confused@having a, roll@having a"
-            },
+            }
+          ],
+          "next": "nothing_3"
+        },
+        {
+          "id": "nothing_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Whose family?",
+                "say": "Whose family?",
+                "acting": "jogger:embarrassed, driver:defiant",
+                "next": "nothing_3a"
+              },
+              {
+                "label": "Why's he in the pond?",
+                "say": "Why's he in the pond?",
+                "acting": "jogger:embarrassed, driver:defiant",
+                "next": "nothing_3z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nothing_3a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "The Mayor's.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "nothing_3z"
+        },
+        {
+          "id": "nothing_3z",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -428,7 +465,55 @@
               "who": "driver",
               "say": "Get away from the edge! That's his side! Everybody on that side, back up!",
               "acting": "alarmed, wave, yelling@back up"
-            },
+            }
+          ],
+          "next": "left_1"
+        },
+        {
+          "id": "left_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Whose side?",
+                "say": "Whose side?",
+                "acting": "jogger:exhausted, driver:panicked",
+                "next": "left_1a"
+              },
+              {
+                "label": "I'm not on anybody's side",
+                "say": "I'm not on anybody's side",
+                "acting": "jogger:exhausted, driver:defiant",
+                "next": "left_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "left_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The duck's!",
+              "acting": "defiant"
+            }
+          ],
+          "next": "left_1z"
+        },
+        {
+          "id": "left_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Everybody's on a side!",
+              "acting": "defiant"
+            }
+          ],
+          "next": "camera"
+        },
+        {
+          "id": "left_1z",
+          "steps": [
             {
               "who": "jogger",
               "say": "Nobody's on that side, Kevin.",
@@ -456,7 +541,44 @@
               "who": "driver",
               "say": "I've got demands! I wrote them down! They're on the bag!",
               "acting": "bragging, point"
-            },
+            }
+          ],
+          "next": "demands_2"
+        },
+        {
+          "id": "demands_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Read me the first one",
+                "say": "Read me the first one",
+                "acting": "jogger:embarrassed, driver:defiant",
+                "next": "demands_2z"
+              },
+              {
+                "label": "It's kind of dark for that, sir",
+                "say": "It's kind of dark for that, sir",
+                "acting": "jogger:embarrassed, driver:defiant",
+                "next": "demands_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "demands_2b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Then use your flashlight!",
+              "acting": "defiant"
+            }
+          ],
+          "next": "demands_2z"
+        },
+        {
+          "id": "demands_2z",
+          "steps": [
             {
               "who": "jogger",
               "say": "Kevin, we talked about the word demands.",
@@ -486,17 +608,72 @@
               "who": "jogger",
               "say": "Is that on?",
               "acting": "suspicious, leanIn"
-            },
+            }
+          ],
+          "next": "camera_2"
+        },
+        {
+          "id": "camera_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is what on?",
+                "say": "Is what on?",
+                "acting": "jogger:dreading",
+                "next": "camera_3"
+              },
+              {
+                "label": "It's always on",
+                "say": "It's always on",
+                "acting": "jogger:pleading, driver:defiant",
+                "next": "camera_2a"
+              },
+              {
+                "label": "Why, what'd you do?",
+                "say": "Why, what'd you do?",
+                "acting": "jogger:alarmed, driver:defiant",
+                "next": "camera_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "camera_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Is what on?",
-              "acting": "jogger:dreading"
-            },
+              "who": "jogger",
+              "say": "Could it be, is there a setting where it's less on?",
+              "acting": "pleading"
+            }
+          ],
+          "next": "camera_4"
+        },
+        {
+          "id": "camera_2b",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "Me? Nothing. I drive the car.",
+              "acting": "innocent"
+            }
+          ],
+          "next": "camera_4"
+        },
+        {
+          "id": "camera_3",
+          "steps": [
             {
               "who": "jogger",
               "say": "The camera. Could it be off? Could it be, is there a setting where it's less on?",
               "acting": "nervousLaugh, bargaining@Could it be, pinch@less on"
-            },
+            }
+          ],
+          "next": "camera_4"
+        },
+        {
+          "id": "camera_4",
+          "steps": [
             {
               "who": "driver",
               "say": "It's on? Good! Good! My name's Kevin Lund! I'm the Mayor's brother-in-law!",
@@ -543,12 +720,44 @@
               "who": "jogger",
               "say": "The Mayor would really appreciate it.",
               "acting": "forcedSmile, cock"
-            },
+            }
+          ],
+          "next": "cant_1"
+        },
+        {
+          "id": "cant_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I can't do that",
+                "say": "I can't do that.",
+                "acting": "jogger:disappointed",
+                "next": "cant_2"
+              },
+              {
+                "label": "Who are you, exactly?",
+                "say": "Who are you, exactly?",
+                "acting": "jogger:embarrassed, driver:defiant",
+                "next": "cant_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cant_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "I can't do that.",
-              "acting": "jogger:disappointed"
-            },
+              "who": "jogger",
+              "say": "I'm with the Mayor's office. I do his calendar.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "cant_2"
+        },
+        {
+          "id": "cant_2",
+          "steps": [
             {
               "who": "jogger",
               "say": "Do you like golf? Do you golf at all?",
@@ -569,12 +778,50 @@
               "who": "driver",
               "say": "No!",
               "acting": "stubborn, shake"
-            },
+            }
+          ],
+          "next": "come_1"
+        },
+        {
+          "id": "come_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's cold, man",
+                "say": "It's cold, man.",
+                "acting": "driver:defiant",
+                "next": "come_2"
+              },
+              {
+                "label": "Can you even swim?",
+                "say": "Can you even swim?",
+                "acting": "driver:defiant",
+                "next": "come_1a"
+              },
+              {
+                "label": "Your lips are blue, Kevin",
+                "say": "Your lips are blue, Kevin",
+                "acting": "driver:defiant",
+                "next": "come_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "come_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "It's cold, man.",
-              "acting": "driver:defiant"
-            },
+              "who": "driver",
+              "say": "It's up to my waist!",
+              "acting": "defiant"
+            }
+          ],
+          "next": "come_2"
+        },
+        {
+          "id": "come_2",
+          "steps": [
             {
               "who": "driver",
               "say": "I can't feel it! I can't feel anything from here down!",
@@ -597,17 +844,50 @@
               "who": "driver",
               "say": "They took his goddamn ramp!",
               "acting": "fuming, chokingUp@ramp, point"
-            },
-            {
-              "who": "officer",
-              "say": "Whose ramp?",
-              "acting": "driver:hurt"
-            },
+            }
+          ],
+          "next": "what_2"
+        },
+        {
+          "id": "what_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Whose ramp?",
+                "say": "Whose ramp?",
+                "acting": "driver:hurt",
+                "next": "what_3"
+              },
+              {
+                "label": "What ramp?",
+                "say": "What ramp?",
+                "acting": "driver:defiant, jogger:exhausted",
+                "next": "what_3"
+              },
+              {
+                "label": "They took it when?",
+                "say": "They took it when?",
+                "acting": "driver:defiant",
+                "next": "what_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "what_3",
+          "steps": [
             {
               "who": "jogger",
               "say": "It's a board. It was a piece of a board.",
               "acting": "exhausted, pinch@piece"
-            },
+            }
+          ],
+          "next": "what_4"
+        },
+        {
+          "id": "what_4",
+          "steps": [
             {
               "who": "driver",
               "say": "It was a ramp! I built it! I sanded it! They came out Monday with a truck, and two guys, and a clipboard, and they said it's not up to code! For a duck!",
@@ -654,12 +934,67 @@
             },
             {
               "wait": 2
+            }
+          ],
+          "next": "duck_3"
+        },
+        {
+          "id": "duck_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay",
+                "say": "Okay.",
+                "acting": "driver:chokingUp",
+                "next": "duck_4"
+              },
+              {
+                "label": "What happened to his foot?",
+                "say": "What happened to his foot?",
+                "acting": "driver:stubborn",
+                "next": "duck_3a"
+              },
+              {
+                "label": "That's a lot of yelling for a duck",
+                "say": "That's a lot of yelling for a duck",
+                "acting": "driver:furious",
+                "next": "duck_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "duck_3a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He came that way!",
+              "acting": "stubborn"
             },
             {
-              "who": "officer",
-              "say": "Okay.",
-              "acting": "driver:chokingUp"
+              "wait": 1
+            }
+          ],
+          "next": "duck_4"
+        },
+        {
+          "id": "duck_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He can't yell!",
+              "acting": "furious"
             },
+            {
+              "wait": 1
+            }
+          ],
+          "next": "duck_4"
+        },
+        {
+          "id": "duck_4",
+          "steps": [
             {
               "who": "jogger",
               "say": "I've explained to him there are other ponds.",
@@ -680,7 +1015,44 @@
               "who": "driver",
               "say": "One! Leave the ramp! Two! No more bread, it's bad for them, nobody knows that! Three, I can't read three, it got wet!",
               "acting": "proud, count@One!, count@Two!, judgmental@nobody knows, confused@Three"
-            },
+            }
+          ],
+          "next": "bag_1"
+        },
+        {
+          "id": "bag_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's three?",
+                "say": "What's three?",
+                "acting": "jogger:embarrassed, driver:furious",
+                "next": "bag_1z"
+              },
+              {
+                "label": "That's two",
+                "say": "That's two",
+                "acting": "jogger:embarrassed, driver:furious",
+                "next": "bag_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bag_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's three! There's one you can't see!",
+              "acting": "furious"
+            }
+          ],
+          "next": "bag_1z"
+        },
+        {
+          "id": "bag_1z",
+          "steps": [
             {
               "who": "jogger",
               "say": "Three was an apology.",
@@ -706,7 +1078,44 @@
               "who": "jogger",
               "say": "He's had a long week.",
               "acting": "forcedSmile, slowNod"
-            },
+            }
+          ],
+          "next": "drunk_2"
+        },
+        {
+          "id": "drunk_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How long a week?",
+                "say": "How long a week?",
+                "acting": "jogger:exhausted, driver:defiant",
+                "next": "drunk_2a"
+              },
+              {
+                "label": "Before the pond, or after?",
+                "say": "Before the pond, or after?",
+                "acting": "driver:defiant",
+                "next": "drunk_2z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "drunk_2a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "It started Monday. With the truck.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "drunk_2z"
+        },
+        {
+          "id": "drunk_2z",
+          "steps": [
             {
               "who": "driver",
               "say": "I had a box of wine! It's not about the wine! The wine was after!",
@@ -717,17 +1126,55 @@
         },
         {
           "id": "mayor",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you talk to the Mayor about it?",
+                "say": "Did you talk to the Mayor about it?",
+                "acting": "driver:resentful",
+                "next": "mayor_1"
+              },
+              {
+                "label": "The Mayor's scared of ducks?",
+                "say": "The Mayor's scared of ducks?",
+                "acting": "driver:furious, jogger:alarmed",
+                "next": "mayor_0a"
+              },
+              {
+                "label": "You two get along?",
+                "say": "You two get along?",
+                "acting": "driver:furious, jogger:alarmed",
+                "next": "mayor_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "mayor_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Did you talk to the Mayor about it?",
-              "acting": "driver:resentful"
-            },
+              "who": "driver",
+              "say": "One bit him! At a parade! And I told him Sunday, about the foot, and he laughed! He's got a mouthful of my sister's lasagna, and he's laughing!",
+              "acting": "furious"
+            }
+          ],
+          "next": "mayor_2"
+        },
+        {
+          "id": "mayor_1",
+          "steps": [
             {
               "who": "driver",
               "say": "I told him Sunday! I told him at the table! I told him all about it, about the foot, and he laughed! He's got a mouthful of my sister's lasagna, and he's laughing!",
               "acting": "hurt, count@Sunday, devastated@laughed, disgusted@lasagna, fuming@he's laughing"
-            },
+            }
+          ],
+          "next": "mayor_2"
+        },
+        {
+          "id": "mayor_2",
+          "steps": [
             {
               "who": "jogger",
               "say": "He was laughing at something else.",
@@ -778,12 +1225,65 @@
               "who": "jogger",
               "say": "It'd have to go through Parks.",
               "acting": "evasive, roll"
+            }
+          ],
+          "next": "fix_1"
+        },
+        {
+          "id": "fix_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Can you call Parks?",
+                "say": "Can you call Parks?",
+                "acting": "jogger:caught",
+                "next": "fix_2"
+              },
+              {
+                "label": "Who runs Parks?",
+                "say": "Who runs Parks?",
+                "acting": "jogger:caught, driver:furious",
+                "next": "fix_1a"
+              },
+              {
+                "label": "It's a board, man. Just put it back",
+                "say": "It's a board, man. Just put it back",
+                "acting": "jogger:caught, driver:furious",
+                "next": "fix_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "fix_1a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "The Mayor's cousin.",
+              "acting": "caught"
             },
             {
               "who": "officer",
-              "say": "Can you call Parks?",
-              "acting": "jogger:caught"
-            },
+              "say": "Can you call him?"
+            }
+          ],
+          "next": "fix_2"
+        },
+        {
+          "id": "fix_1b",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "You'd think that.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "fix_2"
+        },
+        {
+          "id": "fix_2",
+          "steps": [
             {
               "who": "jogger",
               "say": "I can call them. I don't know that they'd, it's a duck.",
@@ -793,12 +1293,44 @@
               "who": "driver",
               "say": "Say that to him! Say it to his face!",
               "acting": "offended, point, chop@his face"
-            },
+            }
+          ],
+          "next": "fix_4"
+        },
+        {
+          "id": "fix_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Just call them, please",
+                "say": "Just call them, please.",
+                "acting": "jogger:sulking",
+                "next": "fix_5"
+              },
+              {
+                "label": "You call, or I put it back myself",
+                "say": "You call, or I put it back myself",
+                "acting": "jogger:alarmed, driver:hopeful",
+                "next": "fix_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "fix_4a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Just call them, please.",
-              "acting": "jogger:sulking"
-            },
+              "who": "jogger",
+              "say": "Okay. Okay, I'm calling.",
+              "acting": "alarmed"
+            }
+          ],
+          "next": "fix_5"
+        },
+        {
+          "id": "fix_5",
+          "steps": [
             {
               "wait": 3
             },
@@ -823,12 +1355,39 @@
               "who": "driver",
               "say": "What?",
               "acting": "confused"
-            },
-            {
-              "who": "officer",
-              "say": "You're blocking the ramp.",
-              "acting": "driver:caught"
-            },
+            }
+          ],
+          "next": "stuck_1"
+        },
+        {
+          "id": "stuck_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You're blocking the ramp",
+                "say": "You're blocking the ramp.",
+                "acting": "driver:caught",
+                "next": "stuck_2"
+              },
+              {
+                "label": "Look behind you",
+                "say": "Look behind you",
+                "acting": "driver:embarrassed",
+                "next": "stuck_2"
+              },
+              {
+                "label": "He's trying to get to the ramp",
+                "say": "He's trying to get to the ramp",
+                "acting": "driver:embarrassed",
+                "next": "stuck_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stuck_2",
+          "steps": [
             {
               "wait": 3
             },
@@ -857,12 +1416,69 @@
               "who": "jogger",
               "say": "Please don't go in. That's two people in the pond.",
               "acting": "begging, whoa"
+            }
+          ],
+          "next": "order_2"
+        },
+        {
+          "id": "order_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Nobody's touching the board. Come here",
+                "say": "Kevin. Come here. I'm not touching the board. Nobody's touching the board.",
+                "acting": "driver:suspicious",
+                "next": "order_3"
+              },
+              {
+                "label": "I'm not going in there, Kevin",
+                "say": "I'm not going in there, Kevin",
+                "acting": "driver:hopeful",
+                "next": "order_2a"
+              },
+              {
+                "label": "Do you want me to get the net?",
+                "say": "Do you want me to get the net?",
+                "acting": "driver:alarmed",
+                "next": "order_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "order_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Smart!",
+              "acting": "defiant"
             },
             {
               "who": "officer",
-              "say": "Kevin. Come here. I'm not touching the board. Nobody's touching the board.",
-              "acting": "driver:suspicious"
+              "say": "Nobody's gonna touch the board. Come on out."
+            }
+          ],
+          "next": "order_3"
+        },
+        {
+          "id": "order_2b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "There's a net?",
+              "acting": "alarmed"
             },
+            {
+              "who": "officer",
+              "say": "Come here. Nobody's touching the board."
+            }
+          ],
+          "next": "order_3"
+        },
+        {
+          "id": "order_3",
+          "steps": [
             {
               "who": "driver",
               "say": "You promise?",
@@ -911,19 +1527,52 @@
               "who": "driver",
               "say": "I don't want your coat! I want a bench, too! Put the bench back on there!",
               "acting": "stubborn, proud@bench, chop@bench, jogger:exhausted"
-            },
-            {
-              "who": "officer",
-              "say": "Where are your clothes?",
-              "acting": "driver:innocent, jogger:dreading"
-            },
+            }
+          ],
+          "next": "out_7"
+        },
+        {
+          "id": "out_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where are your clothes?",
+                "say": "Where are your clothes?",
+                "acting": "driver:innocent, jogger:dreading",
+                "next": "out_8"
+              },
+              {
+                "label": "You're not wearing pants, Kevin",
+                "say": "You're not wearing pants, Kevin",
+                "acting": "driver:embarrassed",
+                "next": "out_9"
+              },
+              {
+                "label": "What happened to your pants?",
+                "say": "What happened to your pants?",
+                "acting": "driver:embarrassed",
+                "next": "out_8"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out_8",
+          "steps": [
             {
               "act": {
                 "who": "driver",
                 "do": "point",
                 "to": "jeans"
               }
-            },
+            }
+          ],
+          "next": "out_9"
+        },
+        {
+          "id": "out_9",
+          "steps": [
             {
               "who": "driver",
               "say": "They're using them.",
@@ -981,7 +1630,33 @@
               "who": "jogger",
               "say": "Can he? Is that a permit?",
               "acting": "confused, cock"
-            },
+            }
+          ],
+          "next": "deal_5"
+        },
+        {
+          "id": "deal_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "He's looking at the ramp",
+                "say": "He's looking at the ramp",
+                "acting": "driver:grateful, driver:whispering",
+                "next": "deal_5z"
+              },
+              {
+                "label": "Can he even use it?",
+                "say": "Can he even use it?",
+                "acting": "driver:hopeful, driver:whispering",
+                "next": "deal_5z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "deal_5z",
+          "steps": [
             {
               "wait": 2
             },
@@ -1018,23 +1693,82 @@
               "who": "driver",
               "say": "It occurred! I'm soaking wet!",
               "acting": "defiant, self"
+            }
+          ],
+          "next": "aide_2"
+        },
+        {
+          "id": "aide_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. So take him home",
+                "say": "Okay. So take him home.",
+                "acting": "jogger:stunned",
+                "next": "aide_3"
+              },
+              {
+                "label": "It's all on the camera",
+                "say": "It's all on the camera",
+                "acting": "jogger:devastated",
+                "next": "aide_2a"
+              },
+              {
+                "label": "Get him some dry socks",
+                "say": "Get him some dry socks",
+                "acting": "jogger:exhausted, driver:hopeful",
+                "next": "aide_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "aide_2a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "All of it?",
+              "acting": "devastated"
             },
             {
               "who": "officer",
-              "say": "Okay. So take him home.",
-              "acting": "jogger:stunned"
-            },
+              "say": "Take him home, sir."
+            }
+          ],
+          "next": "aide_3"
+        },
+        {
+          "id": "aide_2b",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "From where?",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "aide_4"
+        },
+        {
+          "id": "aide_3",
+          "steps": [
             {
               "who": "jogger",
               "say": "In my car?",
               "acting": "disgusted, scan"
-            },
+            }
+          ],
+          "next": "aide_4"
+        },
+        {
+          "id": "aide_4",
+          "steps": [
             {
               "wait": 2
             },
             {
               "who": "driver",
-              "say": "Has it got the heated seats?",
+              "say": "Does your car have the heated seats?",
               "acting": "hopeful, cock"
             }
           ],
@@ -1053,12 +1787,50 @@
               "who": "driver",
               "say": "Yes! Yes! Put it on the record!",
               "acting": "proud, clap, chinUp"
-            },
+            }
+          ],
+          "next": "arrest_2"
+        },
+        {
+          "id": "arrest_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Turn around",
+                "say": "Turn around.",
+                "acting": "driver:proud",
+                "next": "arrest_3"
+              },
+              {
+                "label": "You sure you want this?",
+                "say": "You sure you want this?",
+                "acting": "driver:defiant",
+                "next": "arrest_2a"
+              },
+              {
+                "label": "Watch your step, it's mud",
+                "say": "Watch your step, it's mud",
+                "acting": "driver:proud",
+                "next": "arrest_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arrest_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Turn around.",
-              "acting": "driver:proud"
-            },
+              "who": "driver",
+              "say": "I've never been more sure!",
+              "acting": "proud"
+            }
+          ],
+          "next": "arrest_3"
+        },
+        {
+          "id": "arrest_3",
+          "steps": [
             {
               "who": "driver",
               "say": "Spell it right! It's Lund! L, U, N, D! Like the pond, but it's not!",

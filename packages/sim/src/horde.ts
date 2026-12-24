@@ -1,3 +1,4 @@
+import { clearPerson } from './bodies';
 import { setOff, strideAmount, strideRate, swing } from './gait';
 import { castFor } from './cast';
 import { damp, dist2d, wrapAngle, type Vec3 } from '@ci/shared';
@@ -531,6 +532,7 @@ export function offFacing(o: Officer, at: Vec3): number {
 }
 
 function clearBody(world: World, c: Civilian): void {
+  clearPerson(world, c.id);
   c.state = 'gone';
   c.pos = { x: c.pos.x, y: -200, z: c.pos.z };
   delete c.fighter;

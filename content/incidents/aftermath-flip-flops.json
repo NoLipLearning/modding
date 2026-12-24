@@ -490,17 +490,66 @@
         },
         {
           "id": "openA",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hey! Don't do it! Don't run!",
+                "say": "Hey! Don't do it! Don't run!",
+                "acting": "driver:caught, driver:flinch",
+                "next": "openA_1"
+              },
+              {
+                "label": "Go ahead. Look where you're standing",
+                "say": "Go ahead. Look where you're standing",
+                "acting": "driver:evasive",
+                "next": "openA_0a"
+              },
+              {
+                "label": "I'm too tired for this, man",
+                "say": "I'm too tired for this, man",
+                "acting": "driver:defiant",
+                "next": "openA_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "openA_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Hey! Don't do it! Don't run!",
-              "acting": "driver:caught, driver:flinch"
-            },
+              "who": "driver",
+              "say": "I'm not going anywhere!",
+              "acting": "evasive"
+            }
+          ],
+          "next": "openA_2"
+        },
+        {
+          "id": "openA_0b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Then go home!",
+              "acting": "defiant"
+            }
+          ],
+          "next": "openA_2"
+        },
+        {
+          "id": "openA_1",
+          "steps": [
             {
               "who": "driver",
               "say": "I'm not running!",
               "acting": "innocent, whoa"
-            },
+            }
+          ],
+          "next": "openA_2"
+        },
+        {
+          "id": "openA_2",
+          "steps": [
             {
               "who": "officer",
               "say": "You're about to run!",
@@ -521,12 +570,65 @@
               "who": "driver",
               "say": "Stay there! Stay right there!",
               "acting": "panicked, whoa"
+            }
+          ],
+          "next": "openB_1"
+        },
+        {
+          "id": "openB_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where are you gonna go, man?",
+                "say": "Where are you gonna go, man?",
+                "acting": "driver:evasive, driver:scan",
+                "next": "openB_2"
+              },
+              {
+                "label": "Can we not do this?",
+                "say": "Can we not do this?",
+                "acting": "driver:panicked",
+                "next": "openB_1a"
+              },
+              {
+                "label": "Fine. I'm staying here",
+                "say": "Fine. I'm staying here",
+                "acting": "driver:suspicious",
+                "next": "openB_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "openB_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You started it!",
+              "acting": "panicked"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "openB_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah?",
+              "acting": "suspicious"
             },
             {
               "who": "officer",
-              "say": "Where are you gonna go, man?",
-              "acting": "driver:evasive, driver:scan"
-            },
+              "say": "Yeah."
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "openB_2",
+          "steps": [
             {
               "who": "driver",
               "say": "That way!",
@@ -561,12 +663,50 @@
               "who": "unit14",
               "say": "Is he done?",
               "acting": "driver:hurt"
-            },
+            }
+          ],
+          "next": "go_5"
+        },
+        {
+          "id": "go_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Are you done?",
+                "say": "Are you done?",
+                "acting": "driver:hurt",
+                "next": "go_6"
+              },
+              {
+                "label": "You alright?",
+                "say": "You alright?",
+                "acting": "driver:hurt",
+                "next": "go_6"
+              },
+              {
+                "label": "That looked like it hurt",
+                "say": "That looked like it hurt",
+                "acting": "driver:hurt",
+                "next": "go_5b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "go_5b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Are you done?",
-              "acting": "driver:hurt"
-            },
+              "who": "driver",
+              "say": "You think?",
+              "acting": "furious"
+            }
+          ],
+          "next": "go_6"
+        },
+        {
+          "id": "go_6",
+          "steps": [
             {
               "who": "driver",
               "say": "Give me a second!",
@@ -606,11 +746,7 @@
                 "next": "shoe",
                 "acting": "driver:hurt"
               }
-            ],
-            "silence": {
-              "after": 7,
-              "next": "shoe"
-            }
+            ]
           }
         },
         {
@@ -620,12 +756,61 @@
               "who": "driver",
               "say": "On that?",
               "acting": "disbelief, pointDown"
-            },
+            }
+          ],
+          "next": "go_getontheground_1"
+        },
+        {
+          "id": "go_getontheground_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Get on the ground!",
+                "say": "Get on the ground!",
+                "acting": "driver:defiant",
+                "next": "go_getontheground_2"
+              },
+              {
+                "label": "Sit down, then",
+                "say": "Sit down, then",
+                "acting": "driver:wincing",
+                "next": "go_getontheground_1a"
+              },
+              {
+                "label": "Just quit moving",
+                "say": "Just quit moving",
+                "acting": "driver:wincing",
+                "next": "go_getontheground_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "go_getontheground_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Get on the ground!",
-              "acting": "driver:defiant"
-            },
+              "who": "driver",
+              "say": "Sit on what? It's all fucking glass!",
+              "acting": "wincing"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "go_getontheground_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I can't move! Look at my foot!",
+              "acting": "wincing"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "go_getontheground_2",
+          "steps": [
             {
               "who": "driver",
               "say": "You get on the ground! It's all fucking glass!",
@@ -666,14 +851,45 @@
         },
         {
           "id": "shoe",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Take your time",
+                "say": "Take your time",
+                "acting": "driver:ashamed",
+                "next": "shoe_0a"
+              },
+              {
+                "label": "You're crying",
+                "say": "You're crying",
+                "acting": "driver:defiant",
+                "next": "shoe_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "shoe_0a",
           "steps": [
             {
               "wait": 3
             },
             {
               "who": "driver",
-              "say": "Can you guys not look at me for a second?",
-              "acting": "embarrassed, facepalm, chokingUp@second"
+              "say": "Thank you.",
+              "acting": "ashamed"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "shoe_0b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's my eyes. There's glass in the air.",
+              "acting": "defiant"
             }
           ],
           "next": "ask"
@@ -685,12 +901,61 @@
               "who": "driver",
               "say": "Can somebody get my shoe?",
               "acting": "pleading, sheepish@shoe"
-            },
+            }
+          ],
+          "next": "ask_1"
+        },
+        {
+          "id": "ask_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What?",
+                "say": "What?",
+                "acting": "driver:embarrassed",
+                "next": "ask_2"
+              },
+              {
+                "label": "You ran on glass and you want a shoe?",
+                "say": "You ran on glass and you want a shoe?",
+                "acting": "driver:begging",
+                "next": "ask_1a"
+              },
+              {
+                "label": "Which one?",
+                "say": "Which one?",
+                "acting": "driver:irritated",
+                "next": "ask_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "What?",
-              "acting": "driver:embarrassed"
-            },
+              "who": "driver",
+              "say": "Now I want a shoe!",
+              "acting": "begging"
+            }
+          ],
+          "next": "ask_2"
+        },
+        {
+          "id": "ask_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The one I don't have on!",
+              "acting": "irritated"
+            }
+          ],
+          "next": "ask_2"
+        },
+        {
+          "id": "ask_2",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -724,11 +989,7 @@
                 "say": "You're not getting the shoe.",
                 "acting": "driver:devastated"
               }
-            ],
-            "silence": {
-              "after": 9,
-              "next": "no_ask"
-            }
+            ]
           }
         },
         {
@@ -753,12 +1014,58 @@
             },
             {
               "wait": 3
+            }
+          ],
+          "next": "ask_finehere_4"
+        },
+        {
+          "id": "ask_finehere_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Don't",
+                "say": "Don't.",
+                "acting": "driver:sheepish",
+                "next": "ask_finehere_5"
+              },
+              {
+                "label": "Don't even look over there",
+                "say": "Don't even look over there",
+                "acting": "driver:caught",
+                "next": "ask_finehere_5"
+              },
+              {
+                "label": "You wanna try again?",
+                "say": "You wanna try again?",
+                "acting": "driver:hurt",
+                "next": "ask_finehere_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_finehere_4b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No.",
+              "acting": "hurt"
             },
             {
-              "who": "officer",
-              "say": "Don't.",
-              "acting": "driver:sheepish"
+              "wait": 1
             },
+            {
+              "who": "driver",
+              "say": "Kind of.",
+              "acting": "caught"
+            }
+          ],
+          "next": "ask_finehere_8"
+        },
+        {
+          "id": "ask_finehere_5",
+          "steps": [
             {
               "who": "driver",
               "say": "I wasn't gonna.",
@@ -773,7 +1080,13 @@
               "who": "driver",
               "say": "I was thinking about it.",
               "acting": "sheepish, slowNod"
-            },
+            }
+          ],
+          "next": "ask_finehere_8"
+        },
+        {
+          "id": "ask_finehere_8",
+          "steps": [
             {
               "flag": "shoes"
             }
@@ -797,12 +1110,33 @@
               "who": "driver",
               "say": "See, everybody always says that!",
               "acting": "lightbulb, disbelief@everybody"
-            },
-            {
-              "who": "officer",
-              "say": "It was a taillight, man.",
-              "acting": "driver:confused, driver:stunned@taillight"
-            },
+            }
+          ],
+          "next": "ask_tellmewhyyoura_3"
+        },
+        {
+          "id": "ask_tellmewhyyoura_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It was a taillight, man",
+                "say": "It was a taillight, man.",
+                "acting": "driver:confused, driver:stunned@taillight",
+                "next": "ask_tellmewhyyoura_4"
+              },
+              {
+                "label": "You had a light out",
+                "say": "You had a light out",
+                "acting": "driver:disbelief",
+                "next": "ask_tellmewhyyoura_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_tellmewhyyoura_4",
+          "steps": [
             {
               "wait": 3
             },
@@ -821,17 +1155,72 @@
               "who": "driver",
               "say": "That's my shoe!",
               "acting": "devastated, point"
-            },
+            }
+          ],
+          "next": "no_1"
+        },
+        {
+          "id": "no_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's evidence",
+                "say": "It's evidence.",
+                "acting": "driver:offended",
+                "next": "no_2"
+              },
+              {
+                "label": "It's bagged already",
+                "say": "It's bagged already",
+                "acting": "driver:furious",
+                "next": "no_1a"
+              },
+              {
+                "label": "You left it behind",
+                "say": "You left it behind",
+                "acting": "driver:hurt",
+                "next": "no_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "no_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "It's evidence.",
-              "acting": "driver:offended"
-            },
+              "who": "driver",
+              "say": "Unbag it!",
+              "acting": "furious"
+            }
+          ],
+          "next": "no_3"
+        },
+        {
+          "id": "no_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I was in a hurry!",
+              "acting": "hurt"
+            }
+          ],
+          "next": "no_3"
+        },
+        {
+          "id": "no_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Of what?",
               "acting": "disbelief, openUp"
-            },
+            }
+          ],
+          "next": "no_3"
+        },
+        {
+          "id": "no_3",
+          "steps": [
             {
               "who": "unit14",
               "say": "It smells like shit, too.",
@@ -859,13 +1248,46 @@
               "say": "So that's why I ran! See? I had a reason!",
               "if": "var:record=suspended",
               "acting": "lightbulb, clap@See, proud@reason"
+            }
+          ],
+          "next": "rec_2"
+        },
+        {
+          "id": "rec_2",
+          "steps": [],
+          "branch": [
+            {
+              "if": "var:record=dui",
+              "next": "rec_2q"
             },
             {
-              "who": "officer",
-              "say": "Have you been drinking?",
-              "if": "var:record=dui",
-              "acting": "driver:innocent"
-            },
+              "next": "rec_3"
+            }
+          ]
+        },
+        {
+          "id": "rec_2q",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Have you been drinking?",
+                "say": "Have you been drinking?",
+                "acting": "driver:innocent",
+                "next": "rec_3"
+              },
+              {
+                "label": "You smell like a brewery",
+                "say": "You smell like a brewery",
+                "acting": "driver:sheepish",
+                "next": "rec_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rec_3",
+          "steps": [
             {
               "who": "driver",
               "say": "Yeah, but that's not why I fell. The glass is why.",
@@ -902,7 +1324,61 @@
               "who": "dispatch",
               "say": "Twelve, he's got a felony warrant. Aggravated assault. Use caution.",
               "acting": "driver:dreading"
-            },
+            }
+          ],
+          "next": "warrant_1"
+        },
+        {
+          "id": "warrant_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Stay down",
+                "say": "Stay down",
+                "acting": "driver:exhausted",
+                "next": "warrant_1z"
+              },
+              {
+                "label": "That's not a taillight",
+                "say": "That's not a taillight",
+                "acting": "driver:caught",
+                "next": "warrant_1b"
+              },
+              {
+                "label": "Go on, stand up slow",
+                "say": "Go on, stand up slow",
+                "acting": "driver:hurt",
+                "next": "warrant_1c"
+              }
+            ]
+          }
+        },
+        {
+          "id": "warrant_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No.",
+              "acting": "caught"
+            }
+          ],
+          "next": "warrant_1z"
+        },
+        {
+          "id": "warrant_1c",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I am standing up. This is me standing up.",
+              "acting": "hurt"
+            }
+          ],
+          "next": "warrant_1z"
+        },
+        {
+          "id": "warrant_1z",
+          "steps": [
             {
               "wait": 2
             },
@@ -989,17 +1465,75 @@
               "who": "driver",
               "say": "I need one to hold the car.",
               "acting": "pleading, point@car"
+            }
+          ],
+          "next": "decide_handsbehindyou_1"
+        },
+        {
+          "id": "decide_handsbehindyou_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'll hold you up",
+                "say": "I'll hold you up.",
+                "acting": "driver:suspicious",
+                "next": "decide_handsbehindyou_2"
+              },
+              {
+                "label": "You're not going to fall",
+                "say": "You're not going to fall",
+                "acting": "driver:wincing",
+                "next": "decide_handsbehindyou_1a"
+              },
+              {
+                "label": "Fourteen, grab his other side",
+                "say": "Fourteen, grab his other side",
+                "acting": "driver:embarrassed",
+                "next": "decide_handsbehindyou_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_handsbehindyou_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm on one foot, man!",
+              "acting": "wincing"
             },
             {
               "who": "officer",
-              "say": "I'll hold you up.",
-              "acting": "driver:suspicious"
-            },
+              "say": "I'll hold you up."
+            }
+          ],
+          "next": "decide_handsbehindyou_2"
+        },
+        {
+          "id": "decide_handsbehindyou_1b",
+          "steps": [
+            {
+              "who": "unit14",
+              "say": "I'm not touching the foot."
+            }
+          ],
+          "next": "decide_handsbehindyou_3"
+        },
+        {
+          "id": "decide_handsbehindyou_2",
+          "steps": [
             {
               "who": "driver",
               "say": "You got me?",
               "acting": "trembling, sheepish@got me"
-            },
+            }
+          ],
+          "next": "decide_handsbehindyou_3"
+        },
+        {
+          "id": "decide_handsbehindyou_3",
+          "steps": [
             {
               "who": "officer",
               "say": "I got you.",
@@ -1035,7 +1569,43 @@
               "who": "driver",
               "say": "How far'd I get?",
               "acting": "hopeful"
-            },
+            }
+          ],
+          "next": "decide_sitonthehoodle_5"
+        },
+        {
+          "id": "decide_sitonthehoodle_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Look at the footprints",
+                "acting": "driver:hopeful",
+                "next": "decide_sitonthehoodle_5z"
+              },
+              {
+                "label": "You want the real number?",
+                "say": "You want the real number?",
+                "acting": "driver:hopeful",
+                "next": "decide_sitonthehoodle_5b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "decide_sitonthehoodle_5b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah.",
+              "acting": "hopeful"
+            }
+          ],
+          "next": "decide_sitonthehoodle_5z"
+        },
+        {
+          "id": "decide_sitonthehoodle_5z",
+          "steps": [
             {
               "who": "unit14",
               "say": "Six steps.",
@@ -1070,17 +1640,6 @@
           ],
           "end": 3,
           "reason": "warned"
-        },
-        {
-          "id": "no_ask",
-          "steps": [
-            {
-              "who": "officer",
-              "say": "You're not getting the shoe.",
-              "acting": "driver:devastated"
-            }
-          ],
-          "next": "no"
         }
       ],
       "broken": {

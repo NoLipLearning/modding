@@ -1,6 +1,7 @@
 import { buildCatalog, carOnGround, dressSite, heightAt, type Level } from '@ci/shared';
 import { describe, expect, it } from 'vitest';
 import { createShift, createWorld, emptyInput, step, stepShift, type World } from '../src/index';
+import { dropPerson } from '../src/bodies';
 import { raycast } from '../src/raycast';
 import { contentFolder } from '../test/content';
 
@@ -110,6 +111,22 @@ describe('the little hills in town', () => {
     step(w, emptyInput(w));
     for (const p of [w.driver.pos, w.walkers.at(-1)!.pos, w.civilians[0]!.pos])
       expect(p.y).toBeCloseTo(heightAt(town, p.x, p.z), 3);
+  });
+
+  it('hold up the limp body of a bystander and of a passer-by', () => {
+    const w = make();
+    const at = () => ({ x: big.x + 0.5, y: big.h, z: big.z + 0.5 });
+    w.walkers = [{ pos: at(), yaw: 0 } as World['walkers'][number]];
+    w.civilians[0]!.pos = at();
+    step(w, emptyInput(w));
+    w.walkers[0]!.down = true;
+    w.civilians[0]!.state = 'down';
+    for (const id of ['walker:0', w.civilians[0]!.id]) dropPerson(w, id, 'shot');
+    for (let i = 0; i < 120; i++) step(w, emptyInput(w));
+    expect(Object.keys(w.bodies ?? {}).length).toBe(2);
+    for (const { rd } of Object.values(w.bodies!))
+      for (let i = 0; i < rd.pos.length; i += 3)
+        expect(rd.pos[i + 1]!).toBeGreaterThan(heightAt(town, rd.pos[i]!, rd.pos[i + 2]!) - 0.12);
   });
 
   it('the drone sets its ammo crate down on the slope, not inside the hill', () => {

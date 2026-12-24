@@ -664,7 +664,33 @@
               "who": "driver",
               "say": "Get up. Come on, get up, I barely touched you.",
               "acting": "disbelief, beckon@Come on, pinch@barely"
-            },
+            }
+          ],
+          "next": "up_1"
+        },
+        {
+          "id": "up_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hey! Knock it off!",
+                "say": "Hey! Knock it off!",
+                "acting": "driver:caught, otherMan:hurt",
+                "next": "up_1z"
+              },
+              {
+                "label": "Who hit who?",
+                "say": "Who hit who?",
+                "acting": "driver:caught, otherMan:hurt",
+                "next": "up_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "up_1z",
+          "steps": [
             {
               "who": "otherMan",
               "say": "You broke my fucking nose!",
@@ -688,7 +714,33 @@
           "steps": [
             {
               "wait": 2
-            },
+            }
+          ],
+          "next": "point_1"
+        },
+        {
+          "id": "point_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who called this in?",
+                "say": "Who called this in?",
+                "acting": "driver:listening",
+                "next": "point_1z"
+              },
+              {
+                "label": "What happened?",
+                "say": "What happened?",
+                "acting": "driver:defiant",
+                "next": "point_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "point_1z",
+          "steps": [
             {
               "act": {
                 "who": "bartender",
@@ -721,7 +773,48 @@
               "who": "driver",
               "say": "Hey, we're good. We're all good in here. He had a couple, and he fell, and we were just getting him, uh, we were actually on our way out.",
               "acting": "forcedSmile, whoa, pinch@a couple, evasive@getting him, thumb@our way out, otherMan:disbelief"
+            }
+          ],
+          "next": "door_1"
+        },
+        {
+          "id": "door_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "He fell?",
+                "say": "He fell?",
+                "acting": "driver:caught",
+                "next": "door_1z"
+              },
+              {
+                "label": "He fell on what?",
+                "say": "He fell on what?",
+                "acting": "driver:caught",
+                "next": "door_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "door_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "On, you know. My hand.",
+              "acting": "caught"
             },
+            {
+              "who": "otherMan",
+              "say": "He punched me!"
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "door_1z",
+          "steps": [
             {
               "who": "otherMan",
               "say": "I didn't fall.",
@@ -733,12 +826,60 @@
         },
         {
           "id": "main",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You. Come have a seat over here",
+                "say": "Okay, you. Come over here and have a seat for me. Not over there. Over here by me.",
+                "acting": "driver:sulking",
+                "next": "main_1"
+              },
+              {
+                "label": "You're bleeding. Who did that?",
+                "say": "You're bleeding. Who did that?",
+                "acting": "driver:defiant, otherMan:hurt",
+                "next": "main_0a"
+              },
+              {
+                "label": "Everybody shut up for a second",
+                "say": "Everybody shut up for a second",
+                "acting": "driver:defiant",
+                "next": "main_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Okay, you. Come over here and have a seat for me. Not over there. Over here by me.",
-              "acting": "driver:sulking"
+              "who": "otherMan",
+              "say": "Guess."
             },
+            {
+              "who": "officer",
+              "say": "Okay, you. Come over here and have a seat for me."
+            }
+          ],
+          "next": "main_1"
+        },
+        {
+          "id": "main_0b",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "patron2",
+              "say": "Is this gonna take long?"
+            }
+          ],
+          "next": "main_1"
+        },
+        {
+          "id": "main_1",
+          "steps": [
             {
               "who": "driver",
               "say": "I'm good. I'm fine right here.",
@@ -753,12 +894,44 @@
               "who": "driver",
               "say": "Ask him.",
               "acting": "sulking, thumb"
-            },
+            }
+          ],
+          "next": "main_4"
+        },
+        {
+          "id": "main_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'm talking to you. Have a seat",
+                "say": "I'm gonna talk to him in a minute. Right now I'm talking to you. Have a seat.",
+                "acting": "driver:bitingBack",
+                "next": "main_5"
+              },
+              {
+                "label": "He's bleeding everywhere",
+                "say": "He's bleeding everywhere",
+                "acting": "driver:defiant",
+                "next": "main_4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "main_4a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "I'm gonna talk to him in a minute. Right now I'm talking to you. Have a seat.",
-              "acting": "driver:bitingBack"
-            },
+              "who": "driver",
+              "say": "Good.",
+              "acting": "defiant"
+            }
+          ],
+          "next": "main_5"
+        },
+        {
+          "id": "main_5",
+          "steps": [
             {
               "who": "driver",
               "say": "No, ask him. Ask him where he was Saturday. Go ahead. I already know, I just wanna hear him say it.",
@@ -801,7 +974,43 @@
               "who": "otherMan",
               "say": "We went out on the lake. It was nothing. It was like four of us.",
               "acting": "evasive, wave@nothing, pinch@four"
-            },
+            }
+          ],
+          "next": "saturday_1"
+        },
+        {
+          "id": "saturday_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "On a boat?",
+                "say": "On a boat?",
+                "acting": "driver:listening, otherMan:sheepish",
+                "next": "saturday_1z"
+              },
+              {
+                "label": "Who's \"we\"?",
+                "say": "Who's \"we\"?",
+                "acting": "otherMan:evasive, driver:hurt",
+                "next": "saturday_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "saturday_1b",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Me and Terry. And, you know. Everybody."
+            }
+          ],
+          "next": "saturday_1z"
+        },
+        {
+          "id": "saturday_1z",
+          "steps": [
             {
               "who": "driver",
               "say": "Five.",
@@ -811,13 +1020,56 @@
               "who": "otherMan",
               "say": "Five of us, okay, and nobody planned it, it was last minute, somebody's uncle had the boat and he goes, do you guys want-",
               "acting": "caught, whoa@okay, roll@somebody's, sheepish@do you guys"
-            },
+            }
+          ],
+          "next": "saturday_3"
+        },
+        {
+          "id": "saturday_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Were you invited?",
+                "say": "Were you invited?",
+                "acting": "driver:hurt",
+                "next": "saturday_3a"
+              },
+              {
+                "label": "He used your cooler?",
+                "say": "He used your cooler?",
+                "acting": "driver:furious",
+                "next": "saturday_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "saturday_3a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No!",
+              "acting": "hurt"
+            }
+          ],
+          "next": "saturday_3z"
+        },
+        {
+          "id": "saturday_3z",
+          "steps": [
             {
               "who": "driver",
               "say": "You had sandwiches! I saw the picture, man! You had the big cooler, the one I bought, you had my fucking cooler, and it's full of sandwiches!",
               "gap": 0,
               "acting": "jealous, thisBig@big cooler, hurt@I bought, yelling@fucking cooler, fling@full of"
-            },
+            }
+          ],
+          "next": "saturday_4"
+        },
+        {
+          "id": "saturday_4",
+          "steps": [
             {
               "who": "otherMan",
               "say": "That was Terry's idea.",
@@ -847,7 +1099,44 @@
               "who": "driver",
               "say": "Him. Basically.",
               "acting": "evasive, point, forcedSmile@Basically"
-            },
+            }
+          ],
+          "next": "swung_1"
+        },
+        {
+          "id": "swung_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Basically?",
+                "say": "Basically?",
+                "acting": "driver:caught",
+                "next": "swung_1z"
+              },
+              {
+                "label": "Did he hit you back?",
+                "say": "Did he hit you back?",
+                "acting": "driver:defiant",
+                "next": "swung_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "swung_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "With his face.",
+              "acting": "defiant"
+            }
+          ],
+          "next": "drift"
+        },
+        {
+          "id": "swung_1z",
+          "steps": [
             {
               "who": "bartender",
               "say": "No.",
@@ -868,7 +1157,33 @@
               "who": "driver",
               "say": "He put me on the floor first! I'm sitting there, I'm not even looking at him, I'm telling the guy next to me about my truck, and I'm on the ground!",
               "acting": "offended, pointDown@floor, openUp@telling the guy, yelling@on the ground"
-            },
+            }
+          ],
+          "next": "shoved_1"
+        },
+        {
+          "id": "shoved_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Why'd you shove him?",
+                "say": "Why'd you shove him?",
+                "acting": "otherMan:sheepish, driver:offended",
+                "next": "shoved_1z"
+              },
+              {
+                "label": "So he started it",
+                "say": "So he started it",
+                "acting": "driver:smug, otherMan:offended",
+                "next": "shoved_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "shoved_1z",
+          "steps": [
             {
               "who": "otherMan",
               "say": "I moved you.",
@@ -930,6 +1245,46 @@
               "acting": "innocent, evasive@over there, wave@over there"
             }
           ],
+          "next": "empty_1"
+        },
+        {
+          "id": "empty_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Whose tooth is that?",
+                "say": "Whose tooth is that?",
+                "acting": "driver:panicked, otherMan:panicked",
+                "next": "empty_1a"
+              },
+              {
+                "label": "Okay. Sit back down",
+                "say": "Okay. Sit back down",
+                "acting": "driver:defiant",
+                "next": "empty_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "empty_1a",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Is it mine?"
+            },
+            {
+              "who": "driver",
+              "say": "It's a peanut. It's a peanut, man.",
+              "acting": "relieved"
+            }
+          ],
+          "next": "drift"
+        },
+        {
+          "id": "empty_1z",
+          "steps": [],
           "next": "drift"
         },
         {
@@ -942,13 +1297,50 @@
                 "do": "walk",
                 "to": "otherMan"
               }
-            },
+            }
+          ],
+          "next": "drift_1"
+        },
+        {
+          "id": "drift_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hey, back up. Stay over here with me",
+                "say": "Hey. Hey, back up. I asked you to sit down. I need you to stay over here with me while I figure this out, alright?",
+                "acting": "driver:sulking",
+                "next": "drift_2"
+              },
+              {
+                "label": "Don't you touch him",
+                "say": "Don't you touch him",
+                "acting": "driver:innocent",
+                "next": "drift_2"
+              },
+              {
+                "label": "What are you, a doctor?",
+                "say": "What are you, a doctor?",
+                "acting": "driver:offended",
+                "next": "drift_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "drift_1b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Hey. Hey, back up. I asked you to sit down. I need you to stay over here with me while I figure this out, alright?",
-              "gap": 1,
-              "acting": "driver:sulking"
-            },
+              "who": "driver",
+              "say": "I've broke mine twice.",
+              "acting": "proud"
+            }
+          ],
+          "next": "drift_2"
+        },
+        {
+          "id": "drift_2",
+          "steps": [
             {
               "who": "driver",
               "say": "I'm just looking at it. I wanna see if it's broke.",
@@ -968,7 +1360,33 @@
               "who": "otherMan",
               "say": "You're supposed to tilt it down.",
               "acting": "confused, chinUp"
-            },
+            }
+          ],
+          "next": "drift_6"
+        },
+        {
+          "id": "drift_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Everybody quit helping",
+                "say": "Everybody quit helping",
+                "acting": "patron:offended",
+                "next": "drift_6z"
+              },
+              {
+                "label": "Lean forward, then",
+                "say": "Lean forward, then",
+                "acting": "otherMan:pleading",
+                "next": "drift_6z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "drift_6z",
+          "steps": [
             {
               "who": "patron",
               "say": "No, he's right, it's down. You pinch it and you lean forward and you just kind of sit there, 'cause if you go back it all runs down your throat.",
@@ -1086,12 +1504,48 @@
               "say": "Because he gets like this.",
               "gap": 2,
               "acting": "guilty, thumb"
+            }
+          ],
+          "next": "invite_1"
+        },
+        {
+          "id": "invite_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Like what?",
+                "say": "Like what?",
+                "acting": "otherMan:sheepish, driver:offended",
+                "next": "invite_2"
+              },
+              {
+                "label": "Did you tell him that before today?",
+                "say": "Did you tell him that before today?",
+                "acting": "otherMan:ashamed, driver:hurt",
+                "next": "invite_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "invite_1b",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "No. Nobody wanted to be the guy."
             },
             {
               "who": "driver",
-              "say": "Like what?",
-              "acting": "offended, openUp"
-            },
+              "say": "So I had to see it on my phone.",
+              "acting": "hurt"
+            }
+          ],
+          "next": "stool"
+        },
+        {
+          "id": "invite_2",
+          "steps": [
             {
               "who": "otherMan",
               "say": "I don't know. Like this. You get a few in you and, I mean, remember Dean's? We had to leave Dean's. Everybody had to get their coats.",
@@ -1113,22 +1567,84 @@
               "who": "bartender",
               "say": "Hey, who's writing down the stool? Is anybody writing down the stool?",
               "acting": "irritated, write, yelling@Is anybody"
-            },
+            }
+          ],
+          "next": "stool_1"
+        },
+        {
+          "id": "stool_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "We'll get to the stool",
+                "say": "We'll get to the stool.",
+                "acting": "bartender:resentful",
+                "next": "stool_2"
+              },
+              {
+                "label": "What stool?",
+                "say": "What stool?",
+                "acting": "bartender:offended",
+                "next": "stool_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stool_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "We'll get to the stool.",
-              "acting": "bartender:resentful"
-            },
+              "who": "bartender",
+              "say": "The one on the floor!"
+            }
+          ],
+          "next": "stool_2"
+        },
+        {
+          "id": "stool_2",
+          "steps": [
             {
               "who": "bartender",
               "say": "'Cause the last guy told me fill out the thing online, so I'm sitting here at four in the morning, I fill out the whole thing, I hit submit, and it goes right back to the first page.",
               "acting": "exhausted, remembering@last guy, disbelief@first page"
-            },
+            }
+          ],
+          "next": "stool_3"
+        },
+        {
+          "id": "stool_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Let me sort these two out first",
+                "say": "Okay. Sir, I hear you. Let me get these two sorted out, and then I'll come over there and I'll write down the stool.",
+                "acting": "bartender:skeptical",
+                "next": "stool_4"
+              },
+              {
+                "label": "I'm not writing down the stool",
+                "say": "I'm not writing down the stool",
+                "acting": "bartender:furious",
+                "next": "stool_3a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stool_3a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Okay. Sir, I hear you. Let me get these two sorted out, and then I'll come over there and I'll write down the stool.",
-              "acting": "bartender:skeptical"
-            },
+              "who": "bartender",
+              "say": "Then who is?"
+            }
+          ],
+          "next": "stool_4"
+        },
+        {
+          "id": "stool_4",
+          "steps": [
             {
               "who": "driver",
               "say": "I didn't touch the stool.",
@@ -1162,12 +1678,50 @@
               "who": "lawyer",
               "say": "Don't answer that.",
               "acting": "proud, stop, driver:confused"
-            },
+            }
+          ],
+          "next": "suit_1"
+        },
+        {
+          "id": "suit_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I didn't ask him anything",
+                "say": "I didn't ask him anything.",
+                "acting": "lawyer:smug",
+                "next": "suit_2"
+              },
+              {
+                "label": "Who are you?",
+                "say": "Who are you?",
+                "acting": "lawyer:proud",
+                "next": "suit_2"
+              },
+              {
+                "label": "He can talk if he wants to",
+                "say": "He can talk if he wants to",
+                "acting": "lawyer:judgmental, driver:confused",
+                "next": "suit_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "suit_1b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "I didn't ask him anything.",
-              "acting": "lawyer:smug"
-            },
+              "who": "driver",
+              "say": "Can I?",
+              "acting": "confused"
+            }
+          ],
+          "next": "suit_2"
+        },
+        {
+          "id": "suit_2",
+          "steps": [
             {
               "who": "lawyer",
               "say": "Whatever he asks you, you say, I want my lawyer, and that's me, I'm a lawyer. I've got a card. I had a card.",
@@ -1182,12 +1736,47 @@
               "who": "lawyer",
               "say": "I do closings. I do houses, mostly. But it's all, you know. It's all the same book.",
               "acting": "sheepish, wave@houses, forcedSmile@same book"
+            }
+          ],
+          "next": "suit_5"
+        },
+        {
+          "id": "suit_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, sit down. Everybody just sit down for me",
+                "say": "Sir, sit down. Everybody just sit down for me.",
+                "acting": "lawyer:offended",
+                "next": "suit_6"
+              },
+              {
+                "label": "What kind of lawyer?",
+                "say": "What kind of lawyer?",
+                "acting": "lawyer:proud",
+                "next": "suit_5a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "suit_5a",
+          "steps": [
+            {
+              "who": "lawyer",
+              "say": "The kind with a card. I had it."
             },
             {
               "who": "officer",
-              "say": "Sir, sit down. Everybody just sit down for me.",
-              "acting": "lawyer:offended"
-            },
+              "say": "Sit down for me, sir."
+            }
+          ],
+          "next": "suit_6"
+        },
+        {
+          "id": "suit_6",
+          "steps": [
             {
               "who": "lawyer",
               "say": "I'm sitting. I am sitting.",
@@ -1230,12 +1819,44 @@
               "who": "driver",
               "say": "Me? For real?",
               "acting": "disbelief, self"
-            },
+            }
+          ],
+          "next": "arrest_1"
+        },
+        {
+          "id": "arrest_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah. You hit a guy in the face",
+                "say": "Yeah, for real. You hit a guy in the face in front of a whole bar full of people. Turn around for me.",
+                "acting": "driver:resigned, otherMan:guilty",
+                "next": "arrest_2"
+              },
+              {
+                "label": "You wanna tell the judge about the boat?",
+                "say": "You wanna tell the judge about the boat?",
+                "acting": "driver:furious",
+                "next": "arrest_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arrest_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Yeah, for real. You hit a guy in the face in front of a whole bar full of people. Turn around for me.",
-              "acting": "driver:resigned, otherMan:guilty"
-            },
+              "who": "driver",
+              "say": "Yeah, I do!",
+              "acting": "furious"
+            }
+          ],
+          "next": "arrest_2"
+        },
+        {
+          "id": "arrest_2",
+          "steps": [
             {
               "do": "kneel"
             },
@@ -1243,12 +1864,54 @@
               "who": "driver",
               "say": "Then how's he getting home?",
               "acting": "confused, thumb, otherMan:stunned"
-            },
+            }
+          ],
+          "next": "arrest_4"
+        },
+        {
+          "id": "arrest_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Give him the keys",
+                "say": "Give him the keys",
+                "acting": "driver:sulking, otherMan:grateful",
+                "next": "arrest_4z"
+              },
+              {
+                "label": "You're not driving either",
+                "say": "You're not driving either",
+                "acting": "otherMan:disappointed",
+                "next": "arrest_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arrest_4b",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "I'm not driving. I'm getting my jacket."
+            }
+          ],
+          "next": "arrest_5"
+        },
+        {
+          "id": "arrest_4z",
+          "steps": [
             {
               "who": "otherMan",
               "say": "I'll figure it out. Give me the keys, I gotta get my jacket.",
               "acting": "resigned, beckon@keys, wave"
-            },
+            }
+          ],
+          "next": "arrest_5"
+        },
+        {
+          "id": "arrest_5",
+          "steps": [
             {
               "who": "driver",
               "say": "It's behind the seat. Not that seat, the back. And don't mess with the mirror, I just got it how I like it.",
@@ -1267,7 +1930,55 @@
               "who": "driver",
               "say": "Who am I gonna call? They were all on the fucking boat.",
               "acting": "hurt, openUp, sulking@boat"
-            },
+            }
+          ],
+          "next": "nobody_1"
+        },
+        {
+          "id": "nobody_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who's Terry?",
+                "say": "Who's Terry?",
+                "acting": "driver:sulking, otherMan:sheepish",
+                "next": "nobody_1a"
+              },
+              {
+                "label": "There's a bus",
+                "say": "There's a bus",
+                "acting": "driver:disgusted",
+                "next": "nobody_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nobody_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Terry's the boat.",
+              "acting": "sulking"
+            }
+          ],
+          "next": "nobody_3"
+        },
+        {
+          "id": "nobody_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm not getting on a bus with him.",
+              "acting": "disgusted"
+            }
+          ],
+          "next": "nobody_1z"
+        },
+        {
+          "id": "nobody_1z",
+          "steps": [
             {
               "who": "otherMan",
               "say": "Call Terry.",
@@ -1278,7 +1989,13 @@
               "who": "driver",
               "say": "I'm not calling Terry.",
               "acting": "stubborn, shake"
-            },
+            }
+          ],
+          "next": "nobody_3"
+        },
+        {
+          "id": "nobody_3",
+          "steps": [
             {
               "who": "otherMan",
               "say": "He'd come, though.",
@@ -1299,17 +2016,54 @@
               "who": "otherMan",
               "say": "No. I don't know. What happens if I say yeah?",
               "acting": "confused, shake, dreading@say yeah"
-            },
+            }
+          ],
+          "next": "press_1"
+        },
+        {
+          "id": "press_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "He goes to jail and you go to court",
+                "say": "Then he goes to jail tonight, and you've gotta come down and write out a statement, and then you both get a court date.",
+                "acting": "driver:dreading, otherMan:listening",
+                "next": "press_2"
+              },
+              {
+                "label": "You'll have to write it all down",
+                "say": "You'll have to write it all down",
+                "acting": "otherMan:dreading",
+                "next": "press_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "press_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Then he goes to jail tonight, and you've gotta come down and write out a statement, and then you both get a court date.",
-              "acting": "driver:dreading, otherMan:listening"
-            },
+              "who": "otherMan",
+              "say": "Like, tonight?"
+            }
+          ],
+          "next": "press_3"
+        },
+        {
+          "id": "press_2",
+          "steps": [
             {
               "who": "otherMan",
               "say": "Tonight?",
               "acting": "stunned"
-            },
+            }
+          ],
+          "next": "press_3"
+        },
+        {
+          "id": "press_3",
+          "steps": [
             {
               "who": "officer",
               "say": "Yeah, tonight.",
@@ -1325,12 +2079,48 @@
               "who": "driver",
               "say": "I'm not opening.",
               "acting": "sulking"
+            }
+          ],
+          "next": "press_6"
+        },
+        {
+          "id": "press_6",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You're not driving either. Who can you call?",
+                "say": "Okay, well, you're not driving, either. Neither one of you. You got somebody you can call?",
+                "acting": "driver:embarrassed, otherMan:confused",
+                "next": "press_7"
+              },
+              {
+                "label": "You two work together?",
+                "say": "You two work together?",
+                "acting": "driver:embarrassed, otherMan:embarrassed",
+                "next": "press_6a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "press_6a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He got me the job.",
+              "acting": "embarrassed"
             },
             {
               "who": "officer",
-              "say": "Okay, well, you're not driving, either. Neither one of you. You got somebody you can call?",
-              "acting": "driver:embarrassed, otherMan:confused"
-            },
+              "say": "Okay. Well, neither one of you's driving. Who can you call?"
+            }
+          ],
+          "next": "press_7"
+        },
+        {
+          "id": "press_7",
+          "steps": [
             {
               "who": "otherMan",
               "say": "I'll call Terry.",

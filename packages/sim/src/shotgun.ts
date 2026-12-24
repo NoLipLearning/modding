@@ -1,3 +1,4 @@
+import type { Blow } from './bodies';
 import { rememberShot } from './recorder';
 import { normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import {
@@ -160,18 +161,28 @@ export function fireShotgun(world: World, eye: Vec3, fwd: Vec3): void {
     });
   }
   // A bystander is hit once, by everything that reached them.
-  const civs = new Map<string, { zone: Zone; dmg: number; top: number }>();
+  const civs = new Map<string, { zone: Zone; dmg: number; top: number; blow: Blow }>();
   for (const p of pellets) {
     if (p.hit?.kind !== 'civilian') continue;
-    const c = civs.get(p.hit.id) ?? { zone: p.hit.zone, dmg: 0, top: 0 };
+    const c = civs.get(p.hit.id) ?? {
+      zone: p.hit.zone,
+      dmg: 0,
+      top: 0,
+      blow: { part: p.hit.part, dir: p.dir },
+    };
     c.dmg += p.dmg;
     if (p.dmg > c.top) {
       c.top = p.dmg;
       c.zone = p.hit.zone;
+      c.blow = {
+        part: p.hit.part,
+        dir: p.dir,
+        weapon: p.hit.dist <= sg.falloff[1] ? 'shotgun' : 'pistol',
+      };
     }
     civs.set(p.hit.id, c);
   }
-  for (const [id, c] of civs) hitCivilian(world, id, c.zone, c.dmg, 'officer');
+  for (const [id, c] of civs) hitCivilian(world, id, c.zone, c.dmg, 'officer', 'pistol', c.blow);
   // Crossfire: a partner or backup officer in the pattern takes one hit, however many pellets.
   const cops = new Set(
     pellets.flatMap((p) => (p.hit?.kind === 'world' && p.hit.tag.startsWith('officer:') ? [p.hit.tag] : [])),

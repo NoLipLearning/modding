@@ -178,6 +178,10 @@ costs you time, in the form "do this, because that happened".
   streets, so the town only has smooth humps on spare grass (`hills` in `neighborhood.json`) and drawn-only hills past
   the edge (`edges` of kind `hills`). `packages/sim/qa/hills.qa.test.ts` fails if one grows under a road, building or any
   call's things. Anything new drawn on the ground adds `groundY(x, z)`; anything new in the sim uses `heightAt`.
+- A system built for the suspect only (Dec 23): suspects fell limp while bystanders, medics and firefighters dropped into one stiff pose, because each
+  kind of person had its own copy of being hit. Everyone who is not a suspect now falls through `sim/src/bodies.ts`: a new kind of person needs a case
+  in `personAt` there and a row in `packages/sim/qa/everyone.qa.test.ts`, which uses every tool on every kind of person.
+- Film from a second copy of the code (`git worktree`): the dev server reloads the page when a file changes, and the film is lost.
 - Animals are shot part by part like people (Dec 23): shapes in `sim/src/animalShape.ts`, falls in `client/src/render/flop.ts` (a loose body, for looking
   at only: never let a rule read it), the dog's rules in `sim/src/k9Hurt.ts`. A new animal is a new shape plus a new `flop` skeleton. The legs are real
   gaps now, so a test bot must aim at the body (about 0.24 of its size up), not at the ankles.
@@ -194,3 +198,6 @@ costs you time, in the form "do this, because that happened".
   (Eric, Dec 23). Make new person features work through `actorOf` (`sim/src/stage.ts`), which finds anybody, and test one of each kind.
 - Two things that move together need a check that they do not share the same space. The ambulance crew walked inside their own stretcher for
   seconds and nobody saw it until Eric asked "why is the medic in the bed" (Dec 23). Look at a picture from the side, not only the front.
+- When several choices lead back to the same next line, read that line after each of them: about 70 answers fitted only the question the officer
+  used to ask by himself (Dec 23). Give a choice its own answer, or skip the line that no longer fits. After rewriting a talk, run
+  `EVERY_CHOICE=all npx vitest run -c vitest.qa.config.ts everyChoice` (about 20 minutes): it walks to every choice of every call.

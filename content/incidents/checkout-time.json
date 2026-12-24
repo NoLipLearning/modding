@@ -494,12 +494,50 @@
               "who": "driver",
               "say": "No they're not!",
               "acting": "defiant"
-            },
+            }
+          ],
+          "next": "key_3"
+        },
+        {
+          "id": "key_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah, we are",
+                "say": "Yeah, we are.",
+                "acting": "driver:caught",
+                "next": "key_4"
+              },
+              {
+                "label": "It's the real police, sir",
+                "say": "It's the real police, sir",
+                "acting": "driver:alarmed",
+                "next": "key_3a"
+              },
+              {
+                "label": "Morning. How's the water?",
+                "say": "Morning. How's the water?",
+                "acting": "driver:alarmed",
+                "next": "key_4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "key_3a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Yeah, we are.",
-              "acting": "driver:caught"
-            },
+              "who": "driver",
+              "say": "That's what she said last time!",
+              "acting": "defiant"
+            }
+          ],
+          "next": "key_4"
+        },
+        {
+          "id": "key_4",
+          "steps": [
             {
               "wait": 2
             },
@@ -523,17 +561,61 @@
               "who": "driver",
               "say": "No housekeeping! I said no housekeeping!",
               "acting": "irritated, chop"
-            },
+            }
+          ],
+          "next": "noService_1"
+        },
+        {
+          "id": "noService_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's the police",
+                "say": "It's the police.",
+                "acting": "driver:alarmed",
+                "next": "noService_2"
+              },
+              {
+                "label": "Do I sound like housekeeping?",
+                "say": "Do I sound like housekeeping?",
+                "acting": "driver:confused",
+                "next": "noService_1a"
+              },
+              {
+                "label": "It's the cops, man",
+                "say": "It's the cops, man",
+                "acting": "driver:defiant",
+                "next": "noService_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "noService_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "It's the police.",
-              "acting": "driver:alarmed"
-            },
+              "who": "driver",
+              "say": "A little!",
+              "acting": "confused"
+            }
+          ],
+          "next": "noService_3"
+        },
+        {
+          "id": "noService_2",
+          "steps": [
             {
               "who": "driver",
               "say": "No police either!",
               "acting": "stubborn"
-            },
+            }
+          ],
+          "next": "noService_3"
+        },
+        {
+          "id": "noService_3",
+          "steps": [
             {
               "act": {
                 "who": "sister",
@@ -588,12 +670,27 @@
         },
         {
           "id": "what",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. What's going on with him?",
+                "say": "Okay. What's going on with him?",
+                "acting": "sister:exhausted",
+                "next": "what_1"
+              },
+              {
+                "label": "How long's he been in there?",
+                "say": "How long's he been in there?",
+                "acting": "sister:furious",
+                "next": "what_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "what_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "Okay. What's going on with him?",
-              "acting": "sister:exhausted"
-            },
             {
               "who": "sister",
               "say": "He paid for Monday. He paid for one night, in quarters, I had to count it, and it's Thursday.",
@@ -603,17 +700,61 @@
               "who": "driver",
               "say": "I'm checking out! I'm almost checked out!",
               "acting": "pleading"
-            },
+            }
+          ],
+          "next": "what_3"
+        },
+        {
+          "id": "what_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir, come on out and talk to me",
+                "say": "Sir, come on out and talk to me.",
+                "acting": "driver:panicked",
+                "next": "what_4"
+              },
+              {
+                "label": "You wanna come out and check out, then?",
+                "say": "You wanna come out and check out, then?",
+                "acting": "driver:alarmed",
+                "next": "what_4"
+              },
+              {
+                "label": "It's Thursday, sir",
+                "say": "It's Thursday, sir",
+                "acting": "driver:embarrassed",
+                "next": "what_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "what_3b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Sir, come on out and talk to me.",
-              "acting": "driver:panicked"
-            },
+              "who": "driver",
+              "say": "It's Thursday? I can't come out right now!",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "what_5"
+        },
+        {
+          "id": "what_4",
+          "steps": [
             {
               "who": "driver",
               "say": "I can't right now!",
               "acting": "panicked"
-            },
+            }
+          ],
+          "next": "what_5"
+        },
+        {
+          "id": "what_5",
+          "steps": [
             {
               "who": "officer",
               "say": "Why not?",
@@ -656,17 +797,61 @@
               "who": "driver",
               "say": "A towel!",
               "acting": "evasive"
-            },
+            }
+          ],
+          "next": "holding_1"
+        },
+        {
+          "id": "holding_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. Put the towel down and come out",
+                "say": "Okay. Put the towel down and come out.",
+                "acting": "driver:dreading",
+                "next": "holding_2"
+              },
+              {
+                "label": "Put it down",
+                "say": "Put it down",
+                "acting": "driver:panicked",
+                "next": "holding_2"
+              },
+              {
+                "label": "You're holding a towel with both hands?",
+                "say": "You're holding a towel with both hands?",
+                "acting": "driver:caught, sister:furious",
+                "next": "holding_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "holding_1b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Okay. Put the towel down and come out.",
-              "acting": "driver:dreading"
-            },
+              "who": "driver",
+              "say": "It's a heavy towel!",
+              "acting": "caught"
+            }
+          ],
+          "next": "holding_3"
+        },
+        {
+          "id": "holding_2",
+          "steps": [
             {
               "who": "driver",
               "say": "I can't put it down!",
               "acting": "panicked"
-            },
+            }
+          ],
+          "next": "holding_3"
+        },
+        {
+          "id": "holding_3",
+          "steps": [
             {
               "who": "sister",
               "say": "That's my towel.",
@@ -735,17 +920,72 @@
               "who": "driver",
               "say": "Whoa, whoa, whoa. No, no, no.",
               "acting": "terrified, begging"
-            },
+            }
+          ],
+          "next": "noise_2"
+        },
+        {
+          "id": "noise_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What was that?",
+                "say": "What was that?",
+                "acting": "driver:caught, sister:alarmed",
+                "next": "noise_3"
+              },
+              {
+                "label": "Sir, are you okay in there?",
+                "say": "Sir, are you okay in there?",
+                "acting": "driver:panicked",
+                "next": "noise_2a"
+              },
+              {
+                "label": "That didn't sound like a towel",
+                "say": "That didn't sound like a towel",
+                "acting": "driver:panicked",
+                "next": "noise_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "noise_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "What was that?",
-              "acting": "driver:caught, sister:alarmed"
-            },
+              "who": "driver",
+              "say": "Everything's fine!",
+              "acting": "panicked"
+            }
+          ],
+          "next": "noise_4"
+        },
+        {
+          "id": "noise_2b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The towel's fine!",
+              "acting": "panicked"
+            }
+          ],
+          "next": "noise_4"
+        },
+        {
+          "id": "noise_3",
+          "steps": [
             {
               "who": "driver",
               "say": "Nothing! Everything's fine!",
               "acting": "panicked, forcedSmile@fine"
-            },
+            }
+          ],
+          "next": "noise_4"
+        },
+        {
+          "id": "noise_4",
+          "steps": [
             {
               "who": "sister",
               "say": "What the hell did you do?",
@@ -774,11 +1014,7 @@
                 "next": "open",
                 "acting": "driver:terrified"
               }
-            ],
-            "silence": {
-              "after": 6,
-              "next": "water"
-            }
+            ]
           }
         },
         {
@@ -801,7 +1037,44 @@
               "who": "sister",
               "say": "That's water. That's water! Sir! That's coming out on my carpet!",
               "acting": "alarmed, pointDown, wailing@carpet"
-            },
+            }
+          ],
+          "next": "water_3"
+        },
+        {
+          "id": "water_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's coming under the door, sir",
+                "say": "It's coming under the door, sir",
+                "acting": "driver:alarmed",
+                "next": "water_3z"
+              },
+              {
+                "label": "My shoes are wet",
+                "say": "My shoes are wet",
+                "acting": "driver:embarrassed",
+                "next": "water_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "water_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Then back up!",
+              "acting": "alarmed"
+            }
+          ],
+          "next": "water_3z"
+        },
+        {
+          "id": "water_3z",
+          "steps": [
             {
               "who": "driver",
               "say": "That's from the shower!",
@@ -859,12 +1132,44 @@
         },
         {
           "id": "truth",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir. What broke?",
+                "say": "Sir. What broke?",
+                "acting": "driver:guilty",
+                "next": "truth_1"
+              },
+              {
+                "label": "Tell me what you did",
+                "say": "Tell me what you did",
+                "acting": "driver:embarrassed",
+                "next": "truth_1"
+              },
+              {
+                "label": "Is this the towel?",
+                "say": "Is this the towel?",
+                "acting": "driver:embarrassed",
+                "next": "truth_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "truth_0b",
           "steps": [
             {
-              "who": "officer",
-              "say": "Sir. What broke?",
-              "acting": "driver:guilty"
-            },
+              "who": "driver",
+              "say": "The towel's on the pipe. It's the sink.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "truth_3"
+        },
+        {
+          "id": "truth_1",
+          "steps": [
             {
               "wait": 2
             },
@@ -872,7 +1177,13 @@
               "who": "driver",
               "say": "The sink.",
               "acting": "ashamed"
-            },
+            }
+          ],
+          "next": "truth_3"
+        },
+        {
+          "id": "truth_3",
+          "steps": [
             {
               "who": "sister",
               "say": "What do you mean, the sink?",
@@ -892,7 +1203,33 @@
               "who": "driver",
               "say": "It was held on with goddamn gum! I'm looking right at it!",
               "acting": "offended, disgusted@gum"
-            },
+            }
+          ],
+          "next": "truth_7"
+        },
+        {
+          "id": "truth_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What was it held on with?",
+                "say": "What was it held on with?",
+                "acting": "driver:furious, sister:embarrassed",
+                "next": "truth_7z"
+              },
+              {
+                "label": "You can see through to the wall?",
+                "say": "You can see through to the wall?",
+                "acting": "driver:furious, sister:embarrassed",
+                "next": "truth_7z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "truth_7z",
+          "steps": [
             {
               "who": "sister",
               "say": "It's caulk!",
@@ -950,12 +1287,50 @@
               "who": "sister",
               "say": "Then the whole place has no water.",
               "acting": "dreading, sweep"
-            },
+            }
+          ],
+          "next": "shut_4"
+        },
+        {
+          "id": "shut_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Ma'am, look at the floor",
+                "say": "Ma'am, look at the floor.",
+                "acting": "sister:devastated, driver:lookDown",
+                "next": "shut_5"
+              },
+              {
+                "label": "You've got a lake, ma'am",
+                "say": "You've got a lake, ma'am",
+                "acting": "sister:devastated",
+                "next": "shut_5"
+              },
+              {
+                "label": "Would you rather have carpet or water?",
+                "say": "Would you rather have carpet or water?",
+                "acting": "sister:devastated",
+                "next": "shut_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "shut_4b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Ma'am, look at the floor.",
-              "acting": "sister:devastated, driver:lookDown"
-            },
+              "who": "sister",
+              "say": "Carpet.",
+              "acting": "devastated"
+            }
+          ],
+          "next": "shut_5"
+        },
+        {
+          "id": "shut_5",
+          "steps": [
             {
               "who": "driver",
               "say": "Please turn it off! My arms are really tired!",
@@ -971,12 +1346,50 @@
               "who": "driver",
               "say": "Since nine!",
               "acting": "wailing"
-            },
+            }
+          ],
+          "next": "long_1"
+        },
+        {
+          "id": "long_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You've been standing there for two and a half hours",
+                "say": "You've been standing there for two and a half hours.",
+                "acting": "driver:exhausted",
+                "next": "long_2"
+              },
+              {
+                "label": "Why didn't you yell?",
+                "say": "Why didn't you yell?",
+                "acting": "driver:embarrassed",
+                "next": "long_1a"
+              },
+              {
+                "label": "Two and a half hours?",
+                "say": "Two and a half hours?",
+                "acting": "driver:embarrassed",
+                "next": "long_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "long_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You've been standing there for two and a half hours.",
-              "acting": "driver:exhausted"
-            },
+              "who": "driver",
+              "say": "I did yell! I yelled I was fine!",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "long_2"
+        },
+        {
+          "id": "long_2",
+          "steps": [
             {
               "who": "driver",
               "say": "I thought it'd stop!",
@@ -1017,13 +1430,50 @@
               "who": "driver",
               "say": "Okay, which one is it? She says don't!",
               "acting": "confused, irritated@She says"
-            },
-            {
-              "who": "officer",
-              "say": "Sir. I'm telling you, let go.",
-              "acting": "driver:resigned"
             }
           ],
+          "next": "come_4"
+        },
+        {
+          "id": "come_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir. I'm telling you, let go",
+                "say": "Sir. I'm telling you, let go.",
+                "acting": "driver:resigned",
+                "next": "come_5"
+              },
+              {
+                "label": "It's going one way or the other, man",
+                "say": "It's going one way or the other, man",
+                "acting": "driver:resigned",
+                "next": "come_5"
+              },
+              {
+                "label": "What does your heart say?",
+                "say": "What does your heart say?",
+                "acting": "driver:exhausted",
+                "next": "come_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "come_4b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My arms say let go.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "come_5"
+        },
+        {
+          "id": "come_5",
+          "steps": [],
           "next": "out"
         },
         {
@@ -1070,17 +1520,72 @@
               "who": "driver",
               "say": "I was gonna fix it. I was gonna go get some stuff and fix it, and then you started in with the key.",
               "acting": "ashamed, roll@some stuff, resentful@key, thumb@key"
-            },
+            }
+          ],
+          "next": "out_9"
+        },
+        {
+          "id": "out_9",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Why didn't you just tell her?",
+                "say": "Why didn't you just tell her?",
+                "acting": "driver:ashamed",
+                "next": "out_10"
+              },
+              {
+                "label": "She's been knocking since Monday",
+                "say": "She's been knocking since Monday",
+                "acting": "driver:ashamed",
+                "next": "out_9a"
+              },
+              {
+                "label": "What's the robe about?",
+                "say": "What's the robe about?",
+                "acting": "driver:embarrassed",
+                "next": "out_9b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out_9a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Why didn't you just tell her?",
-              "acting": "driver:ashamed"
-            },
+              "who": "driver",
+              "say": "I know. I don't have three nights! My roommate changed the locks!",
+              "acting": "ashamed"
+            }
+          ],
+          "next": "out_11"
+        },
+        {
+          "id": "out_9b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My roommate changed the locks. I've got like nine dollars and this.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "out_11"
+        },
+        {
+          "id": "out_10",
+          "steps": [
             {
               "who": "driver",
               "say": "Because I don't have three nights! My roommate changed the locks, I've got like nine dollars and a robe!",
               "acting": "embarrassed, count@three, chokingUp@robe"
-            },
+            }
+          ],
+          "next": "out_11"
+        },
+        {
+          "id": "out_11",
+          "steps": [
             {
               "act": {
                 "who": "sister",
@@ -1140,7 +1645,33 @@
               "who": "driver",
               "say": "I can take it out.",
               "acting": "sheepish, shrug"
-            },
+            }
+          ],
+          "next": "work_4"
+        },
+        {
+          "id": "work_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "That's a handy guy you've got there",
+                "say": "That's a handy guy you've got there",
+                "acting": "sister:scheming",
+                "next": "work_4z"
+              },
+              {
+                "label": "Got anything needs drywall, ma'am?",
+                "say": "Got anything needs drywall, ma'am?",
+                "acting": "sister:scheming",
+                "next": "work_4z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "work_4z",
+          "steps": [
             {
               "wait": 2
             },
@@ -1193,12 +1724,44 @@
             },
             {
               "wait": 2
-            },
+            }
+          ],
+          "next": "go_5"
+        },
+        {
+          "id": "go_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Get your stuff. I'll give you a ride",
+                "say": "Get your stuff. I'll give you a ride",
+                "acting": "driver:grateful",
+                "next": "go_6"
+              },
+              {
+                "label": "You can't stay here, man",
+                "say": "You can't stay here, man",
+                "acting": "driver:exhausted",
+                "next": "go_5z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "go_5z",
+          "steps": [
             {
               "who": "officer",
               "say": "Come on. Get your stuff, I'll walk you out to the front.",
               "acting": "driver:resigned"
-            },
+            }
+          ],
+          "next": "go_6"
+        },
+        {
+          "id": "go_6",
+          "steps": [
             {
               "who": "driver",
               "say": "Can I keep the robe on? My pants are under the sink.",

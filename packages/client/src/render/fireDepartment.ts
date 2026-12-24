@@ -113,7 +113,7 @@ export type FireDepartment = {
   apply(f: Frame, eye: { x: number; y: number; z: number }): void;
   /** Yells open mouths; a soaking splashes. */
   note(e: SimEvent): void;
-  /** The bodies there are so far. */
+  /** The bodies there are so far, by their number in the crew (`fire:<i>`). */
   crew: readonly HumanView[];
 };
 
@@ -370,6 +370,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       const open = loud ? 2 + (Math.sin((f.t - y.from) * 19) > -0.3 ? 1 : 0) : choking ? 2 : 0;
       drawOther(h, fireWho(i), f, 501 + i, {
         pose,
+        limp: m.body,
         ...(m.act === 'tased' ? { tased: m.for } : {}),
         x: m.x,
         z: m.z,
@@ -377,7 +378,12 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
         eyes: null,
         tall: 1.4,
         armsHeld: m.act !== 'stand' && m.act !== 'run',
-        face: m.act === 'down' ? 'out' : plain && (m.act === 'panic' || loud || choking) ? 'pain' : undefined,
+        face:
+          m.act === 'down'
+            ? 'out'
+            : m.body || (plain && (m.act === 'panic' || loud || choking))
+              ? 'pain'
+              : undefined,
         slot: fireSlot(i),
         open,
       });
@@ -506,6 +512,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
     crew,
     setLevel(next) {
       level = next;
+      // The same men come to the next fire: whole again, helmets on.
+      for (const h of crew) h.heal();
       restart();
     },
     note(e) {
