@@ -121,6 +121,18 @@ await page.evaluate(async () => {
         window.__hudEnd();
         if (snap) return { png: document.getElementById('screen').toDataURL('image/png') };
         frames++;
+        // Big text leaves a part out when it has no room anywhere; the controls list must not be one of them.
+        if (mode === 'help' && w.officer.alive && !window.__hudText().some((r) => r.s === 'YOU NEED THESE')) {
+          const key = 'no-help';
+          if (!found.has(key))
+            found.set(key, {
+              kind: 'no-help',
+              a: 'controls list left out',
+              at: `${id} ${w.t.toFixed(1)}s x${k}`,
+              frames: 0,
+            });
+          found.get(key).frames++;
+        }
         // Drawn and read in the same instant, so what it says must be what the sim says.
         window.__ci = { captions: () => caps };
         for (const r of window.__truth(w).filter((r) => /tool|ammo|hurt/.test(r.kind))) {

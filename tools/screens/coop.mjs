@@ -4,7 +4,7 @@
  * wrong code, same name, reload, a dropped line, a tab in the background, the host leaving, the
  * server restarting. The server runs inside this script, so a check can end a call or look at the
  * room itself. After every step both pages must be on a screen they can go on from.
- *   npx tsx tools/screens/coop.mjs [--only join,drop] [--shots 1]
+ *   npx tsx tools/screens/coop.mjs [--only join,drop] [--shots 1] [--gl 1: real 3D pictures, slow]
  */
 import { startServer } from '../../packages/server/src/server.ts';
 import { arg, check, launch, openPage, OUT, print, save, tally } from './lib.mjs';
@@ -21,7 +21,6 @@ const browser = await launch();
 const rows = [];
 const results = [];
 let open = [];
-let step;
 
 /** Every socket of the page, so a check can pull the plug. */
 const socks = () => {
@@ -35,7 +34,10 @@ const socks = () => {
   };
 };
 async function player(name, query = '') {
-  const p = await openPage(browser, { query: `&server=ws://localhost:${port}/ws${query}` });
+  const p = await openPage(browser, {
+    noGL: !arg('gl'),
+    query: `&server=ws://localhost:${port}/ws${query}`,
+  });
   await p.page.addInitScript(socks);
   await p.page.reload();
   await p.page.waitForFunction(() => window.__ci && !document.getElementById('boot'), null, {
@@ -70,7 +72,6 @@ const st = (p) =>
   });
 /** Waits until the page's state fits; fails with the state it was stuck in. */
 async function until(p, what, f, ms = 25000) {
-  step = what;
   const t0 = Date.now();
   let s;
   for (;;) {
@@ -111,14 +112,13 @@ const theRoom = (code) => server.lobby.rooms.get(code);
 const endCall = async (code) => {
   const w = theRoom(code).world;
   const at = w.t + 1.5;
-  const end = (w) => ((w.mission.ended = true), (w.mission.endAt = at));
   for (const o of open)
     if (!o.page.isClosed())
       await o.page.evaluate((at) => {
         const w = window.__ci.world();
         if (w) Object.assign(w.mission, { ended: true, endAt: at });
       }, at);
-  end(w);
+  Object.assign(w.mission, { ended: true, endAt: at });
 };
 const moves = async (p, what) => {
   const { tick } = await st(p);
@@ -377,13 +377,12 @@ const all = {
 const names = arg('only') ? arg('only').split(',') : Object.keys(all);
 for (const n of names) {
   open = [];
-  step = '';
   const t0 = Date.now();
   let fault = null;
   try {
     await all[n]();
   } catch (e) {
-    fault = `${step}: ${e.message.split('\n').slice(0, 3).join(' ')}`;
+    fault = e.message.split('\n').slice(0, 3).join(' ');
     for (const o of open)
       if (!o.page.isClosed())
         await o.page.screenshot({ path: `${OUT}/coop-FAIL-${n}-${o.name}.png` }).catch(() => {});
