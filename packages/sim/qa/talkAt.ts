@@ -88,6 +88,8 @@ interface Way {
   doorsOpen?: boolean;
   /** Choices that only come up when something outside the talk happens first. */
   except?: string[];
+  /** Plays in a row that find nothing new before it gives up (more where somebody only sometimes turns up). */
+  patience?: number;
 }
 /**
  * Plays a call again and again, each time heading for the nearest choice nobody has made yet, and returns
@@ -127,7 +129,7 @@ export function neverReached(id: string, sceneId: string, how: Way = {}): string
     ...new Set([...JSON.stringify(callOf(id).scenes).matchAll(/var:record=(\w+)/g)].map((m) => m[1]!)),
   ];
   const modes = ['comply', 'flee', 'fight'] as const;
-  for (let run = 0, idle = 0; left.size && idle < 24; run++, idle++) {
+  for (let run = 0, idle = 0; left.size && idle < (how.patience ?? 24); run++, idle++) {
     const said: string[] = [];
     const w = talkAt(
       id,
@@ -150,7 +152,11 @@ export function neverReached(id: string, sceneId: string, how: Way = {}): string
       modes[run % 5 < 3 ? 0 : (run % 5) - 2],
       records[run % (records.length || 1)] ?? 'clean',
       how.site,
-      { seed: run + 2, twists: run % 2 ? 'random' : [], ...how.more?.[run % how.more.length] },
+      {
+        seed: run + 2,
+        ...(run % 2 ? { twists: 'random' as const } : {}),
+        ...how.more?.[run % how.more.length],
+      },
       how.doorsOpen,
     );
     const heard = new Set(w.events.flatMap((e) => ('text' in e && e.text ? [e.text] : [])));

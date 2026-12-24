@@ -12,7 +12,8 @@ type Way = NonNullable<Parameters<typeof neverReached>[2]>;
 const grandson: Way = { site: '', doorsOpen: true, more: [{ twists: ['grandson'] }] };
 const WAYS: Record<string, Way> = {
   'drunk-disorderly': { site: 'harbor-bar' },
-  'stuck-at-crossing': { site: 'rail-crossing' },
+  // Only for an officer who walks up to the rails to look, as the man asks.
+  'stuck-at-crossing': { site: 'rail-crossing', except: ['Okay! I looked!', "It's still grass!"] },
   'pump-dispute': { site: 'gas-station' },
   'case-pump-three': { site: 'gas-station' },
   'gas-station-armed': { site: 'gas-station' },
@@ -23,11 +24,28 @@ const WAYS: Record<string, Way> = {
     site: 'main-st-south',
     except: ['Your eyes were closed, man', 'Go ahead and turn the car off'],
   },
+  // Only for an officer who walked round her car first.
+  'flamingo-violation': { site: '', except: ["What's in your car?"] },
+  // Only for one who had the whole story of the name, and arrests him anyway.
+  'aftermath-gnomes': { site: '', except: ['Sure. He can sit by me'] },
+  // Only with the clerk close by; the officer here goes straight to the man.
+  'case-captains-father': { site: '', except: ['Has he been here before?'] },
+  // Only with the neighbor well out of earshot.
+  'hedge-feud': { site: '', except: ['She asked you to cut it in half', 'On Thursday? Over the fence?'] },
+  shoplifter: { site: '', doorsOpen: true, patience: 60 },
   'welfare-check': grandson,
   'case-the-will': grandson,
 };
 const QUICK = [
-  ...Object.keys(WAYS).filter((id) => id !== 'slumped-driver'),
+  'drunk-disorderly',
+  'stuck-at-crossing',
+  'pump-dispute',
+  'case-pump-three',
+  'gas-station-armed',
+  'test-drive',
+  'person-in-crisis',
+  'welfare-check',
+  'case-the-will',
   'donut-heist',
   'case-captains-father',
   'case-last-cruller',
@@ -37,8 +55,12 @@ const QUICK = [
   'aftermath-receipt',
 ];
 const RECORD: Record<string, string> = { drunk: 'dui', wanted: 'warrant', stolencar: 'stolen' };
+/** Talks that are not reached by walking up to one man: after a fight, or with somebody in another room. */
+const ELSEWHERE = ['robbery-in-progress', 'cartel-shootout', 'domestic-3b'];
 const calls = Object.values(CATALOG.incidents)
-  .filter((i) => !i.real && (process.env.EVERY_CHOICE ? true : QUICK.includes(i.id)))
+  .filter(
+    (i) => !i.real && !ELSEWHERE.includes(i.id) && (process.env.EVERY_CHOICE ? true : QUICK.includes(i.id)),
+  )
   .flatMap((i) =>
     (i.scenes ?? []).filter((s) => s.nodes.some((n) => n.fork)).map((s) => [i.id, s.id] as const),
   );
