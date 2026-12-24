@@ -1,4 +1,4 @@
-import { layGestures, ragdollSkeleton, TASED, type Face, type Frame } from '@ci/sim';
+import { layGestures, ragdollSkeleton, type Face, type Frame } from '@ci/sim';
 import { mouths } from '../audio/mouthTrack';
 import { eyeState } from './attention';
 import { performanceAt } from './expression';
@@ -34,8 +34,6 @@ export function drawOther(
     tall?: number;
     armsHeld?: boolean;
     holding?: boolean;
-    /** Seconds since a taser hit them: they shake, and it hurts until the cycle is over. */
-    tased?: number;
     /** Hurt or out cold: no acting. */
     face?: Face | undefined;
     /** Whose recording moves their mouth, and how far it is open for a noise with no recording. */
@@ -43,7 +41,7 @@ export function drawOther(
     open?: number;
   },
 ): void {
-  const face = p.tased !== undefined && p.tased < TASED.cycle ? 'pain' : p.face;
+  const { face } = p;
   const a = face ? undefined : f.acting?.[who];
   const pose = p.pose.slice();
   const fingers = a?.beats && layGestures(pose, a.beats, f.t, { arms: a.hands ?? 'both', seed });
@@ -58,7 +56,6 @@ export function drawOther(
       yaw: p.yaw,
       lookAt: eyes,
       ...(a ? { voice: mouth & 3 } : {}),
-      ...(p.tased !== undefined ? { tased: p.tased } : {}),
       ...(p.tall ? { eyes: p.tall } : {}),
       ...(p.armsHeld ? { armsHeld: true } : {}),
       ...(fingers ? { fingers } : {}),

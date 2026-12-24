@@ -366,7 +366,6 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       drawOther(h, fireWho(i), f, 501 + i, {
         pose,
         limp: m.body,
-        ...(m.act === 'tased' ? { tased: m.for } : {}),
         x: m.x,
         z: m.z,
         yaw: m.yaw,
