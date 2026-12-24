@@ -1181,8 +1181,8 @@
           "fork": {
             "choices": [
               {
-                "label": "So where's the money?",
-                "say": "So where's the money?",
+                "label": "So the money's not in the computer",
+                "say": "So the money's not in the computer.",
                 "acting": "pizza:caught, clerk:suspicious",
                 "next": "rent_9"
               },
@@ -1419,8 +1419,8 @@
                 "acting": "pizza:dreading, clerk:smug"
               },
               {
-                "label": "He's gone Monday. Deal?",
-                "say": "He's out Monday. Can you come back Monday?",
+                "label": "Give him till Monday",
+                "say": "Give him till Monday. Can you come back then?",
                 "next": "monday",
                 "acting": "driver:hopeful, clerk:sulking"
               },

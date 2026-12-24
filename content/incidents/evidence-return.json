@@ -1322,7 +1322,7 @@
           "steps": [
             {
               "who": "shopper",
-              "say": "No, I live on Elm.",
+              "say": "I live on Elm.",
               "acting": "sheepish, whoa"
             },
             {
@@ -1516,31 +1516,26 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Thank you! That's all I wanted!",
+              "say": "Thank you! That's all I wanted! And I'm not going to his house. Not with that dog.",
               "acting": "grateful"
             }
           ],
-          "next": "back_2z"
+          "next": "back_3"
         },
         {
           "id": "back_2b",
           "steps": [
             {
               "who": "driver",
-              "say": "And I'm walking out without one! That's my point!",
+              "say": "And I'm walking out without one! And I'm not going to his house. Not with that dog.",
               "acting": "offended"
             }
           ],
-          "next": "back_2z"
+          "next": "back_3"
         },
         {
-          "id": "back_2z",
+          "id": "back_3",
           "steps": [
-            {
-              "who": "driver",
-              "say": "With that dog? You need to do something about that dog.",
-              "acting": "disbelief, fling, shopper:embarrassed@dog"
-            },
             {
               "who": "shopper",
               "say": "He's friendly.",

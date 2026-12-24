@@ -1151,8 +1151,8 @@
                 "next": "hands_4"
               },
               {
-                "label": "Your other right",
-                "say": "Your other right",
+                "label": "The other hand",
+                "say": "The other hand",
                 "acting": "driver:panicked",
                 "next": "hands_4"
               },
@@ -1762,7 +1762,7 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "They stopped talking again.",
+              "say": "They stopped talking.",
               "acting": "whispering"
             }
           ],

@@ -1114,7 +1114,7 @@
               "acting": "embarrassed"
             }
           ],
-          "next": "open2_8"
+          "next": "open2_9"
         },
         {
           "id": "open2_8",
@@ -1123,7 +1123,13 @@
               "who": "driver",
               "say": "Yeah. Yeah, I'm good. I'm good.",
               "acting": "forcedSmile, nods, chokingUp@I'm good."
-            },
+            }
+          ],
+          "next": "open2_9"
+        },
+        {
+          "id": "open2_9",
+          "steps": [
             {
               "who": "officer",
               "say": "Turn that off for me.",
@@ -1334,10 +1340,21 @@
                 "label": "Just now? With me on it?",
                 "say": "Just now? With me on it?",
                 "acting": "driver:dreading",
-                "next": "beep_4"
+                "next": "beep_3b"
               }
             ]
           }
+        },
+        {
+          "id": "beep_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah. All of it.",
+              "acting": "dreading"
+            }
+          ],
+          "next": "beep_5"
         },
         {
           "id": "beep_4",
@@ -1346,7 +1363,13 @@
               "who": "driver",
               "say": "That. All of this.",
               "acting": "devastated, sweep"
-            },
+            }
+          ],
+          "next": "beep_5"
+        },
+        {
+          "id": "beep_5",
+          "steps": [
             {
               "wait": 2
             },

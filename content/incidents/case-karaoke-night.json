@@ -1331,7 +1331,7 @@
               },
               {
                 "label": "Who was in that booth?",
-                "say": "Whose beers are those?",
+                "say": "Who was in that booth?",
                 "next": "booth",
                 "acting": "driver:hurt"
               },
@@ -1511,7 +1511,7 @@
                 "label": "You here with somebody, Ricky?",
                 "say": "You here with somebody, Ricky?",
                 "acting": "driver:hurt",
-                "next": "booth_2"
+                "next": "booth_1a"
               },
               {
                 "label": "That's a lot of beers for one guy",
@@ -1521,6 +1521,17 @@
               }
             ]
           }
+        },
+        {
+          "id": "booth_1a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The guys. Those are their beers.",
+              "acting": "hurt"
+            }
+          ],
+          "next": "booth_4"
         },
         {
           "id": "booth_2",
@@ -1814,12 +1825,17 @@
                 "do": "look",
                 "to": "patron"
               }
+            },
+            {
+              "who": "driver",
+              "say": "Did anybody even like it?",
+              "acting": "ashamed, hopeful@like it"
             }
           ],
-          "next": "sit_5"
+          "next": "sit_6"
         },
         {
-          "id": "sit_5",
+          "id": "sit_6",
           "steps": [],
           "fork": {
             "choices": [
@@ -1827,19 +1843,19 @@
                 "label": "I liked it alright",
                 "say": "I liked it alright",
                 "acting": "driver:grateful",
-                "next": "sit_5a"
+                "next": "sit_6a"
               },
               {
                 "label": "You really want to know?",
                 "say": "You really want to know?",
                 "acting": "driver:hopeful",
-                "next": "sit_5z"
+                "next": "sit_6z"
               }
             ]
           }
         },
         {
-          "id": "sit_5a",
+          "id": "sit_6a",
           "steps": [
             {
               "wait": 1
@@ -1850,16 +1866,11 @@
               "acting": "grateful"
             }
           ],
-          "next": "sit_5z"
+          "next": "sit_6z"
         },
         {
-          "id": "sit_5z",
+          "id": "sit_6z",
           "steps": [
-            {
-              "who": "driver",
-              "say": "Did anybody even like it?",
-              "acting": "ashamed, hopeful@like it"
-            },
             {
               "who": "patron",
               "say": "First one was good!",

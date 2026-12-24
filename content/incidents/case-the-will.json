@@ -796,9 +796,14 @@
               "who": "driver",
               "say": "He had a sandwich.",
               "acting": "deadpan"
+            },
+            {
+              "who": "grandson",
+              "say": "Okay, maybe an hour.",
+              "acting": "caught"
             }
           ],
-          "next": "when_2"
+          "next": "amb"
         },
         {
           "id": "when_2",
@@ -959,11 +964,16 @@
           "steps": [
             {
               "who": "grandson",
+              "say": "I just want to get it out of the way.",
+              "acting": "pleading"
+            },
+            {
+              "who": "grandson",
               "say": "One minute.",
               "acting": "pleading"
             }
           ],
-          "next": "amb_3"
+          "next": "amb_4"
         },
         {
           "id": "amb_3",
@@ -974,6 +984,11 @@
               "acting": "forcedSmile, nods, scheming@out of the way"
             }
           ],
+          "next": "amb_4"
+        },
+        {
+          "id": "amb_4",
+          "steps": [],
           "fork": {
             "choices": [
               {
@@ -1425,8 +1440,8 @@
                 "next": "out_2"
               },
               {
-                "label": "You can call that number you had in your hand",
-                "say": "You can call that number you had in your hand",
+                "label": "You can wait out in the hall",
+                "say": "You can wait out in the hall",
                 "acting": "grandson:caught",
                 "next": "out_1a"
               }
@@ -1438,7 +1453,7 @@
           "steps": [
             {
               "who": "grandson",
-              "say": "It's a family thing.",
+              "say": "I should be in here.",
               "acting": "caught"
             }
           ],

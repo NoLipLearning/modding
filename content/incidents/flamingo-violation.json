@@ -1229,7 +1229,7 @@
           "steps": [
             {
               "who": "sister",
-              "say": "I told you. I count them.",
+              "say": "I count them.",
               "acting": "irritated, count"
             },
             {
@@ -1829,24 +1829,13 @@
                 "next": "back_12"
               },
               {
-                "label": "What file?",
-                "say": "What file?",
+                "label": "Is that the only one?",
+                "say": "Is that the only one?",
                 "acting": "sister:caught",
-                "next": "back_11a"
+                "next": "back_12"
               }
             ]
           }
-        },
-        {
-          "id": "back_11a",
-          "steps": [
-            {
-              "who": "sister",
-              "say": "The garage.",
-              "acting": "caught"
-            }
-          ],
-          "next": "back_12"
         },
         {
           "id": "back_12",

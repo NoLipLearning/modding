@@ -1214,7 +1214,7 @@
                 "label": "You're bleeding a little",
                 "say": "You're bleeding a little",
                 "acting": "kara:evasive",
-                "next": "together_7"
+                "next": "together_6b"
               }
             ]
           }
@@ -1228,6 +1228,17 @@
             {
               "who": "kara",
               "say": "I'm just trying to get the plate up.",
+              "acting": "evasive"
+            }
+          ],
+          "next": "stay"
+        },
+        {
+          "id": "together_6b",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "Am I? It's just the plate. Hang on.",
               "acting": "evasive"
             }
           ],
@@ -2252,11 +2263,16 @@
             },
             {
               "who": "driver",
-              "say": "I threw a plate, Ma.",
+              "say": "We had a fight, Ma. A plate broke.",
               "acting": "ashamed"
+            },
+            {
+              "who": "mom",
+              "say": "I drove all the way over here for a plate?",
+              "acting": "disbelief"
             }
           ],
-          "next": "momHere_9z"
+          "next": "momHere_10"
         },
         {
           "id": "momHere_9z",
@@ -2265,7 +2281,13 @@
               "who": "mom",
               "say": "Don't tell me nothing. I drove all the way over here. What did you do?",
               "acting": "fuming, chop, dreading@did you do, driver:guilty"
-            },
+            }
+          ],
+          "next": "momHere_10"
+        },
+        {
+          "id": "momHere_10",
+          "steps": [
             {
               "who": "mom",
               "say": "You're on the couch. I'm not making up the bed.",

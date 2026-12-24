@@ -1272,8 +1272,8 @@
                 "next": "sister_4a"
               },
               {
-                "label": "Which one's scarier?",
-                "say": "Which one's scarier?",
+                "label": "Why not?",
+                "say": "Why not?",
                 "acting": "driver:dreading",
                 "next": "sister_5"
               }

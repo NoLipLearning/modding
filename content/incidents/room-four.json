@@ -1067,8 +1067,8 @@
           "fork": {
             "choices": [
               {
-                "label": "You spent it on tape?",
-                "say": "You spent it on tape?",
+                "label": "Yeah, what did you?",
+                "say": "Yeah, what did you?",
                 "acting": "grandson:proud, driver:wincing",
                 "next": "why_2z"
               },
@@ -1271,8 +1271,8 @@
                 "next": "settle_0a"
               },
               {
-                "label": "You're lucky he can move his feet",
-                "say": "You're lucky he can move his feet",
+                "label": "You should've called somebody",
+                "say": "You should've called somebody",
                 "acting": "grandson:ashamed",
                 "next": "settle_0b"
               }

@@ -607,7 +607,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm the captain.",
+              "say": "I'm the captain. I'm in the middle of it.",
               "acting": "proud"
             }
           ],
@@ -1244,12 +1244,17 @@
             },
             {
               "wait": 1.6
+            },
+            {
+              "who": "driver",
+              "say": "She didn't say.",
+              "acting": "devastated, shrug"
             }
           ],
-          "next": "call_8"
+          "next": "call_9"
         },
         {
-          "id": "call_8",
+          "id": "call_9",
           "steps": [],
           "fork": {
             "choices": [
@@ -1257,19 +1262,19 @@
                 "label": "I'm sorry, bud",
                 "say": "I'm sorry, bud",
                 "acting": "driver:hurt",
-                "next": "call_8a"
+                "next": "call_9a"
               },
               {
                 "label": "Anybody else?",
                 "say": "Anybody else?",
                 "acting": "driver:hurt",
-                "next": "call_8b"
+                "next": "call_9b"
               }
             ]
           }
         },
         {
-          "id": "call_8a",
+          "id": "call_9a",
           "steps": [
             {
               "wait": 1
@@ -1280,10 +1285,10 @@
               "acting": "hurt"
             }
           ],
-          "next": "call_8z"
+          "next": "call_9z"
         },
         {
-          "id": "call_8b",
+          "id": "call_9b",
           "steps": [
             {
               "who": "driver",
@@ -1299,16 +1304,11 @@
               "wait": 1
             }
           ],
-          "next": "call_8z"
+          "next": "call_9z"
         },
         {
-          "id": "call_8z",
+          "id": "call_9z",
           "steps": [
-            {
-              "who": "driver",
-              "say": "She didn't say.",
-              "acting": "devastated, shrug"
-            },
             {
               "act": {
                 "who": "bartender",
@@ -1475,8 +1475,8 @@
                 "next": "bar_6a"
               },
               {
-                "label": "It's not a D, is it?",
-                "say": "It's not a D, is it?",
+                "label": "What does it start with?",
+                "say": "What does it start with?",
                 "acting": "bartender:exhausted",
                 "next": "bar_6b"
               }
@@ -1499,7 +1499,7 @@
           "steps": [
             {
               "who": "bartender",
-              "say": "No.",
+              "say": "Not a D.",
               "acting": "exhausted"
             }
           ],
@@ -1647,7 +1647,7 @@
                 "label": "Congratulations",
                 "say": "Congratulations",
                 "acting": "patron2:flirty, otherMan:embarrassed",
-                "next": "walk_9"
+                "next": "walk_8b"
               }
             ]
           }
@@ -1668,13 +1668,29 @@
           "next": "walk_9"
         },
         {
+          "id": "walk_8b",
+          "steps": [
+            {
+              "who": "patron2",
+              "say": "He signed something. Does that count?"
+            }
+          ],
+          "next": "walk_10"
+        },
+        {
           "id": "walk_9",
           "steps": [
             {
               "who": "patron2",
               "say": "He signed something, though.",
               "acting": "skeptical, write, otherMan:terrified"
-            },
+            }
+          ],
+          "next": "walk_10"
+        },
+        {
+          "id": "walk_10",
+          "steps": [
             {
               "until": "!apart:driver,rack,1.6",
               "max": 16

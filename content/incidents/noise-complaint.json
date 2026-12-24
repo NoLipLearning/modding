@@ -558,8 +558,8 @@
                 "next": "bump_3a"
               },
               {
-                "label": "Tell him I heard that",
-                "say": "Tell him I heard that",
+                "label": "Tell him it's the police",
+                "say": "Tell him it's the police",
                 "acting": "kara:nervousLaugh",
                 "next": "bump_3b"
               }
@@ -582,8 +582,20 @@
           "steps": [
             {
               "who": "kara",
-              "say": "He heard that.",
+              "say": "It's the police.",
               "acting": "nervousLaugh"
+            }
+          ],
+          "next": "bump_4"
+        },
+        {
+          "id": "bump_4",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Tell them I'm not here.",
+              "gap": 2,
+              "acting": "panicked, whispering, noNo"
             }
           ],
           "next": "main"
@@ -975,7 +987,7 @@
                 "label": "How old are you?",
                 "say": "How old are you?",
                 "acting": "driver:sheepish",
-                "next": "what_2z"
+                "next": "what_2b"
               }
             ]
           }
@@ -992,12 +1004,12 @@
           "next": "landlord"
         },
         {
-          "id": "what_2z",
+          "id": "what_2b",
           "steps": [
             {
               "who": "driver",
-              "say": "Thanks. It was Saturday.",
-              "acting": "grateful, sheepish@Saturday"
+              "say": "Thirty-one. It was Saturday.",
+              "acting": "sheepish"
             }
           ],
           "next": "landlord"
@@ -1320,10 +1332,21 @@
                 "label": "So I can't hear it in my car",
                 "say": "So I can't hear it in my car",
                 "acting": "driver:confused",
-                "next": "down_3"
+                "next": "down_2a"
               }
             ]
           }
+        },
+        {
+          "id": "down_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay, but what about her?",
+              "acting": "confused"
+            }
+          ],
+          "next": "down_4"
         },
         {
           "id": "down_3",
@@ -1332,7 +1355,13 @@
               "who": "driver",
               "say": "I don't know what she can hear, though.",
               "acting": "innocent, shrug"
-            },
+            }
+          ],
+          "next": "down_4"
+        },
+        {
+          "id": "down_4",
+          "steps": [
             {
               "who": "neighbor",
               "say": "Off! Off is what I want!",

@@ -1559,7 +1559,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Because I checked them. I walked all the way around it before I left, I had somebody push the brake for me and everything.",
+              "say": "I checked them. I walked all the way around it before I left, I had somebody push the brake for me and everything.",
               "acting": "pleading, twist, count"
             }
           ],
@@ -3210,9 +3210,9 @@
                 "acting": "driver:proud"
               },
               {
-                "label": "I'll take my chances",
+                "label": "I'm still doing my job, sir",
                 "next": "career",
-                "say": "I'll take my chances.",
+                "say": "I'm still doing my job, sir.",
                 "acting": "driver:mockShock"
               }
             ]
@@ -7072,7 +7072,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Yeah. Here.",
+              "say": "Here. That's my license.",
               "acting": "resigned, give"
             }
           ],
@@ -8186,32 +8186,43 @@
             },
             {
               "wait": 3
+            },
+            {
+              "who": "dispatch",
+              "say": "Dozer says let him finish the delivery.",
+              "acting": "driver:hopeful"
             }
           ],
-          "next": "susp_2"
+          "next": "susp_3"
         },
         {
-          "id": "susp_2",
+          "id": "susp_3",
           "steps": [],
           "fork": {
             "choices": [
               {
+                "label": "Say again?",
+                "say": "Say again?",
+                "acting": "driver:stunned",
+                "next": "susp_4"
+              },
+              {
                 "label": "You got lucky. He's hungry",
                 "say": "You got lucky. He's hungry",
                 "acting": "driver:relieved",
-                "next": "susp_2a"
+                "next": "susp_3a"
               },
               {
                 "label": "We're not doing that, Dispatch",
                 "say": "We're not doing that, Dispatch",
                 "acting": "driver:dreading",
-                "next": "susp_2b"
+                "next": "susp_3b"
               }
             ]
           }
         },
         {
-          "id": "susp_2a",
+          "id": "susp_3a",
           "steps": [
             {
               "who": "driver",
@@ -8222,11 +8233,22 @@
           "next": "decide"
         },
         {
-          "id": "susp_2b",
+          "id": "susp_3b",
           "steps": [
             {
               "who": "dispatch",
               "say": "He heard that."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "susp_4",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "That's what he said. I'm just telling you what he said.",
+              "acting": "driver:relieved"
             }
           ],
           "next": "decide"
@@ -9208,8 +9230,8 @@
                 "next": "story_1"
               },
               {
-                "label": "Is this about your brother-in-law?",
-                "say": "Is this about your brother-in-law?",
+                "label": "Where are you coming from?",
+                "say": "Where are you coming from?",
                 "acting": "driver:fuming",
                 "next": "story_0a"
               },
@@ -9227,7 +9249,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Everything's about my brother-in-law.",
+              "say": "My brother-in-law's.",
               "acting": "fuming"
             },
             {
@@ -12019,8 +12041,8 @@
                 "next": "copy_7"
               },
               {
-                "label": "I tasted it",
-                "say": "I tasted it",
+                "label": "He tasted it",
+                "say": "He tasted it",
                 "acting": "driver:stunned, driver:disgusted",
                 "next": "copy_6a"
               },
@@ -12041,7 +12063,7 @@
             },
             {
               "who": "dispatch",
-              "say": "Why would you do that?"
+              "say": "Why would he do that?"
             }
           ],
           "next": "copy_7"
@@ -12436,7 +12458,7 @@
               "acting": "grateful"
             }
           ],
-          "next": "openB_2"
+          "next": "openB_3"
         },
         {
           "id": "openB_2",
@@ -13134,6 +13156,10 @@
               "who": "driver",
               "say": "No! No, I wanna do it. I practiced.",
               "acting": "offended"
+            },
+            {
+              "who": "officer",
+              "say": "Nine steps, heel to toe, then turn around."
             }
           ],
           "next": "walk_1"
@@ -13816,7 +13842,7 @@
               "acting": "defiant"
             }
           ],
-          "next": "name_18"
+          "next": "name_19"
         },
         {
           "id": "name_18",
@@ -13825,7 +13851,13 @@
               "who": "driver",
               "say": "No. It's all at the house.",
               "acting": "evasive, shake"
-            },
+            }
+          ],
+          "next": "name_19"
+        },
+        {
+          "id": "name_19",
+          "steps": [
             {
               "wait": 2
             },
@@ -14250,7 +14282,7 @@
             },
             {
               "who": "driver",
-              "say": "It was a fucking headlight, man.",
+              "say": "It was a fucking ticket, man.",
               "acting": "snarling"
             },
             {

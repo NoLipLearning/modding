@@ -735,11 +735,8 @@
           "steps": [
             {
               "who": "driver",
-              "say": "It's Thursday?",
+              "say": "It's Thursday? I can't come out right now!",
               "acting": "embarrassed"
-            },
-            {
-              "wait": 1
             }
           ],
           "next": "what_5"
@@ -1418,44 +1415,12 @@
               "who": "driver",
               "say": "You want me to just let go?",
               "acting": "alarmed"
-            }
-          ],
-          "next": "come_1"
-        },
-        {
-          "id": "come_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Yeah. Let go and unlock the door",
-                "say": "Yeah. Let go and unlock the door.",
-                "acting": "driver:dreading, sister:panicked",
-                "next": "come_2"
-              },
-              {
-                "label": "On three",
-                "say": "On three",
-                "acting": "driver:terrified",
-                "next": "come_1a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "come_1a",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "On three, or after three?",
-              "acting": "terrified"
-            }
-          ],
-          "next": "come_2"
-        },
-        {
-          "id": "come_2",
-          "steps": [
+              "who": "officer",
+              "say": "Yeah. Let go and unlock the door.",
+              "acting": "driver:dreading, sister:panicked"
+            },
             {
               "who": "sister",
               "say": "Do not let go!",
@@ -1465,13 +1430,50 @@
               "who": "driver",
               "say": "Okay, which one is it? She says don't!",
               "acting": "confused, irritated@She says"
-            },
-            {
-              "who": "officer",
-              "say": "Sir. I'm telling you, let go.",
-              "acting": "driver:resigned"
             }
           ],
+          "next": "come_4"
+        },
+        {
+          "id": "come_4",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir. I'm telling you, let go",
+                "say": "Sir. I'm telling you, let go.",
+                "acting": "driver:resigned",
+                "next": "come_5"
+              },
+              {
+                "label": "It's going one way or the other, man",
+                "say": "It's going one way or the other, man",
+                "acting": "driver:resigned",
+                "next": "come_5"
+              },
+              {
+                "label": "What does your heart say?",
+                "say": "What does your heart say?",
+                "acting": "driver:exhausted",
+                "next": "come_4b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "come_4b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My arms say let go.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "come_5"
+        },
+        {
+          "id": "come_5",
+          "steps": [],
           "next": "out"
         },
         {
@@ -1534,19 +1536,41 @@
                 "next": "out_10"
               },
               {
-                "label": "Nine-thirty this morning, she knocked",
-                "say": "Nine-thirty this morning, she knocked",
+                "label": "She's been knocking since Monday",
+                "say": "She's been knocking since Monday",
                 "acting": "driver:ashamed",
-                "next": "out_10"
+                "next": "out_9a"
               },
               {
                 "label": "What's the robe about?",
                 "say": "What's the robe about?",
                 "acting": "driver:embarrassed",
-                "next": "out_10"
+                "next": "out_9b"
               }
             ]
           }
+        },
+        {
+          "id": "out_9a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I know. I don't have three nights! My roommate changed the locks!",
+              "acting": "ashamed"
+            }
+          ],
+          "next": "out_11"
+        },
+        {
+          "id": "out_9b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My roommate changed the locks. I've got like nine dollars and this.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "out_11"
         },
         {
           "id": "out_10",
@@ -1555,7 +1579,13 @@
               "who": "driver",
               "say": "Because I don't have three nights! My roommate changed the locks, I've got like nine dollars and a robe!",
               "acting": "embarrassed, count@three, chokingUp@robe"
-            },
+            }
+          ],
+          "next": "out_11"
+        },
+        {
+          "id": "out_11",
+          "steps": [
             {
               "act": {
                 "who": "sister",

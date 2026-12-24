@@ -662,7 +662,7 @@
           "steps": [
             {
               "who": "sister",
-              "say": "He lost his job. He didn't tell me, I had to hear it from his work."
+              "say": "He lost his job. He only told me tonight."
             },
             {
               "who": "officer",
@@ -860,6 +860,11 @@
               "who": "driver",
               "say": "The floor out there's cold.",
               "acting": "exhausted"
+            },
+            {
+              "who": "driver",
+              "say": "Did you break my door?",
+              "acting": "suspicious"
             }
           ],
           "next": "start_6"

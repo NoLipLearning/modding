@@ -572,8 +572,8 @@
                 "next": "denise_2"
               },
               {
-                "label": "What letter?",
-                "say": "What letter?",
+                "label": "What's this about a letter?",
+                "say": "What's this about a letter?",
                 "acting": "sister:ashamed",
                 "next": "denise_1a"
               },
@@ -1344,16 +1344,41 @@
                 "label": "I didn't mean it like that",
                 "say": "I didn't mean it like that",
                 "acting": "driver:exhausted",
-                "next": "only_4"
+                "next": "only_3a"
               },
               {
-                "label": "So what'd they do, Gordon?",
-                "say": "So what'd they do, Gordon?",
+                "label": "So what happened, Gordon?",
+                "say": "So what happened, Gordon?",
                 "acting": "driver:exhausted",
-                "next": "only_4"
+                "next": "only_3b"
               }
             ]
           }
+        },
+        {
+          "id": "only_3a",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "who": "driver",
+              "say": "They let me go. On the ninth.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "job"
+        },
+        {
+          "id": "only_3b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "They let me go. On the ninth.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "job"
         },
         {
           "id": "only_4",

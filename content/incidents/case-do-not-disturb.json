@@ -759,8 +759,8 @@
                 "next": "stuff_1z"
               },
               {
-                "label": "Linda's leaving too",
-                "say": "Linda's leaving too",
+                "label": "The plant goes too",
+                "say": "The plant goes too",
                 "acting": "sister:exhausted, driver:furious",
                 "next": "stuff_1b"
               }

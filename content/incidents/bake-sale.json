@@ -909,6 +909,10 @@
               "who": "driver",
               "say": "Okay, but it's a good one.",
               "acting": "sheepish"
+            },
+            {
+              "who": "officer",
+              "say": "She wants you to pack up, sir."
             }
           ],
           "next": "who_9"
@@ -1492,10 +1496,10 @@
           "fork": {
             "choices": [
               {
-                "label": "Nutmeg?",
-                "say": "Nutmeg?",
+                "label": "Did she say what it was?",
+                "say": "Did she say what it was?",
                 "acting": "clerk:suspicious, driver:caught",
-                "next": "secret_1z"
+                "next": "secret_3"
               },
               {
                 "label": "What's the secret?",
@@ -1515,19 +1519,11 @@
               "acting": "begging"
             }
           ],
-          "next": "secret_1z"
+          "next": "secret_3"
         },
         {
-          "id": "secret_1z",
+          "id": "secret_3",
           "steps": [
-            {
-              "wait": 2
-            },
-            {
-              "who": "driver",
-              "say": "Yeah, I heard her say that.",
-              "acting": "embarrassed, slowNod"
-            },
             {
               "who": "clerk",
               "say": "She told me it was nutmeg.",
@@ -1542,33 +1538,12 @@
               "who": "pizza",
               "say": "I can kinda taste it.",
               "acting": "innocent, pinch@taste"
-            }
-          ],
-          "next": "secret_6"
-        },
-        {
-          "id": "secret_6",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Sir, can you just give us a second?",
-                "say": "Sir, can you just give us a second?",
-                "acting": "pizza:innocent",
-                "next": "secret_7"
-              },
-              {
-                "label": "Take a cookie and go stand over there",
-                "say": "Take a cookie and go stand over there",
-                "acting": "driver:hopeful",
-                "next": "secret_7"
-              }
-            ]
-          }
-        },
-        {
-          "id": "secret_7",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "Sir, can you just give us a second?",
+              "acting": "pizza:innocent"
+            },
             {
               "who": "pizza",
               "say": "Sure. Do I pay you, or?",

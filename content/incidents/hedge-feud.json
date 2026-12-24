@@ -538,8 +538,8 @@
                 "next": "finally_1a"
               },
               {
-                "label": "What'd he do, ma'am?",
-                "say": "What'd he do, ma'am?",
+                "label": "Is he hiding from you?",
+                "say": "Is he hiding from you?",
                 "acting": "sister:furious",
                 "next": "finally_1z"
               }
@@ -1334,8 +1334,8 @@
                 "next": "alone_2"
               },
               {
-                "label": "She doesn't look like she asked for that",
-                "say": "She doesn't look like she asked for that",
+                "label": "On Thursday? Over the fence?",
+                "say": "On Thursday? Over the fence?",
                 "acting": "driver:embarrassed",
                 "next": "alone_2"
               }

@@ -1995,7 +1995,7 @@
             },
             {
               "who": "officer",
-              "say": "It goes with him."
+              "say": "Nothing. The ticket's his."
             }
           ],
           "next": "close_imwritingyouat_2"

@@ -785,32 +785,37 @@
                 "stop": 1.6,
                 "then": "hipHands"
               }
+            },
+            {
+              "who": "clerk",
+              "say": "Because she told me not to come! She came up to me on Tuesday after choir, and she holds my hand, she's holding my hand, and she goes, Carol, I'd hate for you to be embarrassed!",
+              "acting": "fuming, remembering@Tuesday, clap@holds my hand, mockShock@embarrassed, driver:smug@embarrassed"
             }
           ],
-          "next": "know_1"
+          "next": "know_2"
         },
         {
-          "id": "know_1",
+          "id": "know_2",
           "steps": [],
           "fork": {
             "choices": [
               {
-                "label": "What'd she say to you?",
-                "say": "What'd she say to you?",
+                "label": "That's it? That's the threat?",
+                "say": "That's it? That's the threat?",
                 "acting": "clerk:furious, driver:innocent",
-                "next": "know_1z"
+                "next": "know_2z"
               },
               {
                 "label": "You two have history?",
                 "say": "You two have history?",
                 "acting": "clerk:furious, driver:amused",
-                "next": "know_1b"
+                "next": "know_2b"
               }
             ]
           }
         },
         {
-          "id": "know_1b",
+          "id": "know_2b",
           "steps": [
             {
               "who": "driver",
@@ -821,13 +826,8 @@
           "next": "cut"
         },
         {
-          "id": "know_1z",
+          "id": "know_2z",
           "steps": [
-            {
-              "who": "clerk",
-              "say": "Because she told me not to come! She came up to me on Tuesday after choir, and she holds my hand, she's holding my hand, and she goes, Carol, I'd hate for you to be embarrassed!",
-              "acting": "fuming, remembering@Tuesday, clap@holds my hand, mockShock@embarrassed, driver:smug@embarrassed"
-            },
             {
               "who": "driver",
               "say": "I would hate that.",
@@ -878,7 +878,7 @@
           "steps": [
             {
               "who": "pizza",
-              "say": "Who told you that?"
+              "say": "Who told you that? I was looking at the sky."
             }
           ],
           "next": "choirAsk_4"
@@ -1264,8 +1264,8 @@
                 "next": "boxLoud_1z"
               },
               {
-                "label": "Who's Ruth Ann?",
-                "say": "Who's Ruth Ann?",
+                "label": "What do you mean?",
+                "say": "What do you mean?",
                 "acting": "clerk:caught, driver:judgmental",
                 "next": "boxLoud_1z"
               }
@@ -1539,7 +1539,7 @@
               "say": "There aren't any plain ones! That's why you're here!"
             }
           ],
-          "next": "truce_9"
+          "next": "truce_8z"
         },
         {
           "id": "truce_8z",
@@ -1548,13 +1548,7 @@
               "who": "pizza",
               "say": "I'd buy a raisin one.",
               "acting": "hopeful"
-            }
-          ],
-          "next": "truce_9"
-        },
-        {
-          "id": "truce_9",
-          "steps": [
+            },
             {
               "who": "clerk",
               "say": "Nobody asked you!",

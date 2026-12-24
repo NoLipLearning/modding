@@ -600,8 +600,8 @@
                 "next": "cops_3z"
               },
               {
-                "label": "In on what?",
-                "say": "In on what?",
+                "label": "What's going on?",
+                "say": "What's going on?",
                 "acting": "driver:goofy, clerk:furious",
                 "next": "cops_3z"
               }
@@ -1309,8 +1309,8 @@
                 "next": "down_1"
               },
               {
-                "label": "Use two fingers. On the floor",
-                "say": "Use two fingers. On the floor",
+                "label": "Two fingers. On the floor, and step back",
+                "say": "Two fingers. On the floor, and step back",
                 "acting": "driver:trembling",
                 "next": "down_1"
               },

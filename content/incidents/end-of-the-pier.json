@@ -731,7 +731,7 @@
               "acting": "deadpan"
             }
           ],
-          "next": "sit_1"
+          "next": "sit_2"
         },
         {
           "id": "sit_1",
@@ -829,12 +829,17 @@
           "steps": [
             {
               "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "People keep asking me that.",
+              "acting": "evasive"
             }
           ],
-          "next": "doing_1"
+          "next": "doing_2"
         },
         {
-          "id": "doing_1",
+          "id": "doing_2",
           "steps": [],
           "fork": {
             "choices": [
@@ -842,19 +847,19 @@
                 "label": "And what do you tell them?",
                 "say": "And what do you tell them?",
                 "acting": "driver:exhausted",
-                "next": "doing_1a"
+                "next": "doing_2a"
               },
               {
                 "label": "I'm only asking once",
                 "say": "I'm only asking once",
                 "acting": "driver:deadpan",
-                "next": "doing_1z"
+                "next": "doing_2z"
               }
             ]
           }
         },
         {
-          "id": "doing_1a",
+          "id": "doing_2a",
           "steps": [
             {
               "who": "driver",
@@ -865,13 +870,8 @@
           "next": "days"
         },
         {
-          "id": "doing_1z",
+          "id": "doing_2z",
           "steps": [
-            {
-              "who": "driver",
-              "say": "People keep asking me that.",
-              "acting": "evasive"
-            },
             {
               "who": "jogger",
               "say": "I only asked him twice.",
@@ -1663,7 +1663,7 @@
             },
             {
               "who": "driver",
-              "say": "Yeah.",
+              "say": "Yeah. The other one was a left.",
               "acting": "deadpan, amused@Yeah, slowNod"
             }
           ],

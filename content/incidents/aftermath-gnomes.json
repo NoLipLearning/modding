@@ -1049,7 +1049,7 @@
           "steps": [
             {
               "who": "unit14",
-              "say": "He's got the chip in his hat. I made the chip."
+              "say": "He's got the chip in his hat. I made the chip. And we blamed the kid next door!"
             }
           ],
           "next": "fourteen_6"
@@ -1185,22 +1185,22 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Till I find him.",
+              "say": "Till I find him. This is the third night.",
               "acting": "stubborn"
             }
           ],
-          "next": "why_6"
+          "next": "why_7"
         },
         {
           "id": "why_5b",
           "steps": [
             {
               "who": "driver",
-              "say": "She thinks I'm at the gym.",
+              "say": "She thinks I'm at the gym. This is the third night.",
               "acting": "embarrassed"
             }
           ],
-          "next": "why_6"
+          "next": "why_7"
         },
         {
           "id": "why_6",
@@ -1211,6 +1211,11 @@
               "acting": "exhausted, count@third"
             }
           ],
+          "next": "why_7"
+        },
+        {
+          "id": "why_7",
+          "steps": [],
           "fork": {
             "choices": [
               {

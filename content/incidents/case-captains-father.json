@@ -341,13 +341,24 @@
                 "next": "owner_3"
               },
               {
-                "label": "Which one of you called?",
-                "say": "Which one of you called?",
-                "acting": "driver:confused",
-                "next": "main"
+                "label": "How's it going over here?",
+                "say": "How's it going over here?",
+                "acting": "driver:innocent",
+                "next": "owner_2a"
               }
             ]
           }
+        },
+        {
+          "id": "owner_2a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's going. I've done this whole row.",
+              "acting": "proud"
+            }
+          ],
+          "next": "main"
         },
         {
           "id": "owner_3",
@@ -633,7 +644,7 @@
             },
             {
               "who": "driver",
-              "say": "No.",
+              "say": "No. Not this one.",
               "acting": "disappointed, shake"
             }
           ],

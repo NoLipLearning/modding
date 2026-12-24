@@ -1479,9 +1479,9 @@
                 "acting": "driver:mockShock"
               },
               {
-                "label": "I'm calling your daughter",
+                "label": "Is there family I can call?",
                 "next": "daughter",
-                "say": "I'm calling your daughter.",
+                "say": "Is there family I can call?",
                 "acting": "driver:panicked"
               }
             ]
@@ -1591,7 +1591,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "Don't tell her about the pills.",
+              "say": "My daughter. Don't tell her about the pills.",
               "acting": "whispering, pleading, noNo"
             },
             {

@@ -497,8 +497,8 @@
                 "next": "police_1"
               },
               {
-                "label": "Hey! What's in the bag?",
-                "say": "Hey! What's in the bag?",
+                "label": "Hey! Stay right there!",
+                "say": "Hey! Stay right there!",
                 "acting": "driver:alarmed",
                 "next": "police_1"
               },

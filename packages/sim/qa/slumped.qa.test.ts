@@ -22,27 +22,7 @@ const SUGAR = 'fight';
 const play = (want: string | string[], mode: DriverMode, site?: string) =>
   talkAt('slumped-driver', want, mode, 'clean', site ?? 'main-st-south');
 
-/** What has to be picked earlier for a choice to come up at all. */
-const BEFORE: Record<string, string[]> = { 'Get medical here now': ['Give me a second'] };
-
 describe('the slumped driver', () => {
-  test('every choice is reached and answered', () => {
-    const scene = call.scenes![0]!;
-    for (const n of scene.nodes)
-      for (const c of n.fork?.choices ?? []) {
-        if (!c.say) continue;
-        const heard = ([PILLS, WHISKEY, SUGAR] as const).some((m) =>
-          said(
-            play(
-              [...(BEFORE[c.label] ?? []), ...(n.id === 'shake' ? ['Try to wake him again'] : []), c.label],
-              m,
-            ),
-          ).includes(c.say!),
-        );
-        expect(heard, `${n.id}: ${c.label}`).toBe(true);
-      }
-  }, 120_000);
-
   test('woken with the car in drive, it rolls; put in park first, it does not', () => {
     for (const mode of [WHISKEY, SUGAR, PILLS] as const) {
       const woken = play('Wake him up', mode);

@@ -1063,49 +1063,6 @@
               "acting": "lovestruck, plead"
             }
           ],
-          "next": "wedding_6"
-        },
-        {
-          "id": "wedding_6",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "Okay. So where's your suit?",
-                "say": "Okay. So where's your suit?",
-                "acting": "driver:caught",
-                "next": "wedding_7"
-              },
-              {
-                "label": "That's a lot of trust",
-                "say": "That's a lot of trust",
-                "acting": "driver:dreading",
-                "next": "wedding_6a"
-              }
-            ]
-          }
-        },
-        {
-          "id": "wedding_6a",
-          "steps": [
-            {
-              "wait": 1
-            },
-            {
-              "who": "driver",
-              "say": "I know!",
-              "acting": "panicked"
-            },
-            {
-              "who": "officer",
-              "say": "So where's your suit?"
-            }
-          ],
-          "next": "wedding_7"
-        },
-        {
-          "id": "wedding_7",
-          "steps": [],
           "fork": {
             "choices": [
               {
@@ -1567,8 +1524,8 @@
                 "next": "go_2"
               },
               {
-                "label": "So's he, if you don't show up",
-                "say": "So's he, if you don't show up",
+                "label": "He needs you there, wet or not",
+                "say": "He needs you there, wet or not",
                 "acting": "driver:alarmed",
                 "next": "go_2"
               }

@@ -783,13 +783,7 @@
               "who": "driver",
               "say": "Tell me what?",
               "acting": "suspicious, cock"
-            }
-          ],
-          "next": "openB_2"
-        },
-        {
-          "id": "openB_2",
-          "steps": [
+            },
             {
               "who": "otherMan",
               "say": "Tell him it's mine. It was on fire, and I saved it, and it's mine.",
@@ -813,7 +807,7 @@
                 "label": "Tell me what?",
                 "say": "Tell me what?",
                 "acting": "driver:furious, otherMan:defiant",
-                "next": "openB_2"
+                "next": "openB_3a"
               },
               {
                 "label": "You saved a brisket?",
@@ -823,6 +817,17 @@
               }
             ]
           }
+        },
+        {
+          "id": "openB_3a",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "That it's my brisket. I saved it.",
+              "acting": "defiant"
+            }
+          ],
+          "next": "openB_4"
         },
         {
           "id": "openB_4",
@@ -1283,8 +1288,8 @@
                 "next": "touched_4"
               },
               {
-                "label": "How'd you touch him?",
-                "say": "How'd you touch him?",
+                "label": "What'd you do, then?",
+                "say": "What'd you do, then?",
                 "acting": "otherMan:caught, driver:furious",
                 "next": "touched_3a"
               }
@@ -1296,7 +1301,7 @@
           "steps": [
             {
               "who": "otherMan",
-              "say": "With a finger. Like that.",
+              "say": "I touched him. With a finger. He was yelling.",
               "acting": "caught"
             }
           ],

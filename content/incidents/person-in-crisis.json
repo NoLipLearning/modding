@@ -845,10 +845,21 @@
                 "label": "What's going on, Danny?",
                 "say": "What's going on, Danny?",
                 "acting": "driver:exhausted",
-                "next": "night_1"
+                "next": "night_0a"
               }
             ]
           }
+        },
+        {
+          "id": "night_0a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Nothing. That's the thing, nothing happened.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "night_2"
         },
         {
           "id": "night_1",
@@ -857,7 +868,13 @@
               "who": "driver",
               "say": "No. That's the thing, nothing happened. Everybody thinks it's gotta be something.",
               "acting": "exhausted, confused@gotta be"
-            },
+            }
+          ],
+          "next": "night_2"
+        },
+        {
+          "id": "night_2",
+          "steps": [
             {
               "wait": 2.6
             },
@@ -920,9 +937,14 @@
           "steps": [
             {
               "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. It is.",
+              "acting": "exhausted"
             }
           ],
-          "next": "night_6"
+          "next": "ask"
         },
         {
           "id": "night_6",

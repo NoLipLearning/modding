@@ -707,8 +707,8 @@
                 "next": "join_5a"
               },
               {
-                "label": "You had the money in your hand",
-                "say": "You had the money in your hand",
+                "label": "Were you gonna pay for them?",
+                "say": "Were you gonna pay for them?",
                 "acting": "driver:hurt",
                 "next": "join_5b"
               }
@@ -734,7 +734,7 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I had it right here.",
+              "say": "I had the money right here.",
               "acting": "hurt"
             }
           ],

@@ -296,44 +296,12 @@
         },
         {
           "id": "openB",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "How you doing, sir?",
-                "say": "How you doing, sir?",
-                "acting": "driver:exhausted",
-                "next": "openB_1"
-              },
-              {
-                "label": "Is that a bike lock?",
-                "say": "Is that a bike lock?",
-                "acting": "driver:embarrassed",
-                "next": "openB_0a"
-              },
-              {
-                "label": "You alright there?",
-                "say": "You alright there?",
-                "acting": "driver:exhausted",
-                "next": "openB_1"
-              }
-            ]
-          }
-        },
-        {
-          "id": "openB_0a",
           "steps": [
             {
-              "who": "driver",
-              "say": "It's a good one.",
-              "acting": "proud"
-            }
-          ],
-          "next": "openB_1"
-        },
-        {
-          "id": "openB_1",
-          "steps": [
+              "who": "officer",
+              "say": "How you doing, sir?",
+              "acting": "driver:exhausted"
+            },
             {
               "who": "driver",
               "say": "I've been better.",
@@ -669,61 +637,17 @@
               "who": "driver",
               "say": "It's right there. You'll have to pick it up.",
               "acting": "innocent, pointDown"
-            }
-          ],
-          "next": "book_1"
-        },
-        {
-          "id": "book_1",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "You can't get it?",
-                "say": "You can't get it?",
-                "acting": "driver:evasive",
-                "next": "book_2"
-              },
-              {
-                "label": "You reach it for me",
-                "say": "You reach it for me",
-                "acting": "driver:caught",
-                "next": "book_2"
-              },
-              {
-                "label": "You keep all this in order?",
-                "say": "You keep all this in order?",
-                "acting": "driver:proud",
-                "next": "book_1b"
-              }
-            ]
-          }
-        },
-        {
-          "id": "book_1b",
-          "steps": [
+            },
             {
-              "who": "driver",
-              "say": "By date.",
-              "acting": "proud"
-            }
-          ],
-          "next": "book_3"
-        },
-        {
-          "id": "book_2",
-          "steps": [
+              "who": "officer",
+              "say": "You can't get it?",
+              "acting": "driver:evasive"
+            },
             {
               "who": "driver",
               "say": "I'm fine where I am.",
               "acting": "stubborn, forcedSmile"
-            }
-          ],
-          "next": "book_3"
-        },
-        {
-          "id": "book_3",
-          "steps": [
+            },
             {
               "who": "officer",
               "say": "What's this one? There's a little picture of a cloud on it.",
@@ -914,10 +838,21 @@
                 "label": "What's it gonna take, Ron?",
                 "say": "What's it gonna take, Ron?",
                 "acting": "driver:stubborn",
-                "next": "key_1"
+                "next": "key_0b"
               }
             ]
           }
+        },
+        {
+          "id": "key_0b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Somebody's gotta say it.",
+              "acting": "stubborn"
+            }
+          ],
+          "next": "key_2"
         },
         {
           "id": "key_1",
@@ -926,7 +861,13 @@
               "who": "driver",
               "say": "Not till somebody says it.",
               "acting": "stubborn, chinUp"
-            },
+            }
+          ],
+          "next": "key_2"
+        },
+        {
+          "id": "key_2",
+          "steps": [
             {
               "who": "officer",
               "say": "Says what?",
@@ -976,7 +917,7 @@
                 "label": "You've made your point",
                 "say": "You've made your point",
                 "acting": "driver:embarrassed",
-                "next": "key_8"
+                "next": "key_7b"
               }
             ]
           }
@@ -997,6 +938,16 @@
           "next": "key_8"
         },
         {
+          "id": "key_7b",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "So unlock it."
+            }
+          ],
+          "next": "key_8"
+        },
+        {
           "id": "key_8",
           "steps": [
             {
@@ -1006,17 +957,55 @@
               "who": "driver",
               "say": "I can't.",
               "acting": "embarrassed"
-            },
+            }
+          ],
+          "next": "key_10"
+        },
+        {
+          "id": "key_10",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You mean you won't",
+                "say": "You mean you won't.",
+                "acting": "driver:embarrassed",
+                "next": "key_11"
+              },
+              {
+                "label": "Is it stuck?",
+                "say": "Is it stuck?",
+                "acting": "driver:embarrassed",
+                "next": "key_10a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "key_10a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You mean you won't.",
-              "acting": "driver:embarrassed"
-            },
+              "who": "driver",
+              "say": "I'm stuck. I can't bend down.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "key_12"
+        },
+        {
+          "id": "key_11",
+          "steps": [
             {
               "who": "driver",
               "say": "I mean I can't bend down.",
               "acting": "ashamed, lookDown, wincing@bend"
-            },
+            }
+          ],
+          "next": "key_12"
+        },
+        {
+          "id": "key_12",
+          "steps": [
             {
               "who": "officer",
               "say": "How long have you known that?",
@@ -1427,39 +1416,12 @@
               "who": "unit14",
               "say": "Those are bolt cutters? I've been using them for the gate.",
               "acting": "driver:disbelief"
-            }
-          ],
-          "next": "cutters_3"
-        },
-        {
-          "id": "cutters_3",
-          "steps": [],
-          "fork": {
-            "choices": [
-              {
-                "label": "What gate?",
-                "say": "What gate?",
-                "acting": "driver:confused",
-                "next": "cutters_4"
-              },
-              {
-                "label": "Whose gate?",
-                "say": "Whose gate?",
-                "acting": "driver:confused",
-                "next": "cutters_4"
-              },
-              {
-                "label": "Can you bring them back?",
-                "say": "Can you bring them back?",
-                "acting": "driver:confused",
-                "next": "cutters_7"
-              }
-            ]
-          }
-        },
-        {
-          "id": "cutters_4",
-          "steps": [
+            },
+            {
+              "who": "officer",
+              "say": "What gate?",
+              "acting": "driver:confused"
+            },
             {
               "wait": 2
             },
@@ -1471,13 +1433,7 @@
               "who": "driver",
               "say": "So is he coming, or-",
               "acting": "irritated, cock"
-            }
-          ],
-          "next": "cutters_7"
-        },
-        {
-          "id": "cutters_7",
-          "steps": [
+            },
             {
               "who": "officer",
               "say": "No.",
@@ -1610,7 +1566,7 @@
               "acting": "sheepish"
             }
           ],
-          "next": "after_1"
+          "next": "after_3"
         },
         {
           "id": "after_1",
