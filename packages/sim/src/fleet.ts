@@ -265,6 +265,7 @@ function repairRun(world: World, j: FleetJob): void {
   delete car.flats;
   delete car.flatT;
   delete car.wear;
+  delete car.glass;
   world.events.push({ t: world.t, type: 'cruiserFixed', id: car.id, at: { ...car.pos } });
   radio(world, FIX_DONE);
   next(world, j, 'leave');

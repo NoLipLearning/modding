@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { toonUnique } from './style';
-import { CAR_ROOF } from '@ci/sim';
+import { CAR_ROOF, hash } from '@ci/sim';
 import { mesh, std } from './materials';
 
 /**
@@ -117,13 +117,6 @@ function mats(): Mats {
     chrome: std(0x9aa0a8, 0.25, 0.9),
   };
   return shared;
-}
-
-/** A small, stable number from a car's plate (and colour), for picking its clutter. */
-export function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
 }
 
 /** One loose item: its size, colour, where it sits and how it's turned. */

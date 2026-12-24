@@ -521,6 +521,10 @@ export type Civilian = {
   blend: number[];
   path: Vec3[];
   goal: CivGoal | null;
+  /** When they got off the call; they walk on until nobody can see them (`onward.ts`). */
+  left?: number;
+  /** On the way out of sight: how close they have got to the next corner (m), and when. */
+  leaving?: { best: number; at: number };
   /** How many times each order has been given to them. */
   told: Record<string, number>;
   /** Something frightening has happened (shots, a kicked door, a gun out). */
@@ -622,6 +626,8 @@ export type Frame = {
     engine?: true;
     flats?: number;
     wear?: number;
+    /** Broken windows, one bit each. */
+    glass?: number;
     /** The call's stopped car (drawn by its place, not as traffic), and how far up its window is. */
     stopped?: true;
     window?: number;
@@ -634,6 +640,8 @@ export type Frame = {
     trunkAt?: number;
     strips?: number;
   }[];
+  /** Broken windows of the cars parked about the place, by `parkedKey` (missing when there are none). */
+  glass?: Record<string, number>;
   /** Spike strips on the road (missing when there are none). */
   strips?: { a: { x: number; z: number }; b: { x: number; z: number } }[];
   /** Fleet services' drones and the ammo crate (see `fleet.ts`; missing when there are none). */
@@ -801,6 +809,8 @@ export type Vehicle = {
   rear?: number;
   /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
   stuck?: number;
+  /** Its broken windows, one bit each (see `PANES` in `carGlass.ts`). */
+  glass?: number;
   /** Flat tyres, one bit each: front left, front right, rear left, rear right (see `spikes.ts`). */
   flats?: number;
   /** Seconds on flats for fleet repair or temporary civilian limp during a pursuit. */
@@ -999,6 +1009,8 @@ export type World = {
   fleet?: import('./fleet').Fleet;
   /** The pursuit this patrol has been asked to help stop, once there is one. */
   pursuit?: Pursuit;
+  /** Broken windows of the cars parked about the place (see `carGlass.ts`). */
+  glass?: Record<string, number>;
   /** Fronts a car has gone into this shift (they stay smashed until the shift ends). */
   crashes?: { target: string; at: { x: number; z: number }; yaw: number; t: number }[];
   /** Unit 14 has got a downed player up this call (he does it once). */

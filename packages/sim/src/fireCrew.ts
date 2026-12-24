@@ -5,7 +5,7 @@ import { TASED } from './tased';
 import { estimateLineSeconds, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { burstDoors } from './doors';
-import { ahead, standable, towards, wayTo } from './emsCrew';
+import { ahead, standable, stepRound, towards, wayTo } from './emsCrew';
 import { burning, douse, family, flareUp, lightFire, putOut, runLine, type Fire } from './fires';
 import { FIRE_RADIO, FIRE_YELLS, type YellWhen } from './fireCrewLines';
 import { GET_UP_S, THROW_AT, THROW_S, type CrewAct } from './fireCrewPose';
@@ -14,6 +14,7 @@ import { atEngine, bitAt, bits, headOf } from './fireLines';
 import { solids, walled } from './fuel';
 import { radio } from './mission';
 import { findPath, walkable } from './nav';
+import { makeRoom } from './personalSpace';
 import { collide } from './player';
 import { pointInBox } from './raycastTags';
 import { geometryNow } from './stopCar';
@@ -448,19 +449,24 @@ function running(
   // The one that will get there waits until they are worn out.
   if (c.doomed && on < LOST_S - 12) return 'none';
   delete c.runAt;
-  const f = nearest(live, car.pos)!;
+  // From the nearest one that has a clear way there: something in front of the first is no reason not to.
+  const sorted = [...live].sort((a, b) => Math.hypot(a.x - car.pos.x, a.z - car.pos.z) - Math.hypot(b.x - car.pos.x, b.z - car.pos.z)); // prettier-ignore
+  if (!sorted.some((f) => runLine(world, f, besideEngine(car, f), 'engine', c.doomed))) return 'none';
+  // (Every try takes a number: the line that did start is the last one.)
+  c.run = world.fireLines!.at(-1)!.id;
+  delete c.savedAt;
+  c.nextYell = world.t + 0.2;
+  if (!c.beaten && !c.doomed && world.rng.next() < 0.4) c.runAt = world.t + world.rng.range(20, 26);
+  return 'on';
+}
+/** The spot by the side of the engine nearest a fire. */
+function besideEngine(car: Vehicle, f: Fire): Vec3 {
   const l = towards(car.pos, f);
   const s = Math.sin(l - car.yaw);
   const k = Math.cos(l - car.yaw);
   const { x, z } = ENGINE_HALF;
   const out = Math.min(x / Math.max(0.01, Math.abs(s)), z / Math.max(0.01, Math.abs(k))) + 0.35;
-  const id = world.fireWatch?.next;
-  if (!runLine(world, f, ahead(car.pos, l, out), 'engine', c.doomed)) return 'none';
-  c.run = id;
-  delete c.savedAt;
-  c.nextYell = world.t + 0.2;
-  if (!c.beaten && !c.doomed && world.rng.next() < 0.4) c.runAt = world.t + world.rng.range(20, 26);
-  return 'on';
+  return ahead(car.pos, l, out);
 }
 
 /** It has beaten them. Their own engine is alight, and that is that. */
@@ -589,6 +595,7 @@ function work(world: World, c: FireCrew, car: Vehicle | undefined): void {
     else if (otherWay(world, c, car, m, i)) return;
     else role(world, c, f, m, i);
   });
+  roomForAll(world, c);
   const at = c.phase === 'work' || c.phase === 'soak';
   if (c.fight === 'blanket' && at) {
     // Four of them will do.
@@ -622,6 +629,45 @@ function work(world: World, c: FireCrew, car: Vehicle | undefined): void {
     }
   }
 }
+
+/** Along somebody flat on his back: his middle, his chest, his head and his legs (m, the way he faces). */
+const LAID = [0, -0.45, -0.95, 0.5];
+/** How fast one of them is moved out of something he is in (m/s). */
+const OUT_V = 2.5;
+/**
+ * Twelve men round one fire, and none of them inside another, or with his head in the side of the engine
+ * (Eric, Dec 24): on their feet they make room, and one who goes over next to a truck or a wall slides clear.
+ */
+function roomForAll(world: World, c: FireCrew): void {
+  const here = c.men.filter((m) => !m.gone && !m.up && m.ride === undefined && m.act !== 'down');
+  here.forEach((a, n) => {
+    for (const b of here.slice(n + 1))
+      if (Math.abs(a.pos.x - b.pos.x) < SHOULDERS && Math.abs(a.pos.z - b.pos.z) < SHOULDERS)
+        makeRoom(world, a.pos, b.pos, SHOULDERS);
+  });
+  const others = onFoot(world).flatMap((p) => (p.kind === 'fire' ? [] : [p.pos]));
+  // Nor on top of somebody lying there.
+  for (const d of [world.driver, ...world.extras])
+    if (d.state === 'prone' || d.state === 'cuffed' || d.state === 'down') others.push(d.pos);
+  for (const m of here) {
+    if (up(m)) for (const p of others) stepRound(world, m.pos, p, SHOULDERS);
+    if (!flat(m) && m.act !== 'getUp') continue;
+    const [s, k] = [Math.sin(m.yaw), Math.cos(m.yaw)];
+    let [x, z] = [0, 0];
+    for (const off of LAID) {
+      const p = { x: m.pos.x + s * off + x, y: 0, z: m.pos.z + k * off + z };
+      const to = { ...p };
+      settle(world, to);
+      x += to.x - p.x;
+      z += to.z - p.z;
+    }
+    const d = Math.hypot(x, z);
+    if (d < 0.005) continue;
+    const by = Math.min(1, (OUT_V * DT) / d);
+    shove(world, m, x * by, z * by);
+  }
+}
+const SHOULDERS = 0.5;
 
 function pack(world: World, c: FireCrew, car: Vehicle | undefined, m: FireMan, i: number): void {
   if (i === PANICKER) {
@@ -832,8 +878,11 @@ function role(world: World, c: FireCrew, f: Fire | undefined, m: FireMan, i: num
   // The one behind the nozzle goes wherever it swings him.
   const front = i === BACK_A ? c.men[HOSE_A]! : i === BACK_B ? c.men[HOSE_B]! : null;
   if (front && !m.path.length && !front.gone && (front.act === 'hose' || front.path.length)) {
-    const behind = ahead(front.pos, front.yaw + Math.PI, 0.95);
-    const to = walkable(world.level, front.pos, behind) ? behind : { ...front.pos };
+    // A wall right behind him: to one side of him then, not in the same boots.
+    const to =
+      [0, 0.7, -0.7, 1.4, -1.4]
+        .map((r) => ahead(front.pos, front.yaw + Math.PI + r, r ? 0.75 : 0.95))
+        .find((p) => walkable(world.level, front.pos, p)) ?? m.pos;
     const d = far(m.pos, to);
     const step = Math.min(d, 5.4 * DT);
     if (d > 0.01) {

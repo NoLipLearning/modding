@@ -125,6 +125,8 @@ export type SimEvent =
         pellets?: { dir: Vec3; hit: Hit }[];
       }
     >
+  /** A car's window came down: which one, where it was hit, and the way it faces there. */
+  | E<'carGlass', { pane: string; p: Vec3; n: Vec3 }>
   | E<'taser', { hit: boolean; a: Vec3; b: Vec3; critter?: true }>
   | E<'tased'>
   /**
@@ -522,6 +524,7 @@ export const SIM_EVENT_TYPES = [
   'reveal',
   'beatSkipped',
   'shot',
+  'carGlass',
   'taser',
   'tased',
   'spray',

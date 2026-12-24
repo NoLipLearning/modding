@@ -141,6 +141,7 @@ describe('NPC brain (plan 16, N1)', () => {
     // (Car hashes re-recorded Dec 19 once every building got an interior and Cedar St houses turned to face the road:
     // walkers head for the moved shop doors. Calls and rng unchanged.)
     // (Car hashes re-recorded Dec 22 for the civic buildings: walkers spawn on moved sidewalks. Calls and rng unchanged.)
+    // (Seed 5 re-recorded Dec 24 when Town Hall moved to Main and Cedar: with the old map it is as before. Calls and rng unchanged.)
     // (Car hashes re-recorded Dec 24: walkers step round cars and each other, and cars give them room. Calls and rng
     // unchanged.)
     // (Call ids re-recorded Dec 24: the union party moved to the night, so the night pool has one call more. Cars and
@@ -188,7 +189,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'case-influencer-hostage|1620049277|handedOff',
           'case-hoa-standoff|135235241|handedOff',
         ],
-        carsHash: 2365928531,
+        carsHash: 1442962950,
         rng: 688200572,
       },
     ];

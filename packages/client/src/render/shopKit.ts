@@ -791,15 +791,26 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
         break;
       }
       case 'lamp': {
-        // A small lamp over a door (glow only).
+        // A glass globe under an iron cap: on a wall bracket (`rotY` turns it out of the wall behind it, 25 cm
+        // off), or on a mast without one. A bare ball read as a balloon. The station's is the old blue police lamp.
+        const h = lm.h ?? 2.8;
+        const glow = lm.color ?? 0x3a7aff;
+        const glass = new THREE.Color(glow).multiplyScalar(0.45).getHex();
         b.add(
-          toonUnique({ color: 0x101830, emissive: lm.color ?? 0x3a7aff, emissiveIntensity: 2.6, raw: true }),
-          new THREE.SphereGeometry(0.2, 10, 8),
+          toonUnique({ color: glass, emissive: glow, emissiveIntensity: 2.6, raw: true }),
+          new THREE.SphereGeometry(0.17, 12, 9),
           0,
-          lm.h ?? 2.8,
+          h,
           0,
           { frame: f },
         );
+        b.add(dark, new THREE.CylinderGeometry(0.07, 0.19, 0.1, 10), 0, h + 0.15, 0, { frame: f });
+        b.add(dark, new THREE.CylinderGeometry(0.11, 0.07, 0.07, 10), 0, h - 0.17, 0, { frame: f });
+        if (lm.rotY === undefined) b.box(dark, 0.08, h - 0.2, 0.08, 0, (h - 0.2) / 2, 0, f);
+        else {
+          b.box(dark, 0.27, 0.045, 0.045, -0.12, h + 0.19, 0, f);
+          b.box(dark, 0.04, 0.42, 0.16, -0.235, h + 0.05, 0, f);
+        }
         break;
       }
     }

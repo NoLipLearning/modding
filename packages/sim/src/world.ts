@@ -65,7 +65,7 @@ import { shoveFromChase } from './pursuitTraffic';
 import { updateTries } from './pursuitTries';
 import { updateDowned } from './officerDown';
 import { createCivilians, updateCivilians } from './civilians/ai';
-import { updateDoors } from './doors';
+import { shutDoorAt, updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
 import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
@@ -349,7 +349,9 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   // At a patrol-map site, arrive facing the call (the suspect) instead of a fixed direction.
   if (site && !opts.patrol) {
     const o = world.officer;
-    o.yaw = Math.atan2(o.pos.x - d.pos.x, o.pos.z - d.pos.z);
+    // On a doorstep that would be the wall beside the door, so there it is the door.
+    const look = shutDoorAt(world, o.pos, 2) ?? d.pos;
+    o.yaw = Math.atan2(o.pos.x - look.x, o.pos.z - look.z);
   }
   // A real call that happened in daylight: nobody walks up with the flashlight on.
   if (incident.real && incident.when && !incident.when.includes('night')) world.officer.fl = false;
@@ -892,7 +894,8 @@ export function stateHash(world: World): string {
     d.ragdoll ? d.ragdoll.pos[8]! : -1,
     ...world.officers.slice(1).flatMap((x) => [x.pos.x, x.pos.z, x.yaw, x.hp]),
     ...world.extras.flatMap((x) => [x.state, x.pos.x, x.pos.z, x.intent]),
-    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0, c.wear ?? 0]),
+    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0, c.wear ?? 0, c.glass ?? 0]),
+    ...Object.entries(world.glass ?? {}).flat(),
     ...(world.fleet?.jobs ?? []).flatMap((j) => [j.kind, j.phase, j.pos.x, j.pos.y, j.pos.z]),
     ...(world.fleet?.crate
       ? [world.fleet.crate.pos.x, world.fleet.crate.pos.z, world.fleet.crate.got.length]

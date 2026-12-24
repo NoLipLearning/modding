@@ -5,7 +5,7 @@ import { damp, dist2d, wrapAngle, type Vec3 } from '@ci/shared';
 import { civSay } from './civilians/ai';
 import { endMission } from './mission';
 import { findPath } from './nav';
-import { officerFalls } from './officerDown';
+import { officerFalls, upSoon } from './officerDown';
 import { ELBOW_ROOM, makeRoom } from './personalSpace';
 import { lineOfSight } from './raycast';
 import { POSES } from './skeleton';
@@ -419,7 +419,7 @@ export function updateHorde(world: World): void {
   const h = world.horde;
   if (!h) return;
   // Over once nobody is left standing (in co-op a partner can still get you up).
-  if (!world.officers.some((o) => o.alive)) {
+  if (!world.officers.some((o) => o.alive || upSoon(o))) {
     endMission(world, 3, 'hordeOver');
     return;
   }

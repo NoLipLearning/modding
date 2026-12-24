@@ -1,11 +1,11 @@
-import type { Frame } from '@ci/sim';
+import { parkedKey, type Frame } from '@ci/sim';
 import { fir } from './raccoonPlace';
 import { buildSet, type SetView } from './setKit';
 import * as THREE from 'three';
 import { groundY, hillGeometry, knollGeometry, setTerrain } from './terrain';
 import { setWalls } from './offWalls';
 import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
-import { litLevel, renderTime } from './timeOfDay';
+import { lampLevel, litLevel, renderTime } from './timeOfDay';
 import { dimLit, flatShadows } from './dayLook';
 import { buildMarket } from './marketKit';
 import { buildGround } from './groundKit';
@@ -36,7 +36,9 @@ export type LevelView = {
   /** The suspect's car door, when the level has a sedan. */
   sedanDoor: THREE.Group | null;
   /** Puts that car where it has driven to, with its window as far up as it is (a call where it can leave). */
-  placeStopCar(c: { pos: THREE.Vector3Like; yaw: number; window?: number }): void;
+  placeStopCar(c: { pos: THREE.Vector3Like; yaw: number; window?: number; glass?: number }): void;
+  /** Takes out the windows shot out of the parked cars (`Frame.glass`). */
+  breakGlass(broken: Frame['glass']): void;
   /** A dropped pistol and a dropped knife (the sim drops `y = 0.02`); `views` shows whichever fell. */
   groundGun: THREE.Group;
   /** The same for each long gun a suspect can drop. */
@@ -60,6 +62,13 @@ const DEFAULT_ENV: LevelEnv = {
   hemi: { sky: 0x1c2638, ground: 0x060606, intensity: 1.1 },
   moon: { color: 0x6c7fa8, intensity: 0.38, pos: { x: -30, y: 40, z: -20 } },
 };
+
+/**
+ * The grass under everything, drawn a touch further off than it is: it lies only a centimetre below the
+ * road, and on squares this big the depth is not worked out finely enough to keep that apart, so the road
+ * came out green in blocks.
+ */
+const UNDER = { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 } as const;
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -160,7 +169,7 @@ export function buildLevelView(
     grassMap.repeat.set(60, 60);
     mesh(
       new THREE.PlaneGeometry(320, 320),
-      toonUnique({ map: grassMap, roughness: 1, color: 0x9aa08f }),
+      toonUnique({ map: grassMap, roughness: 1, color: 0x9aa08f, ...UNDER }),
       V(0, -0.01, 30),
       root,
       false,
@@ -213,7 +222,7 @@ export function buildLevelView(
     const under = level.terrain ? { y: -0.05, n: 40 } : { y: -0.01, n: 1 };
     mesh(
       new THREE.PlaneGeometry(size, size, under.n, under.n),
-      toonUnique({ map: lot, roughness: 1, color: 0x6f9a68 }),
+      toonUnique({ map: lot, roughness: 1, color: 0x6f9a68, ...UNDER }),
       V((level.bounds.minX + level.bounds.maxX) / 2, under.y, (level.bounds.minZ + level.bounds.maxZ) / 2),
       root,
       false,
@@ -250,6 +259,9 @@ export function buildLevelView(
   const shadowLights: (THREE.SpotLight | THREE.PointLight)[] = [];
   let patrol: CarView | null = null;
   let sedan: CarView | null = null;
+  const parked = new Map<string, CarView>();
+  /** Whether the stopped car is one of the moving ones here: its windows then come with its place. */
+  let driven = false;
   const pieces: { id: string; view: SetView; hidden: boolean }[] = [];
   /** Things lying in the stopped car. */
   const riders: THREE.Group[] = [];
@@ -356,11 +368,12 @@ export function buildLevelView(
       case 'block': {
         // A greybox box standing on pos (canopies, pumps, signs); `glow` makes it a lit panel.
         const [w, h, d] = [prm.w, prm.h, prm.d].map((v) => Number(v) || 1) as [number, number, number];
-        const m = std(Number(prm.color ?? 0x777777), 0.8);
-        if (prm.glow) {
-          m.emissive.set(Number(prm.glow));
-          m.emissiveIntensity = 1.6;
-        }
+        // A lit panel has its own material: `std` shares one per colour, so lighting that up lit the back
+        // and edges of every other sign in town (the storage yard's was a blank white board).
+        const color = Number(prm.color ?? 0x777777);
+        const m = prm.glow
+          ? toonUnique({ color, emissive: Number(prm.glow), emissiveIntensity: 1.6 })
+          : std(color, 0.8);
         let mats: THREE.Material | THREE.Material[] = m;
         if (typeof prm.text === 'string') {
           // A lit sign: the lettering on its two big faces, unlit so it reads at night.
@@ -393,6 +406,7 @@ export function buildLevelView(
       case 'car': {
         const view = buildCar(p.pos, prm as unknown as CarParams, root);
         view.group.rotation.y = p.rotY ?? 0;
+        parked.set(parkedKey(p.pos), view);
         if (p.id === 'patrol') patrol = view;
         if (p.id === 'sedan') sedan = view;
         break;
@@ -432,6 +446,8 @@ export function buildLevelView(
       shadowLights.push(light);
     }
     if (l.nightOnly) light.intensity *= litNow;
+    // The patrol car's own lamp: at full strength in sunlight it burns a face out to plain white.
+    if (l.id.endsWith('takedown')) light.intensity *= lampLevel();
     if (l.strobe) strobes.push({ light, color: l.strobe, peak: l.peak ?? 80 });
     if (l.blink) blinkers.push({ light, peak: light.intensity });
   }
@@ -517,13 +533,18 @@ export function buildLevelView(
     sedanDoor: (sedan as CarView | null)?.door ?? null,
     placeStopCar(c) {
       const car = sedan as CarView | null;
+      driven = true;
       car?.group.position.set(c.pos.x, c.pos.y, c.pos.z);
       if (car) car.group.rotation.y = c.yaw;
       car?.setWindow?.(c.window ?? 0);
+      car?.setGlass?.(c.glass ?? 0);
       for (const r of riders) {
         r.position.set(c.pos.x, c.pos.y, c.pos.z);
         r.rotation.y = c.yaw;
       }
+    },
+    breakGlass(broken) {
+      for (const [at, view] of parked) if (view !== sedan || !driven) view.setGlass?.(broken?.[at] ?? 0);
     },
     groundGun,
     groundBig,

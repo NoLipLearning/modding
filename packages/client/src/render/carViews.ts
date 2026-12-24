@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lampLevel } from './timeOfDay';
 import { trafficPlate } from '@ci/shared';
 import { TRUNK_OPEN_S, type Frame } from '@ci/sim';
 import { buildAmbulance } from './ambulance';
@@ -127,7 +128,7 @@ export function createCarViews(scene: THREE.Scene) {
     // glowing bars. A new light mid-scene would rebuild every shader, which is a freeze.
     const rig = spare.pop();
     if (!rig) return { key, view };
-    rig.head.intensity = 120;
+    rig.head.intensity = 120 * lampLevel();
     view.group.add(rig.red, rig.blue, rig.head, rig.head.target, rig.cabin);
     const { red, blue, head, cabin } = rig;
     return { key, view, red, blue, head, cabin };
@@ -171,6 +172,7 @@ export function createCarViews(scene: THREE.Scene) {
         if (l.beacon) l.beacon.emissiveIntensity = 0.4 + 9 * Math.max(0, Math.sin(t * 7)) ** 3;
         if (l.view.rearDoor) l.view.rearDoor.rotation.y = c.rear ?? 0;
         l.view.openBack?.(c.rear ?? 0);
+        l.view.setGlass?.(c.glass ?? 0);
         const tr = l.view.trunk;
         if (tr) {
           // Up fast, a moment's hold, then down (TRUNK_OPEN_S seconds in all, as the sim has it).

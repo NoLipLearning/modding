@@ -12,6 +12,12 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
  * call; on a co-op call, build the server's world and step it with the server's ticks).
  */
 const ALLOWED = new Set([
+  // Read-only: where each car's windows are, which body a car is drawn with, and the name a parked car's glass goes by.
+  'GLAZING',
+  'PANES',
+  'carTypeFor',
+  'hash',
+  'parkedKey',
   // Read-only: the cruiser a repair is for, whether it needs one, how worn is worn, and who is nearly out of ammo.
   'fleetCar',
   'needsFix',

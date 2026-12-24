@@ -43,8 +43,15 @@ export function bindCoopPanel(
     on.save();
   });
   const name = () => settings.name.trim() || 'Officer';
+  /** "Opening a room…" is up: it goes once you are in one. */
+  let waiting = false;
   const status = (t: string) => {
+    waiting = false;
     statusEl.textContent = t;
+  };
+  const wait = (t: string) => {
+    status(t);
+    waiting = true;
   };
   /** On this network (plan D5): the computer whose app runs the room, and whether it is this one. */
   let lan: LanHost | null = null;
@@ -61,7 +68,7 @@ export function bindCoopPanel(
   };
   $('hostBtn').addEventListener('click', () => {
     endLan();
-    status('Opening a room…');
+    wait('Opening a room…');
     on.host(name());
   });
   const lanBtn = $<HTMLButtonElement>('lanHostBtn');
@@ -79,7 +86,7 @@ export function bindCoopPanel(
       hostingLan = true;
       // This computer talks to its own server directly; friends use the address in the code.
       useServer(lanWs({ ip: '127.0.0.1', port: r.port }));
-      status('Opening a room…');
+      wait('Opening a room…');
       on.host(name());
     });
   });
@@ -94,7 +101,7 @@ export function bindCoopPanel(
       lan = read.host;
       useServer(lanWs(read.host));
     }
-    status(`Joining ${read.room}…`);
+    wait(`Joining ${read.room}…`);
     on.join(read.room, name());
   };
   $('joinBtn').addEventListener('click', join);
@@ -144,6 +151,7 @@ export function bindCoopPanel(
     $('lobby').hidden = !inRoom;
     $('coopNavNote').textContent = inRoom ? `In room ${coop.code}` : 'Play with up to 5 officers';
     if (!inRoom) return micTest.stop();
+    if (waiting) status('');
     $('lobbyCode').textContent = (lan && lanCode(lan, coop.code)) || coop.code;
     $('lobbyPlayers').replaceChildren(...teammateRows(coop.players, coop.id, coop.players[0]?.id, on));
     updatePings($('lobbyPlayers'), (id) => coop.pingOf(id));

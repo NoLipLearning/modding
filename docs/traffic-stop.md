@@ -144,3 +144,13 @@ Tells are hints, not proof: an honest nervous driver glances and grips, and a gu
 shows nothing but "hands on the wheel". That is the default cue for everyone at the window, so it
 no longer leaks his intent. A drifting hand is a real warning: "Hands on the wheel" (`wheel`)
 brings it back up and keeps it up for 15 seconds.
+
+## Weapons at the window
+
+The car door is metal and stops everything. The glass, for everybody in any car alike (`packages/sim/src/carGlass.ts`):
+
+- a round or shotgun pellets shatter it and carry on to whoever is behind it;
+- a beanbag shatters it and is spent on it; the next one goes in;
+- taser darts and pepper spray stop at whole glass, and go in where the window is broken or wound down.
+
+Talking at the window does not depend on the glass. Somebody sprayed in the seat gets out for air.

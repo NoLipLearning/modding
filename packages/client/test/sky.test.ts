@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, test } from 'vitest';
 import { buildSky, DAY_SKY, DUSK_SKY, NIGHT_SKY, skyFor } from '../src/render/sky';
-import { litLevel, setRenderTime, shownClock } from '../src/render/timeOfDay';
+import { lampLevel, litLevel, setRenderTime, shownClock } from '../src/render/timeOfDay';
 import { NIGHT_LOOKS } from '../src/render/style';
 
 describe('night sky', () => {
@@ -53,5 +53,16 @@ describe('day and dusk', () => {
     setRenderTime(null);
     expect(litLevel()).toBe(1);
     expect(shownClock(undefined)).toBeUndefined();
+  });
+});
+
+describe('the patrol car by day', () => {
+  test('its white lamps are dimmed in sunlight and at full strength at night', () => {
+    setRenderTime('day');
+    expect(lampLevel()).toBeLessThan(0.3);
+    setRenderTime('night');
+    expect(lampLevel()).toBe(1);
+    setRenderTime(null);
+    expect(lampLevel()).toBe(1);
   });
 });

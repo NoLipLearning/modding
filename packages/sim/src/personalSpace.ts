@@ -118,8 +118,51 @@ function stepOut(world: World, p: Placed, lying: boolean): void {
   p.pos.z += dz * k;
 }
 
+/** Standing about, able to step aside; and how much room (m) they give: seen coming, so early. */
+const ON_FEET: readonly string[] = ['idle', 'handsUp', 'film', 'argue'];
+const BY = 1;
+/**
+ * Whoever stands about in a doorway steps aside for the ones on their way out: in the bar fight two patrons
+ * left through the lawyer who had just walked in by that door (Dec 24). Only the one standing moves.
+ */
+function letBy(world: World): void {
+  const here = world.civilians.filter(
+    (c) => c.state !== 'gone' && c.state !== 'down' && !world.bodies?.[c.id],
+  );
+  for (const c of here) {
+    if (c.path.length || c.fighter || c.stage?.move || !ON_FEET.includes(c.state) || onGurney(world, c.id))
+      continue;
+    if (ON_IT.includes(c.stage?.body ?? '')) continue;
+    for (const o of here)
+      if (o.path.length && (o.goal === 'leave' || o.goal === 'flee') && Math.abs(o.pos.y - c.pos.y) < 1)
+        stepAside(world, c.pos, o.pos, o.path[0]!);
+  }
+}
+
+/**
+ * Out of the line somebody walks, to the side they are already on: pushed straight away from them they only
+ * went ahead of them through the door, slower, and were walked through. No room either side: straight away.
+ */
+function stepAside(world: World, p: Vec3, from: Vec3, to: Vec3): void {
+  const [dx, dz] = [to.x - from.x, to.z - from.z];
+  const l = Math.hypot(dx, dz);
+  const [px, pz] = [p.x - from.x, p.z - from.z];
+  if (Math.hypot(px, pz) >= BY) return;
+  const off = l > 0.01 ? (px * dz - pz * dx) / l : BY;
+  if (l > 0.01 && Math.abs(off) < ELBOW_ROOM && px * dx + pz * dz > 0)
+    for (const side of off < 0 ? [-1, 1] : [1, -1]) {
+      const k = (side * ASIDE * DT) / l;
+      const q = { x: p.x + dz * k, y: p.y, z: p.z - dx * k };
+      if (!walkable(world.level, p, q)) continue;
+      Object.assign(p, { x: q.x, z: q.z });
+      return;
+    }
+  makeRoom(world, p, { ...from }, BY);
+}
+
 const FLOORED: readonly string[] = ['prone', 'cuffed'];
 export function standClear(world: World): void {
+  letBy(world);
   for (const c of world.civilians) {
     if (
       c.fighter ||

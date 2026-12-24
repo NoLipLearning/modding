@@ -270,14 +270,14 @@ export function follow(e: EmsCall, b: Medic, car: Vehicle | undefined): void {
   }
 }
 
-/** Straight on, if there is a clear road ahead of it: how far it can go (m), up to `far`. */
-export function roadAhead(world: World, car: Vehicle, far: number): number {
+/** Straight on (or back: -1), if there is a clear road that way: how far it can go (m), up to `far`. */
+export function roadAhead(world: World, car: Vehicle, far: number, way: 1 | -1 = 1): number {
   const probe: Vehicle = { ...car, id: TAIL, pos: { ...car.pos }, seats: [] };
   const rest = world.cars;
   world.cars = rest.filter((c) => c !== car);
   let d = 0;
   while (d < far) {
-    probe.pos = carPoint(car, { x: 0, z: d + 1 });
+    probe.pos = carPoint(car, { x: 0, z: way * (d + 1) });
     if (carBlocked(world, probe)) break;
     d++;
   }

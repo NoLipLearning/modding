@@ -152,6 +152,12 @@ A new line in the review needs a rule in `lies.ts` for when it would be untrue.
 - **The flicker test**: `sheets.mjs --flicker` draws a frozen moment again with the camera a millimetre away
   and lists the patches that change (`flicker.jsonl`). `still` must be 0, or the test itself is at fault.
 
+## People in cars
+
+`packages/sim/qa/carGlass.qa.test.ts` shoots at everybody who can sit in a car: each car shape, each front seat, through the side window, the
+windshield and the back window, and at the door, which must stop it. `packages/client/test/carGlass.test.ts` checks that the windows in the rules
+(`GLAZING` in `packages/sim/src/carGlass.ts`) are the ones that are drawn. A new or reshaped car needs its windows in `GLAZING`; those two tell you.
+
 ## The quick QA check (`npm run qa`)
 
 Every pull request runs this before it merges. It is simulation only (no browser), runs on all cores
@@ -180,11 +186,13 @@ lists go to `SCREENS_OUT`. By default the 3D is switched off, which makes them a
 | `node tools/screens/views.mjs [--calls a,b] [--again 5]`                    | plays calls to their end and checks the pause card, review, video player and shift report the same way; also counts what each call leaves in memory |
 | `node tools/screens/hudlab.mjs [--scales 1,1.5] [--snaps call:second:mode]` | draws the HUD of every call in every state and lists words that run over each other; `--snaps` saves one picture for before and after               |
 | `node tools/screens/masher.mjs [--only name] [--random 3]`                  | presses the wrong key at the wrong moment, loads broken saves, and checks the player is never stuck                                                 |
+| `npx tsx tools/screens/coop.mjs [--only drop,restart] [--shots 1] [--gl 1]` | two players in two pages on its own co-op server: wrong code, same names, reload, dropped line, background tab, host leaving, server restart        |
+| `node tools/screens/reload.mjs [--only shift,daily] [--how close]`          | reloads or closes the page in the middle of a call, shift, Daily, ride-along, pause, review or report, and checks the save and the next shift       |
 | `node tools/screens/hud.mjs --calls a,b`                                    | plays in the real client and compares the HUD (tool, ammo, injury, speaker) with the sim; slow                                                      |
 
 Do not edit `packages/client/src` while one runs: the dev server reloads the page under it. Restart
 the server before `hudlab` after swapping files, or it can load two copies of a module.
-The quick guards are `hudOverlap`, `callToasts`, `keys`, `inputHeld` and `menuScreens` in
+The quick guards are `hudOverlap`, `coopJitter`, `callToasts`, `keys`, `inputHeld` and `menuScreens` in
 `packages/client/test/`.
 
 ## Listening without ears: `tools/audio-scan/`

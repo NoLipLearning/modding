@@ -54,6 +54,25 @@ export function photoTools(renderer: GameRenderer, views: WorldViews) {
   return {
     /** The world as it is drawn, to try something out on it. */
     scene: views.scene,
+    /** The first of these views with nothing in front of what it looks at, or the one that gets nearest. */
+    clearView(list: View[]): View {
+      const ray = new THREE.Raycaster();
+      let best: [number, View] = [-1, list[0]!];
+      for (const v of list) {
+        const [from, at] = [v.from, v.at].map((p) => new THREE.Vector3(p.x, p.y, p.z)) as [THREE.Vector3, THREE.Vector3]; // prettier-ignore
+        const far = from.distanceTo(at);
+        // Looked for from the other end: inside a wall there is nothing in front of the camera.
+        const way = from.clone().sub(at).normalize();
+        ray.set(at.clone().addScaledVector(way, 0.9), way);
+        ray.far = far - 0.6;
+        const hit = ray
+          .intersectObjects(views.scene.children, true)
+          .find((h) => (h.object as THREE.Mesh).isMesh && shown(h.object));
+        if (!hit) return v;
+        if (hit.distance / far > best[0]) best = [hit.distance / far, v];
+      }
+      return best[1];
+    },
     /** Draws the world from `view` onto the game's picture, the exposure settled as it would be there. */
     async photo(view: View, settle = 4): Promise<void> {
       const cam = camera(view);
