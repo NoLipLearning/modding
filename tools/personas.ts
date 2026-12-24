@@ -1,6 +1,7 @@
 import { appendFileSync } from 'node:fs';
 import { PERSONAS, play } from '../packages/sim/qa/personas';
-import { CATALOG } from '../packages/sim/test/content';
+import { buildCatalog } from '@ci/shared';
+import { CATALOG, contentFolder } from '../packages/sim/test/content';
 
 /**
  * Awkward players on every call, and whether the review tells the truth about it.
@@ -9,7 +10,8 @@ import { CATALOG } from '../packages/sim/test/content';
 const [who = '', call = '', out, mode = 'comply'] = process.argv.slice(2);
 const seen = new Map<string, string[]>();
 let n = 0;
-for (const inc of CATALOG.incidents.filter((i) => !i.tutorial && i.id.includes(call)))
+const REAL = buildCatalog(contentFolder('levels'), contentFolder('real')).incidents;
+for (const inc of [...CATALOG.incidents, ...REAL].filter((i) => !i.tutorial && i.id.includes(call)))
   for (const p of Object.keys(PERSONAS).filter((k) => k.includes(who))) {
     n++;
     const name = `${inc.id} / ${p} / ${mode}`;
