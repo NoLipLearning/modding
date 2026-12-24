@@ -82,8 +82,25 @@ describe('the waist (Eric, Dec 23: "the blockyness of the waist and belt")', () 
 
   it('the root of the neck is flesh, so a chest wound never shows a patch of clean skin', () => {
     const m = getBuilt(seg('neck'), everyone[0]!, 'high').mesh;
+    let front = 0;
     for (let i = 0; i < m.vertexCount; i++)
-      if (m.position[i * 3 + 1]! < -0.06) expect(m.slots[i * 3]).toBe(Slot.flesh);
+      if (m.position[i * 3 + 1]! < -0.06 && m.position[i * 3 + 2]! > 0) {
+        front++;
+        expect(m.slots[i * 3]).toBe(Slot.flesh);
+      }
+    expect(front).toBeGreaterThan(5);
+  });
+
+  it('the back of that root is skin, so a head bowed right down shows no red above the collar', () => {
+    const m = getBuilt(seg('neck'), everyone[0]!, 'high').mesh;
+    let back = 0;
+    for (let i = 0; i < m.vertexCount; i++) {
+      const [x, y, z] = [m.position[i * 3]!, m.position[i * 3 + 1]!, m.position[i * 3 + 2]!];
+      if (y > -0.06 || z > -0.03 || Math.hypot(x, z) < 0.055) continue;
+      back++;
+      expect(m.slots[i * 3]).toBe(Slot.skin);
+    }
+    expect(back).toBeGreaterThan(5);
   });
 });
 
