@@ -13,7 +13,7 @@ import { hitZone, shaky, SHAKY_AIM, woundOfficer } from './officerWounds';
 import { noteWound } from './bleed';
 import { fireLongGun } from './beanbag';
 import { STAGGER_S } from './driver/woundPose';
-import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
+import { BIG_GUNS, clamp, normalize, type BigGun, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { apply, CHEST_Y, HEAD_Y } from './skeleton';
 import { eyeOf } from './player';
 import { driverSkeleton, lineOfSight, raycast, walkerIndex, type RayHit } from './raycast';
@@ -54,6 +54,37 @@ const STATE_REASON: Record<string, string> = {
   down: 'driver already down',
 };
 
+const BIG_WORDS: Record<BigGun, string> = {
+  shotgun: 'a shotgun',
+  rifle: 'a rifle',
+  lmg: 'a belt-fed machine gun',
+};
+/**
+ * What a suspect's long gun does (Eric, Dec 24: "they have big guns"). Rounds come in a burst after one
+ * wind-up; `damage` is each round, near and far (a shotgun's shell spreads out and stings from across a
+ * room). A burst that lands hurts about as much as the pistol's two rounds; the shell up close is the one to fear.
+ */
+export const BIG_GUN: Record<
+  BigGun,
+  {
+    rounds: number;
+    gap: number;
+    hit: number;
+    near: [number, number];
+    far: [number, number];
+    range: [number, number];
+  }
+> = {
+  shotgun: { rounds: 1, gap: 0, hit: 0.7, near: [44, 58], far: [9, 16], range: [4, 14] },
+  rifle: { rounds: 3, gap: 0.1, hit: 0.44, near: [13, 19], far: [13, 19], range: [0, 1] },
+  lmg: { rounds: 6, gap: 0.08, hit: 0.27, near: [11, 16], far: [11, 16], range: [0, 1] },
+};
+function bigDamage(world: World, big: BigGun, dist: number): number {
+  const { near, far, range } = BIG_GUN[big];
+  const k = clamp((dist - range[0]) / (range[1] - range[0]), 0, 1);
+  return world.rng.range(near[0] + (far[0] - near[0]) * k, near[1] + (far[1] - near[1]) * k);
+}
+
 /** Within this range a knife is a deadly threat (the "21-foot rule"). */
 export const KNIFE_THREAT_RANGE = 6.5;
 /** Knife attacks: reach (m), time between swings (s), hit chance, damage. */
@@ -62,7 +93,10 @@ export const KNIFE = { reach: 1.25, interval: [0.9, 1.4], hit: 0.7, damage: [30,
 /** Deadly force is justified only by a gun in hand, or a knife close enough to reach the officer. */
 export function threatNow(world: World): { threat: boolean; reason: string } {
   const d = world.driver;
-  if (d.gunOut || holdsGun(d)) return { threat: true, reason: 'driver holding a handgun' };
+  if (d.gunOut || holdsGun(d)) {
+    const big = d.big ?? (d.gunOut ? undefined : BIG_GUNS.find((g) => g === d.stage?.hold));
+    return { threat: true, reason: `driver holding ${big ? BIG_WORDS[big] : 'a handgun'}` };
+  }
   if (d.knifeOut) {
     const near =
       Math.hypot(d.pos.x - world.officer.pos.x, d.pos.z - world.officer.pos.z) < KNIFE_THREAT_RANGE;
@@ -268,14 +302,14 @@ function landOn(
   hitAgain(world, id, zone, weapon, { blow, by, dead: c.hp <= 0 });
 }
 
-export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
+export function officerHit(world: World, by: 'gun' | 'knife' = 'gun', dmg?: number): void {
   const o = world.officer;
   // An officer whose player has dropped out cannot be hurt until they are back.
   if (o.away) return;
   const oi = world.officers.indexOf(o);
   const tag = oi > 0 ? { oi } : {};
   const [d0, d1] = by === 'knife' ? KNIFE.damage : world.equipment.suspectPistol.damage;
-  o.hp -= world.rng.range(d0, d1);
+  o.hp -= dmg ?? world.rng.range(d0, d1);
   // Where it landed: a limp, a shaky aim or a bad bleed (plan O2).
   const zone = hitZone(world, oi, by);
   woundOfficer(o, zone);
@@ -697,8 +731,12 @@ export function driverFire(world: World): void {
   const dir = normalize(to);
   const moving = Math.hypot(o.vel.x, o.vel.z) > 1;
   const sp = world.equipment.suspectPistol;
+  const big = world.driver.big;
   const p = clamp(
-    sp.baseHit - dist * sp.hitFalloff - (moving ? sp.movingPenalty : 0) - (o.crouch ? sp.crouchPenalty : 0),
+    (big ? BIG_GUN[big].hit : sp.baseHit) -
+      dist * sp.hitFalloff -
+      (moving ? sp.movingPenalty : 0) -
+      (o.crouch ? sp.crouchPenalty : 0),
     sp.hitRange[0],
     sp.hitRange[1],
   );
@@ -727,11 +765,33 @@ export function driverFire(world: World): void {
     stray = raycast(world, muzzle, md, 80, { driver: false, critters: true });
     hit = toHit(stray);
   }
+  if (big) {
+    const { rounds, gap } = BIG_GUN[big];
+    const left = (world.driver.burst?.left ?? rounds) - 1;
+    if (left > 0) world.driver.burst = { left, at: world.t + gap };
+    else delete world.driver.burst;
+  }
+  // The rest of a shell goes into whatever is behind you.
+  const pellets =
+    big === 'shotgun'
+      ? Array.from({ length: 5 }, () => {
+          const md = normalize({
+            x: dir.x + world.rng.range(-0.09, 0.09),
+            y: dir.y + world.rng.range(-0.06, 0.06),
+            z: dir.z + world.rng.range(-0.09, 0.09),
+          });
+          const far = raycast(world, muzzle, md, 60, { driver: false, critters: true });
+          return { dir: md, hit: far?.kind === 'world' ? toHit(far) : null };
+        }).filter((x) => x.hit)
+      : [];
   world.events.push({
     t: world.t,
     type: 'shot',
     by: 'driver',
     weapon: 'pistol',
+    ...(big ? { gun: big === 'shotgun' ? big : 'rifle' } : {}),
+    ...(pellets.length ? { pellets } : {}),
+    ...(world.si ? { si: world.si } : {}),
     from: muzzle,
     dir,
     justified: true,
@@ -741,12 +801,14 @@ export function driverFire(world: World): void {
   });
   if (stray?.kind === 'world' && stray.tag === K9_TAG)
     hurtDog(world, 'gun', stray.part ?? 'body', dir, stray.p, 'driver');
-  if (hit?.kind === 'officer') officerHit(world);
+  if (hit?.kind === 'officer') officerHit(world, 'gun', big && bigDamage(world, big, dist));
   else if (hit?.kind === 'civilian') {
     const [d0, d1] = sp.damage;
-    hitCivilian(world, hit.id, hit.zone, world.rng.range(d0, d1), 'driver', 'pistol', {
+    const dmg = big ? bigDamage(world, big, dist) : world.rng.range(d0, d1);
+    hitCivilian(world, hit.id, hit.zone, dmg, 'driver', 'pistol', {
       part: hit.part ?? 1,
       dir,
+      ...(big ? { weapon: big === 'shotgun' ? ('shotgun' as const) : ('rifle' as const) } : {}),
     });
   }
 }

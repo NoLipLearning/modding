@@ -1,5 +1,6 @@
 import {
   ARMS,
+  BIG_GUNS,
   dist2d,
   GESTURES,
   MOVES,
@@ -129,6 +130,8 @@ const DRINKS = ['glass', 'bottle', 'can', 'cup'];
 /** Held low beside the leg, pointing down, or hanging from the hand. Anything else is held up in front, forearm level. */
 const AT_SIDE = ['knife', 'flashlight', 'foodBag'];
 const TWO_HANDED = ['controller', 'box', 'tray'];
+/** A long gun across the body, one hand on the grip and one under the barrel. */
+const LONG_GUNS: readonly string[] = BIG_GUNS;
 
 /** Worn by someone locked to a thing that doesn't move. */
 const TIE = 'bikeLock';
@@ -658,6 +661,7 @@ const ARM_POSES: Record<Exclude<Arms, 'free' | 'drink'>, ArmAngles> = {
   wring: [-0.5, -0.5, -1.0, -0.5, 0.5, -1.0],
   signing: [-0.6, -0.55, -0.95, -0.3, 0.42, -1.05],
 };
+const LOW_READY: ArmAngles = [-1.0, -0.5, -0.25, -0.2, 0.15, -1.15];
 const LOWERED: ArmAngles = [0.05, 0.1, -0.15, -0.35, 0.05, -1.2];
 const SIP: ArmAngles = [0.05, 0.1, -0.15, -1.1, 0.95, -0.7];
 const GESTURE_ARMS: Record<Gesture, ArmAngles> = {
@@ -836,7 +840,8 @@ function bodyPose(world: World, p: Person, s: StageBody): number[] {
         : TWO_HANDED.includes(s.hold)
           ? 'carry'
           : 'free';
-  if (arms === 'drink') {
+  if (arms === 'free' && s.hold && LONG_GUNS.includes(s.hold)) setArms(out, LOW_READY);
+  else if (arms === 'drink') {
     // A sip every seven seconds, the glass held low in between.
     const sip = !s.walk && (world.t + phase(p)) % 7 < 1.3;
     setArms(out, sip ? SIP : LOWERED);

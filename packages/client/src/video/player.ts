@@ -20,6 +20,7 @@ import { createFireSound, WET_S, yellerName } from '../audio/fireSound';
 import { createPieceSounds } from '../audio/pieceSounds';
 import { raccoonChatter, raccoonEvent } from '../audio/raccoonSounds';
 import { sceneSound } from '../audio/sceneSound';
+import { muzzleOf } from '../render/worldLongGuns';
 import { callClock, isPhoneVoice, suspectSlot, siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { pelletShots } from '../render/pellets';
@@ -369,11 +370,11 @@ export function createVideoPlayer(d: VideoDeps) {
         sfx.shot();
         flash = 1;
       } else {
-        const mz = ((e.si ? d.views.extras[e.si - 1] : null) ?? d.views.driver).gun.localToWorld(
-          new THREE.Vector3(0, -0.2, 0.03),
-        );
+        const { gun } = (e.si ? d.views.extras[e.si - 1] : null) ?? d.views.driver;
+        const mz = muzzleOf(gun, e.gun);
         d.views.flashes.flash(mz, 1);
         sfx.shot(mz);
+        if (e.gun) sfx.boom(mz);
         flash = Math.max(flash, 0.4);
       }
     } else if (e.type === 'beanbag') {

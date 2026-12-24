@@ -86,14 +86,17 @@ export function dropGun(world: World): void {
   const d = world.driver;
   if (!d.gunOut && !d.knifeOut) return;
   const item = d.gunOut ? 'gun' : 'knife';
+  const big = d.gunOut && d.big ? { big: d.big } : {};
   d.gunOut = false;
   d.knifeOut = false;
+  delete d.big;
+  delete d.burst;
   const hand = driverSkeleton(world).handR.p;
   const pos = { x: hand.x + world.rng.range(-0.3, 0.3), y: 0.02, z: hand.z + world.rng.range(-0.3, 0.3) };
   pos.y += heightAt(world.level, pos.x, pos.z);
   const ry = world.rng.range(0, 6);
-  world.groundGun = { visible: true, pos, ry, item };
-  world.events.push({ t: world.t, type: 'drop', pos, ry, item });
+  world.groundGun = { visible: true, pos, ry, item, ...big };
+  world.events.push({ t: world.t, type: 'drop', pos, ry, item, ...big });
 }
 
 export function dropPhone(world: World): void {

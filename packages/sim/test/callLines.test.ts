@@ -18,7 +18,7 @@ describe('calls other than the traffic stop', () => {
   test.each(others.map((i) => [i.id, i] as const))(
     '%s: no suspect line comes from the traffic stop',
     (_id, incident) => {
-      const world = { incident } as World;
+      const world = { incident, events: [] as World['events'] } as World;
       for (const k of keys) {
         for (const line of linesOf(world, k)) {
           // A line the call wrote itself may match a roadside one; only the fallback is off limits.
@@ -54,7 +54,9 @@ describe('calls other than the traffic stop', () => {
 describe('the traffic stop', () => {
   test('still uses the roadside lines', () => {
     const t = incidents.find((i) => i.id === 'traffic-stop')!;
-    expect(linesOf({ incident: t } as World, 'explainOk')).toBe(LINES.explainOk);
+    expect(linesOf({ incident: t, events: [] as World['events'] } as World, 'explainOk')).toBe(
+      LINES.explainOk,
+    );
     expect(t.place).toBe('Route 9');
   });
 });

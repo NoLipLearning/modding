@@ -1,6 +1,6 @@
 import type { Vec3 } from './math';
 import type { BeatName, HandName } from './stage';
-import type { CivilianBehavior, RADIO_IDS, TALK_IDS } from './schemas';
+import type { BigGun, CivilianBehavior, RADIO_IDS, TALK_IDS } from './schemas';
 
 export type Zone = 'head' | 'torso' | 'arm' | 'leg';
 export type Hit =
@@ -137,7 +137,7 @@ export type SimEvent =
   /** A disarmed suspect went back for the weapon lying on the ground. */
   | E<'grabTry', { pos: Vec3 }>
   | E<'dropItem'>
-  | E<'drop', { pos: Vec3; ry: number; item?: 'gun' | 'knife' }>
+  | E<'drop', { pos: Vec3; ry: number; item?: 'gun' | 'knife'; big?: BigGun }>
   | E<'kneel'>
   | E<'fall', { pos: Vec3; ragdoll: boolean }>
   | E<'down', { pos: Vec3; dead: boolean; ragdoll: boolean; bleed?: number }>

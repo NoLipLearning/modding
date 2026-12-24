@@ -197,7 +197,10 @@ function grabbing(world: World): { pose: number[]; rate: number; yaw?: number } 
     g.visible = false;
     const item = g.item ?? 'gun';
     if (item === 'knife') d.knifeOut = true;
-    else d.gunOut = true;
+    else {
+      d.gunOut = true;
+      if (g.big) d.big = g.big;
+    }
     world.events.push({ t: world.t, type: 'reveal', item });
     setState(world, 'armed');
     d.fireCd = item === 'gun' ? d.firstShot : 0.5;
