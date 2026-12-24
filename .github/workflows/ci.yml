@@ -1,9 +1,17 @@
 name: CI
+# Every pull request is checked together with the newest game branch (GitHub merges the two first).
+# Pushes to other branches are not checked on their own: that ran everything twice.
 on:
   push:
+    branches: ['claude/practical-edison-bwcrqu']
   pull_request:
+  workflow_dispatch:
+# Only the newest push counts: it holds everything the older ones had.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
-  check:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,15 +20,24 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
-  e2e:
-    if: github.event_name == 'pull_request'
+  # Every test, the QA check included, in eight parts side by side.
+  tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - run: npm run test:e2e
+      - run: npm run test:all -- --shard=${{ matrix.part }}/8
+  # The one result to look at before merging: green only when lint, types and every part passed.
+  qa:
+    if: always()
+    needs: [lint, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.lint.result }}" = success && test "${{ needs.tests.result }}" = success

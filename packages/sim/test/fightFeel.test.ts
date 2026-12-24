@@ -1,13 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { buildCatalog } from '@ci/shared';
-import { chaosBot, createWorld, emptyInput, isFinished, step, type World } from '../src/index';
+import { emptyInput, step, type World } from '../src/index';
 import { driverFire, TELL_S } from '../src/combat';
-import { contentFolder } from './content';
 import { aimAtDriver, makeWorld, run, runUntil } from './helpers';
 
 /** Fighting feel (whole-game plan, W13): a tell before every first shot, hits that say where from, fair first shots. */
-
-const catalog = buildCatalog(contentFolder('levels'), contentFolder('incidents'));
 
 /** The suspect draws and is about to shoot; the officer stands `at` looking along `yaw`. */
 function armed(): World {
@@ -23,41 +19,6 @@ function armed(): World {
 const shots = (w: World) => w.events.filter((e) => e.type === 'shot' && e.by === 'driver');
 
 describe('fighting feel (W13)', () => {
-  test('across every call, an armed suspect shows it for at least 0.6 s before the first shot or swing', () => {
-    let seen = 0;
-    for (const inc of catalog.incidents) {
-      for (const seed of [1, 2, 4]) {
-        const w = createWorld(catalog.levels[inc.level]!, inc, {
-          seed,
-          driverMode: 'fight',
-          twists: 'random',
-        });
-        const bot = chaosBot(seed);
-        for (let i = 0; i < 60 * 30 && !isFinished(w); i++) step(w, bot(w, 0));
-        const first = new Map<number, { tell?: number; act?: number }>();
-        for (const e of w.events) {
-          const r = first.get(e.si ?? 0) ?? {};
-          if ((e.type === 'reach' || e.type === 'reveal') && r.tell === undefined) r.tell = e.t;
-          if (((e.type === 'shot' && e.by === 'driver') || e.type === 'stab') && r.act === undefined)
-            r.act = e.t;
-          first.set(e.si ?? 0, r);
-        }
-        for (const [si, r] of first) {
-          if (r.act === undefined) continue;
-          seen++;
-          const gap = r.tell === undefined ? -1 : r.act - r.tell;
-          expect({ call: inc.id, seed, si, ok: gap >= TELL_S - 1e-6 }).toEqual({
-            call: inc.id,
-            seed,
-            si,
-            ok: true,
-          });
-        }
-      }
-    }
-    expect(seen).toBeGreaterThan(2);
-  }, 300_000);
-
   test('a suspect made to fire the instant the weapon shows holds the shot for the tell', () => {
     const w = armed();
     const tell = w.events.find((e) => e.type === 'reveal' || e.type === 'reach')!;

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import LongestFirst from './tools/test-order.ts';
 
 /**
  * `npm run qa`: the quick check every pull request runs before it merges. Sim only, no browser,
@@ -11,6 +12,7 @@ export default defineConfig({
     environment: 'node',
     setupFiles: ['./vitest.setup.ts'],
     testTimeout: 60000,
+    sequence: { sequencer: LongestFirst },
     include: [
       'packages/sim/qa/**/*.qa.test.ts',
       // Scenes: every way through, and what happens when the player goes off script.
