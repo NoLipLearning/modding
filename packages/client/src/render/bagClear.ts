@@ -186,7 +186,8 @@ export function clearBag(
   const height = _at.y + (_s.y - Math.sqrt(long * long - across * across) - _at.y) * low;
 
   const quat = hugged ? spot.getWorldQuaternion(_q) : hangs(spot.parent!, rest, UP, forward, _q);
-  const gap = hugged ? -SINK : GAP + KNEES * was.front;
+  const gap = hugged ? -SINK : 0;
+  const daylight = hugged ? 0 : GAP + KNEES * was.front;
   const size = spot.parent!.getWorldScale(_scale).x;
   const lowest = bottomOf(shell, quat) * size;
   const parts = PARTS.flatMap(([name, reach]) => {
@@ -212,19 +213,20 @@ export function clearBag(
     const round = Math.max(0, front - own);
     out.copy(hips).setY(height).addScaledVector(_right, side * (1 - round * 0.7)).addScaledVector(forward, ahead); // prettier-ignore
     const points = nearSide(shell, quat, size, _dir);
-    // Where it was a moment ago will nearly always do.
     // On from where it was a moment ago: that will nearly always do.
-    out.addScaledVector(_dir, least);
-    let gone = least;
-    for (let i = 0; i < 14 && gone < MOST; i++) {
+    let gone = Math.max(0, least - daylight);
+    out.addScaledVector(_dir, gone);
+    for (let i = 0; i < 40 && gone < MOST; i++) {
       const d = inBody(out, points);
-      if (d <= 0.002) break;
+      if (d <= 0.001) break;
       // Along the way out it is at least this much further.
-      const step = Math.min(d, MOST - gone);
+      const step = Math.min(Math.max(d, 0.004), MOST - gone);
       gone += step;
       out.addScaledVector(_dir, step);
     }
-    return gone;
+    // The body's own measure goes flat just off the skin, so the daylight comes on top of touching.
+    out.addScaledVector(_dir, daylight);
+    return gone + daylight;
   };
   const inWall = (at: THREE.Vector3) => {
     let d = 0;

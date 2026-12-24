@@ -68,6 +68,7 @@ function walkOff(as: object, bag: Bag, speed: number) {
   let lean = 0;
   let snap = 0;
   let ahead = 0;
+  let wide = 0;
   let last: THREE.Vector3 | undefined;
   for (let i = 0; i <= 150; i++) {
     const t = i / 30;
@@ -85,13 +86,14 @@ function walkOff(as: object, bag: Bag, speed: number) {
     const free = fist.clone().sub(shoulder);
     if (last) snap = Math.max(snap, free.distanceTo(last));
     ahead = Math.max(ahead, Math.abs(fist.z));
+    wide = Math.max(wide, Math.abs(fist.x));
     last = free;
     if (i % 3) continue;
     const l = look(h, bag);
     if (l.deep > worst.deep) worst = { deep: l.deep, part: l.part, at: t };
     lean = Math.max(lean, l.lean);
   }
-  return { ...worst, lean, snap, ahead };
+  return { ...worst, lean, snap, ahead, wide };
 }
 
 const plain = { ...Object.values(CATALOG.levels)[0]!, props: [], solids: [], doors: [] } as Level;
@@ -110,7 +112,7 @@ describe('bags people carry', () => {
       ['jumpBag', 2.8],
       ['laundryBag', 1.3],
     ] as const)(`${who}: the %s at %s m/s stays out of the body and hangs firmly`, (bag, speed) => {
-      const { deep, part, at, lean, snap, ahead } = walkOff(as, bag, speed);
+      const { deep, part, at, lean, snap, ahead, wide } = walkOff(as, bag, speed);
       if (process.env.SHOW) process.stderr.write([who, bag, speed, 'deep', deep.toFixed(3), part, at.toFixed(2), 'lean', lean.toFixed(2), 'snap', snap.toFixed(3), 'ahead', ahead.toFixed(2)].join(' ') + '\n'); // prettier-ignore
       expect(deep, `in the ${part} at ${at.toFixed(2)} s`).toBeLessThan(0.02);
       expect(lean).toBeGreaterThan(0.02);
@@ -118,6 +120,8 @@ describe('bags people carry', () => {
       // A full bag keeps that arm down and nearly still, and it never jumps.
       expect(ahead).toBeLessThan(0.3);
       expect(snap).toBeLessThan(0.09);
+      // And no further out than the bag needs (it once stood out like a wing).
+      expect(wide).toBeLessThan(0.52);
     });
 
   it.each(['man', 'heavy old woman'] as const)('%s: along a wall the bag comes round to the front', (who) => {
