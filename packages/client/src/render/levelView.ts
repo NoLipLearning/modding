@@ -156,7 +156,10 @@ export function buildLevelView(
     cam.near = 1;
     cam.far = 260;
     moon.shadow.mapSize.set(2048, 2048);
-    moon.shadow.bias = -0.0006;
+    // The bias is a share of the box's 259 m: at -0.0006 a shadow began 15 cm away from the feet. The push
+    // along the surface (in metres) keeps the ground free of stripes instead.
+    moon.shadow.bias = -0.0001;
+    moon.shadow.normalBias = 0.03;
     root.add(moon.target);
   }
 
