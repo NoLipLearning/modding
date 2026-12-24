@@ -4,14 +4,16 @@ import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
 import { CRASH_HOLDS, headphones } from './crashKit';
 import { FIRE_WEARS } from './fireKit';
-import { airTank, FIRE_HOLDS } from './fireCrewKit';
+import { airTank, FIRE_HOLDS, harness } from './fireCrewKit';
 import { boxCutter } from './pondKit';
 import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
 import { bikeLock, PUMP_HOLDS } from './pumpCallKit';
 import { HOME_HOLDS } from './homeKit';
 import { pinchedPistol, waistGrip } from './quikFuelKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
-import { CHUNK } from './sculpt/body';
+import { NO_BODY, patch, shove, swell, swellBy, type BodyFit } from './bodyFit';
+import { BAND_MID, EDGE_DROP, EDGE_Y, EDGE_Z } from './sculpt/hatLine';
+import { HAT } from './outfitKit';
 import { PAPERWORK } from './paperwork';
 import { GRIPS, HAND_AT, HELD_AT, HELD_SIZE, putInHand, spotOf } from './grips';
 import { createSwing, LEAVE_S, TAKE_S, taken, TURN_S, turned } from './heldMotion';
@@ -199,62 +201,66 @@ export function penInLeft(size: number): THREE.Group {
   return g;
 }
 
-type WornOn = 'spine' | 'neck' | 'hips' | 'footL' | 'footR' | 'handL';
+/** `head`: the skull's own size, so it fits a big head too; `neck`: the joint. */
+export type WornOn = 'spine' | 'neck' | 'head' | 'hips' | 'footL' | 'footR' | 'handL';
 type Worn = {
   on: WornOn;
-  make: () => THREE.Group;
+  /** `fit`: the body it goes on (bodyFit.ts). */
+  make: (fit: BodyFit) => THREE.Group;
   update?: (g: THREE.Group, t: number) => void;
 };
 
-/** Straps over both shoulders and a bag on the back. `h` is how full it is. */
-function backpack(hex: number, dark: number): PartKit {
+/** Straps over both shoulders and a bag on the back, clear of whoever's back it is. `b` is how far it had to move. */
+function backpack(hex: number, dark: number, fit: BodyFit): { k: PartKit; b: number } {
   const k = new PartKit();
-  k.box(hex, [0.36, 0.4, 0.17], [0, 0.27, -0.24]);
-  k.tube(hex, [0.18, 0.18, 0.17], [0, 0.46, -0.24], [H, 0, 0], 12);
-  k.box(dark, [0.28, 0.17, 0.05], [0, 0.17, -0.34]);
-  k.box(dark, [0.29, 0.02, 0.055], [0, 0.265, -0.34]);
-  k.box(dark, [0.08, 0.03, 0.03], [0, 0.65, -0.21]);
-  for (const s of [-1, 1]) {
-    k.box(dark, [0.055, 0.34, 0.02], [s * 0.15, 0.32, 0.155], [0.08, 0, 0]);
-    k.box(dark, [0.055, 0.02, 0.34], [s * 0.15, 0.5, -0.01], [0, 0, 0]);
-    k.box(dark, [0.04, 0.02, 0.3], [s * 0.2, 0.14, 0], [0, 0, 0]);
-  }
-  return k;
+  const b = -shove(fit, patch(0, 0.27, -0.155, 0.34, 0.4), [0, 0, -1]);
+  k.box(hex, [0.36, 0.4, 0.17], [0, 0.27, b - 0.24]);
+  k.tube(hex, [0.18, 0.18, 0.17], [0, 0.46, b - 0.24], [H, 0, 0], 12);
+  k.box(dark, [0.28, 0.17, 0.05], [0, 0.17, b - 0.34]);
+  k.box(dark, [0.29, 0.02, 0.055], [0, 0.265, b - 0.34]);
+  k.box(dark, [0.08, 0.03, 0.03], [0, 0.65, b - 0.21]);
+  for (const s of [-1, 1]) harness(k, fit, dark, s, 0.14, b);
+  return { k, b };
 }
 
 const GOWN = 0xb7ced6;
+/** How flat the gown is from front to back. */
+const GOWN_Z = 0.86;
 /** One cone of the gown, with the little pattern on it: radius at the top and bottom, height, middle. */
-function gownPart(top: number, low: number, h: number, mid: number): PartKit {
+function gownPart(top: number, low: number, h: number, mid: number, fit: BodyFit): PartKit {
   const k = new PartKit();
-  k.tube(GOWN, [top, low, h], [0, mid, 0], [0, 0, 0], 18);
+  const cone = new THREE.CylinderGeometry(top, low, h, 36, 10).scale(1, 1, GOWN_Z).translate(0, mid, 0);
+  k.add(paint(GOWN), swell(fit, cone, 0.012, GOWN_MOST), [0, 0, 0]);
   for (let i = 0; i < 30; i++) {
     const a = i * 2.4;
     const u = (i + 0.5) / 30;
     const r = low + (top - low) * u + 0.002;
-    k.box(
-      0x6d93a6,
-      [0.022, 0.022, 0.006],
-      [Math.sin(a) * r, mid - h / 2 + h * u, Math.cos(a) * r],
-      [0, a, 0.78],
-    );
+    const [x, y, z] = [Math.sin(a) * r, mid - h / 2 + h * u, Math.cos(a) * r * GOWN_Z];
+    const out = 1 + swellBy(fit, [x, y, z], 0.013, GOWN_MOST) / Math.hypot(x, z);
+    k.box(0x6d93a6, [0.022, 0.022, 0.006], [x * out, y, z * out], [0, a, 0.78]);
   }
   return k;
 }
+/** How far it may bulge at the sides. */
+const GOWN_MOST = 0.1;
 /** The gown from the belly to the knees. */
-function gownSkirt(): THREE.Group {
-  const g = gownPart(0.315, 0.345, 0.5, -0.03)
-    .tube(0x8fb0bd, [0.347, 0.349, 0.025], [0, -0.27, 0], [0, 0, 0], 18)
+function gownSkirt(fit: BodyFit): THREE.Group {
+  const hem = new THREE.CylinderGeometry(0.347, 0.349, 0.025, 36, 1)
+    .scale(1, 1, GOWN_Z)
+    .translate(0, -0.27, 0);
+  return gownPart(0.315, 0.345, 0.5, -0.03, fit)
+    .add(paint(0x8fb0bd), swell(fit, hem, 0.014, GOWN_MOST), [0, 0, 0])
     .build('wear:gown');
-  g.scale.z = 0.86;
-  return g;
 }
 /** What the skirt hangs from: the front of it up to the collar, and the ties. */
-function gownTop(): THREE.Group {
-  const k = gownPart(0.255, 0.315, 0.38, 0.2);
-  for (const y of [0.14, 0.34]) k.box(0xe6eef0, [0.1, 0.022, 0.012], [0, y, -0.33 + y * 0.15], [0, 0, 0.3]);
-  const g = k.build('wear:gownTop');
-  g.scale.z = 0.86;
-  return g;
+function gownTop(fit: BodyFit): THREE.Group {
+  const k = gownPart(0.255, 0.315, 0.38, 0.2, fit);
+  for (const y of [0.14, 0.34]) {
+    const z = -0.33 + y * 0.15;
+    const back = shove(fit, patch(0, y, z * GOWN_Z, 0.1, 0.02), [0, 0, -1], 0.016);
+    k.box(0xe6eef0, [0.1, 0.022, 0.012], [0, y, z * GOWN_Z - back], [0, 0, 0.3]);
+  }
+  return k.build('wear:gownTop');
 }
 function wristband(): THREE.Group {
   return new PartKit()
@@ -320,6 +326,10 @@ const to0 = new THREE.Vector3();
 const s0 = new THREE.Vector3();
 const q0 = new THREE.Quaternion();
 
+/** Where a strap goes round the head: half its width, its height and half its depth, tipped like a hat. */
+const HAT_BAND = [HAT.w + 0.004, EDGE_Y + BAND_MID - EDGE_DROP * EDGE_Z, HAT.d + 0.004] as const;
+const TIPPED = [-Math.atan(EDGE_DROP), 0, 0] as const;
+
 const WEARS: Record<string, Worn> = {
   /** A hospital gown over whatever else they have on, tied at the back (or not). */
   gown: { on: 'hips', make: gownSkirt },
@@ -331,37 +341,41 @@ const WEARS: Record<string, Worn> = {
   ...FIRE_WEARS,
   airTank: { on: 'spine', make: airTank },
   neckBrace: { on: 'neck', make: neckBrace },
-  lanyard: { on: 'neck', make: lanyard },
-  headphones: { on: 'neck', make: headphones },
-  napkinCollar: { on: 'neck', make: napkinCollar },
+  lanyard: { on: 'spine', make: lanyard },
+  headphones: { on: 'spine', make: headphones },
+  napkinCollar: { on: 'spine', make: napkinCollar },
   bikeLock: { on: 'hips', make: bikeLock },
   waistGrip: { on: 'hips', make: waistGrip },
-  backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },
-  whiteBackpack: { on: 'spine', make: () => backpack(0xf2f0e8, 0xb8b4a8).build('wear:whiteBackpack') },
+  backpack: { on: 'spine', make: (fit) => backpack(0x2c4a7a, 0x1a2c4c, fit).k.build('wear:backpack') },
+  whiteBackpack: {
+    on: 'spine',
+    make: (fit) => backpack(0xf2f0e8, 0xb8b4a8, fit).k.build('wear:whiteBackpack'),
+  },
   /** The white one with raw steaks in it: a pink wet patch, and a drip down the side. */
   steakBackpack: {
     on: 'spine',
-    make: () => {
-      const k = backpack(0xf2f0e8, 0xb8b4a8);
+    make: (fit) => {
+      const { k, b } = backpack(0xf2f0e8, 0xb8b4a8, fit);
       const wet = paint(0xd8788a, 0.15);
-      k.add(wet, new THREE.CircleGeometry(0.11, 12), [0.03, 0.36, -0.327], [0, Math.PI, 0]);
-      k.add(wet, new THREE.CircleGeometry(0.06, 10), [-0.08, 0.32, -0.3275], [0, Math.PI, 0]);
-      k.add(wet, new THREE.CircleGeometry(0.08, 10), [0.182, 0.2, -0.24], [0, H, 0]);
-      k.add(wet, new THREE.CircleGeometry(0.08, 10), [-0.182, 0.2, -0.24], [0, -H, 0]);
+      k.add(wet, new THREE.CircleGeometry(0.11, 12), [0.03, 0.36, b - 0.327], [0, Math.PI, 0]);
+      k.add(wet, new THREE.CircleGeometry(0.06, 10), [-0.08, 0.32, b - 0.3275], [0, Math.PI, 0]);
+      k.add(wet, new THREE.CircleGeometry(0.08, 10), [0.182, 0.2, b - 0.24], [0, H, 0]);
+      k.add(wet, new THREE.CircleGeometry(0.08, 10), [-0.182, 0.2, b - 0.24], [0, -H, 0]);
       return k.build('wear:steakBackpack');
     },
   },
   /** The white one with a hot chicken in it: a spreading grease patch, and steam out of the top. */
   chickenBackpack: {
     on: 'spine',
-    make: () => {
-      const k = backpack(0xf2f0e8, 0xb8b4a8);
+    make: (fit) => {
+      const { k, b } = backpack(0xf2f0e8, 0xb8b4a8, fit);
       const grease = paint(0xb07a2a, 0.12);
-      k.add(grease, new THREE.CircleGeometry(0.1, 12), [0.05, 0.36, -0.327], [0, Math.PI, 0]);
-      k.add(grease, new THREE.CircleGeometry(0.055, 10), [-0.06, 0.31, -0.3275], [0, Math.PI, 0]);
-      k.add(grease, new THREE.CircleGeometry(0.075, 10), [0.182, 0.26, -0.24], [0, H, 0]);
+      k.add(grease, new THREE.CircleGeometry(0.1, 12), [0.05, 0.36, b - 0.327], [0, Math.PI, 0]);
+      k.add(grease, new THREE.CircleGeometry(0.055, 10), [-0.06, 0.31, b - 0.3275], [0, Math.PI, 0]);
+      k.add(grease, new THREE.CircleGeometry(0.075, 10), [0.182, 0.26, b - 0.24], [0, H, 0]);
       const g = k.build('wear:chickenBackpack');
       steamShared ??= steamMat();
+      g.userData.back = b;
       for (let i = 0; i < PUFFS; i++) {
         const p = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 1), steamShared);
         p.castShadow = p.receiveShadow = false;
@@ -374,7 +388,11 @@ const WEARS: Record<string, Worn> = {
       for (const p of g.children) {
         if (p.userData.puff === undefined) continue;
         const k = (t * 0.45 + Number(p.userData.puff)) % 1;
-        p.position.set(0.05 * Math.sin(t * 1.3 + k * 9), 0.62 + k * 0.5, -0.25 - 0.07 * k);
+        p.position.set(
+          0.05 * Math.sin(t * 1.3 + k * 9),
+          0.62 + k * 0.5,
+          Number(g.userData.back) - 0.25 - 0.07 * k,
+        );
         p.scale.setScalar(0.35 + 1.1 * Math.sin(Math.PI * k));
       }
     },
@@ -384,23 +402,24 @@ const WEARS: Record<string, Worn> = {
    * the camera when he looks straight at it. No real light.
    */
   headlamp: {
-    on: 'neck',
+    on: 'head',
     make: () => {
       const k = new PartKit();
-      k.tube(0x1c1c20, [0.122, 0.122, 0.03], [0, 0.24, 0], [0, 0, 0], 14);
-      k.box(0x2a2a30, [0.07, 0.05, 0.03], [0, 0.24, 0.125]);
-      k.add(shine(0xfff6dc, 3), new THREE.CircleGeometry(0.022, 12), [0, 0.24, 0.142]);
+      const [w, , d] = HAT_BAND;
+      const y = HAT_BAND[1];
+      k.add(paint(0x1c1c20), new THREE.CylinderGeometry(0.97, 1, 0.03, 24).scale(w, 1, d), [0, y, 0], TIPPED);
+      k.box(0x2a2a30, [0.07, 0.05, 0.03], [0, y, d + 0.01]);
+      k.add(shine(0xfff6dc, 3), new THREE.CircleGeometry(0.022, 12), [0, y, d + 0.026]);
       const g = k.build('wear:headlamp');
-      g.scale.setScalar(CHUNK.neck![0]);
       lampMats ??= { beam: glow(0.05, beamFade()), glare: glow(1, haloFade()) };
       const beam = new THREE.Mesh(
         new THREE.CylinderGeometry(0.02, 1.1, 5, 18, 1, true).translate(0, -2.5, 0).rotateX(-H),
         lampMats.beam,
       );
-      beam.position.set(0, 0.24, 0.14);
+      beam.position.set(0, y, d + 0.02);
       beam.rotation.x = 0.12;
       const glare = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lampMats.glare);
-      glare.position.set(0, 0.24, 0.17);
+      glare.position.set(0, y, d + 0.05);
       // Faces the camera, and grows the more squarely the lamp points at it.
       glare.onBeforeRender = (_r, _s, cam) => {
         glare.getWorldPosition(at0);
@@ -442,6 +461,8 @@ export type Carry = {
   /** False while something is on its way into the hand. */
   settled(): boolean;
   wear(kinds: readonly string[] | undefined): void;
+  /** The body has another shape: what lies on it is made again to fit. */
+  refit(): void;
   update(t: number): void;
 };
 
@@ -455,7 +476,10 @@ const sizeOf = (kind: string) => GRIPS[kind]?.size ?? 1;
 export function createCarry(
   hand: THREE.Object3D,
   at: Record<WornOn, THREE.Object3D>,
-  onFeet: (feet: Feet | undefined) => void = () => {},
+  /** Something worn changes the body itself: other feet, or hair pressed under a strap. */
+  onBody: (feet: Feet | undefined, strapped: boolean) => void = () => {},
+  /** The body as it is now, in a joint's space. */
+  fitOf: (on: WornOn) => BodyFit = () => NO_BODY,
   /** How big this body's hands are (1: a man's). */
   handSize: () => number = () => 1,
 ): Carry {
@@ -508,6 +532,18 @@ export function createCarry(
   let worn: { g: THREE.Group; update?: Worn['update'] }[] = [];
   let wornKey = '';
   let shod: Feet | undefined;
+  let strapped = false;
+  let kindsNow: readonly string[] = [];
+  const dress = () => {
+    for (const w of worn) dropModel(w.g);
+    worn = kindsNow.flatMap((k) => {
+      const def = WEARS[k];
+      if (!def) return [];
+      const g = def.make(fitOf(def.on));
+      at[def.on].add(g);
+      return [{ g, ...(def.update ? { update: def.update } : {}) }];
+    });
+  };
   return {
     hold(kind) {
       asked = kind;
@@ -525,16 +561,15 @@ export function createCarry(
       wornKey = key;
       const feet = (kinds ?? []).map((k) => ON_FOOT[k]).filter((f) => !!f);
       const now: Feet | undefined = feet.length ? Object.assign({}, ...feet) : undefined;
-      // Only when the shoes change: it builds the whole body again.
-      if (now?.L !== shod?.L || now?.R !== shod?.R) onFeet((shod = now));
-      for (const w of worn) dropModel(w.g);
-      worn = (kinds ?? []).flatMap((k) => {
-        const def = WEARS[k];
-        if (!def) return [];
-        const g = def.make();
-        at[def.on].add(g);
-        return [{ g, ...(def.update ? { update: def.update } : {}) }];
-      });
+      const strap = !!kinds?.includes('headlamp');
+      kindsNow = kinds ?? [];
+      // Only when the body changes: it builds the whole of it again.
+      if (now?.L !== shod?.L || now?.R !== shod?.R || strap !== strapped)
+        onBody((shod = now), (strapped = strap));
+      dress();
+    },
+    refit() {
+      if (worn.length) dress();
     },
     update(t) {
       // A cut or a rewind shows things where they end up.

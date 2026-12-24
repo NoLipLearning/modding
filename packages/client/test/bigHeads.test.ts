@@ -70,12 +70,17 @@ describe('the big heads of the grill call', () => {
       scene.traverse((o) => (o as THREE.Mesh).isMesh && all.add((o as THREE.Mesh).geometry));
       return all;
     };
+    // A big head bends each part of its hat, so parts that share a shape stop sharing it until it is over.
+    v.setBig(true);
+    const bigCount = live().size;
+    v.setBig(false);
     const count = live().size;
+    expect(bigCount - count).toBeLessThan(4);
     for (let i = 0; i < 30; i++) {
       const old = [...v.bodyMeshes].map((m) => m.geometry);
       old.forEach((g) => g.addEventListener('dispose', () => freed.add(g)));
       v.setBig(i % 2 === 0);
-      expect(live().size).toBe(count);
+      expect(live().size).toBe(i % 2 === 0 ? bigCount : count);
     }
     expect(freed.size).toBeGreaterThan(100);
   });

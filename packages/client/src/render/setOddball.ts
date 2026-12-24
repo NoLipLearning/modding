@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { RIG } from '@ci/sim';
+import { patch, shove, strap, type BodyFit } from './bodyFit';
 import { PartKit, paint, shine } from './partKit';
 import type { SetParams, SetView } from './setKit';
 import { paintTexture } from './signKit';
@@ -545,16 +547,52 @@ export const ODDBALL_HOLDS: Record<string, () => THREE.Group> = {
 };
 
 /** Worn round the neck: Dutch's brace, for a back that is broken on paper. */
-export const neckBrace = (): THREE.Group =>
-  new PartKit()
-    .tube(PAPER, [0.15, 0.17, 0.11], [0, 0.02, 0.01], undefined, 16)
-    .box(0x9ab4d0, [0.1, 0.03, 0.02], [0, 0.02, 0.17])
+/** A foam collar, in the neck's space: a stiff ring that sits on whatever collar and shoulders are there. */
+export const neckBrace = (fit: BodyFit): THREE.Group => {
+  const [r, y, h] = [0.165, 0.035, 0.13];
+  const spots = Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2);
+  const ring = new THREE.CylinderGeometry(r - 0.01, r + 0.005, h, 32, 5).translate(0, y, 0.01);
+  // The same way out all the way up at each side, or it would drape like a scarf.
+  const outAt = spots.map((a) =>
+    shove(
+      fit,
+      [-0.4, -0.2, 0, 0.2, 0.4].map((k) => [Math.sin(a) * r, y + k * h, Math.cos(a) * r + 0.01] as const),
+      [Math.sin(a), 0, Math.cos(a)],
+      0.008,
+    ),
+  );
+  const at = (a: number) => {
+    const f = ((a / (Math.PI * 2) + 1) % 1) * 16;
+    const i = Math.floor(f);
+    return Math.min(0.08, outAt[i % 16]! + (outAt[(i + 1) % 16]! - outAt[i % 16]!) * (f - i));
+  };
+  const p = ring.attributes.position!;
+  for (let i = 0; i < p.count; i++) {
+    const [x, z] = [p.getX(i), p.getZ(i) - 0.01];
+    if (Math.hypot(x, z) < 0.01) continue;
+    const a = Math.atan2(x, z);
+    p.setX(i, x + Math.sin(a) * at(a));
+    p.setZ(i, z + 0.01 + Math.cos(a) * at(a));
+  }
+  ring.computeVertexNormals();
+  return new PartKit()
+    .add(paint(PAPER), ring, [0, 0, 0])
+    .box(0x9ab4d0, [0.1, 0.03, 0.02], [0, y, r + 0.01 + at(0)])
     .build('wear:neckBrace');
-/** A work badge on a cord. */
-export const lanyard = (): THREE.Group =>
-  new PartKit()
-    .box(0x2f5aa0, [0.015, 0.3, 0.012], [0.05, -0.15, 0.24], [-0.1, 0, 0.16])
-    .box(0x2f5aa0, [0.015, 0.3, 0.012], [-0.05, -0.15, 0.24], [-0.1, 0, -0.16])
-    .box(PAPER, [0.11, 0.14, 0.012], [0, -0.34, 0.265], [-0.1, 0, 0])
-    .box(0xd9a07a, [0.045, 0.05, 0.014], [0, -0.325, 0.267], [-0.1, 0, 0])
+};
+/** A work badge on a cord, in the chest's space: the cord lies on the body, the badge hangs in front of it. */
+export const lanyard = (fit: BodyFit): THREE.Group => {
+  const y = RIG.neckY;
+  const out = shove(fit, patch(0, y - 0.34, 0.2, 0.11, 0.14), [0, 0, 1], 0.012);
+  const k = new PartKit();
+  for (const s of [-1, 1])
+    k.add(
+      paint(0x2f5aa0),
+      strap(fit, [0.018, 0.34, 0.012], [s * 0.055, y - 0.13, 0.19], [-0.1, 0, s * 0.32]),
+      [0, 0, 0],
+    );
+  return k
+    .box(PAPER, [0.11, 0.14, 0.012], [0, y - 0.34, 0.206 + out])
+    .box(0xd9a07a, [0.045, 0.05, 0.014], [0, y - 0.325, 0.208 + out])
     .build('wear:lanyard');
+};

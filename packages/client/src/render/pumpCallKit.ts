@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lay, patch, shove, type BodyFit } from './bodyFit';
 import type { SetParams, SetView } from './setKit';
 import { paint, PartKit } from './partKit';
 
@@ -166,16 +167,23 @@ export const PUMP_HOLDS: Record<string, () => THREE.Group> = {
 };
 
 /** The bike lock's near half: round his waist, with the lock itself on the hip. In the hips' own space. */
-export function bikeLock(): THREE.Group {
+export function bikeLock(fit: BodyFit): THREE.Group {
   const k = new PartKit();
-  // Outside the belly and the belt, which are wide here.
+  // Round the belly and the belt, however wide they are.
+  const cable = new THREE.TorusGeometry(0.27, 0.032, 7, 28)
+    .scale(1.12, 1, 1)
+    .rotateX(H)
+    .translate(0, 0.1, 0.01);
   k.add(
     paint(CABLE, 0.35),
-    new THREE.TorusGeometry(0.3, 0.032, 7, 22).scale(1.12, 1, 1),
-    [0, 0.1, 0.01],
-    [H, 0, 0],
+    lay(fit, cable, 0.036, (p) => {
+      const a = Math.atan2(p.x / 1.12, p.z - 0.01);
+      return p.set(Math.sin(a) * 0.27 * 1.12, 0.1, Math.cos(a) * 0.27 + 0.01);
+    }),
+    [0, 0, 0],
   );
-  k.box(0x23262c, [0.15, 0.13, 0.08], [0.12, 0.09, 0.315], [0, 0.35, 0]);
-  k.box(0xd8b040, [0.045, 0.045, 0.012], [0.135, 0.09, 0.357], [0, 0.35, 0]);
+  const z = 0.27 + shove(fit, patch(0.12, 0.09, 0.27, 0.15, 0.13), [0, 0, 1], 0.05);
+  k.box(0x23262c, [0.15, 0.13, 0.08], [0.12, 0.09, z], [0, 0.35, 0]);
+  k.box(0xd8b040, [0.045, 0.045, 0.012], [0.135, 0.09, z + 0.042], [0, 0.35, 0]);
   return k.build('wear:bikeLock');
 }

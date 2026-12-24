@@ -1,3 +1,4 @@
+import { pressed, type Cover } from './hatLine';
 import type { Outfit } from '@ci/shared';
 import { BIG_BOX, bigHead, type BigKind } from './bigHead';
 import { Slot } from './palette';
@@ -18,6 +19,8 @@ export type Variant = {
   vest: boolean;
   longSleeves: boolean;
   hair: HairStyle;
+  /** There is a hat on it: the hair under it is pressed flat (hatLine.ts). */
+  under?: Cover;
   beard: boolean;
   /** A moustache without the beard. */
   stache: boolean;
@@ -125,6 +128,7 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
     head = smin(head, cone(ax, my, mz, 0.01, 1.742, 0.096, 0.05, 1.74, 0.088, 0.016, 0.013), 0.016);
     head = smin(head, cone(ax, my, mz, 0.05, 1.74, 0.088, 0.075, 1.738, 0.058, 0.013, 0.006), 0.012);
   }
+  const skull = head; // what a hat sits on: no cheeks, no ears
   head = smin(head, sph(ax, my, mz, 0.052, 1.662, 0.082, 0.024), 0.02); // cheeks
   if (v.old) {
     head = smin(head, sph(ax, my, mz, 0.058, 1.622, 0.052, 0.032), 0.02); // jowls
@@ -178,8 +182,16 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   } else if (v.hair === 'long') hair = Math.min(hair, ell(mx, my, mz, 0, 1.655, -0.072, 0.1, 0.092, 0.05));
   if (v.hair === 'bun')
     hair = f
-      ? smin(hair, sph(mx, my, mz, 0, 1.79, -0.135, 0.062), 0.02) // a big round bun at the back
-      : Math.min(hair, sph(mx, my, mz, 0, 1.838, -0.07, 0.046));
+      ? // A big round bun at the back; under a hat it is tied low, at the nape.
+        smin(
+          hair,
+          v.under ? sph(mx, my, mz, 0, 1.655, -0.125, 0.052) : sph(mx, my, mz, 0, 1.79, -0.135, 0.062),
+          0.02,
+        )
+      : v.under
+        ? smin(hair, sph(mx, my, mz, 0, 1.662, -0.118, 0.036), 0.012)
+        : Math.min(hair, sph(mx, my, mz, 0, 1.838, -0.07, 0.046));
+  if (v.under) hair = -smin(-hair, pressed(v.under, y - 1.65, z) / HK - skull, 0.012);
   let hat = 1e9;
   if (v.hair === 'cap') {
     hat = Math.min(
@@ -945,7 +957,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
         : headSdf(x, y + 1.65, z, v),
     bone: skull,
     variantKey: (v) =>
-      `${v.hair}${v.beard ? 'b' : v.stache ? 's' : ''}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${v.big ?? ''}`,
+      `${v.hair}${v.under ?? ''}${v.beard ? 'b' : v.stache ? 's' : ''}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${v.big ?? ''}`,
   },
   ...limbs(
     {
