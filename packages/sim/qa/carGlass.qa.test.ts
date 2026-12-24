@@ -150,7 +150,8 @@ describe('a round through the window', () => {
     const hit = raycast(s.w, head, { x: 1, y: 0.02, z: 0 }, 3, { driver: false, glass });
     expect(hit?.kind === 'world' && hit.tag === 'car').toBe(false);
     expect(glass.map((g) => g.pane)).toEqual(['driver']);
-    expect(raycast(s.w, head, { x: 1, y: -0.6, z: 0 }, 3, { driver: false, glass: [] })).toMatchObject({
+    // Aimed down at the door itself, below the glass.
+    expect(raycast(s.w, head, { x: 1, y: -1.2, z: 0 }, 3, { driver: false, glass: [] })).toMatchObject({
       tag: 'car',
     });
   });
