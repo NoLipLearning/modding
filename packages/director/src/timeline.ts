@@ -62,10 +62,15 @@ function marker(e: SimEvent): Marker | null {
 }
 
 /** Scrub-bar markers and chapters, derived from the recorded events only. */
-export function buildTimeline(rec: Recording): { markers: Marker[]; chapters: Chapter[] } {
+/** `seen`: events to mark at another moment than they happened, or not at all (null): a weapon nobody saw yet. */
+export function buildTimeline(
+  rec: Recording,
+  seen = new Map<SimEvent, SimEvent | null>(),
+): { markers: Marker[]; chapters: Chapter[] } {
   const ev = rec.events;
   const markers: Marker[] = [];
-  for (const e of ev) {
+  const marks = ev.flatMap((e) => (seen.has(e) ? (seen.get(e) ?? []) : e)).sort((a, b) => a.t - b.t);
+  for (const e of marks) {
     const m = marker(e);
     const prev = markers[markers.length - 1];
     if (m && !(prev && prev.kind === m.kind && prev.label === m.label && m.t - prev.t < 0.6)) markers.push(m);

@@ -718,7 +718,8 @@ export type Frame = {
   acting?: Record<string, import('./othersActing').OtherFrame>;
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
   k9?: {
-    dog: { pos: Vec3; yaw: number; mode: K9Mode; item?: string };
+    /** `up`: thrown into the air, or lying on a car (m over the ground). */
+    dog: { pos: Vec3; yaw: number; mode: K9Mode; item?: string; up?: number };
     handler: { pos: Vec3; yaw: number; down?: boolean; body?: LimpBody };
   };
   /** Raccoons, `CRITTER_STRIDE` numbers each (see `critters.ts`): the ones up, and the dead lying still. */

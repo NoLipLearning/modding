@@ -1037,7 +1037,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (!f.k9) pull.visible = false;
         if (f.k9) {
           const { dog, handler } = f.k9;
-          k9Dog.update(f.t, dog.mode, { x: dog.pos.x, z: dog.pos.z, yaw: dog.yaw }, camera.position);
+          k9Dog.update(
+            f.t,
+            dog.mode,
+            { x: dog.pos.x, z: dog.pos.z, yaw: dog.yaw, up: dog.up ?? 0 },
+            camera.position,
+          );
           // The dog's own ground is flat; on a hill he is lifted onto it.
           k9Dog.root.position.y += groundY(dog.pos.x, dog.pos.z);
           dogCarry.show(dog.item, k9Dog);
