@@ -216,6 +216,8 @@ function carParts(k: Kit, type: TrafficType, police: boolean): void {
   k.cyl('chrome', 0.04, 0.2, 6, 0.5, 0.3, -2.4, Math.PI / 2, 0, 0);
   // Doors: the rear door panel and the seams; the front door is separate (it can swing open).
   for (const s of [-1, 1]) {
+    // The body's cut-out starts a little ahead of the door: closed, or its bulkhead shows as a dark strip.
+    k.box('paint', 0.03, 0.56, 0.08, s * 0.884, 0.68, 0.89);
     if (!police) {
       k.box('trim', 0.014, 0.037, 0.985, s * 0.958, 0.556, -0.81);
       k.box('lining', 0.06, 0.55, 0.988, s * 0.867, 0.674, -0.81);

@@ -161,15 +161,16 @@ export function civilianTrim(k: Kit, type: CarType) {
   k.box('lining', 1.72, 0.025, 1.6, 0, 0.415, 0.06);
   k.box('lining', 1.47, 0.38, 0.12, 0, 1.15, -1.24, -0.15);
   k.box('fabric', 1.45, 0.07, 0.51, 0, 0.994, -0.94);
-  k.box('lining', 1.54, 0.25, 0.3, 0, 0.937, 0.73);
-  k.box('fabric', 1.48, 0.028, 0.022, 0, 0.954, 0.575);
-  k.box('lining', 0.42, 0.13, 0.12, 0.4, 1.09, 0.72);
-  face(k, new THREE.PlaneGeometry(0.35, 0.12), 0.4, 1.088, 0.658, Math.PI, 0, 170, 256, 132);
-  k.box('lining', 0.31, 0.225, 0.178, 0, 1.01, 0.57);
+  // Its face stays a hand's width ahead of the wheel, or the fingers sink into it.
+  k.box('lining', 1.54, 0.25, 0.21, 0, 0.937, 0.775);
+  k.box('fabric', 1.48, 0.028, 0.022, 0, 0.954, 0.665);
+  k.box('lining', 0.42, 0.13, 0.12, 0.4, 1.09, 0.76);
+  face(k, new THREE.PlaneGeometry(0.35, 0.12), 0.4, 1.088, 0.698, Math.PI, 0, 170, 256, 132);
+  k.box('lining', 0.31, 0.225, 0.2, 0, 1.01, 0.58);
   face(k, new THREE.PlaneGeometry(0.274, 0.131), 0, 1.041, 0.479, Math.PI, 256, 170, 256, 132);
   face(k, new THREE.PlaneGeometry(0.234, 0.071), 0, 0.937, 0.479, Math.PI, 256, 302, 256, 95);
   for (const x of [-0.57, -0.257, 0.683])
-    face(k, new THREE.PlaneGeometry(0.147, 0.058), x, 1.015, 0.576, Math.PI, 0, 302, 256, 95);
+    face(k, new THREE.PlaneGeometry(0.147, 0.058), x, 1.015, 0.666, Math.PI, 0, 302, 256, 95);
   for (const s of [-1, 1]) {
     const x = s * 0.4;
     k.box('lining', 0.061, 0.448, 0.067, s * 0.806, 0.75, -0.3);

@@ -64,6 +64,23 @@ describe.each(CARS)('somebody at the wheel of a %s (police: %s)', (type, police)
     }
   });
 
+  it('leaves room for the fingers between the wheel and the dashboard', () => {
+    const { hits } = sitting();
+    if (type === 'workTruck' || police) return; // their wheels stand well clear of it
+    for (const x of [0.26, 0.54])
+      for (const y of [1.02, 1.05]) expect(hits(V(x, y, 0.57), V(x, y, 0.65)).length, `${x}, ${y}`).toBe(0);
+  });
+
+  it('has no gap in the side ahead of the front door', () => {
+    const { hits } = sitting();
+    if (type === 'workTruck' || type === 'patrolSuv') return; // bodies of their own
+    for (const s of [1, -1])
+      for (const y of [0.5, 0.65, 0.8, 0.92]) {
+        const first = hits(V(s * 1.6, y, 0.885), V(0, y, 0.885))[0];
+        expect(Math.abs(first?.point.x ?? 0), `${y} up`).toBeGreaterThan(0.88);
+      }
+  });
+
   it('has nothing of the car through the face or chest', () => {
     const { hits, p } = sitting();
     const neck = p('neck');
