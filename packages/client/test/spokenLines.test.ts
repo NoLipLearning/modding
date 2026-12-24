@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { lineKey } from '@ci/shared';
@@ -39,5 +39,29 @@ describe('every spoken line is on the recording list (npm run voices)', () => {
         ...people.personalities.flatMap((p) => said('driver', p.lines)),
       ]),
     ).toEqual([]);
+  });
+
+  test("every line and choice in the calls' conversations", () => {
+    type Step = { who?: string; say?: unknown };
+    type Scene = { nodes: { steps: Step[]; fork?: { choices: Step[] } }[] };
+    const voice = (who: string): string =>
+      who === 'officer' || who === 'dispatch'
+        ? who
+        : who === 'driver' || /^extra\d$/.test(who)
+          ? 'driver'
+          : 'civilian';
+    const dir = join(root, 'content/incidents');
+    const said = readdirSync(dir)
+      .filter((f) => f.endsWith('.json'))
+      .flatMap((f) => read<{ scenes?: Scene[] }>(`content/incidents/${f}`).scenes ?? [])
+      .flatMap((s) => s.nodes)
+      .flatMap((n) => [
+        ...n.steps.map((x) => ({ voice: voice(x.who ?? 'officer'), say: x.say })),
+        ...(n.fork?.choices ?? []).map((x) => ({ voice: 'officer', say: x.say })),
+      ])
+      .flatMap((x) => words(x.say).map((text) => ({ voice: x.voice, text })))
+      .filter((l) => /[a-z]/i.test(l.text) && !l.text.includes('{'));
+    expect(said.length).toBeGreaterThan(3000);
+    expect(notListed(said)).toEqual([]);
   });
 });

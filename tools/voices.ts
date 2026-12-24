@@ -2,6 +2,7 @@ import { additions } from './dialogue-catalog';
 /**
  * Every line the game can say, for the voice clips. Usage:
  *   npm run voices            list the lines in content/voices/lines.json and content/voices/LINES.md
+ *   VOICES_NO_BOT=1 npm run voices -- --jobs 1   only the written lines (1.5 minutes): misses replies made up while playing
  *   npm run voices -- --index write packages/client/public/voice/index.json from the clips on disk
  *   npm run voices -- --check the release check: list lines with no clip, fail if there are any
  *   npm run voices -- --part 0/4 ... --part 3/4, then --merge 4: the same listing split over four runs
