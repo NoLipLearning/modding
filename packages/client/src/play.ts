@@ -100,6 +100,8 @@ import { createCarRadio } from './audio/carRadio';
 import { createPieceMusic, musicPiece } from './audio/pieceMusic';
 import { smokeSeen } from './render/smokeEye';
 import { createFleetSound } from './audio/fleetSound';
+import { createFpvSound } from './audio/fpvSound';
+import { fpvCamera } from './fpvCam';
 import { createFireSound, WET_S, yellerName } from './audio/fireSound';
 import { createPieceSounds } from './audio/pieceSounds';
 import { occlusionAt, tickAcoustics } from './audio/acoustics';
@@ -279,6 +281,8 @@ export function createPlay(d: PlayDeps) {
   const pieceSounds = createPieceSounds();
   const fireSound = createFireSound();
   const fleetSound = createFleetSound();
+  const fpvSound = createFpvSound();
+  let fpvWas = false;
   const bodyFalls = createBodyFalls(sfx.thud);
   /** When the fire department last hosed our own lens. */
   let wetAt = -99;
@@ -869,6 +873,7 @@ export function createPlay(d: PlayDeps) {
       startGesture('revive', e.t);
     fireSound.event(e, w.officer.pos, w.incident.id);
     fleetSound.event(e, mine(e));
+    fpvSound.event(e);
     smallSound(e, mine(e) ? undefined : matePos(w, e));
     switch (e.type) {
       case 'soaked':
@@ -1668,6 +1673,25 @@ export function createPlay(d: PlayDeps) {
           camEuler.order = 'XYZ';
           fallK = 0;
         }
+        // The goggles are on: the picture is the drone's (the pilot's own; a partner still sees with their eyes).
+        const drone = f.fpv && (!net || net.me === 0) ? f.fpv : undefined;
+        // While it flies itself the mouse follows along, so the player starts out looking where it looks.
+        if (drone?.phase === 'tour') input.face(drone.yaw, drone.pitch);
+        else if (fpvWas && !f.fpv && (!net || net.me === 0)) input.face(f.officer.yaw);
+        if (drone) {
+          fpvCamera(cam, drone, f.t, d.settings.camFx);
+          fallK = 0;
+        }
+        // He is a person standing by his car, seen from up there.
+        d.views.officer.root.visible = !!drone;
+        if (drone) {
+          const o = d.views.officer;
+          o.root.position.set(f.officer.pos.x, f.officer.pos.y, f.officer.pos.z);
+          o.root.rotation.y = f.officer.yaw + Math.PI;
+          d.views.drawOfficer(o, 0, f.officer, f, false);
+        }
+        if (f.fpv || fpvWas) d.views.applyFpv(f, !!drone);
+        fpvWas = !!f.fpv;
         d.views.sceneProps.apply(w.incident, w.events, w.t);
         // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
         const cu = camOffClock(w, n >= 2 ? w.frames[n - 2]!.t + k * DT : w.t);
@@ -1683,6 +1707,7 @@ export function createPlay(d: PlayDeps) {
         pieceSounds.update(w.site?.adds?.props, w.pieces, w.t);
         fireSound.update(f);
         fleetSound.update(f);
+        fpvSound.update(f, !!drone);
         const now = w.frames[n - 1];
         if (now) bodyFalls.update(now);
         const rd = w.officer.reloadUntil - w.t;
@@ -1730,7 +1755,7 @@ export function createPlay(d: PlayDeps) {
         showBulge(w);
         showProps(w);
         // Both hands are on the patient: the weapon is out of sight until the dressing is on.
-        if (gore.aiding()) chest.camOff(1, 0, 0);
+        if (gore.aiding() || drone) chest.camOff(1, 0, 0);
         tasers.after(w, input.paused ? 0 : dt);
         cues.update(
           {
@@ -1784,7 +1809,7 @@ export function createPlay(d: PlayDeps) {
           d.views.scene,
           cam,
           {
-            damage,
+            damage: drone ? 0 : damage,
             angVel: r.angVel * d.settings.camFx,
             rollShutter: r.rollShutter * d.settings.camFx,
             fx: d.settings.camFx,
@@ -1837,6 +1862,9 @@ export function createPlay(d: PlayDeps) {
         }
         setTextScale(d.settings.textScale);
         drawPlayHud(d.renderer.ctx, w, {
+          ...(drone
+            ? { fpv: { f: drone, since: drone.phase === 'fly' ? w.t - (w.fpv?.at ?? w.t) : -1 } }
+            : {}),
           hint,
           outline,
           waypoint,

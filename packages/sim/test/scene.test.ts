@@ -66,9 +66,18 @@ const texts = (w: World) => said(w).map((l) => l.text);
 const spoken = (w: World) => said(w).filter((l) => l.type === 'speak');
 const how = (w: World, i = 0) => w.scene!.done.find((d) => d.i === i)?.how;
 
+/** The drone call's talk starts when the flying is done (the flight has its own tests). */
+const landed = (w: World) => {
+  w.fpv!.phase = 'done';
+  w.mission.flags.push('fpvDone');
+  for (const d of [w.driver, w.extras[0]!])
+    Object.assign(d, { state: 'hands_up', intent: 'comply', compliance: 100 });
+};
+
 /** Plays a call's first scene, picking the given choice at each fork (-1: say nothing). */
 function play(inc: Incident, picks: number[], seed = 1): World {
   const w = make(inc, seed);
+  if (w.fpv) landed(w);
   atWindow(w);
   let fork = 0;
   for (let i = 0; i < 30 * 600 && !how(w); i++) {
@@ -126,14 +135,18 @@ function waysWorthPlaying(s: SceneScript): number[][] {
 }
 
 const written = (inc: Incident) =>
-  new Set(
-    inc.scenes!.flatMap((sc) =>
+  new Set([
+    ...inc.scenes!.flatMap((sc) =>
       sc.nodes.flatMap((n) => [
         ...n.steps.flatMap((s) => ('say' in s ? [s.say].flat() : [])),
         ...(n.fork?.choices.flatMap((c) => (c.say ? [c.say] : [])) ?? []),
       ]),
     ),
-  );
+    // The radio's word on the flight comes as the talk starts.
+    ...(inc.fpv
+      ? (inc.triggers ?? []).flatMap((t) => t.do.flatMap((d) => ('radio' in d ? [d.radio as string] : [])))
+      : []),
+  ]);
 
 describe('real calls', () => {
   it('has at least one, and each has its card and its scenes', () => {

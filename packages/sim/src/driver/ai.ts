@@ -29,6 +29,7 @@ import {
   walkedFor,
 } from '../stage';
 import { pulledOut } from '../acting';
+import { fpvRun } from '../fpv';
 import { P } from '../ragdoll/body';
 import { drivingAway, seatHeading, stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
@@ -600,6 +601,12 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       break;
     case 'flee': {
+      const drone = fpvRun(world);
+      if (drone) {
+        target = drone.pose;
+        [yawT, yawRate, poseRate] = [drone.yaw, drone.turn, drone.rate];
+        break;
+      }
       target = POSES.run;
       poseRate = 10;
       // The ride-along's runner gives up after a few metres, out of breath.

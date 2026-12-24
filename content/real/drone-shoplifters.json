@@ -1,0 +1,850 @@
+{
+  "id": "real-drone-shoplifters",
+  "walkOns": false,
+  "title": "Eyes in the Sky",
+  "mission": 6,
+  "level": "plaza",
+  "site": {
+    "kind": "plazaLot"
+  },
+  "place": "Bargain Plaza",
+  "when": ["day"],
+  "clock": "14:07:10",
+  "real": {
+    "blurb": "Two shoplifters, one parking lot, and the department's brand new $4,200 drone. You're flying it.",
+    "basis": "Inspired by a viral clip of a small drone chasing two people round a parking lot. It was passed around as police footage and it wasn't, and nobody showed that they stole anything. The people, the names, the talk and the theft here are all made up."
+  },
+  "fpv": {
+    "tour": [
+      {
+        "at": 0.5,
+        "who": "officer",
+        "text": "Okay, I got eyes on both of them."
+      },
+      {
+        "at": 2.9,
+        "who": "extra1",
+        "text": "Aah! What is that? What is that?"
+      },
+      {
+        "at": 5.2,
+        "who": "driver",
+        "text": "Keep going! It's a bird!"
+      },
+      {
+        "at": 7.2,
+        "who": "extra1",
+        "text": "That's not a bird, Lorna!"
+      },
+      {
+        "at": 9.6,
+        "who": "officer",
+        "text": "Targets are moving through the, uh, the hedge."
+      },
+      {
+        "at": 14.4,
+        "who": "dispatch",
+        "text": "Twelve, please don't call them targets."
+      },
+      {
+        "at": 15.5,
+        "who": "extra1",
+        "text": "Get off! Get off me!"
+      },
+      {
+        "at": 17.4,
+        "who": "driver",
+        "text": "Don't hit it, Keith, they'll charge us for it!"
+      },
+      {
+        "at": 20.2,
+        "who": "extra1",
+        "text": "Oh my God! Oh my God!"
+      },
+      {
+        "at": 22.4,
+        "who": "officer",
+        "text": "It's like Ukraine, but for a clearance rack."
+      },
+      {
+        "at": 27.4,
+        "who": "dispatch",
+        "text": "What did they take?"
+      },
+      {
+        "at": 28.4,
+        "who": "officer",
+        "text": "Towels. I think it's mostly towels."
+      }
+    ],
+    "swipe": {
+      "driver": [
+        "Aah! Oh my God!",
+        "Aah! My hair! It got my hair!",
+        "Oh my God, Keith, do something!",
+        "Aah! No! No, no, no!",
+        "It's towels! It's just towels!",
+        "Aah! Leave us alone!",
+        "Oh my God, I can feel the wind off it!",
+        "Aah! I have a bad knee!"
+      ],
+      "extra1": [
+        "Aah! Lorna! Lorna!",
+        "It's like Ukraine out here! Over shampoo!",
+        "Aah! Oh my God!",
+        "Whoa! Whoa! Whoa!",
+        "Aah! Get her! She drove!",
+        "Oh my God, it's looking at me!",
+        "Aah! I dropped the good one!",
+        "I told you, pay for the bag!"
+      ]
+    },
+    "hide": {
+      "driver": [
+        "Get down. Get down.",
+        "Is it gone?",
+        "Stop breathing so loud.",
+        "Where's the car? Where did we park?"
+      ],
+      "extra1": [
+        "I think we lost it.",
+        "I can still hear it.",
+        "Lorna. Lorna, where are you?",
+        "I'm not built for this."
+      ]
+    },
+    "swat": {
+      "driver": ["Shoo! Go on! Shoo!", "Get out of here!", "I will hit you!"],
+      "extra1": ["Get off! Get off me!", "Come here! Come here, you little...", "Back up! Back up!"]
+    },
+    "crash": ["Oh, no. No, no, no.", "Shit. That was a pole.", "Okay, that one was the car's fault."],
+    "spare": ["Second one's up. Nobody write that down.", "Going again.", "We're good. We had a spare."],
+    "done": {
+      "dropped": [
+        "Okay! Okay! That's everything! That's all of it!",
+        "There's nothing left. I'm just running."
+      ],
+      "battery": ["Is it dead?", "Oh, thank God."],
+      "netted": ["Okay. Okay. You got us.", "I think I'm in hers."]
+    },
+    "loot": {
+      "driver": [
+        "towelRoll",
+        "shampoo",
+        "candleJar",
+        "towelRoll",
+        "slipperPair",
+        "shampoo",
+        "towelRoll",
+        "candleJar"
+      ],
+      "extra1": [
+        "towelRoll",
+        "slipperPair",
+        "shampoo",
+        "towelRoll",
+        "candleJar",
+        "towelRoll",
+        "shampoo",
+        "towelRoll"
+      ]
+    },
+    "netted": {
+      "driver": [
+        "Aah! What is this? What is this?",
+        "Aah! Keith! I'm in a net!",
+        "I am not a fish!",
+        "It's got my foot! Keith, it's got my foot!"
+      ],
+      "extra1": [
+        "Aah! Lorna! Net! Net!",
+        "Who has a net?",
+        "I can't get up. I can't get up.",
+        "Get it off! Get it off me!"
+      ]
+    },
+    "help": {
+      "driver": ["Hold still. Keith, hold still!", "Stop rolling!", "Give me your arm. The other arm."],
+      "extra1": ["I got you. I got you.", "Where's the end of it?", "Lift your leg. No, your leg."]
+    },
+    "net": ["Got one. I got one.", "We should've bought these years ago.", "And back in the net."]
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Unit",
+        "v": "12, drone program (you)"
+      },
+      {
+        "k": "Call",
+        "v": "Shoplifting. Two people, on foot"
+      },
+      {
+        "k": "Where",
+        "v": "Bargain Plaza, fire lane"
+      },
+      {
+        "k": "Taken",
+        "v": "Towels, shampoo, a candle, slippers"
+      },
+      {
+        "k": "Trunk",
+        "v": "Drones. Please bring them back"
+      }
+    ],
+    "caption": "Shoplifting, Bargain Plaza"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [900, 900],
+      "seat": "leadStart",
+      "onFoot": true,
+      "label": "Lorna",
+      "temper": "nervous",
+      "look": {
+        "sex": "f",
+        "skin": 5652276,
+        "top": 14262578,
+        "bottom": 2965064,
+        "hair": 2759702,
+        "build": "heavy",
+        "outfit": "cardigan",
+        "hairdo": "bun",
+        "glasses": true
+      }
+    },
+    "extras": [
+      {
+        "start": "lastStart",
+        "label": "Keith",
+        "unarmed": true,
+        "intents": {
+          "fight": 0,
+          "comply": 0,
+          "flee": 1
+        },
+        "asHappened": "flee",
+        "temper": "nervous",
+        "look": {
+          "sex": "m",
+          "skin": 4469288,
+          "top": 3108709,
+          "bottom": 12098175,
+          "hair": 1445137,
+          "build": "stocky",
+          "outfit": "polo",
+          "hairdo": "bald"
+        }
+      }
+    ]
+  },
+  "intents": {
+    "fight": 0,
+    "comply": 0,
+    "flee": 1
+  },
+  "asHappened": {
+    "intent": "flee"
+  },
+  "beats": [],
+  "reachItem": {
+    "fight": "phone",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Oh my God! Over towels?", "Aah! You shot me!"],
+      "hit": ["Ow! Hey!", "Ow! What is wrong with you?"],
+      "tased": ["Aah! Okay! Okay!"],
+      "sprayed": ["Aah! My eyes! My contacts!"],
+      "held": ["Ow! My knee!", "I'm not even moving!"],
+      "running": ["Keep going, Keith!", "I'm up! I'm up!"],
+      "charging": ["Get away from me!"],
+      "givesUp": ["Okay! Okay. I'm done."]
+    },
+    "extra1": {
+      "shot": ["Aah! She said it was a two-for-one!", "Aah! Oh my God!"],
+      "hit": ["Ow!", "Ow! My glasses!"],
+      "tased": ["Aah! Turn it off!"],
+      "sprayed": ["Aah! It's in my mouth!"],
+      "held": ["Ow! Okay! You got me!"],
+      "running": ["Wait for me!", "I'm coming! I'm coming!"],
+      "charging": ["Leave her alone!"],
+      "givesUp": ["Yep. Yep. I'm done."]
+    }
+  },
+  "lines": {
+    "agit": ["Is there another one of those?", "My heart is going.", "I need to sit down."],
+    "gunOut": ["Oh my God. For towels?", "Put that away!"],
+    "reach": ["It's my receipt. It's from somewhere else."],
+    "recording": ["Were you filming that?"],
+    "stall": ["Give me a second. I can't breathe."],
+    "refuse": ["No.", "I'm not doing that."],
+    "yelled": ["I'm right here. You don't have to yell."],
+    "calmOk": ["Okay. Okay."],
+    "calmMeh": ["You be calm. You had the helicopter."],
+    "explainOk": ["All right."],
+    "explainNo": ["That doesn't sound like a law."]
+  },
+  "talk": ["calm", "arrest"],
+  "radio": ["backup", "ems", "shotsFired"],
+  "objectives": [
+    {
+      "id": "chase",
+      "text": "Buzz them until the bags are empty, or net them both",
+      "now": "fpvFly",
+      "done": {
+        "flag": "fpvDone"
+      },
+      "nudge": "The store says they still have the candle"
+    },
+    {
+      "id": "resolve",
+      "text": "Walk over and talk to them",
+      "now": "fpvDone",
+      "nudge": "The towels are over there, and so are they",
+      "done": {
+        "any": [
+          {
+            "event": "cuffed"
+          },
+          {
+            "event": "end",
+            "where": {
+              "reason": "warned"
+            }
+          }
+        ]
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "nets",
+      "when": {
+        "flag": "bothNetted"
+      },
+      "do": [
+        {
+          "radio": "Twelve, did you say net?"
+        }
+      ]
+    },
+    {
+      "id": "goggles",
+      "when": {
+        "flag": "fpvDone"
+      },
+      "do": [
+        {
+          "radio": "Twelve, the manager says it's eleven ninety-eight. The total."
+        }
+      ]
+    },
+    {
+      "id": "twoDrones",
+      "when": {
+        "flag": "drones3"
+      },
+      "do": [
+        {
+          "radio": "Twelve, that's three drones. That's the whole program."
+        }
+      ]
+    },
+    {
+      "id": "arrested",
+      "when": {
+        "event": "cuffed"
+      },
+      "do": [
+        {
+          "flag": "someoneCuffed"
+        }
+      ]
+    }
+  ],
+  "grading": {
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "endings": [
+    {
+      "id": "program",
+      "name": "End of the Program",
+      "text": "Recovered: $11.98 in towels. Destroyed: $12,600 in drones. The drone program has been renamed the drone memorial.",
+      "when": {
+        "flag": "drones3"
+      }
+    },
+    {
+      "id": "catch",
+      "name": "Catch of the Day",
+      "text": "Lorna and Keith were cited for $11.98 in merchandise. The nets were $340 each, and the department is not allowed to call it fishing.",
+      "when": {
+        "flag": "bothNetted",
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "guilty",
+      "name": "Two in Custody",
+      "text": "Lorna and Keith were cited for $11.98 in merchandise. The flight was billed to the city at $900 an hour.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "warned",
+      "name": "Final Approach",
+      "text": "No arrests. The towels went back on the clearance rack, at a further discount.",
+      "when": {
+        "flag": "letGo"
+      }
+    },
+    {
+      "id": "worse",
+      "name": "Mission Creep",
+      "text": "It began with towels. The department would like everyone to remember that.",
+      "when": {}
+    }
+  ],
+  "intro": "Shoplifting at Bargain Plaza. The drone is already up.",
+  "stage": {
+    "people": {
+      "driver": {
+        "hold": "lootBag"
+      },
+      "extra1": {
+        "hold": "lootBag"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "after",
+      "within": 5.5,
+      "first": true,
+      "when": {
+        "flag": "fpvDone"
+      },
+      "if": ["!down", "!cuffed"],
+      "start": "a",
+      "away": {
+        "dist": 14,
+        "lines": ["Are we free to go?", "Hello?", "Is he getting another one?"]
+      },
+      "broken": {
+        "any": ["Okay! Okay!"]
+      },
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "act": {
+                "who": "extra1",
+                "do": "walk",
+                "to": "driver",
+                "stop": 1.3
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Was that you?",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Was what me?"
+            },
+            {
+              "who": "driver",
+              "say": "The thing. The flying thing.",
+              "gap": 0.3
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Yeah, that was me",
+                "say": "Yeah. That was me.",
+                "next": "me"
+              },
+              {
+                "label": "What flying thing?",
+                "say": "What flying thing?",
+                "next": "whatThing"
+              },
+              {
+                "label": "What's in the bag?",
+                "say": "What's in the bag?",
+                "next": "bag"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "quiet"
+            }
+          }
+        },
+        {
+          "id": "me",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You went over my head like four times.",
+              "gap": 0.5,
+              "if": "!bothNetted"
+            },
+            {
+              "who": "driver",
+              "say": "You put me in a net. Like a tuna.",
+              "gap": 0.5,
+              "if": "bothNetted"
+            },
+            {
+              "who": "officer",
+              "say": "I had to get an angle."
+            },
+            {
+              "who": "extra1",
+              "say": "I thought we were gonna die in front of a mattress store.",
+              "gap": 0.8
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "whatThing",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You've still got the goggles on your head.",
+              "gap": 1.2
+            },
+            {
+              "who": "officer",
+              "say": "Okay. That was me.",
+              "gap": 1
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "bag",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Nothing. It's all over the parking lot.",
+              "gap": 0.6,
+              "if": "allDropped"
+            },
+            {
+              "who": "driver",
+              "say": "Towels. Some towels.",
+              "gap": 0.9,
+              "if": "!allDropped"
+            },
+            {
+              "who": "extra1",
+              "say": "And a candle.",
+              "gap": 0.7
+            },
+            {
+              "who": "driver",
+              "say": "Keith.",
+              "gap": 0.2
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "quiet",
+          "steps": [
+            {
+              "who": "extra1",
+              "say": "He's not saying anything.",
+              "gap": 0.4
+            },
+            {
+              "who": "driver",
+              "say": "I can see that.",
+              "gap": 0.4
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "why",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "How much was all that, you think?",
+              "gap": 1
+            },
+            {
+              "who": "extra1",
+              "say": "Twelve bucks? It was the clearance stuff."
+            },
+            {
+              "who": "driver",
+              "say": "How much was the helicopter?",
+              "gap": 0.8
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Forty-two hundred",
+                "say": "It's, uh. Forty-two hundred.",
+                "next": "price"
+              },
+              {
+                "label": "It's a drone",
+                "say": "It's a drone.",
+                "next": "drone"
+              },
+              {
+                "label": "I ask the questions",
+                "say": "I'm asking the questions.",
+                "next": "questions"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "price2"
+            }
+          }
+        },
+        {
+          "id": "price",
+          "steps": [
+            {
+              "who": "extra1",
+              "say": "Dollars?",
+              "gap": 1.2
+            },
+            {
+              "who": "officer",
+              "say": "Each.",
+              "gap": 0.9
+            },
+            {
+              "who": "driver",
+              "say": "You broke one. I heard it.",
+              "gap": 0.7,
+              "if": "droneLost"
+            },
+            {
+              "who": "driver",
+              "say": "I'd have given you the towels.",
+              "gap": 0.9
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "drone",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay. How much was the drone?",
+              "gap": 0.5
+            },
+            {
+              "who": "officer",
+              "say": "I don't do the budget.",
+              "gap": 1
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "questions",
+          "steps": [
+            {
+              "who": "extra1",
+              "say": "That was a question. The twelve bucks one.",
+              "gap": 0.6
+            },
+            {
+              "who": "driver",
+              "say": "He answered it. Leave it.",
+              "gap": 0.3
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "price2",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Forty-two hundred, Twelve. In case they ask.",
+              "gap": 0.5
+            }
+          ],
+          "next": "last"
+        },
+        {
+          "id": "last",
+          "steps": [
+            {
+              "who": "extra1",
+              "say": "So what happens now?",
+              "gap": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "I have work at four.",
+              "gap": 0.5
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Turn around for me",
+                "say": "Turn around for me. Hands behind your back.",
+                "cmd": "turn",
+                "next": "cuffs"
+              },
+              {
+                "label": "Pick it all up and go home",
+                "say": "Pick up the towels, put them back, and go home.",
+                "next": "home"
+              },
+              {
+                "label": "Run. I'll give you a head start",
+                "say": "Run. I'll give you a head start.",
+                "next": "again"
+              }
+            ],
+            "silence": {
+              "after": 10,
+              "next": "home2"
+            }
+          }
+        },
+        {
+          "id": "cuffs",
+          "steps": [
+            {
+              "flag": "turned"
+            },
+            {
+              "who": "driver",
+              "say": "For twelve dollars.",
+              "gap": 0.9
+            },
+            {
+              "who": "extra1",
+              "say": "Eleven ninety-eight.",
+              "gap": 0.7
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "again",
+          "steps": [
+            {
+              "who": "extra1",
+              "say": "No. No, I'm good. I'll go to jail.",
+              "gap": 1.4
+            },
+            {
+              "who": "driver",
+              "say": "He's not joking, he has asthma.",
+              "gap": 0.5
+            }
+          ],
+          "next": "home2"
+        },
+        {
+          "id": "home2",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Just put it all back and go home.",
+              "gap": 1.5
+            }
+          ],
+          "next": "home"
+        },
+        {
+          "id": "home",
+          "steps": [
+            {
+              "flag": "letGo"
+            },
+            {
+              "who": "driver",
+              "say": "Seriously?",
+              "gap": 1
+            },
+            {
+              "who": "extra1",
+              "say": "Don't ask him if he's serious. Walk.",
+              "gap": 0.3
+            },
+            {
+              "who": "driver",
+              "say": "Can we get a copy of the video?",
+              "gap": 1.6
+            }
+          ],
+          "end": 5,
+          "reason": "warned"
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "within": 12,
+      "if": ["cuffed"],
+      "ignores": ["gun", "order", "shot", "hit", "tased", "cuffed"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Ow. That's tight.",
+              "gap": 1
+            },
+            {
+              "who": "extra1",
+              "say": "Do we get to keep the slippers?",
+              "gap": 1.2
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, the store wants to know if they can have the drone footage. For training.",
+              "gap": 1.5
+            }
+          ],
+          "end": 6,
+          "reason": "cleared"
+        }
+      ]
+    }
+  ]
+}

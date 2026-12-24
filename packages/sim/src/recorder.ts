@@ -4,6 +4,7 @@ import { reelFrame } from './carHit';
 import { fleetFrame } from './fleet';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
+import { fpvFrame } from './fpv';
 import { crewFrame, fireFrame } from './fireCrew';
 import { lineFrame } from './fireLines';
 import { waysFrame } from './fireWays';
@@ -385,6 +386,7 @@ export function recordFrame(world: World): void {
     ...(world.pieces ? { pieces: world.pieces } : {}),
     ...(world.litter ? { litter: world.litter } : {}),
     ...(world.critters ? { critters: critterFrame(world)! } : {}),
+    ...(world.fpv && world.fpv.phase !== 'done' ? { fpv: fpvFrame(world)! } : {}),
     ...(world.k9 && world.k9.phase !== 'waiting' && world.k9.phase !== 'gone'
       ? {
           k9: {

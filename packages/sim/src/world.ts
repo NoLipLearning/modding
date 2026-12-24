@@ -3,6 +3,7 @@ import { standClear } from './personalSpace';
 import { updateCarHits } from './carHit';
 import { bandaging, updateWounds } from './officerWounds';
 import { placeCritters, updateCritters } from './critters';
+import { fpvFlying, fpvHash, placeFpv, updateFpv } from './fpv';
 import { planK9, updateK9 } from './k9';
 import { updateToss } from './k9Find';
 import { updateHide } from './k9Track';
@@ -414,6 +415,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   placeStopCar(world);
   placeCritters(world);
   startStage(world);
+  placeFpv(world);
   if (opts.horde) startHorde(world);
   return world;
 }
@@ -598,6 +600,11 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   world.tick += 1;
   updateDoors(world);
   updateBackupArrival(world, (at) => newOfficer(world.equipment, at));
+  if (fpvFlying(world)) {
+    // He has the goggles on: his keys fly the drone and he stands where he is.
+    updateFpv(world, inputs[0] ?? idleInput(world.officer));
+    inputs = [idleInput(world.officer), ...inputs.slice(1)];
+  }
   world.officers.forEach((o, i) => {
     asOfficer(world, i, () => {
       // The backup officer thinks for himself; everyone else is a player.
@@ -901,6 +908,7 @@ export function stateHash(world: World): string {
       ? [world.fleet.crate.pos.x, world.fleet.crate.pos.z, world.fleet.crate.got.length]
       : []),
     ...world.walkers.flatMap((w) => [w.pos.x, w.pos.z, w.life?.phase ?? '', w.life?.goal?.dest ?? -1]),
+    ...(world.fpv ? fpvHash(world.fpv) : []),
     ...(world.critters
       ? [
           world.critters.rng,

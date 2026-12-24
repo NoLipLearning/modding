@@ -104,7 +104,9 @@ export function struggleDrive(world: World): void {
   const d = world.driver;
   const rd = d.ragdoll;
   if (!rd) return;
-  if (d.state !== 'struggling') {
+  // Under the drone's net they fight it the same way, only they never get anywhere.
+  const net = world.si < 2 && !!world.fpv?.runners[world.si]?.net;
+  if (d.state !== 'struggling' && !net) {
     rd.drive = null;
     return;
   }
@@ -115,7 +117,7 @@ export function struggleDrive(world: World): void {
   );
   // Effort comes in heaves, and grows as he gets closer to making it.
   const heave = 0.45 + 0.55 * Math.max(0, Math.sin(d.t * 2.6));
-  const strength = pinned(world) ? 0.08 : heave * Math.min(1, 0.4 + d.rise);
+  const strength = net ? heave * 0.22 : pinned(world) ? 0.08 : heave * Math.min(1, 0.4 + d.rise);
   rd.drive = { target, strength };
   rd.sleeping = false;
   if (world.rngFx.next() < 0.15) twitch(rd, world.rngFx, rd.style.twitch * 0.5);

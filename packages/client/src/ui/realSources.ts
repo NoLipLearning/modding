@@ -28,6 +28,12 @@ export const REAL_SOURCES: Readonly<Record<string, readonly { title: string; url
       url: 'https://www.youtube.com/watch?v=7Jvj9DFGjB8',
     },
   ],
+  'real-drone-shoplifters': [
+    {
+      title: 'a hobby pilot chasing two people past a shop',
+      url: 'https://www.youtube.com/watch?v=8-_dHAY3yEc',
+    },
+  ],
 };
 
 /** Real Calls with no video listed: left out on purpose. */

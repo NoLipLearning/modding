@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { callClock } from '@ci/shared';
 import { clockStr, feet, speechSeconds, type Freeze, type VideoPlan } from '@ci/director';
-import type { Review } from '@ci/sim';
+import type { Frame, Review } from '@ci/sim';
+import { drawFpvHud } from '../hud/fpvHud';
 import { W, H, OUT } from '../render/renderer';
 import { LENS_K } from '../render/bodycamPass';
 import {
@@ -43,6 +44,8 @@ export type OverlayState = {
   /** The security camera's tag, on a security shot ("QUIK FUEL"). */
   secTag?: string;
   captions: Caption[];
+  /** The footage is the drone's right now. */
+  fpv?: NonNullable<Frame['fpv']>;
   plan: VideoPlan;
   /** Orbit label for the suspect ("DRIVER", "SUSPECT"). */
   suspect: string;
@@ -395,7 +398,10 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
   else if (s.phase === 'dispatch') dispatchCard(ctx, s);
   else if (s.phase === 'outro') summaryCard(ctx, s);
   else {
-    if (!s.orbit && s.angle === 'dash') {
+    if (s.fpv) {
+      if (s.faceBlur) blurred = pixelateHead(ctx, s);
+      drawFpvHud(ctx, s.fpv, s.t, false);
+    } else if (!s.orbit && s.angle === 'dash') {
       lowRes(ctx);
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
       drawDashcamOverlay(ctx, s.t, now(s));

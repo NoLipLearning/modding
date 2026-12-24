@@ -16,6 +16,8 @@ import { callLooks, darkAt, headlineFor, laterAt, type Frame, type Recording, ty
 import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { smokeSeen } from '../render/smokeEye';
 import { createFleetSound } from '../audio/fleetSound';
+import { createFpvSound } from '../audio/fpvSound';
+import { FPV_FOV, fpvCamera } from '../fpvCam';
 import { createBodyFalls } from '../audio/bodyFalls';
 import { lastBreath, smallSound } from '../audio/smallSounds';
 import { voicePick } from '../audio/voicePick';
@@ -132,6 +134,7 @@ export function createVideoPlayer(d: VideoDeps) {
   const pieceSounds = createPieceSounds();
   const fireSound = createFireSound();
   const fleetSound = createFleetSound();
+  const fpvSound = createFpvSound();
   const bodyFalls = createBodyFalls(sfx.thud);
   let wetAt = -99;
   let cutaway = createCutaway(d.views.level.root);
@@ -387,6 +390,7 @@ export function createVideoPlayer(d: VideoDeps) {
     if (!live) return;
     fireSound.event(e, d.views.camera.position, rec!.incidentId);
     fleetSound.event(e, (e.oi ?? 0) === camIdx);
+    fpvSound.event(e);
     if (e.type === 'shot') {
       const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;
       if (mate) {
@@ -1012,6 +1016,8 @@ export function createVideoPlayer(d: VideoDeps) {
     const fo = f ? camOf(f) : null;
     const speed = clipMode ? 1 : speedAt(plan, t);
     const live = phase === 'play' && !frozen && !paused;
+    // While he flew it, the footage is the drone's.
+    const drone = !reconstruction && !dog && !dashOn && phase === 'play' && camIdx === 0 ? f?.fpv : undefined;
     const dark = !reconstruction && !dashOn && !dog && darkAt(rec.events, t);
     if (f && fo) {
       // The camera wasn't on anything: the official footage shows everyone as they are.
@@ -1037,11 +1043,12 @@ export function createVideoPlayer(d: VideoDeps) {
       if (live && !dark) {
         fireSound.update(f);
         fleetSound.update(f);
+        fpvSound.update(f, !!drone);
         bodyFalls.update(f);
       }
       tools.pose(fo, camIdx, t, r.bobX * 0.6, r.bobY, live ? dt * speed : 0);
       if (camOff) d.chest.camOff(camOff.lower, camOff.reach, camOff.press);
-      const sec = !reconstruction && !dashOn && !dog && phase === 'play' ? secAt(f, fo) : null;
+      const sec = !reconstruction && !dashOn && !dog && !drone && phase === 'play' ? secAt(f, fo) : null;
       if (sec) {
         cam.position.copy(sec.pos);
         cam.lookAt(sec.look);
@@ -1057,7 +1064,12 @@ export function createVideoPlayer(d: VideoDeps) {
         cam.quaternion.setFromEuler(fallen.rot);
       }
       if (!orbit && !dashOn && !dog && !sec) tumble.apply(cam, down ? fo.body : undefined, t);
-      const wide = orbit || dashOn || !!dog || !!sec;
+      if (drone) {
+        fpvCamera(cam, drone, t, 1);
+        d.chest.set(0, 0, 0, 0, 0, fo.fl);
+      }
+      d.views.applyFpv(f, !!drone);
+      const wide = orbit || dashOn || !!dog || !!sec || !!drone;
       const off = d.views.officer;
       off.root.visible = wide;
       if (dog) {
@@ -1096,7 +1108,14 @@ export function createVideoPlayer(d: VideoDeps) {
     }
     d.views.level.strobe(t);
     d.gore.update(live ? dt * speed : 0);
-    if (f) tools.update(f, camIdx, t, live ? dt * speed : 0, !orbit && !dashOn && !dog && !secOn && !fallen);
+    if (f)
+      tools.update(
+        f,
+        camIdx,
+        t,
+        live ? dt * speed : 0,
+        !orbit && !dashOn && !dog && !secOn && !drone && !fallen,
+      );
     d.views.flashes.update(dt);
     const damage = damageAt();
     const i = frameIndex(rec.frames, t);
@@ -1104,7 +1123,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const fa = rec.frames[i]!;
     const fb = rec.frames[i - 1];
     const av = fb && fa.t > fb.t ? Math.abs(camOf(fa).yaw - camOf(fb).yaw) / (fa.t - fb.t) : 0;
-    const fov = orbit ? 51 : dashOn || dog ? 100 : secOn ? 88 : 74;
+    const fov = drone ? cam.fov || FPV_FOV : orbit ? 51 : dashOn || dog ? 100 : secOn ? 88 : 74;
     if (cam.fov !== fov) {
       cam.fov = fov;
       cam.updateProjectionMatrix();
@@ -1159,6 +1178,7 @@ export function createVideoPlayer(d: VideoDeps) {
         reconstruction && !orbit && frozen
           ? { ...frozen.f, label: 'FIRST ROUND FIRED', target: null }
           : (frozen?.f ?? null),
+      ...(drone ? { fpv: drone } : {}),
       frozenEl: frozen?.el ?? 0,
       orbit,
       angle: (shotNow = dog ? 'dog' : dashOn ? 'dash' : secOn ? 'sec' : 'body'),

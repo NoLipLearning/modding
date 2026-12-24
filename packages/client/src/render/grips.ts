@@ -214,6 +214,7 @@ export const GRIPS: Partial<Record<string, Grip>> = {
   laundryBag: { as: 'bar', r: 0.045, mid: [0, 0.545, 0], size: 0.8 },
   // By its handles.
   foodBag: { as: 'bar', r: 0.014, mid: [0, 0.345, 0], thumb: [1, 0, 0], fingers: [0, -1, 0], hangs: true },
+  lootBag: { as: 'bar', r: 0.014, mid: [0, 0.345, 0], thumb: [1, 0, 0], fingers: [0, -1, 0], hangs: true },
   foodBagArm: { as: 'palm', mid: [0.02, 0.07, -0.072], thumb: [0, 1, 0], fingers: [-1, 0, 0] },
   chips: { as: 'bar', r: 0.028, mid: [0, 0.15, 0] },
   extinguisher: { as: 'bar', r: 0.034, mid: [0, 0.05, 0] },

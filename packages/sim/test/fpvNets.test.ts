@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import { emptyInput, step, type PlayerInput, type World } from '../src/index';
+import { fpvCall } from './fpvCall';
+
+/** Hangs back a few metres from runner `i`, looks at them and shoots every second. */
+const netter = (w: World, i: 0 | 1, shoot = true): PlayerInput => {
+  const f = w.fpv!;
+  const d = i ? w.extras[0]! : w.driver;
+  const [dx, dy, dz] = [d.pos.x - f.pos.x, d.pos.y + 0.8 - f.pos.y, d.pos.z - f.pos.z];
+  const near = Math.hypot(dx, dz);
+  return {
+    ...emptyInput(w),
+    yaw: Math.atan2(-dx, -dz),
+    pitch: Math.atan2(dy, Math.max(near, 1)),
+    move: { x: 0, z: near > 7 ? 1 : near < 4 ? -0.6 : 0 },
+    jump: f.pos.y < 2.5,
+    fire: shoot && near < 12 && w.tick % 30 === 0,
+  };
+};
+const ready = (seed: number) => {
+  const w = fpvCall(seed);
+  while (w.fpv!.phase === 'tour') step(w, emptyInput(w));
+  return w;
+};
+const run = (w: World, s: number, input: () => PlayerInput, until: () => boolean) => {
+  for (let k = 0; k < 30 * s && !until(); k++) step(w, input());
+};
+
+describe("the drone's nets", () => {
+  it('takes somebody down unhurt, and the other one comes back and gets them out', () => {
+    let freed = 0;
+    for (const seed of [1, 2, 3, 4]) {
+      const w = ready(seed);
+      const [a, b] = w.fpv!.runners;
+      run(w, 40, () => netter(w, 0), () => !!a.net); // prettier-ignore
+      expect(a.net, `seed ${seed}`).toBeGreaterThan(0);
+      expect(w.driver.ragdoll).toBeTruthy();
+      const at = a.net;
+      let helped = false;
+      run(w, 14, () => emptyInput(w), () => { helped ||= b.mode === 'help'; return !a.net; }); // prettier-ignore
+      if (helped && w.t - at < 12.5) freed++;
+      run(w, 6, () => emptyInput(w), () => w.driver.state === 'flee'); // prettier-ignore
+      expect(w.driver.state).toBe('flee');
+      expect(w.driver.hp).toBe(100);
+      expect(w.litter!.some((l) => l.item === 'droneNet')).toBe(true);
+    }
+    expect(freed).toBeGreaterThan(1);
+  });
+
+  it('ends the chase when both are under one', () => {
+    let both = 0;
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const w = ready(seed);
+      const f = w.fpv!;
+      f.ammo = 9;
+      run(w, 100, () => netter(w, f.runners[0].net ? 1 : 0), () => f.phase !== 'fly'); // prettier-ignore
+      if (!w.mission.flags.includes('bothNetted')) continue;
+      both++;
+      run(w, 20, () => emptyInput(w), () => f.phase === 'done'); // prettier-ignore
+      expect([w.driver.state, w.extras[0]!.state]).toEqual(['hands_up', 'hands_up']);
+      expect(f.runners.some((r) => r.net)).toBe(false);
+    }
+    expect(both).toBeGreaterThan(2);
+  });
+
+  it('runs dry, and close passes load it again', () => {
+    const w = ready(9);
+    const f = w.fpv!;
+    for (let k = 0; k < 150; k++) step(w, { ...emptyInput(w), pitch: 1, fire: k % 30 === 0 });
+    expect(f.ammo).toBe(0);
+    expect(w.events.filter((e) => e.type === 'fpvNet' && e.left === -1).length).toBeGreaterThan(0);
+    f.swipes = 2;
+    const chase = () => ({ ...netter(w, 0, false), move: { x: 0, z: 1 }, jump: false });
+    run(w, 25, chase, () => f.swipes > 2);
+    expect(f.ammo).toBe(1);
+  });
+
+  it('has five ways to run, duck and swat, and never the same duck twice running', () => {
+    const seen: Record<string, Set<number>> = { run: new Set(), duck: new Set(), swat: new Set() };
+    for (const seed of [1, 2, 3, 4]) {
+      const w = ready(seed);
+      const f = w.fpv!;
+      let was = '';
+      let last = -1;
+      for (let k = 0; k < 30 * 100 && f.phase === 'fly'; k++) {
+        const hang = Math.floor(w.t / 9) % 2 === 1;
+        const i = netter(w, 0, false);
+        f.runners[0].bag.length = 4;
+        f.runners[0].bag.fill('towelRoll');
+        const d = w.driver.pos;
+        const near = Math.hypot(d.x - f.pos.x, d.z - f.pos.z);
+        step(w, { ...i, move: { x: 0, z: hang ? (near > 1.6 ? 0.45 : 0) : 1 }, jump: hang && f.pos.y < 1.6 });
+        const r = f.runners[0];
+        const now = `${r.mode}${r.at}`;
+        if (now === was) continue;
+        was = now;
+        seen[r.mode]?.add(r.v);
+        if (r.mode === 'duck') {
+          expect(r.v).not.toBe(last);
+          last = r.v;
+        }
+      }
+    }
+    expect([seen.run!.size, seen.duck!.size, seen.swat!.size].every((n) => n >= 4), JSON.stringify([...seen.run!, '|', ...seen.duck!, '|', ...seen.swat!])).toBe(true); // prettier-ignore
+  });
+});
