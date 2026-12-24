@@ -194,11 +194,13 @@ export function headphones(fit: BodyFit): THREE.Group {
     [0, 0, 0],
   );
   for (const s of [-1, 1]) {
-    // A cup lies face down on the collarbone.
-    const [x, y, z] = [s * 0.12, RIG.neckY - 0.075, 0.13];
-    const out = z + shove(fit, patch(x, y, z, 0.09, 0.09), [0, 0, 1], 0.012);
-    k.tube(0x1c1c22, [0.066, 0.066, 0.044], [x, y, out], [H - 0.3, 0, 0], 14);
-    k.tube(0xc23028, [0.04, 0.04, 0.052], [x, y, out], [H - 0.3, 0, 0], 14);
+    // A cup rests at the collar, under the jaw.
+    const [x, y, z] = [s * 0.1, RIG.neckY - 0.03, 0.12];
+    const out = z + shove(fit, patch(x, y, z, 0.07, 0.07), [0, 0, 1], 0.012);
+    const turn: [number, number, number] = [H - 0.25, 0, -s * 0.5];
+    k.tube(0x1c1c22, [0.056, 0.056, 0.044], [x, y, out], turn, 14);
+    k.tube(0xc23028, [0.046, 0.046, 0.048], [x, y, out], turn, 14);
+    k.tube(0x2e2e36, [0.036, 0.036, 0.052], [x, y, out], turn, 14);
   }
   return k.build('wear:headphones');
 }

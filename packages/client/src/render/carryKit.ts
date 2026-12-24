@@ -11,7 +11,7 @@ import { bikeLock, PUMP_HOLDS } from './pumpCallKit';
 import { HOME_HOLDS } from './homeKit';
 import { pinchedPistol, waistGrip } from './quikFuelKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
-import { NO_BODY, patch, shove, swell, type BodyFit } from './bodyFit';
+import { NO_BODY, patch, shove, swell, swellBy, type BodyFit } from './bodyFit';
 import { BAND_MID, EDGE_DROP, EDGE_Y, EDGE_Z } from './sculpt/hatLine';
 import { HAT } from './outfitKit';
 import { PAPERWORK } from './paperwork';
@@ -222,12 +222,12 @@ function gownPart(top: number, low: number, h: number, mid: number, fit: BodyFit
     const u = (i + 0.5) / 30;
     const r = low + (top - low) * u + 0.002;
     const [x, y, z] = [Math.sin(a) * r, mid - h / 2 + h * u, Math.cos(a) * r * GOWN_Z];
-    const out = 1 + Math.min(GOWN_MOST, shove(fit, [[x, y, z]], [x, 0, z], 0.013)) / Math.hypot(x, z);
+    const out = 1 + swellBy(fit, [x, y, z], 0.013, GOWN_MOST) / Math.hypot(x, z);
     k.box(0x6d93a6, [0.022, 0.022, 0.006], [x * out, y, z * out], [0, a, 0.78]);
   }
   return k;
 }
-/** Past this it would stand out over the arms. */
+/** How far it may bulge at the sides. */
 const GOWN_MOST = 0.1;
 /** The gown from the belly to the knees. */
 function gownSkirt(fit: BodyFit): THREE.Group {

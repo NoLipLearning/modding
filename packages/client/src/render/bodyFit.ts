@@ -104,14 +104,16 @@ export function shove(fit: BodyFit, spots: readonly Vec3[], dir: Vec3, clear = 0
   }
   return k + clear - near;
 }
-/** A loose thing hanging round the body (a gown): it bulges straight out wherever the body does, by `most` at the most. */
+/** A loose thing hanging round the body (a gown): it bulges straight out wherever the body does, by `most` at the sides (past that it would stand out over the arms) and twice that in front. */
+export const swellBy = (fit: BodyFit, [x, y, z]: Vec3, clear: number, most: number): number =>
+  Math.min(most * (1 + Math.abs(z) / Math.hypot(x, z)), shove(fit, [[x, y, z]], [x, 0, z], clear));
 export function swell(fit: BodyFit, geo: THREE.BufferGeometry, clear: number, most: number) {
   const p = geo.attributes.position!;
   for (let i = 0; i < p.count; i++) {
     const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
     const r = Math.hypot(x, z);
     if (r < 0.05) continue;
-    const k = 1 + Math.min(most, shove(fit, [[x, y, z]], [x, 0, z], clear)) / r;
+    const k = 1 + swellBy(fit, [x, y, z], clear, most) / r;
     p.setXYZ(i, x * k, y, z * k);
   }
   geo.computeVertexNormals();

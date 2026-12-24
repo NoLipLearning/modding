@@ -277,8 +277,6 @@ function hat(kind: Hat, g: THREE.Object3D, color: number, add: Add): void {
 
 /** Bends a hat to a big head, or back: every corner goes where the same spot of the everyday head went. */
 export function shapeHat(hat: THREE.Object3D, big: BigKind | undefined): void {
-  hat.updateMatrixWorld(true);
-  const back = hat.matrixWorld.clone().invert();
   hat.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
@@ -287,7 +285,12 @@ export function shapeHat(hat: THREE.Object3D, big: BigKind | undefined): void {
       m.geometry = plain;
       return;
     }
-    const to = back.clone().multiply(m.matrixWorld);
+    // By the steps inside the hat, not by way of the world: the same hat has the same key wherever it is.
+    const to = new THREE.Matrix4();
+    for (let at: THREE.Object3D | null = m; at && at !== hat; at = at.parent) {
+      at.updateMatrix();
+      to.premultiply(at.matrix);
+    }
     const key = `${plain.uuid}|${big}|${to.elements.map((x) => x.toFixed(4)).join()}`;
     m.geometry = shared(key, () => {
       const g = plain.clone();

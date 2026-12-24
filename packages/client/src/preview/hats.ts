@@ -37,7 +37,19 @@ function bigLooks(hat: Hat): Cell[] {
   }
   return [...found.values()].map((c) => ({ c }));
 }
-const WORN = ['headphones', 'headlamp', 'neckBrace', 'lanyard', 'napkinCollar', 'backpack', 'airTank', 'bikeLock', 'waistGrip', 'gownTop', 'gown'];
+const WORN = [
+  'headphones',
+  'headlamp',
+  'neckBrace',
+  'lanyard',
+  'napkinCollar',
+  'backpack',
+  'airTank',
+  'bikeLock',
+  'waistGrip',
+  'gownTop',
+  'gown',
+];
 const rows: Cell[][] =
   set === 'big'
     ? hats.map(bigLooks)

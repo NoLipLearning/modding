@@ -127,6 +127,11 @@ The key is `driver` (the main suspect), `extra1`, `extra2` or a bystander's id.
 | `limp`      | `L`, `R` or `LR`: the leg they favour all call long; they walk and run with a limp, and slower                                                                                                                                                                                                                                                                                                                             |
 | `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                                                                                                                                                                                                                                                                          |
 
+**Hats and worn things fit themselves.** A new hat goes in `hat()` (`outfitKit.ts`) on the one `HAT` block; the hair
+under it gives way and big heads bend it (`sculpt/hatLine.ts`), so a new hairdo needs no hat numbers either. A new worn
+thing gets a `fit` and uses `strap`, `lay`, `shove` or `swell` (`bodyFit.ts`) to lie on whoever wears it. Look at all of
+them on everyone at `/hats.html?set=m` (`f`, `old`, `big`, `crew`, `worn`; `&view=side`); `hatFit.test.ts` checks them.
+
 Wearing `bikeLock` means locked in place: they can't walk, run, kneel or lie down until an act does `"unwear": "bikeLock"`. With their hands up they can be cuffed where they stand.
 
 Each staged bystander can be named as a target as `spot:<id>`, the place where they started.
