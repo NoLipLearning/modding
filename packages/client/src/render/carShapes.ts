@@ -55,7 +55,7 @@ const smooth = (t: number) => {
 };
 
 /** The lower body: side profile extruded across, with a small chamfer, then the plan tapered. */
-function bodyGeo(type: TrafficType, police: boolean): THREE.BufferGeometry {
+function bodyGeo(type: TrafficType): THREE.BufferGeometry {
   const sp = SPECS[type];
   const s = new THREE.Shape();
   const bot = 0.36;
@@ -70,15 +70,13 @@ function bodyGeo(type: TrafficType, police: boolean): THREE.BufferGeometry {
   s.lineTo(2.05, 0.9);
   s.lineTo(1.6, 0.94);
   s.lineTo(1.0, BELT);
-  {
-    // Hollow from the pedals to the back seat, for everybody's legs.
-    s.lineTo(0.88, BELT);
-    s.lineTo(0.88, CABIN_FLOOR);
-    s.lineTo(-0.72, CABIN_FLOOR);
-    s.lineTo(-0.72, 0.505);
-    s.lineTo(-0.986, 0.505);
-    s.lineTo(-0.986, BELT);
-  }
+  // Hollow from the pedals to the back seat, for everybody's legs.
+  s.lineTo(0.88, BELT);
+  s.lineTo(0.88, CABIN_FLOOR);
+  s.lineTo(-0.72, CABIN_FLOOR);
+  s.lineTo(-0.72, 0.505);
+  s.lineTo(-0.986, 0.505);
+  s.lineTo(-0.986, BELT);
   if (type === 'sedan') {
     s.lineTo(-1.7, BELT);
     s.lineTo(-2.05, 0.98);
@@ -279,7 +277,7 @@ export function carGeometry(type: CarType, police: boolean): CarGeo {
     else if (type === 'patrolSuv') suvParts(k);
     else {
       carParts(k, type, police);
-      k.put('paint', bodyGeo(type, police));
+      k.put('paint', bodyGeo(type));
     }
     const hang = (kit: Kit, s: number, o: THREE.Vector3) =>
       truck ? truckDoor(kit, s, o) : doorParts(kit, s, o, SPECS[type], police);

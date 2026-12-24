@@ -48,14 +48,18 @@ function across(s: THREE.Shape, w: number, round: number, ends: number): THREE.B
   return g;
 }
 
-function body(): THREE.BufferGeometry {
+/** The back wheels' arches, and how far forward and back the cabin is hollow. */
+const ARCH = { z: -1.45, r: 0.43 };
+const HOLLOW = { front: 0.88, back: -1.58 };
+const BOTTOM = 0.36;
+
+/** Nose, bonnet and the flat floor back to the bench. */
+function frontBody(): THREE.BufferGeometry {
   const s = new THREE.Shape();
-  const bot = 0.36;
-  s.moveTo(-2.3, bot);
-  for (const wz of [-1.45, 1.45]) {
-    s.lineTo(wz - 0.43, bot);
-    s.absarc(wz, bot, 0.43, Math.PI, 0, true);
-  }
+  const bot = BOTTOM;
+  s.moveTo(-1.02, bot);
+  s.lineTo(1.45 - 0.43, bot);
+  s.absarc(1.45, bot, 0.43, Math.PI, 0, true);
   s.lineTo(2.26, bot);
   // Nose: a rolled bumper, an upright grille face, a crowned bonnet.
   s.quadraticCurveTo(2.4, 0.4, 2.4, 0.56);
@@ -63,18 +67,35 @@ function body(): THREE.BufferGeometry {
   s.quadraticCurveTo(2.34, 0.98, 2.14, 1.01);
   s.quadraticCurveTo(1.6, 1.06, 1.0, 1.05);
   s.lineTo(0.9, BELT);
-  // Hollow behind the cage: a foot well, then the step the bench stands on.
-  s.lineTo(0.88, BELT);
-  s.lineTo(0.88, 0.4);
+  s.lineTo(HOLLOW.front, BELT);
+  s.lineTo(HOLLOW.front, 0.4);
   s.lineTo(-1.02, 0.4);
-  s.lineTo(-1.02, 0.42);
-  s.lineTo(-1.58, 0.42);
-  s.lineTo(-1.58, BELT);
+  return across(s, 1.82, 0.06, 0.17);
+}
+
+/** Everything behind the bench. */
+function backBody(): THREE.BufferGeometry {
+  const s = new THREE.Shape();
+  s.moveTo(-2.3, BOTTOM);
+  s.lineTo(ARCH.z - ARCH.r, BOTTOM);
+  s.absarc(ARCH.z, BOTTOM, ARCH.r, Math.PI, Math.acos((HOLLOW.back - ARCH.z) / ARCH.r), true);
+  s.lineTo(HOLLOW.back, BELT);
   s.lineTo(-2.24, BELT);
   s.quadraticCurveTo(-2.36, 0.94, -2.37, 0.8);
   s.lineTo(-2.38, 0.5);
-  s.quadraticCurveTo(-2.38, 0.38, -2.3, bot);
+  s.quadraticCurveTo(-2.38, 0.38, -2.3, BOTTOM);
   return across(s, 1.82, 0.06, 0.17);
+}
+
+/** The metal over one back wheel, beside the bench: whoever sits there is between the two. */
+function fender(side: number): THREE.BufferGeometry {
+  const s = new THREE.Shape();
+  const to = HOLLOW.back - 0.07;
+  s.moveTo(-1.02, BOTTOM);
+  s.lineTo(-1.02, BELT - 0.002);
+  s.lineTo(to, BELT - 0.002);
+  s.absarc(ARCH.z, BOTTOM, ARCH.r + 0.002, Math.acos((to - ARCH.z) / ARCH.r), 0, true);
+  return across(s, 0.25, 0.004, 0).translate(side * 0.783, 0, 0);
 }
 
 /** The roof: a thick shell, bowed front to back, hanging over the tailgate. */
@@ -205,10 +226,10 @@ function back(k: Kit): void {
   k.box('dark', 1.7, 0.02, 0.36, 0, 0.415, -0.85);
   for (const s of [-1, 1]) k.box('chrome', 0.1, 0.02, 0.36, s * 0.87, 0.43, -0.85);
   // The bench: one moulded shell, dished for two.
-  k.box('trim', 1.6, 0.03, 0.62, 0, 0.44, -1.31);
+  k.box('trim', 1.32, 0.03, 0.62, 0, 0.44, -1.31);
   for (const s of [-1, 1]) {
-    k.box('seat', 0.7, 0.05, 0.44, s * 0.38, SUV_BENCH.y - 0.025, -1.23, 0.06);
-    k.box('seat', 0.7, 0.98, 0.09, s * 0.38, 0.98, -1.5, -0.1);
+    k.box('seat', 0.6, 0.05, 0.44, s * 0.33, SUV_BENCH.y - 0.025, -1.23, 0.06);
+    k.box('seat', 0.6, 0.98, 0.09, s * 0.33, 0.98, -1.5, -0.1);
     k.box('seat', 0.3, 0.14, 0.08, s * 0.38, 1.54, -1.55);
     k.strut('dark', V(s * 0.7, 1.5, -1.46), V(s * 0.16, 0.54, -1.4), 0.045, 0.012);
     k.box('chrome', 0.05, 0.03, 0.07, s * 0.16, 0.54, -1.38);
@@ -223,7 +244,9 @@ function back(k: Kit): void {
 
 /** Everything but the two front doors and the right rear one. */
 export function suvParts(k: Kit): void {
-  k.put('paint', body());
+  k.put('paint', frontBody());
+  k.put('paint', backBody());
+  for (const s of [-1, 1]) k.put('paint', fender(s));
   k.box('dark', 1.4, 0.25, 4.1, 0, 0.275, 0);
   k.put('paint', roof());
   k.box('dark', 1.4, 0.03, 2.5, 0, TOP - 0.09, -0.72);
