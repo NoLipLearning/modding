@@ -1,6 +1,17 @@
 import { HANDLER, bodyOf } from './bodies';
 import { crewPose } from './fireCrewPose';
-import { dot, heightAt, normalize, sub, type AnimalPart, type Level, type Vec3, type Zone } from '@ci/shared';
+import {
+  dot,
+  heightAt,
+  normalize,
+  overWater,
+  SEA,
+  sub,
+  type AnimalPart,
+  type Level,
+  type Vec3,
+  type Zone,
+} from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { anyBoxNearRay, boxesNearRay } from './colliderGrid';
 import { throughCars, type PaneHit } from './carGlass';
@@ -180,7 +191,7 @@ export function lineOfSight(world: World, from: Vec3, to: Vec3): boolean {
     const t = rayHill(world.level, from, rd, Math.min(dist, best));
     if (t >= 0) best = t;
   } else if (rd.y < -1e-9) {
-    const t = -from.y / rd.y;
+    const t = toGround(world.level, from, rd);
     if (t >= 0 && t <= dist && t < best) best = t;
   }
   if (best < limit) return false;
@@ -189,6 +200,12 @@ export function lineOfSight(world: World, from: Vec3, to: Vec3): boolean {
     if (t >= 0) best = t;
   }
   return best >= limit;
+}
+
+/** How far down a ray the flat ground is, or the sea where that is what it comes down on. */
+function toGround(level: Level, from: Vec3, rd: Vec3): number {
+  const t = -from.y / rd.y;
+  return overWater(level, from.x + rd.x * t, from.z + rd.z * t) ? (SEA - from.y) / rd.y : t;
 }
 
 /** Which way the ground faces at a point of a level with hills. */
@@ -474,7 +491,7 @@ export function raycast(
       best = { kind: 'world', p, n: slopeAt(world.level, p.x, p.z), dist: t, tag: 'ground' };
     }
   } else if (rd.y < -1e-9) {
-    const t = -origin.y / rd.y;
+    const t = toGround(world.level, origin, rd);
     if (t >= 0 && t <= maxDist && (!best || t < best.dist))
       best = { kind: 'world', p: at(origin, rd, t), n: { x: 0, y: 1, z: 0 }, dist: t, tag: 'ground' };
   }

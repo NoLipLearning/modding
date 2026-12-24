@@ -3,6 +3,23 @@ import type { Level } from './schemas';
 /** The ground of this level is not flat everywhere. */
 export const hilly = (level: Level): boolean => !!level.terrain || !!level.hills?.length;
 
+/** How far below the streets the sea lies (m). */
+export const SEA = -1.1;
+type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
+const seas = new WeakMap<Level, { water: Rect[]; piers: Rect[] }>();
+/** Open water at a point: not the shore, and not the pier over it. */
+export function overWater(level: Level, x: number, z: number): boolean {
+  if (!level.edges) return false;
+  let s = seas.get(level);
+  if (!s) {
+    const of = (kind: string) => level.edges!.flatMap((e) => (e.kind === kind && e.area ? [e.area] : []));
+    s = { water: of('water'), piers: of('pier') };
+    seas.set(level, s);
+  }
+  const on = (a: Rect) => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ;
+  return s.water.some(on) && !s.piers.some(on);
+}
+
 /** The little hills of a level (`hills`), each a smooth hump that meets the flat ground without an edge. */
 function humpsAt(level: Level, x: number, z: number): number {
   let y = 0;
@@ -20,6 +37,7 @@ function humpsAt(level: Level, x: number, z: number): number {
  * smoothed between its points. Off the grid the ground is flat at 0, so end a hill at 0 or behind something solid.
  */
 export function heightAt(level: Level, x: number, z: number): number {
+  if (overWater(level, x, z)) return SEA;
   const y = level.hills ? humpsAt(level, x, z) : 0;
   const t = level.terrain;
   return t ? y + gridAt(t, x, z) : y;

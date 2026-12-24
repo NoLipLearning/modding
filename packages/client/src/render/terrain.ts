@@ -28,6 +28,36 @@ export function layOnHill(q: THREE.Quaternion, x: number, z: number): THREE.Quat
   return q.premultiply(tilt.setFromUnitVectors(UP, normal));
 }
 
+/** The flat ground round a level (a square, laid flat by whoever adds it), with a hole where its water is. */
+export function dryGround(l: Level, size: number, n: number): THREE.BufferGeometry {
+  const sea = l.edges?.find((e) => e.kind === 'water' && e.area)?.area;
+  if (!sea) return new THREE.PlaneGeometry(size, size, n, n);
+  const [cx, cz] = [(l.bounds.minX + l.bounds.maxX) / 2, (l.bounds.minZ + l.bounds.maxZ) / 2];
+  const h = size / 2;
+  const fit = (v: number) => Math.max(-h, Math.min(h, v));
+  // (On the plane before it is laid down, up is -z.)
+  const [x0, x1, y0, y1] = [fit(sea.minX - cx), fit(sea.maxX - cx), fit(cz - sea.maxZ), fit(cz - sea.minZ)];
+  const parts = [
+    [-h, x0, -h, h],
+    [x1, h, -h, h],
+    [x0, x1, -h, y0],
+    [x0, x1, y1, h],
+  ].filter(([a, b, c, d]) => b! - a! > 0.01 && d! - c! > 0.01) as [number, number, number, number][];
+  const pos = parts.flatMap(([a, b, c, d]) => [a, c, 0, b, c, 0, b, d, 0, a, c, 0, b, d, 0, a, d, 0]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute(
+    'normal',
+    new THREE.Float32BufferAttribute(
+      pos.map((_, i) => (i % 3 === 2 ? 1 : 0)),
+      3,
+    ),
+  );
+  const uv = pos.flatMap((v, i) => (i % 3 === 2 ? [] : [v / size + 0.5]));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return g;
+}
+
 const TONES = [0x6b5a35, 0x705d36, 0x665734, 0x756136, 0x6d5833].map((c) => new THREE.Color(c));
 /** The hill itself: one mesh over every square of the grid that isn't flat at 0, in leaf-litter colours. */
 export function hillGeometry(l: Level): THREE.BufferGeometry | null {
