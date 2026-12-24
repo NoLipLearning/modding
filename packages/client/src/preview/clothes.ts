@@ -68,7 +68,7 @@ const DIRS: Record<string, [number, number, number]> = {
 const dir = new THREE.Vector3(...DIRS[view]!).normalize();
 const pose = q.get('pose') === 'agitated' ? POSES.agitated : POSES.idle;
 const people = looks.map((c, i) => {
-  while (prebuild(c)) {} // as the loading screen does
+  while (prebuild(c)); // as the loading screen does
   const v = createHumanView(c, scene);
   v.root.position.set(i * 6, 0, 0);
   v.applyPose(pose);

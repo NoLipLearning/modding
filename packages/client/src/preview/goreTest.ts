@@ -72,7 +72,7 @@ const AIM: Record<string, { part: number; y: number; x?: number; z?: number; r?:
 const aim = AIM[part] ?? AIM[q.get('look') ?? 'chest']!;
 const pose = POSES.idle;
 const views = looks.map((c, i) => {
-  while (prebuild({ ...c, big: q.get('big') === '1' || undefined })) {} // as the loading screen does
+  while (prebuild({ ...c, big: q.get('big') === '1' || undefined })); // as the loading screen does
   const v = createHumanView({ ...c, big: q.get('big') === '1' || undefined }, scene);
   v.root.position.x = (i - (looks.length - 1) / 2) * 0.95;
   v.root.rotation.y = back ? Math.PI : 0;

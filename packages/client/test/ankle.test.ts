@@ -127,8 +127,10 @@ describe.each(TURNS)('%s', (_name, q) => {
     const at = drawn(m, q);
     let hits = 0;
     let off = 0;
-    for (let i = 0; i < 150; i++) {
-      const h = 1 - (2 * (i + 0.5)) / 150;
+    // Thousands of them: with 150, one ray more or less at an edge decided it.
+    const RAYS = 3000;
+    for (let i = 0; i < RAYS; i++) {
+      const h = 1 - (2 * (i + 0.5)) / RAYS;
       const a = i * 2.39996;
       const s = Math.sqrt(1 - h * h);
       const out = V(s * Math.cos(a), h, s * Math.sin(a));
@@ -140,7 +142,7 @@ describe.each(TURNS)('%s', (_name, q) => {
       if (want !== null) hits++;
       if ((want === null) !== !got || (got && Math.abs(got.distanceTo(from) - want!) > 0.02)) off++;
     }
-    expect(hits).toBeGreaterThan(80);
+    expect(hits).toBeGreaterThan(RAYS / 2);
     // A few only brush an edge, where one of the two may miss.
     expect(off / hits).toBeLessThan(0.05);
   });

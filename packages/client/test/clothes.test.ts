@@ -17,7 +17,7 @@ afterAll(() => setSculptQuality('high'));
 
 function person(more: Partial<SculptColors> = {}) {
   const pivots: Record<string, THREE.Group> = {};
-  while (prebuild({ ...look, ...more })) {} // as the loading screen does
+  while (prebuild({ ...look, ...more })); // as the loading screen does
   const body = createSculptBody(
     { ...look, ...more },
     new Proxy(pivots, {
