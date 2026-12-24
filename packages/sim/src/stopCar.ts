@@ -4,7 +4,7 @@ import { poseAt, railOf, type Rail } from './pursuitRail';
 import { clamp, levelGeometry, type Vec3 } from '@ci/shared';
 import { carPoint, DRIVER_DOOR, newCar, SEATS, seatYaw } from './vehicle';
 import { runAct } from './stage';
-import { DT, type Vehicle, type World } from './types';
+import { DT, type Driver, type Vehicle, type World } from './types';
 
 /**
  * A stopped car that can leave (`stopCar` in an incident file). On those calls it is one of the world's
@@ -23,8 +23,11 @@ const BOXED_S = 1.5;
 const WINDOW_S = 2.4;
 
 export const stopCar = (w: World): Vehicle | undefined => w.cars.find((c) => c.id === STOP_CAR);
-/** Which way whoever sits in the stopped car faces when looking ahead. */
-export const stopCarYaw = (w: World): number => stopCar(w)?.yaw ?? 0;
+/** Which way whoever sits in the stopped car faces when looking ahead (it is only scenery on most calls). */
+export const stopCarYaw = (w: World): number => stopCar(w)?.yaw ?? parkedCar(w)?.rotY ?? 0;
+/** Which way the car they sit in points: the stopped one, or the patrol car once they are in the back of it. */
+export const seatHeading = (w: World, d: Pick<Driver, 'loaded'>): number =>
+  d.loaded ? (w.cars.find((c) => c.id === 'unit')?.yaw ?? 0) : stopCarYaw(w);
 export const stopCarMoving = (w: World): boolean => (stopCar(w)?.speed ?? 0) > 0.3;
 /** The driver's window, 0 open to 1 shut. */
 export const stopCarWindow = (w: World): number => stopCar(w)?.window ?? 0;

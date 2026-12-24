@@ -92,6 +92,13 @@ export function limpPose(out: number[], legs: string, running: number | null): v
   }
   out[0]! -= 0.015;
 }
+/** A shot arm hangs from the shoulder. */
+export function hangArm(out: number[], side: 'L' | 'R', k = 1): void {
+  const at = side === 'L' ? 6 : 9;
+  const to = [0.08, side === 'L' ? 0.06 : -0.06, -0.05];
+  to.forEach((v, j) => (out[at + j] = (out[at + j] ?? 0) * (1 - k) + v * k));
+}
+
 /** On their feet: not sitting, crouching or lying in the pose they are in. */
 export const onFeet = (pose: readonly number[]): boolean =>
   (pose[0] ?? 0) > 0.9 && Math.abs(pose[1] ?? 0) < 0.3;

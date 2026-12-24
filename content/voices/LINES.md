@@ -18593,7 +18593,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | whose-side-are-you-on-630cd4 | Whose side are you on? |
 | whose-tolerance-5af9dc | Whose tolerance? |
 | why-18f40e | Why? |
-| why-am-i-red-glenn-why-281262 | Why am I red? Glenn, why am I red? |
+| why-am-i-pink-glenn-why-f3d67e | Why am I pink? Glenn, why am I pink? |
 | why-am-i-running-i-dont-680b91 | Why am I running? I don't even know why I'm running! |
 | why-am-i-the-one-standing-84d35d | Why am I the one standing over here? |
 | why-are-you-asking-me-that-04e96a | Why are you asking me that? |

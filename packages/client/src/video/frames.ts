@@ -24,7 +24,14 @@ type Limp = { body?: NonNullable<Frame['civilians']>[number]['body'] };
 const limp = ({ body: p }: Limp, q: Limp['body'], k: number): Limp =>
   p ? { body: q && q !== p ? p.map((v, j) => lerp(v, q[j] ?? v, k)) : p } : {};
 
-function lerpOfficer(a: Frame['officer'], b: Frame['officer'], k: number): Frame['officer'] {
+/**
+ * Going limp, or getting up, happens on one frame: which way they face and how they stand is then a
+ * different thing on either side of it, so they stay as the earlier frame has them.
+ */
+const steady = (p: unknown, q: unknown, k: number): number => (!p === !q ? k : 0);
+
+function lerpOfficer(a: Frame['officer'], b: Frame['officer'], at: number): Frame['officer'] {
+  const k = steady(a.body, b.body, at);
   return {
     ...a,
     pos: lv(a.pos, b.pos, k),
@@ -63,7 +70,8 @@ function between(a: Posed, b: Posed, k: number): Posed {
   return { pose, ...(stride ? { stride } : {}) };
 }
 
-function lerpSuspect(a: Frame['driver'], b: Frame['driver'], k: number): Frame['driver'] {
+function lerpSuspect(a: Frame['driver'], b: Frame['driver'], at: number): Frame['driver'] {
+  const k = steady(a.ragdoll, b.ragdoll, at);
   return {
     ...a,
     pos: lv(a.pos, b.pos, k),
@@ -74,33 +82,58 @@ function lerpSuspect(a: Frame['driver'], b: Frame['driver'], k: number): Frame['
   };
 }
 
+type Car = NonNullable<Frame['cars']>[number];
+/** No car goes faster than this (m/s). Old parts of a long recording keep only one frame a second. */
+const CAR_FASTEST = 90;
+/**
+ * The same car in the next frame, `dt` seconds on. Usually the one in the same place in the list; when one
+ * ahead of it has driven off for good (an ambulance, a passing truck) everybody behind it moves up, and it
+ * is the one nearest to where it was heading.
+ */
+function sameCar(c: Car, was: readonly Car[], next: Frame['cars'], j: number, dt: number): Car {
+  const alike = (n: Car | undefined, x: number, z: number, far: number) =>
+    !!n &&
+    n.ambulance === c.ambulance &&
+    n.engine === c.engine &&
+    n.police === c.police &&
+    Math.hypot(n.pos.x - x, n.pos.z - z) < far;
+  const far = CAR_FASTEST * dt;
+  if (next?.length === was.length && alike(next[j], c.pos.x, c.pos.z, far)) return next[j]!;
+  const run = (c.speed ?? 0) * dt;
+  const [x, z] = [c.pos.x + Math.sin(c.yaw) * run, c.pos.z + Math.cos(c.yaw) * run];
+  const off = (n: Car) => Math.hypot(n.pos.x - x, n.pos.z - z);
+  const near = next?.filter((n) => alike(n, x, z, Math.min(far, 10)));
+  return near?.sort((p, q) => off(p) - off(q))[0] ?? c;
+}
+
 /** Interpolated frame at time t; discrete fields come from the earlier frame. */
 export function frameAt(frames: readonly Frame[], t: number): Frame | null {
   if (!frames.length) return null;
   const i = frameIndex(frames, t);
   const a = frames[i]!;
   const b = frames[Math.min(i + 1, frames.length - 1)]!;
-  const k = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 0;
+  const at = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 0;
   return {
     t,
     ...(a.atShot && t === a.t ? { atShot: a.atShot } : {}),
-    officer: lerpOfficer(a.officer, b.officer, k),
-    ...(a.others ? { others: a.others.map((o, j) => lerpOfficer(o, b.others?.[j] ?? o, k)) } : {}),
-    driver: lerpSuspect(a.driver, b.driver, k),
-    ...(a.extras ? { extras: a.extras.map((x, j) => lerpSuspect(x, b.extras?.[j] ?? x, k)) } : {}),
+    officer: lerpOfficer(a.officer, b.officer, at),
+    ...(a.others ? { others: a.others.map((o, j) => lerpOfficer(o, b.others?.[j] ?? o, at)) } : {}),
+    driver: lerpSuspect(a.driver, b.driver, at),
+    ...(a.extras ? { extras: a.extras.map((x, j) => lerpSuspect(x, b.extras?.[j] ?? x, at)) } : {}),
     groundGun: a.groundGun,
-    doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, k)),
+    doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, at)),
     // Things that lie where they are: passed through as they stand.
     ...(a.reels ? { reels: a.reels } : {}),
     ...(a.limps ? { limps: a.limps } : {}),
+    ...(a.arms ? { arms: a.arms } : {}),
     ...(a.strips ? { strips: a.strips } : {}),
-    ...(a.fleet ? { fleet: lerpFleet(a.fleet, b.fleet, k) } : {}),
+    ...(a.fleet ? { fleet: lerpFleet(a.fleet, b.fleet, at) } : {}),
     ...(a.crashes ? { crashes: a.crashes.map((c) => ({ ...c, age: c.age + (t - a.t) })) } : {}),
     ...(a.cars
       ? {
           cars: a.cars.map((c, j) => {
-            const n = b.cars?.[j] ?? c;
-            return { ...c, pos: lv(c.pos, n.pos, k), yaw: c.yaw + wrapAngle(n.yaw - c.yaw) * k };
+            const n = sameCar(c, a.cars!, b.cars, j, b.t - a.t);
+            return { ...c, pos: lv(c.pos, n.pos, at), yaw: c.yaw + wrapAngle(n.yaw - c.yaw) * at };
           }),
         }
       : {}),
@@ -108,6 +141,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
       ? {
           walkers: a.walkers.map((w, j) => {
             const n = b.walkers?.[j] ?? w;
+            const k = steady(w.body, n.body, at);
             return {
               pos: lv(w.pos, n.pos, k),
               yaw: w.yaw + wrapAngle(n.yaw - w.yaw) * k,
@@ -124,6 +158,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
           civilians: a.civilians.map((c, j) => {
             const n = b.civilians?.[j];
             if (!n || n.gone !== c.gone) return c;
+            const k = steady(c.body, n.body, at);
             return {
               ...c,
               pos: lv(c.pos, n.pos, k),
@@ -137,20 +172,21 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     ...(a.pieces ? { pieces: a.pieces } : {}),
     ...(a.litter ? { litter: a.litter } : {}),
     ...(a.acting ? { acting: a.acting } : {}),
-    ...(a.ems ? { ems: lerpEms(a.ems, b.ems, k) } : {}),
-    ...(a.k9 ? { k9: lerpK9(a.k9, b.k9, k) } : {}),
+    ...(a.ems ? { ems: lerpEms(a.ems, b.ems, at) } : {}),
+    ...(a.k9 ? { k9: lerpK9(a.k9, b.k9, at) } : {}),
     ...(a.critters ? { critters: a.critters } : {}),
     ...(a.fires ? { fires: a.fires } : {}),
     ...(a.fireLines ? { fireLines: a.fireLines } : {}),
-    ...(a.fireWays ? { fireWays: lerpWays(a.fireWays, b.fireWays, k) } : {}),
-    ...(a.fireCrew ? { fireCrew: lerpCrew(a.fireCrew, b.fireCrew, k) } : {}),
+    ...(a.fireWays ? { fireWays: lerpWays(a.fireWays, b.fireWays, at) } : {}),
+    ...(a.fireCrew ? { fireCrew: lerpCrew(a.fireCrew, b.fireCrew, at) } : {}),
   };
 }
 
 /** The handler goes between two frames; the dog stays as recorded. */
-function lerpK9(a: NonNullable<Frame['k9']>, b: Frame['k9'], k: number): NonNullable<Frame['k9']> {
+function lerpK9(a: NonNullable<Frame['k9']>, b: Frame['k9'], at: number): NonNullable<Frame['k9']> {
   if (!b) return a;
   const [p, q] = [a.handler, b.handler];
+  const k = steady(p.body, q.body, at);
   return {
     ...a,
     handler: {
@@ -212,13 +248,14 @@ function lerpWays(
 function lerpCrew(
   a: NonNullable<Frame['fireCrew']>,
   b: Frame['fireCrew'],
-  k: number,
+  at: number,
 ): NonNullable<Frame['fireCrew']> {
   return {
     ...a,
     men: a.men.map((m) => {
       const n = b?.men.find((x) => x.i === m.i);
       if (!n) return m;
+      const k = steady(m.body, n.body, at);
       return {
         ...m,
         x: lerp(m.x, n.x, k),
@@ -236,14 +273,15 @@ function lerpEms(a: NonNullable<Frame['ems']>, b: Frame['ems'], k: number): NonN
     ...a,
     medics: a.medics.map((m) => {
       const n = b?.medics.find((x) => x.i === m.i) ?? m;
+      const at = steady(m.body, n.body, k);
       return {
         ...m,
-        pos: lv(m.pos, n.pos, k),
-        yaw: m.yaw + wrapAngle(n.yaw - m.yaw) * k,
-        pose: m.pose.map((v, q) => lerp(v, n.pose[q] ?? v, k)),
-        ...(m.up || n.up ? { up: lerp(m.up ?? 0, n.up ?? 0, k) } : {}),
+        pos: lv(m.pos, n.pos, at),
+        yaw: m.yaw + wrapAngle(n.yaw - m.yaw) * at,
+        pose: m.pose.map((v, q) => lerp(v, n.pose[q] ?? v, at)),
+        ...(m.up || n.up ? { up: lerp(m.up ?? 0, n.up ?? 0, at) } : {}),
         ...(m.down ? { down: true } : {}),
-        ...limp(m, n.body, k),
+        ...limp(m, n.body, at),
       };
     }),
     gurney:

@@ -172,6 +172,9 @@ export type HumanView = {
   fitRoof(t: number, inCar: boolean): void;
 };
 
+/** As far round as a head goes on its shoulders (radians). */
+export const NECK = 1.3;
+
 /** Joints with a pivot group (feet are part of the knee group). */
 type PivotName = Exclude<JointName, 'footL' | 'footR'>;
 /** Which parts run into each other. The head is left out: its hair, face and ears have rules of their own. */
@@ -1051,9 +1054,11 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       this.applyPose(life.apply(a, f));
       live = null;
       // A taser undoes crossed arms.
-      const folded = f.tased === undefined ? f.folded : undefined;
+      const folded = f.tased !== undefined ? undefined : f.hurtArms ? life.clutch : f.folded;
       const signing = folded === 'signing';
-      doing = signing ? ['write', null] : f.fingers;
+      const limpHand = (side: 'L' | 'R') => !!f.hurtArms?.includes(side);
+      const fingers = f.fingers && ([limpHand('L') ? null : f.fingers[0], limpHand('R') ? null : f.fingers[1]] as const); // prettier-ignore
+      doing = signing ? ['write', null] : fingers;
       if (signing && !pen) L.hand.add((pen = penInLeft(handSize())));
       if (pen) pen.visible = signing;
       const stand = () => {
@@ -1064,6 +1069,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         const rock = (hips.rotation.z - roll) * (1 - 0.6 * (life.gait.loose ?? 0));
         spine.rotation.z -= rock * 0.75;
         neck.rotation.z -= rock * 0.25;
+        // The pose, where they look and how they act can together ask for more than a neck has.
+        neck.rotation.y = Math.max(-NECK, Math.min(NECK, neck.rotation.y));
         setAnkles();
         settle(f.t);
       };

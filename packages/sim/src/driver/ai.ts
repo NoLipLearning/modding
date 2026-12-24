@@ -29,8 +29,8 @@ import {
   walkedFor,
 } from '../stage';
 import { pulledOut } from '../acting';
-import { drivingAway, stopCarMoving, stopCarYaw } from '../stopCar';
 import { P } from '../ragdoll/body';
+import { drivingAway, seatHeading, stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist, updateJumpOut } from './twists';
 import { above, lineOfSight } from '../raycast';
@@ -92,10 +92,6 @@ const STAGE_WALK = 1.25;
 
 /** Knife reach, kept in step with combat's KNIFE.reach. */
 const STAB_REACH = 1.25;
-
-/** Which way the car they sit in points: their own, or the patrol car once they are in the back of it. */
-const carYaw = (world: World): number =>
-  world.driver.loaded ? (world.cars.find((c) => c.id === 'unit')?.yaw ?? 0) : stopCarYaw(world);
 
 /** Someone in cuffs has reached the patrol SUV, or sits in it: its rear door swings open. */
 function openRear(world: World): void {
@@ -347,7 +343,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         if (d.state === 'in_car') {
           updateSeated(world, dist2d(o.pos, spot(world, 'driverDoor')), atWindow);
           target = seatPose(d);
-          const look = seatLook(d, faceYaw);
+          const look = seatLook(d, faceYaw, ahead);
           if (look !== null) yawT = look;
         }
       } else if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6) {
@@ -482,7 +478,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       target = POSES.reach;
       // The hand going for the waistband is the wind-up; the item shows a second later.
       if (prevT === 0) tellNow(world, 'draw', 1.0);
-      yawT = -Math.PI / 2;
+      yawT = ahead - Math.PI / 2;
       if (d.t > 1.0 && !d.gunOut && !d.knifeOut && !d.phoneOut) {
         const item = d.reachGun
           ? 'gun'
@@ -748,7 +744,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   if (d.state === 'in_car' && zapped(world, d)) [target, poseRate] = [lockedPose(target), 24];
   // The script has him in the middle of a move (acting.ts), in the seat, on the ground or in cuffs.
   const acted =
-    ACTS_IN.includes(d.state) && !d.slump && !d.ragdoll ? actedPose(world, d, carYaw(world)) : null;
+    ACTS_IN.includes(d.state) && !d.slump && !d.ragdoll ? actedPose(world, d, seatHeading(world, d)) : null;
   if (acted) {
     target = acted.pose;
     yawT = acted.yaw;

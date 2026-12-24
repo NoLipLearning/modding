@@ -5,7 +5,7 @@ import type { Vec3 } from '@ci/shared';
 const NECK = 3;
 const HIPS = 6;
 /** A body that was coming down at least this fast (m/s), and is down to this, has met the ground. */
-const FALLING = 1.3;
+const FALLING = 1;
 const STOPPED = 0.45;
 /** The bodies are read this often at most (s): between two steps of the game they stand still. */
 const STEP = 1 / 31;

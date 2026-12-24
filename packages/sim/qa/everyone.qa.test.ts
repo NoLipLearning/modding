@@ -3,6 +3,7 @@ import { emptyInput, forwardKinematics, setFight, step } from '../src/index';
 import type { Vec3 } from '@ci/shared';
 import { hitCivilian } from '../src/combat';
 import { waysOf } from '../src/fireWays';
+import { woundOfficer } from '../src/officerWounds';
 import { findPath, walkable } from '../src/nav';
 import { P } from '../src/ragdoll/body';
 import { newCar } from '../src/vehicle';
@@ -354,4 +355,29 @@ test('the K9 runs from a shove and from spray, and a punch only knocks him over'
   expect(c.w.events.some((e) => e.type === 'k9Hit' && e.by === 'punch')).toBe(true);
   run(c.w, 8);
   expect(c.w.k9!.down).toBeUndefined();
+});
+
+/** Dec 24: a hurt arm used to hang on suspects only. */
+describe.each(['bystander', 'passer-by', 'medic', 'firefighter', 'K9 handler'])(
+  'shot in the arm: %s',
+  (who) => {
+    test('that arm hangs once they are up again, and the other one does not', () => {
+      const c = PEOPLE[who]!();
+      hitCivilian(c.w, c.aimed!, 'arm', 25, 'officer', 'pistol', {
+        part: 6,
+        dir: { x: 1, y: 0, z: 0 },
+        weapon: 'pistol',
+      });
+      run(c.w, 10);
+      expect(c.state()).not.toBe('down');
+      expect(c.w.frames.at(-1)!.arms).toEqual({ [c.aimed!]: 'R' });
+    });
+  },
+);
+
+test('an officer shot in the arm lets the one without the gun hang', () => {
+  const c = PEOPLE.partner!();
+  woundOfficer(c.w.officers[1]!, 'arm');
+  run(c.w, 0.1);
+  expect(c.w.frames.at(-1)!.arms).toEqual({ 'officer:1': 'L' });
 });

@@ -1,3 +1,4 @@
+import { wrapAngle } from '@ci/shared';
 import { modReachItem } from '../modifiers';
 import {
   clamp,
@@ -341,6 +342,6 @@ export function seatPose(d: Driver): number[] {
 }
 
 /** Which way he turns: a glance goes across the car, away from the window. Null: no change. */
-export function seatLook(d: Driver, faceYaw: number): number | null {
-  return seatTellKind(d) === 'glance' ? (faceYaw >= 0 ? -0.8 : 0.8) : null;
+export function seatLook(d: Driver, faceYaw: number, ahead: number): number | null {
+  return seatTellKind(d) === 'glance' ? ahead + (wrapAngle(faceYaw - ahead) >= 0 ? -0.8 : 0.8) : null;
 }

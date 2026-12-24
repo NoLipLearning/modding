@@ -26,27 +26,60 @@ const TAIL = 'tail';
 export const isMoving = (car: Vehicle) => Math.abs(car.speed) > 0.3;
 
 /** Sits a medic in it. */
-export function seat(car: Vehicle, m: Medic, where: 'wheel' | 'side' | 'back'): void {
+export function seat(world: World, car: Vehicle, m: Medic, where: 'wheel' | 'side' | 'back'): void {
+  hopFrom(world, m);
   const [wheel, side] = seatsIn(car);
   m.path = [];
   delete m.goal;
   m.seat = where === 'back' ? { x: -0.68, z: -1.35, turn: Math.PI / 2 } : { ...(where === 'wheel' ? wheel! : side!), turn: 0 }; // prettier-ignore
-  m.up = where === 'back' ? FLOOR - 0.12 : VAN_PERCH;
   m.act = where === 'wheel' ? 'drive' : where === 'side' ? 'ride' : 'attend';
 }
 /** Whoever is sat in it goes where it goes. */
 export function ride(world: World, car: Vehicle | undefined, m: Medic): void {
   if (!m.seat || !car) return;
-  m.pos = carPoint(car, m.seat);
-  m.yaw = wrapAngle(car.yaw + m.seat.turn);
+  const up = m.act === 'attend' ? FLOOR - 0.12 : VAN_PERCH;
+  hopTo(world, m, carPoint(car, m.seat), wrapAngle(car.yaw + m.seat.turn), up);
   settle(m, medicPose(m.act, world.t));
 }
-/** Out of the cab, beside their own door. */
-export function getOut(car: Vehicle, m: Medic, side: 1 | -1): void {
-  delete m.seat;
+
+/** Seconds into or out of a seat. */
+const HOP_S = 0.45;
+const hopFrom = (world: World, m: Medic) => {
+  m.hop = { pos: { ...m.pos }, yaw: m.yaw, up: m.up ?? 0, at: world.t };
+};
+/** Part of the way there, or all of it once the time is up. */
+function hopTo(world: World, m: Medic, pos: Vec3, yaw: number, up: number): void {
+  const h = m.hop;
+  const k = h ? ease((world.t - h.at) / HOP_S) : 1;
+  if (!h || k >= 1) {
+    delete m.hop;
+    m.pos = pos;
+    m.yaw = yaw;
+    m.up = up;
+    return;
+  }
+  m.pos = { x: h.pos.x + (pos.x - h.pos.x) * k, y: 0, z: h.pos.z + (pos.z - h.pos.z) * k };
+  m.yaw = wrapAngle(h.yaw + wrapAngle(yaw - h.yaw) * k);
+  m.up = h.up + (up - h.up) * k;
+}
+/** Stepping down beside the ambulance. True while they are at it: nothing else moves them. */
+export function hopping(world: World, m: Medic): boolean {
+  if (!m.hop || m.seat || !m.out) return false;
+  hopTo(world, m, m.out.pos, m.out.yaw, 0);
+  settle(m, medicPose('stand', world.t));
+  if (m.hop) return true;
+  delete m.out;
   delete m.up;
-  m.pos = carPoint(car, { x: side * (AMBULANCE_HALF.x + 0.5), z: 1.3 });
-  m.yaw = car.yaw;
+  // The way they planned from their seat starts here now.
+  delete m.goal;
+  m.path = [];
+  return false;
+}
+/** Out of the cab, beside their own door. */
+export function getOut(world: World, car: Vehicle, m: Medic, side: 1 | -1): void {
+  hopFrom(world, m);
+  delete m.seat;
+  m.out = { pos: carPoint(car, { x: side * (AMBULANCE_HALF.x + 0.5), z: 1.3 }), yaw: car.yaw };
   m.act = 'stand';
 }
 
@@ -147,33 +180,32 @@ export function loadUp(world: World, e: EmsCall, car: Vehicle, a: Medic, b: Medi
         if (t > 0.5) next(world, e);
         return false;
       }
-      const up = (t - 0.45) / 1.1;
+      const up = (t - 0.45) / 1.5;
       if (up < 0) return false;
       a.busy = true;
-      // One big step up, in between the doors and round to the bench.
+      // Up to the bumper, then one big step in between the doors and round to the bench.
       const from = { x: -0.45, z: BACK - 0.5 };
-      const s = ease(Math.min(1, up * 1.4));
       const to = { x: -0.62, z: -1.6 };
-      if (up < 0.15) {
-        a.climbFrom ??= { ...a.pos };
-        const at = carPoint(car, from);
-        const f = ease(up / 0.15);
-        a.pos = { x: a.climbFrom.x + (at.x - a.climbFrom.x) * f, y: 0, z: a.climbFrom.z + (at.z - a.climbFrom.z) * f }; // prettier-ignore
-      } else a.pos = carPoint(car, { x: from.x + (to.x - from.x) * s, z: from.z + (to.z - from.z) * s });
-      a.up = FLOOR * ease((up - 0.12) / 0.3);
-      a.yaw = car.yaw + (Math.PI / 2) * ease((up - 0.6) / 0.4);
+      a.climbFrom ??= { ...a.pos, yaw: a.yaw };
+      const f = ease(up / 0.35);
+      const s = ease((up - 0.35) / 0.5);
+      const at = carPoint(car, { x: from.x + (to.x - from.x) * s, z: from.z + (to.z - from.z) * s });
+      a.pos = { x: a.climbFrom.x + (at.x - a.climbFrom.x) * f, y: 0, z: a.climbFrom.z + (at.z - a.climbFrom.z) * f }; // prettier-ignore
+      a.up = FLOOR * ease((up - 0.33) / 0.3);
+      const faces = wrapAngle(car.yaw - a.climbFrom.yaw) * f + (Math.PI / 2) * ease((up - 0.65) / 0.35);
+      a.yaw = wrapAngle(a.climbFrom.yaw + faces);
       if (a.act !== 'climb') a.since = world.t;
       a.act = 'climb';
       settle(a, medicPose('climb', world.t - a.since));
       if (up >= 1) {
         a.busy = false;
-        seat(car, a, 'back');
+        seat(world, car, a, 'back');
         next(world, e);
       }
       return false;
     }
     case 2: {
-      put(world, car, b, 0, AT_DOORS, 'shut', world.t);
+      put(world, car, b, taking ? 0.5 * (1 - ease(t / 0.3)) : 0, AT_DOORS, 'shut', world.t);
       car.rear = OPEN * (1 - ease((t - 0.1) / 0.5));
       if (t < 0.75) return false;
       delete car.rear;
@@ -192,13 +224,13 @@ export function loadUp(world: World, e: EmsCall, car: Vehicle, a: Medic, b: Medi
         e.done.push('lift');
         medicSay(world, "You're driving? Fine. Mercy General. The brakes are more of a suggestion.");
       }
-      if (!a.seat && climbIn(world, car, a, car.seats[1]! >= 0 ? 'back' : 'side')) seat(car, a, car.seats[1]! >= 0 ? 'back' : 'side'); // prettier-ignore
+      if (!a.seat && climbIn(world, car, a, car.seats[1]! >= 0 ? 'back' : 'side')) seat(world, car, a, car.seats[1]! >= 0 ? 'back' : 'side'); // prettier-ignore
       const mine = !taken
         ? 'wheel'
         : car.seats[1]! >= 0 || a.seat?.x === seatsIn(car)[1]!.x
           ? 'back'
           : 'side';
-      if (!b.seat && climbIn(world, car, b, mine)) seat(car, b, mine);
+      if (!b.seat && climbIn(world, car, b, mine)) seat(world, car, b, mine);
       return !!a.seat && !!b.seat;
     }
   }

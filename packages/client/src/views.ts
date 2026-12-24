@@ -32,9 +32,9 @@ import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
 import { prebuild } from './render/sculpt';
-import { createHumanView, type HumanView } from './render/humanView';
+import { createHumanView, NECK, type HumanView } from './render/humanView';
 import type { LifeInput } from './render/life';
-import { drawOther, weaponOut } from './render/otherPeople';
+import { drawOther, hurtArms, weaponOut } from './render/otherPeople';
 import { actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
@@ -50,7 +50,16 @@ import { createRain } from './render/rain';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
 import { createAttention, type Attention, type Person } from './render/gaze';
 import { mouths, OFFICER_MOUTH } from './audio/mouthTrack';
-import { BIG_GUNS, suspectSlot, siteExtrasOf, type CivilianDef, type Level, type SimEvent } from '@ci/shared';
+import {
+  BIG_GUNS,
+  clamp,
+  suspectSlot,
+  siteExtrasOf,
+  wrapAngle,
+  type CivilianDef,
+  type Level,
+  type SimEvent,
+} from '@ci/shared';
 
 export type WorldViews = {
   /** Loose things a call's scenes move about. */
@@ -330,8 +339,13 @@ function placeSuspect(
     h.root.position.set(d.pos.x, d.pos.y, d.pos.z);
     // Seated with the legs out in front: only the head turns to the window, or the turn
     // would swing the legs and arms out through the car door.
-    const seated = (d.pose[12] ?? 0) < -1.2 && (d.pose[14] ?? 0) < -1.2;
-    const rootYaw = seated ? d.yaw * 0.2 : d.yaw;
+    // Getting out, the body comes round with the head as the legs unfold.
+    const inSeat = d.inCar || d.seatYaw !== undefined;
+    const folded = clamp((Math.min(-(d.pose[12] ?? 0), -(d.pose[14] ?? 0)) - 0.35) / 0.85, 0, 1);
+    const turned = inSeat
+      ? wrapAngle(d.yaw - (d.seatYaw ?? 0)) * 0.8 * folded * folded * (3 - 2 * folded)
+      : 0;
+    const rootYaw = d.yaw - turned;
     h.root.rotation.set(0, rootYaw, 0);
     h.applyLivePose(d.pose, {
       t: f.t,
@@ -347,6 +361,7 @@ function placeSuspect(
       ...actingOf(scene, f, d, d.face === 'pain' || d.face === 'out'),
       ...shaking(d.tased),
       ...reeled(f, `suspect:${key.slice(1)}`),
+      ...hurtArms(f, `suspect:${key.slice(1)}`, d.gunOut || !!d.knifeOut || d.phoneOut || !!d.hold),
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
       ...((d.pose[6] ?? 0) > 0.58 && (d.pose[9] ?? 0) > 0.58 ? { armsHeld: true } : {}),
       ...(attentive && d.listening
@@ -354,7 +369,7 @@ function placeSuspect(
         : {}),
     });
     if (!h.rig) act(h.pivots.neck, performance);
-    if (seated && h.pivots.neck) h.pivots.neck.rotation.y += d.yaw - rootYaw;
+    if (turned && h.pivots.neck) h.pivots.neck.rotation.y += turned;
   }
   h.fitRoof(f.t, !!d.inCar && !d.ragdoll);
   h.setLost(d.lost);
@@ -379,6 +394,9 @@ function placeSuspect(
       gaze: d.ragdoll || d.phoneOut || d.face === 'pain' ? null : eyes,
     },
   );
+  // All of that together can ask for more than a neck has.
+  const neck = h.pivots.neck;
+  if (neck && !d.ragdoll) neck.rotation.y = clamp(neck.rotation.y, -NECK, NECK);
 }
 
 /** For `applyLivePose`: the shaking that goes with it. */
@@ -551,6 +569,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const hitOf = (i: number) => wasHit.get(civDefs[i]?.id ?? '');
   /** On the ground: dead, or only hurt. */
   const lyingFace = (id: string, t: number) => (t >= (wasHit.get(id)?.dead ?? Infinity) ? 'out' : 'pain');
+  /** Shot in an arm or a leg and up again: it hurts for a good while, and after that it comes and goes. */
+  const soreFace = (id: string | undefined, f: Frame) => {
+    const hit = id === undefined ? undefined : wasHit.get(id);
+    if (!hit || f.t < hit.hurt || !(f.arms?.[id!] || f.limps?.[id!])) return undefined;
+    const s = f.t - hit.hurt;
+    return s < 16 || s % 9 < 5 ? ('pain' as const) : undefined;
+  };
   /** An officer as anybody else sees them, where `h` already stands: moves, tools, face and voice. */
   const drawOfficer = (h: HumanView, i: number, o: Frame['officer'], f: Frame, recorded: boolean) => {
     const who = officerWho(i);
@@ -893,7 +918,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const eyes = attention.look(`c:${civDefs[i]?.id}`, f.t, speechSeed + i + 51, c.gaze, !!c.attends);
         // Hit: no more faces from the script. The dead lie still, the hurt look it until they are up again.
         const blind = !!reeled(f, civDefs[i]?.id).reel?.[2];
-        const face = civFace(hitOf(i), f.t, civLies(c)) ?? (c.body || blind ? 'pain' : undefined);
+        const face =
+          civFace(hitOf(i), f.t, civLies(c)) ?? (c.body || blind ? 'pain' : soreFace(civDefs[i]?.id, f));
         if (c.body) h.applySkeleton(ragdollSkeleton(c.body), f.t);
         else
           h.applyLivePose(c.pose, {
@@ -909,6 +935,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             ...(c.stride ? { stride: c.stride } : {}),
             ...actingOf(speechScene, f, c, !!face),
             ...reeled(f, civDefs[i]?.id),
+            ...hurtArms(f, civDefs[i]?.id, !!(c.hold || c.phone)),
           });
         h.update(f.t);
         const performance = performanceAt(c.expression, f.t, face);
@@ -945,7 +972,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level.applyPieces(f.pieces, f.t);
       litter.apply(f.litter);
       crashes.apply(f.crashes);
-      fireDept.apply(f, camera.position, (id) => (wasHit.has(id) ? lyingFace(id, f.t) : undefined));
+      fireDept.apply(
+        f,
+        camera.position,
+        (id) => (wasHit.has(id) ? lyingFace(id, f.t) : undefined),
+        (id) => soreFace(id, f),
+      );
       const crew = f.ems?.medics ?? [];
       while (crew.length && medics.length < MEDIC_LOOKS.length) {
         const h = createHumanView(MEDIC_LOOKS[medics.length % MEDIC_LOOKS.length]!, scene);
@@ -978,7 +1010,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           eyes,
           tall: 1.4,
           armsHeld: busy,
-          ...(m.down ? { face: lyingFace(medicWho(i), f.t) } : {}),
+          face: m.down ? lyingFace(medicWho(i), f.t) : soreFace(medicWho(i), f),
           ...(talking ? { slot: 'medic' } : {}),
         });
       });
@@ -1025,7 +1057,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             yaw: handler.yaw,
             eyes: attention.look('h', f.t, 351),
             tall: 1.4,
-            ...(handler.down || handler.body ? { face: lyingFace(HANDLER, f.t) } : {}),
+            face: handler.down || handler.body ? lyingFace(HANDLER, f.t) : soreFace(HANDLER, f),
           });
         }
       }
@@ -1081,7 +1113,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           yaw: w.yaw,
           eyes,
           holding: h.phone.visible,
-          ...(w.down || w.body ? { face: lyingFace(walkerWho(i), f.t) } : {}),
+          face: w.down || w.body ? lyingFace(walkerWho(i), f.t) : soreFace(walkerWho(i), f),
           slot: speechScene + '/' + walkerId(i),
         });
       });

@@ -157,7 +157,10 @@ export function clearOfPeople(world: World, car: Vehicle, dir: 1 | -1): number {
   const c = Math.cos(car.yaw);
   let clear = Infinity;
   const half = car.half ?? CAR_HALF;
-  for (const p of peopleOnFoot(world)) {
+  // The police dog counts as one of them, for as long as there is any helping him.
+  const k = world.k9;
+  const dog = k && k.phase !== 'waiting' && k.phase !== 'gone' && k.dog.mode !== 'dead' ? [k.dog.pos] : [];
+  for (const p of [...peopleOnFoot(world), ...dog]) {
     const dx = p.x - car.pos.x;
     const dz = p.z - car.pos.z;
     const ahead = (dx * s + dz * c) * dir;
