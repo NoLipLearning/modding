@@ -1,0 +1,34 @@
+import { writeFileSync } from 'node:fs';
+import { createRng } from '../packages/sim/src/index';
+import { DOING, HAPPENS, pair } from '../packages/sim/qa/pairs';
+
+/**
+ * Interruption pairs: everything a suspect can be in the middle of, times everything that can happen
+ * to him then. `node --import tsx tools/pairs.ts [part of X] [part of Y] [out.json]`
+ */
+const [x0 = '', y0 = '', out] = process.argv.slice(2);
+/** `chain 300 7`: 300 random chains of three things on top of X, from seed 7. */
+const chains = x0 === 'chain' ? Number(y0) : 0;
+const rng = createRng(Number(process.argv[4]) || 1);
+const some = (o: object) => rng.pick(Object.keys(o));
+const seen = new Map<string, string[]>();
+let n = 0;
+const one = (x: string, y: string | string[]) => {
+  n++;
+  const name = `${x} + ${[y].flat().join(' + ')}`;
+  try {
+    const r = pair(x, y);
+    if (x0 && y0 && !chains) console.log(`${name}: ${r.path}`);
+    for (const [b, t] of r.bad) seen.set(b, [...(seen.get(b) ?? []), `${name} (${t}s; ${r.path})`]);
+  } catch (e) {
+    const text = `threw ${String(e).split('\n')[0]}`;
+    seen.set(text, [...(seen.get(text) ?? []), name]);
+  }
+};
+for (let k = 0; k < chains; k++) one(some(DOING), [some(HAPPENS), some(HAPPENS), some(HAPPENS)]);
+for (const x of Object.keys(DOING).filter((k) => k.includes(x0)))
+  for (const y of Object.keys(HAPPENS).filter((k) => k.includes(y0))) one(x, y);
+if (out && !chains) writeFileSync(out, JSON.stringify(Object.fromEntries(seen), null, 1));
+console.log(`${n} pairs, ${seen.size} kinds of trouble`);
+for (const [b, all] of [...seen].sort((a, c) => c[1].length - a[1].length))
+  console.log(`\n${all.length}x ${b}\n   ${all.slice(0, 4).join('\n   ')}`);
