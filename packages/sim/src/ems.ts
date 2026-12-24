@@ -649,12 +649,15 @@ function wheel(world: World, e: EmsCall, car: Vehicle | undefined): void {
   if (!e.out) e.part = 3;
 }
 
-/** Those who walked in walk out again, round the corner with him. */
+/** Those who walked in walk out again with him: all the way to the door, not to where they were first seen. */
 function walkOff(world: World, e: EmsCall): void {
-  // From an ambulance that isn't there any more, there is some way to go first.
-  const left = e.medics.filter((m) => !m.gone && !m.seat);
-  if (e.onFoot && !left.map((m) => goTo(world, m, e.base, null, 40)).every(Boolean)) return;
   if (world.t - e.since < 0.6) return;
+  // From an ambulance that isn't there any more, it is the way they would have come without one.
+  const out = e.onFoot ? e.base : walkInPoint(world);
+  const [a, b] = e.medics as [Medic, Medic];
+  if (!a.gone && !a.seat && goTo(world, a, out, null, 40)) a.gone = true;
+  if (!b.gone && !b.seat && !goTo(world, b, out, null, 40)) return;
+  if (!a.gone && !a.seat) return;
   tookThem(world, e);
   e.gurney.visible = false;
   for (const m of e.medics) m.gone = true;
