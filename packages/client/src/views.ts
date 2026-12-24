@@ -7,7 +7,7 @@ import { createDogView, loadDog, type DogView } from './render/dogView';
 import { toonUnique } from './render/style';
 import { createRaccoonView, type RaccoonView } from './render/raccoonView';
 import { createGroundLimbs } from './render/groundLimbs';
-import { groundY } from './render/terrain';
+import { carSits, groundY } from './render/terrain';
 import { createSceneProps } from './render/sceneProps';
 import type { TimeOfDay } from '@ci/shared';
 import { renderTime, setRenderTime } from './render/timeOfDay';
@@ -1095,7 +1095,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.applyPose(c.hirail ? POSES.sitHand : POSES.sit);
         h.root.position.set(
           c.pos.x + SEAT.x * k + SEAT.z * s,
-          c.hirail ? RAIL_TOP : 0,
+          (c.hirail ? RAIL_TOP : 0) + carSits(c.pos, c.yaw).y,
           c.pos.z - SEAT.x * s + SEAT.z * k,
         );
         h.root.rotation.set(0, c.yaw, 0);

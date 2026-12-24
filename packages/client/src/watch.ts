@@ -31,5 +31,5 @@ export function watchTarget(f: Frame, me: number, current: number, step = 0): nu
 
 /** Where a partner's bodycam sits: chest height on them, facing where they face. */
 export function partnerEye(o: Frame['officer']): { x: number; y: number; z: number } {
-  return { x: o.pos.x, y: o.seated ? 1.12 : o.crouch ? 0.92 : 1.35, z: o.pos.z };
+  return { x: o.pos.x, y: o.pos.y + (o.seated ? 1.12 : o.crouch ? 0.92 : 1.35), z: o.pos.z };
 }

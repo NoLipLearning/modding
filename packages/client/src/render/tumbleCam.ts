@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ragdollSkeleton, type LimpBody } from '@ci/sim';
 import { jointMatrix } from './humanView';
+import { groundY } from './terrain';
 
 /**
  * The bodycam of an officer who has been thrown (a car, see `carHit.ts` in the sim): it is on their chest, so
@@ -39,7 +40,7 @@ export function createTumbleCam() {
       turn.multiply(about);
       // On the front of the vest, and never under the road.
       out.set(0, 0.1, -0.2).applyQuaternion(turn).add(chest);
-      out.y = Math.max(0.16, out.y);
+      out.y = Math.max(groundY(out.x, out.z) + 0.16, out.y);
       cam.position.lerp(out, Math.max(k, 0.0));
       cam.quaternion.slerp(turn, k * Math.min(1, fx));
     },

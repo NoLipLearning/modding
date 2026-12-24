@@ -135,7 +135,7 @@ export function createCameraRig() {
       return {
         pos: {
           x: o.pos.x + fx * 0.18 + rx * bobX + lx,
-          y: (o.seated ? 0 : o.pos.y) + eyeH + bobY + breathe - Math.abs(lean) * 0.06,
+          y: o.pos.y + eyeH + bobY + breathe - Math.abs(lean) * 0.06,
           z: o.pos.z + fz * 0.18 + rz * bobX + lz,
         },
         yaw: camYaw,

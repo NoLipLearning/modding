@@ -8,6 +8,7 @@ import { LOOKS } from './raccoonMesh';
 import { FINE, Mover, WOUNDS, createRaccoonFlock, type Drawn, type MoveName, type Wound } from './raccoonRig';
 import type { SkinAnswer, SkinJob } from './raccoonWorker';
 import { toonUnique } from './style';
+import { groundY } from './terrain';
 
 /**
  * The raccoons (sim `critters.ts`) in the call: which of the three builds each one is, where it is
@@ -290,7 +291,11 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
   }
   const hurt = new Map<number, Hurt>();
   const stand = (c: Seen, size: number) =>
-    c.root.compose(v.set(c.at[0], c.at[1], c.at[2]), q.setFromEuler(e.set(0, c.at[3], 0)), s.setScalar(size));
+    c.root.compose(
+      v.set(c.at[0], c.at[1] + groundY(c.at[0], c.at[2]), c.at[2]),
+      q.setFromEuler(e.set(0, c.at[3], 0)),
+      s.setScalar(size),
+    );
   /** The points its body would have on its feet, counted from `c.from`. */
   const upright = (c: Seen, size: number): Float64Array => {
     const p = flocks[c.kind]!.pointsOf({ root: c.root, who: c.who });
@@ -319,7 +324,7 @@ export function createRaccoonView(scene: THREE.Object3D): RaccoonView {
       const old = c.rising === undefined ? undefined : c.flop;
       c.rising = undefined;
       if (!old) {
-        c.from.set(c.at[0], 0, c.at[2]);
+        c.from.set(c.at[0], groundY(c.at[0], c.at[2]), c.at[2]);
         c.flop = new Flop(flocks[c.kind]!.spec, size, id * 7919 + 13);
         c.flop.start(upright(c, size), [c.v[0], c.v[1], c.v[2]]);
       }

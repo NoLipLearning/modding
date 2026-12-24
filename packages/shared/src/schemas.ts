@@ -248,6 +248,22 @@ export const LevelSchema = z.object({
       'every row needs the same length',
     )
     .optional(),
+  /**
+   * Little grassy hills on ground that is otherwise flat: a smooth hump `h` metres high at `x`, `z`, `rx` by `rz`
+   * metres from its middle to its foot. They work like `terrain` for people, bodies, shots and cars, and add up where
+   * they overlap. Keep streets, doors, props and the places people start off them.
+   */
+  hills: z
+    .array(
+      z.object({
+        x: z.number(),
+        z: z.number(),
+        rx: z.number().positive(),
+        rz: z.number().positive(),
+        h: z.number().positive(),
+      }),
+    )
+    .optional(),
   interior: InteriorS.optional(),
   /**
    * Buildings copied in from other level files, moved by `at`: their walls, rooms, furniture,
@@ -402,14 +418,15 @@ export const LevelSchema = z.object({
     )
     .optional(),
   /**
-   * Why the map stops, drawn only: water, a rail bed with crossings, a tree ridge, road-end
+   * Why the map stops, drawn only: water, a rail bed with crossings, a tree ridge, bare rolling
+   * hills (they rise away from the side they are `facing`), road-end
    * barricades, a boardwalk, a pier and boats. Anything that should block someone goes in `solids`
    * and `colliders` like everything else; past `bounds` nothing needs to.
    */
   edges: z
     .array(
       z.object({
-        kind: z.enum(['water', 'rail', 'ridge', 'barricade', 'boardwalk', 'pier', 'boat', 'wagon']),
+        kind: z.enum(['water', 'rail', 'ridge', 'hills', 'barricade', 'boardwalk', 'pier', 'boat', 'wagon']),
         area: Aabb2S.optional(),
         at: XZ.optional(),
         /** The way it faces (barricade boards, boats): north is +z, east is +x. */

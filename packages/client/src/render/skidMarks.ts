@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { groundY, layOnHill } from './terrain';
 
 /**
  * Rubber left on the road by hard stops and fast turns: thin dark strips laid behind the rear
@@ -54,6 +55,8 @@ export function createSkidMarks(parent: THREE.Object3D) {
     if (len < 0.02 || len > MAX_SEG) return;
     q.setFromAxisAngle(up, Math.atan2(dx, dz));
     pos.set((a.x + b.x) / 2, Y, (a.z + b.z) / 2);
+    pos.y += groundY(pos.x, pos.z);
+    layOnHill(q, pos.x, pos.z);
     scale.set(1, 1, len + 0.04);
     mesh.setMatrixAt(next, m4.compose(pos, q, scale));
     next = (next + 1) % SKID_CAP;
