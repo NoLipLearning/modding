@@ -85,7 +85,7 @@
     {
       "id": "cuffed",
       "name": "Withdrawal Declined",
-      "text": "They got two hundred and eleven dollars. It was all red.",
+      "text": "They got two hundred and eleven dollars. It was all pink.",
       "when": {
         "cuffed": true
       }
@@ -2261,7 +2261,7 @@
             },
             {
               "who": "extra2",
-              "say": "Why am I red? Glenn, why am I red?",
+              "say": "Why am I pink? Glenn, why am I pink?",
               "acting": "terrified"
             }
           ],

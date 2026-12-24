@@ -46,6 +46,8 @@ export type Critter = {
   burst?: true;
   /** How many legs it can't put any weight on. */
   lame?: number;
+  /** Fresh from the taser: all over the place until then. */
+  dizzy?: number;
   /** Waits this long before it goes in to bite again. */
   biteAt: number;
   /** Which way round it circles. */
@@ -102,6 +104,8 @@ const RING: readonly [number, number] = [2.4, 4.2];
 /** What a round does by where it goes in: any of them drops one through the head, a leg or a tail doesn't. */
 const HURTS = { head: 4, body: 1, leg: 0.5, tail: 0.5 } as const;
 /** Knocked flat and still alive: this long before it finds its feet (seconds). */
+/** How long one staggers about after the taser. */
+const DIZZY_S = 2.6;
 const DOWN_S: Record<HurtBy, number> = {
   gun: 0.7,
   shotgun: 1,
@@ -244,6 +248,12 @@ function head(world: World, c: Critter, x: number, z: number, speed: number): bo
   let dx = x - c.x;
   let dz = z - c.z;
   const d = Math.hypot(dx, dz);
+  if (c.dizzy && world.t < c.dizzy) {
+    // Off to one side, then the other, and never quite where it meant to go.
+    const a = Math.sin((world.t + c.id) * 4.6) * 1.25;
+    [dx, dz] = [dx * Math.cos(a) - dz * Math.sin(a), dz * Math.cos(a) + dx * Math.sin(a)];
+    speed *= 0.38;
+  } else delete c.dizzy;
   if (c.lame) speed *= Math.max(0.3, LAME ** c.lame);
   if (d < 0.12) {
     c.vx = c.vz = 0;
@@ -316,7 +326,9 @@ export function hurtCritter(
   const body = !alive(c);
   const round = by === 'gun' || by === 'shotgun' || by === 'rifle';
   const where = partKind(part);
-  if (!body) c.hp -= dmg * (round ? HURTS[where] : 1);
+  // The taser and a beanbag flatten it, however small. They never finish it off.
+  const mild = by === 'taser' || by === 'beanbag';
+  if (!body) c.hp = Math.max(mild ? Math.min(c.hp, 1) : -99, c.hp - dmg * (round ? HURTS[where] : 1));
   const dead = !body && c.hp <= 1e-6;
   const burst = dead && ((by === 'shotgun' && far < BURST_M) || (by === 'car' && far > BURST_CAR));
   world.events.push({
@@ -354,6 +366,7 @@ export function hurtCritter(
     // Clipped on the tail it only bolts. Anything else takes it off its feet for a moment.
     if (round && where === 'tail') go(c, 'flee', world.t, 0.8);
     else go(c, 'down', world.t, DOWN_S[by]);
+    if (by === 'taser') c.dizzy = c.until;
   }
   startFlood(world);
 }
@@ -440,7 +453,9 @@ export function updateCritters(world: World): void {
   for (const c of k.list) {
     if (c.st !== 'dead' && c.st !== 'down') continue;
     thrown(world, c);
-    if (c.st === 'down' && world.t >= c.until && !c.y) go(c, 'flee', world.t, 0.7);
+    if (c.st !== 'down' || world.t < c.until || c.y) continue;
+    go(c, 'flee', world.t, c.dizzy ? DIZZY_S : 0.7);
+    if (c.dizzy) c.dizzy = world.t + DIZZY_S;
   }
   if (k.flood && !k.cleared && k.killed >= k.total) {
     k.cleared = true;

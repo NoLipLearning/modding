@@ -80,6 +80,7 @@ const ALLOWED = new Set([
   // Pure: the stumble of somebody knocked off balance, laid on a pose (unsteady.ts).
   'reelPose',
   // Pure: a limp laid on a pose (gait.ts).
+  'hangArm',
   'limpPose',
   // Pure: the taser's stiff fall as a pose, and the shaking laid over it (tased.ts).
   'TASED',

@@ -215,6 +215,8 @@ export class Flop {
       this.kick(a, 0, spin, 0);
       this.kick(b, 0, -spin, 0);
     } // prettier-ignore
+    this.shock = jolt ? this.age + 1.6 : 0;
+    this.jerk.fill(0);
     this.kicks = [];
     const n = jolt ? 26 : 2 + Math.floor(this.rnd() * 4);
     for (let i = 0; i < n; i++)
@@ -248,6 +250,26 @@ export class Flop {
   }
 
   private left = 0;
+  /** Tased: every bit of it jerks this way and that until then. On the spot: nothing sends it up in the air. */
+  private shock = 0;
+  private readonly jerk = new Float64Array(N * 3);
+  private beat = 0;
+  private buzz(): void {
+    this.quiet = 0;
+    if (this.beat++ % 4) return;
+    const { jerk } = this;
+    const over = this.age >= this.shock - 0.05;
+    for (let i = 0; i < N; i++) {
+      // The last jerk is taken back as the next one comes, so they never add up.
+      const [x, y, z] = [0, 1, 2].map((a) => {
+        const now = over ? 0 : (this.rnd() - 0.5) * (a === 1 ? 1.6 : 3.4);
+        const by = now - jerk[i * 3 + a]!;
+        jerk[i * 3 + a] = now;
+        return by;
+      }) as [number, number, number];
+      this.kick(i, x, y, z);
+    }
+  }
   private tick(x: number, z: number): void {
     const { p, o } = this;
     const { r, w, ties } = this.spec;
@@ -266,6 +288,7 @@ export class Flop {
       this.kick(FP.paw + k.leg, k.x, k.up, k.x * 0.5);
       this.kick(FP.knee + k.leg, k.x * 0.5, k.up * 0.6, 0);
     }
+    if (this.age < this.shock && !this.aim) this.buzz();
     this.kicks.sort((a, b) => a.at - b.at);
     if (this.aim) for (let i = 0; i < N * 3; i++) p[i]! += (this.aim[i]! - p[i]!) * this.pull * 0.22;
     else {
