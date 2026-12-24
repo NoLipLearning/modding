@@ -30,6 +30,8 @@ export const SCENE_ACTS = [
   'disarm',
   'attack',
   'getUp',
+  'shootout',
+  'blown',
 ] as const;
 
 /** What a script can ask about without raising a flag for it. Anything else in an `if` is a flag. */
@@ -95,7 +97,7 @@ export const SceneStepSchema = z.union([
       over: z.number().min(0.2).max(4).optional(),
       /** Said again: the second recording of it, the third... (the first plays if there is none). */
       take: z.number().int().min(2).max(9).optional(),
-      /** How loud: 1 as recorded, 3 a real shout. Left out, `talk` below or the words decide. */
+      /** How loud, for a line that is yelled or muttered: 3 a real shout. Left out, the words decide. */
       loud: z.number().min(0.2).max(4).optional(),
       /** What they (and whoever is listening) do on the words: docs/staging.md. */
       beats: z.array(LineBeatSchema).optional(),
@@ -123,11 +125,23 @@ export const SceneStepSchema = z.union([
   z.object({ window: z.number().min(0).max(1), ...Only }).strict(),
   /** The patrol car's siren, on or off. The player can still work it. */
   z.object({ siren: z.boolean(), ...Only }).strict(),
-  /** The main suspect does something. */
-  z.object({ do: z.enum(SCENE_ACTS), ...Only }).strict(),
+  /** The main suspect does something, or one of the others (`who`: extra1 to extra3). */
+  z
+    .object({
+      do: z.enum(SCENE_ACTS),
+      who: z
+        .string()
+        .regex(/^extra[1-3]$/)
+        .optional(),
+      ...Only,
+    })
+    .strict(),
   z.object({ pose: z.enum(SCENE_POSES), ...Only }).strict(),
-  /** The bodycam goes dark, or comes back. */
-  z.object({ cam: z.enum(['off', 'on']), ...Only }).strict(),
+  /**
+   * The bodycam goes dark, or comes back. `later` (with `off`): the call skips ahead, and the dark says
+   * when and where it picks up, as "10:02 AM, Quarry Road". Without it the officer has switched it off.
+   */
+  z.object({ cam: z.enum(['off', 'on']), later: z.string().optional(), ...Only }).strict(),
   /**
    * While the bodycam is dark: puts people somewhere else (`officer` is every officer, side by side), for
    * a call that carries on at another place or later in the day. `look`: what the officers then face. `clock`:
@@ -148,7 +162,8 @@ export const SceneStepSchema = z.union([
   /** Moves a prop from the scene's `props`. */
   z.object({ prop: z.string(), to: At, ...Only }).strict(),
   z.object({ sound: z.enum(SCENE_SOUNDS), ...Only }).strict(),
-  z.object({ flag: z.string(), ...Only }).strict(),
+  /** Remembers something. `in`: that many seconds from now, whatever becomes of the scene (a safe on a timer). */
+  z.object({ flag: z.string(), in: z.number().positive().optional(), ...Only }).strict(),
   /** Someone does something, or a piece of the scene changes (see stage.ts and docs/staging.md). */
   z.object({ act: ActSchema, ...Only }).strict(),
 ]);
@@ -157,7 +172,7 @@ export type SceneStep = z.infer<typeof SceneStepSchema>;
 export const SceneChoiceSchema = z
   .object({
     /** What the player reads (short). */
-    label: z.string().min(1).max(44),
+    label: z.string().min(1).max(52),
     /** What the officer then says; left out, he says nothing and just does it. */
     say: z.string().optional(),
     beats: z.array(LineBeatSchema).optional(),
@@ -228,7 +243,7 @@ export const sceneSchema = <C extends z.ZodType>(condition: C) =>
       first: z.literal(true).optional(),
       /** People act out what they say: a line with no `beats` gets some from its words. */
       acted: z.literal(true).optional(),
-      /** How loud ordinary talk is in this scene (1 = as recorded): lower leaves room above it for the shouting. */
+      /** Does nothing any more: plain talk is equally loud in every scene and outside them (`voiceTone.ts`). */
       talk: z.number().min(0.2).max(1).optional(),
       start: z.string(),
       nodes: z.array(SceneNodeSchema).min(1),

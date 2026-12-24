@@ -53,7 +53,8 @@ describe('friendly fire on medics', () => {
     const at = { ...m.pos };
     const phase = w.ems!.phase;
     run(w, 3);
-    expect(m.pos).toEqual(at);
+    // A limp body rolls a little where it lands (Dec 23); nobody walks it off.
+    expect(Math.hypot(m.pos.x - at.x, m.pos.z - at.z)).toBeLessThan(2.5);
     expect(w.ems!.phase).toBe(phase);
     expect(w.frames.at(-1)!.ems!.medics[0]!.down).toBe(true);
     expect(w.events.some((e) => e.type === 'radio' && /By police/.test(e.text))).toBe(true);

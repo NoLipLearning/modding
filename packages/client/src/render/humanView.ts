@@ -1,20 +1,28 @@
 import type { Feet } from './sculpt/palette';
 import { copyHoles, isCloth, mendCloth, pierce } from './clothHoles';
 import { stumpMesh } from './stump';
-import { createCarry, type Carry } from './carryKit';
+import { NO_BODY, type BodyFit } from './bodyFit';
+import { createCarry, inFist, penInLeft, type Carry, type WornOn } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
-import { buildItem } from './itemModels';
 import * as THREE from 'three';
 import { groundY } from './terrain';
 import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
-import { BODY_SCALE, hipHeight, RIG, type Joint, type JointName, type Skeleton, type Face } from '@ci/sim';
+import {
+  BODY_SCALE,
+  CAR_ROOF,
+  hipHeight,
+  RIG,
+  type Joint,
+  type JointName,
+  type Skeleton,
+  type Face,
+} from '@ci/sim';
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
 import { toonUnique } from './style';
 import { chunkOf, variantFor } from './sculpt/body';
-import { hatFit } from './sculpt/bigHead';
-import { addWear, type Wear } from './outfitKit';
+import { addWear, hatSize, shapeHat, type Wear } from './outfitKit';
 import { viewerNear, createFaceRig, liveFaces, type FaceRig } from './faceRig';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
@@ -29,7 +37,9 @@ const _torn = new THREE.Vector3();
 const _tornB = new THREE.Vector3();
 import { createLife, type LifeInput } from './life';
 import { armClear, clearArms } from './armClear';
-import { createPersonHands, type HandUse } from './personHands';
+import { createFold } from './foldArms';
+import { HELD_AT, HELD_SIZE } from './grips';
+import { createPersonHands, FEM, type HandUse } from './personHands';
 import { createBodyActing } from './bodyActing';
 import { createSteps, SHIN } from './steps';
 
@@ -53,6 +63,8 @@ export type HumanColors = {
   bare?: boolean;
   /** What the call has put on each foot (see `carry.wear`). */
   feet?: Feet;
+  /** A strap round the head (see `carry.wear`): it presses the hair like a hat does. */
+  strapped?: boolean;
   /** Man or woman (missing: a man). */
   sex?: Sex;
   /** Seen through the powder: a big head (sculpt/bigHead.ts). */
@@ -125,6 +137,8 @@ export type HumanView = {
   colorAt(pivot: JointName, local: THREE.Vector3Like): number | null;
   /** The K9 got him by the pants (the sim's `Driver.pantsDown`): they are round his ankles, underwear showing. */
   setPants(down: boolean): void;
+  /** The body to lay something worn on, in a joint's space (see bodyFit.ts). */
+  fitOf(on: WornOn): BodyFit;
   /** The colours the body is dressed in now. */
   look(): HumanColors;
   /** Shows a mood on the face (plan C9); undefined or 'calm' leaves the painted face alone. */
@@ -137,6 +151,8 @@ export type HumanView = {
     more?: {
       speaking?: import('../audio/mouthTrack').Speaking;
       shock?: boolean;
+      /** Pepper spray in their eyes. */
+      blind?: boolean;
       gaze?: { x: number; z: number; y?: number } | null;
     },
   ): void;
@@ -149,6 +165,8 @@ export type HumanView = {
   carry: Carry;
   /** Call once per rendered frame after posing, with the sim (or replay) time. */
   update(t: number): void;
+  /** Sits them low enough in a car that nothing on their head meets the roof, and lets them up once out of it. */
+  fitRoof(t: number, inCar: boolean): void;
 };
 
 /** Joints with a pivot group (feet are part of the knee group). */
@@ -193,7 +211,7 @@ const FALL_S = 0.12;
 const RISE_S = 0.4;
 
 /** Sim joints store R row-major with the joint's axes as columns. */
-function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
+export function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
   const R = j.R;
   return out.set(R[0], R[1], R[2], j.p.x, R[3], R[4], R[5], j.p.y, R[6], R[7], R[8], j.p.z, 0, 0, 0, 1);
 }
@@ -203,12 +221,17 @@ function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
  * Faces +z at yaw 0; left side is +x.
  */
 let made = 0;
+/** How far anyone in a car seat tips their head and back, forward or back (radians). */
+const NOD = 0.4;
+/** From where a car stands to the underside of its roof, less a finger's width. */
+export const HEADROOM = CAR_ROOF - 0.07 - 0.015;
 
 export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanView {
   const life = createLife(++made * 7919);
   const acting = createBodyActing(made);
   const steps = createSteps();
   const around = armClear();
+  const fold = createFold();
   let colors = c;
   let variant = variantFor(c);
   const root = new THREE.Group();
@@ -229,6 +252,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const neck = group(spine, 0, RIG.neckY, 0);
   // Hats, glasses and hair details were made for the small head: they ride a group the head's size.
   const headMount = group(neck, 0, 0, 0);
+  /** For what a call straps round the head: the size of hat this one takes. */
+  const browMount = group(headMount, 0, 0, 0);
   const arm = (side: number) => {
     const sh = group(spine, side * RIG.shoulderX, RIG.shoulderY, 0);
     const el = group(sh, 0, -RIG.upperArm, 0);
@@ -281,15 +306,14 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const fitHead = () => {
     const big = variantFor(colors).big;
     const k = chunkOf('neck', big);
-    const fit = big ? hatFit(big) : null;
     headMount.scale.set(k[0], k[1], k[0]);
+    const size = hatSize(variantFor(colors).hair);
+    browMount.scale.set(size, 1, size);
     for (const l of wear.loose) {
       const g = l.obj;
       if (g.parent !== l.home) continue;
-      if (fit && l.what === 'hat') {
-        g.scale.set(fit.wide, 1, Math.max(fit.wide, fit.deep));
-        g.position.set(0, 0.2 * (fit.tall - 1), 0);
-      } else if (fit) {
+      if (l.what === 'hat') shapeHat(g, big);
+      else if (big) {
         g.scale.set(1.12, 1.12, 1.3);
         g.position.set(0, -0.02, 0.012);
       } else {
@@ -319,6 +343,33 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     digs.push({ pivot, x: flat.x / w, y: flat.y / h, z: flat.z / w, r: radius, seed });
     sculpt.carve(pivot, at, radius, seed, later);
     if (pivot === 'handL' || pivot === 'handR') fingers.wound(pivot === 'handL' ? 'L' : 'R');
+  };
+  /** How far they are let down into a car's seat, and when that was last looked at. */
+  let sunk = 0;
+  let sunkAt = 0;
+  let crowned: { of: THREE.BufferGeometry; hat: boolean; r: number } | null = null;
+  /** The highest anything on the head gets above the neck joint, however far they nod (`NOD`) either way. */
+  const crown = (): number => {
+    const of = sculpt.head.geometry;
+    const hats = wear.loose.filter((l) => l.what === 'hat' && l.obj.parent === l.home).map((l) => l.obj);
+    if (crowned?.of === of && crowned.hat === !!hats.length) return crowned.r;
+    root.updateMatrixWorld(true);
+    const back = neck.matrixWorld.clone().invert();
+    const p = new THREE.Vector3();
+    let r = 0;
+    for (const o of [sculpt.head, ...hats])
+      o.traverse((x) => {
+        const at = (x as THREE.Mesh).isMesh ? (x as THREE.Mesh).geometry.attributes.position : undefined;
+        if (!at) return;
+        const to = back.clone().multiply(x.matrixWorld);
+        for (let i = 0; i < at.count; i++) {
+          p.fromBufferAttribute(at, i).applyMatrix4(to);
+          const lean = Math.atan2(Math.abs(p.z), p.y);
+          r = Math.max(r, Math.hypot(p.y, p.z) * Math.cos(Math.max(0, lean - NOD)));
+        }
+      });
+    crowned = { of, hat: !!hats.length, r };
+    return r;
   };
   const digs: { pivot: JointName; x: number; y: number; z: number; r: number; seed: number }[] = [];
 
@@ -430,8 +481,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   /** Whether anybody asked for a face since the last picture; if not, the body gets on with its own. */
   let asked = false;
   // Held things sit in the middle of the big mitt, a size up so they are not lost in it.
-  const held = group(R.hand, 0, -0.1, 0.02);
-  held.scale.setScalar(1.4);
+  const held = group(R.hand, ...HELD_AT);
+  held.scale.setScalar(HELD_SIZE);
   const gun = group(held, 0, 0, 0);
   // A size up again: a normal pistol vanishes against the goofy mitts.
   gun.scale.setScalar(1.5);
@@ -449,47 +500,54 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const tools = createMateTools(gun);
   gun.visible = false;
   const knife = group(held, 0, 0, 0);
-  // The chunky item models, turned to the fist: the knife points down out of the hand, the phone
-  // stands upright with its screen toward the viewer.
-  const knifeModel = buildItem('knife', false);
-  knifeModel.quaternion.setFromRotationMatrix(
-    new THREE.Matrix4().makeBasis(
-      new THREE.Vector3(0, -1, 0),
-      new THREE.Vector3(1, 0, 0),
-      new THREE.Vector3(0, 0, 1),
-    ),
-  );
-  knifeModel.position.set(0, -0.015, 0.03);
-  knife.add(knifeModel);
+  const handSize = () => (colors.sex === 'f' && !colors.vest ? FEM : 1);
+  knife.add(inFist('knife', handSize())!);
   knife.visible = false;
+  /** How far a spot is outside the trunk and the neck, standing straight: what worn things lie on. */
+  const fitOf = (on: WornOn): BodyFit => {
+    const up = on === 'spine' ? 0 : on === 'hips' ? RIG.spineY : on === 'neck' ? -RIG.neckY : null;
+    if (up === null) return NO_BODY;
+    return {
+      depth: ({ x, y, z }) =>
+        Math.min(
+          sculpt.depth('spine', { x, y: y - up, z }),
+          sculpt.depth('hips', { x, y: y - up + RIG.spineY, z }),
+          sculpt.depth('neck', { x, y: y - up - RIG.neckY, z }),
+        ),
+    };
+  };
   const carry = createCarry(
     held,
-    { spine, neck, hips, footL: LL.knee, footR: RL.knee, handL: L.hand },
-    (feet) => {
-      colors = { ...colors, feet };
+    { spine, neck, head: browMount, hips, footL: LL.knee, footR: RL.knee, handL: L.hand },
+    (feet, strapped) => {
+      colors = { ...colors, feet, strapped: strapped || undefined };
       remake();
     },
+    fitOf,
+    handSize,
   );
+  // Whether their phone is out: the model itself is the carry's, so it comes and goes like everything else.
   const phone = group(held, 0, 0, 0);
-  const phoneModel = buildItem('phone', false);
-  phoneModel.quaternion.setFromRotationMatrix(
-    new THREE.Matrix4().makeBasis(
-      new THREE.Vector3(0, 1, 0),
-      new THREE.Vector3(0, 0, 1),
-      new THREE.Vector3(1, 0, 0),
-    ),
-  );
-  phoneModel.position.set(0, -0.08, 0.035);
-  phone.add(phoneModel);
   phone.visible = false;
+  let pen: THREE.Group | null = null;
 
   /** Corners of a small thing in the hand (a phone, a glass), in the hand's space: they stay out of the face too. */
   let propKey = '';
   let propPoints: THREE.Vector3[] = [];
+  /**
+   * Things that needn't keep out of the face: a weapon, and a phone that is meant to be against the ear.
+   * On its way down from there too, or the arm is pushed round behind the head.
+   */
+  let atEar = -Infinity;
+  const apart = (t: number) => {
+    if (carry.kind() === 'phoneEar' || carry.kind() === 'foodBagArm') atEar = t;
+    return gun.visible || knife.visible || Math.abs(t - atEar) < 0.8;
+  };
   const propCorners = (): THREE.Vector3[] => {
-    const key = phone.visible ? 'phone' : (carry.kind() ?? '');
+    const key = carry.kind() ?? '';
     if (key === propKey) return propPoints;
-    propKey = key;
+    // Still on its way into the hand: its size isn't its own yet.
+    if (carry.settled()) propKey = key;
     propPoints = [];
     held.updateMatrix();
     const box = new THREE.Box3();
@@ -624,6 +682,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     if (nextWear !== wearing && !flying.length) rewear();
     fitTrunk();
     fitHead();
+    carry.refit();
     if (lostNow.length) applyLost();
     face.sync();
     rig?.dress(true);
@@ -746,6 +805,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     sculptShown() {
       return !(character && wantCharacter);
     },
+    fitOf,
     look() {
       return colors;
     },
@@ -828,7 +888,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       variant = variantFor(colors);
       const nextShape = shapeKey(colors);
       const nextWear = wearKey(colors);
-      if (nextShape !== shape) {
+      const reshaped = nextShape !== shape;
+      if (reshaped) {
         digs.length = 0;
         reshape();
         shape = nextShape;
@@ -845,6 +906,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (nextWear !== wearing || flying.length) rewear();
       fitTrunk();
       fitHead();
+      if (reshaped) carry.refit();
       rig?.dress(true);
     },
     knockOff(t, dx, dz, what = 'hat') {
@@ -870,6 +932,15 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       wantCharacter = on;
       showCharacter();
     },
+    fitRoof(t, inCar) {
+      const dt = t - sunkAt;
+      sunkAt = t;
+      if (inCar) {
+        const top = neck.getWorldPosition(new THREE.Vector3()).y + crown() * BODY_SCALE;
+        sunk = Math.max(0, top - root.position.y - HEADROOM);
+      } else if (sunk) sunk = dt < 0 || dt > 0.5 ? 0 : Math.max(0, sunk - dt * 0.4);
+      root.position.y -= sunk;
+    },
     update(t) {
       clock = t;
       // A stump rides the joint it replaced (ragdolls move the joints about).
@@ -881,7 +952,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         }
       sculpt.update(t);
       const mine = !(character && wantCharacter);
-      const hold = gun.visible ? 'gun' : knife.visible ? 'knife' : phone.visible ? 'phone' : carry.kind();
+      carry.phone(phone.visible);
+      const hold = gun.visible ? 'gun' : knife.visible ? 'knife' : carry.kind();
       fingers.step(
         t,
         mine && viewerNear(root.position),
@@ -923,6 +995,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       }
       life.reset();
       doing = undefined;
+      if (pen) pen.visible = false;
       acting.reset();
       free = true;
       ragdoll = true;
@@ -952,7 +1025,12 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       live = f.t;
       this.applyPose(life.apply(a, f));
       live = null;
-      doing = f.fingers;
+      // A taser undoes crossed arms.
+      const folded = f.tased === undefined ? f.folded : undefined;
+      const signing = folded === 'signing';
+      doing = signing ? ['write', null] : f.fingers;
+      if (signing && !pen) L.hand.add((pen = penInLeft(handSize())));
+      if (pen) pen.visible = signing;
       const stand = () => {
         const roll = hips.rotation.z;
         steps.apply(root, hips, legs, life.gait);
@@ -965,7 +1043,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         settle(f.t);
       };
       const clear = () => {
-        clearArms(pivots, variant, gun.visible || knife.visible ? [] : propCorners(), around, f.t);
+        fold.apply([L, R], folded, [!!f.fingers?.[0], !!f.fingers?.[1]], f.t);
+        clearArms(pivots, variant, apart(f.t) ? [] : propCorners(), around, f.t);
       };
       steps.pose(hips, legs);
       if (!f.acting) {

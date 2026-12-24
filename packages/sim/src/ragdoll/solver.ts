@@ -1,6 +1,8 @@
+import { landed } from './tase';
 import type { Aabb2, Box } from '@ci/shared';
 import { BODY_SCALE } from '../skeleton';
 import type { Rng } from '../rng';
+import { meetCars, type CarSolid } from './carSolid';
 import {
   CONSTRAINTS,
   ITERATIONS,
@@ -17,15 +19,93 @@ const GROUND_FRICTION = 0.35;
 const BOX_FRICTION = 0.25;
 /** Max push-out per substep, so deep overlaps ease out instead of exploding. */
 const MAX_PUSH = 0.03;
-/** A tased body is on the ground by now (s): it needs less work to stay rigid. */
-const LANDED = 1.8;
 const SLEEP_MOVE = 0.002;
+/** In cuffs: the arms keep pulling a little, so he counts as still sooner. */
+const SLEEP_MOVE_CUFFED = 0.006;
 const SLEEP_TIME = 0.5;
+/**
+ * Slower than this (m a tick) is not a fall or a roll any more. The joints can keep pushing a body along the
+ * ground at a crawl for good (a cuffed man on his side slid 12 cm a second), so that counts as rest, only slower.
+ */
+const CREEP = 0.006;
 const NEARBY = 4;
 /** Muscle drive: how quickly a particle heads for its target (s), its top speed (m/s), and pull per substep. */
 const DRIVE_TAU = 0.18;
 const DRIVE_MAX = 2.4;
 const DRIVE_GAIN = 0.3;
+
+/** The parts of a stiff body that keep their shape; the arms only have their own joints locked. */
+export const RIGID = [
+  P.head,
+  P.neck,
+  P.pelvis,
+  P.shoulderL,
+  P.shoulderR,
+  P.kneeL,
+  P.kneeR,
+  P.footL,
+  P.footR,
+] as const;
+/** How much of the way back to its shape a stiff body goes each time: the rest is the shaking. */
+const HOLD = 0.3;
+
+/**
+ * Keeps a locked body in the shape it locked in (`shape`: where each of `RIGID` was, from their middle), turned
+ * whichever way it has fallen by now (`turn`, a quaternion, kept from one step to the next). Distances alone
+ * don't do it: a straight leg folds at the knee without any of them changing much. Shape matching after
+ * Müller et al.: it adds no push and no spin of its own, so it can't throw anybody anywhere.
+ */
+function holdShape(pos: Float64Array, shape: readonly number[], turn: number[]): void {
+  const mid = [0, 0, 0];
+  for (const i of RIGID) for (let x = 0; x < 3; x++) mid[x]! += pos[i * 3 + x]! / RIGID.length;
+  // Column k of `a`: the sum of where each part is times how far along axis k it started.
+  const a = [0, 1, 2].map((k) =>
+    [0, 1, 2].map((x) =>
+      RIGID.reduce<number>((sum, i, n) => sum + (pos[i * 3 + x]! - mid[x]!) * shape[n * 3 + k]!, 0),
+    ),
+  );
+  let r = axes(turn);
+  for (let n = 0; n < 3; n++) {
+    const w = [0, 0, 0];
+    let along = 0;
+    for (let k = 0; k < 3; k++) {
+      const [u, v] = [r[k]!, a[k]!];
+      w[0]! += u[1]! * v[2]! - u[2]! * v[1]!;
+      w[1]! += u[2]! * v[0]! - u[0]! * v[2]!;
+      w[2]! += u[0]! * v[1]! - u[1]! * v[0]!;
+      along += u[0]! * v[0]! + u[1]! * v[1]! + u[2]! * v[2]!;
+    }
+    // A small turn by half of w: (w / 2, 1) times the old one, made one long again.
+    const [x, y, z] = w.map((v) => v / (Math.abs(along) + 1e-9) / 2) as [number, number, number];
+    const [qx, qy, qz, qw] = turn as [number, number, number, number];
+    const q = [
+      qx + x * qw + y * qz - z * qy,
+      qy + y * qw + z * qx - x * qz,
+      qz + z * qw + x * qy - y * qx,
+      qw - x * qx - y * qy - z * qz,
+    ];
+    const l = Math.hypot(...q);
+    for (let j = 0; j < 4; j++) turn[j] = q[j]! / l;
+    r = axes(turn);
+  }
+  RIGID.forEach((i, n) => {
+    for (let x = 0; x < 3; x++) {
+      const want =
+        mid[x]! + r[0]![x]! * shape[n * 3]! + r[1]![x]! * shape[n * 3 + 1]! + r[2]![x]! * shape[n * 3 + 2]!;
+      pos[i * 3 + x]! += (want - pos[i * 3 + x]!) * HOLD;
+    }
+  });
+}
+
+/** Where a turn puts the three axes. */
+const axes = (q: readonly number[]): number[][] => {
+  const [X, Y, Z, W] = q as [number, number, number, number];
+  return [
+    [1 - 2 * (Y * Y + Z * Z), 2 * (X * Y + W * Z), 2 * (X * Z - W * Y)],
+    [2 * (X * Y - W * Z), 1 - 2 * (X * X + Z * Z), 2 * (Y * Z + W * X)],
+    [2 * (X * Z + W * Y), 2 * (Y * Z - W * X), 1 - 2 * (X * X + Y * Y)],
+  ];
+};
 
 /** Height of the ground at a point, for a level with hills. Left out: flat at 0. */
 export type GroundHeight = (x: number, z: number) => number;
@@ -307,6 +387,8 @@ const KNEE_TWIST_TAN = Math.tan((40 * Math.PI) / 180);
 /** Wrists chained together, about this far apart (m), and at most this far from the hips. */
 const CUFF_GAP = 0.08 * BODY_SCALE;
 const CUFF_REACH = 0.23 * BODY_SCALE;
+/** How far behind the hips the hands are held (m). */
+const CUFF_BEHIND = 0.1 * BODY_SCALE;
 /** Share of the slack taken up per solver pass, so the chain draws the wrists in instead of snapping. */
 const CUFF_TAKE = 0.1;
 
@@ -326,7 +408,42 @@ function handsBehind(rd: Ragdoll): void {
   for (const h of [P.handL, P.handR]) {
     const far = particleGap(p, h, P.pelvis);
     if (far > CUFF_REACH) solveDistance(p, h, P.pelvis, far - (far - CUFF_REACH) * CUFF_TAKE);
+    keepBehind(p, h);
   }
+}
+
+/**
+ * A cuffed hand stays on the back side of the body, whichever way he fell. The hips and the neck make a flat
+ * sheet, and the push on the hand is shared out over those three at the very spot the hand is over, so it is
+ * an equal and opposite pair along one line: it can't move or spin the body as a whole.
+ */
+function keepBehind(p: Float64Array, hand: number): void {
+  const at = (i: number): number[] => [p[i * 3]!, p[i * 3 + 1]!, p[i * 3 + 2]!];
+  const [L, R, N, H] = [at(P.hipL), at(P.hipR), at(P.neck), at(hand)];
+  const u = [0, 1, 2].map((k) => L[k]! - R[k]!);
+  const v = [0, 1, 2].map((k) => N[k]! - R[k]!);
+  const d = [0, 1, 2].map((k) => H[k]! - R[k]!);
+  // Out of the front of him: across the hips, then up the spine.
+  const n = [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!];
+  const l = Math.hypot(n[0]!, n[1]!, n[2]!);
+  // On his back the ground holds them in place already, and pushing them into it would never come to rest.
+  if (l < 1e-6 || n[1]! / l > -0.2) return;
+  const dot = (a: number[], b: number[]): number => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
+  const front = dot(d, n) / l + CUFF_BEHIND;
+  if (front <= 0) return;
+  const [uu, uv, vv, du, dv] = [dot(u, u), dot(u, v), dot(v, v), dot(d, u), dot(d, v)];
+  const wL = (vv * du - uv * dv) / (l * l);
+  const wN = (uu * dv - uv * du) / (l * l);
+  const wR = 1 - wL - wN;
+  const push = (front * CUFF_TAKE) / (1 + wL * wL + wN * wN + wR * wR) / l;
+  for (const [i, w] of [
+    [hand, -1],
+    [P.hipL, wL],
+    [P.hipR, wR],
+    [P.neck, wN],
+  ] as const)
+    // prettier-ignore
+    for (let k = 0; k < 3; k++) p[i * 3 + k]! += n[k]! * push * w;
 }
 
 /**
@@ -405,6 +522,52 @@ function contactResponse(rd: Ragdoll, contact: Uint8Array): void {
   }
 }
 
+/**
+ * A pose has its soles on the road, but the joints of a limp body are balls that reach a little below it. Left
+ * to `collide`, the road shoves them out in one substep and the whole body hops a foot into the air. So a new
+ * body is set down on the road first, all of it at once, without giving it any speed.
+ */
+function standOn(rd: Ragdoll, ground?: GroundHeight): void {
+  rd.stood = true;
+  const { pos, prev, lastTick } = rd;
+  let sunk = 0;
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const o = i * 3;
+    const floor = (ground ? ground(pos[o]!, pos[o + 2]!) : 0) + PARTICLE_RADIUS[i]!;
+    sunk = Math.max(sunk, floor - pos[o + 1]!);
+  }
+  for (const a of [pos, prev, lastTick]) for (let o = 1; o < a.length; o += 3) a[o] = a[o]! + sunk;
+}
+
+/** The middle of the body, seen from above. */
+function middle(rd: Ragdoll): [number, number] {
+  let [x, z] = [0, 0];
+  const n = rd.pos.length / 3;
+  for (let o = 0; o < rd.pos.length; o += 3) {
+    x += rd.pos[o]! / n;
+    z += rd.pos[o + 2]! / n;
+  }
+  return [x, z];
+}
+
+/** Faster than this (m a tick) is no creeping: a car or a boot has him, and he goes where it sends him. */
+const SHOVED = 0.03;
+
+/** Nobody can creep along the ground on the pull of his own cuffed arms: his middle stays where it was. */
+function holdPlace(rd: Ragdoll, from: [number, number]): void {
+  const now = middle(rd);
+  if (Math.hypot(now[0] - from[0], now[1] - from[1]) > SHOVED) return;
+  for (let o = 0; o < rd.pos.length; o += 3)
+    for (const [k, i] of [
+      [0, 0],
+      [2, 1],
+    ] as const) {
+      // prettier-ignore
+      rd.pos[o + k]! -= now[i] - from[i];
+      rd.prev[o + k]! -= now[i] - from[i];
+    }
+}
+
 /** Advances the ragdoll by one tick `dt` at sim time `t` (substeps, constraints, collisions, sleep). */
 export function stepRagdoll(
   rd: Ragdoll,
@@ -414,8 +577,13 @@ export function stepRagdoll(
   bounds: Aabb2,
   _rng: Rng,
   ground?: GroundHeight,
+  cars?: readonly CarSolid[],
+  inPlace = false,
 ): void {
   if (rd.sleeping) return;
+  if (!rd.stood) standOn(rd, ground);
+  if (rd.onCar !== undefined) rd.onCar++;
+  const from = inPlace ? middle(rd) : null;
   const { pos, prev, style } = rd;
   const h = dt / SUBSTEPS;
   const px = pos[P.pelvis * 3]!,
@@ -468,13 +636,15 @@ export function stepRagdoll(
     budget.fill(MAX_PUSH);
     contact.fill(0);
     // A rigid (tased) body needs more solver passes to hold its shape exactly while it falls.
-    const iterations = stiff ? ITERATIONS * (rd.tased && t > rd.tased.at + LANDED ? 2 : 4) : ITERATIONS;
+    const iterations = stiff ? ITERATIONS * (rd.tased && landed(rd.tased, t) ? 2 : 4) : ITERATIONS;
     for (let it = 0; it < iterations; it++) {
       solveConstraints(rd, stiff, contact);
+      if (stiff && rd.tased?.shape && it % 2 === 0) holdShape(pos, rd.tased.shape, rd.tased.turn);
       if (rd.handsBehind) handsBehind(rd);
       collide(rd, boxes, bounds, budget, contact, ground);
     }
     contactResponse(rd, contact);
+    if (cars?.length) meetCars(rd, cars, s);
     // Constraints and collisions can also add speed; keep every particle under the style's cap.
     for (let o = 0; o < pos.length; o += 3) {
       const vx = pos[o]! - prev[o]!,
@@ -489,6 +659,7 @@ export function stepRagdoll(
       }
     }
   }
+  if (from) holdPlace(rd, from);
   let moved = 0;
   for (let o = 0; o < pos.length; o += 3)
     moved = Math.max(
@@ -500,7 +671,9 @@ export function stepRagdoll(
       ),
     );
   rd.lastTick.set(pos);
-  rd.calmTime = moved < SLEEP_MOVE && !stiff && !drive ? rd.calmTime + dt : 0;
+  const still = rd.handsBehind ? SLEEP_MOVE_CUFFED : SLEEP_MOVE;
+  rd.calmTime =
+    moved < Math.max(still, CREEP) && !stiff && !drive ? rd.calmTime + (moved < still ? dt : dt / 3) : 0;
   if (rd.calmTime >= SLEEP_TIME) {
     rd.sleeping = true;
     rd.settledOnce = true;

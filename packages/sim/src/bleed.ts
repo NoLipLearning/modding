@@ -1,5 +1,8 @@
 import type { Zone } from '@ci/shared';
 import { allSuspects } from './suspects';
+import type { Blow, Weapon } from './bodies';
+import { onFoot } from './carHit';
+import { K9_TAG } from './k9Hurt';
 import type { Driver, World } from './types';
 
 /**
@@ -33,6 +36,8 @@ export const DRIP_EVERY = 1.1;
 export const DRIP_MIN = 0.35;
 /** A trail stops being added to after this many drops (the picture keeps a limited number anyway). */
 export const DRIP_LIMIT = 400;
+/** Everybody else leaves a shorter one. */
+const OTHER_DRIPS = 120;
 
 /** Metres between drops at this bleed rate. */
 export const dripSpacing = (bleed: number): number => Math.max(DRIP_MIN, DRIP_EVERY / Math.max(0.4, bleed));
@@ -41,6 +46,38 @@ export const dripSpacing = (bleed: number): number => Math.max(DRIP_MIN, DRIP_EV
 export function noteWound(d: Driver, zone: Zone, part: number | undefined, damage: number): void {
   if (part !== undefined && part >= 0 && part < d.wounds.length) d.wounds[part] = d.wounds[part]! + damage;
   d.bleed = Math.min(BLEED_MAX, d.bleed + BLEED_PER_WOUND[zone]);
+}
+
+/** Somebody who is not a suspect, losing blood: how fast, where the last drop fell, and how many so far. */
+export type Bleeding = { rate: number; n: number; at?: { x: number; z: number } };
+
+/**
+ * Does somebody who is not a suspect get to their feet again after this? From everything but a round, always.
+ * From a first pistol round in an arm or a leg too: they lie there a moment, then limp off, bleeding.
+ */
+export function getsUp(
+  world: World,
+  id: string,
+  zone: Zone,
+  weapon: Weapon,
+  dead: boolean,
+  blow?: Blow,
+): boolean {
+  if (dead) return false;
+  if (weapon !== 'pistol') return true;
+  if (world.horde || world.bleeds?.[id]) return false;
+  return (zone === 'leg' || zone === 'arm') && (blow?.weapon ?? 'pistol') === 'pistol';
+}
+
+/** Records a round in somebody who is not a suspect: they bleed, and a leg is a leg they limp on. */
+export function noteRound(world: World, id: string, zone: Zone, part?: number): void {
+  const b = ((world.bleeds ??= {})[id] ??= { rate: 0, n: 0 });
+  b.rate = Math.min(BLEED_MAX, b.rate + BLEED_PER_WOUND[zone]);
+  if (zone !== 'leg') return;
+  const leg = part !== undefined && part >= 9 ? 'R' : 'L';
+  const c = world.civilians.find((x) => x.id === id);
+  if (c) c.sore = leg;
+  else (world.limps ??= {})[id] = { leg, until: world.t + 1e6 };
 }
 
 /** A cheap fixed scatter so the drops do not fall in a ruled line. */
@@ -58,13 +95,45 @@ export function updateBleed(world: World): void {
     if (moved < dripSpacing(d.bleed)) return;
     d.dripAt = { x: d.pos.x, z: d.pos.z };
     d.drips += 1;
-    world.events.push({
-      t: world.t,
-      type: 'drip',
-      pos: { x: d.pos.x + scatter(d.drips, 1) * 0.3, y: 0, z: d.pos.z + scatter(d.drips, 2) * 0.3 },
-      size: 0.04 + 0.02 * Math.min(3, d.bleed) + (scatter(d.drips, 3) + 0.5) * 0.03,
-      n: d.drips,
-      ...(si ? { si } : {}),
-    });
+    drip(world, d.pos, d.bleed, d.drips, si ? { si } : {});
   });
+  bleedOthers(world);
+}
+
+function drip(world: World, pos: { x: number; z: number }, bleed: number, n: number, tag: object): void {
+  world.events.push({
+    t: world.t,
+    type: 'drip',
+    pos: { x: pos.x + scatter(n, 1) * 0.3, y: 0, z: pos.z + scatter(n, 2) * 0.3 },
+    size: 0.04 + 0.02 * Math.min(3, bleed) + (scatter(n, 3) + 0.5) * 0.03,
+    n,
+    ...tag,
+  });
+}
+
+/** The same trail behind everybody else who is hurt and on their feet: officers and the dog included. */
+function bleedOthers(world: World): void {
+  const officers = world.officers.some((o) => (o.wound?.bleed ?? 0) > 0);
+  const lame = world.k9?.lame ?? 0;
+  if (!world.bleeds && !officers && !lame) return;
+  const step = (id: string, pos: { x: number; z: number }, rate: number): void => {
+    const b = ((world.bleeds ??= {})[id] ??= { rate, n: 0 });
+    b.rate = rate;
+    if (rate <= 0 || b.n >= OTHER_DRIPS) return;
+    // The first one falls where they stand; after that, as far apart as they bleed slowly.
+    const moved = b.at ? Math.hypot(pos.x - b.at.x, pos.z - b.at.z) : dripSpacing(rate);
+    if (moved < dripSpacing(rate)) return;
+    b.at = { x: pos.x, z: pos.z };
+    // Not a jump from one place to another.
+    if (moved > 3) return;
+    b.n += 1;
+    drip(world, pos, rate, b.n, {});
+  };
+  for (const p of onFoot(world))
+    if (p.kind === 'officer') {
+      const bleed = world.officers[p.i]!.wound?.bleed ?? 0;
+      if (bleed > 0) step(p.id, p.pos, bleed);
+    } else if (p.kind !== 'suspect' && world.bleeds?.[p.id]) step(p.id, p.pos, world.bleeds[p.id]!.rate);
+  const k = world.k9;
+  if (k && lame && !k.down) step(K9_TAG, k.dog.pos, 0.6 * lame);
 }

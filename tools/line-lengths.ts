@@ -8,10 +8,16 @@
  * voice to the same talking level (LEVEL_DB), so nothing is cut from the files themselves. Run this after
  * every voice run. A line with no clip gets an estimate from its word count at run time.
  *
+ * Loudness is measured the way broadcasters do (ITU-R BS.1770's weighting, so a deep voice and a thin one
+ * that measure the same also sound the same), and everybody is brought to one level. A shout is not left
+ * louder here: which lines are shouts, and how much they stand out, is worked out from the words when they
+ * are played (`effort` in voiceTone.ts), so it is the same for every voice.
+ *
  * People's own voices (voice/cast/, content/voices/cast.json) get only a loudness table:
- *   packages/client/public/voice/castLevels.json   the gain that brings a soft take up to talking level
+ *   packages/client/public/voice/castLevels.json   the gain that brings a take to talking level
  *   npm run line-lengths -- --cast     writes just that one
  *
+ *   npm run line-lengths -- --levels   checks a few takes of every voice: is anybody louder or softer than the rest?
  *   npm run line-lengths -- --check    reads the tables back and fails if a clip would be heard
  *                                      with more than a twentieth of a second of silence on it
  */
@@ -31,12 +37,14 @@ const PAD = 0.04;
 /** The most silence a clip may be heard with at either end. */
 const MAX_EDGE = 0.05;
 /**
- * How loud every voice talks (dB below full, the part with voice in it only). The officer's recordings sit at
- * -14.7, and the measured bodycam has the other person about 1 dB under. Dispatch goes through the shoulder
- * radio, which is louder by itself, so it goes in lower and comes out level with the officer.
+ * How loud every voice talks (weighted dB below full, the part with voice in it only): the same for everybody
+ * (Eric, Dec 23). Dispatch goes through the shoulder radio, which is louder by itself, so it goes in lower and
+ * comes out level with the rest.
  */
 const TALK_DB = -15.7;
-const LEVEL_DB: Record<string, number> = { officer: -14.7, dispatch: -22.6 };
+const LEVEL_DB: Record<string, number> = { dispatch: -28 };
+/** How far a take may be heard from that level. */
+const MAX_UNEVEN_DB = 1;
 /** Limits on that gain. The softest recordings (the narrator's, Kara next door's) need eleven to fifteen times. */
 const GAIN_MIN = 0.4;
 const GAIN_MAX = 16;
@@ -166,25 +174,105 @@ async function check(): Promise<void> {
     `${Object.keys(trim).length} clips checked: the most silence heard at either end is ${worst.toFixed(3)} s (limit ${MAX_EDGE} s).`,
   );
   if (none) console.log(`${none} clips are not in the table yet: run "npm run line-lengths".`);
-  if (bad || none) process.exit(1);
+  const uneven = await checkLevels(trim);
+  if (bad || none || uneven) process.exit(1);
+}
+
+/** A few takes of every voice with their gain on: how far from everybody else's level they are heard. */
+async function checkLevels(trim: Record<string, [number, number, number]>): Promise<number> {
+  const cast = JSON.parse(readFileSync(CAST_LEVELS, 'utf8')) as Record<string, number>;
+  const by: Record<string, { id: string; file: string; gain: number; want: number }[]> = {};
+  for (const [id, [, , gain]] of Object.entries(trim)) {
+    const voice = id.split('/')[0]!;
+    if (index[id])
+      (by[voice] ??= []).push({
+        id,
+        file: `${VOICE_DIR}/${index[id]}`,
+        gain,
+        want: LEVEL_DB[voice] ?? TALK_DB,
+      });
+  }
+  for (const [id, gain] of Object.entries(cast))
+    if (!id.includes('/reaction/'))
+      (by[`cast/${id.split('/')[0]}`] ??= []).push({
+        id,
+        file: `${VOICE_DIR}/cast/${id}.m4a`,
+        gain,
+        want: TALK_DB,
+      });
+  const some = Object.values(by).flatMap((t) =>
+    [0.1, 0.35, 0.6, 0.85].map((k) => t[Math.floor(k * t.length)]!),
+  );
+  let uneven = 0;
+  await each([...new Set(some)], async ({ id, file, gain, want }) => {
+    const heard = await voicedLevel(file);
+    if (!heard) return;
+    const off = heard.level + 20 * Math.log10(gain) - want;
+    // A take with one sharp peak can't be lifted all the way.
+    if (off > MAX_UNEVEN_DB || (off < -MAX_UNEVEN_DB && heard.peak * gain < 0.95)) {
+      uneven++;
+      console.log(`  ${id}: heard ${off.toFixed(1)} dB away from everybody else`);
+    }
+  });
+  console.log(`${Object.keys(by).length} voices checked for loudness: ${uneven} takes are uneven.`);
+  return uneven;
 }
 
 type Heard = { level: number; peak: number };
 
+const RATE = 16000;
+/** The two filters of BS.1770 at this sample rate: a lift of 4 dB from about 1.7 kHz up, and a cut below 38 Hz. */
+const WEIGHTING = (() => {
+  const at = (f: number) => Math.tan((Math.PI * f) / RATE);
+  let k = at(1681.974);
+  let q = 0.70718;
+  const high = 10 ** (4 / 20);
+  const mid = high ** 0.49967;
+  let a = 1 + k / q + k * k;
+  const shelf = [
+    (high + (mid * k) / q + k * k) / a,
+    (2 * (k * k - high)) / a,
+    (high - (mid * k) / q + k * k) / a,
+    (2 * (k * k - 1)) / a,
+    (1 - k / q + k * k) / a,
+  ];
+  k = at(38.135);
+  q = 0.50033;
+  a = 1 + k / q + k * k;
+  return [shelf, [1, -2, 1, (2 * (k * k - 1)) / a, (1 - k / q + k * k) / a]];
+})();
+/** The sound as the ear weighs it. */
+function weighted(x: Float32Array): Float32Array {
+  const y = new Float32Array(x);
+  for (const [b0, b1, b2, a1, a2] of WEIGHTING as [number, number, number, number, number][]) {
+    let z1 = 0;
+    let z2 = 0;
+    for (let i = 0; i < y.length; i++) {
+      const v = y[i]!;
+      const o = b0 * v + z1;
+      z1 = b1 * v - a1 * o + z2;
+      z2 = b2 * v - a2 * o;
+      y[i] = o;
+    }
+  }
+  return y;
+}
+
 /** The level of the voiced part of a clip (so a short word with a long tail isn't taken for a soft one) and its loudest moment. */
 async function voicedLevel(file: string): Promise<Heard | null> {
-  const run = await ffmpeg(['-v', 'error', '-i', file, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-']);
+  const run = await ffmpeg(['-v', 'error', '-i', file, '-f', 'f32le', '-ac', '1', '-ar', String(RATE), '-']);
   if (!run.ok || !run.out.length) return null;
   const x = new Float32Array(
     run.out.buffer.slice(run.out.byteOffset, run.out.byteOffset + (run.out.length & ~3)) as ArrayBuffer,
   );
+  const w = weighted(x);
   const frame = 800;
   const power: number[] = [];
   let peak = 0;
   for (let i = 0; i + frame <= x.length; i += frame) {
     let e = 0;
     for (let j = i; j < i + frame; j++) {
-      e += x[j]! * x[j]!;
+      e += w[j]! * w[j]!;
       peak = Math.max(peak, Math.abs(x[j]!));
     }
     power.push(e / frame);
@@ -199,20 +287,12 @@ async function voicedLevel(file: string): Promise<Heard | null> {
 const gainTo = (db: number, { level, peak }: Heard): number =>
   Math.min(10 ** ((db - level) / 20), Math.max(GAIN_FREE, Math.min(GAIN_MAX, 1 / peak)));
 
-/** A person needs this many takes before their usual level says anything. */
-const ENOUGH_TAKES = 5;
-
-/**
- * A soft take is brought all the way up. One louder than talk was probably meant, so it stays louder than the
- * person's others; but somebody whose takes are nearly all loud was only recorded loud, and all of them come
- * down together until their usual line is at talking level.
- */
+/** Every take goes to talking level, up or down. Screams with no words in them only ever go up. */
 async function castLevels(): Promise<void> {
   const cast = JSON.parse(readFileSync('content/voices/cast.json', 'utf8')) as {
     seconds: Record<string, number>;
   };
   const levels: Record<string, Heard> = {};
-  const by: Record<string, number[]> = {};
   let unreadable = 0;
   const ids = Object.keys(cast.seconds).sort();
   const takes = await each(ids, async (id) => {
@@ -228,16 +308,13 @@ async function castLevels(): Promise<void> {
     const { level } = heard;
     if (level < SILENT_DB) console.log(`  ${id}: there is no voice in this take, record it again.`);
     levels[id] = heard;
-    if (!id.includes('/reaction/')) (by[id.split('/')[0]!] ??= []).push(level);
   }
   const out: Record<string, number> = {};
   for (const [id, heard] of Object.entries(levels)) {
-    const mine = (by[id.split('/')[0]!] ?? []).sort((a, b) => a - b);
-    const usual = mine.length < ENOUGH_TAKES ? TALK_DB : mine[Math.floor(mine.length / 2)]!;
-    // Screams stay screams.
-    const down = id.includes('/reaction/') ? 0 : Math.max(0, usual - TALK_DB);
-    const gain = gainTo(Math.max(TALK_DB, heard.level - down), heard);
-    if (Math.abs(gain - 1) > 0.05) out[id] = round(gain);
+    const want = id.includes('/reaction/') ? Math.max(TALK_DB, heard.level) : TALK_DB;
+    const gain = Math.max(GAIN_MIN, gainTo(want, heard));
+    // Every take is in the table, so a test can tell when a new group of voices was never measured.
+    out[id] = round(gain);
   }
   writeFileSync(CAST_LEVELS, `${JSON.stringify(out, null, 0).replaceAll(',', ',\n')}\n`);
   console.log(
@@ -246,7 +323,12 @@ async function castLevels(): Promise<void> {
 }
 
 if (process.argv.includes('--check')) await check();
-else {
+else if (process.argv.includes('--levels')) {
+  const { clips } = JSON.parse(readFileSync(TRIM, 'utf8')) as {
+    clips: Record<string, [number, number, number]>;
+  };
+  if (await checkLevels(clips)) process.exit(1);
+} else {
   if (!process.argv.includes('--cast')) await build();
   await castLevels();
 }

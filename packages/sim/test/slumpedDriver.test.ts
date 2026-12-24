@@ -5,15 +5,16 @@ import houseJson from '../../../content/levels/house.json';
 import donutJson from '../../../content/levels/donut-shop.json';
 import motelJson from '../../../content/levels/motel-room.json';
 import lobbyJson from '../../../content/levels/station-lobby.json';
+import bankJson from '../../../content/levels/bank.json';
 import cartelJson from '../../../content/levels/cartel-yard.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import route9Json from '../../../content/levels/route9.json';
 import slumpedJson from '../../../content/incidents/slumped-driver.json';
 import { createWorld, pointAt, type DriverMode, type World } from '../src/index';
-import { heard, run, runUntil } from './helpers';
+import { answering, heard, run, runUntil } from './helpers';
 
 const cat = buildCatalog(
-  [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, cartelJson, hoodJson],
+  [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, bankJson, cartelJson, hoodJson],
   [slumpedJson],
 );
 const hood = cat.levels.neighborhood!;
@@ -66,14 +67,14 @@ describe('slumped driver', () => {
     run(w, 5);
     expect(w.driver.state).toBe('in_car');
     toDoor(w);
-    expect(runUntil(w, (x) => x.driver.state === 'standing', 200)).toBe(true);
+    expect(runUntil(w, (x) => x.driver.state === 'standing', 200, answering)).toBe(true);
     expect(w.driver.slump).toBeNull();
   });
 
   test('a startled driver wakes and reaches for a phone, not a weapon', () => {
     const w = world('fight');
     toDoor(w);
-    expect(runUntil(w, (x) => x.driver.phoneOut, 300)).toBe(true);
+    expect(runUntil(w, (x) => x.driver.phoneOut, 300, answering)).toBe(true);
     expect(w.driver.gunOut || w.driver.knifeOut).toBe(false);
   });
 });

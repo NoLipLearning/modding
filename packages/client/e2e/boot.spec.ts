@@ -50,15 +50,16 @@ test('the title screen leads to each screen, Esc comes back, and the developer m
   test.slow();
   await openGame(page);
   const nav = page.locator('#menu .home .navBtn:visible .nt');
-  await expect(nav).toHaveText(['Play', 'Real Calls', 'Case Board', 'Co-op', 'Career', 'Settings']);
-  await expect(page.locator('#dailyPanel')).toBeVisible();
+  await expect(nav).toHaveText(['Start shift', 'Pick a call', 'Co-op', 'Career', 'Settings']);
+  await expect(page.locator('#dailyStrip')).toBeVisible();
   await page.screenshot({ path: 'test-results/menu-home.png' });
   // Esc goes back one level: the side screens to their parent, the rest to the title screen.
-  const parent: Record<string, string> = { calls: 'shift', controls: 'settings', locker: 'personnel' };
+  const parent: Record<string, string> = { controls: 'settings', locker: 'personnel' };
   for (const s of [
     'calls',
     'real',
     'cases',
+    'training',
     'coop',
     'settings',
     'controls',
@@ -94,5 +95,27 @@ test('the title screen leads to each screen, Esc comes back, and the developer m
   expect(await page.evaluate(() => window.__ci.world().level.id)).toBe('neighborhood');
   await page.evaluate(() => window.__ci.toMenu());
   await expect(page.locator('#menu section[data-screen=dev]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("other officers' cameras play behind the menu, cut from one to the next, and stop for a call", async ({
+  page,
+  errors,
+}) => {
+  await page.goto('/?test=1&film=1');
+  const back = page.locator('#backdrop');
+  await expect(back).toBeVisible({ timeout: 60_000 });
+  await expect(back).toHaveAttribute('data-film', 'raccoons');
+  await expect(page.locator('#liveTag')).toContainText('Hatchery Lane');
+  // Skip to the end of the film: the next one cuts in.
+  await page.evaluate(() => {
+    const v = document.querySelector<HTMLVideoElement>('#backdrop video.on')!;
+    v.currentTime = v.duration - 0.2;
+  });
+  await expect(back).not.toHaveAttribute('data-film', 'raccoons', { timeout: 30_000 });
+  await expect(page.locator('#liveTag')).not.toContainText('Hatchery Lane');
+  await page.evaluate(() => window.__ci.start({ mission: 'traffic-stop' }));
+  await expect(back).toBeHidden();
+  expect(await page.locator('#backdrop video').evaluateAll((v) => v.every((x) => (x as HTMLVideoElement).paused))).toBe(true); // prettier-ignore
   expect(errors).toEqual([]);
 });

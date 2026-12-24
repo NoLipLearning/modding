@@ -21,6 +21,8 @@ export default defineConfig({
       'packages/sim/test/tenDollars.test.ts',
       // The raccoon flood: the whole talk, every way out of it, and that all of them can be shot.
       'packages/sim/test/raccoons.test.ts',
+      // The bank heist: every way through, the shootout only when it is time, and the held gun as a threat.
+      'packages/sim/test/bankHeist.test.ts',
       // Third Time Today: the whole day to a peaceful end, saying nothing at all, and every other way out.
       'packages/sim/test/thirdTime.test.ts',
       // Gestures on the words, and none on calls that don't ask for them.
@@ -32,11 +34,20 @@ export default defineConfig({
       'packages/sim/test/streetReactions.test.ts',
       'packages/sim/test/replayGrip.test.ts',
       'packages/client/test/heldGun.test.ts',
+      // Paused means still; calm heads stay put; things are in the fist; folded arms are folded.
+      'packages/client/test/loop.test.ts',
+      'packages/client/test/calmHead.test.ts',
+      'packages/client/test/holding.test.ts',
       // Water from a hose cuts holes in flames and smoke.
       'packages/client/test/waterCuts.test.ts',
       // Hands stay out of faces and never snap; nobody in a call wears anybody else's top.
       'packages/client/test/peopleHands.test.ts',
+      // Everyone's clothes have their seams and pockets, and wounds and blood still win over them.
+      'packages/client/test/clothes.test.ts',
       'packages/sim/test/wardrobe.test.ts',
+      // Hats fit over every hairdo and head, and straps, cords and bags lie on every body.
+      'packages/client/test/hatFit.test.ts',
+      'packages/client/test/roofFit.test.ts',
       // Feet stay where they are put, knees bend the right way, and nobody glides along on stiff legs.
       'packages/sim/test/gait.test.ts',
       // Hurt and panicking people lurch and twitch, and still get where they are going.
@@ -58,6 +69,9 @@ export default defineConfig({
       // Traffic stops, end to end.
       'packages/sim/test/stop.test.ts',
       'packages/sim/test/staysInCar.test.ts',
+      // Cars and people: thirty real hits in a row, and co-op players seeing the same fall.
+      'packages/sim/test/carHit.test.ts',
+      'packages/sim/test/officerDown.test.ts',
       // Horde.
       'packages/sim/test/horde.test.ts',
       'packages/sim/test/hordeFall.test.ts',

@@ -169,6 +169,7 @@ export function planLane(
   const probe = newCar('probe', anchor, 0);
   if (half) probe.half = half;
   const nose = half ? half.z - 2.4 : 0;
+  const big = !!half && nose > 1;
   const fits = (p: Vec3, yaw: number) => {
     probe.pos = { ...p };
     probe.yaw = yaw;
@@ -178,7 +179,13 @@ export function planLane(
   for (const yaw of yaws) {
     const fx = Math.sin(yaw);
     const fz = Math.cos(yaw);
-    for (const back of near ? (half ? [7, 9, 11, 14].map((b) => b + nose) : [5, 7, 9, 12]) : [8, 11, 14, 18])
+    for (const back of near
+      ? big
+        ? [7, 9, 11, 14].map((b) => b + nose)
+        : half
+          ? [5.5, 7, 9, 12]
+          : [5, 7, 9, 12]
+      : [8, 11, 14, 18])
       for (const side of [0, 2.5, -2.5, 4.5, -4.5]) {
         const stop = {
           x: anchor.x - fx * back + fz * side,
@@ -199,7 +206,7 @@ export function planLane(
         if (who.some((p) => segDist(p, start, stop) < 2.6)) continue;
         const score =
           Math.min(length, 55) * 0.1 -
-          Math.abs(back - (half ? 9 + nose : near ? 6 : 10)) * 0.3 -
+          Math.abs(back - (big ? 9 + nose : near ? 6 : 10)) * 0.3 -
           Math.abs(side) * 0.4 +
           (ay !== null && yaw === ay ? 3 : 0);
         if (!best || score > best.score) best = { start, stop, yaw, length, score };

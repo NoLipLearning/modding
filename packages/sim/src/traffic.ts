@@ -4,6 +4,8 @@ import { createRng, type Rng } from './rng';
 import { CAR_HALF, newCar } from './vehicle';
 import { pursuitYield } from './pursuit';
 import { CAR_SCARE_SPEED, noteNoise, reactStep } from './crowd';
+import { reeling } from './carHit';
+import { walkerId } from './raycast';
 import { lifeDisturbed, lifeStep } from './brain/life';
 import { DT, type Vehicle, type World } from './types';
 
@@ -479,14 +481,17 @@ function carComing(world: World, pos: XZ, move = true): 'dodge' | 'wait' | 'clea
     const rel = relative(car, pos);
     const ahead = v > 0 ? rel.ahead : -rel.ahead;
     // From the back bumper to where the car will be in about a second and a half.
-    const reach = CAR_HALF.z + 1.5 + Math.abs(v) * 1.5;
+    // A driver from the academy gives no such warning: they see it late and only step aside, unless the
+    // siren is on (Eric, Dec 23: being hit by a car should happen).
+    const late = (car.seats[0] ?? -1) >= 0 && !car.siren;
+    const reach = late ? CAR_HALF.z + 0.6 + Math.abs(v) * 0.45 : CAR_HALF.z + 1.5 + Math.abs(v) * 1.5;
     if (ahead < -CAR_HALF.z || ahead > reach) continue;
     const side = Math.abs(rel.side);
     if (side < CLEAR_SIDE) {
       if (move) {
         // Out of the lane, to whichever side is nearer.
         const r = rightOf(car);
-        const push = Math.min(CLEAR_SIDE + 0.1 - side, 8 * DT);
+        const push = Math.min(CLEAR_SIDE + 0.1 - side, (late ? 3 : 8) * DT);
         // The nearer side first; if another car is there, the far side; if both, stand still.
         const near = rel.side >= 0 ? 1 : -1;
         for (const dir of [near, -near]) {
@@ -524,6 +529,7 @@ export function updateWalkers(world: World): void {
       delete w.react;
       continue;
     }
+    if (reeling(world, walkerId(wi))) continue;
     // Plan 16 N5: ducking, running, frozen or filming after a shot: not on the walk for now.
     if (w.react) lifeDisturbed(w);
     if (w.react && reactStep(world, w)) continue;

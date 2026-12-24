@@ -22,7 +22,6 @@ import {
 import {
   callLooks,
   navGrid,
-  inflection,
   lineLabel,
   sceneDark,
   micLineEnabled,
@@ -56,12 +55,10 @@ import { eventsPast, sameScene } from './net/sameScene';
 /** What he throws at the grill: a pale green nobody would put on a brisket. */
 const POWDER = 0xa8f0c0;
 
-/** How much louder a shouted line is played. */
 /** Grunts, gasps and whimpers wait their turn: they never play on top of a spoken line. */
 const quietVoice = (...a: Parameters<typeof sfx.voice>): void => {
   if (!sceneIsTalking()) sfx.voice(...a);
 };
-const SHOUT_GAIN = 1.35;
 import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createMic } from './mic/mic';
 import * as micStore from './mic/store';
@@ -136,11 +133,15 @@ import { helpWaypoint, isLost, waypointFor, waypointScreen } from './hud/waypoin
 import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
-import type { WorldViews } from './views';
+import { createTumbleCam } from './render/tumbleCam';
+import { woundedBody, type WorldViews } from './views';
 import { CAPTION_PX, GORE_AMOUNT, type Settings } from './settings';
 import { frameOf, isOut, partnerEye, watchTarget } from './watch';
 
 /** Recorded suspect voices (sfx/index.json): which ones play when a suspect is shot, or hit. */
+/** The number after `kind` in an id like `medic:1`, or -1. */
+const numbered = (id: string, kind: string): number =>
+  id.startsWith(kind) ? Number(id.slice(kind.length)) : -1;
 const SHOT_VOICES = ['shot_gasp', 'shot_cry', 'pain_deep_man', 'pain_high_voice'];
 const HIT_VOICES = ['hit_grunt_light', 'hit_grunt_heavy', 'hit_yelp_sharp', 'punch_taken'];
 
@@ -250,6 +251,8 @@ export function createPlay(d: PlayDeps) {
   /** Where recent hits on this officer came from (the red which-side arcs). */
   let hitMarks: HitMark[] = [];
   let flash = 0;
+  /** When somebody last cried out landing on a car. */
+  let lastOof = -9;
   let testInput: Partial<PlayerInput> = {};
   /** Test only (proof pictures): the sim stops moving on its own; `advance` still steps it. */
   let frozen = false;
@@ -556,9 +559,9 @@ export function createPlay(d: PlayDeps) {
               false,
             );
         }
-        gore.applyEvent(e, bodyOf(e));
+        wound(e);
         d.views.jolt(e);
-        for (const p of pelletShots(e)) gore.applyEvent(p, bodyOf(p));
+        for (const p of pelletShots(e)) wound(p);
         break;
       }
       case 'taser':
@@ -711,14 +714,12 @@ export function createPlay(d: PlayDeps) {
     if (e.dur === undefined || voice === 'dispatch' || (e.type === 'radio' && sceneIsTalking()))
       return say(e.text, voice, urgent, volume, from, slot, again);
     if (e.type === 'speak' && e.over) talkOver();
-    // A shout is louder as well as quicker (the sim has already set how fast it is said).
-    const loud = e.loud === undefined && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
     const checkin = e.type === 'ask' ? e.id.startsWith('check:') : e.type === 'speak' && !!e.checkin;
     return sayOnCue(
       e.text,
       voice,
       e.dur,
-      volume * loud,
+      volume,
       from,
       e.rate ?? 1,
       slot,
@@ -806,10 +807,11 @@ export function createPlay(d: PlayDeps) {
     return si ? (suspectAt(w, si) ?? w.driver) : w.driver;
   };
   const driverAt = (w: World, e: SimEvent): Vec3 => ({ ...suspectOf(w, e).pos, y: 0.9 });
-  /** The body an event's wounds and blood go on. */
-  const bodyOf = (e: SimEvent) =>
-    (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
-    (e.si ? (d.views.extras[e.si - 1] ?? d.views.driver) : d.views.driver);
+  /** An event's wounds and blood, on the body they belong to. */
+  const wound = (e: SimEvent) => {
+    const h = woundedBody(e, d.views);
+    if (h) gore.applyEvent(e, h);
+  };
   // A cast suspect may use only their own reaction. Keep the original sound for uncast slots.
   function reaction(w: World, e: SimEvent, cue: VocalReaction, legacy: (pick: number) => void, quiet = true) {
     if (quiet && sceneIsTalking()) return;
@@ -822,6 +824,7 @@ export function createPlay(d: PlayDeps) {
   const camJolt = new THREE.Quaternion();
   /** How far the camera has gone over onto the ground (0 standing, 1 lying), where it rests and how far it rolls. */
   let fallK = 0;
+  const tumble = createTumbleCam();
   /** Out for the call: whose bodycam you watch (-1: your own), and a click asking for the next one. */
   let watching = -1;
   let watchStep = 0;
@@ -984,6 +987,15 @@ export function createPlay(d: PlayDeps) {
       case 'civilianHit': {
         const c = w.civilians.find((x) => x.id === e.id) ?? w.walkers[walkerIndex(e.id)];
         if (c) sfx.thud({ ...c.pos, y: 1 });
+        // Bystanders have words for it. Everybody else screams.
+        const p =
+          c && 'state' in c
+            ? undefined
+            : (c ??
+              w.ems?.medics[numbered(e.id, 'medic:')] ??
+              (e.weapon === 'pistol' ? w.fireCrew?.men[numbered(e.id, 'fire:')] : undefined) ??
+              (e.id === 'k9:handler' ? w.k9?.handler : undefined));
+        if (p && !e.dead) sfx.voice(SHOT_VOICES, { ...p.pos, y: 1 }, 0.95, 0.1, voicePick(e.id));
         break;
       }
       case 'shot':
@@ -1028,9 +1040,9 @@ export function createPlay(d: PlayDeps) {
           flash = 1.3;
           input.kick(0.012 * d.settings.camFx, (Math.random() - 0.5) * 0.02 * d.settings.camFx);
         }
-        gore.applyEvent(e, bodyOf(e));
+        wound(e);
         d.views.jolt(e);
-        for (const p of pelletShots(e)) gore.applyEvent(p, bodyOf(p));
+        for (const p of pelletShots(e)) wound(p);
         break;
       case 'taser':
         sfx.taser();
@@ -1097,9 +1109,11 @@ export function createPlay(d: PlayDeps) {
         break;
       // Raccoons: each event is heard and seen the same for everybody; only the one bitten feels it.
       case 'critterHit':
+      case 'k9Hit':
         raccoonEvent(e);
+        d.views.animalHit(e);
         gore.applyEvent(e, d.views.driver);
-        if (mine(e) && e.by !== 'car') sfx.hitConfirm();
+        if (mine(e) && e.by !== 'car' && !(e.type === 'k9Hit' && e.from === 'driver')) sfx.hitConfirm();
         break;
       case 'critterFood':
       case 'critterWave':
@@ -1271,6 +1285,38 @@ export function createPlay(d: PlayDeps) {
         input.kick(0.06 * d.settings.camFx, (Math.random() - 0.5) * 0.12 * d.settings.camFx);
         chest.rattle(1);
         break;
+      case 'carHit': {
+        const at = { ...e.at, y: 0.8 };
+        if (e.kind === 'tap') {
+          sfx.thud(at);
+          quietVoice(['fear_gasp'], at, 0.8, 0.3);
+        } else {
+          sfx.kick(at);
+          sfx.thud(at);
+          if (!e.dead && e.who !== `officer:${net ? net.me : 0}`)
+            sfx.voice(['fear_squeal', 'hit_yelp_sharp', 'pain_high_voice'], at, 1, 0.3);
+          else if (e.dead) sfx.crash(at);
+        }
+        // Whoever is behind the wheel feels it through the car.
+        const mineCar = w.cars.find((c) => c.id === e.car)?.seats.includes(net ? net.me : 0);
+        if (mineCar) {
+          const k = Math.min(1, e.speed / 12) * d.settings.camFx;
+          input.kick(0.07 * k, (Math.random() - 0.5) * 0.12 * k);
+          chest.rattle(Math.min(1, e.speed / 9));
+        }
+        break;
+      }
+      case 'carThump':
+        // Onto the hood, off the windshield: sheet metal, and them.
+        sfx.kick(e.at);
+        sfx.thud(e.at);
+        if (e.speed > 6) sfx.crash(e.at);
+        gore.applyEvent(e, d.views.driver);
+        if (!e.dead && Math.abs(w.t - lastOof) > 1 && e.who !== `officer:${net ? net.me : 0}`) {
+          lastOof = w.t;
+          quietVoice(['hit_yelp_sharp', 'pain_high_voice'], e.at, 0.8, 0.3);
+        }
+        break;
       case 'spiked':
         sfx.tyre({ ...e.pos, y: 0.3 });
         break;
@@ -1305,7 +1351,7 @@ export function createPlay(d: PlayDeps) {
       case 'drip':
         // The med-bag hands are a first-person scene: only for the player who pressed it. A
         // partner's aid used to play it on everyone's screen and put their gun away for seconds.
-        if (e.type !== 'aid' || mine(e)) gore.applyEvent(e, bodyOf(e));
+        if (e.type !== 'aid' || mine(e)) wound(e);
         if (e.type === 'aid') {
           captions.push({
             who: mine(e) ? 'YOU' : mateName(e).toUpperCase(),
@@ -1504,7 +1550,7 @@ export function createPlay(d: PlayDeps) {
       voice.want(d.settings.voiceCommands && !d.settings.micMode && !input.paused && world.officer.alive);
       mic.update(dt);
       if (!input.paused) warmSpeech(world);
-      const alpha = frozen ? 1 : loop.advance(dt);
+      const alpha = frozen ? 1 : loop.advance(dt, !net && input.paused);
       const w = world;
       if (shift) {
         for (; radioSeen < shift.radio.length; radioSeen++) voiceShiftLine(shift.radio[radioSeen]!, caption);
@@ -1563,6 +1609,7 @@ export function createPlay(d: PlayDeps) {
           cam.position.y += (DOWN_CAM_Y - cam.position.y) * fallK;
           cam.quaternion.multiply(camJolt.setFromEuler(camEuler.set(0, 0, DOWN_CAM_ROLL * fallK)));
         }
+        tumble.apply(cam, lying ? own.body : undefined, f.t, d.settings.camFx);
         // Out for the call: the bodycam feed switches to a partner's (plan O4). A click moves on.
         const meIdx = net ? net.me : w.officers.indexOf(w.officer);
         watching = isOut(own) && !w.mission.ended ? watchTarget(f, meIdx, watching, watchStep) : -1;

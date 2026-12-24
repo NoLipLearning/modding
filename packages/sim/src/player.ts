@@ -17,7 +17,7 @@ export function eyeOf(o: Officer): Vec3 {
   const rz = -Math.sin(o.yaw);
   return {
     x: o.pos.x + rx * o.lean * LEAN_OFFSET,
-    y: (o.seated ? 0 : o.pos.y) + (o.seated ? 1.12 : (o.crouch ? 0.92 : 1.35) - Math.abs(o.lean) * LEAN_DROP),
+    y: o.pos.y + (o.seated ? 1.12 + (o.perch ?? 0) : (o.crouch ? 0.92 : 1.35) - Math.abs(o.lean) * LEAN_DROP),
     z: o.pos.z + rz * o.lean * LEAN_OFFSET,
   };
 }

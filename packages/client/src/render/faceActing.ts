@@ -582,6 +582,8 @@ export type Input = {
   at?: number;
   /** Being tased: everything shakes and clenches. */
   shock?: boolean;
+  /** Pepper spray: whatever else the face does, the eyes stay shut. */
+  blind?: boolean;
 };
 /**
  * What a held expression does with itself (`k`: how much of it is showing). A face that arrives and then
@@ -631,7 +633,6 @@ function alive(o: Controls, mood: Mood, k: number, t: number, s = 9, other = fal
       // Whistling a tune under the breath.
       const w = Math.max(0, wave(0.11));
       o.pucker += k * 0.25 * w * wave(2.1);
-      o.roll += k * 0.05 * w * wave(1.05);
       o.bl += k * 0.25 * w * Math.max(0, wave(1.05));
       return;
     }
@@ -1403,8 +1404,10 @@ export function createActor(seed: number, resting: Partial<Controls> = {}) {
     o.slant += near(0.22);
     o.wide *= 1 + near(0.05);
     o.pitch += near(0.03);
-    o.yaw += near(0.07);
-    o.roll += near(0.055);
+    // Nobody with nothing to do keeps finding a new way to hold their head.
+    const settled = mood === 'calm' ? 0.3 : 1;
+    o.yaw += near(0.07) * settled;
+    o.roll += near(0.055) * settled;
     o.sq += rnd() * 0.12 * loose;
     return o;
   }
@@ -1468,10 +1471,11 @@ export function createActor(seed: number, resting: Partial<Controls> = {}) {
         Object.assign(showed, shows);
       }
       want = take(mood, flip);
+      if (input.blind) Object.assign(want, { el: 0.04, er: 0.04, white: 0 });
       below = mood === under ? want : take(under, false);
       if (mood !== under && under !== 'calm' && mood !== 'out') tint();
       if (fresh) windUp();
-      drift = t + 0.9 + rnd() * 1.5;
+      drift = t + (mood === 'calm' ? 3 + rnd() * 4 : 0.9 + rnd() * 1.5);
     }
     if (speaking) for (const b of input.lips!.beats) if (b.t > lastAt && b.t <= at) hit(0.45 + 0.75 * b.k);
     lastAt = speaking ? at : 0;
@@ -1554,7 +1558,7 @@ export function createActor(seed: number, resting: Partial<Controls> = {}) {
         if (k === 'gy') to = Math.sin((Math.PI * s) / 0.85) * 1.1;
       }
       // The head goes a little way after the eyes, and the chin dips on the way over.
-      if (k === 'yaw') to += 0.11 * glance.x * still;
+      if (k === 'yaw') to += (mood === 'calm' && !saying ? 0.02 : 0.11) * glance.x * still;
       if (k === 'pitch') to += (0.035 * Math.abs(glance.x) - 0.07 * glance.y) * still;
       const l = input.hurtL ?? 0,
         r = input.hurtR ?? 0;
@@ -1635,7 +1639,7 @@ export function createActor(seed: number, resting: Partial<Controls> = {}) {
       if (mood === 'out') return o;
       // Never quite still, never in a loop.
       o.yaw +=
-        0.016 * Math.sin(t * 0.83 + seed) + 0.011 * Math.sin(t * 1.71) + 0.02 * talk * Math.sin(t * 2.63);
+        0.016 * Math.sin(t * 0.83 + seed) + 0.006 * Math.sin(t * 1.71) + 0.02 * talk * Math.sin(t * 2.63);
       o.pitch += 0.011 * Math.sin(t * 1.13 + seed) + 0.012 * talk * Math.sin(t * 3.37) - 0.035 * lip.jaw;
       o.roll += 0.012 * Math.sin(t * 0.67 + 2 * seed) + 0.016 * talk * Math.sin(t * 1.93);
       o.st += 0.004 * Math.sin(t * 1.9);

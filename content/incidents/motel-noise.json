@@ -454,12 +454,50 @@
               "who": "neighbor",
               "say": "He's been doing this since eight thirty.",
               "acting": "exhausted, thumb"
-            },
+            }
+          ],
+          "next": "since_1"
+        },
+        {
+          "id": "since_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "The singing?",
+                "say": "The singing?",
+                "acting": "neighbor:deadpan",
+                "next": "since_2"
+              },
+              {
+                "label": "That sounded pretty good",
+                "say": "That sounded pretty good",
+                "acting": "neighbor:furious, mom:amused",
+                "next": "since_1a"
+              },
+              {
+                "label": "Which song?",
+                "say": "Which song?",
+                "acting": "neighbor:furious",
+                "next": "since_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "since_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "The singing?",
-              "acting": "neighbor:deadpan"
-            },
+              "who": "mom",
+              "say": "The first two hours were better.",
+              "acting": "exhausted"
+            }
+          ],
+          "next": "hall2"
+        },
+        {
+          "id": "since_2",
+          "steps": [
             {
               "who": "neighbor",
               "say": "It's the same song. He gets to the high part, he stops, and he goes all the way back to the beginning.",
@@ -475,12 +513,52 @@
               "who": "neighbor",
               "say": "Hear that? He's gonna stop. Right there. Every time.",
               "acting": "bitingBack, stop@Right there, facepalm@Every time"
+            }
+          ],
+          "next": "again_1"
+        },
+        {
+          "id": "again_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "How long's this been going on?",
+                "say": "How long's this been going on?",
+                "acting": "neighbor:exhausted",
+                "next": "again_2"
+              },
+              {
+                "label": "He's not bad",
+                "say": "He's not bad",
+                "acting": "neighbor:furious",
+                "next": "again_1a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "again_1a",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "Wait for it.",
+              "acting": "furious"
             },
             {
-              "who": "officer",
-              "say": "How long's this been going on?",
-              "acting": "neighbor:exhausted"
+              "wait": 2
             },
+            {
+              "who": "neighbor",
+              "say": "See? Back to the beginning.",
+              "acting": "furious"
+            }
+          ],
+          "next": "hall2"
+        },
+        {
+          "id": "again_2",
+          "steps": [
             {
               "who": "neighbor",
               "say": "Eight thirty. I've got work in the morning, I'm here for work.",
@@ -504,28 +582,103 @@
               "who": "mom",
               "say": "He was. I heard it.",
               "acting": "judgmental, slowNod"
-            },
+            }
+          ],
+          "next": "quiet_3"
+        },
+        {
+          "id": "quiet_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I believe you",
+                "say": "I believe you.",
+                "acting": "neighbor:relieved",
+                "next": "quiet_4"
+              },
+              {
+                "label": "What was he singing?",
+                "say": "What was he singing?",
+                "acting": "neighbor:furious",
+                "next": "quiet_3a"
+              },
+              {
+                "label": "You're sure it's him?",
+                "say": "You're sure it's him?",
+                "acting": "neighbor:furious",
+                "next": "quiet_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "quiet_3a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "I believe you.",
-              "acting": "neighbor:relieved"
+              "who": "neighbor",
+              "say": "I can't say it. It'll get back in my head.",
+              "acting": "furious"
             }
           ],
           "next": "hall2"
         },
         {
-          "id": "hall2",
+          "id": "quiet_3b",
           "steps": [
             {
-              "who": "officer",
-              "say": "Did you knock?",
-              "acting": "neighbor:fuming"
-            },
+              "who": "neighbor",
+              "say": "I'm sure! I know him better than my husband!",
+              "acting": "furious"
+            }
+          ],
+          "next": "quiet_4"
+        },
+        {
+          "id": "quiet_4",
+          "steps": [],
+          "next": "hall2"
+        },
+        {
+          "id": "hall2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you knock?",
+                "say": "Did you knock?",
+                "acting": "neighbor:fuming",
+                "next": "hall2_1"
+              },
+              {
+                "label": "What do you know about him?",
+                "say": "What do you know about him?",
+                "acting": "mom:deadpan",
+                "next": "hall2_2"
+              },
+              {
+                "label": "Did you try asking him to stop?",
+                "say": "Did you try asking him to stop?",
+                "acting": "neighbor:furious",
+                "next": "hall2_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hall2_1",
+          "steps": [
             {
               "who": "neighbor",
               "say": "I banged on the wall. He said thank you.",
               "acting": "disbelief, slap@banged"
-            },
+            }
+          ],
+          "next": "hall2_2"
+        },
+        {
+          "id": "hall2_2",
+          "steps": [
             {
               "who": "mom",
               "say": "He paid cash. I'm just telling you that, I don't know anything else about him.",
@@ -564,20 +717,85 @@
       "nodes": [
         {
           "id": "knock",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sir? Police department. You wanna open the door?",
+                "say": "Sir? Police department. You wanna open the door?",
+                "acting": "driver:irritated",
+                "next": "knock_1"
+              },
+              {
+                "label": "Housekeeping",
+                "say": "Housekeeping",
+                "acting": "driver:suspicious",
+                "next": "knock_0a"
+              },
+              {
+                "label": "Sir, that was really nice. Open up",
+                "say": "Sir, that was really nice. Open up",
+                "acting": "driver:hopeful",
+                "next": "knock_0b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "knock_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Sir? Police department. You wanna open the door?",
-              "acting": "driver:irritated"
+              "wait": 2
             },
             {
-              "wait": 3
+              "who": "driver",
+              "say": "At eleven thirty?",
+              "acting": "suspicious"
             },
+            {
+              "who": "officer",
+              "say": "It's the police, man."
+            }
+          ],
+          "next": "knock_2"
+        },
+        {
+          "id": "knock_0b",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Which part?",
+              "acting": "hopeful"
+            }
+          ],
+          "next": "knock_3"
+        },
+        {
+          "id": "knock_1",
+          "steps": [
+            {
+              "wait": 3
+            }
+          ],
+          "next": "knock_2"
+        },
+        {
+          "id": "knock_2",
+          "steps": [
             {
               "who": "driver",
               "say": "I'm in the middle of something!",
               "acting": "irritated"
-            },
+            }
+          ],
+          "next": "knock_3"
+        },
+        {
+          "id": "knock_3",
+          "steps": [
             {
               "who": "officer",
               "say": "Yeah, I know. Can you come out here?",
@@ -587,12 +805,44 @@
               "who": "driver",
               "say": "Is this about the noise?",
               "acting": "caught"
-            },
+            }
+          ],
+          "next": "knock_5"
+        },
+        {
+          "id": "knock_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "People are trying to sleep, man",
+                "say": "Yeah, it's about the noise. People are trying to sleep, man.",
+                "acting": "driver:embarrassed, neighbor:smug",
+                "next": "knock_6"
+              },
+              {
+                "label": "It's about the high part",
+                "say": "It's about the high part",
+                "acting": "driver:embarrassed",
+                "next": "knock_5a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "knock_5a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Yeah, it's about the noise. People are trying to sleep, man.",
-              "acting": "driver:embarrassed, neighbor:smug"
-            },
+              "who": "driver",
+              "say": "Oh, God. You can hear that?",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "knock_6"
+        },
+        {
+          "id": "knock_6",
+          "steps": [
             {
               "who": "driver",
               "say": "It's not noise! It's a, it's a hard song! I'm this close, I just need to get through it one time!",
@@ -647,7 +897,33 @@
               "who": "neighbor",
               "say": "I'm next door.",
               "acting": "irritated, self"
-            },
+            }
+          ],
+          "next": "once_5"
+        },
+        {
+          "id": "once_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It was pretty close",
+                "say": "It was pretty close",
+                "acting": "driver:hopeful, neighbor:fuming",
+                "next": "once_5z"
+              },
+              {
+                "label": "Ma'am, go back to your room",
+                "say": "Ma'am, go back to your room",
+                "acting": "neighbor:fuming, driver:hopeful",
+                "next": "once_5z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "once_5z",
+          "steps": [
             {
               "who": "driver",
               "say": "Did it sound okay, though? From over there?",
@@ -678,12 +954,44 @@
               "who": "driver",
               "say": "Yeah.",
               "acting": "sheepish"
-            },
+            }
+          ],
+          "next": "whom_3"
+        },
+        {
+          "id": "whom_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "For three hours?",
+                "say": "For three hours?",
+                "acting": "driver:ashamed",
+                "next": "whom_4"
+              },
+              {
+                "label": "What button do you press to send it?",
+                "say": "What button do you press to send it?",
+                "acting": "driver:caught",
+                "next": "whom_3a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "whom_3a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "For three hours?",
-              "acting": "driver:ashamed"
-            },
+              "who": "driver",
+              "say": "I don't press that one.",
+              "acting": "caught"
+            }
+          ],
+          "next": "whom_4"
+        },
+        {
+          "id": "whom_4",
+          "steps": [
             {
               "who": "driver",
               "say": "It lets you do it over. You press three.",
@@ -699,12 +1007,33 @@
               "who": "driver",
               "say": "You can't just come in here when somebody's singing!",
               "acting": "offended, stop"
-            },
-            {
-              "who": "officer",
-              "say": "Put something on, then.",
-              "acting": "driver:offended"
-            },
+            }
+          ],
+          "next": "open_1"
+        },
+        {
+          "id": "open_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Put something on, then",
+                "say": "Put something on, then.",
+                "acting": "driver:offended",
+                "next": "open_2"
+              },
+              {
+                "label": "Are you decent?",
+                "say": "Are you decent?",
+                "acting": "driver:embarrassed",
+                "next": "open_2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "open_2",
+          "steps": [
             {
               "who": "driver",
               "say": "No, I'm dressed. I'm in my jacket. I mean I'm not ready.",
@@ -746,17 +1075,61 @@
             },
             {
               "wait": 2
-            },
+            }
+          ],
+          "next": "open2_7"
+        },
+        {
+          "id": "open2_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You alright?",
+                "say": "You alright?",
+                "acting": "driver:forcedSmile",
+                "next": "open2_8"
+              },
+              {
+                "label": "Nice jacket",
+                "say": "Nice jacket",
+                "acting": "driver:embarrassed",
+                "next": "open2_7a"
+              },
+              {
+                "label": "You look like you've had a night",
+                "say": "You look like you've had a night",
+                "acting": "driver:exhausted",
+                "next": "open2_8"
+              }
+            ]
+          }
+        },
+        {
+          "id": "open2_7a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You alright?",
-              "acting": "driver:forcedSmile"
-            },
+              "who": "driver",
+              "say": "It's from our wedding.",
+              "acting": "embarrassed"
+            }
+          ],
+          "next": "open2_9"
+        },
+        {
+          "id": "open2_8",
+          "steps": [
             {
               "who": "driver",
               "say": "Yeah. Yeah, I'm good. I'm good.",
               "acting": "forcedSmile, nods, chokingUp@I'm good."
-            },
+            }
+          ],
+          "next": "open2_9"
+        },
+        {
+          "id": "open2_9",
+          "steps": [
             {
               "who": "officer",
               "say": "Turn that off for me.",
@@ -772,12 +1145,33 @@
               "who": "driver",
               "say": "It's off. It's just got the light.",
               "acting": "innocent, thumb"
-            },
-            {
-              "who": "officer",
-              "say": "What about the phone?",
-              "acting": "driver:caught"
-            },
+            }
+          ],
+          "next": "open2_12"
+        },
+        {
+          "id": "open2_12",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What about the phone?",
+                "say": "What about the phone?",
+                "acting": "driver:caught",
+                "next": "open2_13"
+              },
+              {
+                "label": "Is somebody on the phone?",
+                "say": "Is somebody on the phone?",
+                "acting": "driver:caught",
+                "next": "open2_13"
+              }
+            ]
+          }
+        },
+        {
+          "id": "open2_13",
+          "steps": [
             {
               "wait": 2
             },
@@ -816,12 +1210,12 @@
                 "say": "Uh. Ma'am, sorry to bother you. This is the police. He's fine.",
                 "next": "message",
                 "acting": "driver:mockShock"
+              },
+              {
+                "label": "Say nothing",
+                "next": "beep"
               }
-            ],
-            "silence": {
-              "after": 6,
-              "next": "beep"
-            }
+            ]
           }
         },
         {
@@ -852,12 +1246,50 @@
               "who": "driver",
               "say": "Why'd you say it like that?",
               "acting": "dreading"
-            },
+            }
+          ],
+          "next": "message_1"
+        },
+        {
+          "id": "message_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Like what?",
+                "say": "Like what?",
+                "acting": "driver:dreading",
+                "next": "message_2"
+              },
+              {
+                "label": "She's gonna think you called us",
+                "say": "She's gonna think you called us",
+                "acting": "driver:alarmed",
+                "next": "message_2"
+              },
+              {
+                "label": "You want to do it?",
+                "say": "You want to do it?",
+                "acting": "driver:panicked",
+                "next": "message_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "message_1b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Like what?",
-              "acting": "driver:dreading"
-            },
+              "who": "driver",
+              "say": "I don't know what to say! That's why I'm singing!",
+              "acting": "panicked"
+            }
+          ],
+          "next": "beep"
+        },
+        {
+          "id": "message_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Like something happened. She's gonna think something happened.",
@@ -883,17 +1315,61 @@
               "who": "driver",
               "say": "Okay. It just sent.",
               "acting": "stunned"
-            },
+            }
+          ],
+          "next": "beep_3"
+        },
+        {
+          "id": "beep_3",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What sent?",
+                "say": "What sent?",
+                "acting": "driver:dreading",
+                "next": "beep_4"
+              },
+              {
+                "label": "Which part?",
+                "say": "Which part?",
+                "acting": "driver:dreading",
+                "next": "beep_4"
+              },
+              {
+                "label": "Just now? With me on it?",
+                "say": "Just now? With me on it?",
+                "acting": "driver:dreading",
+                "next": "beep_3b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "beep_3b",
+          "steps": [
             {
-              "who": "officer",
-              "say": "What sent?",
-              "acting": "driver:dreading"
-            },
+              "who": "driver",
+              "say": "Yeah. All of it.",
+              "acting": "dreading"
+            }
+          ],
+          "next": "beep_5"
+        },
+        {
+          "id": "beep_4",
+          "steps": [
             {
               "who": "driver",
               "say": "That. All of this.",
               "acting": "devastated, sweep"
-            },
+            }
+          ],
+          "next": "beep_5"
+        },
+        {
+          "id": "beep_5",
+          "steps": [
             {
               "wait": 2
             },
@@ -957,17 +1433,75 @@
               "who": "driver",
               "say": "Tuesday. She's at her sister's. She said she needed a couple days, and that's a couple days, right? Tuesday?",
               "acting": "remembering, forcedSmile@couple days, chokingUp@Tuesday?"
+            }
+          ],
+          "next": "left_1"
+        },
+        {
+          "id": "left_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "It's Friday",
+                "say": "It's Friday.",
+                "acting": "driver:stunned, neighbor:guilty",
+                "next": "left_2"
+              },
+              {
+                "label": "A couple's two",
+                "say": "A couple's two",
+                "acting": "driver:hurt",
+                "next": "left_1a"
+              },
+              {
+                "label": "What happened Tuesday?",
+                "say": "What happened Tuesday?",
+                "acting": "driver:ashamed",
+                "next": "left_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "left_1a",
+          "steps": [
+            {
+              "wait": 1
             },
             {
-              "who": "officer",
-              "say": "It's Friday.",
-              "acting": "driver:stunned, neighbor:guilty"
-            },
+              "who": "driver",
+              "say": "It's Friday, isn't it?",
+              "acting": "hurt"
+            }
+          ],
+          "next": "left_2"
+        },
+        {
+          "id": "left_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I forgot something. I forgot her birthday.",
+              "acting": "ashamed"
+            }
+          ],
+          "next": "left_3"
+        },
+        {
+          "id": "left_2",
+          "steps": [
             {
               "who": "driver",
               "say": "Yeah. So that's what I'm saying! She hasn't heard the good one!",
               "acting": "manic, openUp, hopeful@good one, neighbor:guilty"
-            },
+            }
+          ],
+          "next": "left_3"
+        },
+        {
+          "id": "left_3",
+          "steps": [
             {
               "act": {
                 "who": "mom",
@@ -1027,12 +1561,39 @@
               "who": "neighbor",
               "say": "You're coming in too high.",
               "acting": "judgmental, lookUp"
-            },
-            {
-              "who": "officer",
-              "say": "Ma'am.",
-              "acting": "neighbor:innocent"
-            },
+            }
+          ],
+          "next": "finish_2"
+        },
+        {
+          "id": "finish_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Ma'am",
+                "say": "Ma'am.",
+                "acting": "neighbor:innocent",
+                "next": "finish_3"
+              },
+              {
+                "label": "She's got a point",
+                "say": "She's got a point",
+                "acting": "driver:embarrassed",
+                "next": "finish_3"
+              },
+              {
+                "label": "What do you mean, too high?",
+                "say": "What do you mean, too high?",
+                "acting": "driver:embarrassed",
+                "next": "finish_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "finish_3",
+          "steps": [
             {
               "who": "neighbor",
               "say": "I'm just saying. He starts it too high, so when he gets up there he's got nowhere to go.",
@@ -1050,13 +1611,44 @@
               "who": "neighbor",
               "say": "It's the same goddamn song! I've been listening to it for three hours!",
               "acting": "fuming, fling, count@three hours"
-            },
-            {
-              "who": "officer",
-              "say": "Okay. Ma'am. Sir. Both of you, hang on.",
-              "acting": "driver:sulking, neighbor:sulking"
             }
           ],
+          "next": "finish_7"
+        },
+        {
+          "id": "finish_7",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. Ma'am. Sir. Both of you, hang on",
+                "say": "Okay. Ma'am. Sir. Both of you, hang on.",
+                "acting": "driver:sulking, neighbor:sulking",
+                "next": "finish_8"
+              },
+              {
+                "label": "Can you two do this in the morning?",
+                "say": "Can you two do this in the morning?",
+                "acting": "driver:exhausted, neighbor:furious",
+                "next": "finish_7a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "finish_7a",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "I've got work in the morning!",
+              "acting": "furious"
+            }
+          ],
+          "next": "finish_8"
+        },
+        {
+          "id": "finish_8",
+          "steps": [],
           "fork": {
             "choices": [
               {

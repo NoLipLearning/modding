@@ -1,6 +1,7 @@
 import { BEATS, FACES } from '@ci/shared';
 import { describe, expect, test } from 'vitest';
 import {
+  addOfficer,
   createShift,
   createWorld,
   emptyInput,
@@ -9,7 +10,9 @@ import {
   shiftWorld,
   stateHash,
   step,
+  stepAll,
   stepShift,
+  type PlayerInput,
   type World,
 } from '../src/index';
 import { CATALOG } from '../test/content';
@@ -96,8 +99,8 @@ describe('everybody acts, not only suspects', () => {
   });
   test('the dog handler', () => {
     const seen = run(call(2, { k9: true }), 70, {}, call(2, { k9: true }));
-    expect(seen.handler!.faces.size).toBeGreaterThan(4);
-    expect(seen.handler!.beats.size).toBeGreaterThan(3);
+    expect(seen.k9!.faces.size).toBeGreaterThan(4);
+    expect(seen.k9!.beats.size).toBeGreaterThan(3);
   });
   test('the fire department', () => {
     const lit = () => {
@@ -137,6 +140,63 @@ describe('everybody acts, not only suspects', () => {
   });
 });
 
+describe('the officers, as their partners and the incident video see them', () => {
+  const pair = () => {
+    const w = call(3);
+    addOfficer(w);
+    return w;
+  };
+  type Do = Partial<PlayerInput>;
+  const both = (
+    w: World,
+    secs: number,
+    mate: (i: number) => Do = () => ({}),
+    seen: Record<string, Seen> = {},
+  ) => {
+    for (let i = 0; i < secs * 30; i++) {
+      stepAll(w, [emptyInput(w), { ...emptyInput(w, 1), ...mate(i) }]);
+      look(w, seen);
+    }
+    return seen;
+  };
+  const face = (w: World, i = 1) => w.frames.at(-1)!.acting?.[`officer:${i}`]?.expression?.name;
+
+  test('a partner has a face and moves, the same on two machines', () => {
+    const [w, twin] = [pair(), pair()];
+    const talk = (i: number): Do => (i % 150 === 40 ? { command: i % 300 === 40 ? 'license' : 'hands' } : {});
+    const seen = both(w, 40, talk);
+    both(twin, 40, talk);
+    expect(stateHash(twin)).toBe(stateHash(w));
+    expect(seen.officer!.faces.size).toBeGreaterThan(4);
+    expect(seen.officer!.beats.size).toBeGreaterThan(3);
+  });
+  test('an order goes with a gesture and a face on the one who gives it, not on the other', () => {
+    const w = pair();
+    both(w, 2);
+    both(w, 0.5, (i) => (i === 0 ? { command: 'hands' } : {}));
+    const a = w.frames.at(-1)!.acting!;
+    expect(w.events.some((e) => e.type === 'cmd' && e.oi === 1)).toBe(true);
+    expect(a['officer:1']!.beats?.map((b) => b.do)).toContain('openUp');
+    expect(a['officer:0']!.beats?.map((b) => b.do) ?? []).not.toContain('openUp');
+  });
+  test('a weapon keeps the hands on it, a hit hurts, and a partner going down shows on the other', () => {
+    const w = pair();
+    both(w, 3, () => ({ weapon: 1 }));
+    expect(w.officers[1]!.weapon).toBe(1);
+    expect(w.frames.at(-1)!.acting!['officer:1']!.hands).toBe('none');
+    w.officers[1]!.hp -= 20;
+    both(w, 0.5, () => ({ weapon: 1 }));
+    expect(face(w)).toBe('wincing');
+    Object.assign(w.officers[1]!, { hp: 0, alive: false, down: { at: w.t, until: w.t + 60, prog: 0, heldAt: -1 } }); // prettier-ignore
+    both(w, 1);
+    expect(face(w)).toBeUndefined();
+    expect(face(w, 0)).toBe('panicked');
+  });
+  test('your own officer acts too, for the incident video', () => {
+    expect(run(call(3), 20).officer!.faces.size).toBeGreaterThan(2);
+  });
+});
+
 /** Eric, Dec 23, of a picture of the ambulance crew: "why is the medic in the bed". */
 describe('the medics and their stretcher', () => {
   test.each([
@@ -166,7 +226,10 @@ describe('the medics and their stretcher', () => {
       // How far a body 15 cm deep reaches into a stretcher 2.08 m long and 66 cm wide.
       const lead = at(e.medics[0]!);
       if (!e.medics[0]!.gone && Math.min(1.19 - lead.along, 0.48 - lead.side) > 0.05) inside++;
-      if (e.phase !== 'board') expect(at(e.medics[1]!).along).toBeGreaterThan(1.3);
+      // The other one is at its handles, or has let go of it to help; either way never in it.
+      const other = at(e.medics[1]!);
+      if (e.phase !== 'board' && Math.min(1.19 - other.along, 0.48 - other.side) > 0.05) inside++;
+      if (e.grip && e.phase !== 'board') expect(other.along).toBeGreaterThan(1.3);
     }
     expect(loaded).toBe(true);
     // Brushing past as it swings round is all right; walking along inside it is not.

@@ -6,6 +6,7 @@ import houseJson from '../../../content/levels/house.json';
 import donutJson from '../../../content/levels/donut-shop.json';
 import motelJson from '../../../content/levels/motel-room.json';
 import lobbyJson from '../../../content/levels/station-lobby.json';
+import bankJson from '../../../content/levels/bank.json';
 import cartelJson from '../../../content/levels/cartel-yard.json';
 import route9Json from '../../../content/levels/route9.json';
 import slumpedJson from '../../../content/incidents/slumped-driver.json';
@@ -30,9 +31,12 @@ describe('traffic stop: the driver stays seated', () => {
     atWindow(w);
     run(w, 60);
     expect(w.driver.state).toBe('in_car');
+    // The picture is told, so his head is kept under the roof.
+    expect(w.frames.at(-1)!.driver.inCar).toBe(true);
     expect(w.events.some((e) => e.type === 'exit')).toBe(false);
     say(w, 'out');
     expect(['exiting', 'standing']).toContain(w.driver.state);
+    expect(w.frames.at(-1)!.driver.inCar).toBeUndefined();
   });
 
   test('he turns toward the officer at the window and the quick list leads with a question', () => {
@@ -101,7 +105,7 @@ describe('traffic stop: the driver stays seated', () => {
 
 describe('other calls keep the exit timer', () => {
   const cat = buildCatalog(
-    [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, cartelJson, hoodJson],
+    [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, bankJson, cartelJson, hoodJson],
     [slumpedJson],
   );
   test('a call without staysInCar still has a driver who gets out on his own', () => {

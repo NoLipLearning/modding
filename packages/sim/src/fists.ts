@@ -1,8 +1,13 @@
+import { dropPerson } from './bodies';
+import { onFoot, reel, type OnFoot } from './carHit';
+import { HANDS, punched, shoveAway } from './handsOn';
+import { startBolt } from './k9Bolt';
+import { hurtDog } from './k9Hurt';
 import { crittersInFront, hurtCritter, scareCritters } from './critters';
 import { carried, carryHit, PROP_KINDS } from './horde';
 import { castFor } from './cast';
 import { dist2d, type Vec3 } from '@ci/shared';
-import { civActive, civSay } from './civilians/ai';
+import { civSay } from './civilians/ai';
 import { noteForce } from './combat';
 import { driverSay, setState } from './driver/actions';
 import { bump } from './driver/mood';
@@ -197,11 +202,19 @@ function shove(world: World, o: Officer, f: OfficerFists): void {
       else bump(world, 'anger', 6);
     });
   });
-  for (const c of world.civilians) {
-    if (!civActive(c) || !inFront(o, c.pos, SHOVE.reach, SHOVE.cone)) continue;
+  for (const p of others(world, o)) {
+    if (!inFront(o, p.pos, SHOVE.reach, SHOVE.cone)) continue;
     hit++;
-    c.stagger = SHOVE.stagger;
-    pushBack(world, c.pos, o, SHOVE.push);
+    const c = p.kind === 'civ' ? world.civilians[p.i]! : undefined;
+    // A rioter only loses his balance: nobody clears the street with one key.
+    if (c?.fighter) {
+      c.stagger = SHOVE.stagger;
+      reel(world, p.id, away(o, p.pos), HANDS.shove);
+    } else shoveAway(world, o, p);
+  }
+  if (dogInReach(world, o, SHOVE.reach, SHOVE.cone)) {
+    hit++;
+    startBolt(world, o.pos);
   }
   const small = crittersInFront(world, o, SHOVE.reach + 0.8, SHOVE.cone * 2);
   scareCritters(world, small, o.pos, 1.2);
@@ -231,6 +244,28 @@ export function pushBack(world: World, p: { x: number; y: number; z: number }, o
   }
 }
 
+/** Everybody but the suspects and the officer himself: who his hands can land on. */
+const others = (world: World, o: Officer): OnFoot[] =>
+  onFoot(world).filter((p) => p.kind !== 'suspect' && !(p.kind === 'officer' && world.officers[p.i] === o));
+
+const away = (o: Officer, p: { x: number; z: number }) => {
+  const l = Math.hypot(p.x - o.pos.x, p.z - o.pos.z) || 1;
+  return { x: (p.x - o.pos.x) / l, z: (p.z - o.pos.z) / l };
+};
+
+/** Only somebody looking down at the dog means the dog. */
+const dogInReach = (world: World, o: Officer, reach: number, cone: number): boolean => {
+  const k = world.k9;
+  return (
+    !!k &&
+    k.phase !== 'waiting' &&
+    k.phase !== 'gone' &&
+    o.pitch < -0.3 &&
+    !k.down &&
+    inFront(o, k.dog.pos, reach, cone)
+  );
+};
+
 function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
   const small = crittersInFront(world, o, PUNCH.reach + 0.5, PUNCH.cone)[0];
   if (small) {
@@ -253,7 +288,7 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
   // Nearest person in front of him, suspect or bystander.
   type Target =
     | { kind: 'driver'; i: number; dist: number }
-    | { kind: 'civ'; id: string; dist: number }
+    | { kind: 'other'; p: OnFoot; dist: number }
     | { kind: 'cop'; oi: number; dist: number };
   let best = null as Target | null;
   allSuspects(world).forEach((x, i) => {
@@ -261,12 +296,13 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
     const dist = dist2d(o.pos, x.pos);
     if (!best || dist < best.dist) best = { kind: 'driver', i, dist } as Target;
   });
-  for (const c of world.civilians) {
-    const held = carried(world);
-    const reach = held ? PROP_KINDS[held.kind].reach : PUNCH.reach;
-    if (!civActive(c) || !inFront(o, c.pos, reach, PUNCH.cone)) continue;
-    const dist = dist2d(o.pos, c.pos);
-    if (!best || dist < best.dist) best = { kind: 'civ', id: c.id, dist };
+  const held = carried(world);
+  const reach = held ? PROP_KINDS[held.kind].reach : PUNCH.reach;
+  for (const p of others(world, o)) {
+    if (p.kind === 'officer' || !inFront(o, p.pos, p.kind === 'civ' ? reach : PUNCH.reach, PUNCH.cone))
+      continue;
+    const dist = dist2d(o.pos, p.pos);
+    if (!best || dist < best.dist) best = { kind: 'other', p, dist };
   }
   // Eric (Dec 12): partners are fair game too (player vs player).
   world.officers.forEach((x, oi) => {
@@ -291,6 +327,21 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
     });
     return;
   }
+  if (!t && dogInReach(world, o, PUNCH.reach, PUNCH.cone)) {
+    f.nextAt = world.t + PUNCH.recover;
+    hurtDog(world, 'punch', 'body', { x: -Math.sin(o.yaw), y: 0.3, z: -Math.cos(o.yaw) });
+    world.events.push({
+      t: world.t,
+      type: 'punch',
+      by: 'officer',
+      hand: f.hand,
+      phase: 'land',
+      hit: true,
+      target: 'k9',
+      ...tag(world),
+    });
+    return;
+  }
   if (!t) {
     f.nextAt = world.t + PUNCH.missRecover;
     world.events.push({
@@ -305,11 +356,12 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
     return;
   }
   f.nextAt = world.t + PUNCH.recover;
-  if (t.kind === 'civ') {
-    const c = world.civilians.find((x) => x.id === t.id)!;
-    c.stagger = PUNCH.stagger;
-    pushBack(world, c.pos, o, 0.4);
-    if (c.fighter) {
+  if (t.kind === 'other') {
+    const c = t.p.kind === 'civ' ? world.civilians[t.p.i] : undefined;
+    if (!c?.fighter) punched(world, o, t.p);
+    else {
+      c.stagger = PUNCH.stagger;
+      reel(world, c.id, away(o, c.pos), HANDS.punch);
       // A horde fighter: fists wear him down, and a staggered man can go over.
       const [d0, d1] = PUNCH.damage;
       const wasStaggered = c.fighter.follow > 0 || c.fighter.missed;
@@ -323,6 +375,7 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
         world.rng.next() < (kind?.down ?? 0) ||
         (wasStaggered && world.rng.next() < PUNCH.knockDown * 2)
       ) {
+        dropPerson(world, c.id, 'takedown', { up: !world.horde && c.hp > 0 });
         c.state = 'down';
         c.t = 0;
         world.events.push({
@@ -343,9 +396,10 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
       hand: f.hand,
       phase: 'land',
       hit: true,
-      target: c.id,
+      target: t.p.id,
       ...tag(world),
     });
+    if (!c) return;
     civSay(
       world,
       c,
@@ -550,7 +604,7 @@ function fistOnOfficer(world: World, f: DriverFists): void {
   const at = { x: Math.round(world.driver.pos.x * 100) / 100, z: Math.round(world.driver.pos.z * 100) / 100 };
   world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, by: 'fist', at, ...tagged });
   world.events.push({ t: world.t, type: 'officerStagger', ...tagged });
-  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+  if (o.hp <= 0 && o.alive) officerFalls(world, o, world.driver.pos);
 }
 
 /** One officer's punch lands on a partner: the same hook a suspect throws, reel and all. */
@@ -559,13 +613,13 @@ function punchPartner(world: World, by: Officer, oi: number): void {
   const [d0, d1] = HOOK.damage;
   o.hp -= world.rng.range(d0, d1);
   officerFistsOf(o).reel = HOOK.reel;
-  pushBack(world, o.pos, by, 0.4);
+  reel(world, `officer:${oi}`, away(by, o.pos), HANDS.punch);
   const tagged = oi > 0 ? { oi } : {};
   const at = { x: Math.round(by.pos.x * 100) / 100, z: Math.round(by.pos.z * 100) / 100 };
   const ff = world.officers.indexOf(by);
   world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, by: 'fist', at, ff, ...tagged });
   world.events.push({ t: world.t, type: 'officerStagger', ...tagged });
-  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+  if (o.hp <= 0 && o.alive) officerFalls(world, o, by.pos);
 }
 
 /** Aim wobbles while he reels from a punch (see `officerFire`). */

@@ -181,6 +181,12 @@ describe('how the faces move', () => {
   const turn = (seed: number, mood: Input['mood'], n = 180) =>
     film(seed, n, (i) => ({ mood: i < 60 ? 'calm' : mood, under: 'calm' }));
 
+  it('a face full of pepper spray keeps its eyes shut the whole time', () => {
+    for (let seed = 1; seed < 12; seed++)
+      for (const o of film(seed, 270, () => ({ mood: 'pain', under: 'pain', blind: true })).slice(40))
+        expect(Math.max(o.el, o.er)).toBeLessThan(0.3);
+  });
+
   it('change in order: the brows are well on their way before the mouth, the mouth before the head', () => {
     let brow = 0;
     let mouth = 0;
@@ -511,9 +517,9 @@ describe('twice as many faces (Dec 23)', () => {
   });
 
   it('a bystander who is shot stops pulling faces: hurt, then still', () => {
-    expect(civFace(undefined, 9)).toBeUndefined();
+    expect(civFace(undefined, 9, true)).toBeUndefined();
     const hit = { hurt: 5, dead: 8 };
-    expect([4, 6, 9].map((t) => civFace(hit, t))).toEqual([undefined, 'pain', 'out']);
+    expect([4, 6, 9].map((t) => civFace(hit, t, true))).toEqual([undefined, 'pain', 'out']);
   });
 
   it('killed while still dazed from a tasing: the face goes still', () => {

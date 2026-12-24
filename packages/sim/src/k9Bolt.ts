@@ -2,6 +2,7 @@ import { dist2d, type SimEvent, type Vec3 } from '@ci/shared';
 import { civActive, civFilm } from './civilians/ai';
 import { FILM_MIN, SHOT_RANGE } from './crowd';
 import { say } from './dialogue/floor';
+import { K9_LAME } from './k9Hurt';
 import { ring, type K9Unit } from './k9';
 import { isCrisis } from './k9Calm';
 import { dropFind } from './k9Find';
@@ -16,8 +17,8 @@ import { walkStep } from './walk';
 
 /**
  * The K9 and gunfire. A shot near him and he drops whatever he was doing, runs to the police car (or
- * back to where he started), and stays down there until it has been quiet for a while. Rounds never
- * touch him. If an officer's round goes right past him, whoever is watching has something to say
+ * back to where he started), and stays down there until it has been quiet for a while. What happens when
+ * one hits him is in `k9Hurt.ts`. If an officer's round goes right past him, whoever is watching has something to say
  * about it, once a call. All dice here are made from the call's seed, never the call's own stream.
  */
 export type K9Bolt = {
@@ -111,7 +112,7 @@ function wayOut(world: World, from: Vec3): Vec3[] {
 }
 
 /** Whatever he was at is over. A man he was holding stays as he is. */
-function dropAll(world: World): void {
+export function dropAll(world: World): void {
   const k = world.k9!;
   delete k.chase;
   delete k.sawRun;
@@ -122,9 +123,8 @@ function dropAll(world: World): void {
 }
 
 /** The ones watching get their phones out, and the nearest of them is about to say something. */
-function boo(world: World): void {
+export function boo(world: World): string | undefined {
   const k = world.k9!;
-  delete k.bolt!.booAt;
   const at = { ...k.dog.pos, y: MIDDLE_M };
   const who = world.civilians
     .filter(
@@ -136,10 +136,8 @@ function boo(world: World): void {
         lineOfSight(world, { ...c.pos, y: 1.5 }, at),
     )
     .sort((a, b) => dist2d(a.pos, at) - dist2d(b.pos, at))[0];
-  if (who && !scenePlaying(world)) {
-    k.bolt!.booer = who.id;
-    civFilm(world, who);
-  }
+  const speaks = who && !scenePlaying(world);
+  if (speaks) civFilm(world, who);
   // Passers-by never speak: they stop, turn round and film it.
   const near = world.walkers
     .map((w) => ({ w, m: dist2d(w.pos, at) }))
@@ -159,19 +157,22 @@ function boo(world: World): void {
     delete w.waitT;
     delete w.pose;
   }
+  return speaks ? who.id : undefined;
 }
 
-/** The line itself, into the first gap in the talk (the radio may well be going). */
-function booLine(world: World): void {
-  const b = world.k9!.bolt!;
+/** The line itself, into the first gap in the talk (the radio may well be going). True once it is over with. */
+export function booLine(world: World, id: string, lines: readonly string[]): boolean {
   const f = world.floor;
-  const c = world.civilians.find((x) => x.id === b.booer);
-  if (c && civActive(c) && (f.now.talk || world.t < f.freeAt.talk)) return;
-  delete b.booer;
-  if (!c || !civActive(c)) return;
-  const text = createRng((world.seed ^ 0xb00b00) >>> 0).pick(BOO_LINES);
-  say(world, { type: 'speak', who: 'civilian', civ: c.id, text });
+  const c = world.civilians.find((x) => x.id === id);
+  if (c && civActive(c) && (f.now.talk || world.t < f.freeAt.talk)) return false;
+  if (!c || !civActive(c)) return true;
+  const text = createRng((world.seed ^ 0xb00b00) >>> 0).pick(lines);
+  // A conversation that started in the meantime would swallow it: it goes in before their next word, which waits.
+  const scene = scenePlaying(world) ? world.scene! : null;
+  say(world, { type: 'speak', who: 'civilian', civ: c.id, text }, scene ? { how: 'cut' } : {});
+  if (scene) scene.at = Math.max(scene.at, (f.now.talk?.until ?? world.t) + 0.35);
   c.speakAt = Math.max(c.speakAt, world.t + 6);
+  return true;
 }
 
 /** Quiet for long enough: he gets up and goes back to his visit. */
@@ -189,7 +190,8 @@ function backToWork(world: World): void {
   }
   // On his way to the officer who called him: he carries on from here (k9Find.ts).
   if (k.toOfficer) return;
-  const sniffing = (k.phase === 'approach' || k.phase === 'sniff') && !isCrisis(world);
+  // One that has been hit is done working for the day.
+  const sniffing = k.hp === undefined && (k.phase === 'approach' || k.phase === 'sniff') && !isCrisis(world);
   if (sniffing && !mission.ended && !driver.escaped && driver.hp > 0) {
     // He never got to finish his sniff: from the top.
     const start = ring(world)[0]!;
@@ -200,6 +202,17 @@ function backToWork(world: World): void {
   }
   k.phase = 'result';
   k.dog.mode = 'sit';
+}
+
+/** Off to the car, away from `from`; or, if he is on his way there already, he stays there longer. */
+export function startBolt(world: World, from: Vec3): void {
+  const k = world.k9!;
+  if (!k.bolt) {
+    dropAll(world);
+    k.path = wayOut(world, from);
+    k.dog.mode = 'walk';
+  }
+  k.bolt = { ...(k.bolt ?? { since: world.t }), shotAt: world.t };
 }
 
 /** Listens for shots, and runs all of the above. True while he is hiding (his visit waits). */
@@ -217,21 +230,19 @@ export function updateBolt(world: World): boolean {
       k.at = Math.max(k.at, world.t + QUIET_S);
       continue;
     }
-    if (!k.bolt) {
-      dropAll(world);
-      k.path = wayOut(world, e.from);
-      k.dog.mode = 'walk';
-    }
-    k.bolt = { ...(k.bolt ?? { since: world.t }), shotAt: world.t };
+    startBolt(world, e.from);
     if (!k.booed && !isCrisis(world) && closeOne(e, k)) {
       k.booed = true;
-      k.bolt.booAt = world.t + BOO_S;
+      k.bolt!.booAt = world.t + BOO_S;
     }
   }
   const b = k.bolt;
   if (!b) return false;
-  if (b.booAt !== undefined && world.t >= b.booAt) boo(world);
-  if (b.booer) booLine(world);
+  if (b.booAt !== undefined && world.t >= b.booAt) {
+    delete b.booAt;
+    b.booer = boo(world);
+  }
+  if (b.booer && booLine(world, b.booer, BOO_LINES)) delete b.booer;
   if (world.t - b.shotAt > QUIET_S && (b.there || world.t - b.since > RUN_S)) {
     backToWork(world);
     return true;
@@ -240,7 +251,7 @@ export function updateBolt(world: World): boolean {
   const p = k.dog.pos;
   const was = { ...p };
   if (k.path.length && world.t - b.since < RUN_S) {
-    k.dog.yaw = walkStep(world, p, k.path, RUN, 0.25).yaw;
+    k.dog.yaw = walkStep(world, p, k.path, k.lame ? K9_LAME : RUN, 0.25).yaw;
     const m = dist2d(was, p);
     if (m > STEP_M) {
       p.x = was.x + ((p.x - was.x) * STEP_M) / m;

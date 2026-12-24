@@ -27,11 +27,15 @@ export { findPath, navGrid, walkable } from './nav';
 export { pointAt } from './points';
 export { pulledOut } from './acting';
 export { autoBeats, beatInfo, layBeat, layGestures, lostBeats, strokeAt } from './beats';
-export { fireWho, HANDLER, medicWho, walkerWho } from './others';
+export { ON_COT } from './emsPose';
+export { stagePatient } from './emsPatient';
+export { fireWho, HANDLER, medicWho, officerWho, walkerWho } from './others';
+export { ORDER_HANDS } from './officerActing';
 export type { OtherFrame } from './othersActing';
 export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
 export {
   darkAt,
+  laterAt,
   flagAt,
   propAt,
   sceneAhead,
@@ -46,6 +50,8 @@ export {
   sceneProps,
   type SceneState,
 } from './scene';
+export { reelPose } from './unsteady';
+export { CAR_HIT, onFoot, reel, reeling } from './carHit';
 export { collide, OFFICER_RADIUS } from './player';
 export { tripping, updateTrip, TRIP_FLY, TRIP_WIND, type TripState } from './trip';
 export * from './gait';
@@ -128,16 +134,8 @@ export {
   type Ragdoll,
   type Constraint,
 } from './ragdoll/body';
-export {
-  TASED,
-  lockedPose,
-  tasedFrame,
-  tasedPose,
-  tasedPower,
-  tasedShake,
-  type Tased,
-  type TasedFrame,
-} from './tased';
+export { TASED, lockedPose, tasedFrame, tasedPower, tasedShake, type Tased, type TasedFrame } from './tased';
+export { TASE_FALLS, dealFall, type TaseFall } from './ragdoll/tase';
 export { stepRagdoll } from './ragdoll/solver';
 export { applyImpulse, twitch } from './ragdoll/forces';
 export { ragdollSkeleton } from './ragdoll/skeleton';
@@ -193,6 +191,8 @@ export {
 } from './shiftSnapshot';
 export {
   DOORS as CAR_DOORS,
+  doorsOf,
+  carBlocked,
   newCar,
   carPoint,
   carBounds,
@@ -350,6 +350,16 @@ export { stopCar, stopCarMoving, stopCarWindow, stopCarYaw } from './stopCar';
 export { FOOD_LINES } from './k9';
 export { BOO_LINES } from './k9Bolt';
 export {
+  DOG_DOWN_RADIO,
+  DOG_HURT_RADIO,
+  DOG_LEAVE_RADIO,
+  DOG_RUN_OVER_RADIO,
+  DOG_SHOT_BOOS,
+  DOG_SIZE,
+  dogStance,
+} from './k9Hurt';
+export { DOG, RACCOON, type Stance } from './animalShape';
+export {
   callDog,
   canCallDog,
   ASLEEP_LINE,
@@ -369,5 +379,5 @@ export {
   SCENT_LINES,
   THERE_LINES,
 } from './k9Track';
-
+export { CAR_ROOF } from './ragdoll/carSolid';
 export * from './fireWays';

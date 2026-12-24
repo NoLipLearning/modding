@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23 15:32",
+ "updated": "2026-12-24 01:23",
  "model": "VoxCPM2 voice design (style words before the line)",
  "loved": 156,
  "people": [
@@ -108,6 +108,86 @@
      "note": "",
      "desc": "A thirty-something man with a booming voice, American, natural and a little comic. Churchgoer with a plate: At the church",
      "seed": 3885157440
+    }
+   ]
+  },
+  {
+   "id": "b-bank-heist-customer",
+   "name": "Next in Line",
+   "group": "bystander",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "verdict": null,
+   "note": null,
+   "prompt": "A woman in her forties with a warm, natural voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:45",
+     "verdict": "pick",
+     "desc": "A woman in her forties with a warm, natural voice",
+     "seed": 1889810940,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-bank-heist-manager",
+   "name": "Bank Manager",
+   "group": "bystander",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "verdict": null,
+   "note": null,
+   "prompt": "A woman in her forties with a nasal, natural voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:43",
+     "verdict": "pick",
+     "desc": "A woman in her forties with a nasal, natural voice",
+     "seed": 879057946,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-bank-heist-ride",
+   "name": "Rideshare Driver",
+   "group": "bystander",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his forties with a nasal, natural voice. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:44",
+     "verdict": "pick",
+     "desc": "A man in his forties with a nasal, natural voice. Relaxed and conversational, with small pauses and breaths",
+     "seed": 1566947080,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "b-bank-heist-teller",
+   "name": "Teller",
+   "group": "bystander",
+   "bio": "At Petty Cash Credit Union on Market Street. The call: Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun..",
+   "verdict": null,
+   "note": null,
+   "prompt": "A woman in her forties with a bright, natural voice",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:43",
+     "verdict": "pick",
+     "desc": "A woman in her forties with a bright, natural voice",
+     "seed": 522789708,
+     "note": "As written"
     }
    ]
   },
@@ -1368,6 +1448,246 @@
      "note": "",
      "desc": "An impatient man in his thirties with a clipped, reedy, polite voice. Sounding like a real person talking, natural and uneven, with breaths. Relaxed and conversational, with small pauses and breaths",
      "seed": 2088968893
+    }
+   ]
+  },
+  {
+   "id": "b-fire-0",
+   "name": "Fire Captain",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A heavy man of fifty with a big gravelly bark, used to a megaphone. Bigger and more expressive, full of character",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:16",
+     "verdict": "pick",
+     "desc": "A heavy man of fifty with a big gravelly bark, used to a megaphone. Bigger and more expressive, full of character",
+     "seed": 1663169089,
+     "note": "Bigger"
+    }
+   ]
+  },
+  {
+   "id": "b-fire-1",
+   "name": "First Hose",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man of thirty, loud and cocky, cracking under pressure. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:17",
+     "verdict": "pick",
+     "desc": "A man of thirty, loud and cocky, cracking under pressure. Relaxed and conversational, with small pauses and breaths",
+     "seed": 250227229,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "b-fire-10",
+   "name": "Axe",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A tough woman of forty, far too excited about her axe",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:26",
+     "verdict": "pick",
+     "desc": "A tough woman of forty, far too excited about her axe",
+     "seed": 246678880,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-fire-11",
+   "name": "Latecomer",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A sleepy man of twenty-eight who has just run a mile. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:28",
+     "verdict": "pick",
+     "desc": "A sleepy man of twenty-eight who has just run a mile. Relaxed and conversational, with small pauses and breaths",
+     "seed": 1397537369,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "b-fire-2",
+   "name": "Behind First Hose",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A strong woman of thirty-five, bossy and straining",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:17",
+     "verdict": "pick",
+     "desc": "A strong woman of thirty-five, bossy and straining",
+     "seed": 864364581,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-fire-3",
+   "name": "Second Hose",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A cheerful woman of twenty-five who shouts sorry at everyone",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:18",
+     "verdict": "pick",
+     "desc": "A cheerful woman of twenty-five who shouts sorry at everyone",
+     "seed": 524180382,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-fire-4",
+   "name": "Behind Second Hose",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A grumpy man of forty-five, fed up and wet. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:19",
+     "verdict": "pick",
+     "desc": "A grumpy man of forty-five, fed up and wet. Relaxed and conversational, with small pauses and breaths",
+     "seed": 1270927562,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "b-fire-5",
+   "name": "Loose Hose",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A big man of twenty-two, terrified, voice breaking. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:20",
+     "verdict": "pick",
+     "desc": "A big man of twenty-two, terrified, voice breaking. Relaxed and conversational, with small pauses and breaths",
+     "seed": 1351579091,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "b-fire-6",
+   "name": "Wrong Bucket",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A lanky easygoing man of thirty, out of breath, slow to realise. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:22",
+     "verdict": "pick",
+     "desc": "A lanky easygoing man of thirty, out of breath, slow to realise. Relaxed and conversational, with small pauses and breaths",
+     "seed": 1040559072,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "b-fire-7",
+   "name": "Other Bucket",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A quick, high-strung woman of thirty, hopping mad",
+   "sex": "f",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:22",
+     "verdict": "pick",
+     "desc": "A quick, high-strung woman of thirty, hopping mad",
+     "seed": 299321517,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-fire-8",
+   "name": "Extinguisher",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A nasal man of forty, confused and choking",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:24",
+     "verdict": "pick",
+     "desc": "A nasal man of forty, confused and choking",
+     "seed": 1162499802,
+     "note": "As written"
+    }
+   ]
+  },
+  {
+   "id": "b-fire-9",
+   "name": "Panicking Firefighter",
+   "group": "bystander",
+   "bio": "One of the twelve who come to every fire.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A young man of twenty, hysterical, high voice, never seen a fire. Bigger and more expressive, full of character",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-23 18:25",
+     "verdict": "pick",
+     "desc": "A young man of twenty, hysterical, high voice, never seen a fire. Bigger and more expressive, full of character",
+     "seed": 1374445653,
+     "note": "Bigger"
     }
    ]
   },
@@ -3110,6 +3430,66 @@
      "note": "more gay",
      "desc": "A older man with a bright voice, American, natural and a little comic. Man with the cookies: Bake sale organiser: a man is refusing to leave the table after being accused of selling store-bought cookies",
      "seed": 1447577637
+    }
+   ]
+  },
+  {
+   "id": "s-bank-heist",
+   "name": "The One in Charge",
+   "group": "suspect",
+   "bio": "Silent alarm. The manager is on the line. Three men dressed as Santa, at least one gun.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his forties with a warm, natural voice. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:42",
+     "verdict": "pick",
+     "desc": "A man in his forties with a warm, natural voice. Relaxed and conversational, with small pauses and breaths",
+     "seed": 1697960756,
+     "note": "More relaxed"
+    }
+   ]
+  },
+  {
+   "id": "s-bank-heist-extra1",
+   "name": "The Big One",
+   "group": "suspect",
+   "bio": "With the main suspect.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his forties with a dry, natural voice. Bigger and more expressive, full of character",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:48",
+     "verdict": "pick",
+     "desc": "A man in his forties with a dry, natural voice. Bigger and more expressive, full of character",
+     "seed": 1303490470,
+     "note": "Bigger"
+    }
+   ]
+  },
+  {
+   "id": "s-bank-heist-extra2",
+   "name": "The One With the Bag",
+   "group": "suspect",
+   "bio": "With the main suspect.",
+   "verdict": null,
+   "note": null,
+   "prompt": "A man in his forties with a nasal, natural voice. Relaxed and conversational, with small pauses and breaths",
+   "sex": "m",
+   "redos": 0,
+   "history": [
+    {
+     "when": "2026-12-24 00:47",
+     "verdict": "pick",
+     "desc": "A man in his forties with a nasal, natural voice. Relaxed and conversational, with small pauses and breaths",
+     "seed": 2026342469,
+     "note": "More relaxed"
     }
    ]
   },

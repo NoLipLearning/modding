@@ -22,6 +22,9 @@ const ALLOWED = new Set([
   'FIRE_CREW',
   'FIRE_SEX',
   'crewPose',
+  // Read-only: the pose of somebody belted onto the stretcher, and where a car's doors are.
+  'ON_COT',
+  'doorsOf',
   // Read-only: how far a fire's smoke reaches.
   'smokeReach',
   'THROW_AT',
@@ -54,11 +57,14 @@ const ALLOWED = new Set([
   'posed',
   // Pure: lays a talking gesture on a pose the sheet made itself, and how long that gesture takes.
   'layBeat',
-  // Pure: gestures over a pose, and the names of medics, firefighters, the handler and passers-by in a frame.
+  // Pure: gestures over a pose, and the names of medics, firefighters, the handler, passers-by and officers in a frame.
   'layGestures',
   'medicWho',
   'fireWho',
   'walkerWho',
+  'officerWho',
+  // Read-only: which hands go with which order.
+  'ORDER_HANDS',
   'HANDLER',
   'beatInfo',
   // Body proportions (constants and a pure function), so the drawn body matches the hit zones.
@@ -71,9 +77,12 @@ const ALLOWED = new Set([
   'strideRate',
   'setOff',
   'swing',
+  // Pure: the stumble of somebody knocked off balance, laid on a pose (unsteady.ts).
+  'reelPose',
+  // Pure: a limp laid on a pose (gait.ts).
+  'limpPose',
   // Pure: the taser's stiff fall as a pose, and the shaking laid over it (tased.ts).
   'TASED',
-  'tasedPose',
   'tasedShake',
   // Plan 13: punch and shove timing constants, read by the chest camera to draw the fists.
   'PUNCH',
@@ -109,6 +118,7 @@ const ALLOWED = new Set([
   // and which things it has put out and where.
   'sceneDark',
   'darkAt',
+  'laterAt',
   'sceneProps',
   'propAt',
   // Read-only: where a suspect's body is and whose taser wires are in it, to draw the wires.
@@ -198,6 +208,11 @@ const ALLOWED = new Set([
   'PARTNER',
   'toRecording',
   'driverSkeletonFromFrame',
+  // Pure: the joints of a limp body, from the numbers in a frame.
+  'ragdollSkeleton',
+  // Pure: how somebody who is tased goes over and shakes, from the seconds in a frame.
+  'TASED',
+  'tasedShake',
   // Read-only: which suspect an event is about, for its caption, sound and wounds.
   'suspectAt',
   // Read-only: is a wall or closed door between the ears and a sound.
@@ -241,6 +256,8 @@ const ALLOWED = new Set([
   'DT',
   'HIT_PARTS',
   'BODY_SCALE',
+  // Read-only: how high an ordinary car's roof is.
+  'CAR_ROOF',
   'LEAN_OFFSET',
   'POSES',
   'RADIO',
@@ -251,10 +268,14 @@ const ALLOWED = new Set([
 /** What a preview page (never the game) sets up for itself: fire.ts lights the fire it films, others.ts sends for an ambulance. */
 const PREVIEW_ONLY: Record<string, string[]> = {
   '../src/preview/fire.ts': ['lightFire', 'doomCrew'],
-  '../src/preview/others.ts': ['lightFire', 'issueCommand'],
+  '../src/preview/carHit.ts': ['lightFire', 'issueCommand', 'carBlocked'],
+  '../src/preview/others.ts': ['stepAll', 'lightFire', 'issueCommand'],
+  '../src/preview/medics.ts': ['issueCommand', 'stagePatient'],
+  // The staged menu films: poses it makes itself, no world.
+  '../src/preview/menuFilm.ts': ['POSE_KEYS', 'pose'],
 };
-/** Preview pages that stand their own practice officer somewhere before filming. Never the game's own files. */
-const PREVIEW_STAGES = ['../src/preview/fleet.ts'];
+/** Preview pages that stand people and cars somewhere before filming. Never the game's own files. */
+const PREVIEW_STAGES = ['../src/preview/fleet.ts', '../src/preview/carHit.ts', '../src/preview/bank.ts'];
 
 function simImports(src: string): string[] {
   const out: string[] = [];

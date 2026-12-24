@@ -1,3 +1,7 @@
+import { getsUp } from '../bleed';
+import { reeling } from '../carHit';
+import { blinded } from '../handsOn';
+import { FALLS, dropPerson, type Blow, type Weapon } from '../bodies';
 import {
   LIMP_PACE,
   limpPose,
@@ -23,7 +27,6 @@ import {
 import { civilianHint, makeBrain } from '../brain';
 import { hashSeed } from '../modifiers';
 import { POSES } from '../skeleton';
-import { tasedNow, tasedPose } from '../tased';
 import { above, lineOfSight } from '../raycast';
 import { findPath } from '../nav';
 import { walkStep } from '../walk';
@@ -102,7 +105,20 @@ export function createCivilians(world: World): Civilian[] {
     });
 }
 
-const HURT_BY = { pistol: 'shot', taser: 'tased', spray: 'sprayed', beanbag: 'hit' } as const;
+const HURT_BY = {
+  pistol: 'shot',
+  taser: 'tased',
+  spray: 'sprayed',
+  beanbag: 'hit',
+  car: 'hit',
+  fist: 'hit',
+} as const;
+
+/** Hurt, but nobody was shot: the lines that say neither that nor blood. */
+const STUNG = CIV_LINES.hurt.filter((l) => !/shot|hit!|blood/.test(l));
+/** What a bystander yells when this lands on them. */
+export const stungLine = (world: World, c: Civilian, weapon: Weapon): string =>
+  world.rng.pick(painOf(world, HURT_BY[weapon], weapon === 'pistol' ? CIV_LINES.hurt : STUNG, c.id));
 
 export const civActive = (c: Civilian) => c.state !== 'gone' && c.state !== 'down';
 
@@ -118,7 +134,7 @@ export function civSay(world: World, c: Civilian, text: string, force = false): 
   );
 }
 
-function setState(world: World, c: Civilian, s: CivState): void {
+export function setState(world: World, c: Civilian, s: CivState): void {
   if (c.state === s) return;
   c.state = s;
   c.t = 0;
@@ -147,6 +163,16 @@ function frightened(world: World, c: Civilian): boolean {
     lineOfSight(world, above(world, c.pos, 1.5), above(world, d.pos, 1.3))
   );
 }
+
+/** On hands and knees again after being knocked flat: whatever they were up to, now they are scared. */
+export function civUp(world: World, c: Civilian): void {
+  delete c.fighter;
+  setState(world, c, 'idle');
+  onScared(world, c);
+}
+
+/** Curled up on their knees, hands by their head. Half way to standing they would hang in the air. */
+const COWER = POSES.kneel.map((v, i) => (i > 5 && i < 12 ? v + ((POSES.handsUp[i] ?? 0) - v) * 0.55 : v));
 
 function onScared(world: World, c: Civilian): void {
   c.scared = true;
@@ -182,7 +208,8 @@ export function updateCivilians(world: World): void {
       continue;
     }
     const from = { ...c.pos };
-    if (c.state !== 'down' && !c.scared && frightened(world, c)) onScared(world, c);
+    const blind = blinded(world, c.id);
+    if (!blind && c.state !== 'down' && !c.scared && frightened(world, c)) onScared(world, c);
     const o = world.officer;
     const toOfficer = Math.atan2(o.pos.x - c.pos.x, o.pos.z - c.pos.z);
     const near = dist2d(o.pos, c.pos) < 9 && o.alive;
@@ -197,7 +224,7 @@ export function updateCivilians(world: World): void {
     if (aid?.helper === c && (c.state === 'idle' || c.state === 'cower')) {
       target = POSES.assist;
       yawT = Math.atan2(aid.patient.pos.x - c.pos.x, aid.patient.pos.z - c.pos.z);
-    } else
+    } else if (!blind)
       switch (c.state) {
         case 'idle': {
           // The call's stage has them busy with something: they keep at it.
@@ -229,13 +256,11 @@ export function updateCivilians(world: World): void {
         case 'cower':
         case 'kneel':
           target = POSES.kneel;
-          if (c.state === 'cower') target = mix(POSES.kneel, POSES.handsUp, 0.55);
+          if (c.state === 'cower') target = COWER;
           yawT = toOfficer;
           break;
         case 'down':
-          target = c.tased
-            ? tasedPose(c.tased.from ?? POSES.idle, world.t - c.tased.at, c.tased.back)
-            : POSES.down;
+          target = POSES.down;
           break;
         case 'walk':
           target = c.goal === 'flee' ? POSES.run : POSES.idle;
@@ -250,11 +275,12 @@ export function updateCivilians(world: World): void {
     }
     c.stagger = Math.max(0, c.stagger - DT);
     c.yaw = wrapAngle(c.yaw + wrapAngle(yawT - c.yaw) * (1 - Math.exp(-6 * DT)));
-    if (c.state === 'down' && c.tased) c.blend = target.slice();
     for (let i = 0; i < target.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, target[i] ?? 0, 7, DT);
     const out = c.blend.slice();
     // Whatever moves them (fleeing, leaving, walked about by the call), the legs step with it.
-    const speed = dist2d(c.pos, from) / DT;
+    // Shoved or blind, it is not their own doing, but their feet still have to keep up.
+    const push = reeling(world, c.id) ? world.going?.[c.id] : undefined;
+    const speed = Math.max(dist2d(c.pos, from) / DT, push ? Math.hypot(push.vx, push.vz) : 0);
     const stepping = !!c.stride;
     delete c.stride;
     const loose = c.stage?.walk?.stagger ?? 0;
@@ -388,21 +414,27 @@ export function damageCivilian(
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+  weapon: Weapon,
+  blow?: Blow,
 ): void {
   c.hp -= dmg;
   const dead = c.hp <= 0;
   c.path = [];
   c.goal = null;
   c.phoneOut = false;
+  // Winded or stung, not wounded: they get up again. A rioter is out of it either way.
+  dropPerson(world, c.id, FALLS[weapon], {
+    zone,
+    blow,
+    dead,
+    up: !world.horde && getsUp(world, c.id, zone, weapon, dead, blow),
+  });
   setState(world, c, 'down');
-  if (weapon === 'taser') c.tased = tasedNow(world, c.pos, c.yaw, c.pose);
-  else delete c.tased;
   // Plan 13: a bystander who joined the fight is no longer a bystander (armed: fair game).
   const iv =
     c.fighter && !world.horde
       ? { intervener: c.fighter.weapon === 'fist' ? ('unarmed' as const) : ('armed' as const) }
       : {};
   world.events.push({ t: world.t, type: 'civilianHit', id: c.id, zone, dead, by, weapon, ...iv });
-  if (!dead) civSay(world, c, world.rng.pick(painOf(world, HURT_BY[weapon], CIV_LINES.hurt, c.id)), true);
+  if (!dead) civSay(world, c, stungLine(world, c, weapon), true);
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lay, patch, shove, type BodyFit } from './bodyFit';
 import type { SetParams, SetView } from './setKit';
 import { paint, PartKit } from './partKit';
 
@@ -102,28 +103,87 @@ export const PUMP_PIECES: Record<string, (p: SetParams) => THREE.Group | SetView
       .build('set:sneaker'),
 };
 
+/** Lying along z, its top up. */
+function hotDog(k: PartKit): PartKit {
+  const Y = 0.05;
+  const line = (pts: [number, number, number][]) =>
+    new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+  // The bun: a base and two soft sides, paler where it was cut open.
+  for (const s of [-1, 1]) {
+    k.add(
+      paint(0xd9964a, 0.45),
+      new THREE.CapsuleGeometry(0.03, 0.17, 6, 12).scale(0.86, 1, 1.12),
+      [s * 0.029, Y + 0.01, 0],
+      [H, 0, 0],
+    );
+    k.add(
+      paint(0xf6dfae, 0.3),
+      new THREE.CapsuleGeometry(0.022, 0.168, 4, 10),
+      [s * 0.0215, Y + 0.021, 0],
+      [H, 0, 0],
+    );
+  }
+  k.add(paint(0xc98440, 0.45), new THREE.CapsuleGeometry(0.03, 0.165, 6, 12), [0, Y - 0.014, 0], [H, 0, 0]);
+  // The sausage, curling up at its ends, with the marks of the grill on it.
+  const dog = line([[0, Y + 0.03, -0.142], [0, Y + 0.022, -0.09], [0, Y + 0.019, 0], [0, Y + 0.022, 0.09], [0, Y + 0.03, 0.142]]); // prettier-ignore
+  const skin = paint(0xb8452a, 0.7);
+  k.add(skin, new THREE.TubeGeometry(dog, 16, 0.0215, 12), [0, 0, 0]);
+  for (const z of [-0.142, 0.142]) {
+    k.add(skin, new THREE.SphereGeometry(0.0215, 12, 8), [0, Y + 0.03, z]);
+    k.add(paint(0x7c2a1a, 0.4), new THREE.SphereGeometry(0.006, 6, 5), [0, Y + 0.031, z * 1.15]);
+  }
+  for (const z of [-0.126, -0.112, 0.112, 0.126])
+    k.add(
+      paint(0x6e2416, 0.4),
+      new THREE.TorusGeometry(0.0212, 0.0022, 5, 14),
+      [0, Y + 0.027, z],
+      [0, 0.3, 0],
+    );
+  // Mustard, squeezed on in a wave.
+  const wave = Array.from({ length: 23 }, (_, i): [number, number, number] => {
+    const x = 0.0125 * (i % 2 ? 1 : -1);
+    return [x, Y + 0.0385 + Math.abs(i / 11 - 1) ** 2 * 0.007, -0.115 + i * 0.01045];
+  });
+  k.add(paint(0xf5c21c, 0.8), new THREE.TubeGeometry(line(wave), 88, 0.0052, 6), [0, 0, 0]);
+  // The paper: white with red checks, folded up round the end it is held by.
+  const [FROM, LONG, N, ROWS] = [-0.125, 0.15, 12, 6];
+  for (let r = 0; r < ROWS; r++)
+    for (let i = 0; i < N; i++) {
+      const step = (Math.PI * 1.24) / N;
+      const g = new THREE.CylinderGeometry(
+        0.0605, 0.0605, LONG / ROWS, 1, 1, true, -Math.PI * 0.62 + i * step, step,
+      ).scale(1, 1, 0.86); // prettier-ignore
+      const inside = g.clone();
+      inside.index!.array.reverse(); // seen from the other side too
+      for (const side of [g, inside])
+        k.add(paint((r + i) % 2 ? 0xd23a2a : 0xfbf8f0, 0.2), side, [0, Y + 0.006, FROM + (r + 0.5) * (LONG / ROWS)], [H, 0, 0]); // prettier-ignore
+    }
+  return k;
+}
+
 export const PUMP_HOLDS: Record<string, () => THREE.Group> = {
-  /** A gas station hot dog in a paper tray. */
-  hotDog: () =>
-    new PartKit()
-      .box(PAPER, [0.1, 0.014, 0.24], [0, 0.1, 0])
-      .add(paint(0xdca45c, 0.4), new THREE.CapsuleGeometry(0.042, 0.15, 4, 8), [0, 0.135, 0], [H, 0, 0])
-      .add(paint(0xa8442c, 0.4), new THREE.CapsuleGeometry(0.025, 0.24, 4, 8), [0, 0.168, 0], [H, 0, 0])
-      .box(0xf0c030, [0.012, 0.01, 0.2], [0, 0.195, 0], [0, 0.08, 0])
-      .build('hold:hotDog'),
+  /** A gas station hot dog in its checked paper: a split bun, a sausage longer than it, mustard on top. */
+  hotDog: () => hotDog(new PartKit()).bake('hold:hotDog'),
 };
 
 /** The bike lock's near half: round his waist, with the lock itself on the hip. In the hips' own space. */
-export function bikeLock(): THREE.Group {
+export function bikeLock(fit: BodyFit): THREE.Group {
   const k = new PartKit();
-  // Outside the belly and the belt, which are wide here.
+  // Round the belly and the belt, however wide they are.
+  const cable = new THREE.TorusGeometry(0.27, 0.032, 7, 28)
+    .scale(1.12, 1, 1)
+    .rotateX(H)
+    .translate(0, 0.1, 0.01);
   k.add(
     paint(CABLE, 0.35),
-    new THREE.TorusGeometry(0.3, 0.032, 7, 22).scale(1.12, 1, 1),
-    [0, 0.1, 0.01],
-    [H, 0, 0],
+    lay(fit, cable, 0.036, (p) => {
+      const a = Math.atan2(p.x / 1.12, p.z - 0.01);
+      return p.set(Math.sin(a) * 0.27 * 1.12, 0.1, Math.cos(a) * 0.27 + 0.01);
+    }),
+    [0, 0, 0],
   );
-  k.box(0x23262c, [0.15, 0.13, 0.08], [0.12, 0.09, 0.315], [0, 0.35, 0]);
-  k.box(0xd8b040, [0.045, 0.045, 0.012], [0.135, 0.09, 0.357], [0, 0.35, 0]);
+  const z = 0.27 + shove(fit, patch(0.12, 0.09, 0.27, 0.15, 0.13), [0, 0, 1], 0.05);
+  k.box(0x23262c, [0.15, 0.13, 0.08], [0.12, 0.09, z], [0, 0.35, 0]);
+  k.box(0xd8b040, [0.045, 0.045, 0.012], [0.135, 0.09, z + 0.042], [0, 0.35, 0]);
   return k.build('wear:bikeLock');
 }

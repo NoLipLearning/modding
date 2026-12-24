@@ -11,6 +11,7 @@ import {
   VERMIN,
 } from './combat';
 import { DEFAULT_EQUIPMENT } from './equipment';
+import { K9_TAG } from './k9Hurt';
 import { raycast, type RayHit } from './raycast';
 import { asSuspect, targetSuspect } from './suspects';
 import type { World } from './types';
@@ -69,7 +70,7 @@ const personOf = (h: RayHit): string | null =>
     ? `s${h.si ?? 0}`
     : h.kind === 'civilian'
       ? h.id
-      : h.tag.startsWith('critter:')
+      : h.tag.startsWith('critter:') || h.tag === K9_TAG
         ? h.tag
         : null;
 
@@ -97,7 +98,7 @@ export function rifleTrace(world: World, eye: Vec3, dir: Vec3): { hit: RayHit; s
     if (who) seen.add(who);
     out.push({ hit, scale });
     // A raccoon barely slows it down: a line of them goes in one round.
-    const small = hit.kind === 'world' && hit.tag.startsWith('critter:');
+    const small = hit.kind === 'world' && !!hit.part;
     if ((!small && pierced >= rf.pierce.max) || !passes(world, hit, rf.pierce.tags)) break;
     if (!small) {
       pierced++;
@@ -163,7 +164,11 @@ export function fireRifle(world: World, eye: Vec3, fwd: Vec3): void {
         }),
       );
     else if (hit.kind === 'civilian')
-      hitCivilian(world, hit.id, hit.zone, rf.damage[hit.zone] * scale, 'officer');
+      hitCivilian(world, hit.id, hit.zone, rf.damage[hit.zone] * scale, 'officer', 'pistol', {
+        part: hit.part,
+        dir,
+        weapon: 'rifle',
+      });
     else if (critterShot(world, hit, 'rifle', dir, 3)) continue;
     else if (hit.tag.startsWith('officer:'))
       partnerHit(world, Number(hit.tag.slice(8)), world.officers.indexOf(world.officer));

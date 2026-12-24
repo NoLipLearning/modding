@@ -1,8 +1,11 @@
+import { HANDLER, bodyOf } from './bodies';
 import { crewPose } from './fireCrewPose';
-import { dot, heightAt, normalize, sub, type Level, type Vec3, type Zone } from '@ci/shared';
+import { dot, heightAt, normalize, sub, type AnimalPart, type Level, type Vec3, type Zone } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { boxesNearRay } from './colliderGrid';
-import { CRITTER_TAG } from './critters';
+import { CRITTER_TAG, type Critter } from './critters';
+import { DOG, RACCOON, hitAnimal, type Stance } from './animalShape';
+import { DOG_SIZE, K9_TAG, dogStance } from './k9Hurt';
 import { doorSegment } from './doors';
 import { partLost } from './limbs';
 import { tripping } from './trip';
@@ -13,7 +16,7 @@ import { ragdollSkeleton } from './ragdoll/skeleton';
 export type RayHit =
   | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number; si?: number }
   | { kind: 'civilian'; id: string; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number }
-  | { kind: 'world'; p: Vec3; n: Vec3; dist: number; tag: string };
+  | { kind: 'world'; p: Vec3; n: Vec3; dist: number; tag: string; part?: AnimalPart };
 
 const at = (o: Vec3, d: Vec3, t: number): Vec3 => ({ x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t });
 
@@ -141,13 +144,13 @@ function slopeAt(level: Level, x: number, z: number): Vec3 {
 }
 
 /** How far along a ray it goes into a hilly ground, or -1: walked in short steps, then halved in on. */
-function rayHill(level: Level, origin: Vec3, rd: Vec3, max: number): number {
+function rayHill(level: Level, origin: Vec3, rd: Vec3, max: number, from = 0): number {
   const over = (t: number) => {
     const p = at(origin, rd, t);
     return p.y - heightAt(level, p.x, p.z);
   };
-  if (over(0) < 0) return -1;
-  for (let lo = 0; lo < max; lo += 0.25) {
+  if (over(from) < 0) return -1;
+  for (let lo = from; lo < max; lo += 0.25) {
     const hi = Math.min(max, lo + 0.25);
     if (over(hi) >= 0) continue;
     let a = lo;
@@ -160,6 +163,35 @@ function rayHill(level: Level, origin: Vec3, rd: Vec3, max: number): number {
     return a;
   }
   return -1;
+}
+
+/**
+ * The same for a flat level with little hills on it. The long march is only done where the ray passes low over one,
+ * because every look anybody takes across town comes through here.
+ */
+function rayHumps(level: Level, origin: Vec3, rd: Vec3, max: number): number {
+  let best = -1;
+  const top = level.hills!.reduce((n, k) => n + k.h, 0);
+  for (const k of level.hills!) {
+    let a = 0;
+    let b = best < 0 ? max : best;
+    const slab = (o: number, d: number, lo: number, hi: number) => {
+      if (Math.abs(d) < 1e-9) {
+        if (o < lo || o > hi) b = -1;
+        return;
+      }
+      const [p, q] = [(lo - o) / d, (hi - o) / d];
+      a = Math.max(a, Math.min(p, q));
+      b = Math.min(b, Math.max(p, q));
+    };
+    slab(origin.x, rd.x, k.x - k.rx, k.x + k.rx);
+    slab(origin.z, rd.z, k.z - k.rz, k.z + k.rz);
+    slab(origin.y, rd.y, -0.01, top);
+    if (a >= b) continue;
+    const t = rayHill(level, origin, rd, b, a);
+    if (t >= 0 && (best < 0 || t < best)) best = t;
+  }
+  return best;
 }
 
 /** A point `h` metres above the ground at `p`, for looking from or at somebody standing there. */
@@ -203,7 +235,7 @@ export function raycast(
   });
   for (const c of opts.civilians === false ? [] : world.civilians) {
     if (c.state === 'gone') continue;
-    const skel = forwardKinematics(c.pose, c.pos, c.yaw);
+    const skel = bodyOf(world, c.id) ?? forwardKinematics(c.pose, c.pos, c.yaw);
     for (const v of hitVolumes(skel, big)) {
       const t = rayCapsule(origin, rd, v.a, v.b, v.r);
       if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
@@ -217,8 +249,9 @@ export function raycast(
   // Passers-by on the pavements: shootable too (playtest), reported as civilians with a walker id.
   if (opts.civilians !== false)
     world.walkers.forEach((w, i) => {
-      if (w.down) return;
-      const skel = forwardKinematics(POSES.idle, w.pos, w.yaw);
+      const limp = bodyOf(world, walkerId(i));
+      if (w.down && !limp) return;
+      const skel = limp ?? forwardKinematics(POSES.idle, w.pos, w.yaw);
       for (const v of hitVolumes(skel, big)) {
         const t = rayCapsule(origin, rd, v.a, v.b, v.r);
         if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
@@ -232,8 +265,9 @@ export function raycast(
   // The ambulance crew: friendly fire is fire (playtest, Dec 10). Reported as civilians, id `medic:<i>`.
   if (opts.civilians !== false)
     (world.ems?.medics ?? []).forEach((m, i) => {
-      if (m.gone || m.down) return;
-      const skel = forwardKinematics(m.pose, m.pos, m.yaw);
+      const limp = bodyOf(world, `medic:${i}`);
+      if (m.gone || m.seat || (m.down && !limp)) return;
+      const skel = limp ?? forwardKinematics(m.pose, m.up ? { ...m.pos, y: m.pos.y + m.up } : m.pos, m.yaw);
       for (const v of hitVolumes(skel, big)) {
         const t = rayCapsule(origin, rd, v.a, v.b, v.r);
         if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
@@ -247,8 +281,9 @@ export function raycast(
   // The fire department, the same way (id `fire:<i>`).
   if (opts.civilians !== false)
     (world.fireCrew?.men ?? []).forEach((m, i) => {
-      if (m.gone || m.act === 'down') return;
-      const skel = forwardKinematics(crewPose(m.act, world.t - m.since, i), m.pos, m.yaw);
+      const limp = bodyOf(world, `fire:${i}`);
+      if (m.gone || (m.act === 'down' && !limp)) return;
+      const skel = limp ?? forwardKinematics(crewPose(m.act, world.t - m.since, i), m.pos, m.yaw);
       for (const v of hitVolumes(skel, big)) {
         const t = rayCapsule(origin, rd, v.a, v.b, v.r);
         if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
@@ -259,6 +294,21 @@ export function raycast(
         best = { kind: 'civilian', id: `fire:${i}`, zone: v.zone, part: v.part, local, p, n, dist: t };
       }
     });
+  // The K9 handler, the same way.
+  const k9 = world.k9;
+  if (opts.civilians !== false && k9 && k9.phase !== 'waiting' && k9.phase !== 'gone') {
+    const h = k9.handler;
+    const skel = bodyOf(world, HANDLER) ?? forwardKinematics(POSES.idle, h.pos, h.yaw);
+    for (const v of hitVolumes(skel, big)) {
+      const t = rayCapsule(origin, rd, v.a, v.b, v.r);
+      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+      const p = at(origin, rd, t);
+      const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
+      const j = skel[v.pivot];
+      const local = applyT(j.R, sub(p, j.p));
+      best = { kind: 'civilian', id: HANDLER, zone: v.zone, part: v.part, local, p, n, dist: t };
+    }
+  }
   // Partners on a co-op call: a stray round can find one (plan O9). Only checked when the caller
   // says which officer fired; the hit is tagged `officer:<index>`.
   if (opts.shooter !== undefined)
@@ -278,29 +328,30 @@ export function raycast(
         tag: `officer:${oi}`,
       };
     });
-  // Raccoons stop a round too: tagged `critter:<id>`, and only for somebody pulling a trigger.
-  if (world.critters && (opts.critters || opts.shooter !== undefined))
-    for (const c of world.critters.list) {
-      if (c.st === 'dead') continue;
-      const s = c.size;
-      const up = c.st === 'beg' ? 1 : 0;
-      const l = up ? 0.04 : 0.22 * s;
-      const fx = Math.sin(c.yaw) * l;
-      const fz = Math.cos(c.yaw) * l;
-      const y = c.y + 0.2 * s;
-      const a = { x: c.x - fx, y, z: c.z - fz };
-      const b = { x: c.x + fx, y: y + up * 0.36 * s, z: c.z + fz };
-      const t = rayCapsule(origin, rd, a, b, 0.19 * s);
-      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
-      const p = at(origin, rd, t);
-      best = {
-        kind: 'world',
-        p,
-        n: normalize(sub(p, closestOnSegment(p, a, b))),
-        dist: t,
-        tag: `${CRITTER_TAG}${c.id}`,
-      };
-    }
+  // Raccoons and the K9 stop a round too: tagged `critter:<id>` and `k9`, and only for somebody pulling a trigger.
+  const animals = opts.critters || opts.shooter !== undefined;
+  const animal = (tag: string, h: ReturnType<typeof hitAnimal>) => {
+    if (!h || h.t > maxDist || (best && h.t >= best.dist)) return;
+    best = { kind: 'world', p: at(origin, rd, h.t), n: h.n, dist: h.t, tag, part: h.part };
+  };
+  const raccoon = (c: Critter, stance: Exclude<Stance, 'sit'>) =>
+    animal(
+      `${CRITTER_TAG}${c.id}`,
+      hitAnimal(rayCapsule, origin, rd, RACCOON[stance], { ...c, y: heightAt(world.level, c.x, c.z) + c.y }),
+    );
+  const dog =
+    animals && world.k9 && world.k9.phase !== 'waiting' && world.k9.phase !== 'gone' ? world.k9 : null;
+  const biscuit = () => {
+    const { pos, yaw, mode } = dog!.dog;
+    const y = heightAt(world.level, pos.x, pos.z);
+    const place = { x: pos.x, y, z: pos.z, yaw, size: DOG_SIZE };
+    animal(K9_TAG, hitAnimal(rayCapsule, origin, rd, DOG[dogStance(mode)], place));
+  };
+  if (animals)
+    for (const c of world.critters?.list ?? [])
+      if (c.st !== 'dead')
+        raccoon(c, c.st === 'down' ? 'down' : c.st === 'beg' || c.st === 'eat' ? 'up' : 'stand');
+  if (dog && !dog.down) biscuit();
   const solid = geometryNow(world).colliders;
   for (const i of boxesNearRay(solid, origin, rd, maxDist)) {
     const c = solid[i]!;
@@ -325,6 +376,19 @@ export function raycast(
     const t = -origin.y / rd.y;
     if (t >= 0 && t <= maxDist && (!best || t < best.dist))
       best = { kind: 'world', p: at(origin, rd, t), n: { x: 0, y: 1, z: 0 }, dist: t, tag: 'ground' };
+  }
+  if (world.level.hills?.length) {
+    const t = rayHumps(world.level, origin, rd, Math.min(maxDist, (best as RayHit | null)?.dist ?? maxDist));
+    if (t >= 0) {
+      const p = at(origin, rd, t);
+      best = { kind: 'world', p, n: slopeAt(world.level, p.x, p.z), dist: t, tag: 'ground' };
+    }
+  }
+  // A body on the ground takes a round that would have gone into the dirt. It never shields anybody.
+  const end = best as RayHit | null;
+  if (animals && (!end || (end.kind === 'world' && !end.part && !end.tag.startsWith('officer:')))) {
+    for (const c of world.critters?.list ?? []) if (c.st === 'dead' && !c.burst) raccoon(c, 'down');
+    if (dog?.down) biscuit();
   }
   return best;
 }

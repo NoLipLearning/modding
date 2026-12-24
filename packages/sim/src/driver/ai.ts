@@ -1,7 +1,7 @@
 import { burstDoors } from '../doors';
 import { runOffTo } from './runOff';
 import { slumped } from './slump';
-import { shooterTick } from './shootout';
+import { drawn, holdsGun, shooterTick } from './shootout';
 import { suspectFists, tickDriverFists } from '../fists';
 import { bleedOutSeconds } from '../bleed';
 import { HUNCH_TURN, legHurt, limpOf, torsoHurt, woundPose } from './woundPose';
@@ -70,6 +70,9 @@ import {
   slyWaits,
   walkedThisTick,
 } from './fight';
+
+/** Calls where the man with the knife is in his own home, and says so. */
+const AT_HOME = new Set(['domestic-3b', 'barricaded-man', 'welfare-check', 'gamer-welfare']);
 
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
 
@@ -147,6 +150,12 @@ function checkBeat(world: World): void {
     world.events.push({ t: world.t, type: 'beatSkipped' });
     return;
   }
+  // It has been in his hand all along: there is nothing to reach for.
+  if (holdsGun(d)) {
+    // There is nothing to reach for: the gun is in his hand already.
+    if (d.intent === 'fight') drawn(world, d, world.si);
+    return;
+  }
   setState(world, 'reaching');
   world.events.push({ t: world.t, type: 'reach' });
   driverSay(world, freshLine(world, 'reach'), true);
@@ -195,6 +204,15 @@ function waitingForOfficer(world: World, dist: number): boolean {
   d.beatAt = beat ? world.t + world.rng.range(beat.after[0], beat.after[1]) : 1e9;
   driverSay(world, freshLine(world, 'agit'), true);
   return false;
+}
+
+/**
+ * A call with written scenes: a man muttering across the lot (or through a wall) would hold up the
+ * scene that is meant to play out here with someone else, so he keeps it to himself until you're near.
+ */
+const MUTTER_FAR = 8;
+function tooFarToMutter(world: World, dist: number): boolean {
+  return !!world.incident.scenes?.length && dist > MUTTER_FAR;
 }
 
 export function escape(world: World, car = false): void {
@@ -258,7 +276,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   d.prevPos = { ...d.pos };
   d.prevYaw = d.yaw;
   // On the gurney (or in the ambulance): the medics move him now.
-  if (world.si === 0 && onGurney(world, 'driver')) {
+  if (onGurney(world, world.si ? `extra${world.si}` : 'driver')) {
     delete d.stride;
     return;
   }
@@ -429,7 +447,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         break;
       }
       if (aimedAtDriver(world) && world.rng.next() < DT * 0.2) driverSay(world, freshLine(world, 'gunOut'));
-      else if (world.rng.next() < DT * (d.temper.kind === 'hostile' ? 0.25 : 0.15))
+      else if (
+        world.rng.next() < DT * (d.temper.kind === 'hostile' ? 0.25 : 0.15) &&
+        !tooFarToMutter(world, dist)
+      )
         driverSay(world, freshLine(world, 'agit'));
       checkFlee(world, dist);
       if (windingUp(d, 'bolt')) target = POSES.agitated;
@@ -486,7 +507,12 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       if (d.knifeOut) {
         // Closes in and swings; slower with a leg wound.
         target = POSES.agitated;
-        if (prevT < 0.2 && d.t >= 0.2) driverSay(world, 'Get out! Get out of my house!', true);
+        if (prevT < 0.2 && d.t >= 0.2)
+          driverSay(
+            world,
+            AT_HOME.has(world.incident.id) ? 'Get out! Get out of my house!' : 'Get away from me!',
+            true,
+          );
         if (dist > STAB_REACH * 0.85 && o.alive && d.flinch <= 0) {
           // Plan 16 N3: shoulders drop and he fixes on the officer before he comes at him.
           if (!windupOnce(world, d, 'charge')) break;

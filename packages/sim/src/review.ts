@@ -337,6 +337,14 @@ export function computeReview(rec: Recording): Review {
     add(`${plural(missed.length, 'round')} missed and unaccounted for`, -Math.min(15, missed.length * 3));
   const pests = ev.filter((e) => e.type === 'critterHit' && e.dead).length;
   if (pests) add(`${plural(pests, 'raccoon')} neutralized. Nobody has a form for this`, 0);
+  const dog = ev.filter((e) => e.type === 'k9Hit' && e.from === 'officer' && !e.body);
+  if (dog.length)
+    add(
+      dog.some((e) => e.type === 'k9Hit' && e.dead)
+        ? 'Shot the K9. Sergeant Biscuit is on paid leave, like everybody else who gets shot at here'
+        : 'Hurt the K9. Sergeant Biscuit has been given a week off and a steak',
+      0,
+    );
   const nips = ev.filter((e) => e.type === 'critterBite').length;
   if (nips) add(`Bitten ${plural(nips, 'time')}. See a doctor about the rabies`, 0);
   const ff = ev.filter((e) => e.type === 'officerHit' && e.ff !== undefined).length;
@@ -498,9 +506,11 @@ export function computeReview(rec: Recording): Review {
   const civName = (id: string) =>
     id.startsWith('medic:')
       ? 'a paramedic'
-      : id.startsWith('fire:')
-        ? 'a firefighter'
-        : (rec.civilians?.find((c) => c.id === id)?.name.toLowerCase() ?? 'bystander');
+      : id === 'k9:handler'
+        ? 'the K9 handler'
+        : id.startsWith('fire:')
+          ? 'a firefighter'
+          : (rec.civilians?.find((c) => c.id === id)?.name.toLowerCase() ?? 'bystander');
   const civHits = ev.filter((e): e is Extract<SimEvent, { type: 'civilianHit' }> => e.type === 'civilianHit');
   // An armed bystander who joined in is a threat; an unarmed one only counts if shot.
   const byOfficer = civHits.filter(
@@ -510,12 +520,17 @@ export function computeReview(rec: Recording): Review {
       !(e.intervener === 'unarmed' && e.weapon !== 'pistol'),
   );
   for (const e of byOfficer)
-    if (e.id.startsWith('medic:')) add(`Shot the ambulance crew (${civName(e.id)})`, -60);
+    if (e.id.startsWith('medic:') && (e.weapon ?? 'pistol') === 'pistol')
+      add(`Shot the ambulance crew (${civName(e.id)})`, -60);
+    else if (e.id === 'k9:handler' && e.weapon === 'pistol') add('Shot the K9 handler', -45);
     else if (e.id.startsWith('fire:') && e.weapon === 'pistol') add('Shot a firefighter', -45);
     else if (e.weapon === 'pistol') add(`Shot a bystander (${civName(e.id)})`, -45);
+    else if (e.weapon === 'car') add(`Parked on a bystander (${civName(e.id)})`, -5);
     else if (e.weapon === 'spray') add(`Pepper-sprayed a bystander (${civName(e.id)})`, -15);
+    else if (e.weapon === 'fist') add(`Floored a bystander (${civName(e.id)}) with a punch`, -10);
+    else if (e.weapon === 'beanbag') add(`Hit a bystander with a beanbag (${civName(e.id)})`, -20);
     else add(`Tased a bystander (${civName(e.id)})`, -20);
-  for (const e of civHits.filter((x) => x.by === 'driver'))
+  for (const e of civHits.filter((x) => x.by === 'driver' && x.weapon !== 'car'))
     add(`The suspect hurt a bystander (${civName(e.id)})`, -10);
   const left = ev.filter((e) => e.type === 'civilianLeft').length;
   if (left) add(`Got ${plural(left, 'bystander')} out of harm's way`, Math.min(6, left * 3));
@@ -551,7 +566,7 @@ export function computeReview(rec: Recording): Review {
     ? ('shot' as const)
     : byOfficer.some((e) => e.weapon === 'spray')
       ? ('sprayed' as const)
-      : byOfficer.length
+      : byOfficer.some((e) => e.weapon === 'taser')
         ? ('tased' as const)
         : undefined;
   const flags = ev.flatMap((e) => (e.type === 'flag' ? [e.name] : []));

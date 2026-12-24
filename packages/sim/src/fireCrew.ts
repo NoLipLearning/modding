@@ -1,3 +1,6 @@
+import { getsUp } from './bleed';
+import { reeling } from './carHit';
+import { WINDED_S, bodyFrame, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
 import { TASED } from './tased';
 import { estimateLineSeconds, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { planLane, walkInPoint, type Lane } from './backup';
@@ -98,8 +101,12 @@ export type FireMan = {
   spot?: Vec3;
   /** Can't be knocked over again before this. */
   dryUntil: number;
+  /** On the ground this long, when it was a car. */
+  lieFor?: number;
   /** Buckets: full. */
   full?: true;
+  /** On the medics' stretcher: how high (m). */
+  ride?: number;
   /** Hoses: which fire he is on, until when, where the water is coming down, and a whirl he can't stop. */
   aim?: { fire: number; until: number; x: number; y: number; z: number };
   spin?: { from: number; yaw: number; dir: 1 | -1 };
@@ -489,6 +496,8 @@ const far = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function go(world: World, m: FireMan, act: CrewAct, speed = RUN): boolean {
   if (!m.path.length) return true;
+  // Shoved, punched or clipped by a car: finding their feet first.
+  if (reeling(world, `fire:${world.fireCrew!.men.indexOf(m)}`)) return false;
   doing(world, m, act);
   // They do not knock. That is what the axe is for.
   burstDoors(world, m.pos);
@@ -928,7 +937,7 @@ function whirl(world: World, m: FireMan): boolean {
 
 /** Knocked over by the water, or tased: on the ground, and how long they stay there. */
 const flat = (m: FireMan): boolean => m.act === 'fallen' || m.act === 'tased';
-const flatFor = (m: FireMan): number => (m.act === 'tased' ? TASED.cycle + TASED.slack : 1.9);
+const flatFor = (m: FireMan): number => (m.act === 'tased' ? TASED.cycle + 0.5 : (m.lieFor ?? 1.9));
 
 function water(world: World, c: FireCrew, f: Fire | undefined): void {
   if (c.phase !== 'work' && c.phase !== 'soak') return;
@@ -1036,6 +1045,7 @@ function water(world: World, c: FireCrew, f: Fire | undefined): void {
 function knock(world: World, c: FireCrew, m: FireMan, from: Vec3): void {
   if (m.act === 'down' || flat(m)) return;
   doing(world, m, 'fallen');
+  delete m.lieFor;
   m.path = [];
   m.yaw = towards(m.pos, from);
   m.dryUntil = world.t + 7;
@@ -1179,30 +1189,60 @@ function leave(world: World, c: FireCrew, car: Vehicle | undefined): void {
 }
 
 /** Friendly fire: `i` is shot. The rest carry on; there are eleven more. */
+/** Knocked off his feet with nothing worse than a sore back: up again after `secs`. The body is the caller's. */
+export function fellOver(world: World, i: number, secs: number): void {
+  const c = world.fireCrew;
+  const m = c?.men[i];
+  if (!c || !m) return;
+  m.path = [];
+  m.dryUntil = world.t + secs + 4;
+  doing(world, m, 'fallen');
+  m.lieFor = secs;
+  yell(world, c, i, null);
+}
+
 export function shootFireman(
   world: World,
   i: number,
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+  weapon: Weapon,
+  blow?: Blow,
 ): void {
   const c = world.fireCrew;
   const m = c?.men[i];
-  if (!c || !m || m.gone || m.act === 'down') return;
-  world.events.push({ t: world.t, type: 'civilianHit', id: `fire:${i}`, zone, dead: dmg >= 60, by, weapon });
+  if (!c || !m || m.gone) return;
+  // The helmet takes the rest: only a round or a fast car kills one.
+  const dead = blow?.dead ?? (weapon === 'pistol' && dmg >= 60);
+  if (m.act === 'down') return hitAgain(world, `fire:${i}`, zone, weapon, { blow, by, dead });
+  world.events.push({ t: world.t, type: 'civilianHit', id: `fire:${i}`, zone, dead, by, weapon });
   m.path = [];
+  if (weapon === 'car' && !dead) {
+    m.dryUntil = world.t + 9;
+    dropPerson(world, `fire:${i}`, 'fall', { blow });
+    doing(world, m, 'fallen');
+    m.lieFor = 3.2;
+    yell(world, c, i, null);
+    return;
+  }
   if (weapon === 'taser') {
-    // Facing whoever did it, and back up when the cycle is over.
+    // Back up when the cycle is over.
     if (flat(m)) return;
-    m.yaw = towards(m.pos, world.officer.pos);
+    dropPerson(world, `fire:${i}`, 'tase');
     return doing(world, m, 'tased');
   }
-  if (weapon !== 'pistol') {
+  if (weapon === 'pistol' && getsUp(world, `fire:${i}`, zone, weapon, dead, blow)) {
+    dropPerson(world, `fire:${i}`, 'shot', { zone, blow });
+    return fellOver(world, i, WINDED_S);
+  }
+  if (weapon !== 'pistol' && weapon !== 'car') {
     m.dryUntil = 0;
+    dropPerson(world, `fire:${i}`, 'beanbag', { zone, blow });
     knock(world, c, m, ahead(m.pos, m.yaw, 1));
     return;
   }
+  dropPerson(world, `fire:${i}`, weapon === 'car' ? 'fall' : 'shot', { zone, blow, dead });
   doing(world, m, 'down');
   const near = c.men.findIndex((x) => x !== m && !x.gone && x.act !== 'down');
   if (near >= 0) yell(world, c, near, null);
@@ -1225,7 +1265,7 @@ export const fireFrame = (world: World): NonNullable<Frame['fires']> =>
     ...(f.piece ? { own: true as const } : {}),
   }));
 
-export const crewFrame = (c: FireCrew, now: number): NonNullable<Frame['fireCrew']> => ({
+export const crewFrame = (world: World, c: FireCrew, now = world.t): NonNullable<Frame['fireCrew']> => ({
   crew: CREW,
   men: c.men.flatMap((m, i) =>
     m.gone
@@ -1239,6 +1279,8 @@ export const crewFrame = (c: FireCrew, now: number): NonNullable<Frame['fireCrew
             act: m.act,
             for: cm(now - m.since),
             ...(m.up ? { y: cm(m.up) } : {}),
+            ...(m.ride !== undefined ? { ride: cm(m.ride) } : {}),
+            ...bodyFrame(world, `fire:${i}`),
           },
         ],
   ),

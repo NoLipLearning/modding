@@ -6,6 +6,7 @@ import houseJson from '../../../content/levels/house.json';
 import donutJson from '../../../content/levels/donut-shop.json';
 import motelJson from '../../../content/levels/motel-room.json';
 import lobbyJson from '../../../content/levels/station-lobby.json';
+import bankJson from '../../../content/levels/bank.json';
 import cartelJson from '../../../content/levels/cartel-yard.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import shopJson from '../../../content/incidents/shoplifter.json';
@@ -31,7 +32,7 @@ import {
 import { targetSuspect } from '../src/suspects';
 
 const cat = buildCatalog(
-  [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, cartelJson, hoodJson],
+  [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, bankJson, cartelJson, hoodJson],
   [shopJson, trafficJson],
 );
 const hood = cat.levels.neighborhood!;

@@ -1,3 +1,10 @@
+import { shootHandler } from './k9';
+import { getsUp, noteRound } from './bleed';
+import { rocked, sprayPerson } from './handsOn';
+import { onFoot } from './carHit';
+import { FALLS, HANDLER, WINDED_S, dropPerson, hitAgain, type Blow, type Weapon } from './bodies';
+import { startBolt } from './k9Bolt';
+import { K9_TAG, hurtDog } from './k9Hurt';
 import { critterIndex, crittersInFront, hurtCritter, scareCritters, type HurtBy } from './critters';
 import { stopCar, stopCarWindow } from './stopCar';
 import { rememberShot } from './recorder';
@@ -8,10 +15,10 @@ import { fireLongGun } from './beanbag';
 import { STAGGER_S } from './driver/woundPose';
 import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { apply, CHEST_Y, HEAD_Y } from './skeleton';
-import { tasedNow } from './tased';
 import { eyeOf } from './player';
 import { driverSkeleton, lineOfSight, raycast, walkerIndex, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
+import { holdsGun } from './driver/shootout';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
 import { officerFalls } from './officerDown';
 import { shotPush, startRagdoll, type WeaponKind } from './ragdoll/control';
@@ -55,7 +62,7 @@ export const KNIFE = { reach: 1.25, interval: [0.9, 1.4], hit: 0.7, damage: [30,
 /** Deadly force is justified only by a gun in hand, or a knife close enough to reach the officer. */
 export function threatNow(world: World): { threat: boolean; reason: string } {
   const d = world.driver;
-  if (d.gunOut) return { threat: true, reason: 'driver holding a handgun' };
+  if (d.gunOut || holdsGun(d)) return { threat: true, reason: 'driver holding a handgun' };
   if (d.knifeOut) {
     const near =
       Math.hypot(d.pos.x - world.officer.pos.x, d.pos.z - world.officer.pos.z) < KNIFE_THREAT_RANGE;
@@ -203,28 +210,62 @@ export function collapseDriver(world: World, h: Pick<Hurt, 'zone' | 'part' | 'di
   }
 }
 
+/**
+ * Anybody who is not a suspect or an officer is hit by something. A round leaves them bleeding; spray blinds
+ * them, unless they are a rioter, or already on the ground.
+ */
 export function hitCivilian(
   world: World,
   id: string,
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' = 'pistol',
+  weapon: Weapon = 'pistol',
+  blow?: Blow,
+): void {
+  if (
+    weapon === 'spray' &&
+    sprayPerson(world, id, by, by === 'officer' ? world.officer.pos : world.driver.pos)
+  )
+    return;
+  landOn(world, id, zone, dmg, by, weapon, blow);
+  if (weapon === 'pistol') noteRound(world, id, zone, blow?.part);
+}
+
+function landOn(
+  world: World,
+  id: string,
+  zone: Zone,
+  dmg: number,
+  by: 'officer' | 'driver',
+  weapon: Weapon = 'pistol',
+  blow?: Blow,
 ): void {
   const wi = walkerIndex(id);
   if (wi >= 0) {
     // A passer-by: no story role, so they simply go down where they stand (and the review counts it).
     const w = world.walkers[wi];
-    if (!w || w.down) return;
+    if (!w) return;
+    const dead = blow?.dead ?? dmg >= 60;
+    if (w.down) return hitAgain(world, id, zone, weapon, { blow, by, dead });
+    dropPerson(world, id, FALLS[weapon], {
+      zone,
+      blow,
+      dead,
+      up: getsUp(world, id, zone, weapon, dead, blow),
+    });
     w.down = true;
-    if (weapon === 'taser') w.tased = tasedNow(world, w.pos, w.yaw);
-    world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead: dmg >= 60, by, weapon });
+    world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead, by, weapon });
     return;
   }
-  if (id.startsWith('fire:')) return shootFireman(world, Number(id.slice(5)), zone, dmg, by, weapon);
-  if (id.startsWith('medic:')) return shootMedic(world, Number(id.slice(6)), zone, dmg, by, weapon);
+  if (id === HANDLER) return shootHandler(world, zone, dmg, by, weapon, blow);
+  if (id.startsWith('fire:')) return shootFireman(world, Number(id.slice(5)), zone, dmg, by, weapon, blow);
+  if (id.startsWith('medic:')) return shootMedic(world, Number(id.slice(6)), zone, dmg, by, weapon, blow);
   const c = world.civilians.find((x) => x.id === id);
-  if (c && c.state !== 'down') damageCivilian(world, c, zone, dmg, by, weapon);
+  if (!c) return;
+  if (c.state !== 'down') return damageCivilian(world, c, zone, dmg, by, weapon, blow);
+  c.hp -= dmg;
+  hitAgain(world, id, zone, weapon, { blow, by, dead: c.hp <= 0 });
 }
 
 export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
@@ -250,7 +291,7 @@ export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
     ...tag,
   });
   // Down, not dead: a partner (or Unit 14, once) can get them back up (see `officerDown.ts`).
-  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+  if (o.hp <= 0 && o.alive) officerFalls(world, o, world.driver.pos);
 }
 
 /**
@@ -274,7 +315,8 @@ export function partnerHit(world: World, oi: number, by: number): void {
     ff: by,
     ...(oi > 0 ? { oi } : {}),
   });
-  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+  if (o.hp <= 0 && o.alive) officerFalls(world, o, from);
+  else rocked(world, oi, from);
 }
 
 /** Seconds a tased officer lies rigid on the ground, the same cycle a suspect gets. */
@@ -298,10 +340,27 @@ export function tasePartner(world: World, oi: number, by: number): void {
     ...(oi > 0 ? { oi } : {}),
   });
   o.alive = false;
-  // An officer's yaw points the other way from everybody else's.
-  const { back } = tasedNow(world, o.pos, o.yaw + Math.PI);
-  o.down = { at: world.t, until: world.t + OFFICER_TASED_S, prog: 0, heldAt: -1, tased: true, back };
+  dropPerson(world, `officer:${oi}`, 'tase');
+  o.down = { at: world.t, until: world.t + OFFICER_TASED_S, prog: 0, heldAt: -1, tased: true };
   world.events.push({ t: world.t, type: 'officerFell', ...(oi > 0 ? { oi } : {}) });
+}
+
+/** A beanbag in the back of a partner: flat on their face, winded, and up again in a moment. */
+export function beanbagPartner(world: World, oi: number, by: number, dir: Vec3): void {
+  const o = world.officers[oi];
+  if (!o || o.away || !o.alive || o.down) return;
+  const from = world.officers[by]?.pos ?? o.pos;
+  world.events.push({
+    t: world.t,
+    type: 'officerHit',
+    hp: o.hp,
+    by: 'beanbag',
+    at: { x: Math.round(from.x * 100) / 100, z: Math.round(from.z * 100) / 100 },
+    ff: by,
+    ...(oi > 0 ? { oi } : {}),
+  });
+  dropPerson(world, `officer:${oi}`, 'beanbag', { zone: 'torso', blow: { part: 1, dir, weapon: 'beanbag' } });
+  officerFalls(world, o, undefined, WINDED_S);
 }
 
 /** What the review says of a round spent on a raccoon: nothing. */
@@ -309,6 +368,12 @@ export const VERMIN = { threat: true, reason: 'raccoons' };
 
 /** Rounds fired at raccoons, or that went wide of them once they are all over the place: nobody grades those. */
 export function atCritters(world: World, hits: readonly (RayHit | null)[]): boolean {
+  // Nor a round the K9 stopped: everybody there has already said what they think of it.
+  if (
+    hits.some((h) => h?.kind === 'world' && h.tag === K9_TAG) &&
+    hits.every((h) => !h || h.kind === 'world')
+  )
+    return true;
   if (!world.critters || hits.some((h) => h && h.kind !== 'world')) return false;
   if (hits.some((h) => h?.kind === 'world' && critterIndex(h.tag) >= 0)) return true;
   if (world.critters.flood && !world.critters.cleared) return true;
@@ -316,11 +381,16 @@ export function atCritters(world: World, hits: readonly (RayHit | null)[]): bool
   return crittersInFront(world, world.officer, 25, 0.12).length > 0;
 }
 
-/** A round (or the taser's probes) that found a raccoon. */
+/** A round (or the taser's probes) that found a raccoon, or the K9. */
 export function critterShot(world: World, hit: RayHit, by: HurtBy, dir: Vec3, dmg = 1): boolean {
-  const id = hit.kind === 'world' ? critterIndex(hit.tag) : -1;
+  if (hit.kind !== 'world') return false;
+  if (hit.tag === K9_TAG) {
+    hurtDog(world, by, hit.part ?? 'body', dir, hit.p);
+    return true;
+  }
+  const id = critterIndex(hit.tag);
   if (id < 0) return false;
-  hurtCritter(world, id, by, dir, hit.p, dmg);
+  hurtCritter(world, id, by, dir, hit.p, dmg, undefined, hit.part, hit.dist);
   return true;
 }
 
@@ -370,7 +440,11 @@ export function officerFire(world: World): void {
       });
       if (hit?.kind === 'driver') damageDriver(world, hit.zone, { part: hit.part, dir });
     });
-    if (hit?.kind === 'civilian') hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer');
+    if (hit?.kind === 'civilian')
+      hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer', 'pistol', {
+        part: hit.part,
+        dir,
+      });
     if (hit?.kind === 'world' && hit.tag.startsWith('officer:'))
       partnerHit(world, Number(hit.tag.slice(8)), shooter);
     if (hit) critterShot(world, hit, 'gun', dir);
@@ -463,9 +537,12 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
     // Spray goes for the face, so a level aim at arm's length still lands on the short new bodies.
     consider(inCone({ x: s.pos.x, y: HEAD_Y, z: s.pos.z }), si);
   }
-  for (const c of world.civilians)
-    if (c.state !== 'down' && c.state !== 'gone')
-      consider(inCone({ x: c.pos.x, y: HEAD_Y, z: c.pos.z }), -1, c.id);
+  for (const p of onFoot(world))
+    if (p.kind !== 'suspect' && !(p.kind === 'officer' && world.officers[p.i] === o))
+      consider(inCone({ x: p.pos.x, y: p.pos.y + HEAD_Y, z: p.pos.z }), -1, p.id);
+  const k = world.k9;
+  if (k && !k.down && k.phase !== 'waiting' && k.phase !== 'gone')
+    consider(inCone({ x: k.dog.pos.x, y: k.dog.pos.y + 0.35, z: k.dog.pos.z }), -1, K9_TAG);
   const hit = best as { d: number; si: number; civ?: string } | null;
   const b = hit
     ? { x: eye.x + fwd.x * hit.d, y: eye.y + fwd.y * hit.d, z: eye.z + fwd.z * hit.d }
@@ -473,6 +550,9 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
   const si = hit && hit.si > 0 ? hit.si : 0;
   world.events.push({ t: world.t, type: 'spray', hit: !!hit, a: eye, b, ...(si ? { si } : {}) });
   if (!hit) return;
+  // The dog wants nothing to do with it: off he goes.
+  if (hit.civ === K9_TAG) return startBolt(world, o.pos);
+  if (hit.civ?.startsWith('officer:')) return void sprayPerson(world, hit.civ, 'officer', o.pos);
   if (hit.civ) return hitCivilian(world, hit.civ, 'torso', 0, 'officer', 'spray');
   asSuspect(world, hit.si, () => {
     const d = world.driver;
@@ -497,7 +577,7 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
 /** Tased where they sit: they jolt and yell, and are still behind the wheel afterwards. */
 function taseInSeat(world: World): void {
   world.driver.tasedCount += 1;
-  world.driver.zapped = tasedNow(world, world.driver.pos, world.driver.yaw);
+  world.driver.zapped = { at: world.t };
   world.driver.phoneOut = false;
   world.events.push({ t: world.t, type: 'tased' });
   driverSay(world, 'Aaagh!', true);
@@ -622,18 +702,20 @@ export function driverFire(world: World): void {
     sp.hitRange[0],
     sp.hitRange[1],
   );
-  const block = raycast(world, muzzle, dir, dist, { driver: false });
+  const block = raycast(world, muzzle, dir, dist, { driver: false, critters: true });
   let hit: Hit;
+  let stray: RayHit | null = null;
   // Fair play (plan W13): a suspect's first shot never hits an officer who does not have them on
   // screen. It cracks past instead, and from then on the officer knows.
   const first = world.driver.firedAt === undefined;
   world.driver.firedAt ??= world.t;
   const offScreen = first && -Math.sin(o.yaw) * -dir.x + -Math.cos(o.yaw) * -dir.z < OFF_SCREEN_COS;
-  if (block && block.dist < dist - 0.4) hit = toHit(block);
+  if (block && block.dist < dist - 0.4) hit = toHit((stray = block));
   else if (world.rng.next() < p && !offScreen) hit = { kind: 'officer' };
   else if (offScreen) {
     const md = normalize({ x: dir.x + 0.07, y: dir.y + 0.02, z: dir.z - 0.07 });
-    const far = raycast(world, muzzle, md, 80, { driver: false });
+    const far = raycast(world, muzzle, md, 80, { driver: false, critters: true });
+    stray = far;
     // A warning shot must not drop a bystander either.
     hit = far?.kind === 'civilian' ? null : toHit(far);
   } else {
@@ -642,7 +724,8 @@ export function driverFire(world: World): void {
       y: dir.y + world.rng.range(-0.06, 0.03),
       z: dir.z + world.rng.range(-0.08, 0.08),
     });
-    hit = toHit(raycast(world, muzzle, md, 80, { driver: false }));
+    stray = raycast(world, muzzle, md, 80, { driver: false, critters: true });
+    hit = toHit(stray);
   }
   world.events.push({
     t: world.t,
@@ -656,10 +739,15 @@ export function driverFire(world: World): void {
     state: world.driver.state,
     hit,
   });
+  if (stray?.kind === 'world' && stray.tag === K9_TAG)
+    hurtDog(world, 'gun', stray.part ?? 'body', dir, stray.p, 'driver');
   if (hit?.kind === 'officer') officerHit(world);
   else if (hit?.kind === 'civilian') {
     const [d0, d1] = sp.damage;
-    hitCivilian(world, hit.id, hit.zone, world.rng.range(d0, d1), 'driver');
+    hitCivilian(world, hit.id, hit.zone, world.rng.range(d0, d1), 'driver', 'pistol', {
+      part: hit.part ?? 1,
+      dir,
+    });
   }
 }
 

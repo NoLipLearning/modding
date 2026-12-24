@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FIRE_CREW, FIRE_SEX, type CrewAct } from '@ci/sim';
 import type { HumanColors } from './humanView';
+import { patch, shove, strap, type BodyFit } from './bodyFit';
 import { paint, PartKit, shine } from './partKit';
 import { toon } from './style';
 
@@ -24,7 +25,7 @@ export const FIRE_HOLDS: Record<string, () => THREE.Group> = {
       .tube(RED, [0.053, 0.053, 0.03], [0, 0, 0.13], [H, 0, 0], 12)
       .add(paint(STEEL, 0.35), new THREE.CylinderGeometry(0.06, 0.044, 0.1, 14), [0, 0, 0.21], [H, 0, 0])
       .tube(0x101214, [0.046, 0.046, 0.012], [0, 0, 0.258], [H, 0, 0], 12)
-      .box(0x1c1c20, [0.03, 0.12, 0.04], [0, -0.08, 0.04], [0.25, 0, 0])
+      .tube(0x1c1c20, [0.024, 0.026, 0.14], [0, -0.09, 0.04], [0.25, 0, 0], 10)
       .box(0xf0c020, [0.075, 0.014, 0.014], [0, 0.065, 0.02])
       .box(0xf0c020, [0.014, 0.05, 0.014], [-0.03, 0.04, 0.02])
       .box(0xf0c020, [0.014, 0.05, 0.014], [0.03, 0.04, 0.02])
@@ -67,30 +68,47 @@ export const FIRE_HOLDS: Record<string, () => THREE.Group> = {
       .tube(RED, [0.05, 0.047, 0.09], [0.03, -0.01, 0.06], [0, 0, 0], 14)
       .tube(0x1c1c20, [0.035, 0.03, 0.03], [0.03, 0.045, 0.06], [0, 0, 0], 14)
       .tube(0x3a3c42, [0.04, 0.04, 0.02], [0.03, -0.26, 0.06], [0, 0, 0], 12)
-      .box(0x1c1c20, [0.03, 0.05, 0.1], [0.03, -0.05, 0])
+      // Its handle, along the back of it.
+      .tube(0x1c1c20, [0.018, 0.018, 0.15], [0.03, -0.045, -0.07], [0, 0, 0], 10)
+      .box(0x1c1c20, [0.026, 0.02, 0.1], [0.03, 0.025, -0.03])
+      .box(0x1c1c20, [0.026, 0.02, 0.1], [0.03, -0.115, -0.03])
       .add(shine(0xff4030, 1.4), new THREE.SphereGeometry(0.009, 6, 5), [0.03, 0.01, 0.112])
       .build('hold:megaphone'),
 };
 
+/** One shoulder strap of something on the back: down the chest, over the shoulder, round the side. */
+export function harness(k: PartKit, fit: BodyFit, hex: number, s: number, x: number, back: number): void {
+  const add = (
+    size: [number, number, number],
+    at: [number, number, number],
+    rot?: [number, number, number],
+  ) => k.add(paint(hex), strap(fit, size, at, rot), [0, 0, 0]);
+  add([0.055, 0.36, 0.02], [s * x, 0.33, 0.155]);
+  const from = back - 0.18;
+  add([0.055, 0.02, 0.16 - from], [s * x, 0.51, (0.16 + from) / 2]);
+  add([0.02, 0.04, 0.15 - from], [s * (x + 0.06), 0.15, (0.15 + from) / 2]);
+}
+
 /** A yellow air bottle on a black frame, straps over the coat, a gauge on the chest. */
-export function airTank(): THREE.Group {
+export function airTank(fit: BodyFit): THREE.Group {
   const k = new PartKit();
-  const strap = 0x1c1c20;
-  k.box(strap, [0.24, 0.42, 0.035], [0, 0.3, -0.185]);
-  k.tube(0xe8b81e, [0.08, 0.08, 0.36], [0, 0.29, -0.27], [0, 0, 0], 16);
-  k.add(paint(0xe8b81e, 0.15), new THREE.SphereGeometry(0.08, 14, 8), [0, 0.47, -0.27]);
-  k.add(paint(0xe8b81e, 0.15), new THREE.SphereGeometry(0.08, 14, 8), [0, 0.11, -0.27]);
-  k.tube(0xdfe4ea, [0.082, 0.082, 0.05], [0, 0.35, -0.27], [0, 0, 0], 16);
-  k.add(paint(STEEL, 0.35), new THREE.CylinderGeometry(0.022, 0.026, 0.06, 10), [0, 0.04, -0.27]);
-  for (const y of [0.2, 0.4]) k.box(strap, [0.19, 0.03, 0.02], [0, y, -0.352]);
+  const black = 0x1c1c20;
+  // The bottle as one piece, clear of the back; the straps lie on the coat.
+  const b = -shove(fit, patch(0, 0.3, -0.168, 0.24, 0.42), [0, 0, -1]);
+  k.box(black, [0.24, 0.42, 0.035], [0, 0.3, b - 0.185]);
+  k.tube(0xe8b81e, [0.08, 0.08, 0.36], [0, 0.29, b - 0.27], [0, 0, 0], 16);
+  k.add(paint(0xe8b81e, 0.15), new THREE.SphereGeometry(0.08, 14, 8), [0, 0.47, b - 0.27]);
+  k.add(paint(0xe8b81e, 0.15), new THREE.SphereGeometry(0.08, 14, 8), [0, 0.11, b - 0.27]);
+  k.tube(0xdfe4ea, [0.082, 0.082, 0.05], [0, 0.35, b - 0.27], [0, 0, 0], 16);
+  k.add(paint(STEEL, 0.35), new THREE.CylinderGeometry(0.022, 0.026, 0.06, 10), [0, 0.04, b - 0.27]);
+  for (const y of [0.2, 0.4]) k.box(black, [0.19, 0.03, 0.02], [0, y, b - 0.352]);
   for (const s of [-1, 1]) {
-    k.box(strap, [0.05, 0.34, 0.02], [s * 0.13, 0.33, 0.165], [0.05, 0, 0]);
-    k.box(strap, [0.05, 0.022, 0.34], [s * 0.13, 0.51, -0.01]);
-    k.box(strap, [0.03, 0.035, 0.32], [s * 0.225, 0.13, 0]);
-    k.box(STEEL, [0.055, 0.03, 0.012], [s * 0.13, 0.27, 0.178]);
+    harness(k, fit, black, s, 0.13, b);
+    k.add(paint(STEEL), strap(fit, [0.055, 0.036, 0.034], [s * 0.13, 0.27, 0.165]), [0, 0, 0]);
   }
-  k.tube(strap, [0.03, 0.03, 0.02], [0.13, 0.2, 0.178], [H, 0, 0], 12);
-  k.tube(0xf4f4ee, [0.023, 0.023, 0.008], [0.13, 0.2, 0.19], [H, 0, 0], 12);
+  const g = shove(fit, patch(0.13, 0.2, 0.165, 0.05, 0.05), [0, 0, 1], 0.02);
+  k.tube(black, [0.03, 0.03, 0.02], [0.13, 0.2, g + 0.178], [H, 0, 0], 12);
+  k.tube(0xf4f4ee, [0.023, 0.023, 0.008], [0.13, 0.2, g + 0.19], [H, 0, 0], 12);
   return k.build('wear:airTank');
 }
 

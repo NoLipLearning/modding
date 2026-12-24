@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { RIG } from '@ci/sim';
+import { lay, patch, shove, type BodyFit } from './bodyFit';
 import type { SetParams, SetView } from './setKit';
 import { paint, PartKit } from './partKit';
 
@@ -143,19 +145,85 @@ export const CRASH_PIECES: Record<string, (p: SetParams) => THREE.Group | SetVie
   },
 };
 
+/** Where its handles are gripped, above its bottom. */
+export const BAG_HANDLE = 0.345;
+function groceryBag(k: PartKit): PartKit {
+  const [W, H, D] = [0.205, 0.235, 0.125];
+  const [KRAFT, SHADE, INSIDE, CORD] = [0xb39674, 0x97795a, 0x6a5039, 0xa08058];
+  // Four walls and a bottom, a little wider at the mouth, so you look into it.
+  const wall = (w: number) => {
+    const g = new THREE.BoxGeometry(w, H, 0.006, 1, 1, 1);
+    const p = g.getAttribute('position');
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setX(i, p.getX(i) * 1.05);
+    return g;
+  };
+  const paper = paint(KRAFT, 0.35);
+  k.add(paper, wall(W), [0, H / 2, D / 2 + 0.003], [0.03, 0, 0]);
+  k.add(paper, wall(W), [0, H / 2, -D / 2 - 0.003], [-0.03, 0, 0]);
+  // The sides are folded in down the middle, as these bags are.
+  for (const s of [-1, 1])
+    for (const f of [-1, 1])
+      k.add(
+        paint(f > 0 ? SHADE : KRAFT, 0.35),
+        new THREE.BoxGeometry(0.006, H, D / 2 + 0.006),
+        [s * (W / 2 - 0.006), H / 2, (f * D) / 4],
+        [0, s * f * 0.22, -s * 0.024],
+      );
+  // Nothing shows through the folds.
+  for (const s of [-1, 1]) k.box(SHADE, [0.004, H * 0.98, D], [s * (W / 2 - 0.014), H * 0.49, 0]);
+  k.box(SHADE, [W, 0.008, D], [0, 0.004, 0]);
+  k.box(INSIDE, [W * 0.96, 0.004, D * 0.94], [0, H * 0.8, 0]);
+  // The turned-over edge, a crease across the front, and the shop's green label.
+  for (const s of [-1, 1]) {
+    k.box(SHADE, [W * 1.055, 0.02, 0.005], [0, H - 0.012, s * (D / 2 + 0.01)]);
+    k.box(SHADE, [W * 1.01, 0.003, 0.004], [0, 0.052, s * (D / 2 + 0.0045)], [0.03 * s, 0, 0]);
+    k.tube(0x4a7f50, [0.044, 0.044, 0.004], [0, 0.128, s * (D / 2 + 0.0075)], [Math.PI / 2, 0, 0], 16);
+    k.tube(0xf6f2e6, [0.03, 0.03, 0.005], [0, 0.128, s * (D / 2 + 0.008)], [Math.PI / 2, 0, 0], 16);
+    // Its handle: up from the paper, together where the hand is.
+    const z = s * (D / 2 + 0.006);
+    const loop = new THREE.CatmullRomCurve3(
+      [
+        [-0.052, H - 0.03, z],
+        [-0.054, H + 0.02, z],
+        [-0.05, BAG_HANDLE - 0.02, s * 0.018],
+        [-0.034, BAG_HANDLE, s * 0.007],
+        [0.034, BAG_HANDLE, s * 0.007],
+        [0.05, BAG_HANDLE - 0.02, s * 0.018],
+        [0.054, H + 0.02, z],
+        [0.052, H - 0.03, z],
+      ].map((p) => new THREE.Vector3(...(p as [number, number, number]))),
+    );
+    k.add(paint(CORD, 0.5), new THREE.TubeGeometry(loop, 26, 0.0062, 6), [0, 0, 0]);
+  }
+  // The shopping: a baguette, a carton of milk, a bunch of greens and a box of nuggets.
+  k.add(
+    paint(0xd89a4a, 0.4),
+    new THREE.CapsuleGeometry(0.021, 0.2, 4, 10),
+    [-0.074, 0.232, 0.018],
+    [0, 0, 0.16],
+  );
+  for (const y of [0.25, 0.285, 0.32])
+    k.box(0xf0cf94, [0.03, 0.007, 0.006], [-0.076 - (y - 0.232) * 0.16, y, 0.036], [0, 0, 0.6]);
+  k.box(0xf4f6fa, [0.05, 0.13, 0.05], [0.056, 0.2, -0.018], [0, 0.2, 0]);
+  k.box(0x3f7fd0, [0.052, 0.022, 0.052], [0.056, 0.247, -0.018], [0, 0.2, 0]);
+  k.box(0xe8ecf4, [0.05, 0.026, 0.008], [0.056, 0.276, -0.018], [0, 0.2, 0]);
+  k.box(0xd23a2a, [0.066, 0.07, 0.045], [0.018, 0.212, 0.03], [0.1, 0.1, 0.12]);
+  k.box(0xf4c430, [0.04, 0.02, 0.046], [0.018, 0.228, 0.031], [0.1, 0.1, 0.12]);
+  for (const [x, y, z, r] of [
+    [-0.02, 0.25, -0.03, 0.3],
+    [-0.045, 0.245, -0.036, 0.6],
+    [0.006, 0.246, -0.036, -0.1],
+    [-0.022, 0.262, -0.044, 0.1],
+  ] as const)
+    // prettier-ignore
+    k.add(paint(0x6c9456, 0.6), new THREE.IcosahedronGeometry(0.026, 1).scale(0.75, 1.2, 0.6), [x, y, z], [0, 0, r]);
+  return k;
+}
+
 export const CRASH_HOLDS: Record<string, () => THREE.Group> = {
   flipFlop: () => flipFlop(new PartKit()).build('hold:flipFlop'),
-  /** A paper bag from the drive-through, with a box of nuggets sticking out of the top. */
-  foodBag: () =>
-    new PartKit()
-      .box(0xc89a62, [0.16, 0.2, 0.1], [0, 0.1, 0])
-      .box(0xb58750, [0.162, 0.03, 0.102], [0, 0.185, 0])
-      .box(0xd23a2a, [0.1, 0.07, 0.004], [0, 0.1, 0.052])
-      .box(0xf4c430, [0.06, 0.03, 0.005], [0, 0.1, 0.053])
-      .box(0xf6f2e6, [0.09, 0.06, 0.06], [-0.02, 0.21, 0], [0, 0, 0.15])
-      .add(paint(0xd89a3a, 0.7), new THREE.IcosahedronGeometry(0.02, 0), [-0.04, 0.245, 0])
-      .add(paint(0xd89a3a, 0.7), new THREE.IcosahedronGeometry(0.019, 0), [0, 0.25, 0.01])
-      .build('hold:foodBag'),
+  /** A brown paper grocery bag, hanging from its two twisted handles, the shopping sticking out of the top. */
+  foodBag: () => groceryBag(new PartKit()).bake('hold:foodBag'),
   /** A manila folder with neat tabs and papers in it. */
   folder: () =>
     new PartKit()
@@ -173,18 +241,32 @@ export const CRASH_HOLDS: Record<string, () => THREE.Group> = {
   },
 };
 
-/** Big headphones pushed down round the neck, in the neck joint's own space. */
-export function headphones(): THREE.Group {
+/** Big headphones pushed down round the neck: on the shoulders, the cups in front. In the chest's space. */
+export function headphones(fit: BodyFit): THREE.Group {
   const k = new PartKit();
+  const r = 0.17;
+  // The band round the back of the neck, open at the front and hanging lower there.
+  const line = (z: number) => RIG.neckY + 0.02 - 0.4 * z;
+  const band = new THREE.TorusGeometry(r, 0.018, 7, 26, Math.PI * 1.25).rotateZ(-Math.PI * 0.125).rotateX(-H);
+  const p = band.attributes.position!;
+  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + line(p.getZ(i)));
   k.add(
     paint(0x1c1c22, 0.4),
-    new THREE.TorusGeometry(0.115, 0.013, 6, 14, Math.PI * 1.25),
-    [0, 0.03, -0.01],
-    [H, 0, -H * 1.75],
+    lay(fit, band, 0.02, (v) => {
+      const a = Math.atan2(v.x, v.z);
+      const z = Math.cos(a) * r;
+      return v.set(Math.sin(a) * r, line(z), z);
+    }),
+    [0, 0, 0],
   );
   for (const s of [-1, 1]) {
-    k.tube(0x1c1c22, [0.05, 0.05, 0.035], [s * 0.095, 0.0, 0.1], [H, 0, s * 0.35], 12);
-    k.tube(0xc23028, [0.03, 0.03, 0.04], [s * 0.095, 0.0, 0.1], [H, 0, s * 0.35], 12);
+    // A cup rests at the collar, under the jaw.
+    const [x, y, z] = [s * 0.1, RIG.neckY - 0.03, 0.12];
+    const out = z + shove(fit, patch(x, y, z, 0.07, 0.07), [0, 0, 1], 0.012);
+    const turn: [number, number, number] = [H - 0.25, 0, -s * 0.5];
+    k.tube(0x1c1c22, [0.056, 0.056, 0.044], [x, y, out], turn, 14);
+    k.tube(0xc23028, [0.046, 0.046, 0.048], [x, y, out], turn, 14);
+    k.tube(0x2e2e36, [0.036, 0.036, 0.052], [x, y, out], turn, 14);
   }
   return k.build('wear:headphones');
 }

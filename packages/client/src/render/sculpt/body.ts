@@ -1,6 +1,9 @@
+import { coverOf } from './hatLine';
 import { createDetail, fabricMask, supportsDetail } from './clothDetail';
 import * as THREE from 'three';
 import { bodyLit } from '../bodyLight';
+import { clothed, dress } from './fabric';
+import { bakeTile, paintPicture, PARTS } from './paint';
 import { setFlat, toonGradient } from '../style';
 import { BODY_SCALE, type JointName } from '@ci/sim';
 import {
@@ -31,40 +34,45 @@ export function setSculptQuality(q: SculptQuality): void {
   quality = q;
 }
 
-/** One shared material: every sculpted body uses it, so no new shader programs appear. */
-let material: THREE.MeshToonMaterial | null = null;
-function sharedMaterial(): THREE.MeshToonMaterial {
-  if (!material) {
-    material = bodyLit(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() }));
-    setFlat(material, false); // smooth skin and cloth: facets read as lumps on bodies this small
-  }
-  return material;
+/** A person's own two materials (the picture of their clothes is theirs); all share the same shader programs. */
+type Picture = { value: THREE.DataTexture | null };
+function bodyMaterial(picture: Picture): THREE.MeshToonMaterial {
+  const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
+  setFlat(m, false); // smooth skin and cloth: facets read as lumps on bodies this small
+  return clothed(bodyLit(m), picture);
 }
 
 /**
  * The same for the lower legs, which bend. A material of their own: three.js looks its shader up again each
  * time one material goes from a mesh that bends to one that doesn't, four times a body in every picture.
  */
-let legs: { seen: THREE.MeshToonMaterial; shadow: THREE.MeshDepthMaterial } | null = null;
-function legMaterials() {
-  if (!legs) {
-    const seen = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
-    seen.onBeforeCompile = (s) => {
-      // three.js turns a normal as if it were a spot on the skin. The leg is drawn much wider than high, so
-      // that lit a shoe bent by 6 degrees as if it were bent by 45.
-      s.vertexShader = s.vertexShader.replace(
-        '#include <skinnormal_vertex>',
-        `#include <skinnormal_vertex>
+function legMaterial(picture: Picture): THREE.MeshToonMaterial {
+  const seen = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
+  seen.onBeforeCompile = (s) => {
+    // three.js turns a normal as if it were a spot on the skin. The leg is drawn much wider than high, so
+    // that lit a shoe bent by 6 degrees as if it were bent by 45.
+    s.vertexShader = s.vertexShader.replace(
+      '#include <skinnormal_vertex>',
+      `#include <skinnormal_vertex>
 #ifdef USE_SKINNING
   objectNormal = transpose( inverse( mat3( skinMatrix ) ) ) * vec3( normal );
 #endif`,
-      );
-    };
-    setFlat(bodyLit(seen), false);
-    legs = { seen, shadow: new THREE.MeshDepthMaterial() };
-  }
-  return legs;
+    );
+  };
+  seen.customProgramCacheKey = () => 'pd-leg';
+  setFlat(seen, false);
+  return clothed(bodyLit(seen), picture);
 }
+/** Heads and hands wear no cloth: one plain material for everybody's. */
+let bare: THREE.MeshToonMaterial | null = null;
+function bareMaterial(): THREE.MeshToonMaterial {
+  if (!bare) {
+    bare = bodyLit(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() }));
+    setFlat(bare, false);
+  }
+  return bare;
+}
+let legShadow: THREE.MeshDepthMaterial | null = null;
 
 // ---- pristine segments, meshed once per (segment, variant, quality) and shared -----------------
 
@@ -212,8 +220,9 @@ function toBuilt(grid: Grid, name?: SegmentName): Built {
 export function prebuild(c: SculptColors): boolean {
   const v = variantFor(c);
   for (const seg of SEGMENTS) {
-    if (cache.has(`${seg.name}|${seg.variantKey(v)}|${quality}`)) continue;
-    getBuilt(seg, v);
+    if (!cache.has(`${seg.name}|${seg.variantKey(v)}|${quality}`)) getBuilt(seg, v);
+    else if (!tiles.has(tileKey(seg, v, quality))) getTile(seg, v, quality);
+    else continue;
     return true;
   }
   return false;
@@ -223,6 +232,19 @@ export function getBuilt(seg: SegmentDef, v: Variant, q: SculptQuality = quality
   let b = cache.get(key);
   if (!b) cache.set(key, (b = toBuilt(buildGrid(seg, v, q), seg.name)));
   return b;
+}
+const tiles = new Map<string, Uint8Array | null>();
+/** When the last one was made while the game ran: they are spread out over everybody. */
+let bakedAt = 0;
+/** A right limb wears the mirror image of the left one. */
+const tileKey = (seg: SegmentDef, v: Variant, q: SculptQuality) =>
+  `${seg.name.replace(/R$/, 'L')}|${seg.variantKey(v)}|${v.wear ?? ''}${v.vest ? 'v' : ''}|${q}`;
+/** The part's clothes pixel by pixel (paint.ts), made once for everyone dressed the same. */
+function getTile(seg: SegmentDef, v: Variant, q: SculptQuality): Uint8Array | null {
+  const key = tileKey(seg, v, q);
+  let t = tiles.get(key);
+  if (t === undefined) tiles.set(key, (t = bakeTile(seg.name, v, getBuilt(seg, v, q), q === 'low')));
+  return t;
 }
 
 // ---- per-person body ----------------------------------------------------------------------------
@@ -436,6 +458,7 @@ export function variantFor(c: SculptColors): Variant {
     longSleeves: officer || LONG_SLEEVES.has(outfit),
     // A worn hat sits on real hair, not on the sculpted cap.
     hair: c.hairdo && !officer ? c.hairdo : c.hat && hair === 'cap' ? 'short' : hair,
+    ...(c.hat ? { under: coverOf(c.hat) } : c.strapped ? { under: 'band' as const } : {}),
     beard,
     stache: !c.hairdo && !fem && !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
     belly: c.build ? BELLY[c.build] : pick([0, 1, 1, 2] as const, 9),
@@ -512,6 +535,9 @@ export function createSculptBody(
   /** The colours a part is painted with. */
   const colorsOf = (seg: SegmentName) =>
     !down ? palette : /^hip/.test(seg) ? down.hips : /^knee/.test(seg) ? down.shins : palette;
+  const picture: Picture = { value: null };
+  const material = bodyMaterial(picture);
+  const legMat = legMaterial(picture);
   const parts = new Map<SegmentName, Part>();
   const meshes: THREE.Mesh[] = [];
   // The shin and the two shoes. Their matrices are written by hand: they are in no scene.
@@ -598,13 +624,15 @@ export function createSculptBody(
     const baseColor = new THREE.BufferAttribute(new Float32Array(built.mesh.vertexCount * 3), 3);
     paint(baseColor.array as Float32Array, built.mesh.slots, palette);
     base.setAttribute('color', baseColor);
+    const clothes = PARTS.includes(seg.name);
+    if (clothes) dress(base, c, seg.name, built.mesh.position, built.mesh.slots, built, false);
     base.boundingSphere = built.sphere.clone();
-    let mesh = new THREE.Mesh(base, sharedMaterial());
+    let mesh = new THREE.Mesh(base, clothes ? material : bareMaterial());
     if (built.skin) {
       base.setAttribute('skinIndex', built.skin[0]);
       base.setAttribute('skinWeight', built.skin[1]);
-      const legMesh = new THREE.SkinnedMesh(base, legMaterials().seen);
-      legMesh.customDepthMaterial = legMaterials().shadow;
+      const legMesh = new THREE.SkinnedMesh(base, legMat);
+      legMesh.customDepthMaterial = legShadow ??= new THREE.MeshDepthMaterial();
       legMesh.bindMode = THREE.DetachedBindMode;
       legMesh.bind(skeleton, new THREE.Matrix4());
       legMesh.boundingSphere = built.sphere.clone();
@@ -631,6 +659,21 @@ export function createSculptBody(
       stale: false,
     });
   }
+  /**
+   * The clothes' picture in the colours they have now. A passer-by in clothes nobody has worn yet walks in with
+   * the parts that are ready, and gets the others one at a time (`update`): all at once is a hitch.
+   */
+  let toBake: SegmentDef[] = [];
+  const picturize = () => {
+    const dressed = [...parts.values()].filter((p) => PARTS.includes(p.seg.name));
+    const tile = (p: Part) => tiles.get(tileKey(p.seg, variant, q));
+    picture.value = paintPicture(
+      picture.value,
+      dressed.map((p) => [p.seg.name, tile(p), colorsOf(p.seg.name)] as const),
+    );
+    toBake = dressed.filter((p) => tile(p) === undefined).map((p) => p.seg);
+  };
+  picturize();
   const headPart = parts.get('neck')!; // missing only on a lone limb (groundLimbs.ts), which has no use for one
   const [legL, legR] = [parts.get('kneeL'), parts.get('kneeR')];
 
@@ -644,6 +687,8 @@ export function createSculptBody(
     const color = new THREE.BufferAttribute(new Float32Array(data.vertexCount * 3), 3);
     paint(color.array as Float32Array, data.slots, colorsOf(p.seg.name));
     geo.setAttribute('color', color);
+    if (PARTS.includes(p.seg.name))
+      dress(geo, c, p.seg.name, data.position, data.slots, p.built, true, !!down);
     const side = ankleSide(p.seg.name);
     if (side) {
       const skin = skinOf(data.position, side, p.mesh.scale.y)!;
@@ -654,11 +699,11 @@ export function createSculptBody(
     p.wound?.geo.dispose();
     p.wound = { geo, slots: new THREE.BufferAttribute(data.slots, 3), color };
     if (supportsDetail(p.soaks.length) && p.seg.name === 'spine') {
-      p.detail ??= createDetail(sharedMaterial());
+      p.detail ??= createDetail(material, (m) => clothed(m, picture));
       geo.setAttribute('pdMask', new THREE.BufferAttribute(fabricMask(data.slots), 1));
       p.mesh.material = p.detail.material;
     } else if (p.detail) {
-      p.mesh.material = sharedMaterial();
+      p.mesh.material = material; // only ever a trunk
       p.detail.material.dispose();
       delete p.detail;
     }
@@ -681,6 +726,7 @@ export function createSculptBody(
       return;
     }
     const pos = p.wound.geo.getAttribute('position').array as Float32Array;
+    const wet = p.wound.geo.getAttribute('pdPaint') as THREE.BufferAttribute | undefined;
     soakColors(
       p.wound.color.array as Float32Array,
       pos,
@@ -690,13 +736,19 @@ export function createSculptBody(
       clock,
       _down.set(0, -1, 0).applyQuaternion(p.mesh.getWorldQuaternion(_q).invert()),
       p.mesh.scale.y / p.mesh.scale.x,
+      wet?.array as Uint8Array | undefined,
     );
+    if (wet) wet.needsUpdate = true;
     p.wound.color.needsUpdate = true;
     p.soakedAt = clock;
   };
 
   const repaint = () => {
+    picturize();
     for (const p of parts.values()) {
+      const clothes = PARTS.includes(p.seg.name);
+      if (clothes)
+        dress(p.base, c, p.seg.name, p.built.mesh.position, p.built.mesh.slots, p.built, false, !!down);
       paint(p.baseColor.array as Float32Array, p.built.mesh.slots, colorsOf(p.seg.name));
       p.baseColor.needsUpdate = true;
       if (p.wound) {
@@ -706,6 +758,9 @@ export function createSculptBody(
           colorsOf(p.seg.name),
         );
         p.wound.color.needsUpdate = true;
+        const at = p.wound.geo.getAttribute('position').array as Float32Array;
+        if (clothes)
+          dress(p.wound.geo, c, p.seg.name, at, p.wound.slots.array as Float32Array, p.built, true, !!down);
         stain(p);
       }
     }
@@ -741,6 +796,9 @@ export function createSculptBody(
     },
     dispose() {
       skeleton.dispose();
+      picture.value?.dispose();
+      material.dispose();
+      legMat.dispose();
     },
     setLook(look) {
       c = look;
@@ -755,6 +813,11 @@ export function createSculptBody(
     },
     update(t) {
       clock = t;
+      if (toBake.length && performance.now() - bakedAt > 30) {
+        getTile(toBake[0]!, variant, q);
+        picturize();
+        bakedAt = performance.now();
+      }
       // One a frame: a round in the belly can reach four parts, and doing them all at once is a hitch.
       // A body just built or just healed (the video jumped to another moment) gets all its holes now.
       for (const p of parts.values())
@@ -920,7 +983,7 @@ export function createSculptBody(
         if (p.detail) {
           p.detail.material.dispose();
           delete p.detail;
-          p.mesh.material = sharedMaterial();
+          p.mesh.material = material; // only ever a trunk
         }
         p.wound.geo.dispose();
         p.wound = null;

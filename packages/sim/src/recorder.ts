@@ -1,3 +1,6 @@
+import { emsFrame } from './ems';
+import { HANDLER, bodyFrame } from './bodies';
+import { reelFrame } from './carHit';
 import { fleetFrame } from './fleet';
 import { tasedFrame } from './tased';
 import { critterFrame } from './critters';
@@ -6,7 +9,7 @@ import { lineFrame } from './fireLines';
 import { waysFrame } from './fireWays';
 import { faceOf } from './faces';
 import { defOf } from './driver/personality';
-import type { StageBody } from './stage';
+import { hugsBag, type StageBody } from './stage';
 import type { Grading, Incident, Intent, SimEvent, Site, Temper } from '@ci/shared';
 import { stripsIn } from './spikes';
 import { callKind } from './pacing';
@@ -73,7 +76,7 @@ export type Recording = {
 
 type Look = { skin: number; top: number; bottom: number; hair: number };
 
-function officerFrame(o: Officer, t: number): Frame['officer'] {
+function officerFrame(world: World, o: Officer): Frame['officer'] {
   return {
     pos: { ...o.pos },
     vel: { ...o.vel },
@@ -88,8 +91,9 @@ function officerFrame(o: Officer, t: number): Frame['officer'] {
     hp: o.hp,
     lean: o.lean,
     ...(o.seated ? { seated: true } : {}),
+    ...(o.seated && o.perch ? { perch: o.perch } : {}),
     ...(o.down ? { lying: true } : {}),
-    ...(o.down?.tased ? tasedFrame({ at: o.down.at, back: !!o.down.back }, t) : {}),
+    ...bodyFrame(world, `officer:${world.officers.indexOf(o)}`),
     ...(o.longGun ? { lg: o.longGun.id } : {}),
   };
 }
@@ -107,6 +111,7 @@ function suspectFrame(d: Driver, t: number, startedDown = false): Frame['driver'
     knifeOut: d.knifeOut,
     phoneOut: d.phoneOut,
     doorAngle: d.doorAngle,
+    ...(d.state === 'in_car' || d.loaded ? { inCar: true as const } : {}),
     ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     ...(d.pantsDown ? { pantsDown: true as const } : {}),
     ...(d.zapped && d.state === 'in_car' ? tasedFrame(d.zapped, t) : {}),
@@ -163,6 +168,7 @@ const KEY_EVENTS = new Set([
   'officerHit',
   'civilianHit',
   'brawlHit',
+  'carHit',
   'punch',
   'stab',
   'swing',
@@ -178,13 +184,29 @@ const KEY_EVENTS = new Set([
   'grab',
 ]);
 
+/** Arms that a pose alone can't show (foldArms.ts in the client). */
+const foldedAs = (s: StageBody): Frame['driver']['folded'] => {
+  if (hugsBag(s)) return 'hugBag';
+  if (s.once || s.move) return undefined;
+  return s.arms === 'foldArms' || s.arms === 'hugSelf' || s.arms === 'signing' || s.arms === 'call'
+    ? s.arms
+    : undefined;
+};
+/** A phone at the ear lies along the cheek, not up out of the fist, and a bag in the arm stands up. */
+const heldAs = (s: StageBody, t: number): string => {
+  const as = t === Infinity ? undefined : foldedAs(s);
+  if (as === 'call' && s.hold === 'phone') return 'phoneEar';
+  return as === 'hugBag' ? 'foodBagArm' : s.hold!;
+};
+
 /** What someone holds, wears and looks at because the call's stage says so. */
 const stageFrame = (s: StageBody | undefined, t: number) => ({
-  ...(s?.hold ? { hold: s.hold } : {}),
+  ...(s?.hold ? { hold: heldAs(s, t) } : {}),
   ...(s?.wear?.length ? { wear: s.wear } : {}),
   ...(s?.gaze !== undefined ? { gaze: s.gaze } : {}),
   ...(s?.attends ? { attends: true } : {}),
   ...(s?.fingers && s.beats && t !== Infinity ? { fingers: s.fingers } : {}),
+  ...(s && t !== Infinity && foldedAs(s) ? { folded: foldedAs(s) } : {}),
   ...(s?.face && t < (s.face.release ?? s.face.until) ? { expression: s.face } : {}),
 });
 
@@ -281,9 +303,10 @@ export function recordFrame(world: World): void {
   world.frames.push({
     ...(shot?.t === world.t ? { atShot: shot.state } : {}),
     t: world.t,
-    officer: officerFrame(o, world.t),
+    ...reelFrame(world),
+    officer: officerFrame(world, o),
     ...(world.officers.length > 1
-      ? { others: world.officers.slice(1).map((o) => officerFrame(o, world.t)) }
+      ? { others: world.officers.slice(1).map((o) => officerFrame(world, o)) }
       : {}),
     driver,
     ...(extras.length ? { extras } : {}),
@@ -306,6 +329,7 @@ export function recordFrame(world: World): void {
             ...(c.window !== undefined ? { stopped: true, window: c.window } : {}),
             ...(c.hirail ? { hirail: true } : {}),
             ...(c.suv ? { suv: true, rear: c.rear ?? 0 } : {}),
+            ...(c.ambulance && c.rear ? { rear: c.rear } : {}),
             ...(c.trunkAt !== undefined ? { trunkAt: c.trunkAt } : {}),
             ...(c.police && !c.ambulance ? { strips: stripsIn(c) } : {}),
           })),
@@ -318,14 +342,16 @@ export function recordFrame(world: World): void {
       : {}),
     ...(world.walkers.length
       ? {
-          walkers: world.walkers.map((w) => {
+          walkers: world.walkers.map((w, i) => {
             const pose = crowdPose(w) ?? lifePose(w);
             return {
               pos: { ...w.pos },
               yaw: w.yaw,
               phase: w.phase,
-              ...(w.down ? { down: true, ...tasedFrame(w.tased, world.t) } : {}),
+              ...(w.down ? { down: true } : {}),
               ...(pose ? { pose } : {}),
+              ...(w.ride !== undefined ? { ride: w.ride } : {}),
+              ...bodyFrame(world, `walker:${i}`),
             };
           }),
         }
@@ -337,7 +363,7 @@ export function recordFrame(world: World): void {
       ...(c.stride ? { stride: { ...c.stride } } : {}),
       phone: c.phoneOut,
       gone: c.state === 'gone',
-      ...(c.state === 'down' ? tasedFrame(c.tased, world.t) : {}),
+      ...bodyFrame(world, c.id),
       ...stageFrame(c.stage, world.t),
     })),
     ...(world.pieces ? { pieces: world.pieces } : {}),
@@ -352,34 +378,25 @@ export function recordFrame(world: World): void {
               mode: world.k9.dog.mode,
               ...(world.k9.find?.item && !world.k9.chase ? { item: world.k9.find.item } : {}),
             },
-            handler: { pos: { ...world.k9.handler.pos }, yaw: world.k9.handler.yaw },
+            handler: {
+              pos: { ...world.k9.handler.pos },
+              yaw: world.k9.handler.yaw,
+              ...(world.k9.handler.down ? { down: true } : {}),
+              ...bodyFrame(world, HANDLER),
+            },
           },
         }
       : {}),
     ...(world.fires?.length ? { fires: fireFrame(world) } : {}),
     ...(world.fireWays ? { fireWays: waysFrame(world)! } : {}),
     ...(world.fireLines?.length ? { fireLines: lineFrame(world) } : {}),
-    ...(world.fireCrew && world.fireCrew.phase !== 'gone'
-      ? { fireCrew: crewFrame(world.fireCrew, world.t) }
+    // (Whoever was shot is still lying there after the engine has left without them.)
+    ...(world.fireCrew &&
+    (world.fireCrew.phase !== 'gone' || world.fireCrew.men.some((m) => !m.gone && m.act === 'down'))
+      ? { fireCrew: crewFrame(world, world.fireCrew) }
       : {}),
     ...(others ? { acting: others } : {}),
-    ...(world.ems && world.ems.medics.length
-      ? {
-          ems: {
-            medics: world.ems.medics
-              .filter((m) => !m.gone)
-              .map((m) => ({
-                pos: { ...m.pos },
-                yaw: m.yaw,
-                pose: m.pose.slice(),
-                ...(m.down ? { down: true, ...tasedFrame(m.tased, world.t) } : {}),
-              })),
-            gurney: world.ems.gurney.visible
-              ? { pos: { ...world.ems.gurney.pos }, yaw: world.ems.gurney.yaw }
-              : null,
-          },
-        }
-      : {}),
+    ...(world.ems && world.ems.medics.length ? { ems: emsFrame(world, world.ems) } : {}),
   });
 }
 

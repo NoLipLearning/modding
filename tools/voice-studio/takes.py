@@ -11,11 +11,12 @@ from a clip of the same person already shouting. List:
 
 `ref` is a name from refs, "voice:officer" for a shared voice, or "cast:<person id>". Of the tries whose words are right, the
 most forceful are kept, the calmest of them first: take 1 is <to>.m4a, take 2 <to>-t2.m4a and so on, so a line gets angrier.
-`calm: true` keeps an even spread instead. The clips go to GitHub on their own branch; no file or branch in the game folder is
+`calm: true` keeps an even spread instead. `hear: ["$211."]` lists other spellings the word check may hear, for numbers and names. The clips go to GitHub on their own branch; no file or branch in the game folder is
 touched, and a report.json beside them says how each one measured.
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 import zlib
@@ -123,6 +124,8 @@ def main() -> int:
                 how = l.get('how', '') if i % 2 == 0 or l.get('calm') else ''  # half of the shouts without words over them
                 x = model.make(l['text'], str(ref), seed, how)
                 wrong = checker.check(x, l['text'], how)
+                if wrong and any(E.likeness(t, h) >= 0.75 for w in wrong for h in re.findall(r'heard "(.*)"$', w) for t in l.get('hear', [])):
+                    wrong = []
                 score, hz, tilt = force(x)
                 (bad if wrong else good).append(dict(force=score, hz=hz, tilt=tilt, seconds=round(len(x) / E.SR, 2), seed=seed, how=how, wrong=wrong, a=x))
             kept = pick(good, l['takes'], bool(l.get('calm')))

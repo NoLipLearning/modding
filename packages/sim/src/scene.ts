@@ -17,16 +17,21 @@ import {
   type SceneStep,
   type Vec3,
 } from '@ci/shared';
-import { mainSuspect } from './suspects';
+import { asSuspect, mainSuspect } from './suspects';
+import { startRagdoll } from './ragdoll/control';
+import { P } from './ragdoll/body';
+import { breakOut } from './driver/shootout';
 import { nearestPlayer } from './player';
 import { COMMANDS, radioCall } from './commands';
 import { say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropPhone, pullOut, setState, startExit } from './driver/actions';
-import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
+import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff, raiseFlag } from './mission';
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, POSES, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
-import { autoBeats, beatInfo, joinBeats, officerBeat, strokeAt, wordTime } from './beats';
+import { autoBeats, beatInfo, joinBeats, strokeAt, wordTime } from './beats';
+import { officerDoes } from './officerActing';
+import { officerWho } from './others';
 import { actBeat, endDoing, faceFresh, faceUntil, personOf, placeOf, runAct } from './stage';
 import { canAct, canGesture, safeBeat } from './dialogue/gestures';
 import { faceTrouble, whileWaiting } from './dialogue/attention';
@@ -92,6 +97,8 @@ export type SceneState = {
   free: boolean;
   /** The bodycam is off. */
   dark?: boolean;
+  /** The dark is a jump ahead: the time and place it picks up at. */
+  later?: string;
   /** What the bodycam's clock would have said when the call started, once `place` has moved the time. */
   clock?: string;
   pose?: string;
@@ -382,11 +389,11 @@ function speak(
 }
 
 type Said = { take?: number; loud?: number; acting?: string };
-/** Which recording plays and how loud: as the line says, else the scene's own talking level (a shout is a shout). */
-function saidHow(world: World, text: string, how: Said): Said {
-  const loud = how.loud ?? (text.includes('!') ? undefined : sceneNow(world)?.talk);
-  return { ...(how.take ? { take: how.take } : {}), ...(loud === undefined ? {} : { loud }) };
-}
+/** Which recording plays, and how loud when the line itself says so (else the words decide: `effort`). */
+const saidHow = (how: Said): Said => ({
+  ...(how.take ? { take: how.take } : {}),
+  ...(how.loud === undefined ? {} : { loud: how.loud }),
+});
 
 /** The event for a line of the script, by who says it. */
 function lineFor(who: string, text: string, by = 0): Line {
@@ -401,7 +408,7 @@ function lineFor(who: string, text: string, by = 0): Line {
 function utter(world: World, who: string, text: string, over: boolean, how: Said): number {
   const here = ['dispatch', 'unit14', 'officer', 'driver'].includes(who) || isPhoneVoice(who);
   if (!here && !person(world, who)) return 0;
-  return sceneLine(world, { ...lineFor(who, text, world.scene!.by), ...saidHow(world, text, how) }, over);
+  return sceneLine(world, { ...lineFor(who, text, world.scene!.by), ...saidHow(how) }, over);
 }
 
 /** How many lines `sceneAhead` looks ahead at most. */
@@ -546,7 +553,10 @@ function doBeats(world: World): void {
       if (a.do && !(a.heard && holdStill(world)) && canAct(world, a.who))
         actBeat(world, a.who, { do: a.do, ...(a.hold ? { hold: a.hold } : {}) });
     } else if (a.who !== 'officer') actBeat(world, a.who, a);
-    else if (a.do || a.hands) officerBeat(world, a, s.by);
+    else {
+      if (a.face) faceUntil(world, officerWho(s.by ?? 0), a.face, a.until ?? world.t + LINGER);
+      if (a.do || a.hands) officerDoes(world, a, s.by);
+    }
   }
   s.acts = s.acts.filter((a) => world.t < a.at || waits(a));
 }
@@ -594,6 +604,7 @@ export function useScene(w: World): boolean {
 function lightsOn(world: World): void {
   if (!world.scene!.dark) return;
   delete world.scene!.dark;
+  delete world.scene!.later;
   world.events.push({ t: world.t, type: 'scene', cue: 'camOn' });
 }
 
@@ -680,6 +691,8 @@ export function sceneKeys<T extends { command?: string; ask?: string }>(world: W
     choose(world, same);
     return rest as T;
   }
+  // Said something of his own: nobody was left standing there without an answer.
+  if (group !== 'radio' && s.forkAt >= 0) s.forkAt = world.t;
   if (group === 'radio') return s.forkAt >= 0 ? keys : (rest as T);
   // Cuffing and searching are done with the hands: they stop the scene when they happen.
   if (group === 'restrain') return keys;
@@ -698,7 +711,38 @@ export function sceneKeys<T extends { command?: string; ask?: string }>(world: W
 const balks = (w: World): boolean =>
   !w.incident.real && w.driver.intent !== 'comply' && !w.driver.fledOnce && pickAt(w, 3) > 0;
 
-/** The main suspect does something (`do`). Returns how long it takes. */
+/** One of the other suspects does it (`do` with a `who`). It is his part, so the scene goes on whatever it is. */
+function extraActs(world: World, who: string, what: Extract<SceneStep, { do: unknown }>['do']): number {
+  const n = Number(who.slice(5));
+  if (!world.extras[n - 1]) return 0;
+  const secs = asSuspect(world, n, () => act(world, what));
+  const s = world.scene!;
+  s.seen = world.events.length;
+  return secs;
+}
+
+/** Off his feet and through the air a little: something went off in his arms. */
+function blown(world: World): void {
+  const d = world.driver;
+  if (d.state === 'in_car') return;
+  const back = d.yaw + Math.PI;
+  startRagdoll(world, 'fall', {
+    particle: P.neck,
+    dir: { x: Math.sin(back), y: 0.55, z: Math.cos(back) },
+    speed: 4.2,
+  });
+  setState(world, 'prone');
+  d.beatDone = true;
+  if (d.intent !== 'comply') d.intent = 'comply';
+  world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll: true });
+}
+
+/** The main suspect has gone off on his own: the scene is over. One of the others doing it doesn't end it. */
+function partDone(world: World): void {
+  if (!world.si) finish(world, 'over');
+}
+
+/** The main suspect does something (`do`), or whoever's turn it is. Returns how long it takes. */
 function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): number {
   const d = world.driver;
   if (what === 'exit') {
@@ -735,6 +779,17 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     comeTo(world);
     return 0.6;
   }
+  if (what === 'blown') {
+    blown(world);
+    return 1.2;
+  }
+  if (what === 'shootout') {
+    // The script says he fights, whatever he had come to do.
+    if (!d.extra?.unarmed) d.intent = 'fight';
+    breakOut(world);
+    partDone(world);
+    return BETWEEN;
+  }
   if (what === 'getUp') {
     // Back on his feet from wherever a taser or a fall left him; he says nothing of his own about it.
     if (!['tased', 'struggling', 'prone'].includes(d.state)) return 0;
@@ -762,7 +817,7 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     const armed = !!world.incident.reachItem && d.intent === 'fight' && !d.beatDone;
     if (armed || d.intent === 'flee') return act(world, armed ? 'reach' : 'run');
     d.compliance = Math.min(d.compliance, 10);
-    finish(world, 'over');
+    partDone(world);
     return BETWEEN;
   }
   if (what === 'kneel') {
@@ -782,7 +837,7 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     d.intent = 'fight';
     d.compliance = 0;
     d.mood.anger = 100;
-    finish(world, 'over');
+    partDone(world);
     return BETWEEN;
   }
   if (what === 'layDown') {
@@ -802,7 +857,7 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     setState(world, 'reaching');
     world.events.push({ t: world.t, type: 'reach' });
   }
-  finish(world, 'over');
+  partDone(world);
   return BETWEEN;
 }
 
@@ -854,7 +909,7 @@ function run(world: World, st: SceneStep): number {
   const s = world.scene!;
   if ('say' in st) return speak(world, st.who, st.say, st.over !== undefined, st.beats, st);
   if ('wait' in st) return st.wait;
-  if ('do' in st) return act(world, st.do);
+  if ('do' in st) return st.who ? extraActs(world, st.who, st.do) : act(world, st.do);
   if ('until' in st) return 0;
   if ('pose' in st) {
     if (st.pose === 'none') delete s.pose;
@@ -863,7 +918,13 @@ function run(world: World, st: SceneStep): number {
     if (st.cam === 'on') lightsOn(world);
     else if (!s.dark) {
       s.dark = true;
-      world.events.push({ t: world.t, type: 'scene', cue: 'camOff' });
+      if (st.later) s.later = st.later;
+      world.events.push({
+        t: world.t,
+        type: 'scene',
+        cue: 'camOff',
+        ...(st.later ? { later: st.later } : {}),
+      });
     }
   } else if ('place' in st) placePeople(world, st.place, st.look, st.clock);
   else if ('prop' in st)
@@ -883,8 +944,8 @@ function run(world: World, st: SceneStep): number {
       world.events.push({ t: world.t, type: 'carLights', lights: car.lights, siren: car.siren });
     }
   } else {
-    if (!world.mission.flags.includes(st.flag)) world.mission.flags.push(st.flag);
-    world.events.push({ t: world.t, type: 'flag', name: st.flag });
+    if (st.in) (world.mission.due ??= []).push({ flag: st.flag, at: world.t + st.in });
+    else raiseFlag(world, st.flag);
   }
   return 0;
 }
@@ -1109,6 +1170,19 @@ export function updateScene(world: World): void {
     return;
   }
   if (walkedOff(world, def) || crowded(world, def)) return;
+  const d = world.driver;
+  if (
+    fedUp(world) &&
+    d.intent === 'flee' &&
+    d.state === 'standing' &&
+    !d.fledOnce &&
+    !d.slump &&
+    (def.with ?? 'driver') === 'driver'
+  ) {
+    // The officer just stands there: he takes his chance.
+    s.at = world.t + act(world, 'run');
+    return;
+  }
   if (s.jump !== undefined && (world.floor.now.talk?.until ?? 0) <= world.t) {
     go(world, s.jump);
     delete s.jump;
@@ -1171,6 +1245,16 @@ export function darkAt(events: World['events'], t: number): boolean {
     else if (e.type === 'scene' && e.cue === 'camOn') dark = false;
   }
   return dark;
+}
+
+/** Where a recording that is dark at `t` picks up again, if the dark is a jump ahead. */
+export function laterAt(events: World['events'], t: number): string | undefined {
+  let later: string | undefined;
+  for (const e of events) {
+    if (e.t > t) break;
+    if (e.type === 'scene' && e.cue === 'camOff') later = e.later;
+  }
+  return later;
 }
 
 /** When a flag was raised (-1: it hasn't been), from the event list, so a recording can ask too. */

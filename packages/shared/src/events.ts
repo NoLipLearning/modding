@@ -62,6 +62,9 @@ type E<T extends string, D = object> = { t: number; type: T; oi?: number; si?: n
  */
 type Spoken = { dur?: number; wait?: number; rate?: number; take?: number; loud?: number };
 
+/** Where an animal was hit. Legs: 0 left front, 1 right front, 2 left hind, 3 right hind. */
+export type AnimalPart = 'head' | 'body' | 'tail' | 'leg0' | 'leg1' | 'leg2' | 'leg3';
+
 export type SimEvent =
   /** `heard`: dispatch said it on the drive over; it is on the record but not played again at the scene. */
   | E<'radio', { text: string; from?: string; heard?: boolean } & Spoken>
@@ -159,7 +162,7 @@ export type SimEvent =
         zone: Zone;
         dead: boolean;
         by: 'officer' | 'driver';
-        weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'fist';
+        weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'fist' | 'car';
         /** Plan 13: a bystander who had joined the fight (armed or not). */
         intervener?: 'armed' | 'unarmed';
       }
@@ -217,6 +220,8 @@ export type SimEvent =
         at?: { x: number; y: number; z: number };
         /** `place`: the officers were put somewhere else, looking this way. */
         yaw?: number;
+        /** `camOff`: the call skips ahead, to this time and place. */
+        later?: string;
         /** `place`: and the bodycam's clock says this from here on. */
         clock?: string;
       }
@@ -227,7 +232,7 @@ export type SimEvent =
       'officerHit',
       {
         hp: number;
-        by?: 'gun' | 'knife' | 'fist' | 'taser';
+        by?: 'gun' | 'knife' | 'fist' | 'taser' | 'car' | 'spray' | 'beanbag';
         at?: { x: number; z: number };
         zone?: 'arm' | 'leg' | 'torso';
         /** Friendly fire: the partner (officer index) who fired the round (plan O9). */
@@ -243,6 +248,21 @@ export type SimEvent =
   | E<'carLights', { lights: boolean; siren: boolean }>
   | E<'carRadio', { on: boolean }>
   | E<'carCrash', { speed: number }>
+  /** A car met somebody on foot (see sim `carHit.ts`): a tap makes them stumble, a hit throws them. `who` is a person's id. */
+  | E<
+      'carHit',
+      {
+        who: string;
+        car: string;
+        kind: 'tap' | 'hit';
+        speed: number;
+        at: { x: number; y: number; z: number };
+        dir: { x: number; z: number };
+        dead?: boolean;
+      }
+    >
+  /** Somebody who was thrown lands on a car: the hood, the windshield, the roof. `speed` is how hard. */
+  | E<'carThump', { who: string; speed: number; at: { x: number; y: number; z: number }; dead?: boolean }>
   | E<'violation', { id: string }>
   | E<'pullingOver', { id: string }>
   /** Plan 16 N7: an ambient driver leans on the horn (blocked), and a rare, minor road-rage outburst. */
@@ -450,6 +470,22 @@ export type SimEvent =
         dir: Vec3;
         size: number;
         burst?: true;
+        part?: AnimalPart;
+        /** It was dead already: the body jumps, nothing else changes. */
+        body?: true;
+      }
+    >
+  /** The K9 was hit (sim `k9Hurt.ts`): by whom, with what, where. `dead`: he is down and stays down. */
+  | E<
+      'k9Hit',
+      {
+        by: 'gun' | 'shotgun' | 'rifle' | 'beanbag' | 'taser' | 'punch' | 'car';
+        from: 'officer' | 'driver';
+        dead: boolean;
+        part: AnimalPart;
+        p: Vec3;
+        dir: Vec3;
+        body?: true;
       }
     >
   /** One of them bit an officer. */
@@ -532,6 +568,8 @@ export const SIM_EVENT_TYPES = [
   'carLights',
   'carRadio',
   'carCrash',
+  'carHit',
+  'carThump',
   'violation',
   'pullingOver',
   'carHonk',
@@ -594,6 +632,7 @@ export const SIM_EVENT_TYPES = [
   'hordeShot',
   'witnessCall',
   'critterHit',
+  'k9Hit',
   'critterBite',
   'critterWave',
   'critterFood',

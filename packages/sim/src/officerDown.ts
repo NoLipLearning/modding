@@ -1,4 +1,7 @@
+import type { Vec3 } from '@ci/shared';
+import { dropPerson } from './bodies';
 import { endMission } from './mission';
+import { P } from './ragdoll/body';
 import { DT, type Officer, type PlayerInput, type World } from './types';
 
 /**
@@ -29,9 +32,33 @@ const oiTag = (world: World, o: Officer) => {
   return oi > 0 ? { oi } : {};
 };
 
-/** Health has run out: a player goes down (revivable); the AI backup officer is simply out. */
-export function officerFalls(world: World, o: Officer): void {
+/** What a round or a fist does to an officer it puts down: over backwards, away from it (m/s). No hop: nobody floats. */
+const KNOCK = 2;
+
+/** They go limp where they stand, like everybody else. Shot at the wheel, they stay in the seat. */
+function goesLimp(world: World, o: Officer, from?: Vec3): void {
+  const id = `officer:${world.officers.indexOf(o)}`;
+  if (o.seated || world.bodies?.[id]) return;
+  const dx = from ? o.pos.x - from.x : 0;
+  const dz = from ? o.pos.z - from.z : 0;
+  const far = Math.hypot(dx, dz);
+  const vel = { x: (dx / far) * KNOCK, y: 0, z: (dz / far) * KNOCK };
+  dropPerson(world, id, 'fall', far > 0.01 ? { thrown: { vel, at: P.neck } } : {});
+}
+
+/**
+ * Health has run out: a player goes down (revivable); the AI backup officer is simply out. `from` is where
+ * the blow came from (left out: they just drop, like from blood loss).
+ */
+export function officerFalls(world: World, o: Officer, from?: Vec3, winded?: number): void {
+  goesLimp(world, o, from);
   o.alive = false;
+  // Knocked flat, not beaten: up again on their own in a few seconds (a car, see `carHit.ts`).
+  if (winded) {
+    o.down = { at: world.t, until: world.t + winded, prog: 0, heldAt: -1, winded: true };
+    world.events.push({ t: world.t, type: 'officerFell', ...oiTag(world, o) });
+    return;
+  }
   if (o.ai) return officerOut(world, o);
   o.down = { at: world.t, until: world.t + DOWN_S, prog: 0, heldAt: -1 };
   world.events.push({ t: world.t, type: 'officerFell', ...oiTag(world, o) });
@@ -47,11 +74,12 @@ function officerOut(world: World, o: Officer): void {
     endMission(world, 5, 'officerDown');
 }
 
-function revive(world: World, o: Officer, by: Officer): void {
-  const tased = o.down?.tased;
+/** `by`: whoever got them up; the ambulance crew when missing. */
+export function revive(world: World, o: Officer, by?: Officer): void {
+  const tased = o.down?.tased || o.down?.winded;
   delete o.down;
   o.alive = true;
-  // Tased, not hurt: they keep their own health.
+  // Tased or winded, not hurt: they keep their own health.
   if (!tased) o.hp = REVIVE_HP;
   o.deathT = 0;
   o.revived = (o.revived ?? 0) + 1;
@@ -60,15 +88,16 @@ function revive(world: World, o: Officer, by: Officer): void {
     o.wound.bleed = 0;
     o.wound.bandage = 0;
   }
-  const byIdx = world.officers.indexOf(by);
+  const byIdx = world.officers.indexOf(by ?? o);
   world.events.push({
     t: world.t,
     type: 'officerUp',
+    ...(by ? {} : { self: true }),
     by: byIdx,
-    ...(by.ai ? { backup: true } : {}),
+    ...(by?.ai ? { backup: true } : {}),
     ...oiTag(world, o),
   });
-  if (by.ai) {
+  if (by?.ai) {
     world.backupRevived = true;
     world.events.push({ t: world.t, type: 'radio', text: BACKUP_REVIVE_LINE, from: 'UNIT 14' });
   }
@@ -151,8 +180,8 @@ export function updateDowned(world: World): void {
     const d = o.down;
     if (!d) continue;
     if (d.heldAt !== world.tick) d.prog = 0;
-    if (d.tased && world.t >= d.until) {
-      // The cycle is over: up on their own feet, health as it was.
+    if ((d.tased || d.winded) && world.t >= d.until) {
+      // The cycle is over, or they have their breath back: up on their own feet, health as it was.
       delete o.down;
       o.alive = true;
       world.events.push({ t: world.t, type: 'officerUp', by: world.officers.indexOf(o), self: true });

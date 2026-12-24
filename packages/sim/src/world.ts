@@ -1,3 +1,5 @@
+import { stepBodies } from './bodies';
+import { updateCarHits } from './carHit';
 import { bandaging, updateWounds } from './officerWounds';
 import { placeCritters, updateCritters } from './critters';
 import { planK9, updateK9 } from './k9';
@@ -7,6 +9,7 @@ import { updateSecrets } from './secrets';
 import {
   dressSite,
   heightAt,
+  hilly,
   levelGeometry,
   siteLevel,
   type Equipment,
@@ -31,7 +34,7 @@ import { driverBrain, feedBrains } from './brain/attach';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { dashArrive, rollWildcard, updateWildcard } from './driver/wildcards';
-import { startShootout } from './driver/shootout';
+import { startShootout, updateBreakOut } from './driver/shootout';
 import { updateHeat } from './heat';
 import { updateGrab } from './grab';
 import { COMMANDS, issueCommand } from './commands';
@@ -65,6 +68,7 @@ import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
 import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
+import { civOf, HIDDEN_Y, suspectOf } from './emsPatient';
 import { updateFires } from './fires';
 import { updateSmoke } from './smoke';
 import { updateFireCrew } from './fireCrew';
@@ -74,6 +78,7 @@ import { updateInterruptions } from './dialogue/interrupt';
 import { updateSilence } from './dialogue/silence';
 import { updateUnasked } from './dialogue/unasked';
 import { updateBleed } from './bleed';
+import { stepBlind } from './handsOn';
 import { noteTone, twoAtOnce } from './dialogue/delivery';
 import { doLineActs, sayActs } from './dialogue/gestures';
 import { actOthers } from './othersActing';
@@ -654,6 +659,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateStopCar(world);
   updatePassing(world);
   shoveFromChase(world);
+  updateCarHits(world);
   updateSpikes(world);
   updateFleet(world);
   updateTries(world);
@@ -669,6 +675,9 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     settleFaces(world);
     // Walkers on patrol remember what they saw the officer do (they keep their distance later).
     feedBrains(world);
+    updateBleed(world);
+    stepBlind(world);
+    stepBodies(world);
     recordFrame(world);
     if (world.frames.length > 8) world.frames.splice(0, world.frames.length - 8);
     return;
@@ -719,6 +728,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateCritters(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateScene(world);
+  updateBreakOut(world);
   doLineActs(world);
   actOthers(world);
   settleFaces(world);
@@ -730,22 +740,37 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateInterruptions(world);
   updateSilence(world);
   updateUnasked(world);
+  stepBlind(world);
   updateBleed(world);
   feedBrains(world);
+  stepBodies(world);
   standOnHills(world);
   recordFrame(world);
 }
 
 /** On a level with hills, whoever was moved this tick stands on the slope rather than at 0. */
 function standOnHills(world: World): void {
-  if (!world.level.terrain) return;
+  if (!hilly(world.level)) return;
   const lift = (pos: Vec3) => {
     // Parked out of sight below the map: left there.
     if (pos.y > -50) pos.y = heightAt(world.level, pos.x, pos.z);
   };
   for (const d of [world.driver, ...world.extras])
     if (!d.ragdoll && d.state !== 'in_car' && d.state !== 'exiting') lift(d.pos);
-  for (const p of [...world.civilians, ...world.walkers, ...(world.ems?.medics ?? [])]) lift(p.pos);
+  for (const p of [
+    ...world.civilians,
+    ...world.walkers,
+    ...(world.ems?.medics ?? []),
+    ...(world.fireCrew?.men ?? []),
+    ...(world.k9 ? [world.k9.handler] : []),
+  ])
+    lift(p.pos);
+  // On the medics' stretcher: that much above the slope. In the ambulance: out of sight.
+  const e = world.ems;
+  for (const id of e ? [...e.taken, ...(e.held && e.patient ? [e.patient] : [])] : []) {
+    const p = suspectOf(world, id) ?? civOf(world, id);
+    if (p) p.pos.y = e!.held && id === e!.patient ? p.pos.y + e!.lifted : HIDDEN_Y;
+  }
 }
 
 function idleInput(o: Officer): PlayerInput {
@@ -833,7 +858,24 @@ export function stateHash(world: World): string {
         ]
       : []),
     ...(world.k9
-      ? [world.k9.phase, world.k9.dog.mode, world.k9.dog.pos.x, world.k9.dog.pos.z, world.k9.petBy ?? -1]
+      ? [
+          world.k9.phase,
+          world.k9.dog.mode,
+          world.k9.dog.pos.x,
+          world.k9.dog.pos.z,
+          world.k9.petBy ?? -1,
+          world.k9.hp ?? 100,
+        ]
+      : []),
+    ...(world.ems
+      ? [
+          world.ems.phase,
+          world.ems.part,
+          world.ems.patient,
+          world.ems.gurney.pos.x,
+          world.ems.gurney.pos.z,
+          ...world.ems.medics.flatMap((m) => [m.act, m.pos.x, m.pos.z, m.yaw]),
+        ]
       : []),
     ...(world.fires ?? []).flatMap((f) => [f.x, f.z, f.heat, f.outAt ?? -1]),
     ...(world.fireLines ?? []).flatMap((l) => [l.id, ...l.lit]),
@@ -852,7 +894,11 @@ export function stateHash(world: World): string {
       : []),
     ...world.walkers.flatMap((w) => [w.pos.x, w.pos.z, w.life?.phase ?? '', w.life?.goal?.dest ?? -1]),
     ...(world.critters
-      ? [world.critters.rng, world.critters.killed, ...world.critters.list.flatMap((c) => [c.x, c.z, c.st])]
+      ? [
+          world.critters.rng,
+          world.critters.killed,
+          ...world.critters.list.flatMap((c) => [c.x, c.z, c.st, c.hp]),
+        ]
       : []),
     world.strips?.length ?? 0,
     world.pursuit?.phase ?? '',

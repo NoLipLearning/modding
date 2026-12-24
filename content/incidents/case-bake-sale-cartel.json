@@ -419,7 +419,44 @@
                 "do": "point",
                 "to": "driver"
               }
-            },
+            }
+          ],
+          "next": "raisins_1"
+        },
+        {
+          "id": "raisins_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "That's a raisin, yeah",
+                "say": "That's a raisin, yeah",
+                "acting": "clerk:furious, driver:innocent",
+                "next": "raisins_1z"
+              },
+              {
+                "label": "Who's in charge here?",
+                "say": "Who's in charge here?",
+                "acting": "clerk:furious, driver:innocent",
+                "next": "raisins_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "raisins_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I am, dear.",
+              "acting": "proud"
+            }
+          ],
+          "next": "raisins_3"
+        },
+        {
+          "id": "raisins_1z",
+          "steps": [
             {
               "who": "clerk",
               "say": "Raisins! There are raisins in my brownies! Look at that! Look at that one!",
@@ -429,7 +466,13 @@
               "who": "driver",
               "say": "You're spitting on the lemon bars, Carol.",
               "acting": "deadpan, clerk:caught"
-            },
+            }
+          ],
+          "next": "raisins_3"
+        },
+        {
+          "id": "raisins_3",
+          "steps": [
             {
               "act": {
                 "who": "clerk",
@@ -452,7 +495,48 @@
               "who": "driver",
               "say": "Good morning, dear. Are you hungry? You look like nobody's fed you.",
               "acting": "innocent, slowNod, judgmental@nobody's fed, clerk:disbelief"
+            }
+          ],
+          "next": "lemon_1"
+        },
+        {
+          "id": "lemon_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "I could eat",
+                "say": "I could eat",
+                "acting": "clerk:alarmed, driver:flirty",
+                "next": "lemon_1z"
+              },
+              {
+                "label": "I'm working, ma'am. Who called?",
+                "say": "I'm working, ma'am. Who called?",
+                "acting": "clerk:furious, driver:innocent",
+                "next": "lemon_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lemon_1b",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "I did!"
             },
+            {
+              "who": "driver",
+              "say": "Carol did.",
+              "acting": "innocent"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "lemon_1z",
+          "steps": [
             {
               "who": "clerk",
               "say": "Don't eat anything she gives you!",
@@ -473,17 +557,70 @@
               "who": "pizza",
               "say": "Officer. I didn't call you.",
               "acting": "evasive, whoa"
-            },
+            }
+          ],
+          "next": "choir_1"
+        },
+        {
+          "id": "choir_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. Who did?",
+                "say": "Okay. Who did?",
+                "acting": "pizza:dreading",
+                "next": "choir_2"
+              },
+              {
+                "label": "You look nervous",
+                "say": "You look nervous",
+                "acting": "driver:innocent, pizza:caught",
+                "next": "choir_1a"
+              },
+              {
+                "label": "I didn't ask",
+                "say": "I didn't ask",
+                "acting": "pizza:caught, driver:innocent",
+                "next": "choir_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "choir_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Okay. Who did?",
-              "acting": "pizza:dreading"
-            },
+              "who": "pizza",
+              "say": "Me? No. I'm in the choir."
+            }
+          ],
+          "next": "choir_2"
+        },
+        {
+          "id": "choir_1b",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Good."
+            }
+          ],
+          "next": "choir_3"
+        },
+        {
+          "id": "choir_2",
+          "steps": [
             {
               "who": "pizza",
               "say": "I'm just saying it wasn't me. If anybody asks. She's looking over here, I'm gonna go.",
               "acting": "dreading, scan@looking over, whispering@anybody asks, driver:suspicious"
-            },
+            }
+          ],
+          "next": "choir_3"
+        },
+        {
+          "id": "choir_3",
+          "steps": [
             {
               "who": "clerk",
               "say": "I called! Me! Get over here!",
@@ -494,22 +631,74 @@
         },
         {
           "id": "ask",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "One of you, tell me what happened",
+                "say": "Okay. One of you, just one, tell me what happened from the start.",
+                "acting": "clerk:irritated, driver:innocent",
+                "next": "ask_1"
+              },
+              {
+                "label": "Which one's the brownie lady?",
+                "say": "Which one's the brownie lady?",
+                "acting": "clerk:furious, driver:innocent",
+                "next": "ask_1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_1",
           "steps": [
-            {
-              "who": "officer",
-              "say": "Okay. One of you, just one, tell me what happened from the start.",
-              "acting": "clerk:irritated, driver:innocent"
-            },
             {
               "who": "clerk",
               "say": "I made four dozen brownies, plain, plain brownies, everybody knows I don't do raisins, and a man bit into one and he had to sit down!",
               "acting": "furious, count@four dozen, noNo@don't do raisins, mockShock@sit down, sag@sit down"
-            },
+            }
+          ],
+          "next": "ask_2"
+        },
+        {
+          "id": "ask_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is he okay?",
+                "say": "Is he okay?",
+                "acting": "clerk:offended",
+                "next": "ask_3"
+              },
+              {
+                "label": "He had to sit down?",
+                "say": "He had to sit down?",
+                "acting": "clerk:offended, driver:amused",
+                "next": "ask_2a"
+              },
+              {
+                "label": "Is that a crime?",
+                "say": "Is that a crime?",
+                "acting": "clerk:fuming, driver:amused",
+                "next": "ask_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_2a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Is he okay?",
-              "acting": "clerk:offended"
-            },
+              "who": "clerk",
+              "say": "He thought it was chocolate chips!"
+            }
+          ],
+          "next": "ask_3"
+        },
+        {
+          "id": "ask_3",
+          "steps": [
             {
               "who": "clerk",
               "say": "He hates raisins!",
@@ -601,7 +790,44 @@
               "who": "clerk",
               "say": "Because she told me not to come! She came up to me on Tuesday after choir, and she holds my hand, she's holding my hand, and she goes, Carol, I'd hate for you to be embarrassed!",
               "acting": "fuming, remembering@Tuesday, clap@holds my hand, mockShock@embarrassed, driver:smug@embarrassed"
-            },
+            }
+          ],
+          "next": "know_2"
+        },
+        {
+          "id": "know_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "That's it? That's the threat?",
+                "say": "That's it? That's the threat?",
+                "acting": "clerk:furious, driver:innocent",
+                "next": "know_2z"
+              },
+              {
+                "label": "You two have history?",
+                "say": "You two have history?",
+                "acting": "clerk:furious, driver:amused",
+                "next": "know_2b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "know_2b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I've got history. Carol's been here since March.",
+              "acting": "judgmental"
+            }
+          ],
+          "next": "cut"
+        },
+        {
+          "id": "know_2z",
+          "steps": [
             {
               "who": "driver",
               "say": "I would hate that.",
@@ -617,12 +843,59 @@
               "who": "pizza",
               "say": "Don't ask me.",
               "acting": "dreading, whoa"
-            },
+            }
+          ],
+          "next": "choirAsk_1"
+        },
+        {
+          "id": "choirAsk_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You were standing right here",
+                "say": "You were standing right here.",
+                "acting": "pizza:caught",
+                "next": "choirAsk_2"
+              },
+              {
+                "label": "It's Earl, right?",
+                "say": "It's Earl, right?",
+                "acting": "pizza:panicked, driver:innocent",
+                "next": "choirAsk_1a"
+              },
+              {
+                "label": "You're sweating, man",
+                "say": "You're sweating, man",
+                "acting": "pizza:panicked, driver:innocent",
+                "next": "choirAsk_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "choirAsk_1a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "You were standing right here.",
-              "acting": "pizza:caught"
-            },
+              "who": "pizza",
+              "say": "Who told you that? I was looking at the sky."
+            }
+          ],
+          "next": "choirAsk_4"
+        },
+        {
+          "id": "choirAsk_1b",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "It's the robe."
+            }
+          ],
+          "next": "cut"
+        },
+        {
+          "id": "choirAsk_2",
+          "steps": [
             {
               "act": {
                 "who": "pizza",
@@ -634,7 +907,13 @@
               "who": "pizza",
               "say": "I was looking at the sky.",
               "acting": "evasive, lookUp"
-            },
+            }
+          ],
+          "next": "choirAsk_4"
+        },
+        {
+          "id": "choirAsk_4",
+          "steps": [
             {
               "who": "driver",
               "say": "He was, too. It's a beautiful day.",
@@ -657,12 +936,33 @@
                 "do": "point",
                 "to": "driver"
               }
-            },
-            {
-              "who": "officer",
-              "say": "What's in the box, ma'am?",
-              "acting": "driver:deadpan"
-            },
+            }
+          ],
+          "next": "cut_2"
+        },
+        {
+          "id": "cut_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What's in the box, ma'am?",
+                "say": "What's in the box, ma'am?",
+                "acting": "driver:deadpan",
+                "next": "cut_3"
+              },
+              {
+                "label": "Ten percent for the roof?",
+                "say": "Ten percent for the roof?",
+                "acting": "driver:innocent, clerk:furious",
+                "next": "cut_3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cut_3",
+          "steps": [
             {
               "who": "driver",
               "say": "The roof.",
@@ -685,12 +985,54 @@
             },
             {
               "wait": 2
+            }
+          ],
+          "next": "cut_8"
+        },
+        {
+          "id": "cut_8",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Miss Delphine, do you have some ID?",
+                "say": "Okay. Do you have some ID on you, Miss Delphine?",
+                "acting": "driver:innocent",
+                "next": "cut_9"
+              },
+              {
+                "label": "You're under a lot of pressure here, Miss Delphine",
+                "say": "You're under a lot of pressure here, Miss Delphine",
+                "acting": "driver:amused",
+                "next": "cut_8a"
+              },
+              {
+                "label": "What's in your pocket?",
+                "say": "What's in your pocket?",
+                "acting": "driver:innocent",
+                "next": "cut_9"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cut_8a",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Am I?",
+              "acting": "amused"
             },
             {
               "who": "officer",
-              "say": "Okay. Do you have some ID on you, Miss Delphine?",
-              "acting": "driver:innocent"
-            },
+              "say": "You got some ID on you?"
+            }
+          ],
+          "next": "cut_9"
+        },
+        {
+          "id": "cut_9",
+          "steps": [
             {
               "who": "driver",
               "say": "Let me get my glasses.",
@@ -732,11 +1074,7 @@
                 "next": "wait",
                 "acting": "driver:caught"
               }
-            ],
-            "silence": {
-              "after": 7,
-              "next": "wait"
-            }
+            ]
           }
         },
         {
@@ -746,7 +1084,44 @@
               "who": "driver",
               "say": "That's my snack.",
               "acting": "stubborn, chinUp"
-            },
+            }
+          ],
+          "next": "those_1"
+        },
+        {
+          "id": "those_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "All of those?",
+                "say": "All of those?",
+                "acting": "driver:innocent",
+                "next": "those_1z"
+              },
+              {
+                "label": "Can I see your other pocket?",
+                "say": "Can I see your other pocket?",
+                "acting": "driver:innocent",
+                "next": "those_1b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "those_1b",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's just the one, dear.",
+              "acting": "innocent"
+            }
+          ],
+          "next": "box"
+        },
+        {
+          "id": "those_1z",
+          "steps": [
             {
               "who": "clerk",
               "say": "That's a whole handful! Who carries a handful of raisins!",
@@ -767,7 +1142,47 @@
               "who": "driver",
               "say": "Well.",
               "acting": "resigned"
+            }
+          ],
+          "next": "wait_1"
+        },
+        {
+          "id": "wait_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You wanna tell me about that?",
+                "say": "You wanna tell me about that?",
+                "acting": "driver:innocent, clerk:smug",
+                "next": "wait_1a"
+              },
+              {
+                "label": "Everybody, hands off the brownies",
+                "say": "Everybody, hands off the brownies",
+                "acting": "driver:innocent, clerk:smug",
+                "next": "wait_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "wait_1a",
+          "steps": [
+            {
+              "wait": 2
             },
+            {
+              "who": "driver",
+              "say": "Not especially.",
+              "acting": "innocent"
+            }
+          ],
+          "next": "wait_1z"
+        },
+        {
+          "id": "wait_1z",
+          "steps": [
             {
               "who": "clerk",
               "say": "Ha! Ha! I knew it! In her pocket! It was in her pocket the whole time!",
@@ -788,7 +1203,33 @@
               "who": "clerk",
               "say": "What?",
               "acting": "caught"
-            },
+            }
+          ],
+          "next": "box_2"
+        },
+        {
+          "id": "box_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "What kind of flour did you use?",
+                "say": "What kind of flour did you use?",
+                "acting": "clerk:caught, driver:smug",
+                "next": "box_2z"
+              },
+              {
+                "label": "What's that got to do with it?",
+                "say": "What's that got to do with it?",
+                "acting": "clerk:caught, driver:smug",
+                "next": "box_2z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "box_2z",
+          "steps": [
             {
               "who": "driver",
               "say": "Go ahead. It's not a hard one.",
@@ -807,7 +1248,33 @@
               "who": "clerk",
               "say": "Regular flour! Brown, regular flour!",
               "acting": "evasive, yelling, nervousLaugh@Brown"
-            },
+            }
+          ],
+          "next": "boxLoud_1"
+        },
+        {
+          "id": "boxLoud_1",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You used a box?",
+                "say": "You used a box?",
+                "acting": "clerk:caught, driver:smug",
+                "next": "boxLoud_1z"
+              },
+              {
+                "label": "What do you mean?",
+                "say": "What do you mean?",
+                "acting": "clerk:caught, driver:judgmental",
+                "next": "boxLoud_1z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "boxLoud_1z",
+          "steps": [
             {
               "who": "driver",
               "say": "It's a box. It says add two eggs on the side of it. She won the ribbon with it, and Ruth Ann made hers from nothing with a bad hip, and Ruth Ann got a pencil.",
@@ -833,7 +1300,43 @@
               "who": "driver",
               "say": "There's nothing wrong with it. You just don't take a ribbon for it.",
               "acting": "judgmental, slowNod"
-            },
+            }
+          ],
+          "next": "boxSad_2"
+        },
+        {
+          "id": "boxSad_2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You took the ribbon, though",
+                "say": "You took the ribbon, though",
+                "acting": "clerk:ashamed, driver:smug",
+                "next": "boxSad_2a"
+              },
+              {
+                "label": "It's a mix. It's fine",
+                "say": "It's a mix. It's fine",
+                "acting": "clerk:hopeful, driver:judgmental",
+                "next": "boxSad_2z"
+              }
+            ]
+          }
+        },
+        {
+          "id": "boxSad_2a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "They handed it to me!"
+            }
+          ],
+          "next": "boxSad_2z"
+        },
+        {
+          "id": "boxSad_2z",
+          "steps": [
             {
               "who": "clerk",
               "say": "Nobody asked me! If somebody asked me I would've said!",
@@ -854,12 +1357,42 @@
         },
         {
           "id": "settle",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "You did the raisins. You used a mix",
+                "say": "Okay. So you put the raisins in, and you used a mix.",
+                "acting": "driver:proud, clerk:ashamed",
+                "next": "settle_1"
+              },
+              {
+                "label": "Is anybody here not guilty of something?",
+                "say": "Is anybody here not guilty of something?",
+                "acting": "clerk:caught, driver:innocent",
+                "next": "settle_0a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "settle_0a",
           "steps": [
             {
-              "who": "officer",
-              "say": "Okay. So you put the raisins in, and you used a mix.",
-              "acting": "driver:proud, clerk:ashamed"
+              "who": "pizza",
+              "say": "Me."
             },
+            {
+              "who": "driver",
+              "say": "Earl.",
+              "acting": "judgmental"
+            }
+          ],
+          "next": "settle_1"
+        },
+        {
+          "id": "settle_1",
+          "steps": [
             {
               "who": "clerk",
               "say": "You can't arrest me for a mix!",
@@ -924,12 +1457,49 @@
               "who": "driver",
               "say": "You can have the one by the trash cans.",
               "acting": "smug, wave@trash cans"
-            },
+            }
+          ],
+          "next": "truce_5"
+        },
+        {
+          "id": "truce_5",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Ma'am",
+                "say": "Ma'am.",
+                "acting": "driver:caught",
+                "next": "truce_6"
+              },
+              {
+                "label": "What's wrong with the trash cans?",
+                "say": "What's wrong with the trash cans?",
+                "acting": "clerk:offended, driver:innocent",
+                "next": "truce_5a"
+              },
+              {
+                "label": "Give her the shade, Delphine",
+                "say": "Give her the shade, Delphine",
+                "acting": "driver:stubborn",
+                "next": "truce_6"
+              }
+            ]
+          }
+        },
+        {
+          "id": "truce_5a",
+          "steps": [
             {
-              "who": "officer",
-              "say": "Ma'am.",
-              "acting": "driver:caught"
-            },
+              "who": "clerk",
+              "say": "The wasps!"
+            }
+          ],
+          "next": "truce_6"
+        },
+        {
+          "id": "truce_6",
+          "steps": [
             {
               "wait": 2
             },
@@ -937,7 +1507,43 @@
               "who": "driver",
               "say": "Fine. The shade. But you're keeping the raisin ones out where people can see them.",
               "acting": "resigned, stubborn@But, chop@where people, clerk:proud@shade"
-            },
+            }
+          ],
+          "next": "truce_8"
+        },
+        {
+          "id": "truce_8",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is that good with everybody?",
+                "say": "Is that good with everybody?",
+                "acting": "clerk:sulking, driver:resigned",
+                "next": "truce_8z"
+              },
+              {
+                "label": "I'll take a plain one",
+                "say": "I'll take a plain one",
+                "acting": "clerk:proud, driver:scoffing",
+                "next": "truce_8b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "truce_8b",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "There aren't any plain ones! That's why you're here!"
+            }
+          ],
+          "next": "truce_8z"
+        },
+        {
+          "id": "truce_8z",
+          "steps": [
             {
               "who": "pizza",
               "say": "I'd buy a raisin one.",

@@ -1,5 +1,5 @@
 import { lerp, wrapAngle } from '@ci/shared';
-import { swing, type Frame, type TasedFrame } from '@ci/sim';
+import { swing, type Frame } from '@ci/sim';
 
 /** Index of the last frame at or before t (binary search). */
 export function frameIndex(frames: readonly Frame[], t: number): number {
@@ -19,9 +19,10 @@ const lv = (a: { x: number; y: number; z: number }, b: typeof a, k: number) => (
   z: lerp(a.z, b.z, k),
 });
 
-/** The taser's clock runs on between two frames. */
-const later = (z: TasedFrame | undefined, dt: number): { tased?: TasedFrame } =>
-  z ? { tased: { ...z, for: z.for + dt } } : {};
+type Limp = { body?: NonNullable<Frame['civilians']>[number]['body'] };
+/** A limp body between two frames. In only one of them (going down, getting up): as the earlier one has it. */
+const limp = ({ body: p }: Limp, q: Limp['body'], k: number): Limp =>
+  p ? { body: q && q !== p ? p.map((v, j) => lerp(v, q[j] ?? v, k)) : p } : {};
 
 function lerpOfficer(a: Frame['officer'], b: Frame['officer'], k: number): Frame['officer'] {
   return {
@@ -32,7 +33,7 @@ function lerpOfficer(a: Frame['officer'], b: Frame['officer'], k: number): Frame
     aimBlend: lerp(a.aimBlend, b.aimBlend, k),
     recoil: lerp(a.recoil, b.recoil, k),
     lean: lerp(a.lean ?? 0, b.lean ?? 0, k),
-    ...later(a.tased, b.tased ? (b.tased.for - (a.tased?.for ?? 0)) * k : 0),
+    ...limp(a, b.body, k),
   };
 }
 
@@ -90,6 +91,8 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     groundGun: a.groundGun,
     doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, k)),
     // Things that lie where they are: passed through as they stand.
+    ...(a.reels ? { reels: a.reels } : {}),
+    ...(a.limps ? { limps: a.limps } : {}),
     ...(a.strips ? { strips: a.strips } : {}),
     ...(a.fleet ? { fleet: lerpFleet(a.fleet, b.fleet, k) } : {}),
     ...(a.crashes ? { crashes: a.crashes.map((c) => ({ ...c, age: c.age + (t - a.t) })) } : {}),
@@ -109,8 +112,9 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               pos: lv(w.pos, n.pos, k),
               yaw: w.yaw + wrapAngle(n.yaw - w.yaw) * k,
               phase: lerp(w.phase, n.phase, k),
-              ...(w.down ? { down: true, ...later(w.tased, t - a.t) } : {}),
+              ...(w.down ? { down: true } : {}),
               ...(w.pose ? { pose: w.pose } : {}),
+              ...limp(w, n.body, k),
             };
           }),
         }
@@ -125,7 +129,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               pos: lv(c.pos, n.pos, k),
               yaw: c.yaw + wrapAngle(n.yaw - c.yaw) * k,
               ...between(c, n, k),
-              ...later(c.tased, t - a.t),
+              ...limp(c, n.body, k),
             };
           }),
         }
@@ -134,11 +138,26 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     ...(a.litter ? { litter: a.litter } : {}),
     ...(a.acting ? { acting: a.acting } : {}),
     ...(a.ems ? { ems: lerpEms(a.ems, b.ems, k) } : {}),
-    ...(a.k9 ? { k9: a.k9 } : {}),
+    ...(a.k9 ? { k9: lerpK9(a.k9, b.k9, k) } : {}),
     ...(a.critters ? { critters: a.critters } : {}),
     ...(a.fires ? { fires: a.fires } : {}),
     ...(a.fireLines ? { fireLines: a.fireLines } : {}),
     ...(a.fireCrew ? { fireCrew: lerpCrew(a.fireCrew, b.fireCrew, k) } : {}),
+  };
+}
+
+/** The handler goes between two frames; the dog stays as recorded. */
+function lerpK9(a: NonNullable<Frame['k9']>, b: Frame['k9'], k: number): NonNullable<Frame['k9']> {
+  if (!b) return a;
+  const [p, q] = [a.handler, b.handler];
+  return {
+    ...a,
+    handler: {
+      ...p,
+      pos: lv(p.pos, q.pos, k),
+      yaw: p.yaw + wrapAngle(q.yaw - p.yaw) * k,
+      ...limp(p, q.body, k),
+    },
   };
 }
 
@@ -172,27 +191,32 @@ function lerpCrew(
         z: lerp(m.z, n.z, k),
         yaw: m.yaw + wrapAngle(n.yaw - m.yaw) * k,
         for: n.act === m.act ? lerp(m.for, n.for, k) : m.for,
+        ...limp(m, n.body, k),
       };
     }),
   };
 }
 
 function lerpEms(a: NonNullable<Frame['ems']>, b: Frame['ems'], k: number): NonNullable<Frame['ems']> {
-  const same = b && b.medics.length === a.medics.length;
   return {
-    medics: a.medics.map((m, j) => {
-      const n = same ? b.medics[j]! : m;
+    ...a,
+    medics: a.medics.map((m) => {
+      const n = b?.medics.find((x) => x.i === m.i) ?? m;
       return {
+        ...m,
         pos: lv(m.pos, n.pos, k),
         yaw: m.yaw + wrapAngle(n.yaw - m.yaw) * k,
         pose: m.pose.map((v, q) => lerp(v, n.pose[q] ?? v, k)),
+        ...(m.up || n.up ? { up: lerp(m.up ?? 0, n.up ?? 0, k) } : {}),
         ...(m.down ? { down: true } : {}),
-        ...later(m.tased, n.tased ? (n.tased.for - (m.tased?.for ?? 0)) * k : 0),
+        ...limp(m, n.body, k),
       };
     }),
     gurney:
       a.gurney && b?.gurney
         ? {
+            up: lerp(a.gurney.up ?? 0, b.gurney.up ?? 0, k),
+            deck: lerp(a.gurney.deck, b.gurney.deck, k),
             pos: lv(a.gurney.pos, b.gurney.pos, k),
             yaw: a.gurney.yaw + wrapAngle(b.gurney.yaw - a.gurney.yaw) * k,
           }

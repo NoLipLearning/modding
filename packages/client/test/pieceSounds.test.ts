@@ -19,3 +19,21 @@ test('a piece that buzzes, knocks or rings is heard once, from where it is', () 
     expect(heard()).toContain(name);
   }
 });
+
+test('the safe swings open and the dye pack goes off out loud, and only then', () => {
+  const s = createPieceSounds();
+  const at = { x: 0, y: 0, z: 0 };
+  const props = [
+    { id: 'safe', pos: at, params: { model: 'bankSafe' } },
+    { id: 'bag', pos: at, params: { model: 'dyeBag' } },
+  ];
+  const names = (from: number) => JSON.stringify(audioLog.slice(from));
+  let n = audioLog.length;
+  s.update(props, { safe: { set: 'count', t: 5 } } as never, 5);
+  expect(audioLog.length).toBe(n);
+  s.update(props, { safe: { set: 'open', t: 75 } } as never, 75);
+  expect(names(n)).toContain('gate:open');
+  n = audioLog.length;
+  s.update(props, { bag: { set: 'burst', t: 90 } } as never, 90);
+  expect(names(n)).toContain('boom');
+});

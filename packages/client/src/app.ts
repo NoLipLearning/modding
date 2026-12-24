@@ -71,7 +71,7 @@ import { downloadBlob } from './video/export';
 import { showShiftReport, type ShiftEndingNote } from './ui/shiftReport';
 import { bindDevTools } from './ui/devTools';
 import { createSecretWatch, showSecretToast } from './ui/secrets';
-import { bindDailyPanel, bindMutators, hideShiftCard, showShiftCard } from './ui/daily';
+import { bindDailyPanel, bindDailyStrip, bindMutators, hideShiftCard, showShiftCard } from './ui/daily';
 import { todayUtc } from './daily';
 import { lookFor } from './render/style';
 import { loadSettings, saveSettings, type Settings } from './settings';
@@ -134,8 +134,9 @@ import {
 import type { HintId } from './hud/hints';
 import { bindSaveTools } from './ui/saveTools';
 import { bindCareer } from './ui/career';
-import { bindCases, boardNote, caseOpen } from './ui/cases';
-import { bindRealCalls, realNote } from './ui/realCalls';
+import { bindBackdrop } from './ui/backdrop';
+import { bindCases, caseOpen } from './ui/cases';
+import { bindRealCalls } from './ui/realCalls';
 import { showRealSources } from './ui/realSources';
 import type { XpShown } from './ui/xp';
 import { tomorrowLines } from './ui/tomorrow';
@@ -263,9 +264,13 @@ export function createApp(screen: HTMLCanvasElement) {
   let realCalls: ReturnType<typeof bindRealCalls> | null = null;
   /** The story call the co-op host picked on the case board or the call list (null: the call list's own pick). */
   let coopCaseId: string | null = null;
-  const refreshDaily = bindDailyPanel(document.getElementById('dailyPanel')!, {
-    start: () => startShift({ daily: todayUtc() }),
-  });
+  const daily = { start: () => startShift({ daily: todayUtc() }) };
+  const refreshPanel = bindDailyPanel(document.getElementById('dailyPanel')!, daily);
+  const refreshStrip = bindDailyStrip(document.getElementById('dailyStrip')!, daily);
+  const refreshDaily = (s: typeof save) => {
+    refreshPanel(s);
+    refreshStrip(s);
+  };
   const syncMutators = bindMutators(
     document.getElementById('mutatorList')!,
     () => settings.mutators,
@@ -283,8 +288,6 @@ export function createApp(screen: HTMLCanvasElement) {
     careerUi?.refresh();
     caseBoard?.refresh();
     realCalls?.refresh();
-    const cn = document.getElementById('casesNote');
-    if (cn) cn.textContent = boardNote(CASE_INCIDENTS, save);
     refreshDaily(save);
     if (!career) return;
     career.hidden = save.career.calls === 0;
@@ -373,6 +376,7 @@ export function createApp(screen: HTMLCanvasElement) {
     () => start({}),
     (id) => start({ mission: id, ...(id === 'traffic-stop' ? { stop: devTools.stop() } : {}) }),
     startRideAlong,
+    () => startShift(),
     { current: preset },
     {
       cases: CASE_INCIDENTS,
@@ -441,8 +445,6 @@ export function createApp(screen: HTMLCanvasElement) {
     play: (id) => start({ mission: id, driverMode: 'asHappened', twists: 'asHappened' }),
   });
   realCalls.refresh();
-  document.getElementById('realNote')!.textContent = realNote(REAL_CALLS);
-  document.getElementById('realBtn')!.hidden = !REAL_CALLS.length;
   showRealSources(document.getElementById('devRealSources')!, REAL_CALLS);
   menu.setRideAlongDone(rideAlongDone(save));
   /** Developer menu tools for the newer systems (traffic stop overrides, shift quick start, career). */
@@ -476,7 +478,7 @@ export function createApp(screen: HTMLCanvasElement) {
     devTools.refresh();
   };
   onSaveShown();
-  document.getElementById('playBtn')?.addEventListener('click', syncMutators);
+  document.getElementById('shiftOptBtn')?.addEventListener('click', syncMutators);
   syncMutators();
 
   // Browsers start sound only from a click or key press: the first one on the title screen
@@ -953,6 +955,8 @@ export function createApp(screen: HTMLCanvasElement) {
     reel: () => void shareReel(),
   };
   document.getElementById('shiftBtn')?.addEventListener('click', () => startShift());
+  // Test pages keep the plain 3D menu (a film on top of software drawing starves everything), unless asked.
+  const backdrop = bindBackdrop(!params.has('test') || params.has('film'));
   const editing = mountEditor(start, menu);
 
   function toMenu(): void {
@@ -1574,6 +1578,7 @@ export function createApp(screen: HTMLCanvasElement) {
   function frame(dt: number, now: number): void {
     if ((prep || prepTimer) && mode !== 'review' && mode !== 'clip') stopPrep();
     const ms = lastNow ? now - lastNow : FRAME_BUDGET_MS;
+    backdrop.show(mode === 'menu' && menu.visible);
     lastNow = now;
     if (settings.quality === 'auto' && (mode === 'play' || mode === 'video')) {
       const q = governor.frame(ms);
@@ -1682,6 +1687,11 @@ export function createApp(screen: HTMLCanvasElement) {
     play.chest.set(0, 0, 0, 0, 0, false);
     play.chest.camOff(0, 0, 0);
     const probing = settings.quality === 'auto' && !probe.done;
+    // A film covers all of this; only the speed check still needs it drawn.
+    if (backdrop.covering && !probing) return;
+    // The last call's people (or nobody's suspect, arms out, waiting for a first one) aren't extras here.
+    const people = [views.driver, ...views.extras, ...views.civilians].filter((h) => h.root.visible);
+    for (const h of people) h.root.visible = false;
     const t0 = probing ? performance.now() : 0;
     renderer.render(
       views.scene,
@@ -1689,6 +1699,7 @@ export function createApp(screen: HTMLCanvasElement) {
       { damage: 0, angVel: 0, rollShutter: 0, flash: 0, recon: false, fade: 0 },
       dt,
     );
+    for (const h of people) h.root.visible = true;
     if (probing) {
       renderer.gl.getContext().finish();
       const work = probe.feed(performance.now() - t0);

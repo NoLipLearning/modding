@@ -1,12 +1,16 @@
 import * as THREE from 'three';
 import type { Hat, Outfit } from '@ci/shared';
 import { asCloth } from './clothHoles';
-import { ownLit } from './bodyLight';
+import { bodyLit, ownLit } from './bodyLight';
 import { std } from './materials';
 import type { DetailMounts } from './humanDetail';
 import { lookSeed, variantFor, BUILD_WIDTH } from './sculpt/body';
+import { bigPoint, type BigKind } from './sculpt/bigHead';
+import { EDGE_DROP, EDGE_Y, EDGE_Z } from './sculpt/hatLine';
 import type { HairStyle } from './sculpt/anatomy';
+import { hanging } from './sculpt/fabric';
 import { APRON_COLORS, type SculptColors } from './sculpt/palette';
+import { capAlbedo, saturate, setFlat, toonGradient } from './style';
 
 /**
  * Outfits and wearables (character plan C8): small shapes added onto the sculpted body, in the same
@@ -67,19 +71,54 @@ const mat = (hex: number) => {
   return m;
 };
 
-/** Where things sit, in the rig's units (the root scales the 1.96 m rig to the sim's height). */
-/** Where a hat's edge sits: over the hairline, clear of raised brows. */
-const HAT_Y = 0.262;
-/** How big a head of hair is there: half its width, half its depth, and how high it goes (see headSdf). */
-const HAIR: Partial<Record<HairStyle, [w: number, d: number, top: number]>> = {
-  buzz: [0.127, 0.14, 0.34],
-  curly: [0.153, 0.158, 0.388],
-  set: [0.156, 0.154, 0.394],
-  bun: [0.138, 0.156, 0.412],
-  crop: [0.136, 0.15, 0.37],
-  bob: [0.143, 0.154, 0.366],
+/** Cloth in the very colour the body has it (the town's materials are a shade lighter), with its weave. */
+const cloths = new Map<string, THREE.Material>();
+const cloth = (hex: number, kind: 'wool' | 'cotton' | 'twill') => {
+  const k = `${hex}|${kind}`;
+  let m = cloths.get(k);
+  if (!m) {
+    const toon = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
+    capAlbedo(saturate(toon.color.setHex(hex)));
+    setFlat(toon, false);
+    cloths.set(k, (m = hanging(bodyLit(toon), kind)));
+  }
+  return m;
 };
-const SHORT: [number, number, number] = [0.138, 0.156, 0.37];
+/** Shades a spot of cloth: 1 as it is, less for a hem, a seam or a pocket's edge. */
+function tone(geo: THREE.BufferGeometry, at: (x: number, y: number, z: number) => number): void {
+  const p = geo.getAttribute('position');
+  const c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) c.fill(at(p.getX(i), p.getY(i), p.getZ(i)), i * 3, i * 3 + 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+}
+/** A skirt that hangs in folds: they start at the waist and are deepest at the hem, which is sewn. */
+const skirt = (top: number, low: number, h: number, folds: number, deep: number) =>
+  shared(`skirt${top}|${low}|${h}|${folds}|${deep}`, () => {
+    const g = new THREE.CylinderGeometry(top, low, h, 72, 8);
+    const p = g.getAttribute('position');
+    const hem = -h / 2 + 0.04;
+    for (let i = 0; i < p.count; i++) {
+      let y = p.getY(i);
+      // Two rows close together, so the hem has a sharp edge.
+      if (Math.abs(y - (-h / 2 + h / 8)) < 1e-4) y = hem;
+      else if (Math.abs(y - (-h / 2 + h / 4)) < 1e-4) y = hem + 0.004;
+      const a = Math.atan2(p.getX(i), p.getZ(i));
+      const down = 0.5 - y / h;
+      const out = 1 + (deep * down * (1 + Math.sin(a * folds + 1.3 * Math.sin(a * 3)))) / low;
+      p.setXYZ(i, p.getX(i) * out, y, p.getZ(i) * out);
+    }
+    g.computeVertexNormals();
+    tone(g, (_x, y) => (y < hem + 0.002 ? 0.72 : 1));
+    return g;
+  });
+
+/**
+ * The hat block: half the width and depth of the crown, its middle and its top, over the bare skull and
+ * the pressed hair (sculpt/hatLine.ts). In the hat's own space, whose edge is level.
+ */
+export const HAT = { w: 0.116, d: 0.126, z: 0.003, top: 0.352 } as const;
+/** The block is cut for pressed hair: with little or none a hat is a size smaller. */
+export const hatSize = (hair: HairStyle): number => (hair === 'bald' ? 0.94 : hair === 'buzz' ? 0.96 : 1);
 /** Glasses sit over the eyes (at x ±0.061 on the drawn face; the face is at z ~0.14 there). */
 const EYE_X = 0.061;
 const GLASSES_Y = 0.185;
@@ -115,6 +154,19 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     m.position.set(x, y, z);
     return keep(m, p);
   };
+  /** Cloth that hangs from the hips. */
+  const hang = (
+    geo: THREE.BufferGeometry,
+    hex: number,
+    kind: 'wool' | 'cotton' | 'twill',
+    x: number,
+    y: number,
+    z: number,
+  ) => {
+    const m = new THREE.Mesh(geo, cloth(hex, kind));
+    m.position.set(x, y, z);
+    return keep(m, at.hips);
+  };
   const fx = (x: number) => x * w; // across the chest, the build's width
   const outfit: Outfit = c.outfit ?? 'tee';
   // Vests, hi-vis, the bib of an apron, ties, collars, pockets and buttons are sculpted into the
@@ -123,11 +175,28 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
   switch (outfit) {
     case 'apron': {
       // The skirt wraps round the front of the hips; a flat board stood off them at both sides.
-      const skirt = new THREE.BoxGeometry(fx(0.34), 0.42, 0.012, 8);
-      const p = skirt.getAttribute('position');
-      for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.07 * (p.getX(i) / fx(0.17)) ** 2);
-      skirt.computeVertexNormals();
-      asCloth(add(skirt, tint(APRON_COLORS, 3), at.hips, 0, -0.16, front + 0.012));
+      const half = fx(0.17);
+      const panel = shared(`apron${half}|${v.belly}`, () => {
+        const g = new THREE.BoxGeometry(half * 2, 0.42, 0.012, 34, 42);
+        const p = g.getAttribute('position');
+        for (let i = 0; i < p.count; i++) {
+          const [x, y] = [p.getX(i), p.getY(i)];
+          const down = 0.5 - y / 0.42;
+          p.setZ(
+            i,
+            p.getZ(i) - 0.058 * (x / half) ** 2 + 0.007 * down * (1 + Math.sin((x / half) * 9 + 0.6)),
+          );
+        }
+        g.computeVertexNormals();
+        // Its hem all round, and one wide pocket with a seam down the middle.
+        tone(g, (x, y) => {
+          const edge = Math.max(Math.abs(x) - half, -0.21 - y);
+          const box = Math.max(Math.abs(x) - 0.1, Math.abs(y - 0.06) - 0.07);
+          return edge > -0.013 || Math.abs(box) < 0.0055 || (box < 0 && Math.abs(x) < 0.004) ? 0.72 : 1;
+        });
+        return g;
+      });
+      asCloth(hang(panel, tint(APRON_COLORS, 3), 'cotton', 0, -0.16, front + 0.016));
       break;
     }
     case 'bartender':
@@ -139,18 +208,19 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
       break;
     case 'turnout': {
       // The coat's skirt, with a last ring of tape round the hem.
-      const skirt = add(cyl(fx(0.205), fx(0.226), 0.24, 14), c.top, at.hips, 0, -0.06, 0);
-      const tape = add(cyl(fx(0.226), fx(0.229), 0.05, 14), 0xd9ee2a, at.hips, 0, -0.145, 0);
-      skirt.scale.z = tape.scale.z = 0.8;
-      asCloth(skirt);
+      const coat = hang(skirt(fx(0.2), fx(0.226), 0.3, 5, 0.002), c.top, 'twill', 0, -0.03, 0);
+      const tape = add(cyl(fx(0.231), fx(0.234), 0.05, 32), 0xd9ee2a, at.hips, 0, -0.13, 0);
+      const line = add(cyl(fx(0.2335), fx(0.2345), 0.016, 32), 0xdfe4ea, at.hips, 0, -0.13, 0);
+      coat.scale.z = tape.scale.z = line.scale.z = 0.8;
+      asCloth(coat);
       break;
     }
     case 'robe': {
       // A skirt of towelling round the hips and thighs, not two flat boards (they stood off the legs
       // like a sandwich board from the side).
-      const skirt = add(cyl(fx(0.2), fx(0.235), 0.5, 14), c.top, at.hips, 0, -0.2, 0);
-      skirt.scale.z = 0.78;
-      asCloth(skirt);
+      const robe = hang(skirt(fx(0.188), fx(0.222), 0.58, 11, 0.01), c.top, 'wool', 0, -0.16, 0);
+      robe.scale.z = 0.78;
+      asCloth(robe);
       break;
     }
     default:
@@ -159,14 +229,22 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
   // Things that come off sit in their own group on the head, so they can leave as one piece.
   const loose = (what: 'hat' | 'glasses') => {
     const g = new THREE.Group();
+    g.name = what;
     at.neck.add(g);
     out.loose.push({ what, obj: g, home: at.neck });
     return g;
   };
   if (c.hat) {
-    const g = loose('hat');
-    const hair = v.fem && v.hair === 'curly' ? ([0.18, 0.17, 0.4] as const) : (HAIR[v.hair] ?? SHORT);
-    hat(c.hat, g, tint(CAP_COLORS, 11), add, hair);
+    // Tipped so the back sits lower, like the line the hair is pressed along.
+    const seat = new THREE.Group();
+    seat.position.set(0, EDGE_Y, EDGE_Z);
+    seat.rotation.x = -Math.atan(EDGE_DROP);
+    const size = hatSize(v.hair);
+    seat.scale.set(size, 1, size);
+    loose('hat').add(seat);
+    hat(c.hat, seat, tint(CAP_COLORS, 11), (geo, hex, p, x, y, z) =>
+      add(geo, hex, p, x, y - EDGE_Y, z - EDGE_Z),
+    );
   }
   if (c.glasses) {
     // Open frames, so the eyes still do the talking: round ones or square ones.
@@ -203,41 +281,41 @@ type Add = (
   z: number,
 ) => THREE.Object3D;
 
-/** A hat, cut to fit the hair it goes over. */
-function hat(
-  kind: Hat,
-  g: THREE.Object3D,
-  color: number,
-  add: Add,
-  [w, d, top]: readonly [number, number, number],
-): void {
-  const hi = top - HAT_Y;
-  const back = -0.005; // the hair sits a touch behind the middle of the head
-  const cap = (hex: number, room: number, y = HAT_Y) =>
-    add(crown(), hex, g, 0, y, back).scale.set(w + room, hi + (HAT_Y - y) + room, d + room);
+/** A hat on the block. `add` takes places in the head's space, before the hat is tipped. */
+function hat(kind: Hat, g: THREE.Object3D, color: number, add: Add): void {
+  const { w, d, top, z: back } = HAT;
+  const hi = top - EDGE_Y;
+  const cap = (hex: number, room: number, y = EDGE_Y) =>
+    add(crown(), hex, g, 0, y, back).scale.set(w + room, hi + (EDGE_Y - y) + room, d + room);
   /** A band right round the head. */
   const band = (hex: number, room: number, y: number, h: number) =>
-    add(cyl(1, 1, 1, 24), hex, g, 0, y, back).scale.set(w + room, h, d + room);
+    add(cyl(0.95, 1, 1, 24), hex, g, 0, y, back).scale.set(w + room, h, d + room);
+  /** The hat is tipped back; the bill still points level. */
+  const brimOf = (y: number) => {
+    const b = add(bill(), color, g, 0, y, back + d * 0.62);
+    b.rotation.x = 0.16;
+    return b;
+  };
   switch (kind) {
     case 'cap':
       cap(color, 0.01);
-      add(bill(), color, g, 0, HAT_Y + 0.014, back + d * 0.62).scale.set(w * 1.06, w * 0.9, d * 1.12);
-      add(crown(), color, g, 0, top + 0.008, back).scale.setScalar(0.011);
+      brimOf(EDGE_Y + 0.014).scale.set(w * 1.06, w * 0.9, d * 1.12);
+      add(crown(), color, g, 0, top + 0.012, back).scale.setScalar(0.011);
       break;
     case 'visor':
-      band(color, 0.008, HAT_Y + 0.012, 0.036);
-      add(bill(), color, g, 0, HAT_Y + 0.012, back + d * 0.62).scale.set(w * 1.08, w * 0.9, d * 1.15);
+      band(color, 0.008, EDGE_Y + 0.012, 0.036);
+      brimOf(EDGE_Y + 0.012).scale.set(w * 1.08, w * 0.9, d * 1.15);
       break;
     case 'beanie':
       cap(color, 0.012);
-      band(color, 0.019, HAT_Y + 0.01, 0.042);
+      band(color, 0.019, EDGE_Y + 0.01, 0.042);
       break;
     case 'hardhat': {
       const shell = 0xf2c500;
       cap(shell, 0.022);
-      band(shell, 0.044, HAT_Y + 0.004, 0.011);
+      band(shell, 0.044, EDGE_Y + 0.004, 0.011);
       // The ridge down the middle.
-      add(crown(), shell, g, 0, HAT_Y, back).scale.set(0.022, hi + 0.033, d + 0.028);
+      add(crown(), shell, g, 0, EDGE_Y, back).scale.set(0.022, hi + 0.033, d + 0.028);
       break;
     }
     case 'fireHelmet':
@@ -247,26 +325,70 @@ function hat(
       const trim = kind === 'chiefHelmet' ? 0xb01c18 : 0x1c1c20;
       cap(shell, 0.026);
       for (const a of [0, Math.PI / 4, -Math.PI / 4]) {
-        const rib = add(crown(), shell, g, 0, HAT_Y, back);
+        const rib = add(crown(), shell, g, 0, EDGE_Y, back);
         rib.scale.set(0.016, hi + 0.045, (Math.abs(a) > 0 ? (w + d) / 2 : d) + 0.032);
         rib.rotation.y = a;
       }
-      band(trim, 0.03, HAT_Y + 0.016, 0.028);
-      const brim = add(cyl(1, 1, 1, 24), shell, g, 0, HAT_Y - 0.004, back - 0.028);
+      band(trim, 0.041, EDGE_Y + 0.016, 0.028);
+      const brim = add(cyl(1, 1, 1, 24), shell, g, 0, EDGE_Y - 0.004, back - 0.028);
       brim.scale.set(w + 0.062, 0.012, d + 0.1);
       brim.rotation.x = -0.07;
-      const badge = add(box(0.085, 0.1, 0.012), trim, g, 0, HAT_Y + 0.075, back + d + 0.034);
+      const badge = add(box(0.085, 0.1, 0.012), trim, g, 0, EDGE_Y + 0.075, back + d + 0.034);
       badge.rotation.x = -0.16;
-      const one = add(box(0.02, 0.06, 0.008), 0xf6d060, g, 0, HAT_Y + 0.075, back + d + 0.043);
+      const one = add(box(0.02, 0.06, 0.008), 0xf6d060, g, 0, EDGE_Y + 0.075, back + d + 0.043);
       one.rotation.x = -0.16;
       break;
     }
+    case 'santa': {
+      // A party-bag one: a fat wool brim, a cone that gives up halfway, and a bobble hanging off the side.
+      const wool = 0xf2eee4;
+      const red = 0xc4161c;
+      cap(red, 0.016);
+      band(wool, 0.036, EDGE_Y + 0.014, 0.044);
+      add(cyl(0.066, 0.108, 0.075, 16), red, g, 0.006, top - 0.002, back - 0.012).rotation.z = -0.18;
+      add(cyl(0.037, 0.068, 0.085, 12), red, g, 0.042, top + 0.052, back - 0.018).rotation.z = -0.75;
+      add(cyl(0.018, 0.04, 0.1, 10), red, g, 0.115, top + 0.056, back - 0.02).rotation.z = -1.85;
+      add(new THREE.IcosahedronGeometry(0.038, 1), wool, g, 0.172, top + 0.03, back - 0.02);
+      break;
+    }
     case 'headlamp':
-      band(0x1c1c20, 0.006, HAT_Y + 0.012, 0.026);
-      add(cyl(0.03, 0.034, 0.03, 14), 0x2a2a30, g, 0, HAT_Y + 0.012, back + d + 0.016).rotation.x =
+      band(0x1c1c20, 0.006, EDGE_Y + 0.012, 0.026);
+      add(cyl(0.03, 0.034, 0.03, 14), 0x2a2a30, g, 0, EDGE_Y + 0.012, back + d + 0.016).rotation.x =
         Math.PI / 2;
-      add(cyl(0.025, 0.025, 0.004, 14), 0xfff6c0, g, 0, HAT_Y + 0.012, back + d + 0.033).rotation.x =
+      add(cyl(0.025, 0.025, 0.004, 14), 0xfff6c0, g, 0, EDGE_Y + 0.012, back + d + 0.033).rotation.x =
         Math.PI / 2;
       break;
   }
+}
+
+/** Bends a hat to a big head, or back: every corner goes where the same spot of the everyday head went. */
+export function shapeHat(hat: THREE.Object3D, big: BigKind | undefined): void {
+  hat.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const plain = ((m.userData.plain as THREE.BufferGeometry | undefined) ??= m.geometry);
+    if (!big) {
+      m.geometry = plain;
+      return;
+    }
+    // By the steps inside the hat, not by way of the world: the same hat has the same key wherever it is.
+    const to = new THREE.Matrix4();
+    for (let at: THREE.Object3D | null = m; at && at !== hat; at = at.parent) {
+      at.updateMatrix();
+      to.premultiply(at.matrix);
+    }
+    const key = `${plain.uuid}|${big}|${to.elements.map((x) => x.toFixed(4)).join()}`;
+    m.geometry = shared(key, () => {
+      const g = plain.clone();
+      const from = to.clone().invert();
+      const p = g.attributes.position!;
+      const at = new THREE.Vector3();
+      for (let i = 0; i < p.count; i++) {
+        bigPoint(big, at.fromBufferAttribute(p, i).applyMatrix4(to)).applyMatrix4(from);
+        p.setXYZ(i, at.x, at.y, at.z);
+      }
+      g.computeVertexNormals();
+      return g;
+    });
+  });
 }
