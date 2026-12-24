@@ -200,7 +200,20 @@ export function hitAgain(
   const winded = world.bodies?.[id]?.upAt !== undefined;
   const up = winded && weapon !== 'pistol' && !dead;
   dropPerson(world, id, FALLS[weapon], { zone, blow, dead, up });
-  if (winded && !up) world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead, by, weapon });
+  // Finished off where they lay counts too: the review used to say a dead bystander had recovered.
+  const killed =
+    dead && !world.horde && !world.events.some((e) => e.type === 'civilianHit' && e.id === id && e.dead);
+  if ((winded && !up) || killed)
+    world.events.push({
+      t: world.t,
+      type: 'civilianHit',
+      id,
+      zone,
+      dead,
+      by,
+      weapon,
+      ...(winded ? {} : { again: true as const }),
+    });
 }
 
 /** The body is no longer theirs to lie in: lifted onto the gurney, or cleared away. */

@@ -109,6 +109,35 @@ Known leak found by it on Dec 8, 2026: each new call leaves about 16 shapes behi
 nothing done (373 after call 1, 488 after call 8). Shots and tases add nothing on top. The tests
 are marked as expected to fail (`KNOWN_LEAK`) until that is fixed; take the flag out with the fix.
 
+## One thing on top of another
+
+Most faults left are where two features meet. `tools/pairs.ts` puts a suspect in the middle of one of 27 things (getting
+out of the car, being cuffed, kneeling, tased...), makes one of 39 others happen to him, and then looks for 20 seconds
+for anything that can't be: two states at once, a dead man holding a gun, somebody stuck for good, a call that won't end.
+
+```bash
+node --import tsx tools/pairs.ts                 # every pair (1,053, about 10 minutes)
+node --import tsx tools/pairs.ts cuffed taser    # the pairs whose names contain these words, with what happened
+node --import tsx tools/pairs.ts chain 300 7     # 300 random chains of three, from seed 7
+node --import tsx tools/pairs.ts people 300 7    # the same on bystanders, medics, firefighters, partners, the K9 handler
+node --import tsx tools/pairs.ts twins 200 7     # a partner joins in the middle: both games must stay the same
+```
+
+A new thing a person can do goes in `DOING`, and a new thing that can happen in `HAPPENS` (`packages/sim/qa/pairs.ts`).
+
+## Awkward players
+
+`tools/personas.ts` plays every call as ten people who don't play it straight (does nothing, walks off mid-sentence,
+shoots everybody, sprays and punches, uses every tool on the dead, Code 4 at once...). It checks that the call can still
+end, and that the review, the paper and Internal Affairs say only what happened (`packages/sim/qa/lies.ts`).
+
+```bash
+node --import tsx tools/personas.ts                            # everybody on every call, about 10 minutes
+node --import tsx tools/personas.ts shoots bake out.jsonl fight # one kind of player, one call, against a fighter
+```
+
+A new line in the review needs a rule in `lies.ts` for when it would be untrue.
+
 ## The quick QA check (`npm run qa`)
 
 Every pull request runs this before it merges. It is simulation only (no browser), runs on all cores

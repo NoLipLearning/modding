@@ -243,3 +243,5 @@ costs you time, in the form "do this, because that happened".
   `ragdoll/body.ts` must match the drawn body, and every drawn person goes through `offFloor` in `humanView.ts` last, which lifts and bends them out of
   the floor. Anybody new on a call is placed with `freeSpot`, and two people who work side by side call `makeRoom` (`personalSpace.ts`).
   `offFloor.test.ts` and `apart.qa.test.ts` measure it, on the drawn skin.
+- A review line is a claim (Dec 24): "No force used" looked only at guns and tasers, so pepper spray and fists didn't count, and a man on foot had a
+  gun "under the driver's seat" because the text was written for the traffic stop. When you add a tool or a kind of call, run `tools/personas.ts`.

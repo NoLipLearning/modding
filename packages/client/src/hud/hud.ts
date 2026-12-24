@@ -292,6 +292,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (o.down) {
     // On the ground, still in it: the clock, what you can do, and a partner's progress.
     const left = Math.max(0, Math.ceil(o.down.until - w.t));
+    // Tased or winded: up again by themselves in a moment, so nobody has to come and there is nothing to give up.
+    const soon = o.down.tased || o.down.winded;
     txt(ctx, "YOU'RE DOWN", W / 2, H / 2 - 30, 42, '#ff6a60', 'center', DISPLAY, '700');
     if (o.down.prog > 0) {
       txt(ctx, 'Someone is getting you up…', W / 2, H / 2 + 14, 20, '#e8f1ea', 'center');
@@ -299,7 +301,17 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
       ctx.fillRect(W / 2 - 120, H / 2 + 30, 240, 8);
       ctx.fillStyle = '#7fd08a';
       ctx.fillRect(W / 2 - 120, H / 2 + 30, 240 * Math.min(1, o.down.prog), 8);
-    } else txt(ctx, `Help has ${left} seconds to reach you`, W / 2, H / 2 + 14, 20, '#e8f1ea', 'center');
+    } else
+      txt(
+        ctx,
+        soon ? `Back on your feet in ${left}` : `Help has ${left} seconds to reach you`,
+        W / 2,
+        H / 2 + 14,
+        20,
+        '#e8f1ea',
+        'center',
+      );
+    if (soon) return;
     drawPrompt(
       ctx,
       [

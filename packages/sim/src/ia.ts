@@ -126,13 +126,19 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   else consequence = 'Cleared';
 
   const found = ev.flatMap((e) => (e.type === 'search' ? (e.finds ?? []) : []));
+  // Pulled a weapon on camera: nobody walks out of that one "innocent".
+  const armed = ev.some((e) => !e.si && ((e.type === 'reveal' && e.item !== 'phone') || e.type === 'stab'));
   const evidence =
     found.some((f) => f.kind !== 'junk') ||
     ev.some((e) => e.type === 'search' && e.found === 'gun') ||
     ev.some((e) => e.type === 'k9' && e.result === 'alert') ||
+    armed ||
+    // Asleep drunk at the wheel is a DUI, whatever the outcome line calls it.
+    rec.slump === 'drunk' ||
     /warrant|stolen|DUI|arrest/i.test(r.outcome);
   const tainted = r.unjustified > 0;
-  const toHospital = ev.some((e) => e.type === 'emsTransport');
+  // Him, not a bystander: they take whoever is worst.
+  const toHospital = ev.some((e) => e.type === 'emsTransport' && e.patient === 'driver');
 
   const fates: IaCard['fates'] = [];
   let fate: string;
@@ -142,7 +148,8 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
       'Pronounced dead at the scene.',
       'Deceased. The family has retained a lawyer with a billboard.',
     ]);
-  else if (r.fled)
+  // Put the officer down and was never caught: he didn't go "home to dinner" either.
+  else if (r.fled || (r.officerDown && armed && !r.cuffed))
     fate = pick(seed, 'fled', [
       'Still at large. Posted your bodycam footage with a laughing emoji.',
       'Never found. Rumored to be running a food truck two towns over.',
@@ -197,7 +204,12 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
             : 'Recovered. Settled with the city out of court.',
       });
   if (shotMedic)
-    fates.push({ who: 'Medic 7', fate: 'Survived. Now wears a vest that says "NOT A SUSPECT".' });
+    fates.push({
+      who: 'Medic 7',
+      fate: ev.some((e) => e.type === 'civilianHit' && e.id.startsWith('medic:') && e.dead)
+        ? 'Killed in the crossfire. The city settled quietly.'
+        : 'Survived. Now wears a vest that says "NOT A SUSPECT".',
+    });
 
   if (shotCop) violations.push({ code: code('partner shot'), text: 'Shot your own partner' });
   else if (roughedCop?.type === 'officerHit')

@@ -69,7 +69,12 @@ export function canBandage(o: Officer): boolean {
 export function updateWounds(world: World, input: PlayerInput): void {
   const o = world.officer;
   const w = o.wound;
-  if (!w || !o.alive || o.down || o.away) return;
+  if (!w) return;
+  if (!o.alive || o.down || o.away) {
+    // Knocked down halfway through: the bandage has to be started again.
+    w.bandage = 0;
+    return;
+  }
   if (input.bandage && canBandage(o)) {
     w.bandage += DT;
     if (w.bandage >= BANDAGE_S - 1e-9) {

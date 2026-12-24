@@ -41,7 +41,7 @@ export type Recording = {
   /** The call's civilians, same order as each frame's `civilians` (missing in older recordings). */
   civilians?: { id: string; name: string }[];
   /** What a suspect who means to fight reaches for, and what the review calls him (missing in older recordings: gun, Driver). */
-  weapon?: 'gun' | 'knife';
+  weapon?: 'gun' | 'knife' | 'phone';
   suspect?: string;
   /** A serious call's own words for the review, the paper and the video (missing otherwise). */
   serious?: Incident['serious'];
@@ -420,7 +420,7 @@ export function toRecording(world: World): Recording {
     twists: [...world.twists],
     objectives: (world.incident.objectives ?? []).map(({ id, text, optional }) => ({ id, text, optional })),
     civilians: world.civilians.map(({ id, name }) => ({ id, name })),
-    weapon: world.incident.reachItem.fight === 'knife' ? 'knife' : 'gun',
+    weapon: world.incident.reachItem.fight,
     suspect: world.incident.serious?.noun ?? world.incident.roles.driver.label ?? 'Driver',
     ...(world.incident.serious ? { serious: world.incident.serious } : {}),
     ...(world.incident.roles.driver.look?.sex === 'f' ? { suspectSex: 'f' as const } : {}),
