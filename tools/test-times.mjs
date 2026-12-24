@@ -2,9 +2,10 @@
 // Reads the report(s) vitest wrote with `--reporter=json --outputFile=<file>`:
 //   npm run test:all -- --reporter=json --outputFile=/tmp/all.json && npm run test:times -- /tmp/all.json
 import { readFileSync, writeFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const out = new URL('./test-times.json', import.meta.url);
+const out = join(dirname(fileURLToPath(import.meta.url)), 'test-times.json');
 const times = {};
 for (const file of process.argv.slice(2))
   for (const t of JSON.parse(readFileSync(file, 'utf8')).testResults)
