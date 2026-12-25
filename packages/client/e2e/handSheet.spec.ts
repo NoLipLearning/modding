@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { expect, menuTo, openGame, test } from './fixtures';
+import { drawnFrames, expect, menuTo, openGame, test } from './fixtures';
 import {
   aimStep,
   faceDriver,
@@ -50,7 +50,7 @@ test('drawing, switching and holstering a tool is a motion', async ({ page, erro
           const tick = () => {
             const p = (ci as unknown as Hand).hand();
             seen.push(p);
-            if ((p.phase === 'idle' && p.shown === to) || performance.now() - t0 > 20_000) done(seen);
+            if ((p.phase === 'idle' && p.shown === to) || performance.now() - t0 > 90_000) done(seen);
             else requestAnimationFrame(tick);
           };
           requestAnimationFrame(tick);
@@ -159,10 +159,11 @@ test('the pistol: sights on the crosshair, the slide cycles, locks open when emp
   // The last round: the slide stays locked back, and pulling the trigger again only clicks.
   await step({ aim: true, fire: true }, 1 / 30);
   await step({ aim: true }, 0.6);
-  await page.waitForTimeout(800);
+  await drawnFrames(page, 3);
   expect((await look()).slide).toBeGreaterThan(0.85);
   await step({ aim: true, fire: true }, 1 / 30);
   await step({ aim: true }, 0.3);
+  await drawnFrames(page, 2);
   expect((await look()).casings).toBe(2);
 
   // A reload ends with the slide forward again.

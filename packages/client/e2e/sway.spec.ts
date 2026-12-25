@@ -127,6 +127,8 @@ test('a tool pulls in against a wall and never pokes through it, facing it or wa
 
 test('an unused tool lowers after a few seconds and comes back up to aim', async ({ page, errors }) => {
   test.setTimeout(300_000);
+  // The tool lowers over drawn frames, a few hundredths of a second each on a slow machine: a small picture keeps that short.
+  await page.setViewportSize({ width: 320, height: 180 });
   await openGame(page);
   await street(page);
   const look = () => page.evaluate(() => (window.__ci as unknown as Sway).swayLook());

@@ -28,7 +28,31 @@ export type GameRenderer = {
    * can, so the first drawn frame does not stall on compiling them one after another.
    */
   prewarm(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
+  /** The next picture also builds what a person's shadow needs, which `gl.compile` leaves out. */
+  warmShadows(): void;
 };
+
+/** A speck far under the ground that casts a shadow the way a body does (bent by bones). */
+function shadowCaster(): THREE.SkinnedMesh {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.01, 0, 0, 0, 0.01, 0], 3));
+  // With normals, like a body: without them it would be another shader.
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Array(12).fill(0), 4));
+  geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+  const mesh = new THREE.SkinnedMesh(
+    geo,
+    new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+  );
+  const bone = new THREE.Bone();
+  mesh.add(bone);
+  mesh.bind(new THREE.Skeleton([bone]));
+  mesh.position.y = -50;
+  mesh.castShadow = true;
+  // Wherever it is, it counts as in view of every lamp.
+  mesh.frustumCulled = false;
+  return mesh;
+}
 
 export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset): GameRenderer {
   screen.width = Math.round(W * OUT);
@@ -58,6 +82,8 @@ export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset
   rt.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType);
   const pass = createBodycamPass(rt.texture, rt.depthTexture, W, H);
   let preset = initial;
+  const caster = shadowCaster();
+  let warmCaster = false;
 
   const self: GameRenderer = {
     gl,
@@ -75,6 +101,9 @@ export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset
     async prewarm(scene, camera) {
       await Promise.all([gl.compileAsync(scene, camera), gl.compileAsync(pass.scene, pass.camera)]);
     },
+    warmShadows() {
+      warmCaster = true;
+    },
     resetExposure() {
       self.exposure = 1.6;
       pass.resetExposure();
@@ -87,7 +116,10 @@ export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset
       }
       setBodyExposure(self.exposure);
       gl.setRenderTarget(rt);
+      if (warmCaster) scene.add(caster);
       gl.render(scene, camera);
+      if (warmCaster) scene.remove(caster);
+      warmCaster = false;
       self.exposure = pass.measureExposure(gl, self.exposure, dt);
       pass.setUniforms(post, self.exposure, preset.bloom);
       const persp = camera as THREE.PerspectiveCamera;

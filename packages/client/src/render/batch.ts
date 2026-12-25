@@ -113,8 +113,8 @@ export class Batch {
     // and every new building anywhere added to every view's triangles). So are the other
     // big piles: the goods on shop shelves are thousands of small parts in a handful of shops.
     const cuts: [THREE.Material, THREE.BufferGeometry[][]][] = [];
-    for (const [flat, geos] of plain) cuts.push([paletteMaterial(flat), tiles(geos, 20_000)]);
-    for (const [mat, geos] of this.piles) cuts.push([mat, mat.transparent ? [geos] : tiles(geos, 6000)]);
+    for (const [flat, geos] of plain) cuts.push([paletteMaterial(flat), tiles(geos, 9000)]);
+    for (const [mat, geos] of this.piles) cuts.push([mat, mat.transparent ? [geos] : tiles(geos, 5000)]);
     for (const [mat, cut] of cuts)
       for (const tile of cut) {
         // A tile with rounded boxes (108 triangles each) also gets a far copy with square ones (12).

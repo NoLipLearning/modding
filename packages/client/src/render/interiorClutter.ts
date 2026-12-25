@@ -1,19 +1,16 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { everyRoom, FURNITURE, type Level, type Piece } from '@ci/shared';
-import { tiles } from './batch';
+import { Batch } from './batch';
 import { std } from './materials';
-
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 export type InteriorView = { update(t: number): void };
 
 /**
  * Small lived-in clutter on and around the furniture (cushions, mugs, books, frames, shoes, a TV
- * glow). Purely visual and merged by material, so it adds a handful of draw calls.
+ * glow). Purely visual and merged by map tile (`Batch`), so it adds a handful of draw calls.
  */
 export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): InteriorView {
-  const piles = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  const batch = new Batch();
   const cache = new Map<string, THREE.MeshToonMaterial>();
   const M = (c: number, r = 0.8) => {
     const k = `${c}:${r}`;
@@ -31,20 +28,7 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
     z: number,
     ry = 0,
     rz = 0,
-  ) => {
-    const c = Math.cos(f.ry);
-    const sn = Math.sin(f.ry);
-    geo.applyMatrix4(
-      new THREE.Matrix4().compose(
-        V(f.x + x * c + z * sn, f.y + y, f.z - x * sn + z * c),
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry + f.ry, rz, 'YXZ')),
-        V(1, 1, 1),
-      ),
-    );
-    const a = piles.get(mat);
-    if (a) a.push(geo);
-    else piles.set(mat, [geo]);
-  };
+  ) => batch.add(mat, geo, x, y, z, { ry, rz, frame: f });
   const box = (
     m: THREE.Material,
     f: F,
@@ -351,15 +335,7 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
   }
   void n;
   // By map tile, or a book in every house in town is drawn whichever way you look.
-  for (const [mat, all] of piles)
-    for (const geos of tiles(all, 5000)) {
-      const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
-      if (!merged) continue;
-      const m = new THREE.Mesh(merged, mat);
-      m.castShadow = mat !== tvGlow;
-      m.receiveShadow = mat !== tvGlow;
-      root.add(m);
-    }
+  batch.flush(root, true);
   return {
     update(t) {
       tvGlow.opacity = 0.3 + Math.sin(t * 6) * 0.06 + Math.sin(t * 17.3) * 0.05;

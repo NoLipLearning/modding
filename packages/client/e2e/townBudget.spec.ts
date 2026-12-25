@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { expect, openGame, test } from './fixtures';
+import { drawnFrames, expect, openGame, test } from './fixtures';
 
 /**
  * The town's frame budget, from fixed viewpoints on the patrol map (chest-cam height, the officer
@@ -37,6 +37,8 @@ test('town viewpoints stay inside the frame budget', async ({ page }) => {
   test.setTimeout(25 * 60_000);
   const write = process.env.TOWN_BASELINE === 'write';
   const shots = process.env.TOWN_SHOTS;
+  // The counts are the same at any size: a small picture is all software drawing can manage 52 times over.
+  if (!shots) await page.setViewportSize({ width: 320, height: 180 });
   const base = write ? {} : (JSON.parse(readFileSync(BASELINE, 'utf8')) as Record<string, Info>);
   const seen: Record<string, Info> = {};
   // Every time of day is held to the night baseline of the same view (the town before the rebuild).
@@ -73,7 +75,7 @@ test('town viewpoints stay inside the frame budget', async ({ page }) => {
           },
           { x, z, yaw },
         );
-        await page.waitForTimeout(400);
+        await drawnFrames(page, 1);
         if (shots) await page.screenshot({ path: `${shots}/${time}-${quality}-${name}.png` });
         seen[write ? `${quality}:${name}` : `${quality}:${time}:${name}`] = await page.evaluate(
           // Without cars or people: traffic and walkers are wherever the seed puts them (a walker

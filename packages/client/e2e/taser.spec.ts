@@ -1,4 +1,4 @@
-import { expect, openGame, test } from './fixtures';
+import { drawnFrames, expect, openGame, test } from './fixtures';
 import { aimStep, faceDriver, settled, type Taser, type TW } from './handHelpers';
 
 test('the taser: wires stay in him as long as the sim says, the readout counts the cycle, a miss leaves wires', async ({
@@ -37,7 +37,7 @@ test('the taser: wires stay in him as long as the sim says, the readout counts t
 
   // They follow him down and stay in for the whole cycle.
   await aimStep(page, {}, 2);
-  await page.waitForTimeout(300);
+  await drawnFrames(page, 2);
   const mid = await look();
   expect(mid.state).toBe('tased');
   expect(mid.wires[0]).toMatchObject({ attached: true, live: true });
@@ -54,7 +54,7 @@ test('the taser: wires stay in him as long as the sim says, the readout counts t
       { timeout: 30_000 },
     )
     .not.toBe('tased');
-  await page.waitForTimeout(300);
+  await drawnFrames(page, 2);
   const after = await look();
   if (after.wires[0]?.attached) expect(after).toMatchObject({ readout: '0.0', arc: false });
   expect(after.wires.every((w) => !w.live)).toBe(true);

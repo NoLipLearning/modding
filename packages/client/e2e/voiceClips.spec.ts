@@ -29,6 +29,8 @@ test('a recorded clip plays instead of the browser voice when one exists for the
     r.fulfill({ json: { clips: { [key]: `mine/${key}.wav` } } }),
   );
   await page.route('**/voice/mine/**', (r) => r.fulfill({ body: silentWav(), contentType: 'audio/wav' }));
+  // The actors' own recordings are listed in the game itself; without them only this one clip can load.
+  await page.route('**/voice/cast/**', (r) => r.abort());
   await openGame(page);
   await page.evaluate(() => {
     const ci = window.__ci;

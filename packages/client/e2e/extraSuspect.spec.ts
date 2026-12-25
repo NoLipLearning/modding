@@ -1,4 +1,4 @@
-import { expect, noScript, openGame, test } from './fixtures';
+import { drawnFrames, expect, noScript, openGame, test } from './fixtures';
 
 test('the shoplifting call has a lookout: he is drawn, takes orders, and shows on the review', async ({
   page,
@@ -26,7 +26,7 @@ test('the shoplifting call has a lookout: he is drawn, takes orders, and shows o
   });
   expect(at).toEqual({ n: 1, label: 'Lookout' });
   await page.keyboard.press('KeyT');
-  await page.waitForTimeout(300);
+  await drawnFrames(page, 2);
   const state = await page.evaluate(() => {
     const ci = window.__ci;
     ci.advance(3);
@@ -34,7 +34,7 @@ test('the shoplifting call has a lookout: he is drawn, takes orders, and shows o
     return w.extras[0]!.state;
   });
   expect(state).toBe('hands_up');
-  await page.waitForTimeout(600);
+  await drawnFrames(page, 2);
   await page.screenshot({ path: 'test-results/extra-suspect-lookout.png' });
 
   // End the call: the review lists the lookout under "Also on scene".
