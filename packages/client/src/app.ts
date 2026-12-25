@@ -56,6 +56,7 @@ import { createRenderer } from './render/renderer';
 import { createWorldViews } from './views';
 import type { HumanView } from './render/humanView';
 import { bindMenu } from './ui/menu';
+import { bindUiScale, uiScale } from './ui/uiScale';
 import { bindPause } from './ui/pause';
 import {
   hideReview,
@@ -232,7 +233,9 @@ export function createApp(screen: HTMLCanvasElement) {
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
   };
+  const applyUiScale = bindUiScale(settings);
   const applyQuality = () => {
+    applyUiScale();
     if (settings.quality !== 'auto' && settings.quality !== 'custom') governor.reset(settings.quality);
     if (settings.quality === 'auto' && !wasAuto) {
       probe = createProbe();
@@ -1401,7 +1404,7 @@ export function createApp(screen: HTMLCanvasElement) {
     const waits = !!radio && !lost && !voice.talking;
     coopHud.hidden = mode !== 'play' || !play.coop || pauseUi.visible || waits;
     const r = radio && !coopHud.hidden ? screen.getBoundingClientRect() : null;
-    coopHud.style.top = r ? `${Math.round(r.top + (radio!.bottom / 720) * r.height + 8)}px` : '';
+    coopHud.style.top = r ? `${Math.round(r.top + (radio!.bottom / 720) * r.height + 8) / uiScale()}px` : '';
     coopHud.classList.toggle('lost', lost);
     coopHud.dataset.lag = lost ? 'bad' : coop.lag.summary().grade;
     if (lost) coopHud.textContent = 'Connection lost. Your officer is safe. Getting you back in…';
@@ -1655,6 +1658,8 @@ export function createApp(screen: HTMLCanvasElement) {
     // The bug button stays in the corner everywhere, except over the bug report it opens.
     const bugOpen = pauseUi.visible && !!bugView && !bugView.hidden;
     if (bugHint && bugHint.hidden !== bugOpen) bugHint.hidden = bugOpen;
+    // A clip taken but not sent goes with its report: the next report must not get the old video.
+    if (!pauseUi.visible) pendingClip = null;
     bugClips.tick(
       ms,
       settings.bugClips && mode === 'play' && !!play.world,
@@ -1676,6 +1681,15 @@ export function createApp(screen: HTMLCanvasElement) {
         secretWatch.update(dt, cam.position.x, cam.position.z, secretDir.x, secretDir.z);
       }
       if (play.world?.level.id === 'neighborhood') readSecretEvents(play.world);
+      // A call started under a bug report being written (co-op goes on without you): the report stays
+      // open, over the new call.
+      let started = '';
+      if (bugOpen && play.world && !play.input.paused) {
+        play.input.pause();
+        pauseUi.hide();
+        bugOnPause = true;
+        started = 'A new call started. Your report is still here.';
+      }
       if (play.input.paused !== pauseUi.visible && !(pauseUi.alone && !play.world)) {
         if (play.input.paused) {
           // Nothing of the line being spoken should hang on, or leave the radio turned down.
@@ -1692,7 +1706,7 @@ export function createApp(screen: HTMLCanvasElement) {
               ? { daily: dailyRun.official ? ('official' as const) : ('practice' as const) }
               : {}),
           });
-          if (bugOnPause) pauseUi.openBug();
+          if (bugOnPause) pauseUi.openBug(started);
           bugOnPause = false;
         } else {
           pauseUi.hide();
@@ -1713,7 +1727,9 @@ export function createApp(screen: HTMLCanvasElement) {
     coopHud.hidden = true;
     if (pauseUi.visible && !pauseUi.alone) {
       pauseUi.hide();
-      pendingClip = null;
+      // The call ended under a bug report being written: it stays open, with its clip.
+      if (bugOpen) pauseUi.openBugAlone('The call ended. Your report is still here.');
+      else pendingClip = null;
     }
     if (mode === 'clip') return;
     // A clip is being made behind the review: the canvas is its to draw on until it is done.

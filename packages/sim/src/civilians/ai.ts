@@ -43,7 +43,7 @@ import { onGurney } from '../ems';
 import { bystanderBeat } from '../dialogue/beats';
 import { promptDue } from '../dialogue/silence';
 import { say } from '../dialogue/floor';
-import { endDoing, layBeats, stageTick, walkedFor } from '../stage';
+import { endDoing, layBeats, stageTick, turnToTalk, walkedFor } from '../stage';
 import { shotAtWheel } from '../stopCar';
 import { seedOf, staggerPose, swayTo, twitchPose } from '../unsteady';
 
@@ -249,11 +249,12 @@ export function updateCivilians(world: World): void {
           const staged = c.scared ? null : stageTick(world, c, WALK * pace, RADIUS);
           if (staged) {
             target = staged.pose;
-            yawT = staged.yaw;
+            yawT = turnToTalk(c, staged.yaw);
             if (near && world.rng.next() < DT * 0.12) civSay(world, c, world.rng.pick(idleLines(world, c)));
             break;
           }
           if (near) yawT = toOfficer;
+          yawT = turnToTalk(c, yawT);
           if (near && c.behavior === 'film' && !c.scared) {
             setState(world, c, 'film');
             c.phoneOut = true;
@@ -264,7 +265,7 @@ export function updateCivilians(world: World): void {
         case 'film':
         case 'argue':
           target = c.state === 'film' ? POSES.holdPhone : POSES.agitated;
-          yawT = toOfficer;
+          yawT = c.state === 'argue' ? turnToTalk(c, toOfficer) : toOfficer;
           if (near && world.rng.next() < DT * 0.2) civSay(world, c, world.rng.pick(idleLines(world, c)));
           break;
         case 'handsUp':

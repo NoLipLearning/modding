@@ -306,3 +306,6 @@ costs you time, in the form "do this, because that happened".
   check on one point of a hand flickers, because the own hip covers it: look at the whole hand and what it holds. `noXray.test.ts` keeps it so.
 - Things drawn on a wall ask where the wall's holes are (`levelGeometry(level).glass`), never fixed spots, and a lamp outside a door is
   `nightOnly` (Dec 24, `houseFront.test.ts`): a call by day had window frames beside its windows and a porch lamp glaring at 2 PM.
+- The incident video showed everybody's words and played nobody's voice, on every call (Eric, Dec 25: "i dont hear the audio in the 80 ticket replay").
+  Captions looked right, so no picture check could catch it. The video is its own player: a new sound or voice in live play needs its line in
+  `video/player.ts` or `video/replayVoices.ts` too. `replayVoices.test.ts` keeps the voices in.

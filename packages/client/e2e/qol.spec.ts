@@ -181,6 +181,45 @@ test('F8 opens the bug report straight away, with a video of the last seconds', 
   await file.saveAs(`test-results/${file.suggestedFilename()}`);
 });
 
+test('a bug report being written stays open when a call starts or ends', async ({ page, errors }) => {
+  await openGame(page);
+  await page.evaluate(() => window.__ci.start({ seed: 7 }));
+  // Real time passes for the recorder: let it run a few seconds of play.
+  await page.waitForTimeout(4000);
+  await page.keyboard.press('F8');
+  await expect(page.locator('#bugText')).toBeFocused();
+  const clip = page.locator('#bugClipNote');
+  await expect(clip).toContainText('seconds is attached');
+  await page.keyboard.type('his leg went ');
+  // In co-op the game goes on without you: the next call starts under the report.
+  await page.evaluate(() => window.__ci.start({ seed: 8 }));
+  await page.waitForTimeout(500);
+  await expect(page.locator('#bugText')).toBeVisible();
+  await page.keyboard.type('through the car');
+  await expect(page.locator('#bugText')).toHaveValue('his leg went through the car');
+  await expect(page.locator('#bugNow')).toContainText('A new call started');
+  await expect(clip).toContainText('seconds is attached');
+  await page.screenshot({ path: 'test-results/qol-bug-stays.png' });
+  // And then that call ends.
+  await page.evaluate(() => window.__ci.toMenu());
+  await page.waitForTimeout(500);
+  await expect(page.locator('#bugText')).toBeVisible();
+  await page.keyboard.type(' again');
+  await expect(page.locator('#bugText')).toHaveValue('his leg went through the car again');
+  await expect(page.locator('#bugNow')).toContainText('The call ended');
+  await expect(clip).toContainText('seconds is attached');
+  await page.screenshot({ path: 'test-results/qol-bug-stays-end.png' });
+  // Esc closes it, and nothing of the old pause is left behind.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pause')).toBeHidden();
+  // The next report starts clean: not the old call's video, and no old message.
+  await page.keyboard.press('F8');
+  await expect(page.locator('#bugText')).toBeVisible();
+  await expect(clip).toContainText('Not in a call');
+  await expect(page.locator('#bugNow')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('the bug clip has your microphone in it while you talk (mic mode)', async ({ page }) => {
   await openGame(page, () => localStorage.setItem('ci-settings-v1', JSON.stringify({ micMode: true })));
   await page.evaluate(() => window.__ci.start({ seed: 7 }));

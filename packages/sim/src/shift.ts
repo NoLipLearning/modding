@@ -757,6 +757,11 @@ function offerCall(shift: Shift): void {
   for (const inc of shift.opts.incidents)
     if (runsAt(inc.when, shift.time) && inc.site.kind !== AFTERMATH_KIND)
       for (const s of matchingSites(shift.level, inc)) options.push({ inc, siteId: s.id });
+  // A call you have had does not come from dispatch again until the next shift (Eric, Dec 24): the slumped
+  // driver came four times in one. Cars you pull over yourself are not dispatch's calls.
+  const had = new Set(shift.calls.map((c) => c.incidentId));
+  const unseen = options.filter((o) => !had.has(o.inc.id));
+  if (unseen.length) options = unseen;
   // A first shift's calls are picked: the easy traffic stop, then one new thing each, close by.
   const opening = !!shift.opts.firstShift && !shift.calls.length;
   if (shift.opts.firstShift) {

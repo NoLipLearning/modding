@@ -71,7 +71,7 @@ export type Floor = {
   /** What people will still do on the words of the line being said (gestures.ts). */
   acts?: LineAct[];
   /** Who spoke last, and who before them (attention.ts): a speaker looks at whoever they answer. */
-  heard?: { who: string; before?: string };
+  heard?: { who: string; before?: string; until?: number };
   spokenAsk?: string;
   remark?: { index: number; end: number };
   exchange?: import('./checkin').Exchange;
