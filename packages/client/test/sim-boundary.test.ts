@@ -225,6 +225,7 @@ const ALLOWED = new Set([
   'toWire',
   'fromWire',
   'NET_VERSION',
+  'TAKEN_OVER',
   'emptyInput',
   'isFinished',
   'computeReview',
