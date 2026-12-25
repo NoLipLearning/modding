@@ -9,7 +9,7 @@ import { drawnFrames, expect, openGame, test } from './fixtures';
  * (the sun's by day on Medium and up) are reported apart: a view plus its shadows may cost at most
  * 1.5x the busiest night view of the same preset.
  *
- *   TOWN_BASELINE=write   record a new baseline instead of checking against it
+ *   TOWN_BASELINE=write   record a new baseline instead of checking against it (add --workers=1)
  *   TOWN_SHOTS=<dir>      also save a screenshot from each viewpoint
  *   TOWN_TIMES=night,dusk,day   the times of day to check (default night and day)
  */
@@ -33,17 +33,19 @@ export const TOWN_VIEWS: [string, number, number, number][] = [
   ['9-pier-west', 99, 0, Math.PI / 2],
 ];
 
-test('town viewpoints stay inside the frame budget', async ({ page }) => {
-  test.setTimeout(25 * 60_000);
-  const write = process.env.TOWN_BASELINE === 'write';
-  const shots = process.env.TOWN_SHOTS;
-  // The counts are the same at any size: a small picture is all software drawing can manage 52 times over.
-  if (!shots) await page.setViewportSize({ width: 320, height: 180 });
-  const base = write ? {} : (JSON.parse(readFileSync(BASELINE, 'utf8')) as Record<string, Info>);
-  const seen: Record<string, Info> = {};
-  // Every time of day is held to the night baseline of the same view (the town before the rebuild).
-  const times = write ? ['night'] : (process.env.TOWN_TIMES ?? 'night,day').split(',');
-  for (const quality of ['low', 'high']) {
+// Two tests, so that a slow machine has time for each and two machines can share them.
+test.describe.configure({ mode: 'parallel' });
+for (const quality of ['low', 'high'])
+  test(`town viewpoints stay inside the frame budget: ${quality} graphics`, async ({ page }) => {
+    test.setTimeout(25 * 60_000);
+    const write = process.env.TOWN_BASELINE === 'write';
+    const shots = process.env.TOWN_SHOTS;
+    // The counts are the same at any size: a small picture is all software drawing can manage 52 times over.
+    if (!shots) await page.setViewportSize({ width: 320, height: 180 });
+    const base = write ? {} : (JSON.parse(readFileSync(BASELINE, 'utf8')) as Record<string, Info>);
+    const seen: Record<string, Info> = {};
+    // Every time of day is held to the night baseline of the same view (the town before the rebuild).
+    const times = write ? ['night'] : (process.env.TOWN_TIMES ?? 'night,day').split(',');
     await openGame(page);
     await page.evaluate((q) => {
       localStorage.setItem('ci-settings-v1', JSON.stringify({ quality: q }));
@@ -87,33 +89,33 @@ test('town viewpoints stay inside the frame budget', async ({ page }) => {
         );
       }
     }
-  }
-  if (write) {
-    writeFileSync(BASELINE, `${JSON.stringify(seen, null, 1)}\n`);
-    return;
-  }
-  const over: string[] = [];
-  // The busiest night view per preset: a view plus its sun shadows may not cost more than 1.5x that.
-  const worst: Record<string, number> = {};
-  for (const [k, v] of Object.entries(base)) {
-    const q = k.split(':')[0]!;
-    worst[q] = Math.max(worst[q] ?? 0, v.calls);
-  }
-  for (const [key, now] of Object.entries(seen)) {
-    const was = base[key.replace(/:(day|dusk|night):/, ':')];
-    if (!was) over.push(`${key}: not in the baseline`);
-    else if (now.calls > Math.ceil(was.calls * 1.5))
-      over.push(`${key}: ${now.calls} draw calls (was ${was.calls})`);
-    else if (now.triangles > was.triangles + 200_000)
-      over.push(`${key}: ${now.triangles} triangles (was ${was.triangles})`);
-    else if (now.lights > was.lights + 6) over.push(`${key}: ${now.lights} lights (was ${was.lights})`);
-    else if (now.calls + (now.shadowCalls ?? 0) > Math.ceil(worst[key.split(':')[0]!]! * 1.5))
-      over.push(`${key}: ${now.calls} + ${now.shadowCalls} shadow draw calls`);
-  }
-  console.log(
-    Object.entries(seen)
-      .map(([k, v]) => `${k} ${v.calls} ${v.triangles} ${v.lights} shadows ${v.shadowCalls}`)
-      .join('\n'),
-  );
-  expect(over).toEqual([]);
-});
+    if (write) {
+      const old = JSON.parse(readFileSync(BASELINE, 'utf8')) as Record<string, Info>;
+      writeFileSync(BASELINE, `${JSON.stringify({ ...old, ...seen }, null, 1)}\n`);
+      return;
+    }
+    const over: string[] = [];
+    // The busiest night view per preset: a view plus its sun shadows may not cost more than 1.5x that.
+    const worst: Record<string, number> = {};
+    for (const [k, v] of Object.entries(base)) {
+      const q = k.split(':')[0]!;
+      worst[q] = Math.max(worst[q] ?? 0, v.calls);
+    }
+    for (const [key, now] of Object.entries(seen)) {
+      const was = base[key.replace(/:(day|dusk|night):/, ':')];
+      if (!was) over.push(`${key}: not in the baseline`);
+      else if (now.calls > Math.ceil(was.calls * 1.5))
+        over.push(`${key}: ${now.calls} draw calls (was ${was.calls})`);
+      else if (now.triangles > was.triangles + 200_000)
+        over.push(`${key}: ${now.triangles} triangles (was ${was.triangles})`);
+      else if (now.lights > was.lights + 6) over.push(`${key}: ${now.lights} lights (was ${was.lights})`);
+      else if (now.calls + (now.shadowCalls ?? 0) > Math.ceil(worst[key.split(':')[0]!]! * 1.5))
+        over.push(`${key}: ${now.calls} + ${now.shadowCalls} shadow draw calls`);
+    }
+    console.log(
+      Object.entries(seen)
+        .map(([k, v]) => `${k} ${v.calls} ${v.triangles} ${v.lights} shadows ${v.shadowCalls}`)
+        .join('\n'),
+    );
+    expect(over).toEqual([]);
+  });

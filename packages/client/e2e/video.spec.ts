@@ -197,8 +197,12 @@ test('the video shows the pistol working: the slide runs, a case flies out and i
   expect(seen.casings).toBeGreaterThan(0);
   await expect.poll(async () => (await tools()).ammo, { timeout: 60_000 }).toBeLessThan(full);
   // The case hangs in the air while the video holds on the shot, then drops and rings on the road.
-  const heard = async () =>
-    (await page.evaluate(() => window.__ci.audio())).some((n) => n.startsWith('tool:casing:'));
+  // The test moves the video on a little each time it looks, so a slow machine gets there too.
+  const heard = () =>
+    page.evaluate(() => {
+      (window.__ci as unknown as { videoAdvance(seconds: number): void }).videoAdvance(0.2);
+      return window.__ci.audio().some((n) => n.startsWith('tool:casing:'));
+    });
   await expect.poll(heard, { timeout: 150_000 }).toBe(true);
   expect(await page.evaluate(() => (window.__ci as unknown as Pistol).pistolLook().landed)).toBeGreaterThan(
     before,
