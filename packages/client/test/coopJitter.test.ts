@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { emptyInput, NET_VERSION as V, type ServerMsg } from '@ci/sim';
 import { BUFFER_TARGET, createCoop } from '../src/net/coop';
 
@@ -6,7 +6,11 @@ import { BUFFER_TARGET, createCoop } from '../src/net/coop';
 
 // The real game server, loaded by path: the client's type project doesn't include the server's.
 type Session = { receive(d: string): void };
-type LobbyT = { connect(send: (m: ServerMsg) => void): Session; tickAll(): void };
+type LobbyT = {
+  connect(send: (m: ServerMsg) => void): Session;
+  tickAll(): void;
+  rooms: Map<string, { players: unknown[] }>;
+};
 const SERVER = '../../server/src/index';
 const server = (await import(/* @vite-ignore */ SERVER)) as {
   Lobby: new (content: unknown, rand: () => number) => LobbyT;
@@ -18,9 +22,8 @@ afterEach(() => {
   globalThis.WebSocket = real;
 });
 
-function setup(watching = false) {
+function setup(watching = false, lobby = new server.Lobby(content, () => 0.5)) {
   const stranded: string[] = [];
-  const lobby = new server.Lobby(content, () => 0.5);
   class FakeSocket {
     static OPEN = 1;
     readyState = 1;
@@ -140,9 +143,9 @@ describe('a call that cannot go on never leaves you on a frozen screen', () => {
   test('the room is gone (the server restarted)', async () => {
     const s = await inCall();
     s.coop.start();
-    // Alone in the room, and away for more than the minute it is kept.
+    // Alone in the room, and away for more than the ten minutes it is kept.
     s.socks[0]!.cut();
-    for (let k = 0; k < 30 * 61; k++) s.lobby.tickAll();
+    for (let k = 0; k < 30 * 601; k++) s.lobby.tickAll();
     expect(s.coop.rejoining).toBe(true);
     await wait(30);
     expect(s.stranded).toEqual(['gone']);
@@ -212,6 +215,32 @@ describe('a call that cannot go on never leaves you on a frozen screen', () => {
     s.socks[0]!.cut();
     await expect.poll(() => s.stranded, { timeout: 2000 }).toEqual(['gone']);
   });
+});
+
+test('after a page reload the same tab takes its officer back', async () => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal('sessionStorage', {
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => void kept.set(k, v),
+    removeItem: (k: string) => void kept.delete(k),
+  });
+  const s = setup();
+  s.coop.host('Eric', { incidentId: 'traffic-stop', seed: 3 });
+  await new Promise((r) => setTimeout(r, 0));
+  s.coop.start();
+  for (let i = 0; i < 30; i++) s.lobby.tickAll();
+  // The new page: the old line is still open on the server's side.
+  const { code } = s.coop;
+  const fresh = setup(false, s.lobby);
+  expect(fresh.coop.comeBack()).toBe(true);
+  await new Promise((r) => setTimeout(r, 0));
+  s.lobby.tickAll();
+  expect([fresh.coop.status, fresh.coop.code, fresh.coop.me]).toEqual(['playing', code, 0]);
+  expect(s.lobby.rooms.get(code)!.players).toHaveLength(1);
+  // Leaving on purpose forgets it.
+  fresh.coop.leave();
+  expect(setup(false, s.lobby).coop.comeBack()).toBe(false);
+  vi.unstubAllGlobals();
 });
 
 test('a guest watching an ended call reconnects without losing its recording', async () => {

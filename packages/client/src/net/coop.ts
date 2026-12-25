@@ -22,10 +22,12 @@ import {
   type WireInput,
   type World,
   fpvFlying,
+  TAKEN_OVER,
 } from '@ci/sim';
 import { CATALOG } from '../content';
 import { sameScene } from './sameScene';
 import { LagMeter } from './lag';
+import { clearSeat, newKey, savedSeat, saveSeat } from './savedSeat';
 
 /** How many server ticks the jitter buffer aims to hold (2 = about 66 ms of smoothing). */
 export const BUFFER_TARGET = 2;
@@ -121,9 +123,11 @@ function shiftFrom(snap: ShiftSnapshot): Shift {
   return restoreShift(level, CATALOG.incidents, snap);
 }
 
-/** After the connection drops mid-call: how often, and how many times, to try getting back in. */
+/** After the connection drops: how often, and how many times, to try getting back in (five minutes). */
 export const REJOIN_MS = 3000;
-export const REJOIN_TRIES = 10;
+export const REJOIN_TRIES = 100;
+/** Pings in a row (one every two seconds) with nothing at all from the server before the line counts as dead. */
+const DEAD_PINGS = 5;
 
 /**
  * One co-op connection. The server sends each tick's inputs; this steps the local copy of the
@@ -161,6 +165,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
   const outbox: ClientMsg[] = [];
   /** The name you joined under, and how many tries are left to get back into a call that dropped. */
   let myName = '';
+  /** This tab's secret for its seat: joining with it takes the seat back, even from its own dead line. */
+  let key = '';
   let rejoinLeft = 0;
   let rejoinTimer: ReturnType<typeof setTimeout> | null = null;
   /** Trying to get back into a call, up to and including the last try. */
@@ -174,7 +180,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     if (status !== 'closed' || rejoinLeft <= 0 || !code) return;
     rejoinLeft--;
     open();
-    send({ t: 'join', v: NET_VERSION, code, name: myName });
+    send({ t: 'join', v: NET_VERSION, code, name: myName, key });
   }
 
   const send = (m: ClientMsg) => {
@@ -187,21 +193,29 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     status = 'connecting';
     const sock = new WebSocket(url());
     ws = sock;
+    let unanswered = 0;
     sock.onopen = () => {
       for (const m of outbox.splice(0)) sock.send(JSON.stringify(m));
       pingTimer = setInterval(() => {
+        // Wi-Fi that went away can leave a line open for minutes: hang up and dial again.
+        if (++unanswered > DEAD_PINGS) {
+          sock.close();
+          return hungUp();
+        }
+        if (myName && code) saveSeat({ code, name: myName, key, lobby: status === 'lobby' });
         const s = lag.summary().ping;
         send({ t: 'ping', at: performance.now(), ...(s.samples ? { ms: s.avg } : {}) });
       }, 2000);
     };
     sock.onmessage = (ev) => {
+      unanswered = 0;
       try {
         onMsg(JSON.parse(String(ev.data)) as ServerMsg);
       } catch (e) {
         hooks.onError((e as Error).message);
       }
     };
-    sock.onclose = () => {
+    const hungUp = (why?: CloseEvent) => {
       if (ws !== sock) return;
       if (pingTimer) clearInterval(pingTimer);
       const was = status;
@@ -212,13 +226,15 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       const watching = (was === 'ended' || was === 'lobby') && hooks.watching?.();
       if ((was === 'playing' || was === 'lobby' || watching) && code && myName) {
         fromLobby = was === 'lobby' && !watching;
-        rejoinLeft = REJOIN_TRIES;
+        // Playing on in another window: leave the seat to it.
+        rejoinLeft = why?.code === TAKEN_OVER ? 0 : REJOIN_TRIES;
         gettingBack = true;
       }
       if (rejoinLeft > 0 && was !== 'idle') rejoinTimer = setTimeout(tryRejoin, rejoinMs);
       if (was !== 'idle') hooks.onClose();
       if (gettingBack && rejoinLeft <= 0) stranded('gone');
     };
+    sock.onclose = hungUp;
   }
 
   function stranded(why: 'over' | 'gone'): void {
@@ -262,6 +278,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         roomPlaying = m.playing;
         // The name the room gave you ("Officer 2"): your officer is kept under it.
         myName = players.find((p) => p.id === you)?.name ?? myName;
+        saveSeat({ code, name: myName, key, lobby: status === 'lobby' });
         if (!m.playing && status !== 'ended') status = 'lobby';
         if (!m.playing) rejoinLeft = 0;
         hooks.onRoom();
@@ -405,19 +422,32 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     get rejoining(): boolean {
       return status !== 'playing' && rejoinLeft > 0;
     },
+    /** After a page reload: back into the room this tab was in. False when there is none. */
+    comeBack(): boolean {
+      const seat = savedSeat();
+      if (!seat || status !== 'idle') return false;
+      ({ code, name: myName, key, lobby: fromLobby } = seat);
+      status = 'closed';
+      gettingBack = true;
+      rejoinLeft = REJOIN_TRIES;
+      tryRejoin();
+      return true;
+    },
     host(name: string, pick: MissionPick): void {
       myName = name;
+      key = newKey();
       gettingBack = false;
       rejoinLeft = 0;
       open();
-      send({ t: 'host', v: NET_VERSION, name, mission: pick });
+      send({ t: 'host', v: NET_VERSION, name, mission: pick, key });
     },
     join(roomCode: string, name: string): void {
       myName = name;
+      key = newKey();
       gettingBack = false;
       rejoinLeft = 0;
       open();
-      send({ t: 'join', v: NET_VERSION, code: roomCode.trim().toUpperCase(), name });
+      send({ t: 'join', v: NET_VERSION, code: roomCode.trim().toUpperCase(), name, key });
     },
     /** Host only: start the call (again). */
     start(pick?: MissionPick): void {
@@ -484,6 +514,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       send({ t: 'seat', on: true });
     },
     leave(): void {
+      clearSeat();
       status = 'idle';
       rejoinLeft = 0;
       gettingBack = false;
