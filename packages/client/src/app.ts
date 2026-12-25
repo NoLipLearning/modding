@@ -99,7 +99,15 @@ import {
   setVolumes,
   sting,
 } from './audio/sfx';
-import { clipFileName, createBugClipRecorder, downloadClip, type BugClip } from './bugClip';
+import {
+  clipFileName,
+  createBugClipRecorder,
+  createCallRecorder,
+  downloadClip,
+  zipJson,
+  type BugClip,
+} from './bugClip';
+import { bindRateCalls, type Played } from './ui/rateCalls';
 import { sendClipToSentry } from './sentry';
 import { clipStats } from './audio/clips';
 import {
@@ -584,11 +592,13 @@ export function createApp(screen: HTMLCanvasElement) {
     if (!pendingClip) {
       bugClipNote.textContent = !settings.bugClips
         ? 'Bug clips are off (Settings), so no video goes with this one.'
-        : !(mode === 'play' && play.world)
-          ? 'Not in a call, so no video goes with this one. Just tell us what happened.'
-          : bugClips.supported
-            ? 'No clip this time: the recording starts a few seconds into a call.'
-            : "This browser can't record the game, so no video goes with this one.";
+        : lastRun.rate
+          ? 'The whole call is being filmed for its score, so no extra video goes with this one.'
+          : !(mode === 'play' && play.world)
+            ? 'Not in a call, so no video goes with this one. Just tell us what happened.'
+            : bugClips.supported
+              ? 'No clip this time: the recording starts a few seconds into a call.'
+              : "This browser can't record the game, so no video goes with this one.";
       if (wrap) wrap.dataset.has = 'no';
       return;
     }
@@ -599,6 +609,69 @@ export function createApp(screen: HTMLCanvasElement) {
       : 'The video could not be saved this time.';
     if (wrap) wrap.dataset.has = c ? 'yes' : 'no';
   };
+  /** Rate the calls: the film of the call being scored, and what was played in it. */
+  const callFilm = createCallRecorder(screen, gameAudioStream);
+  let rated: { film: Promise<BugClip[]>; world: World } | null = null;
+  const sendRating = async (p: Played): Promise<{ ok: boolean; message: string }> => {
+    const clips = (await rated?.film) ?? [];
+    const w = rated?.world;
+    const call = incidentById(p.id);
+    const words = p.text || '(no comment)';
+    const about = {
+      build: BUILD_ID,
+      call: p.id,
+      title: call.title.split(':')[0],
+      score: p.score,
+      favorite: p.fav,
+      seed: w?.seed,
+      driver: lastRun.driverMode,
+      seconds: w ? Math.round(w.t) : undefined,
+      ending: lastReview?.outcome,
+      grade: lastReview?.grade,
+    };
+    // What everybody did, so the call can be watched again from any side.
+    const replay = w ? await zipJson(toRecording(w)) : null;
+    const sent: string[] = [];
+    let saved = false;
+    for (const [i, c] of clips.entries()) {
+      const name = clipFileName(c.ext).replace('bug', `${p.id}${clips.length > 1 ? `-part${i + 1}` : ''}`);
+      const id = await sendClipToSentry(
+        `${about.title}: ${p.score} of 10. ${words}`,
+        c,
+        name,
+        about,
+        replay && i === 0
+          ? [{ filename: `${p.id}-replay.json.gz`, data: replay, contentType: 'application/gzip' }]
+          : [],
+      );
+      if (id) sent.push(id);
+      if (p.copy || !id) {
+        downloadClip(c, name);
+        saved = true;
+      }
+    }
+    const film = clips.length
+      ? `${clips.map((c) => `${c.seconds} s, ${(c.blob.size / 1e6).toFixed(1)} MB`).join(' + ')}${sent.length ? `, Sentry feedback ${sent.join(', ')}` : ', not uploaded'}`
+      : 'none';
+    const r = await sendReport({ kind: 'rating', text: words, context: { ...about, film } });
+    const inDownloads = saved ? ' The video is in your Downloads.' : '';
+    return r.ok
+      ? { ok: true, message: `Sent.${inDownloads}` }
+      : { ok: false, message: `${r.reason} Your score is kept on this computer.${inDownloads}` };
+  };
+  const rateUi = bindRateCalls(document.getElementById('rateGrid')!, document.getElementById('rateAsk')!, {
+    calls: [...REAL_CALLS, ...PLAY_INCIDENTS, ...CASE_INCIDENTS],
+    play: (id) => {
+      const how = incidentById(id).real ? 'asHappened' : 'random';
+      start({ mission: id, driverMode: how, twists: how, rate: true });
+    },
+    send: sendRating,
+    list: () => {
+      rated = null;
+      toMenu();
+      menu.go('rate');
+    },
+  });
   /**
    * F8, or the bug button that is always in the bottom right, opens the bug report: in a call it
    * pauses first (the clip is kept); anywhere else (menus, lobby, results) it opens on its own.
@@ -730,6 +803,8 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     o = withSeed(o);
     lastRun = o;
+    callFilm.stop();
+    rateUi.hide();
     markCall();
     if (o.shift || o.daily || o.rideAlong) return startShift(o);
     beta.track({ type: 'start', what: o.mission && incidentById(o.mission).case ? 'case' : 'quick' });
@@ -997,6 +1072,13 @@ export function createApp(screen: HTMLCanvasElement) {
     menu.go('coop');
   }
 
+  /** Rate the calls: the film ends with the call, and the score card comes up over the review. */
+  function askScore(world: World): void {
+    if (!lastRun.rate) return;
+    rated = { film: callFilm.take(), world };
+    rateUi.ask(world.incident.id);
+  }
+
   function finish(world: World): void {
     if (world.horde) {
       // No review, career or XP: a results line, then back to the title screen.
@@ -1078,7 +1160,8 @@ export function createApp(screen: HTMLCanvasElement) {
     showReview(lastReview, reviewHandlers, bestNote, lastGain, caseNote);
     labelAgain();
     if (betaAllowed && settings.shareNumbers) addQuestions('call', save.career.shifts, beta.track);
-    schedulePrep();
+    if (lastRun.rate) askScore(world);
+    else schedulePrep();
   }
 
   /** After a shift: the number of the call whose video is open (the room opens the same one). */
@@ -1650,7 +1733,7 @@ export function createApp(screen: HTMLCanvasElement) {
       const q = governor.frame(ms);
       if (q) applyPreset(QUALITY[q]);
     }
-    if (bugClips.recording) updateClipMics();
+    if (bugClips.recording || lastRun.rate) updateClipMics();
     if (mode !== toastMode) {
       if (toastMode === 'play') clearCallToasts();
       toastMode = mode;
@@ -1662,9 +1745,11 @@ export function createApp(screen: HTMLCanvasElement) {
     if (!pauseUi.visible) pendingClip = null;
     bugClips.tick(
       ms,
-      settings.bugClips && mode === 'play' && !!play.world,
+      settings.bugClips && mode === 'play' && !!play.world && !lastRun.rate,
       mode === 'play' && play.input.paused,
     );
+    if (lastRun.rate && mode === 'play' && play.world) callFilm.tick(ms, play.input.paused);
+    else if (mode === 'menu') callFilm.stop();
     raccoonHud.update(mode === 'play' ? (play.world ?? null) : null);
     if (mode === 'play') {
       hordeHud.update(play.world ?? null, play.world?.t ?? 0, play.coop?.me ?? 0);

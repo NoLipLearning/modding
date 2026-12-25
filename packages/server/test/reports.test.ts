@@ -69,6 +69,27 @@ describe('bug and crash reports', () => {
     expect(i.body).toContain('RECAST');
   });
 
+  test('every call score goes into one issue, a comment each', async () => {
+    const { gh, issues, comments } = fakeGitHub();
+    const rep = createReporter(gh);
+    const rating = (title: string, score: number) =>
+      parseReport(
+        JSON.stringify({
+          kind: 'rating',
+          text: 'He fell in the pool',
+          context: { title, score, favorite: true },
+        }),
+      )!;
+    expect(await rep.file(rating('Bar Fight', 9))).toEqual({ issue: 1, duplicate: false });
+    expect(await rep.file(rating('Bake Sale', 3))).toEqual({ issue: 1, duplicate: false });
+    // The server started again: it finds the issue instead of opening a second one.
+    await createReporter(gh).file(rating('Donut Heist', 7));
+    expect(issues.map((i) => i.labels[0])).toEqual(['call-rating']);
+    expect(issues[0]!.body).toContain('**Bar Fight: 9 of 10** ★ favorite');
+    expect(comments.map((c) => c.issue)).toEqual([1, 1]);
+    expect(comments[0]!.body).toContain('Bake Sale: 3 of 10');
+  });
+
   test('the same crash anywhere has the same signature; a different one does not', () => {
     expect(crashSignature(crash('a is undefined', 10))).toBe(crashSignature(crash('a is undefined', 99)));
     expect(crashSignature(crash('a is undefined'))).not.toBe(crashSignature(crash('b is null')));

@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { CLIP_PERIOD_S, clipFileName, createBugClipRecorder, pickClipType } from '../src/bugClip';
+import {
+  CLIP_PERIOD_S,
+  PART_S,
+  clipFileName,
+  createBugClipRecorder,
+  createCallRecorder,
+  pickClipType,
+} from '../src/bugClip';
 
 /** A stand-in MediaRecorder: hands over one chunk saying how long it ran when stopped. */
 class FakeRecorder {
@@ -115,5 +122,31 @@ describe('bug clips (the last seconds of play, for F8)', () => {
     expect(clipFileName('mp4', new Date(2026, 11, 19, 0, 42, 7))).toBe(
       'paid-leave-bug-2026-12-19-004207.mp4',
     );
+  });
+});
+
+describe('the film of a whole call (Rate the calls)', () => {
+  const film = (seconds: number, paused = 0) => {
+    fakeBrowser();
+    const r = createCallRecorder(canvas(), () => null);
+    for (let i = 0; i < seconds * 60; i++) r.tick(1000 / 60, false);
+    for (let i = 0; i < paused * 60; i++) r.tick(1000 / 60, true);
+    return r;
+  };
+  test('is one file from the first frame to the last, without the pauses', async () => {
+    const r = film(80, 30);
+    const got = await r.take();
+    expect(got.map((c) => Math.round(c.seconds))).toEqual([80]);
+    expect(FakeRecorder.made).toBe(1);
+    expect(await r.take()).toEqual([]);
+  });
+  test('a very long call becomes several files, in order', async () => {
+    const got = await film(PART_S * 2 + 10).take();
+    expect(got.map((c) => Math.round(c.seconds))).toEqual([PART_S, PART_S, 10]);
+  });
+  test('a call left halfway is thrown away', async () => {
+    const r = film(20);
+    r.stop();
+    expect(await r.take()).toEqual([]);
   });
 });
