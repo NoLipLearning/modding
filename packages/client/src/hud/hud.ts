@@ -12,7 +12,7 @@ import {
   trunkCar,
   useHint,
   sceneHasCall,
-  sceneChoices,
+  sceneOffers,
   commandTarget,
   someoneInView,
   seesSuspect,
@@ -222,7 +222,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   // Lines and cues show only while someone is actually in front of you (never on patrol between calls).
   // In a real call the buttons are away while people are talking, and back when there is a choice.
   // A choice in a scene always shows, wherever the player looks: the talk waits for it.
-  const choosing = sceneChoices(w).length > 0;
+  const choosing = sceneOffers(w).length > 0;
   const talking = sceneHasCall(w) && !choosing;
   const near = !w.opts.patrol && !talking && (choosing || someoneInView(w));
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
