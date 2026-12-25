@@ -6,7 +6,7 @@
  *   cd packages/client && npx vite --port 5199 --strictPort
  *   node tools/film-menu.mjs raccoons            the film (about ten minutes in the cloud)
  *   node tools/film-menu.mjs raccoons encode     only the last step, from the pictures already taken
- *   (CRF=38 before it makes a smaller, softer file; aim for 3 to 5 MB)
+ *   (CRF=48 before it makes a smaller, softer file; aim for 3 to 5 MB)
  *   node tools/film-menu.mjs raccoons 1,4,9      only stills at these seconds, into /tmp/menu-film
  */
 import { execFileSync } from 'node:child_process';
@@ -25,7 +25,7 @@ function encode() {
   const to = new URL('../packages/client/public/menu/', import.meta.url).pathname;
   mkdirSync(to, { recursive: true });
   const input = ['-y', '-loglevel', 'error', '-framerate', `${FPS}`, '-i', `${dir}/%04d.jpg`, '-vf', CUT];
-  execFileSync('ffmpeg', [...input, '-an', '-c:v', 'libvpx-vp9', '-crf', process.env.CRF ?? '34', '-b:v', '0', '-row-mt', '1', '-tile-columns', '2', '-pix_fmt', 'yuv420p', `${to}${name}.webm`]); // prettier-ignore
+  execFileSync('ffmpeg', [...input, '-an', '-c:v', 'libvpx-vp9', '-crf', process.env.CRF ?? '44', '-b:v', '0', '-row-mt', '1', '-tile-columns', '2', '-pix_fmt', 'yuv420p', `${to}${name}.webm`]); // prettier-ignore
 }
 if (stills === 'encode') {
   encode();
