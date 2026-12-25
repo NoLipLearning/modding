@@ -1,0 +1,92 @@
+[
+ {
+  "clip": "cast/b-real-in-use-brant/civilian/front-e179db",
+  "text": "Front.",
+  "force": -4.97,
+  "hz": 118,
+  "tilt": -7.2,
+  "seconds": 0.64,
+  "seed": 3455966670,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-real-in-use-brant/civilian/okay-im-gonna-put-that-you-5d9649",
+  "text": "Okay. I'm gonna put that you did.",
+  "force": -5.46,
+  "hz": 130,
+  "tilt": -9.4,
+  "seconds": 1.44,
+  "seed": 2284399954,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-in-use/driver/whoa-whoa-okay-dd6e73",
+  "text": "Whoa. Whoa. Okay.",
+  "force": -6.46,
+  "hz": 78,
+  "tilt": -9.6,
+  "seconds": 2.38,
+  "seed": 1991816886,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/oh-my-god-oh-my-god-7c4e12",
+  "text": "Oh my God! Oh my God!",
+  "force": -3.06,
+  "hz": 179,
+  "tilt": -4.9,
+  "seconds": 2.88,
+  "seed": 2489827756,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/aah-lorna-lorna-3ab8a9",
+  "text": "Aah! Lorna! Lorna!",
+  "force": -1.32,
+  "hz": 226,
+  "tilt": -2.2,
+  "seconds": 2.56,
+  "seed": 3238551395,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters/driver/aah-my-eyes-my-contacts-6394e6",
+  "text": "Aah! My eyes! My contacts!",
+  "force": 4.57,
+  "hz": 387,
+  "tilt": 6.7,
+  "seconds": 3.04,
+  "seed": 4139156994,
+  "how": ""
+ },
+ {
+  "clip": "cast/s-real-drone-shoplifters-extra1/driver/ow-okay-you-got-me-ade1f7",
+  "text": "Ow! Okay! You got me!",
+  "force": -1.23,
+  "hz": 186,
+  "tilt": 0.2,
+  "seconds": 2.56,
+  "seed": 1789709348,
+  "how": ""
+ },
+ {
+  "clip": "vox/officer/thats-thirty-minutes-1f7bdf",
+  "text": "That's thirty minutes.",
+  "force": 0.43,
+  "hz": 255,
+  "tilt": 1.4,
+  "seconds": 1.12,
+  "seed": 595305924,
+  "how": ""
+ },
+ {
+  "clip": "cast/b-case-mailbox-bandit-shopper/civilian/im-not-saying-anything-im-just-7d7408",
+  "text": "I'm not saying anything. I'm just standing here with a baguette.",
+  "force": -5.32,
+  "hz": 138,
+  "tilt": -9.4,
+  "seconds": 3.52,
+  "seed": 248625026,
+  "how": ""
+ }
+]
