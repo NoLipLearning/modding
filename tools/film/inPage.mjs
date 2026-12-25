@@ -2,7 +2,7 @@
 /** What tools/film/film.mjs runs inside the game's page. Each of these is sent over whole: no outside names. */
 
 /** Starts the call. */
-export async function begin({ call, seed, time, mode, site, bot, style, js }) {
+export async function begin({ call, seed, time, mode, site, bot, style, js, clean }) {
   const ci = window.__ci;
   window.__reseed(7);
   ci.start({
@@ -14,6 +14,11 @@ export async function begin({ call, seed, time, mode, site, bot, style, js }) {
     ...(site ? { site, levelId: undefined } : {}),
   });
   ci.freeze(true);
+  // The game writes its goals, captions and marks on the finished picture, on this same canvas.
+  if (clean) {
+    const ink = document.getElementById('screen').getContext('2d');
+    for (const k of ['fillText', 'strokeText', 'fillRect', 'strokeRect', 'stroke', 'fill']) ink[k] = () => {};
+  }
   const run = (code) => (0, eval)(`async (w, ci) => { ${code} }`)(ci.world(), ci);
   window.__film = { run };
   if (js) await run(js);
