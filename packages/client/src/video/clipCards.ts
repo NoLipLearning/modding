@@ -124,21 +124,40 @@ export function drawClipEnd(ctx: CanvasRenderingContext2D, c: ClipEndInfo, p: nu
   ctx.restore();
 }
 
-/** A call's quick card inside the shift reel: "CALL 2", its name and its grade. */
-export type ReelCardInfo = { n: number; of: number; title: string; grade: string; label: string };
+/** The quick card before one of the shift's best moments: which one, the call's name and its grade. */
+export type ReelCardInfo = {
+  n: number;
+  of: number;
+  title: string;
+  grade: string;
+  label: string;
+  /** On show as the shift ends: say how to skip it. */
+  skip?: boolean;
+};
 
 export function drawReelCard(ctx: CanvasRenderingContext2D, c: ReelCardInfo, p: number, total: number): void {
   ctx.fillStyle = '#04060b';
   ctx.fillRect(0, 0, W, H);
   ctx.save();
   ctx.globalAlpha = fade(p, 0.15, 0.15, total);
-  txt(ctx, `CALL ${c.n} OF ${c.of}`, W / 2, 250, 26, '#ff7a70', 'center', DISPLAY, '700');
+  txt(
+    ctx,
+    c.of > 1 ? `BEST MOMENTS · ${c.n} OF ${c.of}` : 'BEST MOMENT',
+    W / 2,
+    250,
+    26,
+    '#ff7a70',
+    'center',
+    DISPLAY,
+    '700',
+  );
   const lines = wrapLines(ctx, c.title, W - 300, 40);
   lines
     .slice(0, 2)
     .forEach((l, i) => txt(ctx, l, W / 2, 330 + i * 46, 40, '#ffffff', 'center', DISPLAY, '700'));
   const y = 330 + Math.min(2, lines.length) * 46 + 20;
   txt(ctx, `${c.label.toUpperCase()} · GRADE ${c.grade}`, W / 2, y, 20, SEAL_GOLD, 'center', DISPLAY);
+  if (c.skip) txt(ctx, 'Space: skip to the report', W / 2, H - 60, 16, 'rgba(255,255,255,.6)', 'center');
   ctx.restore();
 }
 

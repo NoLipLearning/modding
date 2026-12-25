@@ -244,7 +244,7 @@ test('five clips in a row keep one clip in memory, not five', async ({ page, err
   expect(errors).toEqual([]);
 });
 
-test('the shift report saves a shift reel: each call, then the end-of-shift card', async ({
+test('the shift report saves the best moments of the shift, then the end-of-shift card', async ({
   page,
   errors,
 }) => {
@@ -287,7 +287,7 @@ test('the shift report saves a shift reel: each call, then the end-of-shift card
   expect(file.suggestedFilename()).toMatch(/^paid-leave-pd-shift-(vertical|reel)\.(webm|mp4)$/);
   expect(readFileSync((await file.path())!).length).toBeGreaterThan(2000);
   await expect(page.locator('#clipDone')).toHaveAttribute('data-ok', 'true');
-  await expect(page.locator('#clipDone')).toContainText('1 moment');
+  await expect(page.locator('#clipDone')).toContainText('1 best moment');
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.locator('#reelBtn')).toBeVisible();
   expect(errors).toEqual([]);

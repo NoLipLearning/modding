@@ -295,6 +295,7 @@ const ALLOWED = new Set([
   'clearView',
   'seesSuspect',
   'cameraSees',
+  'clearAt',
   'targetSuspect',
   'nearestDoor',
   'reachableSeat',

@@ -21,8 +21,10 @@ export type ShiftReportHandlers = {
   /** The same shift again, same seed (Shift+R); null for the Daily (its seed is the day's) and co-op. */
   sameSeed?: (() => void) | null;
   menu(): void;
-  /** Save the shift recap reel: each call's best moment and the awards (plan V7). */
+  /** Save the shift's best moments and the awards as one video. */
   reel?(): void;
+  /** Watch the shift's best moments again. */
+  best?(): void;
 };
 
 const STATE = {
@@ -180,12 +182,16 @@ export function showShiftReport(
   again.addEventListener('click', h.again);
   if (h.sameSeed) same.addEventListener('click', h.sameSeed);
   menu.addEventListener('click', h.menu);
-  const reel = el('button', 'btn2', 'Shift reel');
+  const reel = el('button', 'btn2', 'Save the clip');
   reel.id = 'reelBtn';
-  reel.title = 'Save a 45 second video: the best moment of each call, then the awards';
+  reel.title = 'Save your best moments as one video, with the awards at the end';
   if (h.reel) reel.addEventListener('click', h.reel);
+  const best = el('button', 'btn2', 'Best moments');
+  best.id = 'bestBtn';
+  best.title = 'Watch your best moments again';
+  if (h.best) best.addEventListener('click', h.best);
   const hasFootage = h.reel && shift.calls.some((c) => c.recording);
-  actions.append(again, ...(h.sameSeed ? [same] : []), ...(hasFootage ? [reel] : []), menu);
+  actions.append(again, ...(h.sameSeed ? [same] : []), ...(hasFootage ? [best, reel] : []), menu);
   inner.append(
     outcome,
     stats,
