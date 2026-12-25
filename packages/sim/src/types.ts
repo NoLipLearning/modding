@@ -476,6 +476,8 @@ export type Driver = {
   /** An answer held back by a hesitation. */
   pending: { at: number; text: string } | null;
   handsBehind: boolean;
+  /** Told to turn round while still in the car: he does it as soon as he is out and on his feet. */
+  givesUp?: true;
   /** Cuffed standing up, and still on his feet. */
   onFeet?: boolean;
   /** Gun hidden in his waistband (twist), until found or drawn. */

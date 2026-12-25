@@ -189,6 +189,8 @@ describe('the twenty-second prompt', () => {
       // man at the pond must never get a joke or a nag: his scene has its own quiet, and its own
       // gentle way of asking whether the officer is still there.)
       if (!level || ['ride-along', 'grill-incident', 'person-in-crisis'].includes(incident.id)) continue;
+      // (Robbers in the middle of it have no question for an officer who has not said a word to them.)
+      if (incident.shootout) continue;
       const w = createWorld(level, incident, { seed: 3, driverMode: 'comply' });
       // (A written scene carries itself for up to three and a half minutes with its real recordings;
       // the twenty seconds only start once it has gone quiet.)

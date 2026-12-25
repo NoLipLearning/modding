@@ -1204,7 +1204,7 @@
           "fork": {
             "choices": [
               {
-                "label": "She got the number right",
+                "label": "How do you know it's forty-two?",
                 "say": "Ma'am, how do you know it's forty-two?",
                 "next": "number",
                 "acting": "sister:caught"

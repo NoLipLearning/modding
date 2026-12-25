@@ -185,16 +185,9 @@
       "id": "help",
       "text": "Get him medical help",
       "done": {
-        "all": [
-          {
-            "event": "aid"
-          },
-          {
-            "event": "cmd",
-            "where": {
-              "id": "ems"
-            }
-          }
+        "any": [
+          { "flag": "medics" },
+          { "all": [{ "event": "aid" }, { "event": "cmd", "where": { "id": "ems" } }] }
         ]
       },
       "failed": {

@@ -4,6 +4,7 @@ import { DT, type World } from './types';
 import { pointAt } from './points';
 import { hasMod } from './modifiers';
 import { say } from './dialogue/floor';
+import { sceneBegun } from './scene';
 import { unlockDoor } from './doors';
 import { runAct } from './stage';
 
@@ -71,7 +72,8 @@ export function updateDispatch(world: World): void {
   if (next && world.t >= at!) {
     world.mission.dispatchIdx += 1;
     // Heard on the drive: it goes on the record (the incident video opens with it), not on the air.
-    if (world.opts.briefed && world.mission.dispatchIdx === 1) {
+    // Nor is it news to an officer who is already talking to the man, or already done with him.
+    if (world.mission.dispatchIdx === 1 && (world.opts.briefed || sceneBegun(world) || world.mission.ended)) {
       world.events.push({ t: world.t, type: 'radio', text: fillLine(world, next.text), heard: true });
       return;
     }
@@ -81,7 +83,9 @@ export function updateDispatch(world: World): void {
     // quiet moment and are let go if there is none, or once he is cuffed, hurt or gone.
     const aside = world.mission.dispatchIdx > 1 && !NEWS.test(next.text);
     if (aside && !unresolved(mainSuspect(world))) return;
-    radio(world, next.text, aside);
+    if (world.mission.dispatchIdx === 1)
+      say(world, { type: 'radio', text: fillLine(world, next.text) }, { briefing: true });
+    else radio(world, next.text, aside);
   }
 }
 
@@ -95,6 +99,22 @@ function eventMatches(e: SimEvent, c: Extract<Condition, { event: string }>): bo
 }
 
 type Tally = { events: SimEvent[]; seen: number; n: number };
+const TALKED: Condition = { event: 'speak', where: { who: 'officer', to: 'driver' } };
+
+/** The call's own talk was had to the end and nobody was hurt, armed or running when it closed. */
+function settledByTalk(world: World): boolean {
+  const d = mainSuspect(world);
+  return (
+    !!world.scene?.done.some((x) => x.how === 'over') &&
+    d.hp > 0 &&
+    !d.escaped &&
+    !d.gunOut &&
+    !d.knifeOut &&
+    !['armed', 'flee', 'struggling', 'down'].includes(d.state) &&
+    !world.scene.rough
+  );
+}
+
 /** Per world, per condition: how far through `world.events` we have counted, and the matches so far. */
 const tallies = new WeakMap<World, Map<object, Tally>>();
 
@@ -180,13 +200,24 @@ export function updateMission(world: World): void {
   const obs = world.incident.objectives ?? [];
   obs.forEach((ob, i) => {
     if (m.objectives[i] !== 'active') return;
+    // Talking to him in a scene is making contact, however the call's own condition words it.
+    if ((ob.id === 'contact' || ob.id === 'talk') && checkCondition(world, TALKED))
+      return setObjective(world, i, 'done');
     if (ob.failed && checkCondition(world, ob.failed)) setObjective(world, i, 'failed');
     else if (checkCondition(world, ob.done)) setObjective(world, i, 'done');
   });
   if (m.ended) {
     m.finalized = true;
+    // Settled by talking: whoever was not sent home or taken in did not need to be. That is no failure.
+    if (settledByTalk(world)) return;
+    // The same goes for somebody nobody had to get away from him any more, because he is in handcuffs.
+    const unneeded = (ob: (typeof obs)[number]): boolean =>
+      'event' in ob.done &&
+      ob.done.event === 'civilianLeft' &&
+      !unresolved(mainSuspect(world)) &&
+      !world.events.some((e) => e.type === 'civilianHit');
     obs.forEach((ob, i) => {
-      if (m.objectives[i] === 'active' && !ob.optional) setObjective(world, i, 'failed');
+      if (m.objectives[i] === 'active' && !ob.optional && !unneeded(ob)) setObjective(world, i, 'failed');
     });
   }
 }

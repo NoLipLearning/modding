@@ -1,4 +1,4 @@
-import { levelGeometry, roomAt, type Level, type Vec3 } from '@ci/shared';
+import { dist2d, levelGeometry, roomAt, type Level, type Vec3 } from '@ci/shared';
 import { lineOfSight } from './raycast';
 import { eyeOf } from './player';
 import { bump } from './driver/mood';
@@ -85,9 +85,21 @@ export function updateRooms(world: World): void {
     if (!loose && roomSeen(st) >= CLEAR_SHARE) {
       st.cleared = true;
       world.events.push({ t: world.t, type: 'roomCleared', id: r.id, name: r.name });
-      say(world, { type: 'speak', who: 'officer', text: `${r.name} clear!` });
+      if (worthCalling(world, r.id)) say(world, { type: 'speak', who: 'officer', text: `${r.name} clear!` });
     }
   });
+}
+
+const COMPANY_M = 5;
+/** Clearing rooms is for looking for somebody: not over a talk with them, nor with people standing there. */
+function worthCalling(world: World, room: string): boolean {
+  if (world.incident.scenes?.length && !CONTROLLED.includes(world.driver.state)) return false;
+  return !world.civilians.some(
+    (c) =>
+      c.state !== 'gone' &&
+      c.hp > 0 &&
+      (roomAt(world.level, c.pos.x, c.pos.z) === room || dist2d(c.pos, world.officer.pos) < COMPANY_M),
+  );
 }
 
 /** A kicked-in door startles a suspect who can see or hear it close by. */

@@ -250,6 +250,16 @@ export const sceneHeld = (w: World): boolean =>
   (scenePlaying(w) || sceneHolds(w) || (w.scene?.due ?? -1) >= 0) && !fedUp(w);
 /** The bodycam is switched off mid-call. */
 export const sceneDark = (w: World): boolean => !!w.scene?.dark;
+/** The officer and the people of the call have started talking: nobody has to be told what it is about. */
+export const sceneBegun = (w: World): boolean => !!w.scene && (w.scene.on >= 0 || w.scene.done.length > 0);
+
+/**
+ * The talk a call was written around has been had, all the way through, or the call is over: nobody goes
+ * back to what they were saying or doing before it.
+ */
+export const talkedOut = (w: World): boolean =>
+  w.mission.ended || (!!w.scene && w.scene.on < 0 && w.scene.done.some((x) => x.how === 'over'));
+
 /** How long a choice has been open before dispatch's news comes through, in seconds. */
 export const RADIO_FORK_QUIET = 2.5;
 /** Whether a line of the game's own can't be said now (see `say`). */
@@ -876,6 +886,13 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     d.drawAt = 0;
     if (d.intent === 'fight') d.intent = 'comply';
     return 0;
+  }
+  if (what === 'giveUp' && d.state === 'in_car') {
+    startExit(world);
+    d.givesUp = true;
+    d.beatDone = true;
+    d.compliance = 100;
+    return 2;
   }
   // Both are done standing up: in the car, get him out first.
   if (
