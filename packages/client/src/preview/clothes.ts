@@ -1,8 +1,8 @@
 // PREVIEW ONLY: what everybody wears, one person a cell, near or far, whole or shot.
-// ?set=m|f|crew|rolled  &view=front|side|back  &near=chest|legs (close up)  &pose=agitated  &wound=1  &night=1  &n=6 (how many)  &from=0
+// ?set=m|f|crew|rolled|street  &view=front|side|back  &near=chest|legs (close up)  &pose=agitated  &wound=1  &night=1  &n=6 (how many)  &from=0
 import * as THREE from 'three';
 import { BUILDS, OUTFITS } from '@ci/shared';
-import { POSES, rollLook } from '@ci/sim';
+import { POSES, rollLook, streetLook } from '@ci/sim';
 import { CREW_LOOKS } from '../render/fireCrewKit';
 import { createHumanView, type HumanColors } from '../render/humanView';
 import { prebuild } from '../render/sculpt/body';
@@ -27,19 +27,21 @@ const all: HumanColors[] =
       ]
     : set === 'rolled'
       ? Array.from({ length: 40 }, (_, i) => rollLook(i, 'walker') as HumanColors)
-      : set === 'calls'
-        ? dressed()
-        : OUTFITS.map((outfit, i) => ({
-            ...(rollLook(40 + i, 'driver') as HumanColors),
-            sex: set === 'f' ? ('f' as const) : ('m' as const),
-            outfit,
-            build: BUILDS[i % BUILDS.length],
-            hat: undefined,
-            glasses: false,
-            ...(outfit === 'suit'
-              ? { top: 0x4a5468, bottom: 0x4a5468 }
-              : { top: COATS[i % COATS.length]!, bottom: PANTS[i % PANTS.length]! }),
-          }));
+      : set === 'street'
+        ? Array.from({ length: 16 }, (_, i) => streetLook(i) as HumanColors)
+        : set === 'calls'
+          ? dressed()
+          : OUTFITS.map((outfit, i) => ({
+              ...(rollLook(40 + i, 'driver') as HumanColors),
+              sex: set === 'f' ? ('f' as const) : ('m' as const),
+              outfit,
+              build: BUILDS[i % BUILDS.length],
+              hat: undefined,
+              glasses: false,
+              ...(outfit === 'suit'
+                ? { top: 0x4a5468, bottom: 0x4a5468 }
+                : { top: COATS[i % COATS.length]!, bottom: PANTS[i % PANTS.length]! }),
+            }));
 const looks = all.slice(from, from + n);
 const cols = Math.min(looks.length, Number(q.get('cols') ?? 6));
 const rows = Math.ceil(looks.length / cols);

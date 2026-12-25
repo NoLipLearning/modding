@@ -153,6 +153,47 @@ export function rollLook(seed: number, who: string): Look {
   return look;
 }
 
+/**
+ * Passers-by, dressed by hand (Eric, Dec 25: "more variety that fits"). Rolled ones never got a hairdo, grey
+ * hair or half the clothes, and two could come round the corner alike. Everyone on the street is somebody.
+ */
+// prettier-ignore
+const STREET: Record<Sex, readonly Omit<Look, 'skin' | 'sex'>[]> = {
+  f: [
+    { outfit: 'quilted', top: 0xd0452f, bottom: 0x2b3552, hair: 0x9a9a96, hairdo: 'set', old: true, build: 'heavy' },
+    { outfit: 'jogger', top: 0x2f9ad0, bottom: 0x24262c, hair: 0x3b2618, hairdo: 'bun', hat: 'visor', build: 'slim' },
+    { outfit: 'cardigan', top: 0xd8b04a, bottom: 0x4a3d2c, hair: 0x14110f, hairdo: 'curly', glasses: true },
+    { outfit: 'sweatshirt', top: 0xe88ab0, bottom: 0x3c4a5a, hair: 0x8a6a3a, hairdo: 'long' },
+    { outfit: 'suit', top: 0x3a5a4a, bottom: 0x3a5a4a, hair: 0x2a2018, hairdo: 'bob', glasses: true },
+    { outfit: 'workwear', top: 0xc87a30, bottom: 0x2d3138, hair: 0x5a3a22, hairdo: 'bun', build: 'stocky' },
+    { outfit: 'tank', top: 0x7a4ab0, bottom: 0x5a5a60, hair: 0x0f0c0a, hairdo: 'curly', build: 'heavy' },
+    { outfit: 'western', top: 0xb8433a, bottom: 0x2b3552, hair: 0xb8b4a8, hairdo: 'long', old: true },
+  ],
+  m: [
+    { outfit: 'cardigan', top: 0x5a7a5a, bottom: 0x5a5a60, hair: 0xb8b4a8, hairdo: 'bald', old: true, glasses: true },
+    { outfit: 'sweatshirt', top: 0xe07a2a, bottom: 0x24262c, hair: 0x14110f, hairdo: 'curly', build: 'heavy' },
+    { outfit: 'western', top: 0x3f6fb5, bottom: 0x4a3d2c, hair: 0x8a6a3a, hairdo: 'crop', build: 'slim' },
+    { outfit: 'workwear', top: 0x8a7a52, bottom: 0x2b3552, hair: 0x3b2618, hairdo: 'short', hat: 'hardhat', build: 'stocky' },
+    { outfit: 'suit', top: 0x6a5a78, bottom: 0x6a5a78, hair: 0x2a2018, hairdo: 'crop', glasses: true },
+    { outfit: 'hoodie', top: 0x2fa39a, bottom: 0x3a3a44, hair: 0x5a3a22, hairdo: 'long', hat: 'beanie', build: 'slim' },
+    { outfit: 'quilted', top: 0xa03a3a, bottom: 0x4a4e56, hair: 0x9a9a96, hairdo: 'short', old: true, build: 'heavy' },
+    { outfit: 'polo', top: 0xe8e0b0, bottom: 0xc8b48a, hair: 0x0f0c0a, hairdo: 'buzz', hat: 'visor' },
+  ],
+};
+
+/** What passer-by number `n` wears: the next one along for a man or a woman, so nobody meets their double. */
+export function streetLook(n: number): Look {
+  const own = (i: number) => rollLook(i * 7919 + 13, 'walker');
+  const { skin, sex = 'm' } = own(n);
+  let before = 0;
+  for (let i = 0; i < n; i++) if (own(i).sex === sex) before++;
+  const list = STREET[sex];
+  const look: Look = { ...list[before % list.length]!, skin, sex };
+  // A crowd of more than sixteen: the second time round, in another top.
+  if (before >= list.length) ownTop(look, [look.top, ...list.map((l) => l.top)]);
+  return look;
+}
+
 /** How dispatch would describe a look's clothes ("hoodie, red cap"). */
 export function describeWear(l: Look): string {
   const out = [OUTFIT_WORDS[l.outfit ?? 'tee']];

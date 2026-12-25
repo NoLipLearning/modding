@@ -1,6 +1,6 @@
 import { noticed } from '../brain';
 import { distraction } from './personal';
-import { reactToTurn, stopReaction } from './reactions';
+import { FACE_FIRST, faceFirst, reactToTurn, stopReaction } from './reactions';
 import {
   actorFor,
   actorKey,
@@ -66,11 +66,15 @@ type Waiting = {
   beat?: number;
   aside?: boolean;
   briefing?: boolean;
+  /** Their face has already answered (`faceFirst`). */
+  led?: true;
 };
 
 export type Floor = {
   /** What people will still do on the words of the line being said (gestures.ts). */
   acts?: LineAct[];
+  /** Whose face went ahead of the line they are about to say, and the line (`faceFirst`). */
+  led?: { who: string; text: string };
   /** Who spoke last, and who before them (attention.ts): a speaker looks at whoever they answer. */
   heard?: { who: string; before?: string; until?: number };
   spokenAsk?: string;
@@ -234,6 +238,10 @@ const whoOf = (e: SpokenEvent): string =>
       : `officer:${e.oi ?? 0}`;
 
 /** The dead don't talk: a line from someone with no health left is never said (tased or down but alive is fine). */
+/** About how long a line will take, before its delivery is known. */
+export const roughSeconds = (world: World, e: SpokenEvent): number =>
+  lineSeconds(e.text, voiceOf(e), speakerSlot(world.incident.id, e, world.driver?.personality?.id), e.take);
+
 function speakerDead(world: World, e: SpokenEvent): boolean {
   if (e.type !== 'speak') return false;
   if (e.who === 'driver') return ((e.si ? world.extras[e.si - 1] : world.driver)?.hp ?? 1) <= 0;
@@ -564,7 +572,12 @@ export function updateFloor(world: World): void {
       // Whoever is next takes their own time to answer: longer than a breath, or shorter.
       const next = f.waiting[i]!;
       const readyAt = next.beat === undefined ? f.freeAt[lane] : f.endedAt[lane] + next.beat;
-      if (world.t < readyAt && (next.beat === undefined || world.t <= next.keepUntil)) break;
+      if (world.t < readyAt && (next.beat === undefined || world.t <= next.keepUntil)) {
+        const soon = readyAt - world.t;
+        if (lane === 'talk' && next.e.type === 'speak' && !next.led && !isRemark(next) && soon <= FACE_FIRST)
+          if (faceFirst(world, next.e, soon + roughSeconds(world, next.e))) next.led = true;
+        break;
+      }
       if (lane === 'radio' && !next.aside && radioHeld(world, next.asked)) break;
       if (underRadioTail(world, next.e) && world.t <= next.keepUntil) break;
       // A passing remark never starts under dispatch: it waits, and is let go if the radio runs long.
