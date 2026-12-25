@@ -57,6 +57,26 @@ export function doorDistance(world: World, i: number, p: Vec3): number {
   return Math.hypot(p.x - c.x, p.z - c.z);
 }
 
+/** Where (0-1 along a to b) the walk a to b runs into a door that is shut, or null. */
+export function shutDoorCrossing(world: World, a: Vec3, b: Vec3): number | null {
+  let best: number | null = null;
+  (world.level.doors ?? []).forEach((def, i) => {
+    const st = world.doors[i];
+    if (!st || st.open || Math.abs(st.angle) > 0.3) return;
+    const [p, q] = doorSegment(def, st.angle);
+    const rx = b.x - a.x;
+    const rz = b.z - a.z;
+    const sx = q.x - p.x;
+    const sz = q.z - p.z;
+    const den = rx * sz - rz * sx;
+    if (Math.abs(den) < 1e-9) return;
+    const t = ((p.x - a.x) * sz - (p.z - a.z) * sx) / den;
+    const u = ((p.x - a.x) * rz - (p.z - a.z) * rx) / den;
+    if (t >= 0 && t <= 1 && u >= -0.05 && u <= 1.05 && (best === null || t < best)) best = t;
+  });
+  return best;
+}
+
 /** Pushes a circle out of every door panel. `barge`: open ones are knocked aside and never hold him up. */
 export function collideDoors(world: World, p: Vec3, r: number, barge = false): void {
   const defs = world.level.doors ?? [];

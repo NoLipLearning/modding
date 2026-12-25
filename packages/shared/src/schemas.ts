@@ -1050,6 +1050,8 @@ export const IncidentSchema = z
     lockedDoors: z.array(z.string()).optional(),
     /** Doors that swing shut again unless somebody holds them or puts a wedge under them. */
     stickyDoors: z.array(z.string()).optional(),
+    /** The doors he can run out of: he takes the one the officer he knows about is not at (`headedOff.ts`). */
+    waysOut: z.array(z.string()).min(2).optional(),
     beats: z.array(
       z.object({
         id: z.literal('reach'),

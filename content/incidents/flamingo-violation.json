@@ -85,6 +85,7 @@
     }
   ],
   "maxTwists": 1,
+  "waysOut": ["frontDoor", "sideDoor"],
   "lockedDoors": [
     "frontDoor",
     "bed2Door"

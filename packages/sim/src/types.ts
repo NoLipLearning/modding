@@ -412,6 +412,12 @@ export type Driver = {
   fledOnce: boolean;
   /** Where a short bolt (`boltFor`) started. */
   boltFrom?: { x: number; z: number };
+  /** Running: the officers he couldn't see, or who were far off, when he set off (`headedOff.ts`)... */
+  forgot?: number[];
+  /** ...and he has run straight into one of them, which happens to him once. */
+  metOne?: true;
+  /** The spot outside the door he is making for (`waysOut`), or null once he is through it. */
+  wayOut?: Vec3 | null;
   escaped: boolean;
   /** Being pulled out of the car (state `exiting`), rather than getting out. */
   pulled?: boolean;

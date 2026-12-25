@@ -13,7 +13,7 @@ import {
   nearestSuspect,
   unresolved,
 } from './suspects';
-import { kickableDoor, kickDoor, nearestDoor, peekDoor, toggleDoor } from './doors';
+import { kickableDoor, kickDoor, nearestDoor, peekDoor, shutDoorCrossing, toggleDoor } from './doors';
 import { startleFromKick } from './rooms';
 import { isSticky, SLIPPING_S, wedgeDoor, wedgeLeft } from './stickyDoors';
 import { tied } from './stage';
@@ -59,7 +59,11 @@ export const canCuff = (w: World): boolean => {
   );
 };
 export const canTakedown = (w: World): boolean =>
-  w.officer.alive && distDriver(w) < 1.7 && TAKEDOWN_CHANCE[w.driver.state] !== undefined;
+  w.officer.alive &&
+  distDriver(w) < 1.7 &&
+  TAKEDOWN_CHANCE[w.driver.state] !== undefined &&
+  // Not through a shut door.
+  shutDoorCrossing(w, w.officer.pos, w.driver.pos) === null;
 export const canSecure = (w: World): boolean =>
   w.officer.alive && w.groundGun.visible && dist2d(w.officer.pos, w.groundGun.pos) < 1.6;
 export const canAid = (w: World): boolean =>
