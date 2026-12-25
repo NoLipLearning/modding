@@ -195,7 +195,8 @@ function bindComfort(settings: Settings, onChange: () => void): () => void {
   });
   const textScale = document.getElementById('textScaleSel') as HTMLSelectElement | null;
   textScale?.addEventListener('change', () => {
-    settings.textScale = Number(textScale.value) as TextScale;
+    settings.textAuto = textScale.value === 'auto';
+    settings.textScale = settings.textAuto ? 1 : (Number(textScale.value) as TextScale);
     onChange();
   });
   const check = (id: string, key: 'invertY' | 'aimToggle') => {
@@ -215,7 +216,7 @@ function bindComfort(settings: Settings, onChange: () => void): () => void {
     check('invertChk', 'invertY'),
     check('aimToggleChk', 'aimToggle'),
     () => caption && (caption.value = settings.captionSize),
-    () => textScale && (textScale.value = String(settings.textScale)),
+    () => textScale && (textScale.value = settings.textAuto ? 'auto' : String(settings.textScale)),
     showFov,
   ];
   const sync = () => syncs.forEach((f) => f());

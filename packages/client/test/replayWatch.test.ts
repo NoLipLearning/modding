@@ -9,8 +9,13 @@ vi.mock('../src/ui/videoControls', () => ({
 vi.mock('../src/video/chestReplay', () => ({ createChestReplay: () => ({ setLevel() {}, reset() {} }) }));
 vi.mock('../src/video/export', () => ({ createExporter: () => ({}) }));
 vi.mock('../src/video/cutaway', () => ({ createCutaway: () => ({}) }));
-vi.mock('../src/audio/clips', () => ({ selectDriverVoice() {}, resetReactions() {} }));
-vi.mock('../src/audio/speech', () => ({ say() {}, stopSpeech() {} }));
+vi.mock('../src/audio/clips', () => ({
+  selectDriverVoice() {},
+  resetReactions() {},
+  playClip: () => null,
+  clipSoon: () => null,
+}));
+vi.mock('../src/audio/speech', () => ({ say() {}, stopSpeech() {}, lineSeconds: () => 1 }));
 vi.mock('../src/audio/sfx', () => ({ sfx: { radio() {} } }));
 vi.mock('@ci/director', async (importOriginal) => {
   const real = await importOriginal<typeof import('@ci/director')>();

@@ -304,7 +304,7 @@ export function playClip(
   how?: Delivery,
   /** The most time the clip has: one that would run longer is said a little quicker, never cut short. */
   within = Infinity,
-): { seconds: number; stop: () => void } | null {
+): { seconds: number; stop: () => void; level: (k: number) => void } | null {
   const g = audioGraph();
   if (!g) return null;
   const id = clipId(text, voice, slot, reaction, how);
@@ -411,10 +411,18 @@ export function playClip(
   if (audioLog.length > 60) audioLog.shift();
   return {
     seconds: (Math.min(length, buf.duration) - late) / rate,
+    /** Turns the line down (or back up to 1) while it plays: somebody talks over the footage. */
+    level: (k) => {
+      if (radio) radioGains.set(gain, base * k);
+      if (voice === 'officer') officerGains.set(gain, base * k);
+      const now = radio ? radioDuck : voice === 'officer' && sceneVoices > 0 ? OFFICER_UNDER : 1;
+      gain.gain.setTargetAtTime(base * k * now, g.ctx.currentTime, 0.08);
+    },
     // End at the handoff. A fade would play part of the old word under the next speaker.
     stop: () => {
       closeMouth?.();
       try {
+        gain.gain.cancelScheduledValues?.(g.ctx.currentTime);
         gain.gain.setValueAtTime(0, g.ctx.currentTime);
         src.stop();
       } catch {

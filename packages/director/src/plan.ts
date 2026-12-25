@@ -927,7 +927,9 @@ function highlightCut(
   const leadUp = (t: number) => actions.some((a) => a >= t && a - t <= LEAD_UP_S);
   const optional: [number, number][] = [];
   for (const e of talk) {
-    const w: [number, number] = [e.t - 1, e.t + (e.type === 'radio' ? 4 : 2.6)];
+    // People are heard in the video, so the footage stays until the line is said.
+    const said = 'dur' in e && e.dur ? e.dur + 0.3 : 0;
+    const w: [number, number] = [e.t - 1, e.t + Math.max(said, e.type === 'radio' ? 4 : 2.6)];
     if (leadUp(e.t) || firstTalk.includes(e.t)) must.push(w);
     else optional.push(w);
   }

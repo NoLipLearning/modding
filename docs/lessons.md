@@ -305,3 +305,6 @@ costs you time, in the form "do this, because that happened".
   skin's cells it left shards of mouth. After any change to wounds, faces or hats look at `/faces.html?show=shot|guns|kinds`.
 - Whatever hangs on the head wears a bent material (`faceBend.ts`). To change it, start from `unbent(material)`: patched on top of the
   bend the shader has everything twice, does not build, and the thing is silently not drawn (Dec 25, ski masks).
+- The incident video showed everybody's words and played nobody's voice, on every call (Eric, Dec 25: "i dont hear the audio in the 80 ticket replay").
+  Captions looked right, so no picture check could catch it. The video is its own player: a new sound or voice in live play needs its line in
+  `video/player.ts` or `video/replayVoices.ts` too. `replayVoices.test.ts` keeps the voices in.

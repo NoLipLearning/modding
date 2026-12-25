@@ -42,6 +42,7 @@ import { pelletShots } from '../render/pellets';
 import { say, sayMic, stopSpeech } from '../audio/speech';
 import { actorReaction, resetReactions } from '../audio/clips';
 import { replayVoice, voiceFor } from '../mic/store';
+import { createReplayVoices } from './replayVoices';
 import { heardFor, rememberHeard } from './heardLines';
 import { setListener, setSilenced, sfx } from '../audio/sfx';
 import { incidentById, levelById } from '../content';
@@ -369,6 +370,50 @@ export function createVideoPlayer(d: VideoDeps) {
     if (w >= 0) return chestHigh(f?.walkers?.[w]?.pos);
     return chestHigh(f?.civilians?.[(rec!.civilians ?? []).findIndex((c) => c.id === id)]?.pos);
   };
+  /** The player's own recorded words for an order or a question, when he said it into the microphone. */
+  const ownVoice = (e: SimEvent) =>
+    e.type === 'cmd' || (e.type === 'ask' && e.spoken)
+      ? voiceFor(e.type === 'ask' ? 'ask:' + e.id : e.id, e.t)
+      : undefined;
+  /** Everybody's words on the call, said again over the footage. */
+  const voices = createReplayVoices({
+    place: ({ e, voice }) => {
+      const mate = (e.oi ?? 0) !== camIdx;
+      const at =
+        voice === 'officer' || e.type === 'cmd' || e.type === 'ask'
+          ? officerAt(e)
+          : e.type !== 'speak'
+            ? undefined
+            : e.who === 'driver'
+              ? suspectAtNow(e)
+              : e.who === 'medic'
+                ? chestHigh(frameAt(rec!.frames, e.t)?.ems?.medics[0]?.pos)
+                : e.who === 'officer'
+                  ? officerAt(e)
+                  : isPhoneVoice(e.civ)
+                    ? suspectAtNow(e)
+                    : personAt(e.civ ?? '', e.t);
+      const f = frameAt(rec!.frames, e.t);
+      const ear = f && camOf(f).pos;
+      if (!at || !ear) return { volume: 1 };
+      const near = mate && (voice === 'officer' || e.type !== 'speak' || e.who === 'officer') ? 8 : 6;
+      return { at, volume: Math.min(1, near / Math.max(near, Math.hypot(at.x - ear.x, at.z - ear.z))) };
+    },
+    skip: (e) => !!ownVoice(e) && replayVoice() !== 'game',
+  });
+  /** The narrator talks until then (seconds on the wall clock): people are turned down under him. */
+  let narrating = 0;
+  function narrate(text: string, urgent = false): void {
+    const run = seekId;
+    void Promise.resolve(say(text, 'narrator', urgent)).then((s) => {
+      if (s && run === seekId) narrating = performance.now() / 1000 + (s.seconds ?? 0);
+    });
+  }
+  function hush(): void {
+    stopSpeech();
+    voices.stop();
+    narrating = 0;
+  }
   function applyEvent(e: SimEvent, live: boolean): void {
     if (e.type === 'cmd' || e.type === 'ask')
       captions.push({ who: officerName(e), text: e.text, until: e.t + heldFor(e, 2.6) });
@@ -387,7 +432,11 @@ export function createVideoPlayer(d: VideoDeps) {
         until: e.t + heldFor(e, 2.6),
       });
     else if (e.type === 'radio')
-      captions.push({ who: 'DISPATCH', text: e.text, until: e.t + heldFor(e, 4.5) });
+      captions.push({
+        who: e.from ?? 'DISPATCH',
+        text: e.text,
+        until: (voices.heardAt(e) ?? e.t) + heldFor(e, 4.5),
+      });
     else if (e.type === 'yell' && e.words && !captions.some((c) => c.until > e.t))
       captions.push({ who: yellerName(e.man), text: e.words, until: e.t + e.dur + 0.3 });
     else if (e.type === 'soaked' && e.man === undefined && (e.oi ?? 0) === camIdx) wetAt = e.t;
@@ -430,13 +479,12 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud(personAt(e.id, e.t));
-    else if (e.type === 'radio') sfx.radio(Math.min(1.2, e.text.length * 0.06));
+    else if (e.type === 'radio' && voices.heardAt(e) === undefined)
+      sfx.radio(Math.min(1.2, e.text.length * 0.06));
     else if (e.type === 'cmd' || (e.type === 'ask' && e.spoken)) {
       // Mic mode: your own voice, as you said it on the call (or the game voice, or silence: the player's pick).
-      const mode = replayVoice();
-      const own = voiceFor(e.type === 'ask' ? 'ask:' + e.id : e.id, e.t);
-      if (own && mode === 'real') sayMic(e.text, own.clip);
-      else if (own && mode === 'game') void say(e.text, 'officer');
+      const own = ownVoice(e);
+      if (own && replayVoice() === 'real') sayMic(e.text, own.clip);
     } else if (e.type === 'crash') sfx.crash({ ...e.pos, y: 1 });
     else if (e.type === 'carGlass') sfx.carGlass(e.p);
     else if (e.type === 'carHit') {
@@ -510,7 +558,7 @@ export function createVideoPlayer(d: VideoDeps) {
     vi = plan.voiceovers.findIndex((v) => v.t > t);
     if (vi < 0) vi = plan.voiceovers.length;
     settleRig();
-    stopSpeech();
+    hush();
   }
 
   /**
@@ -533,7 +581,7 @@ export function createVideoPlayer(d: VideoDeps) {
     phase = plan?.dispatch ? 'dispatch' : 'play';
     phaseT = 0;
     di = 0;
-    if (skipped || plan?.dispatch) stopSpeech();
+    if (skipped || plan?.dispatch) hush();
   }
 
   function next(): void {
@@ -542,13 +590,13 @@ export function createVideoPlayer(d: VideoDeps) {
     if (phase === 'dispatch') {
       phase = 'play';
       phaseT = 0;
-      stopSpeech();
+      hush();
       return;
     }
     if (phase !== 'play') return;
     if (frozen) {
       frozen = null;
-      stopSpeech();
+      hush();
       return;
     }
     const nf = plan.freezes[fi];
@@ -560,7 +608,7 @@ export function createVideoPlayer(d: VideoDeps) {
   function exit(): void {
     exporter.stop();
     partyMusic.stop();
-    stopSpeech();
+    hush();
     active = false;
     controls.hide();
     d.views.officer.root.visible = false;
@@ -618,6 +666,7 @@ export function createVideoPlayer(d: VideoDeps) {
       level,
     });
     if (!quiet) rememberHeard(r.incidentId, plan);
+    voices.load(r);
     controls.setTimeline(plan.duration, plan.markers, plan.chapters);
     phase = 'intro';
     phaseT = 0;
@@ -637,7 +686,7 @@ export function createVideoPlayer(d: VideoDeps) {
     active = !quiet;
     if (quiet) return;
     controls.show();
-    say(plan.intro.text, 'narrator', true);
+    narrate(plan.intro.text, true);
   }
 
   /** The clip loop's step: footage time moves on by `dt` at normal speed, with the sounds and flashes of its events. */
@@ -740,7 +789,7 @@ export function createVideoPlayer(d: VideoDeps) {
     clipMode = true;
     paused = false;
     setSilenced(true);
-    stopSpeech();
+    hush();
     try {
       const clock = callClock(plan.clockJumps ?? [], start, plan.clock);
       for (let i = 0; i < nTitle; i++) {
@@ -840,7 +889,7 @@ export function createVideoPlayer(d: VideoDeps) {
     };
     clipMode = true;
     setSilenced(true);
-    stopSpeech();
+    hush();
     try {
       for (const [k, part] of parts.entries()) {
         start(part.rec, part.review, o.startCam ?? 0, true);
@@ -938,7 +987,7 @@ export function createVideoPlayer(d: VideoDeps) {
         frozen = { f: hold, el: Math.min(hold.hold, elapsed) };
         orbitT = hold.orbit ? frozen.el : 0;
         cutAt = -1;
-        if (changed && !paused && elapsed < 0.2) say(hold.text, 'narrator', true);
+        if (changed && !paused && elapsed < 0.2) narrate(hold.text, true);
       }
     } else if (phase !== 'play' || Math.abs(t - s.t) > tolerance || (s.holdIndex === -1 && frozen) || scrub) {
       seek(s.t);
@@ -946,7 +995,15 @@ export function createVideoPlayer(d: VideoDeps) {
   }
 
   function tick(dt: number): void {
-    if (!plan || !rec || paused) return;
+    if (!plan || !rec) return;
+    if (!paused) advance(dt);
+    const on = active && !paused && phase === 'play' && !frozen && !darkAt(rec.events, t);
+    const speed = speedAt(plan, t);
+    voices.update(t, on, speed >= 1 && speed <= 1.5, performance.now() / 1000 < narrating);
+  }
+
+  function advance(dt: number): void {
+    if (!plan || !rec) return;
     phaseT += dt;
     if (phase === 'intro') {
       if (phaseT >= plan.intro.hold) leaveIntro();
@@ -987,17 +1044,16 @@ export function createVideoPlayer(d: VideoDeps) {
     t = t1;
     const f = frameAt(rec.frames, t);
     if (f) rig.update(camOf(f), t - prevT);
-    while (vi < plan.voiceovers.length && plan.voiceovers[vi]!.t <= t)
-      say(plan.voiceovers[vi++]!.text, 'narrator');
+    while (vi < plan.voiceovers.length && plan.voiceovers[vi]!.t <= t) narrate(plan.voiceovers[vi++]!.text);
     if (nf && t >= nf.t) {
       fi += 1;
       frozen = { f: nf, el: 0 };
       orbitT = 0;
-      say(nf.text, 'narrator', true);
+      narrate(nf.text, true);
     } else if (t >= plan.duration - 1e-6) {
       phase = 'outro';
       phaseT = 0;
-      say(plan.outro.text, 'narrator', true);
+      narrate(plan.outro.text, true);
     }
   }
 
