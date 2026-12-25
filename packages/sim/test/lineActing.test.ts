@@ -64,18 +64,26 @@ describe('how people behave while others talk', () => {
     expect(FACE(w, who)).not.toBe('smug');
   });
 
-  it('listeners look at whoever talks, and only while they talk', () => {
+  it('listeners look at whoever talks, and let go within a few seconds of the last word', () => {
     let watching = 0;
     let lines = 0;
+    let quiet = 0;
+    let lastWord = 0;
     play('spin-cycle', 2, (w) => {
       const now = w.floor.now.talk;
+      if (now && now.until > w.t) lastWord = w.t;
       const said = now?.who.startsWith('civilian:pizza') && now.until > w.t && w.t - now.from > 0.8;
       const s = w.driver.stage;
       if (said) {
         lines++;
         if (s?.gaze) watching++;
-      } else if (!now || now.until <= w.t) expect(s?.attends).toBeUndefined();
+      } else if (w.t - lastWord > 2.6) {
+        // They stay with the speaker for a moment (STAY_S in attention.ts), then look elsewhere.
+        quiet++;
+        expect(s?.attends).toBeUndefined();
+      }
     });
+    expect(quiet).toBeGreaterThan(30);
     expect(lines).toBeGreaterThan(30);
     expect(watching / lines).toBeGreaterThan(0.8);
   });

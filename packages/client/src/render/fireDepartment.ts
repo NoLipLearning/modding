@@ -18,6 +18,7 @@ import { buildHold } from './carryKit';
 import { drawOther } from './otherPeople';
 import { CREW_LOOKS, hasTank, HOSE_MEN, toolOf } from './fireCrewKit';
 import { DIE_S, fire, type FireDraw, type Seat } from './fireKit';
+import type { Look } from './gaze';
 import { createHumanView, type HumanView } from './humanView';
 import { createBloodSplats } from './bloodSplats';
 import { LIQUID, liquidMaterial, splashBlobs, splashStreak } from './liquid';
@@ -118,6 +119,8 @@ export type FireDepartment = {
     eye: { x: number; y: number; z: number },
     lying?: (id: string) => Face | undefined,
     up?: (id: string) => Face | undefined,
+    /** Somebody talking near man `i`: worth a look away from the fire. */
+    hears?: (i: number) => Look | null,
   ): void;
   /** Yells open mouths; a soaking splashes. */
   note(e: SimEvent): void;
@@ -133,6 +136,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
   let hurt: ((id: string) => Face | undefined) | undefined;
   /** The same for one who was shot and is up again. */
   let sore: ((id: string) => Face | undefined) | undefined;
+  let hearing: ((i: number) => Look | null) | undefined;
   let grid: WaterGrid | null = null;
   let surface: ReturnType<typeof createWaterSurface> | null = null;
   /** Where the grid lies. */
@@ -393,6 +397,7 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
         z: m.z,
         yaw: m.yaw,
         eyes: null,
+        heard: m.act === 'stand' || m.act === 'walk' ? hearing?.(i) : null,
         tall: 1.4,
         armsHeld: m.act !== 'stand' && m.act !== 'run',
         face:
@@ -542,7 +547,8 @@ export function createFireDepartment(scene: THREE.Scene): FireDepartment {
       else if (e.type === 'soaked' && Math.abs(e.t - now) < 0.5)
         drops.burst(e.at.x, 1, e.at.z, e.man === undefined ? 8 : 22, 2.4, 0.035);
     },
-    apply(f, eye, lying, up) {
+    apply(f, eye, lying, up, hears) {
+      hearing = hears;
       hurt = lying;
       sore = up;
       now = f.t;
