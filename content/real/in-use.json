@@ -847,7 +847,7 @@
           "steps": [
             { "who": "driver", "say": "Do I get the rest of them back?", "gap": 0.7 },
             { "who": "officer", "say": "Walk.", "gap": 0.8 },
-            { "cam": "off", "later": "Six minutes later, out front" },
+            { "cam": "off", "later": "10:54 PM, Cobbler Court" },
             { "wait": 0.6 },
             { "place": { "officer": "curb", "driver": "crewOut" }, "look": "unitSeat", "clock": "22:54:10" },
             { "act": { "piece": "bags", "set": "here" } },
@@ -1087,7 +1087,7 @@
           "steps": [
             { "who": "driver", "say": "Do I get the rest of them back?", "gap": 0.7 },
             { "who": "officer", "say": "Walk.", "gap": 0.8 },
-            { "cam": "off", "later": "Six minutes later, out front" },
+            { "cam": "off", "later": "10:54 PM, Cobbler Court" },
             { "wait": 0.6 },
             { "place": { "officer": "curb", "driver": "crewOut" }, "look": "unitSeat", "clock": "22:54:10" },
             { "act": { "piece": "bags", "set": "here" } },
