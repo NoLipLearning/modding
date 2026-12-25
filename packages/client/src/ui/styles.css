@@ -1000,8 +1000,8 @@ ul.officers li.bad {
   place-items: stretch;
   padding: 0;
   background:
-    linear-gradient(90deg, rgba(5, 7, 10, 0.94) 0%, rgba(5, 7, 10, 0.78) 34%, rgba(5, 7, 10, 0.12) 70%),
-    linear-gradient(0deg, rgba(5, 7, 10, 0.7), transparent 30%);
+    linear-gradient(90deg, rgba(5, 7, 10, 0.9) 0%, rgba(5, 7, 10, 0.78) 28%, rgba(5, 7, 10, 0) 62%),
+    linear-gradient(0deg, rgba(5, 7, 10, 0.82), transparent 22%);
 }
 .screen.home {
   display: flex;
@@ -1012,25 +1012,78 @@ ul.officers li.bad {
   padding: clamp(24px, 6vh, 64px) clamp(16px, 6vw, 88px) 20px;
 }
 .homeCol {
-  width: min(640px, 100%);
+  width: min(760px, 100%);
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 .home h1 {
-  font-size: clamp(48px, 8vw, 92px);
+  font-size: clamp(48px, 8vw, 136px);
   margin-top: 10px;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
 }
 .tag {
-  margin: 4px 0 26px;
-  color: var(--muted);
-  font-size: 18px;
+  margin: 8px 0 34px;
+  color: #d5dbe5;
+  font-size: 22px;
   line-height: 1.45;
+  text-shadow: 0 1px 3px #000;
 }
 .mainNav {
   display: grid;
   gap: 2px;
   margin-bottom: 18px;
+}
+/* The title screen's list: names in one column, what they are in the next. */
+.home .navBtn {
+  grid-template-columns: 206px minmax(0, 1fr);
+  gap: 18px;
+  padding: 12px 16px;
+  border-radius: 0 4px 4px 0;
+  text-shadow: 0 1px 3px #000;
+}
+.home .navBtn .nt {
+  font-size: 36px;
+  white-space: nowrap;
+}
+.home .navBtn .nd {
+  font-size: 20px;
+}
+.home .navRow {
+  margin-bottom: 12px;
+}
+.home .navBtn.primary {
+  align-items: center;
+  padding: 14px 22px 14px 19px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--amber);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  text-shadow: none;
+}
+.home .navBtn.primary:hover,
+.home .navBtn.primary:focus-visible {
+  background: #ffc05e;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.85),
+    0 6px 24px rgba(0, 0, 0, 0.45);
+}
+.home .navBtn.primary .nt,
+.home .navBtn.primary .nd,
+.home .navBtn.primary .newTag {
+  color: #171004;
+  border-color: #171004;
+}
+.home .navBtn.primary .nd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.home .navBtn.primary .newTag {
+  margin: 0;
+  font-weight: 600;
 }
 .navBtn {
   appearance: none;
@@ -1079,7 +1132,7 @@ ul.officers li.bad {
   opacity: 1;
 }
 .home .navBtn .nd {
-  color: #b3bccb;
+  color: #d5dbe5;
 }
 @media (min-width: 721px) {
   .home .navBtn.primary .nd {
@@ -1111,7 +1164,7 @@ ul.officers li.bad {
   color: var(--amber);
 }
 
-/* Other officers' cameras behind the menu (backdrop.ts). A little oversize, to lose the lens's black edge. */
+/* Other officers' cameras behind the menu (backdrop.ts). Filmed without the lens's black edge, so they fit exactly. */
 #backdrop {
   position: fixed;
   inset: 0;
@@ -1129,9 +1182,6 @@ ul.officers li.bad {
   height: 100%;
   object-fit: cover;
   visibility: hidden;
-}
-#backdrop video {
-  transform: scale(1.07);
 }
 #backdrop .on {
   visibility: visible;
@@ -1294,6 +1344,10 @@ ul.officers li.bad {
 }
 .homeFoot {
   margin-top: 28px;
+  font-family: var(--body);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #b3bccb;
 }
 /* Sub-screens */
 .screen.card {
@@ -1459,26 +1513,52 @@ code {
   .navBtn .nd {
     opacity: 1;
   }
-  .navBtn {
-    grid-template-columns: 1fr;
+  .navBtn,
+  .home .navBtn {
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+  .home .navBtn .nt {
+    font-size: 30px;
+  }
+  .home .navBtn .nd {
+    font-size: 18px;
+  }
+  .tag {
+    margin-bottom: 20px;
+    font-size: 19px;
   }
 }
 /* A short window (a 720p screen): the title screen's whole button list has to fit without scrolling. */
 @media (min-width: 721px) {
   :root[data-short] .home h1 {
-    font-size: clamp(44px, 8vw, 72px);
+    font-size: clamp(44px, 8vw, 88px);
     margin-top: 4px;
   }
   :root[data-short] .home .tag {
-    margin-bottom: 14px;
+    margin: 2px 0 14px;
+    font-size: 19px;
   }
   :root[data-short] .home .navBtn {
-    padding-top: 4px;
-    padding-bottom: 4px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    grid-template-columns: 160px minmax(0, 1fr);
   }
   :root[data-short] .home .navBtn .nt {
-    font-size: 24px;
+    font-size: 27px;
+  }
+  :root[data-short] .home .navBtn .nd {
+    font-size: 18px;
+  }
+  :root[data-short] .home .navRow {
+    margin-bottom: 6px;
+  }
+  :root[data-short] .homeFoot {
+    letter-spacing: 0;
+  }
+  :root[data-short] .home .navBtn.primary {
+    padding-top: 9px;
+    padding-bottom: 9px;
   }
   :root[data-short] .home .navBtn.primary .nt {
     font-size: 30px;
@@ -2822,6 +2902,8 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
 
 /* The first-run note about anonymous beta numbers (plan B2). */
 .home .betaNotice {
+  box-sizing: border-box;
+  max-width: 640px; /* clear of the Daily Shift box beside it */
   margin: 12px 0 0;
   padding: 10px 12px;
   border: 1px solid rgba(255, 255, 255, 0.18);

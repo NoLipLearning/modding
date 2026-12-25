@@ -47,11 +47,13 @@ function open(m: Cloth): Holes {
     s.uniforms.uHoles = { value: holes.at };
     s.uniforms.uHoleN = holes.count;
     s.uniforms.uHoleSize = { value: m.scale }; // live: a big head's trunk is fitted after this
+    // Cloth that is laid over the knees keeps its holes where they were made in it.
+    const spot = m.geometry.hasAttribute('rest') ? 'rest' : 'position';
     s.vertexShader =
-      'varying vec3 vCloth;\nuniform vec3 uHoleSize;\n' +
+      `${spot === 'rest' ? 'attribute vec3 rest;\n' : ''}varying vec3 vCloth;\nuniform vec3 uHoleSize;\n` +
       s.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\n vCloth = position * uHoleSize;',
+        `#include <begin_vertex>\n vCloth = ${spot} * uHoleSize;`,
       );
     s.fragmentShader =
       `varying vec3 vCloth;\nuniform vec4 uHoles[${MAX}];\nuniform int uHoleN;\n` +
@@ -76,7 +78,7 @@ function open(m: Cloth): Holes {
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.17, .004, .008), wet); }`,
       );
   };
-  mat.customProgramCacheKey = () => key + '/holes';
+  mat.customProgramCacheKey = () => key + (m.geometry.hasAttribute('rest') ? '/holesRest' : '/holes');
   m.material = mat;
   m.userData.holes = holes;
   return holes;
@@ -84,6 +86,7 @@ function open(m: Cloth): Holes {
 
 const ray = new THREE.Raycaster();
 const from = new THREE.Vector3();
+const corner = new THREE.Vector3();
 /** Puts a hole in `m` wherever the shot passes through it: `rin` metres the first time, `rout` after that. */
 export function pierce(
   m: THREE.Mesh,
@@ -105,7 +108,15 @@ export function pierce(
   hits.forEach((h, i) => {
     if (h.distance - last < 0.03) return; // the two faces of one thin sheet
     last = h.distance;
-    const p = m.worldToLocal(h.point).multiply(m.scale);
+    const p = m.worldToLocal(h.point);
+    const rest = m.geometry.getAttribute('rest');
+    if (rest && h.face && h.barycoord) {
+      p.set(0, 0, 0);
+      [h.face.a, h.face.b, h.face.c].forEach((v, k) =>
+        p.addScaledVector(corner.fromBufferAttribute(rest, v), h.barycoord!.getComponent(k)),
+      );
+    }
+    p.multiply(m.scale);
     for (const c of [mesh, ...((m.userData.trims as Cloth[] | undefined) ?? [])]) {
       const o = open(c);
       o.at[o.next % MAX]!.set(p.x, p.y, p.z, (i ? rout : rin) / BODY_SCALE);

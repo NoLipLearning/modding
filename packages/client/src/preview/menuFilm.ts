@@ -28,7 +28,7 @@ const q = new URLSearchParams(location.search);
 const screen = document.createElement('canvas');
 screen.style.cssText = 'width:100vw;height:100vh;display:block';
 document.body.append(screen);
-const out = createRenderer(screen, QUALITY.high);
+const out = createRenderer(screen, QUALITY.ultra);
 const scene = new THREE.Scene();
 let level: LevelView;
 async function goTo(name: string, time: 'day' | 'dusk' | 'night' | null): Promise<void> {
@@ -182,6 +182,8 @@ async function dance(): Promise<Scene> {
     { a: person(COP, [cx, cz], 0), b: person(APRON, [cx, cz], 0), x: cx - 1.55, z: cz - 1.1, spin: -0.4, turn: 2.2, fa: 'relieved', fb: 'proud' }, // prettier-ignore
     { a: person(COP2, [cx, cz], 0), b: person(WOMAN, [cx, cz], 0), x: cx + 1.35, z: cz - 1.5, spin: 0.42, turn: 1.2, fa: 'tearful', fb: 'flirty' }, // prettier-ignore
   ] as const;
+  // Arm's length, like a school dance: closer, and these heads end up inside each other.
+  const APART = 0.42;
   // He never put it down.
   pairs[0].b.v.carry.hold('tableLeg');
   return {
@@ -192,6 +194,7 @@ async function dance(): Promise<Scene> {
       pairs.forEach((c, i) => {
         const yaw = c.turn + c.spin * t;
         const s = Math.sin(t * 2.2 + i);
+        const armed = i === 0;
         const [dx, dz] = [Math.sin(yaw), Math.cos(yaw)];
         const x = c.x + 0.06 * s * dz;
         const z = c.z - 0.06 * s * dx;
@@ -203,10 +206,10 @@ async function dance(): Promise<Scene> {
           o[K.spineY]! += 0.06 * s * k;
           return o;
         };
-        c.a.put(x - dx * 0.27, z - dz * 0.27, yaw);
-        c.b.put(x + dx * 0.27, z + dz * 0.27, yaw + Math.PI);
-        c.a.act(step(pose({ shLx: -1.5, shLz: -0.15, elL: -0.7, shRx: -1.5, shRz: 0.15, elR: -0.7, headX: 0.3, headY: 0.75 }), 1), t, c.fa); // prettier-ignore
-        c.b.act(step(pose({ shLx: -0.95, shLz: 0.3, elL: -0.75, shRx: -0.95, shRz: -0.3, elR: -0.75, headX: 0.25, headY: 0.7 }), -1), t, c.fb); // prettier-ignore
+        c.a.put(x - dx * APART, z - dz * APART, yaw);
+        c.b.put(x + dx * APART, z + dz * APART, yaw + Math.PI);
+        c.a.act(step(pose({ shLx: -1.42, shLz: 0.06, elL: -0.12, shRx: -1.42, shRz: -0.06, elR: -0.12, headX: 0.04, headY: 0.12 * s }), 1), t, c.fa); // prettier-ignore
+        c.b.act(step(pose({ shLx: -1.0, shLz: 0.12, elL: -0.15, shRx: armed ? 0.1 : -1.0, shRz: armed ? -0.55 : -0.12, elR: -0.15, headX: 0.04, headY: -0.12 * s }), -1), t, c.fb); // prettier-ignore
       });
     },
     cam: (t) => ({ p: [cx - 0.8 + t * 0.03, 1.35, cz + 3.1], l: [cx - 0.95, 0.9, cz - 0.4], f: 52 }),

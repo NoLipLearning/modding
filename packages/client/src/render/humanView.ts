@@ -26,7 +26,7 @@ import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
 import { toonUnique } from './style';
 import { chunkOf, variantFor } from './sculpt/body';
-import { addWear, hatSize, shapeHat, type Wear } from './outfitKit';
+import { addWear, hatSize, shapeHat, drapeFlap, type Wear } from './outfitKit';
 import { viewerNear, createFaceRig, liveFaces, type FaceRig } from './faceRig';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
@@ -465,10 +465,12 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     for (const l of wear.loose) l.obj.removeFromParent();
     flying.length = 0;
     const old = wear.meshes;
+    const flap = wear.flap;
     wear = addWear(colors, mounts);
     for (const m of wear.meshes) m.visible = shown;
     wear.meshes.filter(isCloth).forEach((m, i) => cloth[i] && copyHoles(cloth[i], m));
     old.forEach(mendCloth);
+    flap?.geometry.dispose();
     bodyMeshes.push(...wear.meshes);
     wearing = wearKey(colors);
   };
@@ -1080,6 +1082,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           stump.quaternion.copy(pv.quaternion);
         }
       sculpt.update(t);
+      if (wear.flap) drapeFlap(wear.flap, legs);
       const wheel = [driving && onWheel(L), driving && onWheel(R)] as const;
       [L, R].forEach((a, i) => {
         if (wheel[i]) a.hand.quaternion.copy(WHEEL_WRISTS[i]!);
