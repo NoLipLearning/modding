@@ -12,6 +12,7 @@ import {
   type VoiceId,
 } from '@ci/shared';
 import { record } from './ledger';
+import { follow, occlusionAt } from './acoustics';
 import { voicePick } from './voicePick';
 import { castTone, loudness, micGain, TALK, toneFor } from './voiceTone';
 import { audioGraph, audioLog, getVolumes, PLACED_MAKE_UP, whenAudioReady } from './sfx';
@@ -367,12 +368,28 @@ export function playClip(
   src.playbackRate.value = rate;
   // The officer's own voice stays dry (no room reverb); everyone else sits in the room's space.
   const bus = radio ? g.radio : voice === 'officer' && muffle === undefined ? g.dry : g.sfx;
-  const dest = radio ? bus : placed(g.ctx, at, bus, PLACED_MAKE_UP);
-  if (muffle) {
+  const spot = !radio && at ? occlusionAt('clip', at.x, at.y || 1.5, at.z) : null;
+  const dest = radio ? bus : placed(g.ctx, spot?.at ?? at, bus, PLACED_MAKE_UP);
+  let unfollow: (() => void) | undefined;
+  if (muffle || spot) {
     const lp = g.ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = muffle;
-    src.connect(lp).connect(gain).connect(dest);
+    lp.frequency.value = muffle || OPEN_HZ;
+    src.connect(lp).connect(gain);
+    if (spot && muffle !== undefined) {
+      const left = g.ctx.createGain();
+      gain.connect(left).connect(dest);
+      unfollow = follow(() => {
+        const h = occlusionAt('clip', at!.x, at!.y || 1.5, at!.z);
+        const t = g.ctx.currentTime;
+        lp.frequency.setTargetAtTime(h.cutoff || OPEN_HZ, t, 0.12);
+        left.gain.setTargetAtTime(h.gain / spot.gain, t, 0.12);
+        if (dest instanceof PannerNode) {
+          dest.positionX.setTargetAtTime(h.at.x, t, 0.12);
+          dest.positionZ.setTargetAtTime(h.at.z, t, 0.12);
+        }
+      });
+    } else gain.connect(dest);
   } else src.connect(gain).connect(dest);
   if (radio) radioGains.set(gain, base);
   if (voice === 'officer') officerGains.set(gain, base);
@@ -400,6 +417,7 @@ export function playClip(
         )
       : undefined;
   src.onended = () => {
+    unfollow?.();
     closeMouth?.();
     if (actorSlot && speaking.get(actorSlot) === src) speaking.delete(actorSlot);
     playing.delete(src);
@@ -450,6 +468,8 @@ export function playClip(
   };
 }
 
+/** The low-pass wide open: nothing in the way. */
+const OPEN_HZ = 20_000;
 const speaking = new Map<string, AudioBufferSourceNode>();
 let sceneEpoch = 0;
 const reactions = new Map<string, { stop?: () => void }>();
