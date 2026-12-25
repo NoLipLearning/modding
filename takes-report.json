@@ -1,0 +1,279 @@
+{
+ "auditions": [
+  {
+   "name": "d1-s1",
+   "desc": "A big heavy man in his fifties with a very deep, low bass voice, drunk, slow and slurring",
+   "seed": 2956584863,
+   "hz": 109,
+   "seconds": 10.08,
+   "wrong": []
+  },
+  {
+   "name": "d1-s2",
+   "desc": "A big heavy man in his fifties with a very deep, low bass voice, drunk, slow and slurring",
+   "seed": 3342784265,
+   "hz": 146,
+   "seconds": 8.64,
+   "wrong": []
+  },
+  {
+   "name": "d1-s3",
+   "desc": "A big heavy man in his fifties with a very deep, low bass voice, drunk, slow and slurring",
+   "seed": 1580697267,
+   "hz": 158,
+   "seconds": 8.49,
+   "wrong": []
+  },
+  {
+   "name": "d1-s4",
+   "desc": "A big heavy man in his fifties with a very deep, low bass voice, drunk, slow and slurring",
+   "seed": 691058213,
+   "hz": 121,
+   "seconds": 7.46,
+   "wrong": []
+  },
+  {
+   "name": "d1-s5",
+   "desc": "A big heavy man in his fifties with a very deep, low bass voice, drunk, slow and slurring",
+   "seed": 3075744646,
+   "hz": 179,
+   "seconds": 7.69,
+   "wrong": []
+  },
+  {
+   "name": "d1-s6",
+   "desc": "A big heavy man in his fifties with a very deep, low bass voice, drunk, slow and slurring",
+   "seed": 3226669840,
+   "hz": 140,
+   "seconds": 9.6,
+   "wrong": []
+  },
+  {
+   "name": "d2-s1",
+   "desc": "A middle-aged man with a deep gravelly baritone voice, drunk, thick tongue, slow and over-careful",
+   "seed": 2986053032,
+   "hz": 93,
+   "seconds": 9.35,
+   "wrong": []
+  },
+  {
+   "name": "d2-s2",
+   "desc": "A middle-aged man with a deep gravelly baritone voice, drunk, thick tongue, slow and over-careful",
+   "seed": 3338452286,
+   "hz": 125,
+   "seconds": 7.97,
+   "wrong": [
+    "starts in the middle of a sound"
+   ]
+  },
+  {
+   "name": "d2-s3",
+   "desc": "A middle-aged man with a deep gravelly baritone voice, drunk, thick tongue, slow and over-careful",
+   "seed": 1609952388,
+   "hz": 97,
+   "seconds": 9.6,
+   "wrong": []
+  },
+  {
+   "name": "d2-s4",
+   "desc": "A middle-aged man with a deep gravelly baritone voice, drunk, thick tongue, slow and over-careful",
+   "seed": 687004690,
+   "hz": 98,
+   "seconds": 7.04,
+   "wrong": []
+  },
+  {
+   "name": "d2-s5",
+   "desc": "A middle-aged man with a deep gravelly baritone voice, drunk, thick tongue, slow and over-careful",
+   "seed": 3063302577,
+   "hz": 113,
+   "seconds": 9.6,
+   "wrong": []
+  },
+  {
+   "name": "d2-s6",
+   "desc": "A middle-aged man with a deep gravelly baritone voice, drunk, thick tongue, slow and over-careful",
+   "seed": 3247536423,
+   "hz": 115,
+   "seconds": 10.24,
+   "wrong": []
+  },
+  {
+   "name": "d3-s1",
+   "desc": "A large man with a low, rumbling chest voice, sleepy drunk, slurring, polite",
+   "seed": 3015521265,
+   "hz": 129,
+   "seconds": 8.16,
+   "wrong": []
+  },
+  {
+   "name": "d3-s2",
+   "desc": "A large man with a low, rumbling chest voice, sleepy drunk, slurring, polite",
+   "seed": 3300524903,
+   "hz": 122,
+   "seconds": 7.68,
+   "wrong": []
+  },
+  {
+   "name": "d3-s3",
+   "desc": "A large man with a low, rumbling chest voice, sleepy drunk, slurring, polite",
+   "seed": 1572033245,
+   "hz": 176,
+   "seconds": 7.14,
+   "wrong": []
+  },
+  {
+   "name": "d3-s4",
+   "desc": "A large man with a low, rumbling chest voice, sleepy drunk, slurring, polite",
+   "seed": 716464715,
+   "hz": 211,
+   "seconds": 8.03,
+   "wrong": []
+  },
+  {
+   "name": "d3-s5",
+   "desc": "A large man with a low, rumbling chest voice, sleepy drunk, slurring, polite",
+   "seed": 3033593832,
+   "hz": 185,
+   "seconds": 8.1,
+   "wrong": []
+  },
+  {
+   "name": "d3-s6",
+   "desc": "A large man with a low, rumbling chest voice, sleepy drunk, slurring, polite",
+   "seed": 3285698430,
+   "hz": 160,
+   "seconds": 6.56,
+   "wrong": []
+  },
+  {
+   "name": "d4-s1",
+   "desc": "A deep-voiced man in his forties, hoarse and low, drunk, dragging his words",
+   "seed": 2994690502,
+   "hz": 214,
+   "seconds": 6.45,
+   "wrong": []
+  },
+  {
+   "name": "d4-s2",
+   "desc": "A deep-voiced man in his forties, hoarse and low, drunk, dragging his words",
+   "seed": 3313002832,
+   "hz": 121,
+   "seconds": 7.68,
+   "wrong": []
+  },
+  {
+   "name": "d4-s3",
+   "desc": "A deep-voiced man in his forties, hoarse and low, drunk, dragging his words",
+   "seed": 1550924010,
+   "hz": 222,
+   "seconds": 7.44,
+   "wrong": []
+  },
+  {
+   "name": "d4-s4",
+   "desc": "A deep-voiced man in his forties, hoarse and low, drunk, dragging his words",
+   "seed": 729155708,
+   "hz": 115,
+   "seconds": 10.24,
+   "wrong": []
+  },
+  {
+   "name": "d4-s5",
+   "desc": "A deep-voiced man in his forties, hoarse and low, drunk, dragging his words",
+   "seed": 3037896159,
+   "hz": 179,
+   "seconds": 8.5,
+   "wrong": []
+  },
+  {
+   "name": "d4-s6",
+   "desc": "A deep-voiced man in his forties, hoarse and low, drunk, dragging his words",
+   "seed": 3256200521,
+   "hz": 176,
+   "seconds": 8.64,
+   "wrong": []
+  }
+ ],
+ "finalists": [
+  {
+   "name": "d2-s6",
+   "desc": "A middle-aged man with a deep gravelly baritone voice, drunk, thick tongue, slow and over-careful",
+   "sample_hz": 115,
+   "lines": [
+    {
+     "text": "A couple beers. That's all.",
+     "hz": 95,
+     "seconds": 1.97,
+     "wrong": []
+    },
+    {
+     "text": "A friend's house. Long night.",
+     "hz": 141,
+     "seconds": 3.68,
+     "wrong": []
+    },
+    {
+     "text": "A couple beers, officer.",
+     "hz": 124,
+     "seconds": 1.44,
+     "wrong": []
+    }
+   ],
+   "passed": false
+  },
+  {
+   "name": "d4-s4",
+   "desc": "A deep-voiced man in his forties, hoarse and low, drunk, dragging his words",
+   "sample_hz": 115,
+   "lines": [
+    {
+     "text": "A couple beers. That's all.",
+     "hz": 125,
+     "seconds": 1.92,
+     "wrong": []
+    },
+    {
+     "text": "A friend's house. Long night.",
+     "hz": 100,
+     "seconds": 3.2,
+     "wrong": []
+    },
+    {
+     "text": "A couple beers, officer.",
+     "hz": 160,
+     "seconds": 2.08,
+     "wrong": []
+    }
+   ],
+   "passed": false
+  },
+  {
+   "name": "d2-s5",
+   "desc": "A middle-aged man with a deep gravelly baritone voice, drunk, thick tongue, slow and over-careful",
+   "sample_hz": 113,
+   "lines": [
+    {
+     "text": "A couple beers. That's all.",
+     "hz": 120,
+     "seconds": 2.08,
+     "wrong": []
+    },
+    {
+     "text": "A friend's house. Long night.",
+     "hz": 103,
+     "seconds": 2.88,
+     "wrong": []
+    },
+    {
+     "text": "A couple beers, officer.",
+     "hz": 117,
+     "seconds": 1.6,
+     "wrong": []
+    }
+   ],
+   "passed": true
+  }
+ ],
+ "chosen": "d2-s5"
+}
