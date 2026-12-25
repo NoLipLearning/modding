@@ -915,6 +915,102 @@
    "t": "That's it, that's the last one. Bring the car back."
   },
   {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/can-you-do-these-a-little-84b5d4",
+   "t": "Can you do these a little looser?"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/my-nose-itches-of-course-it-69b433",
+   "t": "My nose itches. Of course it does."
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/so-who-gets-my-car-e46d48",
+   "t": "So who gets my car?"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/how-long-does-this-part-take-c451b3",
+   "t": "How long does this part take?"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/theyre-not-supposed-to-hurt-right-cebea1",
+   "t": "They're not supposed to hurt, right?"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/does-my-mom-have-to-know-c93b47",
+   "t": "Does my mom have to know about this?"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/ive-got-work-in-the-morning-f7a479",
+   "t": "I've got work in the morning. What do I tell them?"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/am-i-gonna-be-on-the-c10c66",
+   "t": "Am I gonna be on the news?"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/hey-my-hands-are-stuck-f29e71",
+   "t": "Hey. My hands are stuck."
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/are-these-yours-theyre-cold-397f95",
+   "t": "Are these yours? They're cold."
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/i-gotta-pee-like-right-now-e63e1a",
+   "t": "I gotta pee. Like, right now."
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/whos-got-my-beer-1980d6",
+   "t": "Who's got my beer?"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/these-are-too-tight-man-1d59ef",
+   "t": "These are too tight, man!"
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/my-cousins-a-lawyer-5117cf",
+   "t": "My cousin's a lawyer."
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/enjoy-your-two-weeks-off-b4f78a",
+   "t": "Enjoy your two weeks off."
+  },
+  {
+   "call": "shared",
+   "who": "driver",
+   "k": "driver/ill-be-out-by-breakfast-watch-6d4f32",
+   "t": "I'll be out by breakfast. Watch."
+  },
+  {
    "call": "data-center",
    "who": "dispatch",
    "k": "dispatch/they-use-ninety-percent-of-our-21ce2d",

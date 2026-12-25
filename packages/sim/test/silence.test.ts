@@ -101,7 +101,10 @@ describe('silence is a move', () => {
         overshared++;
         // Filling the silence is a tell the player can see, from the liar's own lines.
         expect(of(w, 'tell').some((t) => t.kind === 'overshare' && t.t === s[0]!.t)).toBe(true);
-        const line = w.events.find((e) => e.type === 'speak' && e.t === s[0]!.t) as { text: string };
+        const line = w.events.find(
+          // (It waits for the radio, if that is talking.)
+          (e) => e.type === 'speak' && e.who === 'driver' && e.t >= s[0]!.t,
+        ) as { text: string };
         expect(COMMON.silence.liar).toContain(line.text);
       }
     }
