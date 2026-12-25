@@ -3,6 +3,19 @@
 Replaces plans 14 and 15 (keep them for history; build from THIS file).
 Written Dec 14, 2026 by the Opus planning thread. Track D (dialogue) rewritten the same day after a full audit, on Eric's ask. Nothing here is built yet. Waiting for Eric's go.
 
+> **Corrections (Dec 14, checked against the code by a Claude Code thread; already applied below):**
+> 1. **Talk key is T, not N.** T is talk (tap) and the line wheel (hold); N is mic mode and the co-op radio
+>    (`packages/client/src/keys.ts`). W1 and M2 now say T. Don't rebind N.
+> 2. **Space is already taken.** It jumps and, standing still, skips the dispatch radio line (`input.ts`). V3's handbrake
+>    on Space is fine in the driver's seat, but it must keep both jobs on foot, and radio-skip won't work while driving.
+> 3. **V2 builds on PR #266.** That PR already makes a player-driven car slide along a level wall on a glancing hit (and
+>    swing in line with it), keeps the head-on stop, pulls away harder (about 31 mph in 2 s, same top speed) and turns
+>    your view to the windshield when you get in. V2 adds what's left: car-vs-car hits, traffic and ambulance cars, the
+>    small turn away from the hit, and the richer `carCrash` event for V4.
+>
+> Also confirmed in the code: F4 (`lowerFirst` in `driver/personality.ts`). Step 0's full-speed playthrough still has to
+> happen on Eric's Mac (the cloud browser runs 5 to 8 times slower).
+
 ---
 
 ## For Eric: the short version
@@ -208,10 +221,10 @@ police car with siren is within 30 m behind. Road rage chance 1 in 40 blocked ev
 
 ### W1. Chattable townies (no call starts) — Sonnet high
 
-**Goal:** walk up to any ambient walker, press the talk key (N), get a short 1–3 line exchange with a named person who has a
+**Goal:** walk up to any ambient walker, press the talk key (T), get a short 1–3 line exchange with a named person who has a
 mood and a personality, and **nothing else happens**: no call, no scene, no mission.
 **Files:** `traffic.ts` (`Walker` gets `name`, `brain`, `chatT`), `types.ts` (Walker type: split `types.ts` first, see rule 5),
-`interactions.ts` (`useHintNow`: "N Chat"), `dialogue/onekey.ts` (how N routes), pools `content/dialogue/pools/townie.json`
+`interactions.ts` (`useHintNow`: "T Chat"), `dialogue/onekey.ts` (how T routes), pools `content/dialogue/pools/townie.json`
 (≥ 120 lines across moods/traits/time of day/district), client `hud` to show the line.
 **Approach:** the walker stops, turns to you, says an opener; player gets up to 2 follow-ups ("Seen anything weird?",
 "Have a nice day"). The walker resumes walking after. Each walker remembers it talked to you this shift (brain memory) and
@@ -439,7 +452,7 @@ walking into a box corner from 20 angles never gets stuck (moves ≥ 0.5 m in 1 
 
 ### M2. One clear use key — Sonnet medium
 
-**Goal:** F is "use", N is "talk", one prompt at a time with a priority list, a short 0.15 s prompt delay so it doesn't
+**Goal:** F is "use", T is "talk", one prompt at a time with a priority list, a short 0.15 s prompt delay so it doesn't
 flicker, and no accidental scene starts. **Files:** `interactions.ts` (`useHintNow` order), client `hud` hint bar.
 **Approach:** turn `useHintNow` into a table `[{ test, label, act, priority }]` so the prompt you see is always the action F does.
 **New QA check:** `qa/usekey.qa.test.ts`: for 40 scripted positions (door + car + suspect + townie nearby), the hint shown
@@ -471,7 +484,10 @@ spring (`client/test/carMotion.test.ts`): a hard brake gives positive pitch that
 
 **Goal:** replace "snap back + reverse at 15%" with a real bounce: glancing hits scrape along the wall and keep most speed;
 head-on hits stop dead; the car turns a little away from the hit point. Fixes the stuck-against-wall feel.
-**Files:** `sim/src/vehicle.ts` (`updateCars` hit branch, `hits`), new `sim/src/carHit.ts`.
+**Already done in PR #266:** glancing hits on level walls slide along them (`slide()` in `vehicle.ts`, player cars only) and
+head-on hits still stop. Extend that, don't replace it, and keep its tests in `packages/sim/test/vehicle.test.ts` green.
+What's left: car-vs-car, AI and ambulance cars, the yaw kick, and the richer `carCrash` event.
+**Files:** `sim/src/vehicle.ts` (`updateCars` hit branch, `hits`, `slide`), new `sim/src/carHit.ts`.
 **Approach:** find the contact normal `n` (the wall face or the other car's box face nearest to the car's 3 collision
 circles). Split velocity into normal and tangent parts: `vn → -vn * 0.2`, `vt → vt * (1 - 0.3*impactRatio)`. Add yaw kick
 `±0.6 rad/s * impactRatio` depending on which side of the center the contact was. Then push out along `n` until not hitting.
@@ -483,7 +499,7 @@ stuck > 1 s; (b) head-on at 15 m/s: speed < 2 m/s after; (c) car-vs-car: both ge
 
 ### V3. Grip, slide and handbrake (arcade) — Sonnet high
 
-**Goal:** fast turns slide a little and recover; Space = handbrake for a short controlled slide. Forgiving; no spin-outs unless you panic-steer.
+**Goal:** fast turns slide a little and recover; Space = handbrake (driver's seat only; on foot Space still jumps and skips the radio line) for a short controlled slide. Forgiving; no spin-outs unless you panic-steer.
 **Files:** `vehicle.ts` (add `slip: number` sideways speed to `Vehicle`), `types.ts`, input mapping in client `input.ts`/`keys.ts`
 (PlayerInput gets `handbrake?: boolean`), new `CAR_TUNING` table in `sim/src/carTuning.ts`.
 **Approach:** keep the bicycle model for heading; add lateral velocity `slip` that is pushed by turning at speed
