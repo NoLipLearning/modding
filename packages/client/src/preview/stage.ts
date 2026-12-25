@@ -14,6 +14,7 @@ import {
 } from '@ci/sim';
 import { HOLD_KINDS, WEAR_KINDS } from '../render/carryKit';
 import { performanceAt } from '../render/expression';
+import { OFFICER_LOOKS } from '../render/officerLooks';
 import { createHumanView, type HumanColors } from '../render/humanView';
 import { buildCar } from '../render/car';
 import { buildSet, SET_KINDS } from '../render/setKit';
@@ -230,6 +231,8 @@ const LISTS: Record<string, Shown[]> = {
     { name: 'flamesLow', pose: { move: { name: 'rollOver', from: -1, yaw: 0 } }, wear: 'flamesLow' },
     { name: 'smoulder', pose: { move: { name: 'elbow', from: 0, yaw: 0 } }, wear: 'smoulder' },
   ],
+  // Every seat in co-op: can you tell your friends apart?
+  officers: OFFICER_LOOKS.map((look, i) => ({ name: `Seat ${i + 1}`, pose: {}, look })),
   // Three with ski masks, bags and long guns: held low, then aimed.
   crew: [false, true].flatMap((aim) =>
     (['rifle', 'lmg', 'shotgun'] as const).map((gun, i) => ({
