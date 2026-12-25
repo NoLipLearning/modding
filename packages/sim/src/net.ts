@@ -17,6 +17,8 @@ import type { DriverMode, LongGunId, PlayerInput, Weapon, World } from './types'
  * a full snapshot to a client that has drifted or just joined.
  */
 export const NET_VERSION = 1;
+/** The server hung up because the same player joined again on a newer line: don't fight over the seat. */
+export const TAKEN_OVER = 4001;
 /** Server ticks per state hash. */
 export const HASH_EVERY = 30;
 
@@ -36,8 +38,10 @@ export type MissionPick = {
 export type RoomPlayer = { id: string; name: string; host: boolean; oi: number };
 
 export type ClientMsg =
-  | { t: 'host'; v: number; name: string; mission: MissionPick }
-  | { t: 'join'; v: number; code: string; name: string }
+  /** `key`: a secret this player made up; joining again with it takes over their old seat, even if the
+   *  server has not noticed yet that the old line is dead. */
+  | { t: 'host'; v: number; name: string; mission: MissionPick; key?: string }
+  | { t: 'join'; v: number; code: string; name: string; key?: string }
   /** Host only: start the call (or start it again once it has ended), optionally a different one. */
   | { t: 'start'; mission?: MissionPick }
   /** Host only: end the call under way for everyone; all go back to the lobby. */
@@ -288,9 +292,11 @@ const mission = z
   .strict();
 
 /** Every message a player may send, checked before the server acts on it. */
+const key = z.string().min(8).max(64).optional();
+
 export const ClientMsgSchema = z.discriminatedUnion('t', [
-  z.object({ t: z.literal('host'), v: z.number(), name, mission }),
-  z.object({ t: z.literal('join'), v: z.number(), code: z.string().max(8), name }),
+  z.object({ t: z.literal('host'), v: z.number(), name, mission, key }),
+  z.object({ t: z.literal('join'), v: z.number(), code: z.string().max(8), name, key }),
   z.object({ t: z.literal('start'), mission: mission.optional() }),
   z.object({ t: z.literal('input'), input: WireInputSchema }),
   z.object({ t: z.literal('resync') }),

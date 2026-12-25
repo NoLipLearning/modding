@@ -9,7 +9,7 @@ const port = Number(process.env.PORT ?? 8787);
 const staticDir = process.env.SERVE_GAME === '1' ? CLIENT_DIST : undefined;
 if (staticDir && !existsSync(join(staticDir, 'index.html')))
   console.warn(`SERVE_GAME is on but ${staticDir} has no build; run npm run build first.`);
-const server = await startServer({ port, staticDir });
+const server = await startServer({ port, staticDir, site: process.env.RENDER_EXTERNAL_URL });
 console.log(
   `co-op server on ws://localhost:${server.port}/ws${staticDir ? ' (serving the game page too)' : ''}`,
 );
