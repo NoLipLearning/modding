@@ -48555,6 +48555,14 @@
  },
  {
   "voice": "driver",
+  "key": "i-cant-the-zippers-messed-up-d4f788",
+  "text": "I can't. The zipper's messed up.",
+  "slots": [
+   "shoplifter/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "i-cant-they-paid-for-this-c6a2ca",
   "text": "I can't, they paid for this.",
   "slots": [
@@ -50459,6 +50467,14 @@
   "text": "I had an olive.",
   "slots": [
    "drunk-disorderly/driver"
+  ]
+ },
+ {
+  "voice": "driver",
+  "key": "i-had-chicken-before-like-earlier-4ff0c9",
+  "text": "I had chicken before. Like, earlier.",
+  "slots": [
+   "shoplifter/driver"
   ]
  },
  {
@@ -52701,14 +52717,6 @@
   "voice": "driver",
   "key": "i-swear-to-god-ask-anybody-fac4e2",
   "text": "I swear to God. Ask anybody."
- },
- {
-  "voice": "driver",
-  "key": "i-sweat-a-lot-73d491",
-  "text": "I sweat a lot.",
-  "slots": [
-   "shoplifter/driver"
-  ]
  },
  {
   "voice": "driver",
@@ -65827,7 +65835,10 @@
  {
   "voice": "driver",
   "key": "its-not-mine-5d1c95",
-  "text": "It's not mine."
+  "text": "It's not mine.",
+  "slots": [
+   "shoplifter/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -72569,6 +72580,14 @@
  },
  {
   "voice": "driver",
+  "key": "my-foot-i-think-i-dont-b0989e",
+  "text": "My foot, I think. I don't want to look at it.",
+  "slots": [
+   "shoplifter/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "my-friends-filming-this-ee0c6e",
   "text": "My friend's filming this."
  },
@@ -75548,6 +75567,14 @@
  },
  {
   "voice": "driver",
+  "key": "no-what-no-bd4ed8",
+  "text": "No. What? No.",
+  "slots": [
+   "shoplifter/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "no-whod-buy-them-3b6b33",
   "text": "No! Who'd buy them?",
   "slots": [
@@ -75571,6 +75598,14 @@
   "voice": "driver",
   "key": "no-why-whatd-i-do-6805f7",
   "text": "No. Why, what'd I do?"
+ },
+ {
+  "voice": "driver",
+  "key": "no-yeah-a-little-im-fine-2b219a",
+  "text": "No. Yeah. A little. I'm fine.",
+  "slots": [
+   "shoplifter/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -92269,14 +92304,6 @@
  },
  {
   "voice": "driver",
-  "key": "thats-water-my-water-bottle-leaks-02963d",
-  "text": "That's water. My water bottle leaks.",
-  "slots": [
-   "shoplifter/driver"
-  ]
- },
- {
-  "voice": "driver",
   "key": "thats-what-corporate-said-15a706",
   "text": "That's what corporate said!"
  },
@@ -101411,6 +101438,14 @@
  },
  {
   "voice": "driver",
+  "key": "where-oh-yeah-it-does-that-abbc59",
+  "text": "Where? Oh. Yeah, it does that.",
+  "slots": [
+   "shoplifter/driver"
+  ]
+ },
+ {
+  "voice": "driver",
   "key": "where-when-a8e1e5",
   "text": "Where? When?",
   "slots": [
@@ -104595,14 +104630,6 @@
  },
  {
   "voice": "driver",
-  "key": "yeah-its-one-of-the-pink-51ad4f",
-  "text": "Yeah, it's one of the pink ones.",
-  "slots": [
-   "shoplifter/driver"
-  ]
- },
- {
-  "voice": "driver",
   "key": "yeah-its-otis-featherstone-sorry-56c105",
   "text": "Yeah. It's Otis Featherstone. Sorry."
  },
@@ -105846,6 +105873,14 @@
   "voice": "driver",
   "key": "yeah-thats-fair-she-can-have-f1a3a1",
   "text": "Yeah. That's fair. She can have it."
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-thats-how-its-messed-up-e662f9",
+  "text": "Yeah. That's how it's messed up.",
+  "slots": [
+   "shoplifter/driver"
+  ]
  },
  {
   "voice": "driver",
@@ -111107,6 +111142,11 @@
   "voice": "officer",
   "key": "are-you-hurt-sir-does-anything-268d2d",
   "text": "Are you hurt, sir? Does anything hurt?"
+ },
+ {
+  "voice": "officer",
+  "key": "are-you-hurt-theres-blood-on-b8409c",
+  "text": "Are you hurt? There's blood on your shoe."
  },
  {
   "voice": "officer",
@@ -118135,11 +118175,6 @@
  },
  {
   "voice": "officer",
-  "key": "its-pink-6ee3bd",
-  "text": "It's pink."
- },
- {
-  "voice": "officer",
   "key": "its-plastic-1966b8",
   "text": "It's plastic."
  },
@@ -118182,11 +118217,6 @@
   "voice": "officer",
   "key": "its-seventy-five-dollars-man-aa0c9f",
   "text": "It's seventy-five dollars, man."
- },
- {
-  "voice": "officer",
-  "key": "its-steaming-10d589",
-  "text": "It's steaming."
  },
  {
   "voice": "officer",
@@ -123587,11 +123617,6 @@
   "voice": "officer",
   "key": "thats-gotta-be-five-pounds-f5c25f",
   "text": "That's gotta be five pounds"
- },
- {
-  "voice": "officer",
-  "key": "thats-grease-right-there-6aab80",
-  "text": "That's grease, right there."
  },
  {
   "voice": "officer",
@@ -131945,11 +131970,6 @@
  },
  {
   "voice": "officer",
-  "key": "your-bags-leaking-b5d110",
-  "text": "Your bag's leaking."
- },
- {
-  "voice": "officer",
   "key": "your-binder-says-a-dollar-eighty-458eab",
   "text": "Your binder says a dollar eighty-three."
  },
@@ -134292,5 +134312,40 @@
   "voice": "officer",
   "key": "do-you-own-this-place-sir-2f96b3",
   "text": "Do you own this place, sir?"
+ },
+ {
+  "voice": "officer",
+  "key": "is-that-a-chicken-15332c",
+  "text": "Is that a chicken?"
+ },
+ {
+  "voice": "officer",
+  "key": "its-open-right-now-99bba6",
+  "text": "It's open right now."
+ },
+ {
+  "voice": "officer",
+  "key": "open-it-for-me-c9808c",
+  "text": "Open it for me."
+ },
+ {
+  "voice": "officer",
+  "key": "sir-i-can-smell-it-0769c6",
+  "text": "Sir, I can smell it."
+ },
+ {
+  "voice": "officer",
+  "key": "somethings-dripping-out-of-your-bag-1c7d8e",
+  "text": "Something's dripping out of your bag."
+ },
+ {
+  "voice": "officer",
+  "key": "thats-blood-man-956053",
+  "text": "That's blood, man."
+ },
+ {
+  "voice": "officer",
+  "key": "where-are-you-hurt-a80418",
+  "text": "Where are you hurt?"
  }
 ]
