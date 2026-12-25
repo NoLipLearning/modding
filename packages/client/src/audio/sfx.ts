@@ -785,6 +785,20 @@ export const sfx = {
       noiseHit(d, len * 0.4, 7600, 5200, vol * 0.6, 'highpass', 0.7, start + len * 0.5);
     }
   },
+  /** The same diaper, full: a wet press, a bubble or three, and it lets go again. */
+  squish(at?: Vec3) {
+    log('squish');
+    const d = out(at);
+    noiseHit(d, 0.2, 520, 190, 0.6, 'lowpass', 3);
+    for (const [start, hz, vol] of [
+      [0.06, 150, 0.3],
+      [0.15, 215, 0.24],
+      [0.22, 170, 0.26],
+    ] as const)
+      tone(d, hz, 0.06, vol, 'sine', hz * 1.9, start);
+    noiseHit(d, 0.13, 260, 900, 0.42, 'bandpass', 4, 0.3);
+    tone(d, 105, 0.12, 0.2, 'triangle', 70, 0.3);
+  },
   /** Petrol catching: a soft heavy whoomp, then air rushing in. */
   fireUp(at?: Vec3) {
     log('fireUp');

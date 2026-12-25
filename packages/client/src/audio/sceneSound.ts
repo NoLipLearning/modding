@@ -9,4 +9,5 @@ export function sceneSound(e: Extract<SimEvent, { type: 'scene' }>, at?: Vec3): 
   else if (e.cue === 'sound' && e.id === 'phone') sfx.phone(at);
   else if (e.cue === 'sound' && e.id === 'carDoor') sfx.door(at, 'door', false);
   else if (e.cue === 'sound' && e.id === 'crinkle') sfx.crinkle(at);
+  else if (e.cue === 'sound' && e.id === 'squish') sfx.squish(at);
 }

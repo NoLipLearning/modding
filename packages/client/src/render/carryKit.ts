@@ -214,12 +214,15 @@ export function penInLeft(size: number): THREE.Group {
 }
 
 /** `head`: the skull's own size, so it fits a big head too; `neck`: the joint. */
-export type WornOn = 'spine' | 'neck' | 'head' | 'hips' | 'footL' | 'footR' | 'handL';
+export type WornOn =
+  'spine' | 'neck' | 'head' | 'hips' | 'footL' | 'footR' | 'handL' | 'thighL' | 'thighR' | 'shinL' | 'shinR';
 type Worn = {
   on: WornOn;
   /** `fit`: the body it goes on (bodyFit.ts). */
   make: (fit: BodyFit) => THREE.Group;
   update?: (g: THREE.Group, t: number) => void;
+  /** The rest of it, for something that lies on more than one joint. */
+  more?: readonly { on: WornOn; make: (fit: BodyFit) => THREE.Group }[];
 };
 
 /** Straps over both shoulders and a bag on the back, clear of whoever's back it is. `b` is how far it had to move. */
@@ -574,7 +577,12 @@ export function createCarry(
       if (!def) return [];
       const g = def.make(fitOf(def.on));
       at[def.on].add(g);
-      return [{ g, ...(def.update ? { update: def.update } : {}) }];
+      const rest = (def.more ?? []).map(({ on, make }) => {
+        const m = make(fitOf(on));
+        at[on].add(m);
+        return { g: m };
+      });
+      return [{ g, ...(def.update ? { update: def.update } : {}) }, ...rest];
     });
   };
   return {

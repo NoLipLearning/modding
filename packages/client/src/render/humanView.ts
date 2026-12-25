@@ -241,6 +241,13 @@ export function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
 let made = 0;
 /** The ankle, on the shin. */
 const ANKLE = new THREE.Vector3(0, -SHIN, 0);
+/** What is worn on a leg lies on that part of it. */
+const LEG_PARTS: Partial<Record<WornOn, JointName>> = {
+  thighL: 'hipL',
+  thighR: 'hipR',
+  shinL: 'kneeL',
+  shinR: 'kneeR',
+};
 /** How far anyone in a car seat tips their head and back, forward or back (radians). */
 const NOD = 0.4;
 /** From where a car stands to the underside of its roof, less a finger's width. */
@@ -542,6 +549,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   knife.visible = false;
   /** How far a spot is outside the trunk and the neck, standing straight: what worn things lie on. */
   const fitOf = (on: WornOn): BodyFit => {
+    const leg = LEG_PARTS[on];
+    if (leg) return { depth: (p) => sculpt.depth(leg, p) };
     const up = on === 'spine' ? 0 : on === 'hips' ? RIG.spineY : on === 'neck' ? -RIG.neckY : null;
     if (up === null) return NO_BODY;
     return {
@@ -555,7 +564,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   };
   const carry = createCarry(
     held,
-    { spine, neck, head: browMount, hips, footL: LL.knee, footR: RL.knee, handL: L.hand },
+    { spine, neck, head: browMount, hips, footL: LL.knee, footR: RL.knee, handL: L.hand, thighL: LL.hip, thighR: RL.hip, shinL: LL.knee, shinR: RL.knee }, // prettier-ignore
     (feet, strapped) => {
       colors = { ...colors, feet, strapped: strapped || undefined };
       remake();
