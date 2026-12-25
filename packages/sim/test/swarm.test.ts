@@ -169,4 +169,45 @@ describe('the data center', () => {
     for (let i = 0; i < 6 * 30; i++) step(w, emptyInput(w));
     expect(o.alive).toBe(true);
   });
+
+  // Dec 25: a "ready" left over from a slow talk started the next wave at once, and Kip said
+  // "Here they come" over a building that had already gone dark.
+  it('a slow talker still gets every break, and nobody announces a wave that is not coming', () => {
+    const w = make(2);
+    let clear = -1;
+    const breaks: number[] = [];
+    let after = '';
+    for (let i = 0; i < 420 * 30 && !w.mission.ended; i++) {
+      // Takes his time over every answer, and the drones are swept away for him until the last wave.
+      const slow = w.tick % (30 * 9) === 0;
+      step(w, slow ? hand(w, [], false) : emptyInput(w));
+      const k = w.swarm!;
+      if (k.phase === 'wave' && k.n < k.of && w.t - k.at > 3) {
+        k.waiting = [0, 0, 0];
+        k.list = [];
+        k.left = 0;
+      }
+      for (const e of w.events.filter((x) => x.t === w.t)) {
+        if (e.type === 'swarmClear') clear = w.t;
+        if (e.type === 'swarmWave' && clear > 0) breaks.push(w.t - clear);
+        if (e.type === 'speak' && e.who === 'driver' && flag(w, 'dataDown')) after += e.text;
+      }
+    }
+    expect(breaks.length).toBeGreaterThan(1);
+    for (const b of breaks) expect(b).toBeGreaterThan(4);
+    expect(after).not.toMatch(/Here they come|More of them|both sides/);
+  });
+  it('a break that had not started when it went dark never starts', () => {
+    const w = make(3);
+    while (!flag(w, 'swarmOn') && w.t < 90) step(w, hand(w, [], false));
+    w.mission.flags.push('clear1', 'clear2');
+    w.swarm!.hp = 0;
+    const said: string[] = [];
+    for (let i = 0; i < 40 * 30 && !w.mission.ended; i++) {
+      step(w, hand(w, [], false));
+      for (const e of w.events) if (e.t === w.t && e.type === 'speak') said.push(e.text);
+    }
+    expect(said.join(' ')).toContain("It's so quiet");
+    expect(said.join(' ')).not.toMatch(/Here they come|run hot/);
+  });
 });

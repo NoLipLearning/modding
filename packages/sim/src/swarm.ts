@@ -99,7 +99,7 @@ const FIRST_IN = 13;
 const AIM_S = 0.85;
 /** The next wave comes by itself after this long, talk or no talk (s). */
 const TALK_S = 75;
-const BREAK_S = 34;
+const BREAK_S = 45;
 const G = 13;
 const BLAST = 4;
 const HURT = 13;
@@ -176,6 +176,7 @@ function startWave(world: World, k: Swarm): void {
   k.gate = 0;
   k.divesAt = world.t + (k.n > 1 ? 4 : 11);
   raise(world, 'swarmOn');
+  take(world, 'ready');
   world.events.push({ t: world.t, type: 'swarmWave', n: k.n, of: k.of, left: k.left });
 }
 
@@ -637,6 +638,8 @@ export function updateSwarm(world: World): void {
   } else if (k.phase === 'wave' && k.left <= 0 && !k.list.some((c) => c.kind === BOMB)) {
     take(world, 'swarmOn');
     take(world, 'deluge');
+    // Said after the wave had already come by itself: it must not start the next one too.
+    take(world, 'ready');
     delete k.deluge;
     k.hp = Math.min(100, k.hp + MEND);
     raise(world, `clear${k.n}`);

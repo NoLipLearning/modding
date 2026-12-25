@@ -443,7 +443,7 @@
       "within": 70,
       "start": "off",
       "ignores": ["gun", "order", "shot"],
-      "if": ["clear1", "!swarmOn", "!clear2"],
+      "if": ["clear1", "!swarmOn", "!clear2", "!dataDown"],
       "nodes": [
         {
           "id": "off",
@@ -556,7 +556,7 @@
       "within": 70,
       "start": "hot",
       "ignores": ["gun", "order", "shot"],
-      "if": ["clear2", "!swarmOn", "!clear3"],
+      "if": ["clear2", "!swarmOn", "!clear3", "!dataDown"],
       "nodes": [
         {
           "id": "hot",
@@ -628,7 +628,7 @@
       "within": 70,
       "start": "odd",
       "ignores": ["gun", "order", "shot"],
-      "if": ["clear3", "!swarmOn", "!clear4"],
+      "if": ["clear3", "!swarmOn", "!clear4", "!dataDown"],
       "nodes": [
         {
           "id": "odd",
