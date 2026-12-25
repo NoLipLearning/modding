@@ -83,6 +83,7 @@ import {
 import { createFixedLoop } from './loop';
 import { W, H } from './render/renderer';
 import { createCameraRig } from './camera/rig';
+import { rideOf } from './camera/ride';
 import { createChestRig } from './render/viewmodel';
 import { camOffClock, camOffLook, type CamOffLook } from './render/camOff';
 import { createGore } from './render/gore';
@@ -1681,7 +1682,7 @@ export function createPlay(d: PlayDeps) {
           );
           d.views.applyTeammates(f);
         }
-        const r = rig.update(own, input.paused ? 0 : dt, d.settings.camFx);
+        const r = rig.update(own, input.paused ? 0 : dt, d.settings.camFx, rideOf(f, own));
         const cam = d.views.camera;
         // The sprint kick widens the view a touch (plan 16 Track M); the setting is the base.
         // The first wave is a long way off: the picture closes in on it, and turns that way by itself.
@@ -1777,7 +1778,8 @@ export function createPlay(d: PlayDeps) {
           pitch: w.officer.pitch,
           speed: Math.hypot(w.officer.vel.x, w.officer.vel.z),
           wall: own.alive && own.weapon ? toolClearance(w, cam.position, cam.quaternion) : Infinity,
-          beam: own.alive && own.fl ? beamClearance(w, cam.position, cam.quaternion) : Infinity,
+          beam:
+            own.alive && own.fl && !own.seated ? beamClearance(w, cam.position, cam.quaternion) : Infinity,
           fx: d.settings.camFx,
         });
         chest.sprayState(w.officer.pepper);
@@ -1788,7 +1790,7 @@ export function createPlay(d: PlayDeps) {
           own.recoil,
           r.bobX * 0.6,
           r.bobY,
-          own.fl,
+          own.fl && !own.seated,
           rd > 0 ? 1 - rd / rt : 0,
           input.paused ? 0 : dt,
         );
